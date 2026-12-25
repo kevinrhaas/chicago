@@ -26,6 +26,7 @@ const S = await import('../interiors/lib/surfaces.mjs');
 const LT = await import('../interiors/lib/lit.mjs');
 const L = await import('../interiors/lib/light.mjs');
 const B = await import('../interiors/lib/batched.mjs');
+const M = await import('../interiors/lib/models.mjs');
 const { MATERIAL_CLASSES } = await import('../interiors/lib/assemble.mjs');
 const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
 
@@ -72,8 +73,14 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   const shader = standardShader();
   m.onBeforeCompile(shader);
   assert.match(shader.vertexShader, /vIMUv = uv;/);
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= texture\( uIMBase, imUvw \)\.rgb;/);
-  assert.match(shader.fragmentShader, /roughnessFactor \*= texture\( uIMRough, imUvw \)\.g;/);
+  // read with the unshuffled UVs' gradients, so a dealt board (BOARDS) has no seam of coarse texels
+  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= textureGrad\( uIMBase, imUvw, imDx, imDy \)\.rgb;/);
+  assert.match(shader.fragmentShader, /roughnessFactor \*= textureGrad\( uIMRough, imUvw, imDx, imDy \)\.g;/);
+  assert.match(shader.fragmentShader, /textureGrad\( uIMNormal, imUvw, imDx, imDy \)/);
+  assert.match(shader.fragmentShader, /imTangentFrame\( - vViewPosition, normal, imDx, imDy \)/);
+  // the hotel's parquet (batched.mjs) swaps the first `vIMUv / uIMTile` for its own strip: there is exactly one
+  assert.equal(shader.fragmentShader.split('vIMUv / uIMTile').length - 1, 1);
+  assert.ok(shader.fragmentShader.indexOf('vIMUv / uIMTile') < shader.fragmentShader.indexOf('dFdx( imUvw.xy )'), 'the gradients are the strip\'s');
   assert.match(shader.fragmentShader, /normal = normalize\( imTbn \* imN \);/);
   // each sample after the chunk it modifies, and the relief before the lights read the normal
   const f = shader.fragmentShader;
@@ -83,6 +90,8 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   assert.equal(shader.uniforms.uIMLayer.value, manifest.layers.indexOf('brick'));
   assert.deepEqual(shader.uniforms.uIMTile.value.toArray(), manifest.materials.brick.tile_m);
   assert.equal(shader.uniforms.uIMBase.value, surfaces.textures.base);
+  assert.deepEqual(shader.uniforms.uIMBoards.value.toArray(), [0, 0], 'brick is not laid in boards');
+  assert.equal(shader.uniforms.uIMFitted.value, 0);
 
   // lit.mjs's clone keeps the surface patch, first, and its program key says so
   const batch = { material: m, userData: { interior: { material: 'brick' } } };
@@ -98,6 +107,19 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   assert.match(lit.fragmentShader, /ipIrradiance\( ipP, ipN, ipNg, ipRoom \)/);
   assert.equal(lit.uniforms.uIMLayer.value, manifest.layers.indexOf('brick'));
   assert.ok(lit.uniforms.uIPGrid, 'and the probe grid\'s uniforms');
+  // T-4529: the pine scan's boards are dealt one by one (thirteen to its two metres), and a placed
+  // piece (an instanced draw) starts at its own place in the scan, a whole number of boards across
+  const pine = standardShader();
+  surfaces.apply(new THREE.MeshStandardMaterial(), 'pine_boards').onBeforeCompile(pine);
+  assert.deepEqual(pine.uniforms.uIMBoards.value.toArray(), [S.BOARDS.pine_boards.count, S.BOARDS.pine_boards.phase]);
+  assert.equal(S.BOARDS.pine_boards.count, 13);
+  assert.equal(manifest.materials.pine_boards.tile_m[1] / S.BOARDS.pine_boards.count, M.BOARD_M, 'models.mjs centres a member on the same boards');
+  assert.equal(S.BOARDS.pine_boards.phase, M.BOARD_PHASE);
+  assert.match(pine.fragmentShader, /if \( uIMBoards\.x > 0\.5 \)/);
+  assert.match(pine.vertexShader, /#ifdef USE_INSTANCING[\s\S]*floor\( imPick\.y \* 13\.0 \) \/ 13\.0[\s\S]*#endif/);
+  const cloth = standardShader();
+  surfaces.apply(new THREE.MeshStandardMaterial(), 'textile').onBeforeCompile(cloth);
+  assert.equal(cloth.uniforms.uIMFitted.value, 1, 'a rug\'s weave keeps its size when the rug is scaled to its slot');
   // a material the library does not draw is left as it was
   const plain = new THREE.MeshStandardMaterial({ color: 0x123456 });
   assert.equal(surfaces.apply(plain, 'no_such_class').interiorSurface, undefined);
@@ -128,6 +150,82 @@ test('the window glass is a period glass: tinted, wavy, near-polished, the probe
   assert.ok(shader.uniforms.uIMNormalScale.value > 0, 'the waviness');
   assert.notEqual(g.customProgramCacheKey(), S.SURFACE_KEY, 'its own program');
   assert.ok(manifest.materials.glass.source.includes('interior_procedural.py glass'), 'painted by the generator, recorded');
+});
+
+test('A4: glass, metal and glaze carry their finish a byte a vertex, and nothing else carries one', async () => {
+  const FIN = await import('../interiors/lib/finish.mjs');
+  const M = await import('../interiors/lib/models.mjs');
+  const D = await import('../interiors/lib/door.mjs');
+  const { landmarkRecord } = await import('../interiors/lib/landmark.mjs');
+  const { createModelKit } = await import('../interiors/lib/furniture-draw.mjs');
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const kit = read('interiors/furniture/models.json');
+  const F = FIN.FINISH;
+  // by the material a role wants, by the class it is drawn in, by a painter's class and tint
+  assert.equal(FIN.finishOfRole({ cls: 'textile', wants: 'bottle_glass' }), F.glass);
+  assert.equal(FIN.finishOfRole({ cls: 'textile', wants: 'brass' }), F.metal);
+  assert.equal(FIN.finishOfRole({ cls: 'textile', wants: 'mirror_glass' }), F.mirror);
+  assert.equal(FIN.finishOfRole({ cls: 'textile', wants: 'earthenware' }), F.glazed);
+  assert.equal(FIN.finishOfRole({ cls: 'cast_iron', wants: null }), F.painted_iron);
+  assert.equal(FIN.finishOfRole({ cls: 'textile', wants: 'wool_ingrain' }), 0);
+  assert.equal(FIN.finishOfRole({ cls: 'grained_wood', wants: null }), 0);
+  assert.equal(FIN.finishOfRole({ cls: 'glass', wants: null }), F.pane, 'a show case\'s plates');
+  assert.equal(FIN.finishOfPaint('glass', null), 0, 'a painter\'s glass is the windows\'');
+  assert.equal(FIN.finishOfPaint('lime_plaster', [214, 174, 96]), F.metal, 'the brass that is drawn as tinted plaster');
+  assert.equal(FIN.finishOfPaint('lime_plaster', [250, 248, 242]), 0, 'the bank counter\'s marble is not metal');
+  assert.equal(FIN.finishOfPaint('lime_plaster', null), 0);
+  assert.equal(FIN.finishOfPaint('cast_iron', [246, 238, 218]), F.painted_iron);
+  for (const w of Object.keys(FIN.FINISH_OF_WANTED)) assert.ok(kit.materials_wanted[w], `${w} is a material the kit wants`);
+  for (const k of Object.keys(FIN.FINISH_OF_PAINT)) assert.ok(MATERIAL_CLASSES.includes(k.split('|')[0]), `${k}: a class the batches have`);
+  // a model: no byte unless asked (the other years), the same vertices when asked, its turned facets rounded
+  for (const id of ['candlestick', 'bottles', 'hotel_dishes', 'framed_glooking_glass_aic146865']) {
+    const plain = M.buildModel(kit, id), fin = M.buildModel(kit, id, { finish: true });
+    assert.ok(plain.parts.every((p) => !p.finish), `${id}: no finish unless the page asks`);
+    const a = plain.parts.find((p) => p.cls === M.STAND_IN), b = fin.parts.find((p) => p.cls === M.STAND_IN);
+    assert.deepEqual(b.position, a.position);
+    assert.deepEqual(b.color, a.color);
+    assert.equal(b.finish.length, b.position.length / 3);
+    assert.ok(b.finish.every((v) => v > 0), `${id}: every vertex of its glass, metal or glaze`);
+    for (let i = 0; i < b.normal.length; i += 3) assert.ok(Math.abs(Math.hypot(b.normal[i], b.normal[i + 1], b.normal[i + 2]) - 1) < 1e-5, `${id}: a unit normal`);
+  }
+  assert.deepEqual([...new Set(M.buildModel(kit, 'candlestick', { finish: true }).parts[0].finish)], [F.metal]);
+  assert.deepEqual([...new Set(M.buildModel(kit, 'hotel_dishes', { finish: true }).parts[0].finish)].sort(), [F.glass, F.glazed], 'a hotel table: glazed dishes and glass goblets, one draw');
+  const glass = M.buildModel(kit, 'framed_glooking_glass_aic146865', { finish: true });
+  assert.deepEqual([...new Set(glass.parts.find((p) => p.cls === M.STAND_IN).finish)], [F.mirror], 'the looking glass of 1871 is a silvered plate');
+  assert.ok(!glass.parts.find((p) => p.cls === 'grained_wood').finish, 'its frame is wood');
+  // a turned candlestick's facets run together: at a point where two facets of its side meet, one normal
+  const c = M.buildModel(kit, 'candlestick', { finish: true }).parts[0], c0 = M.buildModel(kit, 'candlestick').parts[0];
+  const at = (part) => { const m = new Map(); for (let i = 0; i < part.position.length; i += 3) { const k = [0, 1, 2].map((j) => Math.round(part.position[i + j] * 1e4)).join(); (m.get(k) ?? m.set(k, new Set()).get(k)).add([0, 1, 2].map((j) => part.normal[i + j].toFixed(3)).join()); } return [...m.values()].reduce((n, set) => n + set.size, 0); };
+  assert.ok(at(c) < at(c0) * 0.8, `rounded: ${at(c)} normals at its points, ${at(c0)} faceted`);
+  // the page's kit: the attribute only where the page asks, on the kit's shared geometry
+  const on = createModelKit(THREE, kit, null, { finishes: true }), off = createModelKit(THREE, kit);
+  assert.equal(on.geometryOf('candlestick', M.STAND_IN).attributes.ipFinish.itemSize, 1);
+  assert.equal(off.geometryOf('candlestick', M.STAND_IN).attributes.ipFinish, undefined);
+  assert.equal(on.geometryOf('framed', 'grained_wood').attributes.ipFinish, undefined, 'a wooden frame carries none');
+  on.dispose(); off.dispose();
+  // a building: the bank's counter (commerce-decor.mjs) has brass wickets and painted iron in its plaster batch
+  const { landmarks } = read('interiors/landmarks/1871.json');
+  const L1 = landmarks.find((l) => l.id === 'first_national_bank_1871');
+  const record = landmarkRecord({ ...L1, sidecar: read(`data/sidecars/1871/${L1.id}.json`), inset_m: L1.wall_m, baseY: 0 });
+  const res = D.prepareEntry({ building: record, authored: read(`interiors/landmarks/${L1.plan}`), library: read('interiors/library/rooms-1871.json') });
+  assert.ok(res.ok, res.errors?.join('\n'));
+  const plaster = res.mesh.classes.find((x) => x.material === 'lime_plaster');
+  assert.equal(plaster.finish.length, plaster.position.length / 3);
+  const n = [0, 0, 0, 0, 0, 0];
+  for (const v of plaster.finish) n[v]++;
+  // the counter's iron is painted on the fine wood (commerce-decor.mjs IRON_CLS), beside the walnut
+  const wood = res.mesh.classes.find((x) => x.material === 'grained_wood'), w = [0, 0, 0, 0, 0, 0];
+  assert.equal(wood.finish.length, wood.position.length / 3);
+  for (const v of wood.finish) w[v]++;
+  assert.ok(n[F.metal] > 0 && n[0] > 0 && w[F.painted_iron] > 0 && w[0] > 0, `brass ${n[F.metal]}, plain plaster ${n[0]}, painted iron ${w[F.painted_iron]}, plain wood ${w[0]}`);
+  assert.equal(n[F.glass] + n[F.mirror] + n[F.glazed] + n[F.painted_iron], 0);
+  assert.equal(w[F.glass] + w[F.mirror] + w[F.glazed] + w[F.metal], 0);
+  for (const cls of res.mesh.classes) if (!['lime_plaster', 'cast_iron', 'grained_wood'].includes(cls.material)) assert.equal(cls.finish, undefined, `${cls.material}: no finish`);
+  const batches = B.toBatchedMeshes(THREE, res.mesh, (id) => new THREE.MeshStandardMaterial({ name: id }));
+  const pb = batches.find((b) => b.userData.interior.material === 'lime_plaster');
+  assert.equal(pb.geometry.attributes.ipFinish.itemSize, 1, 'the batch carries the byte');
+  assert.equal(pb.geometry.attributes.ipFinish.array.reduce((a, v) => a + (v === F.metal), 0), n[F.metal]);
+  for (const b of batches) b.dispose();
 });
 
 test('the KTX2 arrays where the loader serves, else the masters as images, else nothing', async () => {
@@ -217,4 +315,63 @@ test('what the textures add stays inside T-4056\'s kit allowance at every tier, 
   // the dressing arrays are not page-bound: nothing draws dressing yet
   for (const f of Object.values(S.FILES)) assert.doesNotMatch(f, /dressing/);
   if (process.env.SURFACE_BYTES) console.log(JSON.stringify(rows));
+});
+
+// T-4529 (handover A2): the drawn furniture's texture at walking distance.
+test('every drawn model keeps its texture\'s scale, and its wood\'s grain runs along each member', () => {
+  const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/furniture/models.json'), 'utf8'));
+  const built = M.buildKit(kit);
+  let triangles = 0, smeared = 0, long = 0, across = 0;
+  const worst = [];
+  for (const [id, m] of built) for (const p of m.parts) {
+    const P = (v) => [p.position[v * 3], p.position[v * 3 + 1], p.position[v * 3 + 2]], U = (v) => [p.uv[v * 2], p.uv[v * 2 + 1]];
+    const d = (a, b) => a.map((x, k) => x - b[k]);
+    for (let i = 0; i < p.index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => p.index[i + k]);
+      const e1 = d(P(b), P(a)), e2 = d(P(c), P(a)), u1 = d(U(b), U(a)), u2 = d(U(c), U(a));
+      const area = Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) / 2;
+      if (area < 1e-8) continue;
+      triangles++;
+      // a triangle with no area in its texture draws one line of the scan out across itself: the
+      // radial wedges of a round seat or top, the streaks down a cushion's boxing (3,847 before)
+      if (Math.abs(u1[0] * u2[1] - u1[1] * u2[0]) / 2 / area < 0.02) { smeared++; if (worst.length < 5) worst.push(`${id}:${p.cls}`); }
+    }
+    // a wood member at least three times as long as it is wide: the scans' grain (u) runs along it
+    if (!M.GRAIN_CLASSES.has(p.cls)) continue;
+    for (let i = 0; i + 5 < p.index.length; i += 6) {
+      const q = [p.index[i], p.index[i + 1], p.index[i + 2], p.index[i + 5]];
+      if (q[3] !== q[0] + 3 || q[1] !== q[0] + 1) continue;   // a quad as the builder writes one
+      const e1 = Math.hypot(...d(P(q[1]), P(q[0]))), e2 = Math.hypot(...d(P(q[3]), P(q[0])));
+      if (Math.max(e1, e2) < 3 * Math.min(e1, e2) || Math.min(e1, e2) < 1e-4) continue;
+      const du = Math.abs(U(e1 > e2 ? q[1] : q[3])[0] - U(q[0])[0]), dv = Math.abs(U(e1 > e2 ? q[1] : q[3])[1] - U(q[0])[1]);
+      if (du > dv) long++; else across++;
+    }
+  }
+  assert.equal(smeared, 0, `triangles whose texture has no area: ${worst}`);
+  assert.ok(long > 5000, `${long} long wood faces`);
+  assert.ok(across <= long * 0.02, `${across} of ${long + across} long wood faces carry their grain across`);
+  console.log(`  # ${triangles} triangles, none smeared; ${long} long wood faces with the grain along, ${across} across`);
+});
+
+test('a soft cloth swings out as it falls, never in, and its corners hang lower', () => {
+  const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/furniture/models.json'), 'utf8'));
+  const spec = kit.models.drape, [w, , d] = spec.size, drop = spec.params.drop;
+  assert.ok(spec.params.soft, 'the kit\'s drape is the soft one');
+  const part = M.buildModel(kit, 'drape').parts[0];
+  const roll = Math.max(spec.size[1], 0.008) - Math.min(0.05, drop / 2);   // where the top's roll ends (models.mjs drape)
+  // the cloth's outline (drape's and cushion's superellipse, exponent 0.3) at a point's bearing
+  const inside = (x, z) => (Math.abs(x) / (w / 2)) ** (2 / 0.3) + (Math.abs(z) / (d / 2)) ** (2 / 0.3);
+  let hem = 0, side = Infinity, out = 0;
+  for (let v = 0; v < part.position.length / 3; v++) {
+    const [x, y, z] = part.position.subarray(v * 3, v * 3 + 3);
+    if (y > roll - 1e-4) continue;   // the skirt, under the top's rolled edge
+    assert.ok(inside(x, z) >= 1 - 1e-3, `a skirt vertex at ${x.toFixed(3)}, ${z.toFixed(3)} cuts in under the top`);
+    out = Math.max(out, Math.hypot(x, z) - Math.hypot(w / 2, d / 2));
+    hem = Math.min(hem, y);
+    if (Math.abs(x) < 0.05 || Math.abs(z) < 0.05) side = Math.min(side, y);
+  }
+  assert.ok(Math.abs(side + drop) < 1e-6, `the middle of a side falls ${drop} m (${-side})`);
+  assert.ok(hem < -drop - 0.02 && hem >= -drop - M.DRAPE.point_m - 1e-6, `a corner's point hangs lower (${-hem} m)`);
+  assert.ok(out <= M.DRAPE.swing_m + 1e-6, 'and the folds swing out no further than DRAPE says');
+  assert.ok(part.index.length / 3 <= 400, `${part.index.length / 3} triangles`);
 });

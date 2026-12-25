@@ -455,6 +455,8 @@ for (const who of people) {
     worst = WORST[band]; where = WHERE[band];
     const fig = { asset: who.asset, band, person: who.person, lod, lashes: E.lashes.length, spectacles: E.glasses.length > 0, hats: E.hats.length, blinks: E.blinks, looks: [] };
     report.figures.push(fig);
+    // T-4298: the lids' lines the eye's shade is fitted to (human-skin.js fitLidShade), read off this face.
+    fig.lid_lines = (() => { let l = null; actor.root.traverse(o => { l ??= o.userData?.chiEyeLidLines ?? null; }); return l; })();
     // The looks: nine targets; at each the open lid, half shut and full shut where it blinks;
     // and the widest lid (surprise) straight ahead.
     const looks = [];
@@ -631,6 +633,12 @@ if (!picked.length) {
   const near = report.figures.filter(f => f.band === 'near');
   assert(near.filter(f => f.blinks).length >= 60, `blinking faces read at LOD0 and LOD1: ${near.filter(f => f.blinks).length}`);
   assert(near.some(f => f.lashes) && near.some(f => f.spectacles) && near.some(f => f.hats), 'lashes, spectacles and hats are all read');
+  const lined = near.filter(f => f.lid_lines);
+  assert(lined.length >= near.length * .9, `the lids' lines are read on the near faces: ${lined.length} of ${near.length}`);
+  for (const f of lined) assert(f.lid_lines.upper >= .22 && f.lid_lines.upper <= .62 && f.lid_lines.lower <= -.2 && f.lid_lines.lower >= -.62 && f.lid_lines.upper - f.lid_lines.lower > .5,
+    `${f.person ?? f.asset}/lod${f.lod}: lid lines ${JSON.stringify(f.lid_lines)}`);
+  report.lid_lines = { upper: [Math.min(...lined.map(f => f.lid_lines.upper)), Math.max(...lined.map(f => f.lid_lines.upper))], lower: [Math.min(...lined.map(f => f.lid_lines.lower)), Math.max(...lined.map(f => f.lid_lines.lower))] };
+  console.log(`T-4298 lid lines on ${lined.length} near faces: upper ${report.lid_lines.upper.map(v => v.toFixed(2)).join('..')}, lower ${report.lid_lines.lower.map(v => v.toFixed(2)).join('..')} of the globe's radius`);
 }
 assert.deepEqual(fail, [], `T-4298 eye seat:\n  ${fail.join('\n  ')}`);
 console.log(`T-4298 eyes seated in their lids: ${report.figures.length} figures (${new Set(report.figures.map(f => f.asset)).size} bodies, LOD ${LODS.join('/')}), ` +

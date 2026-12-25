@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-3400: skin, hair and eyes for every portable human (renderers/web/js/human-skin.js).
 // It must: dress exactly the skin, hair and eyes of every real export (never a garment
-// or a shoe); add no texture; splice into three's own standard shader at every anchor it
+// or a shoe); add no texture of its own (T-3553 skin pass: but the two every skin shares,
+// skin-light.js's curvature table and pore tile); splice into three's own standard shader at every anchor it
 // names, light wrapper included; chain beneath another hook (confidence.js) with a program
 // key that names the chain; share one skin and one hair program across bodies; read each
 // body's bind pose in metres however it was quantised; and be wired into humans.js's build.
@@ -18,7 +19,7 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
 const { MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
-const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges, fitLidShade } = await import(new URL('renderers/web/js/human-skin.js', here));
 const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, photoSclera, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
 
 const materialNames = async asset => {
@@ -49,7 +50,24 @@ const eyeRoot = new THREE.Mesh(new THREE.BufferGeometry(), sclera);
 const before = sclera.color.r;
 dressSkin(eyeRoot); dressSkin(eyeRoot);
 assert.equal(sclera.roughness, EYES.roughness);
-assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'the white is shaded toward its corners');
+assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lids-v1', 'the white is shaded toward its corners, under its lids');
+{ // T-4298: the lids' shade is read in the head's frame (the head bone's turn taken back out), sky and sun alike.
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  sclera.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /#include <skinnormal_vertex>[\s\S]*inverse\( mat3\( bindMatrixInverse \* getBoneMatrix\( chiEyeHeadBone \) \* bindMatrix \) \)/, 'the lid shade leaves out the head bone\'s turn');
+  assert.match(shader.fragmentShader, /#include <lights_fragment_end>[\s\S]*reflectedLight\.directSpecular \*= occ \* occ;/, 'the lid shade covers the sun\'s light too');
+  for (const k of ['chiEyeHeadBone', 'chiEyeFwd', 'chiEyeUp', 'chiEyeDome', 'chiEyeLid', 'chiEyeCorner', 'chiEyeTear']) assert.ok(shader.uniforms[k], `uniform ${k}`);
+  assert.equal(shader.uniforms.chiSclera.value.w, 0, 'the old corner shade, which turned with the eye, is off');
+  assert.match(shader.fragmentShader, /float arch = 1\.0 - chiEyeTear\.z \* across \* across;/, 'the lids\' lines arch to the corners');
+  assert.match(shader.fragmentShader, /reflectedLight\.indirectSpecular \+= tear \*/, 'a tear line along the lower lid mirrors the sky');
+  assert.equal(shader.uniforms.chiEyeTear.value.x, EYES.tear, 'the white carries the tear line');
+  { // a face's own lid lines reach its eye materials once
+    eyeRoot.userData.chiEyeLidLines = { upper: .41, lower: -.33 };
+    assert.equal(fitLidShade(eyeRoot), 1); assert.equal(fitLidShade(eyeRoot), 0);
+    assert.deepEqual([shader.uniforms.chiEyeLid.value.x, shader.uniforms.chiEyeLid.value.y], [.41, -.33], 'the shade takes the face\'s own lid lines');
+  }
+  assert.ok(EYES.lid_upper > 0 && EYES.lid_lower < 0 && EYES.lid_upper_shade < .8 && EYES.cornea_globe < 1, 'lids above and below, a soft shade');
+}
 assert(Math.abs(sclera.color.r - before * EYES.sclera_value) < 1e-9, 'the sclera is toned once');
 assert.equal(sclera.envMapIntensity, EYES.sclera_sky, 'off-white sclera receives the existing environment fill');
 assert(EYES.corner_shade > 0 && EYES.corner_shade < .3, 'corner occlusion remains soft rather than a dark eye rim');
@@ -247,7 +265,7 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
 assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
-  'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiPaint', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
+  'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiPaint', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinLut', 'chiSkinPores', 'chiSkinRest', 'chiSkinSheen']);
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
 // hue; the parting shaded in the light step. Every skin, every period: one program.
@@ -267,6 +285,21 @@ assert(Math.abs(restingLid(AGE.lid_full) - AGE.lid_most) < 1e-9 && restingLid(99
 assert.deepEqual(s.uniforms.chiSkin.value.toArray(), [SKIN.pores, SKIN.lines, SKIN.mottle, SKIN.scatter]);
 assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v4', 'the key names the chain');
 assert.equal(skin.map ?? null, null, 'no texture added');
+// T-3553 (the skin pass): every skin reads the one curvature table and the one pore tile, so a
+// fetch of the tile reaches them all and no body allocates its own.
+{
+  const other = compile(dressOne('skin'));
+  assert(s.uniforms.chiSkinLut === other.uniforms.chiSkinLut && s.uniforms.chiSkinPores === other.uniforms.chiSkinPores, 'one table and one pore tile for every skin');
+  const lut = s.uniforms.chiSkinLut.value;
+  assert.deepEqual([lut.image.width, lut.image.height], [129, 65], 'the curvature table at its size');
+  // The committed pore tile is the one tools/skin_pores.mjs makes, at the size and zero
+  // skin-light.js reads it by.
+  const { PORES, OUT, synthesise } = await import('./skin_pores.mjs');
+  const { PORE_TILE } = await import(new URL('renderers/web/js/skin-light.js', here));
+  assert(PORES.texels === PORE_TILE.texels && PORES.zero === PORE_TILE.zero && PORES.um_per_byte === PORE_TILE.um_per_byte
+    && Math.abs(PORES.tile_mm / 1000 - PORE_TILE.tile_m) < 1e-9, 'the shader reads the tile as the generator writes it');
+  assert(Buffer.from(synthesise()).equals(await fs.readFile(OUT)), 'assets/humans/web/skin/pores.bin is what tools/skin_pores.mjs makes');
+}
 
 const hair = dressOne('hair__makehuman_short04');
 const h = compile(hair);
@@ -632,7 +665,7 @@ const faceMask = (u, v) => {
       `vec3 c = mix( vec3( ${DRAWN_TEETH.gums.join(', ')} ), ivory, smoothstep( ${DRAWN_TEETH.gum[0]}, ${DRAWN_TEETH.gum[1]}, along ) );`,
       `return mix( vec3( ${DRAWN_TEETH.dark.join(', ')} ), c, tooth );`,
       'vec3 chiDrawnTeeth( float across, float along, float lower, float set, float tone ) {', `if ( vMapUv.x > ${TEETH_DRAWN.u0 - 0.5} ) {`, 
-      `roughnessFactor = mix( roughnessFactor, ${DRAWN_TEETH.gloss}, chiSkinTooth );`, 'vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );', '* vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );', 'chiRim * 3.0 * ( 1.0 - chiSkinIn );', 'chiSkinIn = bag;', `float inMouth = chiSkinIn * ( 1.0 - ${DRAWN_TEETH.shine} * chiSkinTooth );`, 'reflectedLight.indirectSpecular *= 1.0 - inMouth;', 'reflectedLight.directSpecular *= 1.0 - inMouth;', 'pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;', 'chiSkinTooth = 1.0; chiSkinIn = 1.0;'])
+      `roughnessFactor = mix( roughnessFactor, ${DRAWN_TEETH.gloss}, chiSkinTooth );`, 'float into = chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );', 'chiRim * 3.0 * ( 1.0 - chiSkinIn );', 'chiSkinIn = bag;', `float inMouth = chiSkinIn * ( 1.0 - ${DRAWN_TEETH.shine} * chiSkinTooth );`, 'reflectedLight.indirectSpecular *= 1.0 - inMouth;', 'reflectedLight.directSpecular *= 1.0 - inMouth;', 'pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;', 'chiSkinTooth = 1.0; chiSkinIn = 1.0;'])
       assert.equal(s.fragmentShader.split(line).length, 2, `drawn teeth, once: ${line}`);
     assert(s.fragmentShader.indexOf('c = chiDrawnTeeth(') > bagAt, 'drawn over whatever the map gave that place');
     assert(TEETH_DRAWN.u0 - 0.5 > 1 && TEETH_DRAWN.v0 > 1, 'their place lies outside the map');
@@ -669,7 +702,7 @@ const faceMask = (u, v) => {
     }
     const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     assert.deepEqual(own.sclera.color.toArray(), photoSclera([.42,.36,.34].map(c => lin(c) * 1.1)), 'source-shaded whites become a bounded warm-neutral albedo before relighting');
-    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'shaded toward their corners as any');
+    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lids-v1', 'shaded toward their corners and under their lids as any');
     assert.equal(own.iris.envMapIntensity, EYES.like_sky, 'the cornea mirrors less sky over a picture');
     assert(EYES.like_sky > EYES.cornea_sky && EYES.like_sky <= EYES.photo_sky, 'photo irises retain a restrained sky reflection');
     const balance = photoIrisGain([.42,.36,.34].map(c => lin(c)*1.1)).map(v => v*1.1);
@@ -1252,4 +1285,4 @@ assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build()
 assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
   'eye pivots and fitted blink targets wait for late tailoring and precede skeleton sharing');
 assert(/faces\.push\(hair\.face\)/.test(humans), 'brows and lashes move with the face');
-console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s, spliced at every anchor, chained key, rest pose in metres, every body: PASS');
+console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s and the shared skin table and pores, spliced at every anchor, chained key, rest pose in metres, every body: PASS');
