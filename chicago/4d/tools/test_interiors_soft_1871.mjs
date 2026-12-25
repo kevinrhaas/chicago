@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildKit, HUNG_CLOTH } from '../interiors/lib/models.mjs';
-import { assembleInterior, finishesOf } from '../interiors/lib/assemble.mjs';
+import { assembleInterior, finishesOf, TAG } from '../interiors/lib/assemble.mjs';
 
 const SELF = process.argv.includes('--self-test');
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -81,6 +81,18 @@ const checks = {
     assert.ok(ridge.length > 8 && fall.length > 8);
     assert.ok(Math.abs(ridge[0]) > 0.3 && Math.abs(ridge[0] + fall[0]) < 1e-5, 'ridge and fall lean apart');
     assert.ok(ridge.every((x) => Math.abs(x - ridge[0]) < 1e-5) && fall.every((x) => Math.abs(x - fall[0]) < 1e-5), 'one lean a line of the cloth');
+  },
+  'a window\'s curtain leans two ways': () => {
+    const put = [];
+    const mesh = assembleInterior({ plan: structuredClone(read('interiors/landmarks/tremont_house_1871.plan.json')), template: null, finishes: finishesOf(read('interiors/library/rooms-1871.json')), debug: true });
+    for (const c of mesh.classes.filter((q) => q.material === 'textile')) {
+      const w = whole(c), P = SELF ? flat(w) : w;
+      faces(w).forEach(({ t, n }, i) => { if (n && c.tags[i] === TAG.dressing && Math.abs(n[1]) < 1e-4) put.push(t.map((k) => dot(n, V(P.normal, k)))); });
+    }
+    // a pleat's two edges stand off its flat face by different angles; flat cloth's do not
+    const soft = put.filter((d) => Math.max(...d) - Math.min(...d) > 0.1);
+    assert.ok(put.length && put.every((d) => Math.min(...d) > 0), 'no corner lit from behind');
+    assert.ok(soft.length > 100, `${soft.length} of ${put.length} faces are soft`);
   },
   'a plaster cove is hollow': () => {
     const plan = structuredClone(read('interiors/landmarks/tremont_house_1871.plan.json'));

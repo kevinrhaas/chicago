@@ -189,11 +189,11 @@ export function drawCrosbyDecor(B, plan, room, tags) {
   // The folds shade as soft waves (they were flat pleats in two reds until 2026-12-24): the cloth is
   // light on each ridge, dark in each fall between, and leans one way at a ridge and the other in a fall.
   // `ridge` says which corners stand forward.
-  const cloth = (tint, dark, pts, ridge, along, back = true) => {
+  const cloth = (tint, dark, pts, ridge, along, back = true, flat = false) => {
     const down = sub(pts[3], pts[0]), n = unit(cross(along, down)), s = n[2] > 0 ? -1 : 1;
     const lean = unit(along), N = ridge.map((r) => unit(n.map((v, c) => v * s + (r ? 0.5 : -0.5) * lean[c])));
-    face(tint, pts, front, undefined, N, ridge.map((r) => (r ? tint : dark)));
-    if (back) face(tint === GILT ? BRONZE : SHADE, pts, [0, 0, 1], undefined, N.map((v) => v.map((t) => -t)));
+    face(tint, pts, front, undefined, flat ? null : N, ridge.map((r) => (r ? tint : dark)));
+    if (back) face(tint === GILT ? BRONZE : SHADE, pts, [0, 0, 1], undefined, flat ? null : N.map((v) => v.map((t) => -t)));
   };
   function swag(x0, x1, h, fall, depth, zz) {
     const steps = 32;
@@ -223,10 +223,11 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     // Side legs: pulled back and tied on the box side, full above and below.
     const leg = (i, w, h) => [s * (8.9 - w * i / 16), h, 12.61 - 0.16 * (i % 2)];
     const lengths = [[1.1, 1.85], [1.18, 1.83], [4.6, 0.74], [4.8, 0.74], [11.8, 3.8]];
+    // only the two reds run together here: a leaning fold catches the low sun in one hard step across the leg
     for (let i = 0; i < 16; i++) for (let j = 1; j < lengths.length; j++) {
       const [y0, w0] = lengths[j - 1], [y1, w1] = lengths[j];
       cloth(j % 2 ? GILT : REP, j % 2 ? GILT : PLUSH, [leg(i, w0, y0), leg(i + 1, w0, y0), leg(i + 1, w1, y1), leg(i, w1, y1)],
-        [i % 2, !(i % 2), !(i % 2), i % 2], [1, 0, 0]);
+        [i % 2, !(i % 2), !(i % 2), i % 2], [1, 0, 0], true, true);
     }
     // The fluted pilasters between the tier fronts and the six box openings.
     for (const cz of [9.22, 12.78]) {

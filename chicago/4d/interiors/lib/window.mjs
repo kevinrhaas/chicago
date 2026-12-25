@@ -304,13 +304,15 @@ export function drawWindow(ctx) {
         {
           box('grained_wood', u0 - reach - P - 0.01, u1 + reach + P + 0.01, rod - DRESS.rod_m, rod, DRESS.rod_w[0], DRESS.rod_w[1], 'fbtlr', tags.dressing);
           for (const [ua, ub] of sides) {
+            // shaded as a soft wave, not a zigzag: the cloth leans one way at a ridge, the other in a fall
+            const fold = (i) => N((i % 2 ? 8 : -8) / 17, 0, 15 / 17);
             const k = DRESS.pleats, v0 = foot, v1 = rod - DRESS.rod_m;
             for (let i = 0; i < k; i++) {
               const a = ua + ((ub - ua) * i) / k, b = ua + ((ub - ua) * (i + 1)) / k;
               const wa = DRESS.panel_w[i % 2], wb = DRESS.panel_w[(i + 1) % 2];
               const L = Math.hypot(b - a, wb - wa), nu = -(wb - wa) / L, nw = (b - a) / L;
               put('textile', [at(a, v0, wa), at(b, v0, wb), at(b, v1, wb), at(a, v1, wa)],
-                [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing, over ? dressing.drape_tint : undefined);
+                [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing, over ? dressing.drape_tint : undefined, [fold(i), fold(i + 1), fold(i + 1), fold(i)]);
             }
           }
           if (over) {

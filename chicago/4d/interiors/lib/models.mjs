@@ -303,18 +303,18 @@ class Builder {
    * An upholstered pad: a w x l block t thick lying about the origin, puffing up from its flat
    * underside (not drawn), its corners and top edges rolled over r and its top a little crowned.
    * `plain` keeps the corners square in outline (18 triangles for 40, for Crosby's 350 chairs;
-   * 16 with `open`, which leaves out its -z side) and only shades them round.
+   * 16 with `open`, which leaves out a hidden side: 0 its +z, 2 its -z) and only shades them round.
    */
-  pad(w, l, t, r = 0.05, plain = false, open = false) {
+  pad(w, l, t, r = 0.05, plain = false, open = -1) {
     const ring = (i, y) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([x, z], k) => {
-      const X = x * (w / 2 - i), Z = z * (l / 2 - i), a = [X - x * r, y, Z], b = [X, y, Z - z * r];
-      return k % 2 ? [b, a] : [a, b];
+      const X = x * (w / 2 - i), Z = z * (l / 2 - i), a = [X - x * (r - i), y, Z], b = [X, y, Z - z * (r - i)];
+      return k % 2 ? [a, b] : [b, a];
     });
     if (plain) {
       const up = [[-1, 1], [1, 1], [1, -1], [-1, -1]], q = (i, y) => up.map(([x, z]) => [x * (w / 2 - i), y, z * (l / 2 - i)]);
       const R = [q(0, 0), q(0, t - r * 0.6), q(r, t)], U = (v) => [v[0], v[2] + v[1]], put = (...v) => this.quad(...v, v.map(U));
       this.soft(95, () => {
-        for (let i = 0; i < 4; i++) for (let k = open && i === 2 ? 1 : 0; k < 2; k++) { const j = (i + 1) % 4; put(R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]); }
+        for (let i = 0; i < 4; i++) for (let k = open === i ? 1 : 0; k < 2; k++) { const j = (i + 1) % 4; put(R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]); }
         put(...R[2]);
       });
       return;
@@ -444,11 +444,11 @@ function panelFaces(B, outline, rings, button) {
  * out. `plain`: square corners (B.pad), for a settee: Crosby's draws 147 of them.
  */
 function upholstery(B, w, d, y0, seatH, top, bt, at, plain = false) {
-  B.at([0, y0, 0], () => B.pad(w, d, seatH - y0, 0.06, plain, true));
+  B.at([0, y0, 0], () => B.pad(w, d, seatH - y0, 0.06, plain, 2));
   const yb = plain ? y0 : seatH - 0.06;
   B.quad([w / 2, yb, -d / 2], [-w / 2, yb, -d / 2], [-w / 2, top, -d / 2], [w / 2, top, -d / 2], [[0, 0], [w, 0], [w, top - yb], [0, top - yb]]);
-  B.at([0, (seatH - 0.06 + top) / 2, -d / 2], () => B.pad(w, top - seatH + 0.06, bt, 0.055, plain, true), 0, Math.PI / 2);
-  for (const sx of [-1, 1]) B.at([sx * (w - at) / 2, seatH - 0.07, bt / 2 - 0.02], () => B.pad(at, d - bt + 0.04, 0.27, 0.045, plain, true));
+  B.at([0, (seatH - 0.06 + top) / 2, -d / 2], () => B.pad(w, top - seatH + 0.06, bt, 0.055, plain, 0), 0, Math.PI / 2);
+  for (const sx of [-1, 1]) B.at([sx * (w - at) / 2, seatH - 0.07, bt / 2 - 0.02], () => B.pad(at, d - bt + 0.04, 0.27, 0.045, plain, 2));
 }
 
 /**
@@ -709,7 +709,7 @@ export const FAMILIES = {
         if (style !== 'parlour') B.box(-sw * 0.12, y0, back - 0.025, sw * 0.12, top - 0.1, back - 0.005);
         else {   // the stuffed back, puffing forward from its board
           B.quad([sw / 2 - 0.07, y0 + 0.08, back - 0.02], [-sw / 2 + 0.07, y0 + 0.08, back - 0.02], [-sw / 2 + 0.07, top - 0.06, back - 0.02], [sw / 2 - 0.07, top - 0.06, back - 0.02], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-          B.at([0, (y0 + top + 0.02) / 2, back - 0.02], () => B.pad(sw - 0.14, top - y0 - 0.14, 0.05, 0.04, true, true), 0, Math.PI / 2);
+          B.at([0, (y0 + top + 0.02) / 2, back - 0.02], () => B.pad(sw - 0.14, top - y0 - 0.14, 0.05, 0.04, true, 0), 0, Math.PI / 2);
         }
       }
       if (p.arms && style !== 'windsor_low') for (const sx of [-1, 1]) {
@@ -1450,7 +1450,7 @@ export const FAMILIES = {
         if (lay) B.box(-w / 2 + (k % 2) * 0.01, k * hk, -d / 2 + (k % 3) * 0.006, w / 2 - ((k + 1) % 2) * 0.01, (k + 1) * hk - 0.002, d / 2 - 0.004, k ? '' : '-y');
         else if (p.round) {   // a bolt of cloth, its rolled ends closed (an open six-sided tube until 2026-12-24)
           const r = Math.min(x1 - x0, h) / 2;
-          B.at([(x0 + x1) / 2, Math.min(w / n, d) / 2 * 0.9, 0], () => B.lathe(0, 0, [[0, -d / 2], [r, -d / 2], [r, d / 2], [0, d / 2]], 8), 0, Math.PI / 2);
+          B.at([(x0 + x1) / 2, Math.min(w / n, d) / 2 * 0.9, 0], () => B.lathe(0, 0, [[0, -d / 2], [r, -d / 2], [r, d / 2], [0, d / 2]], 10), 0, Math.PI / 2);
         }
         else B.box(x0, 0, -d / 2 + ((k * 3) % 4) * 0.01, x1, hk, d / 2 - ((k * 5) % 3) * 0.01, '-y');
       }
@@ -1525,7 +1525,7 @@ function hungCloth(B, w, h, d) {
   const n = HUNG_CLOTH.folds * 4;
   const row = ([fy, fw, fd, off]) => Array.from({ length: n + 1 }, (_, k) => {
     const s = (2 * k) / n - 1, wave = Math.cos((k * Math.PI) / 2);
-    return [s * fw * w, fy * h, -d / 2 + d * (off * (1 - 0.45 * s ** 4) - fd * (1 - wave))];
+    return [s * fw * w, fy * h, -d / 2 + d * (off * (1 - 0.8 * s ** 4) - fd * (1 - wave))];
   });
   const rows = HUNG_CLOTH.rows.map(row);
   B.soft(75, () => {

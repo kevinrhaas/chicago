@@ -902,7 +902,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag, tint) => B.poly(cls, L, pts, uvs, nrm, tag, tint),
+            put: (cls, pts, uvs, nrm, tag, tint, normals) => B.poly(cls, L, pts, uvs, nrm, tag, tint, 0, normals),
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
