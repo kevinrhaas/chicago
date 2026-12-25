@@ -23,8 +23,9 @@
 // into loops: each vehicle runs in the right-hand lane, turns at the end of its piece of street
 // and comes back, keeps its distance from whatever is ahead in its lane, gives way at crossings
 // (the cross street to the through street; first come at equals), and stops for the visitor and
-// for the people near it. Nothing is ever hidden or culled: past NEAR_M a vehicle is drawn from a
-// plainer model of the same size and colour, so it never pops in or out of sight.
+// for the people near it. Past NEAR_M a vehicle is drawn from a plainer model of the same size
+// and colour, so it never pops in or out of sight; past AWAY_M (T-4609), where it is about a
+// pixel tall, it runs on undrawn.
 //
 // T-4589 (the owner, on a phone: the cars were "still pretty blocky"; people are never boxes):
 // the driver was four boxes behind opaque glass. A near car, coupe or truck now has its windows
@@ -42,9 +43,15 @@ import { gradeStreet } from './south-access-1933.js';
 import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
 import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
+import { ReachField, nearRange } from './reach-1933.js';
 
 /** Metres within which a vehicle is drawn whole, by scene detail (beyond: the plain model). */
 export const NEAR_M = Object.freeze({ full: 130, balanced: 100, light: 60 });
+/** T-4609: metres past which a vehicle is not drawn at all: on a phone a car there is 3 pixels
+ *  long and one tall. The big ones (a streetcar, a double-deck coach) show twice as far. It keeps
+ *  running all the while. */
+export const AWAY_M = Object.freeze({ full: 1600, balanced: 1300, light: 900 });
+const BIG = new Set(['streetcar', 'bus']);
 /** Streets whose name is shared by several mapped streets: grouped by route id instead. */
 const GENERIC = /South Side (avenue|cross street)|vicinity/;
 /** Through streets: their traffic has the right of way over the cross streets (reconstructed). */
@@ -1227,7 +1234,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const material = vehicleMaterial(confidence, detail === 'light');
   const glassMaterial = glassMaterial1933(confidence);
   const tier = detail === 'light' ? 'light' : 'full';
-  const near = NEAR_M[detail] ?? NEAR_M.full;
+  const near = NEAR_M[detail] ?? NEAR_M.full, away = AWAY_M[detail] ?? AWAY_M.full;
 
   // ---- the streetcar lines and their loops
   const lines = [];
@@ -1981,6 +1988,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     const d = hyp(e - eye.x, n + eye.z);
     const lod = d < near + (v.lod === 'near' ? 6 : 0) ? 'near' : 'far';
     v.lod = lod;
+    // T-4609: past this a car is a pixel tall: not drawn (the whole city's were, from anywhere).
+    if (d > (BIG.has(v.kind) ? 2 * away : away)) return lod;
     const mesh = meshes[v.kind][lod], i = mesh.count++;
     mesh.owners[i] = v;
     p4.set(e, heightOf(v, e, n), -n);
@@ -2473,17 +2482,21 @@ function overhead(lines, ground, confidence, tier, joins = []) {
   const railMesh = new THREE.Mesh(rg, rm);
   railMesh.name = 'context:fair:csl-rails';
   railMesh.receiveShadow = true;
+  // T-4609: rails 9 cm wide and the 2.6 m strip they lie in, drawn for the streets near the eye.
+  nearRange(railMesh, tier === 'light' ? 350 : 600, { perAltitude: 6 });
   meshes.push(railMesh);
   const pg = new THREE.CylinderGeometry(0.08, 0.12, 7.3, tier === 'light' ? 6 : 10).translate(0, 3.65, 0);
   pg.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pg.getAttribute('position').count).fill(1), 1));
   const pm = new THREE.MeshStandardMaterial({ color: 0x2c312c, roughness: 0.7, metalness: 0.2 });
   confidence?.patch(pm);
-  const poleMesh = new THREE.InstancedMesh(pg, pm, Math.max(1, poles.length));
+  // T-4609: a pole is 24 cm wide at the foot: only the ones near the eye, in the sun's pass too.
+  const field = new ReachField('context:fair:csl-poles:reach');
+  const stand = new Float32Array(poles.length * 16), m = new THREE.Matrix4();
+  poles.forEach(([e, n], i) => m.makeTranslation(e, ground(e, n), -n).toArray(stand, i * 16));
+  const poleMesh = field.add(pg, pm, stand, null, poles.map(() => tier === 'light' ? 380 : 620));
   poleMesh.name = 'context:fair:csl-poles';
-  poles.forEach(([e, n], i) => poleMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(e, ground(e, n), -n)));
-  poleMesh.count = poles.length;
   poleMesh.castShadow = true;
-  poleMesh.computeBoundingSphere();
+  railMesh.add(field);   // it packs the poles before they are drawn
   meshes.push(poleMesh);
   return { meshes, triangles: rails.length / 9 + poles.length * 20,
     dispose() { wg.dispose(); wm.dispose(); rg.dispose(); rm.dispose(); pg.dispose(); pm.dispose(); } };

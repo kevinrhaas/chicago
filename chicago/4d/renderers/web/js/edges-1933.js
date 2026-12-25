@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
+import {nearRange} from './reach-1933.js';
 import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
@@ -141,7 +142,9 @@ async function texture(mesh,dir,tint) {
  * triangles: a hood narrower than the body, a cabin with a rounded roof and its black insert,
  * four fenders over eight-sided wheels with pale hubs, running boards, a spare, lamps and
  * bumpers. `far` (38 triangles; it was 28) is the same massing in four boxes: running gear,
- * body, a narrower hood and the cabin under a painted roof. */
+ * body, a narrower hood and the cabin under a painted roof. T-4609: `speck` (10) is a lot of them
+ * seen from a street or a bridge 600 m off, where a car is under two pixels tall. */
+const SPECK_M={light:450,full:800},SPECK_SIDE=0x707070;
 function carGeometry(level) {
   const k=kit(),glassTint=0x3a4b55;
   let glass=null;
@@ -172,6 +175,13 @@ function carGeometry(level) {
     box(1.5,-2.05,.52,.6,1.17,W,W);
     box(.92,.5,2.08,.6,1.15,W,W,.94);
     box(1.47,-1.9,.5,1.17,1.8,pane,W,.9);
+  } else if(level==='speck') {
+    // One tapered block with a car's outline from afar: its sides the mean of the paint, the
+    // black running gear and the dark glass of the far car (0.42 of the paint), its top painted.
+    const y0=.12,y1=1.62,ring=(z,sx,a,b)=>[[-sx,a,z],[sx,a,z],[sx,b,z],[-sx,b,z]];
+    const lo=ring(y0,.84,-2.05,2.08),up=ring(y1,.74,-1.95,1.05);
+    for(let i=0;i<4;i++) { const j=(i+1)%4; face([lo[i],lo[j],up[j],up[i]],[0,0,.8],SPECK_SIDE); }
+    face(up,[0,0,.8],W);
   } else if(level==='low') {
     const hub=0x6b665c,grille=0x2f302d,lens=0xe6e2d2;
     // The body: radiator, cowl, the waist and the tail turned in. Six points a section.
@@ -245,6 +255,10 @@ function carGeometry(level) {
   const g=k.geometry(),col=g.attributes.color.array,paint=new Float32Array(col.length/3);
   for(let i=0;i<paint.length;i++) paint[i]=col[i*3]>.999&&col[i*3+1]>.999&&col[i*3+2]>.999?1:0;
   g.setAttribute('paint',new THREE.Float32BufferAttribute(paint,1));
+  if(level==='speck') {
+    const mark=new THREE.Color(SPECK_SIDE);
+    for(let i=0;i<paint.length;i++) if(Math.abs(col[i*3]-mark.r)<1e-3) { col.fill(.42,i*3,i*3+3); paint[i]=1; }
+  }
   surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
   g.userData.glass=glass;
   return g;
@@ -261,8 +275,9 @@ function carGeometry(level) {
  * none of LOD's own switching.
  * `tiers`: [{level, reach, cap, mesh, glass?}], nearest first. */
 class CarField extends THREE.LOD {
-  constructor(cars,tiles,tiers) {
+  constructor(cars,tiles,tiers,plain=null) {
     super();
+    this.plain=plain;   // {near, far, from}: the tiles' geometry within and past `from` metres
     this.cars=cars; this.tiles=tiles; this.tiers=tiers;
     this.state=new Int8Array(cars.length).fill(-1);   // the pool a car is drawn from; -1: its tile
     this.stamp=new Int32Array(cars.length); this.round=0;
@@ -286,6 +301,10 @@ class CarField extends THREE.LOD {
     if(v.distanceToSquared(this.eye)<2.25) return;
     this.eye.copy(v);
     this.refill(v);
+    if(this.plain) for(const tile of this.tiles) {
+      const {center,radius}=tile.boundingSphere,w=CarField.w.copy(center).add(tile.position).sub(this.position);
+      tile.geometry=w.distanceTo(v)-radius>this.plain.from?this.plain.far:this.plain.near;
+    }
   }
   /** Draw the cars nearest `eye` (this object's frame) from the pools. */
   refill(eye) {
@@ -329,7 +348,7 @@ class CarField extends THREE.LOD {
     }
   }
 }
-CarField.v=new THREE.Vector3();
+CarField.v=new THREE.Vector3(); CarField.w=new THREE.Vector3();
 
 /** The instance colour paints only the vertices marked `paint`. */
 function paintByInstance(material) {
@@ -464,6 +483,9 @@ export async function edges1933(ground,confidence,detail) {
     {project:'object',layer:ENAMEL,light,rough:.3,strength:.8}));
   fenceMesh.name='context:fair:edges:fence';
   fenceMesh.castShadow=fenceMesh.receiveShadow=true;
+  // T-4609: four kilometres of panels; the ones past a kilometre are 1.5 pixels tall on a phone,
+  // and the sun's pass, which reaches 120 m (240 m on Full), drew them all.
+  nearRange(fenceMesh,light?1000:1800,{shadow:light?170:320});
   pieces.push({mesh:fenceMesh,record:record('fair_fence_1933','The fair fence',
     'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and dark panels. Its height, panel width and colours are estimates.',[sanborn,koss,kaufmann])});
 
@@ -743,7 +765,9 @@ export async function edges1933(ground,confidence,detail) {
         t.glass.renderOrder=2;
       }
     }
-    const field=new CarField(all,farTiles,tiers);
+    const speck=carGeometry('speck');
+    mats.far.addEventListener('dispose',()=>{ geos.far.dispose(); speck.dispose(); });
+    const field=new CarField(all,farTiles,tiers,{near:geos.far,far:speck,from:light?SPECK_M.light:SPECK_M.full});
     field.position.set(me,my,-mn);
     field.name='context:fair:edges:cars:near';
     pieces.push({mesh:field,record:lotRecord,instances:0,triangles:0});

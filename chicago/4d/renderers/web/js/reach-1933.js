@@ -1,0 +1,199 @@
+/**
+ * T-4609. What 1933 leaves out because nobody can see it at that distance.
+ *
+ * Rounds 7 and 8 gave the South Side its steps, fences, lamps and roof furniture, each in one or
+ * a few whole-city draws. From the fair, a kilometre away behind the rail yards, a phone still
+ * drew every one of them: a flight of steps there is under a pixel tall (measured: 230,000
+ * triangles at the default arrival, docs/measurements/fair_1933_phone_cost_2026-12-24.md).
+ *
+ * The tools, none of which changes what a thing looks like while it is drawn:
+ *  - ReachField: instanced pieces, each drawn only while its front would cover more than about
+ *    2.5 x 2.5 pixels. The ones in reach are packed to the front of the instance buffers when
+ *    the eye has moved, so a kind is one draw (or none), not one draw a band of the city.
+ *  - nearRange: a long merged strip (rails, walks, a fence) sorted into bands from south to
+ *    north, of which only the bands near the eye are drawn, by the geometry's own draw range.
+ *  - FarSwap: a plainer form for a group of things that all stand in one place, from afar.
+ */
+import * as THREE from 'three';
+
+/** Metres of reach for each metre of a piece's front (the square root of its area). The phone
+ *  draws 780 rows over 62 degrees, about 650 pixels to a radian: 650 / 2.5 = 260. A desktop
+ *  draws 800 rows at up to 1.5 pixels each. */
+export const REACH_PER_M = Object.freeze({ light: 260, full: 420 });
+/** ...and the most any small piece gets, so that a long fence does not reach across the city. */
+export const REACH_CAP_M = Object.freeze({ light: 900, full: 1500 });
+/** The eye's move that packs the instances again; the reach is padded by it. */
+export const STEP_M = 20;
+
+/** How far a front `w` metres wide and `h` high is worth drawing. */
+export function reachOf(w, h, light) {
+  const k = light ? 'light' : 'full';
+  return Math.min(REACH_CAP_M[k], REACH_PER_M[k] * Math.sqrt(Math.max(1e-4, w * h)));
+}
+
+/** The instances of any number of kinds, repacked round the eye. A THREE.LOD so that the renderer
+ *  calls `update(camera)` as it walks the scene; it must come before its meshes in the scene
+ *  (attach it to the first), or they show the last packing for one frame. */
+export class ReachField extends THREE.LOD {
+  constructor(name) {
+    super();
+    this.name = name;
+    this.kinds = [];
+    this.eye = new THREE.Vector3(Infinity, 0, 0);
+  }
+  /**
+   * One kind of piece. `matrices` (16 a piece) and `colours` (3 a piece, or null) are kept here;
+   * `reaches` is metres a piece. The mesh holds as many as can ever be in reach at once.
+   */
+  add(geometry, material, matrices, colours, reaches) {
+    const total = reaches.length, order = Array.from({ length: total }, (_, i) => i);
+    const z = (i) => matrices[i * 16 + 14];
+    order.sort((a, b) => z(a) - z(b));
+    const m = new Float32Array(total * 16), c = colours ? new Float32Array(total * 3) : null, r = new Float32Array(total);
+    order.forEach((i, j) => {
+      m.set(matrices.subarray(i * 16, i * 16 + 16), j * 16);
+      if (c) c.set(colours.subarray(i * 3, i * 3 + 3), j * 3);
+      r[j] = reaches[i] + STEP_M;
+    });
+    // No eye can have more in reach than the fullest stretch of the city from south to north.
+    let most = 0;
+    const widest = r.reduce((a, b) => Math.max(a, b), 0);
+    if (total) {
+      const B = 50, z0 = m[14], bands = Math.floor((m[(total - 1) * 16 + 14] - z0) / B) + 1, diff = new Int32Array(bands + 1);
+      for (let i = 0; i < total; i++) {
+        const a = Math.max(0, Math.floor((m[i * 16 + 14] - r[i] - z0) / B)), b = Math.min(bands - 1, Math.floor((m[i * 16 + 14] + r[i] - z0) / B));
+        diff[a]++; diff[b + 1]--;
+      }
+      for (let k = 0, n = 0; k < bands; k++) { n += diff[k]; most = Math.max(most, n); }
+    }
+    const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, most));
+    mesh.count = most;
+    mesh.instanceMatrix.array.set(m.subarray(0, most * 16));
+    if (c) mesh.instanceColor = new THREE.InstancedBufferAttribute(c.slice(0, Math.max(1, most) * 3), 3);
+    for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a?.setUsage(THREE.DynamicDrawUsage);
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); // it goes with the eye
+    mesh.boundingBox = new THREE.Box3(new THREE.Vector3(-1e5, -1e5, -1e5), new THREE.Vector3(1e5, 1e5, 1e5));
+    mesh.frustumCulled = false;
+    this.kinds.push({ mesh, m, c, r, widest, total });
+    return mesh;
+  }
+  update(camera) {
+    const v = ReachField.v.setFromMatrixPosition(camera.matrixWorld);
+    if (v.distanceToSquared(this.eye) < STEP_M * STEP_M) return;
+    this.eye.copy(v);
+    this.pack(v);
+  }
+  pack({ x, y, z }) {
+    for (const { mesh, m, c, r, widest, total } of this.kinds) {
+      const to = mesh.instanceMatrix.array, tint = mesh.instanceColor?.array;
+      // The pieces run from north to south: start at the first that could be in reach.
+      let lo = 0, hi = total;
+      while (lo < hi) { const k = (lo + hi) >> 1; if (m[k * 16 + 14] < z - widest) lo = k + 1; else hi = k; }
+      let n = 0;
+      for (let i = lo; i < total; i++) {
+        const at = i * 16, dz = m[at + 14] - z;
+        if (dz > widest) break;
+        const dx = m[at + 12] - x, dy = m[at + 13] - y;
+        if (dx * dx + dy * dy + dz * dz >= r[i] * r[i]) continue;
+        for (let k = 0; k < 16; k++) to[n * 16 + k] = m[at + k];
+        if (tint) for (let k = 0; k < 3; k++) tint[n * 3 + k] = c[i * 3 + k];
+        n++;
+      }
+      mesh.count = n;
+      if (!n) continue;
+      for (const [a, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) {
+        if (!a) continue;
+        a.clearUpdateRanges(); a.addUpdateRange(0, n * size); a.needsUpdate = true;
+      }
+    }
+  }
+}
+ReachField.v = new THREE.Vector3();
+
+/** Draw `mesh` (instanced, in one place) with a plainer geometry and material once the eye is
+ *  `from` metres past its edge. Attach it to the mesh, or to one before it in the scene. */
+export class FarSwap extends THREE.LOD {
+  constructor(mesh, { geometry, material = mesh.material, from }) {
+    super();
+    this.mesh = mesh; this.from = from;
+    this.near = [mesh.geometry, mesh.material]; this.far = [geometry, material];
+    // Whichever is on the mesh when the city goes, both go.
+    this.near[1].addEventListener('dispose', () => { this.near[0].dispose(); geometry.dispose(); });
+    material.addEventListener('dispose', () => { this.near[0].dispose(); this.near[1].dispose(); });
+  }
+  update(camera) {
+    const { mesh } = this, eye = FarSwap.v.setFromMatrixPosition(camera.matrixWorld);
+    if (!mesh.boundingSphere) mesh.computeBoundingSphere();
+    const middle = FarSwap.w.copy(mesh.boundingSphere.center).applyMatrix4(mesh.matrixWorld);
+    [mesh.geometry, mesh.material] = middle.distanceTo(eye) - mesh.boundingSphere.radius > this.from ? this.far : this.near;
+  }
+}
+FarSwap.v = new THREE.Vector3(); FarSwap.w = new THREE.Vector3();
+
+/**
+ * Draw only the part of a merged strip that lies within `reach` metres of the eye. Its triangles
+ * (or line segments) are sorted into `band` metre bands by northing; before each draw the range
+ * from the first band in reach to the last is set. `perAltitude` lengthens the reach for each
+ * metre the eye stands above the strip: seen from the air a strip on the ground shows farther
+ * off. `shadow` is the reach in the sun's pass (null: the sun draws the whole strip, as before).
+ */
+export function nearRange(mesh, reach, { band = 100, perAltitude = 0, shadow = null } = {}) {
+  const g = mesh.geometry, p = g.attributes.position, step = mesh.isLineSegments ? 2 : 3;
+  const index = g.index, corner = (i) => index ? index.getX(i) : i;
+  const count = Math.floor((index ? index.count : p.count) / step);
+  if (!count) return mesh;
+  let north = Infinity;
+  const mid = new Float32Array(count);
+  for (let t = 0; t < count; t++) {
+    let z = 0;
+    for (let k = 0; k < step; k++) z += p.getZ(corner(t * step + k));
+    mid[t] = z / step;
+    north = Math.min(north, mid[t]); // (read back at the array's own precision: no triangle before band 0)
+  }
+  const order = Array.from({ length: count }, (_, t) => t);
+  const key = (t) => Math.floor((mid[t] - north) / band);
+  order.sort((a, b) => key(a) - key(b) || a - b);
+  const reorder = (attribute, size) => {
+    const from = attribute.array, to = new from.constructor(from.length), run = size * step;
+    order.forEach((t, j) => to.set(from.subarray(t * run, (t + 1) * run), j * run));
+    from.set(to);
+    attribute.needsUpdate = true;
+  };
+  if (index) reorder(index, 1);
+  else for (const a of Object.values(g.attributes)) reorder(a, a.itemSize);
+  // Each band: where it starts and the box it fills.
+  const bands = [];
+  order.forEach((t, j) => {
+    const k = key(t);
+    const b = bands[k] ??= { start: j * step, end: 0, x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+    b.end = (j + 1) * step;
+    for (let q = 0; q < step; q++) {
+      const v = corner(j * step + q), x = p.getX(v), z = p.getZ(v);
+      b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z);
+    }
+  });
+  const full = bands.filter(Boolean);
+  let y = 0;
+  for (let i = 0; i < p.count; i += Math.max(1, Math.floor(p.count / 200))) y = Math.max(y, p.getY(i));
+  const eye = new THREE.Vector3();
+  const set = (camera, limit) => {
+    mesh.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
+    const r = limit + perAltitude * Math.max(0, eye.y - y);
+    let start = Infinity, end = 0;
+    for (const b of full) {
+      const dx = Math.max(b.x0 - eye.x, 0, eye.x - b.x1), dz = Math.max(b.z0 - eye.z, 0, eye.z - b.z1);
+      if (dx * dx + dz * dz > r * r) continue;
+      start = Math.min(start, b.start); end = Math.max(end, b.end);
+    }
+    g.setDrawRange(end ? start : 0, end ? end - start : 0);
+  };
+  const before = mesh.onBeforeRender, beforeShadow = mesh.onBeforeShadow, afterShadow = mesh.onAfterShadow;
+  mesh.onBeforeRender = function (renderer, scene, camera, ...rest) { before.call(this, renderer, scene, camera, ...rest); set(camera, reach); };
+  mesh.onBeforeShadow = function (renderer, object, camera, ...rest) {
+    beforeShadow.call(this, renderer, object, camera, ...rest);
+    if (shadow == null) g.setDrawRange(0, Infinity); else set(camera, shadow);
+  };
+  mesh.onAfterShadow = function (...args) { afterShadow.apply(this, args); g.setDrawRange(0, Infinity); };
+  mesh.userData.nearRange = { bands: full, reach, shadow, perAltitude };
+  return mesh;
+}

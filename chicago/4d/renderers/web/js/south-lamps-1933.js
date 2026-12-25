@@ -6,8 +6,10 @@
 // No source for the lamp type on these streets in 1933 was found in this pass, so the
 // fixture, its height, the spacing and every position are reconstructed
 // (liberty L-1933-south-night-4573; docs/RESEARCH/worlds-fairs/1933/SOUTH-FABRIC.md).
-// One instanced draw per band of the city for the posts and globes, one for all the light.
+// One instanced draw for the posts and globes near the eye (T-4609: a post is 17 cm wide, under a
+// quarter of a pixel past their reach), one for all the light.
 import * as T from 'three';
+import { ReachField } from './reach-1933.js';
 
 export const LAMP_STREETS = new Set(['South State Street', 'South Michigan Avenue', 'South Indiana Avenue',
   'South Park Avenue', 'South Cottage Grove Avenue', 'East 31st Street', 'East 35th Street',
@@ -15,7 +17,7 @@ export const LAMP_STREETS = new Set(['South State Street', 'South Michigan Avenu
 export const SPACING_M = 44;      // along the street, alternating sides
 const KERB_M = 5.5;               // from the centreline: just behind the kerb
 const HEAD_M = 7.3, REACH_M = 1.7; // the globe's height and its reach over the roadway
-const BAND_M = 1400;
+const REACH = { light: 380, full: 620 }; // how far a post is drawn
 
 export const record = {
   id: 'south_lamps_1933', label: 'South Side street lamps', confidence: 'reconstructed',
@@ -180,7 +182,7 @@ function glow(sites, ground, light, night) {
   return mesh;
 }
 
-export function southLamps(doc, ground, confidence, detail) {
+export function southLamps(doc, ground, confidence, detail, field = new ReachField('context:fair:south-lamps:reach')) {
   const sites = lampSites(doc);
   const pieces = [];
   if (!sites.length) return { pieces, sites };
@@ -188,25 +190,16 @@ export function southLamps(doc, ground, confidence, detail) {
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .1 });
   confidence?.patch(material);
   const geo = lampGeometry(light);
-  const bands = new Map();
-  for (const s of sites) {
-    const key = Math.floor(s[1] / BAND_M);
-    if (!bands.has(key)) bands.set(key, []);
-    bands.get(key).push(s);
-  }
   const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), pos = new T.Vector3(), one = new T.Vector3(1, 1, 1);
-  for (const [key, list] of bands) {
-    const mesh = new T.InstancedMesh(geo, material, list.length);
-    list.forEach(([e, n, bearing], i) => {
-      // The unit lamp's arm runs along +x; turn it to the roadway.
-      q.setFromAxisAngle(up, (90 - bearing) * Math.PI / 180);
-      mesh.setMatrixAt(i, m.compose(pos.set(e, ground(e, n) - .03, -n), q, one));
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-    mesh.name = `context:fair:south-lamps:posts:${key}`;
-    pieces.push({ mesh, record });
-  }
+  const matrices = new Float32Array(sites.length * 16);
+  sites.forEach(([e, n, bearing], i) => {
+    // The unit lamp's arm runs along +x; turn it to the roadway.
+    q.setFromAxisAngle(up, (90 - bearing) * Math.PI / 180);
+    m.compose(pos.set(e, ground(e, n) - .03, -n), q, one).toArray(matrices, i * 16);
+  });
+  const posts = field.add(geo, material, matrices, null, sites.map(() => light ? REACH.light : REACH.full));
+  posts.name = 'context:fair:south-lamps:posts';
+  pieces.push({ mesh: posts, record });
   // The light itself needs the scene's clock, which a headless check does not have.
   if (typeof document !== 'undefined') {
     const night = { uSouthNight: { value: 0 }, uSouthGain: { value: 1 } };

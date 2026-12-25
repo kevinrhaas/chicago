@@ -7,6 +7,7 @@
 import * as T from 'three';
 import { applySurface1933, GRAVEL, CONCRETE, BOARDS, CLAY } from './ground-materials-1933.js';
 import { southLamps } from './south-lamps-1933.js';
+import { ReachField, nearRange, reachOf } from './reach-1933.js';
 
 // [depth, deck height, storey height] of a stoop, a flat's porch, a frame house's porch and a
 // rear porch (tools/south_fabric_1933.py PORCH_KINDS).
@@ -369,6 +370,24 @@ class Batch {
     }
     return out;
   }
+  /** T-4609: the same pieces as one draw, each while it is near enough to see (reach-1933.js).
+   *  `reach(w, h, d)` is metres for a piece of that size. */
+  pooled(field, reach) {
+    const list = [...this.bands.values()].flat();
+    if (!list.length) return [];
+    const m = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), pos = new T.Vector3(), size = new T.Vector3();
+    const matrices = new Float32Array(list.length * 16), colours = new Float32Array(list.length * 3);
+    const reaches = list.map(([e, n, y, bearing, sx, sy, sz, colour], i) => {
+      q.setFromAxisAngle(up, -bearing * Math.PI / 180);
+      m.compose(pos.set(e, y, -n), q, size.set(sx, sy, sz)).toArray(matrices, i * 16);
+      c.set(colour).toArray(colours, i * 3);
+      return reach(sx, sy, sz);
+    });
+    const mesh = field.add(this.geo, this.material, matrices, colours, reaches);
+    mesh.name = `context:fair:south-fabric:${this.name}`;
+    mesh.receiveShadow = true;
+    return [mesh];
+  }
 }
 
 function ribbon(rows, width, ground, lift, piece = 10) {
@@ -687,9 +706,18 @@ export function southFabric(doc, ground, confidence, detail) {
     strip(0, L, inner, inner - PLAT_WALK_M, platWalks);
   }
 
-  const meshes = [...roofs.meshes(), ...ends.meshes(), ...parts.meshes(), ...steps.meshes(), ...posts.meshes(),
-    ...rails.meshes(), ...sheds.meshes(), ...bricks.meshes(), ...parapets.meshes(), ...tanks.meshes(),
-    ...shedRoofs.meshes(), ...fences.meshes(), ...weeds.meshes(), ...hoardings.meshes(), ...posters.meshes()];
+  // T-4609: the roofs, gables and tanks make the skyline and are drawn from anywhere; a step, a
+  // fence or a chimney only while a visitor could see it.
+  const field = new ReachField('context:fair:south-fabric:reach');
+  const seen = (w, h, d) => reachOf(Math.max(w, d), h, light), flat = (w, h) => reachOf(w, h, light);
+  const stack = (w, h, d) => 1.5 * seen(w, h, d);   // a chimney stands against the sky
+  const meshes = [...roofs.meshes(), ...ends.meshes(), ...tanks.meshes(),
+    ...parts.pooled(field, seen), ...steps.pooled(field, seen), ...posts.pooled(field, (w, h) => 1.5 * flat(w, h)),
+    ...rails.pooled(field, flat), ...sheds.pooled(field, seen), ...bricks.pooled(field, stack), ...parapets.pooled(field, seen),
+    ...shedRoofs.pooled(field, seen), ...fences.pooled(field, (w, h) => 1.5 * flat(w, h)), ...weeds.pooled(field, seen),
+    ...hoardings.pooled(field, (w, h) => 1.5 * flat(w, h)), ...posters.pooled(field, flat)];
+  // Strips a metre or three wide, flat on the ground, a few streets of them at a time.
+  const strip = (mesh) => nearRange(mesh, light ? 300 : 520, { perAltitude: 6 });
 
   // T-4573. The blocks' own ground, under everything else here.
   if (fabric.yards?.length) {
@@ -708,7 +736,7 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.name = 'context:fair:south-fabric:plats';
     mesh.receiveShadow = true;
     yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .5, relief: .5, rough: .85, broad: .2 }), true);
-    meshes.push(mesh);
+    meshes.push(strip(mesh));
   }
 
   // Cinder alleys and the paving in front of the shops. T-4437: each takes the existing 1904
@@ -720,7 +748,7 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/alley/earth_and_cinders', 4, light);
     applySurface1933(mesh.material, { layer: GRAVEL, light, wear: true, strength: .8, crack: 0, oil: .2, seam: 0, broad: .22 });
-    meshes.push(mesh);
+    meshes.push(strip(mesh));
   }
   if (fabric.aprons.length) {
     const mesh = new T.Mesh(polygons([...fabric.aprons, ...frontWalks, ...platWalks], ground, .03),
@@ -729,10 +757,12 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/walk/portland_cement_walk', 3.048, light);
     applySurface1933(mesh.material, { layer: CONCRETE, light, wear: true, strength: .9, crack: .3, oil: .12, seam: .2 });
-    meshes.push(mesh);
+    meshes.push(strip(mesh));
   }
+  // The field packs before its meshes are drawn: it hangs from the first of them.
+  meshes[0]?.add(field);
   for (const mesh of meshes) pieces.push({ mesh, record });
   // T-4573: the main streets' lamps (their own record), lit from dusk.
-  pieces.push(...southLamps(doc, ground, confidence, detail).pieces);
+  pieces.push(...southLamps(doc, ground, confidence, detail, field).pieces);
   return { pieces };
 }

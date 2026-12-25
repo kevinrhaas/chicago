@@ -8,6 +8,7 @@
  * viaducts", "Grant Park"). Every piece is a reconstruction. */
 import * as THREE from 'three';
 import {applySurface1933,surfaceCodes,ASPHALT,CONCRETE,GRAVEL,METAL} from './ground-materials-1933.js';
+import {FarSwap} from './reach-1933.js';
 
 const habs='habs_il_1106_illinois_central_station', det='detroit_publishing_illinois_central_depot',
   aerial='ilhap_cook_1938_bwq_8_50', rand='rand_mcnally_1893_downtown_views', koss='koss_century_progress_panorama_1933',
@@ -978,6 +979,9 @@ function grantPark(field,confidence,light,avoid=()=>false) {
   fine.castShadow=true;
   crowns.name='context:fair:surroundings:grant-park-trees';
   fine.name='context:fair:surroundings:grant-park-trees-near';
+  // T-4609: from 700 m past the grove (the fair south of the Science court) a crown is seven
+  // pixels wide on a phone, and these are drawn as the far groves are.
+  if(fine.count&&far.length) crowns.add(new FarSwap(fine,{geometry:crowns.geometry,material:crowns.material,from:700}));
   trunks.name='context:fair:surroundings:grant-park-trunks';
   const record={id:'grant_park_south_1933',label:'Grant Park · Buckingham Fountain',confidence:'reconstructed',
     note:'North of Roosevelt Road the fair looked out over Grant Park. Buckingham Fountain, dedicated in 1927, stood on its axis at Congress Street: Edward Bennett\'s pink marble bowls in a pool twice the size of the Latona basin at Versailles. The fountain\'s place is its present survey position; the pool\'s width, the groves either side and the tree rows are read from the 1938 aerial photograph. Tree sizes and the bronze groups are simplified.',

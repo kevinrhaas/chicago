@@ -5424,6 +5424,8 @@ step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd an
   node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
   node tools/test_south_fabric_1933.mjs
+step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
+  node tools/test_reach_1933.mjs
 step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
   python3 tools/test_south_landmarks_1933.py
 step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
