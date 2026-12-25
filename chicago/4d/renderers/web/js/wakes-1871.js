@@ -61,7 +61,7 @@ export function wakeStrength(u, L) {
 
 function wakeMaterial(light) {
   const mat = new THREE.MeshLambertMaterial({ color: 0xd9ded8, transparent: true, depthWrite: false,
-    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   mat.name = 'wakes-1871';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uWakeDay = light;
