@@ -260,7 +260,7 @@ def edge_runs(line, ground, allowed):
                 run = (run[0], q, run[2]) if run else (p, q, heading)
     if run:
         runs.append(run)
-    return [r for r in runs if dist(r[0], r[1]) >= 2.4]
+    return [r for r in runs if dist(r[0], r[1]) >= 4]
 
 
 def lawns(ground, survey):

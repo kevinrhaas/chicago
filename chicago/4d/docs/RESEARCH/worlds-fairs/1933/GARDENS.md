@@ -13,3 +13,25 @@ The [Official Guide, p. 53](https://archive.org/details/officialguideboo00centu/
 The model had glass bays there. `drawElectrical` (exhibition-facades-1933.js) now covers the fourth and ninth facets above the canopy with a green plaque 11.2 m wide and about 11.5 m high, bordered, with LIGHT or ENERGY in raised pale letters and three ruled lines for the inscription. The sculptured figures are not drawn: a figure is drawn from a picture on the people rigs or not at all, and the guide's halftones are too small to work from. In their place the north plaque carries rays, rings and stars and the south one three orbits, which are ours (L-1933-electrical-plaques-4592). The stairs and terrace at the plaques' feet, plain in both p. 54 photographs, are not built, and the rows of folding chairs in 416764 are still benches.
 
 The planting register accepted all 40 additional sites. The nearest new footprint cleared the mapped lane edges by 1.29 m. Full and Light tests checked the canopy height, spray geometry, climber counts, camera culling and the absence of additional collision barriers. A separate texture check compared all 262,144 default grass bytes before and after the 1933 lawn change.
+
+## The ground between the halls (T-4608)
+
+The round 9 audit found most halls meeting a flat lawn or a strip of paving in a straight line. What the pictures show at the foot of a wall:
+
+| Place | Source | What it shows |
+| --- | --- | --- |
+| The grounds as a whole | [Official Guide, p. 78](https://archive.org/details/officialguideboo00centu/page/n87/mode/1up) | "twenty acres of smooth, hedge-bordered lawn studded with green and flowering shrubs", with transplanted maples, elms, lindens, horse chestnuts and Lombardy poplars |
+| Home Planning Hall | [Guide, p. 67](https://archive.org/details/officialguideboo00centu/page/67/mode/1up) | low planting along the outer walls either side of the stair, tall narrow evergreens at the entrance |
+| Travel and Transport | [Guide, p. 45](https://archive.org/details/officialguideboo00centu/page/45/mode/1up) | a long, dense, low planting beside an open walk, with slender saplings well apart |
+| General Motors | [Guide, p. 51](https://archive.org/details/officialguideboo00centu/page/51/mode/1up) | long, low, trimmed planting before the showrooms, upright shrubs at the smaller door |
+| Dairy, Sears | [Guide, p. 76](https://archive.org/details/officialguideboo00centu/page/n85/mode/1up) and [p. 101](https://archive.org/details/officialguideboo00centu/page/n110/mode/1up) | low planted borders; a bank of low shrubs with two upright trees |
+| Hall of Religion | [Newberry 417071](https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417071) | planting at the foot of the terrace wall and a narrow upright tree at its end |
+| Gardens behind Horticulture | [Guide, p. 216](https://archive.org/details/officialguideboo00centu/page/n229/mode/1up) and pp. 80–81 | the itinerary lists the Century of Progress Rose Garden; the text describes the rose collection and garden seats |
+
+The model now plants what those pictures have in common. A border of mixed shrubs 1.3 m deep, taller at the wall, stands on the paved strip at the foot of 31 fronts, about 4.7 km in all; General Motors gets a clipped one. Narrow evergreens stand at the ends of the longer lengths, at least 15 m apart. Low hedges edge the walks round the lawns in ten districts, broken every 14 m or so for the way onto the grass, and small groups of shrubs, some with a young maple or elm, stand on the grass. The Rose Garden is eight beds and four benches on the lawn east of Horticulture's south wing.
+
+Only the fronts in the table have a picture. The others follow the guide's general description. No planting plan is on file, so sites, spacing, heights, species and flower colours are estimates (L-1933-hall-borders-4608, L-1933-rose-garden-4608). The Hall of Science court, the museum campus, Grant Park and the Midway are not touched: their pictures show other ground. The court side of a hall that opens straight onto paving stays bare, because no picture shows beds there.
+
+The register is `data/traces/fairgrounds/1933/grounds-details.json`; `tools/fair_grounds_1933.py` finds the room for it at each compile and keeps clear of doors (the middle bay of each long face), walks that reach a wall, Go to stands and their first 45 m of view, and everything placed earlier. `node tools/clear_fair_borders_1933.mjs` slices the drawn fronts and lists any porch, step or bay a border would run through; `--write` adds them to the register. Run it again after a front is redrawn. `node tools/test_fair_grounds_1933.mjs` checks both detail modes.
+
+A border is drawn by `hedges-1933.js` as one uneven mass per 2.4 m: 192 triangles within 42 m on a phone (62 m on Full), 36 beyond, and leaf sprays over it within 22 m (34 m).
