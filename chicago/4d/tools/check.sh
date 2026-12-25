@@ -7908,6 +7908,16 @@ step "no 1871 or 1904 ground is laid twice over itself, and none is lost in the 
   node tools/test_ground_overlaps.mjs
 selftest "the doubled-ground check fires on an uncut overlap and a lost piece (T-4155)" \
   node tools/test_ground_overlaps.mjs --self-test
+
+# The owner, 2026-12-25, over the depot's cinder lane beside the Adams House in 1871: "where the
+# path meets the walkway is a crisp line and the area around the walkway is very crisp, i would
+# expect that to be blurry not quite so sharp". Every lane, path and yard was a polygon cut out
+# of its neighbour and ended on a ruled line. ground-edges-1871.js frays each one over the ground
+# beside it and banks that ground's earth on the plank walks; this lays them from the real data.
+step "no 1871 lane, path or yard ends on a ruled line, and earth lies at the plank walks" \
+  node tools/test_ground_edges_1871.mjs
+selftest "the worn-edge check fires on a bare edge and a walk with no earth" \
+  node tools/test_ground_edges_1871.mjs --self-test
 # T-4154. The owner, 2026-12-11, 1871 at the end of LaSalle Street on the north bank: "when
 # walking under past this dock area i could see through it but over it it looks solid". The
 # quays', bridges' and tenders' plank floors are one upward face each; city-context.js draws

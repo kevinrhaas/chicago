@@ -53652,3 +53652,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph of the Lake Front grounds in play in 1871, of the Lake Park shore from the water, or of a North Side street end on the beach would settle the wear, the stone and the walks' ends.
 **Ticket:** T-4630.
 **Recorded:** 2026-12-25.
+
+### L-1871-ground-edges — The worn edges of the 1871 lanes, paths and yards, and the earth at the plank walks
+
+**Decision:** The owner, 2026-12-25, over the cinder lane into the Great Central Depot beside the Adams House: "where the path meets the walkway is a crisp line and the area around the walkway is very crisp, i would expect that to be blurry not quite so sharp". Each lane, path, drive and yard of the 1871 ground was drawn as a flat shape that ended on a ruled line. Each now thins out over the ground beside it in broken tongues of its own cinders, gravel or earth (`renderers/web/js/ground-edges-1871.js`). Where a plank walk runs beside bare ground, that ground's earth is banked low against the boards and a little of it lies trodden on their edge. The mud and wet patches in the yards fade out at their rims instead of ending on an outline. Laid flags, concrete, planked docks and pens keep their own edges.
+**Evidence:** The lanes, paths and yards themselves are the ones already recorded in `data/landmarks/1871.json`, each with its own source or liberty; none is moved, widened or added here. No source found describes how any one of their edges was worn.
+**What is reconstructed:** Every fray: how far each kind of ground spreads past its edge (0.5 m for a walk, 0.55 to 0.7 m for a path or a drive, 1 to 1.6 m for an alley, a lane or cinders), the pattern it breaks up in, the bank of earth at a plank walk's foot (1.15 m out, 10 cm high at the boards), the half metre of trodden earth on the planks, and the soft rims of the mud patches.
+**How to resolve:** A sharp photograph taken before the fire of a depot yard, a park path or a plank walk's lot side would show how far the ground had spread, and whether the boards were swept.
+**Review:** `node tools/test_ground_edges_1871.mjs`; stand at e 1125, n -125 (Michigan Avenue at the depot lane, looking north) and rise to about 12 m.
+**Recorded:** 2026-12-25.
