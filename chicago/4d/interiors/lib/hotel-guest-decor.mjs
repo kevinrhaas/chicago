@@ -5,6 +5,7 @@
 // manner of a first-class house of the 1860s (L-1871-hotel-guest-floors-4089).
 import { painter } from './works-decor.mjs';
 import { HOTEL_PATTERN } from './hotel-patterns.mjs';
+import { leafSpan } from './hotel-guest-floor.mjs';
 
 const WALNUT = [112, 78, 56], PANEL = [92, 62, 44], GILT = [214, 170, 88], PLATE = [30, 27, 25];
 
@@ -56,10 +57,11 @@ function placer(P, w) {
 /** The open leaf, folded back against the chamber's wall on the side with room for it. */
 function leaf(P, plan, room, portal, y) {
   const w = wallOf(portal.edge, room), L = placer(P, w);
-  const W = w.b - w.a, H = (portal.head_m ?? 2.4) - 0.02, gap = 0.1, o0 = 0.05, o1 = 0.095;
-  const low = w.a - w.lo, high = w.hi - w.b;
-  if (Math.max(low, high) < W + gap + 0.15) return;
-  const [u0, u1] = low >= high ? [w.a - gap - W, w.a - gap] : [w.b + gap, w.b + gap + W];
+  const H = (portal.head_m ?? 2.4) - 0.02, o0 = 0.05, o1 = 0.095;
+  // where it folds is one rule with the furniture, which keeps clear of it (hotel-guest-floor.mjs)
+  const span = leafSpan(portal.edge, room.polygon);
+  if (!span) return;
+  const [u0, u1] = span, low = u1 <= w.a;
   L.block('grained_wood', WALNUT, u0, u1, y, y + H, o0, o1);
   // four sunk panels between stiles and rails, the upper pair the taller
   const st = 0.13, mid = (u0 + u1) / 2, lock = y + 0.95;
@@ -69,7 +71,7 @@ function leaf(P, plan, room, portal, y) {
     }
   }
   // the knob, on the free edge
-  const free = low >= high ? u0 + 0.07 : u1 - 0.07;
+  const free = low ? u0 + 0.07 : u1 - 0.07;
   L.block('lime_plaster', GILT, free - 0.025, free + 0.025, lock - 0.025, lock + 0.025, o1, o1 + 0.06);
 }
 
