@@ -17242,6 +17242,789 @@
     "media": "media/baa3a69d9959717a271239c97a0494881c863dfc56bd126cd963b402d34497f6.glb",
     "bytes": 400068
    }
+  },
+  "bath_gbath_drawn": {
+   "family": "fixture",
+   "size": [
+    1.7,
+    0.6,
+    0.75
+   ],
+   "params": {
+    "style": "bath"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "well": {
+     "wants": "porcelain",
+     "colour": [
+      0.97,
+      0.97,
+      0.95
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/bath_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bath",
+    "credit": "AI-drawn reference picture of an 1870s cased bath (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.549,
+     0.68,
+     0.536
+    ],
+    "media": "media/309e3ebfcaeddd0b30f4300253b51f130ec0886c6091faf3668bcd7a82dbe19e.glb",
+    "bytes": 337932
+   }
+  },
+  "bed_high_headboard_gbedstead_drawn": {
+   "family": "bed",
+   "size": [
+    1.4,
+    1.9,
+    1.95
+   ],
+   "params": {
+    "style": "headboard",
+    "rail_h": 0.4
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/bedstead_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bedstead",
+    "credit": "AI-drawn reference picture of an 1870s bedstead (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.324,
+     1.895,
+     1.9
+    ],
+    "turn": 270,
+    "with": "bed_high_headboard_gbedstead_drawn_mattress",
+    "media": "media/6141a8da54c084e064436a98a67b6db94c55bbc4dcaee7e6c243d41dac7797d8.glb",
+    "bytes": 346068
+   }
+  },
+  "cabinet_gcabinet_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.6,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 2,
+    "cornice": 0.06
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "eastlake_1872",
+   "glb": {
+    "file": "1871/cabinet_drawn.glb",
+    "source": "reconstructed:ai-drawn reference cabinet",
+    "credit": "AI-drawn reference picture of an 1870s cabinet (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.16,
+     1.8,
+     0.674
+    ],
+    "media": "media/b4ccc60e6c1287aa51a14cf843b4d58f3ebd1d2a61d450e4e86bac5c5b63d5c5.glb",
+    "bytes": 481696
+   }
+  },
+  "chest_of_drawers_1900_gchest_of_drawers_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 4,
+    "cols": 1,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/chest_of_drawers_drawn.glb",
+    "source": "reconstructed:ai-drawn reference chest_of_drawers",
+    "credit": "AI-drawn reference picture of an 1870s chest of drawers (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.055,
+     1.1,
+     0.718
+    ],
+    "media": "media/d60c2868c8f8882723af68607b4ecd977063eb34ee6d8d07bf108a0b10b1e4fa.glb",
+    "bytes": 286132
+   }
+  },
+  "coal_range_gcoal_range_drawn": {
+   "family": "stove",
+   "size": [
+    1.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "range",
+    "pipe": 0.9
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/coal_range_drawn.glb",
+    "source": "reconstructed:ai-drawn reference coal_range",
+    "credit": "AI-drawn reference picture of an 1870s coal range (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.015,
+     1.3,
+     0.667
+    ],
+    "turn": 270,
+    "media": "media/421f036d21edc077d431c9848e0e11293e6ea3500eaceb978fde0942e9500c39.glb",
+    "bytes": 495592
+   }
+  },
+  "deal_table_gdeal_table_drawn": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/deal_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference deal_table",
+    "credit": "AI-drawn reference picture of an 1870s deal table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.512,
+     0.76,
+     0.743
+    ],
+    "media": "media/e6ecdc1276e037116c9f594d7efb8f0da6f629c172d79a5856e4604643afcf6d.glb",
+    "bytes": 320532
+   }
+  },
+  "kitchen_sink_gkitchen_sink_drawn": {
+   "family": "fixture",
+   "size": [
+    1.0,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "sink"
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron"
+    },
+    "body": {
+     "material": "cast_iron"
+    },
+    "well": {
+     "material": "cast_iron",
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/kitchen_sink_drawn.glb",
+    "source": "reconstructed:ai-drawn reference kitchen_sink",
+    "credit": "AI-drawn reference picture of an 1870s kitchen sink (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.979,
+     0.9,
+     0.516
+    ],
+    "media": "media/9669cdbbac29f715219cb9e8268bc2cca764e0b67da66359e5e117a7c3a69c1a.glb",
+    "bytes": 347588
+   }
+  },
+  "leather_chair_gleather_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/leather_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference leather_chair",
+    "credit": "AI-drawn reference picture of an 1870s leather armchair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.811,
+     1.0,
+     0.856
+    ],
+    "media": "media/7b0f01c7c364e2803627ca37872130fe63e248daaa6db964ddcea084c54de45e.glb",
+    "bytes": 646896
+   }
+  },
+  "nurse_chair_gnurse_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "seat_h": 0.38,
+    "upholstered": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery",
+     "colour": [
+      0.55,
+      0.45,
+      0.35
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/nurse_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference nurse_chair",
+    "credit": "AI-drawn reference picture of an 1870s nursing chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.438,
+     0.9,
+     0.564
+    ],
+    "media": "media/6a8ac6e74619f99c993e3109942aecec46313deb4bfa5d8964ff9cfaa50916cd.glb",
+    "bytes": 442668
+   }
+  },
+  "pitcher_basin_gpitcher_basin_drawn": {
+   "family": "vessel",
+   "size": [
+    0.4,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pitcher",
+    "n": 1,
+    "lip": true
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware"
+    },
+    "band": {
+     "wants": "earthenware"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/pitcher_basin_drawn.glb",
+    "source": "reconstructed:ai-drawn reference pitcher_basin",
+    "credit": "AI-drawn reference picture of an 1870s pitcher and basin (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.322,
+     0.32,
+     0.323
+    ],
+    "media": "media/bd199230ef5235c7a5e5ad425e4263e14b10ab7624208f2fb8e7fff88084a4cf.glb",
+    "bytes": 274332
+   }
+  },
+  "settle_gsettle_drawn": {
+   "family": "seat",
+   "size": [
+    1.5,
+    1.2,
+    0.5
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856",
+   "glb": {
+    "file": "1871/settle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference settle",
+    "credit": "AI-drawn reference picture of an 1870s settle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.686,
+     1.1,
+     0.644
+    ],
+    "media": "media/f5185716d059455e7ae43b0a7cc1a9de9e89709f43b38ef5835504d3250854aa.glb",
+    "bytes": 288396
+   }
+  },
+  "shelf_clock_gshelf_clock_drawn": {
+   "family": "clock",
+   "size": [
+    0.3,
+    0.45,
+    0.12
+   ],
+   "params": {
+    "shelf": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock",
+   "glb": {
+    "file": "1871/shelf_clock_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shelf_clock",
+    "credit": "AI-drawn reference picture of an 1870s shelf clock (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.26,
+     0.5,
+     0.118
+    ],
+    "media": "media/065f773f8d64bc1297365eea9e066967af712212338db154acdfb0d47043d959.glb",
+    "bytes": 330528
+   }
+  },
+  "strongbox_gstrongbox_drawn": {
+   "family": "chest",
+   "size": [
+    0.6,
+    0.4,
+    0.45
+   ],
+   "params": {
+    "straps": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/strongbox_drawn.glb",
+    "source": "reconstructed:ai-drawn reference strongbox",
+    "credit": "AI-drawn reference picture of an 1870s strongbox (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.718,
+     0.45,
+     0.513
+    ],
+    "media": "media/3464811d9d66e8ad1f80471b24bc64f9bdc6c7f8cf444a6b1e2086488031cfb4.glb",
+    "bytes": 390780
+   }
+  },
+  "wardrobe_gwardrobe_drawn": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "cornice": 0.08
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/wardrobe_drawn.glb",
+    "source": "reconstructed:ai-drawn reference wardrobe",
+    "credit": "AI-drawn reference picture of an 1870s wardrobe (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.361,
+     2.1,
+     0.812
+    ],
+    "media": "media/8c131e4b39ccb0528ecb6fe94cd80ae51b5d69f00a786a8cff1cfb05e517b223.glb",
+    "bytes": 304440
+   }
+  },
+  "whatnot_gwhatnot_drawn": {
+   "family": "stand",
+   "size": [
+    0.6,
+    1.5,
+    0.4
+   ],
+   "params": {
+    "style": "whatnot",
+    "shelves": 4
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/whatnot_drawn.glb",
+    "source": "reconstructed:ai-drawn reference whatnot",
+    "credit": "AI-drawn reference picture of an 1870s whatnot (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.708,
+     1.05,
+     0.541
+    ],
+    "turn": 90,
+    "media": "media/93977fa6c0f9a74bab8203df13114e80bb29b54bead21e7bc15cb9c05844dfa4.glb",
+    "bytes": 337220
+   }
+  },
+  "console_table_gconsole_table_met2249": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.4
+   ],
+   "params": {
+    "legs": "turned",
+    "shelf": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/console_table_met2249.glb",
+    "source": "met:2249",
+    "credit": "Console Table, John Henry Belter (American, born Germany), 1850–60 (Metropolitan Museum of Art 1999.303, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.253,
+     0.737,
+     0.563
+    ],
+    "media": "media/bc06b30b1656033f231328d70858ef0c3acf5d12af70bfb09e90f24a78fd2c43.glb",
+    "bytes": 1137544
+   }
+  },
+  "crib_gcrib_met20534": {
+   "family": "bed",
+   "size": [
+    0.7,
+    1.0,
+    1.3
+   ],
+   "params": {
+    "style": "crib",
+    "rail_h": 0.45,
+    "mattress": 0.1
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron",
+     "tint": [
+      1.15,
+      1.15,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/crib_met20534.glb",
+    "source": "met:20534",
+    "credit": "Crib, D. Phyfe & Son (American), 1840–47 (Metropolitan Museum of Art 2010.219, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.517,
+     1.118,
+     1.182
+    ],
+    "turn": 90,
+    "with": "crib_gcrib_met20534_mattress",
+    "media": "media/27810fc4b570dada38a045d9388cd378269efb4b7d7822ce4f931c3ced00bd92.glb",
+    "bytes": 1491996
+   }
+  },
+  "cot_gcot_met442": {
+   "family": "bed",
+   "size": [
+    0.8,
+    0.45,
+    1.9
+   ],
+   "params": {
+    "style": "cot",
+    "rail_h": 0.35,
+    "mattress": 0.08,
+    "pillow": false
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "canvas"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/cot_met442.glb",
+    "source": "met:442",
+    "credit": "Bedstead, United Society of Believers in Christ's Second Appearing (Shakers), 1830–60 (Metropolitan Museum of Art 1981.226, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.751,
+     0.787,
+     1.793
+    ],
+    "with": "cot_gcot_met442_mattress",
+    "media": "media/c24795379a71b44bfaa90d91d304913c98ce3f0c50b1b39fc46de2715259251c.glb",
+    "bytes": 575532
+   }
+  },
+  "bed_high_headboard_gbedstead_drawn_mattress": {
+   "family": "bed",
+   "size": [
+    1.124,
+    1.895,
+    1.74
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.44,
+    "mattress": 0.2
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "cot_gcot_met442_mattress": {
+   "family": "bed",
+   "size": [
+    0.621,
+    0.787,
+    1.633
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.46,
+    "mattress": 0.08,
+    "pillow": false
+   },
+   "materials": {
+    "cloth": {
+     "wants": "canvas"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "crib_gcrib_met20534_mattress": {
+   "family": "bed",
+   "size": [
+    0.397,
+    1.118,
+    1.002
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.55,
+    "mattress": 0.06
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
   }
  },
  "authored_kinds": {
@@ -17375,6 +18158,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "bath"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "bath_gbath_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "bath"
@@ -17482,6 +18279,26 @@
    {
     "years": [
      1846,
+     1870
+    ],
+    "model": "bed_high_headboard",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "bed_high_headboard_gbedstead_drawn",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
+   },
+   {
+    "years": [
+     1872,
      1885
     ],
     "model": "bed_high_headboard",
@@ -17858,6 +18675,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "cabinet"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "cabinet_gcabinet_drawn"
+   },
+   {
+    "years": [
+     1872,
      1874
     ],
     "model": "cabinet"
@@ -18208,6 +19039,20 @@
    {
     "years": [
      1851,
+     1870
+    ],
+    "model": "chest_of_drawers_1900"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "chest_of_drawers_1900_gchest_of_drawers_drawn"
+   },
+   {
+    "years": [
+     1872,
      1878
     ],
     "model": "chest_of_drawers_1900"
@@ -18256,6 +19101,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "coal_range"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "coal_range_gcoal_range_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "coal_range"
@@ -18319,6 +19178,20 @@
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "console_table"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "console_table_gconsole_table_met2249"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "console_table"
@@ -18388,6 +19261,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "cot"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "cot_gcot_met442"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "cot"
@@ -18458,6 +19345,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "crib"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "crib_gcrib_met20534"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "crib"
@@ -18518,6 +19419,20 @@
    {
     "years": [
      1813,
+     1870
+    ],
+    "model": "deal_table"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "deal_table_gdeal_table_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "deal_table"
@@ -19787,6 +20702,20 @@
    {
     "years": [
      1860,
+     1870
+    ],
+    "model": "kitchen_sink"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "kitchen_sink_gkitchen_sink_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "kitchen_sink"
@@ -19849,6 +20778,26 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "leather_chair",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "leather_chair_gleather_chair_drawn",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
+   },
+   {
+    "years": [
+     1872,
      1879
     ],
     "model": "leather_chair",
@@ -20159,6 +21108,20 @@
    {
     "years": [
      1860,
+     1870
+    ],
+    "model": "nurse_chair"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "nurse_chair_gnurse_chair_drawn"
+   },
+   {
+    "years": [
+     1872,
      1897
     ],
     "model": "nurse_chair"
@@ -20495,6 +21458,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "pitcher_basin"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "pitcher_basin_gpitcher_basin_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "pitcher_basin"
@@ -21154,6 +22131,20 @@
    {
     "years": [
      1836,
+     1870
+    ],
+    "model": "settle"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "settle_gsettle_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "settle"
@@ -21230,6 +22221,20 @@
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "shelf_clock"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "shelf_clock_gshelf_clock_drawn"
+   },
+   {
+    "years": [
+     1872,
      1874
     ],
     "model": "shelf_clock"
@@ -21694,6 +22699,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "strongbox"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "strongbox_gstrongbox_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "strongbox"
@@ -22113,6 +23132,20 @@
    {
     "years": [
      1850,
+     1870
+    ],
+    "model": "wardrobe"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "wardrobe_gwardrobe_drawn"
+   },
+   {
+    "years": [
+     1872,
      1892
     ],
     "model": "wardrobe"
@@ -22335,6 +23368,20 @@
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "whatnot"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "whatnot_gwhatnot_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "whatnot"
