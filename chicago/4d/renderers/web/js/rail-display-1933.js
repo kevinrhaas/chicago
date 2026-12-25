@@ -9,7 +9,7 @@ const railTop=.245, deck=.135;
 // T-4603. The traced paints are dark enough to read as black slabs in shade.
 // The same hues, as gloss paint reads by day. Newberry 2779 shows the lining,
 // the 6100 and the LMS on the British engine; no picture gives a colour.
-const livery={burlington:'#667f64',scot:'#842d33',capitol:'#4f7099',mexican:'#75845c',freight:'#3d4445'};
+const livery={burlington:'#667f64',scot:'#7a2a30',capitol:'#42628c',mexican:'#75845c',freight:'#3d4445'};
 const gilt='#e3c27c', truck='#5c6567', journal='#7b8486';
 const mahogany='#a87850', ceiling='#f6eed8', plush=['#86a07b','#b0615a'], shade='#d9c79b';
 const digits={
@@ -653,6 +653,22 @@ function coaches(axis,start,part,count,api,type,word,datum) {
       const t=a+(b-a)*(j+.5)/(light?4:7);
       if (light) box(t-.13,t+.13,-.08,.08,top-.02,top+.13,part.roof);
       else cylinder(0,t-.13,t+.13,0,top+.05,.085,part.roof,8);
+    }
+
+    // The end a visitor meets first: a vestibule door in its frame, two end
+    // lights, hand rails and a pair of marker lamps.
+    for (const [t,out,open] of [[a,-1,!start && !i],[b,1,i===count-1]]) {
+      if (!open) continue;
+      const slab=(d,...rest)=>box(Math.min(t,t+out*d),Math.max(t,t+out*d),...rest);
+      slab(.09,-.52,.52,1.2,3.34,truck);
+      slab(.11,-.38,.38,1.26,3.2,body);
+      slab(.125,-.27,.27,2.2,3.02,'#23292b');
+      for (const s of [-1,1]) {
+        slab(.02,s*.95-.23,s*.95+.23,2.2,3.0,'#23292b');
+        slab(.05,s*.62-.02,s*.62+.02,1.5,2.9,steel);
+        slab(.16,s*1.12-.07,s*1.12+.07,3.12,3.3,brass);
+      }
+      slab(.03,-w+.06,w-.06,1.3,1.34,gilt);
     }
 
     // A low center sill, hangers, equipment chests and a brake reservoir.
