@@ -360,6 +360,8 @@ function heelLift(heels, f, mix, side, back, rise) {
  * a jump of the source's clock (`minute`) of more than ROUTE_CUT_MIN, is everyone simply placed.
  */
 export const ROUTE_CUT_MIN = 5;
+/** T-3553: a clock running fast (time-nav.js's 900 to the second is 15 min) is no jump: this many minutes a second (min/s). */
+export const ROUTE_RUN_MIN_S = 16;
 /** T-4109: a body's half-width kept off a team; how fast (m/s) and how far (m) one steps out of a
  *  moving team's way, and how fast the step is let go again once it has passed. */
 const ASIDE_BODY_M = 0.3, ASIDE_M_S = 1.8, ASIDE_MAX_M = 3.5, ASIDE_RELAX_M_S = 0.4;
@@ -1102,7 +1104,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (w.standing) { p.snap = true; walkers.give(w); return; }
     if (!w.gone && w.actor && !w.actor.disposed && p.route) {
       const len = p.cum[p.cum.length - 1];
-      p.s = walkers.arrived(w) ? Math.max(0, len - (p.returnPath ? 0.05 : p.housed ? WALKER_DOOR_M : WALKER_END_M)) : Math.min(len, walkers.progress(w));
+      p.s = walkers.arrived(w) ? Math.max(0, len - (p.returnPath || p.open?.[1] ? 0.05 : p.housed ? WALKER_DOOR_M : WALKER_END_M)) : Math.min(len, walkers.progress(w));
       // During sorting the actor still holds the previous tick's position.
       // Let placeRoute spend this tick exactly once, even at the rig cap.
       p.sAt = walkedUntil; p.leg = 0;
@@ -1138,7 +1140,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // the near edge, never handed over: nobody's whole figure) and `load` (LOADS).
   const sources = new Set();
   let solid = null;                 // T-4141: (e, n) => whether a train going by is there (setSolid)
-  let readAt = 0, readFrom = null, clock = 0, handedBack = 0, readWhen = null, routeMinute = null;
+  let readAt = 0, readFrom = null, clock = 0, handedBack = 0, readWhen = null, routeMinute = null, routeAt = 0;
 
   // T-3643: COMPILED OFF THE FRAME. The crowd's three programs (the middle body, the card,
   // the bake) were each compiled by the first draw that used them, a blocking compile in the
@@ -1596,8 +1598,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       extra = all.filter((o) => o.path);
       // T-3553: the source's clock jumped (a fire time set, not one running): a cut for its walkers.
       const m = extra.find((o) => Number.isFinite(o.minute))?.minute ?? null;
-      const routeCut = cut || m === null || routeMinute === null || Math.abs(m - routeMinute) > ROUTE_CUT_MIN;
-      if (m !== null) routeMinute = m;
+      const routeCut = cut || m === null || routeMinute === null || Math.abs(m - routeMinute) > Math.max(ROUTE_CUT_MIN, ROUTE_RUN_MIN_S * Math.min(clock - routeAt, READ_S * 2));
+      if (m !== null) { routeMinute = m; routeAt = clock; }
       for (const o of extra) {
         // A party walking together keeps its source's shared phase (the 1933 fair's outings).
         const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: o.path[0][0], n: o.path[0][1],
@@ -1622,9 +1624,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
         // T-3553: listed again while walking their last lap out: on with their laps.
-        if (p.ending && p.gone && p.returnPath) p.unseen = true;
+        if (p.ending && p.gone && (p.returnPath || p.open?.[1])) { p.unseen = true; if (!p.returnPath) p.s = 0; }
         p.ending = false; p.gone = false;
-        const way = { path: o.path, returnPath: o.returnPath ?? null, housed: !!o.housed };
+        const way = { path: o.path, returnPath: o.returnPath ?? null, housed: !!o.housed, open: o.open ?? null, drawnFar: !!o.drawnFar };
         if (!p.route) {
           // An open walk starts along its lane. Doorways start at the door between cuts.
           takeWay(p, way, routeCut);
@@ -1632,12 +1634,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // A new stretch for one drawn: taken at the end of the lap they are on.
           // T-3553: one walking as their figure takes it at the end of the lap, as one drawn here does.
           if (routeCut && p.walker) giveBack(p);
-          if (routeCut || !(p.v > 0 || p.walker)) takeWay(p, way, true);
+          if (routeCut || !(p.v > 0 || p.walker)) takeWay(p, way, routeCut);
           else p.next = way;
         } else {
           // T-4370: a two-point promenade can be on either leg when read again.
           p.returnPath = o.returnPath ? (p.route === o.returnPath ? o.path : o.returnPath) : null;
-          p.housed = way.housed; p.next = null;
+          p.housed = way.housed; p.open = way.open; p.next = null;
         }
       }
     }
@@ -2020,18 +2022,22 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   /**
    * T-3553 (Kevin, 2026-12-25, South Water Street of 1871: "people in my view generate spawn in
    * front of my eyes like fade in from nowhere"): a walker put on a source's `way`
-   * ({ path, returnPath, housed }). One whose way has ends begins it at its start, or, `along` (a
+   * ({ path, returnPath, housed, open }). One whose way has ends begins it at its start, or, `along` (a
    * cut, a source first read), wherever in it they are. One who walks to and fro, or round, on open
    * ground (`returnPath`) has no door to come out of, so is somewhere along it already, and between
-   * cuts is not drawn until that is out of the visitor's sight or at the far edge (`unseen`).
+   * cuts is not drawn until that is out of the visitor's sight or at the far edge (`unseen`). So is
+   * one whose way begins on open ground (`open` [start, end]), who waits at its beginning. One another layer
+   * has been drawing further off (`drawnFar`, the 1893 fair's throng) is taken up where they are.
    */
   function takeWay(p, way, along, at = 0) {
     setRoute(p, way.path);
-    p.returnPath = way.returnPath; p.housed = way.housed; p.next = null;
+    p.returnPath = way.returnPath; p.housed = way.housed; p.open = way.open; p.next = null;
     p.s = along || p.returnPath ? p.phase * p.cum[p.cum.length - 1] : at;
-    p.unseen = !along && !!p.returnPath;
-    if (p.unseen) p.v = p.tv = 0;
+    if (along) p.unseen = false;
+    else if ((p.returnPath && !way.drawnFar) || p.open?.[0]) hide(p);
   }
+  /** T-3553: not drawn until the visitor is not looking at where they are to be (`inSight`). */
+  function hide(p) { p.unseen = true; p.v = p.tv = 0; }
   /** T-3553: whether one coming or going at (p.e, p.n) would be seen to: before the eye, short of the listing's edge. */
   function inSight(p) {
     if (!seeing || Math.hypot(p.e - eye.x, p.n + eye.z) >= routeReach - EDGE_M) return false;
@@ -2052,7 +2058,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   function placeRoute(p, t) {
     let len = p.cum[p.cum.length - 1];
     if (!(len > 1)) { p.walk = 0; p.loopFade = 1; return; }
-    const step = p.sAt == null ? 0 : Math.max(0, t - p.sAt);
+    // (One waiting to come in on open ground waits at the beginning of their way.)
+    const step = p.sAt == null || (p.unseen && !p.returnPath) ? 0 : Math.max(0, t - p.sAt);
     p.sAt = t;
     const was = solid && step > 0 && Number.isFinite(p.e) ? { s: p.s, e: p.e, n: p.n, leg: p.leg } : null;
     // The feet keep stepping through a half turn. Hold the root at the
@@ -2068,9 +2075,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // length. Keep the person, gait phase, height and spacing intact.
         [p.route, p.returnPath] = [p.returnPath, p.route];
         p.s = 0; p.leg = 0; p.pivot = 180;
+      } else if (p.open?.[1] && p.v > 0 && inSight(p)) {
+        // T-3553: no door here to go in at: they stand until the visitor looks away.
+        p.s = len;
       } else if (p.ending) { p.s = len; p.gone = true; }
       else {
         p.s -= len; p.spacing = null;
+        if (p.open?.[0] && !p.next) { p.s = 0; hide(p); }
         if (p.next) { takeWay(p, p.next, false, p.s); p.sAt = t; len = p.cum[p.cum.length - 1]; }
         if (!(len > 1)) { p.walk = 0; p.loopFade = 0; return; }
         p.s %= len;
@@ -2088,13 +2099,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // coordinate, which the ground under the same e, n (the street over it) is not.
     p.yPath = a.length > 2 && b.length > 2 ? a[2] + (b[2] - a[2]) * k : null;
     if (i !== p.leg) { p.leg = i; p.heading = ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360; }
-    p.walk = p.gone ? 0 : 1;
+    p.walk = p.gone || (p.s >= len && p.open?.[1]) ? 0 : 1;
     // T-4141: a step into a train going by is not taken: they wait for it where they stand.
     if (was && !p.gone && was.s < s && intoSolid(p, was.e, was.n, b[0] - a[0], b[1] - a[1])) {
       p.s = was.s; p.e = was.e; p.n = was.n; p.leg = was.leg; p.walk = 0;
     }
     if (p.returnPath) { p.loopFade = 1; return; }
-    const edge = Math.min(p.s, len - p.s);
+    const edge = Math.min(p.open?.[0] ? Infinity : p.s, p.open?.[1] && !p.gone ? Infinity : len - p.s);
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
@@ -2396,7 +2407,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           let waiting = false;
           // T-3553: one with no door at the end of their way who is wanted here no longer, or on a
           // new one, goes when the visitor is not looking, not at the end of a lap.
-          if (p.returnPath && (p.ending || p.next) && !p.gone && (p.unseen || !inSight(p))) {
+          if ((p.returnPath || p.open?.[1]) && (p.ending || p.next) && !p.gone && (p.unseen || !inSight(p))) {
             if (p.walker) giveBack(p, previousClock);
             if (p.ending) { p.gone = true; p.v = 0; } else { takeWay(p, p.next, false); placeRoute(p, clock); }
           }
@@ -2421,7 +2432,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const moved = w.standing && (p.route || p.lead || p.to || p.going || p.gone || p.fading
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
-              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || (!shuttle && left < (p.housed ? WALKER_DOOR_M : WALKER_END_M)) || !showWalkers)) giveBack(p, previousClock);
+              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || (!shuttle && left < (p.housed ? WALKER_DOOR_M : WALKER_END_M) && !(p.open?.[1] && inSight(p))) || !showWalkers)) giveBack(p, previousClock);
             else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw, p); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }

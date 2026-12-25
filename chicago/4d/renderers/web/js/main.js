@@ -5876,7 +5876,7 @@ async function boot() {
           const engine = fireState.engine;
           if (!engine || engine.minute === null || engine.minute === undefined) return [];
           fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
-            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel, doors: streetDoors,
             // T-3863: in the days after, the burnt streets' sightseers and errands (after-fire.js).
             after: () => api.postFire?.crowd ?? null });
           return fireCrowd.outdoors(v, within, limit);

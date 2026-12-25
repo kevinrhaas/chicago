@@ -1263,4 +1263,39 @@ for (const fail of [false, true]) {
   held.dispose(); again.dispose();
 }
 
+// ── T-3553 (Kevin, 2026-12-25, South Water Street of 1871: "people in my view generate spawn in
+// front of my eyes like fade in from nowehere"): on open ground nobody comes or goes in sight ──
+{
+  const ring = [[-4, 20], [-4, 60], [4, 60], [4, 20], [-4, 20]], line = [[-2, 20], [-2, 40]], house = [[6, 30], [6, 45]];
+  const row = (person, path, more = {}) => ({ person, asset_id: `dress_${person}`, d: 20, activity: 'walk', far: true, phase: 0.1,
+    at: { e: path[0][0], n: path[0][1], heading_deg: 0 }, path, minute: 600, pace: 2, ends_m: 1.2, ...more });
+  let rows = [row('town', house, { housed: true })];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  const drawn = (key) => layer.sample(50).find((p) => p.key === key && p.fade > 0) ?? null;
+  look(true); run(1);
+  rows = [rows[0], row('round', ring, { returnPath: ring, circuit: true }), row('stay', line, { open: [true, true] })];
+  run(6);
+  ok(!drawn('round') && !drawn('stay'), 'one listed anew with no door to come out of is not drawn while the visitor looks');
+  look(false); run(1);
+  ok(drawn('round') && drawn('stay'), 'they are there once the visitor looks away');
+  look(true);
+  const round = [];
+  for (let k = 0; k < 40; k++) { run(1.5); round.push(drawn('round')); }
+  ok(round.every(Boolean), 'one going round has no end to go at');
+  const steps = round.map((p, i) => (i ? Math.hypot(p.e - round[i - 1].e, p.n - round[i - 1].n) : 0));
+  ok(Math.max(...steps) <= 3.2, `and never jumps (${Math.max(...steps).toFixed(2)} m in 1.5 s at 2 m/s)`);
+  const stood = drawn('stay');
+  ok(stood && Math.hypot(stood.e + 2, stood.n - 40) < 0.1, 'one whose way ends in the open stands at its end while looked at');
+  rows = [rows[0]];
+  run(6);
+  ok(drawn('round') && drawn('stay'), 'no longer listed, they stay while they are looked at');
+  look(false); run(6);
+  ok(!drawn('round') && !drawn('stay'), 'and are gone once they are not');
+  layer.dispose();
+}
+
 console.log(`test_crowd: PASS (${checks} checks)`);

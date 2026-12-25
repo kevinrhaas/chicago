@@ -29,12 +29,16 @@
  * building line beside it (`withEnds`: out of a front, across the walk to their lane, and in at
  * another), and they dissolve in and out only there, ENDS_M inside the face (`ends_m`). They are never handed over as whole figures
  * (`far`): the crowd layer draws them however near (T-3553: never dissolved for the visitor
- * coming up to them), beside the stops' own staged figures.
+ * coming up to them), beside the stops' own staged figures. Given `doors` (Kevin, 2026-12-25), those
+ * ends are real buildings' doors, of houses still standing at the minute (street-doors-1871.js), not
+ * a building line there may be no building on; in the burnt streets after the fire, where no house
+ * stands, people walk round, up one walk and down the other.
  *
  * Pure: no three.js, no DOM. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and
  * exactly where, is a seeded draw; the kinds of people, what they carried and which way they went
  * are the accounts'. World: local east/north metres; minutes are the fire map's.
  */
+import { layWay, REACH_M, LEAST_M } from './street-doors-1871.js';
 
 /**
  * The night by the minutes until the fire reaches a place (`m`, from `to`, up to the next band):
@@ -57,6 +61,12 @@ export const TIER_SHARE = Object.freeze({ full: 1, balanced: 0.8, light: 0.55 })
 export const PATH_M = Object.freeze([150, 320]);
 /** T-3553: how far inside the building line a stretch begins and ends (m): the walker dissolves in and out over it. */
 export const ENDS_M = 1.2;
+/** T-3553: a door is looked for this far along the street where there is none nearer (m). */
+export const FAR_DOOR_M = 260;
+/** T-3553: a house is come out of, and gone in at, until this long before it burns (min). */
+export const STANDS_MIN = 2;
+/** T-3553: the last to flee a house come out of it this long after it caught (min; BANDS' last band). */
+export const LAST_OUT_MIN = 20;
 /** How far apart the fire map is read along a street (m). */
 export const SAMPLE_M = 12;
 /** Where about each such point the map is read (m, east and north), and averaged. */
@@ -203,7 +213,7 @@ export function toPath(path, e, n) {
  * ({ person, asset_id }), whose dresses and looks the crowd wears (a seeded pick a person, so a
  * street is the town's own people, not one man repeated). `tier()` is the scene detail.
  */
-export function createFireCrowd({ streets = [], catchAt = () => null, minute = () => null, people = [], tier = () => 'full', after = () => null } = {}) {
+export function createFireCrowd({ streets = [], catchAt = () => null, minute = () => null, people = [], tier = () => 'full', after = () => null, doors = null } = {}) {
   const chains = streetChains(streets);
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const samples = new Map();        // chain -> Float64Array of catch minutes every SAMPLE_M (NaN: never)
@@ -236,6 +246,41 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
     return a[i] + (a[j] - a[i]) * k;
   }
 
+  /** A place on the walk (or the roadway's edge) `off` m out on the right of one walking `to` along `c`. */
+  const spotOn = (c, x, to, off) => { const [e, n, de, dn] = alongChain(c, x); return [e + dn * to * off, n - de * to * off]; };
+  /** The minute the building a door is in burns (Infinity: never), a little in from its face. */
+  const burnsAt = (d) => {
+    const t = catchAt(d.inn[0], d.inn[1]);
+    // (Below 0: gone in Saturday's fire, before the night.)
+    return t === null || !Number.isFinite(t) ? Infinity : t < 0 ? -Infinity : t;
+  };
+  /**
+   * T-3553 (Kevin, 2026-12-25: "people in my view generate spawn in front of my eyes"): on the fire
+   * night, `from` s0 out of a door not yet burnt, along, and in at another (street-doors-1871.js),
+   * the nearest there is, up to FAR_DOOR_M off: people come and go by houses that stand. `s1` is
+   * as far as the fire lets a sightseer walk (`stop`), so their door is not beyond it. The last out
+   * of a house may come out of it burning. An end with no such door is `open`: crowd.js has them
+   * come there, or go, only while the visitor is not looking, and stand at it until then.
+   */
+  function nightWay(c, key, s0, s1, off, now, stop) {
+    const dir = s1 >= s0 ? 1 : -1, deal = (d) => hash01(`${key}|${d.id}`);
+    const door = (s, lo, hi, till, not) => {
+      for (const reach of [REACH_M, FAR_DOOR_M]) {
+        const d = doors.pick(c, s, dir, { reach, lo, hi, deal, ok: (x) => x.id !== not && burnsAt(x) > till });
+        if (d) return d;
+      }
+      return null;
+    };
+    const start = door(s0, dir > 0 ? 0 : s1 + LEAST_M, dir > 0 ? s1 - LEAST_M : c.len, stop ? now + STANDS_MIN : now - LAST_OUT_MIN);
+    const a = start?.s ?? s0;
+    const lo = dir > 0 ? a + LEAST_M : stop ? s1 : 0, hi = dir > 0 ? (stop ? s1 : c.len) : a - LEAST_M;
+    const end = door(s1, lo, hi, now + STANDS_MIN, start?.id);
+    const lane = stretch(c, a, end?.s ?? s1, off);
+    return { path: [...(start ? [start.inn, start.face] : []), ...lane, ...(end ? [end.face, end.inn] : [])], lane,
+      housed: !!end, open: start && end ? null : [!start, !end],
+      until: Math.min(start ? burnsAt(start) + LAST_OUT_MIN : Infinity, end ? burnsAt(end) : Infinity) };
+  }
+
   /**
    * The people out now within `within` m of `v`, nearest `limit` first, in the day's shape plus
    * `path`, `pace`, `far` and `load` (crowd.js reads them).
@@ -264,13 +309,18 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
     const sig = `after:${dir}:${Math.round(s1)}:${off.toFixed(2)}`;
     const key = `fire:${c.id}:${i}:${k}`;
     let held = paths.get(key);
-    if (!held || held.sig !== sig) paths.set(key, held = { sig, path: stretch(c, s0, s1, off) });
+    if (!held || held.sig !== sig) {
+      // T-3553: out of the doors of what still stands, and where nothing does, round the burnt street.
+      const lane = (p, q) => stretch(c, p, q, off), deal = (x) => hash01(`${key}|${x.id}`);
+      const way = doors && layWay(doors, c, s0, s1, { lane, spot: (x, to) => spotOn(c, x, to, off), deal, ok: (x) => burnsAt(x) > now });
+      paths.set(key, held = { sig, path: way?.path ?? stretch(c, s0, s1, off), housed: !!way?.housed, circuit: !!way?.circuit, open: doors && !way ? [true, true] : null });
+    }
     const d = toPath(held.path, v.e, v.n);
     if (d > within) return null;
     const [h0, h1] = held.path;
     return { person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
       at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-      path: held.path, pace, load, kind };
+      path: held.path, ...(held.housed ? { ends_m: ENDS_M, housed: true } : {}), ...(held.circuit ? { returnPath: held.path, circuit: true } : {}), ...(held.open ? { open: held.open } : {}), minute: now, pace, load, kind };
   }
   let memo = null;
   function outdoors(v, within = 600, limit = 1500) {
@@ -350,16 +400,19 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
           const sig = `${dir}:${Math.round(s1)}:${off.toFixed(2)}`;
           const key = `fire:${c.id}:${i}:${k}`;
           let held = paths.get(key);
-          if (!held || held.sig !== sig) {
-            const lane = stretch(c, s0, s1, off);
-            paths.set(key, held = { sig, lane, path: withEnds(c, s0, s1, lane) });
+          // (A way whose door has burnt since is laid again; until then they are on their lap.)
+          if (!held || held.sig !== sig || held.until <= now) {
+            const lane = doors ? null : stretch(c, s0, s1, off);
+            const way = doors && nightWay(c, key, s0, s1, off, now, !flee);
+            paths.set(key, held = doors ? { sig, until: Infinity, ...way } : { sig, lane, path: withEnds(c, s0, s1, lane) });
           }
+          if (!held.path) continue;
           const d = toPath(held.lane, v.e, v.n);
           if (d > within) continue;
           const [h0, h1] = held.lane;
           out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
             at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-            path: held.path, lane: held.lane, ends_m: ENDS_M, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
+            path: held.path, lane: held.lane, ends_m: ENDS_M, housed: !!held.housed, open: held.open ?? null, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
         }
       }
     }
