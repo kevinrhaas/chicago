@@ -306,7 +306,13 @@ for(const r of extras){
     for(const w of walls)assert.ok(!near(e,n,w.pts,.35),at([e,n])+' in '+w.id);
     for(const [t,x,y,,yaw,,w,d] of doc.fair_furnishings){
       if(Math.abs(x-e)>12||Math.abs(y-n)>12)continue;
-      const reach=w?Math.max(w,d)/2:({bench:1.0,kiosk:2.0,awning:2.0,shrub:.8}[t]??.4);
+      if(w){ // T-4608: a long hedge or border is its own strip, not a circle round it.
+        const a=yaw*Math.PI/180,c=Math.cos(a),q=Math.sin(a);
+        const strip=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c+v*d*q)/2,y+(v*d*c-u*w*q)/2]);
+        assert.ok(!near(e,n,strip,.3),at([e,n])+' on '+t);
+        continue;
+      }
+      const reach=({bench:1.0,kiosk:2.0,awning:2.0,shrub:.8}[t]??.4);
       assert.ok(Math.hypot(x-e,y-n)>reach+.3,at([e,n])+' on '+t);
     }
   }

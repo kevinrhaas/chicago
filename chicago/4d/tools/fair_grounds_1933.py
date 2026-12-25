@@ -108,6 +108,8 @@ class Ground:
             self.views.append(LineString([(e, n), (e + 45 * sin(a), n + 45 * cos(a))]))
         for e, n in survey.get('doors', []):
             taken.append(Point(e, n).buffer(1.9))
+        for e, n, r in survey.get('clear', []):
+            taken.append(Point(e, n).buffer(r))
         self.taken = taken + [Point(p).buffer(3.4) for p in stands]
         self.sight = unary_union([v.buffer(3.2) for v in self.views])
 
