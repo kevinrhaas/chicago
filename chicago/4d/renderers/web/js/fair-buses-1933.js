@@ -3,6 +3,7 @@
 import { busService } from './bus-service-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
+import {nearRange} from './reach-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
@@ -433,6 +434,7 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
     const piece=new THREE.Mesh(laneGeo,material);
     piece.name='context:fair:auto-liner-lanes';
     piece.receiveShadow=true;
+    nearRange(piece,detail==='light'?400:700,{perAltitude:6});   // T-4609: paving 5 m wide, edge-on past this
     const site={id:'greyhound_lane',label:'Greyhound bus routes',
       note:'The Guide marks two routes. Lane widths, the turnarounds and the precise path between buildings are reconstructed.',
       source_ids:['century_of_progress_1933_official_guide','sanborn_1933_century_progress'],confidence:'reconstructed'};

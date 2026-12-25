@@ -448,8 +448,11 @@ function testCars(record,base,light) {
     stops:[stop],cars:()=>[ride],
     /** Each car's driver at the wheel (context.js draws them on the people rigs): beside the
      *  visitor, in the other front seat while the visitor has the wheel. */
-    crews(){
-      return bodies.map((body,i)=>{
+    crews(eye,reach=Infinity){
+      // T-4609: two drivers were drawn from every stand of the fair, two miles off (18 draws).
+      const near=({matrix:{elements:m}})=>!eye||Math.hypot(m[12]-eye.e,m[14]+eye.n)<reach;
+      return bodies.filter(near).map(body=>{
+        const i=bodies.indexOf(body);
         const other=i===0 && driven, x=other ? -SEDAN.driverX : SEDAN.driverX;
         const m=new THREE.Matrix4().makeTranslation(x,SEDAN.cushion,-SEDAN.frontBack).premultiply(body.matrix).multiply(TURN);
         // At the wheel, his hands on it as it is turned; in the other seat, in his lap.
