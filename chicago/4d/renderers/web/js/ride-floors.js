@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * ride-floors.js — where a visitor may walk aboard each of the 1893 and 1933 rides (ride-walk.js).
+ *
+ * Kevin, 2026-12-25: "anything you can ride you should be able to walk around the vehicle like trains
+ * or the ferris wheel or rail cars". Each plan is the open floor of one car as that ride's own module
+ * draws it: rectangles [r0, f0, r1, f1] in metres to the right (r) and ahead (f) of the car's middle,
+ * already half a body in from its benches, its walls and its rails, and overlapping where one leads
+ * into the next. A ride's record names its plan and gives the car's middle that frame:
+ *   floor: { plan, e, n, y, heading, length? }
+ * A ride with a seat and no floor (a rolling chair, an ice sled, a saddle, a sedan) has no plan.
+ */
+const mirror = (list) => list.flatMap(([a, b, c, d]) => [[a, b, c, d], [-c, b, -a, d]]);
+/** Aisle, the knee room before each row of cross benches, and an end platform past a doorway at each end asked for. */
+function carriage({ aisle, cabin, rows = [], reach = 0, door = 0, end = 0, wide = 0, ends = [1, -1] }) {
+  const out = [[-aisle, -cabin, aisle, cabin]];
+  for (const [f0, f1] of rows) out.push([-reach, f0, reach, f1]);
+  for (const s of ends) {
+    if (!(end > cabin)) continue;
+    out.push([-door, Math.min(s * (cabin - 0.3), s * (cabin + 0.45)), door, Math.max(s * (cabin - 0.3), s * (cabin + 0.45))]);
+    out.push([-wide, Math.min(s * (cabin + 0.3), s * end), wide, Math.max(s * (cabin + 0.3), s * end)]);
+  }
+  return out;
+}
+const span = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 1e-6) + 1 }, (_, i) => from + i * step);
+
+const plans = {
+  /** The Ferris Wheel's car: one room, glass to the floor all round it. */
+  ferris: () => [[-1.55, -3.65, 1.55, 3.65]],
+  /** The Alley L's last coach (alley-train-1893.js): the aisle and the open platforms, L metres over all. */
+  alley: (L = 14) => carriage({ aisle: 0.18, cabin: L / 2 - 1.17, door: 0.28, end: L / 2 - 0.3, wide: 0.95 }),
+  /** The Illinois Central's (ic-terminal-run-1893.js): the platform the visitor stands on and the aisle in from its door. */
+  ic: (L = 15) => carriage({ aisle: 0.2, cabin: L / 2 - 1.1, door: 0.28, end: L / 2 - 0.25, wide: 1.05 }),
+  /** The Intramural's open car: a bay between two cross benches, side to side. */
+  intramural: (f = 0) => [[-1.05, f - 0.1, 1.05, f + 0.14]],
+  /** A cable train's grip car: the floor round the grip, and the running board along either side. */
+  grip: () => [[-0.85, -0.85, 0.85, 0.85], [0.85, -2.6, 1.1, 2.6], [-1.1, -2.6, -0.85, 2.6]],
+  /** The captive balloon's round basket. */
+  balloon: () => [[-1.2, -0.5, 1.2, 0.5], [-0.9, -0.9, 0.9, 0.9], [-0.5, -1.2, 0.5, 1.2]],
+  /** An electric launch: between her two long seats, stem to stern. */
+  launch: () => [[-0.26, -2.75, 0.26, 2.75]],
+  /** The 1933 elevated's motor car: the aisle, the two vestibules, the knee room between its cross seats. */
+  crt: () => [...carriage({ aisle: 0.15, cabin: 5.55, rows: span(-5.5, 4.5, 1).map((t) => [t * 0.932 + 0.43, t * 0.932 + 0.53]), reach: 1.05 }),
+    [-0.2, 5.3, 0.2, 5.95], [-0.2, -5.95, 0.2, -5.3], [-1.1, 5.75, 1.1, 6.85], [-1.1, -6.85, 1.1, -5.75]],
+  /** The Illinois Central's 1933 electric car. */
+  electric: () => [[-0.22, -10.4, 0.22, 10.4], [-1.25, 9.05, 1.25, 10.4], [-1.25, -10.4, 1.25, -9.05]],
+  /** The Cermak coach: the aisle and the step inside its front door. */
+  coach: () => [[-0.17, -3.6, 0.17, 3.6], [-0.17, 3.2, 0.85, 3.6], [0.55, 2.8, 0.85, 3.5]],
+  /** The Greyhound's open trailer: the boards before the long seat, either side. */
+  greyhound: () => mirror([[0.7, -6.7, 1.05, 3.7]]),
+  /** A Sky Ride rocket car: the glass sides past the benches, across at the middle. */
+  rocket: () => [...mirror([[0.76, -3.05, 1.27, 3.05]]), [-1.27, -0.5, 1.27, 0.5]],
+  /** A 1933 Surface Lines streetcar: its aisle and its two platforms; and a Motor Coach: its aisle (city-traffic-1933.js). */
+  streetcar: () => [[-0.3, -6.1, 0.3, 6.1], [-0.85, -3.55, 0.3, -3.1], [-0.85, -6.1, 0.85, -5.2], [-0.85, 5.2, 0.85, 6.1]],
+  bus: () => [[-0.22, -3.6, 0.22, 2.2], [-0.22, -1.15, 0.75, -0.85]],
+};
+const made = new Map();
+/** The floors of a plan (built once for each length). */
+export function floorsOf(plan, length) {
+  const key = `${plan}|${length ?? ''}`;
+  if (!made.has(key)) made.set(key, plans[plan]?.(length) ?? null);
+  return made.get(key);
+}
+/** The room (ride-walk.js) of a ride's record, or null where it has no floor. */
+export function roomOf(car) {
+  const f = car?.floor, floors = f ? floorsOf(f.plan, f.length) : null;
+  return floors && Number.isFinite(f.e) ? { e: f.e, n: f.n, y: f.y, heading: f.heading, floors } : null;
+}
+export const PLANS = Object.freeze(Object.keys(plans));

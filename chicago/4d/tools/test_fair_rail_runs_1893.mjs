@@ -28,6 +28,20 @@ const doc = JSON.parse(await readFile(new URL('../data/context/1893.json', impor
 const flat = () => 0;
 const said = [];
 
+/** Kevin, 2026-12-25: the visitor's seat stands by their car's own floor, which goes with it, and they can walk it. */
+const { nearestFloor, toRoom, stepAboard } = await js('ride-walk.js');
+const walkable = {};
+function floorCheck(ft, car, s) {
+  const room = ft.room(car.id);
+  if (!room) return;
+  const at = toRoom(room, s.e, s.n), on = nearestFloor(room, at.r, at.f);
+  assert.ok(on.d < 0.8, `${car.word}: its seat is ${on.d.toFixed(2)} m from its floor ${JSON.stringify(at)}`);
+  assert.ok(Math.abs(room.y - s.y) < 0.35, `${car.word}: the floor is at the feet`);
+  let far = 0;
+  for (const [dr, df] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { let p = on; for (let k = 0; k < 300; k++) p = stepAboard(room, p.r, p.f, dr * 0.05, df * 0.05); far = Math.max(far, Math.hypot(p.r - on.r, p.f - on.f)); }
+  walkable[car.word] = +far.toFixed(1);
+}
+
 /** Board at `stop`, ride on until the ride offers a stop again (or `seconds` pass), get off. */
 function ride(ft, service, stop, seconds = 900) {
   const offer = ft.boardable(stop.e, stop.n, 12, stop.y).find((o) => o.station.stop.id === stop.id);
@@ -42,6 +56,7 @@ function ride(ft, service, stop, seconds = 900) {
     ft.update(1);
     const s = ft.seat(car.id);
     if (!s || s.end) break;
+    if (t % 20 === 0) floorCheck(ft, car, s);
     moved = Math.max(moved, Math.hypot(s.e - first.e, s.n - first.n));
     last = s;
     if (moved > 30 && s.stop) { alighted = s.stop; break; }
@@ -502,3 +517,5 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`Cottage Grove ${cable.service.stops.length} stops, ${stop.name.split(' · ')[1]} to ${r.alighted.name.split(' · ')[1]}, ${went} in at the Midway, ${came} out`);
 }
 console.log('PASS 1893 rail runs —', said.join('; '));
+assert.ok(['Alley L train', 'Illinois Central train', 'cable car', 'Intramural train'].every((w) => walkable[w] > 0.8), JSON.stringify(walkable));
+console.log('floors to walk (farthest one way, m):', JSON.stringify(walkable));

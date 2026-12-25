@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // T-4338. Exercise the same stop discovery, boarding, view and exit as the walk.
+import { toRoom, nearestFloor } from '../renderers/web/js/ride-walk.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
@@ -26,6 +27,7 @@ const {createTransitRide}=await import('../renderers/web/js/transit-ride.js');
 const {createInteractions}=await import('../renderers/web/js/interact.js');
 const {createDestinations}=await import('../renderers/web/js/destinations.js');
 const {WALK}=await import('../renderers/web/js/travel-settings.js');
+const walked={};
 for(const detail of ['full','light']){
   const original=globalThis.fetch;
   let city;
@@ -140,6 +142,34 @@ for(const detail of ['full','light']){
       }
     }
     assert.ok(moved,place.id+' never left');
+    // Kevin, 2026-12-25 ("anything you can ride you should be able to walk around the vehicle"): on
+    // their feet about it while it goes, over its own floor and never off it, and to their seat again
+    if (ride.walkable) {
+      const word=ride.aboard.word;
+      let r0=9,r1=-9,f0=9,f1=-9,far=0,rode=0,last=null;
+      for (let i=0;i<360;i++) {
+        const room=source.room(carId), facing=Math.floor(i/60)%6*60;
+        ride.steer({forward:1,strafe:i%60>40?.7:0,sprint:false},.1,room.heading+facing);
+        tick(.1);
+        const now=source.room(carId), at=toRoom(now,state.e,state.n);
+        far=Math.max(far,nearestFloor(now,at.r,at.f).d);
+        if (i>10) { r0=Math.min(r0,at.r);r1=Math.max(r1,at.r);f0=Math.min(f0,at.f);f1=Math.max(f1,at.f); }
+        if (last) rode+=Math.hypot(now.e-last.e,now.n-last.n);
+        last=now;
+      }
+      assert.ok(ride.walking && ride.aboard?.id===carId,word+' walking');
+      assert.ok(far<.6,word+': '+far.toFixed(2)+' m off its floor');
+      assert.ok(Math.hypot(r1-r0,f1-f0)>.8,word+': walked only '+Math.hypot(r1-r0,f1-f0).toFixed(2)+' m');
+      walked[word]=[+(r1-r0).toFixed(1),+(f1-f0).toFixed(1),Math.round(rode)];
+      assert.ok(ride.thing.actions.on.some(a=>a.id==='sit'));
+      assert.ok(acts.act(ride.thing,'sit').ok);
+      for(let i=0;i<30;i++)tick(.1);
+      const seat2=source.seat(carId);
+      assert.ok(!ride.walking && Math.hypot(state.e-seat2.e,state.n-seat2.n)<.05,word+' seated again');
+      // on to a fresh leg, so that what follows is not cut short by the next stop
+      for(let i=0;i<3600 && ride.stopInfo?.button!=='Get off';i++)tick(.5);
+      for(let i=0;i<3600 && ride.stopInfo?.button==='Get off';i++)tick(.5);
+    }
     assert.equal(ride.cycleView(),'chase');
     tick(.1);
     for (let i=0;i<9;i++) tick(.1);
@@ -194,3 +224,4 @@ for(const detail of ['full','light']){
   }
   city.dispose();
 }
+console.log('walked about aboard (across, along, while it went):',JSON.stringify(walked));

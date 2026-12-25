@@ -215,7 +215,8 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     return { id: ids[i], name: 'Illinois Central', word: 'Illinois Central train', speed: t.v, stop: at,
       nextStop: t.dir > 0 && !t.gone ? tr.stop : null, halfWidth: 1.5, seated: false,
       e: s.e, n: s.n, y: s.y, heading: deg(look.e - s.e, look.n - s.n), travel: way, end: t.gone,
-      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 4.2 };
+      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 4.2,
+      floor: t.driven ? null : { plan: 'ic', length: COACH_L, ...worldOf(last, 0, 1.25, 0), heading: deg(look.e - s.e, look.n - s.n) } };
   }
   let current = [];
   const riding = new Set();

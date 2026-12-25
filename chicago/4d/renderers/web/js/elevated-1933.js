@@ -448,7 +448,8 @@ export function buildElevated1933(ground,confidence,detail){
       stop:slide===1?stop:null,nextStop:leg.next,halfWidth:half,seated:false,
       e:x+c*lateral+sine*gate,n:-z-c*gate+sine*lateral,y:base+platform,
       heading,travel:s<0?heading:(heading+180)%360,
-      side:s,body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor
+      side:s,body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor,
+      floor:{plan:'crt',e:x,n:-z,y:base+platform,heading}
     };
   }
   function update(dt=0){

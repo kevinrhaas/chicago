@@ -339,6 +339,7 @@ export function electricService(main,spec,ground,confidence,detail) {
     const [ex,,ez]=p.at(0,0,-1.24*open*open*(3-2*open));
     place(leaf,{...p,e:ex,n:-ez});
     let [e,y,mz]=p.at(1.066,floor,doorZ+.166);
+    const middle=p.at(0,floor,0);
     const heading=(180-p.theta*180/Math.PI+360)%360,travel=dir>0?heading:(heading+180)%360;
     if(driven){
       // the motorman's place at the leading end's cab: the motor car's front going one way,
@@ -349,6 +350,7 @@ export function electricService(main,spec,ground,confidence,detail) {
     current={id,name:'Illinois Central local',word:'electric train',e,n:-mz,y,
       heading:driven?travel:heading,travel,speed,halfWidth:half,seated:false,
       body:{e:(p.e+rear.e)/2,n:(p.n+rear.n)/2,y:p.y,length:2*length},height:roof-floor,
+      floor:driven?null:{plan:'electric',e:middle[0],n:-middle[2],y:middle[1],heading},
       stop:driven?at??null:open===1?stops[index]:null,nextStop:stops[index+dir]};
   }
   // T-4413 land: the controller. Notched up she runs on the way she is headed, to the end of the

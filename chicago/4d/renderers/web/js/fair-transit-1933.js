@@ -1,5 +1,6 @@
 // July 1933. Stops have fixed public access points. The passenger eye and
 // the vehicle mesh use the same moving frame supplied by each renderer.
+import { roomOf } from './ride-floors.js';
 import { reducedMotion } from './motion.js';
 
 const parked = (car,stop) => car.stop?.id === stop.id && Math.abs(car.speed) < .01;
@@ -80,8 +81,8 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
   // Kevin, 2026-12-25: the floor of the car the passenger rides, to walk about (ride-walk.js)
   function room(id) {
     if (id !== active?.id || active.driven) return null;
-    const floor = active.line.room?.(id, { rise: active.rise }) ?? null;
-    return floor && active.rise && !floor.rose ? { ...floor, y: floor.y + active.rise } : floor;
+    const floor = roomOf(active.line.cars().find((c) => c.id === id));
+    return floor && active.rise ? { ...floor, y: floor.y + active.rise } : floor;
   }
   // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
   function seatAboard(car) {

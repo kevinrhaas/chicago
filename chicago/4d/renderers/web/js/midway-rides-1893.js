@@ -710,6 +710,7 @@ function balloonFlight(record,light,at,deckY) {
     car.body.e=e;car.body.n=n;car.body.y=deckY+lift;
     car.stop=phase==='dwell' && lift<.01 ? stop : null;
     car.driven=driven;car.altitude_m=lift;
+    car.floor=driven?null:{plan:'balloon',e,n,y:car.y,heading:0};
   }
   function tick(dt) {
     t+=dt;

@@ -47,6 +47,7 @@ import { brakes } from './drive-speed.js';
 import { ReachField, nearRange } from './reach-1933.js';
 import { driveLoops1933, driveHeight } from './lake-shore-drive-1933.js';
 import { PARK } from './surroundings-1933.js';
+import { roomOf } from './ride-floors.js';
 
 /** Metres within which a vehicle is drawn whole, by scene detail (beyond: the plain model). */
 export const NEAR_M = Object.freeze({ full: 130, balanced: 100, light: 60 });
@@ -2217,6 +2218,12 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       seated: v.kind !== 'streetcar' || where === 'rider', halfWidth: v.half,
       body: { e: v.e, n: v.n, y: g, length: v.length }, stop: stopOf(v), nextStop: v.kind === 'streetcar' || v.kind === 'bus' ? nextCorner(v) : null };
   }
+  /** Kevin, 2026-12-25: the floor of the streetcar or the bus a visitor rides, to walk about (ride-walk.js). */
+  function rRoom(id) {
+    const v = byId.get(id);
+    if (!v || v.driven || v.parked || (v.kind !== 'streetcar' && v.kind !== 'bus')) return null;
+    return roomOf({ floor: { plan: v.kind, e: v.e, n: v.n, y: heightOf(v, v.e, v.n) + (v.kind === 'bus' ? 0.85 : 0.9), heading: headingOf(v) } });
+  }
   function rPrepare(car) {
     const v = byId.get(car.id);
     if (!v) return null;
@@ -2476,7 +2483,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     v.pe = v.e; v.pn = v.n; v.pu = v.u; v.pv = v.v;
     return { speed: d.speed, held, over: d.over };
   }
-  const ride = { boardable: rBoardable, seat: rSeat, prepare: rPrepare, release: rRelease, controls: rControls, take: rTake, give: rGive, drive: rDrive,
+  const ride = { boardable: rBoardable, seat: rSeat, room: rRoom, prepare: rPrepare, release: rRelease, controls: rControls, take: rTake, give: rGive, drive: rDrive,
     hold(id, on) { const v = byId.get(id); if (v && !v.parked && !v.driven) v.boarding = !!on; } };
 
   const STEP = 0.2;
