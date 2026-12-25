@@ -160,12 +160,18 @@ export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
 export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
 /**
  * T-4319 (H34, round 6): a seated person's pose (crowd-body.js SEAT_POSTURE, a whole figure on a bench)
- * as one more picture a dress, Full only (as the walk's eight): the phones' details and the memory diet
- * keep the atlas bytes they had and draw a seated person as before, a standing body set into the seat to
- * the hip. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs hang below the seat's
- * reference the body is placed at), and its card stood that much lower, so the feet before the seat show.
+ * as one more picture a dress. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs
+ * hang below the seat's reference the body is placed at), and its card stood that much lower, so the feet
+ * before the seat show.
+ * Round 7 (2026-12-24, the ticket's "on Light and Balanced a seated far person is still a standing body
+ * sunk to the hip"): every detail. Round 6 kept Light and Balanced off it as "the phones' details", but a
+ * phone never draws this atlas at its full size: every touch device and every weak computer is on the
+ * memory diet (device-profile.js lowMemory -> main.js lowMem -> `compact`), which keeps the three poses
+ * and the standing body set to the hip at any detail. Light or Balanced off the diet is a standard or
+ * strong desktop turned down in Settings, which has the room (one more pose: Light 0.06 MiB, Balanced
+ * 0.10 MiB of atlas a dress, and the body's one seated frame).
  */
-export const CARD_SEAT = Object.freeze({ full: 1, balanced: 0, light: 0 });
+export const CARD_SEAT = Object.freeze({ full: 1, balanced: 1, light: 1 });
 export const SEAT_CARD_DROP_M = 0.55;
 /** T-4319: seconds a card takes to settle from its stride into standing, and back. */
 export const CARD_STOP_S = 0.3;
@@ -347,7 +353,7 @@ export const SOLID_AHEAD_M = 0.6;
  * everyone carrying it), placed on them from their place and heading: a bundle on the right
  * shoulder, a feather bed rolled across the back, a trunk dragged on its cord behind. Sizes are
  * metres ([width across, height, depth along]); `at` is [right, up, ahead] from their feet, the
- * height a share of theirs. Drawn out to LOAD_FAR_M.
+ * height a share of theirs. Drawn out to LOAD_FAR_M, and on past it while they still show (loadReach).
  */
 export const LOADS = Object.freeze({
   // T-3553: colours are sRGB (as a picture's); a bundle is the calico the same walker carries as
@@ -365,6 +371,21 @@ export const LOADS = Object.freeze({
   armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
+/**
+ * T-4319 (H34, round 7: "loads drawn only to 260 m", while the cards they ride on go out to FAR): a
+ * load is drawn past LOAD_FAR_M for as long as its longest side still covers LOAD_MIN_PX of the
+ * screen, out to the far tier's edge, so a far walker's bundle, bed or boards never drop off them at
+ * a fixed distance while they are plainly there. `pxPerM` is a metre's height in pixels one metre from
+ * the eye (the drawing buffer's height over 2 tan(fov/2)). A load under a pixel and a half is a speck
+ * no eye follows, so dropping it there is no pop.
+ */
+export const LOAD_MIN_PX = 1.5;
+export function loadReach(kind, pxPerM, tier = 'full') {
+  const spec = LOADS[kind];
+  if (!spec) return 0;
+  const longest = Math.max(...spec.size), seen = Number.isFinite(pxPerM) && pxPerM > 0 ? (longest * pxPerM) / LOAD_MIN_PX : 0;
+  return Math.min(FAR[tier] ?? FAR.full, Math.max(LOAD_FAR_M, seen));
+}
 /** Within this (m), at Full and Balanced, a load is drawn by its kind's finer piece (loadGeometry 'fine'). */
 export const LOAD_NEAR_M = 40;
 /** A keg's bellied staves, `w` across the belly, `h` high, foot at the origin. The near one has its
@@ -1084,9 +1105,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   let atlas = null, maskAtlas = null, cardMesh = null, cardAttrs = null, atlasCell = null, atlasRows = 0;
   let layout = null, cardCols = 0, nSeated = 0;
   const layoutFor = (t) => cardLayout(t, { run, compact, maxTexture: renderer?.capabilities?.maxTextureSize ?? Infinity });
-  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (Full, off the
-  // memory diet); elsewhere a seated person is a standing body set into the seat to the hip, as before.
-  const seatOn = tier === 'full' && !compact;
+  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (every detail
+  // off the memory diet, round 7); on the diet a seated person is a standing body set into the seat to
+  // the hip, as before.
+  const seatOn = !compact && (CARD_SEAT[tier] ?? 0) > 0;
   function ensureAtlas() {
     const want = CARD_CELL[tier] ?? CARD_CELL.full;
     const need = Math.max(1, rows.size);
@@ -1929,6 +1951,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // draw, `crowd_load_<kind>_near`), so the few near enough to show their facets are round and the
   // many far off cost what they did.
   const loads = new Map();          // kind (or kind:near) -> { mesh, count }
+  const loadFar = {};               // T-4319: kind -> metres drawn (loadReach), for the lens below
+  let loadPx = 0;
   function loadMesh(kind, near = false) {
     const key = near ? `${kind}:near` : kind;
     let l = loads.get(key);
@@ -2374,6 +2398,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // of metres off) and the middle tier alone is written. The town's own crowd is never so many.
       const half = !sorted && order.length >= HALF_RATE_FROM && (++frameNo & 1) === 1 && lastFar > 0;
       if (!half) for (const l of loads.values()) l.mesh.count = 0;
+      // T-4319: how far each kind of load is drawn this frame (loadReach), from the eye's lens and the
+      // drawing buffer's height (a stand-in renderer with none: a 1080-high screen).
+      const bufferH = renderer?.domElement?.height > 0 ? renderer.domElement.height : 1080;
+      const pxPerM = camera.isPerspectiveCamera ? bufferH / (2 * Math.tan((camera.fov * Math.PI) / 360) / (camera.zoom || 1)) : 0;
+      if (pxPerM !== loadPx) { loadPx = pxPerM; for (const k in loadFar) delete loadFar[k]; }
       // Keep simulating, loading and cross-fading in every direction. Only skip
       // the expensive instance write/draw outside this frame's view, with room
       // for stride and headwear. XR renders from two different eyes.
@@ -2514,7 +2543,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
         // T-4319 (H34): one sitting (seatedAt) sits on their seat: with the body's seated frame, placed at
-        // the seat's reference, as their whole figure is; with none (the phones' details), a standing
+        // the seat's reference, as their whole figure is; with none (the memory diet), a standing
         // body set into the seat to the hip (a source's own `y` where it gives one), never one standing
         // on the seat at full height.
         // (`p.y` stays the ground or standY it was read as: the height drawn is `p.yd`, set below.)
@@ -2632,7 +2661,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           }
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
-        if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
+        if (!half && p.load && p.d < (loadFar[p.load] ??= loadReach(p.load, pxPerM, tier)) && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
           const l = loadMesh(p.load, tier !== 'light' && p.d < LOAD_NEAR_M);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
