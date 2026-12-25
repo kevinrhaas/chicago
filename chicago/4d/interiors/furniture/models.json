@@ -16270,6 +16270,68 @@
     "media": "media/f73ebb37022a4878c43cc50d1297eebb523fc8fa953c81a43a61437d84dac22f.glb",
     "bytes": 297952
    }
+  },
+  "table_lamp_drawn": {
+   "family": "vessel",
+   "size": [
+    0.152,
+    0.5,
+    0.152
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/table_lamp_drawn.glb",
+    "source": "reconstructed:ai-drawn reference table_lamp",
+    "credit": "AI-drawn reference picture of an 1870s kerosene table lamp with a milk-glass font, brass burner and glass chimney on a black iron foot (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence); its glass came back in shards, so the piece is re-turned about its upright axis from the model's own outline, its glass in the model's colours and its metal in the picture's (tools/ai3d_pilot/polish_lathe.py)",
+    "size": [
+     0.152,
+     0.5,
+     0.152
+    ],
+    "media": "media/165f4462d9167ade91d102c0a33fe09f3aa032d5bec0b799bcf28ccc57cfbc01.glb",
+    "bytes": 149088
+   }
+  },
+  "gas_bracket_drawn": {
+   "family": "vessel",
+   "size": [
+    0.141,
+    0.3,
+    0.303
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/gas_bracket_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gas_bracket",
+    "credit": "AI-drawn reference picture of an 1870s brass gas wall bracket with a scrolled arm and a frosted glass shade (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot); its wall plate came back tilted and ragged, so a round plate of the same width is turned in its place, and its dull metal is lifted to the picture's brass (tools/ai3d_pilot/polish_turn.py, polish_backplate.py)",
+    "size": [
+     0.141,
+     0.3,
+     0.303
+    ],
+    "media": "media/362cd2e0b7e321ade0d3ae50e41595a2388840f69545b56547c9cd266a4fbbc5.glb",
+    "bytes": 485088
+   }
   }
  },
  "authored_kinds": {
@@ -21851,7 +21913,7 @@
   "note": "The generated pieces (glb) are fetched from here as glb.media (content-addressed); tools/stamp_furniture_media.py, chicago-4d-furniture-host.yml."
  },
  "lamp_bodies": {
-  "note": "T-4569: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims.",
+  "note": "T-4569, T-4586: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims. hang stand (T-4586): a table lamp, its foot on the surface the furnishing set its lamp on; only a lamp that carries `on` takes it.",
   "gas_pendant": [
    {
     "model": "gasolier_drawn",
@@ -21872,7 +21934,12 @@
     ],
     "globes": 4,
     "glass_alpha": 1.0,
-    "glass_r": 0.116
+    "glass_r": 0.116,
+    "metal": [
+     0.5,
+     0.4,
+     0.2
+    ]
    }
   ],
   "oil_lamp_bracket": [
@@ -21908,7 +21975,48 @@
      0
     ],
     "glass_alpha": 0.5,
-    "glass_r": 0.055
+    "glass_r": 0.055,
+    "metal": [
+     0.09,
+     0.065,
+     0.05
+    ]
+   }
+  ],
+  "oil_lamp": [
+   {
+    "model": "table_lamp_drawn",
+    "years": [
+     1860,
+     1900
+    ],
+    "hang": "stand",
+    "anchor": [
+     0,
+     0.58,
+     0
+    ],
+    "glass_alpha": 0.5,
+    "glass_r": 0.03,
+    "glow_falloff_m": 0.3
+   }
+  ],
+  "gas_bracket": [
+   {
+    "model": "gas_bracket_drawn",
+    "years": [
+     1850,
+     1900
+    ],
+    "hang": "wall",
+    "anchor": [
+     0,
+     0.735,
+     0.292
+    ],
+    "back": -0.5,
+    "glass_alpha": 0.5,
+    "glass_r": 0.064
    }
   ]
  }

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1831,
+  "count": 1833,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104868,6 +104868,74 @@
       ],
       "work_refs": [
         "T-4580"
+      ]
+    },
+    {
+      "id": "L-1871-table-lamps-4586",
+      "title": "1871 table lamps stood on the furniture, and how a drawn lamp's glass shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A standing kerosene lamp burns, and is drawn, on the table, bureau, washstand, desk or chest the furnishing set it on, its flame 0.29 m over the top; before, the lighting spread a room's lamps again without its furniture and every table lamp hung beside a wall. A surface holds one lamp to every 0.6 m of its length (one at least); a lamp left without a surface is set by a wall on a small bracket. On computers the glass of a drawn lamp (“The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces”) burns no brighter than fourteen times its room's mean brightness, tinted three quarters of the way from white to its flame's colour, and out it shows at three times that brightness; its rod, canopy and hook take the fitting's own metal. The eye's exposure no longer counts a point within 0.9 m of a burning lamp as its room's darkest corner."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it and work 10 streams in parallel\"; stream 1, more 1871 lamps). The lamp kinds and their light are the lamp kit's (interiors/light/the lamps data); the furniture a room holds is the period kit's. No record says where a household set its lamp down."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which piece of furniture a room's lamp stands on (the room's surfaces in turn), the 0.6 m of surface a lamp takes, the flame's height over the top, the bracket for a lamp with no surface, and every number of the glass's look (fourteen times, three quarters, three times) and of the exposure rule (0.9 m), which were set by eye on rendered pictures and on a real graphics card."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs or inventories of Chicago rooms before the fire that show where the lamps stood; a measured photograph of a burning kerosene lamp or gas globe for the glass."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4586"
+      ]
+    },
+    {
+      "id": "L-1871-drawn-lamps-4586",
+      "title": "the 1871 table lamp and gas wall bracket are drawn from AI-drawn pictures",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, a kerosene lamp standing on a piece of furniture (“1871 table lamps stood on the furniture, and how a drawn lamp's glass shows”) is drawn as a table lamp with a black iron foot, a milk-glass font, a brass burner and a glass chimney, 0.5 m tall; a gas bracket on a wall is drawn as a brass bracket with a round wall plate, a scrolled arm and a frosted glass shade, 0.3 m tall and 0.3 m out from the wall. Each replaces the rods and globe the lighting drew; the light itself is unchanged. Phones keep the rods and globes. A kerosene lamp left by a wall keeps its rods and globe. The hanging kerosene lamp is left out: its picture came out wrong twice, and the lamp kit has no hanging kerosene kind to draw it for."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it and work 10 streams in parallel\"; stream 1, more 1871 lamps), under his earlier pick for the 1871 collection, \"AI-drawn reference, marked reconstructed\". No lamp or bracket from a Chicago house of 1871 was opened here; the forms are the common types of the 1870s as described to the picture maker."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Both pieces whole. Each was drawn once as a picture by an image model from a written description, then made into a 3D model from that picture. The table lamp's glass came back in shards, so the piece was turned again about its upright axis from the model's own outline, its glass in the model's colours and its metal in the picture's, brass at its lit colour there (the model's brass burner came back brown); its wick key was lost in the turning. The bracket's wall plate came back tilted and ragged, so a round plate of the same width was turned in its place, with a plain pipe out to the arm, and its metal, which came back a dull olive, was lifted to the picture's brass. Their sizes, the place of each flame and how their glass glows are set by eye."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured kerosene table lamp and gas bracket of about 1870 from a museum's open collection, or photographs of Chicago rooms before the fire that show them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4586"
       ]
     },
     {
