@@ -43,6 +43,11 @@ export const REACH = {
   light: { 'railway-deck-piles': 320, 'railway-deck-braces': 200, 'railway-deck-piers': 450,
     'railway-crib-headers': 160, 'railway-crib-piles': 240, 'railway-crib-riprap': 160 },
 };
+/** T-4630: what a crib's top multiplies its made-ground photograph by (linear): the yard's warm
+ *  earth, so the top meets the fill laid round the depots in its tone; a breakwater's top is left
+ *  the photograph's own grey stone. Read off the two side by side at the river mouth. */
+const MADE_TOP_EARTH = Object.freeze([3.4, 2.3, 1.25]);
+const MADE_TOP_STONE = Object.freeze([1, 1, 1]);
 const cellKey = (e, n) => `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
 
 /** `list` split into cells by `at(item) -> [e, n]`, each cell's items in their order. */
@@ -261,7 +266,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const timberLib = lib('cap_timber'); const stoneLib = lib('riprap_limestone');
   const madeLib = lib('made_ground'); const tieLib = lib('tie_timber'); const blockLib = lib('limestone_block');
   const span = (l, d) => l?.along ?? d;
-  const B = () => ({ pos: [], nrm: [], uv: [] });
+  const B = () => ({ pos: [], nrm: [], uv: [], col: [] });
   // T-4001: each segment's faces go to its cell's buffers (by the segment's first corner)
   const cellBufs = new Map();
   let timber = null; let stone = null; let made = null;
@@ -270,8 +275,14 @@ export function buildCribs({ edge, maps, confidence = null }) {
     let c = cellBufs.get(k); if (!c) cellBufs.set(k, c = { timber: B(), stone: B(), made: B() });
     ({ timber, stone, made } = c);
   };
+  // T-4630 (the owner's walk, 2026-12-24: the river mouth's "dock wall has rows of black square
+  // holes"): a face is wound to look out over the water whichever way its run was traced. The runs
+  // round the slips and the made ground at the mouth, and the breakwater's west side, are traced
+  // with the water on their left, so their timbers, fill and tops were wound away from the eye and
+  // culled: only the cross-ties' ends and the fender piles drew, standing free before the raw bank.
+  let flip = false;
   const quad = (b, P, n, U) => {
-    for (const k of [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
+    for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
   };
   const headers = []; const piles = []; const rocks = [];
   let seed = 18710708;
@@ -289,6 +300,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
       const oa = O[i]; const ob = O[i + 1];
       const on = [(oa[0] + ob[0]) / 2, (oa[1] + ob[1]) / 2];
       const nOut = [on[0], 0, -on[1]];            // three's z is -n
+      flip = on[0] * (nb - na) - on[1] * (eb - ea) < 0;   // the face's own right hand is not the water's side
       const at = (e, n, back, o, y) => [e - o[0] * back, y, -(n - o[1] * back)];
       const u0 = run / span(timberLib, 3); const u1 = (run + seg) / span(timberLib, 3);
       // the stone fill, set back between the courses
@@ -311,6 +323,9 @@ export function buildCribs({ edge, maps, confidence = null }) {
       const mv = span(madeLib, 4);
       quad(made, [at(ea, na, 0.36, oa, top - 0.01), at(eb, nb, 0.36, ob, top - 0.01), [ib, top - 0.01, -jb], [ia, top - 0.01, -ja]],
         [0, 1, 0], [[ea / mv, na / mv], [eb / mv, nb / mv], [ib / mv, jb / mv], [ia / mv, ja / mv]]);
+      // T-4630: the yard's made land is warm earth (landmarks.js draws the fill round the depots
+      // so); a breakwater's top is its stone. One tint a corner, so the top meets the yard in its tone.
+      for (let k = 0; k < 6; k++) made.col.push(...(r.kind === 'breakwater' ? MADE_TOP_STONE : MADE_TOP_EARTH));
       piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length, top });
       for (let c = Math.round(seg * (edge.riprap_per_m ?? 0.8) * (0.6 + rand() * 0.8)); c > 0; c -= 1) {
         const f = rand(); const out = 0.5 + rand() * 2.6;
@@ -333,6 +348,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    if (b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(b.pos.length / 3).fill(1), 1));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, m);
@@ -343,7 +359,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const geos = [];
   const timberMat = mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 });
   const fillMat = mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 });
-  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: true });
   for (const [key, c] of cellBufs) {
     merged(`railway-crib-timber:${key}`, c.timber, timberMat);
     merged(`railway-crib-fill:${key}`, c.stone, fillMat);

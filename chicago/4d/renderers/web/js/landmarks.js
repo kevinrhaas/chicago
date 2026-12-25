@@ -33,7 +33,7 @@ import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { pondMaterial, POND } from './ponds-1871.js';
-import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
+import { patchPhotoSurface, PHOTO_LAYER, PHOTO_SHORE } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
 
@@ -434,7 +434,7 @@ function partSolids(L) {
 }
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
-function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
+function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null, walks = null) {
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
   const lay = [];                     // T-3951: each ground vertex's photographed surface
@@ -651,6 +651,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   let holding = false;
   const held = (y, ground) => (holding && ground < ceiling && y > ceiling ? ceiling : y);
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
+  const shoreByFragment = doc.scene === '1871'; let curBeach = false;   // T-4630: see `emit`
   // (`hs`, `fs`, T-4155: a piece of a triangle cut round a ground over it gives its corners' heights
   // and fades in the whole triangle's plane, so the piece lies and frays exactly as the triangle would)
   const emit = (a, b, c, rgb, jit, up = 0, hs = null, fs = null) => {
@@ -664,8 +665,17 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       const ys = [a, b, c].map(([e, n]) => held(hTop(e, n) + up + lift, hTop(e, n)) - lift);
       if (rise(a, b, c, ys) > 0) holding = false;
     }
-    if (!wetBank && kindLayer !== POND && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
-      < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
+    // T-4630 (the owner's walk, 2026-12-24: "the Lake Park shore is an oversized crazy-paving texture
+    // sloping into the water"): in 1871 a triangle that may reach the shore only carries the mark of
+    // it (PHOTO_SHORE) over its own layer, and the ground's shader lays the stone fragment by
+    // fragment (groundMaterial), so the stone's top no longer follows the triangles' edges; a beach's
+    // sand (the Sands) runs into the water as sand, wet at the edge, with no stone at all
+    const low = Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]));
+    if (!wetBank && kindLayer !== POND && kindLayer !== PHOTO_LAYER.boards) {
+      if (shoreByFragment && kindLayer >= 0 && kindLayer < PHOTO_SHORE.stone) {
+        if (low < WATER_Y + SHORE_STONE_Y * SHORE_REACH_MAX) curLayer = kindLayer + (curBeach ? PHOTO_SHORE.beach : PHOTO_SHORE.stone);
+      } else if (low < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
+    }
     for (const [e, n] of [a, b, c]) {
       const y = (hs ? h(e, n) : hTop(e, n)) + up;   // T-4155: a cut piece lies in its triangle's plane
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
@@ -922,6 +932,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     const rgb = colourOfHex(kind.hex, kind.fade === false);
     curLayer = doc.scene === '1871' && poly.kind === 'pond' ? POND
       : doc.scene === '1871' && poly.kind === 'bridge' ? PHOTO_LAYER.boards : groundPhotoLayer(poly.kind);
+    curBeach = poly.kind === 'sand';
     // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
     // yards' worn halo fades; the pens' floors on it do not)
     // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
@@ -951,6 +962,65 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
       cutList = null;
       yield;
+    }
+    if (curBeach && walks?.length) bankWalks(pts, rgb, kind.jitter ?? 0.08);
+  }
+  // T-4630 (the owner's walk, 2026-12-24: "on the Sands a plank walk ends in a hard black edge on
+  // the beach"): a street's raised plank walk that runs out onto a beach stood a hand's breadth
+  // proud of the sand on its dark edge boards, a ruled black line along the walk and across its
+  // end. Sand blows against anything standing on a beach: where a walk's lot side or its end stands
+  // on the beach's sand, the sand is banked up to the planks' top, falling to the beach over
+  // WALK_BANK_M, in the beach's own colour and surface. Its street side keeps its kerb. Ours: that
+  // the sand is banked, and how far out (L-1871-river-lake-front-4630).
+  function bankWalks(ring, rgb, jit) {
+    const e0 = Math.min(...ring.map((q) => q[0])) - 8; const e1 = Math.max(...ring.map((q) => q[0])) + 8;
+    const n0 = Math.min(...ring.map((q) => q[1])) - 8; const n1 = Math.max(...ring.map((q) => q[1])) + 8;
+    const near = walks.filter((w) => w?.a && w?.b && w.width_m > 0 && Math.max(w.a[0], w.b[0]) > e0 && Math.min(w.a[0], w.b[0]) < e1
+      && Math.max(w.a[1], w.b[1]) > n0 && Math.min(w.a[1], w.b[1]) < n1);
+    // on a walk, a crossing or a roadway (its own ribbon, drawn over the ground): nothing is banked there
+    const paved = (e, n) => near.some((w) => {
+      const de = w.b[0] - w.a[0]; const dn = w.b[1] - w.a[1]; const L2 = de * de + dn * dn;
+      if (!(L2 > 0)) return false;
+      const t = ((e - w.a[0]) * de + (n - w.a[1]) * dn) / L2;
+      if (t < 0 || t > 1) return false;
+      return Math.abs((e - w.a[0]) * dn - (n - w.a[1]) * de) / Math.sqrt(L2) < w.width_m / 2 + 0.05;
+    });
+    const put = (q, y) => {
+      const k = 1 + (hash2(q[0], q[1]) - 0.5) * 2 * jit;
+      pos.push(q[0], y, -q[1]);
+      col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)), 255);
+      lay.push(curLayer);
+    };
+    const tri = (A, B, C) => {
+      const ccw = (B[0][0] - A[0][0]) * (C[0][1] - A[0][1]) - (B[0][1] - A[0][1]) * (C[0][0] - A[0][0]) >= 0;
+      for (const [q, y] of ccw ? [A, B, C] : [A, C, B]) put(q, y);
+    };
+    for (const w of near) {
+      if (w.kind !== 'walk' || !Number.isFinite(w.y)) continue;
+      const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+      if (!(L > 0.5)) continue;
+      const ue = (w.b[0] - w.a[0]) / L; const un = (w.b[1] - w.a[1]) / L; const half = w.width_m / 2;
+      const at = (t, o) => [w.a[0] + ue * t - un * o, w.a[1] + un * t + ue * o];
+      // the faces: [one end of its top edge, the other, the way out from it, how far its foot flares at each end]
+      const faces = [];
+      const steps = Math.max(1, Math.ceil(L / WALK_BANK_STEP_M));
+      for (const sgn of [1, -1]) {
+        for (let i = 0; i < steps; i++) {
+          faces.push([at((L * i) / steps, sgn * half), at((L * (i + 1)) / steps, sgn * half), [-un * sgn, ue * sgn], i === 0 ? 1 : 0, i === steps - 1 ? 1 : 0]);
+        }
+      }
+      faces.push([at(0, half), at(0, -half), [-ue, -un], 1, 1], [at(L, -half), at(L, half), [ue, un], 1, 1]);
+      for (const [p, q, o, flareP, flareQ] of faces) {
+        const m = [(p[0] + q[0]) / 2 + o[0] * 0.7, (p[1] + q[1]) / 2 + o[1] * 0.7];
+        if (!inPoly(m[0], m[1], ring) || paved(m[0], m[1]) || wet(m[0], m[1])) continue;
+        const along = Math.hypot(q[0] - p[0], q[1] - p[1]); const ae = (q[0] - p[0]) / along; const an = (q[1] - p[1]) / along;
+        // the foot: out over WALK_BANK_M, and at a walk's corner as far again along, so two faces' banks close the corner
+        const P = [p[0] + o[0] * WALK_BANK_M - ae * WALK_BANK_M * flareP, p[1] + o[1] * WALK_BANK_M - an * WALK_BANK_M * flareP];
+        const Q = [q[0] + o[0] * WALK_BANK_M + ae * WALK_BANK_M * flareQ, q[1] + o[1] * WALK_BANK_M + an * WALK_BANK_M * flareQ];
+        const top = w.y - 0.004;
+        tri([p, top], [q, top], [Q, hTop(Q[0], Q[1]) - 0.03]);
+        tri([p, top], [Q, hTop(Q[0], Q[1]) - 0.03], [P, hTop(P[0], P[1]) - 0.03]);
+      }
     }
   }
   // a straight strip of ground of one colour, in pieces that follow the ground, `off` to the
@@ -1017,6 +1087,15 @@ const GROUND_PHOTO = {
 };
 /** Below this height over the water a ground's triangle is the shore's edge: fill and stone. */
 const SHORE_STONE_Y = 1.2;
+/** T-4630: how far out from a plank walk's edge the sand banked against it falls to the beach, and
+ *  the length of walk one piece of the bank covers (each piece is on the beach or it is not). */
+const WALK_BANK_M = 1.6;
+const WALK_BANK_STEP_M = 3;
+/** The most of SHORE_STONE_Y the stone's wandering top reaches (shoreStoneReach's ceiling). */
+const SHORE_REACH_MAX = 1.45;
+/** T-4630: metres the shore stone's photograph covers, laid twice (the second turned): its nine or
+ *  ten stones across come to 0.3 to 0.45 m each, tipped quarry stone, not paving flags. */
+const SHORE_STONE_TILE_M = [4.4, 3.1];
 /** T-4147 (the owner's 1871 walk, the Lake Park lagoon's "ruled edge"): the stone's top wanders
  *  along the shore, as tipped stone and fill lie, instead of following one contour: the height it
  *  reaches is SHORE_STONE_Y scaled by a smooth noise of the place, 0.35 to 1.45 of it, over ~9 m. */
@@ -1196,6 +1275,10 @@ float chiYardNoise(vec2 p) {
 }
 ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {
+    ${muddy ? `// T-4630: where the shore's stone lies in its photograph, at two sizes and two bearings; taken
+    // here, before any branch, so the fetches under the branch have whole derivatives
+    vec2 chiSa = vChiYardXZ / ${SHORE_STONE_TILE_M[0].toFixed(2)}, chiSb = mat2(0.8, -0.6, 0.6, 0.8) * vChiYardXZ / ${SHORE_STONE_TILE_M[1].toFixed(2)} + 0.37;
+    vec2 chiSax = dFdx(chiSa), chiSay = dFdy(chiSa), chiSbx = dFdx(chiSb), chiSby = dFdy(chiSb);` : ''}
     // trodden patches and the grain of the yard: two octaves of world-space noise
     float chiYard = chiYardNoise(vChiYardXZ * 0.21) * 0.6 + chiYardNoise(vChiYardXZ * 1.3) * 0.4;
     diffuseColor.rgb *= 0.8 + 0.4 * chiYard;
@@ -1250,6 +1333,39 @@ float chiYardNoise(vec2 p) {
       }
       diffuseColor.rgb = mix(chiWas, diffuseColor.rgb, chiCinder);
       chiYardWet *= chiCinder;
+    }
+    // T-4630 (the owner's walk, 2026-12-24: the Lake Park shore "an oversized crazy-paving texture
+    // sloping into the water"): the made land's edge is tipped quarry stone, a foot or so
+    // across, lying one on another; its top wanders along the shore and thins to single stones on
+    // the fill, and the stone is wet and weeded at the water. The same photograph as before, at the
+    // stone's own size (it was laid 6.4 m to the tile, each stone a paving flag a metre across) and
+    // by the fragment's height over the water, not by the triangle. A beach (the Sands) takes no
+    // stone: its sand runs into the lake, dark where the water wets it, with the last waves' line
+    // of drift along the wet's top. What is ours: the sizes, the tones and where the top lies.
+    if (photoShore > 0.5) {
+      float chiOver = vPhotoW.y - ${WATER_Y.toFixed(3)};   // metres over the water
+      if (photoShore < 1.5) {
+        float chiTop = ${SHORE_STONE_Y.toFixed(2)} * (0.35 + 1.1 * chiYardNoise(vChiYardXZ / 9.0 + 11.3));
+        float chiUnder = clamp((chiTop - chiOver) / 0.5, 0.0, 1.0);   // 0 at the stone's top, 1 half a metre under it
+        float chiSt = max(textureGrad(uPhotoStrip, vec3(chiSa, ${PHOTO_LAYER.riprap}.0), chiSax, chiSay).r,
+          textureGrad(uPhotoStrip, vec3(chiSb, ${PHOTO_LAYER.riprap}.0), chiSbx, chiSby).r * 0.92);
+        // at its top the stone thins to single stones on the fill, the proudest of them last
+        float chiStone = chiUnder <= 0.0 ? 0.0 : smoothstep(0.0, 0.06, chiSt - 0.82 * (1.0 - chiUnder));
+        vec3 chiRock = vec3(0.3, 0.235, 0.135) * (0.6 + 0.7 * chiYardNoise(vChiYardXZ * 1.1 + 5.1)) * (0.85 + 0.3 * chiYardNoise(vChiYardXZ * 4.3))
+          * clamp(0.1 + 1.25 * chiSt, 0.08, 1.1);                     // heap to heap and stone to stone, and dark in the joints
+        float chiWetStone = 1.0 - smoothstep(0.03, 0.32, chiOver);
+        chiRock *= mix(vec3(1.0), vec3(0.5, 0.56, 0.5), chiWetStone);
+        diffuseColor.rgb = mix(diffuseColor.rgb, chiRock, chiStone);
+        photoHeight = mix(photoHeight, chiSt, chiStone);
+        chiYardWet *= 1.0 - chiStone;   // broken stone does not shine as a wet yard does
+      } else {
+        float chiTide = 0.16 + 0.22 * chiYardNoise(vChiYardXZ / 6.0 + 2.9);   // how high the lake wets the sand
+        float chiWetSand = 1.0 - smoothstep(chiTide * 0.55, chiTide, chiOver);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.56, 0.54, 0.5), chiWetSand);
+        float chiDrift = (1.0 - smoothstep(0.0, 0.035, abs(chiOver - chiTide * 1.05))) * smoothstep(0.45, 0.7, chiYardNoise(vChiYardXZ * 1.7));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.075, 0.055), chiDrift * 0.6);
+        chiYardWet = max(chiYardWet, chiWetSand * 0.7);
+      }
     }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
     diffuseColor.a = 1.0;
   }`);
@@ -1258,7 +1374,7 @@ float chiYardNoise(vec2 p) {
   roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
     }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138' : ''}`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138:shore-4630' : ''}`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -1313,7 +1429,7 @@ export function landmarkCard(r, doc) {
  * @param {object} [o.dressSheets] the K02 fabrics a dressed landmark names (landmark-dress.js
  *   loadDressSheets); given, a landmark carrying `dress` is built from it in place of its parts
  */
-function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null, streetTopY = null }) {
+function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null, streetTopY = null, walks = null }) {
   const group = new THREE.Group();
   group.name = `landmarks:${doc.scene}`;
   const placed = (footprints ?? []).filter((f) => f.pts?.length >= 3);
@@ -1497,7 +1613,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   }
   // the working ground (T-3871): one mesh of its own, under everything
   const colourOfHex = (hex, keep = false) => (doc.fade && fade && !keep ? fade(hex, 0) : hexRGB(hex));
-  const soup = yield* groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
+  const soup = yield* groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY, walks);
   // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
