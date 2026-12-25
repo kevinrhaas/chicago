@@ -32,8 +32,8 @@ import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
 export { FINISH, RESPONSE };
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-7';
-const SUN_KEY = 't4191-probe-grid-sun-7';
+export const LIT_KEY = 't4191-probe-grid-8';
+const SUN_KEY = 't4191-probe-grid-sun-8';
 /**
  * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
  * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
@@ -54,6 +54,16 @@ export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, stand:
  * compose `toe`, the light its darkest finish needs to show), so no corner clips to black.
  */
 export const CORNER = Object.freeze({ k: 0.55, m: 0.75 });
+/**
+ * T-4632 (the walkthrough audit, 2026-12-24: "sunlit floors blown out to pure white"): the sun
+ * on a floor is some two hundred times the room's own light, and the eye inside is open for the
+ * room, so a patch of sun drew pure white: no boards, no carpet. A patch is therefore held to
+ * `over` times the light its face has from the room (the sun's own colour kept), so it reads
+ * `over` + 1 times its surroundings, a bright patch with its boards in it, in a dim hall and by
+ * a parlour's bay alike. Ours, a rendering choice: an eye in a room sees the grain of a sunlit
+ * floor, which a sum of the true lights on a screen cannot show.
+ */
+export const SUN_PATCH = Object.freeze({ over: 3 });
 const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 /** ipCorner's factor in JS, for the tests: p a point, bmin and bmax its room's box (plan frame). */
 export function cornerOf(p, bmin, bmax) {
@@ -90,6 +100,7 @@ vec3 ipLight;
 #endif
 #define IP_CORNER_K ${CORNER.k.toFixed(3)}
 #define IP_CORNER_M ${CORNER.m.toFixed(3)}
+#define IP_SUN_OVER ${SUN_PATCH.over.toFixed(3)}
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
@@ -184,7 +195,10 @@ const MAPS = /* glsl */ `
 	irradiance = max( irradiance * ipC, min( irradiance, vec3( ipToe ) ) );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
-		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
+		// T-4632: the sun's patch, held to IP_SUN_OVER times the room's light on the face (SUN_PATCH)
+		vec3 ipSunIn = uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
+		const vec3 ipLuma = vec3( 0.2126, 0.7152, 0.0722 );
+		irradiance += ipSunIn * min( 1.0, IP_SUN_OVER * dot( irradiance, ipLuma ) / max( dot( ipSunIn, ipLuma ), 1e-6 ) );
 	#endif
 	#if defined( RE_IndirectSpecular )
 		iblIrradiance = irradiance;

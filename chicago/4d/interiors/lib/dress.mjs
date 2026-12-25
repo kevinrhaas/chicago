@@ -39,6 +39,13 @@ import { hashSeed, rng } from './generate.mjs';
 export const DRESS = 'dress/1';
 export const LAYERS = ['textile', 'wall', 'small', 'wear'];
 export const PLACES = ['under', 'front', 'cover', 'on', 'beside', 'wall_floor', 'wall', 'over', 'window', 'door', 'path', 'free'];
+/**
+ * T-4632: a window's curtains, drawn back (m): how far a panel laps the opening's edge, how far it
+ * may stand beside it (window.mjs BESIDE_M, kept clear by the furnishing), the least panel worth
+ * hanging, its clearance from a wall's end, how far out from the wall's face its middle hangs
+ * (clear of the casing), and where it starts over the stool and ends over the head.
+ */
+export const CURTAIN = Object.freeze({ lap_m: 0.04, beside_m: 0.26, least_m: 0.12, end_m: 0.03, out_m: 0.06, over_stool_m: 0.02, over_head_m: 0.16 });
 const WALK = 1, BLOCK = 2;
 const STEP = 0.2;
 /** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
@@ -423,8 +430,20 @@ export function dressPlan(plan, opts) {
         if (!e) continue;
         const n = inward(r, ...e), [a, b] = p.edge, len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const sill = p.sill_m ?? 0.8, head = p.head_m ?? sill + 1.5;
-        const mid = [(a[0] + b[0]) / 2 + n[0] * 0.05, (a[1] + b[1]) / 2 + n[1] * 0.05];
-        out.push({ at: mid, n, w: len + w0, d: d0, base: Math.max(0, sill - 0.1), height: head - sill + 0.25, on: p.id });
+        // T-4632 (the walkthrough audit, 2026-12-24: "a window blind floats clear of the wall"): the
+        // curtain was one closed sheet over the whole window, the sash's bars standing through it and
+        // the window's own blind (window.mjs) hung in front of it. It is drawn back: a panel each
+        // side of the opening, CURTAIN.lap_m over its edge and no further out than window.mjs keeps
+        // clear (BESIDE_M) or the wall runs, from just over the stool to over the head.
+        const [A, B] = e, L = Math.hypot(B[0] - A[0], B[1] - A[1]), eu = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+        const sa = (a[0] - A[0]) * eu[0] + (a[1] - A[1]) * eu[1], sb = (b[0] - A[0]) * eu[0] + (b[1] - A[1]) * eu[1];
+        const s0 = Math.min(sa, sb), s1 = Math.max(sa, sb), off = CURTAIN.out_m;   // (a wall with a window in it is drawn on the outline: assemble.mjs wallFaceInset)
+        for (const [lo, hi] of [[Math.max(CURTAIN.end_m, s0 - CURTAIN.beside_m), s0 + CURTAIN.lap_m], [s1 - CURTAIN.lap_m, Math.min(L - CURTAIN.end_m, s1 + CURTAIN.beside_m)]]) {
+          if (hi - lo < CURTAIN.least_m) continue;
+          const m = (lo + hi) / 2;
+          out.push({ at: [A[0] + eu[0] * m + n[0] * off, A[1] + eu[1] * m + n[1] * off], n, w: hi - lo, d: d0,
+            base: sill + CURTAIN.over_stool_m, height: head - sill + CURTAIN.over_head_m - CURTAIN.over_stool_m, on: p.id });
+        }
       }
       return out.length ? out : null;
     }

@@ -38,6 +38,7 @@ import { curveGrounds } from './curve-line-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
+import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';   // T-4632: a held building's footprint, cut out of the grounds
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 /**
@@ -1393,9 +1394,32 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     polygonOffset: true, polygonOffsetFactor: ways ? -4 : -1, polygonOffsetUnits: ways ? -4 : -1, depthWrite: !ways,
   });
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    // T-4632 (the walkthrough audit, 2026-12-24: a hall near Twelfth Street, its floor "blown out to
+    // pure white" in a wavy-edged sheet): a works' yard ground runs under the shed that stands on it,
+    // 1.5 cm over the hall's boards and pulled to the eye, lit by the street's sun and white at the
+    // room's exposure. While a building is held (city-weather-1871.js setHoldCut) the grounds and the
+    // ways inside its walls, within a metre of its floor, are dropped, as the back lots' yards are
+    // (street-surfaces-1871.js).
+    shader.uniforms.uChiHold = holdCutState.quads; shader.uniforms.uChiHoldY = holdCutState.floors; shader.uniforms.uChiHoldN = holdCutState.count;
+    shader.vertexShader = 'varying vec2 vChiYardXZ;\nvarying float vChiYardY;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;\n  vChiYardY = (modelMatrix * vec4(transformed, 1.0)).y;');
     shader.fragmentShader = `varying vec2 vChiYardXZ;
+varying float vChiYardY;
+uniform vec4 uChiHold[${HOLD_CUT_MAX * 2}]; uniform float uChiHoldY[${HOLD_CUT_MAX}]; uniform float uChiHoldN;
+bool chiHeld() {
+  if (uChiHoldN < 0.5) return false;
+  for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
+    if (float(i) >= uChiHoldN) break;
+    if (abs(vChiYardY - uChiHoldY[i]) > 1.0) continue;
+    vec4 a = uChiHold[2 * i]; vec4 b = uChiHold[2 * i + 1]; vec2 q = vChiYardXZ;
+    float k1 = (a.z - a.x) * (q.y - a.y) - (a.w - a.y) * (q.x - a.x);
+    float k2 = (b.x - a.z) * (q.y - a.w) - (b.y - a.w) * (q.x - a.z);
+    float k3 = (b.z - b.x) * (q.y - b.y) - (b.w - b.y) * (q.x - b.x);
+    float k4 = (a.x - b.z) * (q.y - b.w) - (a.y - b.w) * (q.x - b.z);
+    if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) return true;
+  }
+  return false;
+}
 float chiYardWet = 0.0;
 float chiYardHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float chiYardNoise(vec2 p) {
@@ -1403,6 +1427,7 @@ float chiYardNoise(vec2 p) {
   return mix(mix(chiYardHash(i), chiYardHash(i + vec2(1.0, 0.0)), u.x), mix(chiYardHash(i + vec2(0.0, 1.0)), chiYardHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  if (chiHeld()) discard;
   {
     // trodden patches and the grain of the yard: two octaves of world-space noise
     float chiYard = chiYardNoise(vChiYardXZ * 0.21) * 0.6 + chiYardNoise(vChiYardXZ * 1.3) * 0.4;
@@ -1466,7 +1491,7 @@ float chiYardNoise(vec2 p) {
   roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
     }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138' : ''}`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138' : ''}:hold-4632`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
