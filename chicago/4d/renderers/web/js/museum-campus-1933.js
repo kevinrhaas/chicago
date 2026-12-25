@@ -138,6 +138,7 @@ function portico(ctx, part, edge, name, columns, height, run, eave, peak, tint, 
   if (ionic) {
     for(const [l,u] of [[0,end],[w-end,w]]) {
       panel(l,u,height,beam,tint,0);
+      ashlar(face,l,u,height+.43,beam-.52,api.light,.008,1.05);
       ledge(l,u,height,height+.43,highlight,.24,joint);
       ledge(l,u,beam-.52,beam,stone,.29,joint);
     }
@@ -371,13 +372,12 @@ function fieldMuseum(ctx) {
       const u=x+sign*1.95;
       ledge(u-.48,u+.48,2.8,3.17,stone,1);
       ledge(u-.44,u+.44,6.93,7.31,stone,1.03);
-      // The contour of the drapery is readable, the faces are not.
-      const profile=api.light ? [[3.17,.42],[6.93,.3]] :
-        [[3.17,.46],[4.42,.34],[5.57,.29],[6.15,.42],[6.31,.19],
-         [6.57,.27],[6.86,.22],[6.93,.17]];
+      // Carved figures stand here. No picture on file shows them closely
+      // enough to draw, so a plain tapered shaft carries the pediment.
+      const profile=[[3.17,.4],[3.3,.34],[6.8,.29],[6.93,.36]], sides=api.light ? 10 : 20;
       let ring, low;
       for (const [h,r] of profile) {
-        const next=Array.from({length:8},(_,i)=>xy(u+r*Math.cos(i*Math.PI/4),.67-r*Math.sin(i*Math.PI/4)));
+        const next=Array.from({length:sides},(_,i)=>xy(u+r*Math.cos(i*2*Math.PI/sides),.67-r*Math.sin(i*2*Math.PI/sides)));
         if (ring) course(api,ring,next,datum+low,datum+h,stone);
         ring=next;low=h;
       }
@@ -506,6 +506,7 @@ function fieldMuseum(ctx) {
   for (const [a,b] of [[p[7],p[8]],[p[9],p[10]],[n[1],n[2]],[n[3],n[4]]]) {
     api.strip(a,b,bottom,datum+eave,stone);
     const face=frame(a,b);
+    ashlar(face,0,face.w,0,15.5,api.light,.008,1.05);
     face.ledge(0,face.w,eave-.3,eave,highlight,.46,joint);
     // The portico's side wall carries the same band beneath the upper storey.
     face.ledge(0,face.w,15.5,15.79,stone,.39,shadow);
@@ -799,6 +800,10 @@ function shedd(ctx) {
   portico(ctx,entry,1,'west',6,landing,9.54,eave,ridge,entry.wall);
   api.strip(p[8],a,bottom,datum+eave,entry.wall);
   api.strip(b,p[9],bottom,datum+eave,entry.wall);
+  for(const [u,v] of [[p[8],a],[b,p[9]]]) {
+    const f=frame(u,v);
+    ashlar(f,0,f.w,.3,eave-.8,api.light);
+  }
   api.strip(p[9],t[3],datum+parapet,datum+eave,entry.wall);
   api.strip(t[0],p[8],datum+parapet,datum+eave,entry.wall);
   gable(ctx,[a,b],[t[3],t[0]],eave,ridge,'#655b4d');

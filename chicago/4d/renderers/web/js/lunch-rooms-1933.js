@@ -49,7 +49,7 @@ function walgreen(record,datum,bottom,api) {
   const P=(r,a)=>[c[0]+r*Math.cos(a*rad),c[1]+r*Math.sin(a*rad)];
   const face=(r,a,half)=>frame(P(r/Math.cos(half*rad),a-half),P(r/Math.cos(half*rad),a+half));
   // Angles run counterclockwise from east. The wing covers the south side.
-  const FRONT=40, from=-20, bays=15, bay=15, to=from+bays*bay;
+  const FRONT=40, from=-5, bays=12, bay=15, to=from+bays*bay, start=-20, end=190;
   const soffit=2.78, lip=3.2, glass=6.48, edge=8.9, top=drum.height_m;
 
   // Upper drum. The photograph shows twelve flat faces meeting at sharp
@@ -63,12 +63,17 @@ function walgreen(record,datum,bottom,api) {
   }
   slab(pts,datum+top,drum.roof);
   // Behind the canopy's two ends the wall runs down to the ground.
-  for(const [a,b] of [[to,to+20],[from-22,from]])
-    strip(P(6.7,a),P(6.7,b),bottom,datum+lip,pale);
+  for(let a=to;a<215;a+=10)strip(P(6.6,a),P(6.6,a+10),bottom,datum+lip,pale);
+  for(let a=from-24;a<from;a+=12)strip(P(6.6,a),P(6.6,a+12),bottom,datum+lip,pale);
 
   // The shop: a real shallow room, lit at night with the fair's showrooms.
   api.region(SHOWROOM);
   const depth=3.3;
+  // Plastered partitions close the room where the wing begins.
+  for(const [a,s] of [[from,1],[to,-1]]) {
+    const u=[-Math.sin(a*rad)*s,Math.cos(a*rad)*s,0];
+    quad([P(glass,a),P(depth,a)].flatMap((v,i)=>i ? [[...v,datum+soffit],[...v,datum+.09]] : [[...v,datum+.09],[...v,datum+soffit]]),u,'#d9c9a6');
+  }
   for(let i=0;i<bays;i++) {
     const a=from+i*bay, b=a+bay;
     const [p,q,s,t]=[P(glass,a),P(glass,b),P(depth,b),P(depth,a)];
@@ -90,7 +95,7 @@ function walgreen(record,datum,bottom,api) {
         wall.ledge(wall.w*(j+.5)/count-w/2,wall.w*(j+.5)/count+w/2,y,y+h,goods[(i*3+j*5+k*2)%7],.13);
       }
     }
-    const door=i===3||i===4;
+    const door=i===2||i===3;
     if(!door) {
       // Show windows: stepped shelves close behind the glass.
       const f=face(5.72,(a+b)/2,bay/2-1.1), steps=light ? 2 : 3, m=light ? 4 : 6;
@@ -129,7 +134,7 @@ function walgreen(record,datum,bottom,api) {
   api.region(null);
 
   for(let i=0;i<bays;i++) {
-    const f=face(glass,from+(i+.5)*bay,bay/2), door=i===3||i===4;
+    const f=face(glass,from+(i+.5)*bay,bay/2), door=i===2||i===3;
     const pane=panes?.(f.xy(0),f.xy(f.w));
     f.panel(0,f.w,2.5,soffit,dark,.02);
     if(door) {
@@ -148,9 +153,9 @@ function walgreen(record,datum,bottom,api) {
   }
 
   // Canopy: pale soffit, dark lip with a bright bead, and a walk-on top.
-  const step=light ? 7.5 : 3.75, end=to-15;
+  const step=light ? 7.5 : 3.75;
   round(()=>{
-    for(let a=from;a<end-.01;a+=step) {
+    for(let a=start;a<end-.01;a+=step) {
       const b=a+step, [p,q]=[P(edge,a),P(edge,b)], [s,t]=[P(glass-.1,b),P(glass-.1,a)];
       strip(p,q,datum+soffit+.06,datum+lip,dark);
       strip(q,p,datum+soffit,datum+soffit,pale,t,s);
@@ -158,7 +163,7 @@ function walgreen(record,datum,bottom,api) {
       strip(p,q,datum+lip,datum+lip,drum.roof,s,t);
     }
   });
-  for(const [a,s] of [[from,1],[end,-1]]) {
+  for(const [a,s] of [[start,1],[end,-1]]) {
     const [u,v]=[P(edge,a),P(glass-.1,a)];
     strip(s>0?v:u,s>0?u:v,datum+soffit,datum+lip,dark);
   }
@@ -169,7 +174,7 @@ function walgreen(record,datum,bottom,api) {
     box(f,f.w/2+(a<FRONT ? .3 : -.3),-.05,.36,.36,0,1.3,dark);
   }
   // Floodlights on the canopy light the drum above.
-  for(let a=from+12;a<end;a+=light ? 42 : 21) {
+  for(let a=start+12;a<end;a+=light ? 42 : 21) {
     const f=face(8.1,a,1.2);
     box(f,f.w/2,0,.05,.05,lip,lip+.16,iron);
     box(f,f.w/2,0,.26,.24,lip+.16,lip+.38,iron,cream);
@@ -197,7 +202,7 @@ function walgreen(record,datum,bottom,api) {
     f.panel(0,f.w,band,band+.1,chrome,0);
     f.panel(0,f.w,high-.1,high,chrome,0);
   } });
-  around('WALGREEN DRUGS',shaft+.17,FRONT-8*360/14,360/14,band+.34,1.8,.84,{depth:.1,radius:.075});
+  around('WALGREEN DRUGS',shaft+.17,FRONT-8*24,24,band+.34,1.8,.8,{depth:.1,radius:.075});
 
   // A lower round-ended sign breaks out of the canopy on the drive side.
   const west=184, hub=P(7.7,west), R=2.7;
@@ -226,10 +231,10 @@ function lunchRoom(record,datum,bottom,api) {
   const blue='#265566', red='#b44030', write=signWriter(datum,api);
   // Counterclockwise: north-west, south-west, south-east, north-east.
   const p=[...hall.pts].reverse();
-  const sill=1.0, head=2.72, reach=16.1;
-  const bands=f=>{
-    for(const y of [h-.62,h-.42]) f.panel(0,f.w,y,y+.08,blue,.025);
-    f.ledge(0,f.w,h-.14,h,cream,.12,steel);
+  const sill=1.0, head=2.72, reach=17.1;
+  const bands=(f,l=0,r=f.w)=>{
+    for(const y of [h-.62,h-.42]) f.panel(l,r,y,y+.08,blue,.025);
+    f.ledge(l,r,h-.14,h,cream,.12,steel);
   };
 
   // Striped canvas on a light frame with a scalloped hem, seen from both sides.
@@ -248,14 +253,16 @@ function lunchRoom(record,datum,bottom,api) {
   }
 
   function side(f,x0,x1,counter) {
+    // Stop at the rounded end, whose dining room is open inside.
+    const L=counter ? 0 : f.w-reach, W=counter ? reach : f.w;
     const bays=5, pitch=(x1-x0)/bays;
     const y0=counter ? sill : .62;
-    f.panel(0,x0,bottom-datum,h,wall,0);
-    f.panel(x1,f.w,bottom-datum,h,wall,0);
+    f.panel(L,x0,bottom-datum,h,wall,0);
+    f.panel(x1,W,bottom-datum,h,wall,0);
     f.panel(x0,x1,head,h,wall,0);
     f.panel(x0,x1,bottom-datum,y0,counter ? blue : wall,0);
-    f.panel(0,f.w,.02,.22,counter ? '#343433' : blue,.03);
-    bands(f);
+    f.panel(L,W,.02,.22,counter ? '#343433' : blue,.03);
+    bands(f,L,W);
     api.region(SHOWROOM);
     showroomRoom(api,datum,f,{x0,x1,front:-.02,depth:2.2,floor:.1,ceiling:2.9});
     // Back bar: a long shelf of crockery over a steel worktop.
@@ -274,10 +281,10 @@ function lunchRoom(record,datum,bottom,api) {
     // Menu boards over the shelf.
     for(let i=0;i<bays;i++) {
       const x=x0+pitch*(i+.5), wd=pitch*.36;
-      f.panel(x-wd,x+wd,1.98,2.6,'#253439',-2.16);
+      f.panel(x-wd,x+wd,1.8,2.42,'#253439',-2.16);
       const word=['LUNCH','COFFEE','PIE','ICE CREAM','SODA'][i];
-      write({xy:(u,d)=>f.xy(u,d-2.15)},word,x-wd*.8,2.3,.19,cream,{radius:.07,width:wd*1.6,gap:.03,space:.12,depth:.01,inlay:true});
-      for(const y of light ? [2.12] : [2.08,2.17]) for(const s of [-1,1])
+      write({xy:(u,d)=>f.xy(u,d-2.15)},word,x-wd*.8,2.13,.19,cream,{radius:.07,width:wd*1.6,gap:.03,space:.12,depth:.01,inlay:true});
+      for(const y of light ? [1.94] : [1.9,1.99]) for(const s of [-1,1])
         f.panel(x+(s<0?-wd*.8:wd*.35),x+(s<0?wd*.1:wd*.8),y,y+.035,cream,-2.14);
     }
     api.region(null);
@@ -355,7 +362,14 @@ function lunchRoom(record,datum,bottom,api) {
   quad(inner.map(q=>[...q,datum+3.0]),[0,0,-1],showroomPaint.ceiling);
   tube(c,.75,.1,3,light?10:18,'#d9c9a6',.75,null);
   for(let i=0;i<n;i++) {
-    if(!open(pts[i],pts[(i+1)%n])) continue;
+    if(!open(pts[i],pts[(i+1)%n])) {
+      // The wall between the dining room and the counter, seen from inside.
+      const [u,v]=[inner[i],inner[(i+1)%n]], m=[(u[0]+v[0])/2,(u[1]+v[1])/2];
+      quad([[...u,datum+.1],[...v,datum+.1],[...v,datum+3],[...u,datum+3]],[c[0]-m[0],c[1]-m[1],0],'#d9c9a6');
+      quad([[...u,datum+.1],[...v,datum+.1],[...v,datum+.9],[...u,datum+.9]].map(([e,n,y])=>[e+(c[0]-e)*.004,n+(c[1]-n)*.004,y]),
+        [c[0]-m[0],c[1]-m[1],0],blue);
+      continue;
+    }
     const q=[(pts[i][0]+pts[(i+1)%n][0])/2,(pts[i][1]+pts[(i+1)%n][1])/2];
     const at=k=>[c[0]+(q[0]-c[0])*k,c[1]+(q[1]-c[1])*k];
     // A table to each window with a pair of chairs and a hanging lamp.
