@@ -631,16 +631,16 @@ function fragmentBody(atlas, front, family, bump) {
         float cwBare = step(fract(cwSeed * 23.17), 0.4 * cwPoor - 0.16);
         // on the rest the white lead is dingy, and gone in broad patches to the grey boards: low down,
         // under the eaves' drip, and where the weather beats
-        float cwGone = smoothstep(0.62 - 0.2 * cwPoor * cwAge, 0.74 - 0.2 * cwPoor * cwAge, cwB.g * 0.5 + cwF.r * 0.3 + cwS.a * 0.2)
+        float cwGone = smoothstep(0.62 - 0.2 * cwPoor * cwAge, 0.74 - 0.2 * cwPoor * cwAge, cwB.g * 0.5 + cwF.r * 0.3 + cwS.a * 0.2 + 0.16 * (cwBoard - 0.5))
           * clamp(1.7 * cwPoor - 0.45, 0.0, 1.0) * (0.35 + 0.65 * cwAge);
         cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.5, 0.47, 0.41), cwPainted * clamp(0.5 * cwPoor - 0.15, 0.0, 0.4) * (0.45 + 0.55 * cwAge));
         cwC = mix(cwC, cwGrey, cwPainted * max(cwBare * 0.92, cwGone * 0.6));
         // a board or two let in new where the old rotted: raw pine, not yet painted or greyed
         vec2 cwPatchAt = cwPl * vec2(0.42, 1.75) + vec2(cwSeed * 37.0, cwSeed * 11.0);
         vec2 cwPatchIn = fract(cwPatchAt);
-        float cwPatch = step(1.0 - 0.085 * cwPoor, frHash(vec3(floor(cwPatchAt), cwSeed * 91.0)))
+        float cwPatch = step(1.0 - 0.035 * cwPoor, frHash(vec3(floor(cwPatchAt), cwSeed * 91.0)))
           * step(0.12, cwPatchIn.x) * step(cwPatchIn.x, 0.88) * step(0.1, cwPatchIn.y) * step(cwPatchIn.y, 0.9) * step(0.45, cwPoor);
-        cwC = mix(cwC, vec3(0.4, 0.27, 0.13) * (0.85 + 0.3 * cwBoard), cwPainted * cwPatch * 0.85);
+        cwC = mix(cwC, vec3(0.34, 0.25, 0.15) * (0.85 + 0.3 * cwBoard), cwPainted * cwPatch * 0.7);
       } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
         // no two yards burned the same clay: a brick front leans to the red, the salmon or the brown
         if (cwFam < 0.5) cwC *= mix(vec3(1.16, 0.9, 0.8), vec3(0.92, 1.02, 1.04), fract(cwSeed * 19.7)) * (0.86 + 0.3 * fract(cwSeed * 41.3));
