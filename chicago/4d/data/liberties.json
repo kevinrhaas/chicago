@@ -104534,7 +104534,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Open the first Fort Dearborn's barracks, officers' and commanding officer's quarters, blockhouses, magazine and stores, the Kinzie house and its outbuildings, the factory, agency and shops outside the fort, and the settlement's log houses and cabins (33 buildings) to walk into through the doors the house-doors layer already swings (the doors 1812 data), on the rooms the early tool plans for them, by the early towns' walk-in (L-1835-walk-in-4579). The rooms' hewn-log walls, rough board partitions, loft boards and rafters are drawn in the wood class, where they fell to white plaster. On computers, 1812 rooms draw pieces made by TRELLIS.2 from one museum photograph (a Salem basin stand, Metropolitan Museum 10.125.342, 1810-15) and from AI-drawn references of the kind \"American, circa 1812\" (settle, dresser, barracks bunk, mess table, arms rack, powder keg, workbench, tool rack, forge, manger, feed bin, trade counter, wall shelves, scales, fur bale, barrel, keg). Phones and the Light grade keep the procedural models."
+          "text": "Open the first Fort Dearborn's barracks, officers' and commanding officer's quarters, blockhouses, magazine and stores, the Kinzie house and its outbuildings, the factory, agency and shops outside the fort, and the settlement's log houses and cabins (33 buildings) to walk into through the doors the house-doors layer already swings (the doors 1812 data), on the rooms the early tool plans for them, by the early towns' walk-in (L-1835-walk-in-4579). The rooms' hewn-log walls, rough board partitions, loft boards and rafters are drawn in the wood class, where they fell to white plaster. On computers, 1812 rooms draw pieces made by TRELLIS.2 from one museum photograph (a Salem basin stand, Metropolitan Museum 10.125.342, 1810-15) and from AI-drawn references of the kind \"American, circa 1812\" (settle, dresser, barracks bunk, mess table, arms rack, powder keg, workbench, tool rack, forge, manger, scales, fur bale, barrel, keg). The trade counter and wall shelves keep their procedural lengths along the trade room's walls; the feed bin, horse stall and built-in fittings stay procedural. Phones and the Light grade keep the procedural models."
         },
         {
           "label": "Evidence",
@@ -105523,40 +105523,6 @@
       ],
       "work_refs": [
         "T-4568"
-      ]
-    },
-    {
-      "id": "L-1835-walk-in-4579",
-      "title": "Walking into the 1835 houses, stores and taverns",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-24",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (“Generated interiors are reconstructions”); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), a chest of drawers from the Met's 34.100.10 (1835-40), and pieces made from AI-drawn reference pictures (“Period furniture made 3D from museum photographs and AI-drawn references”)."
-        },
-        {
-          "label": "Evidence",
-          "text": "The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The two museum objects are dated and measured by their museums. No 1835 Chicago inventory, floor plan or interior view is used."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither museum object, nor any drawn piece, is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-24."
-        }
-      ],
-      "work_refs": [
-        "T-4579"
       ]
     },
     {
