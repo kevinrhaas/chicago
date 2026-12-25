@@ -1021,6 +1021,8 @@ step "The Great Fire roam's people go from the fire: a stop's people where the f
   node tools/test_fire_refuges.mjs
 step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
   node tools/test_after_fire.mjs
+step "The Saturday night fire's ground (T-4625): its zone and hour the fire file's own, every source and account cited, drawn only from the fire's hour on the town's October days, the plan of heaps, chimneys, coal, lumber and broken walls seeded and off every street, the works on the burnt ground marked, the Sunday's sightseers along the lots by their hours" \
+  node tools/test_saturday_fire.mjs
 step "Free roam's starting place: 1871 opens at a showpiece view chosen on Home under Free roam (Starting at), every start an anchor on the ground with a short name, a phone's lighter default, the pick kept per year, and only Free roam's own way in taking it (T-4046)" \
   node tools/test_roam_starts.mjs
 step "The time navigator: the year chip reads year, date and time and opens it; one clock held by a jaunt, a fire roam or the visitor, run at the fire clock's speeds and relit as it runs, a jaunt's stops its timeline, Other years through Jump, words in English and Spanish (T-3893)" \

@@ -1524,7 +1524,10 @@ export function landmarkCard(r, doc) {
           confidence: conf(r.form_grade), sources: [],
           note: 'A few plain masses at the period’s common heights: the nave, roof and tower of a church of its size, an elevator’s bins and cupola, a works’ sheds and stacks. Not a model of this building.',
         },
-        ...(r.burned_1871 ? { fire: { value: 'Burned in October 1871', confidence: 'attested', sources: ids, note: 'It burns on the fire clock with the blocks around it.' } } : {}),
+        // T-4625: one standing on the ground an earlier fire burned (the Saturday night fire of 7 October)
+        ...(r.burnt_before ? { fire: { value: `Burned in the Saturday night fire, ${r.burnt_before.at.slice(0, 10)}`, confidence: 'inferred', sources: r.burnt_before.sources ?? [],
+          note: `${r.burnt_before.note} From that night it is drawn as its ruin.` } }
+          : r.burned_1871 ? { fire: { value: 'Burned in October 1871', confidence: 'attested', sources: ids, note: 'It burns on the fire clock with the blocks around it.' } } : {}),
       },
       citations: [],
       research_note: 'A landmark of the context city, drawn so the skyline seen from above carries the spires, '
@@ -1923,6 +1926,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       const far = (m.userData.low ? LANDMARK_LOW_REACH_LIGHT_M : LANDMARK_REACH_LIGHT_M) + Math.max(0, camera.position.y - 20) * LANDMARK_REACH_RISE;
       m.visible = dx * dx + dz * dz < far * far && inView(m);
     }
+    // T-4625: a landmark an earlier fire burned is its ruin from that fire's hour (saturday-fire-view.js draws it)
+    if (burntShown) for (const m of landmarkMeshes) if (m.userData.burntBefore) m.visible = false;
     for (const m of viewCells) m.visible = !boxed || inView(m);
     // Kevin 2026-12-06: the walls' openings within their reach (OPENING_REACH_M)
     const oFar = OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full;
@@ -1931,10 +1936,23 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
       const dy = Math.max(b.min.y - cy, 0, cy - b.max.y);
       const d2 = dx * dx + dy * dy + dz * dz;
-      m.visible = d2 < oFar * oFar && (!boxed || inView(m));
+      m.visible = d2 < oFar * oFar && (!boxed || inView(m)) && !(burntShown && m.userData.burntBefore);
       drawNear(m, d2, OPENING_NEAR_M);
     }
     out.census.groundCellsShown = shown;
+  };
+  /**
+   * T-4625: the landmarks standing on ground a fire burned before the scene's own hour (their
+   * records' `burnt_before`, tools/build_landmarks.py) are laid in cells of their own, so they can
+   * give way to their ruins: `setBurnt(true)` leaves them out, `setBurnt(false)` draws them whole
+   * (the town on a day before that fire). `burntBefore` lists their rows.
+   */
+  let burntShown = false;
+  out.burntBefore = [];
+  out.setBurnt = (on) => {
+    burntShown = !!on;
+    for (const m of landmarkMeshes) if (m.userData.burntBefore) m.visible = !burntShown;
+    if (burntShown) for (const m of openingMeshes) if (m.userData.burntBefore) m.visible = false;   // shown again by update, within their reach
   };
   out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   if (!main.idx.length) return out;
@@ -1956,9 +1974,11 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const byCell = new Map();
   for (const r of ranges) {
     const low = lightCells && (r.row.landmark?.top ?? Infinity) < LANDMARK_LOW_TOP_M;   // T-4007
-    const key = `${Math.floor(r.row.e / GROUND_CELL_M)},${Math.floor(r.row.n / GROUND_CELL_M)}${low ? ':low' : ''}`;
+    const burnt = r.row.landmark?.burnt_before ? ':burnt' : '';   // T-4625: cells of their own (setBurnt)
+    const key = `${Math.floor(r.row.e / GROUND_CELL_M)},${Math.floor(r.row.n / GROUND_CELL_M)}${low ? ':low' : ''}${burnt}`;
     let list = byCell.get(key); if (!list) byCell.set(key, list = []);
     list.push(r);
+    if (burnt) out.burntBefore.push(r.row);
   }
   const meshes = []; const geometries = [];
   for (const [key, list] of byCell) {
@@ -1966,7 +1986,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `landmarks:${doc.scene}:${key}`;
     mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
-    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.endsWith(':low'), farTris };
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.includes(':low'), farTris,
+      burntBefore: key.endsWith(':burnt') };
     // T-3859: in 1871 the fire clock burns a landmark with the blocks round it (city-fire.js
     // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
     if (fireTier) mesh.userData.contextTier = 'far';
@@ -1980,7 +2001,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const oCells = new Map();
   for (const r of oRanges) {
     if (!r.row) continue;
-    const key = `${Math.floor(r.row.e / OPENING_CELL_M)},${Math.floor(r.row.n / OPENING_CELL_M)}`;
+    const key = `${Math.floor(r.row.e / OPENING_CELL_M)},${Math.floor(r.row.n / OPENING_CELL_M)}${r.row.landmark?.burnt_before ? ':burnt' : ''}`;
     let list = oCells.get(key); if (!list) oCells.set(key, list = []);
     list.push(r);
   }
@@ -1990,7 +2011,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `landmark-openings:${doc.scene}:${key}`;
     mesh.castShadow = false; mesh.receiveShadow = true;
-    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true, farTris };
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true, farTris,
+      burntBefore: key.endsWith(':burnt') };
     if (fireTier) mesh.userData.contextTier = 'far';
     group.add(mesh); openingMeshes.push(mesh); geometries.push(geometry);
     openingTris += tris;
@@ -2000,14 +2022,31 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   for (const A of [main, oArr]) for (const k of Object.keys(A)) A[k].length = 0;
   out.census.openingCells = openingMeshes.length;
   out.census.openingTriangles = openingTris;
+  // T-4625: a landmark drawn as its ruin is picked by its plan on the ground (the ray set by pickAt)
+  const burntPoint = new THREE.Vector3(); const burntPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pickBurnt = () => {
+    if (!burntShown) return null;
+    for (const row of out.burntBefore) {
+      burntPlane.constant = -(row.base + 0.6);
+      if (!raycaster.ray.intersectPlane(burntPlane, burntPoint)) continue;
+      const e = burntPoint.x; const n = -burntPoint.z; const P = row.pts; let inside = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        if ((P[i][1] > n) !== (P[j][1] > n) && e < ((P[j][0] - P[i][0]) * (n - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) inside = !inside;
+      }
+      if (!inside) continue;
+      const record = landmarkCard(row.landmark, doc);
+      return { id: record.id, record, point: burntPoint.clone(), distance: raycaster.ray.origin.distanceTo(burntPoint) };
+    }
+    return null;
+  };
   out.pickAt = (ndc, camera) => {
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     raycaster.far = Math.max(900, camera.position.y * 5);
     const near = pickDress(ndc, camera);
-    const hit = raycaster.intersectObjects([...meshes, ...openingMeshes.filter((m) => m.visible)], false)[0];
+    const hit = raycaster.intersectObjects([...meshes.filter((m) => !(burntShown && m.userData.burntBefore)), ...openingMeshes.filter((m) => m.visible)], false)[0];
     if (near && (!hit || near.distance <= hit.distance)) return near;
-    if (!hit) return pickGround(ndc, camera);
+    if (!hit) return pickBurnt() ?? pickGround(ndc, camera);
     const r = hit.object.userData.ranges.find((g) => hit.faceIndex >= g.first && hit.faceIndex < g.first + g.count)?.row;
     if (!r) return null;
     const record = landmarkCard(r.landmark, doc);
