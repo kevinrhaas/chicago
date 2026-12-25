@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_shipman_daniel_b.json",
- "fit_sha256": "c78ccfb502a58a18c3be02c32574e7b238af6a96e20d69208128c58bd91c4d91",
+ "fit_sha256": "3f429eee0162897f3ecad880fd6980dd0a5d4722c30c4bb5b86b56e7a4f00570",
  "body": "glessner_john_j_1904",
- "yaw_deg": -19.8
+ "yaw_deg": -19.9
 }

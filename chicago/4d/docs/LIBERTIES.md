@@ -52662,3 +52662,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare close-ups against period portraits under known light.
 **Ticket:** T-4298.
 **Recorded:** 2026-12-24.
+
+### L-faces-read-by-eye-4295 — Cheeks, jowls and jaws read by eye off thirteen portraits
+
+**Decision:** Give thirteen named 1904 residents the fullness of face their own portraits show: John M. Clark, Frank S. Gorton, Henry H. Walker, Eugene S. Pike, Frank O. Lowden, John G. Shortall, Daniel B. Shipman, Marshall Field, William W. Kimball, Elbridge G. Keith, Lawrence A. Young, E. Buckingham and Martha L. Williamson. Each portrait record carries the reading as `read_by_eye`, the way Frances Glessner's does (T-3493).
+**Evidence:** The same portrait each face was already fitted to, as its portrait record cites it: the plates of Men of Illinois (1902) for ten of the men, Successful Men (1896) for Kimball, the Commercial Club's 1910 plate for Keith, and Mattie Williamson's own portrait of the 1890s. The marks on a single front or three-quarter view fix where the eyes, nose, mouth and chin sit. They do not measure how full the cheeks are, how heavy the jaw is or whether flesh hangs under the chin.
+**What is reconstructed:** The values for cheeks, jowls, jaw, chin width, cheekbones, brow, the bridge of the nose and the fold under the chin are a reader's judgement of one halftone or photograph per person, not measurements. They replace the base body's average as the starting point on those axes; the marks still move them where they can. No profile of any of the thirteen was found, so depth from the side stays the fit's own.
+**How to resolve:** Find a second view of any of them, a profile above all, and fit both together (`fit_views`), as the Greys were.
+**Ticket:** T-4295.
+**Recorded:** 2026-12-25.

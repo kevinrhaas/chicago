@@ -351,21 +351,21 @@
     "front": {
      "documented": true,
      "marks": 13,
-     "px_per_m": 2090,
-     "rms_px": 9.41,
-     "fit_rms_px": 9.41,
-     "rms_pct": 3.36,
+     "px_per_m": 2089.7,
+     "rms_px": 9.46,
+     "fit_rms_px": 9.46,
+     "rms_pct": 3.38,
      "features": {
       "eyes": {
        "landmarks": 6,
        "worst": "eye_outer_l",
-       "max_pct": 4.73,
+       "max_pct": 4.74,
        "within_3pct": false
       },
       "nose": {
        "landmarks": 3,
        "worst": "nasion",
-       "max_pct": 2.02,
+       "max_pct": 2.03,
        "within_3pct": true
       },
       "mouth": {
@@ -377,24 +377,24 @@
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 4.57,
+       "max_pct": 4.58,
        "within_3pct": false
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_top_l",
-       "max_pct": 6.6
+       "max_pct": 6.67
       }
      },
      "as_drawn": {
       "body": "williamson_mattie_1904_cook_study",
-      "rms_px": 9.92,
-      "rms_pct": 3.54,
+      "rms_px": 9.97,
+      "rms_pct": 3.56,
       "features_max_pct": {
        "eyes": 4.82,
        "nose": 2.17,
-       "mouth": 1.01,
-       "chin": 4.5
+       "mouth": 1.02,
+       "chin": 4.51
       },
       "within_3pct": false
      }
@@ -483,21 +483,21 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2845.1,
+     "px_per_m": 2841,
      "rms_px": 29.92,
-     "fit_rms_px": 29.91,
-     "rms_pct": 7.12,
+     "fit_rms_px": 29.93,
+     "rms_pct": 7.13,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_l",
-       "max_pct": 4.45,
+       "max_pct": 4.48,
        "within_3pct": false
       },
       "nose": {
        "landmarks": 3,
        "worst": "subnasale",
-       "max_pct": 7.48,
+       "max_pct": 7.31,
        "within_3pct": false
       },
       "mouth": {
@@ -505,7 +505,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 8.78,
+         "miss_pct": 9.02,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -516,7 +516,7 @@
        "hidden": [
         {
          "landmark": "menton",
-         "miss_pct": 14.56,
+         "miss_pct": 14.67,
          "hidden_by": "a full beard covers the chin: the mark is the bottom of the beard, not the chin, which the picture does not show"
         }
        ],
@@ -525,16 +525,16 @@
       "ears": {
        "landmarks": 2,
        "worst": "ear_top_l",
-       "max_pct": 7.61
+       "max_pct": 7.42
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 28.44,
-      "rms_pct": 6.45,
+      "rms_px": 28.49,
+      "rms_pct": 6.47,
       "features_max_pct": {
-       "eyes": 4.22,
-       "nose": 7.56
+       "eyes": 4.29,
+       "nose": 7.34
       },
       "within_3pct": false
      }
@@ -555,14 +555,14 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 3.03,
+       "sigma_pct": 3.04,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.29,
+       "sigma_pct": 2.3,
        "confirmable": false
       },
       "chin": {
@@ -590,14 +590,14 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 3.03,
+       "sigma_pct": 3.04,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.29,
+       "sigma_pct": 2.3,
        "confirmable": false
       },
       "chin": {
@@ -621,21 +621,21 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2615.1,
-     "rms_px": 17.11,
-     "fit_rms_px": 17.11,
-     "rms_pct": 4.43,
+     "px_per_m": 2612.7,
+     "rms_px": 17.16,
+     "fit_rms_px": 17.16,
+     "rms_pct": 4.44,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_l",
-       "max_pct": 1.44,
+       "max_pct": 1.42,
        "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
        "worst": "nasion",
-       "max_pct": 2.39,
+       "max_pct": 2.4,
        "within_3pct": true
       },
       "mouth": {
@@ -643,7 +643,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 10.31,
+         "miss_pct": 10.34,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -658,16 +658,16 @@
       "ears": {
        "landmarks": 2,
        "worst": "ear_top_l",
-       "max_pct": 2.37
+       "max_pct": 2.43
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 16.06,
-      "rms_pct": 3.94,
+      "rms_px": 16.13,
+      "rms_pct": 3.96,
       "features_max_pct": {
-       "eyes": 1.37,
-       "nose": 3.46,
+       "eyes": 1.35,
+       "nose": 3.47,
        "chin": 5.87
       },
       "within_3pct": false
@@ -755,15 +755,15 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2758.9,
-     "rms_px": 18.9,
-     "fit_rms_px": 18.9,
+     "px_per_m": 2757.3,
+     "rms_px": 18.92,
+     "fit_rms_px": 18.93,
      "rms_pct": 4.64,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_r",
-       "max_pct": 1.41,
+       "max_pct": 1.4,
        "within_3pct": true
       },
       "nose": {
@@ -777,7 +777,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 5.4,
+         "miss_pct": 5.41,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -786,21 +786,21 @@
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 3.92,
+       "max_pct": 3.93,
        "within_3pct": false
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 1.07
+       "max_pct": 1.18
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 14.15,
-      "rms_pct": 3.29,
+      "rms_px": 14.19,
+      "rms_pct": 3.31,
       "features_max_pct": {
-       "eyes": 1,
+       "eyes": 1.01,
        "nose": 3.02,
        "chin": 3.8
       },
@@ -1689,15 +1689,15 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2847.3,
-     "rms_px": 19.56,
-     "fit_rms_px": 19.56,
-     "rms_pct": 4.65,
+     "px_per_m": 2844.9,
+     "rms_px": 19.6,
+     "fit_rms_px": 19.6,
+     "rms_pct": 4.66,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_l",
-       "max_pct": 1.48,
+       "max_pct": 1.49,
        "within_3pct": true
       },
       "nose": {
@@ -1711,7 +1711,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 7.12,
+         "miss_pct": 7.13,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -1720,22 +1720,22 @@
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 1.6,
+       "max_pct": 1.63,
        "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 2.39
+       "max_pct": 2.45
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 12.54,
-      "rms_pct": 2.82,
+      "rms_px": 12.63,
+      "rms_pct": 2.85,
       "features_max_pct": {
-       "eyes": 1.01,
-       "nose": 1.82,
+       "eyes": 1.02,
+       "nose": 1.83,
        "chin": 1.33
       },
       "within_3pct": true
@@ -2064,7 +2064,7 @@
     "front": {
      "documented": true,
      "marks": 14,
-     "px_per_m": 2641.8,
+     "px_per_m": 2641.7,
      "rms_px": 18.96,
      "fit_rms_px": 18.96,
      "rms_pct": 4.86,
@@ -2072,7 +2072,7 @@
       "eyes": {
        "landmarks": 6,
        "worst": "eye_outer_l",
-       "max_pct": 2.43,
+       "max_pct": 2.44,
        "within_3pct": true
       },
       "nose": {
@@ -2106,10 +2106,10 @@
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 14.88,
+      "rms_px": 14.89,
       "rms_pct": 3.63,
       "features_max_pct": {
-       "eyes": 2.93,
+       "eyes": 2.94,
        "nose": 6.16,
        "chin": 2.4
       },
@@ -2200,15 +2200,15 @@
     "front": {
      "documented": true,
      "marks": 11,
-     "px_per_m": 2713.1,
-     "rms_px": 15.21,
-     "fit_rms_px": 15.23,
-     "rms_pct": 3.78,
+     "px_per_m": 2712.7,
+     "rms_px": 15.27,
+     "fit_rms_px": 15.29,
+     "rms_pct": 3.79,
      "features": {
       "eyes": {
        "landmarks": 3,
        "worst": "eye_outer_r",
-       "max_pct": 4.33,
+       "max_pct": 4.35,
        "within_3pct": false
       },
       "nose": {
@@ -2222,7 +2222,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 7.34,
+         "miss_pct": 7.35,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -2231,23 +2231,23 @@
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 0.83,
+       "max_pct": 0.82,
        "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 3.74
+       "max_pct": 3.76
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 15.59,
-      "rms_pct": 3.76,
+      "rms_px": 15.63,
+      "rms_pct": 3.78,
       "features_max_pct": {
-       "eyes": 3.98,
-       "nose": 3.4,
-       "chin": 0.75
+       "eyes": 3.99,
+       "nose": 3.41,
+       "chin": 0.72
       },
       "within_3pct": false
      }
@@ -2293,7 +2293,7 @@
         "pupil_r",
         "eye_outer_r"
        ],
-       "sigma_pct": 0.37,
+       "sigma_pct": 0.39,
        "confirmable": true
       },
       "nose": {
@@ -2332,9 +2332,9 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2454.4,
+     "px_per_m": 2454,
      "rms_px": 12.66,
-     "fit_rms_px": 12.65,
+     "fit_rms_px": 12.67,
      "rms_pct": 3.49,
      "features": {
       "eyes": {
@@ -2364,18 +2364,18 @@
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_l",
-       "max_pct": 3.43
+       "max_pct": 3.45
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 9.16,
-      "rms_pct": 2.4,
+      "rms_px": 9.19,
+      "rms_pct": 2.41,
       "features_max_pct": {
        "eyes": 0.9,
        "nose": 2.54,
        "mouth": 1.56,
-       "chin": 1.34
+       "chin": 1.33
       },
       "within_3pct": true
      }
@@ -2403,7 +2403,7 @@
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.34,
+       "sigma_pct": 2.33,
        "confirmable": false
       },
       "chin": {
@@ -2438,7 +2438,7 @@
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.34,
+       "sigma_pct": 2.33,
        "confirmable": false
       },
       "chin": {
@@ -2862,50 +2862,50 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2752.6,
-     "rms_px": 15.68,
-     "fit_rms_px": 15.68,
-     "rms_pct": 3.85,
+     "px_per_m": 2751.3,
+     "rms_px": 15.58,
+     "fit_rms_px": 15.58,
+     "rms_pct": 3.83,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_l",
-       "max_pct": 1.19,
+       "max_pct": 1.18,
        "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
        "worst": "subnasale",
-       "max_pct": 2.53,
+       "max_pct": 2.55,
        "within_3pct": true
       },
       "mouth": {
        "landmarks": 1,
        "worst": "stomion",
-       "max_pct": 2.89,
+       "max_pct": 2.87,
        "within_3pct": true
       },
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 2.11,
+       "max_pct": 2.15,
        "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 7.5
+       "max_pct": 7.41
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 12.19,
-      "rms_pct": 2.84,
+      "rms_px": 12.08,
+      "rms_pct": 2.82,
       "features_max_pct": {
-       "eyes": 1.31,
-       "nose": 1.51,
-       "mouth": 3.69,
-       "chin": 1.26
+       "eyes": 1.32,
+       "nose": 1.53,
+       "mouth": 3.66,
+       "chin": 1.28
       },
       "within_3pct": false
      }
@@ -3124,50 +3124,50 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2640.3,
-     "rms_px": 17.32,
-     "fit_rms_px": 17.31,
-     "rms_pct": 4.44,
+     "px_per_m": 2638,
+     "rms_px": 17.35,
+     "fit_rms_px": 17.35,
+     "rms_pct": 4.45,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_r",
-       "max_pct": 1.72,
+       "max_pct": 1.73,
        "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
        "worst": "subnasale",
-       "max_pct": 4.73,
+       "max_pct": 4.72,
        "within_3pct": false
       },
       "mouth": {
        "landmarks": 1,
        "worst": "stomion",
-       "max_pct": 1.8,
+       "max_pct": 1.82,
        "within_3pct": true
       },
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 2.57,
+       "max_pct": 2.62,
        "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_l",
-       "max_pct": 2.79
+       "max_pct": 2.82
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 13.02,
-      "rms_pct": 3.18,
+      "rms_px": 13.07,
+      "rms_pct": 3.19,
       "features_max_pct": {
-       "eyes": 1.39,
+       "eyes": 1.41,
        "nose": 4.74,
-       "mouth": 0.68,
-       "chin": 1.18
+       "mouth": 0.69,
+       "chin": 1.24
       },
       "within_3pct": false
      }
@@ -3648,21 +3648,21 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2621.8,
+     "px_per_m": 2620.3,
      "rms_px": 14.16,
      "fit_rms_px": 14.16,
-     "rms_pct": 3.65,
+     "rms_pct": 3.66,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_r",
-       "max_pct": 2.33,
+       "max_pct": 2.32,
        "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
        "worst": "subnasale",
-       "max_pct": 2.17,
+       "max_pct": 2.18,
        "within_3pct": true
       },
       "mouth": {
@@ -3670,7 +3670,7 @@
        "hidden": [
         {
          "landmark": "stomion",
-         "miss_pct": 8.42,
+         "miss_pct": 8.44,
          "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
         }
        ],
@@ -3679,23 +3679,23 @@
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 2.72,
+       "max_pct": 2.75,
        "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 2.19
+       "max_pct": 2.11
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 10.97,
-      "rms_pct": 2.68,
+      "rms_px": 10.99,
+      "rms_pct": 2.69,
       "features_max_pct": {
-       "eyes": 1.67,
+       "eyes": 1.66,
        "nose": 2.81,
-       "chin": 1.43
+       "chin": 1.46
       },
       "within_3pct": true
      }
@@ -3716,7 +3716,7 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 4.17,
+       "sigma_pct": 4.16,
        "confirmable": false
       },
       "mouth": {
@@ -3751,7 +3751,7 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 4.17,
+       "sigma_pct": 4.16,
        "confirmable": false
       },
       "mouth": {
@@ -3782,9 +3782,9 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 3017.7,
-     "rms_px": 24.22,
-     "fit_rms_px": 24.22,
+     "px_per_m": 3017.3,
+     "rms_px": 24.24,
+     "fit_rms_px": 24.24,
      "rms_pct": 5.46,
      "features": {
       "eyes": {
@@ -3802,7 +3802,7 @@
       "mouth": {
        "landmarks": 1,
        "worst": "stomion",
-       "max_pct": 1.31,
+       "max_pct": 1.3,
        "within_3pct": true
       },
       "chin": {
@@ -3814,15 +3814,15 @@
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_l",
-       "max_pct": 4.77
+       "max_pct": 4.8
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 18.45,
+      "rms_px": 18.48,
       "rms_pct": 3.96,
       "features_max_pct": {
-       "eyes": 2.11,
+       "eyes": 2.12,
        "nose": 2.13,
        "mouth": 0.71,
        "chin": 4.05

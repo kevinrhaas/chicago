@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_field_marshall.json",
- "fit_sha256": "7ced12aef9d0d4a1664223f57ef1cb737050386254e3f6f7ab89a1a7f8c77e2b",
+ "fit_sha256": "7a2f7eadb7e4184da08859720db5269957fe8a343cdabf9f2937ac922f6efd78",
  "body": "glessner_john_j_1904",
  "yaw_deg": 4.8
 }

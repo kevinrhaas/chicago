@@ -142,5 +142,15 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "jaw": 0.25,
+   "chin_width": 0.2,
+   "cheekbones": 0.1,
+   "brow_ridge": 0.15
+  },
+  "basis": "A firm, square lower face: a broad angular jaw and a wide chin, the cheeks not full, the eyes set under a marked brow. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

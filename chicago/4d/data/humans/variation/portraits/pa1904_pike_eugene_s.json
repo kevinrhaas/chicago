@@ -169,5 +169,15 @@
    ]
   },
   "basis": "Re-read 2026-12-24 (T-4295) at 2x zoom against MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the earlier marks sat one feature low: the nose tip on the top of the moustache, the subnasale on the lips, the stomion on the chin and the menton on the collar. Both readings agree on the corrected points, which are MediaPipe's, rounded."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.3,
+   "cheek_inner": 0.15,
+   "jowls": 0.3,
+   "jaw": 0.15
+  },
+  "basis": "A full, round face: full cheeks and soft jowls along a rounded jaw. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

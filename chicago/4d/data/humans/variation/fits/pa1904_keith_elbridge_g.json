@@ -31,12 +31,12 @@
   "chin_height": 0.23,
   "jaw": -0.003,
   "prognathism": -0.023,
-  "cheekbones": 0.0,
-  "cheek_volume": 0.0,
+  "cheekbones": 0.2,
+  "cheek_volume": -0.2,
   "cheek_inner": 0.0,
   "brow_height": 0.002,
   "brow_angle": -0.061,
-  "brow_ridge": 0.0,
+  "brow_ridge": 0.145,
   "forehead_slope": -0.21,
   "temples": 0.0,
   "ear_size": -0.092,
@@ -83,6 +83,11 @@
   "prognathism",
   "temples"
  ],
+ "read_by_eye": [
+  "brow_ridge",
+  "cheek_volume",
+  "cheekbones"
+ ],
  "fit": {
   "rms_px": 18.96,
   "per_mark_px": {
@@ -93,7 +98,7 @@
    "eye_inner_l": 3.0,
    "eye_outer_l": 9.5,
    "nasion": 10.1,
-   "nose_tip": 21.5,
+   "nose_tip": 21.6,
    "subnasale": 11.8,
    "stomion": 33.2,
    "menton": 14.2,
@@ -105,10 +110,10 @@
    "yaw_deg": 19.1,
    "pitch_deg": -6.1,
    "roll_deg": 5.6,
-   "px_per_m": 2641.8,
+   "px_per_m": 2641.7,
    "shift_px": [
     342.8,
-    327.9
+    328.0
    ]
   },
   "landmark_vertices": {

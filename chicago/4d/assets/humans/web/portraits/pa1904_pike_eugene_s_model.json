@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_pike_eugene_s.json",
- "fit_sha256": "867a45cc97d8f8459812529c92eb76925e01e0e6368633945ed9b31899d6c6da",
+ "fit_sha256": "95c1d0f2666f3362058413cf90c2a1f3ab7869f468185cf363cc4763aea3233a",
  "body": "glessner_john_j_1904",
- "yaw_deg": 15.4
+ "yaw_deg": 15.5
 }

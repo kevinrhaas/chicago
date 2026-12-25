@@ -13,7 +13,7 @@
  "basis": "Captioned portrait of this person in Men of Illinois (1902), p. 173, scan leaf 227. Identity cross-checked against household and biographical records. Facial proportions are fitted within the uncertainty of the visible landmarks; single-view depth remains prior-led.",
  "liberty": "L-human-variation-3412",
  "values": {
-  "nose_length": 0.065,
+  "nose_length": 0.064,
   "nose_width": 0.0,
   "nose_depth": -0.019,
   "nose_hump": 0.0,
@@ -21,28 +21,28 @@
   "nose_tip": 0.01,
   "nose_tip_width": 0.0,
   "nostrils": 0.0,
-  "nose_height": 0.006,
+  "nose_height": 0.007,
   "mouth_width": 0.0,
   "lip_upper": 0.0,
-  "lip_lower": 0.0,
+  "lip_lower": -0.001,
   "mouth_height": -0.06,
   "chin_prominence": -0.002,
   "chin_width": 0.0,
   "chin_height": 0.012,
-  "jaw": -0.003,
+  "jaw": 0.077,
   "prognathism": 0.0,
   "cheekbones": 0.0,
-  "cheek_volume": 0.0,
-  "cheek_inner": 0.0,
+  "cheek_volume": 0.3,
+  "cheek_inner": 0.15,
   "brow_height": 0.0,
   "brow_angle": 0.0,
-  "brow_ridge": 0.001,
-  "forehead_slope": -0.181,
+  "brow_ridge": 0.0,
+  "forehead_slope": -0.184,
   "temples": 0.0,
-  "ear_size": -0.155,
+  "ear_size": -0.157,
   "ear_flap": -0.028,
-  "ear_lobe": -0.08,
-  "jowls": 0.0,
+  "ear_lobe": -0.081,
+  "jowls": 0.1,
   "head_shape": 0.166,
   "forehead_height": -0.204,
   "head_shape.option": 2
@@ -82,28 +82,34 @@
   "prognathism",
   "temples"
  ],
+ "read_by_eye": [
+  "cheek_inner",
+  "cheek_volume",
+  "jaw",
+  "jowls"
+ ],
  "fit": {
-  "rms_px": 12.65,
+  "rms_px": 12.67,
   "per_mark_px": {
    "pupil_r": 3.7,
    "pupil_l": 0.7,
    "nasion": 4.5,
    "nose_tip": 1.9,
    "subnasale": 6.5,
-   "stomion": 10.4,
-   "menton": 2.4,
+   "stomion": 10.5,
+   "menton": 2.5,
    "ear_top_l": 9.9,
    "ear_lobe_l": 12.5,
-   "vertex": 33.9
+   "vertex": 34.0
   },
   "camera": {
    "yaw_deg": -11.0,
-   "pitch_deg": -2.2,
+   "pitch_deg": -2.1,
    "roll_deg": -4.6,
-   "px_per_m": 2454.4,
+   "px_per_m": 2454.0,
    "shift_px": [
     279.2,
-    388.3
+    388.2
    ]
   },
   "landmark_vertices": {

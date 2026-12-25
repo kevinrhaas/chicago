@@ -32,7 +32,7 @@
   "jaw": 0.068,
   "prognathism": -0.08,
   "cheekbones": 0.0,
-  "cheek_volume": 0.0,
+  "cheek_volume": 0.25,
   "cheek_inner": 0.0,
   "brow_height": 0.001,
   "brow_angle": 0.0,
@@ -42,7 +42,7 @@
   "ear_size": 0.024,
   "ear_flap": -0.028,
   "ear_lobe": 0.051,
-  "jowls": 0.0,
+  "jowls": 0.25,
   "head_shape": 0.353,
   "forehead_height": -0.34,
   "head_shape.option": 1
@@ -82,6 +82,10 @@
   "nostrils",
   "prognathism",
   "temples"
+ ],
+ "read_by_eye": [
+  "cheek_volume",
+  "jowls"
  ],
  "fit": {
   "rms_px": 22.36,

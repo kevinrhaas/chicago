@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_gorton_frank_s.json",
- "fit_sha256": "58b5f0a57cab33609a6b09177b10d3f2e5153b2a9d6af24c7dc4dbb92f10a445",
+ "fit_sha256": "c8e9f84bcc57b09b6eb525dc943c9c8fff5c954586e0176d7341076720c26d13",
  "body": "glessner_john_j_1904",
- "yaw_deg": 4.7
+ "yaw_deg": 4.8
 }

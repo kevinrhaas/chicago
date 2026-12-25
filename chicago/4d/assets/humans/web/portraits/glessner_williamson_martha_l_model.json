@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/glessner_williamson_martha_l.json",
- "fit_sha256": "41b73a6ec2060d319cbef64be423161418cd65face496db8ac03adccf49b1237",
+ "fit_sha256": "a50b7fe0d0c80c07de98ca9d79ba8f03a28d1de2a3dfc5c36de5fd1cc64fb83b",
  "body": "williamson_mattie_1904_cook_study",
  "yaw_deg": 2.4
 }

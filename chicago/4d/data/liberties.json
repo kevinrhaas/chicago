@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1727,
+  "count": 1728,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105594,6 +105594,41 @@
       ],
       "work_refs": [
         "T-4298"
+      ]
+    },
+    {
+      "id": "L-faces-read-by-eye-4295",
+      "title": "Cheeks, jowls and jaws read by eye off thirteen portraits",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give thirteen named 1904 residents the fullness of face their own portraits show: John M. Clark, Frank S. Gorton, Henry H. Walker, Eugene S. Pike, Frank O. Lowden, John G. Shortall, Daniel B. Shipman, Marshall Field, William W. Kimball, Elbridge G. Keith, Lawrence A. Young, E. Buckingham and Martha L. Williamson. Each portrait record carries the reading as read by eye, the way Frances Glessner's does."
+        },
+        {
+          "label": "Evidence",
+          "text": "The same portrait each face was already fitted to, as its portrait record cites it: the plates of Men of Illinois (1902) for ten of the men, Successful Men (1896) for Kimball, the Commercial Club's 1910 plate for Keith, and Mattie Williamson's own portrait of the 1890s. The marks on a single front or three-quarter view fix where the eyes, nose, mouth and chin sit. They do not measure how full the cheeks are, how heavy the jaw is or whether flesh hangs under the chin."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The values for cheeks, jowls, jaw, chin width, cheekbones, brow, the bridge of the nose and the fold under the chin are a reader's judgement of one halftone or photograph per person, not measurements. They replace the base body's average as the starting point on those axes; the marks still move them where they can. No profile of any of the thirteen was found, so depth from the side stays the fit's own."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a second view of any of them, a profile above all, and fit both together (fit views), as the Greys were."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-3493",
+        "T-4295"
       ]
     },
     {

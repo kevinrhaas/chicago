@@ -155,5 +155,13 @@
    ]
   },
   "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the head is turned about 40 degrees and the earlier menton sat under the nasion, in the shadow below the jaw on the near side, about 3 cm from the chin; the corrected point is the bottom of the chin above the collar's wing, read off the zoomed picture (MediaPipe's chin point sits 3 cm too high here and was not used)."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.25,
+   "jowls": 0.25
+  },
+  "basis": "A full face: full cheeks and a soft jowl along the jaw. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

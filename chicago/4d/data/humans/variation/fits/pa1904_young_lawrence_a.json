@@ -13,15 +13,15 @@
  "basis": "Captioned portrait of this person in Men of Illinois (1902), p. 203, scan leaf 257. Identity cross-checked against household and biographical records. Facial proportions are fitted within the uncertainty of the visible landmarks; single-view depth remains prior-led.",
  "liberty": "L-human-variation-3412",
  "values": {
-  "nose_length": 0.09,
+  "nose_length": 0.089,
   "nose_width": 0.0,
   "nose_depth": 0.0,
-  "nose_hump": 0.084,
+  "nose_hump": 0.083,
   "nose_curve": -0.009,
-  "nose_tip": -0.011,
+  "nose_tip": -0.01,
   "nose_tip_width": 0.0,
   "nostrils": 0.0,
-  "nose_height": -0.038,
+  "nose_height": -0.037,
   "mouth_width": 0.0,
   "lip_upper": 0.0,
   "lip_lower": 0.0,
@@ -29,22 +29,22 @@
   "chin_prominence": -0.01,
   "chin_width": 0.0,
   "chin_height": -0.033,
-  "jaw": -0.006,
+  "jaw": 0.064,
   "prognathism": -0.002,
-  "cheekbones": 0.0,
-  "cheek_volume": 0.0,
+  "cheekbones": 0.1,
+  "cheek_volume": -0.1,
   "cheek_inner": 0.0,
   "brow_height": 0.001,
   "brow_angle": -0.027,
   "brow_ridge": 0.001,
   "forehead_slope": -0.441,
   "temples": 0.0,
-  "ear_size": -0.356,
+  "ear_size": -0.359,
   "ear_flap": -0.01,
-  "ear_lobe": -0.245,
+  "ear_lobe": -0.247,
   "jowls": 0.0,
   "head_shape": 0.418,
-  "forehead_height": -0.54,
+  "forehead_height": -0.541,
   "head_shape.option": 2
  },
  "read_from_picture": [
@@ -83,8 +83,13 @@
   "prognathism",
   "temples"
  ],
+ "read_by_eye": [
+  "cheek_volume",
+  "cheekbones",
+  "jaw"
+ ],
  "fit": {
-  "rms_px": 24.22,
+  "rms_px": 24.24,
   "per_mark_px": {
    "pupil_r": 9.4,
    "pupil_l": 6.5,
@@ -93,15 +98,15 @@
    "subnasale": 6.1,
    "stomion": 5.8,
    "menton": 14.0,
-   "ear_top_l": 5.4,
-   "ear_lobe_l": 21.2,
+   "ear_top_l": 5.5,
+   "ear_lobe_l": 21.3,
    "vertex": 70.4
   },
   "camera": {
    "yaw_deg": -9.8,
    "pitch_deg": -6.3,
    "roll_deg": 1.6,
-   "px_per_m": 3017.7,
+   "px_per_m": 3017.3,
    "shift_px": [
     335.4,
     389.9

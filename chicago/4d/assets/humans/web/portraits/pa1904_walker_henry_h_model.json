@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_walker_henry_h.json",
- "fit_sha256": "12598463461c6127d03a50b7af5fe310f059de5a14a88df68b50f527a5c2a90f",
+ "fit_sha256": "f98902592d535d6110c6c2c364a9aaa8e16f0151f06047ab94ed793918d800ca",
  "body": "glessner_john_j_1904",
- "yaw_deg": 5.1
+ "yaw_deg": 5.2
 }
