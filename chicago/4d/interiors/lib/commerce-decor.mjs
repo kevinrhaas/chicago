@@ -26,6 +26,10 @@ const COLUMN = [30, 36, 28], COLUMN_BASE = [22, 24, 20];
 // the great safe and the vault's lining: iron japanned a green near black, lined in gilt (the
 // period's bank safes; this one's finish is reconstructed), bright steel at the bolts and dial
 const SAFE = [34, 44, 38], SAFE_EDGE = [24, 30, 26], STEEL = [132, 134, 140], PLATE = [70, 72, 70], SEAM = [40, 42, 42];
+// the vault's door stands out in the banking room's daylight, some stops over the vault's lamp: a
+// tint is a share of the light sent back, and the safe's (a seventh) read there as pale blue-grey
+// paint and its steel as white. Black japan sends back about a twentieth; the steel is left dull
+const DOOR = [11, 15, 12], DOOR_STEEL = [28, 29, 32];
 // account books: cream paper ruled in red and blue, bound in calf
 const PAPER = [246, 240, 222], RULE_RED = [176, 52, 46], RULE_BLUE = [96, 120, 170], CALF = [54, 28, 18], INK = [30, 30, 34];
 
@@ -201,7 +205,7 @@ function greatSafe(D, s, y) {
 /** The vault's own iron door stood open square to the wall, its bolts out of its edge. */
 function vaultDoor(D, v, y) {
   const { x, z, w, h } = v, cls = 'lime_plaster', t = 0.2, x0 = x, x1 = x + t, z0 = z - w - 0.02, z1 = z - 0.02;
-  D.box(cls, SAFE, x0, y, z0, x1, y + h, z1);
+  D.box(cls, DOOR, x0, y, z0, x1, y + h, z1);
   for (const fx of [x0 - 0.004, x1 + 0.004]) {
     const n = fx < x ? -1 : 1, a = z0 + 0.1, b = z1 - 0.12, ja = y + 0.12, jb = y + h - 0.12;
     D.bar(cls, BRASS, [fx, ja, a], [fx, ja, b], 0.018);
@@ -210,7 +214,7 @@ function vaultDoor(D, v, y) {
     D.bar(cls, BRASS, [fx, ja, b], [fx, jb, b], 0.018);
     if (n < 0) {
       // the inner face: the bolt-work's steel cover plate and the wheel that throws the bolts
-      D.box(cls, STEEL, fx - 0.012, y + h * 0.3, a + 0.12, fx, y + h * 0.7, b - 0.12);
+      D.box(cls, DOOR_STEEL, fx - 0.012, y + h * 0.3, a + 0.12, fx, y + h * 0.7, b - 0.12);
       const c = [y + h * 0.5, (a + b) / 2];
       D.cyl(cls, BRASS, 'x', c, 0.05, fx - 0.07, fx - 0.012, 10, true);
       const rim = (k) => [fx - 0.06, c[0] + 0.2 * Math.sin(Math.PI * k / 6), c[1] + 0.2 * Math.cos(Math.PI * k / 6)];
@@ -219,9 +223,9 @@ function vaultDoor(D, v, y) {
     }
   }
   // the bolts standing out of the free edge
-  for (const by of [0.4, 1.1, 1.8]) D.cyl(cls, STEEL, 'z', [x + t / 2, y + by], 0.035, z0 - 0.07, z0, 10, true);
+  for (const by of [0.4, 1.1, 1.8]) D.cyl(cls, DOOR_STEEL, 'z', [x + t / 2, y + by], 0.035, z0 - 0.07, z0, 10, true);
   // the hinges at the jamb
-  for (const hy of [0.35, h - 0.35]) D.cyl(cls, STEEL, 'y', [x + t / 2, z - 0.04], 0.06, y + hy - 0.16, y + hy + 0.16, 10, true);
+  for (const hy of [0.35, h - 0.35]) D.cyl(cls, DOOR_STEEL, 'y', [x + t / 2, z - 0.04], 0.06, y + hy - 0.16, y + hy + 0.16, 10, true);
 }
 
 /** An account book open on a desk, ruled in red and blue, with a closed one and an inkstand by it. */

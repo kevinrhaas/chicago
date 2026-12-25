@@ -45,17 +45,59 @@ for (const tier of ['full','light']) {
       tier+' expected relief '+depth+' m, got '+surface?.depth);
   }
 
-  // Four intermediate shoulders between the 100 and 116 foot tiers.
-  // Each has three slots, a solid head and a clear skyline above it.
+  // T-4594. Beside each 116 foot blade the Elmhurst prints show a plain wall
+  // as high as the blade, standing just proud of the name wall and sweeping
+  // into the blade's side, with a lower bowed bay of four slots in the corner
+  // (CHRYSLER-VIEWS.md, "The towers in four prints"). The flat three-slot
+  // return at the blade's tip that this test pinned before was that bay read
+  // from one stereo pair without the wall behind it.
   for (const [wall,j,pylon,k,sign] of [[20,1,24,1,-1],[21,3,25,0,1],[22,1,26,2,1],[23,3,27,3,-1]]) {
-    const front=probe(wall,j,car.parts[pylon].pts[k]);
-    for (const x of [.68,1.8,2.92]) {
-      near(front(sign*x,18),-.41);
-      near(front(sign*x,32.4),0);
-    }
-    for (const x of [1.24,2.36,5.9]) near(front(sign*x,18),0);
-    assert.equal(front(5*sign,33.5),null);
     const a=car.parts[wall].pts[j], b=car.parts[wall].pts[(j+1)%4];
+    const w=Math.hypot(b[0]-a[0],b[1]-a[1]), de=(b[0]-a[0])/w, dn=(b[1]-a[1])/w;
+    const inward=new Vector3(-dn,0,-de);
+    // s runs from the wall's outer end; the answer is metres out from its face.
+    const along=x=>sign===1 ? w-x : x;
+    const out=(s,h)=>{
+      const x=along(s);
+      const eye=new Vector3(a[0]+x*de,ground+h,-a[1]-x*dn).addScaledVector(inward,-14);
+      const [hit]=new Raycaster(eye,inward,0,17).intersectObjects([piece,pane]);
+      return hit ? 14-hit.distance : null;
+    };
+    const about=(value,want,slack,what)=>assert.ok(value!==null && Math.abs(value-want)<slack,
+      tier+' '+what+': expected '+want+' m out, got '+value);
+    // The blades are traced a little out of square: allow for it below.
+    const tip=car.parts[pylon].pts[k], foot=car.parts[pylon].pts[k^1];
+    const place=p=>[along((p[0]-a[0])*de+(p[1]-a[1])*dn),(p[0]-a[0])*dn-(p[1]-a[1])*de];
+    const [tipS,tipOut]=place(tip), [footS,footOut]=place(foot);
+    // The blade's side where the bay meets it, 3.8 m out from the name wall.
+    const side=footS+(tipS-footS)*(3.8-footOut)/(tipOut-footOut);
+    const top=car.parts[pylon].height_m;
+    for (const s of [21.5,24]) {
+      about(out(s,20),1.8,.01,'plain wall');
+      about(out(s,top-.5),1.8,.01,'wall as high as the blade');
+      assert.equal(out(s,top+.6),null);
+    }
+    about(out(19.85,20),0,.01,'name wall beyond the return');
+    assert.equal(out(19.85,car.parts[wall].height_m+1),null,'the skyline steps down to the name wall');
+    about(out(side-.5,top-.6),2.6,.12,'concave sweep into the blade');
+    // The bay bows on a 5.2 m radius about a point behind the blade's side,
+    // and its slots are cut along that radius: look at it down the radius.
+    const radius=(angle,h)=>{
+      const t=angle*Math.PI/180, place=(s,o)=>{
+        const x=along(s);
+        return new Vector3(a[0]+x*de+o*dn,ground+h,-(a[1]+x*dn-o*de));
+      };
+      const eye=place(side-20*Math.sin(t),-1.4+20*Math.cos(t));
+      const aim=place(side,-1.4).sub(eye).normalize();
+      const [hit]=new Raycaster(eye,aim,0,20).intersectObjects([piece,pane]);
+      return hit ? 20-hit.distance : null;
+    };
+    for (const angle of [8.75,19.75,30.75,41.75]) {
+      about(radius(angle,18),5.2-.41,.08,'slot at '+angle);
+      about(radius(angle,top-2.45-.6),5.2,.08,'solid head over the slot at '+angle);
+      assert.ok(radius(angle,top-1.2)<4.4,'the wall rises behind the bay');
+    }
+    for (const angle of [2.75,14.25,25.25,36.25]) about(radius(angle,18),5.2,.08,'pier at '+angle);
     const outer=probe(wall,j,sign===1 ? b : a);
     for (let i=0;i<6;i++) near(outer(-sign*(15.05+i*.84),29),.58);
     const letter=outer(-sign*(sign===1 ? 1.98 : .99),28.6);
@@ -135,5 +177,5 @@ for (const tier of ['full','light']) {
     for (let k=20;k<28;k++) assert.ok(!insidePoly(car.parts[k].pts,p),tier+' a car inside pylon '+k);
   }
   for (const p of [piece,pane]) { p.geometry.dispose(); p.material.dispose(); }
-  console.log(tier,position.count/3,'triangles, four three-slot shoulders, 24 fins, both axial entrances and three northern names');
+  console.log(tier,position.count/3,'triangles, four bowed four-slot bays under full-height walls, 24 fins, both axial entrances and three northern names');
 }

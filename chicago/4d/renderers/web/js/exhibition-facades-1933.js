@@ -1,6 +1,8 @@
 import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { SHOWROOM, showroomRoom, showroomCar } from './showrooms-1933.js';
+import { havolineBase } from './havoline-base-1933.js';
+import { serviceWall } from './exhibit-halls-1933.js';
 
 /** Century of Progress exteriors. Guide photographs, printed pp. 62, 85,
  * 87 and 101. The April plans set the dimensions and compass directions. */
@@ -34,6 +36,96 @@ export function facadeFrame(datum, {strip, vertex, slab}) {
 }
 
 const ivory='#fff8e6', ash='#cac6b9', shade='#383738', bronze='#605243';
+
+// T-4601. The gilt eagle over each blue portal on the lagoon walls of the Federal and
+// States group (View Book leaf 59): two wings bowed over the lintel, the body between
+// them and the tail on the middle pier. Feather counts and relief are reconstructed
+// (L-1933-states-portals-4601). s is half the wingspan in metres.
+export function giltEagle({xy},datum,{vertex,light},x,y,s,out) {
+  const gold='#e3a83a', pale='#f3c766', deep='#a8701f';
+  const put=(u,v,d,c)=>vertex(xy(x+u*s,out+d),datum+y+v*s,c);
+  const fan=(pts,d,c)=>{
+    for (let i=1;i<pts.length-1;i++) { put(...pts[0],d,c); put(...pts[i],d,c); put(...pts[i+1],d,c); }
+    if (light) return;
+    pts.forEach((p,i)=>{
+      const q=pts[(i+1)%pts.length];
+      for (const [r,k] of [[p,-.02],[q,-.02],[q,d],[p,-.02],[q,d],[p,d]]) put(...r,k,deep);
+    });
+  };
+  const arch=[[.12,.42],[.27,.53],[.46,.57],[.67,.50],[.85,.35],[.97,.15],[1,-.07]];
+  const hem=t=>[.1+.9*t,.05-.12*t+.05*Math.sin(t*Math.PI)];
+  for (const m of [1,-1]) {
+    const flip=pts=>m>0 ? pts : pts.map(([u,v])=>[-u,v]).reverse();
+    fan(flip([[.08,.05],[.55,.02],[1,-.07],...arch.slice(0,-1).reverse()]),.05,deep);
+    // Long feathers hang from the bow of the wing, each with a lit and a shaded web.
+    const n=light ? 7 : 11;
+    for (let i=0;i<n;i++) {
+      const t=(i+.5)/n, k=t*(arch.length-1), j=Math.min(arch.length-2,Math.floor(k)), f=k-j;
+      const root=[0,1].map(a=>arch[j][a]+f*(arch[j+1][a]-arch[j][a]));
+      const tip=hem(t), half=.44/n, mid=[root[0]*.86+tip[0]*.14,root[1]*.8+tip[1]*.2];
+      const l=[tip[0]-half,tip[1]+.05], r=[tip[0]+half,tip[1]+.02], b=[tip[0],tip[1]-.03];
+      const web=(a,c,e,tint)=>{
+        for (const p of m>0 ? [a,c,e] : [[-a[0],a[1]],[-e[0],e[1]],[-c[0],c[1]]]) put(...p,.1,tint);
+      };
+      web(mid,l,b,gold); web(mid,b,r,m>0 ? pale : gold);
+    }
+    // The covert along the top of the wing.
+    for (let i=0;i<arch.length-1;i++) {
+      const a=arch[i], c=arch[i+1], e=[c[0]*.93,c[1]*.84-.01], g=[a[0]*.93,a[1]*.84-.01];
+      fan(flip([g,e,c,a]),.13,pale);
+    }
+  }
+  fan([[-.05,-.34],[.05,-.34],[.09,-.14],[-.09,-.14]],.1,gold);
+  fan([[0,-.2],[.1,.02],[.13,.3],[.07,.5],[-.07,.5],[-.13,.3],[-.1,.02]],.17,gold);
+  fan([[-.07,.47],[.07,.47],[.08,.62],[.02,.7],[-.06,.68],[-.15,.58],[-.07,.58]],.2,pale);
+  if (!light) for (let i=0;i<4;i++) for (const u of [-.05,.05])
+    fan([[u,.02+.1*i],[u+.045,.08+.1*i],[u,.13+.1*i],[u-.045,.08+.1*i]],.2,pale);
+}
+
+// Leaf 59 again. A blue frame with a pair of dark doorways, a blue pier between them and
+// the eagle on the lintel. Sizes scaled from the 22-foot wall in the drawing.
+export function eaglePortal(face,datum,api,x) {
+  const {panel,ledge}=face, blue='#4a86cc', deep='#2c5ea6', night='#16254c', gold='#d9a441';
+  ledge(x-3.05,x+3.05,-.3,.12,'#c9c4b4',.95);
+  for (const u of [-2.72,0,2.72]) ledge(x+u-.33,x+u+.33,.12,3.42,blue,.42,deep);
+  ledge(x-3.05,x+3.05,3.42,3.98,blue,.5,deep);
+  ledge(x-3.05,x+3.05,3.98,4.09,gold,.56);
+  for (const m of [-1,1]) {
+    const c=x+m*1.36;
+    panel(c-1.03,c+1.03,.12,3.42,night,.05);
+    // Two leaves to a doorway, a glazed light and a kick plate in each, a transom above.
+    for (const k of [-1,1]) {
+      const d=c+k*.5;
+      panel(d-.46,d+.46,.16,2.44,deep,.08);
+      panel(d-.31,d+.31,.86,2.24,'#3d5f7c',.1);
+      panel(d-.4,d+.4,.24,.5,gold,.1);
+      panel(d-k*.38-.03,d-k*.38+.03,.98,1.42,gold,.13);
+    }
+    panel(c-.92,c+.92,2.62,3.28,'#3d5f7c',.08);
+    if (!api.light) {
+      for (const u of [-.46,0,.46]) panel(c+u-.025,c+u+.025,2.62,3.28,blue,.11);
+      ledge(c-1.03,c+1.03,2.47,2.58,blue,.16,deep);
+    }
+  }
+  giltEagle(face,datum,api,x,4.38,2.95,.44);
+}
+
+// The lagoon walls stand in broad tinted fields under a white rail (leaf 59: grey-blue at
+// the portal, then green, then cream). Fields as [from, to, tint] along the wall.
+export function wallFields({panel,ledge},fields,lo,hi) {
+  fields.forEach(([a,b,tint],i)=>{
+    panel(a,b,lo,hi,tint,.02);
+    if (i) ledge(a-.05,a+.05,lo,hi,'#fbf6e6',.08,'#b9b3a2');
+  });
+}
+export function roofRail({ledge,panel},x0,x1,y,light) {
+  for (const h of [.34,.68,1.02]) ledge(x0,x1,y+h-.05,y+h,'#fdfaf0',.06,'#c9c4b4');
+  const n=Math.max(1,Math.round((x1-x0)/(light ? 4.9 : 2.45)));
+  for (let i=0;i<=n;i++) {
+    const x=x0+(x1-x0)*i/n;
+    panel(x-.05,x+.05,y,y+1.02,'#fdfaf0',.075);
+  }
+}
 const mix=(p,q,t)=>p.map((v,i)=>v+t*(q[i]-v));
 
 function around(pts,visit) {
@@ -336,6 +428,8 @@ export function drawSears(record,datum,bottom,api) {
       strip(a,b,i===0 ? datum+1.58 : bottom,datum+h,wall);
       if (i!==0) panel(0,w,0,.34,ash,.03);
       if (i>0)ledge(0,w,h-.085,h,ivory,.094,ash);
+      // T-4602: the rear, away from the Avenue of Flags, as a service side.
+      if (i>0 && w>3 && xy(0,1)[0]-xy(0)[0]<-.7) serviceWall(face,i===1 ? h-2.6 : h,api,{door:i>1&&w>3.4});
     });
     slab(pts,datum+h,part.roof);
     if(i<2) searsFascia(pts,h,datum,api);
@@ -409,7 +503,7 @@ export function drawSears(record,datum,bottom,api) {
 export function drawFederal(record,datum,bottom,api) {
   const {vertex,strip,slab,light}=api;
   const frame=facadeFrame(datum,api), rotunda=record.parts[5];
-  const stone='#edeadc', blue='#204477', ink='#212b40', glass='#364c56';
+  const stone='#edeadc', blue='#2b5a9c', ink='#212b40', glass='#364c56';
   const gold='#deaf45', brass='#b07930', silver='#d4d6d2';
   const at=y=>datum+y;
 
@@ -540,8 +634,12 @@ export function drawFederal(record,datum,bottom,api) {
       const jamb=c+side*2.84;
       ledge(jamb-.27,jamb+.27,.04,head-.17,gold,.71,brass);
       const field=c+side*4.57;
-      panel(field-1.46,field+1.46,.18,3.7,glass,.12);
-      panel(field-1.46,field+1.46,4.08,head-.17,glass,.12);
+      // T-4601. Leaf 59 paints these fields in two blues between white bars, not as glass.
+      for (const [k,tint] of [[-1,'#3f80b8'],[1,'#5f9fcb']]) {
+        const l=field+(k<0 ? -1.46 : 0);
+        panel(l,l+1.46,.18,3.7,tint,.12);
+        panel(l,l+1.46,4.08,head-.17,k*side<0 ? '#5f9fcb' : '#2f6ba6',.12);
+      }
       ledge(field-1.46,field+1.46,.18,.34,ash,.3,bronze);
       ledge(field-1.46,field+1.46,1.13,1.23,silver,.23,bronze);
       ledge(field-.07,field+.07,.34,head-.17,silver,.29,bronze);
@@ -572,6 +670,14 @@ export function drawFederal(record,datum,bottom,api) {
       strip(xy(x-.056,.63),xy(x+.056,.63),at(4.4),top,silver);
       strip(xy(x,.57),xy(x,.69),at(4.4),top,ash);
       api.flags?.fly(pole,top-.14,3.38,1.78,side===1 ? ivory : blue,{sheet:side===1 ? 1 : 0});
+    }
+    // Leaf 59: pale blue flutes run the full height of the blue wall beside the gate.
+    for (const [l,r] of [[.35,c-6.5],[c+6.5,w-.35]]) {
+      const n=Math.max(0,Math.floor((r-l)/1.3));
+      for (let k=0;k<n;k++) {
+        const x=l+(r-l)*(k+.5)/n;
+        ledge(x-.24,x+.24,.46,h-.3,'#7fb0d8',.17,'#4d80b5');
+      }
     }
     for (let k=0;k<4;k++) {
       const y=4.75+.34*k;
@@ -619,17 +725,15 @@ export function drawFederal(record,datum,bottom,api) {
       }
       const front=(i===0 && j===3) || (i===2 && j===4);
       if (front) {
-        const c=w*(i===0 ? .26 : .4);
-        doors(face,c,5.3);
-        ledge(c-3.31,c+3.31,3.74,4.03,blue,.94,ink);
-        panel(c-3.31,c+3.31,3.95,4.04,gold,.96);
-        for (const [l,r] of [[0,c-3.31],[c+3.31,w]]) ledge(l,r,.36,.58,stone,.16,ash);
-        ledge(c-3.31,c-2.71,.58,3.74,ivory,.24,ash);
-        ledge(c+2.71,c+3.31,.58,3.74,ivory,.24,ash);
-        if (!light) {
-          for (const y of [h+.22,h+.61]) ledge(.08,w-.08,y,y+.06,silver,.083,ash);
-          for (let x=.15;x<w-.1;x+=2.46) ledge(x-.04,x+.04,h,h+.61,silver,.075,ash);
-        }
+        // T-4601. View Book leaf 59: a blue portal under a gilt eagle towards the outer
+        // end of each wing, tinted fields along the wall and a white rail on the roof.
+        const c=w*(i===0 ? .24 : .74), [grey,green,cream]=['#ccd3d8','#b3cbbb','#f7eecb'];
+        const near=i===0 ? [[0,c+5.4,grey],[c+5.4,c+14.5,green],[c+14.5,w,cream]]
+          : [[0,c-14.5,cream],[c-14.5,c-5.4,green],[c-5.4,w,grey]];
+        wallFields(face,near,.46,h-.3);
+        eaglePortal(face,datum,api,c);
+        for (const [l,r] of [[0,c-3.1],[c+3.1,w]]) ledge(l,r,.36,.58,stone,.16,ash);
+        roofRail(face,.08,w-.08,h,light);
       } else if (w>16) {
         const n=Math.floor(w/5);
         for (let k=0;k<n;k++) {
@@ -653,10 +757,23 @@ export function drawMaya(record,datum,bottom,api) {
   const t=terrace.pts, rise=terrace.height_m, landing=datum+rise;
   const stone='#d9bd98', lightStone='#efd8b3', earth='#996e50', recess='#493832';
   const base=[t[0],...t.slice(3)];
-  around(base,(a,b)=>{
+  around(base,(a,b,side)=>{
     strip(a,b,bottom,landing,terrace.wall);
-    const {w,ledge}=frame(a,b);
+    const {w,ledge,panel,xy}=frame(a,b);
     ledge(0,w,rise-.34,rise-.1,lightStone,.19,earth);
+    // T-4594. The plate shows a band of upright colonnettes under the
+    // terrace's coping and a three-bar rail on its edge.
+    ledge(0,w,rise-1.52,rise-1.4,lightStone,.12,earth);
+    panel(0,w,rise-1.4,rise-.34,earth,.02);
+    if (!light) for (let x=.12;x<w-.2;x+=.42) panel(x,x+.21,rise-1.4,rise-.34,lightStone,.09);
+    if (side===0) return;
+    const inner=frame(xy(0,-.16),xy(w,-.16));
+    for (const h of [.42,.68,.94]) {
+      strip(inner.xy(0),inner.xy(w),landing+h,landing+h+.055,ivory);
+      strip(inner.xy(w),inner.xy(0),landing+h,landing+h+.055,ivory);
+    }
+    const posts=Math.max(1,Math.round(w/(light ? 3.6 : 2.4)));
+    for (let k=0;k<=posts;k++) inner.ledge(Math.min(w-.07,k*w/posts),Math.min(w-.07,k*w/posts)+.07,rise,rise+1,ivory,.07);
   });
   slab(base,landing,stone);
   // The terrace is a landing, with the upper hall closed on all sides.
@@ -698,42 +815,104 @@ export function drawMaya(record,datum,bottom,api) {
     }
   }
 
-  const top=hall.height_m;
+  // T-4594. The guide's plate on p. 62 shows, above the doors, a broad
+  // moulding, a frieze of trellis panels and framed niches, a toothed cornice
+  // under a band that leans out, and dark carved panels that climb over the
+  // roofline: tall ones over alternate doors, low crests over the others and
+  // a stack at each corner. They are drawn as relief (panels, bars and hooked
+  // blocks); no mask, glyph or figure is modelled. The back and ends, which
+  // no picture shows, carry the mouldings and corner stacks only.
+  const top=hall.height_m, lintel=rise+2.6, band=lintel+.75, eave=top-1.38, frieze=eave-.4;
+  const at=dy=>datum+dy, dark='#3d2f2a';
+  // A hooked block standing out of a carved panel.
+  function hook({xy},x,y,out,reach=.3,half=.16,tall=.55) {
+    const tl=xy(x-half,out), tr=xy(x+half,out), bl=xy(x-half,out+reach), br=xy(x+half,out+reach);
+    strip(bl,br,at(y),at(y+tall),lightStone,tr,tl);
+    vertex(tl,at(y),earth); vertex(bl,at(y),earth); vertex(tl,at(y+tall),earth);
+    vertex(br,at(y),earth); vertex(tr,at(y),earth); vertex(tr,at(y+tall),earth);
+    strip(tl,tr,at(y),at(y),recess,br,bl);
+  }
+  // One course of a carved panel: a light band, a hooked block on the axis
+  // and a grid of small square bosses either side. It stands for the depth
+  // of the carving and is not a likeness of any mask.
+  function tier(face,x,y,wide,high,out) {
+    const {panel}=face;
+    panel(x-wide*.46,x+wide*.46,y+high-.1,y+high,stone,out+.04);
+    const r=Math.min(.11,wide*.035), rows=light ? 1 : 2;
+    for (const side of [-1,1]) for (let c=0;c<2;c++) for (let k=0;k<rows;k++) {
+      const u=x+side*wide*(.2+.17*c), v=y+high*(rows===1 ? .42 : .22+.36*k);
+      panel(u-r,u+r,v,v+2*r,earth,out+.06);
+    }
+    hook(face,x,y+high*.16,out,Math.min(.32,wide*.11),Math.min(.15,wide*.05),high*.5);
+  }
+  // A trellis panel: open diamonds cut dark into a light field (coarser on Light).
+  function trellis({xy,panel,ledge},l,r,lo,hi) {
+    ledge(l-.1,r+.1,lo-.1,hi+.1,lightStone,.1,earth);
+    panel(l,r,lo,hi,lightStone,.105);
+    const pitch=light ? .52 : .34, gap=light ? .2 : .13, put=(x,y)=>vertex(xy(x,.115),at(y),dark);
+    for (let row=0;lo+gap+row*pitch/2<hi-gap+.01;row++) {
+      const y=lo+gap+row*pitch/2;
+      for (let x=l+gap+(row%2)*pitch/2;x<r-gap+.01;x+=pitch) {
+        put(x-gap,y); put(x,y-gap); put(x+gap,y);
+        put(x-gap,y); put(x+gap,y); put(x,y+gap);
+      }
+    }
+  }
   around(hall.pts,(a,b,index)=>{
-    const {w,panel,ledge}=frame(a,b);
+    const face=frame(a,b), {w,xy,panel,ledge}=face;
     strip(a,b,landing,datum+top,hall.wall);
-    const lintel=rise+2.6;
-    ledge(0,w,lintel,lintel+.24,lightStone,.35,earth);
-    ledge(0,w,top-1.58,top-1.34,lightStone,.31,earth);
+    // The moulding over the doors, in three members on Full.
+    if (light) ledge(0,w,lintel,band,lightStone,.34,earth);
+    else {
+      ledge(0,w,lintel,lintel+.22,lightStone,.2,earth);
+      ledge(0,w,lintel+.22,lintel+.53,lightStone,.38,earth);
+      ledge(0,w,lintel+.53,band,lightStone,.2,earth);
+    }
+    // The cornice: a course of teeth, a fillet, and the band that leans out.
+    ledge(0,w,frieze,frieze+.13,lightStone,.16,earth);
+    if (!light) for (let x=.2;x<w-.3;x+=.62) ledge(x,x+.22,frieze+.13,frieze+.29,stone,.2,earth);
+    ledge(0,w,frieze+.29,eave,lightStone,.26,earth);
+    strip(xy(-.1,.1),xy(w+.1,.1),at(eave),at(top),earth,xy(w+.42,.42),xy(-.42,.42));
+    slab([xy(-.42,.42),xy(w+.42,.42),xy(w,0),xy(0,0)],at(top),hall.roof);
+    // A carved stack on each corner, capped above the roofline.
+    for (const [l,r] of [[0,1.25],[w-1.25,w]]) {
+      ledge(l,r,band,top+.75,dark,.46,earth);
+      ledge(l-.08,r+.08,top+.75,top+1.05,lightStone,.58,stone);
+      for (let k=0;k<(light ? 2 : 4);k++) {
+        const high=(top+.6-band)/(light ? 2 : 4);
+        tier(face,(l+r)/2,band+.1+k*high,1.25,Math.min(high,1.5),.46);
+      }
+    }
     if (index!==1) return;
     const bay=w/7;
     for (let j=0;j<7;j++) {
       const x=(j+.5)*bay;
       panel(x-1,x+1,rise,lintel,recess,.04);
       ledge(x-1.21,x+1.21,lintel-.16,lintel,stone,.38,earth);
-      ledge(x-1.14,x+1.14,lintel+.26,top-.16,earth,.42,recess);
-      ledge(x-.91,x+.91,top-.16,top+.83,earth,.22,recess);
-      for (let k=0;k<4;k++) {
-        const y=lintel+.45+1.23*k;
-        panel(x-1,x+1,y,y+1.06,recess,.45);
-        ledge(x-.24,x+.24,y+.19,y+.87,stone,.73,earth);
-        for (const side of [-1,1]) {
-          const c=x+side*.62;
-          panel(c-.22,c+.22,y+.56,y+.81,lightStone,.51);
-          if (!light) {
-            panel(c-.16,c+.16,y+.16,y+.32,stone,.51);
-            panel(c-.07,c+.07,y+.28,y+.58,stone,.51);
-          }
-        }
+      if (j%2) {
+        // A tall carved panel in a light frame, and its crest.
+        ledge(x-2.2,x+2.2,band,top+2.2,dark,.5,earth);
+        for (const c of [x-2.05,x+2.05]) ledge(c-.15,c+.15,band,top+2.2,lightStone,.58,stone);
+        ledge(x-2.3,x+2.3,top+2.2,top+2.5,lightStone,.64,stone);
+        const high=(top+2.1-band-.1)/5;
+        for (let k=0;k<5;k++) tier(face,x,band+.1+k*high,3.4,high,.5);
+        ledge(x-1.45,x+1.45,top+2.5,top+4.5,dark,.42,earth);
+        ledge(x-1.55,x+1.55,top+4.5,top+4.72,lightStone,.52,stone);
+        tier(face,x,top+2.7,2.4,1.7,.42);
+        continue;
       }
-      if (j===6) continue;
-      const mid=x+bay/2;
-      for (const c of [mid-1.18,mid+1.18]) {
-        panel(c-.49,c+.49,lintel+.46,lintel+1.51,recess,.06);
-        panel(c-.49,c+.49,lintel+1.81,lintel+2.8,earth,.06);
+      // A framed niche in the frieze and a low crest over the roofline.
+      ledge(x-1.15,x+1.15,band+.25,band+2.45,lightStone,.22,stone);
+      panel(x-.32,x+.32,band+.42,band+1.55,recess,.23);
+      ledge(x-1.3,x+1.3,band+2.45,band+2.75,stone,.34,earth);
+      ledge(x-1.15,x+1.15,top-.05,top+2.3,dark,.48,earth);
+      ledge(x-1.25,x+1.25,top+2.3,top+2.5,lightStone,.58,stone);
+      tier(face,x,top+.35,1.9,1.6,.48);
+      for (const side of [-1,1]) {
+        const c=x+side*1.95;
+        if (c<1.9 || c>w-1.9) continue;
+        for (const lo of [band+.32,band+1.85]) trellis(face,c-.55,c+.55,lo,lo+1.2);
       }
-      ledge(mid-.66,mid+.66,top-1.33,top+.28,earth,.21,recess);
-      panel(mid-.34,mid+.34,top-.96,top-.29,lightStone,.25);
     }
   });
   slab(hall.pts,datum+top,hall.roof);
@@ -901,6 +1080,64 @@ export function drawElectrical(record,datum,bottom,api) {
       }
     }
   }
+  // T-4592. The two great plaques that flank the pylons (Official Guide
+  // pp. 53–54; Newberry 417261 and 416134): forty feet high, green, the word
+  // LIGHT low on the north one. Stellar Energy is drawn as rays, rings and
+  // stars and Atomic Energy as orbits; the sculptured figures are left out
+  // (L-1933-electrical-plaques-4592).
+  const word=signWriter(datum,api);
+  for (const [i,name] of [[3,'LIGHT'],[8,'ENERGY']]) {
+    const {pts,height_m}=record.parts[i], f=frame(pts[3],pts[2]), {w}=f;
+    const lo=6.48, hi=Math.min(18.1,height_m-.3), h=hi-lo, field='#6c9a66', cut='#4b7349', lift='#a5c79b', pale='#dbe8cf';
+    f.ledge(0,w,lo,hi,field,.22,'#557f52');
+    f.ledge(0,w,4.2,lo,'#40344c',1.82);
+    // A raised border, as the postcards frame each plaque.
+    const d=.235;
+    for (const [x0,x1,y0,y1] of [[.25,w-.25,lo+.25,lo+.43],[.25,w-.25,hi-.43,hi-.25],[.25,.43,lo+.25,hi-.25],[w-.43,w-.25,lo+.25,hi-.25]])
+      f.panel(x0,x1,y0,y1,lift,d);
+    // A thin mark between two points of the face, x across and y up.
+    const mark=(x0,y0,x1,y1,t,tint)=>{
+      const L=Math.hypot(x1-x0,y1-y0), nx=-(y1-y0)/L*t/2, ny=(x1-x0)/L*t/2;
+      const P=(x,y)=>api.vertex(f.xy(x,d),datum+y,tint);
+      P(x0-nx,y0-ny); P(x1-nx,y1-ny); P(x1+nx,y1+ny);
+      P(x0-nx,y0-ny); P(x1+nx,y1+ny); P(x0+nx,y0+ny);
+    };
+    const arc=(cx,cy,rx,ry,a0,a1,n,t,tint,tilt=0)=>{
+      const at=a=>{const x=rx*Math.cos(a), y=ry*Math.sin(a); return [cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt)];};
+      for (let j=0;j<n;j++) {
+        const p=at(a0+(a1-a0)*j/n), q=at(a0+(a1-a0)*(j+1)/n);
+        if (Math.min(p[0],q[0])>.6 && Math.max(p[0],q[0])<w-.6 && Math.min(p[1],q[1])>lo+.6 && Math.max(p[1],q[1])<hi-.6) mark(...p,...q,t,tint);
+      }
+    };
+    const star=(x,y,r)=>{mark(x-r,y,x+r,y,.07,pale); mark(x,y-r,x,y+r,.07,pale); mark(x-r*.5,y-r*.5,x+r*.5,y+r*.5,.05,pale); mark(x-r*.5,y+r*.5,x+r*.5,y-r*.5,.05,pale);};
+    const n=api.light?8:16;
+    if (i===3) {
+      // Rays from a star high on the right, and the rings of its light.
+      const cx=w*.68, cy=lo+h*.74;
+      for (let j=0;j<(api.light?7:13);j++) {
+        const a=Math.PI*(.56+j*(api.light?.2:.1)), r1=h*(j%2?.52:.74);
+        const x1=Math.max(.7,Math.min(w-.7,cx+r1*Math.cos(a))), y1=Math.max(lo+2.6,Math.min(hi-.7,cy+r1*Math.sin(a)));
+        mark(cx+.9*Math.cos(a),cy+.9*Math.sin(a),x1,y1,j%2?.06:.1,j%2?cut:lift);
+      }
+      for (const r of [.55,1.5,2.6]) arc(cx,cy,r,r,0,2*Math.PI,r<1?n:2*n,.08,r<1?pale:cut);
+      star(cx,cy,.42);
+      for (const [x,y,r] of [[.2,.86,.3],[.34,.6,.22],[.86,.42,.26],[.5,.92,.2]]) star(w*x,lo+h*y,r);
+      word({xy:(x,o)=>f.xy(x,d+o)},name,.75,lo+.95,1.05,pale,{depth:.05});
+      for (let j=0;j<3;j++) mark(.8,lo+.72-j*.13,.8+w*(.52-j*.07),lo+.72-j*.13,.04,cut);
+    } else {
+      // The cycles of the atoms: three orbits round a nucleus.
+      const cx=w*.47, cy=lo+h*.6;
+      for (const tilt of [0,Math.PI/3,-Math.PI/3]) arc(cx,cy,h*.36,h*.13,0,2*Math.PI,2*n,.09,tilt?cut:lift,tilt);
+      arc(cx,cy,.5,.5,0,2*Math.PI,n,.1,pale);
+      for (const [a,tilt] of [[.4,0],[2.6,Math.PI/3],[4.4,-Math.PI/3]]) {
+        const x=h*.36*Math.cos(a), y=h*.13*Math.sin(a);
+        star(cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt),.24);
+      }
+      const size=1.05, len=size*((name.length-1)*1.07+.9);
+      word({xy:(x,o)=>f.xy(x,d+o)},name,w-.75-len,lo+.95,size,pale,{depth:.05});
+      for (let j=0;j<3;j++) mark(w-.8-w*(.52-j*.07),lo+.72-j*.13,w-.8,lo+.72-j*.13,.04,cut);
+    }
+  }
   // Water Gate on sheet 2. Fit the flight to the reconstructed bank.
   const low=datum-2.24, high=datum+.06;
   function tread(i,e,w,s,n,y) {
@@ -928,7 +1165,7 @@ export function drawHavoline(record,datum,bottom,api) {
   const [base,tower]=record.parts;
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const h=tower.height_m;
-  api.draw(base,datum,bottom);
+  havolineBase(record.parts,frame,datum,bottom,api);
   around(tower.pts,(a,b,j)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     api.strip(a,b,datum+tower.base_m,datum+h,ivory);
@@ -1232,54 +1469,3 @@ export function drawGeneralMotors(record,datum,bottom,api) {
   }
 }
 
-// Sanborn sheet 4 fixes all three roof outlines. The entrance faces the
-// crossing on the west. Its glazing, lettering and steel bays are estimates.
-export function drawAirShow(record,datum,bottom,api) {
-  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
-  const [hall,high,cap]=record.parts, silverGray='#bfc6ba';
-  for(const part of record.parts){
-    const h=part.height_m, low=part===hall?0:part===high?hall.height_m:cap.base_m;
-    around(part.pts,(a,b,i)=>{
-      const f=frame(a,b), {w,xy,panel,ledge}=f;
-      api.strip(a,b,part===hall?bottom:datum+low,datum+h,part.wall);
-      const n=part===cap?1:Math.round(w/3.95);
-      const m=w/2;
-      for(let k=0;k<n;k++){
-        const l=w*k/n,r=w*(k+1)/n;
-        if(part===hall&&i===2&&Math.abs((l+r)/2-m)<5.8)continue;
-        const sill=part===hall?1.54:low+.36;
-        panel(l+.11,r-.11,sill,h-.53,'#456271',.04);
-        ledge(l,l+.09,low,h,silverGray,.11);
-        if(!api.light){
-          panel(l+.11,r-.11,sill+.45,sill+.50,ash,.07);
-          const x=(l+r)/2;
-          panel(x-.029,x+.029,sill,h-.53,silverGray,.08);
-        }
-      }
-      ledge(0,w,h-.19,h,part.roof,.16);
-      if(part!==hall||i!==2)return;
-      for(let j=-3;j<3;j++){
-        const x=m+1.3*j;
-        ledge(x,x+.104,.02,3.1,silverGray,.18);
-        panel(x+.104,x+1.30,.23,3.05,'#315264',.06);
-        panel(x+.12,x+1.28,2.12,2.19,silverGray,.12);
-        if(!api.light)ledge(x+.25,x+.32,.86,1.31,'#89674b',.21);
-      }
-      for(const side of [-1,1]){
-        const x=m+side*4.38;
-        ledge(x-.45,x+.45,.03,4.18,ivory,.28);
-      }
-      ledge(m-5.2,m+5.2,3.04,3.27,silverGray,1.54,ash);
-      ledge(m-5,m+5,3.27,4.42,'#294451',.24);
-      word(frame(xy(0,.24),xy(w,.24)),'AIR SHOW',m-3.48,3.46,.75,ivory,{width:6.96,gap:.138,depth:.082});
-    });
-    api.slab(part.pts,datum+h,part.roof);
-    if(!api.light&&part===hall){
-      const [a,b,c,d]=part.pts;
-      for(let j=1;j<20;j++){
-        const t=j/20, r=.00062;
-        api.slab([mix(a,b,t-r),mix(a,b,t+r),mix(d,c,t+r),mix(d,c,t-r)],datum+h+.027,silverGray);
-      }
-    }
-  }
-}

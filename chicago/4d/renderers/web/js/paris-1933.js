@@ -106,7 +106,7 @@ export function drawParis(record,datum,bottom,api) {
       // The entrance print shows two rows of portholes flanking the gangway.
       if (Math.abs(p-mid)<2.1) continue;
       for(const y of [.82,2.1]) {
-        const count=light ? 8 : 14;
+        const count=light ? 12 : 16;   // T-4572: was 8 and 14
         const ring=(r,z)=>Array.from({length:count},(_,i)=>{
           const a=i*2*Math.PI/count;
           return [xy(p+r*Math.cos(a),z),at(y+r*Math.sin(a))];

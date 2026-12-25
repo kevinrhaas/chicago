@@ -28,6 +28,7 @@ const cases=[
   ['house_of_tomorrow',1,16,3.048,1.1],
   ['states_building',6,18,3.42,.85],
   ['dairy_exhibit',1,16,2.72,.85],
+  ['foods_agriculture',2,20,3.658,.45],
   ['italian_pavilion',1,9,1.44,.58],
   ['swedish_pavilion',1,4,.64,.62],
   ['home_planning_hall',1,4,.5,.75],

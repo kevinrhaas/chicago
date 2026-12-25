@@ -820,7 +820,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const groups = {
         north_entrance_rest: 1,
         north_entrance_comfort_rooms: 2,
-        north_entrance_booths: 5,
+        north_entrance_booths: 6,
         sinclair_exhibit: 2,
         gate_23rd_1933: 5,
         time_fortune_1933: 4,
