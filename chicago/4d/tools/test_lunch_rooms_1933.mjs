@@ -58,3 +58,23 @@ for (const id of Object.keys(budget)) for (const tier of ['full','light']) {
   }
   console.log(label+': '+triangles+' triangles, glass, room and edges passed');
 }
+
+// The Administration Building's west front: seven sunk windows between fins, two pylons.
+for (const tier of ['full','light']) {
+  const record = data.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='administration_1933');
+  const {pieces} = await createFairDistricts([{year:'1933',buildings:[record]}],field.sample,null,tier);
+  const mesh = pieces[0].piece, {position,normal} = mesh.geometry.attributes, label = 'administration_1933 '+tier;
+  for (let i=0;i<normal.count;i++)
+    assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99, label+' face with no area');
+  assert.ok(position.count/3<(tier==='full' ? 10000 : 5000), label);
+  const pts = record.parts.flatMap(p=>p.pts), datum = Math.max(...pts.map(p=>field.sample(...p)));
+  const [,a,b] = record.parts[4].pts, w = Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const t = [(b[0]-a[0])/w,(b[1]-a[1])/w], o = [t[1],-t[0]];
+  const depth = (x,y) => 4-new THREE.Raycaster(new THREE.Vector3(a[0]+x*t[0]+4*o[0],datum+y,-(a[1]+x*t[1]+4*o[1])),
+    new THREE.Vector3(-o[0],0,o[1])).intersectObject(mesh,false)[0].distance;
+  const pitch = w*.67/7;
+  for (let i=0;i<7;i++) assert.ok(Math.abs(depth(w*.165+pitch*(i+.5)+.2,6.1)+1.23)<.05, label+' window '+i);
+  for (let i=1;i<7;i++) assert.ok(depth(w*.165+pitch*i,6.1)>-.05, label+' fin '+i);
+  for (const x of [w*.165*.62,w-w*.165*.62]) assert.ok(depth(x,7)>.6, label+' pylon');
+  console.log(label+': seven windows, fins and both pylons passed');
+}
