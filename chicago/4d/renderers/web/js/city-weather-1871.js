@@ -115,6 +115,16 @@ export const DISTRICT_WEAR = Object.freeze({
   central_business: 0.6, river_industry: 1, mixed_neighborhood: 0.85, west_residential: 0.8,
   north_residential: 0.5, south_residential: 0.3, outer_settlement: 0.7, city: 0.6,
 });
+
+/**
+ * T-4626: a masonry wall's rain and soot runs. They lie only where the broad wear tile says a run
+ * starts (`from`..`to` of its blotch and spot lanes: about a fifth of a wall), at most `max` of the
+ * wall's light at the long runs (`long`) and `fine` at the thin ones; the soot they carried lies on
+ * the wall as a mottled `wash` instead. Before, every masonry wall wore
+ * them from end to end at up to 0.62, which read as weathered boards. A reconstruction
+ * (L-1871-city-weathering-4025): the photographs show the kind, not these numbers.
+ */
+export const CW_RUNS = Object.freeze({ from: 0.56, to: 0.74, max: 0.26, long: 0.3, fine: 0.1, wash: 0.22 });
 /** Cells a side of the soot field over the context's extent (about 170 m a cell). */
 export const SOOT_CELLS = 64;
 
@@ -619,8 +629,17 @@ function fragmentBody(atlas, front) {
           cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
         }
         cwC *= 1.0 - cwSoot;
-        cwC *= 1.0 - min(0.62, 0.5 * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.36, 0.74, cwS.b);
-        cwC *= 1.0 - 0.3 * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.55, 0.9, cwF.b);
+        // T-4626 (the walkthrough audit, 2026-12-24: "stone and brick fronts carry heavy vertical
+        // streaks that read as weathered barn boards"): the runs were laid over the whole of every
+        // wall, a hand wide and a storey long, at up to half the wall's light. The photographs
+        // (ICHi-050225, Carbutt's Lake Street) show a front's stone and brick whole, the smoke lying
+        // on it in broad washes, and a run only here and there: below a
+        // sill, a leaking gutter or a cornice's end. So the runs keep to their sites and are faint.
+        // The soot the runs carried stays on the wall as a mottled wash, so a front is no cleaner for it.
+        cwC *= 1.0 - ${CW_RUNS.wash.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * (0.35 + 0.65 * cwB.g) * (0.7 + 0.3 * cwF.r);
+        float cwRunSite = smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35);
+        cwC *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * cwRunSite;
+        cwC *= 1.0 - ${CW_RUNS.fine.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.6, 0.9, cwF.b) * cwRunSite;
       } else {
         cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
       }
@@ -760,7 +779,8 @@ function partsBody() {
       // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
       c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
       c *= 1.0 - clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.24 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58) * (1.0 - 0.5 * canvas);
-      c *= 1.0 - min(0.6, 0.4 * cwAge * cwSmoke) * smoothstep(0.42, 0.82, cwS.b) * cwWall;
+      // T-4626: the trim's runs keep to their sites, as the walls' do
+      c *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * cwAge * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35) * cwWall;
       // a sill's, a hood's, a cornice's top holds black soot; a soffit is in its own smoke-shadow
       c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(smoothstep(0.6, 0.9, cwN.y) * 0.6 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.85) * (1.0 - canvas));
       c *= 1.0 - 0.3 * cwSmoke * smoothstep(0.6, 0.9, -cwN.y) * (1.0 - canvas);
