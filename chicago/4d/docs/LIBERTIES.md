@@ -54028,7 +54028,6 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Night photographs of the Air Show, the Sky Ride's west station and Hollywood.
 **Ticket:** T-4638.
 **Recorded:** 2026-12-25.
-**Recorded:** 2026-12-25.
 
 ### L-1871-fire-look-4631 — The Great Fire's night: a pall of smoke over a dark sky, the fire's light on every wall, the burnt ground left smouldering, and yellow gaslight
 
@@ -54039,8 +54038,6 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4631.
 **Review:** the fire roam at the Court House (e 586, n -399, 01:30), the Water Works (e 1090, n 1100, 03:30), 80 m over DeKoven Street (e -319, n -2150, 21:45), 220 m over downtown (e 900, n -200, 01:30), 120 m over the burnt West Side (e -100, n -1900, 03:30) and in DeKoven Street at 03:30 and 21:45 (e -319, n -1975), and Lake Street on an ordinary night at 22:00, at Full and at Light on a 390x780 phone: `node tools/qa_fire_look_t4631.mjs`; `node tools/test_fire_look_t4631.mjs`.
 **Recorded:** 2026-12-25 (T-4631).
-@@REC@@
-**Recorded:** 2026-12-24.
 
 ### L-skylight-colour-4611 — The colour of the sky's fill light in 1871, 1893 and 1933
 
@@ -54050,6 +54047,7 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Measure the fill the way `tools/light_probe.mjs` does and set each scene's `lighting.skylight_cct_k` from a sky model that scatters more than once, or from the hour's own sky colour; then ask the same of 1812, 1835 and 1904.
 **Ticket:** T-4611.
 **Recorded:** 2026-12-24.
+
 ### L-1871-tin-roof-paint-4613 — The paint on the 1871 landmarks' tin roofs
 
 **Decision:** Give each of the 176 landmark tin roofs in the 1871 scene one of three sooted paints, dealt from its record id: a dull red oxide (56 %), the same paint gone brown (30 %) and a dull green (14 %). The kit buildings' red-oxide tin is dulled to match. Before, every one wore a single clean red sheet drawn for 1904, and from the air the business district read as crimson slabs.
@@ -54545,7 +54543,6 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4643.
 **Review:** `python3 tools/lay_1871_lots.py --check`; `node tools/test_rear_yards_1871.mjs`; stand at e 157, n -48 facing west-north-west (the owner's place), e 760, n -606 and e 290, n -306.
 **Recorded:** 2026-12-25 (T-4643).
-@@REC@@
 
 ### L-photo-beards-4302 — Full beards and moustaches grown past what a portrait's face shows
 
@@ -54554,4 +54551,31 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **What is reconstructed:** The length, thickness, number and lie of the locks. The beard's run along the jaw and under it, where the face picture ends: each portrait is one view, and the far side is taken to match the near one. The moustache across the middle of the lip where a portrait taken from the side lays its outline on the face as two tufts. Kimball's grey: a halftone gives a tone, not a colour.
 **How to resolve:** A second view or a written description of each man's beard; a description of Kimball's hair colour in his last years.
 **Ticket:** T-4302.
+**Recorded:** 2026-12-25.
+
+### L-1893-wild-west-lakota-4633 — The Lakota performers, their regalia and their camp
+
+**Decision:** Put seven anonymous Lakota riders in the Wild West's arena, dressed from the photograph "Indians with Buffalo Bill – Chicago 1893": hair-pipe breastplate, dark neckerchief, cloth shirt, two wrapped braids, and for three of them the eagle-feather bonnet. Restage the loop as the 1893 programme's Grand Review, race between Indian riders and Salute. Draw the camp's lodges as canvas tipis and hang arc lamps before the stand.
+**Evidence:** The 1893 programme lists the Grand Review (item 1), "racing between Indian boys on bareback horses" (item 14) and the Salute (item 19) (wild_west_programme_1893). The 1893 advertisement gives the plan and "100 Indians: Sioux, Comanche, Pawnee and Blackfeet" (wild_west_advertisement_1893). The 1893 photograph shows the dress and the lamps (wild_west_indians_chicago_1893_photo). See [the note](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md).
+**What is reconstructed:** Every colour, since the photographs are black and white. The count of riders, who wears what, the single file, the turn into line, the track and the timings. The roach, the bare chest and the pad saddle follow an arena photograph dated only 1890 to 1910 (mccracken_wild_west_arena_p69_900). The painted tipis follow an undated photograph the owner took in a museum (ringling_wild_west_exhibit_photos_2026). The riders sit a pad saddle with stirrups although the programme says bareback. The show hours are now the advertisement's 3 and 8 P.M. in place of the estimated 2:30 and 8:30 of L-1893-wild-west-audience-4431; the length of each show is still an estimate. The body under the regalia is the 1812 Potawatomi trade-cloth dress, recoloured. The faces are stand-ins from the shared photograph library. No rider is a named person and none carries a card. Lances, shields, bustles, face paint, women and children are not drawn.
+**How to resolve:** A dated photograph of the Chicago arena acts, a route book naming the riders of each act, or a body made for Lakota dress of the 1890s.
+**Ticket:** T-4633.
+**Recorded:** 2026-12-25.
+
+### L-1893-wild-west-company-4633 — Cody, Annie Oakley, the Cossacks, the women and children, the buffalo
+
+**Decision:** Add to the Wild West of 1893: a rider standing for Col. Cody, who rides in last and halts before the line for the Salute; four Cossacks in red coats and fur caps on dun ponies; lances in the hands of the three riders in bonnets and red paint on the faces of the four racers; a woman standing for Annie Oakley, who breaks glass balls a man throws for her; eight Lakota women and children among the tipis; and a herd of twelve buffalo in a pen at the camp's south-east corner.
+**Evidence:** The Chicago Tribune of 8 May 1893 saw Annie Oakley break "a basket full of glass bulbs with her rifle", a race against "a Cossack, a Mexican and a Choctaw in war paint", "A dozen Cossacks mounted on yellow ponies", "red-gowned", and Buffalo Bill "doffing his broad white hat" (tribune_wild_west_1893). The 1893 programme lists the buffalo hunt as item 17 and draws Cody on its cover with long hair, a moustache and a chin beard (wild_west_programme_1893). The 1893 photograph shows women, children, lances and a feathered staff among the company (wild_west_indians_chicago_1893_photo). Hornaday measured a bull, described the coat and counted eighteen head in Cody's own herd in 1888 (hornaday_1889_extermination_bison). The London press of 1892 describes the Cossacks as Georgians, "black bearded", in belted robes and sheepskin caps (morning_leader_cossacks_1892).
+**What is reconstructed:** Four Cossacks stand for the Tribune's dozen. Their coat is the 1904 gentleman's coat in red and their swords and daggers are not drawn; the cap's height and fur, each man's age and the dun's shade are ours. The 1892 account is of London, not Chicago. Cody's buckskin coat, the colour of his hat and where he rides are ours; no account says he rode through the line. No source of 1893 gives the paint's colour or pattern, so the four red patterns are ours, and the Tribune's painted rider was a Choctaw in a different race. Which riders carry lances, and the lances' length, feathers and cloth. Annie Oakley's dress follows an undated poster; her skirt hangs to the ground where the poster's ends below the knee; her act runs while the riders circle, where the show gave it as its own item; where she stands, the table and the timing of each throw are ours. The women's and children's dress is the Potawatomi dress of the lakes recoloured, their blankets and where they stand are ours, and the print is too small to read their cloth. The buffalo number twelve where the herd's size in 1893 is not known; the pen, its place and its fence are ours, and the buffalo hunt itself is not staged. Cody's, Annie Oakley's and every other face is a stand-in from the shared photograph library, not a likeness.
+**How to resolve:** The 1893 route book or a dated Chicago photograph of the Cossacks, of the shooting act, of the painted riders or of the buffalo; a plan of the grounds showing the stock pens.
+**Ticket:** T-4633.
+**Recorded:** 2026-12-25.
+
+### L-1893-wild-west-hunt-4633 — The Buffalo Hunt, the vaqueros, the cavalry, twelve Cossacks, shields and bustles
+
+**Decision:** Add to the Wild West of 1893: the Buffalo Hunt, in which six buffalo come in through the opening in the scenery, run twice round the arena's north half with Cody and the four young Lakota riders beside them, and go back; a yard behind the scenery's east wing where the six wait; four Mexican vaqueros who spin their lassos in the review; four troopers of the Sixth United States Cavalry, one with the flag; the Cossacks made up to twelve, with sabres and cartridge rows; painted shields on three Lakota riders and feather bustles on two.
+**Evidence:** The 1893 programme gives item 17 as "Buffalo Hunt, as it is in the Far West of North America—“Buffalo Bill” and Indians. The last of the only known Native Herd.", item 9 as "A Group of Mexicans from Old Mexico, will illustrate the use of the Lasso", and item 12 as "Military Evolutions by a Company of the Sixth Cavalry of the United States Army" (wild_west_programme_1893). The Chicago Tribune of 8 May 1893 saw "A dozen Cossacks mounted on yellow ponies" (tribune_wild_west_1893). Hornaday counted eighteen head in Cody's herd in 1888 (hornaday_1889_extermination_bison). The season's posters draw the vaqueros in sombreros, short jackets and red sashes (wild_west_vaqueros_poster_1893), a Cossack with cartridge rows on his coat and a sabre in a white scabbard (wild_west_cossacks_poster_1893), and Lakota riders with a round painted shield hung with feathers (wild_west_close_call_poster_1893). A poster of 1895 draws the United States troopers on greys, in dark blue coats, light blue trousers and plumed black helmets, under the Stars and Stripes, and mounted men riding beside a running bull (wild_west_rough_riders_poster_1895).
+**What is reconstructed:** No account says how the hunt was run at Chicago. The herd's way in through the scenery, its two rounds, its pace, where Cody waits and how the riders close with it, drop behind and ride home are ours; no shot is fired and no animal falls. Six buffalo run and twelve stay in the pen, which makes Hornaday's eighteen of five years earlier; the yard, its place and its fence are ours. The loop is longer, a little over two minutes, and the hunt follows the race directly, where the programme puts two items between them. Four vaqueros and four troopers stand for a group and a company; each man's jacket, hat and age are ours, and the vaqueros wear the 1904 gentleman's coat without its skirts. The troopers' dress follows a poster of 1895, two seasons later; their helmet is a round hat with a plume and plate, and their flag has the forty-four stars of 1893. The Uhlans, Chasseurs and Lancers of item 12, the Syrian and Arabian horsemen of item 6 and the gauchos are not drawn. Three of the twelve Cossacks wear dark coats after the poster and nine the Tribune's red; their daggers are not drawn and they do no trick riding. The poster's shield hangs in a fight on the plains; here three riders carry one on the left arm, and each shield's painting is ours. The bustles follow the owner's undated photograph of a show dancer and are not dated to 1893. The sabres are fixed at the hip and do not swing.
+**How to resolve:** The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena.
+**Ticket:** T-4633.
 **Recorded:** 2026-12-25.

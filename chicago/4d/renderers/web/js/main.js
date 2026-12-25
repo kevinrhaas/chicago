@@ -3660,7 +3660,7 @@ async function boot() {
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
   // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
-  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('15:00', { transient: true });
   else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */

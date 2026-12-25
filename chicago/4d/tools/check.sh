@@ -10987,6 +10987,14 @@ step "1871's walls close to wear the shared strip at its real size, no map in st
 # (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
 step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
   node tools/test_rear_yards_1871.mjs
+# T-4633: the Wild West's Lakota riders (the owner, 2026-12-25: "depict natives in the show as they
+# are depicted in photos and videos and images of the show"). Each rider's regalia is put on the
+# rider's own body with no GL context (about 3 s): bonnet, roach or feathers over the head, the
+# hair-pipe breastplate on the chest, braids before the shoulders, on the body's own bones, fewer
+# triangles far off; the five sources and the liberty are on disk and the camp has tipis. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "The Wild West's seven Lakota riders wear the regalia of the 1893 Chicago photograph, fitted to their own bodies (T-4633)" \
+  node tools/test_wild_west_lakota_1893.mjs
 
 check_summary
 exit $CHECK_FAILED

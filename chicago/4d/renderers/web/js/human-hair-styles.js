@@ -195,6 +195,13 @@ export const FACIAL_HAIR = Object.freeze({
     region_cm: Object.freeze({ x: [0, 6.8], y: [-14, -8.5], z_min: -2.5 }), facing: 'front',
     length_cm: 2.1, fall: 1, outward: .25, lift_mm: Object.freeze({ root: 1, tip: 3 }), width_mm: 2.2, cover: 8, spread: .55,
   }),
+  // T-4633: the narrow chin beard Col. Cody wears under his moustache on the cover of the 1893
+  // programme (data/sources/wild_west_programme_1893.json): the middle of the chin only, a
+  // few centimetres long, the cheeks and jaw shaven. Its length is read off that one drawing.
+  imperial_1893: Object.freeze({
+    region_cm: Object.freeze({ x: [0, 1.7], y: [-14, -9.4], z_min: -.5 }), facing: 'front',
+    length_cm: 3.4, fall: 1, outward: .3, lift_mm: Object.freeze({ root: 1, tip: 3 }), width_mm: 2.2, cover: 9, spread: .35,
+  }),
   // T-3553: the full beard of William L. Grey's stand-in portrait, trimmed to about 2.5 cm and
   // rounded at the chin, over the chin, the jaw and the lower cheeks (`beard_full_1904`), over
   // the front of the cheeks (`beard_cheeks_front_1904`), and up the sides of the face to the

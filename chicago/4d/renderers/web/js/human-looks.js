@@ -365,5 +365,7 @@ export function looksHairStyle(looks, base = null) {
   const h = looks?.hair;
   if (!h?.drawn) return null;
   return { ...(base ?? {}), cut: h.cut ?? base?.cut, facial: [...(h.facial ?? []), ...((base?.facial ?? []).filter((f) => /^(brows|lashes)/.test(f)))],
-    colour: h.drawn, grade: looks.grade ?? 'reconstructed', basis: looks.basis ?? '' };
+    colour: h.drawn, grade: looks.grade ?? 'reconstructed', basis: looks.basis ?? '',
+    // T-4633: whiskers the record asks to keep over a stand-in photograph's shaven face.
+    ...(h.keep_facial === true && h.facial?.length ? { keep_facial: true } : {}) };
 }

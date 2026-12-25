@@ -343,6 +343,11 @@ function modelGeometry(L) {
 export function animalGeometry(kind, level = 'near') {
   const S = SHAPES[kind];
   if (!S) throw Error(`town animals: no shape for ${kind}`);
+  return shapeGeometry(S, level, kind);
+}
+
+/** T-4633: a body lofted from any shape record written as SHAPES' are (bison-1893.js). */
+export function shapeGeometry(S, level = 'near', kind = S.kind) {
   const near = level === 'near';
   const segBody = near ? 14 : 8, segHead = near ? 10 : 6, segLimb = near ? 6 : 4, segSmall = near ? 5 : 3;
   const parts = [];
@@ -380,12 +385,14 @@ export function triangles(geometry) { return geometry.index ? geometry.index.cou
  * The rig's constants for a kind: the neck and tail pivots, the hips (with each knee's height),
  * the sitting pitch and drop (so the forefeet stay on the ground and the haunches rest on it).
  */
-export function rigOf(kind) {
-  const S = SHAPES[kind];
+export function rigOf(kind) { return shapeRig(SHAPES[kind], KINDS.indexOf(kind)); }
+
+/** T-4633: the rig's constants for any shape record; `kindIndex` picks the head's and tail's habits. */
+export function shapeRig(S, kindIndex = 0) {
   if (S.model) {
     const R = S.model.rig;
     return { neck: [...R.neck], tail: [...R.tailRoot], hips: R.hips.map((h) => [...h]), lieDrop: S.lieDrop, sitPitch: 0, sitDrop: 0,
-      gait: { ...S.gait }, graze: S.graze, kindIndex: KINDS.indexOf(kind) };
+      gait: { ...S.gait }, graze: S.graze, kindIndex };
   }
   const hips = S.legs.map((leg, i) => (leg ? [leg[0][0], leg[0][1], leg[0][2], S.knees[i]] : [0, 0, 0, 0]));
   let sitPitch = 0, sitDrop = 0;
@@ -398,7 +405,7 @@ export function rigOf(kind) {
   const f = S.fit ?? 1;
   return { neck: S.neck.map((x) => x * f), tail: S.tailRoot.map((x) => x * f), hips: hips.map((h) => h.map((x) => x * f)),
     lieDrop: S.lieDrop * f, sitPitch, sitDrop: sitDrop * f,
-    gait: { ...S.gait, cycle_m: S.gait.cycle_m * f }, graze: S.graze, kindIndex: KINDS.indexOf(kind) };
+    gait: { ...S.gait, cycle_m: S.gait.cycle_m * f }, graze: S.graze, kindIndex };
 }
 
 // ------------------------------------------------------------------------------------------
@@ -537,12 +544,15 @@ const COAT_APPLY = /* glsl */`
 `;
 
 function rigMaterial(kind, level, shared) {
-  const R = rigOf(kind);
-  const S = SHAPES[kind];
-  const m = new THREE.MeshStandardMaterial({ name: `town-animals-${kind}-${level}`, roughness: kind === 'hen' ? .8 : .88, metalness: 0 });
   const pattern = {
     cow: [0, -1, 99, 3.2], pig: [0, .13, .86, 4], hen: [120, -1, 99, 9], dog: [0, .1, .6, 5], cat: [55, .05, .29, 7],
   }[kind];
+  return shapeMaterial({ S: SHAPES[kind], R: rigOf(kind), kind, pattern, roughness: kind === 'hen' ? .8 : .88 }, level, shared);
+}
+
+/** T-4633: the rig-and-coat material for any shape record (`kind` names its program). */
+export function shapeMaterial({ S, R, kind, pattern, roughness = .88 }, level, shared) {
+  const m = new THREE.MeshStandardMaterial({ name: `town-animals-${kind}-${level}`, roughness, metalness: 0 });
   const uniforms = {
     uTaTime: shared.time,
     uNeck: { value: new THREE.Vector3(...R.neck) },

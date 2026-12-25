@@ -66,12 +66,13 @@ import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-l
 import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
+import { dressRegalia } from './human-regalia-1893.js';
 import { dressSpectacles } from './human-spectacles.js';
 import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
-import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps } from './human-drape.js';
+import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps, bareSkin } from './human-drape.js';
 import { fairOuterSteps } from './human-fair.js';
 import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
@@ -2941,6 +2942,7 @@ export class HumanActor {
       ? variation?.persons?.[this.instance.appearance.dress_of] : record)?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
     if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
+    if (dress?.hide?.length) bareSkin(scene, drawn, dress.hide); // T-4633: the skin under a shirt left off (human-drape.js)
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
     if (dress?.ridingHabit) looked.push(...fitRidingHabit(scene, dress.ridingHabit));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
@@ -2993,6 +2995,8 @@ export class HumanActor {
     if (dress?.hat) looked.push(...(dressHat(scene, dress.hat, { person: this.personId, lod })?.materials ?? []));
     // T-3440: spectacles, for a person whose portrait shows them (human-spectacles.js).
     this.spectacles = dressSpectacles(scene, { lod, person: this.personId ?? null });
+    // T-4633: the Wild West's Lakota performers' bonnets, breastplates and braids (human-regalia-1893.js).
+    if (dress?.regalia) looked.push(...(dressRegalia(scene, dress.regalia, { person: this.personId, lod })?.materials ?? []));
     // T-3523: a soldier of the 1812 garrison's rank marks, drum or fife case, and the musket
     // his duty puts in his hand (human-garrison.js); pieces on his own bones, not counted in
     // his height. The wearer's own fitted geometries go with the level.

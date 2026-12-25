@@ -1461,13 +1461,15 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // A second moustache/beard grows over a different photographed outline and
   // spills onto the cheeks. A visitor retains their explicit facial-hair choice.
   const look = photoLook(style.facial);
-  if (photo) style = { ...style, facial: photo.customize_colour
+  // T-4633: so does a figure whose record asks for it over a shaven stand-in face
+  // (`keep_facial`: Col. Cody's moustache and chin beard, the Cossacks' black beards).
+  if (photo) style = { ...style, facial: photo.customize_colour || style.keep_facial
     ? (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) : [] };
   // The photographic undercoat and these fine strands use ONE reviewed UV
   // envelope. An unrelated procedural beard must never be layered over it.
   // T-4302: a named person's own portrait whose look wears a beard carries it on along the jaw,
   // and one whose look wears a full moustache has it across the whole lip (photoWhiskers).
-  const whiskers = lod <= 1 && !photo?.customize_colour ? photoWhiskers(photo, look) : [];
+  const whiskers = lod <= 1 && !photo?.customize_colour && !style.keep_facial ? photoWhiskers(photo, look) : [];
   if (whiskers.length) style = { ...style, facial: whiskers.map(([name]) => name), ...Object.fromEntries(whiskers) };
   // T-4302: and its own eyebrows, as hairs over the picture's (after the whiskers, whose roots
   // the seed has already placed). A visitor who set their own colours keeps the picture's alone.
