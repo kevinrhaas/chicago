@@ -268,7 +268,7 @@ function shelter(part,datum,api,west,adjacent) {
     if (!light) box(t-.012,t+.012,u-.012,u+.012,h-.6,h-.22,iron);
     axis.cylinder(2,h-.62,h-.55,t,u,.25,'#3f5b46',n);
     axis.cylinder(2,h-.8,h-.62,t,u,.12,'#f7edd2',n);
-    lit(...axis.xy(t,u),{y:datum+h-.72,halo:1.05,s:.95});
+    lit(...axis.xy(t,u),{y:datum+h-.72,halo:1.05,s:1.25});
   }
   if (west) {
     sign(axis,signWriter(datum,api),light);
