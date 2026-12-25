@@ -124,7 +124,7 @@ function foamTexture() {
       g.lineWidth = 1 + 1.4 * hash(i, 35);
       for (const dx of [-w, 0, w]) {
         g.beginPath();
-        g.ellipse(x + dx, y, r * 1.9, r * .45, (hash(i, 36) - .5) * .4, 0, 7);
+        g.ellipse(x + dx, y, r * (near ? 1.9 : 3), r * (near ? .45 : .16), (hash(i, 36) - .5) * .4, 0, 7);
         if (i % 3 === 0) g.fill(); else g.stroke();
       }
     }
@@ -352,10 +352,10 @@ export function lakeShore(ground, confidence, detail, runs, level) {
       strip(sand, pts, (p, k) => {
         // The beach pinches out at each end of its run.
         const end = Math.min(1, Math.min(p.s - pts[0].s, pts.at(-1).s - p.s) / taper + .25), wave = .9 + .2 * hash(Math.floor(k / 2), 13);
-        return [[-3.4, .5], [-.5, .62], [.9, .7], [2.6, .97], [6, 1.03], [deep * .8, 1], [deep, 1, .9], [deep + 2.4, 1, 0]]
+        return [[-3.4, .5], [-.5, .62], [.9, .7], [2.6, .97], [6, 1.03], [deep - 4, 1.02], [deep - 2.6, 1], [deep - 1.2, 1], [deep, 1, .9], [deep + 1.2, 1, .45], [deep + 2.6, 1, 0]]
           .map(([d, lit, a = 1], j) => {
             const w = d < 1 ? d : 1 + (d - 1) * end * wave;
-            return { d: w, y: Math.max(g(p, w), L - 1.6) + (a ? .1 : .05), a, rgb: [lit, lit * (d < 2 ? .97 : 1), lit * (d < 2 ? .94 : 1)], uv: [(p.e) / 4.3, (p.n) / 4.3 + 0 * j] };
+            return { d: w, y: Math.max(g(p, w), L - 1.6) + (a > .5 ? .13 : .06), a, rgb: [lit, lit * (d < 2 ? .97 : 1), lit * (d < 2 ? .94 : 1)], uv: [(p.e) / 4.3, (p.n) / 4.3 + 0 * j] };
           });
       });
     }

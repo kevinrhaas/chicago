@@ -32,7 +32,7 @@ The four cars stay stationary. See [Sky Ride engineering and dates](LAGOON.md#sk
 
 ## Repeat the measurements
 
-Run `node tools/test_lagoon_views_1933.mjs` from `chicago/4d` to check both detail settings. The test samples the actual sign and fence heights, four recessed lift doors per station, inclined glazing, stay supports, lighting assignments, map footprints, span clearance and three public sightlines. Both towers and the span share one mesh with 24,144 triangles in Light and 39,528 in Full. The [earlier study](LAGOON.md#sky-ride-engineering-and-dates) lists the counts before the station and observatory refinements.
+Run `node tools/test_lagoon_views_1933.mjs` from `chicago/4d` to check both detail settings. The test samples the actual sign and fence heights, four recessed lift doors per station, inclined glazing, stay supports, lighting assignments, map footprints, span clearance and three public sightlines. Both towers and the span share one mesh with 24,504 triangles in Light and 39,480 in Full. The [earlier study](LAGOON.md#sky-ride-engineering-and-dates) lists the counts before the station and observatory refinements.
 
 ## Two Loop crowns beyond the railway
 

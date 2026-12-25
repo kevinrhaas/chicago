@@ -200,7 +200,7 @@ export function createCustom(building, ground, confidence, detail) {
     // The print has broad light panels separated by dark transverse
     // members. Only the sign, light panels and headers get a glass finish.
     block(0,6.92,4.17,15.34,8.76,.09,0xefe8c8);
-    block(0,6.92,-.16,15.4,8.94,.48,pale);
+    block(0,6.92,-.24,15.4,8.94,.48,0xb9b3a4);
     for (let j=-4;j<=4;j++) {
       block(j*1.88,6.98,4.09,.105,8.96,.13,steel);
       if (j%2===0 && j!==4) block(j*1.88,11.32,2.07,.15,.15,4.2,steel);
