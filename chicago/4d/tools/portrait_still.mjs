@@ -56,9 +56,12 @@ for (const person of people) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // A card that leaves the hat out leaves its trim out too (T-4295: the picture hats' flowers and
+  // plumes are their own `accessory__…hat_trim…` material and floated over the bare head).
+  const hide = card.hide && /headwear/.test(card.hide) ? `${card.hide}|^accessory__.*hat_trim` : card.hide;
   const q = new URLSearchParams({ asset: card.body, keys: person, view: 'faces', aim: 'head', labels: '0',
     yaw: String(fit.fit.camera.yaw_deg), bg: card.background, dist: String(card.distance_m), look: String(card.aim_above_head_m),
-    ...(card.hide ? { hide: card.hide } : {}), ...(card.dress ? { dress: '1' } : {}) });
+    ...(hide ? { hide } : {}), ...(card.dress ? { dress: '1' } : {}) });
   await page.goto(`${base}/tools/human_variation_lineup.html?${q}`);
   await page.waitForFunction(() => window.__lineupReady === true, null, { timeout: 240000 });
   const applied = await page.evaluate(() => window.__variations?.[0] ?? null);
