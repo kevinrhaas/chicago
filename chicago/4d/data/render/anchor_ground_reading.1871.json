@@ -332,8 +332,8 @@
     },
     {
       "id": "fire_tribune",
-      "local_e": 683,
-      "local_n": -497,
+      "local_e": 700.5,
+      "local_n": -523.5,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
@@ -632,15 +632,15 @@
     },
     {
       "id": "start_great_central",
-      "local_e": 1130,
-      "local_n": -125,
+      "local_e": 1215,
+      "local_n": -200,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 270,
+      "margin_m": 160,
       "inside_a_roof": null
     }
   ],

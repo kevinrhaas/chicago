@@ -1597,6 +1597,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     watered: () => (doc.grounds ?? []).flatMap((g) => (g.polys ?? [])
       .filter((p) => doc.ground_kinds?.[p.kind]?.watered && p.pts?.length >= 3).map((p) => p.pts)),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
+    // T-4629: the scene's smoking stacks (tools/build_landmarks.py lists them; stack-smoke-1871.js draws the smoke)
+    smokeStacks: doc.smoke_stacks ?? [],
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },
   };

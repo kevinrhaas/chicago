@@ -6316,6 +6316,21 @@ async function boot() {
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
   api.trainRide = null;
+  // T-4629 (the owner's audit, 2026-12-24: the works were "plain two-storey brick sheds with one or
+  // two stacks"): the smoke standing over the works' stacks, where the scene's structures mark one
+  // as smoking (data/landmarks/1871.json smoke_stacks). Not during the fire or after it.
+  api.stackSmoke1871 = null;
+  if (String(YEAR) === '1871') {
+    import('./stack-smoke-1871.js').then(({ createStackSmoke1871 }) => {
+      const smoke = createStackSmoke1871({
+        stacks: () => api.contextCity?.landmarks?.smokeStacks ?? [],
+        groundAt: (e, n) => terrain.surfaceHeight(e, n),
+        detail: () => detailLevel,
+        hidden: () => confidence.hidden.reconstructed || Boolean(api.fire?.active) || Boolean(api.postFire?.active),
+      });
+      api.stackSmoke1871 = smoke; scene3d.add(smoke.group);
+    }).catch((error) => { problems.push(`stack smoke: ${error.message}`); });
+  }
   if (String(YEAR) === '1871') {
     import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
@@ -13022,6 +13037,8 @@ async function boot() {
     // after, the eye on its seat or on its way aboard or off.
     api.trainRide?.update(visualDt, { paused: animationHold || gateOpen || document.hidden });
     api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
+    // T-4629: the smoke over the works' stacks (its own clock; stack-smoke-1871.js).
+    api.stackSmoke1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
     if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
     // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
     if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }

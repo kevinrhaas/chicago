@@ -804,9 +804,7 @@
    "id": "cathedral_ss_peter_paul_1871",
    "name": "Cathedral of SS. Peter and Paul (Episcopal)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "w",
     "ns": "Peoria",
@@ -827,7 +825,8 @@
    ],
    "grade": "inferred",
    "position_grade": "reconstructed",
-   "form_grade": "reconstructed"
+   "form_grade": "reconstructed",
+   "note": "Withdrawn from 1871 by T-4629 (2026-12-25): the cathedral is built as its own structure, data/structures/cathedral_ss_peter_paul_1871.json, from The Land Owner's engraving of September 1873, which shows it had no tower but a stone bell-cote on the front gable; this generic towered massing is kept as the record of the first reading."
   },
   {
    "id": "jefferson_park_presbyterian_1871",
@@ -1798,9 +1797,7 @@
    "id": "mccormick_reaper_works_1871",
    "name": "McCormick's Reaper Works",
    "kind": "works",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1846,15 +1843,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-4629 (2026-12-25): the works are built as their own structure, data/structures/mccormick_reaper_works_1871.json, building by building from sheet 13 of Sanborn's 1868-9 atlas, about 100 m east of this massing's place; this massing is kept as the record of the first reading."
   },
   {
    "id": "north_chicago_rolling_mill_1871",
    "name": "North Chicago Rolling Mill",
    "kind": "works",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "north_branch_canal",
     "near": [
@@ -1912,7 +1908,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "Andreas puts the mill on the North Branch; its spot by the canal's island is this project's choice."
+   "note": "Andreas puts the mill on the North Branch; its spot by the canal's island is this project's choice. Withdrawn from 1871 by T-4629 (2026-12-25): the mill is built as its own structure, data/structures/north_chicago_rolling_mill_1871.json, on the west bank of the North Branch at Wabansia Avenue, where Andreas ('opposite the North Chicago Rolling Mills', of Clybourn's slaughter-house south of the Bloomingdale Road) and the 1871 directory's Rolling Mill Primary School (Ashland and Wabansia avenues) put it; this massing on the canal's island is kept as the record of the first reading."
   },
   {
    "id": "lumber_yard_1_1871",
@@ -47911,6 +47907,45 @@
    "position_grade": "inferred",
    "form_grade": "reconstructed",
    "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "mccormick_reaper_works_lumber_1871",
+   "name": "The McCormick reaper works' lumber piles",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "at": {
+    "local": [
+     1229.37,
+     264.19
+    ],
+    "bearing": 0.0,
+    "basis": "in the long open court between the frame store and the wood shops, as sheet 13 of the 1868-9 atlas leaves it open; the piles are this project's"
+   },
+   "where": "the long court of the reaper works, between North Water Street and the dock",
+   "form": {
+    "w": 9,
+    "d": 52,
+    "rows": 1,
+    "cols": 5
+   },
+   "sources": [
+    {
+     "id": "sanborn_1868_9_chicago_insurance_map",
+     "locator": "sheet 13, the inset of the reaper works: the open court between the frame store and the wood shops"
+    },
+    {
+     "id": "chicago_tribune_1859_04_06_mccormick_reaper_works",
+     "locator": "the wood shops of the works"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A reaper works seasoned its own lumber; that it was piled in this court, and the piles' number and size, are reconstructed."
   }
  ],
  "ground_ticket": "T-3871",
@@ -48042,6 +48077,12 @@
    "jitter": 0.14,
    "layer": 1,
    "what": "weeds and rank grass against a fence"
+  },
+  "rank_grass": {
+   "hex": "#8d8857",
+   "jitter": 0.18,
+   "layer": 1,
+   "what": "a burial ground's grass gone rank and dried by the summer's drought"
   },
   "cinder_lane": {
    "hex": "#6c6457",
@@ -62042,6 +62083,286 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-4194",
    "liberty": "L-1871-ogdens-grove-4194"
+  },
+  {
+   "id": "north_chicago_rolling_mill_yard_1871",
+   "name": "The North Chicago Rolling Mill's yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "ragged": {
+    "amp_m": 4.0,
+    "step_m": 7.0
+   },
+   "polys": [
+    {
+     "kind": "cinders",
+     "feather": 10.0,
+     "pts": [
+      [
+       -1796.0,
+       2776.0
+      ],
+      [
+       -1635.0,
+       2776.0
+      ],
+      [
+       -1635.0,
+       2988.0
+      ],
+      [
+       -1796.0,
+       2988.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1672.0,
+       2894.0
+      ],
+      [
+       -1657.0,
+       2894.0
+      ],
+      [
+       -1657.0,
+       2928.0
+      ],
+      [
+       -1672.0,
+       2928.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1644.0,
+       2934.0
+      ],
+      [
+       -1636.0,
+       2934.0
+      ],
+      [
+       -1636.0,
+       2980.0
+      ],
+      [
+       -1644.0,
+       2980.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1758.0,
+       2785.0
+      ],
+      [
+       -1730.0,
+       2785.0
+      ],
+      [
+       -1730.0,
+       2798.0
+      ],
+      [
+       -1758.0,
+       2798.0
+      ]
+     ]
+    }
+   ],
+   "where": "the west bank of the North Branch at Wabansia Avenue, round the mills, the puddling department and the two blast furnaces",
+   "surface": "cinders, slag and ash trodden black, with heaps of coal beside the boiler house, between the furnaces and the river, and south of the mills",
+   "says": "A rolling mill's ground was cinders and slag. Coal came to the mill by the river and lay in heaps beside the boilers and the blast furnaces until it was burned.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "the mill's own footprint (data/structures/north_chicago_rolling_mill_1871.json) grown by about 8 m, its edge made ragged; the three coal heaps on the open ground the buildings leave",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, pp. 674-675: the mill of 1857 on the North Branch, the second mill of 1864, the puddling department, the works rebuilt larger after the fire of 1866 and 'In 1870, two blast furnaces were added, at a cost of $250,000'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal'"
+    }
+   ],
+   "note": "T-4629 (the owner's audit of 2026-12-24: 'The rolling mill stands among leafy house lots'). The mill is now a structure on its own site, so the derived works yard (works_yards_1871) no longer reaches it; this ground takes its place. No plan or view of the mill before the fire was found: the yard's reach and the heaps' places and sizes are reconstructed."
+  },
+  {
+   "id": "mccormick_reaper_works_yard_1871",
+   "name": "The McCormick reaper works' courts and dock",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "polys": [
+    {
+     "kind": "cinders",
+     "feather": 2.5,
+     "pts": [
+      [
+       1198.81,
+       230.64
+      ],
+      [
+       1287.9,
+       232.21
+      ],
+      [
+       1286.6,
+       305.8
+      ],
+      [
+       1197.51,
+       304.23
+      ]
+     ]
+    },
+    {
+     "kind": "lumber",
+     "pts": [
+      [
+       1224.62,
+       236.1
+      ],
+      [
+       1235.12,
+       236.29
+      ],
+      [
+       1234.13,
+       292.28
+      ],
+      [
+       1223.63,
+       292.09
+      ]
+     ]
+    }
+   ],
+   "where": "between North Water Street and the river's north bank, east of Pine Street: the open courts between the works' buildings and the dock before them",
+   "surface": "cinders and trodden earth in the courts and on the dock; bark, sawdust and trodden earth in the long court where the works' lumber was piled",
+   "says": "The reaper works filled their ground from the street to the river. What the buildings left open was worked ground: cinders from the foundry and the forges, and lumber seasoning in piles for the wood shops.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the works' outline on sheet 13 of the 1868-9 insurance atlas, as the structure record lays it (data/structures/mccormick_reaper_works_1871.json); the long court between the frame store and the wood shops",
+   "sources": [
+    {
+     "id": "sanborn_1868_9_chicago_insurance_map",
+     "locator": "sheet 13, the inset of C. H. McCormick & Bros.' reaper works: the buildings round open courts, the dock on the river"
+    },
+    {
+     "id": "chicago_tribune_1859_04_06_mccormick_reaper_works",
+     "locator": "the works 'on the north side of the river, below Rush street bridge', with a dock of about 300 feet"
+    }
+   ],
+   "note": "T-4629. The atlas draws which ground was open; what lay on it is reconstructed, and the lumber piles in the long court are this project's (mccormick_reaper_works_lumber_1871)."
+  },
+  {
+   "id": "old_city_cemetery_ground_1871",
+   "name": "The old City Cemetery's rank grass",
+   "years": [
+    "1871"
+   ],
+   "kind": "rank_grass",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "ragged": {
+    "step_m": 9.0,
+    "amp_m": 2.5
+   },
+   "polys": [
+    {
+     "kind": "rank_grass",
+     "feather": 2.5,
+     "pts": [
+      [
+       485.5,
+       2776.0
+      ],
+      [
+       560.0,
+       2771.0
+      ],
+      [
+       626.0,
+       2786.0
+      ],
+      [
+       648.0,
+       2846.0
+      ],
+      [
+       636.0,
+       2922.0
+      ],
+      [
+       650.0,
+       2974.0
+      ],
+      [
+       604.0,
+       2999.0
+      ],
+      [
+       522.0,
+       2990.0
+      ],
+      [
+       468.0,
+       2997.0
+      ],
+      [
+       465.5,
+       2930.0
+      ],
+      [
+       465.5,
+       2872.0
+      ],
+      [
+       474.0,
+       2830.0
+      ]
+     ]
+    }
+   ],
+   "where": "the old City Cemetery north of North Avenue, east of the North Clark Street track: about the remaining graves, the dead-house, the Couch tomb and the small oaks",
+   "surface": "thick grass and weeds gone rank among the graves, fading into the bare ground about it",
+   "says": "By 1871 the city had been moving its dead out of the old cemetery for years, and the ground was being made over into Lincoln Park. What was left of it was mounds and headstones in thick grass, among small oaks.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "inferred",
+   "placed_by": "about the grave patch (data/structures/old_city_cemetery_1871.json), the Couch tomb and the oak clumps (L-1871-city-cemetery-oaks-4477), kept 5 m clear of the North Clark Street track",
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "pp. 265-266: the fugitives in the old cemetery on 9 October, among mounds and headstones in a thick undergrowth of grass and small oak trees"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the cemetery ground north of North Avenue"
+    }
+   ],
+   "note": "T-4629 (the owner's audit of 2026-12-24: 'a bare field with a few dark slabs'). The account gives thick grass among the graves; how far it reached and its edge are reconstructed."
   }
  ]
 }

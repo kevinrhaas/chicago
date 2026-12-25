@@ -155,6 +155,11 @@ MATERIALS = {
     "ashlar_stone": ("cc0", "limestone_ashlar_pale", (0.85, 0.83, 0.8), 0.88, "walls", {}),
     "ashlar_sooted": ("cc0", "limestone_sooted", (1.0, 1.0, 1.0), 0.9, "walls", {}),
     "slate_dark": ("cc0", "slate", (1.0, 1.0, 1.0), 0.6, "roof", {}),
+    # T-4629: dressed stone as one flat colour (the K02 dressed-trim sheet's own mean), for a
+    # composition whose `"finish": "plain_trim"` (PLAIN_TRIM) leaves that sheet out of its GLB: on a
+    # works or a rubble church the trim is sills, copings and caps, and its normal map was most
+    # of the model's bytes. Appended last, as above.
+    "stone_plain": (None, None, (0.59, 0.54, 0.42), 0.86, "trim", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -166,6 +171,9 @@ WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limeston
 #: the K02/K04 walling and slate, the record's fabric names (and so its card's words) unchanged
 PHOTO_FINISH = {"marble_wall": "ashlar_wall", "stone_wall": "ashlar_stone",
                 "stone_weathered": "ashlar_sooted", "slate": "slate_dark"}
+#: T-4629: a composition's `"finish": "plain_trim"` draws its dressed stone flat (see `stone_plain`)
+PLAIN_TRIM = {"stone_trim": "stone_plain"}
+FINISHES = {"photo": PHOTO_FINISH, "plain_trim": PLAIN_TRIM}
 _FINISH = {}
 
 
@@ -2633,7 +2641,7 @@ def build(params: LandmarkParams, light: bool = False) -> Mesh:
     """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
     global _LIGHT, _FINISH
     _LIGHT = bool(light)
-    _FINISH = PHOTO_FINISH if params.composition.get("finish") == "photo" else {}
+    _FINISH = FINISHES.get(params.composition.get("finish"), {})
     try:
         return _build(params)
     finally:
@@ -2730,8 +2738,9 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
     m = build(params, light=light)
     tint = dict(params.composition.get("tint") or {})
-    if params.composition.get("finish") == "photo":   # T-4168: a fabric's tint follows it to its photo finish
-        for k, v in PHOTO_FINISH.items():
+    # T-4168: a fabric's tint follows it to its photo finish (and T-4629's plain trim likewise)
+    if params.composition.get("finish") in FINISHES:
+        for k, v in FINISHES[params.composition["finish"]].items():
             if k in tint and v not in tint:
                 tint[v] = tint[k]
     bin_ = bytearray()

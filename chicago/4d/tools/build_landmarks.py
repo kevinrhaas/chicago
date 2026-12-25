@@ -85,13 +85,15 @@ def load(path):
 
 def canonical(v):
     """One landmark to a line, so a diff reads by landmark and the file stays small."""
-    head = {k: x for k, x in v.items() if k not in ("landmarks", "grounds", "tracks")}
+    head = {k: x for k, x in v.items() if k not in ("landmarks", "grounds", "tracks", "smoke_stacks")}
     one = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
     body = json.dumps(head, indent=1, ensure_ascii=False)[:-2]
     out = body + ',\n "landmarks": [\n  ' + ",\n  ".join(one(r) for r in v.get("landmarks", [])) + "\n ]"
     if "grounds" in v:
         out += ',\n "grounds": [\n  ' + ",\n  ".join(one(r) for r in v["grounds"]) + "\n ]"
         out += ',\n "tracks": ' + one(v["tracks"])
+    if v.get("smoke_stacks"):
+        out += ',\n "smoke_stacks": [\n  ' + ",\n  ".join(one(r) for r in v["smoke_stacks"]) + "\n ]"
     return (out + "\n}\n").encode()
 
 
@@ -1220,6 +1222,37 @@ def scene_structure_polys():
     return out
 
 
+def scene_smoke_stacks():
+    """T-4629: the stacks of the 1871 scene's own structures that smoke. A landmark_1871 record's
+    tower may carry `smoke` ({kind, rate 0..1}); the archetype does not draw it. Each is listed where
+    its top stands (scene metres, and metres over the structure's ground), for
+    renderers/web/js/stack-smoke-1871.js."""
+    out = []
+    for sid in load(ROOT / "data/scenes/1871.json")["structure_ids"]:
+        f = ROOT / "data/structures" / f"{sid}.json"
+        if not f.exists():
+            continue
+        rec = load(f)
+        if rec.get("archetype") != "landmark_1871":
+            continue
+        ph = rec["phases"][-1]
+        towers = ((ph.get("form") or {}).get("composition") or {}).get("value", {}).get("towers", [])
+        pos = ph["position"]
+        e0, n0 = pos["utm_e"] - 447072.7, pos["utm_n"] - 4637395.8
+        th = math.radians(pos.get("rotation_deg", 0))
+        c, s_ = math.cos(th), math.sin(th)
+        for k, t in enumerate(towers):
+            sm = t.get("smoke")
+            if not sm:
+                continue
+            u, v = t["at"]
+            out.append({"id": f"{sid}:{k}", "structure": sid, "what": t.get("name", "a stack"),
+                        "e": round(e0 + u * c + v * s_, 2), "n": round(n0 - u * s_ + v * c, 2),
+                        "top_m": round(t.get("z0", 0.0) + math.fsum(st["h"] for st in t["stages"]), 2),
+                        "w_m": t["stages"][-1]["w"], "kind": sm.get("kind", "coal"), "rate": sm["rate"]})
+    return out
+
+
 def same_family(sid, lid):
     """A scene structure and a generated landmark that are one place (the Great Central's house and
     its shed, a square and its fences)."""
@@ -2062,6 +2095,10 @@ def build(check=False):
             "grounds": grounds,
             "tracks": tracks,
         }
+        if year == "1871":
+            smokes = scene_smoke_stacks()
+            if smokes:      # T-4629: the smoking stacks of the scene's own works (stack-smoke-1871.js)
+                doc["smoke_stacks"] = smokes
         outs[year] = doc
     return outs, problems
 

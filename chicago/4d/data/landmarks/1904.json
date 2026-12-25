@@ -285,6 +285,12 @@
    "layer": 1,
    "what": "weeds and rank grass against a fence"
   },
+  "rank_grass": {
+   "hex": "#8d8857",
+   "jitter": 0.18,
+   "layer": 1,
+   "what": "a burial ground's grass gone rank and dried by the summer's drought"
+  },
   "cinder_lane": {
    "hex": "#6c6457",
    "jitter": 0.09,

@@ -1115,17 +1115,17 @@
             "dress": "glessner_john_j_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              229.22,
-              -966.76
+              229.84,
+              -967.55
             ],
-            "heading": 327.3,
+            "heading": 327.1,
             "beats": [
               {
                 "t": 1,
                 "walk": [
                   [
-                    223.08,
-                    -954.41
+                    223.39,
+                    -954.81
                   ],
                   [
                     214.57,
@@ -2247,9 +2247,9 @@
             "name": "A man watching (unnamed)",
             "at": [
               767.3,
-              -387.0
+              -386.0
             ],
-            "heading": 7.3
+            "heading": 7.7
           },
           {
             "extra": "fire_crosbys_watch_1",
@@ -2257,9 +2257,9 @@
             "name": "A man watching (unnamed)",
             "at": [
               772.25,
-              -387.0
+              -386.0
             ],
-            "heading": 353.9
+            "heading": 353.6
           },
           {
             "extra": "fire_crosbys_watch_2",
@@ -2267,9 +2267,9 @@
             "name": "A woman watching (unnamed)",
             "at": [
               774.05,
-              -387.0
+              -386.0
             ],
-            "heading": 349.1
+            "heading": 348.6
           },
           {
             "extra": "fire_crosbys_flee_0",
@@ -2277,16 +2277,16 @@
             "name": "A man getting away (unnamed)",
             "at": [
               766.5,
-              -387.0
+              -386.0
             ],
-            "heading": 168.4,
+            "heading": 169.0,
             "beats": [
               {
                 "t": 1,
                 "walk": [
                   [
                     766.75,
-                    -395.5
+                    -395.0
                   ],
                   [
                     770.0,
@@ -2304,16 +2304,16 @@
             "name": "A woman getting away (unnamed)",
             "at": [
               773.5,
-              -387.0
+              -386.0
             ],
-            "heading": 191.6,
+            "heading": 191.0,
             "beats": [
               {
                 "t": 2,
                 "walk": [
                   [
                     773.25,
-                    -395.5
+                    -395.0
                   ],
                   [
                     770.0,
@@ -2331,7 +2331,7 @@
             "name": "A child getting away (unnamed)",
             "at": [
               770.0,
-              -387.0
+              -386.0
             ],
             "heading": 180.0,
             "beats": [
@@ -2340,7 +2340,7 @@
                 "walk": [
                   [
                     768.5,
-                    -395.5
+                    -395.0
                   ],
                   [
                     770.0,
@@ -2357,16 +2357,16 @@
             "name": "A man getting away (unnamed)",
             "at": [
               767.9,
-              -387.0
+              -386.0
             ],
-            "heading": 173.0,
+            "heading": 173.3,
             "beats": [
               {
                 "t": 8,
                 "walk": [
                   [
                     770.45,
-                    -395.5
+                    -395.0
                   ],
                   [
                     770.0,
@@ -3605,20 +3605,20 @@
             "dress": "glessner_john_j_1904",
             "name": "A man watching (unnamed)",
             "at": [
-              688.88,
-              -499.95
+              714.03,
+              -532.45
             ],
-            "heading": 144.0
+            "heading": 139.0
           },
           {
             "extra": "fire_tribune_watch_1",
             "dress": "glessner_john_j_1904",
             "name": "A man watching (unnamed)",
             "at": [
-              692.97,
-              -512.1
+              712.42,
+              -537.1
             ],
-            "heading": 138.1,
+            "heading": 128.7,
             "wear": "working_coat_1904"
           },
           {
@@ -3626,31 +3626,31 @@
             "dress": "mahoney_patrick_1835",
             "name": "A man watching (unnamed)",
             "at": [
-              682.1,
-              -501.6
+              709.0,
+              -536.37
             ],
-            "heading": 136.9
+            "heading": 125.4
           },
           {
             "extra": "fire_tribune_flee_0",
             "dress": "anonymous_working_driver_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              709.88,
-              -526.7
+              720.74,
+              -539.54
             ],
-            "heading": 318.1,
+            "heading": 321.7,
             "beats": [
               {
                 "t": 1,
                 "walk": [
                   [
-                    696.34,
-                    -509.35
+                    712.44,
+                    -526.65
                   ],
                   [
-                    680.47,
-                    -493.9
+                    702.08,
+                    -515.95
                   ]
                 ],
                 "pace": "hurry"
@@ -3663,21 +3663,21 @@
             "dress": "bardwell_otis_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              707.88,
-              -530.9
+              714.95,
+              -539.88
             ],
-            "heading": 323.5,
+            "heading": 305.8,
             "beats": [
               {
                 "t": 3,
                 "walk": [
                   [
-                    693.02,
-                    -513.35
+                    703.4,
+                    -533.39
                   ],
                   [
-                    680.47,
-                    -493.9
+                    693.89,
+                    -524.71
                   ]
                 ],
                 "pace": "brisk"
@@ -3690,21 +3690,21 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              706.99,
-              -526.47
+              717.85,
+              -539.71
             ],
-            "heading": 320.8,
+            "heading": 314.3,
             "beats": [
               {
                 "t": 6,
                 "walk": [
                   [
-                    694.89,
-                    -509.24
+                    708.94,
+                    -528.92
                   ],
                   [
-                    680.47,
-                    -493.9
+                    697.99,
+                    -520.33
                   ]
                 ],
                 "pace": "hurry"
@@ -3717,21 +3717,21 @@
             "dress": "mahoney_patrick_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              709.43,
-              -528.36
+              719.06,
+              -539.88
             ],
-            "heading": 320.0,
+            "heading": 317.6,
             "beats": [
               {
                 "t": 9,
                 "walk": [
                   [
-                    693.79,
-                    -512.07
+                    708.32,
+                    -530.33
                   ],
                   [
-                    680.47,
-                    -493.9
+                    699.63,
+                    -518.58
                   ]
                 ],
                 "pace": "hurry"

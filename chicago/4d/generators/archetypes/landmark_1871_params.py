@@ -68,8 +68,9 @@ class LandmarkParams:
         blocks = c.get("blocks") or []
         if not blocks:
             raise ParamError("a landmark needs at least one block")
-        if c.get("finish", "photo") != "photo":
-            raise ParamError("finish, where given, is 'photo' (T-4168: the CC0 photographed walling and slate)")
+        if c.get("finish", "photo") not in ("photo", "plain_trim"):
+            raise ParamError("finish, where given, is 'photo' (T-4168: the CC0 photographed walling and slate) "
+                             "or 'plain_trim' (T-4629: dressed stone drawn as one flat colour)")
         for i, b in enumerate(blocks):
             where = f"blocks[{i}] ({b.get('name', '?')})"
             x0, y0, x1, y1 = b["box"]

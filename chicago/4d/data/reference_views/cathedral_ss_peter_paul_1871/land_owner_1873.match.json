@@ -1,0 +1,33 @@
+{
+  "structure_id": "cathedral_ss_peter_paul_1871",
+  "view": "land_owner_1873",
+  "glb": "assets/gltf/cathedral_ss_peter_paul_1871__cathedral_1861_1871.glb",
+  "glb_sha256": "bb28c02a1c922da7609e6bf0455a2daa1ac1768b5743251359b823545d1ed672",
+  "camera_sha256": "ea65bb64f1fee0a1692b6dd661a2ecadbc081b6367f192a5bcc4666225e5b4c6",
+  "photo_sha256": "2dea1aedb84efad2d194105c0328af33da9ba9d1d17eb999ac477b95378ad3ef",
+  "side_by_side": "docs/RESEARCH/photo-match/cathedral_ss_peter_paul_1871/land_owner_1873-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The steep front gable with no tower, the gabled stone bell-cote on its apex with one pointed opening, the shaft that carries it above the centre bay, the two stepped buttresses with gabled heads beside the bay, the pointed window of two lights under a round light, the pale gabled porch with its broad pointed doorway left of the front's middle, the small pointed window beside it, the low corner buttress, the steep slate roof and the vent on its ridge stand where the engraving puts them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front was first drawn 14.6 m across with the porch at its east end; read through the camera the front is 13.2 m across and the porch stands before the east half of the centre bay, and both were rebuilt so.",
+      "status": "fixed"
+    },
+    {
+      "what": "The bell-cote's small shoulder gablets and the weathered set-offs of its shaft are drawn as plain steps; the iron cresting along the ridge, about 0.3 m high, is not drawn; the porch's doorway stops under the eave where the engraving's arch rises a little into the gable; the low kneeler beside the porch's west wall is not drawn.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Peoria Street side is behind a willow and another tree in the engraving, which shows only the sloped heads of its buttresses; its windows, and the south end, are reconstructed. The second small front window, west of the bay, is behind the tree.",
+      "status": "not shown"
+    },
+    {
+      "what": "The trees, the plank walk, the fence and the people are the engraving's street, not this record; the town's own walks, trees and people stand there in the scene. The engraving is black and white: the stone's and the slate's colours are the archetype's.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

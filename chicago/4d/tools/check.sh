@@ -10689,5 +10689,14 @@ step "The coachman's underarm with his arms raised forward and out to the side: 
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
 
+# T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
+# or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
+# list as smoking is a tower its structure's record marks so, where the record puts it; the reaper
+# works and the rolling mill smoke; a column is whole at any clock, stays over its stack, rises, goes
+# down the wind and fades; a paused clock holds it; nothing is drawn out of range, during the fire, or
+# past the draw's cap (CPU, under a second). Added at the end to keep earlier steps in their --part k/N slots.
+step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
+  node tools/test_stack_smoke_1871.mjs
+
 check_summary
 exit $CHECK_FAILED
