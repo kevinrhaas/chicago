@@ -110,9 +110,8 @@ on:
 #
 #   pull_request  grouped by PR number, cancel-in-progress. A run on a head the PR
 #                 has moved past can never make that PR mergeable; the new head's
-#                 run is the only one that counts. (The old head's `gate` job still
-#                 runs under always() and reports the cancellation as red ON THE
-#                 OLD SHA only, which no reader looks at.)
+#                 run is the only one that counts. (The old head's `gate` job does
+#                 NOT run: see A CANCELLED RUN CLOSES AT ONCE below.)
 #   push / dispatch  grouped by ref, NOT cancel-in-progress. The running dev gate
 #                 finishes, so dev always gets a verdict even when merges and folds
 #                 land minutes apart; GitHub keeps only the newest pending run and
@@ -121,6 +120,22 @@ on:
 # 2026-12-25: a label event that starts no job (see WHICH PULL REQUESTS above) takes a
 # group of its own, named for its run, so that taking `stuck` off a PR does not cancel
 # the gate running on it.
+#
+# A CANCELLED RUN CLOSES AT ONCE (2026-12-25). `gate` ran under always(), so it ran
+# on a cancelled run too, and a job that runs needs a runner. A run that a new head
+# had replaced therefore stayed open until its turn in the queue came round, just to
+# say "cancelled" on a head nobody reads, and until it had, the NEW head's run could
+# not start: one group holds one run, and the waiting one's jobs have not even joined
+# the queue. Measured that day on batch #3296: pushed 14:42 UTC, the old run's `gate`
+# reached a runner at 16:20, and only then did the new head's nine jobs join the
+# queue, behind ninety minutes of other pull requests. Under !cancelled() the job
+# is not run on a cancelled run, the run ends with the cancel, and the next one's
+# jobs queue straight away. WHAT IS UNCHANGED: on a run that was not cancelled, a
+# failed, timed-out or skipped part still fails `gate`, as before. WHAT A READER
+# SEES ON A CANCELLED RUN: no green anywhere. The parts read `cancelled` and `gate`
+# reads `cancelled` or `skipped`, never `success`; merge-ready asks each of the nine
+# for a success by name, and pr-stuck.sh and pr-lap.sh read `cancelled` as not green
+# and pass over `skipped`.
 concurrency:
   group: chicago-4d-gate-${{ github.event_name == 'pull_request' && format('pr-{0}{1}', github.event.pull_request.number, (github.event.action == 'unlabeled' && (github.event.label.name != 'hold' || github.event.pull_request.draft || startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) && format('-label-{0}', github.run_id) || '') || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -340,8 +355,10 @@ jobs:
           "${{ github.event.pull_request.base.sha }}"
           "${{ github.event.pull_request.head.sha }}"
 
-  # Preserve the required check context. A failed, cancelled or skipped matrix
-  # must fail this job rather than leave a skipped check looking mergeable.
+  # Preserve the required check context. A failed, timed-out or skipped matrix
+  # must fail this job rather than leave a skipped check looking mergeable. On a
+  # CANCELLED run it does not run at all (!cancelled(), see A CANCELLED RUN CLOSES
+  # AT ONCE above): it would only hold the run open for a runner.
   #
   # ON A QUICK-CHECK RUN THIS JOB IS ITSELF SKIPPED (2026-12-25), and that is the one
   # case where it does not answer: a draft or a held pull request was never asked the
@@ -352,7 +369,7 @@ jobs:
     name: gate
     # T-4151: the 32-bit browser room is part of the gate, as the eight parts are.
     needs: [check-part, browser-room]
-    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
     runs-on: ubuntu-latest
     steps:
       - name: Require every native part and the 32-bit browser room to pass

@@ -146,8 +146,11 @@ jobs:
   upload-release:
     needs: upload-release-part
     # Skipped where its parts are, so a draft does not wear a red check for a question
-    # it was never asked; wherever the parts run, a failed or cancelled one fails this.
-    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
+    # it was never asked; wherever the parts run, a failed one fails this. Not run on a
+    # CANCELLED run (!cancelled(), 2026-12-25): under always() it held a replaced run
+    # open until a runner came free, and the new head's run waited behind it. The
+    # gate's `gate` job has the whole account (chicago-4d-check.yml).
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
     runs-on: ubuntu-24.04
     steps:
       - name: Require every upload scenario to pass

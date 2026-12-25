@@ -499,14 +499,16 @@ want "$(CHECK_JOBS=1 bash -c 'source tools/check_harness.sh; printf "%s" "$CHECK
 # the `quick check` job instead of the nine. The nine and `gate` carry ONE condition,
 # FULL below, spelled the same on each; any other condition on them, or a quick check
 # that the gate needs or that wears a gate check's name, is refused. What FULL answers
-# for each kind of pull request is tools/test_pr_stuck.mjs's question.
+# for each kind of pull request is tools/test_pr_stuck.mjs's question. `gate` adds
+# !cancelled() to it and nothing else: it must answer when a part fails, and it must
+# not run on a cancelled run, where it would hold the run open waiting for a runner.
 if python3 - ../../.github/workflows/chicago-4d-check.yml <<'PY_GATE_PARTITION'
 from pathlib import Path
 import json, re, sys
 source = Path(sys.argv[1]).read_text()
 FULL = "github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))"
 QUICK = "github.event_name == 'pull_request' && github.event.action != 'unlabeled' && !startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'hold'))"
-GATE_IF = '${{ always() && (' + FULL + ') }}'
+GATE_IF = '${{ !cancelled() && (' + FULL + ') }}'
 def valid(text):
     text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
     if '\njobs:\n' not in text: return False
@@ -582,6 +584,11 @@ controls = [
     second(source, '    if: ' + FULL + '\n', ''),
     second(source, '    if: ' + FULL + '\n', "    if: github.event_name != 'pull_request'\n"),
     source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() }}\n'),
+    # `gate` under always() runs on a cancelled run too, and holds that run open for
+    # a runner while the next head's run waits behind it; under no status function
+    # at all it is skipped when a part fails, which reads as mergeable.
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() && (' + FULL + ') }}\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ ' + FULL + ' }}\n'),
     source.replace('    if: ' + GATE_IF + '\n', '    if: ' + FULL + '\n'),
     source.replace('!github.event.pull_request.draft && ', ''),
     source.replace(" && !contains(github.event.pull_request.labels.*.name, 'hold')", ''),

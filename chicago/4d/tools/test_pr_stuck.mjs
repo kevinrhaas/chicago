@@ -695,6 +695,7 @@ const unstable = (over = {}) => ({
     ? a.toLowerCase() === b.toLowerCase() : a === b);
   const fns = {
     always: () => true,
+    cancelled: () => false,
     startsWith: (a, b) => String(a ?? '').toLowerCase().startsWith(String(b).toLowerCase()),
     contains: (list, x) => (list || []).some((v) => same(v, x)),
     format: (f, ...a) => f.replace(/\{(\d+)\}/g, (_, i) => String(a[Number(i)] ?? '')),
@@ -774,7 +775,7 @@ const unstable = (over = {}) => ({
         !/\blabeled\b/.test(types(gateY).replace(/unlabeled/g, '')), types(gateY));
   check('the eight parts, the browser room and `gate` carry ONE condition',
         FULL.length > 100 && jobIf(gateY, 'browser-room') === FULL
-          && jobIf(gateY, 'gate') === `\${{ always() && (${FULL}) }}`);
+          && jobIf(gateY, 'gate') === `\${{ !cancelled() && (${FULL}) }}`);
   check('…and `gate` still does not need the quick check',
         /^    needs: \[check-part, browser-room\]$/m.test(job(gateY, 'gate')));
 
@@ -816,7 +817,7 @@ const unstable = (over = {}) => ({
   const mfY = wf('chicago-4d-moving-frames.yml'), huY = wf('chicago-4d-humans.yml');
   check('moving frames runs where the gate runs: both jobs carry the gate\'s condition',
         jobIf(mfY, 'moving-frames') === FULL && jobIf(mfY, 'upload-release-part') === FULL
-          && jobIf(mfY, 'upload-release') === `\${{ always() && (${FULL}) }}`);
+          && jobIf(mfY, 'upload-release') === `\${{ !cancelled() && (${FULL}) }}`);
   check('portable humans runs where the gate runs, and keeps its own dispatch rule',
         jobIf(huY, 'humans').startsWith(`(${FULL}) && (github.event_name != 'workflow_dispatch' || `),
         jobIf(huY, 'humans').slice(0, 80));
@@ -874,7 +875,49 @@ const unstable = (over = {}) => ({
     check(`${file} reads the newest gate that was ASKED, never a skipped one over it`,
           got === 'completed:failure | completed:failure | completed:success | in_progress:none |  | completed:success | completed:success',
           got);
+    // A CANCELLED RUN'S `gate` NO LONGER RUNS (it waited for a runner only to say so,
+    // and held the next head's run behind it). GitHub leaves it `cancelled`, or
+    // `skipped`; neither may read as a gate that passed, to either reader.
+    const cut = [
+      read([g('cancelled', '10:00')]),
+      read([g('success', '09:00'), g('cancelled', '10:00')]),
+      read([g('skipped', '10:00')]),
+    ].join(' | ');
+    check(`…and ${file} never reads a cancelled run's gate as green`,
+          cut === 'completed:cancelled | completed:cancelled | ', cut);
   }
+
+  // Every job that closes a run — one that `needs` the others and reports on them —
+  // must let a CANCELLED run end without it. Under always() it wanted a runner first,
+  // and one group holds one run: batch #3296's new head waited 98 minutes on
+  // 2026-12-25 for the old head's `gate` to reach a runner and say "cancelled".
+  const closers = [];
+  for (const [file, y] of [['chicago-4d-check.yml', gateY], ['chicago-4d-moving-frames.yml', mfY],
+                           ['chicago-4d-humans.yml', huY]]) {
+    if (!/^\s+cancel-in-progress:/m.test(y)) continue;
+    const ids = y.split('\n').filter((l) => /^  [a-z][a-z0-9-]*:\s*$/.test(l)).map((l) => l.trim().slice(0, -1));
+    for (const id of ids) {
+      const body = job(y, id);
+      if (/^    needs:/m.test(body) && /\balways\(\)/.test(jobIf(y, id))) closers.push(`${file}: ${id}`);
+    }
+  }
+  check('no job of a superseded run waits for a runner under always()',
+        closers.length === 0, closers.join(' · '));
+  check('…and `gate` still answers when a part FAILS: !cancelled(), not the default',
+        /^\$\{\{ !cancelled\(\) && /.test(jobIf(gateY, 'gate'))
+          && /^\$\{\{ !cancelled\(\) && /.test(jobIf(mfY, 'upload-release')));
+
+  // THE STILL-FRAME AND MEMORY READINGS START ON DEV ONLY. On a push to any branch,
+  // a branch that merged dev in carried dev's change to a ceilings file with it and
+  // started all 23 jobs: on 2026-12-25 six such runs held 14 of the account's 20
+  // places while three batches' gates waited. Nothing merges on that workflow.
+  const ftY = wf('chicago-4d-frame-time.yml').split('\n').filter((l) => !l.trimStart().startsWith('#')).join('\n');
+  const push = (ftY.match(/^  push:\n((?:    .*\n|      .*\n)+)/m) || [])[1] || '';
+  check('the still-frame ceiling starts on a push to dev and on no other branch',
+        /^    branches: \[dev\]$/m.test(push) && /^    paths:$/m.test(push)
+          && !/branches-ignore|tags/.test(push), push.split('\n').slice(0, 3).join(' / '));
+  check('…never on a pull request, and still nightly and by hand',
+        !/^  pull_request(_target)?:/m.test(ftY) && /^  schedule:$/m.test(ftY) && /^  workflow_dispatch:\s*$/m.test(ftY));
 
   // The quick check's third question is a tool of its own, and this is where it is run.
   const st = spawnSync('node', [path.resolve(import.meta.dirname, 'parse_changed.mjs'), '--self-test'],
