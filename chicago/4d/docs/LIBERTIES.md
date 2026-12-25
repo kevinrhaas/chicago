@@ -29200,9 +29200,8 @@ and 93-93 of the 2026-12-24 audit), and the owner, asked whether the shared nigh
 darker everywhere, answered "Sure if you think it will look better". The key that is drawn is now
 0.25 of the old key on a moonless night (was 0.7) and 0.55 under a full Moon (was 1.7), and a full
 Moon brightens the night sky's own colour by 0.8 (was 1.8). Cutting the key alone left the moonless
-ground of 1812 black, so part of it is handed back as shadowless sky light: at full night with no
-Moon the sky's baked fill is multiplied by 1.6, less as the Moon's share grows and not at all from
-a share of 0.6. The eye's exposure and the hour the lamps light are unchanged, so
+ground of 1812 black, so part of it is handed back as shadowless sky light: at full night the sky's
+baked fill is multiplied by 1.6, under any Moon. The eye's exposure and the hour the lamps light are unchanged, so
 every lamp, fire, lit window and star is as bright as before. Still chosen, not measured: how dark
 the unlit town falls, and how much of its light is the sky's. The old limits are kept as the
 walkable night a year's own look starts from (1933, L-1933-night-dark-4595 and its shares,

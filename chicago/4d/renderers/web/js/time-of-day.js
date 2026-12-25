@@ -284,8 +284,8 @@ export const NIGHT_SKY_MOON = 1.8;
  * night's light is the whole sky's and casts no shadow, so part of what the key
  * gave is handed back as the sky's own fill (NIGHT_FILL_DRAWN on the baked
  * environment), once the sun is deep enough that every lamp and window is lit
- * (night-lights.js windowGlowFor reads the fill's share, which is not touched), and
- * less of it as the Moon takes the night over: none from a Moon of 0.6 share up. The
+ * (night-lights.js windowGlowFor reads the fill's share, which is not touched). It
+ * is the same under any Moon, so more Moon is never a darker ground. The
  * 1812 prairie's ground is about as bright as it was, log walls show their courses,
  * and pale fronts and paving are a third darker and shadowless. The exposure is not
  * touched, so every lamp, fire, lit window and star is as bright as before and
@@ -298,10 +298,8 @@ export const NIGHT_SKY_MOON = 1.8;
 export const NIGHT_KEY_DRAWN_MOONLESS = 0.25;
 export const NIGHT_KEY_DRAWN_FULL = 0.55;
 export const NIGHT_SKY_MOON_DRAWN = 0.8;
-/** What the baked sky fill is multiplied by at full night with no Moon, in the drawn
- *  night, and the Moon's share from which it is not lifted at all. */
+/** What the baked sky fill is multiplied by at full night, in the drawn night. */
 export const NIGHT_FILL_DRAWN = 1.6;
-export const NIGHT_FILL_DRAWN_MOON = 0.6;
 
 /**
  * The grade at an hour with the Moon in it. By day (`grade.night` 0) every number is
@@ -330,8 +328,7 @@ export function moonlitGrade(grade, share = 0) {
   // 11° under, so the day's frame and the lamps' hour are the ones they were.
   m.moonKey = NIGHT_KEY_DRAWN_MOONLESS + (NIGHT_KEY_DRAWN_FULL - NIGHT_KEY_DRAWN_MOONLESS) * s;
   m.moonSky = 1 + NIGHT_SKY_MOON_DRAWN * s;
-  m.envBoost = grade.envBoost * (1 + (NIGHT_FILL_DRAWN - 1)
-    * (1 - smoothstep(0, 0.35, grade.dusk)) * (1 - smoothstep(0, NIGHT_FILL_DRAWN_MOON, s)));
+  m.envBoost = grade.envBoost * (1 + (NIGHT_FILL_DRAWN - 1) * (1 - smoothstep(0, 0.35, grade.dusk)));
   return m;
 }
 /** The low sun's colour, which the noon colour moves toward under 14°. */
