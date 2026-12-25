@@ -44,11 +44,17 @@ import fair_walks
 source=json.load(open('data/context/1933.json'))
 water=json.load(open('data/terrain/epochs/'+source['terrain_epoch']+'/water_mask.geojson'))
 source.pop('background_massing')
+# T-4610 lays the lakefront drives' band last, over walks already cut.
+source['batches']=[b for b in source['batches'] if b['id']!='park_drives']
 from fair_districts import compile_districts
 source['fair_districts']=compile_districts('1933',source,water)
+# T-4600: the village courts keep a floor of their own, so the walks are cut round them.
+from fair_villages_1933 import add_villages,village_courts
+add_villages(source,water)
 batch=fair_walks.paving_batch
-fair_walks.paving_batch=lambda k,p,s,packed,snap:batch(k,p,s,False,snap)
-for layer in fair_walks.compile_walks("1933",source,water):
+# Everything the compiler passes goes through (T-4491 added fine_banks); only the packing is off.
+fair_walks.paving_batch=lambda *a,**how:batch(*a,**{**how,'packed':False})
+for layer in fair_walks.compile_walks("1933",source,water,courts=village_courts()):
     print(hashlib.sha256((layer['en_cm']+'|'+layer['triangles']).encode()).hexdigest())
 `],{cwd:root,encoding:'utf8'});
 assert.equal(reference.status,0,reference.stderr);
