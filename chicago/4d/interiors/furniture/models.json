@@ -14791,14 +14791,14 @@
     "file": "1871/table_lamp_drawn.glb",
     "source": "reconstructed:ai-drawn reference table_lamp",
     "credit": "AI-drawn reference picture of an 1870s kerosene table lamp with a milk-glass font, brass burner and glass chimney on a black iron foot (reconstructed, not evidence)",
-    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence); its glass came back in shards, so the piece is re-turned about its upright axis from the model's own outline and colours (tools/ai3d_pilot/polish_lathe.py)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence); its glass came back in shards, so the piece is re-turned about its upright axis from the model's own outline, its glass in the model's colours and its metal in the picture's (tools/ai3d_pilot/polish_lathe.py)",
     "size": [
      0.152,
      0.5,
      0.152
     ],
-    "media": "media/b7dc5ea567d29020f76d7dc48d87cb2fed1c75f541774f143fcd8473948cfbfa.glb",
-    "bytes": 116692
+    "media": "media/494335d4b2bcfde77cbf2eaae87924b2d16acffb64007dd936587351d8d0d625.glb",
+    "bytes": 149104
    }
   },
   "gas_bracket_drawn": {
@@ -14822,14 +14822,14 @@
     "file": "1871/gas_bracket_drawn.glb",
     "source": "reconstructed:ai-drawn reference gas_bracket",
     "credit": "AI-drawn reference picture of an 1870s brass gas wall bracket with a scrolled arm and a frosted glass shade (reconstructed, not evidence)",
-    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot); its wall plate came back tilted and ragged, so a round plate of the same width and colour is turned in its place (tools/ai3d_pilot/polish_backplate.py)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot); its wall plate came back tilted and ragged, so a round plate of the same width is turned in its place, and its dull metal is lifted to the picture's brass (tools/ai3d_pilot/polish_turn.py, polish_backplate.py)",
     "size": [
      0.141,
      0.3,
      0.303
     ],
-    "media": "media/7d11523c811492df28d46905d913eac371f95234e7f1e781628256471b96b89d.glb",
-    "bytes": 339420
+    "media": "media/e5a678a01cf8c063c1df46044ea69ca675f9990a30bf50edb1c77ba54ac87753.glb",
+    "bytes": 440624
    }
   }
  },
@@ -19903,7 +19903,7 @@
     ],
     "glass_alpha": 0.5,
     "glass_r": 0.03,
-    "glow_falloff_m": 0.18
+    "glow_falloff_m": 0.3
    }
   ],
   "gas_bracket": [

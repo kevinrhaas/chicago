@@ -9,5 +9,5 @@ m = trimesh.util.concatenate(geoms) if len(geoms) > 1 else geoms[0]
 m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(deg), [0, 1, 0]))
 lo, hi = m.bounds
 m.apply_translation([-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2])
-m.export(dst)
+m.export(dst, include_normals=True)
 print(f'{src.split("/")[-1]}: turned {deg:g} deg, size {np.round(m.extents, 3).tolist()} m')

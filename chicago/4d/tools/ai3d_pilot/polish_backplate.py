@@ -2,11 +2,15 @@
 # back with its round wall plate turned toward the viewer and ragged at the rim, so it cannot sit on a wall.
 # This cuts everything behind CUT_FRAC of the depth (the plate and the arm's last length) and turns a new
 # round plate there, flat on the back (-z), of the old plate's own width and colour, with a boss out to
-# where the arm was cut. The piece must already have its back at -z (polish_turn.py).
-# python3 polish_backplate.py in.glb out.glb [CUT_FRAC]
+# where the arm was cut. The piece must already have its back at -z (polish_turn.py). With REF (the cut-out
+# picture the model was made from) the metal region's colours are lifted, channel by channel and at most
+# METAL_GAIN_MAX times, to the picture's own metal: the model's brass comes back a dull olive.
+# python3 polish_backplate.py in.glb out.glb [CUT_FRAC] [REF.png]
 import sys, numpy as np, trimesh
+from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]; cut_frac = float(sys.argv[3]) if len(sys.argv) > 3 else 0.2
-SEG = 28
+REF = sys.argv[4] if len(sys.argv) > 4 else None
+SEG, METAL_GAIN_MAX = 28, 2.2
 sc = trimesh.load(src, force='scene')
 geoms = list(sc.dump()) if hasattr(sc, 'dump') else [sc]
 m = trimesh.util.concatenate(geoms) if len(geoms) > 1 else geoms[0]
@@ -20,6 +24,15 @@ ring = v[(v[:, 2] >= zc) & (v[:, 2] < zc + 0.012)]
 ax, ay = np.median(ring[:, 0]), np.median(ring[:, 1]); ar = float(np.clip(np.percentile(np.hypot(ring[:, 0] - ax, ring[:, 1] - ay), 80), 0.006, 0.010))
 # the plate's colour: the texel of the plate vertex nearest the plate's median colour
 tex = np.asarray(m.visual.material.baseColorTexture.convert('RGBA'), dtype=np.float32) / 255.0
+if REF:
+    ref = np.asarray(Image.open(REF).convert('RGBA'), dtype=np.float32) / 255.0
+    rp = ref[ref[:, :, 3] > 0.8][:, :3]
+    rmetal = rp[(rp.max(axis=1) - rp.min(axis=1) > 0.15) & (rp.mean(axis=1) > 0.2)]   # the picture's coloured, lit metal
+    tm = tex[:, :, 3] > 0.75
+    gain = np.clip(np.median(rmetal, axis=0) / np.maximum(np.median(tex[tm][:, :3], axis=0), 1e-3), 1.0, METAL_GAIN_MAX)
+    tex = tex.copy(); tex[tm, :3] = np.clip(tex[tm, :3] * gain, 0, 1)
+    m.visual.material.baseColorTexture = Image.fromarray((tex * 255).astype(np.uint8), 'RGBA')
+    print('metal lifted by', np.round(gain, 2).tolist())
 th, tw = tex.shape[:2]
 puv = uv[behind]
 px = np.clip((puv[:, 0] % 1.0) * tw, 0, tw - 1).astype(int); py = np.clip((1.0 - (puv[:, 1] % 1.0)) * th, 0, th - 1).astype(int)
@@ -48,5 +61,5 @@ out = trimesh.util.concatenate([m, new])
 out.visual.material = m.visual.material
 lo, hi = out.bounds
 out.apply_translation([-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2])
-out.export(dst)
+out.export(dst, include_normals=True)
 print(f'{src.split("/")[-1]}: plate re-turned, radius {R:.3f} m at ({ax:.3f}, {ay:.3f}), arm radius {ar:.3f}, size {np.round(out.extents, 3).tolist()} m, {len(out.faces)} faces')
