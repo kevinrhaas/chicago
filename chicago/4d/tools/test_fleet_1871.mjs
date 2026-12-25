@@ -13,8 +13,9 @@
  *   - on a summer afternoon every hull is drawn, the tugs and the offing schooners move, the
  *     schooners under way carry canvas, the tow keeps its distance behind its tug;
  *   - at night nothing moves and no canvas is set; in winter only the moored hulls are drawn;
- *   - on the fire clock the named losses char and burn down to the deck, the other hulls on
- *     quays the fire reached are gone before it comes, and those beyond it stay;
+ *   - on the fire clock the named losses burn with their own flames, on them, their masts burning
+ *     away to the deck; the other hulls on quays the fire reached fade out before it comes, and
+ *     those beyond it stay; and main.js hands the boats the fire (T-4644);
  *   - a pick on a hull answers with its own card, naming her if a source does;
  *   - every hull under way trails a wake, and none at rest does (Kevin, 2026-12-25);
  *   - nothing pops (T-3553): the lines are the same at both details and carry their thickness and
@@ -111,6 +112,8 @@ const fireApi = {
   onFire(fn) { listeners.add(fn); fn(this.iso); return () => listeners.delete(fn); },
   // The test's fire: everything south of n = 2000 and east of e = -500 catches at 23:00 on the 8th.
   async catchAt(e, n) { return (n < 2000 && e > -500) ? '1871-10-08T23:00' : null; },
+  hulls: null,
+  setHulls(fn) { this.hulls = fn; },
   set(iso) { this.iso = iso; for (const fn of listeners) fn(iso); },
 };
 let h = 16, sea = 'summer';
@@ -200,22 +203,77 @@ tick();
 const moored = doc.vessels.filter((v) => v.state === 'moored').length;
 ok(layer.census.drawn === moored, `winter: ${layer.census.drawn} drawn, ${moored} moored`);
 sea = 'summer';
-// the fire
+// the fire (T-4644: the hours below are the test's own fire, 23:00 at every quay it reaches)
+const { hullBurn, hullCatch, hullFlames, hullHeights, hullRecord, poseHullRecord, catchPlaces, RAIN_FROM, WHOLE_M, CROSS_MIN } = await import('../renderers/web/js/fleet-fire.js');
 fireApi.set('1871-10-08T21:30');
 await new Promise((r) => setTimeout(r, 50));
 tick();
 const nav = at('v1871_navarino');
-ok(nav.catchMin != null && nav.char === 0, 'the Navarino burns before the fire reaches her');
-fireApi.set('1871-10-08T23:40');
+ok(nav.catchMin != null && nav.char === 0 && !nav.burn?.heat, 'the Navarino burns before the fire reaches her');
+ok(typeof fireApi.hulls === 'function' && fireApi.hulls('1871-10-08T21:30').length === 0, 'hulls are handed to the fire before it reaches them');
+const lineCount = () => layer.census.lines;
+const linesWhole = lineCount();
+fireApi.set('1871-10-08T23:20');
 tick();
-ok(nav.present && nav.char > 0.9, `the Navarino is not a hulk after the fire (${nav.char})`);
+ok(nav.present && nav.burn.heat > 0.9 && nav.char > 0.5, `twenty minutes on the Navarino is not well alight (${JSON.stringify(nav.burn)})`);
+const alight = fireApi.hulls('1871-10-08T23:20');
+ok(alight.length === NAMED.length && alight.every((r) => r.st.heat > 0.9 && r.goodsEmit.list.length >= 6), `${alight.length} hulls alight, of the nine lost`);
+ok(alight.every((r) => doc.vessels.find((v) => v.id === r.hull).fate === 'burned'), 'a hull no source lists as lost is alight');
+fireApi.set('1871-10-09T00:10');
+tick();
+ok(nav.present && nav.char > 0.9 && nav.burn.cut < 4, `the Navarino's masts still stand (${nav.burn.cut})`);
+ok(lineCount() < linesWhole, 'the burnt hulls kept their rigging');
 const towed = layer.vessels.filter((v) => v.rec.fate === 'towed' && v.catchMin != null);
 ok(towed.length > 10 && towed.every((v) => !v.present), 'hulls on burnt quays are still there after the fire');
 const spared = layer.vessels.filter((v) => v.rec.fate === 'spared' && v.rec.bank[1] >= 2000);
 ok(spared.every((v) => v.present), 'hulls the fire never reached are gone');
+// Run on a minute at a time, a towed hull fades out; she never goes at a stroke.
+fireApi.set('1871-10-08T22:14'); tick();
+ok(towed.every((v) => v.present && v.there === 1), 'towed clear too soon');
+fireApi.set('1871-10-08T22:16'); tick(4);
+ok(towed.every((v) => v.present && v.there > 0.5 && v.there < 1), `a towed hull went at a stroke (${towed[0].there})`);
+tick(24);
+ok(towed.every((v) => !v.present), 'a towed hull never went');
 fireApi.set(null);
 tick();
-ok(nav.char === 0 && towed.every((v) => v.present), 'the city before the fire did not come back');
+ok(nav.char === 0 && nav.burn === null && towed.every((v) => v.present && v.there === 1), 'the city before the fire did not come back');
+// the hulls' own fire, by its parts
+ok(hullCatch({ own: 300, upwind: [100, null, 5], from: 50 }).at === 100 + CROSS_MIN, 'the bank up the gale does not set her alight');
+ok(hullCatch({ own: 100, upwind: [100], from: 50 }).at === 100, 'her own quay does not set her alight');
+ok(hullCatch({ own: null, upwind: [100], from: 50 }) === null, 'a hull at a quay that never burned is in the fire');
+ok(hullCatch({ own: 20, upwind: [], from: 50 }) === null, 'the Saturday fire\'s cold ground set a hull alight');
+ok(catchPlaces({ e: 0, n: 0, bank: [0, 9] }, 225).upwind.every(([e, n]) => e < 0 && n < 0), 'up a south-west gale is not to the south-west');
+{
+  let was = hullBurn(0, { top: 38, deck: 2 });
+  for (let m = 1; m <= 900; m++) {
+    const b = hullBurn(m, { top: 38, deck: 2, quayAfter: 120 });
+    ok(b.cut <= was.cut && b.char >= was.char && b.cut >= 2.5, `her burning runs back at ${m} min`);
+    ok(Math.abs(b.heat - was.heat) < 0.2, `her flames jump at ${m} min`);
+    was = b;
+  }
+  ok(was.heat === 0 && was.embers === 0 && was.char === 1, 'she still burns after fifteen hours');
+  ok(hullBurn(100, { quayAfter: 120 }).heat > 0.4, 'she is out before her quay has burnt');
+}
+for (const v of layer.vessels.filter((x) => x.rec.fate === 'burned')) {
+  // every flame stands on her: within her length and beam, from her deck to her mastheads
+  const k = FLEET_KINDS[v.kind].hull, { deck, top } = hullHeights(v.kind), b = v.rec.bearing * DEG;
+  for (const f of hullFlames(v.kind, v.rec, v.seed)) {
+    const de = f.x - v.rec.e, dn = -f.z - v.rec.n;
+    const along = de * Math.sin(b) + dn * Math.cos(b), across = de * Math.cos(b) - dn * Math.sin(b);
+    ok(Math.abs(along) <= k.L / 2 && Math.abs(across) <= k.B / 2 && f.y >= deck - 0.5 && f.y <= top, `${v.id}: a flame stands off her (${along.toFixed(1)}, ${across.toFixed(1)}, ${f.y.toFixed(1)})`);
+  }
+  const rec = hullRecord(v), whole = poseHullRecord(rec, { ...hullBurn(11, { top, deck }), cut: WHOLE_M }).goodsEmit.list.length;
+  ok(poseHullRecord(rec, hullBurn(60, { top, deck })).goodsEmit.list.length < whole, `${v.id}: flames hang where her masts were`);
+}
+// The app hands the boats the fire's clock, and the fire the boats (T-4644: main.js never did, so
+// in the app no hull ever burned while this test's own fire burned them all).
+{
+  const main = fs.readFileSync(new URL('renderers/web/js/main.js', ROOT), 'utf8');
+  const call = main.slice(main.indexOf('await createVessels({'));
+  ok(/^\s*fire: \(\) => api\.fire/m.test(call.slice(0, call.indexOf('\n  });'))), 'main.js does not give the boats the fire (createVessels fire)');
+  ok(/setHulls\(fn\)/.test(main) && /engine\.setHulls\(fireState\.hulls\)/.test(main), 'main.js does not give the fire the burning hulls');
+  ok(read('data/fire/1871.json').rain.t === RAIN_FROM, 'fleet-fire.js holds another hour for the rain than data/fire/1871.json');
+}
 // a pick
 cam.position.set(nav.pose.e + 60, 25, -(nav.pose.n + 30)); cam.lookAt(nav.pose.e, 4, -nav.pose.n); cam.updateMatrixWorld();
 tick(1);

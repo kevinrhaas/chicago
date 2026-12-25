@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1918,
+  "count": 1919,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -112378,11 +112378,53 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25."
+          "text": "2026-12-25. @@REC@@"
         }
       ],
       "work_refs": [
         "T-4620"
+      ]
+    },
+    {
+      "id": "L-1871-river-fire-4644",
+      "title": "The nine lost vessels of the Great Fire burn on the river with their own flames, and the rest are towed clear before the fire is on both banks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-25: \"in one of the 1871 fire scenes you can see the fire on all the banks north and south but the boats are not burning?\" The nine vessels Andreas lists as destroyed now burn where they lie: flames along the deck and houses and up the masts, a column of smoke, light on the water and the quay; the masts burn down from the head and are gone some forty minutes after she catches; she burns on low until her own quay has burnt, and lies a black hulk, glowing for some hours. Every other hull at a quay the fire reached fades from the river forty-five minutes before the fire would take her."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "which nine were lost, and that \"a number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch\" (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, p. 77); a large propeller burning at her dock near the river's mouth, and the \"black hulks of vessels\" left in the river (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration, pp. 259 and 280); the south-west gale and the hour the fire reached each bank (the 1871 fire data). No vessel is shown burning that Andreas does not list."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the minute each hull catches: from her own quay, or twenty minutes after the ground up the gale across the river is alight, whichever is first (the north bank's hulls lay under the south bank's brands for hours before their own quays burned); that ground burnt on the Saturday night sets nothing alight; how long she burns hard (about seventy-five minutes) and low (to between two and a half and five hours), how fast her masts go, and where on her each flame stands; the hour each saved hull is towed away. Her berth stays “The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses”'s."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the tugs taking the saved hulls up the North Branch (they fade out at their quays); her masts falling (they burn away from the head)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a marine reporter's or underwriter's account of the losses that gives a dock and an hour for any of the nine, or a log of the tugs that night."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; node the fleet fire shots 1871 tool; the Great Fire roam at 1:58 on Monday morning, 9 October, at e 888, n 92, looking east at the bark Glen Beulah."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4644)."
+        }
+      ],
+      "work_refs": [
+        "T-4644"
       ]
     },
     {
