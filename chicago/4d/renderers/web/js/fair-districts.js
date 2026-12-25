@@ -41,12 +41,14 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
-import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
+import { drawHollywoodStudios, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
+import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawLunchRoom } from './lunch-rooms-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -140,6 +142,7 @@ const facades = new Map([
   ['hollywood_beach_1933', drawHollywoodBeach],
   ['hollywood_shops_1933', drawHollywoodShops],
   ['egyptian_temple_1933', drawEgyptian],
+  ['edison_memorial', drawEdison],
   ['pabst_garden_1933', drawPabstGarden],
   ['scout_camp_1933', drawScoutCamp],
   ['leif_eriksen_concession', drawPergola],
@@ -149,6 +152,8 @@ const facades = new Map([
   ['seminole_grounds_1933', drawSeminoleGrounds],
   ['belgian_village_1933', drawBelgian],
   ['moroccan_village_1933', drawMoroccan],
+  ['walgreen_luncheonette', drawLunchRoom],
+  ['lagoon_lunch_room', drawLunchRoom],
 ]);
 
 const TILE = 300;
@@ -709,6 +714,7 @@ const specialists = {
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),
   south_side_landmark: () => import('./south-landmarks-1933.js'),
+  south_side_hospital: () => import('./south-hospitals-1933.js'),
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {

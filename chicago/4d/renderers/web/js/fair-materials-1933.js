@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
-import {fairLight,fairGain,fountainPhase,illuminations} from './fair-lighting-1933.js';
+import {fairLight,fairGain,fountainPhase,illuminations,lampUniforms,lampField} from './fair-lighting-1933.js';
 
 const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
 // T-4451. Painted board, canvas, brick, board-formed concrete and porcelain
@@ -471,6 +471,12 @@ const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_s
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
   'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933',
   'belgian_village_1933','moroccan_village_1933']);
+// T-4635. The Walgreen store and the restaurant by the diorama, their letters as lamps.
+for(const id of ['walgreen_luncheonette','lagoon_lunch_room'])midway.add(id);
+// T-4624. Egypt's temple, the Edison Memorial and the Cactus Pergola take the same evening wash.
+const smallLit=['egyptian_temple_1933','edison_memorial','leif_eriksen_concession'];
+// Both museums are faced in smooth white marble: veins and fine sawn joints, no rough courses.
+const marble=new Set(['field_museum_natural_history','john_g_shedd_aquarium']);
 const pabstGlass=pigments([0x3d4a57]);
 // The shop windows on Time–Fortune's two ends open on the lit reading room.
 const fortuneEnds=pigments([0x263739,0x2d4245]);
@@ -481,14 +487,31 @@ const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'field_museum_natural_history','john_g_shedd_aquarium','chinese_lama_temple',
   'administration_1933','italian_pavilion','swedish_pavilion','foods_agriculture',
   'dairy_exhibit','carters_mystery_show','midway_show_fronts','streets_paris',
-  'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway]);
+  'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway,...smallLit]);
 // T-4446. The motor showrooms behind their glass: the ceiling lamps light as
 // lamps; what faces them (the floor, the daises, roofs and bonnets) takes the
 // strong even light (4) and the walls and the cars' sides the softer wash (10),
 // so the cars keep their form. Depth, finish and lamps are reconstructed.
 const showroomLamp=pigments([0xfff4dc]), showroomFloor=pigments([0x6e5f4f]);
 const carMetal=pigments([0xbdb8ad,0x6b665c]);
+// T-4638. Places lit by their own lanterns after dark (L-1933-villages-lamplight-4638 and
+// its fellows): the villages, the log-built history group, the exhibited trains and the
+// Air Show. Their floors and walls take the lamps near them (role 12 below 50 m), their
+// windows and open shops are lamplit rooms (11), and what is inside a car's windows is
+// lit as a room (4).
+const lanternLit=new Set(['belgian_village_1933','moroccan_village_1933','fort_dearborn_1933','lincoln_group_cabins',
+  'rutledge_tavern_1933','wigwam_1933','travel_rail_exhibit_1933','air_show']);
+const lamplitRoom=pigments([0x5a3214,0x3a2010]);
+const airLetters=pigments([0xfff8e6]);
+function lanterns(id,paint,layer,up,low) {
+  if(lampGlass.has(paint))return 7;
+  if(id==='travel_rail_exhibit_1933'&&(carWood.has(paint)||carCloth.has(paint)||carCeiling.has(paint)))return 4;
+  if(id==='air_show'&&airLetters.has(paint)&&low>4.6)return Math.abs(up)>.65&&low<4.8?12:11;
+  if(lamplitRoom.has(paint)||(layer===GLASS&&Math.abs(up)<.65))return 11;
+  return up>.3&&low>2.6?0:12; // no light on the roofs
+}
 function lighting(id,paint,layer,up,low,lit,edge) {
+  if(lanternLit.has(id))return lanterns(id,paint,layer,up,low);
   if(id==='motor_showroom_1933')return showroomLamp.has(paint)?11:up>.5?4:10;
   if(midway.has(id) && midwayBulb.has(paint))return 7;
   if(id==='pabst_casino_1933' && pabstGlass.has(paint) && Math.abs(up)<.65)return 9;
@@ -725,6 +748,7 @@ function assign(geometry,records) {
         }
       }
       else if (wall!==METAL && wall!==STONE && wall!==CONCRETE && wall!==CANVAS && up>.62 && low>2.1) layer=ROOF;
+      else if (marble.has(id) && r>.3 && r>=b) layer=GRANITE;
       else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
       // Stone sills, white trim and frames on the brick house.
       else if (wall===BRICK && r>.4 && g>r*.7) layer=PLASTER;
@@ -745,6 +769,8 @@ function assign(geometry,records) {
       // The turned grain of a post, a pale or a hanging frond rides in the
       // frame, so the lighting half of the finish byte stays free.
       const turned=layer===WOOD+16 || screen;
+      // T-4638. The turned grain rides in the frame, so lantern-lit posts and doors can take light.
+      if(turned && !screen && lanternLit.has(id))layer=WOOD+16*lanterns(id,paint,WOOD,up,low);
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
@@ -819,6 +845,7 @@ uniform sampler2DArray uFairSurfaces;
 uniform float uFairLight;
 uniform float uFairGain;
 uniform float uFountain;
+${lampField}
 varying vec4 vFairUv;
 varying vec4 vFairT;
 #ifdef USE_MAP
@@ -1055,13 +1082,14 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-8';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-9';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;
     shader.uniforms.uFairLight=fairLight;
     shader.uniforms.uFairGain=fairGain;
     shader.uniforms.uFountain=fountainPhase;
+    Object.assign(shader.uniforms,lampUniforms);
     shader.vertexShader=vertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     // Finish before colour and confidence tint. Keep the original window and
     // door atlas, depth pass, discard paths and ghost alpha untouched.

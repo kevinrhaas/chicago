@@ -6586,7 +6586,12 @@
           -3607
         ]
       ]
-    }
+    },
+    {"name": "Egyptian Temple forecourt", "kind": "path", "line": [[2362.5, -3561.0], [2371.5, -3568.5], [2409.3, -3568.5]], "width_m": 6, "bend_radius_m": 8},
+    {"name": "Egyptian Temple porch court", "kind": "terrace", "polygon": [[2401.5, -3560.5], [2411.5, -3560.5], [2411.5, -3576.5], [2401.5, -3576.5]]},
+    {"name": "Egyptian Temple link to Hollywood", "kind": "path", "line": [[2404.0, -3576.0], [2404.0, -3592.5]], "width_m": 3.5},
+    {"name": "Egyptian bazaar court", "kind": "terrace", "polygon": [[2429.5, -3560.5], [2437.5, -3560.5], [2437.5, -3576.5], [2429.5, -3576.5]]},
+    {"name": "Egyptian bazaar walk", "kind": "path", "line": [[2437.0, -3568.5], [2449.0, -3568.5]], "width_m": 5}
   ],
   "notes": [
     "Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated. Pages 21 and 31 of the guide show lawn and young trees in the court, not unbroken paving: three panels between the terrace apron, the portico walk, the carillon axis and the south wing walk are left as hedge-bordered lawn (T-4591). Their edges are estimated.",

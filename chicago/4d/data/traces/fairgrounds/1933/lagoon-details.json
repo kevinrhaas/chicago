@@ -6897,6 +6897,54 @@
       "ref": 28
     },
     {
+      "kind": "cypress",
+      "e": 2410.4,
+      "n": -3578.9,
+      "height": 6.4,
+      "yaw": 40,
+      "ref": 28
+    },
+    {
+      "kind": "cypress",
+      "e": 2413.2,
+      "n": -3579.4,
+      "height": 5.6,
+      "yaw": 210,
+      "ref": 28
+    },
+    {
+      "kind": "cypress",
+      "e": 2410.4,
+      "n": -3558.1,
+      "height": 5.9,
+      "yaw": 120,
+      "ref": 28
+    },
+    {
+      "kind": "deciduous",
+      "e": 2440.0,
+      "n": -3557.2,
+      "height": 6.8,
+      "yaw": 75,
+      "ref": 28
+    },
+    {
+      "kind": "deciduous",
+      "e": 2440.4,
+      "n": -3580.0,
+      "height": 7.2,
+      "yaw": 290,
+      "ref": 28
+    },
+    {
+      "kind": "deciduous",
+      "e": 2398.0,
+      "n": -3557.0,
+      "height": 6.6,
+      "yaw": 15,
+      "ref": 28
+    },
+    {
       "kind": "flowerbed",
       "e": 2357.69,
       "n": -3591.98,
