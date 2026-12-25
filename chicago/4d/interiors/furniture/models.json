@@ -15005,77 +15005,6 @@
     "bytes": 385148
    }
   },
-  "trade_counter_gtrade_counter_d1812": {
-   "family": "carcase",
-   "size": [
-    2.4,
-    0.95,
-    0.6
-   ],
-   "params": {
-    "plinth": 0.06,
-    "rows": 1,
-    "cols": 3,
-    "top_t": 0.05,
-    "overhang": 0.02
-   },
-   "materials": {
-    "body": {
-     "material": "pine_boards"
-    },
-    "top": {
-     "material": "pine_boards"
-    }
-   },
-   "reference": "trades_type",
-   "glb": {
-    "file": "1812/trade_counter_d1812.glb",
-    "source": "reconstructed:ai-drawn reference trade_counter",
-    "credit": "Trading-post counter, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
-    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
-    "label": "Trading-post counter",
-    "size": [
-     1.613,
-     0.95,
-     0.765
-    ],
-    "media": "media/58ba43c3a482a8700152a4b016901ce97ecb2fff5c0fdc100397b777838e94c1.glb",
-    "bytes": 363020
-   }
-  },
-  "wall_shelves_gwall_shelves_d1812": {
-   "family": "shelving",
-   "size": [
-    2.0,
-    2.4,
-    0.4
-   ],
-   "params": {
-    "shelves": 6,
-    "back": true,
-    "top": true
-   },
-   "materials": {
-    "body": {
-     "material": "pine_boards"
-    }
-   },
-   "reference": "pattern_books",
-   "glb": {
-    "file": "1812/wall_shelves_d1812.glb",
-    "source": "reconstructed:ai-drawn reference wall_shelves",
-    "credit": "Wall shelves, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
-    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
-    "label": "Wall shelves",
-    "size": [
-     0.998,
-     1.9,
-     0.333
-    ],
-    "media": "media/7d17e6791d807b49705899e55815f87d4551166395d3e4262ff26ea372d7c56b.glb",
-    "bytes": 264172
-   }
-  },
   "scales_gscales_d1812": {
    "family": "machine",
    "size": [
@@ -19494,20 +19423,6 @@
    {
     "years": [
      1800,
-     1811
-    ],
-    "model": "trade_counter"
-   },
-   {
-    "years": [
-     1812,
-     1812
-    ],
-    "model": "trade_counter_gtrade_counter_d1812"
-   },
-   {
-    "years": [
-     1813,
      1904
     ],
     "model": "trade_counter"
@@ -19646,20 +19561,6 @@
    {
     "years": [
      1800,
-     1811
-    ],
-    "model": "wall_shelves"
-   },
-   {
-    "years": [
-     1812,
-     1812
-    ],
-    "model": "wall_shelves_gwall_shelves_d1812"
-   },
-   {
-    "years": [
-     1813,
      1904
     ],
     "model": "wall_shelves"
