@@ -309,6 +309,51 @@ export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
   return pieces;
 }
 
+/**
+ * The pieces laid on the ground they cross. Kevin, 2026-12-25, walking onto the Clark Street bridge:
+ * "the railway fades as you walk over it here". A piece is one straight ribbon between the heights at
+ * its two ends. The tracks have a recorded point at each deck's edge, and where it fell a hair short of
+ * the deck the piece began at the street's height, four centimetres down, and ran under the planks to
+ * its other end; far off the decals' pull toward the eye brought it
+ * through them (DECAL_OFFSET), and close by it went. Each such piece is cut where the ground's height
+ * turns, so its ribbons lie on the street, the plank apron and the deck in turn. A piece over an even
+ * roadway is handed on as it came (and keeps its key, which seeds how the fire bends it).
+ */
+export function piecesOnGround(pieces, height, { step = 1, fine = 0.02, within = 0.002 } = {}) {
+  const out = [];
+  for (const pc of pieces) {
+    const de = pc.q[0] - pc.p[0], dn = pc.q[1] - pc.p[1], L = Math.hypot(de, dn), n = Math.max(1, Math.ceil(L / step));
+    const at = s => height(pc.p[0] + de * s / L, pc.p[1] + dn * s / L);
+    const ss = [], ys = [];
+    let last = at(0);
+    ss.push(0); ys.push(last);
+    for (let k = 1; k <= n; k++) {
+      const s1 = L * k / n, y1 = at(s1);
+      if (Math.abs(y1 - last) > within) {   // the height turns in this stretch: read it closely
+        const s0 = ss[ss.length - 1], m = Math.floor((s1 - s0) / fine);
+        for (let j = 1; j < m; j++) { const s = s0 + (s1 - s0) * j / m; ss.push(s); ys.push(at(s)); }
+      }
+      ss.push(s1); ys.push(y1); last = y1;
+    }
+    const cuts = [];
+    const fit = (i, j) => {
+      let far = within, k = -1;
+      for (let m = i + 1; m < j; m++) {
+        const off = Math.abs(ys[m] - ys[i] - (ys[j] - ys[i]) * (ss[m] - ss[i]) / (ss[j] - ss[i]));
+        if (off > far) { far = off; k = m; }
+      }
+      if (k < 0) return;
+      fit(i, k); cuts.push(ss[k]); fit(k, j);
+    };
+    fit(0, ss.length - 1);
+    if (!cuts.length) { out.push(pc); continue; }
+    const ends = [0, ...cuts, L], point = s => (s === 0 ? pc.p : s === L ? pc.q : [pc.p[0] + de * s / L, pc.p[1] + dn * s / L]);
+    for (let k = 1; k < ends.length; k++) out.push({ ...pc, key: `${pc.key}:${k}`, p: point(ends[k - 1]), q: point(ends[k]),
+      pm: k === 1 ? pc.pm : null, qm: k === ends.length - 1 ? pc.qm : null });
+  }
+  return out;
+}
+
 /** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up;
  *  `am` and `bm` (curve-line-1871.js mitres) turn its ends to meet the ribbons before and after round a bend. */
 function ribbonInto(out, a, b, off, w, y, height, color, grade, am = null, bm = null) {
@@ -318,15 +363,17 @@ function ribbonInto(out, a, b, off, w, y, height, color, grade, am = null, bm = 
   const p = (q, o, m) => [q[0] + (m?.[0] ?? rx) * o, q[1] + (m?.[1] ?? rn) * o];
   const a0 = p(a, off - w / 2, am), a1 = p(a, off + w / 2, am), b0 = p(b, off - w / 2, bm), b1 = p(b, off + w / 2, bm);
   const ya = height(a[0], a[1]) + y, yb = height(b[0], b[1]) + y;
-  for (const [q, yy] of [[a0, ya], [b1, yb], [b0, yb], [a0, ya], [a1, ya], [b1, yb]]) {
-    out.pos.push(q[0], yy, -q[1]); out.col.push(color.r, color.g, color.b); out.conf.push(grade);
+  for (const [q, yy, u] of [[a0, ya, 0], [b1, yb, 1], [b0, yb, 0], [a0, ya, 0], [a1, ya, 1], [b1, yb, 1]]) {
+    out.pos.push(q[0], yy, -q[1]); out.conf.push(grade);
+    if (out.uv) out.uv.push(u, 0.5); else out.col.push(color.r, color.g, color.b);
   }
 }
 
-function bufferOf(pos, col, conf, normals = null) {
+function bufferOf(pos, col, conf, normals = null, uv = null) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  else g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('normal', normals ? new THREE.Float32BufferAttribute(normals, 3)
     : new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   g.setAttribute('_confidence', new THREE.Float32BufferAttribute(conf, 1));
@@ -335,12 +382,41 @@ function bufferOf(pos, col, conf, normals = null) {
 }
 
 const RAIL_DARK = new THREE.Color('#2c2822'), RAIL_BRIGHT = new THREE.Color('#857f74');
-// T-3844: the rail on the light tier, multiplied over the horse path: iron grey, not black, without its bright head
-const RAIL_MULTIPLY = new THREE.Color().setRGB(0.46, 0.44, 0.41, THREE.SRGBColorSpace);
+/** The horse path is trodden whole over this much of its recorded width and thins to nothing at PATH_REACH
+ *  of it (until 2026-12-25 it ended on a ruled line, and read as a dark film laid on a bridge's planks). */
+const PATH_WHOLE = 0.72, PATH_REACH = 1.2;
+/** The path where it is laid over the paving rather than multiplied (the light tier's one draw): this
+ *  trodden brown, and how much of what lies under it it covers. */
+const PATH_FILM = [0x40, 0x37, 0x2c], PATH_COVERS = 0.5;
+const pathWidth = doc => (doc.horse_path?.width_m ?? 1.95) * PATH_REACH;
+
+/**
+ * The track in section, as one row of texels across the horse path's drawn width: the path thinning at
+ * its edges and, with `rails`, each rail's dark band and bright head, whole over what lies under them.
+ * `rails` texels carry an alpha (the light tier's one draw a cell); without, they multiply the paving.
+ */
+export function trackSection(doc, { rails = false } = {}) {
+  const width = pathWidth(doc), n = rails ? 256 : 64, data = new Uint8Array(n * 4);
+  const half = doc.gauge_m / 2 + doc.rail.head_m / 2, tone = doc.horse_path?.tone ?? [0.68, 0.64, 0.58];
+  const byte = c => c.getHex(THREE.SRGBColorSpace), dark = byte(RAIL_DARK), bright = byte(RAIL_BRIGHT.clone().multiplyScalar(0.6));   // unmetalled, the head's own tone shows chalky
+  for (let i = 0; i < n; i++) {
+    const x = Math.abs((i + 0.5) / n - 0.5) * width, rail = Math.abs(x - half);
+    const t = Math.min(1, Math.max(0, (width / 2 - x) / (width / 2 * (1 - PATH_WHOLE / PATH_REACH)))), trod = t * t * (3 - 2 * t);
+    const iron = rail <= 0.025 ? bright : rail <= 0.075 ? dark : null;
+    const texel = !rails ? tone.map(v => Math.round(255 * (1 + (v - 1) * trod))).concat(255)
+      : iron === null ? [...PATH_FILM, Math.round(255 * PATH_COVERS * trod)] : [iron >> 16 & 255, iron >> 8 & 255, iron & 255, 255];
+    data.set(texel, i * 4);
+  }
+  const map = new THREE.DataTexture(data, n, 1, THREE.RGBAFormat);
+  map.name = rails ? '1871_horse_railway_section' : '1871_horse_path_section';
+  map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true; map.needsUpdate = true;
+  return map;
+}
 /** Vertices one piece's two rails take in a cell's geometry (a band and a head each, two triangles a ribbon). */
 export const PIECE_VERTS = 24;
-/** The same on the light tier (trackGeometries `merged`): the horse path and the two dark bands. */
-export const MERGED_PIECE_VERTS = 18;
+/** The same on the light tier (trackGeometries `merged`): one ribbon wearing trackSection. */
+export const MERGED_PIECE_VERTS = 6;
 
 /**
  * The rails as one geometry a cell: for each centreline two rails (± half the gauge plus half a
@@ -357,30 +433,24 @@ export function trackGeometries(doc, height, { gradeOf = () => 1, warpAt = null,
     if (!cells.has(piece.cell)) cells.set(piece.cell, { fixed: [], warp: [] });
     cells.get(piece.cell)[piece.warpAt === null ? 'fixed' : 'warp'].push(piece);
   }
-  // T-3844, `merged` (the light tier): one multiplied draw a cell, the horse path and the rails'
-  // dark bands together (multiplying, their order does not matter) and no bright heads, which are
-  // under a pixel on a phone a few metres off: fewer triangles and draws than the rails alone.
-  const w = doc.horse_path?.width_m ?? 1.95;
-  const tone = horsePathTone(doc);
-  const pieceInto = (out, pc) => {
-    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
-    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade, pc.pm, pc.qm);
-    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
-  };
+  // T-3844, `merged` (the light tier): one draw a cell, the horse path and the rails together, as one
+  // ribbon a piece wearing the track's section (trackSection). Its rails cover what is under them:
+  // multiplied like the path, as they were until 2026-12-25, the planks showed through the iron.
+  const list = () => ({ pos: [], col: [], conf: [], uv: merged ? [] : null });
+  const sectionInto = (out, pc) => ribbonInto(out, pc.p, pc.q, 0, pathWidth(doc), 0.006, height, null, pc.grade, pc.pm, pc.qm);
+  const bandsInto = (out, pc) => { for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade, pc.pm, pc.qm); };
+  const headsInto = (out, pc) => { for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm); };
   const out = [];
   for (const [key, c] of cells) {
-    const bands = { pos: [], col: [], conf: [] }, heads = { pos: [], col: [], conf: [] };
-    if (merged) for (const pc of c.fixed) pieceInto(bands, pc);
-    else for (const pc of c.fixed) for (const side of [-1, 1]) {
-      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade, pc.pm, pc.qm);
-      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
-    }
+    const bands = list(), heads = list();
+    for (const pc of c.fixed) if (merged) sectionInto(bands, pc); else { bandsInto(bands, pc); headsInto(heads, pc); }
     const fixedVerts = (bands.pos.length + heads.pos.length) / 3;
     c.warp.sort((x, y) => y.warpAt - x.warpAt);
-    const tail = { pos: [], col: [], conf: [] };
-    for (const pc of c.warp) pieceInto(tail, pc);
+    const tail = list();
+    for (const pc of c.warp) if (merged) sectionInto(tail, pc); else { bandsInto(tail, pc); headsInto(tail, pc); }
     // the bands first, then the heads over them (one draw, drawn in index order without depth writes)
-    const geometry = bufferOf([...bands.pos, ...heads.pos, ...tail.pos], [...bands.col, ...heads.col, ...tail.col], [...bands.conf, ...heads.conf, ...tail.conf]);
+    const all = k => [...bands[k], ...heads[k], ...tail[k]];
+    const geometry = bufferOf(all('pos'), all('col'), all('conf'), null, merged ? all('uv') : null);
     const [i, j] = key.split(',').map(Number);
     out.push({ key, geometry, centre: [(i + .5) * CELL_M, (j + .5) * CELL_M], triangles: geometry.getAttribute('position').count / 3,
       fixedVerts, pieceVerts: merged ? MERGED_PIECE_VERTS : PIECE_VERTS, warpTimes: c.warp.map(pc => pc.warpAt), warpPieces: c.warp.slice().reverse() });
@@ -388,24 +458,19 @@ export function trackGeometries(doc, height, { gradeOf = () => 1, warpAt = null,
   return out;
 }
 
-/** T-3844: the horse path's darkening, as a multiplier that shows so on the screen. */
-const horsePathTone = doc => new THREE.Color().setRGB(...(doc.horse_path?.tone ?? [0.68, 0.64, 0.58]), THREE.SRGBColorSpace);
-
 /**
  * T-3844: the horse path, a band a little wider than the gauge down each track, as one geometry a
  * cell. It is drawn multiplied over the paving (a darkening of whatever lies under it, its texture
  * kept), so the track reads down the street at a distance where the rails are under a pixel.
  */
 export function horsePathGeometries(doc, height, pieces) {
-  const w = doc.horse_path?.width_m ?? 1.95;
-  const tone = horsePathTone(doc);
   const cells = new Map();
   for (const pc of pieces) {
-    if (!cells.has(pc.cell)) cells.set(pc.cell, { pos: [], col: [], conf: [] });
-    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
+    if (!cells.has(pc.cell)) cells.set(pc.cell, { pos: [], conf: [], uv: [] });
+    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, pathWidth(doc), 0.004, height, null, pc.grade, pc.pm, pc.qm);
   }
   const out = new Map();
-  for (const [key, c] of cells) out.set(key, bufferOf(c.pos, c.col, c.conf));
+  for (const [key, c] of cells) out.set(key, bufferOf(c.pos, null, c.conf, null, c.uv));
   return out;
 }
 
@@ -1288,6 +1353,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const ground = (e, n) => { const y = height(e, n); return Number.isFinite(y) ? y : 3.23; };
 
   // the track
+  // T-3844: on the light tier the horse path and the rails are one draw a cell (merged)
+  const merged = coarse || detail() === 'light';
   const sectionGrade = new Map((doc.sections ?? []).map(s => [s.id, s.track_grade]));
   const gradeValue = g => (g === 'attested' ? 0 : g === 'inferred' ? .5 : 1);
   const gradeOf = rail => gradeValue(sectionGrade.get(rail.section));
@@ -1298,10 +1365,17 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   for (const m of [trackMat]) { m.polygonOffset = true; m.polygonOffsetFactor = DECAL_OFFSET.factor; m.polygonOffsetUnits = DECAL_OFFSET.units; }
   confidence?.patch?.(trackMat);
   // T-3844: the horse path under each track, multiplied over the paving (unlit: it only darkens)
-  const pathMat = new THREE.MeshBasicMaterial({ name: '1871_horse_railway_horse_path', vertexColors: true,
+  const pathMat = new THREE.MeshBasicMaterial({ name: '1871_horse_railway_horse_path', map: merged ? null : trackSection(doc),
     blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false,
     polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
   confidence?.patch?.(pathMat);
+  // the light tier's one draw a cell: the path a film over the paving, the rails whole (their alpha). Drawn
+  // among the street's decals, so not `transparent`; its blending is named, or three would leave it out.
+  // Lambert: a sheen of sky over the whole film turned the trodden brown blue.
+  const mergedMat = new THREE.MeshLambertMaterial({ name: '1871_horse_railway_track_and_path', map: merged ? trackSection(doc, { rails: true }) : null,
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
+  confidence?.patch?.(mergedMat);
   // T-3844: the rails the fire threw up (warpedPieceInto), built a cell at a time once the fire has passed it
   const warpMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_warped', vertexColors: true, roughness: .78, metalness: .3,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -1324,13 +1398,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     confidence?.patch?.(bedMat);
     meshOf(bedGeometry, bedMat, 'horse-railway:roadbed', TRACK_ORDER - .04);
   }
-  let pieces = trackPieces(doc, { gradeOf });
-  // T-3844: on the light tier the horse path and the rails are one multiplied draw a cell (merged)
-  const merged = coarse || detail() === 'light';
+  let pieces = piecesOnGround(trackPieces(doc, { gradeOf }), ground);
   const beds = merged ? new Map() : horsePathGeometries(doc, ground, pieces);
   const cells = trackGeometries(doc, ground, { pieces, merged }).map(cell => ({
     key: cell.key, centre: cell.centre, cell,
-    mesh: meshOf(cell.geometry, merged ? pathMat : trackMat, `horse-railway:track:${cell.key}`, TRACK_ORDER),
+    mesh: meshOf(cell.geometry, merged ? mergedMat : trackMat, `horse-railway:track:${cell.key}`, TRACK_ORDER),
     bed: beds.has(cell.key) ? meshOf(beds.get(cell.key), pathMat, `horse-railway:horse-path:${cell.key}`, TRACK_ORDER - .02) : null,
     warped: null, warpEnds: null, shown: -1,
   }));
@@ -1351,7 +1423,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       if (!r.ok) throw Error(`fire HTTP${r.status}`);
       const map = createFireMap(await r.json());
       const after = fireWarp.after_catch_min ?? 20;
-      pieces = trackPieces(doc, { gradeOf, warpAt: (e, n) => { const t = map.catchAt(e, n); return t === null ? null : t + after; } });
+      pieces = piecesOnGround(trackPieces(doc, { gradeOf, warpAt: (e, n) => { const t = map.catchAt(e, n); return t === null ? null : t + after; } }), ground);
       const recut = new Map(trackGeometries(doc, ground, { pieces, merged }).map(c => [c.key, c]));
       for (const c of cells) {
         const next = recut.get(c.key);
@@ -2462,7 +2534,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       disposed = true; dropCards();
       for (const line of lines) for (const c of line.cars) { release(c.built); c.built = null; }
       for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
-      trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
+      trackMat.dispose(); pathMat.dispose(); mergedMat.dispose(); pathMat.map?.dispose(); mergedMat.map?.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
       for (const g of paintedGeom.values()) g.dispose();
       for (const g of busWheelGeom.values()) g.dispose();
       for (const g of carWheelGeom.values()) g.dispose();

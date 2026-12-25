@@ -37,6 +37,7 @@ import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
 import { roundPivotPiers, PIER_SIDES } from './bridge-piers-1871.js';
 import { takeBridgeCurves, bridgeCurveMesh } from './bridge-curves-1871.js';
 import { swingBridgeRows } from './swing-bridges-1871.js';
+import { bridgeAprons, apronGeometry, apronHeight } from './bridge-aprons-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
@@ -808,6 +809,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const pivots=doc.scene==='1871' ? (doc.bridges ?? []).map(b=>b.center).filter(c=>Array.isArray(c) && c.length>=2) : [];
   out.census.pivotPiers=0; out.census.pivotPierTriangles=0;
   const swingRows=doc.scene==='1871' ? swingBridgeRows(doc) : [], bridgeCurves=[];
+  // Kevin, 2026-12-25, a strip of green across Clark Street where the paving met the bridge: the planks
+  // that slope from each deck's edge to the street, drawn with the plank crossings (bridge-aprons-1871.js)
+  const aprons=doc.scene==='1871' ? bridgeAprons(doc) : [];
+  let apronsDrawn=false;
+  out.apronHeight=(e,n)=>apronHeight(aprons,e,n);
+  out.census.bridgeAprons=aprons.length;
   out.census.infrastructureTriangles=0;
   for (const asset of streets) {
     remember(asset.scene);
@@ -846,6 +853,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     });
     for (const batch of batches.values()) {
       const decal=[...batch.layers].some((l)=>STREET_DECAL_ORDER[l]!=null);
+      if (!apronsDrawn && aprons.length && batch.layers.has('crossings') && batch.material.name==='1871_plank') {
+        batch.parts.push(apronGeometry(THREE,aprons,batch.parts[0]));
+        apronsDrawn=true;
+      }
       let geometry=mergeGeometries(batch.parts,false);
       for (const part of batch.parts) part.dispose();
       if (!geometry) throw Error('1871 infrastructure: incompatible portable geometry attributes');
@@ -980,7 +991,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
   }
   // Build once, after raised walks, steps and the viaduct have supplied their floors.
-  const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? [])]);
+  const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? []),...aprons]);
   out.floorHeight=floors.heightAt;
   out.census.floorCells=floors.cells;
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view

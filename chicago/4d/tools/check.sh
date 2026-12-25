@@ -10939,6 +10939,16 @@ step "The 1871 works smoke: each listed stack is its record's, the column rises 
 # Added at the end to keep earlier steps in their --part k/N slots.
 step "No 1871 shop can be seen through from the street, and a one-storey shop is a whole shop: its glass, door, signboard, boards and body are its own" \
   node tools/test_one_storey_shops_1871.mjs
+# Kevin, 2026-12-25, on the Clark Street bridge in 1871: "the railway fades as you walk over it here".
+# The horse-car rails began at the street's height where a recorded point fell a hair short of the deck
+# and ran under its planks, and the ground showed in a strip between the paving and the deck. The rails
+# are cut where the ground's height turns (horse-railway-1871.js piecesOnGround) and every street
+# bridge has sloped planks at both ends (bridge-aprons-1871.js). CPU, about two seconds; at the end to
+# keep earlier steps in their --part k/N slots.
+step "1871's horse-car rails lie on the street, the sloped planks and the deck at every bridge they cross, and all 22 bridges meet their streets" \
+  node tools/test_bridge_rails_1871.mjs
+selftest "the bridge-rail check fires on the rails as they were laid, under the planks, and on straight rails hung over the sloped ones" \
+  node tools/test_bridge_rails_1871.mjs --self-test
 
 check_summary
 exit $CHECK_FAILED

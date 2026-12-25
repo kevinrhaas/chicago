@@ -9441,6 +9441,10 @@
     "tools/test_photo_face_closeups.mjs": {
       "wrote": [],
       "wrote_ignored": []
+    },
+    "tools/test_bridge_rails_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
     }
   }
 }
