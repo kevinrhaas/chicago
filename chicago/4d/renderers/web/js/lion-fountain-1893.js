@@ -3,6 +3,8 @@
 // Jackson's south elevation and the reverse view from Machinery Hall.
 // +Z faces up the canal, toward the Grand Basin. Heights start at water.
 import { lettering } from './fair-signs-1893.js';
+import { roundCount } from './columbian-fountain-1893.js';
+import { Vector3, Matrix4, Euler } from 'three';
 
 const {sin, cos, PI} = Math;
 const STONE='#d4bda1', CUT='#baa285', LIP='#ebd7b9', DARK='#927a60';
@@ -16,25 +18,21 @@ function frame(a) {
 
 // Sweep a taper along a curved lock. Every lock descends, with the same
 // lateral axis throughout so the short sections meet at their seams.
+// T-4576: the lock is one lofted skin (shared vertices, so it shades as a
+// single carved strand, not five flat strips) on eight sides and seven
+// sections, where it had five and five. Light draws no locks.
 function lock(g,at,root,bend,tip,radius,tint) {
-  let row;
   const dx=tip[0]-root[0], dy=tip[1]-root[1], dz=tip[2]-root[2];
   const length=Math.hypot(dx,dy,dz), planar=Math.hypot(dx,dy);
-  const slices=[.55,1,.92,.56,.04];
-  for (let i=0;i<slices.length;i++) {
-    const t=i/(slices.length-1), r=slices[i]*radius;
+  const slices=[.5,.86,1,.97,.8,.5,.04], n=8;
+  g.loft(slices.map((k,i)=>{
+    const t=i/(slices.length-1), r=k*radius;
     const [x,y,z]=root.map((v,k)=>v*(1-t)**2+2*bend[k]*t*(1-t)+tip[k]*t*t);
-    const next=[];
-    for (let j=0;j<5;j++) {
-      const u=r*cos(2*PI*j/5)/planar, v=r*sin(2*PI*j/5)/length;
-      next.push(at(x-u*dy-dx*dz*v/planar,y+u*dx-dy*dz*v/planar,z+v*planar));
-    }
-    if (row) for (let j=0;j<5;j++) {
-      const k=(j+1)%5;
-      g.quad(row[j],row[k],next[k],next[j],tint);
-    }
-    row=next;
-  }
+    return Array.from({length:n},(_,j)=>{
+      const u=r*cos(2*PI*j/n)/planar, v=r*sin(2*PI*j/n)/length;
+      return at(x-u*dy-dx*dz*v/planar,y+u*dx-dy*dz*v/planar,z+v*planar);
+    });
+  }),tint);
 }
 
 // From the Colonnade the mane falls in sweeps from the temples, overlaps
@@ -42,9 +40,11 @@ function lock(g,at,root,bend,tip,radius,tint) {
 // along its own curve rather than piling spherical tufts over the head.
 function lion(g,light,a) {
   const at=frame(a);
+  // T-4576: every mass and limb takes the sides its girth needs (roundCount,
+  // T-4570), where they were nine-sided ovals and seven-sided rods.
   const mass=(x,y,z,w,h,d,tint,pitch=0)=>
-    g.oval(at(x,y,z),[w,h,d],tint,light?6:9,light?3:5,[pitch,a,0,'YXZ']);
-  const link=(p,q,r,t,tint)=>g.rod(at(...p),at(...q),r,t,tint,light?5:7,false);
+    g.oval(at(x,y,z),[w,h,d],tint,...roundCount(Math.max(w,h,d),light?6:9,light?3:5,light),[pitch,a,0,'YXZ']);
+  const link=(p,q,r,t,tint)=>g.rod(at(...p),at(...q),r,t,tint,roundCount(Math.max(r,t),light?5:7,0,light)[0],false);
   // Smoothly taper from the rump to the heavy chest.
   mass(0,2.15,3.44,.39,.40,.91,FUR);
   mass(0,2.1,2.86,.4,.36,.45,FUR);
@@ -104,26 +104,58 @@ function lion(g,light,a) {
   }
 }
 
+// A feather: a flat oval run from a to b, thin through the wing (`normal`)
+// and broad across it, so a fan of them overlaps like carved plumage.
+function feather(g,a,b,normal,broad,thin,tint) {
+  const A=new Vector3(...a), dir=new Vector3(...b).sub(A), len=dir.length();
+  dir.divideScalar(len);
+  const z=new Vector3().crossVectors(normal,dir).normalize();
+  const x=new Vector3().crossVectors(dir,z);
+  const e=new Euler().setFromRotationMatrix(new Matrix4().makeBasis(x,dir,z),'XYZ');
+  g.oval(A.addScaledVector(dir,len/2).toArray(),[thin,len*.56,broad],tint,8,4,[e.x,e.y,e.z,'XYZ']);
+}
+
+// T-4576: the eagle stood on a nine-sided globe with five round sticks for
+// each wing. The globe and body are turned round (roundCount), the beak
+// hooks, and each wing is a rounded arm carrying a fan of flat primaries
+// under a shorter row of coverts, on the same shoulder, bend and tip.
 function eagle(g,light,a) {
   const at=frame(a);
   const body=(x,y,z,w,h,d,tint,pitch=0)=>
-    g.oval(at(x,y,z),[w,h,d],tint,light?6:9,light?3:5,[pitch,a,0,'YXZ']);
+    g.oval(at(x,y,z),[w,h,d],tint,...roundCount(Math.max(w,h,d),light?6:9,light?3:5,light),[pitch,a,0,'YXZ']);
   body(0,5.85,1.51,.305,.305,.305,STONE);
   body(0,6.39,1.51,.171,.35,.195,LIP,.30);
   body(0,6.68,1.66,.105,.117,.127,STONE);
-  g.rod(at(0,6.68,1.75),at(0,6.58,1.91),.06,.006,DARK,5,false);
+  if (light) g.rod(at(0,6.68,1.75),at(0,6.58,1.91),.06,.006,DARK,5,false);
+  else {
+    g.rod(at(0,6.685,1.75),at(0,6.632,1.872),.058,.034,DARK,8,false);
+    g.rod(at(0,6.632,1.872),at(0,6.566,1.905),.034,.004,DARK,8,false);
+  }
+  const out=new Vector3(...at(0,0,1));
   for (const s of signs) {
     const shoulder=at(s*.12,6.53,1.6), bend=at(s*.376,6.76,1.44);
     const tip=at(s*.635,6.13,1.07), root=at(s*.09,6.17,1.38);
     g.quad(shoulder,bend,tip,root,STONE);
     if (light) continue;
-    g.rod(at(s*.064,6.21,1.59),at(s*.102,6.11,1.66),.044,.028,CUT,5,false);
+    g.rod(at(s*.064,6.21,1.59),at(s*.102,6.11,1.66),.044,.028,CUT,8,false);
     // Raised shoulders with a fan of longer primaries falling behind.
-    g.rod(shoulder,bend,.085,.04,LIP,6,false);
-    for (let i=0;i<5;i++) {
-      const t=i/4;
-      g.rod(at(s*(.135+t*.24),6.49+.227*t,1.546-.095*t),
-        at(s*(.21+.429*t),6.07+.087*t,1.30-.217*t),.074,.029,i%2?STONE:LIP,5);
+    g.rod(shoulder,bend,.085,.04,LIP,10);
+    g.oval(bend,[.042,.042,.042],LIP,8,4);
+    const S=new Vector3(...shoulder);
+    const face=new Vector3(...bend).sub(S).cross(new Vector3(...tip).sub(S)).normalize();
+    if (face.dot(out)<0) face.negate();
+    const lift=(p,k)=>p.map((v,i)=>v+face.getComponent(i)*k);
+    for (let i=0;i<7;i++) {
+      const t=i/6;
+      feather(g,lift(at(s*(.135+t*.24),6.49+.227*t,1.546-.095*t),.012),
+        lift(at(s*(.21+.429*t),6.07+.087*t,1.30-.217*t),.012),face,.062,.02,i%2?STONE:LIP);
+    }
+    for (let i=0;i<6;i++) {
+      const t=(i+.5)/6;
+      const from=[s*(.13+t*.24),6.5+.227*t,1.55-.095*t];
+      const to=[s*(.21+.429*t),6.07+.087*t,1.30-.217*t];
+      feather(g,lift(at(...from),.034),lift(at(...from.map((v,k)=>v+(to[k]-v)*.46)),.04),
+        face,.05,.018,i%2?LIP:STONE);
     }
   }
 }
@@ -137,25 +169,29 @@ function swag(g,light,at,from,to,sag) {
     const t=j/n, u=4*t*(1-t);
     const [x,y,z]=from.map((v,i)=>v+(to[i]-v)*t);
     const v=y-sag*u, w=z+.44*sag*u, knot=at(x,v,w);
-    if (j) g.rod(last,knot,.059,.059,STONE,light?4:5,false);
+    if (j) g.rod(last,knot,.059,.059,STONE,light?4:8,false);
     last=knot;
     if (light || !j || j===n) continue;
+    // T-4576: round clusters and leaves, where they were five-sided beads.
     const dir=j%2?1:-1;
-    g.oval(at(x,v,w+.053),[.116,.112,.094],j%2?CUT:STONE,5,3);
-    g.oval(at(x+.041*dir,v-.035,w+.114),[.056,.076,.06],LIP,4,3);
+    g.oval(at(x,v,w+.053),[.116,.112,.094],j%2?CUT:STONE,10,5);
+    g.oval(at(x+.041*dir,v-.035,w+.114),[.056,.076,.06],LIP,8,4);
   }
 }
 
 // Turn the diagonal buttress through a deep S. Parallel rolls follow the
 // outer edge and each volute has a continuous spiral on both exposed ends.
+function bolsterBlocks(g,a) {
+  const p=frame(a);
+  g.box(p(0,2.05,2.13),[1.18,.52,1.40],STONE,a);
+  g.box(p(0,2.245,2.13),[1.24,.085,1.47],LIP,a);
+  g.box(p(0,2.534,2.01),[.815,.53,.82],STONE,a);
+}
 function bolster(g,light,a) {
   const p=frame(a), w=.411;
   const lower=[2.79,2.568,.491], upper=[4.36,2.31,.22];
   const edge=[[2.79,3.059],[2.99,3.032],[3.18,2.946],[3.41,2.746],
     [3.66,2.516],[3.87,2.396],[4.04,2.36],[4.21,2.41]];
-  g.box(p(0,2.05,2.13),[1.18,.52,1.40],STONE,a);
-  g.box(p(0,2.245,2.13),[1.24,.085,1.47],LIP,a);
-  g.box(p(0,2.534,2.01),[.815,.53,.82],STONE,a);
   for (let j=1;j<edge.length;j++) {
     const [y,z]=edge[j-1], [h,d]=edge[j];
     g.quad(p(-w,y,z),p(w,y,z),p(w,h,d),p(-w,h,d),STONE);
@@ -187,7 +223,7 @@ function bolster(g,light,a) {
   }
 }
 
-function podium(g,light) {
+function podium(g,light,carve) {
   // The stepped outer ring meets the water. Distinct levels avoid coplanar
   // surfaces where it meets the four projecting lion pedestals.
   const profile=[[-.45,7.3]];
@@ -221,7 +257,7 @@ function podium(g,light) {
       const end=5.07-.092*j;
       g.box(corner(0,.6725+.205*j,end/2),[1.30,.205,end],CUT,yaw+PI/4);
     }
-    lion(g,light,yaw+PI/4);
+    carve.push(()=>lion(g,light,yaw+PI/4));
     // Curving lip, six short capped guards and a single dark rail.
     const p=face(0,0,4.37), n=light?12:24;
     const lip=light ? [[.56,1.36],[.76,1.36],[.76,1.25],[.63,1.19]]
@@ -233,7 +269,7 @@ function podium(g,light) {
       const angle=(i-2.5)*.54;
       const x=1.48*sin(angle), z=4.37+1.48*cos(angle);
       g.lathe(face(x,0,z),[[.57,.102],[.944,.102],[.987,.119],[1.036,.085],
-        [1.055,0]],LIP,light?5:8);
+        [1.055,0]],LIP,light?5:12);
       const guard=face(x,.91,z);
       if (previous) g.rod(previous,guard,.021,.021,SHADE,light?4:6,false);
       previous=guard;
@@ -242,7 +278,12 @@ function podium(g,light) {
 }
 
 export function drawLionFountain(g,light) {
-  podium(g,light);
+  // T-4576: the lions, eagles, festoons and scrolls are drawn last, so the
+  // mesh can mark them carved (g.carvedFrom, as Columbia's barge, T-4570):
+  // they take a faint grain and no masonry courses; the podium, pier and
+  // obelisk keep their stone.
+  const carve=[];
+  podium(g,light,carve);
   for (const [lo,hi,w,tint] of [
     [1.77,2.07,3.53,CUT],[2.07,2.21,3.37,LIP],[2.21,4.91,3.1,STONE],
     [4.91,5.03,3.26,CUT],[5.03,5.13,3.58,LIP]
@@ -262,7 +303,7 @@ export function drawLionFountain(g,light) {
     // Taper the shaft to a short pyramid below the round finial.
     g.quad(p(-.86,5.63,.86),p(.86,5.63,.86),p(.47,17.17,.47),p(-.47,17.17,.47),STONE);
     g.tri(p(-.47,17.17,.47),p(.47,17.17,.47),[0,17.45,0],LIP);
-    eagle(g,light,a+PI/4);
+    carve.push(()=>eagle(g,light,a+PI/4));
     // Recessed inscription panel. The surviving views distinguish the frame.
     g.box(p(0,3.57,1.578),[1.93,2.38,.075],DARK,a);
     g.box(p(0,3.57,1.64),[1.884,2.334,.075],STONE,a);
@@ -270,12 +311,15 @@ export function drawLionFountain(g,light) {
       g.box(p(s*.867,3.57,1.68),[.054,2.18,.058],LIP,a);
       g.box(p(0,3.57+s*1.117,1.68),[1.788,.054,.058],LIP,a);
     }
-    bolster(g,light,a+PI/4);
-    for (const s of signs) {
-      // From the central knot to the exposed eye of each lower scroll.
-      swag(g,light,p,[0,2.43,1.691],[s*1.49,2.79,2.125],.55);
-    }
-    swag(g,light,p,[-1.05,5.89,1.292],[1.05,5.89,1.292],.229);
+    bolsterBlocks(g,a+PI/4);
+    carve.push(()=>bolster(g,light,a+PI/4));
+    carve.push(()=>{
+      for (const s of signs) {
+        // From the central knot to the exposed eye of each lower scroll.
+        swag(g,light,p,[0,2.43,1.691],[s*1.49,2.79,2.125],.55);
+      }
+      swag(g,light,p,[-1.05,5.89,1.292],[1.05,5.89,1.292],.229);
+    });
     if (light) continue;
     // Jackson looks north from the Colonnade. Only the facing tablet is
     // legible. Preserve the historical wording and the split words.
@@ -288,5 +332,7 @@ export function drawLionFountain(g,light) {
       lines.forEach((text,j)=>lettering(face,text,0,4.32-.175*j,1.686,j===0?1.45:1.616,.126,DARK));
     }
   }
-  g.lathe([0,0,0],[[17.35,.09],[17.52,.19],[17.59,.10],[tip,0]],DARK,10);
+  g.lathe([0,0,0],[[17.35,.09],[17.52,.19],[17.59,.10],[tip,0]],DARK,light?10:16);
+  g.carvedFrom=g.count();
+  for (const draw of carve) draw();
 }

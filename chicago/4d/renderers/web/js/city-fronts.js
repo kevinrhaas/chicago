@@ -236,6 +236,22 @@ function shopDims(r) {
   return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 9, doorHalf };
 }
 
+/**
+ * T-4530: how high over its foot a stand-in's first upper storey's sills stand: its storey levels
+ * (city_context_emit.py storey_bands, the stand-in scaled to the row's eave) and the atlas's window
+ * cells, whose lowest frame or sill is drawn about 0.17 of the storey up from its floor. Null for a
+ * front of one storey. A far front's name board (city-signs-1871.js buildFasciae) keeps under it.
+ */
+export function firstSillOf(r) {
+  const t = r.t ?? {}, n = Math.max(1, t.storeys ?? 2);
+  if (n < 2 || !(r.h > 0)) return null;
+  const bands = t.shop ? (n === 2 ? [1.32, 1] : [1.32, 1.12, ...Array(n - 3).fill(1), .94])
+    : t.warehouse || t.factory ? [1.18, ...Array(n - 1).fill(1)]
+      : t.material === 'brick' || t.material === 'stone' ? [1.08, ...Array(n - 1).fill(1)] : Array(n).fill(1);
+  const sum = bands.reduce((a, b) => a + b, 0);
+  return r.h * (bands[0] + .17 * bands[1]) / sum;
+}
+
 /** T-4075: the bay a shop's door is drawn in, counted from the front's a = 0 (local x = +w/2). */
 function doorBayOf(r, bays) {
   return r.t.shop && r.t.front_bays > 0 ? bays - 1 - Math.floor(bays / 2) : bays >= 3 ? Math.floor(bays / 2) : 0;
@@ -547,7 +563,7 @@ export function farShopFrames({ rows, rings, detail = 'full', value, districts =
     const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
     // T-4025: a shop's canvas awning over the walk, as the rings' fronts let theirs down
     out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: !!t.shop && d.awning,
-      bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM),
+      bandH: 0, upperH: 0, sill: firstSillOf(r), out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM),
       kerbM: kerb ? kerb(centre[0], centre[1], -s, c) : null });
   }
   return out;
