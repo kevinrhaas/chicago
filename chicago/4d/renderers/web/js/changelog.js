@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 4162, ts: '2026-12-25T05:25:14.493Z', date: 'Dec 24, 2026, 11:25 PM CT', title: '1871 Lake signs, depot cabs and street trees tidied', kind: 'fix',
+    items: [
+      'Far Lake Street shop boards sit below the upper windows on phones.',
+      'A Parmelee omnibus and three hacks with their teams wait at the Great Central Depot.',
+      'Neighbouring street trees no longer repeat one crown; rank grass edges the Seminary\'s open ground.',
+    ] },
+  { v: 4161, ts: '2026-12-25T05:25:14.493Z', date: 'Dec 24, 2026, 11:25 PM CT', title: 'Distant people\'s clothes get wet and muddy too', kind: 'improvement',
+    items: [
+      'People down the street now wear the same rain, mud and dust as up close, so nobody changes shade as you walk up.',
+      'Coachmen\'s livery coats and hats soak and dry like the rest of their clothes.',
+      'Passengers inside a closed carriage stay dry.',
+    ] },
+  { v: 4160, ts: '2026-12-25T05:25:14.493Z', date: 'Dec 24, 2026, 11:25 PM CT', title: 'No skin showing through coats at the shoulder', kind: 'fix',
+    items: [
+      'Coats, jackets and dresses no longer show skin behind the armpit or on the shoulder when an arm swings or lifts.',
+      'Most visible on Philip Peck\'s tailcoat at a walk, the 1904 boys\' jackets and the cook\'s dress.',
+    ] },
   { v: 4159, ts: '2026-12-25T04:05:39.027Z', date: 'Dec 24, 2026, 10:05 PM CT', title: '1893 statues, domes and ships modelled round across the fair', kind: 'change',
     items: [
       'The Quadriga, Peristyle statues, Diana, the Lion Fountain\'s lions and eagles are carved figures, not sticks.',

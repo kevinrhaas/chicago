@@ -1100,7 +1100,9 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   with `along` (0 at the glass, 1 where the light lands), `across` (0 and 1 on a side's long
   edges) and `gain` (the upright sides of a row of windows are dimmed by the root of the row's
   count, so a row seen along its length does not stack to white). `lit.mjs stageShaft` draws
-  them as faint additive air in the key light's hue, not tone mapped (`SHAFT_OUT`: the eye's
+  them as faint air in the key light's hue, laid on as a screen (each side adds its light times
+  what the picture behind still lacks of white: summed, a row of windows whitened a pale wall and
+  hid the windows themselves, as in the Chamber's stair hall), not tone mapped (`SHAFT_OUT`: the eye's
   exposure opens by stops in a dim room, and air scaled by it burned out), less the glass's and
   a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
   where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
@@ -1371,6 +1373,13 @@ normal and roughness from the materials library (`interiors/materials/library.js
   own start along the grain; colour, relief and roughness move together and are read with the
   unshuffled UVs' gradients (`textureGrad`), so no coarse seam runs along a joint. The hotels'
   parquet (`batched.mjs`) swaps the first `vIMUv / uIMTile` for its own strip, as before.
+- **The boards' lengths (T-4529).** A dealt board still ran the whole floor and the scan came
+  round on it every two metres. A plain floor's boards (a room's face that looks up; never a
+  wall's, a ceiling's, a placed piece's or a printed floor's) are cut to lengths
+  (`surfaces.mjs LENGTHS`): a butt joint about every 0.8 of the tile, moved up to a tenth either
+  way, so a length is 1.2 to 2 m and never longer than the scan; each length takes its own board
+  of the scan and its own start, and the joint is a dark line 3 mm wide, thinned by the pixel's
+  size so it does not crawl far off. `lengthAt` is the same rule for the tests.
 - **A placed piece (T-4529).** An instanced draw starts each instance at its own place in the
   scan (from where it stands; a whole number of boards across the grain), so the chairs round a
   table are not copies of one piece of wood; a `textile` piece scales its UVs with its instance,
@@ -1445,6 +1454,15 @@ building; `interiors/light/lamps.json` is the lamp kit.
   patches are their surface's material lit by the key too, drawn over it, so the patch is the
   surface lit and tone-mapped once. Tone mapper, exposure and grade are the street's (ACES
   Filmic); there is no LUT here or in the street, so there is none of the interior's own.
+- **The eye's white balance (T-4529, ours).** A room lit by the sky alone has blue light, and
+  its white plaster read lavender; a gas-lit one read orange throughout. The meter keeps each
+  room's colour of light (`light.mjs` `meterAll` `hue`: its probes' even light, brightness taken
+  out) and the eye answers `BALANCE.share` (0.2) of it in each channel, held between
+  `BALANCE.min` and `BALANCE.max` and put back to the same brightness (`balanceOf`). The page eases
+  it with the stops (`interior-entry.js` `meter`) and `lit.mjs` multiplies the light every room
+  face sends out by it (`uIPBalance`). Most of the cast stays: sky light is still cool and
+  gaslight warm. A fuller share turned the bank's plaster pink, because the light's colour is
+  bluer than a cream wall under it looks. The street through the glass is not balanced.
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
   mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
@@ -1566,6 +1584,12 @@ candlestick, a looking glass and a goblet all had the weave and the matt respons
   within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
 - **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
   `glass`, the same draw as the dishes).
+- **What a glass stands on (T-4529).** Below the horizon the probe holds the floor, and a glass
+  stands on a table the probe does not hold: a goblet on a white cloth showed the parquet and read
+  as a brown cup. A downward line of sight through glass is shown a stand of albedo `GLINT.stand`
+  (0.7, ours: a cloth, a marble slab, a scrubbed board), lit as the glass is. The goblets at each
+  place of a hotel table (`hotel-public-decor.mjs`) are glass too, a foot, a stem and an open
+  bowl, by their tint (`finish.mjs` `FINISH_OF_PAINT`); they were painted cups.
 
 All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
 materials, and no record read here measures a finish in 1871. Not done: the lamp shades
@@ -2014,7 +2038,9 @@ The reading rooms have open bookcases, library tables and upholstered
 seats. Each dining table has serving dishes. The letter press and
 ledgers in the telegraph office suggest clerical work. The telegraph
 key is missing. At Tremont, Beers displays clothing and Emerson hats
-and caps. The other four shops show examples of stock. Their tenants
+and caps: a hatter's sales room of counter, show cases and hat stands
+(T-4529; it was a milliner's workroom, whose cloth and sewing baskets a
+room laid out by hand now leaves out with `use.without`). The other four shops show examples of stock. Their tenants
 and trades remain unknown.
 
 Eight rooms are laid out by hand so that each shows its use without a
@@ -2334,7 +2360,9 @@ views judge only the street front.
 **Matched to the engraving (2026-12-24).** The refit changed the finishes, not the
 architecture, so the 1866 cut still sets the shapes. The balcony circle now ends 7 m from
 the middle of the house and the family circle 5 m; the parquet circle still runs to the
-boxes. The bare wall between carries tall round-headed panels with cartouches, as in the
+boxes. The three circles' fronts sweep round the back of the house as a horseshoe (half an
+ellipse in eight straight runs, set by eye against the cut) where they stood as three straight
+sides, and the parquet's 350 chairs stand in twelve rows inside it. The bare wall between carries tall round-headed panels with cartouches, as in the
 cut, and every box has a pair of curtains looped back under a valance. The circle fronts
 are Sheahan’s white and gold wire-work over the dim circle behind, with a crimson cushion.
 From the 1871 report: the parquet chairs are dyed crimson and the circles’ sofas scarlet

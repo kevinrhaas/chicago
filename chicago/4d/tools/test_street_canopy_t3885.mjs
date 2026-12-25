@@ -14,7 +14,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { TreeInstances, stemOf } = await import('../renderers/web/js/tree-instances.js');
+const { TreeInstances, stemOf, spreadVariants } = await import('../renderers/web/js/tree-instances.js');
 const { createStreetCanopy, decodeOuter, FAR_CELL_M } = await import('../renderers/web/js/street-canopy.js');
 const { SPECIES } = await import('../renderers/web/js/trees.js');
 
@@ -179,4 +179,37 @@ reach.setPooled(0, true); reach.flush();
 reach.setBare(()=>true);
 assert.deepEqual(before,variants(),'the pool and fire leave the atlas row alone');
 reach.dispose(); forest.dispose();
+
+// T-4533: the committed rows' neighbours do not twin a crown. Per kind, a tree's nearest neighbour
+// within 12 m sharing its drawn variant (of three, or two) is the stamp the owner saw on the house
+// streets; dealt at random it is about one in three, dealt by spreadVariants it is rare.
+const twins = (rs, vs, nv) => {
+  const cell = new Map(), key = (x, z) => `${Math.floor(x / 12)},${Math.floor(z / 12)}`;
+  rs.forEach((r, i) => { const k = key(r.e, r.n); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(i); });
+  let same = 0, pairs = 0;
+  rs.forEach((r, i) => {
+    let best = -1, bd = 144;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const j of cell.get(key(r.e + dx * 12, r.n + dz * 12)) ?? []) {
+      const d = (rs[j].e - r.e) ** 2 + (rs[j].n - r.n) ** 2;
+      if (j !== i && d < bd) { bd = d; best = j; }
+    }
+    if (best >= 0) { pairs++; if (vs[best] % nv === vs[i] % nv) same++; }
+  });
+  return same / Math.max(1, pairs);
+};
+for (const nv of [3, 2]) {
+  for (let s = 0; s < kinds.length; s++) {
+    const rs = rows.filter((r) => r.species === s);
+    const t0 = performance.now();
+    const dealt = spreadVariants(rs.length, (i) => rs[i].e, (i) => rs[i].n, (i) => rs[i].variant, nv);
+    const ms = performance.now() - t0;
+    const was = twins(rs, rs.map((r) => r.variant), nv), now = twins(rs, dealt, nv);
+    assert.ok(was > 0.2 && now < 0.05, `${kinds[s]} (${nv} crowns): nearest neighbours twin ${(now * 100).toFixed(1)} % (dealt at random ${(was * 100).toFixed(1)} %)`);
+    assert.ok(dealt.every((v) => v < nv) && ms < 400, `${kinds[s]}: dealt in range, in ${ms.toFixed(0)} ms`);
+    // A tree whose authored crown no near neighbour has keeps it.
+    const kept = dealt.filter((v, i) => v === rs[i].variant % nv).length / rs.length;
+    assert.ok(kept > 0.5, `${kinds[s]}: most trees keep their authored crown (${(kept * 100).toFixed(0)} %)`);
+  }
+}
+assert.deepEqual([...spreadVariants(3, () => 0, () => 0, (i) => i + 5, 1)], [0, 0, 0], 'one crown: every tree has it');
 console.log(`STREET CANOPY T-3885 PASS — ${rows.length} outer trees decoded; pool, kept crowns, reach and bare hold`);

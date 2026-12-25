@@ -35,7 +35,7 @@ import * as THREE from 'three';
 import { inertStreetTrees } from './inert-layers.js';
 import { SPECIES } from './trees.js';
 import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
-import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
+import { TreeInstances, createGrownTreeMaterials, spreadVariants } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
 import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
@@ -559,6 +559,13 @@ export async function createStreetTrees({
       : terrain.surfaceHeight(t.e, t.n) + (levelAt?.(t.e, t.n) ?? 0) + PARKWAY_LIFT_M;
     return { t, y, variant: t.variant ?? 0, h: 20 };
   });
+  // T-4533: the 1871 walk trees' crowns dealt so a file's neighbours do not twin (the wood grows
+  // three a kind there, `variants` below); the outer canopy deals its own the same way.
+  if (String(doc.scene ?? sceneId) === '1871') {
+    const dealt = spreadVariants(placed.length, (i) => placed[i].t.e, (i) => placed[i].t.n, (i) => placed[i].variant,
+      Math.min(variants, 3));
+    placed.forEach((p, i) => { p.variant = dealt[i]; });
+  }
 
   let forest = null;
   let burnt = null;

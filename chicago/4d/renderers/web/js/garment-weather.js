@@ -214,6 +214,8 @@ const ease = (x, to, k, dt) => to + (x - to) * Math.exp(-k * dt);
  */
 export function createFigureWeather({ key, job = 'passerby', garments = [], where = () => ({ indoors: false }) } = {}) {
   const seed = figureSeed(key);
+  // Where they are is asked of whichever tier draws them now (`api.where`, settable).
+  const whereNow = () => api.where?.() ?? {};
   const J = GW_JOBS[job] ? job : 'passerby';
   const state = new Map();
   let hasOuter = false, settled = false;
@@ -225,14 +227,22 @@ export function createFigureWeather({ key, job = 'passerby', garments = [], wher
     // Wear: the person's work, the cloth, and the person (a few tenths either way), never the clock.
     const wear = clamp01(GW_JOBS[J].wear * GW_MATERIALS[cls.material].wear * (.8 + .4 * seed.k));
     const g = { name, cls, damp: 0, mud: 0, dust: 0, wear };
+    // A garment new to a person already out in the weather (a near level's piece the middle body
+    // did not keep) takes up where its fellow in the same place is, by its own cloth, not a fresh
+    // day's start (no jump at a hand-over); with none, where the day would have left it.
+    const sib = settled ? [...state.values()].find((o) => o.cls.slot === cls.slot) : null;
     state.set(name, g);
-    if (settled) settleOne(g, lastEnv);
+    if (sib) {
+      const a = GW_MATERIALS[sib.cls.material], b = GW_MATERIALS[cls.material];
+      g.damp = clamp01(sib.damp * b.hold / a.hold); g.mud = clamp01(sib.mud * b.mud / a.mud); g.dust = clamp01(sib.dust * b.dust / a.dust);
+    } else if (settled) settleOne(g, lastEnv);
+    api.version++;
     return g;
   };
   let lastEnv = DRY_DAY;
   const covered = (g) => hasOuter && g.cls.slot === 'upper';
   function settleOne(g, env) {
-    const w = where() ?? {};
+    const w = whereNow();
     const share = GW_JOBS[J].share * (.85 + .15 * seed.h);
     if (w.indoors) {
       // Dry indoors; only what they came in with from a muddy street, brushed down.
@@ -244,12 +254,15 @@ export function createFigureWeather({ key, job = 'passerby', garments = [], wher
     g.damp = t.damp * share; g.mud = t.mud * share; g.dust = t.dust * share;
   }
   const api = {
-    key, job: J, seed, garments: state,
+    key, job: J, seed, garments: state, where,
+    /** Bumped whenever a garment's numbers move (the crowd's cached colours read it). */
+    version: 0,
     add,
     /** Settle every garment to this weather (a person first built, a jump in time). */
     settle(env = DRY_DAY) {
       lastEnv = env; settled = true;
       for (const g of state.values()) settleOne(g, env);
+      api.version++;
       return api;
     },
     /** Ease on by `dt` seconds in this weather. */
@@ -258,21 +271,25 @@ export function createFigureWeather({ key, job = 'passerby', garments = [], wher
       if (!settled) return api.settle(env);
       const t = Math.max(0, Number(dt) || 0);
       if (!t) return api;
-      const w = where() ?? {};
+      const w = whereNow();
+      let moved = 0;
       for (const g of state.values()) {
+        const d0 = g.damp, m0 = g.mud, s0 = g.dust;
         const T = garmentTargets(g.cls, J, env, w, covered(g));
         if (w.indoors) {
           g.damp = ease(g.damp, 0, T.dampK, t);
           g.mud = ease(g.mud, 0, T.mudK, t);
           g.dust = ease(g.dust, 0, T.dustK, t);
-          continue;
+        } else {
+          g.damp = ease(g.damp, T.damp, T.damp > g.damp ? T.dampIn : T.dampOut, t);
+          g.mud = ease(g.mud, T.mud, T.mud > g.mud ? T.mudIn : T.mudOut, t);
+          // Rain (and the wet street) washes dust down, faster than it settles off on its own.
+          const dustK = T.dust > g.dust ? T.dustIn : T.dustOut + (env.rain + .5 * env.wet) / GW_DUST.wash_s;
+          g.dust = ease(g.dust, T.dust, dustK, t);
         }
-        g.damp = ease(g.damp, T.damp, T.damp > g.damp ? T.dampIn : T.dampOut, t);
-        g.mud = ease(g.mud, T.mud, T.mud > g.mud ? T.mudIn : T.mudOut, t);
-        // Rain (and the wet street) washes dust down, faster than it settles off on its own.
-        const dustK = T.dust > g.dust ? T.dustIn : T.dustOut + (env.rain + .5 * env.wet) / GW_DUST.wash_s;
-        g.dust = ease(g.dust, T.dust, dustK, t);
+        moved = Math.max(moved, Math.abs(g.damp - d0), Math.abs(g.mud - m0), Math.abs(g.dust - s0));
       }
+      if (moved > 1e-4) api.version++;
       return api;
     },
     garment(name) { return state.get(name) ?? null; },
@@ -433,9 +450,59 @@ export function garmentWeatherShader(shader, uniforms) {
 
 // ── the people in the town ──────────────────────────────────────────────────────────────────
 const LIVE = new Set();
-let townEnv = DRY_DAY;
+/** One person's clothes in every tier: their state by their key, whoever draws them (T-4328 crowd). */
+const PEOPLE = new Map();
+let townEnv = DRY_DAY, frameNo = 0;
 /** How many people's clothes are being kept (a test, the census). */
 export const garmentWeatherCount = () => LIVE.size;
+/**
+ * Seconds between steps of a person nobody draws whole (the crowd's middle bodies and cards): a
+ * slice of them is stepped each frame with the time since its last step, in closed form, so the
+ * town's thousand far people cost a few hundred eases a frame, not thousands.
+ */
+export const CROWD_EVERY = 6;
+
+/** The person a figure stands for: a crowd walker or stander built whole keeps the crowd's key. */
+export function weatherKey(actor) {
+  if (!actor) return null;
+  if (actor.weatherKey) return actor.weatherKey;
+  if (actor.personId) return actor.personId;
+  const id = actor.id == null ? null : String(actor.id);
+  return id ? id.replace(/^(walker|stander):/, '') : null;
+}
+
+// A tier holds a person (`token`) while `alive()` says so; the latest live holder says where they are.
+function holdFigure(fig, token, alive, where) {
+  fig.holds ??= new Map();
+  fig.holds.delete(token);
+  fig.holds.set(token, { alive, where });
+  fig.where = () => {
+    let w = null;
+    for (const [t, h] of fig.holds) { if (h.alive()) w = h.where; else fig.holds.delete(t); }
+    return w?.() ?? { indoors: false };
+  };
+  fig.alive = () => {
+    for (const [t, h] of fig.holds) if (!h.alive()) fig.holds.delete(t);
+    return fig.holds.size > 0;
+  };
+  if (!LIVE.has(fig)) { LIVE.add(fig); fig.slot = (fig.slot ?? Math.floor(fig.seed.h * CROWD_EVERY)) % CROWD_EVERY; fig.lag = 0; fig.settle(townEnv); }
+  return fig;
+}
+
+/**
+ * The person `key`'s clothes, shared by every tier that draws them: kept if any tier still holds
+ * them, else made (`job`, `garments`) and settled to the weather in force. `token` holds them
+ * while `alive()`; `where()` is where that tier has them.
+ */
+export function personWeather(key, { token, alive = () => true, where = () => ({ indoors: false }), job = 'passerby', garments = [] } = {}) {
+  let fig = key != null ? PEOPLE.get(key) : null;
+  if (fig && !LIVE.has(fig)) { PEOPLE.delete(key); fig = null; }
+  if (!fig) {
+    fig = createFigureWeather({ key, job, garments, where });
+    if (key != null) PEOPLE.set(key, fig);
+  } else for (const n of garments) fig.add(n);
+  return holdFigure(fig, token ?? fig, alive, where);
+}
 
 function bandOf(material, meshes) {
   const box = new THREE.Box3(), b = new THREE.Box3();
@@ -453,7 +520,9 @@ function bandOf(material, meshes) {
  * T-4328: a built figure's garments take its person's weather. Call on the clone before fabric.js
  * clothes it (humans.js buildSteps). Any garment material not in `owned` (the figure's own
  * clones) is cloned for it and added to `owned`, so it goes with the figure. `actor` keeps the
- * state over its levels (`actor.garmentWeather`). Returns the state, or null with no garment.
+ * state over its levels (`actor.garmentWeather`), and the person's state is the one the crowd
+ * kept for them while they were a middle body or a card (`personWeather`, by `weatherKey`), so a
+ * hand-over either way changes no shade. Returns the state, or null with no garment.
  */
 export function weatherGarments(root, owned = [], actor = null) {
   if (!root) return null;
@@ -484,15 +553,17 @@ export function weatherGarments(root, owned = [], actor = null) {
   });
   if (!uses.size) return null;
   const inst = actor?.instance ?? null;
-  const fig = actor?.garmentWeather ?? createFigureWeather({
-    key: actor?.personId ?? actor?.id ?? root.name,
-    job: jobOf({ task: actor?.task ?? null, role: actor?.identity?.role ?? inst?.role ?? null,
-      occupation: actor?.person?.occupation ?? null, asset: inst?.appearance?.asset_id ?? null }),
-    where: () => ({
-      indoors: !!(actor?.indoors || actor?.roomLight),
-      moving: actor?.state === 'walking' ? 1 : actor?.state === 'working' ? undefined : .25,
-    }),
+  const where = () => ({
+    // In a room, or riding inside a closed cab (driven-assembly-loader.js passengers): no rain.
+    indoors: !!(actor?.indoors || actor?.roomLight || actor?.sheltered),
+    moving: actor?.state === 'walking' ? 1 : actor?.state === 'working' ? undefined : .25,
   });
+  const job = jobOf({ task: actor?.task ?? null, role: actor?.identity?.role ?? inst?.role ?? null,
+    occupation: actor?.person?.occupation ?? null, asset: inst?.appearance?.asset_id ?? null });
+  const key = weatherKey(actor) ?? root.name;
+  const fig = actor?.garmentWeather && LIVE.has(actor.garmentWeather)
+    ? holdFigure(actor.garmentWeather, actor, () => !actor.disposed, where)
+    : personWeather(key, { token: actor ?? root, alive: () => !actor?.disposed, where, job });
   if (actor) actor.garmentWeather = fig;
   fig.bound ??= new Map();
   for (const [m, meshes] of uses) {
@@ -504,8 +575,6 @@ export function weatherGarments(root, owned = [], actor = null) {
     fig.bound.set(m, { g, u });
     m.addEventListener?.('dispose', () => fig.bound.delete(m));
   }
-  fig.alive ??= () => !actor?.disposed;
-  if (!LIVE.has(fig)) { LIVE.add(fig); fig.settle(townEnv); }
   writeFigure(fig);
   return fig;
 }
@@ -519,15 +588,124 @@ function writeFigure(fig) {
 
 /**
  * Once a frame (weather-view.js): every kept person's clothes eased on by `dt` seconds in the
- * weather in force; `snap` (an arrival, a jump in time) settles them to it at once.
+ * weather in force; `snap` (an arrival, a jump in time) settles them to it at once. A person
+ * drawn whole is stepped every frame; one only the crowd draws, every CROWD_EVERY frames with the
+ * time since (the same closed-form ease, so their numbers land where a frame-by-frame step would).
  */
 export function stepGarmentWeather(dt, weather = null, { snap = false } = {}) {
   townEnv = weatherEnv(weather);
+  frameNo = (frameNo + 1) % (CROWD_EVERY * 1000);
+  const step = Math.max(0, Number(dt) || 0);
   for (const fig of LIVE) {
-    if (!fig.alive()) { LIVE.delete(fig); continue; }
-    if (snap) fig.settle(townEnv); else fig.step(dt, townEnv);
-    writeFigure(fig);
+    if (!fig.alive()) { LIVE.delete(fig); if (PEOPLE.get(fig.key) === fig) PEOPLE.delete(fig.key); continue; }
+    if (snap) { fig.lag = 0; fig.settle(townEnv); writeFigure(fig); continue; }
+    if (fig.bound?.size) { fig.step(step + (fig.lag ?? 0), townEnv); fig.lag = 0; writeFigure(fig); continue; }
+    fig.lag = (fig.lag ?? 0) + step;
+    if (frameNo % CROWD_EVERY === (fig.slot ?? 0)) { fig.step(fig.lag, townEnv); fig.lag = 0; }
   }
 }
 /** Forget every kept person (a scene torn down; tests). */
-export function resetGarmentWeather() { LIVE.clear(); townEnv = DRY_DAY; }
+export function resetGarmentWeather() { LIVE.clear(); PEOPLE.clear(); townEnv = DRY_DAY; frameNo = 0; }
+
+// ── the crowd: a person's clothes as a middle body's slot colours and a card's ──────────────────
+/*
+ * The middle bodies (crowd.js, from about 28 m) and the cards past them draw a garment as one
+ * colour, not the near figure's patches; and the cards are not lit by three's standard program,
+ * so the town's wet never reached them at all. So each garment's colour is weathered here by the
+ * SAME person's state, by the share of the garment the shader would cover on average (taken from
+ * the shader's own port, gwCoverFrom, over a fixed sample of points, so what the eye averages at
+ * 28 m is what the whole figure draws there): a coat as dark at the hand-over as just after it.
+ */
+/** The middle body's row flag for a slot coloured by its person's weather (an own colour, 0.5..1.5). */
+export const WEATHERED = 1.25;
+const MEAN_N = 32;
+let MEAN = null;
+function meanTables() {
+  if (MEAN) return MEAN;
+  const pts = [];
+  // Eight people's offsets, sixty-four points round a garment's height (most faces upright, some up).
+  for (let k = 0; k < 8; k++) {
+    const seed = figureSeed(`gw-mean-${k}`).offset;
+    for (let j = 0; j < 64; j++) {
+      const a = (j * 2.39996) % (2 * Math.PI), y = (j + .5) / 64;
+      const q = [.18 * Math.cos(a), y, .14 * Math.sin(a)], up = j % 7 === 0 ? .85 : .12 * ((j * 5) % 3);
+      pts.push({ q, up, taps: gwTaps(seed, q) });
+    }
+  }
+  const mean = (f) => pts.reduce((s, p) => s + f(p), 0) / pts.length;
+  const damp = [], mud = {}, dust = {};
+  for (let i = 0; i <= MEAN_N; i++) damp.push(mean((p) => gwCoverFrom([i / MEAN_N, 0, 0, 0], [1, 0, 0, 0], p.taps, p.q, p.up).damp));
+  for (const [slot, S] of Object.entries(GW_SLOTS)) {
+    mud[slot] = [];
+    for (let i = 0; i <= MEAN_N; i++) mud[slot].push(mean((p) => gwCoverFrom([0, 0, i / MEAN_N, 0], [0, 0, S.reach, 0], p.taps, p.q, p.up).mud));
+    dust[slot] = mean((p) => gwCoverFrom([0, 1, 0, 0], [0, 0, S.reach, 0], p.taps, p.q, p.up).dust);
+  }
+  const wear = mean((p) => gwCoverFrom([0, 0, 0, 1], [0, 0, 0, 0], p.taps, p.q, p.up).wear);
+  return (MEAN = { damp, mud, dust, wear });
+}
+const lookup = (tab, x) => {
+  const f = clamp01(x) * MEAN_N, i = Math.min(MEAN_N - 1, Math.floor(f));
+  return tab[i] + (tab[i + 1] - tab[i]) * (f - i);
+};
+/** The shares of a garment the shader covers on average, for one garment state (tests; the crowd). */
+export function garmentMeanCover(g) {
+  const T = meanTables();
+  return { damp: lookup(T.damp, g.damp), mud: lookup(T.mud[g.cls.slot], g.mud), dust: clamp01(g.dust) * T.dust[g.cls.slot], wear: g.wear * T.wear };
+}
+/**
+ * One garment's colour (linear RGB `rgb`, into `out` at `o`) as its weather leaves it on average,
+ * by the same steps in the same order as the shader (GW_FRAGMENT): wear, dust, damp, mud.
+ */
+export function weatheredColour(g, rgb, out = [0, 0, 0], o = 0) {
+  const c = garmentMeanCover(g), m = GW_MATERIALS[g.cls.material], C = GW_COLOURS;
+  let r = rgb[0], gg = rgb[1], b = rgb[2];
+  const lum = (.3 * r + .59 * gg + .11 * b) * 1.08, w = c.wear * .22;
+  r += (lum - r) * w; gg += (lum - gg) * w; b += (lum - b) * w;
+  const d = Math.min(c.dust * .35, .35);
+  r += (C.dust[0] - r) * d; gg += (C.dust[1] - gg) * d; b += (C.dust[2] - b) * d;
+  const dim = 1 - m.darken * c.damp;
+  r *= dim; gg *= dim; b *= dim;
+  const mw = clamp01(g.damp * 1.4), mk = c.mud * .85;
+  const mr = C.mudDry[0] + (C.mudWet[0] - C.mudDry[0]) * mw, mg = C.mudDry[1] + (C.mudWet[1] - C.mudDry[1]) * mw, mb = C.mudDry[2] + (C.mudWet[2] - C.mudDry[2]) * mw;
+  r += (mr - r) * mk; gg += (mg - gg) * mk; b += (mb - b) * mk;
+  out[o] = r; out[o + 1] = gg; out[o + 2] = b;
+  return out;
+}
+
+/**
+ * A crowd person's slot colours in their weather. `slots` the body's slots ({ material, base }),
+ * `own` their own colours (crowd.js dressSlots: rgb and a flag a slot, 1 own, 2 set down) or
+ * null, `cloth` the shade a slot without an own colour is drawn in. Returns { slots, card }:
+ * the middle body's row (every garment slot given its weathered colour, flag WEATHERED) and the card's
+ * deltas from the body's colours for its first `cardSlots`; `width` the row's slots. Cached on
+ * `cache` by the person's version, so a still day costs nothing.
+ */
+export function crowdSlotColours(fig, slots, own, { cloth = 1, cardSlots = 4, width = slots.length, cache = {} } = {}) {
+  if (cache.version === fig.version && cache.slots && cache.own === own && cache.list === slots && cache.cloth === cloth) return cache;
+  const n = Math.min(slots.length, width), row = cache.slots?.length === width * 4 ? cache.slots : new Float32Array(width * 4);
+  row.fill(0);
+  if (own) for (let i = 0; i < Math.min(row.length, own.length); i++) row[i] = own[i];
+  const card = cache.card?.length === cardSlots * 3 ? cache.card : new Float32Array(cardSlots * 3);
+  card.fill(0);
+  const rgb = [0, 0, 0];
+  for (let k = 0; k < n; k++) {
+    const sl = slots[k], flag = own ? own[k * 4 + 3] : 0;
+    const hasOwn = flag > .5 && flag < 1.5;
+    if (flag > 1.5) continue;
+    const g = garmentClass(sl.material) ? fig.add(sl.material) : null;
+    if (hasOwn) { rgb[0] = own[k * 4]; rgb[1] = own[k * 4 + 1]; rgb[2] = own[k * 4 + 2]; }
+    else { rgb[0] = sl.base[0] * cloth; rgb[1] = sl.base[1] * cloth; rgb[2] = sl.base[2] * cloth; }
+    if (!g) {
+      if (k < cardSlots && hasOwn) for (let c = 0; c < 3; c++) card[k * 3 + c] = rgb[c] - sl.base[c];
+      continue;
+    }
+    weatheredColour(g, rgb, row, k * 4);
+    // An own colour to the middle body (0.5..1.5), marked as weathered here (crowd.js keeps the
+    // town's one wet off it, as a whole figure's garment program does).
+    row[k * 4 + 3] = WEATHERED;
+    // The card's picture is drawn in the body's colours: its delta is the middle body's colour
+    // less the body's, so a card and the middle body it crosses to are the same.
+    if (k < cardSlots) for (let c = 0; c < 3; c++) card[k * 3 + c] = row[k * 4 + c] - sl.base[c];
+  }
+  return Object.assign(cache, { version: fig.version, slots: row, card, own, list: slots, cloth });
+}
