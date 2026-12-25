@@ -248,5 +248,8 @@
     "sacristy": "office",
     "lecture_room": "school"
   },
-  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
+  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}},
+  "tops": [
+    {"host": "center_table", "years": [1895, 1904], "top": [0.53, 0.53], "bare": true, "why": "T-4588: the round oak centre table of about 1900 is 0.75 m across in the 1 m slot every centre table shares; what is set on it stands within the square its round top holds, and it takes no cover, so the top shows."}
+  ]
 }
