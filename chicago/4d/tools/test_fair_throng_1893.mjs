@@ -36,6 +36,31 @@ for (const [month, receipts] of Object.entries(A.GATE_RECEIPTS)) {
 }
 ok(A.presenceAt(5) === 0 && A.presenceAt(14) > A.presenceAt(9) && A.presenceAt(23.5) === 0, 'nobody at dawn or after closing; most in the early afternoon');
 
+// 1b. The same table in Safari. Its engine reads no date in a day past the month's end
+// ("1893-06-31"), where Chrome and node roll it into the next month, and toISOString() on no date
+// throws: 1893 stalled on every iPhone until the table asked first (the owner, 2026-12-25). A
+// Date that reads such strings as Safari does stands in for it, and the module is loaded afresh.
+{
+  const Real = globalThis.Date;
+  const overflows = (s) => {
+    const m = typeof s === 'string' && /^(\d{4})-(\d\d)-(\d\d)(?:T|$)/.exec(s);
+    return !!m && Number(m[3]) > new Real(Real.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+  };
+  class SafariDate extends Real {
+    constructor(...args) { if (args.length === 1 && overflows(args[0])) super(NaN); else super(...args); }
+    static parse(s) { return overflows(s) ? NaN : Real.parse(s); }
+  }
+  ok(Number.isNaN(new SafariDate('1893-06-31T12:00:00Z').getTime()) && new SafariDate('1893-06-30T12:00:00Z').getUTCDate() === 30,
+    'the stand-in reads 31 June as no date and 30 June as itself');
+  globalThis.Date = SafariDate;
+  let S = null, thrown = null;
+  try { S = await import('../renderers/web/js/fair-attendance-1893.js?safari-dates'); } catch (err) { thrown = err; } finally { globalThis.Date = Real; }
+  ok(!thrown, `the attendance table loads where a day past the month's end is no date: ${thrown}`);
+  const there = S.season().sort((x, y) => x.day.localeCompare(y.day));
+  ok(there.length === days.length && there.every((d, i) => d.day === days[i].day && d.paid === days[i].paid),
+    `the same ${days.length} days and admissions either way: ${there.length}`);
+}
+
 // 2. The crowd.
 const doc = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url), 'utf8'));
 const paving = T.pavingOf(doc.fair_walks), solids = T.solidsOf(doc.fair_furnishings);
