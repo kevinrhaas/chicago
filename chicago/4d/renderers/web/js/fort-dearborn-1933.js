@@ -4,6 +4,7 @@
 // inferred on the sides it does not.
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { logWork } from './log-walls-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const mix=(a,b,t=.5)=>a.map((x,i)=>x+(b[i]-x)*t);
 const centre=pts=>pts.reduce(([e,n],[x,y])=>[e+x/pts.length,n+y/pts.length],[0,0]);
@@ -27,7 +28,7 @@ const ringOf=(e,n,r,count,turn=0)=>Array.from({length:count},(_,j)=>{
 
 export function drawFortDearborn(record,datum,bottom,api) {
   const {parts}=record, {strip,slab,vertex,light}=api;
-  const frame=facadeFrame(datum,api), kit=logWork(datum,api);
+  const frame=facadeFrame(datum,api), kit=logWork(datum,api,lampRow(record.id));
   const {box,wall,opening,fit,slope,rubble,pale,round,hash}=kit;
   const PITCH=light ? .292 : .262;
   const base=bottom-datum, mast=[2295.2,-4515.6];

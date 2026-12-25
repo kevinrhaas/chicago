@@ -143,6 +143,11 @@ export const PANO_GLSL = /* glsl */`
   // Height over the curved earth of a point within a few hundred km of the town.
   float chiHeight(vec3 p) { return p.y + dot(p.xz, p.xz) / (2.0 * ${R_GLSL}); }`;
 
+/** T-4621: the clear gap round the sun. How far the finer noise moves its edge (as a share
+ *  of the radius either way), the share of the radius that stays clear whatever the noise, and
+ *  the furthest the edge may start, in radii. */
+export const SUN_GAP = Object.freeze({ ragged: 0.9, clear: 0.6, far: 2.9 });
+
 // The march. One texel = one ray from uEye.
 const MARCH_FS = /* glsl */`
   precision highp float;
@@ -178,7 +183,19 @@ const MARCH_FS = /* glsl */`
     float c = a * 0.65 + b * 0.35;
     // The sun is kept clear: no cloud stands between it and the eye. The gap's edge
     // is the field's own noise, so it reads as a break in the cloud, not a circle.
-    float hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, length(xz - uHoleXZ) * (0.75 + 0.5 * b)), uHoleK);
+    // T-4621: that noise is 17 km across, so over a gap of a few hundred metres it was
+    // one value and the edge a circle ("the sun's glow punches a hard round hole in the
+    // clouds", audit 93-15). A finer field (features of some hundreds of metres) now
+    // pushes the edge in and out by more than the gap's own width: tongues of cloud reach
+    // toward the sun and bays open away from it. The disc keeps SUN_GAP.clear of the
+    // radius clear whatever the noise. Read only near the gap: one fetch there, none elsewhere.
+    float hole = 1.0;
+    float gap = length(xz - uHoleXZ);
+    if (uHoleK > 0.0 && gap < uHoleR * 6.0) {
+      float f = texture(uNoise, vec3(q / 2900.0 + uSeed * 2.3, 0.19)).r;
+      float reach = clamp(0.75 + 0.5 * b + ${SUN_GAP.ragged.toFixed(2)} * (f - 0.5), ${(1 / SUN_GAP.far).toFixed(4)}, ${(1 / SUN_GAP.clear).toFixed(4)});
+      hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, gap * reach), uHoleK);
+    }
     return sat(remap(c, 1.0 - uCoverage * 1.25, 1.0, 0.0, uWeatherK)) * hole;
   }
 
@@ -337,6 +354,14 @@ const SHADOW_FS = MARCH_FS.slice(0, MARCH_FS.indexOf('  void main() {')) + /* gl
     gl_FragColor = vec4(T, T, T, 1.0);
   }`;
 
+// T-4631: how much of their own (the Moon's, the sun's) light the clouds lose under a burning
+// city, from the fire's strength under them (city-fire.js skyFire.k: about a third with one
+// district alight by night, 1 with the city; never over 0.15 by day). All of CHI_FIRE_DIM of it
+// from a strength of 0.6 up. Reconstructed (L-1871-fire-look-4631).
+const FIRE_PALL_GLSL = /* glsl */`
+  const float CHI_FIRE_DIM = 0.93;
+  float chiFirePall(float k) { return smoothstep(0.0, 0.6, k); }`;
+
 // What the sky shader adds. `direction` is the sky's own view ray.
 export const SKY_UNIFORMS_GLSL = /* glsl */`
   uniform sampler2D uCloudA;
@@ -359,6 +384,7 @@ export const SKY_UNIFORMS_GLSL = /* glsl */`
   // The fire's light on a cloud base straight over its heat at full strength, in the
   // sky's exposed units: about the burning district's own sky glow (city-fire.js).
   const float CHI_FIRE_K = 0.45;
+  ${FIRE_PALL_GLSL}
   ${PANO_GLSL}
   vec4 chiCubicW(float v) {
     vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
@@ -412,6 +438,11 @@ export const SKY_COMPOSITE_GLSL = /* glsl */`
 					vec3 chiF = cameraPosition + direction * chiT;
 					float chiR = distance( chiF.xz, uCloudFire.xy );
 					float chiLit = uCloudFire.z * ( exp( -chiR * chiR / 4.5e6 ) * 0.8 + exp( -chiR / 5000.0 ) * 0.2 );
+					// T-4631 (the walkthrough of 2026-12-24: "the sky still holds bright white daytime
+					// clouds" at 1:30 and 3:30 on the fire night): under a city alight the Moon's light on
+					// a cloud is nothing to an eye full of the fire, so the clouds keep only a little of
+					// their own light and stand dark against the glow, lit from below by the fire.
+					chiC.rgb *= 1.0 - CHI_FIRE_DIM * chiFirePall( uCloudFire.z );
 					chiC.rgb += vec3( 1.0, 0.36, 0.09 ) * ( CHI_FIRE_K * chiLit * ( 1.0 - chiC.a ) );
 				}
 				// And whatever drifts toward the disc between two pictures thins away
@@ -503,6 +534,8 @@ export const WATER_CLOUD_GLSL = /* glsl */`
   uniform vec3 uMoonDir;        // T-4162: the Moon (night-sky.js), for its picture in the water
   uniform vec3 uMoonCol;        //   its disc's mean light, 0 while it is not drawn
   uniform vec2 uMoonSize;       //   its drawn angular radius, and the spread the water gives it (radians)
+  uniform vec3 uCloudFire;      // T-4631: the fire under the clouds (x, z, strength), as the sky has it
+  ${FIRE_PALL_GLSL}
   ${PANO_GLSL}
   // T-4162: the Moon mirrored. Its disc's light spread over a little more sky than the disc
   // (the water's own unevenness), its energy kept: what each pixel's reflected ray sees.
@@ -533,6 +566,8 @@ export const WATER_CLOUD_GLSL = /* glsl */`
       if (uCloudMix > 0.0) a = mix(a, texture2D(uCloudB, chiPanoUV(normalize(vec3(y.x - uCloudShiftB.x, y.y, y.z - uCloudShiftB.y) - uCloudEyeB))), uCloudMix);
       c += a * 0.25;
     }
+    // T-4631: the clouds the water mirrors are the sky's: dark under a city alight.
+    c.rgb *= 1.0 - CHI_FIRE_DIM * chiFirePall(uCloudFire.z);
     return mix(vec4(0.0, 0.0, 0.0, 1.0), c, uCloudOn);
   }`;
 

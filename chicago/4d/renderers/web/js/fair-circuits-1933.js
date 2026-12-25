@@ -3,7 +3,7 @@
 // Each axis gives a location and two turn centres in metres east and north.
 // The clearance test checks both sides of the loop against the rendered fair.
 // T-4403: fair-crowd-1933.js adds generated circuits for a July Saturday.
-import {saturdayAxes1933,saturdayWatchers1933,saturdayDrive1933,saturdayKnots1933,saturdayStands1933} from './fair-crowd-1933.js';
+import {saturdayAxes1933,saturdayWatchers1933,saturdayDrive1933,saturdayKnots1933,saturdayStands1933,placeLoops1933,placeStands1933} from './fair-crowd-1933.js';
 import {enchantedPlay1933 as play} from './enchanted-play-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
@@ -178,7 +178,8 @@ const axes = [
   ["Maya Temple to bus station",2378.9,-5268.53,2387.01,-5192.29],
   ["31st Street arrival walk",2317.44,-5321.64,2382.62,-5320.88],
   ["Chrysler viewing terrace steps",2372.9,-5401.36,2393.33,-5466.02],
-  ["South passage to the bus loop",2449.27,-5419.66,2420.57,-5430.94],
+  // T-4634: stops at the east side of Chrysler's pool, which lies across the old line.
+  ["South passage to the bus loop",2449.27,-5419.66,2429.5,-5427.82],
   ["Bus station return loop",2460.84,-5422.09,2477.75,-5443.16],
   ["Chrysler rotunda circuit",2485.29,-5509.9,2476.16,-5530.51],
   ["Travel and Transport gallery terrace",2423.4,-5557.6,2443.92,-5621.2],
@@ -396,12 +397,12 @@ export function rowDistance1933(rows,e,n){
 // walking direction is positive, as in north-bridge-1933.js. The Venetian
 // Bridge's shops stand 4.75 m out, so its lanes keep inside 3.2 m.
 const bridgeWalks = [
-  {id:'science_bridge_1933', site:'Science Bridge', lanes:[1.2,3.4], per:14, speed:1.02,
-    axis:[[2114.5,-2933.16],[2238.2,-2931.53]], lean:[[30,-7.2],[58,7.2],[86,-7.2],[104,7.2]]},
-  {id:'venetian_bridge_1933', site:'Venetian Bridge', lanes:[1.1,3.0], per:14, speed:.97,
+  {id:'science_bridge_1933', site:'Science Bridge', lanes:[1.2,3.4,5.5], per:40, speed:1.02,
+    axis:[[2114.5,-2933.16],[2238.2,-2931.53]], lean:[[8,-7.2],[9,-7.2],[14,7.2],[30,-7.2],[31,-7.2],[42,7.2],[58,7.2],[59,7.2],[72,-7.2],[86,-7.2],[104,7.2],[105,7.2],[116,-7.2]]},
+  {id:'venetian_bridge_1933', site:'Venetian Bridge', lanes:[1.1,3.0], per:40, speed:.97,
     axis:[[2212.44,-3810.48],[2232.19,-3806.38],[2240.58,-3802.41],[2267.09,-3796.1],[2285.2,-3788.14],
       [2300.48,-3778.9],[2313.33,-3764.8],[2320.68,-3746.94],[2325.8,-3730.67],[2327.24,-3716.58],[2324.6,-3698]],
-    lean:[[56,-7.2],[72,-7.2],[93,-7.2],[118,-7.2]]},
+    lean:[[56,-7.2],[57,-7.2],[72,-7.2],[80,-7.2],[93,-7.2],[94,-7.2],[106,-7.2],[118,-7.2],[119,-7.2]]},
 ];
 
 // The axis offset by d metres, with mitred corners as the deck is drawn.
@@ -469,6 +470,16 @@ export function fairExtras1933({saturday=true}={}){
       const p=along(b.axis,s,z);
       stand('bridge_1933_'+b.id+'_rail_'+k,b.site,p.e,p.n,(p.yaw+(z>0?90:270))%360,{deck:b.id,sex:k%2?'m':'f'});
     }
+  }
+  // T-4636: the village courts, Jantzen's Beach and the North Bridge's foot strips
+  // (tools/fair_crowd_1933.mjs). `deck`, `court` or `lawn` names the ground they are
+  // on; in a party the child stands with its grown-ups.
+  if(saturday){
+    const groundOf=g=>g==='north_bridge_1933'?{deck:g,dy:.09}:g==='jantzen_beach'?{lawn:g,dy:.06}:{court:g,dy:.1};
+    for(const [i,[site,ground,e,n,x,y,r,count]] of placeLoops1933.entries())
+      walkers('place_1933_'+i,site,loop1933(e,n,x,y,r),count,.78+(i*5%9)*.035,j=>({sex:(i+j)%2?'f':'m',...groundOf(ground)}));
+    for(const [i,[site,ground,e,n,yaw,who,party]] of placeStands1933.entries())
+      stand('place_1933_stand_'+i,site,e,n,yaw,{sex:who==='m'||who==='b'?'m':'f',...(who==='b'||who==='g'?{child:true}:{}),...(party?{party}:{}),...groundOf(ground)});
   }
   // Enchanted Island: three children round the whirl, the rest at the
   // swings, the see-saw and the slide, each within reach of a grown-up

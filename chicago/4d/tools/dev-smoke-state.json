@@ -74,6 +74,68 @@
       "passed": 107,
       "failed": 0,
       "failures": [],
+      "wallSeconds": null,
+      "takenAt": "2026-12-25T04:28:01.389Z",
+      "ref": "claude/project-thread-0jxspa",
+      "commit": "d6bfabcb10f2",
+      "devCommit": "8a8d672fc3d6",
+      "treeHash": "sha256:69dc8767b2e5853f",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.4,
+          2.2,
+          2.3
+        ]
+      },
+      "source": "/tmp/smoke-all.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": null,
+      "takenAt": "2026-12-25T04:28:01.389Z",
+      "ref": "claude/project-thread-0jxspa",
+      "commit": "d6bfabcb10f2",
+      "devCommit": "8a8d672fc3d6",
+      "treeHash": "sha256:69dc8767b2e5853f",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.4,
+          2.2,
+          2.3
+        ]
+      },
+      "source": "/tmp/smoke-all.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "3",
+      "parts": [
+        3
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 107,
+      "failed": 0,
+      "failures": [],
       "wallSeconds": 2158,
       "takenAt": "2026-12-23T00:25:40.000Z",
       "ref": "steward/places-furnish",

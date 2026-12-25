@@ -53,6 +53,9 @@ function cafe(record,datum,bottom,api) {
   const part=record.parts[0],{light,walkEdges,decks}=api;
   const {xy,face,panel,box,beam,side,width,depth,flag}=frame(api,part,datum);
   const h=width/2,low=bottom-datum, sides=[-1,1];
+  // T-4618: the recorded tan laid courses of ashlar on a timber chalet. This brown is
+  // dark enough for the fair's surfaces to lay boards on the end and rear walls.
+  const boards='#9a8260';
   const floor=3.84, front=1.1, gallery=3.32, back=5.8, land=1.86;
   const count=24, rise=floor/count, run=.282, foot=land+run*count;
   function rect(l,r,z,b) { return [xy(l,z),xy(r,z),xy(r,b),xy(l,b)]; }
@@ -68,8 +71,8 @@ function cafe(record,datum,bottom,api) {
   wall([-h,gallery],[-h,depth],[h,depth],[h,gallery]);
   wall([-h,back],[h,back]);
   box(-land,land,front,gallery,low,floor,timber);
-  box(-h+.06,h-.06,gallery,back,low,floor,part.wall);
-  box(-h+.06,h-.06,back,depth-.065,low,8.14,part.wall);
+  box(-h+.06,h-.06,gallery,back,low,floor,boards);
+  box(-h+.06,h-.06,back,depth-.065,low,8.14,boards);
   const between=(a,b)=>[Math.min(a,b),Math.max(a,b)];
   for(const s of sides) {
     wall([s*land,gallery],[s*h,gallery]);
@@ -156,6 +159,10 @@ function cafe(record,datum,bottom,api) {
     for(const y of [1,5.3]) for(let i=0;i<4;i++) {
       const z=back+.4+i*2.15;
       side(-s,glass,[x,y,z],[x,y+2.25,z],[x,y+2.25,z+1.4],[x,y,z+1.4]);
+      // A painted frame round each end window, with a hood.
+      const v=x+s*.02;
+      for(const k of [-.1,1.4]) side(-s,cream,[v,y,z+k],[v,y+2.25,z+k],[v,y+2.25,z+k+.1],[v,y,z+k+.1]);
+      side(-s,cream,[v,y+2.25,z-.16],[v,y+2.4,z-.16],[v,y+2.4,z+1.56],[v,y+2.25,z+1.56]);
       if(!light) {
         const u=x+s*.022;
         side(-s,cream,[u,y,z],[u,y,z+1.4],[u,y-.11,z+1.4],[u,y-.11,z]);
@@ -166,7 +173,13 @@ function cafe(record,datum,bottom,api) {
   }
   for(let i=0;i<12;i++) {
     const x=(i-5.5)*bay;
-    for(const y of [1,5.3]) panel(x+.65,x-.65,depth-.044,y,y+2.17,glass);
+    for(const y of [1,5.3]) {
+      panel(x+.65,x-.65,depth-.044,y,y+2.17,glass);
+      panel(x+.78,x-.78,depth-.03,y+2.17,y+2.31,cream);
+      panel(x+.78,x-.78,depth-.03,y-.12,y,cream);
+      for(const k of [-.7,.7]) panel(x+k+.05,x+k-.05,depth-.03,y,y+2.17,cream);
+      if(!light) panel(x+.035,x-.035,depth-.03,y,y+2.17,trim);
+    }
   }
 
   // The front gable crosses a lower roof running along both wings.
@@ -182,7 +195,7 @@ function cafe(record,datum,bottom,api) {
     // into the main ridge. Both cheeks need an underside from street level.
     side(s,timber,[s*6.9,eave,5.8],[0,11.45,9],[0,10.1,9],[s*6.9,7.98,5.8]);
     side(-s,timber,[s*6.9,eave-.08,.58],[s*6.9,eave-.08,5.8],[0,11.37,9],[0,11.37,.58]);
-    side(s,part.wall,[s*6.7,eave,.77],[s*6.7,eave,2.95],[s*6.7,eave+.10,.77]);
+    side(s,boards,[s*6.7,eave,.77],[s*6.7,eave,2.95],[s*6.7,eave+.10,.77]);
     beam(0,11.45,s*6.9,eave,.54,.235,cream);
     beam(0,11.18,s*6.64,7.98,.52,.134,timber);
     if(!light) {
@@ -193,7 +206,7 @@ function cafe(record,datum,bottom,api) {
       }
     }
   }
-  face(part.wall,[-6.9,eave,.76],[6.9,eave,.76],[0,11.45,.76]);
+  face(boards,[-6.9,eave,.76],[6.9,eave,.76],[0,11.45,.76]);
   for(let i=-5;i<=5;i++) panel(i-.072,i+.072,.72,eave,11.39-Math.abs(i)*.536,timber);
   box(-6.9,6.9,.6,3.1,7.92,8.19,timber);
   for(const s of sides) {
@@ -286,7 +299,7 @@ function cafe(record,datum,bottom,api) {
     const point=(i,r,y)=>[tx+r*cos((i+.5)*PI/4),y,tz+r*sin((i+.5)*PI/4)];
     for(let i=0;i<8;i++) {
       const band=(r,y,H,t)=>face(t,point(i,r,y),point(i+1,r,y),point(i+1,r,H),point(i,r,H));
-      band(1.88,8.13,9.73,part.wall);
+      band(1.88,8.13,9.73,boards);
       band(1.9,9.06,9.17,timber);
       band(1.96,9.67,9.85,trim);
       band(1.79,9.85,11.31,glass);

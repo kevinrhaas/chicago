@@ -38,7 +38,7 @@ for (const tier of ['full','light']) {
     return {depth:3-hit.distance,glass};
   }
   // T-4446. Each showroom bay is clear glass on a lit room about 7 m deep,
-  // and the four car bays hold two cars each, inside the hall's footprint.
+  // and the three car bays hold two cars each, inside the hall's footprint.
   function through(j,along,height) {
     const [e,n]=hall[j], [x,y]=hall[j+1];
     const de=x-e, dn=y-n, w=Math.hypot(de,dn);
@@ -54,7 +54,7 @@ for (const tier of ['full','light']) {
     const back=through(j,.44,5.8);
     assert.ok(Math.abs(back.depth-7.2)<.05 && back.lit===10,tier+' lit back wall of bay '+j+' at '+back.depth);
   }
-  for (const j of [14,15,16,17]) for (const along of [.28,.74]) {
+  for (const j of [14,16,17]) for (const along of [.28,.74]) {
     const car=through(j,along,1.2);
     assert.ok(car.depth>1 && car.depth<5.5 && car.lit===10,tier+' a car stands in bay '+j+' at '+along+': '+car.depth);
   }
@@ -93,6 +93,23 @@ for (const tier of ['full','light']) {
   assert.ok(bow[0]<bow[1] && bow[1]<bow[2] && bow[2]>bow[3] && bow[3]>bow[4]);
   assert.ok(bow[2]>.9 && bow[2]<probe(19,.575,6.61).depth);
   assert.ok(!probe(19,.25,4.49).glass && probe(19,.75,4.49).glass,'partial transom');
+  // T-4634. The main entrance stands in front of the lobby's west end: a round-headed fin
+  // over the canopy, dark glass beside it, a pale head above, and the canopy reaching past both.
+  const [,,p2,p3]=gm.parts[2].pts, front=Math.hypot(p3[0]-p2[0],p3[1]-p2[1]);
+  function entry(u,height) {
+    const de=(p3[0]-p2[0])/front, dn=(p3[1]-p2[1])/front, out=new Vector3(dn,0,de);
+    const origin=new Vector3(p2[0]+u*(p3[0]-p2[0]),base+height,-p2[1]-u*(p3[1]-p2[1])).addScaledVector(out,8);
+    const [hit]=new Raycaster(origin,out.clone().negate(),0,12).intersectObjects([piece,pane]);
+    assert.ok(hit,tier+' main entrance at '+u+' and '+height);
+    return 8-hit.distance;
+  }
+  for (let i=0;i<6;i++) {
+    const u=.5+(i-2.5)*.152;
+    for (const h of [3.9,9,13.5]) assert.ok(entry(u+.004,h)>2,tier+' entrance fin '+i+' at '+h);
+  }
+  for (let i=0;i<5;i++) for (const h of [8,12]) assert.ok(Math.abs(entry(.504+(i-2)*.152,h)-1.55)<.05,tier+' entrance glass '+i);
+  assert.ok(entry(.504,6.75)>4,'entrance canopy');
+  assert.ok(entry(.504,16.5)>1.6 && entry(.504,16.5)<1.9,'pale entrance head');
   assert.ok(shown>(tier==='light' ? 3000 : 6000),tier+' showroom vertices '+shown);
   for (const p of [piece,pane]) { p.geometry.dispose(); p.material.dispose(); }
   console.log(tier+' 1933 General Motors south glazing, fins, cheeks, bow, canopy and showroom rooms and cars passed');

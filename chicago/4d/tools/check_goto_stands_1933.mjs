@@ -99,6 +99,9 @@ function view(e, n, eye, yaw, pitch) {
   const drawn = (s, matrix, own) => {
     const { g, mats, glass } = s, pos = g.getAttribute('position'), col = g.getAttribute('color'), uv = g.getAttribute('uv');
     const ix = g.index, total = (ix ?? pos).count, atlas = isAtlas(mats[0]) ? mats[0].map : null;
+    // T-4623: the South Side hospitals draw their sash in the fragment shader. Each wall cell carries
+    // the point's place about its opening and the opening's half size (aWin), so read the opening from that.
+    const cell = g.getAttribute('aWin');
     const start = Math.max(0, g.drawRange.start), end = Math.min(total, start + g.drawRange.count);
     const base = own ?? mats[0]?.color ?? new THREE.Color(1, 1, 1);
     for (let t = start; t + 2 < end; t += 3) {
@@ -121,7 +124,8 @@ function view(e, n, eye, yaw, pitch) {
         keys.set(name, keys.size);
       }
       const id = keys.get(name), upright = Math.abs(m[1]) < 0.4;
-      const tex = uv && k.map((q) => [uv.getX(q), uv.getY(q)]);
+      const tex = cell ? k.map((q) => [cell.getX(q), cell.getY(q)]) : uv && k.map((q) => [uv.getX(q), uv.getY(q)]);
+      const half = cell && cell.getZ(k[0]) > 0 ? [cell.getZ(k[0]), cell.getW(k[0])] : null;
       // Clip at the near plane, then fan.
       let poly = c.map((p, q) => [...p, ...(tex ? tex[q] : [2, 2])]);
       if (poly.some((p) => p[2] < NEAR)) {
@@ -150,6 +154,10 @@ function view(e, n, eye, yaw, pitch) {
           if (glass) { open[i] = 1; for (let h = 0; h < 3; h++) shade[i * 3 + h] = (shade[i * 3 + h] + [90, 120, 140][h]) / 2; continue; }
           depth[i] = d; key[i] = id; wall[i] = upright ? 1 : 0; open[i] = 0;
           let lum = light;
+          if (half) {
+            const uu = (u * A[3] + r * B[3] + z * C[3]) * d, vv = (u * A[4] + r * B[4] + z * C[4]) * d;
+            if (Math.abs(uu) < half[0] && Math.abs(vv) < half[1]) { open[i] = 1; lum *= 0.35; }
+          }
           if (atlas) {
             const uu = (u * A[3] + r * B[3] + z * C[3]) * d, vv = (u * A[4] + r * B[4] + z * C[4]) * d;
             const im = atlas.image, X = ((Math.floor(uu * atlas.repeat.x * im.width) % im.width) + im.width) % im.width, Y = ((Math.floor(vv * atlas.repeat.y * im.height) % im.height) + im.height) % im.height;

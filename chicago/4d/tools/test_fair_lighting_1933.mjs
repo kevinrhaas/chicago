@@ -19,6 +19,7 @@ const {windowGlowFor}=await import('../renderers/web/js/night-lights.js');
 const {createHallOfScience}=await import('../renderers/web/js/hall-of-science-1933.js');
 const {nightSurfaces,fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain,fairDusk,searchlightBattery}=
   await import('../renderers/web/js/fair-lighting-1933.js');
+const {laidLamps}=await import('../renderers/web/js/night-lamps-1933.js');
 const {applyFairFinish}=await import('../renderers/web/js/fair-materials-1933.js');
 const ground=()=>4;
 const rows=doc.fair_furnishings.filter(([k])=>['standard','globe','speaker'].includes(k));
@@ -168,7 +169,10 @@ for(const tier of ['light','full']){
   }
   const pools=meshes.find(m=>m.name==='context:fair:lamplight');
   const search=fairSearchlights(sites,ground),spray=fairSpray(sites,ground,tier);
-  assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length);
+  // T-4638: the lamps that the places lay down themselves (here the Sky Ride's canopies) join the walk lamps' draw.
+  const laid=laidLamps().length;
+  assert.equal(laid,8,'four lights under each Sky Ride canopy');
+  assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length+laid);
   const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
     n>-2290 && n<-2270 && h<2);
   assert.equal(lamps.length,24,'paired low lamps at the Adler basins');
@@ -305,8 +309,13 @@ for(const tier of ['light','full']){
   // (and so every lamp, lit window and floodlit front) is the shared night's.
   assert.equal(at(-12).adapt,base(-12).adapt);
   assert.ok(at(-3.2).envBoost<base(-3.2).envBoost*.35,'dusk is dim');
-  assert.ok(at(-12).moonKey<base(-12).moonKey*.2&&at(-12).moonKey>0,'the Moon is a faint key');
-  assert.ok(at(-12).fillK<base(-12).fillK*.35&&at(-12).moonSky<base(-12).moonSky*.6,'unlit ground and the sky fall dark');
+  // T-4639: the fair's shares are of the walkable night its look is handed (time-of-day.js
+  // moonlitGrade), which the other years no longer draw; so the key is held to that, as it
+  // was, and to the darker night the other years draw now.
+  const walk=el=>{setYearLight({moonlit:m=>m});const m=moonlitGrade(g(el),.52);setYearLight(fairLook);return m;};
+  assert.ok(at(-12).moonKey<walk(-12).moonKey*.2&&at(-12).moonKey>0,'the Moon is a faint key');
+  assert.ok(at(-12).moonKey<base(-12).moonKey*.5,'and fainter than the night the other years draw');
+  assert.ok(at(-12).fillK<base(-12).fillK*.35&&at(-12).moonSky<walk(-12).moonSky*.6&&at(-12).moonSky<base(-12).moonSky,'unlit ground and the sky fall dark');
   for(const el of ELS.filter(e=>e<DAY_DEG)){
     const m=at(el),b=base(el);
     for(const k of ['sunK','fillK','envBoost','moonKey','moonSky'])assert.ok(m[k]<=b[k]+1e-12&&m[k]>=0,k+' never above the shared grade at '+el);

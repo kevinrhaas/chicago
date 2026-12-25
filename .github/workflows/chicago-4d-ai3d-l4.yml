@@ -22,6 +22,10 @@ on:
         description: 'Machine kind(s) to try in order: "STANDARD SPOT" (default) or "SPOT"'
         required: false
         default: 'STANDARD SPOT'
+      resume:
+        description: 'Run id of an earlier batch to finish: its pieces in the bucket are kept, only the missing ones are made, and everything is polished to out/l4-<that id>'
+        required: false
+        default: ''
 
 concurrency:
   group: chicago-4d-ai3d-l4
@@ -74,12 +78,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run the batch on an L4 (new machine when Google takes one back; 5 h 40 min at most)
+      - name: Run the batch on an L4 (new machine when Google takes one back; 5 h at most)
         id: vm
         working-directory: chicago/4d/tools/ai3d_pilot/l4
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PROVISIONING: ${{ inputs.provisioning }}
+          RESUME: ${{ inputs.resume }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "::error::The L4 batch needs the repository secret HF_TOKEN: a Hugging Face read token from an account that accepted the DINOv3 licence (huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)."; exit 1; fi
           # Meta reviews DINOv3 access requests by hand: stop before paying for a machine until it is granted.
@@ -94,7 +99,18 @@ jobs:
                 --filter="family~^common-cu12[0-9]*-ubuntu-2204" --format="value(family)" | sort -uV | tail -1)
           [ -n "$fam" ] || { echo "::error::no common-cu12*-ubuntu-2204 image family in $IMAGE_PROJECT"; exit 1; }
           echo "image family: $fam"
-          out="$BUCKET/$GITHUB_RUN_ID"; echo "out=$out" >> "$GITHUB_OUTPUT"
+          # T-4578 (2026-12-25): a batch of 90 pieces outran one job's six hours and its pieces sat
+          # unpolished in the bucket. "resume" finishes an earlier run: same bucket folder, so a
+          # machine makes only what is missing, and none is started when nothing is.
+          case "$RESUME" in *[!0-9]*) echo "::error::resume must be a run id"; exit 1;; esac
+          id="${RESUME:-$GITHUB_RUN_ID}"; echo "id=$id" >> "$GITHUB_OUTPUT"
+          out="$BUCKET/$id"; echo "out=$out" >> "$GITHUB_OUTPUT"
+          if [ -n "$RESUME" ]; then
+            want=$(node -p "require('./jobs.json').jobs.length")
+            have=$(gcloud storage ls "$out/*.glb" 2>/dev/null | wc -l)
+            echo "resuming run $RESUME: $have of $want pieces are in the bucket"
+            if [ "$have" -ge "$want" ]; then echo "nothing left to make; polishing only"; exit 0; fi
+          fi
           # Spot machines are taken back at any time (three times in the first half hour on
           # 2026-12-18; no plain L4 was free). Each piece reaches the bucket as it is made and a new
           # machine skips pieces already there, so the batch starts a new machine, up to 6 in all.
@@ -117,7 +133,8 @@ jobs:
             done
             return 1
           }
-          t_end=$(( $(date +%s) + 340*60 ))
+          # 5 h, which leaves the job's last 55 minutes to polish and commit what was made
+          t_end=$(( $(date +%s) + 300*60 ))
           for attempt in 1 2 3 4 5 6; do
             name="ai3d-$GITHUB_RUN_ID-$attempt"
             zone=$(start "$name") || { echo "::error::No L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1; }
@@ -144,10 +161,11 @@ jobs:
         working-directory: chicago/4d
         env:
           OUT: ${{ steps.vm.outputs.out }}
+          ID: ${{ steps.vm.outputs.id }}
         run: |
           pip install -q trimesh numpy scipy pillow
           raw="$RUNNER_TEMP/raw"; mkdir -p "$raw"; gcloud storage cp -r "$OUT/*" "$raw/"
-          dest=tools/ai3d_pilot/out/l4-$GITHUB_RUN_ID; mkdir -p "$dest"
+          dest=tools/ai3d_pilot/out/l4-$ID; mkdir -p "$dest"
           [ -f "$raw/receipt.json" ] || { echo "no pieces made"; exit 0; }
           cp "$raw"/receipt.json "$dest"/   # cut-outs stay in the bucket: the inputs are in the repo
           node -e '
@@ -161,7 +179,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --sparse "$dest"
-          git diff --cached --quiet || { git commit -q -m "ai3d L4 batch: pieces from run $GITHUB_RUN_ID"; git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; }
+          git diff --cached --quiet || { git commit -q -m "ai3d L4 batch: pieces from run $ID"; git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; }
       - name: Delete the machine
         if: always() && steps.vm.outputs.out != ''
         run: |

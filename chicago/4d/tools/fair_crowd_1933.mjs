@@ -25,6 +25,9 @@ const {createContext}=await import('../renderers/web/js/context.js');
 const {fairStrollers1933}=await import('../renderers/web/js/fair-strollers-1933.js');
 // T-4435: and the bridge, playground and camp people (fair-circuits-1933.js).
 const {fairExtras1933,rowDistance1933,DRIVE_1933,loop1933,CHAIR_TOUR_1933}=await import('../renderers/web/js/fair-circuits-1933.js');
+// T-4636: read the drawn courts and the buses' lanes.
+const {Matrix4,Vector3,Box3}=await import('three');
+const {circuit:busCircuit}=await import('../renderers/web/js/bus-service-1933.js');
 const dataBase=new URL('../data/',import.meta.url);
 const read=async name=>JSON.parse(await readFile(new URL(name,dataBase)));
 const scene=await read('scenes/1933.json'), doc=await read('context/1933.json');
@@ -82,8 +85,9 @@ city.group.traverse(mesh=>{
   }
 });
 const box={e0:1400,e1:3400,n0:-7000,n1:-1900};
+// T-4636: a village court's floor (kind 'court') is ground to stand on, not an obstacle.
 for(const r of [...city.routeFeatures(box).footprints,...city.decks])
-  if(!r.moving&&r.pts?.length>=3)index(r.pts,1.8,r.id);
+  if(!r.moving&&r.kind!=='court'&&r.pts?.length>=3)index(r.pts,1.8,r.id);
 for(const [t,x,y,,yaw,,w,d] of doc.fair_furnishings){
   if(w){
     const a=yaw*Math.PI/180, c=Math.cos(a),s=Math.sin(a);
@@ -596,6 +600,175 @@ for(const l of landings){
   if(have>=l.want)landed++;
   if(process.env.CROWD_DEBUG)console.log('landing',l.id.padEnd(38),l.wide?'wide':'    ','have',have,'of',l.want,JSON.stringify(l.why??{}),Math.round(l.e),Math.round(l.n));
 }
+// T-4636 (round 10): the places round 9 built and left empty. The village courts, Jantzen's
+// Beach and the North Bridge's two foot strips are not fair paving, so nobody above could be laid
+// there. Each piece draws from its own seeded sequence and is laid after everyone else, so nothing
+// above moves. What stands in a court or on the beach (tables, poles, tubs, kiosks, umbrellas) is
+// read from the drawn mesh itself, 0.3 to 1.9 m over the ground (L-1933-places-peopled-4636).
+const places=[];      // standing: site, ground, east, north, yaw, 'm' | 'f' | 'b' | 'g', party
+const placeLoops=[];  // walking: site, ground, two turn centres, lane radius, walkers
+const drawnThings=(e0,e1,n0,n1,floor)=>{
+  const cells=new Map(), m=new Matrix4(), v=[0,1,2].map(()=>new Vector3());
+  const put=(k,s)=>{if(!cells.has(k))cells.set(k,[]);cells.get(k).push(s);};
+  const box3=new Box3(), want=new Box3(new Vector3(e0,floor-3,-n1),new Vector3(e1,floor+2.5,-n0));
+  city.group.updateMatrixWorld(true);
+  city.group.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.isSkinnedMesh||/:walk:|lake_shore_1933:sand|:lawn|ground|water|auto-liner/.test(mesh.name))return;
+    const g=mesh.geometry,p=g.attributes.position;
+    if(!g.boundingBox)g.computeBoundingBox();
+    for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+      if(mesh.isInstancedMesh){mesh.getMatrixAt(i,m);m.premultiply(mesh.matrixWorld);}else m.copy(mesh.matrixWorld);
+      if(!box3.copy(g.boundingBox).applyMatrix4(m).intersectsBox(want))continue;
+      for(let j=0;j<(g.index?.count??p.count);j+=3){
+        for(let k=0;k<3;k++)v[k].fromBufferAttribute(p,g.index?g.index.getX(j+k):j+k).applyMatrix4(m);
+        const ce=(v[0].x+v[1].x+v[2].x)/3,cn=-(v[0].z+v[1].z+v[2].z)/3;
+        if(ce<e0-12||ce>e1+12||cn<n0-12||cn>n1+12)continue;
+        const y=field.sample(ce,cn)+.1,lo=Math.min(v[0].y,v[1].y,v[2].y),hi=Math.max(v[0].y,v[1].y,v[2].y);
+        if(hi<y+.3||lo>y+1.9)continue;
+        const tri=v.map(q=>[q.x,-q.z]);
+        const xx=tri.map(q=>q[0]),yy=tri.map(q=>q[1]);
+        if(Math.max(...xx)-Math.min(...xx)>60||Math.max(...yy)-Math.min(...yy)>60)continue;
+        for(let x=Math.floor((Math.min(...xx)-1)/3);x<=Math.floor((Math.max(...xx)+1)/3);x++)
+          for(let z=Math.floor((Math.min(...yy)-1)/3);z<=Math.floor((Math.max(...yy)+1)/3);z++)put(x*100000+z,tri);
+      }
+    }
+  });
+  return (e,n,r)=>!(cells.get(Math.floor(e/3)*100000+Math.floor(n/3))??[]).some(t=>near(e,n,t,r));
+};
+const peopleClear=(e,n)=>!tileAt(e,n)?.avoid.some(({pts,r})=>near(e,n,pts,r-1.05));
+const buildings=doc.fair_districts.flatMap(d=>d.buildings);
+{
+  const bounds=pts=>[Math.min(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[1]))];
+  const addStand=(site,ground,e,n,yaw,who,party)=>{
+    index([[e,n]],1.95,'place:'+places.length);
+    places.push([site,ground,e,n,(Math.round(yaw)%360+360)%360,who,party]);
+  };
+  const addLoop=(site,ground,axis,r,gap)=>{
+    const path=loop1933(...axis,r), length=2*Math.hypot(axis[2]-axis[0],axis[3]-axis[1])+2*Math.PI*r;
+    for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,'place loop:'+placeLoops.length);
+    placeLoops.push([site,ground,...axis,r,Math.max(2,Math.round(length/gap))]);
+  };
+  // The longest straight run through a point, tried along the headings given.
+  const longest=(ok,e,n,headings,most,least,r)=>{
+    let best=null;
+    for(const h of headings){
+      const u=Math.cos(h),v=Math.sin(h);let lo=0,hi=0;
+      const good=(a,b)=>along(loop1933(e+u*a,n+v*a,e+u*b,n+v*b,r),ok);
+      if(!good(-.5,.5))continue;
+      while(hi-lo<most&&good(lo,hi+1))hi++;
+      while(hi-lo<most&&good(lo-1,hi))lo--;
+      if(hi-lo>=least&&(!best||hi-lo>best.length))best={length:hi-lo,axis:[e+u*lo,n+v*lo,e+u*hi,n+v*hi].map(r2)};
+    }
+    return best&&along(loop1933(...best.axis,r),ok)?best:null;
+  };
+  const scatter=({site,ground,seed,point,ok,loops,knots:wantKnots,singles,facing,headings,most=22,least=7,gap=6,gates=[]})=>{
+    const R=sequence(hashOf(seed)), r=.9;
+    // Through each gate first: the way in and out is where a visitor sees them.
+    for(const [e,n,hh] of gates){
+      // Two abreast each way where the arch is wide, closer where it is narrow.
+      const narrow=[r,.55].find(w=>longest(ok,e,n,hh,18,6,w));
+      if(narrow)addLoop(site,ground,longest(ok,e,n,hh,18,6,narrow).axis,narrow,narrow<r?8:gap-1);
+      else console.warn('no way through a gate of',site,e.toFixed(1),n.toFixed(1));
+    }
+    for(let made=0,t=0;made<loops&&t<1500;t++){
+      const [e,n]=point(R);
+      if(!ok(e,n))continue;
+      const best=longest(ok,e,n,headings??Array.from({length:12},(_,k)=>k*Math.PI/12),most,least,r);
+      if(best){addLoop(site,ground,best.axis,r,gap);made++;}
+    }
+    let party=0;
+    for(let made=0,t=0;made<wantKnots&&t<6000;t++){
+      const [e,n]=point(R),roll=R(),turn=R()*2*Math.PI,child=R();
+      const size=roll<.4?2:roll<.8?3:4, rho=size===4?.72:.62, members=[];
+      if(!ok(e,n))continue;
+      for(let k=0;k<size;k++){
+        const a=turn+k*2*Math.PI/size,x=r2(e+rho*Math.cos(a)),y=r2(n+rho*Math.sin(a));
+        if(!ok(x,y))break;
+        members.push([x,y,Math.atan2(e-x,n-y)*180/Math.PI]);
+      }
+      if(members.length<size)continue;
+      members.forEach(([x,y,yaw],k)=>addStand(site,ground,x,y,yaw,k===2&&child<.5?(child<.25?'b':'g'):(k+made)%2?'m':'f',seed+':'+party));
+      made++;party++;
+    }
+    for(let made=0,t=0;made<singles&&t<6000;t++){
+      const [e,n]=point(R).map(r2),pair=R()<.45,turn=(R()-.5)*50;
+      if(!ok(e,n))continue;
+      const yaw=facing(e,n,R),a=yaw*Math.PI/180,x=r2(e+.9*Math.cos(a)),y=r2(n-.9*Math.sin(a));
+      if(yaw==null)continue;
+      const two=pair&&ok(x,y);
+      addStand(site,ground,e,n,yaw+turn,made%2?'m':'f',null);made++;
+      if(two){addStand(site,ground,x,y,yaw-turn,made%2?'m':'f',null);made++;}
+    }
+  };
+  for(const [id,site,loops,wantKnots,singles] of [
+    ['belgian_village_1933','Belgian Village',6,13,18],
+    ['moroccan_village_1933','Moroccan Village',4,8,13]]){
+    const record=buildings.find(b=>b.id===id), [e0,e1,n0,n1]=bounds(record.floor), floor=field.meta.max_m+.1;
+    const things=drawnThings(e0-10,e1+10,n0-10,n1+10,floor);
+    // On the court's own floor 0.5 m from anything drawn; past a gate, on the fair's walk.
+    const ok=(e,n)=>inside(e,n,record.floor)?!terrain.isWater(e,n)&&things(e,n,.5)&&peopleClear(e,n)
+      :spot(e,n)&&things(e,n,.5);
+    const court=(e,n)=>inside(e,n,record.floor)&&ok(e,n);
+    const solids=record.parts.filter(p=>!p.base_m&&p.height_m>2);
+    // An onlooker turns to the nearest front between 1.6 and 5 m off.
+    const facing=(e,n)=>{
+      let best=null,d=5;
+      for(const p of solids)p.pts.forEach(([a,b],i)=>{
+        const [x,y]=p.pts[(i+1)%p.pts.length],u=x-a,v=y-b,t=Math.max(0,Math.min(1,((e-a)*u+(n-b)*v)/(u*u+v*v||1)));
+        const q=Math.hypot(e-a-u*t,n-b-v*t);
+        if(q>1.4&&q<d){d=q;best=Math.atan2(a+u*t-e,b+v*t-n)*180/Math.PI;}
+      });
+      return best;
+    };
+    const gates=record.parts.filter(p=>p.base_m).map(({pts})=>{
+      const c=[0,1].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);
+      return [...c,[0,1].map(k=>Math.atan2(pts[k+1][1]-pts[k][1],pts[k+1][0]-pts[k][0]))];
+    });
+    scatter({site,ground:id,seed:id,ok,loops,knots:wantKnots,singles,facing,gates,most:24,gap:5.5,
+      point:R=>{for(;;){const q=[e0+(e1-e0)*R(),n0+(n1-n0)*R()];if(inside(...q,record.floor))return q;}}});
+    if(process.env.CROWD_DEBUG){
+      for(let n=n1;n>n0;n-=1.5){let row='';for(let e=e0;e<e1;e+=1)row+=!inside(e,n,record.floor)?' ':places.some(p=>Math.hypot(p[2]-e,p[3]-n)<.7)?'o':court(e,n)?'.':'#';console.log(row);}
+    }
+  }
+  // Jantzen's Beach: along the sand and on the grass behind it, in summer clothes (no bathing
+  // dress is in the wardrobe). Dry ground a metre over the lake, 0.6 m from anything drawn.
+  {
+    const e0=2552,e1=2624,n0=-2456,n1=-2322,things=drawnThings(e0,e1,n0,n1,field.meta.max_m);
+    const level=field.meta.water_surface_m;
+    const ok=(e,n)=>!terrain.isWater(e,n)&&field.sample(e,n)>level+1&&things(e,n,.6)&&peopleClear(e,n);
+    // How far lakeward (east) the water is; the beach is what lies within 24 m of it.
+    const shore=(e,n)=>{for(let d=0;d<=24;d+=1.5)if(field.sample(e+d*.94,n-d*.34)<level+.4)return d;return null;};
+    scatter({site:'Jantzen’s Beach',ground:'jantzen_beach',seed:'jantzen_beach_1933',ok,loops:6,knots:16,singles:16,most:34,least:12,gap:6.5,
+      point:R=>{for(let t=0;t<60;t++){const q=[e0+(e1-e0)*R(),n0+(n1-n0)*R()];if(shore(...q)!=null)return q;}return [e0,n0];},
+      facing:(e,n,R)=>85+(R()-.5)*50});
+  }
+  // The North Bridge: the island buses keep the middle (each lane 1.83 m from the centre line, a
+  // coach 1.34 m either side of that), and visitors the 3 m strip along each rail, as the guide
+  // sends them (p. 208). Loops of two lanes, with people at the rail in the gaps between them.
+  {
+    const b=doc.north_bridge,[a,c]=b.axis,L=Math.hypot(c[0]-a[0],c[1]-a[1]),u=[(c[0]-a[0])/L,(c[1]-a[1])/L];
+    const at=(s,z)=>[r2(a[0]+u[0]*s+u[1]*z),r2(a[1]+u[1]*s-u[0]*z)];
+    const bus=busCircuit(true).map(([e,y])=>[e,-y]);
+    const clearOfBus=(e,n)=>{for(let i=1;i<bus.length;i++)if(near(e,n,[bus[i-1],bus[i]],2.15))return false;return true;};
+    for(const side of [1,-1]){
+      let k=0;
+      for(let s=side>0?-13:-9;s<L+8;k++){
+        const run=[23,17,28,20][(k+(side>0?0:2))%4],axis=[...at(s,side*4.95),...at(Math.min(s+run,L+12),side*4.95)];
+        if(loop1933(...axis,.5).every(p=>clearOfBus(...p))&&Math.hypot(axis[2]-axis[0],axis[3]-axis[1])>8){
+          // Heading east on one strip and west on the other for those nearest the rail.
+          placeLoops.push(['North Bridge','north_bridge_1933',...axis,.5,Math.round((2*run+3.1)/6.4)]);
+        }
+        const g=s+run+2.1;
+        for(const [j,z,ds] of [[0,5.5,0],[1,5.5,.95]]){
+          if(j&&(k+(side>0?0:1))%3===2)continue;
+          const [e,n]=at(g+ds,side*z);
+          if(g+ds<L+10)places.push(['North Bridge','north_bridge_1933',e,n,Math.round(Math.atan2(u[1]*side,-u[0]*side)*180/Math.PI+360+(j?12:-10))%360,(k+j)%2?'m':'f',null]);
+        }
+        s=g+3.2;
+      }
+    }
+  }
+}
 const text=`// SPDX-License-Identifier: GPL-3.0-or-later
 // GENERATED by tools/fair_crowd_1933.mjs (T-4403). Do not edit by hand.
 // Extra July-Saturday circuits on the 1933 walks, in metres east and north,
@@ -630,13 +803,22 @@ export const saturdayWithdrawn1933 = ${JSON.stringify([...withdrawn])};
 export const saturdayChairTours1933 = [
 ${tours.map(a=>'  '+JSON.stringify(a)).join(',\n')},
 ];
+// T-4636: the village courts, Jantzen's Beach and the North Bridge. Loops: site, ground, two
+// turn centres, the lanes' radius and how many walk it. Standing: site, ground, east, north,
+// yaw, who (m, f, or a child b, g) and their party.
+export const placeLoops1933 = [
+${placeLoops.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
+export const placeStands1933 = [
+${places.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
 `;
 if(check){
   const now=await readFile(OUT,'utf8').catch(()=>'');
   if(now!==text){console.error('fair-crowd-1933.js is stale: run node tools/fair_crowd_1933.mjs');process.exit(1);}
-  console.log('fair-crowd-1933.js is current:',axes.length,'circuits,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots,',stands.length,'standing,',tours.length,'chair tours');
+  console.log('fair-crowd-1933.js is current:',axes.length,'circuits,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots,',stands.length,'standing,',tours.length,'chair tours,',placeLoops.length,'court, beach and bridge walks,',places.length,'standing there');
 }else{
   await writeFile(OUT,text);
-  console.log('wrote',axes.length,'circuits over',zones.length,'zones,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots of',knots.reduce((s,k)=>s+k[2].length,0),'people,',stands.length,'standing,',tours.length,'chair tours;',landed,'of',landings.length,'landings full;',withdrawn.size,'surveyed walks withdrawn');
+  console.log('wrote',axes.length,'circuits over',zones.length,'zones,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots of',knots.reduce((s,k)=>s+k[2].length,0),'people,',stands.length,'standing,',tours.length,'chair tours;',placeLoops.length,'court, beach and bridge walks and',places.length,'standing there;',landed,'of',landings.length,'landings full;',withdrawn.size,'surveyed walks withdrawn');
 }
 city.dispose();
