@@ -2824,6 +2824,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_1871_lines_clear.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_1871_sanborn_names.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5199,6 +5203,10 @@
       "wrote_ignored": []
     },
     "tools/photo_1871_textures.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/photo_face_brows.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8294,6 +8302,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_face_brows.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_closeups.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9427,18 +9443,6 @@
       "wrote_ignored": []
     },
     "{}": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/photo_face_brows.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_photo_face_brows.mjs": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_photo_face_closeups.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }
