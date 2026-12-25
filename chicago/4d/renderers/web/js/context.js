@@ -1077,6 +1077,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // drawn on the people rigs, posed once (fair-figures-1893.js): the crews in working clothes,
   // the riders in the fair visitors' dresses (1893: the trains' own figures, one pool).
   const crewed = [...services].filter((s) => s.crews || s.riders);
+  // T-4619: the riders and the conductor in the Ferris Wheel car the visitor rides in.
+  const ferrisWheel = historic ? out.group.getObjectByName('context:fair:ferris-wheel-1893')?.userData.ferris : null;
+  if (ferrisWheel) crewed.push(await (await import('./ferris-cabin-1893.js')).cabinFolk(ferrisWheel, detail));
   if (crewed.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const light = detail === 'light';

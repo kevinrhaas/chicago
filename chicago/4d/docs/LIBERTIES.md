@@ -53808,3 +53808,33 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4618.
 **Review:** Stand at 3144 E, −11166 N and look north through the gate.
 **Recorded:** 2026-12-25.
+
+### L-1893-ferris-cabin-4619 — Inside a Ferris Wheel car: how the forty chairs stand, who rides, the conductor's place and the visitor's
+
+**Decision:** The car a visitor rides in has forty revolving wire chairs in four rows of ten, two rows a side with an aisle from door to door; each chair is a floor plate, a post, a round wooden seat and a hooped wire back, left turned a little as its last rider left it. Seventeen chairs are taken (twelve on the light tier) by seated fairgoers in the fair's own dress, and a conductor stands beside the north door. The visitor stands at the sill of the fourth east window, with an empty chair behind them and one empty at each elbow, and first looks south of east between the rim and the next car. The other thirty-five cars stay closed masses, as before. The car's posts and lining are drawn as smooth paint.
+**Evidence:** tribune_ferris_wheel_1893, How Passengers Are Carried: "It has a door and five broad plate glass windows on each side. It contains forty revolving chairs, made of wire and screwed to the floor." and "It is provided with a conductor to open the doors, preserve order, and give information." The car's size (27 by 13 by 9 feet) is from the same account.
+**What is reconstructed:** The chairs' arrangement, pattern, size and the way each is turned; how many are taken, by whom and in what dress; the conductor's place, dress and that he stands; the visitor's standing place and first look. The account says "the windows will be covered with an iron grating"; neither the grating nor the plate glass is drawn, so the view out is open.
+**How to resolve:** A photograph or engraving of a car's interior in 1893 (the builder's or a guide's) would fix the chairs' pattern and arrangement and whether the grating was fitted.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/ferris-cabin-1893.js`, `renderers/web/js/ferris-wheel-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-ice-sheet-4619 — The Ice Railway's trough: a polished sheet of ice, snow on the boards, and the haul cable lying on the climb
+
+**Decision:** The floor of the Ice Railway's trough is a sheet of ice of its own: glossy, pale, with two darker lanes where the sleds' runners go and frosted patches between. Snow lies along the tops of the side boards and is banked against their inner faces. The haul cable follows the slope of the climb. Before, the ice was a pale top face in the halls' batch and was drawn as coursed stone, and the cable was drawn level in four-metre lengths and showed as dashes.
+**Evidence:** L-1893-midway-rides-4412 records what is attested of the ride (Wade's handbook pp. 214-215 and the Chicago Dispatch: a track with artificial ice). No source describes the look of the ice.
+**What is reconstructed:** The ice's colour, gloss, runner lanes and frost; the snow and where it lies; the cable's section.
+**How to resolve:** A photograph of the Ice Railway's track in the summer of 1893.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/midway-rides-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-balloon-restaurant-4619 — The balloon park restaurant's tables, benches and diners
+
+**Decision:** The open hall at the back of the Captive Balloon park, drawn bare, is laid with thirty-two trestle tables with a bench either side (sixteen on the light tier), two to a bay in two bands, and about seventy diners sit at them (about thirty on the light tier) in the fair's own dress. Nothing is served and no one waits on them.
+**Evidence:** wade_rand_mcnally_handbook_wce_1893, pp. 212-213: a restaurant in the balloon park, seating 3,000. L-1893-midway-rides-4412 records that the hall itself, its place and its size are reconstructed and smaller than 3,000 seats would need.
+**What is reconstructed:** The furniture's kind, number and places; that the tables were trestles with benches and not chairs; how many dine and where they sit.
+**How to resolve:** A photograph or plan of the balloon park, or a description of its restaurant.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/midway-rides-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
