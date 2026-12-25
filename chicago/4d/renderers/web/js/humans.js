@@ -2701,10 +2701,10 @@ export class HumanActor {
     if (dress?.headcloth) { const cloth = dressHeadcloth(scene, dress.headcloth, { person: this.personId ?? null }); if (cloth) looked.push(cloth.material); }
     // T-3522: their own hat (human-hats.js).
     if (dress?.hat) looked.push(...(dressHat(scene, dress.hat, { person: this.personId, lod })?.materials ?? []));
-    // T-4633: the Wild West's Lakota performers' bonnets, breastplates and braids (human-regalia-1893.js).
-    if (dress?.regalia) looked.push(...(dressRegalia(scene, dress.regalia, { person: this.personId, lod })?.materials ?? []));
     // T-3440: spectacles, for a person whose portrait shows them (human-spectacles.js).
     this.spectacles = dressSpectacles(scene, { lod, person: this.personId ?? null });
+    // T-4633: the Wild West's Lakota performers' bonnets, breastplates and braids (human-regalia-1893.js).
+    if (dress?.regalia) looked.push(...(dressRegalia(scene, dress.regalia, { person: this.personId, lod })?.materials ?? []));
     // T-3523: a soldier of the 1812 garrison's rank marks, drum or fife case, and the musket
     // his duty puts in his hand (human-garrison.js); pieces on his own bones, not counted in
     // his height. The wearer's own fitted geometries go with the level.
