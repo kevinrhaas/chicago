@@ -72,7 +72,7 @@ function leaf(P, plan, room, portal, y) {
   }
   // the knob, on the free edge
   const free = low ? u0 + 0.07 : u1 - 0.07;
-  L.block('lime_plaster', GILT, free - 0.025, free + 0.025, lock - 0.025, lock + 0.025, o1, o1 + 0.06);
+  P.knob('lime_plaster', GILT, (u, v, o) => L.at(free + u, lock + v, o1 + o), [[0.014, 0], [0.014, 0.024], [0.03, 0.036], [0.025, 0.054], [0, 0.062]]);
 }
 
 /** The chamber's number over its door, on the corridor side. */

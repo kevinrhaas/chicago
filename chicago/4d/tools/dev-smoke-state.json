@@ -1808,6 +1808,68 @@
         "note": "GitHub-hosted ubuntu-24.04; hardware/load not recovered from job log"
       },
       "source": "https://github.com/kevinrhaas/chicago/actions/runs/42944685838/job/130274535148"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 395,
+      "takenAt": "2026-12-25T01:41:21.864Z",
+      "ref": "claude/project-thread-61uv5n",
+      "commit": "34b58e3ec4c3",
+      "devCommit": "87d8ca1e3f86",
+      "treeHash": "sha256:c052657f5e2af0f2",
+      "treeDirty": false,
+      "changelogHash": "sha256:7d4b17d62df75681",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.9,
+          2.1,
+          2.2
+        ]
+      },
+      "source": "/tmp/t4534/smoke14m.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 714,
+      "takenAt": "2026-12-25T01:41:16.286Z",
+      "ref": "claude/project-thread-61uv5n",
+      "commit": "34b58e3ec4c3",
+      "devCommit": "87d8ca1e3f86",
+      "treeHash": "sha256:c052657f5e2af0f2",
+      "treeDirty": false,
+      "changelogHash": "sha256:7d4b17d62df75681",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.1,
+          2.1,
+          2.2
+        ]
+      },
+      "source": "/tmp/t4534/smoke14d.log"
     }
   ]
 }

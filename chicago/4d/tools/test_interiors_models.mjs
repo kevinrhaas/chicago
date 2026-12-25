@@ -110,6 +110,40 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
   assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
+// 1871 smooth sweep, round 2 (2026-12-24; the owner: "anything that's supposed to be rounded and is
+// faceted blocky"). A turned part (a stove, a pipe, a barrel, a leg) was a prism lit one flat shade a
+// side: `lathe` now gives the two sides that meet on an edge one normal there, and a wide turned part
+// takes its sides from its radius (`turned`), so its outline is not a decagon's.
+test('a turned part shades round, and a wide one takes its sides from its radius', () => {
+  // where two walls of a stove, a barrel or a pipe meet, their corners carry one normal
+  for (const id of ['parlor_stove', 'barrel', 'tub', 'keg', 'kettle', 'laundry_stove', 'center_table']) {
+    const m = built.get(id);
+    let walls = 0, shared = 0;
+    for (const p of m.parts) {
+      const seen = new Map();
+      for (let i = 0; i < p.position.length; i += 3) {
+        const n = [p.normal[i], p.normal[i + 1], p.normal[i + 2]];
+        assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-4, `${id}: a normal not unit`);
+        if (Math.abs(n[1]) > 0.999) continue;   // a lid or a foot: flat
+        walls++;
+        const key = [p.position[i], p.position[i + 1], p.position[i + 2]].map((v) => v.toFixed(4)).join(',');
+        const at = seen.get(key) ?? [];
+        if (at.some((o) => o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > 0.9999)) shared++;
+        at.push(n); seen.set(key, at);
+      }
+    }
+    assert.ok(walls > 0 && shared >= walls * 0.2, `${id}: ${shared} of ${walls} wall corners share a normal with their neighbour (a prism shares none)`);
+  }
+  // the sides: at least what the family asked, more as the radius grows, even, never past SIDES_MAX
+  assert.equal(M.turned(0.03, 8), 8, 'a stovepipe keeps its 8');
+  assert.ok(M.turned(0.3, 8) >= 14 && M.turned(0.6, 12) >= 20, 'a tub and a round table read round');
+  for (const r of [0.01, 0.05, 0.1, 0.2, 0.4, 0.8, 2]) for (const seg of [5, 8, 12, 30]) {
+    const n = M.turned(r, seg);
+    assert.ok(n >= seg && n <= Math.max(seg, M.SIDES_MAX) && (n === seg || n % 2 === 0), `turned(${r}, ${seg}) = ${n}`);
+    assert.ok(n === seg || r * (1 - Math.cos(Math.PI / n)) <= M.SAG_M + 1e-9 || n === M.SIDES_MAX, `turned(${r}, ${seg}): the corners stand off the circle`);
+  }
+});
+
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
   for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => [e, e.hotel, e.theatre].filter(Boolean))) {
     const classes = M.classesOf(mk, e.model);

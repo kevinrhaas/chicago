@@ -96,7 +96,10 @@ function column(D, x, z, y, top) {
   for (let i = 0; i < n; i++) {
     const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n, tm = (t0 + t1) / 2;
     const P = (t, r, h) => [x + r * Math.cos(t), h, z + r * Math.sin(t)];
-    D.face('cast_iron', i % 2 ? COLUMN : BRASS, [P(t0, 0.15, top - 0.44), P(t1, 0.15, top - 0.44), P(t1, 0.27, top - 0.12), P(t0, 0.27, top - 0.12)], [Math.cos(tm), -0.4, Math.sin(tm)]);
+    // the bell's own normal at each corner (out and down by its flare), so the capital shades round
+    const bell = (t) => { const l = Math.hypot(0.32, 0.12); return [0.32 * Math.cos(t) / l, -0.12 / l, 0.32 * Math.sin(t) / l]; };
+    D.face('cast_iron', i % 2 ? COLUMN : BRASS, [P(t0, 0.15, top - 0.44), P(t1, 0.15, top - 0.44), P(t1, 0.27, top - 0.12), P(t0, 0.27, top - 0.12)], [Math.cos(tm), -0.4, Math.sin(tm)],
+      [bell(t0), bell(t1), bell(t1), bell(t0)]);
   }
   D.box('cast_iron', COLUMN, x - 0.3, top - 0.12, z - 0.3, x + 0.3, top, z + 0.3, true);
 }

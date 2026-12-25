@@ -29,13 +29,14 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 
 /** Shapes drawn into one room's batches: planar facets with metre UVs. */
 export function painter(B, room, tags) {
-  const face = (cls, tint, pts, n = null) => {
+  /** `round` (a unit normal a point) shades the facet as the curve it is a side of. */
+  const face = (cls, tint, pts, n = null, round = null) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
     const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
     const nn = n ? (dot(normal, n) < 0 ? normal.map((t) => -t) : normal) : normal;
     // A4 (finish.mjs): painted iron, and the brass drawn as tinted plaster, answer the eye as metal
-    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, 0, finishOfPaint(cls, tint));
+    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, 0, finishOfPaint(cls, tint), round);
   };
   /** An axis-aligned box; `bottom` draws its underside too. */
   const box = (cls, tint, x0, y0, z0, x1, y1, z1, bottom = false) => {
@@ -56,17 +57,22 @@ export function painter(B, room, tags) {
     face(cls, tint, [P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)], [-1, 0, 0]);
     face(cls, tint, [P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], [1, 0, 0]);
   };
-  /** A cylinder along x, y or z; `c` is its centre across the axis, a0..a1 along it. */
-  const cyl = (cls, tint, axis, c, r, a0, a1, n = 14, caps = true) => {
+  /**
+   * A cylinder along x, y or z; `c` is its centre across the axis, a0..a1 along it. Its sides
+   * shade round (each corner takes the shaft's own normal there: the 1871 smooth sweep,
+   * 2026-12-24); its caps stay flat, so the rim keeps its edge. `flat`: a prism, for a thing that is one (an octagonal font).
+   */
+  const cyl = (cls, tint, axis, c, r, a0, a1, n = 14, caps = true, flat = false) => {
     const at = (t, a, rr = r) => {
       const p = c[0] + rr * Math.cos(t), q = c[1] + rr * Math.sin(t);
       return axis === 'y' ? [p, a, q] : axis === 'x' ? [a, p, q] : [p, q, a];
     };
+    const out = (t) => { const p = Math.cos(t), q = Math.sin(t); return axis === 'y' ? [p, 0, q] : axis === 'x' ? [0, p, q] : [p, q, 0]; };
     const ax = axis === 'y' ? [0, 1, 0] : axis === 'x' ? [1, 0, 0] : [0, 0, 1];
     for (let i = 0; i < n; i++) {
       const t0 = TAU * i / n, t1 = TAU * (i + 1) / n, tm = (t0 + t1) / 2;
       const mid = at(tm, (a0 + a1) / 2), axisPt = axis === 'y' ? [c[0], (a0 + a1) / 2, c[1]] : axis === 'x' ? [(a0 + a1) / 2, c[0], c[1]] : [c[0], c[1], (a0 + a1) / 2];
-      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt));
+      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt), flat ? null : [out(t0), out(t1), out(t1), out(t0)]);
       if (caps) {
         const e0 = axis === 'y' ? [c[0], a1, c[1]] : axis === 'x' ? [a1, c[0], c[1]] : [c[0], c[1], a1];
         const e1 = axis === 'y' ? [c[0], a0, c[1]] : axis === 'x' ? [a0, c[0], c[1]] : [c[0], c[1], a0];
@@ -85,6 +91,37 @@ export function painter(B, room, tags) {
       face(cls, tint, [corner(p, a0, b0), corner(p, a1, b1), corner(q, a1, b1), corner(q, a0, b0)], n);
     }
   };
+  /**
+   * A bar of square section w bent along the points `pts` (a vault's rib, a lamp's ring): one
+   * section at each point, shared by the lengths that meet there, so it neither gaps nor shades in
+   * straight lengths. `closed` joins its end to its start. Eight triangles a length, as `bar`.
+   */
+  const bend = (cls, tint, pts, w, closed = false) => {
+    const n = pts.length, at = (k) => pts[closed ? (k + n) % n : Math.max(0, Math.min(n - 1, k))];
+    const ends = pts.map((p, k) => {
+      const d = unit(sub(at(k + 1), at(k - 1))), s = unit(cross(d, Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0])), t = cross(s, d);
+      return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b], i) => ({ p: p.map((v, c) => v + (a * s[c] + b * t[c]) * w / 2), n: [s, t.map((v) => -v), s.map((v) => -v), t][i] }));
+    });
+    for (let k = 0; k + (closed ? 0 : 1) < n; k++) for (let i = 0; i < 4; i++) {
+      const A = ends[k], Z = ends[(k + 1) % n], j = (i + 1) % 4;
+      face(cls, tint, [A[i].p, A[j].p, Z[j].p, Z[i].p], A[i].n, [A[i].n, A[i].n, Z[i].n, Z[i].n]);
+    }
+  };
+  /**
+   * A small turned thing (a door knob): `prof` is [radius, distance out] pairs, `place(u, v, o)`
+   * puts u across, v up and o out in the room.
+   */
+  const knob = (cls, tint, place, prof, n = 8) => {
+    const o = place(0, 0, 0), dir = (u, v, w) => unit(sub(place(u, v, w), o));
+    for (let k = 1; k < prof.length; k++) {
+      const [r0, o0] = prof[k - 1], [r1, o1] = prof[k], N = (t) => dir((o1 - o0) * Math.cos(t), (o1 - o0) * Math.sin(t), r0 - r1);
+      for (let i = 0; i < n; i++) {
+        const a = TAU * i / n, b = TAU * (i + 1) / n, P = (t, r, d) => place(r * Math.cos(t), r * Math.sin(t), d);
+        const tip = r1 < 1e-6, m = N((a + b) / 2);
+        face(cls, tint, [P(a, r0, o0), P(b, r0, o0), P(b, r1, o1), P(a, r1, o1)].slice(0, tip ? 3 : 4), m, tip ? [N(a), N(b), m] : [N(a), N(b), N(b), N(a)]);
+      }
+    }
+  };
   /** A downward hopper: a square top of half-width a at y1 narrowing to half-width b at y0. */
   const hopper = (cls, tint, x, z, a, b, y0, y1) => {
     const T = [[x - a, y1, z - a], [x + a, y1, z - a], [x + a, y1, z + a], [x - a, y1, z + a]];
@@ -92,7 +129,7 @@ export function painter(B, room, tags) {
     const outs = [[0, -1, -1], [1, -1, 0], [0, -1, 1], [-1, -1, 0]];
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; face(cls, tint, [T[i], T[j], Bt[j], Bt[i]], outs[i]); }
   };
-  return { face, box, post, cyl, bar, hopper };
+  return { face, box, post, cyl, bar, bend, knob, hopper };
 }
 
 /**
@@ -138,10 +175,10 @@ function beamEngine(D, e, y, M) {
   // the steam cylinder at the back end, lagged in wood and banded in brass, its cast flanges top and
   // foot and the valve chest on its side (after the type: no drawing of these engines is known)
   const cz = z - half + 0.9 * s, R = 0.82 * s, top = y + 0.52 + 3.0 * s;
-  D.cyl('grained_wood', null, 'y', [x, cz], R, y + 0.52, top, 18, false);
-  for (const b of [0.25, 0.5, 0.75]) { const yb = y + 0.52 + 3.0 * s * b; D.cyl('lime_plaster', BRASS, 'y', [x, cz], R + 0.02, yb - 0.04, yb + 0.04, 18, false); }
-  D.cyl('cast_iron', GREEN, 'y', [x, cz], R + 0.12, y + 0.52, y + 0.68, 18, true);
-  D.cyl('cast_iron', GREEN, 'y', [x, cz], R + 0.12, top - 0.05, top + 0.22, 18, true);
+  D.cyl('grained_wood', null, 'y', [x, cz], R, y + 0.52, top, 28, false);
+  for (const b of [0.25, 0.5, 0.75]) { const yb = y + 0.52 + 3.0 * s * b; D.cyl('lime_plaster', BRASS, 'y', [x, cz], R + 0.02, yb - 0.04, yb + 0.04, 28, false); }
+  D.cyl('cast_iron', GREEN, 'y', [x, cz], R + 0.12, y + 0.52, y + 0.68, 28, true);
+  D.cyl('cast_iron', GREEN, 'y', [x, cz], R + 0.12, top - 0.05, top + 0.22, 28, true);
   for (let k = 0; k < 12; k++) {
     const t = TAU * k / 12, bx = x + (R + 0.07) * Math.cos(t), bz = cz + (R + 0.07) * Math.sin(t);
     nut(bx, top + 0.22, bz, 0.035, 0.04); nut(bx, y + 0.68, bz, 0.035, 0.04);
@@ -198,13 +235,13 @@ function beamEngine(D, e, y, M) {
   }
   // the flywheel beside the front end, the connecting rod from the beam's end to its crank
   const fy = y + 0.52 + Rf + 0.25;
-  const N = 28;
+  const N = 40;   // a rim metres across: 28 sides stood a centimetre off its circle
   for (let i = 0; i < N; i++) {
     const t0 = TAU * i / N, t1 = TAU * (i + 1) / N, tm = (t0 + t1) / 2;
     const P = (t, r, dx) => [fx + dx, fy + r * Math.sin(t), fz + r * Math.cos(t)];
-    const out = [0, Math.sin(tm), Math.cos(tm)];
-    D.face('cast_iron', BLACK, [P(t0, Rf, -0.16), P(t1, Rf, -0.16), P(t1, Rf, 0.16), P(t0, Rf, 0.16)], out);
-    D.face('cast_iron', BLACK, [P(t0, Rf - 0.28 * s, -0.16), P(t1, Rf - 0.28 * s, -0.16), P(t1, Rf - 0.28 * s, 0.16), P(t0, Rf - 0.28 * s, 0.16)], out.map((v) => -v));
+    const out = [0, Math.sin(tm), Math.cos(tm)], turn = (q) => [t0, t1, t1, t0].map((t) => [0, q * Math.sin(t), q * Math.cos(t)]);
+    D.face('cast_iron', BLACK, [P(t0, Rf, -0.16), P(t1, Rf, -0.16), P(t1, Rf, 0.16), P(t0, Rf, 0.16)], out, turn(1));
+    D.face('cast_iron', BLACK, [P(t0, Rf - 0.28 * s, -0.16), P(t1, Rf - 0.28 * s, -0.16), P(t1, Rf - 0.28 * s, 0.16), P(t0, Rf - 0.28 * s, 0.16)], out.map((v) => -v), turn(-1));
     for (const dx of [-0.16, 0.16]) D.face('cast_iron', GREEN, [P(t0, Rf - 0.28 * s, dx), P(t1, Rf - 0.28 * s, dx), P(t1, Rf, dx), P(t0, Rf, dx)], [Math.sign(dx), 0, 0]);
   }
   for (let k = 0; k < 8; k++) {
