@@ -85,6 +85,113 @@ function material(confidence,opts={},prepare=null) {
   return m;
 }
 
+// T-4624. The boundary fence's sheets, their capping and the frame behind them. Travelling
+// along F (north to south) +y is the fair's side, where the posts and rails stand.
+const FENCE={cream:0xe2d8bf,blue:0x8aa3ad,cap:0xece5d2,foot:0x5d5a50,back:0x8d938f,iron:0x69716f,high:2.25};
+function boundaryFence(F,gaps,ground,light) {
+  const p=[],c=[],sheet=[],color=new THREE.Color();
+  // sheet: metres along the run, metres over the ground, and 1 on the painted face, 2 on its back.
+  const quad=(pts,tint,marks)=>{
+    color.setHex(tint);
+    for(const k of [0,1,2,0,2,3]) { p.push(...pts[k]); c.push(color.r,color.g,color.b); sheet.push(...(marks?.[k]??[0,0,0])); }
+  };
+  const runs=[];
+  for(let i=0;i+1<F.length;i++) {
+    if(gaps.has(i)) continue;
+    const last=runs.at(-1);
+    if(last&&last.key===i>>1) last.segs.push(i); else runs.push({key:i>>1,segs:[i]});
+  }
+  runs.forEach((run,k)=>{
+    const {segs}=run,joined=k&&runs[k-1].segs.at(-1)===segs[0]-1;
+    const gs=[...segs,segs.at(-1)+1].map(i=>ground(...F[i]));
+    // One slope to a panel; the step to the next is taken at the post.
+    const mean=(gs[0]+gs.at(-1))/2,fall=(gs.at(-1)-gs[0])*.55;
+    const crown=t=>Math.max(mean+(t-.5)*fall,...gs.map(g=>g-.18))+FENCE.high;
+    const tint=run.key%2?FENCE.blue:FENCE.cream;
+    let along=0;
+    segs.forEach((i,j)=>{
+      const [e0,n0]=F[i],[e1,n1]=F[i+1],l=Math.hypot(e1-e0,n1-n0),a=(e1-e0)/l,b=(n1-n0)/l;
+      const at=(x,y,z)=>[e0+x*a-y*b,z,-n0-x*b-y*a];
+      const g0=gs[j],g1=gs[j+1],T=segs.length,h0=crown(j/T),h1=crown((j+1)/T);
+      const g=x=>g0+(g1-g0)*x/l,h=x=>h0+(h1-h0)*x/l;
+      const box=(x0,x1,y0,y1,lo,hi,tone,faces='io')=>{       // a bar along the fence, following it
+        const v=(x,y,z)=>at(x,y,z(x));
+        if(faces.includes('o')) quad([v(x0,y0,lo),v(x1,y0,lo),v(x1,y0,hi),v(x0,y0,hi)],tone);
+        if(faces.includes('i')) quad([v(x1,y1,lo),v(x0,y1,lo),v(x0,y1,hi),v(x1,y1,hi)],tone);
+        quad([v(x0,y0,hi),v(x1,y0,hi),v(x1,y1,hi),v(x0,y1,hi)],tone);
+        if(faces.includes('u')) quad([v(x0,y1,lo),v(x1,y1,lo),v(x1,y0,lo),v(x0,y0,lo)],tone);
+        if(faces.includes('e')) {
+          quad([v(x0,y1,lo),v(x0,y0,lo),v(x0,y0,hi),v(x0,y1,hi)],tone);
+          quad([v(x1,y0,lo),v(x1,y1,lo),v(x1,y1,hi),v(x1,y0,hi)],tone);
+        }
+      };
+      const low=x=>g(x)-.12,s0=along,s1=along+l;
+      quad([at(0,-.02,low(0)),at(l,-.02,low(l)),at(l,-.02,h(l)),at(0,-.02,h(0))],tint,
+        [[s0,-.12,1],[s1,-.12,1],[s1,h(l)-g(l),1],[s0,h(0)-g(0),1]]);
+      quad([at(l,.02,low(l)),at(0,.02,low(0)),at(0,.02,h(0)),at(l,.02,h(l))],FENCE.back,
+        [[s1,-.12,2],[s0,-.12,2],[s0,h(0)-g(0),2],[s1,h(l)-g(l),2]]);
+      // The pale capping that catches the light in the print, turned down over both faces.
+      const end=j===0||j===T-1?'ioeu':'iou';
+      box(0,l,-.06,.06,x=>h(x)-.05,x=>h(x)+.035,FENCE.cap,light?end.replace('u',''):end);
+      // A post at each end of a sheet and three rails between, on the fair's side.
+      const post=(x,w)=>box(x-w,x+w,.02,.13,low,x=>h(x)-.05,FENCE.iron,'ie');
+      if(j||!joined) post(j?0:.055,.045); else post(.0,.055);
+      if(i+1===F.length-1||gaps.has(i+1)) post(l-.055,.045);
+      for(const z of light?[.42,1.72]:[.3,1.12,1.94])
+        box(.05,l-.05,.02,.085,x=>g(x)+z,x=>g(x)+z+.07,FENCE.iron,light?'i':'iu');
+      if(!light) {
+        // A raking stay to every other post, footed inside the fence.
+        if(j===0) {
+          const [q,r]=[at(.06,.1,g(0)+1.75),at(.06,.95,g(0)-.04)],w=.035;
+          const off=(v,d)=>[v[0]+a*d,v[1],v[2]-b*d];
+          quad([off(r,-w),off(r,w),off(q,w),off(q,-w)],FENCE.iron);
+          quad([off(q,-w),off(q,w),off(r,w),off(r,-w)],FENCE.iron);
+        }
+        box(0,l,-.045,-.02,low,x=>g(x)+.06,FENCE.foot,'o');
+      }
+      along+=l;
+    });
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  g.setAttribute('aSheet',new THREE.Float32BufferAttribute(sheet,3));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+  g.computeVertexNormals();
+  return g;
+}
+
+// The sheets' joints, a season's dust along the foot and run marks under the capping. All of
+// it fades once a joint is narrower than a pixel, so the far fence stays two flat tones.
+function paintedSheet(m) {
+  m.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec3 aSheet;\nvarying vec3 vSheet;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n  vSheet=aSheet;');
+    shader.fragmentShader=`varying vec3 vSheet;
+float sheetHash(float x) { return fract(sin(x*127.1)*43758.5453); }
+float sheetNoise(float x) { float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(sheetHash(i),sheetHash(i+1.),f); }
+`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(vSheet.z>.5) {
+    float px=max(fwidth(vSheet.x),1e-4),sheet=vSheet.x/.75,edge=(.5-abs(fract(sheet)-.5))*.75;
+    float near=1.-smoothstep(.02,.09,px),id=floor(sheet);
+    // Lapped sheets 30 inches wide: a shadow line beside a lit lip, rivets down the lap.
+    float lap=1.-smoothstep(.006,.006+px,edge);
+    float lip=(1.-smoothstep(.02,.02+px,edge))*(1.-lap);
+    float dot_=length(vec2(fract(sheet)*.75-.03,(fract(vSheet.y/.3)-.5)*.3));
+    float rivet=1.-smoothstep(.009,.009+px,dot_);
+    float tone=1.+.07*(sheetHash(id+3.)-.5)+.05*(sheetNoise(vSheet.x*3.1)-.5)*near;
+    tone*=1.-near*(.42*lap+.2*rivet)+near*.1*lip;
+    // Dust thrown up from the ground, uneven along the foot; streaks washed down from the top.
+    float splash=.16+.2*sheetNoise(vSheet.x*1.7)+.1*sheetNoise(vSheet.x*7.3);
+    float dirt=1.-smoothstep(0.,splash+.25,vSheet.y);
+    float streak=smoothstep(.62,.95,sheetNoise(vSheet.x*9.))*smoothstep(.9,2.3,vSheet.y);
+    diffuseColor.rgb*=tone*(1.-.1*streak);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.2,.155),.55*dirt);
+  }`);
+  };
+  m.customProgramCacheKey=()=>'fair-fence-4624';
+}
+
 // Drape a polygon on the terrain, splitting long triangles so that the
 // surface follows the made ground instead of cutting through it.
 function drape(outline,ground,lift) {
@@ -503,32 +610,23 @@ export async function edges1933(ground,confidence,detail) {
     footprints.push({id:'fair_parking_pylon',pts:[[x-2.1,y-2.1],[x+2.1,y-2.1],[x+2.1,y+2.1],[x-2.1,y+2.1]],top:h+18.6});
     avoid.push([x,y,6]);
   }
-  // --- The steel fence: alternating light and dark panels on steel posts,
-  // as both 1933 panoramas show it along General Exhibits and Firestone.
-  const fence=kit(),F=EDGES.fence,gaps=new Set(EDGES.fence_gaps);
-  const gateNear=(e,n)=>(EDGES.gates??[]).some(g=>Math.hypot(e-g.a[0],n-g.a[1])<160);
+  // --- The steel fence (T-4624): a wall of flat painted sheet, read off the full scan of
+  // the Koss panorama (15,200-18,600 px): panels about two and three-quarter times as long
+  // as they are high, cream and a middle tone turn about, a pale capping on every panel, the
+  // panels stepping where the ground does, a seam half way along, and no post on the drive's
+  // side. The frame behind it, toward the fair, is reconstructed (LIBERTIES).
+  const F=EDGES.fence,gaps=new Set(EDGES.fence_gaps);
+  const fenceGeometry=boundaryFence(F,gaps,ground,light);
   for(let i=0;i+1<F.length;i++) {
     if(gaps.has(i)) continue;
     const [e0,n0]=F[i],[e1,n1]=F[i+1],l=Math.hypot(e1-e0,n1-n0);
-    const h0=ground(e0,n0),h1=ground(e1,n1);
-    fence.frame(e0,n0,h0,(e1-e0)/l,(n1-n0)/l);
-    const panel=i%2?0x46525c:0xd9d0bb;
-    fence.block(l/2,0,.12+(h1-h0)/2,l-.12,.07,2.25,panel);
-    fence.block(0,0,0,.11,.11,2.55,0x2f3335);
-    // T-4575 (round-7 audit: "a fence of flat alternating panels"): each sheet is framed, a
-    // top and a bottom rail proud of it and a stiffener up its middle, so the wall takes
-    // light as steel on a frame does. Light keeps the rails near the 23rd Street entrance.
-    const framed=!light||gateNear(e0,n0);
-    if(framed) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
-    if(framed) fence.block(l/2,0,.1+(h1-h0)/2,l-.11,.11,.08,0x2f3335);
-    if(!light) fence.block(l/2,0,.18+(h1-h0)/2,.05,.12,2.19,i%2?0x3d4850:0xcbc2ad);
     const ox=-(n1-n0)/l*.15,oy=(e1-e0)/l*.15;
     // The 23rd Street steel walk passes above the fence. Keep the panels
     // solid at grade while letting walkers cross on a deck above the posts.
     footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],
-      top:Math.max(h0,h1)+2.55,clearAbove:true});
+      top:Math.max(ground(e0,n0),ground(e1,n1))+2.55,clearAbove:true});
   }
-  const fenceMesh=new THREE.Mesh(fence.geometry(),applySurface1933(material(confidence,{roughness:.85}),
+  const fenceMesh=new THREE.Mesh(fenceGeometry,applySurface1933(material(confidence,{roughness:.6},paintedSheet),
     {project:'object',layer:ENAMEL,light,rough:.3,strength:.8}));
   fenceMesh.name='context:fair:edges:fence';
   fenceMesh.castShadow=fenceMesh.receiveShadow=true;
@@ -536,7 +634,7 @@ export async function edges1933(ground,confidence,detail) {
   // and the sun's pass, which reaches 120 m (240 m on Full), drew them all.
   nearRange(fenceMesh,light?1000:1800,{shadow:light?170:320});
   pieces.push({mesh:fenceMesh,record:record('fair_fence_1933','The fair fence',
-    'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and dark panels. Its height, panel width and colours are estimates.',[sanborn,koss,kaufmann])});
+    'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and darker panels, each with a pale capping, about two and three-quarter times as long as high. Its height, its colours and the frame on the fair\'s side are estimates.',[sanborn,koss,kaufmann])});
 
   // --- T-4436: the 23rd Street entrance in the fence line (tools/edges_1933.py GATES):
   // two pylons, a bank of turnstiles between pipe-railed lanes, an exit gate swung open

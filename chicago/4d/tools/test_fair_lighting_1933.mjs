@@ -19,6 +19,7 @@ const {windowGlowFor}=await import('../renderers/web/js/night-lights.js');
 const {createHallOfScience}=await import('../renderers/web/js/hall-of-science-1933.js');
 const {nightSurfaces,fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain,fairDusk,searchlightBattery}=
   await import('../renderers/web/js/fair-lighting-1933.js');
+const {laidLamps}=await import('../renderers/web/js/night-lamps-1933.js');
 const {applyFairFinish}=await import('../renderers/web/js/fair-materials-1933.js');
 const ground=()=>4;
 const rows=doc.fair_furnishings.filter(([k])=>['standard','globe','speaker'].includes(k));
@@ -168,7 +169,10 @@ for(const tier of ['light','full']){
   }
   const pools=meshes.find(m=>m.name==='context:fair:lamplight');
   const search=fairSearchlights(sites,ground),spray=fairSpray(sites,ground,tier);
-  assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length);
+  // T-4638: the lamps that the places lay down themselves (here the Sky Ride's canopies) join the walk lamps' draw.
+  const laid=laidLamps().length;
+  assert.equal(laid,8,'four lights under each Sky Ride canopy');
+  assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length+laid);
   const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
     n>-2290 && n<-2270 && h<2);
   assert.equal(lamps.length,24,'paired low lamps at the Adler basins');

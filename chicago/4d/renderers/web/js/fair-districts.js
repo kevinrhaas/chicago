@@ -7,10 +7,11 @@ import { smoothRuns } from './smooth-normals.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
-import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
+import { drawSears, drawFederal, drawMaya, drawGeneralMotors,
   drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
 import { drawAirShow } from './air-show-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
+import { drawChryslerPool } from './chrysler-pool-1933.js';
 import { drawMuseum } from './museum-campus-1933.js';
 import { drawIslandExhibit } from './island-exhibits-1933.js';
 import { drawTemple } from './lagoon-temples-1933.js';
@@ -41,12 +42,15 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
-import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
+import { drawHollywoodStudios, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
+import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawLunchRoom } from './lunch-rooms-1933.js';
+import { drawAdministrationFront } from './administration-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -125,7 +129,7 @@ const facades = new Map([
   ['fair_railway_terminal', drawTerminal],
   ['midway_19', drawMoorish],
   ['fisheries', drawFisheries],
-  ['administration_1933', drawAdministration],
+  ['administration_1933', drawAdministrationFront],
   ['general_motors', drawGeneralMotors],
   ['havoline_thermometer', drawHavoline],
   ['electrical_radio', drawElectrical],
@@ -134,12 +138,14 @@ const facades = new Map([
   ['federal_building', drawFederal],
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
+  ['chrysler_pool_1933', drawChryslerPool],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
   ['hollywood_1933', drawHollywoodStudios],
   ['hollywood_beach_1933', drawHollywoodBeach],
   ['hollywood_shops_1933', drawHollywoodShops],
   ['egyptian_temple_1933', drawEgyptian],
+  ['edison_memorial', drawEdison],
   ['pabst_garden_1933', drawPabstGarden],
   ['scout_camp_1933', drawScoutCamp],
   ['leif_eriksen_concession', drawPergola],
@@ -149,6 +155,8 @@ const facades = new Map([
   ['seminole_grounds_1933', drawSeminoleGrounds],
   ['belgian_village_1933', drawBelgian],
   ['moroccan_village_1933', drawMoroccan],
+  ['walgreen_luncheonette', drawLunchRoom],
+  ['lagoon_lunch_room', drawLunchRoom],
 ]);
 
 const TILE = 300;
@@ -709,6 +717,7 @@ const specialists = {
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),
   south_side_landmark: () => import('./south-landmarks-1933.js'),
+  south_side_hospital: () => import('./south-hospitals-1933.js'),
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {

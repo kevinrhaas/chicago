@@ -69,7 +69,8 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   const {visits} = json('data/traces/fairgrounds/1933/wayfinding.json');
   const sites = [ctx.fair_landmark, ctx.north_bridge, ...ctx.lagoon_bridges,
     ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures, ...visits,
-    {id: "outer_drive_1933", label: "Outer Drive (Lake Shore Drive today)"}, {id: "inner_drive_1933", label: "Inner Drive at 31st Street"}];   // T-4610: the lakefront drives
+    {id: "outer_drive_1933", label: "Outer Drive (Lake Shore Drive today)"}, {id: "inner_drive_1933", label: "Inner Drive at 31st Street"},   // T-4610: the lakefront drives
+    {id: "jantzens_beach_1933", label: "Jantzen\u2019s Beach"}];   // T-4636: the beach, which no building record covers
   const fair = json('data/goto/1933.json');
   let flooded = null;
   const terrain = { surfaceHeight: () => 3, isWater: (e, n) => !!flooded && Math.hypot(e - flooded.e, n - flooded.n) < 1.8 };

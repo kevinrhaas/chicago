@@ -44,7 +44,7 @@ import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
 import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
 import { ReachField, nearRange } from './reach-1933.js';
-import { driveLoops1933, driveHeight } from './lake-shore-drive-1933.js';
+import { carLamps, driveLoops1933, driveHeight } from './lake-shore-drive-1933.js';
 import { PARK } from './surroundings-1933.js';
 
 /** Metres within which a vehicle is drawn whole, by scene detail (beyond: the plain model). */
@@ -1583,6 +1583,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   }
   // T-4589: the drivers, figures of the shared people layer (driverFigures).
   const figures = driverFigures(group, detail);
+  const lamps = carLamps(confidence); // T-4638: head and tail lamps after dark (lake-shore-drive-1933.js)
+  group.add(lamps.mesh);
 
   // ---- the wires, poles and rails of the streetcar lines
   const furniture = overhead(lines.filter((l) => !l.bus), ground, confidence, tier, joins);
@@ -2049,13 +2051,14 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       for (const v of parked) if (!v.loose && v.id !== ridingId) place(v, v.e, v.n, v.u, v.v);
       for (const kind of kinds) for (const lod of ['near', 'far']) parkedCount.set(meshes[kind][lod], meshes[kind][lod].count);
     }
-    figures.begin();
+    figures.begin(); lamps.begin();
     for (const kind of kinds) cutaway[kind].count = 0;
     const ridden = ridingId == null ? null : byId.get(ridingId); // T-4413 land
     if (ridden?.parked && !ridden.loose) placeRidden(ridden, ridden.e, ridden.n, ridden.u, ridden.v);
     for (const v of loose) {
       // T-4413 land: the visitor's own hands on the wheel, seen from behind or above
       const lod = v === ridden ? placeRidden(v, v.e, v.n, v.u, v.v) : place(v, v.e, v.n, v.u, v.v);
+      if (v.driven) lamps.add(v.kind, m4);
       if (lod !== 'far' && v.driven && DRIVER_SEAT[v.kind]) {
         const k = DRIVER_SEAT[v.kind];
         seat.set(k[0] + 0.2, k[2] + 0.75, -k[1]).applyMatrix4(m4);
@@ -2068,9 +2071,10 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       let u = v.pu + (v.u - v.pu) * alpha, w = v.pv + (v.v - v.pv) * alpha;
       const L = hyp(u, w) || 1; u /= L; w /= L;
       const lod = v === ridden ? placeRidden(v, e, n, u, w) : place(v, e, n, u, w); // T-4413 land
+      if (hyp(e - eye.x, n + eye.z) < 520) lamps.add(v.kind, m4);
       if (lod !== 'far') figures.add(v, m4, hyp(e - eye.x, n + eye.z), v === ridden);
     }
-    figures.end();
+    figures.end(); lamps.end();
     for (const kind of kinds) for (const lod of ['near', 'far']) {
       const mesh = meshes[kind][lod], from = relayout ? 0 : parkedCount.get(mesh);
       for (const [attr, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) {

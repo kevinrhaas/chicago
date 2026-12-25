@@ -13,6 +13,8 @@
  *  - nearRange: a long merged strip (rails, walks, a fence) sorted into bands from south to
  *    north, of which only the bands near the eye are drawn, by the geometry's own draw range.
  *  - FarSwap: a plainer form for a group of things that all stand in one place, from afar.
+ *  - farPieces: a tile of whole buildings, of which only the pieces (a letter, a rail, a sash bar)
+ *    whose front would cover a quarter of a pixel or more are drawn from afar (T-4637).
  */
 import * as THREE from 'three';
 
@@ -196,4 +198,113 @@ export function nearRange(mesh, reach, { band = 100, perAltitude = 0, shadow = n
   mesh.onAfterShadow = function (...args) { afterShadow.apply(this, args); g.setDrawRange(0, Infinity); };
   mesh.userData.nearRange = { bands: full, reach, shadow, perAltitude };
   return mesh;
+}
+
+/** From here on a tile is drawn by its larger pieces, and a piece whose front would be under half
+ *  a pixel by half a pixel (its square root, so a thin rail counts by its area) is left out. */
+export const PIECES_FROM_M = 300;
+export const PIECE_PX = .5;
+
+/** The pieces of an unindexed mesh, in the order they were built: a run of triangles each of which
+ *  shares a corner with one of the four before it. A dome or a long wall laid as one strip is one
+ *  piece, whatever its triangles' size. `size` is the square root of the piece's front. */
+function piecesOf(P, count) {
+  const start = [], size = [], near = .004, back = 4 * 9;
+  let x0, x1, y0, y1, z0, z1;
+  const close = () => {
+    const a = x1 - x0, b = y1 - y0, c = z1 - z0, least = Math.min(a, b, c);
+    size.push(Math.sqrt(least === a ? b * c : least === b ? a * c : a * b));
+  };
+  for (let t = 0; t < count; t++) {
+    const at = t * 9, first = start.length ? Math.max(start[start.length - 1] * 9, at - back) : at;
+    let joined = false;
+    for (let q = at - 3; q >= first && !joined; q -= 3) {
+      const x = P[q], y = P[q + 1], z = P[q + 2];
+      for (let v = at; v < at + 9; v += 3) {
+        if (Math.abs(P[v] - x) < near && Math.abs(P[v + 2] - z) < near && Math.abs(P[v + 1] - y) < near) { joined = true; break; }
+      }
+    }
+    if (!joined) {
+      if (t) close();
+      start.push(t);
+      x0 = y0 = z0 = Infinity; x1 = y1 = z1 = -Infinity;
+    }
+    for (let v = at; v < at + 9; v += 3) {
+      const x = P[v], y = P[v + 1], z = P[v + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+  }
+  if (count) close();
+  return { start, size };
+}
+
+/**
+ * T-4637. Draw a large still mesh by its larger pieces once the eye is PIECES_FROM_M from its box.
+ * The pieces are listed largest first in an index of their own, and the count drawn falls as the
+ * eye goes farther. The index is on the geometry only while the view's own pass draws it, so a tap,
+ * the sun's pass and anything that counts triangles see the mesh as it was built.
+ * Returns whether it was worth doing.
+ */
+export function farPieces(mesh, { from = PIECES_FROM_M, px = PIECE_PX, light = false } = {}) {
+  const g = mesh.geometry, p = g?.attributes.position, material = mesh.material;
+  if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isBatchedMesh || mesh.isSkinnedMesh || mesh.userData.nearRange || mesh.userData.farPieces) return false;
+  if (!p?.array || p.isInterleavedBufferAttribute || g.index || g.groups.length || Array.isArray(material) || material.transparent) return false;
+  if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return false;
+  const count = Math.floor(p.count / 3);
+  const { start, size } = piecesOf(p.array, count);
+  const least = from * px / (light ? 650 : 1100); // pixels to a radian (REACH_PER_M above)
+  const kept = size.map((_, i) => i).filter((i) => size[i] >= least).sort((a, b) => size[b] - size[a] || a - b);
+  const last = (i) => (start[i + 1] ?? count);
+  // What a phone draws from 1 km: worth an index only if a fifth or more of the mesh goes.
+  const far = kept.reduce((n, i) => n + (size[i] >= 1000 * px / 650 ? last(i) - start[i] : 0), 0);
+  if (far > count * .8) return false;
+  const total = kept.reduce((n, i) => n + last(i) - start[i], 0);
+  const list = new (p.count > 65535 ? Uint32Array : Uint16Array)(total * 3), sizes = new Float32Array(kept.length), ends = new Uint32Array(kept.length);
+  let n = 0;
+  kept.forEach((i, j) => {
+    for (let v = start[i] * 3; v < last(i) * 3; v++) list[n++] = v;
+    sizes[j] = size[i]; ends[j] = n;
+  });
+  const index = new THREE.BufferAttribute(list, 1);
+  // The page's copy is only for the upload (a lost context reloads the page: upload-release.js).
+  if (light) index.onUpload(function drop() { this.array = new this.array.constructor(0); });
+  if (!g.boundingBox) g.computeBoundingBox();
+  const box = g.boundingBox.clone(), eye = new THREE.Vector3(), buffer = new THREE.Vector2();
+  const before = mesh.onBeforeRender, after = mesh.onAfterRender;
+  mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
+    before.call(this, renderer, scene, camera, ...rest);
+    if (g.index || g.attributes.position.count !== p.count) return; // built again since
+    this.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
+    const d = box.distanceToPoint(eye);
+    if (d < from || !camera.isPerspectiveCamera || farPieces.off) return;
+    const rows = renderer ? renderer.getDrawingBufferSize(buffer).y : 780;
+    const smallest = d * px / (rows * camera.projectionMatrix.elements[5] / 2);
+    let lo = 0, hi = sizes.length;
+    while (lo < hi) { const k = (lo + hi) >> 1; if (sizes[k] >= smallest) lo = k + 1; else hi = k; }
+    g.index = index;
+    g.setDrawRange(0, lo ? ends[lo - 1] : 0);
+  };
+  mesh.onAfterRender = function (...args) {
+    if (g.index === index) { g.index = null; g.setDrawRange(0, Infinity); }
+    after.apply(this, args);
+  };
+  // three frees the buffer of the index it finds on the geometry when it goes.
+  g.addEventListener('dispose', () => { g.index = index; });
+  Object.defineProperty(mesh.userData, 'farPieces', { value: { index, sizes, ends } }); // (never cloned)
+  return true;
+}
+
+/** Set to draw every tile whole again (to compare the two pictures in one page). */
+farPieces.off = false;
+
+/** Every mesh of the 1933 city that is worth it, once the city is built. */
+export function farCity(meshes, light) {
+  let n = 0;
+  for (const mesh of meshes) {
+    const at = mesh.geometry?.attributes.position;
+    if (at && at.count >= 9000 && farPieces(mesh, { light })) n++;
+  }
+  return n;
 }

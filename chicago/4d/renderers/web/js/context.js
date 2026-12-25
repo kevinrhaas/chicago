@@ -1437,6 +1437,8 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     }
   }
   await addFairMassing(out, ground, confidence, meshes, detail, streets, terrain.waterMaterial);
+  // T-4637: 1933's far tiles are drawn without the pieces that would be under half a pixel.
+  if (doc.fair_landmark?.id === 'hall_of_science_1933') (await import('./reach-1933.js')).farCity(meshes, detail === 'light');
   census.meshes = meshes.length;
   if(retain)streetLength=streets.reduce((sum,{a,b})=>sum+Math.hypot(a[0]-b[0],a[1]-b[1]),0);
   census.street_km = Math.round(streetLength / 100) / 10;

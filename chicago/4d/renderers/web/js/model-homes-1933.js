@@ -321,18 +321,33 @@ function glassBlock(record,datum,bottom,api) {
         panel(x,x+margin,band,y1-.08,'#b9cfb9',.025);
       }
     }
+    // T-4624. The guide calls the blocks colourless glass painted on the inside, each about
+    // a paving brick. No two took the paint alike: a scatter of blocks a tone lighter or
+    // deeper breaks up what read on a phone as one flat tinted sheet.
+    const cw=light ? .58 : .29, ch=light ? .292 : .146, across=Math.max(1,Math.round(w/cw));
+    const tones=color===cool ? ['#608885','#b9cfb9','#608885','#467477'] :
+      color==='#467477' ? ['#608885','#6c9896','#608885','#b9cfb9'] : ['#467477','#6c9896','#6c9896','#b9cfb9'];
+    const lifts=upper===gold ? ['#c2cc8d','#e2a13f'] : upper===pale ? ['#b9cfb9','#f5ba50'] : ['#c2cc8d','#6c9896'];
+    const [ox,on]=f.xy(0);
+    for(let row=0;y0+(row+1)*ch<y1-.08;row++) for(let j=0;j<across;j++) {
+      const q=Math.sin((ox+j*7.13+row*31.7)*12.9898+on*78.233)*43758.5453, chance=q-Math.floor(q);
+      if(chance>(light ? .36 : .30)) continue;
+      const y=y0+row*ch, set=y>=band ? lifts : tones;
+      if(y<band && y+ch>band) continue;
+      panel(j*w/across,(j+1)*w/across,y,y+ch,set[Math.floor(chance*997)%set.length],y>=band ? .027 : .016);
+    }
     // Retain the glass courses across each wall, even when the
     // hairline joints are grouped for the more distant view.
-    const pitch=light ? .87 : .29;
+    const pitch=light ? .58 : .29;
     const n=Math.max(1,Math.round(w/pitch));
     for (let j=0;j<n;j++) {
       const x=j*w/n;
-      panel(x,x+(light ? .045 : .017),y0,y1-.08,sill,.032);
+      panel(x,x+(light ? .028 : .017),y0,y1-.08,sill,.032);
       if (!light && j%4===0) panel(x+.02,x+.047,y0,y1-.08,'#b8d5cd',.033);
     }
-    const course=light ? .438 : .146;
+    const course=light ? .292 : .146;
     for(let y=y0+course;y<y1-.09;y+=course) {
-      panel(0,w,y,y+(light ? .026 : .012),sill,.037);
+      panel(0,w,y,y+(light ? .02 : .012),sill,.037);
       if(!light && y>band)panel(0,w,y+.012,y+.023,'#e3e4c6',.039);
     }
   }

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1836,
+  "count": 1871,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109375,6 +109375,1199 @@
       ],
       "work_refs": [
         "T-4578"
+      ]
+    },
+    {
+      "id": "L-1933-quinn-chapel-4623",
+      "title": "Quinn Chapel in rock-faced stone, its south and east sides supposed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Seven South Side landmarks” for Quinn Chapel. On the same footprint the church is drawn from its photographs: a belfry tower 5.5 m square and 26.3 m to its eaves, open on four sides, with a round corner turret; a gable 25.2 m high with five lancets inside one great arch; a south-west tower of 20.1 m; three gabled porches; five tall windows and four buttresses on 24th Street, five dormers, and a small tower and gabled bay at the east end. The south and east walls are common brick with plain sash."
+        },
+        {
+          "label": "Evidence",
+          "text": "Wikimedia Commons, File:Quinn Chapel of the A.M.E. Church (10564193663).jpg… (the whole church from the north-west); National Register of Historic Places Inventory–Nomination Form, Quinn Chapel of… (plan, towers, openings, \"brick and rusticated gray-stone\", \"virtually unchanged since its construction in 1891\"). Heights were read through a camera fitted to a second modern photograph of the same corner on the city footprint."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything on the south and east sides: the brick, the windows, the door and the chimney. The size of single stones, the leaded pattern and colours of the glass, and the pattern of the carved bands. The red doors, white dormers and plain metal cross are today's and their 1933 state is not documented."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1930s photograph of the church, and any view of its south or east side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-olivet-steeple-4623",
+      "title": "Olivet Baptist drawn whole, with its steeple standing",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Seven South Side landmarks” for Olivet Baptist Church. On the same footprint the church is drawn from photographs of c. 1913, 1942 and today: the battered corner tower with an open belfry, louvred octagon and 48.8 m steeple; the gable to South Park Way with three traceried windows between square piers; the low south-west tower; the gabled bay and four lancets on 31st Street; and the Sunday school behind with its spirelet. The steeple is no longer an open question: it still stood in May 1942."
+        },
+        {
+          "label": "Evidence",
+          "text": "Olivet Baptist Church from 31st Street and South Park Way, Chicago Daily News… (the corner with its steeple); Chicago Commission on Race Relations, The Negro in Chicago: a study of race…; Preservation Chicago, 'Olivet Baptist Church'. (110 by 165 ft, rock-faced Joliet limestone, sandstone trim, steeple about 160 ft, and modern views of the west and north fronts). Heights were read through a camera fitted to the modern corner view."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The south and east sides (the north side's openings repeated); the spacing of the Sunday school's windows; the tracery's exact lines, the colours of the glass, stone and spirelet; the size of single stones; the shape of the roof behind the ridge stack. The carved capitals and medallions are plain mouldings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Any view of the south or east side before the 1961 school wing, and an insurance map sheet of the block."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-coliseum-front-4623",
+      "title": "The Coliseum's stone, brick and terra cotta colours, and its unphotographed sides",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The castellated front is grey rock-faced ashlar with lighter cut-stone caps, rings and corbels; the hall's west wall over it is buff brick with brown carved terra cotta round the windows; the sides, rear, annex rear and chimney are common red brick. The sides and rear carry two rows of white sash between brick piers. The name board reads COLISEUM in cream block letters. The flagpoles stand bare. The bronze eagle over the entrance gable is left off: only its carved pedestal is drawn."
+        },
+        {
+          "label": "Evidence",
+          "text": "George R. Lawrence Co., 'Coliseum, Chicago' (exterior from across Wabash… (black and white) shows the rock-faced courses, crenellations, corbel tables, segmental-headed doors up steps, slit windows between buttresses, the stepped gable, the peaked bays with carved archivolts and the smooth entrance panel. The hall's west wall prints nearly as light as the stone while the chimney prints dark, which plates of the time would not do for red brick, so the wall was drawn buff. Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… gives the plan and the steel awning."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour; the size of single stones; the carving's pattern; the windows on the north, east and south walls; the ground-floor doors of the annex; the board's letterforms; the front's state in 1933 (the photograph is c. 1906)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of the 1930s, a coloured postcard checked against the building, or a photograph of the 15th Street or alley side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-eighth-armory-front-4623",
+      "title": "The armory's front laid out bay by bay on the traced 75 m",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Giles Avenue front runs, from its south end: a plain end block with one long slit, two bays, the entrance between two round banded turrets under a niche gable, three bays, a narrow stair bay with its own door, and a north end block. The drill hall's gable spans the full depth from the front parapet to the rear, its ridge at 23.6 m, over a pale brick south wall with two pilasters and an iron fire escape."
+        },
+        {
+          "label": "Evidence",
+          "text": "Chicago Daily News photograph, 'Eighth Regiment Armory', 25 June 1915, via… shows that order of parts, the striped stone and brick ground storey, arched ground-floor windows, paired and triple sash above, the turrets and the gable end. National Register of Historic Places Inventory–Nomination Form, Eighth Regiment… gives brown pressed brick, Bedford stone and three storeys. Amends the earlier reading, which had square towers and hid the hall's gable behind the front."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Each bay's width (the traced front divided by eye), storey heights, the ridge height, the turrets' height, the brick colours, and the windows of the north and rear walls."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A camera solved on the 1915 photograph, or the building's drawings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-lakeside-press-front-4623",
+      "title": "One bay repeated round the whole Lakeside Press plant",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every wall of the plant carries the bay of the 1929 sections: a limestone ground storey with a green-panelled steel window and two medallions, six floors of green steel sash under a segmental stone arch, a square-headed eighth storey, and brick piers with stone caps. The medallions, shields and carved bands are plain discs, shields and a repeating carved pattern."
+        },
+        {
+          "label": "Evidence",
+          "text": "Wikimedia Commons, 'Calumet Plant R R Donnelly and Sons Company A/B/C/D Chicago (files A, B and D) and National Register of Historic Places Inventory–Nomination Form, Calumet Plant…, which says the building keeps its 1929 appearance."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the older north and east sections look the same as the photographed ones; the green of the sash in 1933; storey heights; the reliefs' subjects, which are not modelled. The later fire escapes, loading docks and company sign are left off."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the 21st Street and railroad fronts before 1951, and a dated colour note for the sash."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-overton-front-4623",
+      "title": "The Overton Hygienic Building's shopfronts and plain walls",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The shop windows on State Street and 36th Place are plate glass over a timber bulkhead with a band of small lights above, in white terra cotta surrounds; the rear and north walls carry one sash to each 3.4 m on every floor."
+        },
+        {
+          "label": "Evidence",
+          "text": "Wikimedia Commons, File:Overton Hygienic Building Chicago shows the restored front: the white surrounds, sill band, corner pavilions with scrolled crests, the name panel, paired windows on the second and third floors and rows of four on the fourth. The shopfronts there are modern."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 1933 shopfront joinery, the crests' carving, and every window on the two walls the photograph does not show."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the 3600 block of South State Street from the 1920s or 1930s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-chicago-bee-front-4623",
+      "title": "The Chicago Bee's shopfronts, annex and rear walls",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The State Street front follows its 2007 photograph window for window. Its shops have white-framed plate glass and small lights above; the two end doorways stand between black piers lined in gold. The brick building beside it has one shop window and three sash above, and the rear and side walls carry plain sash."
+        },
+        {
+          "label": "Evidence",
+          "text": "Wikimedia Commons, Files: 20070601 Chicago Bee Building (3).JPG (State Street… (the State Street elevation and a doorway) and National Register of Historic Places Inventory–Nomination Form, Chicago Bee…."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 1933 shopfront joinery, the carved panels' pattern, the brick annex's 1933 front, and every window of the unphotographed walls."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the building from the 1930s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-reese-fronts-4623",
+      "title": "Michael Reese's eight buildings in brick, stone and sash on every side",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Michael Reese Hospital as it stood on 1 July 1933”. The eight Reese records keep their plans, storeys and heights and are now drawn by the walkthrough's south hospitals 1933 code, with coursed brick, a stone base, stone bands and glazed sash on every side no other wing covers. The main building follows its postcard: six rows of single sash, small lights in the frieze, and a three-bay pavilion with carved panels, a pierced screen and a lettered stone porch in the court. Sarah Morris follows its photograph, with iron balconies and a high parapet; its door is set on 29th Street beside the corner."
+        },
+        {
+          "label": "Evidence",
+          "text": "Curt Teich & Co., 'Michael Reese Hospital, Chicago', postcard no. 208, about… (postcard no. 208, from 29th and Ellis); Hektoen International, 'Michael Reese Hospital: Pediatrics', excerpts from… (photograph and text); Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… and Sanborn Map Company, Insurance Maps of Chicago, Illinois, vol. 3, 1911… (plans, storeys, dates, materials)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All fronts of the surgical building, nurses' school, dispensary, Hahnemann home, power house and Meyer House, for which no picture was found; the sides of the other two that no picture shows; brick colours (the card is retouched and later than 1933); storey heights; every door case and its lettering except the main porch; which windows have blinds or are lit at night. The photograph's cut corner at Sarah Morris is not built, because the sheet's outline does not show it. The court before the main porch is kept clear of houses the lot model would lay there, because the card shows it open; its ground is plain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Hospital annual reports of 1925-33 with views of the new buildings; a photograph of the Ellis Avenue and 28th Street fronts; an air photograph of the campus."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-mercy-fronts-4623",
+      "title": "Mercy Hospital's old building from its postcard, its later wings estimated",
+      "section": "per_subject",
+      "subjects": [
+        "glessner_house"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The old building at 26th Street and Calumet Avenue has its stone cellar storey, round-headed sash under pale hoods, gabled pavilions, slate mansard with dormers, belvedere with a cross and columned porch. The sheet's height is read as the top of the mansard, so the eave stands 3.05 m below it. The wings behind have fronts of their own dates. Footprints are unchanged."
+        },
+        {
+          "label": "Evidence",
+          "text": "Glessner House, 'Mercy Hospital': colour postcard 'Mercy Hospital, 26th St. and… (from the south-east); Chicagology, Sisters of Mercy Hospital, with transcribed historical press…; Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… and Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… (plans, storeys, dates); Illinois, White Pages, Chicago, 1932, M through Z. U.S. Telephone Directory… (the address on Prairie Avenue)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every front of the wings north of the old building; the old building's courtyard sides; the heights of the mansard, gables and belvedere, judged by eye from the card; brick and slate colours; the Prairie Avenue door and its lettering; whether the belvedere and porch still stood unaltered in 1933."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of the Prairie Avenue front; a view of the 26th Street side between 1925 and 1940; the hospital's own building plans."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-soldiers-home-fronts-4623",
+      "title": "St. Joseph's Home in pale painted brick with its chapel windows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The former Soldiers' Home on 35th Street has round-headed sash under tan hoods, a corbel table, a bracketed cornice, three tall chapel windows on the second level of one street front, a low gable with a cross, and a door in the recess between the fronts."
+        },
+        {
+          "label": "Evidence",
+          "text": "City of Chicago, Commission on Chicago Landmarks, Soldiers' Home. (Italianate core of 1864 and additions to 1923); Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… and Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… (plan and storeys). A photograph of about 2018 in the Digital Research Library of Illinois History Journal was read for the openings and is not indexed."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The rear wings' openings; storey heights; the brick's paint and its colour in 1933, taken from the modern photograph; the door's leaves and hood."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the 35th Street front between 1920 and 1940; the 1996 landmark report's own plates."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623"
+      ]
+    },
+    {
+      "id": "L-1933-boundary-fence-4624",
+      "title": "The fair's west fence: 6 m painted sheet panels, a pale capping and a frame on the fair's side",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The fair's west fence and the Inner Drive” and the framed panels of “The west fence's panels framed, and the gate's piece of work booths dressed”. The fence is a wall of flat painted steel sheet 2.25 m high in panels of two 3 m sheets, cream and grey-blue turn about. Each panel has one slope and a pale capping, and steps to the next. Posts every 3 m, three rails (two on Light) and raking stays every 6 m stand on the fair's side only. The sheets lap every 0.75 m with a line of rivets, and carry dust along the foot and faint streaks under the capping."
+        },
+        {
+          "label": "Evidence",
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (Library of Congress master, x 9,350–11,810, y 2,480–2,800): panels about 2.8 times as long as high, near white and a middle grey, a pale line along every top, tops stepping at the joints, a faint seam near mid-panel, no post on the drive's side. Kaufmann & Fabry. A Century of Progress, Chicago, 1933 shows the same wall. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 labels it STEEL FENCE."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The height in metres, the grey-blue hue (the prints carry no colour; the guide lists six blues and two greys among the fair's paints), the whole frame on the fair's side, the sheet width, laps, rivets, dust and streaks. The lower wire fence inside the wall along Firestone is not built."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A close photograph of the fence from the Inner Drive or from inside the grounds, or the Exposition's fence drawing or contract."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-pavilion-backs-4624",
+      "title": "The backs of the Czechoslovak, Swedish and Italian pavilions",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Czechoslovak hall's south wall is orange-buff in level courses with a dark ČESKOSLOVENSKO under its top, its west end above the low roof is a glazed grid, and its low room has a dark glass ribbon and a white canopy over terrace doors. The Swedish gallery carries the front's square windows, dark base and doors along the drive, with two service doors, a door at each end and clipped beds; the hall's flanks stay plain with sheathing joints. The lagoon end of the Italian hall stands on the ground with a glazed dining room and the side walls' two window bands, and the block behind it has service doors."
+        },
+        {
+          "label": "Evidence",
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (Library of Congress master, x 3,095–3,470, y 1,625–1,730) shows the Czechoslovak south wall, its line of letters, the glazed west end and the low room's banding, and the plain Swedish south wall. Allen D. Albert. Official View Book, A Century of Progress Exposition, PDF p. 26, gives the orange edge and the planting beside the Swedish gallery. A Century of Progress. Official Guide, Book of the Fair places an Italian restaurant with a view of the lagoon."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The wording of the south sign (its letters cannot be read), the wall's hue, doors and windows under the canopy, everything on the Swedish gallery and the whole ground floor of the Italian hall's rounded end."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the pavilions from the west or from the lagoon, or their elevations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-paris-outer-walls-4624",
+      "title": "Scenic house fronts on the outer walls of the Streets of Paris",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The three long outer walls are divided into twenty house fronts in the courts' own plaster colours: every third timber-framed, with shuttered windows, service doors, slate slopes or gables and brick stacks. No signs, canopies or tables are added."
+        },
+        {
+          "label": "Evidence",
+          "text": "Allen D. Albert. Official View Book, A Century of Progress Exposition, PDF p. 35, draws the concession's houses with steep slate roofs, gables, stacks and shutters; Kaufmann & Fabry. Streets of Paris, Chicago, 1933. shows gables and shuttered windows on the courts. No picture shows the outer walls."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the scenery was carried round to the outside at all, and every division, colour, opening and roof on these walls."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the concession from the lagoon, the north walk or Leif Eriksen Drive south of the liner."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-show-backs-4624",
+      "title": "The Midway shows' backs: pale toward the drive, small windows, a dressing-room shed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The backs of the Midway shows and Carter's: boards, braces, stage doors and vents”. The backs of the Two-Headed Baby, Snake Show, Odditorium and Carter's are pale toward the Inner Drive and a middle tone on their long sides, with a dark base, a thin eave and small square windows. A lean-to dressing room 4.9 by 1.5 m stands behind Carter's; packing cases and ash cans stand behind Carter's and the Snake Show."
+        },
+        {
+          "label": "Evidence",
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (Library of Congress master, x 17,700–18,250, y 1,690–1,880) shows the Midway's sheds beside the drive with pale west walls, darker ends, small square windows and thin eaves. These four buildings are not singled out in it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That these four were painted like their neighbours, the hues, the windows' number and places, the lean-to, the cases and the cans."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the shows from the Inner Drive, or a higher-resolution scan that identifies their roofs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-egyptian-facade-4624",
+      "title": "Egypt's pavilion to its photograph, with a plain hall and bazaar stalls behind",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The Egyptian Temple on Northerly Island”, whose record said no photograph existed. The front block is now 8.0 m high (was 10.4), with plain pale piers and architrave, a dark roll at the corners, a striped cavetto cornice, two columns either side of a door with a broken lintel, four painted screens and clipped shrubs in tubs. Behind it stands a plain hall 6 m high. Low relief registers are on the front block's two sides only. Two awninged stalls hung with rugs flank a staff door at the back. A 6 m walk with clipped hedges leads to the steps, and a court and walk join the back to the lake promenade."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 149, photograph \"Facade of Egyptian Pavilion\"; p. 96, reproduction of Philae with a Karnak hall inside, carpets, rugs and brass among the exhibits; p. 216, \"A bazaar is held\"); Allen D. Albert. Official View Book, A Century of Progress Exposition (PDF page 27: the relief on the side, the lower plain hall behind, hedges and gravel walk)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The site and plan size (the April map draws no building); every colour; the height, judged from people in the pictures; the unseen north half of the front, by symmetry; the painted figures, which copy no real scene; the hall's courses, dado and door; the stalls, their place, awnings and goods; the walks, hedges and trees except the dark columnar tree at the south corner. The two statues in the photograph are not modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A second photograph showing the back or the whole front, or the concession plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-edison-terrace-4624",
+      "title": "The Edison Memorial's walled terrace, garden and entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Rebuild the memorial on the April map's ten-cornered L plan and lay its dashed terrace at floor level on a plastered wall with a parapet, 0.4 to 3 m high, reaching dry ground on the lagoon bank. The wall goes on round the south end as a garden terrace. The drive-side projection is the entrance, with double doors, a hood and EDISON MEMORIAL in raised letters. Beds, clipped shrubs and two seats stand inside the parapet."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (image 2: outline, 20 ft, plaster on wood studding, the dashed TERR. with its rounded north end, the shore 5 m beyond); A Century of Progress. Official Guide, Book of the Fair (p. 58: on the edge of the lagoon, a garden from Edison's home in Orange, New Jersey, about the building)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The terrace's height, wall, parapet and paving; its extension round the south end, needed because the model's bank falls further inland than the mapped shore; the planting and seats; the entrance's place and form; the lettering; the windows and all colours."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the memorial, or its plans (\"from plans\" on the map)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-cactus-pergola-4624",
+      "title": "The Cactus Pergola's steel frame and floor, and its two open stands",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The Cactus Pergola opposite the General Exhibits Group”. The ring roof is a 0.62 m deck behind a white fascia with a green line, on radial steel joists and two ring beams visible from below; the columns stand on round green footings on a paved, brick-edged floor; the fountain's spout pipes are up to 3.4 m high with elbows, collars and thin falls of water. The two low buildings on the drive are open-fronted stands with counters, stocked shelves, striped awnings and end doors."
+        },
+        {
+          "label": "Evidence",
+          "text": "Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and… (p. 95: flat roof as a segment of a circle, high on slender round columns, concrete benches, a small fountain of rain spouting suggestive of cacti); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (image 2: 50 ft, STEEL FRAME, WOOD RF., the two low buildings and the word CONCESSION)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The frame's layout, the floor, the footings, the fountain's size and pipes, every colour, and that the two buildings were open stands; their trade is unknown and no name is given."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the pergola or a concession list naming the stands."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-house-of-tomorrow-porch-4624",
+      "title": "The House of Tomorrow's sitting porch",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Finish the braced bay on the ground floor as a sitting porch: two white tubular armchairs and a white table, slim white crossed rods, a boarded wall, a tiled floor, a pale ceiling with a flush fitting and a glazed door into the house."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 72 photograph: light tubular chairs and a table under the overhang, thin rods crossing behind them)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The wall's boards, the tiles, the ceiling and its fitting, the door, the cushions and all colours. The plate shows the back of the bay only as deep shade."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A close photograph of the ground floor in 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-glass-block-paint-4624",
+      "title": "Uneven paint on the Glass Block Building",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "About a third of the glass blocks take a paint one tone lighter or deeper than their neighbours. Light groups four blocks to a pane, Full draws each one."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 70: colourless glass blocks, painted, about the size of paving bricks)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the paint varied, how much and where."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A close photograph or colour film of the walls."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-lagoon-bank-shrubs-4624",
+      "title": "Shrubs on the Italian and Edison banks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Loose drifts of shrubs on the slope below the Italian Pavilion and either side of the Edison Memorial, and three young trees at the top of the Italian bank."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 31: the mainland bank as grass falling to the water; p. 78: flowering shrubs, beds and transplanted trees over the grounds; p. 56: small evergreens on the island's bank)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every position, size and kind."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph from the lagoon towards either bank."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4624"
+      ]
+    },
+    {
+      "id": "L-1933-chrysler-pool-4634",
+      "title": "Chrysler's fountain pool, its court, benches, parasols and jets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A long basin lies on the axis north of the round showroom, from about 42 to 124 m out, 7.2 m across and 10 m at its four wide places, with a pale coping 0.36 m high. A jet rises to about 4.5 m in each wide place, eighteen slab benches stand in threes along the narrow ones, and four flat disc parasols with chairs stand on the east side of a paved court. The walk, lawn, hedges and trees that were here give way to it."
+        },
+        {
+          "label": "Evidence",
+          "text": "Elmhurst History Museum. Century of Progress prints, Langdon Longwell…: M79.11.66 from the north room's steps, M79.11.93 and M79.11.64 from beside the water, show the stepped coping, the jets, the benches, the parasols and the paving. The June 20, 1933 stereograph (calisphere kt2k401308) shows the fountains on the axis eleven days before the scene. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the pylons the camera fit rests on."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension, fitted from one print to a metre or so; the jets' height and shape, the water's depth and colour, the court's east and north edges, the planting's species and places, the benches' section. The dark engine-like castings on the jets' bases are left out because what they were is not settled. The slim evergreens of two undated prints are left out because the dated view shows none."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The landscape plan of the Chrysler court, or a close, dated photograph of a jet."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4634"
+      ]
+    },
+    {
+      "id": "L-1933-travel-folds-4634",
+      "title": "Travel and Transport's folded wall, its towers on the ridges and its cables to the ground",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Round things drawn round: the Travel and Transport drum, the Victory Monument, the children's whirl and small fittings” for this building: the wall above the storefront is no longer round. It folds in twelve ridges with a valley between each two; nine valleys hold a round lobe with stepped slabs at its foot, three hold the entrances. The twelve towers stand on the ridges, clear of the doors, each a square post with two raked legs, struts and a pale tapering blade. Cables run in to the roof's crown and hanger ring and out to nine concrete blocks 0.55 m high on the ground; three towers' stays end on the wings' roofs. One hedge is opened by 2.9 m where a stay comes down."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Keystone frontal view (calisphere kt109nb8gj) and twilight silhouette (kt896nc4qt) and A Century of Progress. Official Guide, Book of the Fair, p. 47: folded planes meeting under the towers, round lobes and stepped slabs between them, entrances between two towers, cables passing in front of the wall to the ground. The guide gives twelve towers and 125 feet."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The folds' depth, the lobes' radius, the slabs' sizes and rows, that every bay without an entrance repeats the same lobe, the towers' sections, the number of cables, the blocks' size and distance (13 to 18 m by eye), and the three stays that end on the wings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Bennett, Burnham and Holabird's drawings, or the engineering articles on the suspended roof."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4634"
+      ]
+    },
+    {
+      "id": "L-1933-gm-tower-4634",
+      "title": "General Motors' blue-green tower and the main entrance below it",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The tower is a lower block to 23.6 m, a core to its registered 53.95 m, shoulders at the ends to 41 m and a middle panel on each broad face to 45.6 m, with pale ribs and wide GM initials. Its walls and the lobby's are blue-green (they were cream). The lobby's west end now stands through the showroom front as the main entrance: six round-headed fins, dark glass, a pale head, GENERAL MOTORS in one line, a canopy and three pairs of doors. PONTIAC is added after LA SALLE; CHEVROLET moves south of the entrance and shares that bay with OLDSMOBILE. The entrance bay's two display cars are gone."
+        },
+        {
+          "label": "Evidence",
+          "text": "Two undated Keystone stereographs (calisphere kt18701232 and kt967nc4nf) show the tower's steps and ribs, its dark walls beside pale screens, the finned entrance with its sign, PONTIAC to its left, and CHEVROLET, a tall pier and an O to its right. A Century of Progress. Official Guide, Book of the Fair p. 51 shows the tower's breaks. The Official View Book's painting gives the blue-green. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 ends the 57-foot lobby at this place."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The exact shade (the View Book is a painting); the lobby walls sharing it; every step, rib and fin dimension; the canopy's depth; the doors, which trees and traffic hide; three names on one bay north of the entrance. Whether the undated views show 1933 or 1934 is not settled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Albert Kahn Associates' drawings, a dated colour view, or a street-level photograph of the entrance."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4634"
+      ]
+    },
+    {
+      "id": "L-1933-walgreen-store-4635",
+      "title": "The Walgreen store's drum, canopy and lettered shaft",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends the estimated windows, red drum and pale wing of walgreen luncheonette. The traced drum is now a pale twelve-sided wall over an open shop front, under a round canopy of 8.9 m radius with a dark lip. WALGREEN stands on the canopy facing the concourse to the north-east. A shaft 4.5 m across rises from the drum to 15.0 m under a dark band lettered WALGREEN DRUGS. A lower round-ended sign reading DRUGS breaks out on the west. Two slim posts with squat pylons frame the doors, and floodlights stand on the canopy. The shop is a shallow lit room behind glass with shelves, goods and a soda fountain. The wing keeps its traced plan, height and south door in the dark tone."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kaufmann & Fabry. Walgreen Building at the Century of Progress, Chicago, 1933. shows the drum's flat faces, canopy, posts, pylons, floodlights, both WALGREEN words, the shaft and the darker blocks behind. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives both outlines and the 22 ft and 18 ft heights."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The direction of the main sign (from the wing's place in the photograph), the canopy's radius and height, the shaft's 15 m and 4.5 m (scaled by eye from the drum's traced width), every color, the west sign's exact word and position, and all goods and fittings. The broad steps, hedge and café tables beside the store in the photograph are left out."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A second photograph of the store from the drive, or the building's drawings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4635"
+      ]
+    },
+    {
+      "id": "L-1933-diorama-restaurant-4635",
+      "title": "An open lunch counter at the restaurant near the diorama",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends the estimated windows of lagoon lunch room. The west wall opens on a lunch counter 14.4 m long with eighteen fixed stools, a back bar, menu boards and a striped awning. The lagoon side has fixed glass onto the same kind of room, and the rounded end is a glazed dining bay under an eyebrow canopy. RESTAURANT is lettered on both long walls. The walker is held outside the stools."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the outline, the rounded end, the 16 ft height and the use (dining). A Century of Progress. Official Guide, Book of the Fair, pp. 133–135, describes supervised refreshment stands and restaurants throughout the grounds. No photograph of this building is on file."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything but the plan, the height and the use: openings, counter, stools, crockery, menu words, awning, colors and sign."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph from the Havoline tower square or the diorama, or the concession's contract drawing."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4635"
+      ]
+    },
+    {
+      "id": "L-1933-museum-marble-4635",
+      "title": "Smooth jointed marble, doors and grilles on the Field Museum and the Shedd Aquarium",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Both museums take the smooth veined finish in place of rough coursed stone, with sawn joints drawn as thin lines: beds of about 0.78 m (1.05 m on the Field Museum's upper wall) and blocks of 1.8 m on Full, 2.7 m on Light. The porch walls behind the columns are the same pale stone, no longer painted dark. Light now carries the bronze doors, window bars, Doric frieze, wave crest and pierced grilles that only Full had."
+        },
+        {
+          "label": "Evidence",
+          "text": "the project's notes on shedd cites the National Register nomination for white Georgia marble, and the 2015 north view for the grilles, pilasters, frieze and waves. the project's notes on field cites Newberry 2993 and 417623 for the pale wall and window bars."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Plain tapered shafts stand in for the two carved figures under each small pediment, which no picture on file shows closely enough to draw. Also the size of the blocks, the joints' width and tone, and the veining."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Measured elevations or a close dated photograph of each wall."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4635"
+      ]
+    },
+    {
+      "id": "L-1933-administration-front-4635",
+      "title": "The Administration Building's seven-window front and light pylons",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends the estimated west front of administration 1933 (eight openings, slim uprights and box lamps). The front now has seven windows 1.12 m wide sunk 1.25 m between splayed silver fins, a stepped dark lip at 11.35 m, a panelled band above it, blue side walls with pale battens, three glazed doors under four-light transoms, tube guards at the other four openings, and two pale light pylons 10.4 m high."
+        },
+        {
+          "label": "Evidence",
+          "text": "Entrance Administration Building, \"A Century of Progress.\" Photograph postcard… shows the whole front square enough to count and place every part. A Century of Progress. Official Guide, Book of the Fair, pp. 25–26, gives the blue and yellow building with its silver entrance and the night view. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the outline and the 45 ft height."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The spacing and heights, scaled from the card along the traced 36.5 m width; every depth; the door leaves; which parts are blue, silver or white. The card's low terrace and its three steps are kept as the present single stoop."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The building's drawings, or a dated color view."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4635"
+      ]
+    },
+    {
+      "id": "L-1933-places-peopled-4636",
+      "title": "People in the Belgian and Moroccan Villages and on Jantzen's Beach",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Visitors walk, stand in parties of two to four and look at the fronts in the square, lanes and gates of the Belgian Village and the court of the Moroccan Village, and stroll and stand on Jantzen's Beach (at least 60, 35 and 60 people). In the Belgian Village four of every seven chairs round the seven café tables are taken, and those tables and chairs stand 0.1 m higher than before, on the setts instead of sunk into them. On the beach everyone wears the fair's ordinary summer dress: the wardrobe has no bathing dress, so no bather or lifeguard is shown (as in “Jantzen's Beach before the North Beach dressing rooms”)."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair lists both villages among the fair's attractions, and says on p. 126 that the beach \"offers children or grown-ups a place to bathe safely\", with lifeguards. No photograph on file shows the beach, or counts people in either court."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every person's place, number, path, pace, dress and company, and which chairs are taken. Nobody is placed within half a metre of anything drawn. Two of the Belgian Village's side arches are too narrow or too obstructed for a two-way walk and have nobody passing through."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs of the villages' courts and of the beach in use; a bathing dress for the shared wardrobe."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4636"
+      ]
+    },
+    {
+      "id": "L-1933-bridges-peopled-4636",
+      "title": "Visitors on the North Bridge's foot strips, and a fuller Science and Venetian Bridge",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “People crossing the Science and Venetian bridges”, which left the North Bridge clear for the island buses. Visitors now walk the 3 m strip along each rail of the North Bridge and stand at its rails (at least 70 people); the buses keep the middle, and no one comes within 2.15 m of a bus's centre line. The Science Bridge has three lanes of 40 walkers and 13 people at its rails (was two of 14, and 4); the Venetian Bridge has two lanes of 40 and 9 at its rail (was two of 14, and 4)."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair, p. 208, sends walkers over the North Bridge. Keystone's stereograph from the Sky Ride tower (calisphere.org) shows the Science Bridge crowded from rail to rail along the whole stretch in view."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every person's place, number, path and pace. The Science Bridge stays far thinner than in the stereograph, so that people pass 1.7 m apart. No picture of people on the North or Venetian Bridge was found. That walkers on the North Bridge kept to the sides is inferred from the buses."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs of the North and Venetian Bridges in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4636"
+      ]
+    },
+    {
+      "id": "L-1933-landmark-doors-4636",
+      "title": "People at the doors of the South Side's landmarks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “More people on the South Side's streets” with about 260 people at Quinn Chapel, the Coliseum, the Eighth Regiment Armory, the Overton building, Lakeside Press, Mercy, Michael Reese and Sarah Morris hospitals, Olivet Baptist, St. Joseph's Home and the Victory Monument: callers walking between the street and a door, parties of one to four before the front, and passers-by on the walks. Only men stand at the armory. Most are out from 8 in the morning to 8 at night, and few after dark."
+        },
+        {
+          "label": "Evidence",
+          "text": "The doors are where the landmarks' own records put them (the building liberties). No source on file counts or shows people at any of these doors in the summer of 1933. Complexion and hair follow the 1930 census shares already used for these streets (Encyclopedia of Chicago (Newberry Library / Chicago Historical Society)…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every person: place, number, path, hour, sex, age and dress. No one is shown in a nurse's, soldier's or resident's dress, because the wardrobe has none that is right for 1933, and none of them stands for a named person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Street photographs of these fronts in the summer of 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4623",
+        "T-4636"
+      ]
+    },
+    {
+      "id": "L-1933-villages-lamplight-4638",
+      "title": "The Belgian and Moroccan villages by lantern light",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The Midway and the Pabst Casino lit at night” for these two villages. After dark their windows and open shops are lamplit rooms, their courts and walls are lit by the lanterns near them and fade between and above, and their walls keep a smaller share of the Midway's clear wash. The Belgian square and lanes gain thirteen lanterns on iron arms beside doors; the Moroccan souk and the restaurant's awnings gain five hanging lanterns. The rooms behind the Moroccan lattices, arches and shop fronts are painted brown instead of near black."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair, pp. 28-29 (the fair's clear exterior lighting; nothing on the villages), pp. 95-96, 133 and 217-218 (shops, Restaurant Leopold, the Moroccan restaurant and folk dances, which give the lit rooms their use). Every picture of the villages on file is by day."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the villages were lit so; every added lantern, its form, place and height; the colour, strength and reach of the light; which windows are lit (all are)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An evening photograph or an electrical plan of either village."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4638"
+      ]
+    },
+    {
+      "id": "L-1933-history-lamplight-4638",
+      "title": "Lanterns at the doors of Fort Dearborn and the Lincoln group",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Each door of Fort Dearborn, the Lincoln cabins, the Rutledge Tavern and the Wigwam has a small tin lantern on an iron hook, lit from dusk; their windows and open doorways are lamplit; the yard and the log walls take that light. The doorways' dark lining is a dark brown."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for the lighting. A Century of Progress. Official Guide, Book of the Fair, pp. 28-29, gives the fair's general practice of clear exterior lamps, and its plate on p. 128 shows the fort by day with no lantern legible."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All of it: that the group was lit in the evening, the lanterns, their number, form and place, and the lit rooms."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An evening photograph of the fort or the Lincoln group, or the concession's records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4638"
+      ]
+    },
+    {
+      "id": "L-1933-train-lamplight-4638",
+      "title": "Shaded lamps under the train sheds and lit rooms in the exhibited cars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Under each of the two long shed roofs of the Railroad Exhibition hang shaded lamps on alternate sides (eight on Light, ten on Full), lit from dusk; they light the platforms, the rails and the sides of the Royal Scot, the Burlington and the other trains. The rooms seen through the cars' windows are lit."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the sheds; the Newberry photographs in the project's notes on rail display show the sheds and trains by day and no lamp is legible in them."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The lamps, their form, number, places and strength, and that the cars were lit inside after dark."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An evening photograph of the exhibit, or a view up into a shed roof."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4638"
+      ]
+    },
+    {
+      "id": "L-1933-drive-lamplight-4638",
+      "title": "Pools of light under the drives' lamps, and lamps on the moving cars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The lamp posts already reconstructed along the Inner Drive, Leif Eriksen Drive south of Oakwood and the East Drive throw a pool on the walk and roadway. Every car, truck, motor coach and streetcar on the move shows head and tail lamps after dark and a short beam on the road ahead. Parked cars are dark."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for these roads' lighting. That moving motor cars showed lamps at night is general practice. The posts are those of “The Outer Drive in Grant Park and the half-moon before the Field Museum” and “The Inner Drive carried round the whole fair”; the cars are those of “Private cars on the public drives”."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The reach and strength of the pools; the beams' length (17 m), width and brightness."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A South Park Commissioners lighting record, or a night photograph of the drive."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4638"
+      ]
+    },
+    {
+      "id": "L-1933-forecourt-light-4638",
+      "title": "The Air Show, the Sky Ride's entrances, the Brown Derby and the fair's walks after dark",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Air Show's name, sashes, silver hood and forecourt are lit; the Sky Ride canopies' lit panels light the queues under them; Hollywood's Brown Derby, its shops and studio walls take the fair's clear wash and the Derby's name and windows light. The fair's walks and the lakefront drives take a faint light from the lamps near them, so the paving is dim between pools and not black."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair, pp. 28-29 (most outdoor lighting was clear; 15,000 exterior lamps). The Sky Ride entrance photograph (the project's notes on sky service) shows broad light panels in the canopy, by day."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That each of these was lit, and how strongly. No night photograph of any of them was found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Night photographs of the Air Show, the Sky Ride's west station and Hollywood."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4638"
       ]
     },
     {
