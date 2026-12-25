@@ -584,7 +584,11 @@ def make_atlas(recipe):
                 elif kind == "window" and family in ("brick", "stone"):
                     italianate_window(d, h, p, dt, family, (a, b, c, e))
                 else:
-                    d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
+                    if kind != "shop":
+                        # A shop's upper lights stay as dark as its lower: the walk's glass
+                        # (city-weather-1871.js) furnishes and polishes only a dark pane, and this
+                        # paler sash stood over a frame shop's window as a flat blue board.
+                        d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
                     d.line(((a + c) // 2, b, (a + c) // 2, e), fill=frame, width=2)
                     d.line((a, (b + e) // 2, c, (b + e) // 2), fill=frame, width=2)
                     if kind == "shop":
@@ -985,6 +989,12 @@ def hoist_beam(m, side, x, w, d, h, fam, top):
 GABLE_WINDOW = {"half_w": .65, "y": (.35, 2.05), "out_m": .03}
 
 
+#: The signboard fascia at the head of a one-storey shop's storefront: its foot and head below the
+#: eave, template metres (renderers/web/js/city-signs-1871.js ONE_STOREY_FASCIA_M hangs the shop's
+#: board on it).
+ONE_STOREY_FASCIA = {"foot_m": .8, "head_m": .2}
+
+
 # T-4388. Whitefield's Rush Street sheet, especially the masonry block at
 # lower right, and Carbutt 188, behind the ships. The pilaster strips and
 # raised ends belong to a type, not an identification of any of these lots.
@@ -1153,13 +1163,28 @@ def build_mesh(t, slots, far=False, ring=False):
         elif t.get("shop"):
             # T-3947-fronts: the storefront. Cast-iron (or, on a frame store, boarded) pilasters
             # at the bays, its own cornice over the glass, and the door in a recessed entry.
-            yg = levels[1] if len(levels) > 2 else min(h * .5, 4.2)
+            yg = levels[1]
+            one = t["storeys"] == 1
+            foot = yg - ONE_STOREY_FASCIA["foot_m"] if one else yg - .4
             bw = w / t["front_bays"]
             for i in range(t["front_bays"] + 1):
                 x = -w/2 + bw * i
-                m.box(max(-w/2, x-.17), min(w/2, x+.17), .3, yg-.4, -d/2-.02, -d/2+.15, trim, trim, back=False, cap=False)
-            m.box(-w/2-.04, w/2+.04, yg-.42, yg-.1, -d/2-.24, -d/2+.15, trim, "dark", bottom=True, back=False)
-            m.box(-w/2-.06, w/2+.06, yg-.1, yg, -d/2-.28, -d/2, trim, "dark", bottom=True, back=False)
+                m.box(max(-w/2, x-.17), min(w/2, x+.17), .3, foot, -d/2-.02, -d/2+.15, trim, trim, back=False, cap=False)
+            if one:
+                # Kevin, 2026-12-25 (A. L. Katz, 255 Lake: "this building here looks pretty bogus"):
+                # a shop of one storey is its storefront, so its glass and door run up to the eave.
+                # It was cut off at half the wall, which left a rail across the glass, a door a
+                # metre high and, over it, the door bay open to the street behind. The storefront's
+                # head is a flat signboard fascia under the front's own cornice.
+                head = yg - ONE_STOREY_FASCIA["head_m"]
+                m.box(-w/2, w/2, foot, head, -d/2-.04, -d/2+.15, trim, "dark", bottom=True, back=False)
+                m.box(-w/2-.02, w/2+.02, foot-.06, foot, -d/2-.12, -d/2+.15, trim, trim, bottom=True, back=False)
+                if roof != "flat":
+                    # under a gable, which has no cornice of its own, the fascia keeps a small one
+                    m.box(-w/2-.04, w/2+.04, head, yg, -d/2-.22, -d/2+.15, trim, "dark", bottom=True, back=False)
+            else:
+                m.box(-w/2-.04, w/2+.04, yg-.42, yg-.1, -d/2-.24, -d/2+.15, trim, "dark", bottom=True, back=False)
+                m.box(-w/2-.06, w/2+.06, yg-.1, yg, -d/2-.28, -d/2, trim, "dark", bottom=True, back=False)
             if shopdoor:
                 xa, xb = sorted(shopdoor)
                 xa, xb = xa + .17, xb - .17

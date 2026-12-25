@@ -47,7 +47,7 @@ import { patchFireGround, groundKind, KIND as GROUND_KIND } from './fire-ground.
  * frame house's paint, else the plain tone (rounded, as a key). */
 function lookOf(r,value,tone) {
   const facade=value(r.row,'facade',null);
-  if (facade) { const t=facadeTint(facade,tone,.5,[1,1,1]); return t.map(v=>v.toFixed(2)).join(); }
+  if (facade) { const t=facadeTint(facadeOf(facade,r.t.material),tone,.5,[1,1,1]); return t.map(v=>v.toFixed(2)).join(); }
   if (r.t.material==='timber') return FRAME_PAINT[tone%FRAME_PAINT.length].join();
   return `t${tone%15}`;
 }
@@ -1130,7 +1130,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     let setName=t.variant ? `${name}.${t.variant}` : name;
     r.frKey=setName;   // T-4077: the form whose rooms stand behind its windows (fake-rooms-1871.js)
     if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
-      setName=`${name}#ring`;
+      // The form's own, not the kit's: under the kit's name alone every shop of a kit in a ring stood
+      // in the body of whichever of its forms was laid first, and a floor of windows rose over the
+      // one-storey front of J. Kennedy's saloon, 29 North State (Kevin's picture, 2026-12-25).
+      setName=`${setName}#ring`;
       if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});
     }
     if (!tile.sets.has(setName)) tile.sets.set(setName,[]);
@@ -1270,7 +1273,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // T-3686: a row front wears its facade's tint (brick, cream stone, painted
     // brick or painted weatherboard), the same tint its detail wears in a ring.
     const facade=r.isTree?null:value(r.row,'facade',null);
-    if (facade) { facadeTint(facade,tone,jitter,tint); color.setRGB(tint[0],tint[1],tint[2]); }
+    if (facade) { facadeTint(facadeOf(facade,r.t.material),tone,jitter,tint); color.setRGB(tint[0],tint[1],tint[2]); }
     if (r.isTree) color.setRGB(.83+.17*jitter,.82+.15*jitter,.72+.16*jitter);
   };
   // T-3686: a front whose facade is not its template's family wears the

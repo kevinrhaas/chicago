@@ -73,8 +73,13 @@ const AWNING_TINT = [[.9, .89, .86], [.9, .86, .8], [.8, .82, .77], [.92, .85, .
 export const jitterOf = (e, n) => ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
-/** The facade a placement wears: its row's own, else its template family's. */
+/** The facade a placement wears: its row's own, else its template family's. A frame store takes
+ *  no masonry face: where the 1868-9 Sanborn sheet reads frame, the town's draw (sanborn_draw_1871.py)
+ *  turned the building's form to a frame store and left the brick, stone or painted-brick face of the
+ *  form it had before, so 407 board shops stood in ashlar with round-headed side windows
+ *  (Kevin, 2026-12-25, A. L. Katz at 255 Lake Street). */
 export function facadeOf(facade, material) {
+  if (facade && material === 'timber' && facade !== 'frame') return 'frame';
   if (facade) return facade;
   return material === 'stone' ? 'stone' : material === 'brick' ? 'brick' : 'frame';
 }
