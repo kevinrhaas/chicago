@@ -10317,6 +10317,8 @@ step "Exposition windows and entrances have depth in both detail tiers (T-4230)"
   node tools/test_fair_openings.mjs
 step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
   node tools/test_fair_paving.mjs
+step "The 1893 fair's stone holds close up, its flat windows have sashes and its ground shows stones and tread (T-4621)" \
+  node tools/test_surfaces_4621.mjs
 step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
   python3 tools/check_fair_dates.py
 step "Dated exposition flags use the right stars for the day (T-4233)" \

@@ -53532,3 +53532,43 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A 1933 traffic count or a photograph of either drive during the fair.
 **Ticket:** T-4610.
 **Recorded:** 2026-12-25.
+
+### L-1893-window-panes-4621 — Sashes, lights, blinds and curtains on the 1893 windows that were one flat pane
+
+**Decision:** On the 1893 pieces drawn through the photographed-surface pass (the hotels, the university halls, the stands, the steamer and the smaller buildings), each window was one flat dark blue rectangle. Each such rectangle now shows a painted sash frame, a meeting rail across the middle (a grid of lights when the opening is wider than 1.7 m or taller than 2.9 m, two lights across when wider than 0.72 m), glass that differs a little from light to light and pales toward the top, a shadow under the head and beside the jambs, and behind some windows a holland blind drawn part of the way down or curtains parted at the sides. A drab rectangle of exactly a building's window size, which the builders already used for a drawn blind and which read as a bricked-up opening once it took the brick photograph, is drawn as a window with its blind down. Full detail only; the district halls (their own sash atlas) and the Woodlawn houses (modelled sashes) are unchanged.
+**Evidence:** The walkthrough audit of 2026-12-24, finding 93-11. Double-hung sash windows with roller blinds are the ordinary window of an 1890s American hotel or flat building; no source fixes the windows of these particular buildings pane by pane.
+**What is reconstructed:** Every division of every such window (the layout follows only from the opening's size), the sash paint (cream), the depth of the reveal, and which windows have a blind or curtains and how far each blind is drawn (62 in 100 a blind, 55 in 100 curtains, by a hash of the window's place).
+**How to resolve:** A photograph of each building's front in 1893 that shows its sashes; replace the size rule with the counted lights for that building.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-openings-1893.js`, `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-door-hardware-4621 — Pulls and hinges on the fair halls' doors
+
+**Decision:** The panelled doors of the district halls (the sash atlas of fair-materials-1893.js) gain a brass pull on a dark plate on each meeting stile at 1.08 m, and three dark hinge knuckles on each hanging stile at 0.24 m, 1.12 m and 2.0 m. The hardware is sized in metres whatever the size of the opening.
+**Evidence:** The walkthrough audit of 2026-12-24, finding 93-11 ("every door a flat dark panel"); the doors already had panels, glazing and a reveal. No source describes the hardware of any hall's doors.
+**What is reconstructed:** That the doors had pulls and butt hinges of this kind, and their size, height, number and metal.
+**How to resolve:** A close photograph of a hall's entrance doors in 1893, or the Construction Department's hardware schedule.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-materials-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-paving-tread-4621 — Stones underfoot and the crowd's tread on the fair's walks and the Midway's roadway
+
+**Decision:** The surfaces of L-1893-walk-surfaces-4417 are unchanged in kind (asphalt courts, macadam promenades, gravel paths, plank walks) and still have no joints. Seen from standing height each now shows its aggregate at its own size: sand of 8 mm on the asphalt, gravel of 12 mm, broken stone of 22 mm on the macadam and 30 mm on the worn road, each stone its own tone with darker fines between. Where the crowd is thickest (the same four places where fair-throng-1893.js puts more people: the Court of Honor, the Terminal plaza, the Midway and the Wooded Island's walks) the ground is darker and smoother in drifts a few metres across, by up to a fifth. The Midway's roadway and the streets, which are not fair walks and were drawn as plain dirt, take the macadam's stones and the same tread. The light tier draws the tread and not the stones.
+**Evidence:** Higinbotham's table of grounds ("beach, brick, asphalt, plank, macadam") and the Court of Honor plates, as recorded in `docs/RESEARCH/worlds-fairs/1893/GROUND.md`; the walkthrough audit of 2026-12-24, finding 93-07. The busy places are those fair-throng-1893.js reads from the Official Views plates for the crowd's density. No source gives the size of the stone or shows where the surfaces were worn.
+**What is reconstructed:** The stone sizes and tones; that wear shows as darker, smoother drifts; where the drifts lie and how dark they are; that the Midway's roadway was rolled stone like the promenades (the Plaisance was a park drive before the fair; its fair-time surface is not recorded here).
+**How to resolve:** A close ground-level photograph of a Court walk and of the Midway's roadway in the summer of 1893, or the Department of Works' paving specification.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-paving-1893.js`, `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-close-grain-4621 — A fine grain on photographed 1893 surfaces at arm's length
+
+**Decision:** The photographed surfaces of L-1893-photo-surfaces-4450 are 512-pixel scans laid at their real size, so within about a metre one pixel of the scan covers many pixels of the screen and its relief, taken from the screen's own slopes, broke into sparkling facets (audit finding 93-12, the Leather Building and the Intramural trestle's posts). Up close the scan is now read smoothly between its pixels, its relief falls away as it is magnified (to no less than 0.16 of itself), and a generated grain of 1 to 3 mm takes its place on every surface but painted iron.
+**Evidence:** None for the grain: it is a drawing device that stands in for detail the scans do not hold.
+**What is reconstructed:** The grain's size and strength.
+**How to resolve:** Scans of higher resolution, or a detail layer photographed from period stone, brick and timber.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
