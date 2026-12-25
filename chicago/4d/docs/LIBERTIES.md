@@ -52757,3 +52757,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare close-ups against period portraits under known light.
 **Ticket:** T-4298.
 **Recorded:** 2026-12-24.
+
+### L-photo-brows-4302 — Eyebrow hairs over a face's photographed brows
+
+**Decision:** Near a person who wears a photographic face, grow fine hairs over the eyebrows in the picture, rooted only where the picture's own brow lies.
+**Evidence:** Each face's sheet shows its brows (tools/photo_face_brows.py reads their band, colour and strength from it). A colour picture gives the hairs their colour.
+**What is reconstructed:** The single hairs, their length, lie and number are drawn, not photographed. A monochrome portrait gives no colour: its brow hairs take the person's hair colour, darkened as far as the picture's brow stands against its skin. Where whiskers set the facial hairs' colour, the brows are toned from it.
+**How to resolve:** Compare a close colour photograph of the person; replace the read band or the colour for that face.
+**Ticket:** T-4302.
+**Recorded:** 2026-12-24.

@@ -10668,5 +10668,14 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
+# read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
+# library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
+# About a second each. Added at the end to keep earlier steps in their --part k/N slots.
+step "Each photo-face library's brows.json is of its own sheets, with a well-formed entry for every face (T-4302)" \
+  python3 tools/photo_face_brows.py --check
+step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
+  node tools/test_photo_face_brows.mjs
+
 check_summary
 exit $CHECK_FAILED
