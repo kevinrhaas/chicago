@@ -18,9 +18,9 @@ for(const tier of ['full','light']){
   const {pieces:all,decks,rails,update,shore}=lagoonBoats(field.sample,null,tier,{fly(...args){flags.push(args)}});
   // T-4598: the banks ride in the same pieces (context.js adds, counts and picks those) and
   // are checked by tools/test_shore_1933.mjs; the boats and landings are the rest.
-  const pieces=all.filter(p=>p.record.id!=='lagoon_shore_1933');
+  const pieces=all.filter(p=>!shore.pieces.includes(p));
   assert.equal(all.length-pieces.length,shore.pieces.length);
-  assert.equal(shore.pieces.length,1);
+  assert.equal(shore.pieces.length,3); // the lagoon's banks, the lake's stone, the beach (T-4605)
   assert.equal(flags.length,16);
   assert.equal(flags.find(f=>f[5])?.[5].sheet,1);
   const apron={id:'electrical_court:gate:0',kind:'landing',noFall:true,y:water+.76,

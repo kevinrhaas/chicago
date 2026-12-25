@@ -86,7 +86,23 @@ In the model (`renderers/web/js/shore-1933.js`, wired through `lagoon-boats-1933
 - **The mainland's lagoon bank** carries the fringe for about 1.75 km: two ragged ribbons of tall grass, 0.7 to 1.2 m high, one standing in the water's edge and leaning over it and one a pace up the bank, broken in about one place in ten.
 - **After dusk** each fair lamp within 46 m of either bank, each landing lamp and the forty nearest floodlit fronts (`tools/shore_fronts_1933.mjs` works them out from the surveyed footprints) lie on the water as a streak towards the viewer: a light h above the water, seen from an eye c above it at a distance D, mirrors at D·h/(h+c) from its foot, and ripples draw that point out along the line to the eye. Land, hulls and decks hide a streak by depth. The six tower reflections of T-4444 are unchanged.
 
-The two photographs each show one stretch. Carrying the wall along the whole island bank and the fringe along the whole mainland bank, the wall's height and section, the fringe's height, and the strength and length of the streaks are reconstructed (L-1933-lagoon-banks-4598, L-1933-lagoon-lights-4598). The lake side of the island and the shore south of the lagoon are unchanged: no picture on file shows them. Run `node tools/test_shore_1933.mjs` and `node tools/shore_fronts_1933.mjs --check`.
+The two photographs each show one stretch. Carrying the wall along the whole island bank and the fringe along the whole mainland bank, the wall's height and section, the fringe's height, and the strength and length of the streaks are reconstructed (L-1933-lagoon-banks-4598, L-1933-lagoon-lights-4598). The lake side is below. Run `node tools/test_shore_1933.mjs` and `node tools/shore_fronts_1933.mjs --check`.
+
+## The lake shore
+
+T-4605. On the lake side, lawn still ran into the water in a ruled line, all the way round Northerly Island and south to the 39th Street end.
+
+- [Keystone's view](https://chicagology.com/wp-content/themes/revolution-20/century/keystoneskyride.jpg), from the west tower over the island, is the one picture on file that shows the lake edge. In the 505 x 449 reproduction the picnic grounds, with light canopies near the water, end at about y 290 to 300 in a low, pale, ragged line with white water along it, which turns the corner at the right behind the States Building. There is no wall, rail or walk. The print is hand-coloured, so it gives no reliable stone colour.
+- [Official Guide, 1933, p. 126, A Bathing Beach](https://archive.org/details/officialguideboo00centu/page/n137/mode/1up): "Where the lake comes in to wash upon the north tip of Northerly island, Jantzen's Beach offers children or grown-ups a place to bathe safely, in a scene as colorful as the rest of the Fair. There are diving boards, and clean sands, and lifeguards, and gay umbrellas." The concession list names Century Beach, Inc. as the operator.
+
+In the model (`renderers/web/js/lake-shore-1933.js`, wired through `shore-1933.js`):
+
+- **Stone** for about 5.3 km: a rubble apron on the foot of the bank, thinning into the grass, with separate quarry blocks laid near the viewer (95 m in Light, 190 m in Full). At the three places where a mapped building stands on the bank itself, it keeps to the water's edge.
+- **Jantzen's Beach**, about 200 m of sand lakeward of the mapped dressing rooms (N -2462 to -2318), with fifteen umbrellas, two lifeguards' chairs, a stand of two diving boards 17 m off the sand, and nine pairs of folding chairs (`lawns-details.json`), some of them taken. No bathers are staged.
+- **Hollywood's beach** takes the same sand.
+- **The wash**, a moving line of broken water along the whole edge. It holds still for visitors who ask for reduced motion.
+
+The stone, its extent beyond the one view, the beach's place and length and the form of its furnishings are reconstructed (L-1933-lake-shore-4605, L-1933-jantzen-beach-4605). The harbour side of the North Entrance, by the Shedd, is unchanged.
 
 ## Sky Ride cable profile
 

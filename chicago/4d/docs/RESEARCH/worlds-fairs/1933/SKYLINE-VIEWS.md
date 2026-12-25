@@ -16,7 +16,9 @@ In [the entrance print](https://chicagology.com/wp-content/themes/revolution-20/
 
 For comparison, display the 2048 × 1308 entrance photograph at half size. At x 125 the sign extends from approximately y 121 to 194, while the fence runs from y 393 to 530. Near x 790 the corresponding ranges are y 51–149 and y 375–554. The sign is about 0.53–0.55 times the height of the nearby fence. Measured above the roof band, the reconstructed sign stands 0.965 m high against a 1.824 m barrier measured from the floor. This comparison constrains the proportions. Perspective and the offset between the two planes limit its precision.
 
-The print has no verified exposure date or station identification. The canopy faces the lagoon in the model, with a half turn between banks. The queue lengths, closed barrier, offset of the lift bank, door widths, paint and lighting are estimates. The lettering above the lifts that names performers is omitted pending a July 1 identification. The queue is visible from outside and stays inside the original station boundary. The walk does not board the ride.
+The print has no verified exposure date or station identification. The canopy faces the lagoon in the model, with a half turn between banks. The queue lengths, closed barrier, offset of the lift bank, door widths, paint and lighting are estimates. The raised lettering over the lift doors, AMOS 'N ANDY SKYRIDE, follows the print (T-4605); that both stations carried it by July 1 is reconstructed (L-1933-sky-ride-towers-4605). The second sign, ANDY TOWER, is left out because the print does not say which tower it is. The queue is visible from outside and stays inside the original station boundary. The walk does not board the ride.
+
+T-4605 checked the tower foot against [Keystone's view](https://chicagology.com/wp-content/themes/revolution-20/century/keystoneskyride.jpg) from the west tower. It shows the four legs coming down outside the station to the ground, a smooth white lift shaft in a square grid of joints with two dark upright strips, two shallow steps where the shaft meets the roof, a white roof edge over a dark front, and lighter ties across the middle of each braced panel. The model's legs had stopped on the station roof, and its shaft was a plain blue-grey slab; both now follow the view. The shaft in the view is about a fifth to a third of the spread of the legs, 4.3 to 5.1 m against the model's 5.7 m, which is left as it was. The oval plaque on the dark bed before the station is not built: its wording cannot be read.
 
 ## Looking up and across the lagoon
 
@@ -30,7 +32,7 @@ The four cars stay stationary. See [Sky Ride engineering and dates](LAGOON.md#sk
 
 ## Repeat the measurements
 
-Run `node tools/test_lagoon_views_1933.mjs` from `chicago/4d` to check both detail settings. The test samples the actual sign and fence heights, four recessed lift doors per station, inclined glazing, stay supports, lighting assignments, map footprints, span clearance and three public sightlines. Both towers and the span share one mesh with 18,324 triangles in Light and 31,668 in Full. The [earlier study](LAGOON.md#sky-ride-engineering-and-dates) lists the counts before the station and observatory refinements.
+Run `node tools/test_lagoon_views_1933.mjs` from `chicago/4d` to check both detail settings. The test samples the actual sign and fence heights, four recessed lift doors per station, inclined glazing, stay supports, lighting assignments, map footprints, span clearance and three public sightlines. Both towers and the span share one mesh with 24,144 triangles in Light and 39,528 in Full. The [earlier study](LAGOON.md#sky-ride-engineering-and-dates) lists the counts before the station and observatory refinements.
 
 ## Two Loop crowns beyond the railway
 
