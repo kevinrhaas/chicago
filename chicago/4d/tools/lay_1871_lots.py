@@ -38,6 +38,18 @@ West Division between Jefferson Street and the river; south of Monroe Street); a
 conservatories on mansion lots and the two Cottage Grove florists' greenhouses; and a privy behind
 nearly every house (Rauch, 1873: 4,372 of 14,678 acres drained). L-1871-homes-4007.
 
+T-4627 (the owner's walk, 2026-12-24, finding 71-07: "the inside of downtown blocks is mown lawn. No
+yards, alleys, sheds or privies behind stores") carries the lots behind the business district's stores:
+every store and business block in the district (the attached rows and the commercial forms the house
+lots leave out) takes the ground behind it to the middle of its block, fenced in board, with what the
+cupola view shows there and a store needs: a privy, a coal or wood shed, the ash box by the alley
+gate, barrels and boxes at the back door, a plank way to the alley, a hand cart or a dray. No garden,
+no wash line, no animals. The Sanborn sheets of 1868-9 bear the kind out: the tracings
+(data/traces/sanborn_1868_9) hold 1,743 outlines under 40 m2 behind the business district's fronts,
+which the town leaves to this layer (generators/sanborn_draw_1871.py, "an outbuilding under 40 m2").
+Each store's pieces are still placed by rule, not at the traced outlines. These rows follow the house
+lots in the file, so no house lot's row moves. L-1871-working-streets-4627.
+
 No source puts a privy, a fence or a garden on any particular lot of 1871. Every lot's kit is
 RECONSTRUCTED (docs/LIBERTIES.md L-1871-lots-3895): its kinds bounded by the pictures and
 accounts above, its choices by the district, the house form (its means) and the households of
@@ -97,6 +109,14 @@ SOURCE_IDS = ["loc_cph_3b04891_oleary_cottage", "andreas_1885_v2", "chicago_boar
 HOUSE_KITS = {"timber_cottage", "timber_house", "timber_hip", "brick_cottage", "brick_rowhouse",
               "brick_mansard", "villa_hip"}
 SHOP_KITS = {"frame_shop", "commercial_2"}
+# T-4627: the business district's forms whose back lots store_rows() lays (with its attached rows).
+STORE_KITS = {"frame_shop", "commercial_2", "commercial_3", "commercial_4", "commercial_5", "commercial_6"}
+STORE_DISTRICT = "central_business"
+# What stands behind a store, as shares of the store lots (replacing the class's BACK_SHARE).
+STORE_SHARE = dict(privy=1.0, woodshed=.25, coalshed=.7, woodpile=.3, garden=0, clothes_line=0, pump=0,
+                   rain_barrel=.5, coop=0, cowshed=0, pigpen=0, handcart=.3, ash_box=.85, bench=0)
+TICKET_4627 = "T-4627"
+LIBERTY_4627 = "L-1871-working-streets-4627"
 # T-4167 (W8): hedges before churches and institutions (the owner, 2026-12-09, T-4117: "Lots of
 # things would have had greenery hedges along in front of buildings"; PR 2809 laid them on house
 # lots only). Reconstructed, L-1871-institution-hedges-4167.
@@ -795,7 +815,7 @@ class Lots:
         return cls, comm, rig, None
 
     # -- one lot ------------------------------------------------------------------------------
-    def lay(self, b, hh, carved):
+    def lay(self, b, hh, carved, store=False):
         fr, x0, x1, y0, y1, alley, obstacles = carved
         obstacles = [o for o in obstacles
                      if not (aabb(o[0])[2] < x0 - 1 or aabb(o[0])[0] > x1 + 1 or aabb(o[0])[3] < y0 - 1 or aabb(o[0])[1] > y1 + 1)]
@@ -803,6 +823,8 @@ class Lots:
         w, d = b["width_m"], b["depth_m"]
         hw = w / 2
         cls, comm, rig, hid = self.local_mix(b, hh)
+        if store:
+            cls = "trade"       # a store's lot is a tradesman's, whoever lives about it
         district = b["district"]
         shop = b["kit"] not in HOUSE_KITS
         attached = b.get("row") == "attached"
@@ -933,7 +955,7 @@ class Lots:
                 put("hitching_post", door_x + GATE_W_M / 2 + .6, y1 - .45, .25, .25, pad=.05)
         # ---- the sides and the back ----------------------------------------------------
         back_kind = pick(BACK_FENCE[cls], lid, "back")
-        if shop and back_kind is None:
+        if (shop and back_kind is None) or store:
             back_kind = "board_tall"
         side_kind = back_kind
         # The right-hand fence is this lot's; the left one only where no lot stands beside it.
@@ -966,6 +988,8 @@ class Lots:
             share["cowshed"] = share["cowshed"] * COW_LEAN.get(comm, 1)
             if shop:
                 share.update(garden=share["garden"] * .3, coop=share["coop"] * .4, cowshed=0, pigpen=0, bench=0)
+            if store:
+                share = dict(STORE_SHARE)
             want = lambda k: h01(lid, k) < share.get(k, 0)
             side = 1 if h01(lid, "side") < .5 else -1      # the privy's side; sheds go opposite
             far = x1 if side > 0 else x0
@@ -977,6 +1001,12 @@ class Lots:
                 placed.append((min(0, gate_x) - path_w / 2, y0, max(0, gate_x) + path_w / 2, y0 + 1.5))
                 grounds.extend([GROUNDS["worn"], dm(gate_x), dm(y0 + 1.6), dm(BACK_GATE_W_M + .6), dm(3.0)])
                 placed.append((gate_x - BACK_GATE_W_M / 2, y0, gate_x + BACK_GATE_W_M / 2, y0 + 3.2))
+            # T-4627: behind a store, a plank way from the back door toward the alley.
+            if store:
+                run = min(back_depth - .4, 7.0)
+                if run >= 2.0 and clear(-.55, -d / 2 - run, .55, -d / 2 - .1, pad=.05, trees=False):
+                    grounds.extend([GROUNDS["walk_plank"], dm(0), dm(-d / 2 - run / 2 - .05), dm(1.0), dm(run)])
+                    placed.append((-.6, -d / 2 - run, .6, -d / 2))
             # T-4007: a house behind the house first, the widest thing the lot holds: on the side away
             # from the back gate, a few feet inside the back fence, clear of the front house.
             rear = self.rear_kind.get(lid)
@@ -1030,6 +1060,14 @@ class Lots:
                     self.stats["privy_no_room"] += 1
             if want("ash_box") and gate_x is not None and alley:
                 put("ash_box", gate_x + (BACK_GATE_W_M / 2 + .6) * (-side), by + .45, .9, .6, pad=.1)
+            elif store and want("ash_box"):
+                # T-4627: behind a store the ash box stands against the back fence, by the gate
+                # where there is one, else in the corner away from the privy.
+                gx = gate_x if gate_x is not None else near_x + side * 1.2
+                for ax, ay in ((gx - (BACK_GATE_W_M / 2 + .7), by + .45), (gx + (BACK_GATE_W_M / 2 + .7), by + .45),
+                               (near_x + side * .75, by + .45), (near_x + side * .75, by + 2.2)):
+                    if put("ash_box", ax, ay, .9, .6, pad=.1):
+                        break
             animal = None
             if want("cowshed"):
                 animal = "cowshed"
@@ -1074,7 +1112,7 @@ class Lots:
                 put("pump", hw * .4 * -side, -d / 2 - 1.5, .9, .9, pad=.1, var=int(h01(lid, "pumpv") * 2))
             if want("rain_barrel"):
                 put("rain_barrel", side * (hw - .45), -d / 2 - .45, .6, .6, pad=.02)
-            if shop and h01(lid, "barrels") < .6:
+            if shop and h01(lid, "barrels") < (.8 if store else .6):
                 put("barrels", -side * (hw - 1.0), -d / 2 - 1.2, 1.8, 1.4, var=int(h01(lid, "barrelsv") * 3), pad=.1)
             if want("bench"):
                 put("bench", side * (hw - 1.0), -d / 2 - 2.2, 1.5, .5, yaw=180, pad=.1)
@@ -1147,6 +1185,8 @@ class Lots:
         self.stats["lots"] += 1
         self.stats["class." + cls] += 1
         self.stats["district." + district] += 1
+        if store:
+            self.stats["store_lots"] += 1
         return [lid, round(b["e"], 2), round(b["n"], 2), round(b["bearing_deg"], 2),
                 CLASSES.index(cls), COMMUNITIES.index(comm), hid or 0, int(min(ring_m, 9999)),
                 fences, items, grounds]
@@ -1197,7 +1237,51 @@ class Lots:
                 lots.append(row)
         lots.extend(self.sands_rows())
         lots.extend(self.institution_rows())
+        lots.extend(self.store_rows(carved))
         return lots
+
+    # -- T-4627: the lots behind the business district's stores --------------------------------
+    def store_rows(self, carved):
+        """The ground behind each store and business block of the business district, to the middle
+        of its block: carved as a house lot is, then held clear of every house lot already laid
+        and of the store lots laid before it, so no row above changes and nothing stands twice on
+        one piece of ground."""
+        rows = []
+        taken = Grid(50.0)
+        for b in sorted(self.buildings, key=lambda x: x["id"]):
+            if b["district"] != STORE_DISTRICT or b["id"] in carved or b["id"].endswith("_yard"):
+                continue
+            attached = b.get("row") == "attached"
+            if not (b["kit"] in STORE_KITS or (attached and b["kit"] in HOUSE_KITS)):
+                continue
+            if any(inside_poly((b["e"], b["n"]), g) for g in self.grounds_near(b)):
+                continue
+            c = self.carve(b)
+            if c is None:
+                self.stats["store_refused_named"] += 1
+                continue
+            fr, x0, x1, y0, y1, alley, obstacles = c
+            if -b["depth_m"] / 2 - y0 < MIN_BACK_M:
+                self.stats["store_no_back"] += 1
+                continue
+            # The lots already laid, each drawn in a hand's breadth (a fence on a shared line is
+            # this lot's as much as its neighbour's, and stands).
+            others = []
+            for o in self.carved_boxes.near(b["e"], b["n"], REACH_M) + taken.near(b["e"], b["n"], REACH_M):
+                q = o["pts"]
+                cx, cy = sum(p[0] for p in q) / 4, sum(p[1] for p in q) / 4
+                inset = []
+                for p in q:
+                    dx, dy = cx - p[0], cy - p[1]
+                    k = min(.5, .3 / (math.hypot(dx, dy) or 1))
+                    inset.append((p[0] + dx * k, p[1] + dy * k))
+                others.append(([to_local(fr, p) for p in inset], "lot", None))
+            row = self.lay(b, None, (fr, x0, x1, y0, y1, alley, obstacles + others), store=True)
+            pts = [to_world(fr, x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            taken.add({"kind": "lot", "pts": pts}, pts)
+            if row:
+                rows.append(row)
+        return rows
 
     # -- T-4167 (W8): hedges before the churches and institutions ---------------------------
     def institutions(self):
@@ -1591,7 +1675,7 @@ def generate():
         "ticket": TICKET,
         "liberty": LIBERTY,
         "revised_by": TICKET_4007,
-        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167],
+        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167, LIBERTY_4627],
         "evidence_4007": {
             "rear_entry_rate": REAR_ENTRY_RATE,
             "rear_entry_rate_basis": ("Edwards 1871: 1,672 'r. rear' of 56,017 residence entries (2.98 %); 27,600 resolved "

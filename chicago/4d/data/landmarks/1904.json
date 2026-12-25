@@ -262,10 +262,20 @@
    "what": "a ball ground's grass, worn"
   },
   "infield": {
-   "hex": "#8f7556",
+   "hex": "#7b5c40",
    "jitter": 0.1,
    "what": "a ball ground's diamond, bare trodden earth",
    "layer": 1
+  },
+  "base_path": {
+   "hex": "#59432f",
+   "jitter": 0.06,
+   "what": "a ball ground's base path, and the pitcher's and striker's ground: earth trodden hard and dark (a line, drawn over the ground in order)"
+  },
+  "base_bag": {
+   "hex": "#f2eee3",
+   "jitter": 0.02,
+   "what": "a base, a foot square: a canvas bag or a plate, painted white (a line, drawn over the ground in order)"
   },
   "walk": {
    "hex": "#a39783",
@@ -284,6 +294,12 @@
    "jitter": 0.14,
    "layer": 1,
    "what": "weeds and rank grass against a fence"
+  },
+  "rank_grass": {
+   "hex": "#8d8857",
+   "jitter": 0.18,
+   "layer": 1,
+   "what": "a burial ground's grass gone rank and dried by the summer's drought"
   },
   "cinder_lane": {
    "hex": "#6c6457",

@@ -209,14 +209,16 @@ export function createFireRefuges({ refuges = [], minute = () => null, people = 
         const who = wearers[Math.floor(p.who * wearers.length)];
         const child = CHILD.test(who.asset_id);
         let load = null;
-        if (!child && p.load < HOLD_SHARE) {
+        // T-4625: a ground may say its own share carrying something (`hold_share`) and what its
+        // people are (`kind`): the Saturday fire's sightseers came empty-handed.
+        if (!child && p.load < (ref.hold_share ?? HOLD_SHARE)) {
           let x = p.loadKind;
           for (const [kind, w] of LOAD_SHARES) { if (x < w) { load = kind; break; } x -= w; }
           // A trunk is set down, not held standing: what is held is a bundle or a bed.
           if (load === 'trunk') load = 'bundle';
         }
         const mill = !atEdge && p.mill ? p.mill : null;
-        out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, far: true, kind: 'refuge', load,
+        out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, far: true, kind: ref.kind ?? 'refuge', load,
           activity: mill ? 'walk' : 'stand', ...(mill ? { to: { e: mill.e, n: mill.n } } : {}),
           at: { e: place.e, n: place.n, heading_deg: mill ? deg(mill.e - place.e, mill.n - place.n) : p.heading } });
       }

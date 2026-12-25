@@ -1787,7 +1787,9 @@ export async function createContext({
   const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
     fireTier: isCity1871,
     // T-3951: the grounds lie under the city's streets, never over them
-    streetTopY: Number.isFinite(+doc.surface_heights_m?.road) ? +doc.surface_heights_m.road : null });
+    streetTopY: Number.isFinite(+doc.surface_heights_m?.road) ? +doc.surface_heights_m.road : null,
+    // T-4630: the city's walks and roadways, so a beach's sand can be banked against a plank walk on it
+    walks: isCity1871 ? doc.walk_surfaces ?? null : null });
   if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
   if (isCity1871) {
     const [{ createCityContext }, access] = await Promise.all([import('./city-context.js'), quayAccess]);
@@ -2063,7 +2065,7 @@ export async function createContext({
 /* T-3859: the landmarks, merged into the layer the scene already asks about   */
 /* -------------------------------------------------------------------------- */
 
-async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems, fireTier, streetTopY = null }) {
+async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems, fireTier, streetTopY = null, walks = null }) {
   try {
     const doc = await getJSON(new URL(`landmarks/${sceneId}.json`, dataBase));
     const { createLandmarksSliced } = await import('./landmarks.js');
@@ -2074,7 +2076,7 @@ async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidenc
       dressSheets = await loadDressSheets(doc.landmarks, { problems, max: detail === 'light' ? 512 : 0 });
     }
     return await createLandmarksSliced({ doc, terrain, footprints, confidence, detail, fireTier,
-      dressSheets, streetTopY, fade: (hex, jitter) => fadeHex(hex, jitter) });
+      dressSheets, streetTopY, walks, fade: (hex, jitter) => fadeHex(hex, jitter) });
   } catch (err) {
     problems.push(`context landmarks: ${err.message} — none are drawn`);
     return null;

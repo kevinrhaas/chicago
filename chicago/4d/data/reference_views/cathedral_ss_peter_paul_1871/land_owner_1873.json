@@ -1,0 +1,23 @@
+{
+ "structure_id": "cathedral_ss_peter_paul_1871",
+ "scene": "1871",
+ "source_id": "land_owner_1873_09_cathedral_ss_peter_paul_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4629/land_owner_1873_09_cathedral_ss_peter_paul.jpg",
+ "image_px": [
+  1000,
+  1314
+ ],
+ "principal_px": [
+  500.0,
+  1018.7
+ ],
+ "focal_px": 5549.5,
+ "eye": [
+  60.92,
+  -127.06,
+  0.5
+ ],
+ "yaw_deg": -22.36,
+ "sky": "overcast",
+ "solve": "Fitted by T-4629 to The Land Owner's engraving of September 1873, the plate's left half committed at 1000 x 1314 px. The view is from the corner of Washington and Peoria streets, looking at the Washington Street front and the Peoria Street side. A level camera with its principal point on the crop's centre column was solved by least squares on six points: the bell-cote's apex, the front's left corner at its foot and at its eave, the centre bay's gable apex, the far end of the roof's ridge, and (at low weight, behind a tree) the front's right corner at its eave. The body's length is taken at 30.5 m (100 ft, reconstructed), which with the roof's pitch sets the scale; read through it, the front is 13.2 m across, its eaves stand at 7.0 m, the gable's apex at 17.1 m and the bell-cote's top at 24.6 m. The fit puts the eye far off with a long focal length, which is to say the engraver drew the church nearly in parallel projection. Residuals: under 14 px on the five full-weight points. UNCERTAINTY: high; the engraving is drawn, not photographed, and its whole scale rests on the reconstructed length. Black and white; the light is read as overcast."
+}

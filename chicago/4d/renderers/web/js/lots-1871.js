@@ -81,6 +81,20 @@ const FENCE = {
 // hold a gate leaf's width in decimetres, zero for a jamb alone.
 const GATE_START = 32, GATE_END = 64, JAMB = GATE_START | GATE_END, LEAF_SHIFT = 7;
 const WOODEN_FENCE = (t) => t !== F.iron;
+/**
+ * T-4627: how a lot's wooden fences have worn, as a tint over the fence's own colour. The owner's
+ * walk (2026-12-24, finding 71-09) found the working streets' pickets "tidy": every painted fence
+ * the same fresh white, every board fence the same new brown. A labourer's fence is years unpainted
+ * and gone grey, a tradesman's dingy, a genteel lot's kept up; lot by lot, by the lot's place.
+ * `cls` is the lot file's class (0 genteel, 1 trade, 2 labour); the answer is how far the fence's
+ * colour has gone to FENCE_GREY, 0 to 1. A reconstruction (L-1871-working-streets-4627).
+ */
+/** Weathered boards, in the linear light the instance colours are multiplied in. */
+const FENCE_GREY = [.2, .18, .155];
+export function fenceWear(cls, e, n) {
+  const h = ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return cls === 2 ? .65 + .3 * h : cls === 1 ? .45 + .35 * h : .12 * h;
+}
 
 // Ground pieces: lift above the ground (stacking), the texture's tile (w, l) in metres.
 const GROUND = {
@@ -424,18 +438,27 @@ function twigPicture() {
 }
 
 function leafPicture() {
-  // A clipped privet face: dark hollows, clustered leaves catching the light toward the top.
+  // A clipped privet face. T-4627: the owner's walk found the hedges "boxes with a camouflage
+  // pattern": the old picture laid a few thousand big pale leaf clusters on a near-black ground,
+  // and at a street's distance they ran together into blotches. Small leaves close in tone on a
+  // mid green, a little lighter toward the clipped top, with shallow shadow between the sprays.
   const S = 256;
   const [c, g] = canvas(S, S);
   seed = 9;
-  g.fillStyle = '#2c3a22'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 2600; i++) {
-    const y = rnd() * S, lift = 1 - y / S;           // canvas top = the hedge's top
-    const v = 90 + rnd() * 90 + lift * 50;
-    g.fillStyle = `rgba(${v * .62 | 0},${v * .8 | 0},${v * .42 | 0},${.55 + rnd() * .4})`;
-    g.beginPath(); g.ellipse(rnd() * S, y, 2 + rnd() * 3.5, 1.4 + rnd() * 2, rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#33472a'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 46; i++) {                       // the shade between sprays, soft and shallow
+    const x = rnd() * S, y = S * (.2 + rnd() * .8), r = 9 + rnd() * 16;
+    const sh = g.createRadialGradient(x, y, 0, x, y, r);
+    sh.addColorStop(0, 'rgba(24,34,20,.42)'); sh.addColorStop(1, 'rgba(24,34,20,0)');
+    g.fillStyle = sh; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(20,28,16,.5)'; g.beginPath(); g.arc(rnd() * S, S * (.3 + rnd() * .7), 3 + rnd() * 6, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 9000; i++) {
+    const y = rnd() * S, lift = 1 - y / S;           // canvas top = the hedge's top
+    const v = 74 + rnd() * 36 + lift * 22;
+    g.fillStyle = `rgba(${v * .6 | 0},${v * .82 | 0},${v * .4 | 0},${.6 + rnd() * .4})`;
+    g.beginPath(); g.ellipse(rnd() * S, y, .9 + rnd() * 1.3, .6 + rnd() * .8, rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 420; i++) { g.fillStyle = 'rgba(26,36,20,.5)'; g.beginPath(); g.arc(rnd() * S, S * (.15 + rnd() * .85), .7 + rnd() * 1.3, 0, Math.PI * 2); g.fill(); }
   return tex(c);
 }
 
@@ -443,8 +466,8 @@ function leafPicture() {
 // The clipped hedge (T-4117). Its cross-section, (across, up) in a unit 1 x 1, front foot to back
 // foot: the faces lean in a little as a hedge is clipped (narrower at the top, so the foot keeps its
 // light), the shoulders round over and the top is crowned. Run out along x in HEDGE_SEG lengths.
-const HEDGE_PROFILE = [[-.5, 0], [-.49, .3], [-.46, .62], [-.41, .8], [-.31, .93], [-.12, 1],
-  [.12, 1], [.31, .93], [.41, .8], [.46, .62], [.49, .3], [.5, 0]];
+const HEDGE_PROFILE = [[-.47, 0], [-.5, .22], [-.48, .52], [-.43, .72], [-.33, .89], [-.14, .99],
+  [.14, .99], [.33, .89], [.43, .72], [.48, .52], [.5, .22], [.47, 0]];
 const HEDGE_SEG = 6;
 function hedgeGeometry() {
   const P = HEDGE_PROFILE, np = P.length;
@@ -501,7 +524,7 @@ function hedgeMaterial(params, name) {
   {
     vec2 hw = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xz;
     float hb = sin(hw.x * 2.1 + hw.y * 1.3) * .55 + sin(hw.x * 4.3 - hw.y * 3.7 + 1.7) * .3 + sin(hw.x * 7.9 + hw.y * 6.1) * .15;
-    float hs = .065 * smoothstep(.04, .5, position.y);
+    float hs = .1 * smoothstep(.04, .5, position.y);
     vec2 hd = normalize(vec2(position.z, position.y - .45) + vec2(0., 1e-4));
     transformed.y += hd.y * hb * hs / max(length(instanceMatrix[1].xyz), .3);
     transformed.z += hd.x * hb * hs / max(length(instanceMatrix[2].xyz), .3);
@@ -1025,11 +1048,12 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     if (!c) cells.set(key, c = { e: (Math.floor(e / CELL_M) + .5) * CELL_M, n: (Math.floor(n / CELL_M) + .5) * CELL_M, f: [], i: [], g: [] });
     return c;
   };
-  const lotE = [], lotN = [], lotRing = [];
+  const lotE = [], lotN = [], lotRing = [], lotWear = [];
   for (const row of doc.lots ?? []) {
     const [, e, n, bearing, cls, , , ringM, fl, il, gl] = row;
     const li = lotE.length;
     lotE.push(e); lotN.push(n); lotRing.push(ringM);
+    lotWear.push(fenceWear(cls, e, n));
     const b = bearing * Math.PI / 180, fe = Math.sin(b), fn = Math.cos(b), se = fn, sn = -fe;
     const W = (x, y) => [e + se * x + fe * y, n + sn * x + fn * y];
     // The lot's frame turned into three's: local +x → the lot's right.
@@ -1278,13 +1302,18 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
         if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, .7, k, k, k, Lh / 2, 1); continue; }
         const tone = .92 + .16 * (((Math.sin(ax * 7.7 + an * 5.3) * 24634.6345) % 1 + 1) % 1);   // one hedge greener than the next
-        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone * (season === 'fall' ? 1.5 : 1),
-          d.rgb[1] * k * tone * (season === 'fall' ? .82 : 1), d.rgb[2] * k * tone,
+        // T-4627: privet holds its leaves green into October; the fall tint was a khaki (red
+        // half again, green down a fifth) that read as camouflage. A little duller, no more.
+        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone * (season === 'fall' ? 1.1 : 1),
+          d.rgb[1] * k * tone * (season === 'fall' ? .96 : 1), d.rgb[2] * k * tone,
           Lh / 2.5, close ? hh / 2 : hh / 2.5);
         continue;
       }
       const base = d.base ?? 0;
-      const [r, g, b] = d.rgb;
+      // T-4627: a wooden fence wears with its lot (lotWear): the paint gone dingy, the boards grey
+      const wear = t === F.iron ? 0 : lotWear[li];
+      const r = d.rgb[0] + (FENCE_GREY[0] - d.rgb[0]) * wear, g = d.rgb[1] + (FENCE_GREY[1] - d.rgb[1]) * wear,
+        b = d.rgb[2] + (FENCE_GREY[2] - d.rgb[2]) * wear;
       const gate = (raw & JAMB) && lotRing[li] >= ringRadius[level];
       const close = gate && me * me + mn * mn < near2;
       if (base) {
