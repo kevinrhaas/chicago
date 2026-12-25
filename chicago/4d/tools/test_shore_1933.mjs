@@ -122,9 +122,15 @@ for(const tier of ['light','full']){
   ok(lake.census.sand_m>240&&lake.census.sand_m<310,tier+' sand at the two beaches: '+lake.census.sand_m);
   for(const {kind,pts:line} of lakeRuns(ground,6))for(const p of line){
     assert.equal(lagoonBank(p.e,p.n),null,'no lake stone on the lagoon '+[p.e,p.n]);
-    if(kind==='sand')assert.ok(p.n>-2475&&p.n<-2300||p.n>-3670&&p.n<-3570);
+    if(kind==='sand')assert.ok(p.n>-2475&&p.n<-2300||p.n>-3675&&p.n<-3565);
   }
-  for(const mesh of [apron,beach]){
+  for(const mesh of [apron,beach,apron.children.find(o=>o.name.endsWith(':wash'))]){
+    // Drawn from above: the lake's edge is traced with the land on either hand.
+    const up=mesh.geometry.attributes.normal;
+    let down=0;
+    for(let i=0;i<up.count;i++)if(up.getY(i)<.3)down++;
+    ok(down<=up.count*.01,mesh.name+' faces up but for '+down+' of '+up.count);
+    if(mesh.name.endsWith(':wash'))continue;
     const q=mesh.geometry.attributes.position,c=mesh.geometry.attributes.color;
     for(let i=0;i<q.count;i++){
       const g=ground(q.getX(i),-q.getZ(i)),y=q.getY(i);
@@ -135,6 +141,11 @@ for(const tier of ['light','full']){
   }
   // The blocks are laid round the eye alone, nearest first, and never past their buffer.
   ok(lake.lay(2620,-2900)&&lake.blocks.count>150,tier+' blocks by the picnic grounds '+lake.blocks.count);
+  const stone=lake.blocks.geometry.attributes;
+  for(let i=0;i<stone.position.count;i+=3){
+    const mid=[0,1,2].map(a=>[0,1,2].reduce((t,k)=>t+stone.position.array[(i+k)*3+a],0)/3);
+    assert.ok(mid.reduce((t,v,a)=>t+v*stone.normal.array[i*3+a],0)>0,'a block facet faces out');
+  }
   ok(!lake.lay(2625,-2900),'laid again only after a few paces');
   lake.lay(2100,-3000);
   const few=lake.blocks.count;
@@ -149,7 +160,7 @@ for(const tier of ['light','full']){
   ok(ground(...lake.places.stand)<L-2.5,'boards over '+(L-ground(...lake.places.stand)).toFixed(1)+' m of water');
   const lt=lake.census.triangles, sum=Object.values(lt).reduce((a,b)=>a+b);
   console.log(tier,'lake triangles',sum,JSON.stringify(lake.census));
-  ok(sum<=(tier==='light'?24500:55000),tier+' lake budget');
+  ok(sum<=(tier==='light'?25500:62000),tier+' lake budget');
 }
 
 // Wired through the boats: the banks arrive in the pieces context.js adds, and the landings'

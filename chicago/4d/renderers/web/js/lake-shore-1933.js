@@ -26,7 +26,7 @@ import { reducedMotion } from './motion.js';
 /** Jantzen's Beach: the shore lakeward of the North Beach dressing rooms, south to north. */
 export const JANTZEN = { n0: -2462, n1: -2318, e0: 2520, deep: 12.5 };
 /** Hollywood's beach, over the plain strip island-three-1933.js lays (hollywood_beach_1933). */
-export const HOLLYWOOD = { n0: -3655, n1: -3585, e0: 2440, deep: 10 };
+export const HOLLYWOOD = { n0: -3661, n1: -3579, e0: 2440, deep: 11.5 };
 /** Where a mapped building stands on the bank itself: the stone keeps to the water's edge. */
 const TIGHT = [[-4030, -3945], [-4215, -4140], [-6420, -6300]];
 /** The traced field: Northerly Island and the mainland to the fair's south end. */
@@ -128,21 +128,25 @@ function foamTexture() {
   });
 }
 
-// One quarry block about a metre across: a box with its upper edges knocked off, unevenly.
+// One quarry block about a metre across: an uneven five- or six-sided lump, its upper edges
+// knocked off and no two faces square to each other.
 function blockGeometry(light) {
-  const p = [], idx = [], rnd = k => (hash(k, 51) - .5);
-  const ring = (y, r, k) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, z], i) =>
-    p.push(x * r + .17 * rnd(k + i), y + .12 * rnd(k + i + 40), z * r + .17 * rnd(k + i + 80)));
-  ring(-.5, .46, 0); ring(.22, .5, 7);
-  if (!light) ring(.42, .41, 13);
-  ring(.5, light ? .33 : .27, 19);
-  const rings = p.length / 12;
-  for (let j = 1; j < rings; j++) for (let i = 0; i < 4; i++) {
-    const a = (j - 1) * 4 + i, b = (j - 1) * 4 + (i + 1) % 4;
-    idx.push(a, a + 4, b + 4, a, b + 4, b);
+  const p = [], idx = [], rnd = k => (hash(k, 51) - .5), N = light ? 5 : 6;
+  const corner = Array.from({ length: N }, (_, i) => [(i + .34 * rnd(i + 200)) * 2 * Math.PI / N, .48 + .2 * hash(i, 53)]);
+  const ring = (y, r, k, slope = 0) => corner.forEach(([a, c], i) => {
+    const x = Math.cos(a) * c * r + .1 * rnd(k + i), z = Math.sin(a) * c * r + .1 * rnd(k + i + 80);
+    p.push(x, y + .16 * rnd(k + i + 40) + slope * x, z);
+  });
+  ring(-.5, .92, 0); ring(.12, 1.06, 7, .16);
+  if (!light) ring(.36, .86, 13, .22);
+  ring(.5, light ? .62 : .52, 19, .26);
+  const rings = p.length / (3 * N);
+  for (let j = 1; j < rings; j++) for (let i = 0; i < N; i++) {
+    const a = (j - 1) * N + i, b = (j - 1) * N + (i + 1) % N;
+    idx.push(a, a + N, b + N, a, b + N, b);
   }
-  const t = (rings - 1) * 4;
-  idx.push(t, t + 3, t + 2, t, t + 2, t + 1);
+  const t = (rings - 1) * N;
+  for (let i = 1; i < N - 1; i++) idx.push(t, t + i + 1, t + i);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setIndex(idx);
@@ -152,7 +156,7 @@ function blockGeometry(light) {
   const q = flat.attributes.position, m = flat.attributes.normal, uv = [];
   for (let i = 0; i < q.count; i++) {
     const [x, y, z] = [q.getX(i), q.getY(i), q.getZ(i)], [a, b, c] = [m.getX(i), m.getY(i), m.getZ(i)].map(Math.abs);
-    const f = Math.floor(i / 6) * .17;
+    const f = Math.floor(i / 6) * .17; // a piece to a facet
     uv.push(...(b > a && b > c ? [x, z] : a > c ? [z, y] : [x, y]).map((v, k) => v * .85 + f * (1 + k)));
   }
   flat.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
@@ -283,13 +287,16 @@ export function lakeShore(ground, confidence, detail, runs, level) {
   function ribbon() { return { p: [], c: [], u: [], i: [] }; }
   function strip(out, pts, row) {
     const m = row(pts[0], 0).length, base = out.p.length / 3;
+    // A traced line may run with the land on either hand: wind each strip to face up.
+    let hand = 0;
+    for (let k = 1; k < pts.length; k++) hand += (pts[k].e - pts[k - 1].e) * pts[k].mn - (pts[k].n - pts[k - 1].n) * pts[k].me;
     for (const [k, q] of pts.entries()) for (const { d, y, rgb, a = 1, uv } of row(q, k)) {
       const [e, h, n] = at(q, d, y);
       out.p.push(e, h, -n); out.c.push(...rgb, a); out.u.push(...uv);
     }
     for (let k = 1; k < pts.length; k++) for (let j = 1; j < m; j++) {
       const a = base + (k - 1) * m + j - 1, b = base + k * m + j - 1;
-      out.i.push(a, b, b + 1, a, b + 1, a + 1);
+      if (hand > 0) out.i.push(a, b, b + 1, a, b + 1, a + 1); else out.i.push(a, b + 1, b, a, a + 1, b + 1);
     }
   }
   function solid(out, map, extra = {}) {
@@ -332,10 +339,10 @@ export function lakeShore(ground, confidence, detail, runs, level) {
         for (let j = 0; j < steps; j++) seats.push([p, q, j / steps]);
       }
     } else {
-      const deep = pts[0].n > -3000 ? JANTZEN.deep : HOLLYWOOD.deep;
+      const deep = pts[0].n > -3000 ? JANTZEN.deep : HOLLYWOOD.deep, taper = pts[0].n > -3000 ? 14 : 6;
       strip(sand, pts, (p, k) => {
         // The beach pinches out at each end of its run.
-        const end = Math.min(1, Math.min(p.s - pts[0].s, pts.at(-1).s - p.s) / 14 + .25), wave = .9 + .2 * hash(Math.floor(k / 2), 13);
+        const end = Math.min(1, Math.min(p.s - pts[0].s, pts.at(-1).s - p.s) / taper + .25), wave = .9 + .2 * hash(Math.floor(k / 2), 13);
         return [[-3.4, .5], [-.5, .62], [.9, .7], [2.6, .97], [6, 1.03], [deep * .8, 1], [deep, 1, .9], [deep + 2.4, 1, 0]]
           .map(([d, lit, a = 1], j) => {
             const w = d < 1 ? d : 1 + (d - 1) * end * wave;
@@ -357,6 +364,13 @@ export function lakeShore(ground, confidence, detail, runs, level) {
   apron.name = 'context:fair:lake_shore_1933';
   const beachMesh = solid(sand, sandTexture());
   beachMesh.name = 'context:fair:lake_shore_1933:sand';
+  // Lit by the bank's own slope: the strip folds over itself in the corner of the bay.
+  const sun = beachMesh.geometry.attributes, slope = new T.Vector3();
+  for (let i = 0; i < sun.position.count; i++) {
+    const e = sun.position.getX(i), n = -sun.position.getZ(i);
+    slope.set(ground(e - 2, n) - ground(e + 2, n), 4, ground(e, n + 2) - ground(e, n - 2)).normalize();
+    sun.normal.setXYZ(i, slope.x, slope.y, slope.z);
+  }
 
   // Lake water breaking along the edge: the texture drifts along and works to and fro.
   const lace = foamTexture();
@@ -373,7 +387,7 @@ export function lakeShore(ground, confidence, detail, runs, level) {
 
   // The blocks themselves, laid only near the eye: the apron stands for them farther off.
   const reach = light ? 95 : 190, rows = light ? [-.75, .75, 2.2] : [-.95, .35, 1.6, 2.9];
-  const capacity = light ? 460 : 1200;
+  const capacity = light ? 420 : 1000;
   const blockMat = new T.MeshStandardMaterial({ map: stoneTexture(), roughness: .95 });
   confidence?.patch(blockMat);
   const blocks = new T.InstancedMesh(blockGeometry(light), blockMat, capacity);
@@ -383,7 +397,7 @@ export function lakeShore(ground, confidence, detail, runs, level) {
   blocks.castShadow = !light; blocks.receiveShadow = true;
   blocks.raycast = () => {};
   blocks.instanceColor = new T.InstancedBufferAttribute(new Float32Array(capacity * 3).fill(1), 3);
-  const greys = [0xb9b2a2, 0xa8a294, 0xc6bfae, 0x9a968b, 0xb1a894, 0xbdb8ab].map(c => new T.Color(c));
+  const greys = [0xd2cbb9, 0xbdb6a5, 0xddd6c4, 0xaea99c, 0xc7bda6, 0xd0cabb].map(c => new T.Color(c));
   const wet = new T.Color(0x5f5d55), m4 = new T.Matrix4(), turn = new T.Euler(), quat = new T.Quaternion(), where = new T.Vector3(), size = new T.Vector3();
   const spots = [];
   for (const [k, [p, q, t]] of seats.entries()) for (const [r, d0] of rows.entries()) {
@@ -405,9 +419,9 @@ export function lakeShore(ground, confidence, detail, runs, level) {
     near.sort((a, b) => a[0] - b[0]);
     const count = Math.min(capacity, near.length);
     for (let i = 0; i < count; i++) {
-      const [, [be, bn, key, r]] = near[i], big = .85 + .75 * hash(key, 93) ** 2, tall = .5 + .4 * hash(key, 94);
+      const [, [be, bn, key, r]] = near[i], big = .7 + .95 * hash(key, 93) ** 1.7, tall = .45 + .5 * hash(key, 94) * big;
       where.set(be, Math.max(ground(be, bn), L - .85) + .1 + .16 * tall, -bn);
-      turn.set(.34 * (hash(key, 95) - .5), hash(key, 96) * 6.28, .34 * (hash(key, 97) - .5));
+      turn.set(.6 * (hash(key, 95) - .5), hash(key, 96) * 6.28, .6 * (hash(key, 97) - .5));
       size.set(big * 1.15, tall, big * (.7 + .3 * hash(key, 98)));
       blocks.setMatrixAt(i, m4.compose(where, quat.setFromEuler(turn), size));
       tint.copy(greys[key % 6]);
