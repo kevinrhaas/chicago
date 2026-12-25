@@ -123,7 +123,18 @@ function portico(ctx, part, edge, name, columns, height, run, eave, peak, tint, 
   const beam=eave-w*(ionic ? .13 : .075), cap=beam-.43*r;
   steps(ctx,face,name,height,run,w*(ionic ? .73 : .85),tint,part);
   api.strip(xy(0),xy(w),bottom,datum+height,joint);
-  panel(end,w-end,height,beam,shadow,-depth);
+  // The porch wall is the same pale stone; the shade on it is the scene's own.
+  panel(end,w-end,height,beam,tint,-depth);
+  {
+    // Joint the wall between the doorways, clear of the leaves.
+    const inner=ctx.frame(xy(end,-depth),xy(w-end,-depth));
+    let last=0;
+    for(let i=0;i<columns;i++) {
+      const x=i<columns-1 ? w/2+pitch*(i+1-columns/2)-end : inner.w+pitch*.29;
+      if(x-pitch*.29-last>.3)ashlar(inner,last,Math.min(inner.w,x-pitch*.29),height,beam-.95,api.light);
+      last=x+pitch*.29;
+    }
+  }
   if (ionic) {
     for(const [l,u] of [[0,end],[w-end,w]]) {
       panel(l,u,height,beam,tint,0);
@@ -145,14 +156,14 @@ function portico(ctx, part, edge, name, columns, height, run, eave, peak, tint, 
     api.strip(x===end ? p : q,x===end ? q : p,datum+height,datum+beam,tint);
   }
   // Dark soffit, seen between the column heads.
-  api.strip(porch[3],porch[2],datum+beam,datum+beam,shadow,porch[1],porch[0]);
+  api.strip(porch[3],porch[2],datum+beam,datum+beam,'#a49a88',porch[1],porch[0]);
   for (let i=0;i<columns-1;i++) {
     const x=w/2+pitch*(i+1-columns/2);
     const l=x-pitch*.29, r=x+pitch*.29;
     panel(l,r,height,beam-.95,bronze,.06-depth);
     back.push(xy(l,-depth),xy(l,.06-depth),xy(r,.06-depth),xy(r,-depth));
     panel(x-pitch*.24,x+pitch*.24,height+3.2,beam-1.25,pane,.09-depth);
-    if (!api.light) {
+    {
       panel(x-.055,x+.055,height,beam-1.25,joint,.12-depth);
       panel(x-pitch*.26,x+pitch*.26,height+3,height+3.2,stone,.14-depth);
       // Divide the high transom and give each bronze leaf a framed
@@ -251,10 +262,32 @@ function gable(ctx,front,back,y,apex,tint) {
   strip(d,a,ctx.datum+y,ctx.datum+apex,tint,p,q);
 }
 
+// T-4635. Sawn marble in even beds with staggered butts. The bed height, block
+// length and joint width are estimates; both detail levels carry them.
+function ashlar(face,l,r,lo,hi,light,out=.008,bed=.78) {
+  const rows=Math.max(1,Math.round((hi-lo)/bed)), h=(hi-lo)/rows, tint='#b5aa97';
+  const length=light ? 2.7 : 1.8;
+  for(let k=0;k<rows;k++) {
+    const y=lo+k*h;
+    if(k)face.panel(l,r,y-.013,y+.013,tint,out);
+    // Butts keep one spacing across the whole wall, so piers agree.
+    for(let j=Math.ceil(l/length-(k%2)/2);;j++) {
+      const x=(j+(k%2)/2)*length;
+      if(x>r-.2)break;
+      if(x>l+.2)face.panel(x-.012,x+.012,y,y+h,tint,out);
+    }
+  }
+}
+
 function windowBay(face,x,r,lo,hi,light) {
   face.panel(x-r,x+r,lo,hi,shadow,.042);
   face.panel(x-r*.84,x+r*.84,lo+.12,hi-.1,pane,.06);
-  if (light) return;
+  if (light) {
+    face.panel(x-.055,x+.055,lo+.12,hi-.1,joint,.08);
+    for(const t of [.33,.66])face.panel(x-r*.84,x+r*.84,lo+(hi-lo)*t-.04,lo+(hi-lo)*t+.04,joint,.085);
+    face.panel(x-r-.14,x+r+.14,lo-.16,lo,highlight,.11);
+    return;
+  }
   face.panel(x-.055,x+.055,lo,hi,joint,.08);
   for(const side of [-1,1]) {
     const u=x+side*r*.93;
@@ -372,6 +405,9 @@ function fieldMuseum(ctx) {
     const face=frame(a,b), {w,panel,ledge}=face;
     api.strip(a,b,bottom,datum+h,hall.wall);
     panel(0,w,0,2.52,'#d4c9b6',.031);
+    // Window recess panels and engaged shafts stand forward of the joints.
+    ashlar(face,0,w,0,2.42,api.light,.038);
+    ashlar(face,0,w,2.72,14.24,api.light,.008,1.05);
     ledge(0,w,2.42,2.72,highlight,.29,joint);
     panel(0,w,14.24,14.49,joint,.046);
     ledge(0,w,h-.42,h,highlight,.6,shadow);
@@ -603,9 +639,16 @@ function shedd(ctx) {
     for (let i=0;i<n;i++) {
       const x=w/2+(i-(n-1)/2)*pitch, l=x-r, right=x+r;
       panel(last,l,y,z,body.wall,0);
+      ashlar(f,last,l,y,z,api.light);
       last=right;
       panel(l,right,y,z,pane,api.light ? 0 : -.19);
-      if (api.light) continue;
+      if (api.light) {
+        // Flush frames stand in for the reveals on a phone.
+        for(const u of [l+.05,right-.05,x])panel(u-.04,u+.04,y,z,u===x ? bronze : joint,.02);
+        panel(l-.1,right+.1,y-.1,y,highlight,.05);
+        if(tall)for(const h of [.94,2.2])panel(l,right,y+h,y+h+.09,bronze,.025);
+        continue;
+      }
       const front=xy(l),back=xy(l,-.19),a=xy(right),b=xy(right,-.19);
       api.strip(front,back,datum+y,datum+z,shadow);
       api.strip(b,a,datum+y,datum+z,joint);
@@ -617,21 +660,21 @@ function shedd(ctx) {
       }
     }
     panel(last,w,y,z,body.wall,0);
+    ashlar(f,last,w,y,z,api.light);
   };
 
   // The north elevation shows a Doric frieze below a chain of breaking
   // waves. Continue the crests along the returns and up each pediment.
   const waves=(f,l,r,y,z,out)=>{
-    if (api.light) return;
-    const n=Math.round((r-l)/.53), pitch=(r-l)/n;
+    const n=Math.round((r-l)/(api.light ? .8 : .53)), pitch=(r-l)/n;
     for(let j=0;j<n;j++) {
       const point=(u,v,d=0)=>{
         const t=(j+u)/n;
         return [f.xy(l+(j+u)*pitch,out+d),datum+y+(z-y)*t+v];
       };
       const foot=point(0,-.016), curl=point(.47,.19,.076), tip=point(.27,.117);
-      const row=[foot,point(1,-.016),point(.68,.27),point(.35,.34),
-        point(.11,.23),tip];
+      const row=api.light ? [foot,point(1,-.016),point(.4,.36)] :
+        [foot,point(1,-.016),point(.68,.27),point(.35,.34),point(.11,.23),tip];
       for(let i=1;i<row.length;i++) {
         for(const [p,h] of [curl,row[i-1],row[i]])api.vertex(p,h,i===1 ? stone : highlight);
       }
@@ -642,11 +685,11 @@ function shedd(ctx) {
     const low=parapet-1.24, high=parapet-.27;
     ledge(0,w,low-.09,low,stone,.098,joint);
     ledge(0,w,high,parapet,highlight,.31,joint);
-    if (api.light) return;
     const n=Math.round(w/1.2);
     for(let j=0;j<n;j++) {
       const x=w*(j+.5)/n;
       panel(x-.19,x+.19,low,high,joint,.083);
+      if(api.light){panel(x-.045,x+.045,low,high,stone,.12);continue;}
       for(const dx of [-.133,0,.133])panel(x+dx-.039,x+dx+.039,low,high,stone,.15);
     }
   };
@@ -659,21 +702,22 @@ function shedd(ctx) {
     const {w,panel,ledge,xy}=g;
     const pitch=(w-1.48)/3, base=4.14, cap=parapet-1.56;
     wallFrieze(g);
+    ashlar(g,0,w,base,cap,api.light);
     ledge(0,w,base-.2,base,stone,.25,joint);
     for(let i=0;i<=3;i++) {
       const x=.74+i*pitch;
       ledge(x-.49,x+.49,base,cap,stone,.22,joint);
       ledge(x-.65,x+.65,cap,cap+.23,highlight,.34,shadow);
-      if (!api.light) for(let j=-2;j<=2;j++) {
+      for(let j=-2;j<=2;j++) {
         const a=x+j*.18;
         api.strip(xy(a-.068,.23),xy(a,.27),datum+base,datum+cap,highlight);
         api.strip(xy(a,.27),xy(a+.068,.23),datum+base,datum+cap,'#c7bba6');
       }
       if(i===3) break;
       const mid=x+pitch/2;
-      ledge(mid-.88,mid+.88,5.62,9.34,api.light ? shadow : '#887d6d',.11,joint);
+      ledge(mid-.88,mid+.88,5.62,9.34,'#887d6d',.11,joint);
       ledge(mid-.98,mid+.98,9.34,9.51,highlight,.28,shadow);
-      if (!api.light) {
+      {
         panel(mid-.72,mid+.72,9.68,10.34,highlight,.083);
         for(let row=0;row<11;row++) {
           const y=datum+5.75+row*.314;
@@ -707,9 +751,11 @@ function shedd(ctx) {
     api.strip(a,b,bottom,datum+lo,'#c7bba6');
     windows(f,lower,lo,belt-.36,.57,false);
     panel(0,w,belt-.36,4.13,body.wall,0);
+    ashlar(f,0,w,belt+.08,4.13,api.light);
     ledge(0,w,belt-.11,belt+.08,stone,.19,joint);
     windows(f,count,4.13,7.69,.76,true);
     panel(0,w,7.69,parapet,body.wall,0);
+    ashlar(f,0,w,7.69,parapet-1.33,api.light);
     if (end) {
       const l=w/2-5.68, r=w/2+5.68;
       wallFrieze(frame(a,xy(l)));
