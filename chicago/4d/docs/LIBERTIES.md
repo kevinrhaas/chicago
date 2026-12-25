@@ -52429,6 +52429,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4449.
 **Recorded:** 2026-12-20.
 
+### L-1871-shop-fittings-4587 — 1871 shop counters, bars and shelving drawn as repeated bays from AI-drawn pieces
+**Decision:** On computers, the 1871 shops' and saloons' fittings are drawn from AI-drawn reference pieces of about 1865: the shop and trade counter (one panelled counter serves both), the bar counter, the back bar, stock and wall shelving (pine and walnut), the shoe store's pigeonhole shelving (as the letter case), the barber's chair (as the leather chair), the grocer's balance scales and its weights. A counter or shelving longer than its piece repeats the piece in whole bays, lapped where the top overhangs, so a long run reads as one fitting and no bay is stretched. Phones keep the drawn-by-code pieces. The show case, the copying press and the walnut counter keep their code pieces (glass, stand and making failed).
+**Evidence:** None for any one shop. The period's fittings are known in general from trade catalogues and photographs (registered, unread); no record says what any 1871 shop held.
+**What is reconstructed:** Every piece's form (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), its size, the bay length and lap, and the barber chair's pedestal (such chairs may postdate 1871).
+**How to resolve:** Replace a piece with one drawn from a period catalogue plate or photograph of a Chicago shop interior, when read.
+**Ticket:** T-4587.
+**Recorded:** 2026-12-25.
+
 ### L-1871-household-pieces-4453 — Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool
 **Decision:** Place seven household pieces in the 1871 houses' rooms: in the parlour a loveseat (in 40% of parlours where it fits), a parlour reed organ (30%) and a footstool (60%, the sitting room too); a high chair in 25% of dining rooms; a cradle in 15% of chambers; a coffee mill on the kitchen table and a washboard in the wash room in every house. Each is drawn on computers from an AI-drawn reference piece of the 1870s.
 **Evidence:** Kevin, 2026-12-20 (the card "Fill 1871's new kinds"). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record says which house held which.
@@ -52437,12 +52445,28 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4453.
 **Recorded:** 2026-12-20.
 
+### L-1904-household-pieces-4588 — Prairie Avenue rooms get a centre table, love seat, footstool, settee, hat stand, rocker, high chair and cradle
+**Decision:** Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/rooms-1904.json): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece "American, about 1900", except the love seat and the cradle, which keep the period kit's plain models (the love seat's piece ran out of memory in the making, the cradle's came out half its length). So are a new washstand (the drawing's pitcher and bowl trimmed off the piece: the room sets its own), an umbrella stand, and a water closet made again from T-4449's drawing; the wine bin ran out of memory again and stays plain. These pieces carry smooth normals (tools/ai3d_pilot/polish_normals.py), which is what the faceted water closet of T-4449 lacked.
+**Evidence:** Kevin, 2026-12-24 (the card "Run these ten furniture streams in parallel, each with its own ticket?", "Run all ten"; stream 6, the 1904 leftovers). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record of these houses says which room held which piece.
+**What is reconstructed:** Every placement and share (seeded by house and room, as the period kit does), the pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449) and their sizes.
+**How to resolve:** Furnish a house's rooms from an inventory, a probate record or an interior photograph of that house, when one is read; replace a drawn piece with one made from a photograph of a dated piece of its kind.
+**Ticket:** T-4588.
+**Recorded:** 2026-12-24.
+
 ### L-1871-drawn-lamps-4569 — The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces
 **Decision:** On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed.
 **Evidence:** Kevin, 2026-12-24 ("Keep at it", on the lamps left over from T-4453). The lamp kinds, their fuel and light are the lamp kit's (interiors/light/lamps.json); no record says which fitting a house or a loft held.
 **What is reconstructed:** The three pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade.
 **How to resolve:** Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found.
 **Ticket:** T-4569.
+**Recorded:** 2026-12-24.
+
+### L-1871-church-hall-pieces-4580 — Pews, a pulpit, benches, a judge's bench and long tables drawn from AI-drawn references
+**Decision:** On computers, draw the 1871 churches' pews (walnut at the Second Presbyterian, oak at St. Michael's and on the Court House spectators' benches), the Second Presbyterian pulpit, its lecture room's benches, the circuit court's judge's bench and the Board of Trade president's desk, and the long tables of the Court House, the Chamber of Commerce, Field & Leiter and the trades' rooms from 3D pieces made from AI-drawn reference pictures of each kind ("American, about 1870"). A pew, bench or table keeps its ends at their own size and draws its plain middle to its slot's length (2.4 to 7.2 m), so a long pew is one pew, not a stretched one or a short one. Phones and the Light tier keep the procedural models.
+**Evidence:** Kevin, 2026-12-24 (thread "Furniture": "Keep at it and work 10 streams in parallel"; card "Run all ten"). No picture of the Second Presbyterian Church's, St. Michael's, the Court House's or the Chamber of Commerce's furniture is known; the drawings are generic period types and evidence of nothing in these rooms.
+**What is reconstructed:** Every piece's form, proportions, wood and finish (the drawing's, `glb.source` "reconstructed:ai-drawn reference …"), the 3D shape behind what the drawing shows, its height, how much of each end is kept when it is lengthened, and its place (the rooms' plans, unchanged; L-1871-church-naves-interiors-4092 and the civic and commerce plans).
+**How to resolve:** Replace a piece with one made from a photograph or description of the building's own furniture (a pew of the Second Presbyterian's 1851 fitting, the court's bench) when one is found.
+**Ticket:** T-4580.
 **Recorded:** 2026-12-24.
 
 ### L-1893-photo-surfaces-4450 — Photographed surfaces on the 1893 pieces that were one flat colour
@@ -53273,6 +53297,24 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4298.
 **Recorded:** 2026-12-24.
 
+### L-cloth-patterns-4581 — Carpets, cloth, prints and wallpaper drawn in period patterns
+
+**Decision:** Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms.
+**Evidence:** Beecher and Stowe, The American Woman's Home (1869), chapter VI, names the goods and how a modest house used them: ingrain carpet at $1.50 a yard, with Brussels dearer; a square of carpet laid before the fire; a green broadcloth table cover figured in black with a border of grape leaves; white muslin curtains with a coloured strip in the hem; a buff paper with a narrow maroon border; chromos and engravings in walnut frames; and one prevailing colour for a room. Its glossary describes Venetian carpet as a striped wool warp over linen. Another chapter names shades of linen or cotton on rollers. The years each pattern serves are set in interiors/furniture/models.json.
+**What is reconstructed:** Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn.
+**How to resolve:** Compare dated carpet, paper and textile samples from Chicago or Midwestern houses of each year, for example in museum collections or trade catalogues, and replace the figure or colours of the matching pattern.
+**Ticket:** T-4581.
+**Recorded:** 2026-12-24.
+
+### L-1904-glessner-rooms-4583 — The Glessner House's principal floor and what stands in it
+
+**Decision:** Open the Glessner House's principal floor in 1904: the library, entrance, stair hall, hall and bow, parlour, dining room and bay, the corridor along 18th Street and the upper hall at the head of the main stair. Furnish them with what Glessner's own account says each room held.
+**Evidence:** The room outlines, doors and windows follow the HABS measured first-floor plan (IL-1015, sheet 2) and the window and door positions already recorded on the structure. What the rooms held follows The Story of a House (1923) as the HABS data pages transcribe it: the library's partners' desk and fireplace, the hall and parlour fireplaces on one chimney, the Davenport dining furniture, the silver chest.
+**What is reconstructed:** Each room stands 1.25 ft inside the outer walls (the true walls are about 2.9 ft thick), so the rooms are a little larger than they were. Ceiling heights, the entrance steps, the courtyard door drawn as a glazed opening, every furniture position, the chairs, sofas, tables and bookcases other than the ones Glessner names, the lamps and the room finishes are reconstructed. The wing chair and the partners' desk are 3D pieces made from AI drawings after written descriptions, not from the house's photographs; their sizes are the drawings'. The kitchen wing, the south wing, the courtyard and the bedrooms stay shut.
+**How to resolve:** Check the furniture positions and the wall thickness against the HABS drawings and photographs, and the pieces against the house's own collection descriptions.
+**Ticket:** T-4583.
+**Recorded:** 2026-12-24.
+
 ### L-1893-carved-round-4576 — 1893's statues, domes and turned work modelled round, and the shapes that modelling had to choose
 
 **Decision:** Pieces of the 1893 fair that were drawn from sticks, cones, boxes or a few flat courses are modelled as round, carved or turned forms at the same places, heights and outlines: the Columbus Quadriga, the Peristyle's rooftop statues and the Administration Building's winged groups; the Lion Fountain's lions, eagles and festoons, the electric fountains' and basin terraces' balusters and the lamp globes; Diana and the roof figures on Agriculture and the statues, columns and arches of Machinery Hall; the domes, drums, figures and eagles of Choral Hall, Horticulture, Government, the Woman's Building, Illinois and Fisheries; the state buildings' domes, columns, posts and carved masses; domes and curved roofs of the foreign pavilions; the Midway's minarets, domes, vases and round towers, the Ferris Wheel's rims, and the Ice Railway and Captive Balloon park built as framed timber; the battleship Illinois, the Naval Pier, the caravels and the Viking ship's boats and gear; the carved poles, canoes, wigwams and big house roof on the South Pond, and the Forestry Building's trunks. Guatemala's four caps keep the eight facets with hip ridges that plate 78 of the Official Views shows and only curve in profile.
@@ -53281,6 +53323,34 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
 **Ticket:** T-4576.
 **Recorded:** 2026-12-24.
+
+### L-figure-contact-4323 — Every person stands on the ground: a contact shade at the feet, and a shadow of their own
+
+**Decision:** The 2026-12-15 people audit (H38, T-4323) asks for "a grounded shoe" from sun through shade into lamp light and "no detached shadow ... or abrupt shadow cutoff". Every person drawn within the crowd's middle tier (110 m at Full, 90 at Balanced, 70 at Light), whole figure or crowd, indoors or out, has a soft contact shade on the ground or floor under their feet (`renderers/web/js/figure-contact.js`). A person whose body is not in the sun's shadow map (a whole figure past 30 m, every crowd figure) also has a shadow of their own on sunlit ground, laid away from the sun (or the Moon) as a soft ellipse as long as their height over the tangent of its elevation; it reads the scene's shadow map, so it does not show on ground already in a building's, awning's or tree's shade or under a roof, and does show in a patch of sun through a window. A person whose body casts keeps their real shadow and gets the contact shade only.
+**Evidence:** None about any person: this is how light behaves (a person screens the ground under them from the sky, walls and lamps; a body in sun throws a shadow of its height over the tangent of the sun's elevation). The sun's and the Moon's place are the scene's own (world.js).
+**What is reconstructed:** The contact shade's size and darkness (a core of radius 0.13 m taking 55 % of the light and a halo of 0.55 m taking 30 %, for a 1.7 m person, scaled with height); the shape of a body's shadow (an ellipse 0.42 m wide, its far end 40 % lighter); its darkness (the ground's direct share of light against the sky's fill, times 0.85 for the soft edge a distant shadow has, faded out below a 12° sun and clamped at 6 m long); the 25 m over which the whole patch fades out before the middle tier's edge.
+**How to resolve:** Compare a matched view with a period street photograph at a known hour: contact darkness under standing figures in shade, and the length and edge of people's shadows on a sunlit street.
+**Ticket:** T-4323.
+**Recorded:** 2026-12-24.
+
+### L-closeup-h08-4294 — A close-up candidate for John Glessner and Mary Reynolds
+
+**Decision:** Behind `?closeup=h08`, draw the near levels of John J. Glessner and Mary Reynolds with a lash line and socket shade, hair roots on the skin beside the hairline and moustache, a cap tinted to the strands over it, a hairline that breaks into strand ends, and collars eased off the neck. Off by default.
+**Evidence:** None for these details. The faces, hair colours, dress and bodies are the existing records for both people; nothing here changes who either person is or what they wear.
+**What is reconstructed:** The lash line's darkness and width, the socket's tint, the root speckle, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of either person.
+**How to resolve:** The owner's blind review at 1.5 and 3 m in sun and shade decides whether the candidate replaces today's drawing. Period photographs of the pair would fix the hairline and collar heights.
+**Ticket:** T-4294.
+**Recorded:** 2026-12-24.
+
+### L-photo-brows-4302 — Eyebrow hairs over a face's photographed brows
+
+**Decision:** Near a person who wears a photographic face, grow fine hairs over the eyebrows in the picture, rooted only where the picture's own brow lies.
+**Evidence:** Each face's sheet shows its brows (tools/photo_face_brows.py reads their band, colour and strength from it). A colour picture gives the hairs their colour.
+**What is reconstructed:** The single hairs, their length, lie and number are drawn, not photographed. A monochrome portrait gives no colour: its brow hairs take the person's hair colour, darkened as far as the picture's brow stands against its skin. Where whiskers set the facial hairs' colour, the brows are toned from it.
+**How to resolve:** Compare a close colour photograph of the person; replace the read band or the colour for that face.
+**Ticket:** T-4302.
+**Recorded:** 2026-12-24.
+**Recorded:** 2026-12-25.
 
 ### L-1933-belgian-village-4600 — The Belgian Village's houses, square and gates on a plot the plan leaves empty
 

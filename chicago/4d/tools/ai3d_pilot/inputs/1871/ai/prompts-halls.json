@@ -1,0 +1,12 @@
+{
+ "note": "T-4580 (stream 5 of the ten furniture streams, owner 2026-12-24 'Run all ten'): 1871 church, court and hall pieces no museum photograph covers, drawn as AI references and marked reconstructed. Descriptions are generic period types (1850s-1870s American church and public-room furniture); no picture claims to be a real object, and none claims to show the Second Presbyterian Church, St. Michael's or the Court House.",
+ "template": "A single {what}, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+ "pieces": {
+  "walnut_pew": "long straight church pew of dark polished black walnut, about ten feet long, a solid panelled back with a moulded top rail, a plain board seat, and a curved scroll-topped end panel at each end, from a city Presbyterian church of the 1850s",
+  "oak_pew": "long straight Gothic Revival church pew of varnished golden oak, about ten feet long, a plain sloping back with a moulded top rail, a plain board seat, a kneeler rail low at the back, and a tall pointed end panel at each end carved with a trefoil, from a Catholic parish church",
+  "pulpit": "tall church pulpit of dark black walnut, a square panelled box front with rounded front corners, a sloping reading desk on top with a moulded ledge, from a city Presbyterian church of the 1850s, standing alone without steps",
+  "school_bench": "long plain wooden bench about ten feet long, pine stained brown, a flat plank seat on three pairs of square legs with a low open back rail on two posts, for a Sunday school lecture room",
+  "master_desk": "long courtroom judge's bench of dark walnut, a tall solid panelled front about eight feet long with raised rectangular panels and a heavy moulded desk top, a closed front like a counter, from a county court house about 1855",
+  "long_table": "long plain rectangular board table of dark walnut, about ten feet long and three feet wide, a thin moulded top, four square tapered legs only at the four corners, a plain apron, no drawers, no stretchers"
+ }
+}

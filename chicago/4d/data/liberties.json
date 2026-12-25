@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1827,
+  "count": 1835,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104749,6 +104749,40 @@
       ]
     },
     {
+      "id": "L-1871-shop-fittings-4587",
+      "title": "1871 shop counters, bars and shelving drawn as repeated bays from AI-drawn pieces",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, the 1871 shops' and saloons' fittings are drawn from AI-drawn reference pieces of about 1865: the shop and trade counter (one panelled counter serves both), the bar counter, the back bar, stock and wall shelving (pine and walnut), the shoe store's pigeonhole shelving (as the letter case), the barber's chair (as the leather chair), the grocer's balance scales and its weights. A counter or shelving longer than its piece repeats the piece in whole bays, lapped where the top overhangs, so a long run reads as one fitting and no bay is stretched. Phones keep the drawn-by-code pieces. The show case, the copying press and the walnut counter keep their code pieces (glass, stand and making failed)."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for any one shop. The period's fittings are known in general from trade catalogues and photographs (registered, unread); no record says what any 1871 shop held."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece's form (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”), its size, the bay length and lap, and the barber chair's pedestal (such chairs may postdate 1871)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a piece with one drawn from a period catalogue plate or photograph of a Chicago shop interior, when read."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4587"
+      ]
+    },
+    {
       "id": "L-1871-household-pieces-4453",
       "title": "Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool",
       "section": "per_subject",
@@ -104780,6 +104814,41 @@
       ],
       "work_refs": [
         "T-4453"
+      ]
+    },
+    {
+      "id": "L-1904-household-pieces-4588",
+      "title": "Prairie Avenue rooms get a centre table, love seat, footstool, settee, hat stand, rocker, high chair and cradle",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/the rooms 1904 data): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece \"American, about 1900\", except the love seat and the cradle, which keep the period kit's plain models (the love seat's piece ran out of memory in the making, the cradle's came out half its length). So are a new washstand (the drawing's pitcher and bowl trimmed off the piece: the room sets its own), an umbrella stand, and a water closet made again from earlier work's drawing; the wine bin ran out of memory again and stays plain. These pieces carry smooth normals (the polish normals tool), which is what the faceted water closet of earlier work lacked."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (the card \"Run these ten furniture streams in parallel, each with its own piece of work?\", \"Run all ten\"; stream 6, the 1904 leftovers). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record of these houses says which room held which piece."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every placement and share (seeded by house and room, as the period kit does), the pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”) and their sizes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Furnish a house's rooms from an inventory, a probate record or an interior photograph of that house, when one is read; replace a drawn piece with one made from a photograph of a dated piece of its kind."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4449",
+        "T-4588"
       ]
     },
     {
@@ -104815,6 +104884,40 @@
       "work_refs": [
         "T-4453",
         "T-4569"
+      ]
+    },
+    {
+      "id": "L-1871-church-hall-pieces-4580",
+      "title": "Pews, a pulpit, benches, a judge's bench and long tables drawn from AI-drawn references",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, draw the 1871 churches' pews (walnut at the Second Presbyterian, oak at St. Michael's and on the Court House spectators' benches), the Second Presbyterian pulpit, its lecture room's benches, the circuit court's judge's bench and the Board of Trade president's desk, and the long tables of the Court House, the Chamber of Commerce, Field & Leiter and the trades' rooms from 3D pieces made from AI-drawn reference pictures of each kind (\"American, about 1870\"). A pew, bench or table keeps its ends at their own size and draws its plain middle to its slot's length (2.4 to 7.2 m), so a long pew is one pew, not a stretched one or a short one. Phones and the Light grade keep the procedural models."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (thread \"Furniture\": \"Keep at it and work 10 streams in parallel\"; card \"Run all ten\"). No picture of the Second Presbyterian Church's, St. Michael's, the Court House's or the Chamber of Commerce's furniture is known; the drawings are generic period types and evidence of nothing in these rooms."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece's form, proportions, wood and finish (the drawing's, `glb.source` \"reconstructed:ai-drawn reference …\"), the 3D shape behind what the drawing shows, its height, how much of each end is kept when it is lengthened, and its place (the rooms' plans, unchanged; “Inside the Second Presbyterian Church and St. Michael's” and the civic and commerce plans)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a piece with one made from a photograph or description of the building's own furniture (a pew of the Second Presbyterian's 1851 fitting, the court's bench) when one is found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4580"
       ]
     },
     {
@@ -107924,6 +108027,74 @@
       ]
     },
     {
+      "id": "L-cloth-patterns-4581",
+      "title": "Carpets, cloth, prints and wallpaper drawn in period patterns",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms."
+        },
+        {
+          "label": "Evidence",
+          "text": "Beecher and Stowe, The American Woman's Home (1869), chapter VI, names the goods and how a modest house used them: ingrain carpet at $1.50 a yard, with Brussels dearer; a square of carpet laid before the fire; a green broadcloth table cover figured in black with a border of grape leaves; white muslin curtains with a coloured strip in the hem; a buff paper with a narrow maroon border; chromos and engravings in walnut frames; and one prevailing colour for a room. Its glossary describes Venetian carpet as a striped wool warp over linen. Another chapter names shades of linen or cotton on rollers. The years each pattern serves are set in interiors/furniture/the models data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated carpet, paper and textile samples from Chicago or Midwestern houses of each year, for example in museum collections or trade catalogues, and replace the figure or colours of the matching pattern."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4581"
+      ]
+    },
+    {
+      "id": "L-1904-glessner-rooms-4583",
+      "title": "The Glessner House's principal floor and what stands in it",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open the Glessner House's principal floor in 1904: the library, entrance, stair hall, hall and bow, parlour, dining room and bay, the corridor along 18th Street and the upper hall at the head of the main stair. Furnish them with what Glessner's own account says each room held."
+        },
+        {
+          "label": "Evidence",
+          "text": "The room outlines, doors and windows follow the HABS measured first-floor plan (IL-1015, sheet 2) and the window and door positions already recorded on the structure. What the rooms held follows The Story of a House (1923) as the HABS data pages transcribe it: the library's partners' desk and fireplace, the hall and parlour fireplaces on one chimney, the Davenport dining furniture, the silver chest."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Each room stands 1.25 ft inside the outer walls (the true walls are about 2.9 ft thick), so the rooms are a little larger than they were. Ceiling heights, the entrance steps, the courtyard door drawn as a glazed opening, every furniture position, the chairs, sofas, tables and bookcases other than the ones Glessner names, the lamps and the room finishes are reconstructed. The wing chair and the partners' desk are 3D pieces made from AI drawings after written descriptions, not from the house's photographs; their sizes are the drawings'. The kitchen wing, the south wing, the courtyard and the bedrooms stay shut."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the furniture positions and the wall thickness against the HABS drawings and photographs, and the pieces against the house's own collection descriptions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4583"
+      ]
+    },
+    {
       "id": "L-1893-carved-round-4576",
       "title": "1893's statues, domes and turned work modelled round, and the shapes that modelling had to choose",
       "section": "per_subject",
@@ -107955,6 +108126,112 @@
       ],
       "work_refs": [
         "T-4576"
+      ]
+    },
+    {
+      "id": "L-figure-contact-4323",
+      "title": "Every person stands on the ground: a contact shade at the feet, and a shadow of their own",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The 2026-12-15 people audit (H38) asks for \"a grounded shoe\" from sun through shade into lamp light and \"no detached shadow... or abrupt shadow cutoff\". Every person drawn within the crowd's middle grade (110 m at Full, 90 at Balanced, 70 at Light), whole figure or crowd, indoors or out, has a soft contact shade on the ground or floor under their feet (the walkthrough's figure contact code). A person whose body is not in the sun's shadow map (a whole figure past 30 m, every crowd figure) also has a shadow of their own on sunlit ground, laid away from the sun (or the Moon) as a soft ellipse as long as their height over the tangent of its elevation; it reads the scene's shadow map, so it does not show on ground already in a building's, awning's or tree's shade or under a roof, and does show in a patch of sun through a window. A person whose body casts keeps their real shadow and gets the contact shade only."
+        },
+        {
+          "label": "Evidence",
+          "text": "None about any person: this is how light behaves (a person screens the ground under them from the sky, walls and lamps; a body in sun throws a shadow of its height over the tangent of the sun's elevation). The sun's and the Moon's place are the scene's own (the walkthrough's world code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The contact shade's size and darkness (a core of radius 0.13 m taking 55 % of the light and a halo of 0.55 m taking 30 %, for a 1.7 m person, scaled with height); the shape of a body's shadow (an ellipse 0.42 m wide, its far end 40 % lighter); its darkness (the ground's direct share of light against the sky's fill, times 0.85 for the soft edge a distant shadow has, faded out below a 12° sun and clamped at 6 m long); the 25 m over which the whole patch fades out before the middle grade's edge."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a matched view with a period street photograph at a known hour: contact darkness under standing figures in shade, and the length and edge of people's shadows on a sunlit street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4323"
+      ]
+    },
+    {
+      "id": "L-closeup-h08-4294",
+      "title": "A close-up candidate for John Glessner and Mary Reynolds",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Behind `?closeup=h08`, draw the near levels of John J. Glessner and Mary Reynolds with a lash line and socket shade, hair roots on the skin beside the hairline and moustache, a cap tinted to the strands over it, a hairline that breaks into strand ends, and collars eased off the neck. Off by default."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for these details. The faces, hair colours, dress and bodies are the existing records for both people; nothing here changes who either person is or what they wear."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The lash line's darkness and width, the socket's tint, the root speckle, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of either person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The owner's blind review at 1.5 and 3 m in sun and shade decides whether the candidate replaces today's drawing. Period photographs of the pair would fix the hairline and collar heights."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4294"
+      ]
+    },
+    {
+      "id": "L-photo-brows-4302",
+      "title": "Eyebrow hairs over a face's photographed brows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Near a person who wears a photographic face, grow fine hairs over the eyebrows in the picture, rooted only where the picture's own brow lies."
+        },
+        {
+          "label": "Evidence",
+          "text": "Each face's sheet shows its brows (the photo face brows tool reads their band, colour and strength from it). A colour picture gives the hairs their colour."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The single hairs, their length, lie and number are drawn, not photographed. A monochrome portrait gives no colour: its brow hairs take the person's hair colour, darkened as far as the picture's brow stands against its skin. Where whiskers set the facial hairs' colour, the brows are toned from it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a close colour photograph of the person; replace the read band or the colour for that face."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4302"
       ]
     },
     {
