@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1724,
+  "count": 1725,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105487,6 +105487,40 @@
       ],
       "work_refs": [
         "T-4568"
+      ]
+    },
+    {
+      "id": "L-1871-house-pieces-4578",
+      "title": "Bedsteads, wardrobes, a bath and a console table in the 1871 houses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw eighteen kinds of house furniture in the 1871 rooms, on computers, from 3D pieces of the period-furniture collection: the bedstead, cot, crib, wardrobe, cabinet, chest of drawers, console table, deal table, settle, strongbox, whatnot, leather chair, nursing chair, shelf clock, pitcher and basin, bath, coal range and kitchen sink. Give five of them rooms, since no 1871 house placed them: a wardrobe in 30% of chambers, a nursing chair in 20% and a crib in 10%; a chest of drawers in half the attic chambers; a console table in 30% of parlours. Stand the chamber's lamp on the bureau before the washstand, so that the washstand keeps its pitcher and basin, and lay no table cover over a console table."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it and work 10 streams in parallel\"; the card \"Run all ten\"). Three pieces are made from public-domain museum photographs: the console table from John Henry Belter's of 1850–60 (Metropolitan Museum of Art 1999.303), the crib from D. Phyfe & Son's of 1840–47 (Metropolitan Museum of Art 2010.219) and the cot from a Shaker bedstead of 1830–60 (Metropolitan Museum of Art 1981.226). Each shows a kind of object made in America by 1871. None is a record of what a Chicago house held."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The other fifteen pieces, made from AI-drawn reference pictures (`glb.source` \"reconstructed:ai-drawn reference …\", not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”): their forms, proportions and finish are the drawings'. The bath's drawing came out 0.95 m long and the piece was lengthened between its ends to a tub's 1.55 m. The whatnot is drawn about 1 m high, lower than the kit's. The bedstead, cot and crib carry a built mattress, since the pieces came as bare frames. Every share, and which house and room draws each (seeded by building and room). The 3D shape behind and beneath what a photograph or drawing shows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Read the household guides registered for the period kit and probate inventories of Chicago houses before the fire for what a chamber, a parlour and a bath room held, and replace a drawn piece when a dated public-domain photograph of its kind is found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4578"
       ]
     },
     {
