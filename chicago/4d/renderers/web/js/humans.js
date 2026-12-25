@@ -1967,7 +1967,9 @@ export class HumanActor {
     }
     // Contact is never late: what it needs now, it gets this frame (but for a tool on its way
     // between the work and the carry, T-4317: `rate`, radians a second).
-    const next = Math.min(easePush(st.a, need, dt, SKIRT_MAX.turn), st.a + rate * Math.max(0, dt));
+    // (No rate given, none taken: an endless rate over a frame of no length is no number at all, and
+    // a turn that was no number was never taken again, the tool left in the cloth.)
+    const next = Math.min(easePush(st.a, need, dt, SKIRT_MAX.turn), Number.isFinite(rate) ? st.a + rate * Math.max(0, dt) : Infinity);
     if (next > st.a) this.turnAbout(g, pivot, st.axis, next - st.a);
     st.a = next;
   }
