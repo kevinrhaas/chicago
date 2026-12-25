@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 4159, ts: '2026-12-25T04:05:39.027Z', date: 'Dec 24, 2026, 10:05 PM CT', title: '1893 statues, domes and ships modelled round across the fair', kind: 'change',
+    items: [
+      'The Quadriga, Peristyle statues, Diana, the Lion Fountain\'s lions and eagles are carved figures, not sticks.',
+      'Domes, columns, minarets and balusters curve on the halls, state buildings, pavilions and Midway.',
+      'The battleship, caravels, Ice Railway and South Pond\'s poles and canoes gain round, weathered forms.',
+    ] },
+  { v: 4158, ts: '2026-12-25T04:05:39.027Z', date: 'Dec 24, 2026, 10:05 PM CT', title: 'Spectacles and lace no longer shimmer as you move', kind: 'improvement',
+    items: [
+      'Fine wire spectacle rims stay whole instead of breaking into dashes when the view turns.',
+      'Lace collars and jabots hold their pattern steady, and loose hair tips settle a little.',
+    ] },
+  { v: 4157, ts: '2026-12-25T04:05:39.027Z', date: 'Dec 24, 2026, 10:05 PM CT', title: 'People walking together each keep their own step', kind: 'improvement',
+    items: [
+      'Grown people now take steps of their own length, so a group that sets off together soon walks out of step.',
+    ] },
+  { v: 4156, ts: '2026-12-25T04:05:39.027Z', date: 'Dec 24, 2026, 10:05 PM CT', title: 'Talking people move their lips, not just their jaw', kind: 'improvement',
+    items: [
+      'Up close on Full, a talker\'s lips part, round and spread from syllable to syllable over any expression.',
+      'On Ultra, four nearby faces can show lips, brows and lids at once.',
+    ] },
   { v: 4155, ts: '2026-12-25T03:27:04.798Z', date: 'Dec 24, 2026, 9:27 PM CT', title: 'Walk into the 1835 houses, stores and taverns', kind: 'feature',
     items: [
       'Every 1835 building\'s front door opens: step in, climb the stairs and walk through its rooms.',
