@@ -12,7 +12,11 @@ T-4334 revisits George Fred Keck’s house in the [Home and Industrial Arts grou
 
 The registered walls, twelve-sided interpretation, floor heights and [sixteen-tread stair](STAIRS.md) remain in place. The roof terrace is accessible. The doors are closed and the interiors are visible only from outside. Furnishings serve as cues to depth. Their shapes, placement and colors, the exact service core, door pulls, framing, screen depths, rail spacing and finishes are estimates. The interior does not represent a measured floor plan. No later changes at the relocated house were used.
 
-This revision replaces the earlier solid upper drums with framed openings. One transparent mesh of 62 triangles covers the two glazed rings, entrance and low ribbons. The outward faces give a single layer of glass tint when looking across the room. The underside of each roof closes the view from below. The opaque mesh has 4,656 triangles in Full and 3,922 in Light, superseding the counts in the earlier site study.
+This revision replaces the earlier solid upper drums with framed openings. One transparent mesh of 62 triangles covers the two glazed rings, entrance and low ribbons. The outward faces give a single layer of glass tint when looking across the room. The underside of each roof closes the view from below. The opaque mesh has 5,336 triangles in Full and 4,392 in Light, superseding the counts in the earlier site study.
+
+## The sitting porch
+
+T-4624. The owner's walk took the braced bay for a corner of the Florida Tropical House, whose camera point stands beside this house. The p. 72 plate, enlarged, shows an open sitting place under the overhang: two armchairs and a table in white tube, slim rods crossing behind them, slender posts at the edge and people seated further right. The rods are in the photograph, so they stay. They are now slim and white, against a boarded wall, with a tiled floor, a pale ceiling with a fitting and a glazed door. The plate shows the wall only as deep shade: its finish, the tiles, the fitting, the door and every color are estimates (L-1933-house-of-tomorrow-porch-4624).
 
 ## Verification at walking height
 

@@ -5,6 +5,7 @@
  * the front. The Official Guide, pp. 220-221, lists the aeroplanes inside,
  * among them the Bleriot of the 1909 Channel flight and Baldwin's "Red Devil",
  * an old Curtiss type. See docs/RESEARCH/worlds-fairs/1933/TRANSPORT.md. */
+import { lampRow } from './night-lamps-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -144,6 +145,7 @@ function showWindow(face,l,r,low,high,datum,bottom,api,craft) {
 }
 
 export function drawAirShow(record,datum,bottom,api) {
+  const lit=lampRow(record.id);
   const {light}=api, frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const [hall,high,cap]=record.parts, eave=hall.height_m, crest=high.height_m;
   const foot=bottom-datum;
@@ -216,6 +218,9 @@ export function drawAirShow(record,datum,bottom,api) {
       for (const z of [c,g,d,c,h,g]) api.vertex(z,datum+3.12,ivory);
       if (!light && k%4===2) for (const z of [0,2,1,0,3,2].map(i=>[xy(m+u-.18,.62),xy(m+u+.18,.62),xy(m+u+.18,.98),xy(m+u-.18,.98)][i])) api.vertex(z,datum+3.09,'#f7edd2');
     }
+    // T-4638: the hood's lamps and the two lit windows light the forecourt after dark.
+    for (const u of [-3,3]) lit(...xy(m+u,1.3),{y:datum+3,halo:0,s:1.05});
+    for (const [l,r] of show) lit(...xy((l+r)/2,1.6),{y:datum+3,halo:0,s:.9});
     api.strip(xy(m-5.6),xy(m-5.6,bow(5.6)),datum+3.12,datum+3.54,silver);
     api.strip(xy(m+5.6,bow(5.6)),xy(m+5.6),datum+3.12,datum+3.54,silver);
   });

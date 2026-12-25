@@ -143,7 +143,9 @@ console.log('ticket.mjs lap <N> --status — the reading both server sweeps ask 
 /**
  * merge-ready from a sandbox checkout: the REAL script and the REAL ticket.mjs beside
  * it, origin = a bare remote carrying `lock` (or no remote at all, `unreadable`), and
- * a fake `gh` that calls PR #7 `clean`. Returns whether it merged.
+ * a fake `gh` that calls PR #7 `clean` with its whole gate green on the head (since
+ * 2026-12-25 the script reads the nine checks itself; test_merge_ready.mjs is where the
+ * not-green states are exercised). Returns whether it merged.
  */
 function mergeReady({ lock = 'none', dry = '', source = null }) {
   const box = mkdtempSync(path.join(tmpdir(), 'laplock-b-'));
@@ -163,6 +165,8 @@ case "$*" in
   *"pulls?state=open"*) printf '${PR}\\n' ;;
   *".mergeable_state"*) echo clean ;;
   *".head.sha"*)        echo deadbeefdeadbeefdeadbeefdeadbeefdeadbeef ;;
+  *"/check-runs"*)      i=0; for c in 1 2 3 4 5 6 7 8; do i=$((i+1)); printf 'gate part %s/8\\t%s\\tcompleted\\tsuccess\\n' "$c" "$i"; done
+                        printf '32-bit browser room\\t9\\tcompleted\\tsuccess\\n' ;;
   *".title"*)           echo "a resume pull request" ;;
 esac
 exit 0

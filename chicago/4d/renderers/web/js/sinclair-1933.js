@@ -219,7 +219,12 @@ export function drawSinclair(record,datum,bottom,api) {
       });
       prev=row;
     }),72,180);
-    slab(prev.map(([x,,z])=>en(x,z)),datum+prev[0][1],rock[4]);
+    // T-4637: only the corners; three points along one edge made a face of no area.
+    const corners=prev.filter(([x,,z],i)=>{
+      const [a,,b]=prev.at(i-1), [c,,d]=prev[(i+1)%prev.length];
+      return Math.abs((x-a)*(d-b)-(z-b)*(c-a))>1e-6;
+    });
+    slab(corners.map(([x,,z])=>en(x,z)),datum+prev[0][1],rock[4]);
   }
   hill(cliff,[-7,-26],[[bottom-datum,1,0],[3.1,.96,1.1],[6.3,.76,1.4],
     [7.3,.62,.63],[8.29,.41,0]]);

@@ -56,4 +56,18 @@ The pool-walk print and [M79.11.64](https://hub.catalogit.app/elmhurst-history-m
 
 The same prints show white standards along the terrace, tall and short by turns on the pool side, each carrying a conical cap over two discs. The model stands thirteen on the east side (6.1 m and 3.5 m by turns) and eight on the west (3.5 m). Their undersides light at night. Counts, spacing and heights are by eye (L-1933-chrysler-roofline-4594).
 
-Still not built: the long reflecting pool on the axis north of the rotunda, with its stepped edge, benches, jets and slim evergreens. The model has the main walk and a lawn there; a pool needs the walk, the lawn and the crowd's routes moved. The row of small square openings at the head of the six slots beside each name is built since T-4603, 0.34 m square by eye.
+The long pool on the axis north of the rotunda is built since T-4634 (next section). The row of small square openings at the head of the six slots beside each name is built since T-4603, 0.34 m square by eye.
+
+## The fountain pool (T-4634)
+
+Three Elmhurst prints (M79.11.66 from the north room's steps, M79.11.93 and M79.11.64 from beside the water) and the [June 20, 1933 stereograph](https://calisphere.org/item/ark:/13030/kt2k401308/) show a long basin on the building's axis. Its low pale coping steps out four times, a jet rises in the middle of each wide place, and low slab benches stand in threes along the narrow ones. Paving runs from the viewing terrace to a row of flat disc parasols on the east side. The model had the main walk and a lawn there.
+
+M79.11.66 fixes the plan. With the pylons' traced positions and heights as control, the 2,400-pixel scan fits a focal length near 2,740 pixels and a camera about 6.4 m up. On that fit the basin runs from about 42 to 124 m north of the showroom's middle. It is about 7.2 m across at its narrow places and 10 m at its wide ones, with a jet every 23.6 m. These figures are good to a metre or so along the axis and less at the near end.
+
+Not settled, and how the model treats it:
+
+- **The castings at the jets.** The prints show something dark and engine-like on each jet's base. What it was is not established, so only the round base and its pipe are built.
+- **The slim evergreens.** Two undated prints (M79.11.93, M79.11.64) show clipped evergreens beside the water. The dated June 20 view and M79.11.66 show none, so none stand on July 1.
+- **The jets' height, the water's depth and the basin's colour** are estimates.
+
+The water is one transparent mesh. Its reflection of the round showroom, the towers and the sky is worked out from the eye line in the shader, with no second render of the scene. Run `node tools/test_chrysler_pool_1933.mjs`. The liberty is L-1933-chrysler-pool-4634.

@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_lowden_frank_orren.json",
- "fit_sha256": "417b6cf3d88685b34ecc58868b989a999ecee206b46a4ece03a92363c89e5b83",
+ "fit_sha256": "71aa3aed15c999e9d8f24feeaeceb4e66d1d2559783b4dbac96bd3963efd7684",
  "body": "glessner_john_j_1904",
- "yaw_deg": -11.2
+ "yaw_deg": -11
 }

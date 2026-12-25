@@ -4226,7 +4226,7 @@
     {
       "id": "lagoon_lunch_room",
       "label": "Restaurant near the diorama",
-      "note": "This small restaurant stood between the prehistoric diorama and the Havoline Thermometer. The April map shows a one-story dining building with a rounded end and a height of 16 feet. The surveyors used plans, and the finished entrance, name and menu remain unknown.",
+      "note": "This small restaurant stood between the prehistoric diorama and the Havoline Thermometer. The April map shows a one-story dining building with a rounded end and a height of 16 feet. No photograph of it is on file. The open counter, stools, awning, signs and menu are reconstructed.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -4516,10 +4516,11 @@
     {
       "id": "walgreen_luncheonette",
       "label": "Walgreen exhibit at 23rd Street",
-      "note": "Walgreen operated a drugstore near the 23rd Street entrance, across from the prehistoric diorama. The April plan shows a round section attached to a long, lower wing. The guide lists the store on its walking tour. The height changes and entrance details are simplified here.",
+      "note": "Walgreen ran a drug store near the 23rd Street entrance, across from the prehistoric diorama. The official photograph shows a pale twelve-sided drum over an open shop front, the name standing on a round canopy, and a tall lettered shaft. The April plan gives the outline and the drum's height. The shaft's height, the paint colors and the fittings inside are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "kf_walgreen_1933"
       ],
       "parts": [
         {
@@ -4562,7 +4563,7 @@
           ],
           "height_m": 5.486,
           "style": "artdeco",
-          "wall": "#f8dfad",
+          "wall": "#9c3b30",
           "roof": "#787c78"
         },
         {
@@ -4669,7 +4670,7 @@
           ],
           "height_m": 6.706,
           "style": "cylinder",
-          "wall": "#af4034",
+          "wall": "#f8dfad",
           "roof": "#787c78"
         }
       ]
@@ -8101,7 +8102,7 @@
     {
       "id": "edison_memorial",
       "label": "Edison Memorial",
-      "note": "This memorial celebrated Thomas Edison’s inventions. The guide describes a garden brought from his home in Orange, New Jersey. The April plan places the 20-foot building at the edge of the lagoon. The model simplifies the outline and leaves out the curved waterside terrace.",
+      "note": "This memorial celebrated Thomas Edison’s inventions. The guide describes a garden brought from his home in Orange, New Jersey. The April plan places the 20-foot building at the edge of the lagoon and dashes a terrace, rounded at its north end, on the water side. No photograph has been found. The terrace’s height, wall and planting, the garden round the south end and the entrance are reconstructed.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -8111,38 +8112,86 @@
           "sheet": 2,
           "pixels": [
             [
+              1622,
+              3602
+            ],
+            [
+              1653,
+              3610
+            ],
+            [
+              1648,
+              3632
+            ],
+            [
+              1726,
+              3644
+            ],
+            [
+              1710,
+              3710
+            ],
+            [
+              1684,
+              3703
+            ],
+            [
+              1688,
+              3674
+            ],
+            [
               1598,
               3652
             ],
             [
-              1615,
-              3604
+              1606,
+              3618
             ],
             [
-              1722,
-              3647
-            ],
-            [
-              1713,
-              3708
+              1619,
+              3621
             ]
           ],
           "pts": [
             [
-              2269.172,
-              -3041.209
+              2277.46,
+              -3042.88
             ],
             [
-              2276.899,
-              -3041.923
+              2277.44,
+              -3047.76
             ],
             [
-              2274.553,
-              -3059.339
+              2274.0,
+              -3047.85
             ],
             [
-              2265.205,
-              -3060.293
+              2275.15,
+              -3059.82
+            ],
+            [
+              2264.8,
+              -3059.92
+            ],
+            [
+              2264.86,
+              -3055.82
+            ],
+            [
+              2269.29,
+              -3055.33
+            ],
+            [
+              2269.17,
+              -3041.21
+            ],
+            [
+              2274.49,
+              -3041.12
+            ],
+            [
+              2274.54,
+              -3043.15
             ]
           ],
           "height_m": 6.096,
@@ -17302,7 +17351,7 @@
     {
       "id": "egyptian_temple_1933",
       "label": "Egyptian Temple",
-      "note": "Egypt's pavilion, free, stood between the Pabst Casino and Hollywood: walking south the guide passes the casino and then, on the left, the exhibit of Egypt with its bazaar. The guide calls it a reproduction of the Temple of Philae with a hypostyle hall inside; the View Book drawing shows a pylon-like block with battered walls, a cavetto cornice and winged disc, painted reliefs and an open front of two flowered columns with low screen walls, reached by steps. The April map leaves this lawn open, drawing no building; no photograph places it, so its size, site and colours are estimates.",
+      "note": "Egypt's pavilion, free, stood between the Pabst Casino and Hollywood: walking south the guide passes the casino and then, on the left, the exhibit of Egypt with its bazaar. The guide calls it a reproduction of the Temple of Philae with a hypostyle hall inside; its photograph on p. 149 shows the front as built: plain pale piers, a striped cavetto cornice, flowered columns, a doorway with a broken lintel, painted screen walls, clipped trees in tubs and wide steps. The View Book drawing gives the reliefs on the side, the plain lower hall behind and the hedges. The April map draws no building here, so the site, size and colours are estimates. The statues in the photograph are not modelled. The stalls at the back stand for the bazaar the guide mentions; their place and goods are reconstructed.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -17310,7 +17359,7 @@
       ],
       "parts": [
         {
-          "basis": "Reconstructed. Guide pp. 96, 216 and the View Book drawing (PDF page 27); placed on the open lawn between the Horticultural Building and Hollywood.",
+          "basis": "Reconstructed. Guide pp. 96, 216 the photograph on p. 149 and the View Book drawing (PDF page 27); placed on the open lawn between the Horticultural Building and Hollywood.",
           "pts": [
             [
               2411.5,
@@ -17329,7 +17378,7 @@
               -3576.0
             ]
           ],
-          "height_m": 10.4,
+          "height_m": 8.0,
           "style": "flat",
           "wall": "#d9c08a",
           "roof": "#c7ad78"

@@ -82,8 +82,119 @@ export async function publishedAssetAddress(input, options) {
   return { logical, source, alias };
 }
 
+/**
+ * T-4640. A model the media host serves instead of this site.
+ *
+ * GitHub Pages refuses a site over 1 GB, and one house's full model was 34 MiB of it
+ * (docs/SITE-BUDGET.md § 32). So a deployed site may leave a listed model out and say
+ * where it is instead: `data/hosted-assets.json` (tools/hosted_assets.mjs writes it at
+ * publish) names each one's object on the media host the audio and the furniture already
+ * use, by its SHA-256 and size. Everything else about the model is unchanged: its
+ * sidecar, its logical address under data/gltf/ and the sheets it names beside that
+ * address, which stay on the site. Only the bytes come from somewhere else.
+ *
+ * The page asks the media host first, holds the answer to the listed hash and size, and
+ * falls back to the model's own address on this site: a kept year's offline copy answers
+ * there (year-pack.js stores the hosted bytes under the logical address), and so does a
+ * mirror that still holds the file (a local publish, every harness). A page on any other
+ * origin than the ones the host allows does not ask it at all. If neither answers, the
+ * caller decides: scene-loader.js draws the house's lighter model, which ships on the site.
+ */
+const HOSTED_PATH = /^(.*\/data\/)(gltf\/[A-Za-z0-9_.\/-]+\.glb)$/;
+const HOSTED_REL = /^data\/gltf\/[A-Za-z0-9_.\/-]+\.glb$/;
+const hostedCatalogues = new Map();
+/** What the hosted asks came to, for `__chicago4d` and the harness. */
+export const hostedAssets = { host: 0, site: 0, failed: [] };
+
+/** The published catalogue, checked. An empty one (nothing hosted) is valid and names no host. */
+export function validateHostedAssets(catalogue) {
+  const fail = (why) => { throw new Error(`Invalid hosted asset catalogue: ${why}`); };
+  if (!catalogue || catalogue.schema !== 1 || !catalogue.assets || typeof catalogue.assets !== 'object'
+    || Array.isArray(catalogue.assets)) fail('schema');
+  const assets = Object.create(null);
+  const entries = Object.entries(catalogue.assets);
+  if (!entries.length) return Object.freeze({ base: null, origins: Object.freeze([]), assets: Object.freeze(assets) });
+  let base;
+  try { base = new URL(catalogue.public_base); } catch { fail('public_base'); }
+  if (base.protocol !== 'https:' || !base.pathname.endsWith('/') || base.search || base.hash || base.username
+    || base.href !== catalogue.public_base) fail('public_base');
+  const origins = catalogue.origins;
+  if (!Array.isArray(origins) || !origins.length
+    || origins.some((o) => { try { return new URL(o).origin !== o; } catch { return true; } })) fail('origins');
+  for (const [rel, r] of entries) {
+    if (!HOSTED_REL.test(rel) || rel.includes('..') || rel.includes('//') || !r
+      || !/^[a-f0-9]{64}$/.test(r.sha256) || r.media !== `media/${r.sha256}.glb`
+      || !Number.isSafeInteger(r.bytes) || r.bytes <= 0) fail(rel);
+    assets[rel] = Object.freeze({ media: r.media, sha256: r.sha256, bytes: r.bytes });
+  }
+  return Object.freeze({ base, origins: Object.freeze([...origins]), assets: Object.freeze(assets) });
+}
+
+/** One read per data root. A mirror without the file (an older publish) hosts nothing. */
+export function hostedAssetCatalogue(dataRoot, { fetchImpl = globalThis.fetch } = {}) {
+  const key = String(dataRoot);
+  if (!hostedCatalogues.has(key)) {
+    hostedCatalogues.set(key, (async () => {
+      try {
+        const response = await fetchImpl(new URL('hosted-assets.json', dataRoot), { cache: 'no-cache' });
+        return response.ok ? validateHostedAssets(await response.json()) : null;
+      } catch (error) {
+        globalThis.console?.warn?.(`4D Chicago: hosted asset catalogue unread (${error?.message ?? error})`);
+        return null;
+      }
+    })());
+  }
+  return hostedCatalogues.get(key);
+}
+
+/** Where a logical model address is hosted, or null: not listed, or this origin may not ask. */
+export async function hostedAssetAddress(input, environment) {
+  let logical;
+  try { logical = new URL(input); } catch { return null; }
+  const at = HOSTED_PATH.exec(logical.pathname);
+  if (!at) return null;
+  const catalogue = await hostedAssetCatalogue(new URL(at[1], logical.origin), environment);
+  const rel = `data/${at[2]}`;
+  const entry = catalogue?.assets[rel];
+  const origin = environment?.origin ?? globalThis.location?.origin;
+  if (!entry || !catalogue.origins.includes(origin)) return null;
+  return { rel, entry, source: new URL(entry.media, catalogue.base) };
+}
+
+/** The media host's copy, whole and exactly the listed bytes, or a reason it is not. */
+export async function fetchHostedAssetBytes({ entry, source }, environment) {
+  // Content-addressed and immutable, so the HTTP cache may answer; never credentials.
+  const response = await (environment?.fetchImpl ?? fetch)(source, { credentials: 'omit' });
+  if (response.status !== 200 || response.headers.has('content-range')) throw new Error(`HTTP ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength !== entry.bytes || await assetSha256(bytes) !== entry.sha256)
+    throw new Error('its bytes are not the listed ones');
+  return bytes;
+}
+
 /** Consume once, validate the original buffer, and hand it to the native parser without a copy. */
 export async function fetchPublishedAssetBytes(input, options = {}, environment) {
+  const hosted = await hostedAssetAddress(input, environment);
+  if (hosted) {
+    let why;
+    try {
+      const bytes = await fetchHostedAssetBytes(hosted, environment);
+      hostedAssets.host += 1;
+      return bytes;
+    } catch (error) { why = error?.message ?? String(error); }
+    try {
+      const bytes = await fetchSiteAssetBytes(input, options, environment);
+      hostedAssets.site += 1;
+      return bytes;
+    } catch (error) {
+      hostedAssets.failed.push(`${hosted.rel}: ${why}`);
+      throw new Error(`the media host did not serve it (${why}) and this site holds no copy (${error?.message ?? error})`);
+    }
+  }
+  return fetchSiteAssetBytes(input, options, environment);
+}
+
+async function fetchSiteAssetBytes(input, options = {}, environment) {
   const { source, alias } = hasPublishedAssetPointer(environment?.document)
     ? await publishedAssetAddress(input, environment) : { source: input, alias: null };
   const response = await (environment?.fetchImpl ?? fetch)(source, options);

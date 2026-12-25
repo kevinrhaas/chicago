@@ -35,6 +35,84 @@ const recipes = {
   plank_ew:{value:150,hue:7,stain:22,cloud:8,grit:10,fleck:0,height:.3,rough:.93},
 };
 
+// T-4621. The walkthrough audit of 2026-12-24 (93-07): "plaza paving is featureless
+// near-white with soft blotches: no joints, gravel or wear. The Midway is plain sand."
+// The eight-metre texture has three centimetres to a texel, so underfoot it was a blur.
+// Two things are added in the fragment, in the walk's own metres:
+//  - the aggregate itself at the size it was laid: the broken stone of the macadam's
+//    wearing course, the pebbles of a gravel walk, the sand swept over sheet asphalt.
+//    Each stone has its own tone and the fines between them are darker; it fades out
+//    where a stone is smaller than a pixel, so nothing crawls in the distance;
+//  - the tread: where the crowd is thickest (the crowd's own busy places, TROD, which
+//    repeat fair-throng-1893.js DENSITY) the surface is packed darker and smoother in
+//    long drifts that run with the walks, east and west, and the stones show less.
+// The stone sizes, the drifts' shape and how dark they are are estimates
+// (L-1893-paving-tread-4621); no joints are added, since the plates show none.
+export const STONE_M = Object.freeze({ asphalt: 0.008, macadam: 0.022, gravel: 0.012, worn: 0.03 });
+const STONE_K = { asphalt: 0.36, macadam: 0.62, gravel: 0.72, worn: 0.34 };
+/** The busy places: [west, south, east, north] in metres and how much busier than a walk. */
+export const TROD = Object.freeze([
+  { id: 'court', box: [4680, -12160, 5320, -11760], w: 3.2 },
+  { id: 'terminal', box: [4300, -12120, 4680, -11940], w: 2.4 },
+  { id: 'midway', box: [2552, -11182, 4186, -11030], w: 3.0 },
+  { id: 'island', box: [4380, -11560, 4700, -11180], w: 1.9 },
+]);
+/** How much darker the most trodden ground is (red, green, blue): packed fines and the dirt of boots. */
+export const TREAD_DARK = Object.freeze([0.2, 0.22, 0.25]);
+/** How much of the full tread a place of this busyness shows, 0..1. */
+export const trodShare = (w) => Math.min(1, Math.max(0, (w - 1) / 2.2));
+/** The tread and the stones as GLSL, for a fragment whose east/north metres are `en` and
+ *  whose footprint (fwidth of `en`, taken before any branch) is `px`. Needs `treadLibrary`. */
+export const treadGlsl = (finish, light, en = 'vFairEN', px = 'fairEnPx') => {
+  const stone = STONE_M[finish];
+  const zones = TROD.map(({ box: [w, s, e, n], w: weight }) => `
+      fairBusy = max(fairBusy, ${trodShare(weight).toFixed(3)} * fairBox(${en}, vec4(${w}.0, ${s}.0, ${e}.0, ${n}.0)));`).join('');
+  return `
+      // T-4621: the tread, and the aggregate at its own size
+      float fairBusy = 0.0;${zones}
+      float fairDrift = fairVnoise(${en} * vec2(0.05, 0.16) + 3.0) * 0.5 + fairVnoise(${en} * vec2(0.17, 0.5) + 11.0) * 0.36
+        + fairVnoise(${en} * vec2(0.45, 1.6) + 23.0) * 0.14;
+      fairTrod = fairBusy * smoothstep(0.38, 0.62, fairDrift);
+      diffuseColor.rgb *= 1.0 - fairTrod * vec3(${TREAD_DARK.map((v) => v.toFixed(2)).join(', ')});
+      ${light ? '' : `float fairStoneNear = 1.0 - smoothstep(${(stone * 0.45).toFixed(4)}, ${(stone * 1.5).toFixed(4)}, max(${px}.x, ${px}.y));
+      if (fairStoneNear > 0.0) {
+        vec2 fairCell = ${en} / ${stone.toFixed(4)};
+        vec2 fairCi = floor(fairCell), fairCf = fairCell - fairCi;
+        float fairD1 = 9.0, fairD2 = 9.0;
+        vec2 fairId = vec2(0.0);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 o = vec2(float(i), float(j));
+          vec2 r = o + fairHash2(fairCi + o) - fairCf;
+          float d = dot(r, r);
+          if (d < fairD1) { fairD2 = fairD1; fairD1 = d; fairId = fairCi + o; } else if (d < fairD2) fairD2 = d;
+        }
+        // each stone its own tone, a few of them dark chips; the fines between lie lower and darker
+        vec2 fairPick = fairHash2(fairId + 17.0);
+        float fairTone = fairPick.x - 0.5 - 0.5 * step(0.9, fairPick.y);
+        float fairFines = 1.0 - smoothstep(0.03, 0.3, sqrt(fairD2) - sqrt(fairD1));
+        diffuseColor.rgb *= 1.0 + fairStoneNear * ${STONE_K[finish].toFixed(2)} * (1.0 - 0.5 * fairTrod) * (fairTone * 0.8 - fairFines * 0.55 + 0.1);
+      }`}
+`;
+};
+export const treadLibrary = `
+float fairTrod = 0.0;
+vec2 fairHash2(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.xx + q.yz) * q.zy);
+}
+float fairVnoise(vec2 p) {
+  vec2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fairHash2(i).x, fairHash2(i + vec2(1.0, 0.0)).x, u.x),
+    mix(fairHash2(i + vec2(0.0, 1.0)).x, fairHash2(i + vec2(1.0, 1.0)).x, u.x), u.y);
+}
+// 1 inside the box, falling to 0 over 25 m outside it
+float fairBox(vec2 p, vec4 b) {
+  vec2 d = max(b.xy - p, p - b.zw);
+  return 1.0 - smoothstep(0.0, 25.0, max(d.x, d.y));
+}
+`;
+
 export function finish1893(finish,light,material) {
   const size=light?128:256, length=size*size;
   const recipe=recipes[finish];
@@ -127,11 +205,14 @@ export function finish1893(finish,light,material) {
   // aggregate. Tie sheen to the existing dust field, not a repeating decal.
   material.roughness=recipe?recipe.rough:finish!=='path'?.86:.98;
   const worn=finish==='worn';
+  // T-4621: loose and sheet surfaces take the tread and their stones; brick and plank keep theirs.
+  const tread=finish in STONE_M;
+  if (tread) material.customProgramCacheKey=()=>'fair-tread-1893:'+finish+(light?':light':'');
   if (worn) {
     // Fade only the outer rim of trodden ground into the turf. The rim
     // vertices carry 0 and the solid core 1 (fair-walks.js). Ragged by the
     // grain channel, so no straight polygon edge shows on the lawn.
-    material.customProgramCacheKey=()=>'fair-worn-1893';
+    material.customProgramCacheKey=()=>'fair-worn-1893-2'+(light?':light':'');
   }
   material.onBeforeCompile=shader=>{
     if (worn) {
@@ -141,16 +222,25 @@ export function finish1893(finish,light,material) {
       shader.fragmentShader=shader.fragmentShader
         .replace('#include <common>','#include <common>\nvarying float vFairEdge;');
     }
+    if (tread) {
+      shader.vertexShader=shader.vertexShader
+        .replace('#include <common>','#include <common>\nvarying vec2 vFairEN;')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvFairEN=vec2(position.x,-position.z);');
+      shader.fragmentShader=shader.fragmentShader
+        .replace('#include <common>','#include <common>\nvarying vec2 vFairEN;'+treadLibrary);
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      ${tread?'vec2 fairEnPx = fwidth(vFairEN);':''}
       #include <map_fragment>
       diffuseColor.a = opacity;
       float dust = texture2D(map, mat2(.27, .13, -.13, .27)*vMapUv).a - .5;
       float grit = texture2D(map, mat2(4.3,-3.1,3.1,4.3)*vMapUv).a - .5;
       diffuseColor.rgb *= 1.035 + dust*vec3(.41,.47,.54) + grit*.54;
       ${worn?`if (vFairEdge < .55 + .9*dust + .35*grit) discard;`:''}
+      ${tread?treadGlsl(finish,light):''}
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor = clamp(roughnessFactor + .26*dust + .08*grit, .68, 1.);
+      roughnessFactor = clamp(roughnessFactor + .26*dust + .08*grit${tread?' - .12*fairTrod':''}, .68, 1.);
     `);
   };
 }

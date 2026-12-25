@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_field_mrs_marshall_jr.json",
- "fit_sha256": "f11f08223d97745308332b5804b42e05d8023b9e2783cec7e6b2a048ddd198cd",
+ "fit_sha256": "f5606477cdedd02ebb649bfdd2ebd934c2b22b69a53c0ba5b2f08119faaff34c",
  "body": "glessner_frances_m_1904",
- "yaw_deg": -3
+ "yaw_deg": -3.1
 }

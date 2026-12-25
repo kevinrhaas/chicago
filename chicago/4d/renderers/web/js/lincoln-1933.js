@@ -2,6 +2,7 @@
 // 415272, 417475 and 417580. See LINCOLN.md for the roof and screen interpretations.
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { logWork, tone } from './log-walls-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const mix = (a,b,t=.5) => a.map((x,i)=>x+(b[i]-x)*t);
 const cream='#f1dfb9', shade='#46372c', dark='#282d2d', eaves='#755538';
@@ -74,6 +75,11 @@ function openings(ctx,f,x,y,door,upper,scale=1) {
       }
     }
     panel(x-.012,x+.012,lo,y-.05,'#3b2c20',sash+.036);
+    // T-4638: a lantern on a bracket beside the doors (L-1933-history-lamplight-4638).
+    const u=x+r+trim+.2, h=y-.12;
+    box(f,u-.075,u+.075,h-.25,h,.17,.32,'#f7edd2');
+    box(f,u-.1,u+.1,h,h+.05,.01,.345,'#2c2a28');
+    ctx.lit?.(...f.xy(u,.25),{y:ctx.at(h-.12),halo:.62,s:.85});
   } else {
     for(const t of ctx.light?[.5]:[.25,.5,.75]) {
       const h=lo+(y-lo)*t, k=t===.5?.026:.013;
@@ -345,7 +351,8 @@ function tavern(part,ctx) {
 }
 
 export function drawLincoln(record,datum,bottom,api) {
-  const ctx={...api,bottom,at:y=>datum+y,frame:facadeFrame(datum,api),logs:logWork(datum,api)};
+  const ctx={...api,bottom,at:y=>datum+y,frame:facadeFrame(datum,api),lit:lampRow(record.id)};
+  ctx.logs=logWork(datum,api,ctx.lit);
   if(record.id==='wigwam_1933') wigwam(record.parts[0],ctx);
   else if(record.id==='rutledge_tavern_1933') tavern(record.parts[0],ctx);
 }
