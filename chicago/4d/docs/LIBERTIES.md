@@ -52427,11 +52427,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Recorded:** 2026-12-20.
 
 ### L-1904-household-pieces-4588 — Prairie Avenue rooms get a centre table, love seat, footstool, settee, hat stand, rocker, high chair and cradle
-**Decision:** Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/rooms-1904.json): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece "American, about 1900", as are new washstands, umbrella stands and wine bins, and a water closet made again from T-4449's drawing.
+**Decision:** Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/rooms-1904.json): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece "American, about 1900", except the love seat and the cradle, which keep the period kit's plain models (the love seat's piece ran out of memory in the making, the cradle's came out half its length). So are a new washstand (the drawing's pitcher and bowl trimmed off the piece: the room sets its own), an umbrella stand, and a water closet made again from T-4449's drawing; the wine bin ran out of memory again and stays plain. These pieces carry smooth normals (tools/ai3d_pilot/polish_normals.py), which is what the faceted water closet of T-4449 lacked.
 **Evidence:** Kevin, 2026-12-24 (the card "Run these ten furniture streams in parallel, each with its own ticket?", "Run all ten"; stream 6, the 1904 leftovers). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record of these houses says which room held which piece.
 **What is reconstructed:** Every placement and share (seeded by house and room, as the period kit does), the pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449) and their sizes.
 **How to resolve:** Furnish a house's rooms from an inventory, a probate record or an interior photograph of that house, when one is read; replace a drawn piece with one made from a photograph of a dated piece of its kind.
 **Ticket:** T-4588.
+**Recorded:** 2026-12-24.
 
 ### L-1871-drawn-lamps-4569 — The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces
 **Decision:** On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed.
@@ -52439,7 +52440,6 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **What is reconstructed:** The three pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade.
 **How to resolve:** Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found.
 **Ticket:** T-4569.
-
 **Recorded:** 2026-12-24.
 
 ### L-1893-photo-surfaces-4450 — Photographed surfaces on the 1893 pieces that were one flat colour

@@ -1,5 +1,5 @@
 {
- "note": "T-4588 stream 6: 1904 Prairie Avenue house pieces (AI-drawn references, reconstructed, not evidence); water closet retried from the T-4449 drawing with seed 2.",
+ "note": "T-4588 stream 6: 1904 Prairie Avenue house pieces (AI-drawn references, reconstructed, not evidence); water closet retried from the T-4449 drawing with seed 2. Run inside the shared batch 51653033604. Afterwards each piece went through polish_normals.py (water closet --crease 60; washstand --cut-above 0.689 --cap --height 0.78, its pitcher and bowl trimmed off). Not wired: cradle (came out half its length), loveseat and wine_bin (out of GPU memory).",
  "jobs": [
   {
    "name": "center_table_d1904-s1",

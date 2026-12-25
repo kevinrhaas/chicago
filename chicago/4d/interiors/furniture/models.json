@@ -14769,6 +14769,372 @@
     "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
     "bytes": 579012
    }
+  },
+  "center_table_gcenter_table_d1904": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "legs": "pedestal",
+    "round": true,
+    "feet": 4
+   },
+   "materials": {
+    "top": {
+     "wants": "marble"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/center_table_d1904.glb",
+    "source": "reconstructed:ai-drawn reference center_table",
+    "credit": "AI-drawn reference picture of a c.1900 round oak parlour centre table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.754,
+     0.76,
+     0.755
+    ],
+    "media": "media/83d0a94ab951a8375408b86e3b0e172fb792eb670a1b9030f6b4746da47f96ac.glb",
+    "bytes": 445348
+   }
+  },
+  "footstool_gfootstool_d1904": {
+   "family": "stool",
+   "size": [
+    0.4,
+    0.35,
+    0.35
+   ],
+   "params": {},
+   "materials": {
+    "seat": {
+     "wants": "upholstery"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1904/footstool_d1904.glb",
+    "source": "reconstructed:ai-drawn reference footstool",
+    "credit": "AI-drawn reference picture of a c.1900 upholstered footstool (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.458,
+     0.35,
+     0.457
+    ],
+    "media": "media/d1b5d7044ae32ccb2f1bb4bbe3b9937680f95f892bd65338a80ab0a0a7690bf8.glb",
+    "bytes": 903040
+   }
+  },
+  "hat_stand_ghat_stand_d1904": {
+   "family": "stand",
+   "size": [
+    0.5,
+    1.9,
+    0.5
+   ],
+   "params": {
+    "style": "hat"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/hat_stand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference hat_stand",
+    "credit": "AI-drawn reference picture of a c.1900 bentwood hall hat and coat stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.565,
+     1.9,
+     0.563
+    ],
+    "media": "media/5e32480ddbc8bcb83cf56fb284c10b653b89e4921fff50334a6881f6b98789ea.glb",
+    "bytes": 342968
+   }
+  },
+  "high_chair_ghigh_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.42,
+    1.0,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.58
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1904/high_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference high_chair",
+    "credit": "AI-drawn reference picture of a c.1900 child's oak high chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.582,
+     1.0,
+     0.571
+    ],
+    "media": "media/0eaf534342c9fbd941c509e24e8230971257b6e29f6821bf71ab0b8d67c00722.glb",
+    "bytes": 393604
+   }
+  },
+  "rocking_chair_grocking_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.6,
+    1.0,
+    0.9
+   ],
+   "params": {
+    "style": "rocker",
+    "seat_h": 0.42,
+    "arms": true,
+    "spindles": 7
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    }
+   },
+   "reference": "boston_rocker",
+   "glb": {
+    "file": "1904/rocking_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference rocking_chair",
+    "credit": "AI-drawn reference picture of a c.1900 oak rocking chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.623,
+     1.05,
+     0.737
+    ],
+    "media": "media/68149e2ff12c3c746f15e050f5c4eede474e37c276e948e96bdb040749c5015d.glb",
+    "bytes": 432632
+   }
+  },
+  "settee_gsettee_d1904": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.95,
+    0.7
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/settee_d1904.glb",
+    "source": "reconstructed:ai-drawn reference settee",
+    "credit": "AI-drawn reference picture of a c.1900 library settee (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.265,
+     0.98,
+     0.635
+    ],
+    "media": "media/3f966d5bdd87f1b73e9f2421c9473f38f989518fb759213351cd3d70e9d539a7.glb",
+    "bytes": 669284
+   }
+  },
+  "umbrella_stand_gumbrella_stand_d1904": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.7,
+    0.35
+   ],
+   "params": {
+    "profile": "umbrella",
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/umbrella_stand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference umbrella_stand",
+    "credit": "AI-drawn reference picture of a c.1900 oak umbrella stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.308,
+     0.85,
+     0.282
+    ],
+    "media": "media/dd115355668180cf0e78ff8c5905f254854daf3ad864b0b0b56808bf04e09bd3.glb",
+    "bytes": 740000
+   }
+  },
+  "washstand_1900_gwashstand_d1904": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 2,
+    "splash": 0.2
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/washstand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference washstand",
+    "credit": "AI-drawn reference picture of a c.1900 oak commode washstand, the pitcher and bowl of the drawing trimmed off the model (the room sets its own) (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.849,
+     0.78,
+     0.501
+    ],
+    "media": "media/cfaaf024f5eea972e42d69a83cee68d0b2b23fa3f174cc4c38f901502b933902.glb",
+    "bytes": 361640
+   }
+  },
+  "water_closet_gwater_closet_d1904": {
+   "family": "fixture",
+   "size": [
+    0.5,
+    0.8,
+    0.7
+   ],
+   "params": {
+    "style": "closet"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "tank": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/water_closet_d1904.glb",
+    "source": "reconstructed:ai-drawn reference water_closet",
+    "credit": "AI-drawn reference picture of a c.1900 pedestal water closet (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.371,
+     0.43,
+     0.569
+    ],
+    "media": "media/7b54b3aad9eb60a7ad02ad31a68e5eafbce47bebc73778ed11dab9098cdb2877.glb",
+    "bytes": 664428
+   }
   }
  },
  "authored_kinds": {
@@ -15445,9 +15811,16 @@
    {
     "years": [
      1894,
-     1904
+     1894
     ],
     "model": "center_table"
+   },
+   {
+    "years": [
+     1895,
+     1904
+    ],
+    "model": "center_table_gcenter_table_d1904"
    },
    {
     "years": [
@@ -16706,7 +17079,7 @@
      1896,
      1904
     ],
-    "model": "hat_stand"
+    "model": "hat_stand_ghat_stand_d1904"
    }
   ],
   "hay": [
@@ -17768,7 +18141,7 @@
      1896,
      1904
     ],
-    "model": "rocking_chair"
+    "model": "rocking_chair_grocking_chair_d1904"
    }
   ],
   "rush_mat": [
@@ -18107,7 +18480,7 @@
      1901,
      1904
     ],
-    "model": "settee",
+    "model": "settee_gsettee_d1904",
     "hotel": {
      "model": "hotel_sofa",
      "materials": {
@@ -18923,7 +19296,7 @@
      1896,
      1904
     ],
-    "model": "umbrella_stand"
+    "model": "umbrella_stand_gumbrella_stand_d1904"
    }
   ],
   "wall_clock": [
@@ -19052,9 +19425,16 @@
    {
     "years": [
      1886,
-     1904
+     1894
     ],
     "model": "washstand_1900"
+   },
+   {
+    "years": [
+     1895,
+     1904
+    ],
+    "model": "washstand_1900_gwashstand_d1904"
    }
   ],
   "water_closet": [
@@ -19070,7 +19450,7 @@
      1896,
      1904
     ],
-    "model": "water_closet"
+    "model": "water_closet_gwater_closet_d1904"
    }
   ],
   "water_pail": [
@@ -19618,7 +19998,7 @@
      1901,
      1904
     ],
-    "model": "footstool"
+    "model": "footstool_gfootstool_d1904"
    }
   ],
   "parlor_organ": [
@@ -19664,7 +20044,7 @@
      1901,
      1904
     ],
-    "model": "high_chair"
+    "model": "high_chair_ghigh_chair_d1904"
    }
   ],
   "cradle": [
