@@ -612,9 +612,10 @@ export const clothBytes = (size = CLOTH_SIZE) => (CLOTH_NAMES.length + 1) * 4 * 
 /**
  * A piece's pattern: { layer, scheme } or null. `pattern` is a kind entry's (a name or a list);
  * `building` and `room` pick the room's scheme; `at` ([x, z]) picks a picture by piece; `year`
- * the printed papers' words (a print's layer is PRINT_BASE plus its cell; null in a year with none).
+ * the printed papers' words (a print's layer is PRINT_BASE plus its cell; null in a year with none),
+ * and `nth` how many of the kind the building has hung already, so its sheets take turns.
  */
-export function clothOf(pattern, { building = '', room = '', at = [0, 0], year = 1871 } = {}) {
+export function clothOf(pattern, { building = '', room = '', at = [0, 0], year = 1871, nth = 0 } = {}) {
   if (!pattern) return null;
   const strHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
   const piece = strHash(`${building}|${room}|${Math.round(at[0] * 100)}|${Math.round(at[1] * 100)}`);
@@ -625,7 +626,7 @@ export function clothOf(pattern, { building = '', room = '', at = [0, 0], year =
   const roomScheme = strHash(`${building}|${room}`) % SCHEMES;
   const scheme = (c.pick === 'piece' ? (piece >>> 3) : roomScheme) % c.schemes.length;
   if (c.print) {
-    const cell = printCell(name, year, piece >>> 5);
+    const cell = printCell(name, year, (strHash(building) >>> 5) + nth);
     return cell < 0 ? null : { name, layer: PRINT_BASE + cell, scheme };
   }
   return { name, layer: CLOTH_LAYER[name], scheme };

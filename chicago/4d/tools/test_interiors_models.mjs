@@ -598,6 +598,13 @@ test('printed papers: the year\'s sheets lie side by side in one small picture',
   assert.deepEqual(P.printLayout(1893).cells, []);
 });
 
+test('printed papers: a building\'s notices take turns, so one room never hangs the same rule twice', () => {
+  const of = (nth) => C.clothOf('notice', { building: 'b1', room: 'g_sales', at: [nth, 0], year: 1871, nth }).layer;
+  assert.equal(new Set([0, 1, 2, 3].map(of)).size, 4);
+  assert.equal(of(4), of(0));
+  assert.equal(C.clothOf('text', { building: 'b1', year: 1904 }), null, 'a year with no such sheet hangs it plain');
+});
+
 test('printed papers: the almanac is its year\'s true calendar', () => {
   assert.deepEqual(P.monthOf(1871, 9), { days: 31, first: 0 });   // 8 October 1871, the fire, was a Sunday
   assert.deepEqual(P.monthOf(1812, 7), { days: 31, first: 6 });   // 15 August 1812 was a Saturday
