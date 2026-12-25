@@ -1,0 +1,27 @@
+{
+  "id": "chicago_tribune_1859_04_06_mccormick_reaper_works",
+  "type": "newspaper",
+  "citation": "Account of C. H. McCormick & Brothers' reaper works. Chicago Tribune, 6 April 1859; transcribed on Chicagology, \"McCormick Reaper Works\" (prefire129).",
+  "author": "Chicago Tribune",
+  "date": "1859-04-06",
+  "describes_date": "1859",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/prefire/prefire129/",
+  "locator": "The works' site and buildings: the first building of 1846 'on the north side of the river, below Rush street bridge'; five buildings 'of from two to five stories each'; the five-storey warehouse added in 1858, of 'Milwaukee brick'; a dock of about 300 feet on the river.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-25 (T-4629) in Chicagology's transcription; the original page was not seen.",
+  "what_it_supplies": [
+    "the works' place on the river's north bank below Rush Street bridge",
+    "the number of buildings and their range of storeys in 1859",
+    "the 1858 warehouse: five storeys, cream (Milwaukee) brick",
+    "the river dock"
+  ],
+  "what_it_does_not_supply": [
+    "any building's plan or place within the works",
+    "changes between 1859 and October 1871",
+    "stacks and their heights"
+  ]
+}

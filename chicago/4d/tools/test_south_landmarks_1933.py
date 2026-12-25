@@ -34,6 +34,14 @@ def check():
         assert not any(m.intersects(plan) for m in masses), s["id"]
         assert not any(o.intersects(plan) for o in others), s["id"]
         print(f"{s['id']}: {len(parts)} parts, {plan.area:.0f} square metres, clear of streets and infill")
+    # T-4623: the churches keep their recorded plans, and Olivet cites the 1942 view of its steeple
+    for sid, bounds in (("quinn_chapel_1933", (1021.8, -4198.9, 1057.5, -4176.1)), ("olivet_baptist_1933", (1706.6, -5419.2, 1755.6, -5386.4))):
+        assert unary_union([Polygon(p["pts"]) for p in sites[sid]["parts"]]).bounds == bounds, sid
+    assert "olivet_corner_1942" in sites["olivet_baptist_1933"]["source_ids"]
+    # T-4623: Michael Reese's entrance court stands open to the corner, as its postcard shows it
+    front = sites["michael_reese_hospital_1933"]["parts"][0]["pts"]
+    court = Polygon([front[0], [1886.0, -4950.0], [1890.0, -4958.0], front[7]])
+    assert not any(m.intersects(court) for m in masses), "a lot building in Michael Reese's court"
     # T-4421: Giles Avenue is drawn past the armory, and nothing the lot model lays stands on it
     giles = [road for road, _m, name in roads if name == "South Giles Avenue"]
     assert giles and sum(g.length for g in giles) > 750, "Giles Avenue drawn from 35th to 39th"

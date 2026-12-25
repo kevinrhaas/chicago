@@ -61,9 +61,10 @@
     ],
     "confidence": "inferred",
     "sources": [
-      "andreas_1885_v2"
+      "andreas_1885_v2",
+      "currey_1912_v2_oleary_house_plate"
     ],
-    "note": "The two houses, 36 feet from front to rear (Andreas vol. 2, p. 711); their widths are reconstructed (about 19 and 20 feet)."
+    "note": "The two houses, 36 feet from front to rear (Andreas vol. 2, p. 711). Their widths are read off the photograph in Currey: the front house about 17 feet, the rear about 19 and standing some 2 feet farther east; the footprint is the ground the two cover."
   },
   "attributes": {
     "composition": {
@@ -73,45 +74,187 @@
           {
             "name": "the front cottage",
             "box": [
-              0.15,
+              0.3,
               0,
-              5.95,
-              4.6
+              5.55,
+              6.0
             ],
             "storeys": [
-              0.6,
-              3.0
+              1.2,
+              2.6
             ],
-            "wall": "clapboard",
-            "trim": "wood_trim",
-            "cornice": {
-              "kind": "light",
-              "proj": 0.12,
-              "material": "wood_trim"
-            },
+            "wall": "siding_weathered",
+            "trim": "wood_weathered",
             "roof": {
               "kind": "gable",
-              "h": 1.9,
-              "eave": 0.3,
-              "covering": "shingle",
-              "ridge": "y"
+              "h": 1.7,
+              "eave": 0.28,
+              "covering": "shingle_wood",
+              "ridge": "y",
+              "boards": {
+                "t": 0.05,
+                "rake": 0.15,
+                "material": "wood_weathered",
+                "rake_by_face": {
+                  "S": "wood_whitewash"
+                }
+              }
             },
             "faces": {
               "S": {
+                "wall": "siding_whitewash",
                 "bays": {
                   "at": [
-                    1.45,
-                    3.95
+                    1.4,
+                    4.2
                   ]
                 },
                 "storeys": [
                   null,
                   {
                     "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
+                    "w": 0.8,
+                    "h": 1.45,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_whitewash",
+                    "sash": "wood_whitewash",
+                    "casing_material": "wood_whitewash"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.86,
+                    "h": 2.0,
+                    "sill": 0.0,
+                    "hood": "none",
+                    "depth": 0.07,
+                    "leaf": "panel",
+                    "casing": 0.11,
+                    "jamb": "wood_whitewash",
+                    "casing_material": "wood_whitewash"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    4.85
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.45,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_weathered"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    3.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.45,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_weathered"
+                  }
+                ]
+              },
+              "N": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "currey_1912_v2_oleary_house_plate",
+              "andreas_1885_v2"
+            ],
+            "note": "The front house of the two, its gable on the street, 'nearly on the street line' (Andreas vol. 2, p. 711); the McLaughlins' part. As the 1871 photograph in Currey shows it from across DeKoven Street: the street front pale and the east side bare dark weatherboards, the floor some four feet over the plank walk, a six-over-six window at the west of the front and the door at the east, a window on the east side near the back, plain rake boards and a shingle roof. Its width (about seventeen feet) and depth (about twenty) are read off that view against Andreas's 36 feet for the two; the west side is not in any picture and has one window, reconstructed."
+          },
+          {
+            "name": "the rear cottage",
+            "box": [
+              0.3,
+              6.0,
+              6.25,
+              11.0
+            ],
+            "storeys": [
+              1.2,
+              2.5
+            ],
+            "wall": "siding_weathered",
+            "trim": "wood_weathered",
+            "roof": {
+              "kind": "gable",
+              "h": 1.5,
+              "eave": 0.28,
+              "covering": "shingle_wood",
+              "ridge": "y",
+              "boards": {
+                "t": 0.05,
+                "rake": 0.15,
+                "material": "wood_weathered"
+              }
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.5,
+                    3.9
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.4,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_weathered"
                   }
                 ],
                 "override": [
@@ -123,157 +266,76 @@
                       1
                     ],
                     "kind": "door_flat",
-                    "w": 0.9,
-                    "h": 2.05,
+                    "w": 0.86,
+                    "h": 2.0,
                     "sill": 0.0,
-                    "hood": "none"
-                  }
-                ]
-              },
-              "W": {
-                "bays": {
-                  "at": [
-                    2.3
-                  ]
-                },
-                "storeys": [
-                  null,
-                  {
-                    "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
-                  }
-                ]
-              },
-              "E": {
-                "bays": {
-                  "at": [
-                    2.3
-                  ]
-                },
-                "storeys": [
-                  null,
-                  {
-                    "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
-                  }
-                ]
-              },
-              "N": "none"
-            },
-            "confidence": "inferred",
-            "sources": [
-              "andreas_1885_v2"
-            ],
-            "note": "The front house of the two, its gable on the street, 'nearly on the street line' (Andreas vol. 2, p. 711); the McLaughlins' part. Its size is reconstructed so the two make Andreas's 36 feet."
-          },
-          {
-            "name": "the rear cottage",
-            "box": [
-              0,
-              4.6,
-              6.1,
-              11.0
-            ],
-            "storeys": [
-              0.6,
-              2.6
-            ],
-            "wall": "clapboard",
-            "trim": "wood_trim",
-            "cornice": {
-              "kind": "light",
-              "proj": 0.12,
-              "material": "wood_trim"
-            },
-            "roof": {
-              "kind": "gable",
-              "h": 1.9,
-              "eave": 0.3,
-              "covering": "shingle",
-              "ridge": "y"
-            },
-            "faces": {
-              "E": {
-                "bays": {
-                  "at": [
-                    1.6,
-                    4.6
-                  ]
-                },
-                "storeys": [
-                  null,
-                  {
-                    "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
-                  }
-                ],
-                "override": [
-                  {
-                    "bays": [
-                      1
-                    ],
-                    "storeys": [
-                      1
-                    ],
-                    "kind": "door_flat",
-                    "w": 0.9,
-                    "h": 2.05,
-                    "sill": 0.0,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.07,
+                    "leaf": "batten",
+                    "casing": 0.11,
+                    "jamb": "wood_weathered",
+                    "door_material": "door_boards",
+                    "hand": "left"
                   }
                 ]
               },
               "N": {
                 "bays": {
                   "at": [
-                    3.05
+                    2.975
                   ]
                 },
                 "storeys": [
                   null,
                   {
                     "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
+                    "w": 0.8,
+                    "h": 1.4,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_weathered"
                   }
                 ]
               },
               "W": {
                 "bays": {
                   "at": [
-                    3.2
+                    3.3
                   ]
                 },
                 "storeys": [
                   null,
                   {
                     "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.35,
-                    "sill": 0.8,
-                    "hood": "none"
+                    "w": 0.8,
+                    "h": 1.4,
+                    "sill": 0.75,
+                    "hood": "none",
+                    "depth": 0.06,
+                    "lights": [
+                      3,
+                      2
+                    ],
+                    "casing": 0.1,
+                    "jamb": "wood_weathered"
                   }
                 ]
               },
-              "S": "none"
+              "S": "blank"
             },
             "confidence": "inferred",
             "sources": [
-              "andreas_1885_v2",
-              "loc_cph_3b04891_oleary_cottage"
+              "currey_1912_v2_oleary_house_plate",
+              "loc_cph_3b04891_oleary_cottage",
+              "andreas_1885_v2"
             ],
-            "note": "The rear house, 'practically attached' (Andreas vol. 2, p. 711): its east side and north gable as Mountford's stereograph shows them, a door and a window on the east side, a window in the gable, the chimney on the ridge; the O'Learys' part."
+            "note": "The rear house, 'practically attached' (Andreas vol. 2, p. 711); the O'Learys' part. Lower in the ridge than the front house and standing some two feet farther east, so that its south-east corner juts into the yard (the photograph in Currey); its east side and north gable as Mountford's stereograph shows them, a window on the east side and one in the gable, the chimney on the ridge. Its door on the yard side is not in either picture: reconstructed there, a board door, since the O'Learys went out by it to the barn."
           }
         ],
         "fire": {
@@ -284,82 +346,108 @@
           ],
           "note": "The wind carried the fire north and east, away from the cottages; 'the O'Leary house, yet standing' (Andreas vol. 2, p. 719)."
         },
-        "note": "THE O'LEARY COTTAGES, built by T-3689 for the 1871 scene: two small frame houses 'one behind the other and practically attached', thirty-six feet from front to rear, the front one nearly on DeKoven Street's building line, on the east half of lot 12 in block 38 of the School Section Addition (No. 137). The McLaughlins rented the front; Patrick and Catherine O'Leary lived in the rear with their five children. Read off Andreas's account (vol. 2, pp. 707-715) and J. Mountford's stereograph of the cottages just after the fire, which shows them standing in the burnt block.",
+        "note": "THE O'LEARY COTTAGES, built by T-3689 for the 1871 scene and rebuilt by T-4628 from the photographs: two small frame houses 'one behind the other and practically attached', thirty-six feet from front to rear, the front one nearly on DeKoven Street's building line, on the east half of lot 12 in block 38 of the School Section Addition (No. 137). The McLaughlins rented the front; Patrick and Catherine O'Leary lived in the rear with their five children. Read off Andreas's account (vol. 2, pp. 707-715), the photograph of the street front published in Currey (1912) and J. Mountford's stereograph of the cottages from the burnt block behind them.",
         "tint": {
-          "clapboard": [
-            0.56,
-            0.54,
-            0.5
+          "brick_wall": [
+            0.4,
+            0.35,
+            0.33
           ]
         },
         "chimneys": [
           {
             "at": [
-              3.2,
-              1.3
+              2.925,
+              3.7
             ],
-            "z0": 4.3,
-            "h": 1.9,
-            "w": 0.6,
-            "d": 0.6,
+            "z0": 5.2,
+            "h": 1.15,
+            "w": 0.5,
+            "d": 0.5,
+            "cap": true,
             "confidence": "inferred",
             "sources": [
+              "currey_1912_v2_oleary_house_plate",
               "loc_cph_3b04891_oleary_cottage"
             ],
-            "note": "A chimney on each ridge, as Mountford's stereograph shows them."
+            "note": "On the front cottage's ridge about three-fifths of the way back, a brick stack with a cap, as both photographs show it."
           },
           {
             "at": [
-              3.05,
-              6.6
+              3.275,
+              6.75
             ],
-            "z0": 3.9,
-            "h": 2.0,
-            "w": 0.6,
-            "d": 0.6,
+            "z0": 4.85,
+            "h": 1.25,
+            "w": 0.5,
+            "d": 0.5,
+            "cap": true,
             "confidence": "inferred",
             "sources": [
+              "currey_1912_v2_oleary_house_plate",
               "loc_cph_3b04891_oleary_cottage"
             ],
-            "note": "A chimney on each ridge, as Mountford's stereograph shows them."
+            "note": "On the rear cottage's ridge near where the two houses meet, as both photographs show it."
           }
         ],
-        "steps": [
+        "stoops": [
           {
             "block": 0,
             "face": "S",
-            "s0": 0.95,
-            "s1": 1.95,
-            "n": 3,
-            "material": "wood_trim",
-            "rise": 0.2
+            "s0": 3.55,
+            "s1": 5.23,
+            "out": 1.0,
+            "z": 1.2,
+            "n": 7,
+            "tread": 0.27,
+            "run": "left",
+            "rail": 0.85,
+            "material": "plank",
+            "skirt": "wood_whitewash",
+            "confidence": "inferred",
+            "sources": [
+              "currey_1912_v2_oleary_house_plate"
+            ],
+            "note": "The street door's stoop as the photograph in Currey shows it: a plank landing on posts before the door at the east of the front, a hand rail on it, and the flight running down along the front wall toward the west behind a pale skirt board. Seven risers to the floor, by the floor's height against a man standing on the walk."
           },
           {
             "block": 1,
             "face": "E",
-            "s0": 4.1,
-            "s1": 5.1,
-            "n": 3,
-            "material": "wood_trim",
-            "rise": 0.2
+            "s0": 0.95,
+            "s1": 2.05,
+            "out": 0.95,
+            "z": 1.2,
+            "n": 7,
+            "tread": 0.27,
+            "run": "right",
+            "rail": 0.85,
+            "material": "plank",
+            "skirt": "wood_weathered",
+            "confidence": "reconstructed",
+            "sources": [
+              "currey_1912_v2_oleary_house_plate"
+            ],
+            "note": "The O'Learys' own door has no picture; its stoop is reconstructed as the street door's, a landing and a flight along the wall, running down toward the barn."
           }
         ]
       },
       "confidence": "inferred",
       "sources": [
         "andreas_1885_v2",
+        "currey_1912_v2_oleary_house_plate",
         "loc_cph_3b04891_oleary_cottage"
       ],
-      "note": "Sizes from Andreas's account where he gives them; storeys, roofs and openings from the photograph where it shows them, else reconstructed as the neighbourhood's one-storey frame cottages."
+      "note": "Sizes from Andreas's account where he gives them; storeys, roofs, walling, openings, stoop and chimneys from the two photographs where they show them (the street front and east side from the view in Currey, the rear from Mountford's), else reconstructed as the neighbourhood's one-storey frame cottages."
     },
     "wall_material": {
-      "value": "Unpainted weatherboards on a frame, shingle roofs",
+      "value": "Weatherboards on a frame, bare and weathered on the sides, the street front painted or whitewashed; shingle roofs",
       "confidence": "inferred",
       "sources": [
-        "andreas_1885_v2",
-        "loc_cph_3b04891_oleary_cottage"
+        "currey_1912_v2_oleary_house_plate",
+        "loc_cph_3b04891_oleary_cottage",
+        "andreas_1885_v2"
       ],
-      "note": "The stereograph shows plain dark weatherboarding; whether it had ever been painted is not known.",
+      "note": "The photograph in Currey shows the street front pale and the east side dark; Mountford's shows the rear dark. Whether the front was paint or whitewash is not known.",
       "geometry": "simplified"
     },
     "function": {
@@ -400,6 +488,25 @@
       ]
     },
     {
+      "source_id": "currey_1912_v2_oleary_house_plate",
+      "citation": "'The O'Leary House, back of which the Great Fire is said to have started.' Halftone plate in J. Seymour Currey, Chicago: its history and its builders, a century of marvelous growth (Chicago: S. J. Clarke Publishing Co., 1912), vol. 2, at p. 208. From a photograph of 1871; the same view as J. H. Abbott's stereograph 'O'Leary's Cottage / Beginning of Fire' (Chicago History Museum, ICHi-02741).",
+      "url": "https://digital.library.illinois.edu/items/edec1790-1a05-0134-1d6d-0050569601ca-0",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the front cottage's street front: pale, a window at the west, the door at the east, the stoop's landing and its flight along the wall",
+        "the raised floor, the east side's bare weatherboards, six-over-six sashes, rake boards, shingle roofs, the two chimneys",
+        "the rear cottage's lower ridge and its east wall standing out past the front cottage's",
+        "the picket fence, its square capped posts and gate on the plank walk"
+      ],
+      "what_it_does_not_supply": [
+        "the barn (burned) and the west sides",
+        "a dimension: sizes are read against Andreas's 36 feet and a man's height, by eye",
+        "colour"
+      ]
+    },
+    {
       "source_id": "loc_cph_3b04891_oleary_cottage",
       "citation": "J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great fire originated', stereograph, Chicago, 1871. Library of Congress Prints and Photographs Division, LC-USZ62-57060 (cph 3b04891).",
       "url": "https://www.loc.gov/pictures/item/2004682849/",
@@ -417,7 +524,7 @@
       ]
     }
   ],
-  "research_note": "THE O'LEARY COTTAGES, built by T-3689 for the 1871 scene: two small frame houses 'one behind the other and practically attached', thirty-six feet from front to rear, the front one nearly on DeKoven Street's building line, on the east half of lot 12 in block 38 of the School Section Addition (No. 137). The McLaughlins rented the front; Patrick and Catherine O'Leary lived in the rear with their five children. Read off Andreas's account (vol. 2, pp. 707-715) and J. Mountford's stereograph of the cottages just after the fire, which shows them standing in the burnt block.",
+  "research_note": "THE O'LEARY COTTAGES, built by T-3689 for the 1871 scene and rebuilt by T-4628 from the photographs: two small frame houses 'one behind the other and practically attached', thirty-six feet from front to rear, the front one nearly on DeKoven Street's building line, on the east half of lot 12 in block 38 of the School Section Addition (No. 137). The McLaughlins rented the front; Patrick and Catherine O'Leary lived in the rear with their five children. Read off Andreas's account (vol. 2, pp. 707-715), the photograph of the street front published in Currey (1912) and J. Mountford's stereograph of the cottages from the burnt block behind them.",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

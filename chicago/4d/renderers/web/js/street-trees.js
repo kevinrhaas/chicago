@@ -39,7 +39,7 @@ import { TreeInstances, createGrownTreeMaterials, spreadVariants } from './tree-
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
 import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
-import { streetHabit1871 } from './street-trees-1871.js';
+import { cappedHabit1871, crownCapAt } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -142,8 +142,10 @@ const FORMS = {
   high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
   // T-4477: the 1871 account names small oaks. Use the native white oak's habit at sapling scale.
-  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba',
-    form: 'open', h: [3.0, 5.4], crownW: [2.3, 4.1], dbh: [0.07, 0.14] }),
+  // T-4629: taller, on a clear stem (ARCH.quercus_alba_small), so that a small oak shows its trunk
+  // under its head and does not read as a crown set on the ground.
+  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba_small',
+    form: 'open', h: [4.4, 6.4], crownW: [2.4, 3.8], dbh: [0.10, 0.17] }),
   // T-4194: `arborvitae`, the clumps in the old Catholic Cemetery's family lots (Pinkerton 1878, p. 80:
   // "a heavy clump of arbor vita ornamenting a family lot"): the front yards' American arborvitae
   // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
@@ -532,7 +534,9 @@ export async function createStreetTrees({
   const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
-  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => streetHabit1871(s, m, d) : (s) => s;
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => cappedHabit1871(s, m, d)
+    // T-4613: the 1893 fair's trees keep their own habit, their crowns closed from above
+    : jackson ? (s, m, d) => (s && crownCapAt(d) > 0 ? { ...s, crownCap: crownCapAt(d) } : s) : (s) => s;
   // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
   // run shows whether the build it shot draws these trees; null in every other year.
   stats.habit = String(doc.scene ?? sceneId) === '1871'

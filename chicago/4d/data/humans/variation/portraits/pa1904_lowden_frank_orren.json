@@ -98,8 +98,8 @@
   },
   {
    "landmark": "menton",
-   "x": 233,
-   "y": 618,
+   "x": 214,
+   "y": 616,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +141,28 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    233,
+    618
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the earlier menton sat about 1 cm to the far side of the chin's midline; the corrected point is MediaPipe's lowest chin point, rounded, which the zoomed picture agrees with."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.3,
+   "cheek_inner": 0.15,
+   "jowls": 0.1,
+   "jaw": 0.1
+  },
+  "basis": "A full, smooth, rounded face at forty: full cheeks and a soft, rounded jaw line. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

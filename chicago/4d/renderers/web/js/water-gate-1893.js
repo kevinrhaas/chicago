@@ -86,16 +86,24 @@ export function addCrossings(add, light) {
             add(geo, x, height(x), line, staff);
           }
         } else {
-          beam(1.04, 0.06, 0.07, metal);
-          if (!light) {
-            beam(0.94, 0.033, 0.043, brass);
-            beam(0.36, 0.047, 0.05, metal);
+          // T-4615: the approaches carry the bridge's own balustrade down to the plaza
+          // (Official Views, plate 13: a staff balustrade with pedestals rises with the
+          // slope beside the arch). A thin metal pipe rail stood here (audit finding 93-28).
+          beam(0.91, 0.19, 0.43, ivory);
+          if (!light) beam(0, 0.18, 0.39, staff);
+          const run = halfLength - edge, newels = Math.round(run / 2.8), side = Math.sign(a);
+          for (let j = 1; j <= newels; j++) {
+            const x = side * (edge + run * j / newels - (j === newels ? 0.21 : 0));
+            add(new THREE.BoxGeometry(0.42, 1.04, 0.42), x, height(x) + 0.52, line, staff);
+            if (!light) add(new THREE.BoxGeometry(0.5, 0.1, 0.5), x, height(x) + 1.14, line, ivory);
           }
-          const posts = light ? 4 : 7;
-          for (let j = 0; j < posts; j++) {
-            const x = Math.sign(a) * (halfLength - 0.09 - j * (halfLength - edge) / posts);
-            add(new THREE.CylinderGeometry(0.039, 0.058, 1.08, 3, 1, true),
-              x, height(x) + 0.535, line, metal);
+          if (light) continue;
+          const profile = [[0.15, 0.105], [0.39, 0.172], [0.78, 0.066], [0.95, 0.125]];
+          const pitch = run / newels, spindles = 5;
+          for (let j = 0; j < newels; j++) for (let k = 1; k <= spindles; k++) {
+            const x = side * (edge + pitch * (j + k / (spindles + 1)));
+            const geo = new THREE.LatheGeometry(profile.map(([h, r]) => new THREE.Vector2(r, h)), 3);
+            add(geo, x, height(x), line, staff);
           }
         }
       }

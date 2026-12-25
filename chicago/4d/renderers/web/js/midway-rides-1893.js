@@ -209,6 +209,9 @@ function builder() {
   return {tri,quad,cord,done:()=>geometry(p,c)};
 }
 
+// T-4619: the tints of the ice between the runners' lanes: clear, frosted and scraped.
+const FROST=['#dbe8ee','#e6f0f3','#d2e2e9','#e0ecf0','#eaf2f4'];
+
 // ---------------------------------------------------------------- Ice Railway
 // The loop behind St. Peter's model: two straights and two turns, run
 // clockwise seen from above. The trains are hauled up the north straight
@@ -274,18 +277,27 @@ export function iceRailway(record,datum,api) {
   const {light,decks,ground,addService}=api;
   const base=(e,n)=>(ground?.(e,n) ?? datum);
   const k=kit(api,base);
-  const timber='#786754', board='#8b7960', ice='#e9f1f3', snow='#f7f8f6', roof='#6b5b4b', post='#5f5144';
+  const timber='#786754', board='#8b7960', snow='#f7f8f6', roof='#6b5b4b', post='#5f5144';
   const half=ICE.gauge/2, p={}, q={};
   const side=(o,l)=>[o.e+o.r[0]*l,o.n+o.r[1]*l];
   // The trough: an ice floor between two boards capped with snow, and its
   // timber underside, in steps of a metre (two on the light tier).
   const step=light?2:1, count=Math.ceil(loop/step);
+  const sheet=builder(), drift=builder();
   for(let i=0;i<count;i++){
     iceAt(i*loop/count,p);iceAt((i+1)*loop/count,q);
     const yp=base(p.e,p.n)+p.h, yq=base(q.e,q.n)+q.h;
-    const [lp,lq,rq,rp]=[side(p,-half),side(q,-half),side(q,half),side(p,half)];
-    k.vertex(lp,yp,ice);k.vertex(rp,yp,ice);k.vertex(rq,yq,ice);
-    k.vertex(lp,yp,ice);k.vertex(rq,yq,ice);k.vertex(lq,yq,ice);
+    // T-4619: the ice is a sheet of its own (below), not a face of the halls' batch, where a
+    // pale top face took coursed stone and the trough read as a blue stone ramp.
+    {
+      const lanes=[-half,-.42,-.3,.3,.42,half];
+      for(let j=0;j<5;j++){
+        const [a,b,c,d]=[side(p,lanes[j]),side(p,lanes[j+1]),side(q,lanes[j+1]),side(q,lanes[j])];
+        // the sleds' runners (.36 m either side) polish two darker lanes; frost lies between
+        const tint=j%2 ? '#b9d0da' : FROST[(i*7+j*3)%FROST.length];
+        sheet.quad([a[0],yp,-a[1]],[b[0],yp,-b[1]],[c[0],yq,-c[1]],[d[0],yq,-d[1]],tint,false);
+      }
+    }
     for(const l of [-half-.05,half+.05]){
       const a=side(p,l),c=side(q,l);
       k.vertex(a,yp-.15,board);k.vertex(c,yq-.15,board);k.vertex(c,yq+.3,board);
@@ -294,10 +306,10 @@ export function iceRailway(record,datum,api) {
       k.vertex(a,yp-.15,board);k.vertex(a,yp+.3,board);k.vertex(c,yq+.3,board);
       if(!light){
         const a2=side(p,l*1.12),c2=side(q,l*1.12);
-        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(c,yq+.3,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(a2,yp+.34,snow);k.vertex(c2,yq+.34,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(c,yq+.3,snow);k.vertex(c2,yq+.34,snow);
-        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(a2,yp+.34,snow);
+        drift.quad([a[0],yp+.3,-a[1]],[c[0],yq+.3,-c[1]],[c2[0],yq+.34,-c2[1]],[a2[0],yp+.34,-a2[1]],snow);
+        // and a bank of snow thrown against the board's inner face
+        const a3=side(p,l*.88),c3=side(q,l*.88);
+        drift.quad([a3[0],yp+.004,-a3[1]],[c3[0],yq+.004,-c3[1]],[c[0],yq+.16,-c[1]],[a[0],yp+.16,-a[1]],snow);
       }
     }
     const [ul,ur,vl,vr]=[side(p,-half-.05),side(p,half+.05),side(q,-half-.05),side(q,half+.05)];
@@ -327,10 +339,11 @@ export function iceRailway(record,datum,api) {
     last={feet,top,h:p.h};
   }
   // The haul cable down the middle of the climb.
-  for(let s=ICE.haulFrom;s<run;s+=4){
-    iceAt(s,p);iceAt(Math.min(run,s+4),q);
-    const a=[p.e,p.n],b=[q.e,q.n];
-    k.wall(a,b,base(p.e,p.n)+p.h+.02,base(p.e,p.n)+p.h+.06,'#3b3936');
+  // T-4619: it lies on the ice all the way up; drawn level in four-metre lengths it sank into
+  // the climb and showed as a row of dashes.
+  for(let s=ICE.haulFrom;s<run;s+=2){
+    iceAt(s,p);iceAt(Math.min(run,s+2),q);
+    k.timber([p.e,p.n,base(p.e,p.n)+p.h+.03],[q.e,q.n,base(q.e,q.n)+q.h+.03],.035,'#3b3936');
   }
   // The platform on the north straight, its roof and its counter; a ramp
   // up from the Midway between the cider press and St. Peter's.
@@ -369,6 +382,8 @@ export function iceRailway(record,datum,api) {
   for(const e of [3141.3,3146.7])k.block(e,-11157.8,.12,.12,y0,y0+4.2,'#efe6d2');
   k.wall([3141.1,-11157.8],[3146.9,-11157.8],y0+3.3,y0+4.1,'#25466b');
   nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,-1,TRIM);
+  // T-4618: the board read blank from the platform side. It carries the name on both faces.
+  nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,1,TRIM);
   // The refrigerating plant in the loop's east end, with its stack.
   // T-4576: a framed shed and a round iron flue, where a box carried a square post.
   const py=base(3207,-11176.5);
@@ -382,6 +397,17 @@ export function iceRailway(record,datum,api) {
     decks.push({id:record.id+':ice-railway:ramp',kind:'step',noFall:true,pts:ramp,y:deckY-.6,heightAt:(e,n)=>rampY(n)});
   }
   const {service,meshes}=iceTrains(record,base,light,{e:3144,n:-11167.6,y:deckY});
+  // T-4619: wet ice takes the sky; the snow on the boards does not.
+  const iceFloor=new THREE.Mesh(sheet.done(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,metalness:0}));
+  iceFloor.name='context:fair:ice-railway:ice-floor';
+  iceFloor.receiveShadow=true;
+  meshes.push(iceFloor);
+  if(!light){
+    const snowBank=new THREE.Mesh(drift.done(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0}));
+    snowBank.name='context:fair:ice-railway:ice-floor:snow';
+    snowBank.receiveShadow=true;
+    meshes.push(snowBank);
+  }
   addService(service,meshes);
   return {service,meshes};
 }
@@ -652,6 +678,18 @@ export function captiveBalloon(record,datum,api) {
     }
   }
   k.flat([[r0,rn0],[r1,rn0],[r1,rn1],[r0,rn1]],ry+.05,DECK);
+  // T-4619: the hall stood bare. Wade's handbook has a restaurant in the park, so it is laid
+  // with trestle tables and benches (their number and places are ours).
+  for(const [e,n] of restaurantTables(light)){
+    const f=ry+.05, top=f+REST.table;
+    k.block(e,n,.4,REST.half,top-.045,top,'#9a8260');
+    for(const dn of [-REST.half+.55,REST.half-.55])k.block(e,n+dn,.33,.035,f,top-.045,SKIRT);
+    if(!light)k.block(e,n,.03,REST.half-.6,f+.2,f+.28,SKIRT);          // the stretcher between the trestles
+    for(const de of [-REST.bench,REST.bench]){
+      k.block(e+de,n,.14,REST.half,f+REST.seat-.04,f+REST.seat,'#9a8260');
+      for(const dn of [-REST.half+.45,0,REST.half-.45])k.block(e+de,n+dn,.12,.03,f,f+REST.seat-.04,SKIRT);
+    }
+  }
   // The front fence on the Midway, with its gate, and the side fences.
   const front=-11093.5;
   for(const [a,b] of [[[2889,front],[2918.5,front]],[[2926.5,front],[2956,front]],[[2889,front],[2889,-11012]],[[2956,front],[2956,-11012]]])
@@ -665,13 +703,44 @@ export function captiveBalloon(record,datum,api) {
     decks.push({id:record.id+':balloon:step1',kind:'step',noFall:true,pts:s1,y:y0+.6});
     decks.push({id:record.id+':balloon:step2',kind:'step',noFall:true,pts:s2,y:y0+.3});
   }
-  const {service,meshes}=balloonFlight(record,light,{e:ce,n:cn-BALLOON.ring+.9,y:deckY},deckY);
+  const {service,meshes}=balloonFlight(record,light,{e:ce,n:cn-BALLOON.ring+.9,y:deckY},deckY,ry+.05);
   addService(service,meshes);
   return {service,meshes};
 }
 
-function balloonFlight(record,light,at,deckY) {
+/** T-4619: the park restaurant's furniture. `box` the hall's floor [e0, e1, n0, n1]; a table
+ *  top .76 m up and `half` long each way (north-south), a bench either side `bench` out, its
+ *  seat .45 m up. Eight bays, two tables a bay, in two bands either side of the middle posts. */
+const REST=Object.freeze({box:[2893,2952,-11034,-11014],table:.76,seat:.45,half:2.6,bench:.62});
+export function restaurantTables(light=false) {
+  const [e0,e1,n0,n1]=REST.box, bay=(e1-e0)/8, out=[];
+  for(let b=0;b<8;b++)for(const side of [-1,1])for(const [band,n] of [[0,n0+5.2],[1,n1-5.2]]){
+    if(light && (b+band+(side>0))%2)continue;
+    out.push([e0+bay*(b+.5)+side*bay*.25,n]);
+  }
+  return out;
+}
+/** Who sits where: about one place in five, by a fixed hash; `face` the turn of a figure that
+ *  looks along +z so that it faces its table. */
+export function restaurantDiners(light=false) {
+  const out=[];
+  restaurantTables(light).forEach(([e,n],t)=>{
+    for(const side of [-1,1])for(let j=0;j<6;j++){
+      let h=Math.imul(4619+t*53+j*17+(side>0 ? 9 : 0),2654435761)>>>0;
+      h=Math.imul(h^(h>>>15),2246822519)>>>0;
+      if((h>>>8)%100>=(light ? 12 : 20))continue;
+      out.push({e:e+side*(REST.bench+.14),n:n+(j-2.5)*.82,face:-side*Math.PI/2,i:(h>>>16)%64});
+    }
+  });
+  return out;
+}
+
+function balloonFlight(record,light,at,deckY,floor) {
   const [ce,cn]=BALLOON.C;
+  // T-4619: the diners at the restaurant's tables, fixed for the day.
+  const diners=restaurantDiners(light).map(({e,n,face,i})=>({i,kind:'seated',
+    m:new THREE.Matrix4().makeRotationY(face).setPosition(e,floor+REST.seat,-n)}));
+  const [de,dn]=[(REST.box[0]+REST.box[1])/2,(REST.box[2]+REST.box[3])/2];
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0});
   const {geometry,ringY}=balloonGeometry(light);
   const balloon=new THREE.Mesh(geometry,material);
@@ -745,8 +814,10 @@ function balloonFlight(record,light,at,deckY) {
      *  the gate side (+z), is left clear. */
     crews(eye,reach){return near(eye,reach) ? [{m:standAt(-Math.PI/2,.55,0),i:0,kind:'standing'}] : [];},
     riders(eye,reach){
-      if(!near(eye,reach))return [];
-      return [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]].map(([a,i])=>({m:standAt(a,.5,1),i,kind:'standing'}));
+      const out=!eye || Math.hypot(de-eye.e,dn-eye.n)<reach+30 ? [...diners] : [];
+      if(near(eye,reach))for(const [a,i] of [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]])
+        out.push({m:standAt(a,.5,1),i,kind:'standing'});
+      return out;
     },
     routes:[],
     waitFor(id){

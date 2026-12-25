@@ -5,35 +5,36 @@
  "kit": "landmark",
  "library": "rooms-1871",
  "label": "The O'Leary cottages",
- "note": "The two frame cottages at 137 DeKoven Street, 'one behind the other and practically attached': the McLaughlins' in front, entered from the street, the O'Learys' behind, entered from the yard. Andreas (vol. 2, pp. 707-708) gives who lived where; the rooms, their partitions and furniture are reconstructed. See L-1871-fire-places-interiors-4093.",
+ "note": "The two frame cottages at 137 DeKoven Street, 'one behind the other and practically attached': the McLaughlins' in front, entered from the street by the stoop along its front, the O'Learys' behind, entered from the yard. Andreas (vol. 2, pp. 707-708) gives who lived where; the rooms, their partitions and furniture are reconstructed. See L-1871-fire-places-interiors-4093.",
  "grade": "reconstructed",
  "sources": [
   "andreas_1885_v2",
+  "currey_1912_v2_oleary_house_plate",
   "loc_cph_3b04891_oleary_cottage"
  ],
  "footprint": {
-  "width_m": 5.46,
+  "width_m": 5.31,
   "depth_m": 10.36,
-  "eave_m": 3.6,
+  "eave_m": 3.8,
   "parts": [
    {
     "id": "front",
     "polygon": [
      [
-      -2.58,
+      -1.955,
       -5.18
      ],
      [
-      2.58,
+      2.655,
       -5.18
      ],
      [
-      2.58,
-      -1.22
+      2.655,
+      0.18
      ],
      [
-      -2.58,
-      -1.22
+      -1.955,
+      0.18
      ]
     ]
    },
@@ -41,19 +42,19 @@
     "id": "rear",
     "polygon": [
      [
-      -2.73,
-      -0.58
+      -2.655,
+      0.82
      ],
      [
-      2.73,
-      -0.58
+      2.655,
+      0.82
      ],
      [
-      2.73,
+      2.655,
       5.18
      ],
      [
-      -2.73,
+      -2.655,
       5.18
      ]
     ]
@@ -64,8 +65,8 @@
  "levels": [
   {
    "index": 0,
-   "floor_m": 0.6,
-   "height_m": 3
+   "floor_m": 1.2,
+   "height_m": 2.6
   }
  ],
  "rooms": [
@@ -76,30 +77,30 @@
    "label": "The McLaughlins' front room",
    "polygon": [
     [
-     -0.2,
+     -1.955,
      -5.18
     ],
     [
-     2.58,
+     2.655,
      -5.18
     ],
     [
-     2.58,
-     -1.22
+     2.655,
+     -1.88
     ],
     [
-     -0.2,
-     -1.22
+     -1.955,
+     -1.88
     ]
    ],
    "ceiling": {
     "form": "flat",
-    "height_m": 2.7
+    "height_m": 2.3
    },
    "grade": "reconstructed",
    "sources": [
     "andreas_1885_v2",
-    "loc_cph_3b04891_oleary_cottage"
+    "currey_1912_v2_oleary_house_plate"
    ]
   },
   {
@@ -109,25 +110,25 @@
    "label": "The McLaughlins' bedroom",
    "polygon": [
     [
-     -2.58,
-     -5.18
+     -1.955,
+     -1.88
     ],
     [
-     -0.2,
-     -5.18
+     2.655,
+     -1.88
     ],
     [
-     -0.2,
-     -1.22
+     2.655,
+     0.18
     ],
     [
-     -2.58,
-     -1.22
+     -1.955,
+     0.18
     ]
    ],
    "ceiling": {
     "form": "flat",
-    "height_m": 2.7
+    "height_m": 2.3
    },
    "grade": "reconstructed",
    "sources": [
@@ -141,25 +142,25 @@
    "label": "The O'Learys' kitchen",
    "polygon": [
     [
-     -2.73,
-     1.6
+     -2.655,
+     0.82
     ],
     [
-     2.73,
-     1.6
+     2.655,
+     0.82
     ],
     [
-     2.73,
-     5.18
+     2.655,
+     3.52
     ],
     [
-     -2.73,
-     5.18
+     -2.655,
+     3.52
     ]
    ],
    "ceiling": {
     "form": "flat",
-    "height_m": 2.3
+    "height_m": 2.2
    },
    "grade": "reconstructed",
    "sources": [
@@ -174,25 +175,25 @@
    "label": "The O'Learys' bedroom",
    "polygon": [
     [
-     -2.73,
-     -0.58
+     -2.655,
+     3.52
     ],
     [
-     2.73,
-     -0.58
+     2.655,
+     3.52
     ],
     [
-     2.73,
-     1.6
+     2.655,
+     5.18
     ],
     [
-     -2.73,
-     1.6
+     -2.655,
+     5.18
     ]
    ],
    "ceiling": {
     "form": "flat",
-    "height_m": 2.3
+    "height_m": 2.2
    },
    "grade": "reconstructed",
    "sources": [
@@ -210,12 +211,12 @@
    ],
    "edge": [
     [
-     -0.2,
-     -2.6
+     1.155,
+     -1.88
     ],
     [
-     -0.2,
-     -1.8
+     1.955,
+     -1.88
     ]
    ],
    "sill_m": 0,
@@ -234,11 +235,11 @@
    "edge": [
     [
      0.4,
-     1.6
+     3.52
     ],
     [
      1.2,
-     1.6
+     3.52
     ]
    ],
    "sill_m": 0,
@@ -249,6 +250,32 @@
   },
   {
    "id": "p3",
+   "kind": "window",
+   "rooms": [
+    "front_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.975,
+     -5.18
+    ],
+    [
+     1.175,
+     -5.18
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 2.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "currey_1912_v2_oleary_house_plate",
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p4",
    "kind": "street_door",
    "rooms": [
     "front_room",
@@ -256,44 +283,20 @@
    ],
    "edge": [
     [
-     1.9,
+     -0.795,
      -5.18
     ],
     [
-     1,
+     -1.655,
      -5.18
     ]
    ],
    "sill_m": 0,
-   "head_m": 2.05,
+   "head_m": 2,
    "state": "closed",
    "grade": "inferred",
    "sources": [
-    "loc_cph_3b04891_oleary_cottage"
-   ]
-  },
-  {
-   "id": "p4",
-   "kind": "window",
-   "rooms": [
-    "front_bedroom",
-    "outside"
-   ],
-   "edge": [
-    [
-     -0.675,
-     -5.18
-    ],
-    [
-     -1.425,
-     -5.18
-    ]
-   ],
-   "sill_m": 0.8,
-   "head_m": 2.15,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   },
@@ -306,19 +309,20 @@
    ],
    "edge": [
     [
-     -2.58,
-     -3.575
+     -1.955,
+     -1.05
     ],
     [
-     -2.58,
-     -2.825
+     -1.955,
+     -0.25
     ]
    ],
-   "sill_m": 0.8,
-   "head_m": 2.15,
+   "sill_m": 0.75,
+   "head_m": 2.2,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   },
@@ -331,49 +335,25 @@
    ],
    "edge": [
     [
-     2.58,
-     -2.825
+     2.655,
+     -2.1
     ],
     [
-     2.58,
-     -3.575
+     2.655,
+     -2.9
     ]
    ],
-   "sill_m": 0.8,
-   "head_m": 2.15,
+   "sill_m": 0.75,
+   "head_m": 2.2,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   },
   {
    "id": "p7",
-   "kind": "window",
-   "rooms": [
-    "rear_bedroom",
-    "outside"
-   ],
-   "edge": [
-    [
-     -2.73,
-     0.325
-    ],
-    [
-     -2.73,
-     1.075
-    ]
-   ],
-   "sill_m": 0.8,
-   "head_m": 2.15,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "loc_cph_3b04891_oleary_cottage"
-   ]
-  },
-  {
-   "id": "p8",
    "kind": "street_door",
    "rooms": [
     "rear_kitchen",
@@ -381,19 +361,46 @@
    ],
    "edge": [
     [
-     -2.73,
-     3.25
+     -2.655,
+     1.57
     ],
     [
-     -2.73,
-     4.15
+     -2.655,
+     2.43
     ]
    ],
    "sill_m": 0,
-   "head_m": 2.05,
+   "head_m": 2,
    "state": "closed",
    "grade": "inferred",
    "sources": [
+    "currey_1912_v2_oleary_house_plate",
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p8",
+   "kind": "window",
+   "rooms": [
+    "rear_bedroom",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.655,
+     4
+    ],
+    [
+     -2.655,
+     4.8
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   },
@@ -401,24 +408,25 @@
    "id": "p9",
    "kind": "window",
    "rooms": [
-    "rear_kitchen",
+    "rear_bedroom",
     "outside"
    ],
    "edge": [
     [
-     -0.375,
+     -0.4,
      5.18
     ],
     [
-     0.375,
+     0.4,
      5.18
     ]
    ],
-   "sill_m": 0.8,
+   "sill_m": 0.75,
    "head_m": 2.15,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   },
@@ -431,19 +439,20 @@
    ],
    "edge": [
     [
-     2.73,
-     2.675
+     2.655,
+     2.6
     ],
     [
-     2.73,
-     1.925
+     2.655,
+     1.8
     ]
    ],
-   "sill_m": 0.8,
+   "sill_m": 0.75,
    "head_m": 2.15,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
+    "currey_1912_v2_oleary_house_plate",
     "loc_cph_3b04891_oleary_cottage"
    ]
   }
@@ -456,9 +465,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    1.19,
-    2.5,
-    -3.2
+    0.35,
+    2.7,
+    -3.53
    ],
    "tags": [
     "kerosene"
@@ -472,9 +481,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    -1.39,
-    2.5,
-    -3.2
+    0.35,
+    2.7,
+    -0.85
    ],
    "tags": [
     "kerosene"
@@ -488,9 +497,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    -1.365,
-    2.1,
-    3.39
+    -1.327,
+    2.6,
+    2.17
    ],
    "tags": [
     "kerosene"
@@ -504,9 +513,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    1.365,
-    2.1,
-    3.39
+    1.328,
+    2.6,
+    2.17
    ],
    "tags": [
     "kerosene"
@@ -520,9 +529,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    -1.365,
-    2.1,
-    0.51
+    -1.327,
+    2.6,
+    4.35
    ],
    "tags": [
     "kerosene"
@@ -536,9 +545,9 @@
    "kind": "oil_lamp_bracket",
    "fixed": true,
    "at": [
-    1.365,
-    2.1,
-    0.51
+    1.328,
+    2.6,
+    4.35
    ],
    "tags": [
     "kerosene"
@@ -557,10 +566,10 @@
    "piece": "bedstead",
    "anchor": "centre",
    "at": [
-    -1.86,
-    -2.21
+    -1.235,
+    -0.81
    ],
-   "floor_m": 0.6,
+   "floor_m": 1.2,
    "facing_deg": 270,
    "footprint": [
     1.32,
@@ -580,138 +589,322 @@
   {
    "kind": "landing",
    "side": "front",
-   "y": 0.6,
+   "y": 1.2,
    "pts": [
     [
-     1.95,
+     -0.575,
      -5.18
     ],
     [
-     0.95,
+     -2.255,
      -5.18
     ],
     [
-     0.95,
-     -5.82
+     -2.255,
+     -6.5
     ],
     [
-     1.95,
-     -5.82
+     -0.575,
+     -6.5
     ]
    ]
   },
   {
    "kind": "step",
    "side": "front",
-   "y": 0.4,
+   "y": 1.029,
    "pts": [
     [
-     1.95,
-     -5.82
+     -0.305,
+     -5.5
     ],
     [
-     0.95,
-     -5.82
+     -0.575,
+     -5.5
     ],
     [
-     0.95,
-     -6.14
+     -0.575,
+     -6.5
     ],
     [
-     1.95,
-     -6.14
+     -0.305,
+     -6.5
     ]
    ]
   },
   {
    "kind": "step",
    "side": "front",
-   "y": 0.2,
+   "y": 0.857,
    "pts": [
     [
-     1.95,
-     -6.14
+     -0.035,
+     -5.5
     ],
     [
-     0.95,
-     -6.14
+     -0.305,
+     -5.5
     ],
     [
-     0.95,
-     -6.46
+     -0.305,
+     -6.5
     ],
     [
-     1.95,
-     -6.46
+     -0.035,
+     -6.5
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.686,
+   "pts": [
+    [
+     0.235,
+     -5.5
+    ],
+    [
+     -0.035,
+     -5.5
+    ],
+    [
+     -0.035,
+     -6.5
+    ],
+    [
+     0.235,
+     -6.5
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.514,
+   "pts": [
+    [
+     0.505,
+     -5.5
+    ],
+    [
+     0.235,
+     -5.5
+    ],
+    [
+     0.235,
+     -6.5
+    ],
+    [
+     0.505,
+     -6.5
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.343,
+   "pts": [
+    [
+     0.775,
+     -5.5
+    ],
+    [
+     0.505,
+     -5.5
+    ],
+    [
+     0.505,
+     -6.5
+    ],
+    [
+     0.775,
+     -6.5
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.171,
+   "pts": [
+    [
+     1.045,
+     -5.5
+    ],
+    [
+     0.775,
+     -5.5
+    ],
+    [
+     0.775,
+     -6.5
+    ],
+    [
+     1.045,
+     -6.5
     ]
    ]
   },
   {
    "kind": "landing",
    "side": "front",
-   "y": 0.6,
+   "y": 1.2,
    "pts": [
     [
-     -2.73,
-     3.2
+     -2.655,
+     1.45
     ],
     [
-     -2.73,
-     4.2
+     -2.655,
+     2.55
     ],
     [
-     -3.37,
-     4.2
+     -3.925,
+     2.55
     ],
     [
-     -3.37,
-     3.2
+     -3.925,
+     1.45
     ]
    ]
   },
   {
    "kind": "step",
    "side": "front",
-   "y": 0.4,
+   "y": 1.029,
    "pts": [
     [
-     -3.37,
-     3.2
+     -2.975,
+     2.55
     ],
     [
-     -3.37,
-     4.2
+     -2.975,
+     2.82
     ],
     [
-     -3.69,
-     4.2
+     -3.925,
+     2.82
     ],
     [
-     -3.69,
-     3.2
+     -3.925,
+     2.55
     ]
    ]
   },
   {
    "kind": "step",
    "side": "front",
-   "y": 0.2,
+   "y": 0.857,
    "pts": [
     [
-     -3.69,
-     3.2
+     -2.975,
+     2.82
     ],
     [
-     -3.69,
-     4.2
+     -2.975,
+     3.09
     ],
     [
-     -4.01,
-     4.2
+     -3.925,
+     3.09
     ],
     [
-     -4.01,
-     3.2
+     -3.925,
+     2.82
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.686,
+   "pts": [
+    [
+     -2.975,
+     3.09
+    ],
+    [
+     -2.975,
+     3.36
+    ],
+    [
+     -3.925,
+     3.36
+    ],
+    [
+     -3.925,
+     3.09
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.514,
+   "pts": [
+    [
+     -2.975,
+     3.36
+    ],
+    [
+     -2.975,
+     3.63
+    ],
+    [
+     -3.925,
+     3.63
+    ],
+    [
+     -3.925,
+     3.36
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.343,
+   "pts": [
+    [
+     -2.975,
+     3.63
+    ],
+    [
+     -2.975,
+     3.9
+    ],
+    [
+     -3.925,
+     3.9
+    ],
+    [
+     -3.925,
+     3.63
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.171,
+   "pts": [
+    [
+     -2.975,
+     3.9
+    ],
+    [
+     -2.975,
+     4.17
+    ],
+    [
+     -3.925,
+     4.17
+    ],
+    [
+     -3.925,
+     3.9
     ]
    ]
   }

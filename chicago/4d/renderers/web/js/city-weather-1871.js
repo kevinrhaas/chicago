@@ -101,6 +101,30 @@ export const DISTRICT_SOOT = Object.freeze({
   central_business: 1, river_industry: 1, mixed_neighborhood: 0.62, west_residential: 0.5,
   north_residential: 0.32, south_residential: 0.28, outer_settlement: 0.15, city: 0.5,
 });
+/**
+ * T-4627: how hard a district's frame houses are kept, 0 to 1. The owner's walk (2026-12-24, finding
+ * 71-09) found the working streets "a freshly painted village": clean white clapboard on every house.
+ * The streets by the river's yards and the West Division's working blocks wear most ("one-story frame
+ * dwellings, cow-stables, pig-sties, corn-cribs, sheds innumerable", colbert_chamberlin_1871 pp.
+ * 226-227), the avenues least. It rides the soot field's second channel and sets, house by house,
+ * how many stand in bare weathered boards, how far the paint has gone and how many boards are
+ * patched (fragmentBody's frame branch). A reconstruction (L-1871-working-streets-4627): the
+ * photographs show the kinds, not these numbers.
+ */
+export const DISTRICT_WEAR = Object.freeze({
+  central_business: 0.6, river_industry: 1, mixed_neighborhood: 0.85, west_residential: 0.8,
+  north_residential: 0.5, south_residential: 0.3, outer_settlement: 0.7, city: 0.6,
+});
+
+/**
+ * T-4626: a masonry wall's rain and soot runs. They lie only where the broad wear tile says a run
+ * starts (`from`..`to` of its blotch and spot lanes: about a fifth of a wall), at most `max` of the
+ * wall's light at the long runs (`long`) and `fine` at the thin ones; the soot they carried lies on
+ * the wall as a mottled `wash` instead. Before, every masonry wall wore
+ * them from end to end at up to 0.62, which read as weathered boards. A reconstruction
+ * (L-1871-city-weathering-4025): the photographs show the kind, not these numbers.
+ */
+export const CW_RUNS = Object.freeze({ from: 0.56, to: 0.74, max: 0.26, long: 0.3, fine: 0.1, wash: 0.22 });
 /** Cells a side of the soot field over the context's extent (about 170 m a cell). */
 export const SOOT_CELLS = 64;
 
@@ -109,11 +133,11 @@ export const SOOT_CELLS = 64;
  * placements' DISTRICT_SOOT, an empty cell filled from its neighbours, then blurred twice over 3 x 3
  * so a district's edge is a street or two wide, not a line. `rows` are {e, n, district}.
  */
-export function sootGrid(rows, extent, cells = SOOT_CELLS) {
+export function sootGrid(rows, extent, cells = SOOT_CELLS, weights = DISTRICT_SOOT) {
   const [e0, e1] = extent?.e ?? [-1, 1], [n0, n1] = extent?.n ?? [-1, 1];
   const sum = new Float32Array(cells * cells), count = new Float32Array(cells * cells);
   for (const r of rows ?? []) {
-    const k = DISTRICT_SOOT[r?.district];
+    const k = weights[r?.district];
     if (k === undefined || !Number.isFinite(r.e) || !Number.isFinite(r.n)) continue;
     const i = Math.floor((r.e - e0) / (e1 - e0) * cells), j = Math.floor((r.n - n0) / (n1 - n0) * cells);
     if (i < 0 || j < 0 || i >= cells || j >= cells) continue;
@@ -138,7 +162,7 @@ export function sootGrid(rows, extent, cells = SOOT_CELLS) {
     v = next;
     if (!empty) break;
   }
-  for (let c = 0; c < v.length; c++) if (v[c] < 0) v[c] = DISTRICT_SOOT.city;
+  for (let c = 0; c < v.length; c++) if (v[c] < 0) v[c] = weights.city;
   for (let pass = 0; pass < 2; pass++) {
     const next = new Float32Array(v.length);
     for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
@@ -154,9 +178,13 @@ export function sootGrid(rows, extent, cells = SOOT_CELLS) {
   }
   return Uint8Array.from(v, (x) => Math.round(255 * Math.min(1, Math.max(0, x))));
 }
+/** T-4627: the wear field, laid as the soot field is, from DISTRICT_WEAR. */
+export function wearGrid(rows, extent, cells = SOOT_CELLS) {
+  return sootGrid(rows, extent, cells, DISTRICT_WEAR);
+}
 
 /** The shader's soot field: a one-texel default (the mixed districts' value) until the city sets it. */
-const sootDefault = new THREE.DataTexture(new Uint8Array([Math.round(255 * DISTRICT_SOOT.city)]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType);
+const sootDefault = new THREE.DataTexture(new Uint8Array([Math.round(255 * DISTRICT_SOOT.city), Math.round(255 * DISTRICT_WEAR.city)]), 1, 1, THREE.RGFormat, THREE.UnsignedByteType);
 sootDefault.needsUpdate = true;
 const sootField = { value: sootDefault };
 /** The field's frame: e0, n0 and 1 / the extent's width and depth, so uv = ((e, n) - (e0, n0)) * (1/de, 1/dn). */
@@ -170,7 +198,11 @@ export const sootState = { field: sootField, box: sootBox };
 export function setSootField(rows, extent, cells = SOOT_CELLS) {
   const [e0, e1] = extent?.e ?? [0, 0], [n0, n1] = extent?.n ?? [0, 0];
   if (!(e1 > e0) || !(n1 > n0)) return null;
-  const texture = new THREE.DataTexture(sootGrid(rows, extent, cells), cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
+  // red the soot, green the wear (T-4627)
+  const soot = sootGrid(rows, extent, cells), wear = wearGrid(rows, extent, cells);
+  const both = new Uint8Array(cells * cells * 2);
+  for (let c = 0; c < cells * cells; c++) { both[2 * c] = soot[c]; both[2 * c + 1] = wear[c]; }
+  const texture = new THREE.DataTexture(both, cells, cells, THREE.RGFormat, THREE.UnsignedByteType);
   texture.name = 'city-1871-soot-field';
   texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -364,6 +396,10 @@ float cwSmokeAt(vec3 p) {
   float d = uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(p.x, -p.z) - uCwSootBox.xy) * uCwSootBox.zw).r : 0.5;
   return 0.42 + 0.88 * d;
 }
+/** T-4627: how hard the district's frame houses are kept at a point, 0.3 (the avenues) to 1. */
+float cwWearAt(vec3 p) {
+  return uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(p.x, -p.z) - uCwSootBox.xy) * uCwSootBox.zw).g : ${DISTRICT_WEAR.city.toFixed(2)};
+}
 /** T-4180: what a pane mirrors where its reflected ray meets the street: the fronts across it (about
  *  CW_ACROSS_M off, storeys of windows to a ragged cornice) or the roadway; hit 0 where it clears
  *  them (the sky, left to the environment). irr is the light the pane itself receives. */
@@ -514,7 +550,7 @@ function fragmentBody(atlas, front) {
         float lum = dot(cwR, vec3(0.2126, 0.7152, 0.0722));
         if (v < 0.4) k = vec3(3.1, 3.05, 3.15);                    // tar and gravel, the gravel's grey
         else if (v < 0.68) k = vec3(1.55, 1.5, 1.45);              // tar, gone brown-black
-        else if (v < 0.86) { cwR = vec3(lum) * vec3(4.2, 1.35, 0.9); }  // tin, red-oxide paint
+        else if (v < 0.86) { cwR = vec3(lum) * vec3(3.0, 1.7, 1.0); }  // tin, red-oxide paint under soot (T-4613: was a clean red, crimson from the air)
         else { cwR = vec3(lum) * vec3(3.2, 3.25, 3.25); }           // tin, grey paint or bare
       } else if (vCwId.w > 1.5) {
         k = mix(vec3(0.9, 0.88, 0.84), vec3(1.32, 1.3, 1.28), v);  // shingles: brown to silvered grey
@@ -557,6 +593,29 @@ function fragmentBody(atlas, front) {
         cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b) * cwSmoke;
         // T-4179: the white lead greys under the smoke, in blotches, more where the district burns more coal
         cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.8, 0.78, 0.74), clamp(0.45 * (0.4 + 0.6 * cwAge) * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.7));
+        // T-4627: the working streets. What is painted here (the boards and the trim, not the glass,
+        // the blinds or the door) is told by the sheet's own lightness under the tint.
+        float cwPoor = cwWearAt(vCwP);
+        float cwPainted = smoothstep(0.3, 0.5, dot(cwT / cwTint, vec3(0.2126, 0.7152, 0.0722)));
+        // the boards, course by course (about 14 cm to the weather), each its own grey, broken at the butts
+        float cwCourse = floor(cwPl.y * 7.0);
+        float cwBoard = frHash(vec3(cwCourse, floor(cwPl.x * 0.3 + 5.0 * frHash(vec3(cwCourse, 3.0, 7.0))), 11.0));
+        // (linear light: about 125, 115, 100 of 255 on the screen)
+        vec3 cwGrey = vec3(0.2, 0.172, 0.14) * (0.7 + 0.5 * cwBoard) * (0.82 + 0.36 * cwS.g) * (1.0 - 0.25 * smoothstep(0.45, 0.85, cwS.b));
+        // one house in a few here never had paint, or lost it years since: bare boards gone grey
+        float cwBare = step(fract(cwSeed * 23.17), 0.52 * cwPoor - 0.16);
+        // on the rest the white lead is dingy, and gone in broad patches to the grey boards: low down,
+        // under the eaves' drip, and where the weather beats
+        float cwGone = smoothstep(0.62 - 0.2 * cwPoor * cwAge, 0.74 - 0.2 * cwPoor * cwAge, cwB.g * 0.5 + cwF.r * 0.3 + cwS.a * 0.2)
+          * clamp(1.7 * cwPoor - 0.45, 0.0, 1.0) * (0.35 + 0.65 * cwAge);
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.5, 0.47, 0.41), cwPainted * clamp(0.75 * cwPoor - 0.15, 0.0, 0.6) * (0.45 + 0.55 * cwAge));
+        cwC = mix(cwC, cwGrey, cwPainted * max(cwBare * 0.92, cwGone * 0.8));
+        // a board or two let in new where the old rotted: raw pine, not yet painted or greyed
+        vec2 cwPatchAt = cwPl * vec2(0.42, 1.75) + vec2(cwSeed * 37.0, cwSeed * 11.0);
+        vec2 cwPatchIn = fract(cwPatchAt);
+        float cwPatch = step(1.0 - 0.085 * cwPoor, frHash(vec3(floor(cwPatchAt), cwSeed * 91.0)))
+          * step(0.12, cwPatchIn.x) * step(cwPatchIn.x, 0.88) * step(0.1, cwPatchIn.y) * step(cwPatchIn.y, 0.9) * step(0.45, cwPoor);
+        cwC = mix(cwC, vec3(0.4, 0.27, 0.13) * (0.85 + 0.3 * cwBoard), cwPainted * cwPatch * 0.85);
       } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
         // masonry: soft-coal smoke, heavier the higher the wall stands (T-4144), and its runs down the face
         // T-4179: the smoke greys and dulls the masonry's own colour (the red brick most), by district
@@ -570,8 +629,17 @@ function fragmentBody(atlas, front) {
           cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
         }
         cwC *= 1.0 - cwSoot;
-        cwC *= 1.0 - min(0.62, 0.5 * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.36, 0.74, cwS.b);
-        cwC *= 1.0 - 0.3 * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.55, 0.9, cwF.b);
+        // T-4626 (the walkthrough audit, 2026-12-24: "stone and brick fronts carry heavy vertical
+        // streaks that read as weathered barn boards"): the runs were laid over the whole of every
+        // wall, a hand wide and a storey long, at up to half the wall's light. The photographs
+        // (ICHi-050225, Carbutt's Lake Street) show a front's stone and brick whole, the smoke lying
+        // on it in broad washes, and a run only here and there: below a
+        // sill, a leaking gutter or a cornice's end. So the runs keep to their sites and are faint.
+        // The soot the runs carried stays on the wall as a mottled wash, so a front is no cleaner for it.
+        cwC *= 1.0 - ${CW_RUNS.wash.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * (0.35 + 0.65 * cwB.g) * (0.7 + 0.3 * cwF.r);
+        float cwRunSite = smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35);
+        cwC *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * cwRunSite;
+        cwC *= 1.0 - ${CW_RUNS.fine.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.6, 0.9, cwF.b) * cwRunSite;
       } else {
         cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
       }
@@ -711,7 +779,8 @@ function partsBody() {
       // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
       c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
       c *= 1.0 - clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.24 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58) * (1.0 - 0.5 * canvas);
-      c *= 1.0 - min(0.6, 0.4 * cwAge * cwSmoke) * smoothstep(0.42, 0.82, cwS.b) * cwWall;
+      // T-4626: the trim's runs keep to their sites, as the walls' do
+      c *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * cwAge * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35) * cwWall;
       // a sill's, a hood's, a cornice's top holds black soot; a soffit is in its own smoke-shadow
       c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(smoothstep(0.6, 0.9, cwN.y) * 0.6 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.85) * (1.0 - canvas));
       c *= 1.0 - 0.3 * cwSmoke * smoothstep(0.6, 0.9, -cwN.y) * (1.0 - canvas);
@@ -772,7 +841,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     }
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180:${kind}|${FAKE_ROOMS_PATCH}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627:${kind}|${FAKE_ROOMS_PATCH}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

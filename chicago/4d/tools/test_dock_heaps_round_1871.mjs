@@ -16,7 +16,10 @@ globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
 const T = await import('three');
 const { buildDockHeaps } = await import('../renderers/web/js/dock-heaps-1871.js');
 const doc = JSON.parse(readFileSync(new URL('../data/landmarks/1871.json', import.meta.url)));
-const BEFORE = { full: 47482, balanced: 47482, light: 21194 };
+// The far form's count is the city's heaps as data/landmarks/1871.json lists them: 47,482 and 21,194
+// when this was written; T-4629 re-laid the coal and lumber of the reaper works' and the rolling
+// mill's yards (the drawing code untouched), which makes them 47,568 and 21,126.
+const BEFORE = { full: 47568, balanced: 47568, light: 21126 };
 
 for (const detail of ['full', 'balanced', 'light']) {
   const built = buildDockHeaps({ doc, groundH: () => 3, detail });

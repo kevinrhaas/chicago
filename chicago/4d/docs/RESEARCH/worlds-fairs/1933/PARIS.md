@@ -25,6 +25,10 @@ At the right of the night café photograph, bottles stand in a row behind the co
 
 In the app, looking into the court at 4:30 p.m. Camera E 2174.97, N −3852.62, height 1.69 m, aimed at E 2173.42, N −3855.57, height 1.25 m, with a 52° vertical field of view.
 
+### The outer walls (T-4624)
+
+The three long outer walls (46 m on the north walk, 25 m at the north-west, 56 m toward the lagoon) were single brown planes. No picture shows them. In the [Koss panorama](https://www.loc.gov/pictures/item/2007663371/) the concession appears from the west at x 12,980–13,350, and the 23rd Street buildings hide its walls. The View Book plate (PDF p. 35) shows the houses with steep blue-grey roofs, gables, tall stacks and shutters, and calls the place "Medieval Paris". The model turns the same scenic houses outward: twenty house fronts, every third one timber-framed, with shut windows, service doors, slate slopes or gables and brick stacks. They carry no canopies, signs, shop windows or tables, because nothing records any on this side. All of it is reconstructed (L-1933-paris-outer-walls-4624). The traced walls and walking limits are unchanged.
+
 ## Comparing views
 
 Local positions are in metres and angles in degrees, with eye height 1.65 m. Both detail settings share the original building footprints and selection. Both show 11 round tables, 22 folding chairs, 22 glasses and 17 bottles. Full adds finer lettering, upper deck rails, shutters, lamps, counter bottles, metal trim and glass rims.
