@@ -46,7 +46,7 @@
  * confidence.js requires of a hook it chains beneath (and as fabric.js does).
  */
 import * as THREE from 'three';
-import { PhotoFacePages, PHOTO_FACE_BUDGET } from './photo-face-pages.js';
+import { PhotoFacePages, PHOTO_FACE_BUDGET, faceBlend } from './photo-face-pages.js';
 import { dressLooks, EYE_COLOUR } from './human-looks.js';
 import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
@@ -347,6 +347,11 @@ uniform vec4 chiFaceLibGain;    // RGB gain; w: 0 waiting, 1 stock face, 2 photo
 uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for native exposed skin
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
+#ifdef CHI_FACE_BLEND
+uniform sampler2D chiFaceLibFrom; // T-4292: the picture the face is fading from (photo-face-pages.js faceBlend)
+uniform vec4 chiFaceLibFromAt;  // the face on it, as chiFaceLibAt
+uniform float chiFaceLibMix;    // how far the fade has come: 1 is chiFaceLib alone
+#endif
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
 uniform vec4 chiPaint;          // T-3553: face paint (FACE_PAINT): its code (0 none), -, a seed, -
 float chiSkinPaint = 0.0;       // how much paint lies here
@@ -424,6 +429,9 @@ const SKIN_COLOR = `
       float fd = length( max( fq, 0.0 ) ) + min( max( fq.x, fq.y ), 0.0 ) - chiFaceLibEdge.x;
       float fa = 1.0 - smoothstep( -chiFaceLibEdge.y, 0.0, fd );
       vec3 fc = texture2D( chiFaceLib, chiFaceLibAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibAt.zw ).rgb;
+      #ifdef CHI_FACE_BLEND
+      if ( chiFaceLibMix < 1.0 ) fc = mix( texture2D( chiFaceLibFrom, chiFaceLibFromAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibFromAt.zw ).rgb, fc, chiFaceLibMix );
+      #endif
       c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );
       photoCoverage = fa * step( 1.5, chiFaceLibGain.w );
     }
@@ -798,12 +806,17 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLibTone: { value: new THREE.Vector4() },
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
+    chiFaceLibFrom: { value: null },
+    chiFaceLibFromAt: { value: new THREE.Vector4() },
+    chiFaceLibMix: { value: 1 },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
     chiPaint: { value: new THREE.Vector4(look.paint ?? 0, 0, look.paintSeed ?? 0, 0) },
     ...skinLightUniforms(),
   };
   setLikeness(uniforms, look.like);
   setLibraryFace(uniforms, look.lib);
+  // T-4292: a capable computer's faces fade between their pictures (a second sampler, so not on phones).
+  if (look.lib?.detail && photoPages.limits.capable) material.defines = { ...(material.defines ?? {}), CHI_FACE_BLEND: '' };
   chain(material, KEY.skin, uniforms, shader => {
     shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
@@ -2038,6 +2051,7 @@ function setLibraryFace(uniforms, lib) {
   who.add(new WeakRef(uniforms));
 }
 
+const fades = new WeakMap();   // T-4292: each skin material's picture fade (faceBlend)
 function watchPhotoPage(mesh, root, lib) {
   if (!lib?.detail || mesh.userData.chiPhotoPageWatch) return;
   mesh.userData.chiPhotoPageWatch = true;
@@ -2054,9 +2068,16 @@ function watchPhotoPage(mesh, root, lib) {
     // T-4292: a person saying something aloud (humans.js marks the figure) keeps their page first.
     photoPages.demand(lib.detail, distance, { speaking: root.userData.chiSpeaking === true });
     const sharp = distance <= PHOTO_FACE_BUDGET.nearM ? photoPages.get(lib.detail.url) : null;
-    uniforms.chiFaceLib.value = sharp ?? crowd;
-    uniforms.chiFaceLibAt.value.set(...(sharp ? lib.detail.at : lib.at));
-    uniforms.chiFaceLibGain.value.w = (sharp ?? crowd)?.image ? 2 : 0;
+    // T-4292: the change of picture fades (faceBlend); the state is the material's, like its uniforms.
+    let fade = fades.get(uniforms);
+    if (!fade) fades.set(uniforms, fade = {});
+    const f = faceBlend(fade, sharp ?? crowd, sharp ? lib.detail.at : lib.at, renderer.info.render.frame, performance.now());
+    uniforms.chiFaceLib.value = f.picture;
+    uniforms.chiFaceLibAt.value.set(...f.at);
+    uniforms.chiFaceLibGain.value.w = f.picture?.image ? 2 : 0;
+    uniforms.chiFaceLibFrom.value = f.from;
+    if (f.from) uniforms.chiFaceLibFromAt.value.set(...f.fromAt);
+    uniforms.chiFaceLibMix.value = f.mix;
   };
 }
 

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { visitorActor, VISITOR_PERSON_ID } from './visitor-person.js';
 import { likenessSheetsReady, photoFacePagesReady, photoFaceTextureStats } from './human-skin.js';
+import { photoFaceStill } from './photo-face-pages.js';
 
 export const PREVIEW_PERSON_ID = `${VISITOR_PERSON_ID}:preview`;
 
@@ -231,13 +232,14 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
   async function paintReady(canvas, current) {
     // T-4292: any page arriving or leaving (a capable computer holds several) asks for a repaint.
     const page = photoFaceTextureStats().generation;
-    const painted = await paint(canvas, current);
+    // T-4292: a still shows each face's picture outright (no fade from the crowd sheet half done).
+    const painted = await photoFaceStill(() => paint(canvas, current));
     if (!painted) return false;
     // A library face requests its sharp page from onBeforeRender. Imported face maps already
     // started during the build; both paths finish before a completed preview is returned.
     await ready();
     if (!current() || closed) return false;
-    return photoFaceTextureStats().generation !== page ? paint(canvas, current) : true;
+    return photoFaceTextureStats().generation !== page ? photoFaceStill(() => paint(canvas, current)) : true;
   }
   async function paint(canvas, current = () => true) {
     let finish;

@@ -50,6 +50,55 @@ export const PHOTO_FACE_CACHE = Object.freeze({ pages: 4, transitionPages: 1, by
 /** Prefetch (beyond the sharp range) ranks this far behind every sharp face. */
 const TIER = 1000;
 
+/**
+ * T-4292: a face changing pictures (its crowd sheet and its sharp page, or one page for another)
+ * fades over `seconds` instead of popping, on the capable cache only (human-skin.js compiles the
+ * second picture into the skin only there: phones keep their samplers and their one page).
+ *
+ * `state` is kept per skin material, as human-skin.js keeps every other face uniform: a material
+ * is one look, and a look's wearers near each other share their face. The first draw of a frame
+ * (opaque draws go nearest first) chooses the picture; later draws of that material in the same
+ * frame take its fade, so two wearers either side of the sharp range cannot restart it every draw.
+ * A picture let go mid-fade (its image released) ends the fade at once: a released page is never
+ * bound again. Returns { picture, at, from, fromAt, mix }: draw `from` under `picture` at `mix`
+ * (1, or no `from`, is `picture` alone).
+ */
+export const PHOTO_FACE_BLEND = Object.freeze({ seconds: .25 });
+let stills = 0;
+/**
+ * T-4292: draw `paint` (it may be async) as a still: every face shows its picture outright, with no
+ * fade under way (person-portrait.js paints its figure once a page arrives, and that one paint is
+ * all anyone sees). Live frames drawn meanwhile snap as they did before fades.
+ */
+export async function photoFaceStill(paint) {
+  stills++;
+  try { return await paint(); } finally { stills--; }
+}
+export function faceBlend(state, picture, at, frame, now) {
+  if (state.frame !== frame) {
+    state.frame = frame;
+    if (picture !== state.picture) {
+      const ms = PHOTO_FACE_BLEND.seconds * 1000, m = state.from ? state.mix : 1;
+      if (picture === state.from && state.from.image) {
+        // Turned back mid-fade: the fade runs back from where it is, with no jump.
+        [state.from, state.fromAt] = [state.picture, state.at];
+        state.start = now - (1 - m) * ms;
+      } else {
+        // A new picture fades in over whichever of the two shows more now.
+        [state.from, state.fromAt] = m < .5 && state.from?.image ? [state.from, state.fromAt]
+          : state.picture?.image ? [state.picture, state.at] : [null, null];
+        state.start = now;
+      }
+      state.picture = picture; state.at = at;
+    }
+  }
+  if (stills > 0 || (state.from && !state.from.image)) state.from = state.fromAt = null;
+  if (!state.picture?.image) state.from = state.fromAt = null;
+  state.mix = state.from ? Math.min(1, Math.max(0, (now - state.start) / (PHOTO_FACE_BLEND.seconds * 1000))) : 1;
+  if (state.mix >= 1) state.from = state.fromAt = null;
+  return state;
+}
+
 const LIMITED = Object.freeze({ capable: false, pages: PHOTO_FACE_BUDGET.residentPages, transitionPages: 0,
   bytes: PHOTO_FACE_BUDGET.pageBytes, nearM: PHOTO_FACE_BUDGET.nearM });
 const CAPABLE = Object.freeze({ capable: true, pages: PHOTO_FACE_CACHE.pages, transitionPages: PHOTO_FACE_CACHE.transitionPages,

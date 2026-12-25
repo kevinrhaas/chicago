@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 const root = new URL('../', import.meta.url);
 const other = process.env.C4D_PHOTO_FACE_PAGES;
-const { PhotoFacePages, PHOTO_FACE_CACHE, PHOTO_FACE_BUDGET } = await import(other
+const { PhotoFacePages, PHOTO_FACE_CACHE, PHOTO_FACE_BUDGET, faceBlend, PHOTO_FACE_BLEND, photoFaceStill } = await import(other
   ? pathToFileURL(other).href : new URL('renderers/web/js/photo-face-pages.js', root).href);
 const gate = !other;
 
@@ -228,6 +228,55 @@ for (const c of crowds) {
   pass('human-skin.js passes the speaker mark humans.js sets from the mouth\'s voice');
 }
 
+{
+  // A face changing pictures fades (faceBlend, drawn by human-skin.js where CHI_FACE_BLEND is
+  // compiled in: the capable cache only).
+  if (faceBlend) {
+    const ms = PHOTO_FACE_BLEND.seconds * 1000, crowd = { image: {} }, sharp = { image: {} }, other = { image: {} };
+    const A = [0, 0, 1, 1], B = [.5, .5, 1, 1], C = [.25, .25, 1, 1];
+    const st = {};
+    let f = faceBlend(st, crowd, A, 1, 0);
+    assert.equal(f.picture, crowd); assert.equal(f.from, null); assert.equal(f.mix, 1, 'the first picture shows at once');
+    f = faceBlend(st, sharp, B, 2, 1000);
+    assert.equal(f.picture, sharp); assert.equal(f.from, crowd); assert.equal(f.fromAt, A); assert.equal(f.mix, 0, 'the sharp page starts under the crowd sheet');
+    f = faceBlend(st, crowd, A, 2, 1000);
+    assert.equal(f.picture, sharp, 'a later draw of the material in the same frame takes the frame\'s choice');
+    f = faceBlend(st, sharp, B, 3, 1000 + ms / 2);
+    assert(Math.abs(f.mix - .5) < 1e-9, 'half way at half the time');
+    f = faceBlend(st, sharp, B, 4, 1000 + ms);
+    assert.equal(f.mix, 1); assert.equal(f.from, null, 'the fade ends and lets go of the old picture');
+    // Turned back mid-fade: it runs back from where it was, with no jump.
+    faceBlend(st, crowd, A, 5, 3000); f = faceBlend(st, crowd, A, 6, 3000 + ms * .3);
+    const before = f.mix;   // 0.3 of the way to the crowd sheet
+    f = faceBlend(st, sharp, B, 7, 3000 + ms * .3);
+    assert.equal(f.picture, sharp); assert.equal(f.from, crowd);
+    assert(Math.abs(f.mix - (1 - before)) < 1e-9, `turning back keeps what shows (${f.mix.toFixed(2)} sharp, was ${(1 - before).toFixed(2)})`);
+    // A third picture mid-fade fades in over whichever shows more.
+    f = faceBlend(st, other, C, 8, 3000 + ms * .35);
+    assert.equal(f.from, sharp, 'the picture that showed more is the one faded from'); assert.equal(f.mix, 0);
+    // A page let go mid-fade is never bound again.
+    sharp.image = null;
+    f = faceBlend(st, other, C, 9, 3000 + ms * .4);
+    assert.equal(f.from, null); assert.equal(f.mix, 1, 'a released page ends the fade at once');
+    // A picture still arriving (no image) shows alone, as before.
+    const coming = {}; f = faceBlend(st, coming, A, 10, 9000);
+    assert.equal(f.from, null); assert.equal(f.mix, 1);
+    // A still (person-portrait.js) shows the picture outright, mid-fade or not.
+    const sq = {}; faceBlend(sq, crowd, A, 1, 0);
+    const still = await photoFaceStill(async () => { await Promise.resolve(); return { ...faceBlend(sq, other, C, 2, 10) }; });
+    assert.equal(still.picture, other); assert.equal(still.from, null); assert.equal(still.mix, 1, 'a still never shows a fade');
+    assert.equal(faceBlend({}, crowd, A, 1, 0).mix, 1);
+    const portrait = await fs.readFile(new URL('renderers/web/js/person-portrait.js', root), 'utf8');
+    assert.equal((portrait.match(/photoFaceStill\(\(\) => paint\(canvas, current\)\)/g) ?? []).length, 2, 'both of the portrait\'s paints are stills');
+    // The wiring: human-skin.js compiles the second picture in on the capable cache only and binds faceBlend's result.
+    const skin = await fs.readFile(new URL('renderers/web/js/human-skin.js', root), 'utf8');
+    assert.match(skin, /if \(look\.lib\?\.detail && photoPages\.limits\.capable\) material\.defines = \{ \.\.\.\(material\.defines \?\? \{\}\), CHI_FACE_BLEND: '' \};/);
+    assert.match(skin, /#ifdef CHI_FACE_BLEND\n\s*if \( chiFaceLibMix < 1\.0 \) fc = mix\( texture2D\( chiFaceLibFrom,/);
+    assert.match(skin, /faceBlend\(fade, sharp \?\? crowd, sharp \? lib\.detail\.at : lib\.at, renderer\.info\.render\.frame, performance\.now\(\)\)/);
+    pass(`a face changing pictures fades over ${PHOTO_FACE_BLEND.seconds} s: frame's first draw decides, turns back without a jump, never binds a released page, a still shows no fade; compiled in on the capable cache only`);
+  }
+}
+
 console.log(gate
-  ? `PASS: T-4292 dense-crowd face pages, ${passed} checks — no prefetch or rank churn, a missed frame or the 6 m edge lets no page go, a voiced companion stays sharp, and three modelled crowds keep repeat uploads low with near faces sharp under the 28 MB cap`
+  ? `PASS: T-4292 dense-crowd face pages, ${passed} checks — no prefetch or rank churn, a missed frame or the 6 m edge lets no page go, a voiced companion stays sharp, a change of picture fades, and three modelled crowds keep repeat uploads low with near faces sharp under the 28 MB cap`
   : `MEASURED (not gated): ${other}`);
