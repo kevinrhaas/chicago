@@ -18025,6 +18025,45 @@
     }
    },
    "reference": "sears_1902"
+  },
+  "loveseat_gloveseat_d1904": {
+   "family": "seat",
+   "size": [
+    1.3,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/loveseat_d1904.glb",
+    "source": "reconstructed:ai-drawn reference loveseat",
+    "credit": "AI-drawn reference picture of a c.1900 tufted velvet parlour love seat (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.152,
+     0.95,
+     0.767
+    ],
+    "media": "media/48c3fc26099f3d52e16564a28787371b11b6c444310955fac56d52524539fef9.glb",
+    "bytes": 436288
+   }
   }
  },
  "authored_kinds": {
@@ -23971,7 +24010,7 @@
      1901,
      1904
     ],
-    "model": "loveseat"
+    "model": "loveseat_gloveseat_d1904"
    }
   ],
   "footstool": [
