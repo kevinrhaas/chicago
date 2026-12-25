@@ -76,6 +76,7 @@ import { grimeTexture } from './weathering.js';
 import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
 // T-4180: a shop window's goods by its trade (shop-windows-1871.js)
 import { SW_FRAG, SHOW_BINS } from './shop-windows-1871.js';
+import { CLOSE_FRAG, closeBody, closeNormal, closeUniforms, slideFrontMap } from './wall-close-1871.js';
 /** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
 const FAR_GLOW = 0.09;
 
@@ -117,14 +118,22 @@ export const DISTRICT_WEAR = Object.freeze({
 });
 
 /**
- * T-4626: a masonry wall's rain and soot runs. They lie only where the broad wear tile says a run
- * starts (`from`..`to` of its blotch and spot lanes: about a fifth of a wall), at most `max` of the
- * wall's light at the long runs (`long`) and `fine` at the thin ones; the soot they carried lies on
- * the wall as a mottled `wash` instead. Before, every masonry wall wore
- * them from end to end at up to 0.62, which read as weathered boards. A reconstruction
- * (L-1871-city-weathering-4025): the photographs show the kind, not these numbers.
+ * T-4626: a masonry wall's rain and soot runs. Before it, every masonry wall wore them from end to end
+ * at up to 0.62 of its light, which read as weathered boards. They are placed one by one now
+ * (wall-close-1871.js cwRunsAt), a few to a wall, at most `max` of the wall's light; the rest of the
+ * soot lies as a mottled `wash`. A reconstruction (L-1871-city-weathering-4025): the photographs show
+ * the kind, not these numbers.
  */
-export const CW_RUNS = Object.freeze({ from: 0.56, to: 0.74, max: 0.26, long: 0.3, fine: 0.1, wash: 0.22 });
+export const CW_RUNS = Object.freeze({ max: 0.2, wash: 0.1 });
+/**
+ * How far the smoke dims a masonry wall (`soot`, its most at the top of an old front in the business
+ * district), how far it takes the wall's own colour (`grey`), and the street's band at its foot
+ * (`band`). The owner, 2026-12-25: "it honestly looks dreary ... tone it down". They stood at 0.58,
+ * 0.72 and 0.8, one over another, so a front in the business district kept under half its light and a
+ * quarter of its colour, and every front there the same. A reconstruction
+ * (L-1871-city-weathering-4025).
+ */
+export const CW_WEAR = Object.freeze({ soot: 0.24, grey: 0.3, band: 0.42 });
 /** Cells a side of the soot field over the context's extent (about 170 m a cell). */
 export const SOOT_CELLS = 64;
 
@@ -218,16 +227,23 @@ export function setSootField(rows, extent, cells = SOOT_CELLS) {
  * the reveal at a pane's edge, and (a factor more) in a shop door's recess. Reconstructed by eye
  * from the period's street views (the dark line where every front meets its walk), not measured.
  */
-export const CW_AO = Object.freeze({ foot: 0.5, soffit: 0.55, reveal: 0.6, door: 0.75 });
+export const CW_AO = Object.freeze({ foot: 0.58, soffit: 0.55, reveal: 0.6, door: 0.75 });
 /** T-4180: how far across the street the fronts a pane mirrors stand (m): Lake and State streets' 80 ft less a walk. */
 export const CW_ACROSS_M = 20;
 /** T-4180: the share of the sun's light on a wall that the contact term also takes (most is the sky's). */
 export const CW_AO_DIRECT = 0.3;
+/**
+ * The light a shaded wall takes is not the sky's alone: the sunlit street and the fronts across it
+ * send back their own, warm, and so does the smoke between (coal-smoke-1871.js SMOKE.tint). The
+ * scene's fill is the clear sky's, so every shaded wall in the town read slate blue whatever it was
+ * built of. Its colour on an upright face, chosen by eye.
+ */
+export const CW_BOUNCE = Object.freeze([1.38, 1.04, 0.78]);
 /** T-4180: the light pass, after three's own ambient-occlusion step (standard materials only). */
 const LIGHT_BODY = `
   #if defined( STANDARD ) && defined( RE_IndirectDiffuse )
   {
-    reflectedLight.indirectDiffuse *= cwAo;
+    reflectedLight.indirectDiffuse *= cwAo * mix(vec3(1.0), vec3(${CW_BOUNCE.map((v) => v.toFixed(2)).join(', ')}), 1.0 - smoothstep(0.45, 0.7, abs(vCwN.y)));
     reflectedLight.directDiffuse *= mix(1.0, cwAo, ${CW_AO_DIRECT.toFixed(2)});
     if (cwGlass > 0.0) {
       vec3 cwNw = normalize(vCwN);
@@ -472,7 +488,7 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 roo
 }
 `;
 
-function fragmentBody(atlas, front) {
+function fragmentBody(atlas, front, family, bump) {
   return `
   {
     vec3 cwN = normalize(vCwN);
@@ -521,16 +537,24 @@ function fragmentBody(atlas, front) {
     }
     // the face's own plane: along it and up it on a wall, the ground plane on a roof
     vec2 cwPl = cwUp > 0.7 ? vCwP.xz : vec2(abs(cwN.x) > abs(cwN.z) ? vCwP.z : vCwP.x, vCwP.y);
-    vec4 cwB = texture2D(uCwGrime, cwPl * vec2(0.085, 0.085));
-    vec4 cwF = texture2D(uCwGrime, cwPl * vec2(0.55, 0.55) + 0.37);
-    vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.23, 0.11) + 0.71);
-    float cwSeed = vCwId.x;
-    float cwAge = 0.2 + 0.8 * fract(cwSeed * 7.31);
+    // Snapped: a varying the same at every corner still comes back a few parts in ten million apart
+    // from pixel to pixel, and a hash of it is then a different number at each: the shop windows'
+    // goods and the frame walls' boards broke up into black and white specks.
+    float cwSeed = floor(vCwId.x * 4096.0 + 0.5) / 4096.0;
+    // the wear tile is 256 px and comes round again: each tap is turned off the wall's own axes and
+    // starts elsewhere on every building, so it never falls in step with the bays or the next front
+    vec2 cwOff = vec2(fract(cwSeed * 57.31), fract(cwSeed * 23.93));
+    vec4 cwB = texture2D(uCwGrime, mat2(0.8, 0.6, -0.6, 0.8) * cwPl * 0.061 + cwOff);
+    vec4 cwF = texture2D(uCwGrime, mat2(0.6, -0.8, 0.8, 0.6) * cwPl * 0.47 + cwOff.yx);
+    vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.17, 0.083) + cwOff.yx * 3.0 + 0.71);
+    // most fronts are kept, a few are old: the square leans the draw to the clean end
+    float cwAge = fract(cwSeed * 7.31);
+    cwAge = 0.12 + 0.88 * cwAge * cwAge;
     float cwFam = ${front ? 'uCwFamily' : 'vCwId.y < 3.5 ? vCwId.y : -1.0'};
     // T-4179: the district's coal smoke, and the street's band (heaviest at the foot, gone by 2.5 to 4 m)
     float cwSmoke = cwSmokeAt(vCwP);
     float cwHt = vCwP.y - uCwGround;
-    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwHt);
+    float cwBand = 1.0 - smoothstep(0.25, 0.7 + 2.6 * cwB.r * cwB.r, cwHt);
     // T-4180: contact: the sky's light falls off toward a wall's foot (half the sky shut out by the
     // street and the wall), more where the wall stands taller over it; a soffit sees no sky at all
     cwAo = cwWall > 0.0 ? mix(${CW_AO.foot.toFixed(2)}, 1.0, smoothstep(0.0, 1.2 + 0.4 * cwB.r, cwHt) * (0.85 + 0.15 * smoothstep(0.0, 3.0, cwHt))) : 1.0;
@@ -540,6 +564,7 @@ function fragmentBody(atlas, front) {
     #if defined(USE_COLOR)
       cwTint = max(vColor.rgb, vec3(0.04));
     #endif
+    ${closeBody({ atlas, family, bump })}
     ${atlas ? `
     if (vCwId.w > 0.5) {
       // a roof: its own material and colour, not the walls' tint
@@ -590,26 +615,26 @@ function fragmentBody(atlas, front) {
         float cwWear = smoothstep(0.74 - 0.07 * cwAge, 0.82 - 0.07 * cwAge, cwF.r * 0.45 + cwS.a * 0.35 + cwS.g * 0.2)
           * (0.3 + 0.7 * cwAge) * (0.45 + 0.55 * (1.0 - smoothstep(0.5, 4.0, cwH)));
         cwC = mix(cwC, cwC * vec3(0.74, 0.7, 0.63) * (0.9 + 0.2 * cwF.g), cwWear * 0.55);
-        cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b) * cwSmoke;
+        cwC *= 1.0 - 0.16 * cwRunsAt(vec2(cwPl.x, cwH), cwSeed, cwAge, cwF.g) * cwSmoke;
         // T-4179: the white lead greys under the smoke, in blotches, more where the district burns more coal
-        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.8, 0.78, 0.74), clamp(0.45 * (0.4 + 0.6 * cwAge) * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.7));
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.84, 0.82, 0.78), clamp(0.24 * (0.4 + 0.6 * cwAge) * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.5));
         // T-4627: the working streets. What is painted here (the boards and the trim, not the glass,
         // the blinds or the door) is told by the sheet's own lightness under the tint.
         float cwPoor = cwWearAt(vCwP);
         float cwPainted = smoothstep(0.3, 0.5, dot(cwT / cwTint, vec3(0.2126, 0.7152, 0.0722)));
-        // the boards, course by course (about 14 cm to the weather), each its own grey, broken at the butts
-        float cwCourse = floor(cwPl.y * 7.0);
+        // the boards, course by course (about 10 cm to the weather, the photographed siding's own), each its own grey, broken at the butts
+        float cwCourse = floor((uCwGround - vCwP.y) * 10.0 - 0.047);
         float cwBoard = frHash(vec3(cwCourse, floor(cwPl.x * 0.3 + 5.0 * frHash(vec3(cwCourse, 3.0, 7.0))), 11.0));
         // (linear light: about 125, 115, 100 of 255 on the screen)
         vec3 cwGrey = vec3(0.2, 0.172, 0.14) * (0.7 + 0.5 * cwBoard) * (0.82 + 0.36 * cwS.g) * (1.0 - 0.25 * smoothstep(0.45, 0.85, cwS.b));
         // one house in a few here never had paint, or lost it years since: bare boards gone grey
-        float cwBare = step(fract(cwSeed * 23.17), 0.52 * cwPoor - 0.16);
+        float cwBare = step(fract(cwSeed * 23.17), 0.4 * cwPoor - 0.16);
         // on the rest the white lead is dingy, and gone in broad patches to the grey boards: low down,
         // under the eaves' drip, and where the weather beats
         float cwGone = smoothstep(0.62 - 0.2 * cwPoor * cwAge, 0.74 - 0.2 * cwPoor * cwAge, cwB.g * 0.5 + cwF.r * 0.3 + cwS.a * 0.2)
           * clamp(1.7 * cwPoor - 0.45, 0.0, 1.0) * (0.35 + 0.65 * cwAge);
-        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.5, 0.47, 0.41), cwPainted * clamp(0.75 * cwPoor - 0.15, 0.0, 0.6) * (0.45 + 0.55 * cwAge));
-        cwC = mix(cwC, cwGrey, cwPainted * max(cwBare * 0.92, cwGone * 0.8));
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.5, 0.47, 0.41), cwPainted * clamp(0.5 * cwPoor - 0.15, 0.0, 0.4) * (0.45 + 0.55 * cwAge));
+        cwC = mix(cwC, cwGrey, cwPainted * max(cwBare * 0.92, cwGone * 0.6));
         // a board or two let in new where the old rotted: raw pine, not yet painted or greyed
         vec2 cwPatchAt = cwPl * vec2(0.42, 1.75) + vec2(cwSeed * 37.0, cwSeed * 11.0);
         vec2 cwPatchIn = fract(cwPatchAt);
@@ -617,46 +642,45 @@ function fragmentBody(atlas, front) {
           * step(0.12, cwPatchIn.x) * step(cwPatchIn.x, 0.88) * step(0.1, cwPatchIn.y) * step(cwPatchIn.y, 0.9) * step(0.45, cwPoor);
         cwC = mix(cwC, vec3(0.4, 0.27, 0.13) * (0.85 + 0.3 * cwBoard), cwPainted * cwPatch * 0.85);
       } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
+        // no two yards burned the same clay: a brick front leans to the red, the salmon or the brown
+        if (cwFam < 0.5) cwC *= mix(vec3(1.16, 0.9, 0.8), vec3(0.92, 1.02, 1.04), fract(cwSeed * 19.7)) * (0.86 + 0.3 * fract(cwSeed * 41.3));
         // masonry: soft-coal smoke, heavier the higher the wall stands (T-4144), and its runs down the face
         // T-4179: the smoke greys and dulls the masonry's own colour (the red brick most), by district
-        float cwSoot = clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.26 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58);
-        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.58 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.72));
-        if (cwFam > 1.5) cwC = mix(cwC, cwC * vec3(0.84, 0.8, 0.72), 0.55 * cwAge); // pale stone yellows and greys
+        float cwSoot = clamp(cwSmoke * (0.25 + 0.75 * cwAge) * (0.13 + 0.09 * smoothstep(3.0, 16.0, cwH)) * (0.35 + 1.3 * smoothstep(0.3, 0.8, cwB.r)), 0.0, ${CW_WEAR.soot.toFixed(2)});
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.27 * cwSmoke * (0.3 + 0.7 * cwAge), 0.0, ${CW_WEAR.grey.toFixed(2)}));
+        if (cwFam > 1.5) cwC = mix(cwC, cwC * vec3(0.9, 0.86, 0.76), 0.5 * cwAge); // pale stone yellows and greys
         if (cwFam > 3.5) {
           // painted brick: the paint chalks, and flakes where the weather beats, the red brick showing
-          float cwFlake = smoothstep(0.7 - 0.12 * cwAge, 0.76 - 0.12 * cwAge, cwF.r * 0.5 + cwS.a * 0.3 + cwB.r * 0.2);
+          float cwFlake = smoothstep(0.74 - 0.12 * cwAge, 0.8 - 0.12 * cwAge, cwF.r * 0.45 + cwF.a * 0.2 + cwB.g * 0.15 + cwB.r * 0.2);
           cwC = mix(cwC, vec3(cwLumC) * 1.04, 0.25 * cwAge);
-          cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
+          cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.15 + 0.6 * cwAge));
         }
         cwC *= 1.0 - cwSoot;
         // T-4626 (the walkthrough audit, 2026-12-24: "stone and brick fronts carry heavy vertical
-        // streaks that read as weathered barn boards"): the runs were laid over the whole of every
-        // wall, a hand wide and a storey long, at up to half the wall's light. The photographs
-        // (ICHi-050225, Carbutt's Lake Street) show a front's stone and brick whole, the smoke lying
-        // on it in broad washes, and a run only here and there: below a
-        // sill, a leaking gutter or a cornice's end. So the runs keep to their sites and are faint.
-        // The soot the runs carried stays on the wall as a mottled wash, so a front is no cleaner for it.
+        // streaks that read as weathered barn boards"): the photographs (ICHi-050225, Carbutt's Lake
+        // Street) show a front's stone and brick whole, the smoke lying on it in broad washes, and a
+        // run only here and there: below a sill, a leaking gutter or a cornice's end.
         cwC *= 1.0 - ${CW_RUNS.wash.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * (0.35 + 0.65 * cwB.g) * (0.7 + 0.3 * cwF.r);
-        float cwRunSite = smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35);
-        cwC *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * cwRunSite;
-        cwC *= 1.0 - ${CW_RUNS.fine.toFixed(2)} * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.6, 0.9, cwF.b) * cwRunSite;
+        cwC *= 1.0 - ${CW_RUNS.max.toFixed(2)} * cwSmoke * cwRunsAt(vec2(cwPl.x, cwH), cwSeed, cwAge, cwF.g);
       } else {
-        cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
+        cwC *= 1.0 - 0.12 * cwRunsAt(vec2(cwPl.x, cwH), cwSeed, cwAge, cwF.g);
       }
       // T-4179: the street's band: road dust, mud and the smoke that lies low, heaviest at the foot,
       // ragged at its top edge, and a blotched film of it a storey up
-      cwC = mix(cwC, cwC * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * cwF.g), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (0.7 + 0.3 * cwB.g));
+      cwC = mix(cwC, cwC * vec3(0.6, 0.54, 0.46) * (0.85 + 0.3 * cwF.g), clamp(cwBand * (0.3 + 0.3 * cwAge) * cwSmoke, 0.0, ${CW_WEAR.band.toFixed(2)}) * (0.5 + 0.5 * cwB.g));
       // the street's mud, splashed up the lowest metre
-      float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.55 + 0.35 * cwAge);
+      float cwMud = (1.0 - smoothstep(0.04, 0.2 + 0.7 * cwF.r * cwB.r + 0.25 * cwF.g, cwH)) * (0.4 + 0.35 * cwAge);
       cwC = mix(cwC, cwC * vec3(0.48, 0.42, 0.34), cwMud);
       ${atlas ? `
       // T-4144: a dark pane of the kit's windows is glass, polished to take the sky
       if (vCwId.y < 3.5 || (vCwId.y > 4.5 && vCwId.y < 6.5)) {
         vec3 cwTx = cwT / cwTint;
         cwGlass = (1.0 - smoothstep(0.035, 0.06, dot(cwTx, vec3(0.2126, 0.7152, 0.0722)))) * step(cwTx.r, cwTx.b * 1.15);
+        // close to, the glass is the drawn sash's own (wall-close-1871.js cwWindowAt)
+        if (cwWin1 > 0.0) cwGlass = mix(cwGlass, cwPane1, cwWin1);
         #ifdef USE_MAP
           // the shop window bay's plate glass (the sheet's fourth column, its four facade rows) is furnished
-          vec2 cwA = fract(vMapUv) * 8.0, cwAl = fract(cwA);
+          vec2 cwA = fract(vMapUv) * 8.0, cwAl = mix(fract(cwA), clamp(cwPaneAt, 0.0, 1.0), step(1e-4, cwWin1));
           float cwColA = floor(cwA.x);
           float cwShop = step(2.5, cwColA) * step(cwColA, 3.5);
           // T-4077: and every window of the near forms (the window, second window and shop cells)
@@ -712,9 +736,9 @@ function partsBody() {
     vec3 cwN = normalize(vCwN);
     float cwUp = abs(cwN.y);
     vec2 cwPl = cwUp > 0.7 ? vCwP.xz : vec2(abs(cwN.x) > abs(cwN.z) ? vCwP.z : vCwP.x, vCwP.y);
-    vec4 cwB = texture2D(uCwGrime, cwPl * vec2(0.085, 0.085));
-    vec4 cwF = texture2D(uCwGrime, cwPl * vec2(0.55, 0.55) + 0.37);
-    vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.23, 0.11) + 0.71);
+    vec4 cwB = texture2D(uCwGrime, mat2(0.8, 0.6, -0.6, 0.8) * cwPl * 0.061);
+    vec4 cwF = texture2D(uCwGrime, mat2(0.6, -0.8, 0.8, 0.6) * cwPl * 0.47 + 0.37);
+    vec4 cwS = texture2D(uCwGrime, cwPl * vec2(0.17, 0.083) + 0.71);
     float cwH = vCwP.y - uCwGround;
     vec2 cwCell = vec2(-1.0);
     vec2 cwL = vec2(0.0);
@@ -727,9 +751,10 @@ function partsBody() {
     #if defined(USE_COLOR)
       cwK = max(vColor.rgb, vec3(0.002));
     #endif
-    float cwAge = 0.25 + 0.75 * cwNoise(vCwP.xz * 0.11 + 7.3);
+    float cwAge = cwNoise(vCwP.xz * 0.11 + 7.3);
+    cwAge = 0.15 + 0.85 * cwAge * cwAge;
     float cwSmoke = cwSmokeAt(vCwP);
-    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwH);
+    float cwBand = 1.0 - smoothstep(0.25, 0.7 + 2.6 * cwB.r * cwB.r, cwH);
     // T-4077: a pane's size in metres, from the cell's own derivatives (before any branch)
     vec2 frM = frMetric(vCwP, cwL, cwN);
     if (cwCell.y < 0.5 && cwCell.x < 2.5) {
@@ -740,6 +765,9 @@ function partsBody() {
       float cwLum = dot(cwTx, vec3(0.2126, 0.7152, 0.0722));
       float cwPane = (1.0 - smoothstep(0.06, 0.1, cwLum)) * step(cwTx.r, cwTx.b * 1.1);
       float s1 = clamp((cwK.g / cwChar - 0.5) * 2.0, 0.0, 1.0), s2 = clamp((cwK.b / cwChar - 0.5) * 2.0, 0.0, 1.0);
+      // (snapped, as the walls' seed is: these are hashed for the goods, the blind and the room;
+      // the front writes them in steps of 1/1023, city-fronts.js glassColor)
+      s1 = floor(s1 * 2046.0 + 0.5) / 2046.0; s2 = floor(s2 * 2046.0 + 0.5) / 2046.0;
       float cwShopP = step(cwCell.x, 0.5);
       vec3 cwRoom = cwDarkRoom(cwL, s2), frNight = vec3(0.0);
       if (uFrOn > 0.5) {
@@ -777,17 +805,17 @@ function partsBody() {
       cwAo = mix(1.0, mix(${CW_AO.foot.toFixed(2)}, 1.0, smoothstep(0.0, 1.2 + 0.4 * cwB.r, cwH)), cwWall) * mix(1.0, ${CW_AO.soffit.toFixed(2)}, smoothstep(0.6, 0.9, -cwN.y));
       c *= 1.0 + (cwB.r - 0.5) * 0.35 * cwAge;
       // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
-      c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
-      c *= 1.0 - clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.24 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58) * (1.0 - 0.5 * canvas);
-      // T-4626: the trim's runs keep to their sites, as the walls' do
-      c *= 1.0 - min(${CW_RUNS.max.toFixed(2)}, ${CW_RUNS.long.toFixed(2)} * cwAge * cwSmoke) * smoothstep(0.5, 0.82, cwS.b) * smoothstep(${CW_RUNS.from.toFixed(2)}, ${CW_RUNS.to.toFixed(2)}, cwB.r * 0.65 + cwB.a * 0.35) * cwWall;
+      c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.27 * cwSmoke * (0.3 + 0.7 * cwAge), 0.0, ${CW_WEAR.grey.toFixed(2)}) * (1.0 - canvas));
+      c *= 1.0 - clamp(cwSmoke * (0.25 + 0.75 * cwAge) * (0.13 + 0.09 * smoothstep(3.0, 16.0, cwH)) * (0.35 + 1.3 * smoothstep(0.3, 0.8, cwB.r)), 0.0, ${CW_WEAR.soot.toFixed(2)}) * (1.0 - 0.5 * canvas);
+      // T-4626: the trim's runs are placed one by one, as the walls' are
+      c *= 1.0 - ${CW_RUNS.max.toFixed(2)} * cwSmoke * cwRunsAt(vec2(cwPl.x, cwH), 0.37, cwAge, cwF.g) * cwWall;
       // a sill's, a hood's, a cornice's top holds black soot; a soffit is in its own smoke-shadow
       c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(smoothstep(0.6, 0.9, cwN.y) * 0.6 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.85) * (1.0 - canvas));
       c *= 1.0 - 0.3 * cwSmoke * smoothstep(0.6, 0.9, -cwN.y) * (1.0 - canvas);
-      c = mix(c, c * vec3(0.5, 0.45, 0.39), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (1.0 - canvas));
+      c = mix(c, c * vec3(0.6, 0.54, 0.46), clamp(cwBand * (0.3 + 0.3 * cwAge) * cwSmoke, 0.0, ${CW_WEAR.band.toFixed(2)}) * (1.0 - canvas));
       // a season's sun and soot on the duck: stains and a darker hem
       c = mix(c, c * vec3(0.8, 0.74, 0.62), canvas * cwAge * (0.35 * smoothstep(0.4, 0.8, cwF.r) + 0.25 * cwS.a));
-      float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
+      float cwMud = (1.0 - smoothstep(0.04, 0.2 + 0.7 * cwF.r * cwB.r + 0.25 * cwF.g, cwH)) * (0.4 + 0.35 * cwAge);
       c = mix(c, c * vec3(0.56, 0.5, 0.42), cwMud);
       diffuseColor.rgb = c;
     }
@@ -800,7 +828,7 @@ function partsBody() {
  * colour; otherwise a detail front's wall of `family` (brick, stone, clapboard, painted), seeded by
  * place. `groundY` is the city's ground height (data/context/1871.json surface_heights_m.ground).
  */
-export function weatherCity(material, { atlas = true, family = null, groundY = 3.2, match: match3 = null, parts = false } = {}) {
+export function weatherCity(material, { atlas = true, family = null, groundY = 3.2, match: match3 = null, parts = false, bump = true } = {}) {
   if (!material || patched.has(material)) return material;
   patched.add(material);
   const front = !atlas && !parts;
@@ -814,20 +842,25 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
     shader.uniforms.uCwGrime = grime; shader.uniforms.uCwSoot = sootField; shader.uniforms.uCwSootBox = sootBox; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
-    Object.assign(shader.uniforms, FR);
+    Object.assign(shader.uniforms, FR, closeUniforms());
     shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldTop = holdCut.tops; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERT}${atlas ? FR_VERT_DECL : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${FR_FRAG_DECL}${atlas ? FR_FRAG_NEAR : ''}${FRAG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  float cwAo = 1.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      .replace('#include <common>', `#include <common>${FR_FRAG_DECL}${atlas ? FR_FRAG_NEAR : ''}${CLOSE_FRAG}${FRAG}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  float cwAo = 1.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front, family, bump)}`)
       // T-4077: the rooms' lamplight at night (fake-rooms-1871.js)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += frEmit;')
       // T-4144: glass is polished: it takes the environment's sky and street at a glancing look
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);')
       // T-4180: contact darkening on the light the sky gives, and the street in the glass
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>${LIGHT_BODY}`);
+    // the walls close to: their own maps slid by course, or the photographed strip's relief
+    if (front) shader.fragmentShader = slideFrontMap(shader.fragmentShader, family);
+    if (atlas || (front && family === 'stone')) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${closeNormal(bump)}`);
+    }
     // T-4537. Only the detail fronts distinguish panes from their frames
     // explicitly. Keep the coarser atlas's estimated glass on its old path.
     // The parts program and the number of sun maps are already keyed.
@@ -841,7 +874,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     }
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627:${kind}|${FAKE_ROOMS_PATCH}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627-wall:${kind}${bump ? '' : ':flat'}|${FAKE_ROOMS_PATCH}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

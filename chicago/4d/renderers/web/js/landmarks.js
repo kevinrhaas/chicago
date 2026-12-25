@@ -38,6 +38,7 @@ import { curveGrounds } from './curve-line-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER, PHOTO_SHORE } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
+import { bounceWalls } from './structure-wear-1871.js';
 import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';   // T-4632: a held building's footprint, cut out of the grounds
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
@@ -2079,7 +2080,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   patchHeapSurface(material, { fromPhoto: true, bump: detail !== 'light' });
   // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
   // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
-  weather(material, 'structure');
+  weather(material, doc.scene === '1871' ? 'structure1871' : 'structure');
+  if (doc.scene === '1871') bounceWalls(material);   // the warm street's light on their shaded walls, as the city's have
   patchRoundTurn(material);   // the stacks', tanks' and gas holders' walls lit as curves (ROUND_TURN)
   confidence?.patch(material);
   // T-4001 (the owner's phone, 2026-12-04): the landmarks were one mesh for the whole city, so

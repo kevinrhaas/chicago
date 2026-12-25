@@ -787,12 +787,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-4025: the kit's walls and roofs weathered building by building (city-weather-1871.js),
   // before the confidence patch keys itself over them.
   const groundY=+(doc.surface_heights_m?.ground ?? 3.2);
+  // the walls' photographed relief close to (wall-close-1871.js); Light keeps the photograph without it
+  const closeRelief=detail!=='light';
   kit.scene.traverse(object=>{
     if (!object.isMesh) return;
     for (const m of [object.material].flat()) {
-      if (m?.name==='city_context_1871_atlas') weatherCity(m,{atlas:true,groundY});
+      if (m?.name==='city_context_1871_atlas') weatherCity(m,{atlas:true,groundY,bump:closeRelief});
       // T-4144: a detail front's age from its own tint (its wall colour over its family's match)
-      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY,match:definition.fronts?.materials?.[m.name.slice(7)]?.match ?? null});
+      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY,bump:closeRelief,match:definition.fronts?.materials?.[m.name.slice(7)]?.match ?? null});
       // T-4144: the fronts' parts: glazing furnished and polished, iron, trim and canvas worn
       else if (m?.name==='fronts_parts') weatherParts(m,{groundY});
     }
@@ -1245,7 +1247,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const meshes=[];
   const tint=[1,1,1];
   const farMaterial=kitNode(kit.scene,definition.templates[0].nodes.far).material.clone();
-  farMaterial.vertexColors=true; weatherCity(farMaterial,{atlas:true,groundY}); confidence?.patch(farMaterial); materials.add(farMaterial);
+  farMaterial.vertexColors=true; weatherCity(farMaterial,{atlas:true,groundY,bump:closeRelief}); confidence?.patch(farMaterial); materials.add(farMaterial);
   const place=(r,t=r.t)=>{
     position.set(r.e,r.base,-r.n); quaternion.setFromAxisAngle(up,-r.bearing*Math.PI/180);
     scale.set(r.w/t.width_m,r.h/t.eave_m,r.d/t.depth_m);
@@ -1307,7 +1309,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   #endif`);
     };
     material.customProgramCacheKey=()=>'chicago4d-1871-facade-rows';
-    weatherCity(material,{atlas:true,groundY});
+    weatherCity(material,{atlas:true,groundY,bump:closeRelief});
     confidence?.patch(material); materials.add(material); facadeMaterials.set(source,material);
     return material;
   };
