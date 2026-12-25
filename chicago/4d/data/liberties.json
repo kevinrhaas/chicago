@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1738,
+  "count": 1739,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -106030,6 +106030,44 @@
       ],
       "work_refs": [
         "T-4576"
+      ]
+    },
+    {
+      "id": "L-1871-working-streets-4627",
+      "title": "The backs of the business blocks, and the working streets' worn paint, grey fences, plank steps and panelled doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walk of 2026-12-24 (findings 71-07, 71-09, 71-10 and 71-12): the inside of downtown blocks was mown lawn with \"no yards, alleys, sheds or privies behind stores\"; the working-class streets looked like \"a freshly painted village\" (clean white clapboard, tidy pickets, untextured grey steps); doors were flat panels; hedges were \"boxes with a camouflage pattern\". The bare yard ground now runs on south of Van Buren Street to the business district's edge (yard ground south of van buren); the lay 1871 lots tool lays a lot behind each store and business block of the district (a board fence, a privy, a coal or wood shed, an ash box, barrels, a plank way, sometimes a hand cart or a dray); the frame houses of the working districts wear by a district field (district wear): some stand in bare grey boards, the rest in dingy paint worn through in patches, with a board let in new here and there; a lot's wooden fences grey with its class; the kit's frame houses stand on bare plank steps and porch floors; the kit's door is a four-panel leaf with a knob and a keyhole plate; the hedge's leaves are small and close in tone and keep their green in October."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin (Colbert, Elias, and Everett Chamberlin, pp. 226-227) on the West Division's working blocks, \"thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds innumerable\"; Mountford's stereograph of the O'Leary cottages (J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…): unpainted and weathered boards, a tall board fence, a plank walk; the view from the Court House cupola of about 1858 (a visual reference only), which shows the backs of the business lots as bare yards, lean-tos and sheds; Rauch's 1873 report (John H. Rauch, A Report to the Board of Health of the City of Chicago, on the…) for a privy vault behind nearly every building; the Sanborn sheets of 1868-9 (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9) as traced in the sanborn 1868 9 data: 1,743 outlines under 40 m2 behind the business district's fronts, 298 of them in the blocks between Van Buren and Harrison Streets, outbuildings the town's drawing leaves to the lots layer."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it for any one building. No source says which house was unpainted, how far any paint had gone, which boards were patched, or what stood behind a given store: the shares by district and class, the wear's pattern, the lots' lines and everything placed on them are drawn by rule from each building's own seed. The outbuildings behind a store stand by rule on its lot, not at the places the Sanborn sheets draw them. The door is the period's stock four-panel pattern, not a copy of any one door."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a given street or back lot settles its paint, fences and outbuildings; the Sanborn tracings' small outlines, laid at their own places block by block, would settle the outbuildings' footprints."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check; python3 the city context emit generator --check; the walkthrough's city weather 1871 code (district wear, the frame branch), the walkthrough's lots 1871 code (`fenceWear`, `leafPicture`), the walkthrough's street surfaces 1871 code (yard ground). Stand at e 930, n -1200 (inside the block on Wabash Avenue south of Van Buren), e -2435, n -558 (the West Side) and e -960, n 2095 (the hedge by the rolling mill)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4627)."
+        }
+      ],
+      "work_refs": [
+        "T-4627"
       ]
     },
     {
