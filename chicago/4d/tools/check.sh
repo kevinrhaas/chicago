@@ -10855,12 +10855,13 @@ step "Every person drawn stands on the ground: one draw lays a contact shade at 
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
 
-# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
-# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
-# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
-# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
-# end to keep earlier steps in their --part k/N slots.
-step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+# T-4294 (People H08): the close-up look (human-closeup.js) is what everyone's near levels wear by
+# the owner's ruling of 25 December 2026, with ?closeup=today for the look before. It lays each
+# piece once on the geometry figures share (lids, hair edge, a collar's ease as an offset of its
+# own), never writes a shared position, takes its work in build steps of its own and is wired
+# after the hair and cloth, before the eyes are fitted. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Close-up look: on for everyone's near levels (?closeup=today for the look before), each piece laid once on shared geometry with no position written, the next figure of a body finding it done, collars eased to their gap, covered scalp told from bare skin, wired in steps of its own after hair and cloth and before the eyes (T-4294)" \
   node tools/test_human_closeup.mjs
 
 # T-4292 (People H06), Mac check 2026-12-24: face pages in a dense crowd. Four cases, one per cause

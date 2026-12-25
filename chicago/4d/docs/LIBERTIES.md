@@ -53377,14 +53377,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4323.
 **Recorded:** 2026-12-24.
 
-### L-closeup-h08-4294 — A close-up candidate for John Glessner and Mary Reynolds
+### L-closeup-h08-4294 — The close-up look of everyone's near levels
 
-**Decision:** Behind `?closeup=h08`, draw the near levels of John J. Glessner and Mary Reynolds with a lash line and socket shade, hair roots on the skin beside the hairline and moustache, a cap tinted to the strands over it, a hairline that breaks into strand ends, and collars eased off the neck. Off by default.
-**Evidence:** None for these details. The faces, hair colours, dress and bodies are the existing records for both people; nothing here changes who either person is or what they wear.
-**What is reconstructed:** The lash line's darkness and width, the socket's tint, the root speckle, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of either person.
-**How to resolve:** The owner's blind review at 1.5 and 3 m in sun and shade decides whether the candidate replaces today's drawing. Period photographs of the pair would fix the hairline and collar heights.
+**Decision:** Draw every person's near levels with a lash line and socket shade, a cap tinted to the strands over it, a hairline that breaks into strand ends, and standing collars eased off the neck. `?closeup=today` shows the look before. The look was first proved on John J. Glessner and Mary Reynolds behind `?closeup=h08`; the owner's two blind reviews preferred it in at most 6 pairs of 10, short of the 8 the ticket asked, and on 25 December 2026 he ruled that it goes on all the same, and for people in general rather than those two.
+**Evidence:** None for these details. Faces, hair colours, dress and bodies are each person's existing records; nothing here changes who anyone is or what they wear.
+**What is reconstructed:** The lash line's darkness and width, the socket's tint, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of any person, and they are the same for every person of a body. The prototype's hair-root speckle under a moustache is not carried over.
+**How to resolve:** The owner's ruling stands until he reverses it; `?closeup=today` keeps the comparison. Period photographs of a person would fix that person's hairline and collar heights.
 **Ticket:** T-4294.
-**Recorded:** 2026-12-24.
+**Recorded:** 2026-12-24; ruling recorded 2026-12-25.
 
 ### L-photo-brows-4302 — Eyebrow hairs over a face's photographed brows
 
