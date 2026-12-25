@@ -1,0 +1,10 @@
+{
+ "note": "Stream 2 (T-4578): the three 1871 house pieces our L4 ran out of memory on twice (bureau, washstand, desk), made by fal's TRELLIS.2. Request file; deleted before merge.",
+ "max_usd": 1.0,
+ "dest": "out/fal-houses",
+ "jobs": [
+  {"name": "bureau_drawn", "model": "fal-ai/trellis-2", "image": "fal_in/bureau_drawn.png"},
+  {"name": "washstand_drawn", "model": "fal-ai/trellis-2", "image": "fal_in/washstand_drawn.png"},
+  {"name": "desk_aic180498", "model": "fal-ai/trellis-2", "image": "fal_in/desk_aic180498.png"}
+ ]
+}
