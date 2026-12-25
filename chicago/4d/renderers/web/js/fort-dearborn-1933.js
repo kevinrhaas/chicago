@@ -270,7 +270,7 @@ export function drawFortDearborn(record,datum,bottom,api) {
       }
     }
     // Upright planks round the foot of the staff, with an iron band.
-    const f=frame(spot(-8.75,-5.1),spot(-8.55,-5.1));
+    const f=frame(spot(-8.75,5.1),spot(-8.55,5.1));
     const post=[f.xy(0,0),f.xy(.2,0),f.xy(.2,-.2),f.xy(0,-.2)];
     api.walkEdges(parts[6],[...parts[6].pts,parts[6].pts[0]],[...foot,foot[0]],[...post,post[0]]);
     const planks=ringOf(e,n,.565,light ? 12 : 18);
