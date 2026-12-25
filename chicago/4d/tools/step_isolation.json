@@ -8150,6 +8150,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_face_crowd.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []

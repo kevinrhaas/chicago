@@ -10708,5 +10708,13 @@ step "The 1835 buildings open to walk into, each placed on its own model and fur
 step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
   node tools/test_human_closeup.mjs
 
+# T-4292 (People H06), Mac check 2026-12-24: face pages in a dense crowd. Four cases, one per cause
+# of the 1871 fire route's churn (prefetch flicker, fourth and fifth trading places, the 6 m edge, a
+# head out of view for a few frames), then three modelled three-minute crowds gated on repeat
+# uploads AND the share of faces within 3 m drawn sharp, under the 28 MB cap (Node, about 2 s).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Face pages in a dense crowd: prefetch never displaces a held page, a wearer at the 6 m edge or out of view for a few frames keeps theirs, and three modelled three-minute crowds keep repeat uploads low with faces within 3 m sharp under the 28 MB cap (T-4292)" \
+  node tools/test_photo_face_crowd.mjs
+
 check_summary
 exit $CHECK_FAILED
