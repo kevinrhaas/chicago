@@ -1002,9 +1002,9 @@ export function flatGeometry(load = null, { round = 0 } = {}) {
     B.box(-1.2, 1.18, -4.5, 1.2, 2.42, 4.5, P.cord);
     if (round) {
       // the sticks' cut ends, round, rick on rick; close to the eye as closely as they were piled
-      const nr = near ? 6 : 4, nc = near ? 41 : 18, dy = 1.2 / nr, dz = 8.86 / (nc - 0.5);
+      const nr = near ? 6 : 4, nc = near ? 41 : 27, dy = 1.2 / nr, dz = 8.86 / (nc - 0.5);
       for (let k = 0; k < nr; k++) for (let j = 0; j < nc; j++) {
-        const h = Math.abs(Math.sin(k * 12.99 + j * 78.23) * 43758.5) % 1, r = (near ? 0.088 : 0.1) + 0.016 * h;
+        const h = Math.abs(Math.sin(k * 12.99 + j * 78.23) * 43758.5) % 1, r = (near ? 0.088 : 0.124) + 0.016 * h;
         B.ends(1.202 + 0.03 * h, 1.2 + dy * (k + 0.5), -4.42 + dz * (j + (k % 2) / 2), r, near ? 8 : 6, h > 0.7 ? P.lumberDark : P.logEnd);
       }
     } else for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) {
