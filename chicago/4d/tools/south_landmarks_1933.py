@@ -290,7 +290,10 @@ def install(context):
     south = next(d for d in context["fair_districts"] if d["district"] == "south")
     south["buildings"].extend(sites)
     context["source_ids"] = sorted(set(context["source_ids"]).union(*(s["source_ids"] for s in sites)))
-    return unary_union([unary_union([Polygon(p["pts"]) for p in s["parts"]]).buffer(3) for s in sites])
+    # T-4623: Michael Reese's entrance court, open to the corner of 29th and Ellis in its postcard.
+    front = next(s for s in sites if s["id"] == "michael_reese_hospital_1933")["parts"][0]["pts"]
+    court = Polygon([front[0], [1886.0, -4950.0], [1890.0, -4958.0], front[7]])
+    return unary_union([court, *(unary_union([Polygon(p["pts"]) for p in s["parts"]]).buffer(3) for s in sites)])
 
 
 if __name__ == "__main__":
