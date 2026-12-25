@@ -1,0 +1,111 @@
+name: Chicago 4D — host the models the site leaves out
+
+# Owner, 2026-12-25 (T-4640, "Yes you can do this"): GitHub Pages refuses a site over
+# 1 GB, which holds the 4D tree to about 815 MiB, and one file was 34 MiB of it: the
+# Glessner house's full model. A model listed in chicago/4d/tools/hosted-assets.json is
+# fetched by the deployed page from the media host the audio and the furniture already
+# use (tools/audio-hosting.json, the R2 bucket in data/narration/voices.json), as
+# media/<sha256>.glb, and both deploys leave the file out of the tree they upload
+# (docs/SITE-BUDGET.md § 32).
+#
+# This workflow builds the model exactly as publish.sh ships it (the web derivative with
+# its shared sheets named beside it), refuses bytes that are not the stamped ones, puts a
+# missing object on the host, and then reads every one back the way a visitor's browser
+# does: full SHA-256, size, content type, cache header and CORS for the production and dev
+# origins, first by plain requests and then from a real browser on each origin.
+# Objects are content-addressed and immutable, so a run is idempotent and never deletes.
+#
+# NEEDS the narration workflow's R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'chicago/4d/tools/hosted-assets.json'
+      - 'chicago/4d/tools/hosted_assets.mjs'
+      - 'chicago/4d/tools/audio-hosting.json'
+      - '.github/workflows/chicago-4d-hosted-assets.yml'
+  workflow_dispatch:
+
+concurrency:
+  # One group per ref, as the furniture host: runs on different refs may overlap safely,
+  # because an upload is head-object, then put only a missing key, and nothing deletes.
+  group: chicago-4d-hosted-assets-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Named so that a step's pipeline fails with its first command (pipefail): the read-back
+    # and the browser check are piped into tee for the summary.
+    shell: bash
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAVE_R2: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ENDPOINT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/assets/web/
+            /chicago/4d/docs/RESEARCH/glessner-v4-recovery/
+            /chicago/4d/data/structures/glessner_house.json
+            /chicago/4d/data/structures/versions/glessner_house/
+            /chicago/4d/data/narration/voices.json
+            /chicago/4d/renderers/web/js/published-assets.js
+            /chicago/4d/tools/audio-hosting.json
+            /chicago/4d/tools/hosted-assets.json
+            /chicago/4d/tools/hosted_assets.mjs
+            /chicago/4d/tools/share_glb_sheets.mjs
+            /chicago/4d/tools/recover_glessner_v4.py
+            /chicago/4d/tools/test_hosted_assets_browser.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the models as the site publishes them
+        working-directory: chicago/4d
+        run: |
+          node tools/hosted_assets.mjs --stage "$RUNNER_TEMP/site"
+          # Refuses here, before anything is uploaded, if a model's bytes are not the stamped ones.
+          node tools/hosted_assets.mjs --list "$RUNNER_TEMP/site"
+      - name: Put the missing models on the media host
+        working-directory: chicago/4d
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          if [ "$HAVE_R2" != true ]; then echo "::error::Hosting needs R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT."; exit 1; fi
+          bucket=$(python3 -c "import json;print(json.load(open('data/narration/voices.json'))['bucket'])")
+          put=0; kept=0
+          while read -r file media; do
+            case "$media" in media/*.glb) ;; *) echo "::error::refused $media"; exit 1;; esac
+            case "$file$media" in *..*) echo "::error::refused $file $media"; exit 1;; esac
+            if aws s3api head-object --bucket "$bucket" --key "$media" --endpoint-url "$R2_ENDPOINT" >/dev/null 2>&1; then
+              kept=$((kept+1)); continue
+            fi
+            aws s3 cp "$file" "s3://$bucket/$media" --endpoint-url "$R2_ENDPOINT" \
+              --content-type model/gltf-binary --cache-control "public, max-age=31536000, immutable" --only-show-errors
+            echo "hosted $(basename "$file") as $media"; put=$((put+1))
+          done < <(node tools/hosted_assets.mjs --list "$RUNNER_TEMP/site")
+          echo "### Hosted models: $put put, $kept already there" >> "$GITHUB_STEP_SUMMARY"
+      - name: Read every model back from the public address
+        working-directory: chicago/4d
+        run: |
+          node tools/hosted_assets.mjs --verify | tee "$RUNNER_TEMP/verify.txt"
+          { echo '### Read back from the public address'; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Load every model in a real browser from each site address
+        working-directory: chicago/4d
+        run: |
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+          node tools/test_hosted_assets_browser.mjs --live --site "$RUNNER_TEMP/site" | tee "$RUNNER_TEMP/browser.txt"
+          { echo '### Loaded in a browser on each address'; echo '```'; cat "$RUNNER_TEMP/browser.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

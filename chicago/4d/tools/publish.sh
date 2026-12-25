@@ -234,6 +234,10 @@ fi
 # external buffer. Only the published copies change; check.sh's
 # `share_glb_sheets.mjs --check` reads every rewrite back to its assets/web source.
 node tools/share_glb_sheets.mjs "$SITE"
+# T-4640: which of these models the media host serves, written after the sheets are
+# shared because the hosted object is the model as it is published. The files stay in
+# this mirror; a deploy leaves them out (tools/hosted_assets.mjs, docs/SITE-BUDGET.md § 32).
+node tools/hosted_assets.mjs --publish "$SITE"
 
 # EVERY MAP BELOW SHIPS AS ITS LOSSLESS WEBP (T-1973), not its PNG master: the same
 # pixels in about a third fewer bytes, held pixel-identical to the master by
@@ -1170,7 +1174,9 @@ echo "   build $BUILD_VERSION  $BUILD_CT"
 # T-2561: the per-year packs a visitor can keep on the device, the home-screen
 # manifests and the service worker that serves a kept year. LAST, because a pack
 # lists every file it holds with its hash, build.json included.
-node tools/write_year_packs.mjs "$SITE"
+# T-4640: --mirror keeps the models the media host also serves. The bare form is a deploy's
+# last listing, which leaves them out of the tree it uploads (tools/hosted_assets.mjs).
+node tools/write_year_packs.mjs --mirror "$SITE"
 
 # The Python runtime is already required above. Read file sizes without
 # depending on platform-specific du options, find batches, or bc.

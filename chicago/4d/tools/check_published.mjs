@@ -278,6 +278,12 @@ const TRANSFORMED = [
         + 'it lists, each pack holds its own door, the index carries each pack\'s id, and sw.js is its source '
         + '(or the killed form exactly when the switch is thrown); --self-test holds which files go in which '
         + 'year\'s pack and the update diff the page downloads by.' },
+  { re: /^data\/hosted-assets\.json$/,
+    what: 'tools/hosted_assets.mjs --publish (T-4640, run by publish.sh) writes which published models the '
+        + 'media host serves, each by its SHA-256 and size, from tools/hosted-assets.json and the mirror',
+    gate: 'hosted_assets.mjs --check (check.sh) rebuilds the catalogue from the stamp and the mirror and '
+        + 'compares it byte for byte, so a model is listed only when the mirror\'s bytes are the stamped ones '
+        + 'and its fallback ships; chicago-4d-hosted-assets.yml reads each object back from the public address.' },
   { re: /^build\.json$/,
     what: 'publish.sh writes it each run from the same BUILD_VERSION and BUILD_CT as the visible stamp',
     gate: 'tools/test_dev_preview.mjs reads it. Until 2026-08-15 it was written ONCE by hand and never '

@@ -48,6 +48,11 @@ live production artifact, and the preview froze whenever that artifact expired. 
   own 15-minute schedule is the fallback, and it skips when the preview already shows
   dev's head. The path stays `/4d/dev/`, so `about.js`, `year-pack.js` and the
   service-worker scopes below are unchanged.
+- **models on the media host** (T-4640): both deploys re-list the year packs with the bare
+  `write_year_packs.mjs SITE` as their last step on the tree they upload, and that listing
+  removes each model `data/hosted-assets.json` lists, when the file is byte for byte the
+  hosted object. Neither workflow names the step; it is the tool's own. The local mirror
+  (`publish.sh`, `--mirror`) keeps the file. `docs/SITE-BUDGET.md` § 32.
 - **old links**: production's artifact keeps small pages at `/4d/dev/`, the doors and
   `walk/`, plus a root `404.html`, that forward to the new host with path, query and
   hash (`.github/chicago-4d-dev-redirect.mjs`). Its `/4d/dev/sw.js` unregisters the old
