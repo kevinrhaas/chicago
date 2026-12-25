@@ -506,9 +506,15 @@ vec4 chiCard(out vec3 facing, out float leaf, out vec3 at) {
   }
   float w = 1. / max(c.a, 1e-3);
   facing = g.xyz * w; leaf = clamp(g.w * w * 2., 0., 2.); at = p * w + mid;
+#ifdef CHI_CARD_LIT
+  // A limb among leaves is a texel or two wide and its part-cover would speckle: it is drawn firmer.
+  // Leaves keep their share of each picture, and so the sky between them.
+  // A bare tree is all twigs, and firmer ones would close its crown.
+  cover = mix(vCardLeaf.w > .01 ? cover * 1.5 : c.a, c.a, clamp(leaf * 1.5, 0., 1.));
+#endif
   cover = min(1., cover);
   // Drawn larger than it was taken, a leafed tree's edge is drawn to the screen's own fineness.
-  if (vCardLeaf.w > 0.) cover = clamp((cover - .4) * clamp(exp2(-fine), 1., 1.7) + .43, 0., 1.) * step(.02, cover);
+  if (vCardLeaf.w > .01) cover = clamp((cover - .5) * clamp(exp2(-fine), 1., 1.7) + .47, 0., 1.) * step(.02, cover);
   return vec4(c.rgb * w, cover);
 }
 float chiCardNoise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -580,7 +586,7 @@ ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; 
   material.needsUpdate = true;
 }
 /** How strongly a crown shades itself, set beside its own mesh (tools/qa_tree_cards.mjs). */
-const OWN_SHADE = '1.0';
+const OWN_SHADE = '.8';
 /** Where the eye stands, for the band and the shadow's reach (the sun's pass has no eye of its own). */
 const CARD_ANCHOR = { value: new THREE.Vector3() };
 export const setCardEye = (eye) => CARD_ANCHOR.value.set(eye.x, eye.y, eye.z);
@@ -632,24 +638,46 @@ export function touchCards(draw, lo, hi) {
 }
 
 /**
- * A wood's own cards (tree-instances.js): one slot a stem, shown while the stem is past its meshes.
- * A hidden stem is a card of no width.
+ * A wood's own cards (tree-instances.js): one a stem, shown while the stem is past its meshes. A
+ * hidden stem is a card of no width. They are kept packed nearest first (`arrange`), because a
+ * street of trees seen end on is thirty crowns deep and only the front ones need their light worked out.
  */
 export function createCardSet(cards, room, options) {
   const draw = createCardDraw(cards, room, options);
   draw.mesh.geometry.instanceCount = room;
   const { array } = draw;
   const width = new Float32Array(room), on = new Uint8Array(room);
-  let lo = Infinity, hi = -1;
-  const mark = (i) => { if (i < lo) lo = i; if (i > hi) hi = i; };
+  const at = Uint32Array.from({ length: room }, (_, i) => i);   // stem -> its place in the draw
+  let lo = Infinity, hi = -1, last = null;
+  const mark = (n) => { if (n < lo) lo = n; if (n > hi) hi = n; };
   return {
     mesh: draw.mesh,
-    place(i, card) { width[i] = card.w; writeCard(array, i, on[i] ? card : { ...card, w: 0 }); mark(i); },
-    show(i, yes) { on[i] = yes ? 1 : 0; array[i * CARD_FLOATS + 4] = yes ? width[i] : 0; mark(i); },
+    place(i, card) { width[i] = card.w; writeCard(array, at[i], on[i] ? card : { ...card, w: 0 }); mark(at[i]); },
+    show(i, yes) { on[i] = yes ? 1 : 0; array[at[i] * CARD_FLOATS + 4] = yes ? width[i] : 0; mark(at[i]); },
     shown: (i) => on[i] === 1,
-    bare(i, yes) { const o = i * CARD_FLOATS + 6; array[o] = Math.floor(array[o] / 2) * 2 + (yes ? 1 : 0); mark(i); },
-    fade(i, a) { array[i * CARD_FLOATS + 7] = a; mark(i); },
+    bare(i, yes) { const o = at[i] * CARD_FLOATS + 6; array[o] = Math.floor(array[o] / 2) * 2 + (yes ? 1 : 0); mark(at[i]); },
+    fade(i, a) { array[at[i] * CARD_FLOATS + 7] = a; mark(at[i]); },
+    /** Nearest first from here, in rings a fifth wider each: re-dealt once the eye has gone ARRANGE_M. */
+    arrange(eye) {
+      if (last && (last.x - eye.x) ** 2 + (last.z - eye.z) ** 2 < ARRANGE_M ** 2) return;
+      last = { x: eye.x, z: eye.z };
+      const ring = new Uint8Array(room), next = new Uint32Array(RINGS + 1);
+      for (let i = 0; i < room; i++) {
+        const o = at[i] * CARD_FLOATS, d2 = (array[o] - eye.x) ** 2 + (array[o + 2] - eye.z) ** 2;
+        ring[i] = Math.min(RINGS - 1, Math.max(0, Math.floor(Math.log2(Math.max(1, d2 / 400)) * 1.9)));
+        next[ring[i] + 1]++;
+      }
+      for (let r = 0; r < RINGS; r++) next[r + 1] += next[r];
+      const was = array.slice();
+      for (let i = 0; i < room; i++) {
+        const n = next[ring[i]]++, o = at[i] * CARD_FLOATS;
+        for (let f = 0; f < CARD_FLOATS; f++) array[n * CARD_FLOATS + f] = was[o + f];
+        at[i] = n;
+      }
+      if (room) { lo = 0; hi = room - 1; }
+    },
     flush() { if (hi >= lo) touchCards(draw, lo * CARD_FLOATS, (hi + 1) * CARD_FLOATS); lo = Infinity; hi = -1; },
     dispose() { draw.dispose(); },
   };
 }
+const ARRANGE_M = 24, RINGS = 32;

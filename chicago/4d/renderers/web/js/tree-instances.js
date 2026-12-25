@@ -585,6 +585,7 @@ export class TreeInstances {
       const smooth = fading && !!at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < JUMP_M * JUMP_M;
       if (!smooth) settleAll();
       at = { x: eye.x, z: eye.z };
+      pictures?.arrange(eye);
       contact?.begin();
       local.stems.length = 0;
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;

@@ -227,7 +227,9 @@ export function createStreetCanopy({ rows, spec, templates, cards, rings, reach 
     const r = set.radius + set.cellM * Math.SQRT1_2 + set.step;
     let n = 0;
     const cells = set.cells;
-    const take = (c) => {
+    const near = [];   // the cells in reach, dealt nearest first: a street is many crowns deep
+    const take = (c, d2) => { near.push([d2, c]); };
+    const deal = (c) => {
       for (let t = cells.begin[c], end = cells.begin[c + 1]; t < end && n < set.room; t++) {
         const k = cells.order[t];
         put(set, n, k); set.slot[n] = k; n++;
@@ -239,12 +241,18 @@ export function createStreetCanopy({ rows, spec, templates, cards, rings, reach 
       for (let i = ci - span; i <= ci + span; i++) {
         for (let j = cj - span; j <= cj + span; j++) {
           const c = cells.find(i, j);
-          if (c >= 0 && ((i + 0.5) * set.cellM - eye.x) ** 2 + ((j + 0.5) * set.cellM - eye.z) ** 2 <= r * r) take(c);
+          const d2 = ((i + 0.5) * set.cellM - eye.x) ** 2 + ((j + 0.5) * set.cellM - eye.z) ** 2;
+          if (c >= 0 && d2 <= r * r) take(c, d2);
         }
       }
     } else {
-      for (let c = 0; c < cells.n; c++) if ((cells.x(c) - eye.x) ** 2 + (cells.z(c) - eye.z) ** 2 <= r * r) take(c);
+      for (let c = 0; c < cells.n; c++) {
+        const d2 = (cells.x(c) - eye.x) ** 2 + (cells.z(c) - eye.z) ** 2;
+        if (d2 <= r * r) take(c, d2);
+      }
     }
+    near.sort((a, b) => a[0] - b[0]);
+    for (const [, c] of near) deal(c);
     set.filled = n;
     set.draw.mesh.geometry.instanceCount = n;
     set.draw.mesh.visible = n > 0;
