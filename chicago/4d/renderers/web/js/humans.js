@@ -79,6 +79,7 @@ import { createCheckpoint } from './boot-phases.js';
 import { createApproachPlanner } from './human-approach.js';
 import { createClothPool } from './human-cloth-pool.js';
 import { dressCollars } from './human-collar.js';
+import { closeupCandidate, refineCloseup } from './human-closeup.js'; // T-4294 (H08): ?closeup=h08
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
 import { tailor1835 } from './human-tailor-1835.js';
@@ -3025,6 +3026,9 @@ export class HumanActor {
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
     // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
+    // T-4294 (People H08): `?closeup=h08` dresses John's and Mary's near levels as the paired
+    // close-up candidate (human-closeup.js): lash line, socket, hair roots, cap and collar edge.
+    if (closeupCandidate(this.instance.appearance.asset_id, lod)) refineCloseup(scene, { hair });
     yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
@@ -3044,6 +3048,7 @@ export class HumanActor {
     body.scene.removeFromParent();
     const skeletons = new Set(body.meshes.map((m) => m.skeleton).filter(Boolean));
     for (const s of skeletons) s.dispose();
+    body.scene.userData?.chiCloseupRelease?.(); // T-4294: back to the figure's own geometry and materials before they are freed (human-closeup.js)
     // T-3491: his own skin and iris clones (human-looks.js) go with the level.
     for (const m of new Set(body.looked ?? [])) m.dispose();
     for (const g of new Set(body.meshes.map(m => m.geometry).filter(g => g?.userData?.chiPhotoEyeOwned))) g.dispose();

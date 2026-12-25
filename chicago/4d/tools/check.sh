@@ -10700,5 +10700,13 @@ step "Every person drawn stands on the ground: one draw lays a contact shade at 
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
 
+# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
+# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
+# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
+# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+  node tools/test_human_closeup.mjs
+
 check_summary
 exit $CHECK_FAILED
