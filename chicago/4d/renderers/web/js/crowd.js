@@ -2104,9 +2104,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (was && !p.gone && was.s < s && intoSolid(p, was.e, was.n, b[0] - a[0], b[1] - a[1])) {
       p.s = was.s; p.e = was.e; p.n = was.n; p.leg = was.leg; p.walk = 0;
     }
-    if (p.returnPath) { p.loopFade = 1; return; }
-    const edge = Math.min(p.open?.[0] ? Infinity : p.s, p.open?.[1] && !p.gone ? Infinity : len - p.s);
-    p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
+    p.loopFade = endFade(p, p.s, len);
+  }
+  /** How much of one `s` along their way is drawn, for its ends (`loopFade`). */
+  function endFade(p, s, len = p.cum[p.cum.length - 1]) {
+    if (p.returnPath) return 1;
+    const edge = Math.min(p.open?.[0] ? Infinity : s, p.open?.[1] && !p.gone ? Infinity : len - s);
+    return Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
   // T-3816: the loads, one instanced piece a kind, made when first wanted. The 1871 smooth sweep:
@@ -2627,6 +2631,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
           p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.steer = a.steer ?? 0; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
+          // (Drawn here until their figure stands: whole as they come out of the doorway.)
+          if (p.route) p.loopFade = endFade(p, walkers.progress(p.walker));
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }

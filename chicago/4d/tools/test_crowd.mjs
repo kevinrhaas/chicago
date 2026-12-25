@@ -1298,4 +1298,43 @@ for (const fail of [false, true]) {
   layer.dispose();
 }
 
+// And out of a door close by, handed to their whole figure while its body still loads, they are
+// drawn whole from the doorway on, never left a ghost of themselves along the walk.
+{
+  const door = [[0, 12], [0, 9.8], [3, 9], [40, 9]];
+  let actor = null, body = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: null, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) {
+      this.body = body;
+      let left = this.path.speed * dt;
+      while (left > 0 && this.path.leg < this.path.pts.length - 1) {
+        const b = this.path.pts[this.path.leg + 1], d = Math.hypot(b.e - this.e, b.n - this.n);
+        if (d <= left) { this.e = b.e; this.n = b.n; left -= d; this.path.leg++; } else { this.e += (b.e - this.e) * left / d; this.n += (b.n - this.n) * left / d; left = 0; }
+      }
+      this.path.arrived = this.path.leg >= this.path.pts.length - 1;
+    },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => [...rows, { person: 'far', asset_id: 'dress_far', d: 300, activity: 'walk', far: true, at: { e: 0, n: 300, heading_deg: 0 }, path: [[0, 300], [90, 300]], minute: 600, pace: 1 }] });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, -10); camera.updateMatrixWorld(true);
+  const step = () => layer.update(0.1, camera, { e: 0, n: 0 });
+  for (let k = 0; k < 10; k++) step();
+  rows = [{ person: 'out', asset_id: 'dress_out', d: 10, activity: 'walk', far: true, at: { e: 0, n: 12, heading_deg: 180 }, path: door, housed: true, ends_m: 0.6, minute: 600, pace: 1.4 }];
+  let ghost = 0, seen = 0, waited = 0;
+  for (let k = 0; k < 120; k++) {
+    if (k === 80) body = {};
+    step();
+    const p = layer.sample(10).find((x) => x.key === 'out');
+    if (!p || p.walker === 'shown') continue;
+    if (p.walker === 'waiting') waited++;
+    if (p.n < 9.8) { seen++; if (!(p.fade >= 1)) ghost++; }
+  }
+  ok(waited > 10 && seen > 10 && ghost === 0, `out of a door they are whole while their figure loads (${ghost} of ${seen} frames faint, ${waited} waiting)`);
+  ok(actor && !actor.disposed && actor.body, 'and their figure takes over once it stands');
+  layer.dispose();
+}
+
 console.log(`test_crowd: PASS (${checks} checks)`);

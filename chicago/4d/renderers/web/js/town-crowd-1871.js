@@ -39,7 +39,7 @@
  * the evening service); no source counts the 1871 streets' passers-by.
  */
 import { streetChains, alongChain, stretch, withEnds, toPath, seeded, hash01, ENDS_M } from './fire-crowd.js';
-import { layWay, REACH_M, SET_BACK_M } from './street-doors-1871.js';
+import { layWay, REACH_M, SET_BACK_M, DOOR_FADE_M } from './street-doors-1871.js';
 
 /** The business district (local east/north metres): Market Street to Michigan Avenue, the river to Van Buren. */
 export const DOWNTOWN = Object.freeze({ e0: 60, e1: 1140, n0: -1110, n1: 10, fringe_m: 80 });
@@ -488,7 +488,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         for (const [e, n] of doors ? held.path : held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
         list.push({ lane: held.lane, box: [be0, bn0, be1, bn1], row: { person: key, asset_id: who.asset_id, dress_of: who.person, activity: 'walk', far: true,
           at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-          path: held.path, lane: held.lane, ends_m: ENDS_M, housed: !!held.housed,
+          path: held.path, lane: held.lane, ends_m: held.housed ? DOOR_FADE_M : ENDS_M, housed: !!held.housed,
           ...(held.circuit ? { returnPath: held.path, circuit: true } : {}), minute, pace, load: null, kind, sightAt: minute >= 480 && minute < 1080 ? windowAt : null } });
       }
     }

@@ -27,8 +27,13 @@ export const STEP_M = 2;
 export const BIN_M = 48;
 /** A long building's ways in are no nearer one another than this (m). */
 export const WAY_M = 12;
-/** How far inside its face a door's walker is gone (m): the crowd's own dissolve (fire-crowd.js ENDS_M). */
-export const DEPTH_M = 1.2;
+/**
+ * How far inside its face a door's walker comes from and goes to (m), and the last of it, over which
+ * they dissolve (`ends_m`): a shop's door stands back in a bay of its front, so the fade is behind
+ * the leaf, and they are whole in the doorway.
+ */
+export const DEPTH_M = 2.2;
+export const DOOR_FADE_M = 0.6;
 /** A front turned further than this from the street (cosine) is not on it: a corner house's side. */
 const FACING = 0.85;
 
@@ -150,7 +155,9 @@ export function createStreetDoors({ near = () => [], placed = [], along } = {}) 
       const [e, n, de, dn] = along(c, s);
       let hid = false;
       for (let u = back - 0.4; u < t - 0.5 && !hid; u += 1) hid = !!at(e + dn * side * u, n - de * side * u);
-      if (!hid) list.push({ id: r.id, s, side, face: d.at, inn: [d.at[0] - d.out[0] * DEPTH_M, d.at[1] - d.out[1] * DEPTH_M] });
+      // (Never out at the back of a shallow one.)
+      const deep = Math.min(DEPTH_M, r.d * 0.7);
+      if (!hid) list.push({ id: r.id, s, side, face: d.at, inn: [d.at[0] - d.out[0] * deep, d.at[1] - d.out[1] * deep] });
     }
     // A landmark or a structure: a way in on the face it shows the walk, one in WAY_M of it.
     // (Read from the walk out, so only where one of them is about.)

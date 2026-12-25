@@ -38,7 +38,7 @@
  * exactly where, is a seeded draw; the kinds of people, what they carried and which way they went
  * are the accounts'. World: local east/north metres; minutes are the fire map's.
  */
-import { layWay, REACH_M, LEAST_M } from './street-doors-1871.js';
+import { layWay, REACH_M, LEAST_M, DOOR_FADE_M } from './street-doors-1871.js';
 
 /**
  * The night by the minutes until the fire reaches a place (`m`, from `to`, up to the next band):
@@ -320,7 +320,7 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
     const [h0, h1] = held.path;
     return { person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
       at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-      path: held.path, ...(held.housed ? { ends_m: ENDS_M, housed: true } : {}), ...(held.circuit ? { returnPath: held.path, circuit: true } : {}), ...(held.open ? { open: held.open } : {}), minute: now, pace, load, kind };
+      path: held.path, ...(held.housed ? { ends_m: DOOR_FADE_M, housed: true } : {}), ...(held.circuit ? { returnPath: held.path, circuit: true } : {}), ...(held.open ? { open: held.open } : {}), minute: now, pace, load, kind };
   }
   let memo = null;
   function outdoors(v, within = 600, limit = 1500) {
@@ -412,7 +412,7 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
           const [h0, h1] = held.lane;
           out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
             at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-            path: held.path, lane: held.lane, ends_m: ENDS_M, housed: !!held.housed, open: held.open ?? null, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
+            path: held.path, lane: held.lane, ends_m: doors ? DOOR_FADE_M : ENDS_M, housed: !!held.housed, open: held.open ?? null, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
         }
       }
     }
