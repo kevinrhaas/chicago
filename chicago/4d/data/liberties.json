@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1835,
+  "count": 1836,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109398,6 +109398,44 @@
       ],
       "work_refs": [
         "T-4630"
+      ]
+    },
+    {
+      "id": "L-1871-rear-yards-4643",
+      "title": "The ground behind the 1871 business blocks: footpaths, wagon ruts, stains, weeds, and the goods and heaps standing there",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-25, behind the Lake Street stores west of Franklin Street: \"another rear area that just looks so fake\", \"a combination of the walls and windows that are bogus along with no natural paths wear and objects\" (the walls and windows are another 's). The lots laid behind houses and stores (“The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys”, “The backs of the business blocks, and the working streets' worn paint, grey fences, plank steps and panelled doors”) stop where buildings back on one another or stand askew, so the ground between them was bare and flat, with board fences painted on it as lines. the rear yards 1871 tool, called by the lay 1871 lots tool, now wears and fills the open ground of the business blocks (the river to the business district's south edge, and the North Division's by the bridges): a footpath from each back door the easiest way out to a street or the river docks, joining and widening as they meet; a wagon's ruts between a yard's openings and in to the freight doors, with a dray or wagon left standing on some; loading platforms and cellar hatches at back doors; crates, dry-goods cases, hogsheads, lumber, barrels, cordwood, ash and coal heaps, hand carts and odds and ends along the walls and here and there in the wider yards; damp, ash and straw trodden in round them; weeds where nobody treads. The painted fence lines are taken off the ground, and one lot's ground runs raggedly into the next."
+        },
+        {
+          "label": "Evidence",
+          "text": "the open ground itself is the town's own, which follows the insurance sheets of 1868-9 where they are traced (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9); the view from the Court House cupola of about 1858 (a visual reference only) shows the backs of the business lots as bare yards, lean-tos and sheds. Colbert and Chamberlin (Colbert, Elias, and Everett Chamberlin) describe sheds and outbuildings behind the working blocks. No source found draws or describes one downtown yard's paths, ruts or goods."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "everything drawn. Which door is the back door, the line and width of every path and rut, every platform, hatch, stack, heap, cart and weed, its kind and its place, are drawn by rule from the building's or the ground's own seed. The Sanborn sheets' smallest outlines were not used as sheds, as the research notes on sanborn yards found they cannot be read so."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph from an upper rear window or a roof downtown before October 1871, or a sheet that names what stood in a yard, settles that yard."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check; node the rear yards 1871 test; stand at e 157, n -48 facing west-north-west (the owner's place), e 760, n -606 and e 290, n -306."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4643)."
+        }
+      ],
+      "work_refs": [
+        "T-4643"
       ]
     },
     {

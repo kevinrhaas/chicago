@@ -822,6 +822,8 @@ const COVERAGE = [
   ['renderers/web/js/lots-1871.js', NONE, 'the 1871 house lots as drawn (T-3895): lot_shots_1871.mjs'],
   ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
   ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/rear_yards_1871.py', NONE, 'the ground behind the 1871 business blocks (T-4643), called by the lots writer: its --check'],
+  ['tools/test_rear_yards_1871.mjs', NONE, 'the 1871 rear yards\u2019 node test, in check.sh'],
   ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
   // T-3553 P11: the town's animals mount beside the 1871 lots only (main.js, after lots1871); its
   // data rides data/lots/ above. test_town_animals_1871.mjs and lay_1871_animals.py --check hold it.

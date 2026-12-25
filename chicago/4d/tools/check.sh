@@ -10849,5 +10849,12 @@ step "A photographic face's eyebrow hairs root inside its own brows' band and no
 step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
   node tools/test_stack_smoke_1871.mjs
 
+# T-4643 (the owner, 2026-12-25, behind the Lake Street stores: "no natural paths wear and objects"): the
+# worn ways and the goods behind downtown's blocks run through no building and stand in no street, cross
+# the yard the owner stood in, are drawn on every tier within their reach, and cost a phone little
+# (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
+  node tools/test_rear_yards_1871.mjs
+
 check_summary
 exit $CHECK_FAILED
