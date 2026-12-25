@@ -120,8 +120,10 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     for (let i = 0; i < m.pos.length; i += 3) {
       const a = m.pos[i], y = m.pos[i + 1], b = m.pos[i + 2];
       const e = mc[0] + u[0] * a + v[0] * b, n = mc[1] + u[1] * a + v[1] * b;
-      // the skirt lies on the dock (the ground under it), the mound on its own foot
-      pos.push(e, (m.heap[(i / 3) * 2] === HEAP.spill ? groundH(e, n) : base + 0.03) + y, -n);
+      // the skirt lies on the dock (the ground under it), the mound on its own foot, never under
+      // the ground its spill starts from (its rim dipped 2 cm and a bare ring showed round it)
+      const g = groundH(e, n);
+      pos.push(e, m.heap[(i / 3) * 2] === HEAP.spill ? g + y : Math.max(base + 0.03 + y, g + 0.05), -n);
       const na = m.nor[i], nb = m.nor[i + 2];
       nor.push(u[0] * na + v[0] * nb, m.nor[i + 1], -(u[1] * na + v[1] * nb));
       const shade = 0.85 + 0.3 * r();

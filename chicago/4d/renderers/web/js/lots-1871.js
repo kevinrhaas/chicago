@@ -534,11 +534,11 @@ const COL = {
 const ROUND = {
   // The sweep's third round (2026-12-24): what stands within CLOSE_M of the eye is drawn from
   // `close`, so `fine` need only hold past 14 m; a barrel is bellied on every tier ([sides, steps
-  // up its staves]), its hoops bare bands, and costs fewer triangles than the straight one did.
+  // up its staves]), its hoops bare bands, and costs no more triangles than the straight one did.
   close: { rim: 36, hub: 14, rainBarrel: [24, 6], barrels: [24, 6], hitch: 12, pipe: 10, pump: 16, log: 12, body: 6, head: true },
   fine: { rim: 20, hub: 8, rainBarrel: [12, 3], barrels: [12, 3], hitch: 12, pipe: 10, pump: 10, log: 6, body: 3 },
   // pump 0: the phone keeps the pump's square stock and spout (the sweep's second round, 2026-12-24)
-  light: { rim: 14, hub: 6, rainBarrel: [12, 2], barrels: [10, 2], hitch: 8, pipe: 6, pump: 0, log: 6, body: 0 },
+  light: { rim: 14, hub: 6, rainBarrel: [16, 2], barrels: [13, 2], hitch: 8, pipe: 6, pump: 0, log: 6, body: 0 },
 };
 /** The near-only level: the kinds with `close` parts, drawn from them this near the eye (metres).
  *  The dealing follows the eye in steps of REDEAL_M, so a thing is always close within 14 m on
