@@ -2,6 +2,68 @@
   "note": "T-0216 — dev's standing smoke result, so a branch can answer \"is this red mine, or did I inherit it?\" from the record instead of re-running the stage on a clean worktree (three agents paid that price on one red on 2026-08-27; T-0215). Written by tools/dev-smoke-state.mjs, which parses a smoke log — local or from a chicago-4d-smoke.yml run. Every reading carries the CONDITIONS it was taken under, because a quiet CI runner does not predict a loaded steward box: T-0215 measured a factor of twenty on one tree. loadavg is sampled when the reading is filed, so it includes the smoke's own load. `treeHash` digests exactly what the smoke exercises (renderers, data, assets, smoke_renderer.mjs, the published mirror), so a reading whose hash matches yours is a reading OF YOUR TREE. A RECORD, NOT A BAR: nothing here gates anything. THE PART NUMBERS CHANGED ON 2026-08-30 (T-0346): part 4 was cut into 4, 5 and 6 and the old parts 5-9 became 7-11; then T-0173 halved part 7 (8-11 -> 9-12) and T-0170 halved part 10 (11-12 -> 12-13); on 2026-10-11 T-2337 halved part 10 again (11-14 -> 12-15). A reading filed before any of those is labelled in the OLD numbering of its day. Each of those also carries a treeHash that cannot match a tree containing the cut, so `ask` already reports them as not taken on your tree — but read the stage number as dated rather than current.",
   "readings": [
     {
+      "viewport": "mobile",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 395,
+      "takenAt": "2026-12-25T01:41:21.864Z",
+      "ref": "claude/project-thread-61uv5n",
+      "commit": "34b58e3ec4c3",
+      "devCommit": "87d8ca1e3f86",
+      "treeHash": "sha256:c052657f5e2af0f2",
+      "treeDirty": false,
+      "changelogHash": "sha256:7d4b17d62df75681",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.9,
+          2.1,
+          2.2
+        ]
+      },
+      "source": "/tmp/t4534/smoke14m.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 714,
+      "takenAt": "2026-12-25T01:41:16.286Z",
+      "ref": "claude/project-thread-61uv5n",
+      "commit": "34b58e3ec4c3",
+      "devCommit": "87d8ca1e3f86",
+      "treeHash": "sha256:c052657f5e2af0f2",
+      "treeDirty": false,
+      "changelogHash": "sha256:7d4b17d62df75681",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.1,
+          2.1,
+          2.2
+        ]
+      },
+      "source": "/tmp/t4534/smoke14d.log"
+    },
+    {
       "viewport": "desktop",
       "stage": "3",
       "parts": [
@@ -1607,68 +1669,6 @@
         ]
       },
       "source": "/tmp/t3656-renderer-mobile-11.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "10",
-      "parts": [
-        10
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 31,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 192,
-      "takenAt": "2026-11-18T19:47:18.356Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.2,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-10.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "9",
-      "parts": [
-        9
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 27,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 216,
-      "takenAt": "2026-11-18T19:47:18.169Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.2,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-9.log"
     },
     {
       "viewport": "desktop",
