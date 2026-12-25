@@ -62,7 +62,8 @@ export function gateStretches1933(){
   const stretches=[];
   // Arrivals take the turnstile lanes nearest the walk inside; those leaving
   // the exit gate at the fence opening's north end (x 0.45 to x0).
-  for(const k of [1,3,5]){
+  // T-4575: four lanes in use (were three).
+  for(const k of [1,3,5,7]){
     const x=g.lane(k);
     const cross=[g.at(x,-5.5),g.at(x,-2.2),g.at(x,2.2),g.at(x,3.6)];
     stretches.push({id:'in_'+k,way:'in',path:[...BUS_IN,...DECK_IN,...COURT_IN,...cross,...FAIR_IN]});
@@ -74,12 +75,13 @@ export function gateStretches1933(){
   return stretches;
 }
 
-// A small stream: about one arrival every 11 s through the three lanes
-// together and one leaving every 17 s, at a stroll of 1.15 to 1.4 m/s.
+// T-4575 (round-7 audit: "the 23rd St entrance has no arrival"): a steady
+// stream, about one arrival every 5 s through the four lanes together and one
+// leaving every 10 s, at a stroll of 1.15 to 1.4 m/s (was one every 11 s and 17 s).
 export function gateArrivals1933(){
   const people=[];
   for(const s of gateStretches1933()){
-    const every=s.way==='in'?33:17, count=Math.max(1,Math.round(s.length/(1.25*every)));
+    const every=s.way==='in'?20:10, count=Math.max(1,Math.round(s.length/(1.25*every)));
     for(let j=0;j<count;j++){
       const id='gate_1933_'+s.id+'_'+j, speed=1.15+((j*7+s.id.length*3)%11)*.025;
       people.push({id,site:'Twenty-third Street entrance',role:'visitor',action:'walk',oneWay:true,
@@ -87,6 +89,33 @@ export function gateArrivals1933(){
         sex:(j+s.id.length)%3?'m':'f',child:j%9===4,dy:.082,path:s.path,phase:((j+.5)/count+(s.way==='in'?.13*s.id.charCodeAt(3):0))%1,speed,
         e:s.path[0][0],n:s.path[0][1],yaw:0,gate:s.way});
     }
+  }
+  return people;
+}
+
+// T-4575: the forecourt's two ticket booths (edges-1933.js, their windows on
+// the east face) each have a file of buyers, the first at the window and the
+// rest trailing north clear of the arrivals' lines; and four knots of people
+// wait on the crushed stone for the rest of their party. Each is [east, north,
+// yaw] with yaw clockwise from north. Reconstructed (L-1933-gate-queues-4575).
+const QUEUES=[
+  ['west',[[1976.15,-3845.1],[1976.55,-3844.25],[1976.85,-3843.4],[1977.05,-3842.55],[1977.15,-3841.7],[1977.15,-3840.85],[1977.05,-3840.0]]],
+  ['east',[[1980.15,-3862.7],[1980.55,-3861.85],[1980.85,-3861.0],[1981.05,-3860.15],[1981.15,-3859.3]]],
+];
+const WAITING=[[1957.2,-3858.4,3],[1972.6,-3871.6,2],[1958.4,-3877.2,4],[1973.6,-3831.6,3]];
+export const GATE_BOOTHS_1933={west:[1974.18,-3845.25],east:[1978.2,-3862.8]};
+export function gateQueues1933(){
+  const people=[], site='Twenty-third Street entrance';
+  const face=(e,n,x,y)=>Math.round(Math.atan2(x-e,y-n)*180/Math.PI+360)%360;
+  for(const [booth,file] of QUEUES)for(const [i,[e,n]] of file.entries()){
+    const [x,y]=i?file[i-1]:GATE_BOOTHS_1933[booth];
+    people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
+      sex:(i+booth.length)%3?'m':'f',dy:.05,e,n,yaw:face(e,n,x,y)});
+  }
+  for(const [k,[e,n,size]] of WAITING.entries())for(let i=0;i<size;i++){
+    const t=k*1.3+i*2*Math.PI/size, x=r2(e+.66*Math.cos(t)), y=r2(n+.66*Math.sin(t));
+    people.push({id:'gate_1933_wait_'+k+'_'+i,site,role:'visitor',action:'idle',waiting:k,
+      sex:(i+k)%2?'f':'m',dy:.05,e:x,n:y,yaw:face(x,y,e,n)});
   }
   return people;
 }

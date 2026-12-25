@@ -32,7 +32,7 @@ def outline(kind, e, n, height, yaw, width, depth):
     return rotate(box(e-width/2, n-depth/2, e+width/2, n+depth/2), -yaw)
 
 
-def compile_planting(year, context, water):
+def compile_planting(year, context, water, cleared=None):
     source = ROOT / 'data/traces/fairgrounds' / year
     scene = read(ROOT / 'data/scenes' / (year + '.json'))
     stops = [Point(a['local_e'], a['local_n']) for a in [scene['spawn'], *scene['anchors']]]
@@ -67,6 +67,10 @@ def compile_planting(year, context, water):
                 raise ValueError(f'Invalid planting or furnishing at {key}')
             seen.add(key)
             foot = outline(kind,e,n,h,yaw,w,d)
+            # T-4600: seats and shrubs set out on a plot that now has its buildings.
+            # The street lamps and signs along its edge stay.
+            if cleared is not None and kind != 'standard' and cleared.contains(foot):
+                continue
             if kind == 'lido_floor':
                 terraces.append(foot)
             elif kind == 'lido':
