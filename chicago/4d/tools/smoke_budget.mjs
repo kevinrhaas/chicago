@@ -834,6 +834,12 @@ const COVERAGE = [
   // test_stack_smoke_1871.mjs (check.sh) holds the list, the column and the layer.
   ['renderers/web/js/stack-smoke-1871.js', NONE, 'the smoke over the 1871 works\u2019 stacks (T-4629): test_stack_smoke_1871.mjs'],
   ['tools/test_stack_smoke_1871.mjs', NONE, 'the 1871 stack smoke\u2019s node test, in check.sh'],
+  // the owner's 1871 walk, 2026-12-25: the walls close to and the named buildings' wear load only with
+  // the 1871 city (city-context.js, and main.js's import under YEAR === '1871'); the smoke walks 1835.
+  // test_wall_close_1871.mjs and test_soot_mud_1871.mjs (check.sh) hold them.
+  ['renderers/web/js/wall-close-1871.js', NONE, 'the 1871 city\u2019s walls close to: test_wall_close_1871.mjs'],
+  ['renderers/web/js/structure-wear-1871.js', NONE, 'the 1871 named buildings\u2019 wear: test_wall_close_1871.mjs'],
+  ['tools/test_wall_close_1871.mjs', NONE, 'the 1871 walls\u2019 node test, in check.sh'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.

@@ -56,7 +56,7 @@ export const FRONT_COURSES = Object.freeze({
   clapboard: { courses: 8, first: 0.047, band: 1 },
 });
 /** Metres a screen pixel covers where the strip starts to give way to the sheet, and where it has. */
-export const CLOSE_PX_M = Object.freeze([0.05, 0.13]);
+export const CLOSE_PX_M = Object.freeze([0.07, 0.18]);
 
 /** Depth of the strip's relief, black to white (m). */
 export const CLOSE_RELIEF_M = 0.006;

@@ -10849,5 +10849,13 @@ step "A photographic face's eyebrow hairs root inside its own brows' band and no
 step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
   node tools/test_stack_smoke_1871.mjs
 
+# The owner's walk of 1871, 2026-12-25 ("the weathering is so regular in many places it makes the
+# whole city look fake ... I walk up to many of these and they are fake blurry"): the kit's walls
+# and stone fronts wear the shared photographed strip close to and add no texture, a phone skips the
+# relief's extra reads, a front's own map never comes round in step, and a pane's chances are drawn
+# from a snapped number. Under a second. At the end to keep earlier steps in their --part k/N slots.
+step "1871's walls close to wear the shared strip at its real size, no map in step, no pane broken into static" \
+  node tools/test_wall_close_1871.mjs
+
 check_summary
 exit $CHECK_FAILED

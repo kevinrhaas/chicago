@@ -67,8 +67,10 @@ const WEAR_BODY = `
       float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // a pure red is new paint or a fresh kiln's brick: under a city's smoke it goes brown
       float swRed = smoothstep(0.05, 0.16, c.r - 1.6 * max(c.g, c.b)) * swSmoke;
-      c = mix(c, vec3(c.r * 0.82, max(c.g, c.r * 0.33), max(c.b * 0.9, c.r * 0.22)), clamp(0.75 * swRed, 0.0, 0.8));
+      c = mix(c, vec3(c.r * 0.86, max(c.g, c.r * 0.42), max(c.b * 0.85, c.r * 0.27)), clamp(0.8 * swRed, 0.0, 0.85));
       c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.24 * swSmoke * swAge, 0.0, ${k(STRUCTURE_WEAR.grey)}));
+      // white lead and pale stone hold the soot first
+      c *= mix(vec3(1.0), vec3(0.84, 0.81, 0.74), smoothstep(0.45, 0.8, lum) * swSmoke * swAge);
       c *= 1.0 + (swB.r - 0.5) * 0.16;
       c *= 1.0 - clamp(swSmoke * swAge * (0.12 + 0.07 * smoothstep(3.0, 16.0, swH)) * (0.35 + 1.3 * smoothstep(0.3, 0.8, swB.g)), 0.0, ${k(STRUCTURE_WEAR.soot)});
       c *= 1.0 - ${k(STRUCTURE_WEAR.run)} * swSmoke * cwRunsAt(vec2(swPl.x, swH), 0.61, swAge, swF.g);

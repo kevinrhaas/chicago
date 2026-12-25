@@ -238,7 +238,7 @@ export const CW_AO_DIRECT = 0.3;
  * scene's fill is the clear sky's, so every shaded wall in the town read slate blue whatever it was
  * built of. Its colour on an upright face, chosen by eye.
  */
-export const CW_BOUNCE = Object.freeze([1.38, 1.04, 0.78]);
+export const CW_BOUNCE = Object.freeze([1.5, 1.13, 0.86]);
 /** T-4180: the light pass, after three's own ambient-occlusion step (standard materials only). */
 const LIGHT_BODY = `
   #if defined( STANDARD ) && defined( RE_IndirectDiffuse )
@@ -699,7 +699,11 @@ function fragmentBody(atlas, front, family, bump) {
               float frWid;
               float frK = frNearKind(frWid);
               float frWs = frHash(vec3(cwSeed * 97.0, frWid, 3.1));
-              if (frK < 0.0) { frK = frFallback(cwShop, floor(cwA.y), cwSeed); frWs = frHash(vec3(cwSeed * 97.0, floor(vCwP.xz * 0.35)) + vec3(0.0, floor(vCwP.y * 0.3), 0.0)); }
+              if (frK < 0.0) { frK = frFallback(cwShop, floor(cwA.y), cwSeed); 
+                // the draw is the window's, taken at its cell's middle: a grid laid on the wall cut
+                // through windows, which showed half a blind beside half a lace curtain
+                vec3 cwMid = vCwP + normalize(vec3(cwN.z, 0.0, -cwN.x) + vec3(1e-6, 0.0, 0.0)) * (0.5 - cwCellL.x) * frM.x + vec3(0.0, (0.5 - cwCellL.y) * frM.y, 0.0);
+                frWs = frHash(vec3(cwSeed * 97.0, floor(cwMid.xz * 0.65 + 0.31)) + vec3(0.0, floor(cwMid.y * 0.65 + 0.31), 0.0)); }
               float frW = max(abs(frM.x) * ${ROOM.nearW.toFixed(3)}, ${ROOM.minW.toFixed(3)});
               float frLamp;
               vec3 frIn = frRoom(cwAl, frM, cwN, vCwP, vec4((frW - abs(frM.x)) * 0.5, 0.0, frW, abs(frM.y)), frK, step(0.5, fract(frWs * 7.7)), frLamp);
@@ -774,7 +778,7 @@ function partsBody() {
         // T-4077: the blue carries the room kind its form's table puts behind the pane (city-fronts.js
         // paneBlue), the blind's seed comes from the green's
         float frK = floor(s2 * ${PANE_KINDS}.0);
-        float frWs = frHash(vec3(s1 * 131.0, floor(vCwP.xz * 0.5)));
+        float frWs = frHash(vec3(s1 * 131.0, s2 * 57.0, 1.0));   // the pane's own seeds: a grid on the wall cut through it
         if (frK > ${PANE_NONE}.0 - 0.5) frK = frFallback(1.0 - step(1.5, cwCell.x), uCwFamily, fract(s1 * 7.31));
         s2 = fract(s1 * 91.7 + 0.13);
         float frDoorish = step(0.5, cwCell.x) * step(cwCell.x, 1.5);

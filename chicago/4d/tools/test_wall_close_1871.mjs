@@ -55,3 +55,22 @@ test('a building\'s chances are drawn from a snapped number, so a pane never bre
   assert.match(shader.fragmentShader, /floor\([^\n]*2046\.0 \+ 0\.5\) \/ 2046\.0/);
   assert.match(compile({ atlas: true }).f, /cwSeed = floor\(vCwId\.x \* 4096\.0 \+ 0\.5\) \/ 4096\.0/);
 });
+
+test('a named building takes the street\'s smoke on its walls, never on its glass, and adds no texture of its own', async () => {
+  const S = await import(new URL('renderers/web/js/structure-wear-1871.js', here).href);
+  const { grimeTexture } = await import(new URL('renderers/web/js/weathering.js', here).href);
+  const wall = S.wearStructure(new THREE.MeshStandardMaterial());
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  wall.onBeforeCompile(shader, null);
+  assert.match(shader.fragmentShader, /cwRunsAt\(vec2\(swPl\.x, swH\)/);
+  assert.match(shader.vertexShader, /batchingMatrix \* swW/, 'the buildings are drawn in batches');
+  assert.equal(shader.uniforms.uSwGrime.value, grimeTexture());
+  assert.equal(shader.uniforms.uSwSoot, W.sootState.field);
+  assert.match(wall.customProgramCacheKey(), /structure-wear-1871/);
+  for (const glass of [new THREE.MeshStandardMaterial({ transparent: true }), new THREE.MeshPhysicalMaterial({ transmission: 1 })]) {
+    const before = glass.onBeforeCompile;
+    assert.equal(S.wearStructure(glass).onBeforeCompile, before);
+  }
+  const W0 = S.STRUCTURE_WEAR;
+  assert.ok(W0.soot <= 0.3 && W0.grey <= 0.35 && W0.run <= 0.25, 'light wear: a kept building, not a ruin');
+});
