@@ -22,7 +22,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`,import.meta.url);
 const {createContext}=await import('../renderers/web/js/context.js');
-const {SITES,TRESTLE}=await import('../renderers/web/js/peoples-villages-1893.js');
+const {SITES,TRESTLE,poleFigures,poleRadius}=await import('../renderers/web/js/peoples-villages-1893.js');
 const dataBase=new URL('../data/',import.meta.url);
 const doc=JSON.parse(await readFile(new URL('context/1893.json',dataBase)));
 const scene=JSON.parse(await readFile(new URL('scenes/1893.json',dataBase)));
@@ -67,7 +67,20 @@ assert.ok(within(SITES.house.at,['P',24],90)||within(SITES.house.at,['O',24],90)
 assert.ok(within(SITES.inuit.at,['A',14],60),'Esquimaux Village in A 14');
 assert.ok(within(SITES.progress.at,['P',23],60)||within(SITES.progress.at,['P',24],60),'Progress in P 23/24');
 
-let counts;
+// 5. T-4576: each pole is one tapering log, its figures soft swellings of it (no beads, no
+// step), and it is drawn round with the skin's coordinates at both tiers.
+for(const [i,[,,h,r]] of SITES.poles.entries()) {
+  const figures=poleFigures(h,r,i+11);
+  assert.ok(h-(figures.at(-1).z+figures.at(-1).seg)<.3+1e-9&&figures[0].z===0,`pole ${i}: the figures stack from foot to top`);
+  const rad=z=>poleRadius(h,r,figures,z);
+  for(let z=0;z<h-.2;z+=.05) {
+    assert.ok(rad(z)>r*.75&&rad(z)<r*1.2,`pole ${i} radius ${rad(z).toFixed(3)} at ${z.toFixed(2)} m`);
+    assert.ok(Math.abs(rad(z+.05)-rad(z))<.012,`pole ${i} steps at ${z.toFixed(2)} m`);
+  }
+  assert.ok(rad(h*.9)<rad(h*.1)*.92,`pole ${i} tapers`);
+  assert.ok(rad(h)<rad(h-.2)*.7,`pole ${i}: a worn end`);
+}
+let counts, poleTris;
 for(const detail of ['full','light']) {
   const original=globalThis.fetch;
   let city;
@@ -83,6 +96,17 @@ for(const detail of ['full','light']) {
     for(const a of Object.values(mesh.geometry.attributes)) assert.ok(a.array.every(Number.isFinite),mesh.name);
     cards.add(record.id);
   }
+  const poles=v.pieces.filter(p=>/villages1893:pole:\d$/.test(p.mesh.name)).map(p=>p.mesh.geometry);
+  assert.equal(poles.length,SITES.poles.length,'five poles');
+  for(const [i,g] of poles.entries()) {
+    assert.ok(g.attributes.uv,'a pole carries its skin\u2019s coordinates');
+    // round: the directions its faces look, about the axis, number at least ten
+    const nrm=g.attributes.normal, looks=new Set();
+    for(let k=0;k<nrm.count;k+=3) if(Math.abs(nrm.getY(k))<.3) looks.add(Math.round(Math.atan2(nrm.getZ(k),nrm.getX(k))*180/Math.PI/6));
+    assert.ok(looks.size>=10,`pole ${i} has ${looks.size} sides at ${detail}`);
+  }
+  const tris=poles.reduce((a,g)=>a+g.attributes.position.count/3,0);
+  if(detail==='full') poleTris=tris; else assert.ok(tris<poleTris/3&&tris<3000,`the poles on phones: ${tris} triangles`);
   assert.deepEqual([...cards].sort(),['esquimaux_village_1893','iroquois_bark_house_1893','kwakwakawakw_village_1893',
     'penobscot_camp_1893','progress_whaling_bark_1893'],'five cards');
   for(const id of new Set(v.pieces.flatMap(p=>p.record.source_ids)))

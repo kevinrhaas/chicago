@@ -59,6 +59,8 @@ import { figureLightShader } from './figure-light-shader.js';
 import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
+// T-4328 (People H43): a far person's clothes take the same weather as their whole figure's.
+import { personWeather, crowdSlotColours, jobOf } from './garment-weather.js';
 
 export { buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S };
 
@@ -138,6 +140,8 @@ export const FLY_HAND_M = 20;
  * shared body is made from it, as before, for the memory.
  */
 export const HOLD_M = Object.freeze([40, 60]);
+/** T-4328: seconds a person's clothes are kept in the weather after this layer last drew them. */
+export const GW_KEEP_S = 5;
 /** The card picture's size, pixels (w x h, one person standing in a 1 m x 2 m frame). */
 export const CARD_CELL = Object.freeze({ full: Object.freeze([32, 64]), balanced: Object.freeze([32, 64]), light: Object.freeze([24, 48]) });
 /** Headings a card is baked from, and the poses: idle, then two strides of the walk. */
@@ -749,7 +753,7 @@ function vatVertex(shader, body, { instanced = true } = {}) {
     .replace('#include <common>', `#include <common>
 uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame; uniform float uSeatF;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone; varying float vCrowdCloth;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask; uniform vec4 uGone; varying float vCrowdGone;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -772,7 +776,9 @@ vCrowdFade = iA.w;`
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
 ${instanced ? `vColor.rgb = crowdRegion > 1.5 ? iHair : (crowdRegion > 0.5 ? vColor.rgb * iSkin.rgb : vColor.rgb * iSkin.w);
 vCrowdGone = 0.0;
-if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0; }`
+vCrowdCloth = 0.0;
+if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0;
+  if (crowdRegion < 0.5 && own.a > 1.1 && own.a < 1.5) vCrowdCloth = 1.0; }`
     : `if (crowdRegion > 1.5) vColor.rgb = vec3(${DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ')});
 vec4 crowdOff = abs(uGone - vec4(crowdSlot));
 vCrowdGone = crowdSlot > -0.5 && min(min(crowdOff.x, crowdOff.y), min(crowdOff.z, crowdOff.w)) < 0.5 ? 1.0 : 0.0;`}`);
@@ -838,12 +844,25 @@ function trunkGeometry(w, h, d, lidSides = 8) {
   return out;
 }
 
+/**
+ * T-4328 (People H43): a person's cloth in the middle tier is coloured by their own weather (its
+ * slot colours, garment-weather.js crowdSlotColours), as their whole figure's garments are, so the
+ * town's one wet (rain-wet.js) is not laid over it a second time: it still wets their skin, their
+ * hair and any cloth past the body's slots, as it wets the whole figure's.
+ */
+function midWet(shader) {
+  // A slot the person's weather coloured is flagged 1.25 in its row (crowdSlotColours); only those.
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCrowdCloth;')
+    .replace('#include <chi_wet_fragment>', 'if ( vCrowdCloth < 0.5 ) {\n#include <chi_wet_fragment>\n}');
+}
+
 /** The middle tier's material for one shared body. */
 function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
-  m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v5|figure-light-v1';
+  m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); midWet(shader); glowFragment(shader); };
+  m.customProgramCacheKey = () => 'crowd-mid-v6|figure-light-v1';
   return m;
 }
 
@@ -1481,6 +1500,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // Someone in their own dress wears it as the figure does: no shade over it.
     return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, gone, season, body, drawn,
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
+  }
+
+  /**
+   * T-4328 (People H43): a person's clothes in the weather, the same state their whole figure
+   * keeps (garment-weather.js personWeather, by their key), held while this layer draws them, as
+   * the middle body's slot colours and the card's deltas. Null for a body with no slots.
+   */
+  function weatherOf(p, body) {
+    if (!body?.slots?.length || !p.look) return null;
+    if (!p.gw || p.gwKey !== p.key || !(clock - (p.gwSeen ?? -Infinity) < GW_KEEP_S)) {
+      p.gwKey = p.key; p.gwCache = {};
+      p.gw = personWeather(p.key, { token: p, alive: () => !disposed && clock - (p.gwSeen ?? -Infinity) < GW_KEEP_S,
+        where: () => ({ indoors: false, moving: p.walk ? 1 : p.task ? undefined : 0.25 }),
+        job: jobOf({ task: p.task ?? null, occupation: kit?.persons?.[p.key]?.occupation ?? null, asset: p.assetId ?? null }) });
+    }
+    p.gwSeen = clock;
+    // A person dressed from their record wears its plain pieces as their whole figure does (no
+    // shade over them); one with no record keeps the shade that tells a street's people apart.
+    return crowdSlotColours(p.gw, body.slots, p.look.slots, { cloth: p.look.slots ? 1 : p.look.cloth, cardSlots: CARD_SLOTS, width: CROWD_SLOTS, cache: p.gwCache });
   }
 
   /** Read who is out: the day's people not built, and built figures past their range. */
@@ -2643,6 +2681,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f);
           }
         }
+        // T-4328: their clothes in the weather, for whichever of the two draws them.
+        const ws = p.wm > 0 || p.wf > 0 ? weatherOf(p, b.body) : null;
         // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
         let wf = p.wf;
         if (p.wm > 0 && !(b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
@@ -2662,7 +2702,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             b.attrs.step.setXY(i, heelLift(b.body.heels, fa, ft, 0, back, rise), heelLift(b.body.heels, fa, ft, 1, back, rise));
           } else b.attrs.step.setXY(i, 0, 0);
           const row = b.dress.image.data, o = i * CROWD_SLOTS * 4;
-          if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
+          if (ws) row.set(ws.slots, o); else if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
         if (!half && wf > 0 && !(haveAtlas && rowBaked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
@@ -2690,7 +2730,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             cardAttrs.move.setXYZW(i, pace * Math.sin(h), -pace * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
           } else cardAttrs.move.setXYZW(i, 0, 0, p.cs > 0 ? 0 : pose.rate, 0);
           p.cwAt = clock; p.cwNo = cardNo; p.cwE = p.e; p.cwN = p.n;
-          const dc = p.look.card;
+          const dc = ws ? ws.card : p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
             else cardAttrs.dress[k].setXYZ(i, 0, 0, 0);

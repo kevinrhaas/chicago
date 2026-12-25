@@ -16139,5 +16139,187 @@
     ]
    }
   ]
- }
+ },
+ "stands": [
+  {
+   "id": "stand_central_depot_omnibus",
+   "operator": "parmelee",
+   "vehicle": "omnibus",
+   "name": "A Parmelee omnibus waiting at the Great Central Depot",
+   "board": "PARMELEE'S LINE — ALL HOTELS",
+   "standing": true,
+   "at": [
+    1250.77,
+    -115.43
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1247.96,
+     -125.03
+    ],
+    [
+     1259.2,
+     -86.64
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_1",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1253.62,
+    -104.8
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1250.81,
+     -114.4
+    ],
+    [
+     1262.05,
+     -76.01
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_2",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1258.07,
+    -89.59
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1255.26,
+     -99.19
+    ],
+    [
+     1266.5,
+     -60.8
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_3",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1260.32,
+    -81.91
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1257.51,
+     -91.51
+    ],
+    [
+     1268.74,
+     -53.12
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  }
+ ]
 }

@@ -38,6 +38,16 @@ for(const id of ['midway_25','midway_42']) {
     for(let i=0;i<position.count;i+=3) {
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.98,id+' degenerate face '+i/3);
     }
+    if(japan) {
+      // T-4576: the display vessels are turned ware. The tall centre vase of the
+      // west range shows at least sixteen sides on Full and eight on Light.
+      const [e,n]=at(-9.48,.87),turns=new Set();
+      for(let i=0;i<position.count;i++) {
+        const dx=position.getX(i)-e,dn=-position.getZ(i)-n,r=Math.hypot(dx,dn),y=position.getY(i);
+        if(r>.3&&r<.56&&y>1&&y<2)turns.add(Math.round(Math.atan2(dn,dx)*90/Math.PI));
+      }
+      assert.ok(turns.size>=(detail==='full'?16:8),id+' vase sides '+turns.size);
+    }
     const down=new THREE.Vector3(0,-1,0);
     for(const [x,z,h] of japan?[[0,1.8,8],[-9.48,3.23,7],[9.48,3.23,7],[0,35.8,5]]:[[0,7,7.6],[-4,1,4]]) {
       const [e,n]=at(x,z);

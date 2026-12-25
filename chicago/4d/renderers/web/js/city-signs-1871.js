@@ -1074,6 +1074,21 @@ const AWNING_STRIP = 64;
 const VALANCE_TOP = 34;
 /** The board's depth and where it hangs: as the rings' fascia, from just under the storefront's head. */
 export const FAR_FASCIA_M = 0.61;
+/**
+ * T-4530 (the 2026-12-22 photo review: on phones the A. B. Van Cott and H. M. Wilmarth boards reached
+ * into the first upper windows): a far board stands in the band between the storefront's head and the
+ * first upper sills (city-fronts.js firstSillOf), FAR_SILL_CLEAR_M under them, and is cut down to the
+ * band, never under FAR_MIN_M (its one line of lettering still reads); where even that does not fit, it
+ * slides down over the storefront's head. Its exact mounting height is reconstructed.
+ */
+export const FAR_MIN_M = 0.4, FAR_SILL_CLEAR_M = 0.03, FAR_FOOT_M = 0.06;
+export function farBoardSpan(fr, hM = FAR_FASCIA_M) {
+  const foot = fr.gf + FAR_FOOT_M;
+  const head = Number.isFinite(fr.sill) ? fr.sill - FAR_SILL_CLEAR_M : Infinity;
+  const h = Math.max(FAR_MIN_M, Math.min(hM, head - foot));
+  const y1 = Math.min(foot + h, head);
+  return { y0: y1 - h, y1, hM: h };
+}
 /** How far a cell's boards are drawn from the eye, and the cell side, metres. */
 export const FAR_SHOW_M = { full: 520, balanced: 400, light: 260 };
 export const FAR_CELL_M = 250;
@@ -1087,7 +1102,8 @@ export function planFasciae(fronts) {
     if (!text) continue;
     const pick = (n, salt) => (hash(`${fr.r.id}:${salt}`) % n);
     const lines = [{ text, face: FACE_KEYS[pick(FACE_KEYS.length, 'face')], size: 1 }];
-    const sign = { kind: 'fascia', wM: fitBoard(fr.w - 0.4, FAR_FASCIA_M, lines), hM: FAR_FASCIA_M, lines,
+    const { hM } = farBoardSpan(fr);
+    const sign = { kind: 'fascia', wM: fitBoard(fr.w - 0.4, hM, lines), hM, lines,
       board: BOARDS[pick(BOARDS.length, 'board')], framed: true };
     if (fr.firm) census.firms++; else census.trades++;
     census.signs++;
@@ -1206,7 +1222,8 @@ export function buildFasciae(frames, plans, material, awnings = null) {
       // T-3947-fronts: the kit's storefront now carries its own cornice (0.28 m out, to the
       // ground storey's top), so the board hangs on the wall just above it, under the first
       // floor's sills, where the detail fronts hang their band boards.
-      const y0 = fr.gf + 0.06, y1 = y0 + s.hM, o = 0.1;
+      // T-4530: in the band under the first upper sills (farBoardSpan)
+      const { y0, y1 } = farBoardSpan(fr, s.hM), o = 0.1;
       const pts = [P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)];
       const uvs = [[s.uv[0], s.uv[3]], [s.uv[2], s.uv[3]], [s.uv[2], s.uv[1]], [s.uv[0], s.uv[1]]];
       pts.forEach((q, k) => {

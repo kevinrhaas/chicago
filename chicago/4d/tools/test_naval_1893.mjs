@@ -130,6 +130,26 @@ for(const [detail,day] of [['full',FAIR_1893.visit],['light',FAIR_1893.visit],['
   for(let x=0;x<=viking.path.total;x+=1) { const p=viking.path.at(x);
     for(const o of [hull,pier]) { assert.ok(!inside(p.e,p.n,o.pts),`the Viking runs into ${o.id} at ${x} m`); least=Math.min(least,ringDist(p.e,p.n,o.pts)); } }
   assert.ok(least>viking.boats[0].B/2+3,`the Viking passes ${least.toFixed(1)} m from the battleship or her pier`);
-  runs.push(`${detail} ${day}: ${v.pieces.length} pieces, ${v.decks.length} decks, the Viking ${least.toFixed(1)} m off`);
+  // 5. T-4576: each hull is drawn in her own frame (so her deck boards run fore and aft) and stood
+  //    at her berth by her mesh's place and turn: her mast head must be where her mast is declared.
+  //    The battleship's deck wears boards and the rest of her iron; the tiers keep to their budgets.
+  const {Vector3}=await import('three');
+  const meshOf=(name)=>v.pieces.find(p=>p.mesh.name==='context:fair:naval1893:'+name).mesh;
+  const nearest=(mesh,e,y,n)=>{ const p=mesh.geometry.attributes.position, q=new Vector3(); let d=Infinity;
+    mesh.updateMatrixWorld(true);
+    for(let i=0;i<p.count;i++) { q.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld); d=Math.min(d,Math.hypot(q.x-e,q.y-y,q.z+n)); }
+    return d; };
+  const along=(at,h,x)=>{ const L=Math.hypot(...h); return [at[0]+x*h[0]/L,at[1]+x*h[1]/L]; };
+  const ill=meshOf('illinois');
+  assert.ok(nearest(ill,...((p)=>[p[0],level+ILLINOIS.deck+25.2,p[1]])(along([ILLINOIS.e,ILLINOIS.n],ILLINOIS.heading,17)))<.3,'the Illinois stands at her berth, mast forward');
+  for(const c of CARAVELS) { const m=c.masts[0], [e,n]=along(c.at,c.heading,m.x*c.length/2);
+    assert.ok(nearest(meshOf(c.id),e,level+m.h,n)<.3,`${c.id} stands at her berth`); }
+  { const f=ill.geometry.attributes.aFairFamily, p=ill.geometry.attributes.position; let wood=0;
+    assert.ok(f,'the Illinois says what each face wears');
+    for(let i=0;i<f.count;i++) if(f.getX(i)===1) { wood++; assert.ok(Math.abs(p.getY(i)-level-ILLINOIS.deck)<.01,'only her deck is boards'); }
+    assert.ok(wood>=100&&wood<f.count/4,`her deck is boards (${wood} of ${f.count} vertices)`); }
+  const tris=v.pieces.reduce((a,p)=>a+(p.mesh.isMesh?p.mesh.geometry.attributes.position.count/3:0),0);
+  assert.ok(detail==='light'?tris<14000:tris>20000&&tris<30000,`${detail}: ${tris} triangles (round guns, turrets and spars; light stays cheap)`);
+  runs.push(`${detail} ${day}: ${v.pieces.length} pieces, ${tris} triangles, ${v.decks.length} decks, the Viking ${least.toFixed(1)} m off`);
 }
 console.log('naval 1893 OK: '+runs.join('; '));

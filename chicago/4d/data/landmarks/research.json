@@ -10945,202 +10945,6 @@
    "burned_1871": true
   },
   {
-   "id": "ic_depot_carriage_stand_1871",
-   "name": "The hacks and omnibus at the depot's side",
-   "kind": "massing",
-   "kind_words": "A carriage stand",
-   "years": [
-    "1871"
-   ],
-   "ticket": "T-3888",
-   "liberty": "L-1871-birdseye-edges-3888",
-   "at": {
-    "local": [
-     1253.01,
-     -109.72
-    ],
-    "bearing": 16.31,
-    "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
-   },
-   "where": "on the carriage way along the train shed's west side, by its doors",
-   "form": {
-    "parts": [
-     [
-      "box",
-      0,
-      -14.0,
-      0.9,
-      1.7,
-      1.5,
-      3.0,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      -14.0,
-      2.4,
-      1.6,
-      0.12,
-      2.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      0,
-      -15.2,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      -12.8,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      -6.5,
-      0.9,
-      1.7,
-      1.5,
-      3.0,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      -6.5,
-      2.4,
-      1.6,
-      0.12,
-      2.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      0,
-      -7.7,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      -5.3,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      2.0,
-      0.9,
-      2.2,
-      2.1,
-      5.2,
-      "frame_white"
-     ],
-     [
-      "box",
-      0,
-      2.0,
-      3.0,
-      2.0,
-      0.15,
-      5.0,
-      "roof_dark"
-     ],
-     [
-      "box",
-      0,
-      0.8,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      3.2,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      11.0,
-      0.9,
-      1.7,
-      1.5,
-      3.0,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      11.0,
-      2.4,
-      1.6,
-      0.12,
-      2.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      0,
-      9.8,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ],
-     [
-      "box",
-      0,
-      12.2,
-      0,
-      2.1,
-      1.0,
-      0.1,
-      "iron_dark"
-     ]
-    ]
-   },
-   "sources": [
-    {
-     "id": "colbert_chamberlin_1871_great_conflagration",
-     "locator": "p. 140: the breakwater 'on which their trains pass to and from the central depot at the foot of Lake Street'"
-    }
-   ],
-   "grade": "reconstructed",
-   "position_grade": "reconstructed",
-   "form_grade": "reconstructed",
-   "form_note": "Three hacks and an omnibus standing along the shed's west side.",
-   "note": "Hacks and hotel omnibuses met the trains at a great depot's door; these and their stand are this project's.",
-   "burned_1871": true
-  },
-  {
    "id": "lake_park_fence_washington_1871",
    "name": "Lake Park's fence, The ball grounds to Madison Street",
    "kind": "massing",
@@ -57787,6 +57591,124 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-3985",
    "liberty": "L-1871-parks-3985"
+  },
+  {
+   "id": "chicago_theological_seminary_verge_1871",
+   "name": "The rank grass along the Seminary's open ground",
+   "years": [
+    "1871"
+   ],
+   "kind": "weeds",
+   "ticket": "T-4533",
+   "liberty": "L-1871-seminary-verge-4533",
+   "where": "the open ground about the Chicago Theological Seminary, on the north-west corner of Ashland (Reuben) and Warren avenues: a strip along the back of the Washington Street walk from the last house lot east to Reuben Street, and down the Reuben Street walk to the Seminary's north wall",
+   "surface": "weeds and rank grass four to eight metres wide against the plank walks, thinning into the bare ground",
+   "says": "The Seminary's ground beside Union Park was given by Philo Carpenter in 1862 and held more land than its two halls covered. Where its open ground meets the plank walks, rank grass grows along the walk's edge and thins out into the bare earth, so the open lot does not end on a ruled line.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the back of the Washington Street walk (the fronts of the house lots west of it, north 372.8 m in the scene frame) and of the Reuben Street walk (the Seminary's building line), the strip's inner edge wandering four to eight metres in",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, p. 438, 'Chicago Theological Seminary': Philo Carpenter's gift in April 1862 of 'the ground on the northwest corner of Ashland and Warren avenues, also fronting on Union Park'; Keyes Hall (1865) and Carpenter Hall's north wing (1869) on it"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "Colleges and Seminaries: 'CHICAGO THEOLOGICAL SEMINARY - Warren av. cor. Ashland av.'"
+    }
+   ],
+   "note": "T-4533 (the 2026-12-22 citywide photo review: 'the bare tract at the Seminary still meets the walk abruptly'). The ground stays open: no source plants it or builds on it. The strip's width, its ragged inner edge and the rank grass itself are reconstructed; it fades over 3.5 m into the bare ground and is solid against the walks, the Seminary wall and the last lot's fence.",
+   "polys": [
+    {
+     "kind": "weeds",
+     "feather": 3.5,
+     "seams": [
+      0,
+      1,
+      2,
+      18
+     ],
+     "pts": [
+      [
+       -2464.6,
+       -372.5
+      ],
+      [
+       -2411.0,
+       -372.5
+      ],
+      [
+       -2411.0,
+       -388.6
+      ],
+      [
+       -2417.0,
+       -388.6
+      ],
+      [
+       -2416.6,
+       -385.6
+      ],
+      [
+       -2415.4,
+       -382.0
+      ],
+      [
+       -2417.4,
+       -379.4
+      ],
+      [
+       -2416.2,
+       -377.6
+      ],
+      [
+       -2420.0,
+       -378.4
+      ],
+      [
+       -2425.0,
+       -379.9
+      ],
+      [
+       -2430.0,
+       -377.8
+      ],
+      [
+       -2435.0,
+       -380.2
+      ],
+      [
+       -2440.0,
+       -378.3
+      ],
+      [
+       -2445.0,
+       -379.6
+      ],
+      [
+       -2450.0,
+       -377.6
+      ],
+      [
+       -2455.0,
+       -380.0
+      ],
+      [
+       -2459.0,
+       -378.2
+      ],
+      [
+       -2462.5,
+       -379.1
+      ],
+      [
+       -2464.6,
+       -377.4
+      ]
+     ]
+    }
+   ]
   },
   {
    "id": "vernon_park_ground_1871",

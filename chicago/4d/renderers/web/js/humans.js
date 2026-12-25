@@ -38,7 +38,7 @@ import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
-import { createHumanExpression, createExpressionPool } from './human-expression.js';
+import { createHumanExpression, createExpressionPool, setUltraExpressionBudget } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
 import { createHumanGarments } from './human-garments.js';
@@ -184,6 +184,8 @@ export function setHumanPeopleBudget(budget) {
   peopleBudget = o && Array.isArray(o.lodBands) && o.lodBands.length === 3 ? o : null;
   // The groom's caps go to the hair budget (human-hair-dynamics.js), which every layer's update asks at Full.
   setUltraHairQuality(peopleBudget?.hair ?? null);
+  // T-4300: and Ultra's near faces to the expression pools (four articulated heads).
+  setUltraExpressionBudget(peopleBudget?.expressions ?? null);
   return !!peopleBudget;
 }
 /** The LOD bands the people's budget draws `tier` at, or null for the tier's own (chooseHumanLod). */
@@ -2997,7 +2999,7 @@ export class HumanActor {
     // T-4309: a garment their record calls deerskin or silk is drawn as that, not as its body's cloth.
     wearCloths(scene, dress?.worn);
     clothHuman(scene);
-    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    // T-4324 (People H39): the lace trims' net and flowers are filtered (human-thin-edge.js); on unless `?laceedge=today`.
     if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
