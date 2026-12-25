@@ -52802,3 +52802,21 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
 **Ticket:** T-4576.
 **Recorded:** 2026-12-24.
+
+### L-1893-basin-quay-4612 — The Grand Basin's masonry wall, terrace and landing steps
+
+**Decision:** Stand the Grand Basin's recorded balustrades on a masonry wall at the waterline, with a coping, a paved terrace behind it at the court's paving level, a solid pedestal at each joint and a flight of steps down to a landing in each of the three openings the record leaves. The lamps, benches and urns recorded on the bank stand on the terrace.
+**Evidence:** William Henry Jackson's 1893 photographs "Manufactures Building, from Casino", "North Front of Agricultural Building" and "Water Gate and Peristyle, from Grand Basin" (Wikimedia Commons, from Ball State University) show a white wall rising straight from the water round the Basin with the promenade at its top, balustrades between pedestals, and steps down to landings where launches and gondolas lie. docs/RESEARCH/worlds-fairs/1893/GRAND-BASIN.md, "The embankment".
+**What is reconstructed:** The wall's height over the water (1.5 m, the paving level the scene already uses), its coping and plain face, the terrace's width (the terrain's own bank, 7 to 9 m), the pedestals, and the steps: nine risers, their tread, the landing's size and its height over the water. The balustrades are moved about a metre to the waterline. The long stretches of the north bank, which the photographs show with a light rail and posts, keep the stone balustrade the scene records; the sculpture groups beside the landings and the low posts of the south bank are not drawn; the canals keep sloped banks.
+**How to resolve:** A section or working drawing of the Basin's wall from the Department of Works, or measured close photographs of each bank, would fix the heights, the rails and the landings.
+**Ticket:** T-4612.
+**Recorded:** 2026-12-25.
+
+### L-1893-water-mirror-4612 — The 1893 water's mirrored halls, wakes and shallows
+
+**Decision:** Mirror the fair's halls in its water as boxes on their recorded footprints, heights and wall colours, ruffled near the eye; draw a bow wave and trail astern of a launch or gondola under way; show the bed through the first half metre of water along earth banks; keep a share of the sky in the water seen from straight above.
+**Evidence:** Jackson's 1893 photographs of the Court of Honor (as above) show the walls, the Republic's pier and the buildings mirrored in the Basin, broken by a light ruffle. The footprints, heights and colours are the scene's own records. No record measures the water's surface, a wake or the banks' shallows on any day.
+**What is reconstructed:** How strongly the water mirrors and how the ruffle breaks the image; the arcade drawn in a mirrored wall (one bay every 7.3 m on every large hall); the rule that a hall is hidden when a wooded shore of 40 m or more lies between it and the eye; the wake's angle, length and brightness, scaled by the craft's speed; the shallows' depth of view (0.5 m), colour and lapping edge, on the terrain's own bed; the 30% of sky kept from above. Lamps and lit windows are not mirrored after dark.
+**How to resolve:** Compare against dated photographs taken across each water at a known hour; a wake against a photograph of a launch under way.
+**Ticket:** T-4612.
+**Recorded:** 2026-12-25.
