@@ -24,6 +24,8 @@ import { drawMines } from './mines-1893.js';
 import { drawTransportation } from './transportation-1893.js';
 import { drawHorticulture } from './horticulture-1893.js';
 import { drawArts } from './arts-1893.js';
+import { drawTeaGarden } from './japanese-tea-1893.js';
+import { drawPuck } from './puck-1893.js';
 import { drawWoman } from './woman-1893.js';
 import { drawIllinois } from './illinois-1893.js';
 import { drawGovernment } from './government-1893.js';
@@ -70,6 +72,8 @@ export const halls = new Map([
   ['transportation_building', drawTransportation],
   ['horticulture', drawHorticulture],
   ['palace_fine_arts', drawArts],
+  ['japanese_tea_house', drawTeaGarden],
+  ['puck', drawPuck],
   ['womans_building', drawWoman],
   ['illinois_building', drawIllinois],
   ['us_government', drawGovernment],
