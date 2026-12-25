@@ -829,6 +829,11 @@ const COVERAGE = [
   ['tools/lay_1871_animals.py', NONE, 'the 1871 town animals writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/test_town_animals_1871.mjs', NONE, 'the 1871 town animals\u2019 node test, in check.sh'],
   ['tools/animals_shots_1871.mjs', NONE, 'the 1871 town animals\u2019 before-and-after camera (T-3553 P11), a diagnostic'],
+  // T-4629: the smoke over the 1871 works' stacks mounts only in 1871 (main.js, YEAR === '1871'), from
+  // the stacks data/landmarks/1871.json lists; the smoke walks 1835 and never loads it.
+  // test_stack_smoke_1871.mjs (check.sh) holds the list, the column and the layer.
+  ['renderers/web/js/stack-smoke-1871.js', NONE, 'the smoke over the 1871 works\u2019 stacks (T-4629): test_stack_smoke_1871.mjs'],
+  ['tools/test_stack_smoke_1871.mjs', NONE, 'the 1871 stack smoke\u2019s node test, in check.sh'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1866,
+  "count": 1871,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -160,6 +160,10 @@
     {
       "id": "carpenter_south_water_store",
       "name": "Philo Carpenter's South Water Street Store"
+    },
+    {
+      "id": "cathedral_ss_peter_paul_1871",
+      "name": "Cathedral of SS. Peter and Paul (Episcopal), Washington and Peoria streets"
     },
     {
       "id": "catholic_cemetery_1871",
@@ -2340,6 +2344,10 @@
     {
       "id": "north_branch_primary_1871",
       "name": "North Branch Primary School, Vedder Street"
+    },
+    {
+      "id": "north_chicago_rolling_mill_1871",
+      "name": "North Chicago Rolling Mill, North Branch at Wabansia Avenue"
     },
     {
       "id": "north_market_hall_1871",
@@ -19479,14 +19487,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 176
+        "count": 177
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 176 structures (175 until later work's Academy of the Holy Name in the 1871 scene, 2026-12-19, on the North Side ground Alexander Wolcott entered in 1830; 173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 177 structures (176 until later work's McCormick reaper works in the 1871 scene, 2026-12-25, whose footprint's origin on the river dock east of Pine Street falls in the reservation tract John Baptiste Beaubien entered in 1835; 175 until later work's Academy of the Holy Name in the 1871 scene, 2026-12-19, on the North Side ground Alexander Wolcott entered in 1830; 173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -19514,6 +19522,7 @@
         }
       ],
       "work_refs": [
+        "T-4629",
         "T-4193",
         "T-4166",
         "T-3955",
@@ -96530,7 +96539,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "every footprint's size (read through the engravings' solved cameras, or sized from the bays, or for Grace sized for its thousand seats); every colour and material the black-and-white pictures cannot give; the synagogue's whole form (no picture was found: a frame church with pointed windows and a small belfry); the gas works' plan, the sizes of its buildings and holders and the untraced sides of its block; the Great Central passenger house's depth and its place 30 m west of the shed across the carriage way; the Adams House's piece of work-office sign moved from the awning, where the engraving letters it, onto a board over the shop windows; the letters' faces on every lettered board."
+          "text": "every footprint's size (read through the engravings' solved cameras, or sized from the bays, or for Grace sized for its thousand seats); every colour and material the black-and-white pictures cannot give; the synagogue's whole form (no picture was found: a frame church with pointed windows and a small belfry); the gas works' plan, the sizes of its buildings and holders and the untraced sides of its block; the Great Central passenger house's depth and its place 30 m west of the shed across the carriage way; the Adams House's piece of work-office sign moved from the awning, where the engraving letters it, onto a board over the shop windows; the Adams House's colours: a pale corner section and the longer front a shade darker in the city's cream common brick, its name in one dark paint across both (the owner's walkthrough audit of 2026-12-24: the first build's red front read as a second building; the engraving draws one house under one cornice, the longer front only lightly hatched); the letters' faces on every lettered board."
         },
         {
           "label": "How to resolve",
@@ -96550,7 +96559,8 @@
         }
       ],
       "work_refs": [
-        "T-4166"
+        "T-4166",
+        "T-4626"
       ]
     },
     {
@@ -99952,6 +99962,46 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-oleary-place-4628",
+      "title": "The O'Leary cottages, barn and cows remodelled",
+      "section": "per_subject",
+      "subjects": [
+        "dalton_shed_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Rebuild the O'Leary cottages as the two-part frame house of the 1871 photographs: the front (the McLaughlins') house and the rear (the O'Learys') each to its own width, height and roof, bare weathered weatherboards with a pale street front, six-over-six sashes in plain board casings, a panelled front door at the east of the front reached by a plank landing and a flight along the wall, shingle roofs on roof boards with plain rake boards, two capped brick chimneys. Rebuild the barn, and Dalton's shed beside it, as rough board buildings: bare upright boards, shingle roofs, no cornice, board doors on strap hinges, the barn with a loft hay door under a hoisting beam on the alley. Give the neighbours on the O'Leary site (Dalton's cottage, Forbes's cottage, Sullivan's house) panelled doors, six-over-six sashes, board casings and plank steps. Draw the town's cows as modelled animals, from a modern sculptor's cow, and keep every animal clear of a visitor's eye."
+        },
+        {
+          "label": "Evidence",
+          "text": "The photograph of the house from across DeKoven Street printed in Currey, *Chicago: Its History and Its Builders* (1912), vol. 2, at p. 208 ('The O'Leary House, back of which the Great Fire is said to have started.'…): the street front pale and the east side dark, the floor some four feet over the plank walk, a six-over-six window at the west of the front and the door at the east with its landing and steps, a window on the east side, plain rake boards, shingles. J. Mountford's stereograph from the burnt block behind (J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…): the two parts, the rear lower, both dark, the chimneys. Andreas vol. 2, pp. 707-715 (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time): two houses \"one behind the other and practically attached\", thirty-six feet from front to rear; the barn \"sixteen by twenty feet, and fourteen feet high\" with a loft \"recently filled with hay\"; Dalton's shed twelve by twenty feet. The O'Learys' affidavit (Andreas vol. 2, p. 708; the inquiry of the Board, Board of Police and Fire Commissioners of the City of Chicago): \"they had five cows, a horse and wagon\", and the barn \"contained several cows, a calf and a horse\". The cows' size and build: Allen, *American Cattle* (1868), Plate 21 (Lewis F. Allen, American Cattle: Their History, Breeding and Management)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Of the cottages: each part's width and depth (read by eye off the photograph against Andreas's thirty-six feet), the west side and the rear's north end (in no picture), the rear's door and stoop on its east side, the number of steps and the hand rails, the chimneys' exact places and heights, the four-panel door, and whether the pale front was paint or whitewash. Of the barn and the shed: everything but their sizes; no picture of either is known, and the man door from the yard, the wagon door and hay door on the alley and the hoisting beam are how such a barn was built, placed where the horse, the wagon and the loft's hay had to come in. Of the neighbours: all their doors, sashes, casings and steps; no picture shows them. Of the cows: the body is a derivative of \"Cow\" by Josué Boisvert (CC BY 4.0, Josué Boisvert, “Cow”, 3-D model published 20 April 2015, CC BY 4.0, retrieved…), a modern model that attests no 1871 animal; it is scaled to Allen's short-horn and given the short incurved horns of his plate; coats, numbers and places stay as “The 1871 town's cows, pigs, hens, dogs and cats” records them. That an animal stops short of a visitor, steps away from one, or dissolves when it cannot is a rule of the model, not a record of behaviour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Measure the cottages from a second view (the stereograph by J. H. Abbott of the same front, Chicago History Museum ICHi-02741, was not read from the museum's site); rebuild the barn from any drawing or description of its doors; replace the cow with a period animal's measurements if a photograph of a Chicago milch cow of the 1860s or 1870s is found."
+        },
+        {
+          "label": "Review",
+          "text": "In 1871, stand on DeKoven Street before No. 137 and compare the front with the photograph in Currey; walk round to the yard and the alley to see the barn's doors; stand among the cows and walk toward one."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4628"
       ]
     },
     {
@@ -110520,6 +110570,186 @@
       ],
       "work_refs": [
         "T-4622"
+      ]
+    },
+    {
+      "id": "L-1871-landmarks-4629",
+      "title": "The cathedral's bell-cote, the two works, their yards and smoke, the cemetery's grass and the moved stands",
+      "section": "per_subject",
+      "subjects": [
+        "cathedral_ss_peter_paul_1871",
+        "north_chicago_rolling_mill_1871",
+        "rolling_mill_primary_1871",
+        "washington_square_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "cathedral_ss_peter_paul_1871",
+          "phase": "cathedral_1861_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_chicago_rolling_mill_1871",
+          "phase": "rolling_mill_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_chicago_rolling_mill_1871",
+          "phase": "rolling_mill_1870_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Six places the owner's walkthrough audit of 1871 found wanting are rebuilt. The Cathedral of SS. Peter and Paul stands on the south-east corner of Washington and Peoria streets as The Land Owner engraved it in September 1873: a rough stone church under one steep slate roof, with no tower and a gabled stone bell-cote on the front gable. The McCormick reaper works stand east of Pine Street between North Water Street and the river, building by building as sheet 13 of the 1868-9 insurance atlas draws them, round their courts, with the works' chimney, two cupola stacks and two forge chimneys. The North Chicago Rolling Mill stands on the west bank of the North Branch at Wabansia Avenue: two mills, a puddling department, two blast furnaces with their cast houses, a blowing-engine house and a tall chimney. Both works stand in yards of cinders with coal heaps or lumber piles, and their stacks smoke: thinly at the reaper works and the mill's furnaces, whose fires are banked on the Sunday the scene shows, and fully at the blast furnaces, which are never let go out. The old City Cemetery's graves stand in rank grass, and its small oaks carry their heads on clear stems. The low board fence across the middle of Washington Square is withdrawn. The Great Fire's stand at the Tribune is on the walk at the north-west corner of Dearborn and Madison streets, and the Great Central Depot's start point is in the Illinois Central's grounds before the depot's stone front."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Land Owner, September 1873, 'Cathedral of Sts. Peter and Paul, cor. W. Washington and Peoria Sts.' (the engraving; the cathedral stood outside the burnt district). Andreas, vol. 2: the Church of the Atonement's house of 1854 on that corner, the bishop's from 4 March 1861 and enlarged; the rolling mill of 1857, its second mill of 1864, the puddling department, the rebuilding after the fire of 1866 and 'In 1870, two blast furnaces were added' (pp. 674-675); Clybourn's slaughter-house 'opposite the North Chicago Rolling Mills', south of the Bloomingdale Road. Edwards' directory of 1871: the cathedral 'W. Washington, cor. Peoria'; the Rolling Mill Primary School at Ashland and Wabansia avenues. Sanborn's 1868-9 atlas, sheet 13: the reaper works' buildings, their storeys and materials, the chimney and the cupolas. The Chicago Tribune, 6 April 1859: the works below Rush Street bridge, buildings of two to five storeys, the five-storey warehouse of Milwaukee brick. Colbert and Chamberlin: the works destroyed (p. 342); the old cemetery's mounds and headstones in thick grass and small oaks (pp. 265-266)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cathedral's scale (its length is taken at 100 ft and the rest read through a camera fitted to the engraving), its Peoria Street side behind the engraving's trees, its south end and chancel, its set-backs, and that it stood in 1871 as engraved in 1873. The reaper works' roof forms, windows, stack heights and what lay in the courts; the lumber piles; and the brick of its shops and stacks, all drawn in the cream common brick the Tribune gives the warehouse, where the atlas says only 'brick'. The dressed stone of the cathedral and of both works (sills, copings, caps) is drawn one flat colour. The whole form of the rolling mill: no plan or view of it before the fire was found, so its buildings' sizes and places, its stacks and its furnaces follow the kinds of building Andreas names and the practice of the time, on a site fixed only to the river bank at Wabansia Avenue. The yards' reach and the coal heaps. How much each stack smoked on Sunday, 8 October 1871, the smoke's colour, rise and drift. The reach and edge of the cemetery's grass, and the oaks' size and clear stems. Washington Square's record keeps one unseen block under the turf, because its archetype requires one. Both stands' exact spots."
+        },
+        {
+          "label": "Covers",
+          "text": "`cathedral_ss_peter_paul_1871.cathedral_1861_1871.footprint`, `north_chicago_rolling_mill_1871.rolling_mill_1870_1871.footprint`, `north_chicago_rolling_mill_1871.rolling_mill_1870_1871.form.composition`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan or photograph of the rolling mill before 1871 (the company's records, an insurance survey, a bird's-eye view that reaches Wabansia Avenue) would give its buildings; a photograph of the cathedral would check the engraving and give its side; the 1868-9 atlas's key and a view of the reaper works from the river would give their roofs and stacks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4629"
+      ]
+    },
+    {
+      "id": "L-1871-working-streets-4627",
+      "title": "The backs of the business blocks, and the working streets' worn paint, grey fences, plank steps and panelled doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walk of 2026-12-24 (findings 71-07, 71-09, 71-10 and 71-12): the inside of downtown blocks was mown lawn with \"no yards, alleys, sheds or privies behind stores\"; the working-class streets looked like \"a freshly painted village\" (clean white clapboard, tidy pickets, untextured grey steps); doors were flat panels; hedges were \"boxes with a camouflage pattern\". The bare yard ground now runs on south of Van Buren Street to the business district's edge (yard ground south of van buren); the lay 1871 lots tool lays a lot behind each store and business block of the district (a board fence, a privy, a coal or wood shed, an ash box, barrels, a plank way, sometimes a hand cart or a dray); the frame houses of the working districts wear by a district field (district wear): some stand in bare grey boards, the rest in dingy paint worn through in patches, with a board let in new here and there; a lot's wooden fences grey with its class; the kit's frame houses stand on bare plank steps and porch floors; the kit's door is a four-panel leaf with a knob and a keyhole plate; the hedge's leaves are small and close in tone and keep their green in October."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin (Colbert, Elias, and Everett Chamberlin, pp. 226-227) on the West Division's working blocks, \"thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds innumerable\"; Mountford's stereograph of the O'Leary cottages (J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…): unpainted and weathered boards, a tall board fence, a plank walk; the view from the Court House cupola of about 1858 (a visual reference only), which shows the backs of the business lots as bare yards, lean-tos and sheds; Rauch's 1873 report (John H. Rauch, A Report to the Board of Health of the City of Chicago, on the…) for a privy vault behind nearly every building; the Sanborn sheets of 1868-9 (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9) as traced in the sanborn 1868 9 data: 1,743 outlines under 40 m2 behind the business district's fronts, 298 of them in the blocks between Van Buren and Harrison Streets, outbuildings the town's drawing leaves to the lots layer."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all of it for any one building. No source says which house was unpainted, how far any paint had gone, which boards were patched, or what stood behind a given store: the shares by district and class, the wear's pattern, the lots' lines and everything placed on them are drawn by rule from each building's own seed. The outbuildings behind a store stand by rule on its lot, not at the places the Sanborn sheets draw them. The door is the period's stock four-panel pattern, not a copy of any one door."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a given street or back lot settles its paint, fences and outbuildings; the Sanborn tracings' small outlines, laid at their own places block by block, would settle the outbuildings' footprints."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check; python3 the city context emit generator --check; the walkthrough's city weather 1871 code (district wear, the frame branch), the walkthrough's lots 1871 code (`fenceWear`, `leafPicture`), the walkthrough's street surfaces 1871 code (yard ground). Stand at e 930, n -1200 (inside the block on Wabash Avenue south of Van Buren), e -2435, n -558 (the West Side) and e -960, n 2095 (the hedge by the rolling mill)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4627)."
+        }
+      ],
+      "work_refs": [
+        "T-4627"
+      ]
+    },
+    {
+      "id": "L-1871-saturday-fire-ground-4625",
+      "title": "The four blocks the Saturday night fire of 7 October 1871 burned, drawn as its burnt ground: ash, chimneys, the works' broken walls, coal and lumber alight through the Sunday, and the Sunday's sightseers",
+      "section": "per_subject",
+      "subjects": [
+        "lull_holmes_planing_mill_1871",
+        "national_elevator_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walkthrough audit, 2026-12-25: the blocks west of the river near Jackson and Canal Streets drew as flat grey slabs. They are the ground of the fire of Saturday night, 7 October, which the town already leaves empty of houses and the fire file already marks burnt at 22:30 that night. From that hour, on the town's 7 to 13 October days and at every fire time, the blocks are drawn burnt (the 1871 saturday data, the walkthrough's saturday fire 1871 code, the walkthrough's saturday fire view code): the lots, walks and roadways ash and cinders by the Great Fire's own ground shader; heaps of ash and charcoal on the house lots with the houses' chimneys standing or fallen; the coal heaps and burnt lumber piles between Canal Street and the river, and Chapin & Foss's yard, alight through the Sunday and its night and smoking after; the trees and wooden poles burnt; the landmarks whose middles stand on the fire's ground, and Lull & Holmes's planing mill where the fire began, left out for their ruins; the National Elevator left standing; the Fort Wayne tracks through the blocks kept clear; people along the lots' street fronts looking in through the Sunday. On the town's other days (its summer, winter and spring days) the same ground is bare yard earth."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "where the fire burned and when (the fire file's saturday fire zone and hour, from Andreas vol. 2 pp. 705-706 and p. 710: \"the area between Jackson and Adams streets and Clinton Street and the river\", begun at Lull & Holmes's planing mill, 209 South Canal Street, between ten and eleven); what stood there (\"The greater portion of the block was filled with lumber, sheds, outbuildings, and dwelling houses\", Andreas p. 705); the coal and lumber (\"Between Canal street and the river were a number of coal yards, and the extensive lumber yard of Chapin & Foss. The piles of coal and lumber burned all day on Sunday, and when night set in the sky reflected the brilliant light of the blazing mass below\", Sheahan and Upton 1871, pp. 63-64); the visitors and the families (\"The neighborhood was visited during the day by thousands of persons. About one hundred families were turned out of their homes by the fire\", the same pages); the south-west wind (Andreas p. 727); the mill \"two stories high, and built of brick\", \"Almost before the firemen reached the spot, the mill and contents were consumed\" (Andreas p. 705); that the National Elevator, south of the Adams Street bridge, was set alight several times that night and did not burn (Andreas p. 706), and burned in the Great Fire (the table of elevators destroyed, p. 373)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "everything about what lies where. The lots are stepped at twenty-five feet along each street front and each is dealt a house, a shed or bare ash by a seeded share; each house's heap, sills, chimney (standing in a little over half, else a stump and its fallen brick), fence stumps and back shed; how many coal heaps and burnt lumber piles lie behind the lots, their sizes and places; the piles in Chapin & Foss's yard; the works' and the mill's walls broken to seeded heights, highest at the corners, with the works' stacks left whole (that the mill's brick walls stood at all is its own record's inference); that the heaps sink from flame to embers by the Monday morning and smoke thinly through the days after; how many sightseers are drawn, where each stands and the hours they come and go; that the railway through the blocks was clear and running on the Sunday. The works placed on these blocks by the 1871 directory's street numbers stand where this project's numbering model puts them; that each was within the fire is that placement's inference, not an account's."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the town's emptied ground reaches a little past the fire's own polygon (a strip west of Clinton Street and a quarter block north of Van Buren Street), and that margin is bare earth with no houses until the town is laid again; the buildings that stood on the four blocks before 7 October are not drawn on the town's other days; the ruins are not solid to walk into; no sound of the heaps; the mill's ruin has no card of its own, and its whole form is still what stops a walker; the directory's second Lull & Holmes south of Van Buren Street is still drawn; the Great Fire reaches these blocks' edge on the Sunday night as the fire file already has it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or a drawing of the Saturday fire's ground on the Sunday; an insurance or assessors' list of what stood on each lot; a map placing the coal yards."
+        },
+        {
+          "label": "Review",
+          "text": "node the saturday fire test; stand in Canal Street at Jackson on Sunday 8 October at four and look round; then set the season to summer and look again."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4625)."
+        }
+      ],
+      "work_refs": [
+        "T-4625",
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-river-lake-front-4630",
+      "title": "The 1871 lake front's wear and edges: the diamond's trodden paths, shore stone and wet sand at the waterline, sand banked on the Sands' plank walks, and earth on the cribs' made ground",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner's walk of 2026-12-24 found the ball grounds a bare lawn, the river mouth's dock wall a row of black holes, the Lake Park shore a giant paving pattern, and a plank walk on the Sands ending in a hard black edge. The diamond's base paths, pitcher's and striker's ground are drawn trodden darker than the rest of its earth, with white bases; the lake edge's timber crib walls are drawn on every run (two runs and one side of the breakwater had their faces turned away from the water and did not draw); the stone at the waterline is drawn stone by stone at walking scale; the Sands' beach runs to the water as sand, wet at the edge; sand lies banked against the plank walks that run out onto the beach; and the basin's murky water reaches the basin's own head."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1871 rules already cited for the field (The Base-Ball Guide for 1871: Rules and Regulations of the Game of Base-Ball…, Rule I, sections 4 to 6) give the bases' size and colour and the pitcher's lines; Andreas and Ruger's 1868 view, already cited for the Sands (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…), give a sandy beach. The crib walls' record is “the 1871 railways laid track by track: their alignments, yards, decks, the Great Central Depot, the lake edge's crib wall and where each track ends”, the park shore's “Lake Park drawn as its pictures show it: grass, a fenced avenue front with a file of shade trees, paths, and raw fill only at the basin's edge” and the basin's “The Lake Park lagoon drawn as a murky, wind-ruffled basin whose shore wanders off the bank's straight cut”. No picture held shows the worn ground of the 1871 field, the stones of the park shore, or the foot of a plank walk on the Sands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The base paths' width (about a metre), how dark the trodden ground is, and the three worn patches where the outfielders stand; the shore stones' size (the stone photograph laid twice over, 4.4 m and 3.1 m to the tile), their brown-grey tone, how high up the bank they lie (a wandering line, never more than about 1.7 m above the water) and the darker wet course at the water; the width of the wet sand and its drift line on the beach; that drifted sand stands against the plank walks' sides and ends, and how far out it slopes (1.6 m); the earth tint of the made ground on top of the cribs and the stone tint on the breakwater's; and where the basin's murk begins at its north head. Players stand on the field only on the sixteen dated home games in the record; Sunday 8 October 1871 has none, so the grounds are empty that afternoon."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the Lake Front grounds in play in 1871, of the Lake Park shore from the water, or of a North Side street end on the beach would settle the wear, the stone and the walks' ends."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4630"
       ]
     },
     {

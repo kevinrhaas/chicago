@@ -40,7 +40,7 @@ const SOOT_DIM = '0.5';
 /** Minutes after the front by which the soot has dried to the pale ash of the photographs. */
 export const ASH_MIN = 600;
 /** The kinds of ground (which way each burns). */
-export const KIND = Object.freeze({ plank: 0, stone: 1, road: 2, yard: 3, deck: 4, soot: 5, wire: 6, ruin: 7 });
+export const KIND = Object.freeze({ plank: 0, stone: 1, road: 2, yard: 3, deck: 4, soot: 5, wire: 6, ruin: 7, cleared: 8 });
 
 /** The uniforms every patched material shares: the fire's minute (from MINUTE_BASE; huge: off). */
 export const FIRE_GROUND = {
@@ -57,6 +57,9 @@ export const FIRE_GROUND = {
 export function groundKind(layers = [], materialName = '') {
   const name = String(materialName ?? '').replace(/^1871_/, '');
   const has = (l) => layers.includes(l);
+  // T-4625: the lots the Saturday night fire of 7 October cleared (the context city's own layer of
+  // bare ground there): cinders, ash and what fell, from that night on.
+  if (has('saturday_fire_clearance')) return KIND.cleared;
   // The river's decks (bridges, quays, tenders) are timber over water: smoked and charred, never ash.
   if (has('bridges') || has('quays') || has('tenders')) return KIND.deck;
   if (has('yard_ground') || name === 'yard') return KIND.yard;
@@ -176,6 +179,31 @@ function fragBody(kind) {
     [KIND.yard]: `
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( fgCinder, fgAsh, fgDry * 0.6 * fgNoise( vFgXZ * 0.5 ) ), fgChar );
       vec4 fgL = fgLitter( 0.06 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, fgL.rgb, fgL.a * fgChar );`,
+    // T-4625: the lots of a burnt block with nothing left standing on them (the Saturday night
+    // fire's four blocks): a bed of black cinders and charcoal, grey ash drifted over it in
+    // patches a few metres across, burnt earth and brick dust showing through, strewn with what
+    // fell. Mottled at the size of a lot, of a drift and of a man's foot, so from the air and
+    // from the walk it reads as burnt ground and not as one flat tone.
+    [KIND.cleared]: `
+      float fgLot = fgNoise( vFgXZ * 0.045 + 9.0 );
+      float fgDrift = fgNoise( vFgXZ * 0.23 + 4.1 );
+      // the grain of cinders at a man's feet, only where a pixel is finer than it
+      vec2 fgGW = fwidth( vFgXZ );
+      // (two layers turned against each other and the streets, so the noise's own grid never shows)
+      float fgG = 0.5 * fgNoise( mat2( 0.8, 0.6, -0.6, 0.8 ) * vFgXZ * 6.7 ) + 0.5 * fgNoise( mat2( 0.28, 0.96, -0.96, 0.28 ) * vFgXZ * 15.3 + 31.7 );
+      float fgGrain = mix( 0.5, fgG, 1.0 - smoothstep( 0.03, 0.12, max( fgGW.x, fgGW.y ) ) );
+      float fgFine2 = fgNoise( mat2( 0.6, 0.8, -0.8, 0.6 ) * vFgXZ * 1.7 );
+      float fgOver = clamp( ( 0.15 + 0.85 * smoothstep( 0.25, 0.8, fgDrift ) ) * ( 0.45 + 0.55 * fgFine2 ), 0.0, 1.0 ) * fgDry;
+      vec3 fgBed = mix( vec3( 0.045, 0.04, 0.036 ), vec3( 0.215, 0.195, 0.165 ), fgOver );
+      // burnt earth and brick dust showing through in patches
+      float fgEarth = smoothstep( 0.55, 0.85, fgNoise( vFgXZ * 0.13 + 21.0 ) ) * ( 0.5 + 0.5 * fgFine2 );
+      fgBed = mix( fgBed, vec3( 0.13, 0.085, 0.06 ), 0.55 * fgEarth );
+      fgBed *= ( 0.7 + 0.6 * fgGrain ) * ( 0.75 + 0.5 * fgLot );
+      diffuseColor.rgb = mix( diffuseColor.rgb, fgBed, fgChar );
+      // ash is paler than soot: it keeps more of the day's light than the Great Fire's black
+      fgDim = mix( 1.0, 0.85, fgChar );
+      vec4 fgL = fgLitter( 0.16 );
       diffuseColor.rgb = mix( diffuseColor.rgb, fgL.rgb, fgL.a * fgChar );`,
     // iron and stone things that stood through it (lamp posts, hydrants, hitching posts, carriage
     // blocks, alarm boxes): smoked, the tin and paint gone dark

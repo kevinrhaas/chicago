@@ -15,8 +15,13 @@
  * head, four (or two) tapered legs, tail, ears, horns, udder, comb and beak, its stations measured
  * off a period engraving (`SHAPES`, each naming its picture: Allen's short-horn milch cow, 1868;
  * Harris's Berkshire and old English pigs, 1870; Browne's Dorking hen, 1855; Youatt's sheep-dog,
- * 1871; and a cat whose coat is Currier's grey tabby). Every vertex carries its part (body, neck
- * and head, each leg, tail) and a bend weight, and the vertex shader is the rig: legs swing from
+ * 1871; and a cat whose coat is Currier's grey tabby). The COW is a modelled animal (T-4628, the
+ * owner's walk of 2026-12-24: the lofted cows were "blobby low-detail shapes"): a sculpted cow's
+ * surface (town-animals-cow-model.js, baked by tools/bake_cow_model.py from a CC BY 4.0 model,
+ * assets/authored/animals/cow_milch/), scaled to Allen's short-horn's length and given the same
+ * parts and weights, with her short incurved horns and her eyes added here from Allen's plate.
+ * Every vertex carries its part (body, neck and head, each leg, tail), a bend weight and how far it
+ * follows its part's swing, and the vertex shader is the rig: legs swing from
  * the hip and fold at the knee and hock as the animal walks (its gait advanced by the metres it
  * covers, as the horses' are, horse-rig.js), the head and neck go down to graze, root or peck and
  * come up to look about, the tail swishes or wags, and an animal lies down (legs folded under) or
@@ -25,17 +30,23 @@
  *
  * MOTION. The yard dogs, the hens, the O'Learys' herd and the pigs move within the room the data
  * gives them (a box or a line), at a walk, never through one another; a dog on the walk trots its
- * stretch of planks and turns. Cows and hens are in their sheds, barn and coops from dusk to dawn
+ * stretch of planks and turns. NO ANIMAL WALKS INTO THE EYE (T-4628: a cow "walked through the
+ * camera"): one whose next step would bring its body within EYE_CLEAR_M of a visitor on the ground
+ * stops, none chooses a goal there, one a visitor walks up to steps away where its room lets it,
+ * and a tethered one the eye is pushed into dissolves rather than be seen from inside. Cows and hens are in their sheds, barn and coops from dusk to dawn
  * (the data's `hours`: none drawn then, fading at the hour), and every animal is gone from a lot
  * the Great Fire has reached.
  *
  * COST. Instanced: one draw a kind at each of two levels (a near body and a far one of the same
- * shape on fewer rings), plus one for the soft shadows under them, about eleven draws; nothing past
+ * shape on fewer rings, the cow's the same surface clustered), plus one for the soft shadows under
+ * them, about eleven draws; nothing past
  * REACH, caps a kind and level (CAPS) bound every count, so the worst case at each detail is a
  * fixed number of triangles (`budget(detail)`, held by tools/test_town_animals_1871.mjs). The near
  * and far bodies cross-fade by complementary screen-door patterns over a band and the far body
  * dissolves out at the edge of reach, so no animal ever pops in or out of sight. Light (a phone)
- * pulls every ring in and halves the caps. Agents are dealt from a 100 m cell index only when the
+ * pulls every ring in and halves the caps, and draws its cows from the far body at every distance
+ * (about the triangles of the old lofted cow). The cows' caps are what the town holds: no eye
+ * point in it has more than 7 cows within the near reach or 10 within the far (7 within Light's). Agents are dealt from a 100 m cell index only when the
  * eye has moved REDEAL_M; a frame moves the dozens in reach and nothing else.
  *
  * Every animal is reconstructed: docs/LIBERTIES.md L-1871-town-animals-3553.
@@ -43,6 +54,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { figureLightShader } from './figure-light-shader.js';
+import { COW_MODEL } from './town-animals-cow-model.js';
 
 export const SPECIES = Object.freeze({ cow: 1, calf: 2, pig: 3, hen: 4, dog: 5, cat: 6 });
 const BEHAVIOUR = Object.freeze({ stand: 0, box: 1, line: 2 });
@@ -62,9 +74,9 @@ export const BAND_M = 6;
 export const OUTER_M = 14;
 /** At most this many of a kind at a level (the nearest win). */
 export const CAPS = Object.freeze({
-  full: Object.freeze({ near: { cow: 20, pig: 14, hen: 48, dog: 14, cat: 14 }, far: { cow: 70, pig: 36, hen: 120, dog: 50, cat: 50 } }),
-  balanced: Object.freeze({ near: { cow: 10, pig: 8, hen: 24, dog: 8, cat: 8 }, far: { cow: 36, pig: 18, hen: 50, dog: 24, cat: 24 } }),
-  light: Object.freeze({ near: { cow: 3, pig: 3, hen: 6, dog: 3, cat: 3 }, far: { cow: 8, pig: 4, hen: 8, dog: 5, cat: 5 } }),
+  full: Object.freeze({ near: { cow: 8, pig: 14, hen: 48, dog: 14, cat: 14 }, far: { cow: 12, pig: 36, hen: 120, dog: 50, cat: 50 } }),
+  balanced: Object.freeze({ near: { cow: 6, pig: 8, hen: 24, dog: 8, cat: 8 }, far: { cow: 10, pig: 18, hen: 50, dog: 24, cat: 24 } }),
+  light: Object.freeze({ near: { cow: 0, pig: 3, hen: 6, dog: 3, cat: 3 }, far: { cow: 7, pig: 4, hen: 8, dog: 5, cat: 5 } }),
 });
 const CELL_M = 100;
 const REDEAL_M = 10;
@@ -73,6 +85,10 @@ const DROP_M = 120;
 /** A data row: species, e and n (dm), heading (deg), seed, behaviour, a and b (dm), count. */
 const ROW_LEN = 9;
 const DAY_MIN = 1440;
+/** How near (m) a visitor's eye may be to an animal's body before it will not step nearer (T-4628). */
+export const EYE_CLEAR_M = 1.3;
+/** An eye higher than this above an animal's ground is a bird's, not a visitor's (m). */
+const EYE_HIGH_M = 2.6;
 
 // ------------------------------------------------------------------------------------------
 // THE SHAPES. Model frame: +z forward (the nose), +y up, +x the animal's left; the ground at y 0.
@@ -94,40 +110,23 @@ const T = {
 export const SHAPES = Object.freeze({
   // Allen, American Cattle (1868), p. 154, Plate 21, "Short-horn Cow, of Milk Stock": withers
   // about 1.32 m, the barrel deep and level, the brisket forward of the forelegs, the head carried
-  // sloping down from a short neck, short incurved horns, the tail hanging to the hock.
-  cow: {
-    picture: 'allen_1868_american_cattle',
-    exp: 2.05,
-    body: [[-1.0, 1.12, .07, .08, .1], [-.98, 1.12, .15, .17, .22], [-.92, 1.1, .21, .24, .31], [-.62, 1.0, .27, .33, .38], [-.25, .98, .31, .34, .38],
-      [.15, .98, .3, .33, .37], [.45, 1.0, .25, .32, .34], [.68, .95, .17, .3, .33]],
-    head: [[.68, .95, .17, .3, .33, 0], [.8, 1.0, .15, .21, .27, .25], [.94, 1.04, .12, .15, .2, .55],
-      [1.07, 1.07, .11, .12, .14, .85], [1.13, 1.08, .11, .09, .12, 1], [1.26, .94, .09, .07, .08, 1],
-      [1.36, .8, .08, .06, .07, 1, T.muzzle], [1.4, .74, .055, .04, .04, 1, T.muzzle]],
-    legs: [ // front left, front right, hind left, hind right
-      [[.17, .95, .52, .1, 0], [.17, .7, .53, .075, 0], [.17, .45, .55, .066, .6], [.17, .2, .55, .05, 1], [.17, .08, .56, .055, 1, T.hoof], [.17, 0, .57, .058, 1, T.hoof]],
-      [[-.17, .95, .52, .1, 0], [-.17, .7, .53, .075, 0], [-.17, .45, .55, .066, .6], [-.17, .2, .55, .05, 1], [-.17, .08, .56, .055, 1, T.hoof], [-.17, 0, .57, .058, 1, T.hoof]],
-      [[.17, 1.02, -.66, .13, 0], [.17, .74, -.6, .1, 0], [.16, .46, -.72, .066, .6], [.16, .2, -.68, .05, 1], [.16, .08, -.66, .055, 1, T.hoof], [.16, 0, -.65, .058, 1, T.hoof]],
-      [[-.17, 1.02, -.66, .13, 0], [-.17, .74, -.6, .1, 0], [-.16, .46, -.72, .066, .6], [-.16, .2, -.68, .05, 1], [-.16, .08, -.66, .055, 1, T.hoof], [-.16, 0, -.65, .058, 1, T.hoof]],
-    ],
-    knees: [.45, .45, .46, .46],
-    tail: [[0, 1.2, -.99, .035, 0], [0, 1.0, -1.04, .025, .35], [0, .7, -1.05, .022, .7], [0, .5, -1.04, .04, 1, T.switch], [0, .4, -1.03, .03, 1, T.switch]],
-    extras: [
-      // ears, out and a little down from the poll
-      { part: 1, pts: [[.09, 1.12, 1.1, .03, 1], [.2, 1.11, 1.07, .05, 1, T.inner], [.27, 1.09, 1.05, .02, 1]] },
-      { part: 1, pts: [[-.09, 1.12, 1.1, .03, 1], [-.2, 1.11, 1.07, .05, 1, T.inner], [-.27, 1.09, 1.05, .02, 1]] },
-      // the short incurved horns
-      { part: 1, pts: [[.07, 1.16, 1.13, .03, 1, T.horn], [.16, 1.2, 1.14, .024, 1, T.horn], [.21, 1.27, 1.2, .012, 1, T.horn]] },
-      { part: 1, pts: [[-.07, 1.16, 1.13, .03, 1, T.horn], [-.16, 1.2, 1.14, .024, 1, T.horn], [-.21, 1.27, 1.2, .012, 1, T.horn]] },
-      // the udder, between the hind legs
-      { part: 0, pts: [[0, .66, -.3, .06, 0, T.udder], [0, .6, -.42, .13, 0, T.udder], [0, .62, -.56, .08, 0, T.udder]] },
-      // eyes
-      { part: 1, near: true, pts: [[.1, 1.06, 1.17, .018, 1, T.eye], [.115, 1.055, 1.19, .016, 1, T.eye]] },
-      { part: 1, near: true, pts: [[-.1, 1.06, 1.17, .018, 1, T.eye], [-.115, 1.055, 1.19, .016, 1, T.eye]] },
-    ],
-    neck: [0, .96, .56], tailRoot: [0, 1.2, -.99],
-    gait: { cycle_m: 1.55, swing: .32, flex: .55 }, graze: { depth: 1.22, rate: .09 },
-    lieDrop: .56, sit: null, length: 2.45,
-  },
+  // sloping down from a short neck, short incurved horns, the tail hanging to the hock. Her body is
+  // the modelled surface (COW_MODEL: 2.45 m from nose to rump, 1.32 m at the withers, as Allen's);
+  // the horns of the plate and the eyes are lofted onto it at the poll and the eyes it names.
+  cow: (() => {
+    const { poll: [, py, pz], eyes } = COW_MODEL.rig;
+    // short and incurved: out from the poll a hand's breadth, then forward and in to a blunt point
+    const horn = (k) => ({ part: 1, pts: [[k * .07, py - .035, pz - .005, .026, 1, T.horn], [k * .125, py - .012, pz + .012, .021, 1, T.horn],
+      [k * .158, py + .018, pz + .05, .015, 1, T.horn], [k * .15, py + .04, pz + .092, .007, 1, T.horn]] });
+    const eye = ([x, y, z]) => ({ part: 1, pts: [[x * .93, y, z, .021, 1, T.eye], [x * 1.045, y - .002, z + .004, .017, 1, T.eye]] });
+    return {
+      picture: 'allen_1868_american_cattle',
+      model: COW_MODEL,
+      extras: [horn(1), horn(-1), ...eyes.map(eye)],
+      gait: { cycle_m: 1.55, swing: .32, flex: .55 }, graze: { depth: 1.12, rate: .09 },
+      lieDrop: .47, sit: null, length: COW_MODEL.length_m,
+    };
+  })(),
   // Harris, Harris on the Pig (1870), p. 49, Fig. 8 "Berkshire Pig" and p. 43, Fig. 4 "Original
   // old English pig": the long body low on short legs, the arched back, the long snout, pricked or
   // half-lopped ears and the curled tail. Drawn at a prize hog's size and scaled down per animal.
@@ -255,7 +254,7 @@ function tube(rings, segs, part, exp, flat = 0) {
   });
   const push = (p, r) => {
     pos.push(p.x, p.y, p.z);
-    rig.push(part, r.w ?? 0);
+    rig.push(part, r.w ?? 0, 1);
     const c = r.tone ?? [0, 0, 0, 0];
     tone.push(c[0] ** 2.2, c[1] ** 2.2, c[2] ** 2.2, c[3]);
   };
@@ -289,7 +288,7 @@ function tube(rings, segs, part, exp, flat = 0) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('aRig', new THREE.Float32BufferAttribute(rig, 2));
+  g.setAttribute('aRig', new THREE.Float32BufferAttribute(rig, 3));
   g.setAttribute('aTone', new THREE.Float32BufferAttribute(tone, 4));
   g.setIndex(idx);
   g.computeVertexNormals();
@@ -299,9 +298,47 @@ function tube(rings, segs, part, exp, flat = 0) {
 const station = ([z, y, hw, top, bot, w = 0, tone = null]) => ({ p: v3(0, y, z), hw, top, bot, w, tone });
 const limb = ([x, y, z, r, w = 0, tone = null]) => ({ p: v3(x, y, z), hw: r, top: r, bot: r, w, tone });
 
+const bytesOf = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
 /**
- * One kind's body at a level: `near` (the full rings, eyes) or `far` (fewer rings, no eyes).
- * Returns a BufferGeometry with position, normal, aRig (part, bend) and aTone.
+ * A modelled body's level (tools/bake_cow_model.py's packing): positions as 16-bit steps between
+ * the level's `min` and `max`, normals as signed bytes, the rig (part, bend, swing) and the tones
+ * (as a painter reads them, sRGB) as bytes, 16-bit indices.
+ */
+function modelGeometry(L) {
+  const n = L.points;
+  const p = bytesOf(L.position), nb = bytesOf(L.normal), r = bytesOf(L.rig), t = bytesOf(L.tone), ib = bytesOf(L.index);
+  if (p.length !== n * 6 || nb.length !== n * 3 || r.length !== n * 3 || t.length !== n * 4 || ib.length !== L.triangles * 6) {
+    throw Error('town animals: a modelled body is not the size it says');
+  }
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), rig = new Float32Array(n * 3), tone = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) {
+      const j = i * 3 + k;
+      pos[j] = L.min[k] + (p[j * 2] | (p[j * 2 + 1] << 8)) / 65535 * (L.max[k] - L.min[k]);
+      nrm[j] = (nb[j] << 24 >> 24) / 127;
+      rig[j] = k ? r[j] / 255 : r[j];
+      tone[i * 4 + k] = (t[i * 4 + k] / 255) ** 2.2;
+    }
+    tone[i * 4 + 3] = t[i * 4 + 3] / 255;
+    const l = Math.hypot(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]) || 1;
+    for (let k = 0; k < 3; k++) nrm[i * 3 + k] /= l;
+  }
+  const idx = new Uint16Array(L.triangles * 3);
+  for (let i = 0; i < idx.length; i++) idx[i] = ib[i * 2] | (ib[i * 2 + 1] << 8);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('aRig', new THREE.BufferAttribute(rig, 3));
+  g.setAttribute('aTone', new THREE.BufferAttribute(tone, 4));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  return g;
+}
+
+/**
+ * One kind's body at a level: `near` (the full rings, eyes) or `far` (fewer rings, no eyes); the
+ * cow's is her modelled surface (near) or the same surface clustered (far), horns and eyes on both.
+ * Returns a BufferGeometry with position, normal, aRig (part, bend, swing) and aTone.
  */
 export function animalGeometry(kind, level = 'near') {
   const S = SHAPES[kind];
@@ -309,10 +346,13 @@ export function animalGeometry(kind, level = 'near') {
   const near = level === 'near';
   const segBody = near ? 14 : 8, segHead = near ? 10 : 6, segLimb = near ? 6 : 4, segSmall = near ? 5 : 3;
   const parts = [];
-  parts.push(tube(S.body.map(station), segBody, 0, S.exp));
-  parts.push(tube(S.head.map(station), segHead, 1, S.exp));
-  S.legs.forEach((leg, i) => { if (leg) parts.push(tube(leg.map(limb), segLimb, 3 + i, 2)); });
-  parts.push(tube(S.tail.map(limb), kind === 'hen' ? (near ? 6 : 4) : segSmall, 7, 2, S.tailFlat ? 0 : 0));
+  if (S.model) parts.push(modelGeometry(S.model[near ? 'near' : 'far']));
+  else {
+    parts.push(tube(S.body.map(station), segBody, 0, S.exp));
+    parts.push(tube(S.head.map(station), segHead, 1, S.exp));
+    S.legs.forEach((leg, i) => { if (leg) parts.push(tube(leg.map(limb), segLimb, 3 + i, 2)); });
+    parts.push(tube(S.tail.map(limb), kind === 'hen' ? (near ? 6 : 4) : segSmall, 7, 2, S.tailFlat ? 0 : 0));
+  }
   for (const x of S.extras) {
     if (x.near && !near) continue;
     parts.push(tube(x.pts.map(limb), x.pts[0][3] > .04 ? segLimb : segSmall, x.part, 2));
@@ -342,6 +382,11 @@ export function triangles(geometry) { return geometry.index ? geometry.index.cou
  */
 export function rigOf(kind) {
   const S = SHAPES[kind];
+  if (S.model) {
+    const R = S.model.rig;
+    return { neck: [...R.neck], tail: [...R.tailRoot], hips: R.hips.map((h) => [...h]), lieDrop: S.lieDrop, sitPitch: 0, sitDrop: 0,
+      gait: { ...S.gait }, graze: S.graze, kindIndex: KINDS.indexOf(kind) };
+  }
   const hips = S.legs.map((leg, i) => (leg ? [leg[0][0], leg[0][1], leg[0][2], S.knees[i]] : [0, 0, 0, 0]));
   let sitPitch = 0, sitDrop = 0;
   if (S.sit) {
@@ -368,7 +413,7 @@ float taDither(vec2 p) {
 }`;
 
 const RIG_VERTEX = /* glsl */`
-attribute vec2 aRig;
+attribute vec3 aRig;    // part, bend weight, how far it follows its part's swing
 attribute vec4 aTone;
 attribute vec4 aAnim;   // x seed 0..1, y mode, z gait phase (cycles), w fade
 attribute vec4 aCoat;   // patch colour, pattern kind + amount
@@ -416,7 +461,7 @@ vec3 taN = normal;
       mat3 r = taRX(flex * w);
       taP = k + r * (taP - k); taN = r * taN;
     }
-    mat3 r = taRX(swing);
+    mat3 r = taRX(swing * aRig.z);
     taP = hip.xyz + r * (taP - hip.xyz); taN = r * taN;
   } else if (part == 1) {
     float pitch, yaw;
@@ -703,6 +748,25 @@ export function bodiesClash(A, B, gap = .08, at = null) {
   return d < (Wa * A.scale + Wb * B.scale) / 2 + gap;
 }
 
+/**
+ * How far (m) a point (the visitor's eye, on the ground plan) is from an animal's body, the body a
+ * capsule along its heading; negative inside it. `at` places the body elsewhere ({ e, n, h }).
+ */
+export function eyeGap(A, eye, at = null) {
+  const [L, W] = FOOT[A.species];
+  const e = at?.e ?? A.e, n = at?.n ?? A.n, h = at?.h ?? A.h;
+  const half = (L - W) * A.scale / 2, sh = Math.sin(h), ch = Math.cos(h);
+  const along = Math.max(-half, Math.min(half, (eye.e - e) * sh + (eye.n - n) * ch));
+  return Math.hypot(eye.e - e - sh * along, eye.n - n - ch * along) - W * A.scale / 2;
+}
+
+/** How near (m) the straight walk from an animal's place to (tx, tn) passes a point. */
+function walkGap(A, tx, tn, eye) {
+  const dx = tx - A.e, dn = tn - A.n, l2 = dx * dx + dn * dn;
+  const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((eye.e - A.e) * dx + (eye.n - A.n) * dn) / l2)) : 0;
+  return Math.hypot(eye.e - A.e - dx * t, eye.n - A.n - dn * t);
+}
+
 const LIE_AT_NIGHT = new Set(['pig', 'dog', 'cow', 'calf']);
 
 /** Whether an animal of this kind is out (not shut in its shed or coop) at minute `m` of the day. */
@@ -716,11 +780,19 @@ export function outAt(species, m, hours) {
 }
 
 /**
- * One animal's step: its behaviour over `dt` seconds. `mates` are the others of its group.
+ * One animal's step: its behaviour over `dt` seconds. `mates` are the others of its group. `eye`
+ * ({ e, n }, or null when no visitor stands on the ground near) is kept clear of (T-4628): no goal
+ * is chosen within EYE_CLEAR_M of it nor a walk that passes nearer it than the animal stands now, a
+ * step that would bring the body inside that clearance (or nearer than it was when the walk began) is not taken, and an animal
+ * standing in its room with the eye that close moves off as soon as it finds somewhere to go, or,
+ * hemmed in, sidles straight away from it without turning.
  * Pure but for the animal itself.
  */
-export function stepAnimal(A, dt, mates, night = false) {
+export function stepAnimal(A, dt, mates, night = false, eye = null) {
   const R = A.rand;
+  const gapNow = eye ? eyeGap(A, eye) : Infinity;
+  const [, bodyW] = FOOT[A.species];
+  const walkClear = EYE_CLEAR_M + bodyW * A.scale / 2;
   const cycle = SHAPES[A.body].gait.cycle_m * (SHAPES[A.body].fit ?? 1) * A.scale;
   if (A.behaviour === BEHAVIOUR.stand) {
     // tethered or sitting: change of pose now and then
@@ -735,6 +807,9 @@ export function stepAnimal(A, dt, mates, night = false) {
   const speed = (A.behaviour === BEHAVIOUR.line && A.species === 'dog' ? STREET_DOG_SPEED : SPEED[A.species]) * Math.sqrt(A.scale);
   if (!A.moving) {
     A.timer -= dt;
+    // a visitor has walked right up: an animal on its feet in its room does not wait out its rest
+    const crowded = gapNow < EYE_CLEAR_M * .8 && A.box && A.mode !== MODE.lie;
+    if (crowded) A.timer = Math.min(A.timer, .4);
     if (A.timer > 0) return;
     if (night && LIE_AT_NIGHT.has(A.species) && R() < .8) { A.mode = MODE.lie; A.timer = 60 + R() * 120; return; }
     // choose where next
@@ -743,39 +818,88 @@ export function stepAnimal(A, dt, mates, night = false) {
       let s1 = A.species === 'pig' ? R() * L.a : (L.dir > 0 ? L.a : 0);
       if (A.species !== 'pig') L.dir = -L.dir;
       A.tx = L.e + Math.sin(L.h) * s1; A.tn = L.n + Math.cos(L.h) * s1;
+      // not toward a visitor standing on its line: it waits where it is
+      if (eye && walkGap(A, A.tx, A.tn, eye) < Math.min(walkClear, walkGap(A, A.e, A.n, eye) - .02)) {
+        if (A.species !== 'pig') L.dir = -L.dir;
+        A.tx = A.e; A.tn = A.n; A.timer = 1.5 + R() * 3; return;
+      }
     } else {
       const B = A.box;
       let ok = false;
-      for (let k = 0; k < 5 && !ok; k++) {
+      // (one that has just balked at a turn toward the visitor does not try another: it sidles)
+      for (let k = 0; k < 5 && !ok && !(crowded && A.balked); k++) {
         const u = (R() * 2 - 1) * B.a, v = (R() * 2 - 1) * B.b;
         const tx = B.e + Math.sin(B.h) * u + Math.cos(B.h) * v, tn = B.n + Math.cos(B.h) * u - Math.sin(B.h) * v;
         const th = Math.atan2(tx - A.e, tn - A.n);
         // the body standing at the goal, facing the way it walked, must clear every mate
         ok = Math.hypot(tx - A.e, tn - A.n) > .15 && inRoom(A, tx, tn, th)
           && !mates.some((M) => M !== A && bodiesClash(A, M, .1, { e: tx, n: tn, h: th }));
+        // and clear of the eye, by a walk that goes no nearer it than she stands now
+        if (ok && eye) {
+          ok = eyeGap(A, eye, { e: tx, n: tn, h: th }) > EYE_CLEAR_M + .3
+            && walkGap(A, tx, tn, eye) >= Math.min(walkClear + .3, walkGap(A, A.e, A.n, eye) - .02);
+        }
         if (ok) { A.tx = tx; A.tn = tn; }
       }
-      if (!ok) { A.timer = 1 + R() * 4; return; }
+      if (!ok && crowded) {
+        // hemmed in (a turn would swing her into the visitor, or a mate has the way): she sidles
+        // straight away from the eye without turning, as far as her room and her mates let her
+        let de = A.e - eye.e, dn = A.n - eye.n;
+        if (Math.hypot(de, dn) < .05) { de = Math.cos(A.h); dn = -Math.sin(A.h); }
+        const l = Math.hypot(de, dn);
+        const inWay = new Set();
+        // straight away first, then to either side of that, the longest step that is free
+        for (const turn of [0, .7, -.7, 1.25, -1.25]) {
+          const ce = (de * Math.cos(turn) + dn * Math.sin(turn)) / l, cn = (dn * Math.cos(turn) - de * Math.sin(turn)) / l;
+          for (const step of [1.2, .8, .5, .3]) {
+            const tx = A.e + ce * step, tn = A.n + cn * step;
+            const u = (tx - B.e) * Math.sin(B.h) + (tn - B.n) * Math.cos(B.h), v = (tx - B.e) * Math.cos(B.h) - (tn - B.n) * Math.sin(B.h);
+            if (Math.abs(u) > B.a || Math.abs(v) > B.b || !inRoom(A, tx, tn, A.h)) continue;
+            if (eyeGap(A, eye, { e: tx, n: tn, h: A.h }) < gapNow + .15) continue;
+            const blocking = mates.filter((M) => M !== A && bodiesClash(A, M, .1, { e: tx, n: tn, h: A.h }));
+            if (blocking.length) { for (const M of blocking) inWay.add(M); continue; }
+            A.tx = tx; A.tn = tn; A.sidle = true; ok = true;
+            break;
+          }
+          if (ok) break;
+        }
+        // and a mate standing in her only way out is stirred to go somewhere itself
+        if (!ok) for (const M of inWay) if (!M.moving && M.mode !== MODE.lie) M.timer = Math.min(M.timer, .6);
+      }
+      A.balked = false;
+      if (!ok) { A.timer = crowded ? .4 : 1 + R() * 4; return; }
     }
     A.moving = true;
     A.mode = MODE.walk;
+    // on this walk the body comes no nearer the eye than the clearance, or than it stands now
+    A.eyeFloor = Math.min(gapNow, EYE_CLEAR_M) - .03;
     return;
   }
   // walking: turn toward the goal, then go
   const dx = A.tx - A.e, dn = A.tn - A.n, dist = Math.hypot(dx, dn);
   if (dist < .04) {
     A.moving = false;
+    A.sidle = false;
     A.mode = A.species === 'pig' && R() < .3 ? MODE.lie : (A.species === 'dog' || A.species === 'cat') && R() < .35 ? (R() < .5 ? MODE.sit : MODE.lie) : MODE.stand;
     const rest = { cow: [8, 40], calf: [6, 25], pig: [6, 30], hen: [.6, 4], dog: [4, 30], cat: [8, 50] }[A.species];
     A.timer = rest[0] + R() * (rest[1] - rest[0]);
     if (A.line && A.species === 'dog') A.timer = 1 + R() * 5;
     return;
   }
-  if (A.line && A.species === 'pig') {
-    // a pig in its pen shuffles forward and back along its trough without turning (no room to)
-    const go = Math.min(dist, speed * dt * .6);
+  if (A.sidle || (A.line && A.species === 'pig')) {
+    // a pig in its pen shuffles forward and back along its trough without turning (no room to),
+    // and an animal making way for a visitor steps aside as it stands
+    const go = Math.min(dist, speed * dt * (A.sidle ? 1 : .6));
     const fwd = (dx * Math.sin(A.h) + dn * Math.cos(A.h)) >= 0 ? 1 : -1;
-    A.e += dx / dist * go; A.n += dn / dist * go;
+    const at = { e: A.e + dx / dist * go, n: A.n + dn / dist * go, h: A.h };
+    if (eye) {
+      const g = eyeGap(A, eye, at);
+      if (g < (A.eyeFloor ?? EYE_CLEAR_M)) { A.moving = false; A.sidle = false; A.mode = MODE.stand; A.timer = 1 + R() * 3; return; }
+    }
+    if (A.sidle && mates.some((M) => M !== A && bodiesClash(A, M, .05, at))) {
+      A.moving = false; A.sidle = false; A.mode = MODE.stand; A.timer = .4; return;
+    }
+    A.e = at.e; A.n = at.n;
     A.gait += fwd * go / cycle;
     return;
   }
@@ -796,6 +920,11 @@ export function stepAnimal(A, dt, mates, night = false) {
   }
   if (mates.some((M) => M !== A && bodiesClash(A, M, .05, { e: ne, n: nn, h: nh }))) {
     A.moving = false; A.mode = MODE.stand; A.timer = .8 + R() * 2; return;
+  }
+  // nor a step, or a turn of the head, toward a visitor's eye inside its clearance
+  if (eye) {
+    const g = eyeGap(A, eye, { e: ne, n: nn, h: nh });
+    if (g < (A.eyeFloor ?? EYE_CLEAR_M)) { A.moving = false; A.balked = true; A.mode = MODE.stand; A.timer = .6 + R() * 1.5; return; }
   }
   A.h = nh; A.e = ne; A.n = nn;
   A.gait += go > 0 ? go / cycle : Math.abs(dh) * .35;
@@ -983,6 +1112,7 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
     const ce = camera.position.x, cn = -camera.position.z;
     if (!(Math.hypot(ce - lastE, cn - lastN) < REDEAL_M)) deal(ce, cn);
     const night = minute < 5 * 60 + 30 || minute > 19 * 60 + 30;
+    const eye = { e: ce, n: cn }, eyeY = camera.position.y;
     // the step, for the animals in reach
     order.length = 0;
     for (const A of active) {
@@ -999,13 +1129,19 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
         if (Number.isFinite(fm)) vis *= Math.min(1, Math.max(0, (A.catchMin - 8 - fm) / 4));
       }
       if (vis <= 0) continue;
-      if (dt > 0) stepAnimal(A, dt, A.mates, night);
-      order.push([d, A, vis]);
+      // a visitor on the ground within a few metres is kept clear of (an eye in the air is not one)
+      const visitor = d < 8 && (A.y === null || eyeY - A.y < EYE_HIGH_M);
+      if (dt > 0) stepAnimal(A, dt, A.mates, night, visitor ? eye : null);
+      order.push([d, A, vis, visitor]);
     }
     order.sort((a, b) => a[0] - b[0]);
     for (const kind of KINDS) counts[kind] = { near: 0, far: 0 };
     let sh = 0, tris = 0;
-    for (const [d, A, vis] of order) {
+    for (const [d, A, vis0, visitor] of order) {
+      // one that could not get out of the way (tethered, lying, penned) is never seen from inside:
+      // it dissolves as the eye comes into its body
+      const vis = visitor ? vis0 * Math.min(1, Math.max(0, eyeGap(A, eye) / .25)) : vis0;
+      if (vis <= 0) continue;
       const [nearM, farM] = reachOf(A);
       // near body to nearM, cross-fading to the far body over BAND_M; the far body fades out over OUTER_M
       const wNear = Math.min(1, Math.max(0, (nearM - d) / BAND_M + .5));

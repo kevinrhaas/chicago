@@ -1,0 +1,9 @@
+{
+  "title": "1871's ball diamond, dock walls and lake shore drawn right",
+  "kind": "fix",
+  "items": [
+    "The ball grounds show a worn diamond with base paths and white bases.",
+    "Timber crib walls now stand along the river mouth's docks.",
+    "Lake Park's shore is stone at true size, and the Sands is sand to the water."
+  ]
+}

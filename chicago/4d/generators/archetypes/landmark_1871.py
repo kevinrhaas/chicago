@@ -64,6 +64,12 @@ SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: paint
 #: T-4168: the photographed CC0 finishes the 1871 context city already wears (T-3951)
 PHOTO = ROOT / "assets" / "textures" / "photo_1871_cc0"
 
+#: T-4628: the photographed wood (1024 px scans) is embedded at this size, and at half of it in
+#: the phone's twin: a cottage's five wood finishes at full size were ten 1024 px maps. Its
+#: relief map is embedded at half size in both, so the two twins ship one relief sheet: at
+#: 512 px the four relief sheets alone were 0.8 MB of the published tree, over its budget
+WOOD_PX = 512
+
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
 #: T-4009 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
 #: same record, envelope, openings and confidence; it leaves out what a phone cannot spend
@@ -155,17 +161,40 @@ MATERIALS = {
     "ashlar_stone": ("cc0", "limestone_ashlar_pale", (0.85, 0.83, 0.8), 0.88, "walls", {}),
     "ashlar_sooted": ("cc0", "limestone_sooted", (1.0, 1.0, 1.0), 0.9, "walls", {}),
     "slate_dark": ("cc0", "slate", (1.0, 1.0, 1.0), 0.6, "roof", {}),
+    # T-4629: dressed stone as one flat colour (the K02 dressed-trim sheet's own mean), for a
+    # composition whose `"finish": "plain_trim"` (PLAIN_TRIM) leaves that sheet out of its GLB: on a
+    # works or a rubble church the trim is sills, copings and caps, and its normal map was most
+    # of the model's bytes. Appended last, as above.
+    "stone_plain": (None, None, (0.59, 0.54, 0.42), 0.86, "trim", {}),
+    # T-4628 (the owner's walkthrough, 2026-12-24: the O'Leary cottage "a clean white box", its
+    # barn "stretched wood grain"): the frame city's unpainted wood from the same photographed
+    # CC0 scans, at their own size (the 1835 maps above are embedded at 256 px, so a barn wall's
+    # one 4.6 m board map read as stretched grain). Weathered lap siding, the same siding under
+    # old whitewash, rough vertical barn boards, weathered wood shingles, a board door, and bare
+    # weathered trim. Appended last: MATERIALS' order is the GLB's material order.
+    "siding_weathered": ("cc0", "siding_weathered", (1.0, 1.0, 1.0), 0.9, "walls", {"px": WOOD_PX}),
+    "siding_whitewash": ("cc0", "clapboard_painted", (0.74, 0.72, 0.66), 0.84, "walls", {"px": WOOD_PX}),
+    "boards_weathered": ("cc0", "boards_weathered", (1.0, 1.0, 1.0), 0.9, "walls", {"px": WOOD_PX}),
+    "shingle_wood": ("cc0", "shingle_wood", (1.0, 1.0, 1.0), 0.88, "roof", {"px": WOOD_PX}),
+    "door_boards": ("cc0", "boards_weathered", (0.86, 0.8, 0.72), 0.86, "glazing", {"px": WOOD_PX}),
+    "wood_weathered": (None, None, (0.19, 0.165, 0.14), 0.9, "trim", {}),
+    "wood_whitewash": (None, None, (0.62, 0.6, 0.54), 0.84, "trim", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
             "lockport_weathered": "stone_weathered", "limestone_pale": "marble_wall",
             "brick_red": "brick_wall", "brick_cream": "brick_cream", "iron_stone": "iron_stone",
             "clapboard": "clapboard", "clapboard_bare": "clapboard_bare", "boards": "boards",
-            "sod": "sod", "sand": "sand", "limestone_rubble": "rubble_stone", "wrought_iron": "wrought_iron"}
+            "sod": "sod", "sand": "sand", "limestone_rubble": "rubble_stone", "wrought_iron": "wrought_iron",
+            "siding_weathered": "siding_weathered", "siding_whitewash": "siding_whitewash",
+            "boards_weathered": "boards_weathered"}
 #: T-4168: a composition's `"finish": "photo"` wears the photographed CC0 finishes in place of
 #: the K02/K04 walling and slate, the record's fabric names (and so its card's words) unchanged
 PHOTO_FINISH = {"marble_wall": "ashlar_wall", "stone_wall": "ashlar_stone",
                 "stone_weathered": "ashlar_sooted", "slate": "slate_dark"}
+#: T-4629: a composition's `"finish": "plain_trim"` draws its dressed stone flat (see `stone_plain`)
+PLAIN_TRIM = {"stone_trim": "stone_plain"}
+FINISHES = {"photo": PHOTO_FINISH, "plain_trim": PLAIN_TRIM}
 _FINISH = {}
 
 
@@ -231,13 +260,15 @@ def _images(mat: str) -> dict:
     return {}
 
 
-def _image_bytes(src: Path) -> bytes:
+def _image_bytes(src: Path, px: int | None = None) -> bytes:
     """A map's bytes as the GLB embeds them: the K02-K04 web JPEGs as they are, the 1835
-    PNG masters scaled to K1835_PX and saved as JPEG (as city_context_emit does)."""
-    if src.suffix == ".png":
+    PNG masters scaled to K1835_PX and saved as JPEG (as city_context_emit does); a map
+    whose material names its own size (`px`, T-4628) scaled to that."""
+    if src.suffix == ".png" or px:
         import io
         from PIL import Image
-        im = Image.open(src).convert("RGB").resize((K1835_PX, K1835_PX), Image.Resampling.LANCZOS)
+        px = px or K1835_PX
+        im = Image.open(src).convert("RGB").resize((px, px), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=88, optimize=False)
         return buf.getvalue()
@@ -692,6 +723,8 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     if o.get("pane_grid"):
         from archetypes import landmark_classical
         landmark_classical.sash(m, fr, o, ring, zt, depth, conf, trim)
+    elif kind.startswith("door") and o.get("leaf"):
+        _board_door(m, fr, o, a, b, zs, zt, depth, conf)
     elif kind.startswith("door"):
         leaf_top = zs + o["door_h"] if o.get("door_h") else zt
         if o.get("door_h"):  # T-4473: Crosby's tall arch continues over the leaves
@@ -726,13 +759,22 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             for k in range(1, n):
                 bars.append(("v", a + (b - a) * k / n))
             bars.append(("h", zt - 0.55))
+        elif o.get("lights"):
+            # T-4628: a double-hung sash's own lights, `[across, up each sash]` (six over six is
+            # [3, 2]): the meeting rail at mid-height, thin glazing bars between the panes
+            nx, nz = o["lights"]
+            for j in range(1, nx):
+                bars.append(("v", a + (b - a) * j / nx, 0.022))
+            for j in range(1, 2 * nz):
+                bars.append(("h", zs + (zt - zs) * j / (2 * nz), 0.05 if j == nz else 0.022))
         else:
             if (b - a) > 0.75 or kind == "pair_round":
                 bars.append(("v", cx))
             if kind != "oculus":
                 bars.append(("h", zs + (zt - zs) * 0.52))
-        mat = "iron" if kind == "store" else "sash"
-        for k, v in bars:
+        mat = "iron" if kind == "store" else o.get("sash", "sash")
+        for k, v, *own in bars:
+            bar = own[0] if own else (0.05 if kind != "store" else 0.09)
             if k == "v":
                 top = zh if kind in ("round", "pair_round", "segment", "oculus", "pointed") else zt
                 m.quad(mat, fr.p(v - bar / 2, zs, gd), fr.p(v + bar / 2, zs, gd),
@@ -742,9 +784,12 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
                        fr.p(b, v + bar / 2, gd), fr.p(a, v + bar / 2, gd), conf, fr.out)
         if kind != "store" and not _LIGHT and not disc:   # the frame round the sash, inside the reveal
             f = 0.07
-            m.quad("sash", fr.p(a, zs, gd), fr.p(b, zs, gd), fr.p(b, zs + f, gd), fr.p(a, zs + f, gd), conf, fr.out)
-            m.quad("sash", fr.p(a, zs, gd), fr.p(a + f, zs, gd), fr.p(a + f, zt, gd), fr.p(a, zt, gd), conf, fr.out)
-            m.quad("sash", fr.p(b - f, zs, gd), fr.p(b, zs, gd), fr.p(b, zt, gd), fr.p(b - f, zt, gd), conf, fr.out)
+            sm = o.get("sash", "sash")
+            m.quad(sm, fr.p(a, zs, gd), fr.p(b, zs, gd), fr.p(b, zs + f, gd), fr.p(a, zs + f, gd), conf, fr.out)
+            m.quad(sm, fr.p(a, zs, gd), fr.p(a + f, zs, gd), fr.p(a + f, zt, gd), fr.p(a, zt, gd), conf, fr.out)
+            m.quad(sm, fr.p(b - f, zs, gd), fr.p(b, zs, gd), fr.p(b, zt, gd), fr.p(b - f, zt, gd), conf, fr.out)
+            if o.get("lights"):   # and the head of the upper sash
+                m.quad(sm, fr.p(a, zt - f, gd), fr.p(b, zt - f, gd), fr.p(b, zt, gd), fr.p(a, zt, gd), conf, fr.out)
     if o.get("shuttered"):
         # Closed louvres in front of the sash, framed by two stiles and rails.
         fr.fbox(m, "sash", a, b, zs, zh, -0.04, 0.015, conf)
@@ -757,9 +802,21 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             z = zs + (zh - zs) * (i + 0.5) / count
             m.quad("wood_trim", fr.p(a, z - 0.03, 0.09), fr.p(b, z - 0.03, 0.09),
                    fr.p(b, z + 0.03, 0.02), fr.p(a, z + 0.03, 0.02), conf, fr.out)
+    if o.get("casing"):
+        # T-4628: a frame house's plain board casing round the opening, on the siding's face:
+        # two side boards and a head board with a drip cap over it
+        cw = o["casing"]
+        cm = o.get("casing_material", trim)
+        cp = 0.028
+        for e0, e1 in ((a - cw, a), (b, b + cw)):
+            fr.fbox(m, cm, e0, e1, zs, zh, -0.01, cp, conf, skip=("bottom",) + _BACK())
+        fr.fbox(m, cm, a - cw - 0.02, b + cw + 0.02, zh, zh + cw * 1.15, -0.01, cp + 0.008, conf, skip=_BACK())
+        if not _LIGHT:
+            fr.fbox(m, cm, a - cw - 0.05, b + cw + 0.05, zh + cw * 1.15, zh + cw * 1.15 + 0.03, -0.01, cp + 0.045, conf, skip=_BACK())
     # sill
     if kind not in ("store", "door_round", "door_flat", "door_pointed", "oculus"):
-        fr.fbox(m, trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09, conf, skip=("bottom",) + _BACK())
+        fr.fbox(m, o.get("casing_material", trim) if o.get("casing") else trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09,
+                conf, skip=("bottom",) + _BACK())
     hood = o.get("hood", "none")
     if hood == "cornice" and _LIGHT:   # T-4009: the hood's frieze and cap as one block
         fr.fbox(m, trim, a - 0.22, b + 0.22, zh + 0.05, zh + 0.44, -0.02, 0.12, conf, skip=_BACK())
@@ -829,6 +886,65 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
                    (qb[0], qb[1], qb[2] + 0.06), (pb[0], pb[1], pb[2] + 0.06), conf, (0, 0, 1))
 
 
+def _board_door(m: Mesh, fr: Frame, o, a, b, zs, zt, depth, conf):
+    """T-4628: a door that is carpentry, where `door` was one flat sheet with a dark line down
+    it. `leaf` "panel": a four-panel door, its stiles, rails and muntin standing 25 mm proud of
+    the panels, a knob at the lock rail. `leaf` "batten": a board door, its boards upright, held
+    by a batten top and bottom and a brace between them, on two strap hinges (`leaves` 2: a
+    wagon door's pair). The leaf stands `depth` back in its frame."""
+    style = o["leaf"]
+    back = -depth
+    if style == "panel":
+        mat = o.get("door_material", "door")
+        m.quad(mat, fr.p(a, zs, back), fr.p(b, zs, back), fr.p(b, zt, back), fr.p(a, zt, back), conf, fr.out)
+        st, proud = 0.11, 0.025
+        h = zt - zs
+        lock = zs + h * 0.42
+        cx = (a + b) / 2
+        skip = ("bottom",) + _BACK()
+        for e0, e1 in ((a, a + st), (b - st, b)):                       # the stiles
+            fr.fbox(m, mat, e0, e1, zs, zt, back, back + proud, conf, skip=skip)
+        for z0, z1 in ((zs, zs + 0.2), (lock - 0.07, lock + 0.07), (zt - 0.12, zt)):   # bottom, lock and top rails
+            fr.fbox(m, mat, a + st, b - st, z0, z1, back, back + proud, conf, skip=_BACK())
+        if not _LIGHT:
+            for z0, z1 in ((zs + 0.2, lock - 0.07), (lock + 0.07, zt - 0.12)):   # the muntin between the panels
+                fr.fbox(m, mat, cx - 0.045, cx + 0.045, z0, z1, back, back + proud, conf, skip=("bottom", "top") + _BACK())
+        hand = b - st / 2 if o.get("hand", "right") == "right" else a + st / 2
+        fr.fbox(m, "iron", hand - 0.025, hand + 0.025, lock - 0.025, lock + 0.025, back + proud, back + proud + 0.05, conf, skip=_BACK())
+        return
+    mat = o.get("door_material", "door_boards")
+    bat = o.get("batten_material", "wood_weathered")
+    n = int(o.get("leaves", 1))
+    for k in range(n):
+        l0, l1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        if n > 1:   # a finger's gap where the leaves meet
+            l0, l1 = l0 + (0.008 if k else 0.0), l1 - (0.008 if k < n - 1 else 0.0)
+        m.quad(mat, fr.p(l0, zs, back), fr.p(l1, zs, back), fr.p(l1, zt, back), fr.p(l0, zt, back), conf, fr.out)
+        zb, zc = zs + 0.22, zt - 0.22
+        bw, proud = 0.13, 0.03
+        for z in (zb, zc):
+            fr.fbox(m, bat, l0 + 0.04, l1 - 0.04, z - bw / 2, z + bw / 2, back, back + proud, conf, skip=_BACK())
+        # the brace, from the hinge side's foot up to the latch side's head
+        hinge_left = (k % 2 == 0) if n > 1 else o.get("hand", "right") == "right"
+        s_lo, s_hi = (l0 + 0.06, l1 - 0.06) if hinge_left else (l1 - 0.06, l0 + 0.06)
+        z_lo, z_hi = zb + bw / 2, zc - bw / 2
+        if not _LIGHT and z_hi - z_lo > 0.3:
+            run = math.hypot(s_hi - s_lo, z_hi - z_lo)
+            dz = bw / 2 * abs(s_hi - s_lo) / run * 2   # the board's width, measured up the door
+            dz = min(dz, (z_hi - z_lo) * 0.5)
+            ring = [(s_lo, z_lo), (s_hi, z_hi - dz), (s_hi, z_hi), (s_lo, z_lo + dz)]
+            m.box(bat, [fr.p(s, z, back) for s, z in ring] + [fr.p(s, z, back + proud) for s, z in ring], conf, skip=("bottom",))
+        # two strap hinges and a latch, iron
+        hs = l0 if hinge_left else l1
+        for z in (zb, zc):
+            e0, e1 = (hs, hs + 0.38) if hinge_left else (hs - 0.38, hs)
+            fr.fbox(m, "iron", e0, e1, z - 0.02, z + 0.02, back + proud, back + proud + 0.012, conf, skip=_BACK())
+        if not _LIGHT:
+            ls = l1 - 0.09 if hinge_left else l0 + 0.09
+            lz = zs + min(1.05, (zt - zs) * 0.5)
+            fr.fbox(m, "iron", ls - 0.05, ls + 0.05, lz - 0.015, lz + 0.015, back, back + 0.035, conf, skip=_BACK())
+
+
 # --------------------------------------------------------------------------- facades
 
 
@@ -876,10 +992,17 @@ def inner_wall(m: Mesh, fr: Frame, L, span, za, zb, ops, inner, conf, trim):
             opening_fill(m, fi, q, conf, trim)
 
 
+def _face_wall(block, fk):
+    """The walling of one face of a block: the block's own, or the face's `wall` (T-4628: a
+    frame cottage's street front whitewashed, its sides left bare)."""
+    f = (block.get("faces") or {}).get(fk)
+    own = f.get("wall") if isinstance(f, dict) else None
+    return WALL_MAT[own or block.get("wall", "limestone")]
+
+
 def block_faces(m: Mesh, block, conf):
     """Walls, openings, belts, quoins of one block. Returns its wall head z."""
     zs_block = storey_z(block)
-    mat = WALL_MAT[block.get("wall", "limestone")]
     trim = block.get("trim", "stone_trim")
     course = block.get("course_m")
     faces = block.get("faces") or {}
@@ -891,6 +1014,7 @@ def block_faces(m: Mesh, block, conf):
         # a face may divide its height its own way (the Chamber's front windows run lower
         # than the side's, over no shop fronts): `levels` replaces the block's storeys there
         fd = f if isinstance(f, dict) else {}
+        mat = _face_wall(block, fk)
         zs = storey_z({"z0": block.get("z0", 0.0), "storeys": fd["levels"]}) if fd.get("levels") else zs_block
         rustic_n = fd.get("rustic_storeys", block.get("rustic_storeys", 0))
         fr, L = face_frame(box, fk)
@@ -927,7 +1051,7 @@ def block_faces(m: Mesh, block, conf):
                 o.setdefault("h", 2.4)
                 o.setdefault("w", 1.2)
                 o.setdefault("kind", "flat")
-                o["reveal"] = mat
+                o["reveal"] = o.get("jamb", mat)
                 # A dimensioned masonry pier splits a bay into independent cuts,
                 # reveals, sashes and hoods (Merchants' Insurance, T-4473).
                 if o["kind"] == "pair_round" and "pier" in o:
@@ -1147,6 +1271,36 @@ def urn(m: Mesh, at, h, conf, mat="stone_trim"):
     m.face(mat, top, conf, (0, 0, 1))
 
 
+def _roof_boards(m: Mesh, slopes, spec, conf):
+    """T-4628: a pitched roof's carpentry, where a slope was one plane with nothing under it: each
+    slope `[eave a, eave b, ridge b, ridge a]` is given its boards' thickness (`t`), so the
+    eaves' underside and the roof's edge are there to be seen from the yard, and a rake
+    (barge) board `rake` deep down each gable end, in `rake_by_face`'s material on a gable
+    end that is painted."""
+    t = spec.get("t", 0.05)
+    mat = spec.get("material", "wood_weathered")
+    rake, by_face = spec.get("rake", 0.14), spec.get("rake_by_face") or {}
+    for q in slopes:
+        low = [(p[0], p[1], p[2] - t) for p in q]
+        m.box(mat, low + list(q), conf, skip=("top",) + ((2,) if _LIGHT else ()))
+        if not rake:
+            continue
+        # the ends of the slope: the edges eave b -> ridge b and ridge a -> eave a
+        for (pa, pb) in ((q[1], q[2]), (q[3], q[0])):
+            mid = ((q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4)
+            # in from the edge by the board's own thickness, toward the slope's middle
+            ax = 0 if abs(pa[0] - pb[0]) < 1e-9 else 1   # the edge runs in the plane x = const or y = const
+            sgn = 1.0 if mid[ax] > pa[ax] else -1.0
+            # the gable end it hangs on, whose paint it may wear (`rake_by_face`)
+            rmat = by_face.get(("W" if sgn > 0 else "E") if ax == 0 else ("S" if sgn > 0 else "N"), mat)
+
+            def inn(p, k=0.03):
+                return (p[0] + sgn * k, p[1], p[2]) if ax == 0 else (p[0], p[1] + sgn * k, p[2])
+            lo = [(pa[0], pa[1], pa[2] - t - rake), (pb[0], pb[1], pb[2] - t - rake)]
+            ring = [inn(lo[0], -0.012), inn(lo[1], -0.012), inn(lo[1]), inn(lo[0])]
+            m.box(rmat, ring + [(p[0], p[1], p[2] + t + rake - 0.006) for p in ring], conf)
+
+
 def roof(m: Mesh, block, ztop, conf, sides):
     x0, y0, x1, y1 = block["box"]
     r = block.get("roof") or {"kind": "flat"}
@@ -1203,25 +1357,35 @@ def roof(m: Mesh, block, ztop, conf, sides):
         # closed in the block's own wall, the eaves and rakes run out by `eave`.
         h = r["h"]
         e = r.get("eave", 0.3)
-        wmat = WALL_MAT[block.get("wall", "limestone")]
         along_x = r.get("ridge", "x" if (x1 - x0) >= (y1 - y0) else "y") == "x"
+        gables = [k for k in (("W", "E") if along_x else ("S", "N")) if (block.get("faces") or {}).get(k, "blank") != "none"] \
+            if r.get("boards") else (("W", "E") if along_x else ("S", "N"))
         if along_x:
             ym = (y0 + y1) / 2
             a0, a1 = x0 - e, x1 + e
-            m.face(cov, [(a0, y0 - e, ztop - e * h / ((y1 - y0) / 2)), (a1, y0 - e, ztop - e * h / ((y1 - y0) / 2)),
-                         (a1, ym, ztop + h), (a0, ym, ztop + h)], conf, (0, -1, 1))
-            m.face(cov, [(a1, y1 + e, ztop - e * h / ((y1 - y0) / 2)), (a0, y1 + e, ztop - e * h / ((y1 - y0) / 2)),
-                         (a0, ym, ztop + h), (a1, ym, ztop + h)], conf, (0, 1, 1))
-            m.face(wmat, [(x0, y0, ztop), (x0, y1, ztop), (x0, ym, ztop + h)], conf, (-1, 0, 0))
-            m.face(wmat, [(x1, y0, ztop), (x1, y1, ztop), (x1, ym, ztop + h)], conf, (1, 0, 0))
+            dz = e * h / ((y1 - y0) / 2)
+            slopes = [[(a0, y0 - e, ztop - dz), (a1, y0 - e, ztop - dz), (a1, ym, ztop + h), (a0, ym, ztop + h)],
+                      [(a1, y1 + e, ztop - dz), (a0, y1 + e, ztop - dz), (a0, ym, ztop + h), (a1, ym, ztop + h)]]
+            m.face(cov, slopes[0], conf, (0, -1, 1))
+            m.face(cov, slopes[1], conf, (0, 1, 1))
+            if "W" in gables:
+                m.face(_face_wall(block, "W"), [(x0, y0, ztop), (x0, y1, ztop), (x0, ym, ztop + h)], conf, (-1, 0, 0))
+            if "E" in gables:
+                m.face(_face_wall(block, "E"), [(x1, y0, ztop), (x1, y1, ztop), (x1, ym, ztop + h)], conf, (1, 0, 0))
         else:
             xm = (x0 + x1) / 2
             a0, a1 = y0 - e, y1 + e
             dz = e * h / ((x1 - x0) / 2)
-            m.face(cov, [(x0 - e, a1, ztop - dz), (x0 - e, a0, ztop - dz), (xm, a0, ztop + h), (xm, a1, ztop + h)], conf, (-1, 0, 1))
-            m.face(cov, [(x1 + e, a0, ztop - dz), (x1 + e, a1, ztop - dz), (xm, a1, ztop + h), (xm, a0, ztop + h)], conf, (1, 0, 1))
-            m.face(wmat, [(x0, y0, ztop), (x1, y0, ztop), (xm, y0, ztop + h)], conf, (0, -1, 0))
-            m.face(wmat, [(x0, y1, ztop), (x1, y1, ztop), (xm, y1, ztop + h)], conf, (0, 1, 0))
+            slopes = [[(x0 - e, a1, ztop - dz), (x0 - e, a0, ztop - dz), (xm, a0, ztop + h), (xm, a1, ztop + h)],
+                      [(x1 + e, a0, ztop - dz), (x1 + e, a1, ztop - dz), (xm, a1, ztop + h), (xm, a0, ztop + h)]]
+            m.face(cov, slopes[0], conf, (-1, 0, 1))
+            m.face(cov, slopes[1], conf, (1, 0, 1))
+            if "S" in gables:
+                m.face(_face_wall(block, "S"), [(x0, y0, ztop), (x1, y0, ztop), (xm, y0, ztop + h)], conf, (0, -1, 0))
+            if "N" in gables:
+                m.face(_face_wall(block, "N"), [(x0, y1, ztop), (x1, y1, ztop), (xm, y1, ztop + h)], conf, (0, 1, 0))
+        if r.get("boards"):
+            _roof_boards(m, slopes, r["boards"], conf)
         # T-4472: actual pitched dormers, sitting on the slope above the eaves.
         for d in r.get("pitched_dormers") or []:
             fr, _ = face_frame(block["box"], d["face"])
@@ -1787,6 +1951,74 @@ def steps(m, blocks, p, conf, towers=()):
     for i in range(n):
         fr.fbox(m, p.get("material", "stone_trim"), p["s0"], p["s1"], 0.0, rise * (n - i), 0.0, tread * (i + 1) + p.get("landing", 0.0) * (i == 0),
                 conf, skip=("bottom",))
+
+
+def stoop(m, blocks, p, conf):
+    """T-4628: a frame cottage's stoop as the 1871 photographs show the O'Learys': a plank
+    landing `out` deep before the door, s0 to s1 along the face and `z` above the ground, on
+    posts, and a flight of `n` risers running down ALONG the wall from the landing's end
+    (`run` "left" toward s = 0, "right" away from it), where `steps` can only come straight
+    out from a face. Open plank treads between two strings, the outer string a deep skirt
+    board (`skirt`, painted where the photograph shows it so); a hand rail on square posts
+    round the landing's open sides and down the flight's outer side (`rail`, its height;
+    0 for none)."""
+    fr, L = face_frame(blocks[p["block"]]["box"], p["face"])
+    s0, s1, out, z = p["s0"], p["s1"], p.get("out", 1.0), p["z"]
+    n, tread = p["n"], p.get("tread", 0.26)
+    rise = z / n
+    mat, post = p.get("material", "plank"), p.get("post_material", "wood_weathered")
+    skirt = p.get("skirt", "wood_weathered")
+    rail_h = p.get("rail", 0.85)
+    left = p.get("run", "left") == "left"
+    sgn = -1.0 if left else 1.0
+    top = s0 if left else s1            # where the flight leaves the landing
+    end = s1 if left else s0            # the landing's closed end
+    foot = top + sgn * tread * (n - 1)  # the foot of the lowest tread
+    prior, m.along = m.along, (fr.t[0], fr.t[1], 0.0)
+    # the landing's planks, on a bearer along its outer edge and its end
+    fr.fbox(m, mat, s0, s1, z - 0.045, z, 0.0, out, conf)
+    fr.fbox(m, skirt, min(s0, s1), max(s0, s1), z - 0.19, z - 0.045, out - 0.04, out, conf, skip=("top",))
+    fr.fbox(m, skirt, end - 0.02, end + 0.02, z - 0.19, z - 0.045, 0.0, out - 0.04, conf, skip=("top",))
+    # the treads: n - 1 of them below the landing
+    for i in range(1, n):
+        a, b = top + sgn * tread * (i - 1), top + sgn * (tread * i + 0.02)
+        zt = z - rise * i
+        fr.fbox(m, mat, min(a, b), max(a, b), zt - 0.04, zt, 0.03, out - 0.03, conf)
+    m.along = prior
+
+    def board(sa, sb, za, zb, depth, d0, d1, material, skip=()):
+        """A board from (sa, za) to (sb, zb) along the face, `depth` deep below that line."""
+        la, lb = max(0.0, za - depth), max(0.0, zb - depth)   # a string's foot stands on the ground
+        lo = [fr.p(sa, la, d1), fr.p(sb, lb, d1), fr.p(sb, lb, d0), fr.p(sa, la, d0)]
+        hi = [fr.p(sa, za, d1), fr.p(sb, zb, d1), fr.p(sb, zb, d0), fr.p(sa, za, d0)]
+        m.box(material, lo + hi, conf, skip)
+
+    # the two strings: the inner one against the wall, the outer one the skirt the street sees.
+    # Each runs from under the landing's edge to the ground at the flight's foot.
+    zf = max(0.0, z - rise * (n - 1) - 0.04)
+    for d0, d1, deep, material in ((0.0, 0.03, 0.24, post), (out - 0.03, out, p.get("skirt_depth", 0.3), skirt)):
+        board(top, foot, z - 0.045, zf, deep, d0, d1, material)
+    # posts under the landing's outer corners and its middle, carried up as the rail's posts
+    pw = 0.09
+    posts = [(top, True), (end, True)] + ([((s0 + s1) / 2, False)] if abs(s1 - s0) > 1.6 else [])
+    for sp, up in posts:
+        sp = sp - sgn * pw / 2 if sp == top else sp + sgn * pw / 2 if sp == end else sp
+        fr.fbox(m, post, sp - pw / 2, sp + pw / 2, 0.0, z + (rail_h if up and rail_h else -0.19), out - pw, out, conf, skip=("bottom",))
+    fr.fbox(m, post, end - pw / 2 + sgn * pw / 2, end + pw / 2 + sgn * pw / 2, 0.0, z - 0.19, 0.02, 0.02 + pw, conf, skip=("bottom", "top"))
+    if rail_h:
+        rw = 0.06
+        # along the landing's outer edge, and across its closed end back to the wall
+        fr.fbox(m, post, min(s0, s1), max(s0, s1), z + rail_h - rw, z + rail_h, out - pw + 0.015, out - 0.015, conf)
+        fr.fbox(m, post, end + sgn * 0.015, end + sgn * (pw - 0.015), z + rail_h - rw, z + rail_h, 0.0, out - pw, conf, skip=_BACK())
+        if not _LIGHT:
+            for zz in (z + rail_h * 0.5,):
+                fr.fbox(m, post, min(s0, s1), max(s0, s1), zz - 0.03, zz + 0.03, out - pw + 0.025, out - 0.025, conf)
+                fr.fbox(m, post, end + sgn * 0.025, end + sgn * (pw - 0.025), zz - 0.03, zz + 0.03, 0.0, out - pw, conf, skip=_BACK())
+        # down the flight's outer side to a newel at its foot
+        nz = max(0.0, z - rise * (n - 1))
+        fs = foot - sgn * pw / 2
+        fr.fbox(m, post, fs - pw / 2, fs + pw / 2, 0.0, nz + rail_h, out - pw, out, conf, skip=("bottom",))
+        board(top - sgn * pw / 2, fs, z + rail_h, nz + rail_h, rw, out - pw + 0.015, out - 0.015, post)
 
 
 # --------------------------------------------------------------------------- timber work (T-3888)
@@ -2912,7 +3144,7 @@ def build(params: LandmarkParams, light: bool = False) -> Mesh:
     """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
     global _LIGHT, _FINISH
     _LIGHT = bool(light)
-    _FINISH = PHOTO_FINISH if params.composition.get("finish") == "photo" else {}
+    _FINISH = FINISHES.get(params.composition.get("finish"), {})
     try:
         return _build(params)
     finally:
@@ -2981,6 +3213,8 @@ def _build(params: LandmarkParams) -> Mesh:
         porch(m, blocks, p, CONF.get(p.get("confidence"), base_conf), c.get("towers") or ())
     for p in c.get("steps") or []:
         steps(m, blocks, p, CONF.get(p.get("confidence"), base_conf), c.get("towers") or ())
+    for p in c.get("stoops") or []:   # T-4628: a landing on posts and a flight along the wall
+        stoop(m, blocks, p, CONF.get(p.get("confidence"), base_conf))
     for r in c.get("railings") or []:   # T-3688: a free-standing railing along a block's face (a square's fence on its kerb)
         fr, L = face_frame(blocks[r["block"]]["box"], r["face"])
         railing(m, fr, r.get("s0", 0.0), r.get("s1", L), r["z"], r.get("h", 1.0),
@@ -3038,8 +3272,9 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
     m = build(params, light=light)
     tint = dict(params.composition.get("tint") or {})
-    if params.composition.get("finish") == "photo":   # T-4168: a fabric's tint follows it to its photo finish
-        for k, v in PHOTO_FINISH.items():
+    # T-4168: a fabric's tint follows it to its photo finish (and T-4629's plain trim likewise)
+    if params.composition.get("finish") in FINISHES:
+        for k, v in FINISHES[params.composition["finish"]].items():
             if k in tint and v not in tint:
                 tint[v] = tint[k]
     bin_ = bytearray()
@@ -3087,7 +3322,7 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
         for r_, src in imgs.items():
             if (fab, r_) not in image_of:
                 images.append({"name": src.stem.removesuffix("_web"), "mimeType": "image/jpeg",
-                               "bufferView": view(_image_bytes(src))})
+                               "bufferView": view(_image_bytes(src, extra.get("px", 0) // (2 if light or r_ == "normal" else 1) or None))})
                 textures.append({"sampler": 0, "source": len(images) - 1})
                 image_of[(fab, r_)] = len(textures) - 1
         if imgs:
