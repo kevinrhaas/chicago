@@ -216,7 +216,7 @@
     {"e":2377.61,"n":-5279.5,"stacks":[{"bearing":349,"targets":["planning_toilets","home_planning_hall"]},{"bearing":235,"targets":["entrance_31st_north","maya_temple"]},{"bearing":153,"targets":["general_motors","chrysler_motors"]}]},
     {"e":2467.32,"n":-5290.15,"stacks":[{"bearing":340,"targets":["home_planning_hall","planning_toilets"]},{"bearing":259,"targets":["entrance_31st_north","maya_temple"]},{"bearing":162,"targets":["general_motors","travel_and_transport"]}]},
     {"e":2339.05,"n":-5337.27,"stacks":[{"bearing":358,"targets":["planning_toilets","home_planning_hall"]},{"bearing":115,"targets":["general_motors","chrysler_motors"]}]},
-    {"e":2411.61,"n":-5409.3,"stacks":[{"bearing":321,"targets":["entrance_31st_north","maya_temple"]},{"bearing":80,"targets":["general_motors"]},{"bearing":150,"targets":["air_show","travel_and_transport"]}]},
+    {"e":2420.77,"n":-5406.42,"stacks":[{"bearing":321,"targets":["entrance_31st_north","maya_temple"]},{"bearing":80,"targets":["general_motors"]},{"bearing":150,"targets":["air_show","travel_and_transport"]}]},
     {"e":2487.11,"n":-5462.86,"stacks":[{"bearing":353,"targets":["general_motors","home_planning_hall"]},{"bearing":286,"targets":["chrysler_motors","entrance_31st_north"]},{"bearing":157,"targets":["air_show","travel_and_transport"]}]},
     {"e":2438.49,"n":-5513.11,"stacks":[{"bearing":343,"targets":["chrysler_motors","entrance_31st_north"]},{"bearing":111,"targets":["air_show"]},{"bearing":151,"targets":["travel_and_transport","travel_rail_exhibit_1933"]}]},
     {"e":2530.13,"n":-5601.39,"stacks":[{"bearing":339,"targets":["general_motors","entrance_31st_north"]},{"bearing":142,"targets":["pageant_toilets_north","travel_and_transport","pageant_grandstand"]}]},
