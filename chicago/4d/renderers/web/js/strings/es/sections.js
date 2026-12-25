@@ -527,6 +527,8 @@ export default {
   "transit.riding": "Viajando en",
   "transit.getOff": "Bajarse",
   "transit.offNow": "Bajarse ahora",
+  "ride.walkKeys": "W A S D caminar por dentro",
+  "ride.walkStick": "Palanca: caminar por dentro",
   "transit.speed": "{mph} mph",
   "transit.held": "detenido: {why}",
   "transit.keys": "W avanzar · mantén Shift más rápido · S frenar, mantén para retroceder · A/D girar",

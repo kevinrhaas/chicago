@@ -103,6 +103,8 @@ export default register('hud', {
   'transit.riding': 'Riding',
   'transit.getOff': 'Get off',
   'transit.offNow': 'Get off now',
+  'ride.walkKeys': 'W A S D walk about it',
+  'ride.walkStick': 'Stick: walk about it',
   // T-4413 land: at the wheel, the controller or the handle of a 1933 vehicle (transit-ride.js).
   'transit.speed': '{mph} mph',
   'transit.held': 'held: {why}',

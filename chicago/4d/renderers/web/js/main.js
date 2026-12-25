@@ -6411,6 +6411,7 @@ async function boot() {
           standable: standableAt,
           groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
           walkEye: () => WALK.eyeHeight,
+          transfer: () => renderer.domElement.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }),
           say: (text) => hud.say(text),
           onBoard: (on) => {
             if (!on) return;
@@ -11695,6 +11696,10 @@ async function boot() {
     const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name,
       note: stop?.note ?? '', stop: stop?.button ?? t('hud.transit.getOff'),
       view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
+    if (transitRide.walkable) {
+      const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+      state.note = [state.note, t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys')].filter(Boolean).join(' · ');
+    }
     // T-4413 land: at the wheel, the controller or the handle: the speed, what holds it, the keys
     const dv = transitRide.drive;
     if (dv) {
@@ -11832,9 +11837,18 @@ async function boot() {
     const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
       dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off'),
       view: driveViewKey(trainView(ride)) }; // T-4118: seated, with the throttle or without
+    // Kevin, 2026-12-25: walk about it, and between riding and driving, from the bar too
+    if (!ride.driving) notes.push(t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys'));
+    state.note = notes.join(' · ');
+    const offers = ride.seated ? ride.swaps : [];
+    state.offers = offers.map((o) => o.id + o.label);
     const key = JSON.stringify(state);
     if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
     trainPainted = key; trainPaintAt = 0;
+    state.rideActions = offers.map((offer) => ({ ...offer, press() {
+      const result = interactions.act('train:aboard', offer.id);
+      if (!result?.ok && result?.why) hud.say(result.why);
+    } }));
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -12940,7 +12954,7 @@ async function boot() {
     // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
-    api.trainRide?.drive(intent);
+    api.trainRide?.drive(intent, visualDt, walker.bearingDeg);
     // T-4413 land: at the wheel or the controller of what the visitor rides, the keys drive it
     transitRide.steer(intent, visualDt, walker.bearingDeg);
     if (api.ferrisRide?.active) {

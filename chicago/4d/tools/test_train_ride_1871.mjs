@@ -20,6 +20,8 @@ registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: vendor + 'three.
 const THREE = await import(vendor + 'three.module.js');
 const T = await import(new URL('renderers/web/js/trains-1871.js', here).href);
 const R = await import(new URL('renderers/web/js/train-ride-1871.js', here).href);
+const { nearestFloor } = await import(new URL('renderers/web/js/ride-walk.js', here).href);
+const { bearingToYaw, yawToBearing } = await import(new URL('renderers/web/js/angles.js', here).href);
 const { createInteractions } = await import(new URL('renderers/web/js/interact.js', here).href);
 
 const doc = JSON.parse(fs.readFileSync(new URL('data/transport/trains_1871.json', here), 'utf8'));
@@ -32,7 +34,7 @@ cam.position.set(0, 5000, 0); cam.lookAt(0, 6000, 0); cam.updateMatrixWorld();
 const state = { e: 0, n: 0, eyeY: 1.6, groundY: 0, yaw: 0, pitch: 0, flying: false, altitude: 0, stepEase: 0, bob: 0 };
 const walker = {
   state, applied: 0,
-  get bearingDeg() { return ((180 - state.yaw * 180 / Math.PI) % 360 + 360) % 360; },
+  get bearingDeg() { return yawToBearing(state.yaw); },
   apply() { this.applied++; },
   teleport({ local_e, local_n }) { state.e = local_e; state.n = local_n; state.eyeY = 1.6; this.teleported = [local_e, local_n]; },
 };
@@ -52,7 +54,8 @@ for (const thing of ride.things) interactions.add(thing);
 function frame(dt = 1 / 30) {
   interactions.update(dt);
   const intent = { forward: frame.forward ?? 0, strafe: 0, rise: 0, sprint: false };
-  ride.drive(intent);
+  if (frame.face !== undefined && ride.active) state.yaw = bearingToYaw(frame.face());
+  ride.drive(intent, dt, walker.bearingDeg);
   if (ride.active) assert.equal(intent.forward, 0, 'aboard, the keys never walk');
   ride.update(dt);
   layer.update(dt, cam);
@@ -196,6 +199,59 @@ press('train:aboard', 'get-off');
 run(R.RIDE_S.stop, 0.1);
 assert.ok(!ride.active, 'climbed down');
 if (walker.teleported) assert.ok(offTrack(...walker.teleported), 'put down off the track');
+
+// 3b. Kevin, 2026-12-25 ("anything you can ride you should be able to walk around the vehicle like trains ... and you
+// should be able to interact and switch to driving and back and forth between driving and riding"): in a running train,
+// down the aisle, out onto the platform, over to the next coach, and back; then its throttle, and a coach again
+{
+  let two = null;
+  for (let h = 6 * 3600; h < 22 * 3600 && !two; h += 300) {
+    layer.setClock(h); layer.update(0, cam);
+    for (const x of layer.snapshot().shown) { const i = layer.trip(x.id); if (i?.madeUp && !i.local && i.cars.filter(k => k === 'coach').length > 1) { two = i; break; } }
+  }
+  assert.ok(two, 'a train with two coaches stands made up');
+  const at = two.cars.lastIndexOf('coach'), here = () => layer.poseOf(ride.car.ref, {}), heading = () => R.headingOf(here());
+  standBy(here2(), 2.2); run(0.3); press('train:near'); run(R.RIDE_S.board + 0.3);
+  function here2() { return layer.poseOf({ trip: two.id, car: at }, {}); }
+  assert.ok(ride.seated && ride.kind === 'coach');
+  run(30, 0.1);
+  assert.ok(ride.speed > 1, 'on its way');
+  const labels = () => ride.things[1].actions.aboard.map(a => a.label);
+  assert.ok(labels().includes('Take the throttle'), labels().join());
+  const first = ride.car.ref.car, cars = new Set(), places = new Set();
+  let far = 0, jump = 0, last = null, outside = 0;
+  const walk = (s, face) => {
+    frame.forward = 1; frame.face = () => (heading() + face) % 360;
+    for (let t = 0; t < s; t += 1 / 30) {
+      frame(1 / 30);
+      const l = R.worldToCar(here(), state.e, state.n, state.eyeY, {}), room = { heading: 0, e: 0, n: 0, floors: R.trainFloors('coach', here().length) };
+      cars.add(ride.car.ref.car); far = Math.max(far, nearestFloor(room, -l.x, l.z).d);
+      places.add(Math.abs(l.z) > here().length / 2 - 0.75 ? 'platform' : 'inside');
+if (Math.abs(l.z) > here().length / 2 - 0.5 && !ride.snapshot().inside) outside++;
+      if (last) jump = Math.max(jump, Math.hypot(state.e - last.e, state.n - last.n));
+      last = { e: state.e, n: state.n };
+    }
+    frame.forward = 0; frame.face = undefined;
+  };
+  walk(22, 0); walk(22, 180); walk(22, 0);
+  assert.ok(ride.walking && cars.size > 1, `walked through to the next coach (${[...cars]} of ${two.cars})`);
+  assert.deepEqual([...places].sort(), ['inside', 'platform']);
+  assert.ok(far < 0.5, `over the floor all the way (${far.toFixed(2)} m off it at most)`);
+  assert.ok(jump < ride.speed / 30 + 0.6, `never a leap (${jump.toFixed(2)} m)`);
+  assert.ok(outside > 10, 'the coach is drawn from outside while they stand on its platform');
+  assert.ok(labels().includes('Sit down again'));
+  press('train:aboard', 'sit'); run(0.2); assert.ok(!ride.walking && ride.seated);
+  for (let k = 0; k < 2; k++) {
+    press('train:aboard', 'throttle'); run(0.8);
+    assert.ok(ride.driving && ride.kind === 'loco' && ride.car.tripId === two.id, 'at the throttle of the same train');
+    assert.ok(labels().includes('Ride in a coach'), labels().join());
+    press('train:aboard', 'coach'); run(1.5);
+    assert.ok(!ride.driving && ride.kind === 'coach' && ride.seated && !layer.trip(two.id).driven, 'and riding in a coach of it again');
+  }
+  assert.ok(first >= 0);
+  press('train:aboard', 'get-off'); run(R.RIDE_S.stop, 0.1);
+  assert.ok(!ride.active, 'and off');
+}
 
 // 4. a train on the move, waved down, pulls up
 let mover = null;

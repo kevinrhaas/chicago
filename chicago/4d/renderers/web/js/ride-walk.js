@@ -75,6 +75,14 @@ export function createRideWalk({ instant = () => false } = {}) {
     get walking() { return !!at; },
     get place() { return at ? { ...at } : null; },
     stop() { at = shown = null; },
+    /** Stepped across from one car's floor to the next one's (a coach's platform to its neighbour's): the feet and the eye go over. */
+    cross(from, to) {
+      if (!at) return false;
+      const over = (q) => { const w = fromRoom(from, q.r, q.f); return toRoom(to, w.e, w.n); };
+      const on = nearestFloor(to, over(at).r, over(at).f);
+      shown = { ...over(shown), up: shown.up }; at = { r: on.r, f: on.f };
+      return true;
+    },
     /**
      * The movement keys this frame. `bearing` the way the visitor looks (degrees), `seat` where the ride
      * seats them, `room` the floor there is. True while they walk (or have walked) about it.
