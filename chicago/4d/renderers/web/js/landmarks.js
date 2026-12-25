@@ -447,6 +447,8 @@ const GROUND_CONFORM_M = 0.02;
 const GROUND_CONFORM_PAD_M = 0.004;
 const GROUND_RISE_PAD_M = 0.025;        // a triangle is halved where the ground leaves its plane by more
 const GROUND_SNOW_KIND = 0.55;
+/** The `fill` ground's colour (data/landmarks/1871.json ground_kinds.fill.hex; the crib test holds the two equal). */
+export const CRIB_EARTH_HEX = '#8b7c66';
 const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
 const SHORE_Y_M = -0.1;            // terrain.js SHORE_Y: the water's face
 const BANK_DARK = 0.42;            // how much darker it is at the water's edge     // about an alley's: trodden, yet white between the tracks
@@ -1613,6 +1615,16 @@ float chiYardNoise(vec2 p) {
   confidence?.patch(material);
   patchSeason(material, GROUND_SNOW_KIND);
   return material;
+}
+
+/** The 1871 made land's fill as a crib's top wears it (railway-decks.js buildCribs): the grounds' own
+ *  material, a second instance pulled a little nearer the eye than the yard it laps, with the fill's
+ *  colour (linear bytes, opaque) and photograph for the corners. The shader program is the grounds'. */
+export function cribEarth(confidence, detail = 'full') {
+  const material = groundMaterial(confidence, false, detail, true);
+  material.polygonOffsetFactor = -2; material.polygonOffsetUnits = -2;
+  const c = hexRGB(CRIB_EARTH_HEX);
+  return { material, color: [c.r, c.g, c.b].map((v) => Math.round(v * 255)).concat(255), layer: PHOTO_LAYER.fill };
 }
 
 /** The card a landmark opens: what the source says, where it puts it, how much is ours. */
