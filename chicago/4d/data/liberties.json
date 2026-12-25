@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1928,
+  "count": 1929,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -112731,7 +112731,11 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25. @@REC@@"
+          "text": "2026-12-25."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
         }
       ],
       "work_refs": []
@@ -112767,11 +112771,45 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25 (T-4643)."
+          "text": "2026-12-25 (T-4643). @@REC@@"
         }
       ],
       "work_refs": [
         "T-4643"
+      ]
+    },
+    {
+      "id": "L-photo-beards-4302",
+      "title": "Full beards and moustaches grown past what a portrait's face shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A named person whose look reads a beard or a full moustache from their portrait wears it as locks of hair: over the whole reviewed outline of the whiskers, on along the jaw to the ear beside it, and across the lip from under the nose. William W. Kimball's hair and moustache are drawn grey."
+        },
+        {
+          "label": "Evidence",
+          "text": "Halliday Witherspoon, Men of Illinois (Chicago, 1902), captioned photographic…, pp. 103 and 464: Ebenezer Buckingham and F. R. Otis each wear a full white beard that runs up before the ear. Henry Hall, editor, America's Successful Men of Affairs, volume II: The United…, plate facing p. 461: Kimball wears a heavy moustache over the whole lip, printed as light as his lit skin, as is his hair. The outline of each man's whiskers is the one reviewed for his face picture."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The length, thickness, number and lie of the locks. The beard's run along the jaw and under it, where the face picture ends: each portrait is one view, and the far side is taken to match the near one. The moustache across the middle of the lip where a portrait taken from the side lays its outline on the face as two tufts. Kimball's grey: a halftone gives a tone, not a colour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A second view or a written description of each man's beard; a description of Kimball's hair colour in his last years."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4302"
       ]
     },
     {

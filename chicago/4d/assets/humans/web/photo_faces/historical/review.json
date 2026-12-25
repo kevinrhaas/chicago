@@ -28,8 +28,8 @@
     256,
     213
    ],
-   "bytes": 16673,
-   "sha256": "df14bcd6b6636e10086494304a671db51412c25ad1aa333985aef2ab9368eb65",
+   "bytes": 16651,
+   "sha256": "ee3f9e702c5436245b27b76123b6686d8b6e6c5ff9f45fe1e2f3f4a7465f253b",
    "gpu_bytes_rgba8_mipmaps": 290816
   }
  },
@@ -49,8 +49,8 @@
       1024,
       1024
      ],
-     "bytes": 171657,
-     "sha256": "2c7172e1eabbaf6afc3bfc4fd0b529222e220b75be148a3cfbd7d6937e0f77d3",
+     "bytes": 171626,
+     "sha256": "c21caf890d6311f78e1a2f2cc8efdb67de289b4bd7fd146aa20f0c68793363df",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -59,8 +59,8 @@
       512,
       512
      ],
-     "bytes": 51501,
-     "sha256": "4aaba2964aad8ca4f11649c8ef83aa336588283025e21b3457f9202a0114e04e",
+     "bytes": 51471,
+     "sha256": "141b4966986e6a47086b4bcae017186a359d988fab29e42d1b4c76d5a97769f4",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -5661,9 +5661,9 @@
     0.3108370375401526
    ],
    "hair_rgb": [
-    0.15,
-    0.12,
-    0.095
+    0.44,
+    0.41,
+    0.36
    ],
    "hair_shell": {
     "centre_m": [
@@ -5766,9 +5766,9 @@
     ],
     "roots": "AAAB/AAAAAA//8AAAAP///gAAD////gAA/////gAD/////wAH/////4AP/////8AH/////+AH/////+AH/////+AD/////+AD/////+AD//////AB//////AA//////AAf/////gAP/////wAD/////gAB/////gAAf////wAAD////wAAAH///gAAAA///gAAAB//wAAAAf/4AAAAH//wAAAA///4AAAB///8AAAD////gAAP/////AA//////wB//////wD//////wD//////gD//////gH//////wP//////wP//////AP//////AP//////AP//////wD//////4Af/////wAD////8AAAP///gAAAA//4AAAAAAAAAA",
     "colour_linear": [
-     0.15,
-     0.12,
-     0.095
+     0.44,
+     0.41,
+     0.36
     ]
    },
    "historical": {
@@ -5834,9 +5834,9 @@
     },
     "before_height": 0.9768,
     "before_hair_rgb": [
-     0.15,
-     0.12,
-     0.095
+     0.44,
+     0.41,
+     0.36
     ],
     "before_facial_hair": [
      "moustache_full"
@@ -9833,7 +9833,7 @@
   "renderers/web/js/human-variation.js": "959eab5a21b337e70e5717a402f5ed07cbfe2941ea1e8fd3f5e286b0514f9e13",
   "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49",
   "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
-  "assets/humans/web/hm08_variation_persons.json": "65146c1768f8ce541a654fe5faa755cd9a2f5ae745e8d34d7633dd02b147255b",
+  "assets/humans/web/hm08_variation_persons.json": "7f67ab64be65607080beb640334cae396ce429af1bced270191b49057c7201aa",
   "data/humans/variation/fits/glessner_john_j.json": "d38517d499d93a8bc63a060e59205a95d6b0d5e6b5d5acec7b5a7f875ab53285",
   "data/humans/variation/portraits/glessner_john_j.json": "ce8ac3b4fefa6e7c2156b940f9fda0345bb0265897fc64ac58ab20d57915ff54",
   "data/humans/variation/fits/glessner_williamson_martha_l.json": "a50b7fe0d0c80c07de98ca9d79ba8f03a28d1de2a3dfc5c36de5fd1cc64fb83b",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "83872b8fed080fc0914ff5a710c7978c8697c7503c5639fd19bfbe87cb6f9587"
+ "recipe_sha256": "5fc4879a421d4c3f35cf8d263a563f0d5faf3497498caf7b384e13475fe978f6"
 }

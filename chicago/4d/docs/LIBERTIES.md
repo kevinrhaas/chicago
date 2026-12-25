@@ -54534,7 +54534,7 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A sharp photograph taken before the fire of a depot yard, a park path or a plank walk's lot side would show how far the ground had spread, and whether the boards were swept.
 **Review:** `node tools/test_ground_edges_1871.mjs`; stand at e 1125, n -125 (Michigan Avenue at the depot lane, looking north) and rise to about 12 m.
 **Recorded:** 2026-12-25.
-@@REC@@
+**Recorded:** 2026-12-25.
 
 ### L-1871-rear-yards-4643 — The ground behind the 1871 business blocks: footpaths, wagon ruts, stains, weeds, and the goods and heaps standing there
 
@@ -54545,3 +54545,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4643.
 **Review:** `python3 tools/lay_1871_lots.py --check`; `node tools/test_rear_yards_1871.mjs`; stand at e 157, n -48 facing west-north-west (the owner's place), e 760, n -606 and e 290, n -306.
 **Recorded:** 2026-12-25 (T-4643).
+@@REC@@
+
+### L-photo-beards-4302 — Full beards and moustaches grown past what a portrait's face shows
+
+**Decision:** A named person whose look reads a beard or a full moustache from their portrait wears it as locks of hair: over the whole reviewed outline of the whiskers, on along the jaw to the ear beside it, and across the lip from under the nose. William W. Kimball's hair and moustache are drawn grey.
+**Evidence:** witherspoon_men_of_illinois_1902, pp. 103 and 464: Ebenezer Buckingham and F. R. Otis each wear a full white beard that runs up before the ear. hall_successful_men_1896, plate facing p. 461: Kimball wears a heavy moustache over the whole lip, printed as light as his lit skin, as is his hair. The outline of each man's whiskers is the one reviewed for his face picture.
+**What is reconstructed:** The length, thickness, number and lie of the locks. The beard's run along the jaw and under it, where the face picture ends: each portrait is one view, and the far side is taken to match the near one. The moustache across the middle of the lip where a portrait taken from the side lays its outline on the face as two tufts. Kimball's grey: a halftone gives a tone, not a colour.
+**How to resolve:** A second view or a written description of each man's beard; a description of Kimball's hair colour in his last years.
+**Ticket:** T-4302.
+**Recorded:** 2026-12-25.
