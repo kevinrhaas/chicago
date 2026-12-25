@@ -42,18 +42,88 @@ Run `node tools/test_fair_districts.mjs`. The west grounds assertions run in bot
 ### The riding show (T-4489)
 
 The [Tribune account of May 7](https://chicagology.com/columbiaexpo/fair025/)
-places the review first and describes a four-way race. The reconstruction
-picks those two acts and closes with a salute. The riders are anonymous.
-The eight faces come from the shared adult photograph collection. They
-stand in for performers whose identities we have not assigned. We reuse
-the 1904 working driver's clothes with coloured waistcoats and hats,
-and the horses, gaits and fitted saddles used for the 1871 riding scenes.
-These choices illustrate the action. We have no evidence for the cut
-of the clothes or the pattern of the saddles in this particular race.
+places the review first and describes a four-way race. The first staging
+picked those two acts and closed with a salute, with eight anonymous riders
+in the 1904 working driver's clothes. T-4633 restaged it from the 1893
+programme and photographs: see the section on the Lakota performers below.
+The horses, gaits and fitted saddles are those of the 1871 riding scenes.
 
-The performance loops during the two estimated show windows in
-L-1893-wild-west-audience-4431. The account gives no July 1 running order.
+The performance loops during the two show windows. The show's 1893
+advertisement gives "two performances daily, 3 and 8 P.M., rain or shine";
+how long each ran is an estimate (L-1893-wild-west-audience-4431).
 
 In the 1893 scene, use `?anchor=wild_west_show` for the south rail at
-2:30 pm. This visit borrows the afternoon hour without saving it as a
-preference. At 8:30 pm the riders return for the evening show.
+3 pm. This visit borrows the afternoon hour without saving it as a
+preference. At 8 pm the riders return for the evening show.
+
+### The Lakota performers and the 1893 programme (T-4633)
+
+The owner photographed a museum display on the show (labels credit the Tibbals
+Circus Collection at the Ringling) and asked for the Native performers to be
+drawn as the show's own photographs and pictures show them. We dated each
+picture before using it.
+
+| Picture | What it is | Date | Used |
+| --- | --- | --- | --- |
+| IMG_9008 | Printed programme, 17 acts | 1888 (label) | No. The 1893 programme is read instead |
+| IMG_8998 | Poster, "World's Wondrous Voyages", A. Hoen & Co. | 1894 | Its inset of the 1893 season beside the White City only |
+| IMG_8999 | Poster, "American Cowboy", Courier Litho. Co. | copyright 1898 | No |
+| IMG_9007 | Poster, "The Great Train Hold-Up" with Pawnee Bill | 1907 | No |
+| IMG_9001 | Poster, Buffalo Bill riding to a camp of tipis | undated | No |
+| IMG_9004 | Photograph, painted tipis, men in bonnets and bustles | undated | Canvas tipis and their painting, flagged |
+| IMG_9003 | Photograph, an elderly Cody greeting a man in a trailer bonnet | after 1893 by Cody's age | Agrees with the trailer bonnet |
+| IMG_9002 | Photograph, two riders beside a scalloped canopy | undated | No. Chicago had a timber stand |
+| IMG_8936, 8943, 8955, 8963, 8976 | Frames of a film, riders before a canopy with arc lamps | undated, not 1893 | No |
+
+No film of the show exists from 1893. The earliest are Edison's *Sioux Ghost
+Dance* and *Buffalo Dance* of September 1894, made with the show's performers
+in New Jersey.
+
+Four records carry the 1893 season itself:
+
+- The **1893 programme** (`wild_west_programme_1893`) gives the order of acts.
+  The Grand Review is item 1, "racing between Indian boys on bareback horses"
+  item 14 and the Salute item 19. Item 18 is the attack on a settler's cabin.
+- The **1893 advertisement** (`wild_west_advertisement_1893`) carries the plan:
+  a horseshoe covered grandstand for 18,000, the arena, scenery across the
+  open end and the camp round it, between 62nd and 63rd Streets. It lists
+  "100 Indians: Sioux, Comanche, Pawnee and Blackfeet", 75 cowboys and 450
+  horses, and two performances a day at 3 and 8. The grounds already agree
+  with this plan.
+- The **photograph "Indians with Buffalo Bill – Chicago 1893"**
+  (`wild_west_indians_chicago_1893_photo`) shows about sixty Lakota men, women
+  and children before the grandstand. Nearly every man wears a long hair-pipe
+  breastplate, a dark neckerchief and a cloth shirt, with the hair loose or
+  in two wrapped braids. About eight wear eagle-feather bonnets. Arc lamps
+  hang before the stand.
+- The **Tribune of May 8** (above) describes the review and a race.
+
+The arena photograph in the William F. Cody Archive
+(`mccracken_wild_west_arena_p69_900`, dated 1890 to 1910) shows mounted men at
+the scenery in bonnets and porcupine-hair roaches, some bare to the waist, on
+horses with a pad or blanket and a bridle. We follow it for the roach and the
+pad saddle and say that it may not be this season.
+
+What is drawn. Twelve riders in place of eight. Three older Lakota men in
+eagle-feather bonnets lead the Grand Review in single file, one with a
+trailer. Four younger Lakota riders follow, two in roaches and bare to the
+waist, two with eagle feathers tied in the hair. Five cowboys close the file.
+Every Lakota rider wears the breastplate and braids of the 1893 photograph,
+most the neckerchief, over a cloth shirt, breechcloth, leggings and
+moccasins. The review turns in at the west side and draws up in line before
+the closed end of the stand. The four young riders race round the arena and
+join the line, and the company salutes. The regalia is built for each
+rider's own head and chest (`human-regalia-1893.js`). The camp's plain cones
+are now canvas tipis with crossed poles, smoke flaps and a door, some
+painted. Arc lamps hang before the stand.
+
+What is not known. Colours, because the photographs are black and white.
+Who rode in which act, and the track. The Lakota riders are anonymous, carry
+no cards, and their faces are stand-ins from the shared photograph library.
+The body under the regalia is the trade-cloth dress made for the Potawatomi
+of the lakes, recoloured. The programme says bareback; the riders sit a pad
+saddle with stirrups because the riding pose needs irons. Lances, shields,
+bustles and face paint are not drawn. Cossacks, vaqueros, gauchos, the
+cavalry troops, Annie Oakley, the buffalo and Cody himself are not drawn.
+These are recorded in L-1893-wild-west-lakota-4633.
+

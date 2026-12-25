@@ -52775,3 +52775,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
 **Ticket:** T-4576.
 **Recorded:** 2026-12-24.
+
+### L-1893-wild-west-lakota-4633 — The Lakota performers, their regalia and their camp
+
+**Decision:** Put seven anonymous Lakota riders in the Wild West's arena, dressed from the photograph "Indians with Buffalo Bill – Chicago 1893": hair-pipe breastplate, dark neckerchief, cloth shirt, two wrapped braids, and for three of them the eagle-feather bonnet. Restage the loop as the 1893 programme's Grand Review, race between Indian riders and Salute. Draw the camp's lodges as canvas tipis and hang arc lamps before the stand.
+**Evidence:** The 1893 programme lists the Grand Review (item 1), "racing between Indian boys on bareback horses" (item 14) and the Salute (item 19) (wild_west_programme_1893). The 1893 advertisement gives the plan and "100 Indians: Sioux, Comanche, Pawnee and Blackfeet" (wild_west_advertisement_1893). The 1893 photograph shows the dress and the lamps (wild_west_indians_chicago_1893_photo). See [the note](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md).
+**What is reconstructed:** Every colour, since the photographs are black and white. The count of riders, who wears what, the single file, the turn into line, the track and the timings. The roach, the bare chest and the pad saddle follow an arena photograph dated only 1890 to 1910 (mccracken_wild_west_arena_p69_900). The painted tipis follow an undated photograph the owner took in a museum (ringling_wild_west_exhibit_photos_2026). The riders sit a pad saddle with stirrups although the programme says bareback. The show hours are now the advertisement's 3 and 8 P.M. in place of the estimated 2:30 and 8:30 of L-1893-wild-west-audience-4431; the length of each show is still an estimate. The body under the regalia is the 1812 Potawatomi trade-cloth dress, recoloured. The faces are stand-ins from the shared photograph library. No rider is a named person and none carries a card. Lances, shields, bustles, face paint, women and children are not drawn.
+**How to resolve:** A dated photograph of the Chicago arena acts, a route book naming the riders of each act, or a body made for Lakota dress of the 1890s.
+**Ticket:** T-4633.
+**Recorded:** 2026-12-25.
+

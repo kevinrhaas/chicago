@@ -1,0 +1,22 @@
+{
+  "id": "mccracken_wild_west_arena_p69_900",
+  "type": "photograph",
+  "citation": "\"Several Native American men on horses at Buffalo Bill's Wild West\", photograph, dated 1890-1910. The William F. Cody Archive, wfc.img.pho.p.69.900; original in the McCracken Research Library, Buffalo Bill Center of the West, MS 6 William F. Cody Collection, P.69.900.",
+  "author": "Unknown photographer",
+  "date": "1890/1910",
+  "describes_date": "1890/1910",
+  "repository": "The William F. Cody Archive; McCracken Research Library, Buffalo Bill Center of the West",
+  "url": "https://codyarchive.org/item/wfc.img.pho.p.69.900",
+  "locator": "P.69.900.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Read for dress and horse furniture only. The image is not reproduced. The library dates it 1890-1910, so it may not show the 1893 season.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "How the Native riders went into the arena: mounted men at the arena entrance between the canvas scenery flats, in eagle-feather bonnets and porcupine-hair roaches with a feather, some bare to the waist, with feathered lances; horses with a bridle and a pad or blanket in place of a stock saddle; a canvas tipi behind the scenery."
+  ],
+  "what_it_does_not_supply": [
+    "The year or the place. Not certainly Chicago in 1893."
+  ]
+}

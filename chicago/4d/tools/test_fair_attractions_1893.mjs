@@ -120,17 +120,17 @@ assert.equal(seatsAgain(), sat.length, 'crowd returns after a trip across the fa
 
 const show = await import('../renderers/web/js/wild-west-show-1893.js');
 for (const [date, time, open] of [
-  ['04-02', '14:30', false], ['04-03', '14:29', false], ['04-03', '14:30', true],
-  ['07-01', '16:44', true], ['07-01', '16:45', false], ['07-01', '20:29', false],
-  ['10-31', '20:30', true], ['10-31', '22:30', false], ['11-01', '21:00', false],
+  ['04-02', '15:00', false], ['04-03', '14:59', false], ['04-03', '15:00', true],
+  ['07-01', '17:14', true], ['07-01', '17:15', false], ['07-01', '19:59', false],
+  ['10-31', '20:00', true], ['10-31', '22:00', false], ['11-01', '21:00', false],
 ]) assert.equal(!!show.performanceAt(time, '1893-' + date), open, date + ' ' + time);
 // The card remains useful between shows. Its times are the show's start and
 // end, not the earlier seating or later departure of the audience.
 const { showtimesFor1893 } = await import('../renderers/web/js/showtimes-1893.js');
 const [arena] = showtimesFor1893('wild_west_1893');
-assert.match(arena.title, /reconstructed showtimes/);
+assert.match(arena.title, /advertised showtimes/);
 assert.deepEqual(arena.lines.slice(0, 3), [
-  'Daily, Apr 3–Oct 31, 1893', 'Afternoon · 2:30 pm–4:45 pm', 'Evening · 8:30 pm–10:30 pm',
+  'Daily, Apr 3–Oct 31, 1893', 'Afternoon · 3:00 pm–5:15 pm', 'Evening · 8:00 pm–10:00 pm',
 ]);
 const [band, lake] = showtimesFor1893('lakefront_music_stand');
 assert.deepEqual(lake.lines.slice(-3), ['Jun 8 · 9:00 pm–9:30 pm', 'Jul 4 · 8:55 pm–10:00 pm', 'Oct 9 · 7:30 pm–8:30 pm']);
@@ -142,12 +142,42 @@ for (const id of ['midway_16', 'midway_18', 'midway_24']) assert.match(showtimes
 assert.match(showtimesFor1893('midway_26')[0].lines[0], /four performances daily. Exact times are unknown/);
 assert.deepEqual(showtimesFor1893('fisheries'), []);
 for (let t = 0; t <= show.PERIOD; t += .125) {
-  const pos = Array.from({ length: 8 }, (_, i) => show.rideAt(i, t));
+  const pos = Array.from({ length: show.CAST }, (_, i) => show.rideAt(i, t));
   for (const [i, p] of pos.entries()) {
     assert.ok(Math.hypot(p.x, p.z) < 77 && p.z > -55, 'clear of stand, coach and scenery');
-    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 3.5, 'separate lanes');
+    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 3.5, 'no rider crosses another');
+    // T-4633: no horse spins or leaps: it turns and changes pace as a ridden horse can.
+    const next = show.rideAt(i, t + .125);
+    if (t + .125 < show.PERIOD && (p.speed > .5 || next.speed > .5)) {
+      const turn = Math.atan2(Math.sin(next.yaw - p.yaw), Math.cos(next.yaw - p.yaw));
+      assert.ok(Math.abs(turn) / .125 < 1.6, 'a turn a horse can make');
+    }
+    assert.ok(p.speed < 19 && Math.abs(next.speed - p.speed) / .125 < 9, 'a pace a horse can keep');
   }
 }
+// T-4633: the programme's three moments. In review the file is led by the three bonnets and
+// everyone rides; in the race only the four young Lakota riders are out, the rest drawn up;
+// at the salute all twelve stand in one line facing the closed end of the stand (south).
+assert.equal(show.CAST, 12);
+assert.equal(show.LAKOTA_RIDERS.length, 7);
+assert.ok(Array.from({ length: 12 }, (_, i) => show.rideAt(i, 16)).every(p => p.speed > 5), 'all ride in the Grand Review');
+{
+  const race = Array.from({ length: 12 }, (_, i) => show.rideAt(i, 50));
+  assert.deepEqual(race.map((p, i) => p.speed > 10 ? i : -1).filter(i => i >= 0), [3, 4, 5, 6], 'the Indian riders race');
+  assert.ok(race.every((p, i) => (i > 2 && i < 7) || p.speed === 0), 'the company is drawn up while they race');
+  const line = Array.from({ length: 12 }, (_, i) => show.rideAt(i, 70));
+  assert.ok(line.every(p => p.salute === 1 && p.speed === 0 && p.z === 40 && Math.abs(p.yaw + Math.PI / 2) < 1e-9), 'the Salute, in line');
+  assert.deepEqual(line.map(p => p.x), [...line.map(p => p.x)].sort((a, b) => b - a), 'in the order of the file');
+}
+// Each Lakota rider's dress is his own: no two regalia records or shirts alike.
+assert.equal(new Set(show.LAKOTA_RIDERS.map(r => JSON.stringify(r.regalia))).size, 7);
+assert.equal(new Set(show.LAKOTA_RIDERS.map(r => r.id)).size, 7);
+assert.equal(show.LAKOTA_RIDERS.filter(r => r.regalia.bonnet).length, 3);
+assert.ok(show.LAKOTA_RIDERS.every(r => r.regalia.breastplate && r.regalia.braids), 'the breastplate and braids of the 1893 photograph');
+const { regaliaSpec } = await import('../renderers/web/js/human-regalia-1893.js');
+for (const r of show.LAKOTA_RIDERS) assert.ok(regaliaSpec(r.regalia));
+assert.equal(regaliaSpec({}), null);
+assert.equal(regaliaSpec({ roach: {}, bonnet: {} }).roach, null, 'a bonnet is not worn over a roach');
 // Exercise the same anonymous identities and variation records HumanActor uses.
 // A geometric stand-in or eight copies of a single photograph cannot pass.
 const { loadVariationKit, personVariation } = await import('../renderers/web/js/human-variation.js');
@@ -161,9 +191,15 @@ for (const detail of ['full', 'light']) {
   const firstSeated = Promise.withResolvers(), rest = Promise.withResolvers();
   const humans = {
     createActor(instance, { variationRecord }) {
-      assert.equal(instance.appearance.asset_id, 'anonymous_working_driver_1904');
+      const lakota = /^wild-west-lakota-/.test(instance.id);
+      assert.equal(instance.appearance.asset_id, lakota ? 'potawatomi_man_1812' : 'anonymous_working_driver_1904');
       assert.equal(instance.scene, '1893');
-      assert.equal(variationRecord.dress.hat.kind, 'round');
+      if (lakota) {
+        assert.equal(variationRecord.photo_pool, 'native_metis');
+        assert.equal(variationRecord.dress.regalia.key, instance.id);
+        assert.equal(instance.provenance.liberty, 'L-1893-wild-west-lakota-4633');
+        assert.equal(instance.interaction.selectable, false);
+      } else assert.equal(variationRecord.dress.hat.kind, 'round');
       const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
         assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
       assert.ok(photoFace?.id);
@@ -176,7 +212,9 @@ for (const detail of ['full', 'light']) {
     assert.equal(sceneId, '1893');
     return {
       group: new THREE.Group(), dispose() { this.group.removeFromParent(); },
-      async stageHorse({ id }) {
+      async stageHorse({ id, tack }) {
+        // The Lakota riders (the first seven) sit a pad saddle, the cowboys the stock saddle.
+        assert.equal(tack, Number(id.slice(10)) < 7 ? 'potawatomi' : null);
         if (id === 'wild-west-1') { firstSeated.resolve(); await rest.promise; }
         return {
           async seat(actor, { lod, asset }) {
@@ -195,7 +233,7 @@ for (const detail of ['full', 'light']) {
   const act = show.wildWestShow({ detail, ground: () => 180, confidence, mount });
   act.attach({ humans, problems: errors });
   const eye = new THREE.Vector3(4055, 182, 11762);
-  function step(dt, paused = false, time = '15:00') {
+  function step(dt, paused = false, time = '15:30') {
     act.update(dt, time, '1893-07-01', eye, paused);
     return [...moves.values()];
   }
@@ -212,19 +250,26 @@ for (const detail of ['full', 'light']) {
   const opening = step(0);
   assert.deepEqual(errors, []);
   assert.ok(act.group.visible);
-  assert.equal(opening.length, 8);
+  assert.equal(opening.length, 12);
   assert.deepEqual(opening[0], waiting[0]);
-  assert.equal(new Set(riders).size, 8);
-  assert.equal(new Set(faces).size, 8);
+  assert.equal(new Set(riders).size, 12);
+  assert.equal(new Set(faces).size, 12);
   if (detail === 'full') fullFaces = faces;
   else assert.deepEqual(faces, fullFaces, 'the same faces at both detail levels');
   assert.deepEqual(step(10, true), opening);
-  const moving = step(12);
+  const moving = step(16);
   assert.notDeepEqual(moving, opening);
   assert.ok(moving.every(p => p.speed > 5 && Object.values(p).every(Number.isFinite)));
   assert.deepEqual(step(0), moving);
   assert.ok(step(54).every(p => p.salute === 1 && p.speed === 0));
-  assert.deepEqual(step(show.PERIOD - 66), opening);
+  assert.deepEqual(step(show.PERIOD - 70), opening);
+  // T-4633: a film or a picture opens the loop at a moment and may hold it there.
+  act.seek(70, { hold: true });
+  const heldAt = step(0);
+  assert.ok(heldAt.every(p => p.salute === 1));
+  assert.deepEqual(step(5), heldAt, 'held');
+  act.seek(0);
+  assert.deepEqual(step(0), opening);
   confidence.hidden.reconstructed = true;
   step(0);
   assert.ok(!act.group.visible);
@@ -233,10 +278,10 @@ for (const detail of ['full', 'light']) {
   step(0);
   assert.ok(!act.group.visible);
   assert.equal(disposed, 0, 'keep the same actors near the culling boundary');
-  step(0, false, '17:00');
+  step(0, false, '17:30');
   assert.ok(!act.group.visible);
-  assert.equal(disposed, 8);
-  assert.equal(released, 8);
+  assert.equal(disposed, 12);
+  assert.equal(released, 12);
   eye.x -= 270;
   step(0);
   const loading = act.ready;

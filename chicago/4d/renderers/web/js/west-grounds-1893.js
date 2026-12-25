@@ -161,7 +161,47 @@ export function wildWestSeats() {
   }
   return out;
 }
-function grounds(g,earth,light,block) {
+// T-4633: the Lakota performers' lodges. The 1893 advertisement's plan marks "Camp" round
+// the arena; the show's photographs (one of the owner's, undated, and the arena photograph
+// in the McCracken library) show canvas tipis: a cone of canvas over a tripod of poles that
+// cross and stand out above it, two smoke flaps held open by outer poles, a low door
+// toward the arena, the seam pinned above it, the top darkened by smoke. Some were painted;
+// which, and with what, is ours (L-1893-wild-west-lakota-4633).
+const TIPI={base:2.75,cross:5,poles:1.5};
+const PAINTS=[null,['#8c3a2c','#2f3f5e'],null,['#33415c','#9b4037'],null,null,['#9b4037','#c9a23f'],null];
+function tipi(g,x,z,side,k,light) {
+  const {base,cross,poles}=TIPI, sides=light?8:12;
+  const r=y=>base*(1-y/(cross+.42));
+  const paint=PAINTS[k%PAINTS.length], smoke='#8f8068';
+  const cone=(y0,y1,c)=>g.rod([x,y0,z],[x,y1,z],r(y0),r(y1),c,sides,false);
+  cone(-.16,paint?.62:.3,paint?paint[0]:'#cdbb98');
+  cone(paint?.62:.3,4,canvas);
+  cone(4,cross,smoke);
+  // On the cone's own surface at a bearing (0 toward the arena) and a height, a little proud.
+  const on=(a,y,out=.03)=>[x-side*(r(y)+out)*Math.cos(a),y,z+(r(y)+out)*Math.sin(a)];
+  // The poles, crossed where the canvas ends and fanned above it.
+  const n=light?5:11;
+  for(let i=0;i<n;i++) {
+    const a=i*2*Math.PI/n+k, lean=.75+.3*Math.sin(i*2.4+k);
+    g.rod([x-.1*Math.cos(a),cross-.5,z-.1*Math.sin(a)],[x+lean*Math.cos(a),cross+poles*(.75+.25*Math.cos(i*1.7)),z+lean*Math.sin(a)],.045,.022,wood,4,false);
+  }
+  // The door, the pinned seam above it, and the two smoke flaps on their poles.
+  // (its foot stands off the canvas far enough to clear the cone's flat sides)
+  g.tri(on(-.22,0,.14),on(.22,0,.14),on(0,1.55,.06),recess);
+  if(!light)for(let y=1.9;y<3.9;y+=.33)g.rod(on(-.035,y,.05),on(.035,y,.05),.012,.012,wood,3,false);
+  for(const s of [-1,1]) {
+    const tip=on(s*.62,cross-.15,.95);
+    g.quad(on(0,3.95),on(s*.3,3.95,.25),tip,on(0,cross-.05),s>0?'#d8c7a6':canvas);
+    if(!light)g.rod(on(s*2.6,0,.5),tip,.03,.022,wood,3,false);
+  }
+  // Painted lodges: a coloured ground at the foot and discs round the canvas.
+  if(paint&&!light)for(let i=0;i<6;i++) {
+    const a=i*Math.PI/3+.52, y=2.15, c=on(a,y,.045), rim=[];
+    for(let q=0;q<6;q++)rim.push(on(a+.19*Math.cos(q*Math.PI/3)*2.75/r(y)*.5,y+.34*Math.sin(q*Math.PI/3),.04));
+    for(let q=0;q<6;q++)g.tri(c,rim[q],rim[(q+1)%6],paint[i%2]);
+  }
+}
+function grounds(g,earth,camp,light,block) {
   const edge=[], {radius,depth}=STAND;
   for(const {x,z,dx,dz} of wildWestBents()) edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
   const beam=(p,q,r=.14)=>g.rod(p,q,r,r,wood,4,false);
@@ -190,6 +230,14 @@ function grounds(g,earth,light,block) {
       g.quad(a(r,y),b(r,y),b(next,y),a(next,y),i%6?fascia:wood);
       g.quad(a(r,y),a(r,y-6.32/steps),b(r,y-6.32/steps),b(r,y),wood);
     }
+    // T-4633: arc lamps hung before the stand for the evening show, as the photograph
+    // of the Lakota performers before it shows them.
+    if(i%4===2) {
+      beam(a(-.75,-.2),a(-.75,7.4),.07);
+      beam(a(-.75,7.4),a(-1.75,7.4),.03);
+      g.oval(a(-1.75,6.98),[.2,.3,.2],'#ece6d4',light?5:8,light?3:4);
+      if(!light)g.rod(a(-1.75,7.38),a(-1.75,7.22),.07,.12,'#3c3a36',6);
+    }
     if(i%5===0) {
       beam(a(depth,11),a(depth,14.42),.064);
       g.tri(a(depth,14.42),a(depth,13.16),a(depth+3.83,13.32),i%10?'#9b4037':canvas);
@@ -206,18 +254,16 @@ function grounds(g,earth,light,block) {
   for(const side of [-1,1]) for(let j=0;j<12;j++) {
     const x=side*(111+(j%2)*6), z=-74+j*14;
     const tint=j%3?canvas:'#c8bda3';
+    // The camp is canvas: its own piece, so it wears cloth and not the stand's boards.
     if(j%3) {
-      g.rod([x,-.16,z],[x,1.14,z],3.4,3.4,tint,10);
-      g.rod([x,1.14,z],[x,5.36,z],3.5,.17,tint,10);
-      beam([x,4.85,z],[x,5.96,z],.07);
-      g.tri([x-side*3.55,0,z-.88],[x-side*3.55,0,z+.88],[x-side*2.52,2.24,z],recess);
+      tipi(camp,x,z,side,j+(side>0?12:0),light);
     } else {
-      g.box([x,1,z],[7,2.2,10],tint);
+      camp.box([x,1,z],[7,2.2,10],tint);
       for(const s of [-1,1]) {
-        g.quad([x,4.6,z-5],[x,4.6,z+5],[x+s*3.59,2.1,z+5],[x+s*3.59,2.1,z-5],canvas);
-        g.tri([x,4.6,z+s*5],[x-3.5,2.1,z+s*5],[x+3.5,2.1,z+s*5],tint);
+        camp.quad([x,4.6,z-5],[x,4.6,z+5],[x+s*3.59,2.1,z+5],[x+s*3.59,2.1,z-5],canvas);
+        camp.tri([x,4.6,z+s*5],[x-3.5,2.1,z+s*5],[x+3.5,2.1,z+s*5],tint);
       }
-      g.box([x-side*3.51,1,z],[.05,2,1.8],recess);
+      camp.box([x-side*3.51,1,z],[.05,2,1.8],recess);
     }
     const d=j%3?3.45:5;
     block([[x-3.5,0,z-d],[x+3.5,0,z-d],[x+3.5,0,z+d],[x-3.5,0,z+d]],j%3?6:4.6);
@@ -362,13 +408,14 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
   }
   const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
-    source_ids:['tribune_wild_west_1893','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
-    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. The staging, hours, dimensions, roofing and tent arrangement are estimates.'};
+    source_ids:['tribune_wild_west_1893','wild_west_advertisement_1893','wild_west_indians_chicago_1893_photo','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
+    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. The show’s 1893 advertisement places the covered grandstand, the arena, the scenery at its open end and the camp between 62nd and 63rd Streets. The Lakota performers’ canvas tipis and the arc lamps before the stand follow photographs of the show. The staging, hours, dimensions, roofing, the number and painting of the lodges and the tent arrangement are estimates.'};
   let i=0;
-  const earth=sculpture();
-  grounds(g,earth,light,(points,h)=>footprints.push({id:owner.id+':'+(++i),
+  const earth=sculpture(), camp=sculpture();
+  grounds(g,earth,camp,light,(points,h)=>footprints.push({id:owner.id+':'+(++i),
     pts:points.map(([x,,z])=>[e+x,n-z]),top:y+h}));
   add(g,owner,e,n);
+  add(camp,owner,e,n).name+=':camp';
   pave(earth,owner,e,n);
   return range.length+1;
 }

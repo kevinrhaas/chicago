@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1738,
+  "count": 1739,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -106030,6 +106030,40 @@
       ],
       "work_refs": [
         "T-4576"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-lakota-4633",
+      "title": "The Lakota performers, their regalia and their camp",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put seven anonymous Lakota riders in the Wild West's arena, dressed from the photograph \"Indians with Buffalo Bill – Chicago 1893\": hair-pipe breastplate, dark neckerchief, cloth shirt, two wrapped braids, and for three of them the eagle-feather bonnet. Restage the loop as the 1893 programme's Grand Review, race between Indian riders and Salute. Draw the camp's lodges as canvas tipis and hang arc lamps before the stand."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1893 programme lists the Grand Review (item 1), \"racing between Indian boys on bareback horses\" (item 14) and the Salute (item 19) (Buffalo Bill's Wild West and Congress of Rough Riders of the World: Historical…). The 1893 advertisement gives the plan and \"100 Indians: Sioux, Comanche, Pawnee and Blackfeet\" (Buffalo Bill's Wild West and Congress of Rough Riders of the World, newspaper…). The 1893 photograph shows the dress and the lamps (\"Indians with Buffalo Bill – Chicago 1893\", group photograph of the show's…). See the note (the project's notes on west grounds)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour, since the photographs are black and white. The count of riders, who wears what, the single file, the turn into line, the track and the timings. The roach, the bare chest and the pad saddle follow an arena photograph dated only 1890 to 1910 (\"Several Native American men on horses at Buffalo Bill's Wild West\"…). The painted tipis follow an undated photograph the owner took in a museum (Thirteen photographs taken by the owner in 2026 of a museum display on Buffalo…). The riders sit a pad saddle with stirrups although the programme says bareback. The show hours are now the advertisement's 3 and 8 P.M. in place of the estimated 2:30 and 8:30 of “Buffalo Bill's audience”; the length of each show is still an estimate. The body under the regalia is the 1812 Potawatomi trade-cloth dress, recoloured. The faces are stand-ins from the shared photograph library. No rider is a named person and none carries a card. Lances, shields, bustles, face paint, women and children are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of the Chicago arena acts, a route book naming the riders of each act, or a body made for Lakota dress of the 1890s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4633"
       ]
     },
     {

@@ -18,8 +18,10 @@ others: CRF 12, slow, yuv420p, BT.709, with frame n = source frame n.
 
 - 1871 ball grounds, Lake Park: home plate (1157, -297); main stand along n -283 from e 1144 to 1198,
   behind the plate; the field runs south and east. Game on 1871-09-29 (Boston), players out ~15:05-17:05.
-- 1893 Wild West arena: centre about (4049, -11692); riders' track radius 52-66 m. Shows 14:30 and
-  20:30; the performance is a 72 s loop from the show's start: review 2-36 s, RACE 38-55 s, salute 63-69 s.
+- 1893 Wild West arena: centre about (4049, -11692); riders' track radius 53-67 m. Shows 15:00 and
+  20:00 (T-4633, the show's 1893 advertisement); the performance is a 78 s loop from the show's start:
+  Grand Review 2-36 s, the Indian riders' RACE 31-56 s with the rest drawn up in line, Salute 66-74 s.
+  The show's `seek(seconds)` opens the loop at a moment. These jobs were shot on the 72 s loop.
 - 1893 fireworks: launch platform in the lake at (5450, -11570). 4 July 1893 show 20:55-22:00 with every
   set piece: balloon 2-9 min in, flag 7-11, jerbs 13-20, wheel 24-27, Washington 31-35, arms 44-48;
   finale at the end. Regular nights are Tuesdays and Saturdays, 21:00-22:00.

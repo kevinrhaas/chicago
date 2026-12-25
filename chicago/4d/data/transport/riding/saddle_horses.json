@@ -26,7 +26,8 @@
         "anonymous_working_driver_1904"
       ],
       "1893": [
-        "anonymous_working_driver_1904"
+        "anonymous_working_driver_1904",
+        "potawatomi_man_1812"
       ]
     },
     "also_why": "Figures the jaunts' scenes put on a horse besides the year's riders (jaunt-stage.js `mount`): the surgeon's mate Van Voorhis wears the First Infantry officer's coat (Wells wears the engagé's dress). tools/test_riding.mjs seats each of them; tools/compile_jaunts.py refuses a mount on any other. The fire night's riders of 1871 (T-3816, fire-scenes.js) wear the 1904 working driver's dress, the only 1871 figure seated."

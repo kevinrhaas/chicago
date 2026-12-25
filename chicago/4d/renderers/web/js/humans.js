@@ -65,6 +65,7 @@ import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-l
 import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
+import { dressRegalia } from './human-regalia-1893.js';
 import { dressSpectacles } from './human-spectacles.js';
 import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
@@ -2700,6 +2701,8 @@ export class HumanActor {
     if (dress?.headcloth) { const cloth = dressHeadcloth(scene, dress.headcloth, { person: this.personId ?? null }); if (cloth) looked.push(cloth.material); }
     // T-3522: their own hat (human-hats.js).
     if (dress?.hat) looked.push(...(dressHat(scene, dress.hat, { person: this.personId, lod })?.materials ?? []));
+    // T-4633: the Wild West's Lakota performers' bonnets, breastplates and braids (human-regalia-1893.js).
+    if (dress?.regalia) looked.push(...(dressRegalia(scene, dress.regalia, { person: this.personId, lod })?.materials ?? []));
     // T-3440: spectacles, for a person whose portrait shows them (human-spectacles.js).
     this.spectacles = dressSpectacles(scene, { lod, person: this.personId ?? null });
     // T-3523: a soldier of the 1812 garrison's rank marks, drum or fife case, and the musket

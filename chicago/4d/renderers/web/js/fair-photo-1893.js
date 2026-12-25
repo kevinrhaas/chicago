@@ -47,6 +47,7 @@ const NAMED = [
   [/neighbors:[^:]+:\d+:\d+:frame|neighbors:cottage|yards:frame|worlds_inn/, FAMILY.frame],
   [/cobb_lecture_hall|divinity_hall|graduate_hall|hotel_epworth/, FAMILY.stone],
   [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893/, FAMILY.signpaint],
+  [/wild_west_1893:camp$/, FAMILY.cloth],
   [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
   [/captive-balloon/, FAMILY.cloth],
 ];
