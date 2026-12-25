@@ -387,7 +387,7 @@ const RAIL_DARK = new THREE.Color('#2c2822'), RAIL_BRIGHT = new THREE.Color('#85
 const PATH_WHOLE = 0.72, PATH_REACH = 1.2;
 /** The path where it is laid over the paving rather than multiplied (the light tier's one draw): this
  *  trodden brown, and how much of what lies under it it covers. */
-const PATH_FILM = [0x40, 0x37, 0x2c], PATH_COVERS = 0.58;
+const PATH_FILM = [0x40, 0x37, 0x2c], PATH_COVERS = 0.5;
 const pathWidth = doc => (doc.horse_path?.width_m ?? 1.95) * PATH_REACH;
 
 /**
@@ -398,7 +398,7 @@ const pathWidth = doc => (doc.horse_path?.width_m ?? 1.95) * PATH_REACH;
 export function trackSection(doc, { rails = false } = {}) {
   const width = pathWidth(doc), n = rails ? 256 : 64, data = new Uint8Array(n * 4);
   const half = doc.gauge_m / 2 + doc.rail.head_m / 2, tone = doc.horse_path?.tone ?? [0.68, 0.64, 0.58];
-  const byte = c => c.getHex(THREE.SRGBColorSpace), dark = byte(RAIL_DARK), bright = byte(RAIL_BRIGHT);
+  const byte = c => c.getHex(THREE.SRGBColorSpace), dark = byte(RAIL_DARK), bright = byte(RAIL_BRIGHT.clone().multiplyScalar(0.6));   // unmetalled, the head's own tone shows chalky
   for (let i = 0; i < n; i++) {
     const x = Math.abs((i + 0.5) / n - 0.5) * width, rail = Math.abs(x - half);
     const t = Math.min(1, Math.max(0, (width / 2 - x) / (width / 2 * (1 - PATH_WHOLE / PATH_REACH)))), trod = t * t * (3 - 2 * t);
@@ -1371,7 +1371,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   confidence?.patch?.(pathMat);
   // the light tier's one draw a cell: the path a film over the paving, the rails whole (their alpha). Drawn
   // among the street's decals, so not `transparent`; its blending is named, or three would leave it out.
-  const mergedMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_track_and_path', map: merged ? trackSection(doc, { rails: true }) : null, roughness: .6, metalness: .1,
+  // Lambert: a sheen of sky over the whole film turned the trodden brown blue.
+  const mergedMat = new THREE.MeshLambertMaterial({ name: '1871_horse_railway_track_and_path', map: merged ? trackSection(doc, { rails: true }) : null,
     blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
   confidence?.patch?.(mergedMat);
