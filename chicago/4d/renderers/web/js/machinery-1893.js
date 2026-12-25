@@ -64,10 +64,17 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
   }
   function statue(x,z,y,h,wings=false,depth=1) {
     // A draped silhouette, wider through the shoulders and at the hem.
-    const n=light?4:6;
-    const levels=light?[[0,.19],[.67,.14],[.78,.21],[.84,.08],[1,.08]]:
-      [[0,.22],[.25,.18],[.54,.12],[.71,.22],[.82,.14],[.84,.064],[.93,.103],[1,.053]];
-    profile(x,z,n,levels.map(([a,b])=>[y+h*a,h*b,stone]),ivory,depth);
+    // T-4576: it was a six-sided post. Turn it on ten sides, thinner
+    // from front to back, under a round head, with an arm at each side.
+    // Staff white: the trim colour wears masonry courses (fair-photo-1893.js).
+    const n=light?6:10, rows=levels=>levels.map(([a,b])=>[y+h*a,h*b,ivory]);
+    profile(x,z,n,rows(light?[[0,.19],[.3,.15],[.56,.118],[.77,.185],[.835,.05]]:
+      [[0,.2],[.05,.208],[.3,.162],[.52,.128],[.62,.122],[.7,.156],[.775,.19],[.812,.118],[.838,.046]]),
+      false,depth*.7);
+    profile(x,z,n,rows(light?[[.835,.04],[.885,.066],[.95,.062],[1,.024]]:
+      [[.838,.04],[.866,.04],[.884,.058],[.915,.07],[.948,.069],[.976,.051],[1,.02]]),ivory,depth);
+    if (!light) for (const s of signs)
+      profile(x+s*.168*h,z-.02*h*depth,6,rows([[.47,.03],[.62,.037],[.765,.045]]),false,depth);
     if (wings) for (const s of signs) {
       const p=[x+s*.11*h,z,y+.56*h], q=[x+s*.44*h,z+.06*h,y+.92*h];
       const r=[x+s*.24*h,z+.12*h,y+.81*h];
@@ -75,7 +82,9 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     }
   }
   function column(x,z,y,h,r,grand=false) {
-    const n=grand?(light?5:8):(light?4:5);
+    // T-4576: the gallery shafts were five-sided on Full and square on
+    // Light, the great orders eight-sided. Enough sides to shade round.
+    const n=grand?(light?8:14):(light?6:10);
     const levels=light||!grand ? [[y,r*1.35],[y+.57,r,stone],[h-.52,r*.8,ivory],[h,r*1.46,trim]] :
       [[y,r*1.4],[y+r*.79,r*1.4,stone],[y+r*1.21,r,trim],[h-r*1.4,r*.84,ivory],
        [h-r*.98,r*1.08,stone],[h-r*.24,r*1.45,trim],[h,r*1.47,ivory]];
@@ -170,7 +179,8 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     for(let j=0;j<6;j++) face(j<3?stone:line,rim(j),rim(j+1),[u,f-.99,19.15]);
   }
   function arcade(l,r,n,f,corner=false) {
-    const bay=(r-l)/n, t=5.25, count=corner?(light?6:10):(light?4:6);
+    // T-4576: the long ground arcade turned each arch in six flats.
+    const bay=(r-l)/n, t=5.25, count=corner?(light?6:14):(light?6:12);
     const shafts=corner?[l+.35,l+1.78,l+bay,r-bay,r-1.78,r-.35]:null;
     // Cut the arch through to a dark inner door. The outer fillet and
     // soffit follow the same curve. The raised gallery sits on its crown.

@@ -145,6 +145,8 @@ try {
     return [Math.round(top[0] - w / 2), Math.round(top[1] - 0.06 * h), Math.round(w), Math.round(h * 1.12)];
   };
   stage.render = () => renderer.render(scene, camera);
+  // T-4324 (People H39): the parts tools/pan_edge_flicker.mjs drives (a screen-space pan by view offset).
+  Object.assign(stage, { THREE, renderer, scene, camera, layer, sun, W, H });
   resolveReady({ asset, lod, instance: record?.id ?? null, person: record?.person_id ?? null, year: Number(year), clips: actor.clips ?? null });
 } catch (err) {
   rejectReady(err);

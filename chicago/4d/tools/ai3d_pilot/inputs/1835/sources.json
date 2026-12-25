@@ -138,5 +138,34 @@
   "made_by": 1830,
   "dimensions": "H. 4 in. (10.2 cm); Diam. 5 in. (12.7 cm)",
   "true_height_m": 0.102
+ },
+ {
+  "piece": "chair_aic78379",
+  "kind": "chair",
+  "source": "aic78379",
+  "title": "Pair of Windsor Side Chairs",
+  "object_url": "https://www.artic.edu/artworks/78379",
+  "url": "https://www.artic.edu/iiif/2/7c643d34-65f8-95a0-5f83-f9b8219aff18/full/843,/0/default.jpg",
+  "height_m": 0.94,
+  "credit": "Windsor side chair, D. E. Cutter, 1800-25 (Art Institute of Chicago 1952.922, public domain)",
+  "public_domain": true,
+  "made_by": 1812,
+  "dimensions": "94 x 51.5 x 46.1 cm (37 x 20 1/4 x 18 1/8 in.)",
+  "true_height_m": 0.94,
+  "note": "T-4579: replaces the drawn 1835 Windsor (chair_d1835), whose front supports stopped short of the arms (furniture handover 2026-12-23)."
+ },
+ {
+  "piece": "chest_of_drawers_met2007",
+  "kind": "chest_of_drawers",
+  "source": "met2007",
+  "title": "Chest of Drawers",
+  "object_url": "https://www.metmuseum.org/art/collection/search/2007",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/DP255529.jpg",
+  "height_m": 1.162,
+  "credit": "Chest of Drawers, 1835-40 (The Metropolitan Museum of Art 34.100.10, public domain)",
+  "public_domain": true,
+  "made_by": 1835,
+  "dimensions": "45 3/4 x 40 3/4 x 21 3/4 in. (116.2 x 103.5 x 55.2 cm)",
+  "true_height_m": 1.162
  }
 ]

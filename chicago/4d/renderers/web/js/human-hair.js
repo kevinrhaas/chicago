@@ -858,7 +858,7 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${STRAND_NORMAL}${G.HAIR_NORMAL}`)
       .replace(G.PHYSICAL, `${G.PHYSICAL}${G.HAIR_LIGHT}`);
   });
-  // T-4324 (H39): `?hairedge=filtered` keeps this coverage unsharpened on the multisampled canvas.
+  // T-4324 (H39): this coverage stays unsharpened on the multisampled canvas (on unless `?hairedge=sharpened`).
   if (strandEdgeMode() === 'filtered') applyFilteredStrandEdge(m);
   m.userData.chiCards = uniforms.chiCards;
   m.userData.chiHairMotion = uniforms.chiHairMotion ?? null;

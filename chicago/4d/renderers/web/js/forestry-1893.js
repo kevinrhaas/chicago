@@ -31,16 +31,23 @@ export function drawForestry(record,datum,bottom,{light,vertex,strip,slab,decks,
   slab(deck,datum+floor,oak);
   obstacle(rectangle(wall,L-wall,wall,W-wall));
 
+  // T-4576: a trunk was five flat sides on phones and eight elsewhere, a straight taper in two
+  // tones. Twelve sides now (six on phones: the fewest that still shade round), the butt a
+  // little fuller where the bole was cut, and the bark's ridges and furrows told in its tones.
   function trunk(at,x,z,r,high,seed) {
-    const sides=light?5:8;
+    const sides=light?6:12, rings=light?[[0,1],[1,.8]]:[[0,1.09],[.11,1],[1,.8]];
+    const furrow=[0,1,0,3,0,1,5,0,1,0,3,1];
     for(let k=0;k<sides;k++) {
       function edge(j,scale) {
         const angle=2*Math.PI*j/sides;
         const radius=r*scale*(1+.045*Math.sin(seed+j%sides));
         return at(x+radius*Math.cos(angle),z+radius*Math.sin(angle));
       }
-      const tint=bark[(seed+(k%3===1?1:0))%bark.length];
-      strip(edge(k,1),edge(k+1,1),datum+floor,datum+high,tint,edge(k+1,.8),edge(k,.8));
+      const tint=bark[(seed+furrow[(k*(light?2:1)+seed)%12])%bark.length];
+      for(let j=1;j<rings.length;j++) {
+        const [t,lower]=rings[j-1], [u,upper]=rings[j];
+        strip(edge(k,lower),edge(k+1,lower),datum+floor+(high-floor)*t,datum+floor+(high-floor)*u,tint,edge(k+1,upper),edge(k,upper));
+      }
     }
   }
 

@@ -3,6 +3,7 @@
 // plates 23 and 25 show the arched sashes, rounded corner bays and panelled dome.
 // Repeat those exterior motifs on the unseen sides. The depth of the staff mouldings is inferred.
 import * as THREE from 'three';
+import { skin, limb } from './peristyle-figures-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -341,9 +342,50 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       : {colors:[0x374f69, highlight, 0x374f69], tip:.107});
   }
 
-  // Abbreviated raised crests stand in for the sculptural groups. Wing
-  // profiles and stepped bases remain distinct against the sky at a distance.
+  // T-4576: a turned skin (peristyle-figures-1893.js) enters this building's one indexed
+  // mesh in the current face's frame. Its vertices stay shared, so it lights round.
+  function carve(geo, color, x, y, z, size) {
+    const p = geo.getAttribute('position'), start = vertices.length/3;
+    for (let i = 0; i < p.count; i++) pointIndex(color, [x + p.getX(i)*size, y + p.getY(i)*size, z + p.getZ(i)*size]);
+    for (const i of geo.index.array) indices.push(start + i);
+    geo.dispose();
+  }
+  // The sculptural groups on the pavilion corners and round the base of the dome
+  // (plates 23 and 25): a winged figure standing over two seated ones. They remain
+  // stand-ins for Bitter's groups, to the same outline as before: wing tips, stepped
+  // heights and bases are unchanged. T-4576 models them in the round in Full (a gowned
+  // figure, feathered wings, two seated figures) where they were two flat shards over
+  // five-sided cones; Light keeps the abbreviated crest.
+  function group(x, y, z, size) {
+    const put = (geo, color) => carve(geo, color, x, y, z, size);
+    const mass = (rows, n, options) => skin(rows.map(([h, a, b, r, d = r]) => [[a, h, b], [r, 0, 0], [0, 0, d]]), n, options);
+    put(mass([[0, 0, .02, .33, .3], [.28, 0, .03, .25, .23], [.5, 0, .01, .2, .17], [.62, 0, 0, .19, .15]],
+      16, { sub: 2, dome: .1, poles: 1, folds: 8, depth: .14 }), plaster);
+    put(mass([[.53, 0, 0, .22, .185], [.67, 0, .01, .2, .15], [.79, 0, 0, .23, .14], [.85, 0, 0, .09, .085],
+      [.9, 0, .01, .065, .07], [.95, 0, .02, .075, .09], [1.02, 0, .02, .085, .095], [1.07, 0, .01, .07, .08]],
+      10, { sub: 2, dome: .6 }), trim);
+    const tips = [[.8, 1.3, -.07], [1.02, 1.27, -.05], [1.19, 1.13, -.02], [1.2, .9, .03], [1.08, .7, .08], [.86, .54, .12]];
+    for (const k of [-1, 1]) {
+      put(limb([[k*.23, .79, 0], [k*.36, .62, .07], [k*.33, .47, .17]], [.065, .05, .04], 6, { dome: .8 }), plaster);
+      // Each wing: the bone along its leading edge, the coverts, and six flat quills
+      // fanned from the old tip (.76, 1.32) round to the old lower edge (.83, .54).
+      put(limb([[k*.12, .8, -.1], [k*.45, 1.02, -.12], [k*.76, 1.32, -.08]], [.07, .06, .03], 6, { dome: .6 }), cornice);
+      put(limb([[k*.14, .74, -.1], [k*.66, .9, -.05]], [.15, .11], 8, { dome: .8, flat: .35 }), cornice);
+      for (const [i, [u, v, w]] of tips.entries()) {
+        const t = .95 - i*.14;
+        put(limb([[k*(.12 + .64*t), .8 + .52*t - i*.03, -.09], [k*u, v, w]], [.125, .05], 8,
+          { dome: .9, poles: 1, flat: .2 }), i%2 ? plaster : trim);
+      }
+      put(mass([[0, k*.45, .06, .21, .27], [.16, k*.45, .08, .2, .25], [.3, k*.44, 0, .15]],
+        12, { sub: 2, dome: .1, poles: 1, folds: 6, depth: .08 }), plaster);
+      put(mass([[.24, k*.44, 0, .15, .13], [.4, k*.42, 0, .16, .11], [.455, k*.41, 0, .06], [.5, k*.4, .01, .064, .07],
+        [.55, k*.4, .01, .056, .062]], 8, { sub: 2, dome: .7 }), trim);
+    }
+  }
+  // Light: abbreviated raised crests stand in for the groups. Wing profiles
+  // and stepped bases remain distinct against the sky at a distance.
   function crest(x, y, z, size) {
+    if (!light) return group(x, y, z, size);
     const p = (a, b, d) => [x + a*size, y + b*size, z + d*size];
     for (const k of [-1, 1]) {
       const a = p(0, .1, 0), b = p(k*.83, .54, .13), q = p(k*1.19, 1.19, 0), d = p(0, .52, .34);
