@@ -2772,11 +2772,15 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const a = p.actor;
       const hold = { path: a.path, state: a.state, token: p.token, date: date(),
         span: spanAt(dayOn(p.b, date(), keyOf(p)), hour()) };
-      p.attending = hold; a.path = null; a.setState?.('standing'); talk(a, false);
-      const v = visitor(); if (v) a.turnTo?.(bearing(v.e - a.e, v.n - a.n));
+      const v = visitor(), to = v ? bearing(v.e - a.e, v.n - a.n) : null;
+      // T-4314: stopped mid-walk, they pull up along their way and turn, not stop dead.
+      hold.paused = to != null && a.state === 'walking' && !!a.pausePath?.(to);
+      p.attending = hold; talk(a, false);
+      if (!hold.paused) { a.path = null; a.setState?.('standing'); if (v) a.turnTo?.(to); }
       return () => {
         if (p.attending !== hold) return;
         p.attending = null;
+        if (hold.paused && a.path === hold.path) a.resumePath?.();
         for (const { m, path, state, token } of companions) if (m.social === pair && m.token === token) { m.actor.path = path; m.actor.setState?.(state); }
         if (unavailable(p) || p.token !== hold.token) return;
         if (date() !== hold.date || spanAt(dayOn(p.b, date(), keyOf(p)), hour()) !== hold.span) { p.span = null; return; }
@@ -2950,6 +2954,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         }
         if (p.absent) { p.absent = false; if (p.soldier) a.setIndoors?.(false); }
         if (p.attending && (p.attending.date !== today || spanAt(dayOn(p.b, today, keyOf(p)), h) !== p.attending.span)) {
+          if (p.attending.paused) a.stopPath?.();
           p.attending = null; a.path = null; p.span = null;
         }
         if (p.attending) continue;
