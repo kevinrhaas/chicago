@@ -3,7 +3,7 @@
 // grid. See WEST-GROUNDS.md for dated evidence and registration limits.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
-import { PEN, penRails } from './wild-west-props-1893.js';
+import { PEN, YARD, penRails } from './wild-west-props-1893.js';
 
 const stone='#a99d87', trim='#dfd4bb', slate='#625e55', recess='#443e39', glass='#33444a';
 const wood='#815a39', fascia='#b89664', felt='#6c6354', canvas='#e3d3b5';
@@ -277,6 +277,13 @@ function grounds(g,earth,camp,light,block) {
   for(const [from,to,r] of penRails()) g.rod(from,to,r,r*.9,'#6b5a45',light?4:5,false);
   const t=.2;
   for(const [ax,az,bx,bz] of [[PEN.x0,PEN.z0,PEN.x1,PEN.z0],[PEN.x1,PEN.z0,PEN.x1,PEN.z1],[PEN.x0,PEN.z1,PEN.x1,PEN.z1],[PEN.x0,PEN.z0,PEN.x0,PEN.z1]]) {
+    block([[ax-t,0,az-t],[bx+t,0,az-t],[bx+t,0,bz+t],[ax-t,0,bz+t]],1.75);
+  }
+  // The yard behind the scenery's east wing, where the six buffalo of the hunt wait and come
+  // back to: fenced on three sides, open at the west toward the scenery's opening. Its place
+  // and size are ours (L-1893-wild-west-hunt-4633).
+  for(const [from,to,r] of penRails(YARD,true)) g.rod(from,to,r,r*.9,'#6b5a45',light?4:5,false);
+  for(const [ax,az,bx,bz] of [[YARD.x0,YARD.z0,YARD.x1,YARD.z0],[YARD.x1,YARD.z0,YARD.x1,YARD.z1],[YARD.x0,YARD.z1,YARD.x1,YARD.z1]]) {
     block([[ax-t,0,az-t],[bx+t,0,az-t],[bx+t,0,bz+t],[ax-t,0,bz+t]],1.75);
   }
 }

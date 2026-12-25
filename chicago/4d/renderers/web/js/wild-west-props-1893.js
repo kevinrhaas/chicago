@@ -172,6 +172,58 @@ export function merge(parts) {
 }
 
 /** The one material every prop wears. */
+const ROPE = [.5, .4, .24], RED = [.45, .035, .03], BLUE = [.03, .05, .2];
+
+/**
+ * A vaquero's lasso, spun flat over his head: the loop a little off level, the spoke of rope
+ * up to it from his hand at the origin, and the spare coils he holds. Turned about its upright
+ * axis by the show, so the loop goes round over the hand.
+ */
+export function lassoGeometry({ radius_m = .8, rise_m = .62 } = {}) {
+  const b = builder(), N = 22, tilt = .16, ring = [];
+  for (let k = 0; k <= N; k++) { const a = k / N * 2 * Math.PI; ring.push([V(radius_m * Math.cos(a), rise_m + tilt * radius_m * Math.cos(a), radius_m * Math.sin(a)), .012, ROPE]); }
+  b.loft(ring, 4);
+  const rim = ring[0][0];
+  b.loft([[V(0, 0, 0), .012, ROPE], [V(.1, rise_m * .45, 0), .012, ROPE], [rim.clone().add(V(-.22, -.1, 0)), .012, ROPE], [rim, .014, ROPE]], 4);
+  // The coils in the hand.
+  const coil = [];
+  for (let k = 0; k <= 10; k++) { const a = k / 10 * 2 * Math.PI; coil.push([V(.02, -.16 + .16 * Math.cos(a), .15 * Math.sin(a) * .5), .012, ROPE]); }
+  b.loft(coil, 4);
+  return b.geometry();
+}
+
+/**
+ * The Stars and Stripes of 1893 (forty-four stars, from 4 July 1891) on a staff, carried like
+ * a lance (the grip at the origin, the staff along y, the fly streaming toward -z).
+ */
+export function flagGeometry({ length_m = 2.75, fly_m = 1.15, hoist_m = .66 } = {}) {
+  const b = builder(), y0 = -LANCE_GRIP_M, y1 = length_m - LANCE_GRIP_M, top = y1 - .06;
+  b.loft([[V(0, y0, 0), .014, ASH], [V(0, y1 - .1, 0), .013, ASH], [V(0, y1 - .1, 0), .02, BRASS, .35], [V(0, y1 - .03, 0), .016, BRASS, .35], [V(0, y1 + .04, 0), .002, BRASS, .35]], 6);
+  const COLS = 10, wave = (u, v) => .05 * Math.sin(u * 7.2 + v * 1.4) * u, sag = (u) => .1 * u * u;
+  const at = (u, v, off = 0) => V(wave(u, v) + off, top - hoist_m * v - sag(u), -.013 - fly_m * u);
+  const patch = (u0, u1, v0, v1, colour, cols, off = 0) => {
+    for (let k = 0; k < cols; k++) {
+      const a = u0 + (u1 - u0) * k / cols, e = u0 + (u1 - u0) * (k + 1) / cols;
+      b.quad(b.v(at(a, v0, off), colour), b.v(at(e, v0, off), colour), b.v(at(e, v1, off), colour), b.v(at(a, v1, off), colour));
+    }
+  };
+  const CANTON = { u: .4, rows: 7 };
+  for (let r = 0; r < 13; r++) {
+    const u0 = r < CANTON.rows ? CANTON.u : 0;
+    patch(u0, 1, r / 13, (r + 1) / 13, r % 2 ? WHITE : RED, Math.round(COLS * (1 - u0)));
+  }
+  patch(0, CANTON.u, 0, CANTON.rows / 13, BLUE, 4);
+  // Forty-four stars in six rows (8, 7, 7, 7, 7, 8), on both faces.
+  const rows = [8, 7, 7, 7, 7, 8], h = CANTON.rows / 13;
+  rows.forEach((n, r) => {
+    for (let k = 0; k < n; k++) {
+      const u = CANTON.u * (k + (n === 8 ? .5 : 1)) / 8, v = h * (r + .5) / rows.length, du = .011 / fly_m * 1.0, dv = .011 / hoist_m;
+      for (const off of [-.004, .004]) b.quad(b.v(at(u - du, v, off), WHITE), b.v(at(u, v - dv, off), WHITE), b.v(at(u + du, v, off), WHITE), b.v(at(u, v + dv, off), WHITE));
+    }
+  });
+  return b.geometry();
+}
+
 export function propMaterial(name = 'wild-west-1893-prop') {
   return new THREE.MeshStandardMaterial({ name, vertexColors: true, roughness: .7, metalness: 0, side: THREE.DoubleSide });
 }
@@ -179,8 +231,17 @@ export function propMaterial(name = 'wild-west-1893-prop') {
 /** The buffalo pen, arena metres (x east, z south): beyond the stand's south-east curve, at the camp's end. */
 export const PEN = Object.freeze({ x0: 84, x1: 112, z0: 92, z1: 110 });
 
-/** The pen's posts and rails, as [from, to, radius] rods in arena metres (west-grounds-1893.js draws them). */
-export function penRails({ x0, x1, z0, z1 } = PEN) {
+/**
+ * The yard behind the scenery's east wing where the six buffalo of the hunt wait: fenced on
+ * three sides, open at its west end toward the opening in the scenery (bison-1893.js runs them).
+ */
+export const YARD = Object.freeze({ x0: 18, x1: 48, z0: -108, z1: -95.5 });
+
+/**
+ * A pen's posts and rails, as [from, to, radius] rods in arena metres (west-grounds-1893.js
+ * draws them); `open` leaves its west side unfenced.
+ */
+export function penRails({ x0, x1, z0, z1 } = PEN, open = false) {
   const rods = [], H = 1.75, EVERY = 2.8;
   const side = (ax, az, bx, bz) => {
     const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / EVERY));
@@ -190,6 +251,7 @@ export function penRails({ x0, x1, z0, z1 } = PEN) {
       if (k < n) for (const y of [.45, 1.0, 1.55]) rods.push([[x, y, z], [ax + (bx - ax) * (k + 1) / n, y, az + (bz - az) * (k + 1) / n], .055]);
     }
   };
-  side(x0, z0, x1, z0); side(x1, z0, x1, z1); side(x1, z1, x0, z1); side(x0, z1, x0, z0);
+  side(x0, z0, x1, z0); side(x1, z0, x1, z1); side(x1, z1, x0, z1);
+  if (!open) side(x0, z1, x0, z0);
   return rods;
 }

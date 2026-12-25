@@ -187,7 +187,19 @@
     "1893:wild-west-cossack-0": "dun",
     "1893:wild-west-cossack-1": "dun",
     "1893:wild-west-cossack-2": "dun",
-    "1893:wild-west-cossack-3": "dun"
+    "1893:wild-west-cossack-3": "dun",
+    "1893:wild-west-cossack-4": "dun",
+    "1893:wild-west-cossack-5": "dun",
+    "1893:wild-west-cossack-6": "dun",
+    "1893:wild-west-cossack-7": "dun",
+    "1893:wild-west-cossack-8": "dun",
+    "1893:wild-west-cossack-9": "dun",
+    "1893:wild-west-cossack-10": "dun",
+    "1893:wild-west-cossack-11": "dun",
+    "1893:wild-west-cavalry-0": "iron_grey",
+    "1893:wild-west-cavalry-1": "iron_grey",
+    "1893:wild-west-cavalry-2": "iron_grey",
+    "1893:wild-west-cavalry-3": "iron_grey"
   },
   "individual_policy": "Palette keyed by scene/team row; blaze, four sock tops and dapple phase keyed by scene/row/individual side. Stable across reload and visibility/LOD reacquisition. No time, camera or random seed.",
   "photographic_acceptance": false,
@@ -622,5 +634,5 @@
   },
   "source_protection": "Original geometry/UV/skin/IBMs/joints/clips/maps unchanged; shader colour only. Derived anchors do not replace complete-hoof classifiers.",
   "native_all_path_visual_qualification": "UNRUN",
-  "recipe_sha256": "d3059f99a410e8ea1b8422aebeebe0e1f67a8603a7368f682d34b382d6bef47a"
+  "recipe_sha256": "c9d31447c48952f55bbc204027b63871b2e1b6052103a5de4a722484a2d669f4"
 }

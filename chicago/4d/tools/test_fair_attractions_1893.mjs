@@ -142,11 +142,15 @@ assert.match(showtimesFor1893('grand_basin_north')[0].lines[0], /dusk to 11:00 p
 for (const id of ['midway_16', 'midway_18', 'midway_24']) assert.match(showtimesFor1893(id)[0].title, /listening hours/);
 assert.match(showtimesFor1893('midway_26')[0].lines[0], /four performances daily. Exact times are unknown/);
 assert.deepEqual(showtimesFor1893('fisheries'), []);
+const hunt = await import('../renderers/web/js/bison-1893.js');
+const RUNNERS = 6, herdAt = (t) => Array.from({ length: RUNNERS }, (_, k) => hunt.runnerAt(k, t));
 for (let t = 0; t <= show.PERIOD; t += .125) {
-  const pos = Array.from({ length: show.CAST }, (_, i) => show.rideAt(i, t));
+  const pos = Array.from({ length: show.CAST }, (_, i) => show.rideAt(i, t)), herd = herdAt(t);
   for (const [i, p] of pos.entries()) {
-    assert.ok(Math.hypot(p.x, p.z) < 77 && p.z > -55, 'clear of stand, coach and scenery');
-    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 3.5, 'no rider crosses another');
+    assert.ok(Math.hypot(p.x, p.z) < 77 && p.z > -62.5, 'clear of stand, coach and scenery');
+    // Two riders under way keep a horse's length apart; drawn up, they stand knee to knee.
+    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > (p.speed > 4 || q.speed > 4 ? 2.8 : 2.25), 'no rider crosses another');
+    for (const b of herd) assert.ok(Math.hypot(p.x - b.x, p.z - b.z) > 2.6, 'no rider rides into a buffalo');
     // T-4633: no horse spins or leaps: it turns and changes pace as a ridden horse can.
     const next = show.rideAt(i, t + .125);
     if (t + .125 < show.PERIOD && (p.speed > .5 || next.speed > .5)) {
@@ -155,28 +159,57 @@ for (let t = 0; t <= show.PERIOD; t += .125) {
     }
     assert.ok(p.speed < 19 && Math.abs(next.speed - p.speed) / .125 < 9, 'a pace a horse can keep');
   }
+  // The six buffalo of the hunt keep clear of one another and never run through the scenery's wings.
+  for (const [k, b] of herd.entries()) {
+    for (const c of herd.slice(k + 1)) assert.ok(Math.hypot(b.x - c.x, b.z - c.z) > 1.6, 'no buffalo runs through another');
+    assert.ok(Math.abs(b.z + 92) > 1 || Math.abs(b.x) < 9, 'through the opening in the scenery, not its canvas');
+    assert.ok(b.mps < 11 && Number.isFinite(b.yaw));
+  }
 }
-// T-4633: the programme's three moments. In review the file is led by the three bonnets and
+// T-4633: the programme's four moments. In review the file is led by the three bonnets and
 // everyone rides; in the race only the four young Lakota riders are out, the rest drawn up;
-// at the salute all stand in one line facing the closed end of the stand (south). The four
-// Cossacks ride behind the cowboys, and Cody last and apart: he comes in behind the formed
-// line, through the opening at its middle, and halts before it for the Salute.
-assert.equal(show.CAST, 17);
+// in the Buffalo Hunt Cody and the four racers ride beside the six buffalo; at the salute all
+// stand in one line facing the closed end of the stand (south). The vaqueros, the twelve
+// Cossacks and the cavalry ride behind the cowboys, and Cody last and apart: he halts before
+// the line's opening for the Salute.
+assert.equal(show.CAST, 33);
 assert.equal(show.LAKOTA_RIDERS.length, 7);
-assert.equal(show.COSSACKS.length, show.CODY - show.COSSACKS_FROM);
+assert.equal(show.VAQUEROS.length, show.COSSACKS_FROM - show.VAQUEROS_FROM);
+assert.equal(show.COSSACKS.length, 12, 'the Tribune’s dozen Cossacks');
+assert.equal(show.COSSACKS.length, show.CAVALRY_FROM - show.COSSACKS_FROM);
+assert.equal(show.CAVALRY.length, show.CODY - show.CAVALRY_FROM);
+assert.equal(new Set([...show.VAQUEROS, ...show.COSSACKS, ...show.CAVALRY].map(r => r.id)).size, 20);
+assert.deepEqual(Array.from({ length: show.CAST }, (_, i) => show.carriedBy(i)?.carry ?? '').join(' ').trim().split(/\s+/),
+  ['lance', 'lance', 'lance', 'lasso', 'lasso', 'lasso', 'lasso', 'flag'], 'three lances, four lassos, one flag');
 const allAt = (t) => Array.from({ length: show.CAST }, (_, i) => show.rideAt(i, t));
-assert.ok(allAt(16).every((p, i) => i === show.CODY || p.speed > 5), 'the file rides in the Grand Review');
-assert.ok(show.rideAt(show.CODY, 22).speed > 5, 'and Cody behind it');
+assert.ok(allAt(16).every(p => p.speed > 5), 'the file rides in the Grand Review');
 {
-  const race = allAt(50);
+  const race = allAt(52);   // the file's last troopers are home by now
+
   assert.deepEqual(race.map((p, i) => p.speed > 10 ? i : -1).filter(i => i >= 0), [3, 4, 5, 6], 'the Indian riders race');
   assert.ok(race.every((p, i) => (i > 2 && i < 7) || i === show.CODY || p.speed === 0), 'the company is drawn up while they race');
-  assert.ok(race[show.CODY].speed > 3 && allAt(58)[show.CODY].speed === 0, 'Cody rides in last');
-  const line = allAt(70), cody = line.pop();
+  assert.ok(race[show.CODY].speed > 3 && allAt(60)[show.CODY].speed === 0, 'Cody rides out to the middle and waits for the herd');
+  // The hunt: the six wait in their yard, come in as the race ends, and go back to it.
+  assert.ok(hunt.HUNT_FROM > 40 && hunt.HUNT_FROM < hunt.RING_FROM && hunt.RING_UNTIL < hunt.HUNT_UNTIL && hunt.HUNT_UNTIL < show.PERIOD);
+  for (const t of [0, 30, hunt.HUNT_UNTIL + 1, show.PERIOD - .5]) {
+    for (const b of herdAt(t)) assert.ok(b.mps === 0 && b.x > hunt.YARD.x0 && b.x < hunt.YARD.x1 && b.z > hunt.YARD.z0 && b.z < hunt.YARD.z1, 'in the yard behind the scenery');
+  }
+  assert.deepEqual(show.HUNT_RIDERS.map(h => h.rider), [show.CODY, 3, 4, 5, 6], '“Buffalo Bill” and Indians (programme, item 17)');
+  for (const t of [72, 76, 80]) {
+    const riders = allAt(t), herd = herdAt(t);
+    assert.ok(herd.every(b => b.mps > 9 && Math.hypot(b.x, b.z + 24) < 50), 'the herd runs round the arena');
+    for (const h of show.HUNT_RIDERS) {
+      const p = riders[h.rider];
+      assert.ok(t > h.from && t < h.until && p.hunting === 1 && p.speed > 8, 'a hunter rides with it');
+      assert.ok(Math.min(...herd.map(b => Math.hypot(p.x - b.x, p.z - b.z))) < (h.rider === show.CODY ? 6 : 18), 'beside the herd, Cody at its head');
+    }
+    assert.ok(riders.every((p, i) => show.HUNT_RIDERS.some(h => h.rider === i) || (p.speed === 0 && p.hunting === 0)), 'the rest stay drawn up');
+  }
+  const line = allAt(show.SALUTE + 3), cody = line.pop();
   assert.ok([...line, cody].every(p => p.salute === 1 && p.speed === 0 && Math.abs(p.yaw + Math.PI / 2) < 1e-9), 'the Salute');
-  assert.ok(line.every(p => p.z === 40), 'in line');
+  assert.ok(line.every(p => p.z === 36), 'in line');
   assert.deepEqual(line.map(p => p.x), [...line.map(p => p.x)].sort((a, b) => b - a), 'in the order of the file');
-  assert.ok(cody.x === 0 && cody.z > 44 && line.every(p => Math.abs(p.x) > 5), 'Cody before the line, at its opening');
+  assert.ok(cody.x === 0 && cody.z > 40 && line.every(p => Math.abs(p.x) > 4), 'Cody before the line, at its opening');
 }
 // T-4633: three bonnets carry lances, the four racers wear paint, each his own.
 assert.deepEqual(show.LAKOTA_RIDERS.map((r, i) => r.lance ? i : -1).filter(i => i >= 0), [0, 1, 2]);
@@ -210,7 +243,7 @@ for (const detail of ['full', 'light']) {
   const humans = {
     group: new THREE.Group(),
     createActor(instance, { variationRecord }) {
-      const lakota = /^wild-west-lakota-/.test(instance.id), gent = /^wild-west-(cossack-|cody-)/.test(instance.id);
+      const lakota = /^wild-west-lakota-/.test(instance.id), gent = /^wild-west-(vaquero-|cossack-|trooper-|cody-)/.test(instance.id);
       assert.equal(instance.scene, '1893');
       const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
         assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
@@ -227,13 +260,13 @@ for (const detail of ['full', 'light']) {
           spotPoint(x, y, z, out) { return out.set(x, y, z); }, dispose() { left++; } };
       }
       assert.equal(instance.appearance.asset_id, lakota ? 'potawatomi_man_1812' : gent ? 'glessner_john_j_1904' : 'anonymous_working_driver_1904');
-      if (gent) assert.equal(instance.provenance.liberty, 'L-1893-wild-west-company-4633');
+      if (gent) assert.equal(instance.provenance.liberty, /vaquero|trooper/.test(instance.id) ? 'L-1893-wild-west-hunt-4633' : 'L-1893-wild-west-company-4633');
       if (lakota) {
         assert.equal(variationRecord.photo_pool, 'native_metis');
         assert.equal(variationRecord.dress.regalia.key, instance.id);
         assert.equal(instance.provenance.liberty, 'L-1893-wild-west-lakota-4633');
         assert.equal(instance.interaction.selectable, false);
-      } else assert.equal(variationRecord.dress.hat.kind, 'round');
+      } else assert.equal(variationRecord.dress.hat.kind, /vaquero/.test(instance.id) ? 'sombrero' : 'round');
       riders.push(instance.id);
       return { instance, dispose() { disposed++; } };
     },
@@ -246,8 +279,9 @@ for (const detail of ['full', 'light']) {
         // The Lakota riders (the first seven) sit a pad saddle, the cowboys the stock saddle.
         assert.equal(tack, Number(id.slice(10)) < 7 ? 'potawatomi' : null);
         // The Cossacks' ponies are named for their dun coats (data/transport/horse-coats.recipe.json).
-        const k = Number(id.slice(10)) - show.COSSACKS_FROM;
-        assert.equal(coat_row, k >= 0 && k < 4 ? 'wild-west-cossack-' + k : k === 4 ? 'wild-west-cody' : id);
+        // and the troopers' for their greys (the 1895 poster).
+        const n = Number(id.slice(10)), k = n - show.COSSACKS_FROM, c = n - show.CAVALRY_FROM;
+        assert.equal(coat_row, n === show.CODY ? 'wild-west-cody' : c >= 0 ? 'wild-west-cavalry-' + c : k >= 0 ? 'wild-west-cossack-' + k : id);
         if (id === 'wild-west-1') { firstSeated.resolve(); await rest.promise; }
         return {
           async seat(actor, { lod, asset }) {
@@ -283,24 +317,24 @@ for (const detail of ['full', 'light']) {
   const opening = step(0);
   assert.deepEqual(errors, []);
   assert.ok(act.riders.visible);
-  assert.equal(opening.length, 17);
+  assert.equal(opening.length, 33);
   assert.deepEqual(opening[0], waiting[0]);
-  assert.equal(new Set(riders).size, 17);
+  assert.equal(new Set(riders).size, 33);
   // The women and children of the camp (eight) and the shooting act (two) are there too.
   assert.equal(new Set(company).size, 10);
-  assert.equal(new Set(faces).size, 27, 'no two of the company share a face');
-  assert.equal(act.company.herd.group.children.length, 1, 'the buffalo in their pen');
+  assert.equal(new Set(faces).size, 43, 'no two of the company share a face');
+  assert.equal(act.company.herd.group.children.length, 2, 'the buffalo in their pen, and the six of the hunt');
   if (detail === 'full') fullFaces = [...faces].sort();
   else assert.deepEqual([...faces].sort(), fullFaces, 'the same faces at both detail levels');
   assert.deepEqual(step(10, true), opening);
   const moving = step(16);
   assert.notDeepEqual(moving, opening);
-  assert.ok(moving.every((p, i) => (p.speed > 5 || i === show.CODY) && Object.values(p).every(Number.isFinite)));
+  assert.ok(moving.every((p) => p.speed > 5 && Object.values(p).every(Number.isFinite)));
   assert.deepEqual(step(0), moving);
-  assert.ok(step(54).every(p => p.salute === 1 && p.speed === 0));
-  assert.deepEqual(step(show.PERIOD - 70), opening);
+  assert.ok(step(show.SALUTE + 3 - 16).every(p => p.salute === 1 && p.speed === 0));
+  assert.deepEqual(step(show.PERIOD - show.SALUTE - 3), opening);
   // T-4633: a film or a picture opens the loop at a moment and may hold it there.
-  act.seek(70, { hold: true });
+  act.seek(show.SALUTE + 3, { hold: true });
   const heldAt = step(0);
   assert.ok(heldAt.every(p => p.salute === 1));
   assert.deepEqual(step(5), heldAt, 'held');
@@ -318,8 +352,8 @@ for (const detail of ['full', 'light']) {
   assert.equal(disposed, 0, 'keep the same actors near the culling boundary');
   step(0, false, '17:30');
   assert.ok(!act.riders.visible);
-  assert.equal(disposed, 17);
-  assert.equal(released, 17);
+  assert.equal(disposed, 33);
+  assert.equal(released, 33);
   eye.x -= 270;
   step(0);
   const loading = act.ready;

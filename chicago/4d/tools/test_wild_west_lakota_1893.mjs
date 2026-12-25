@@ -63,8 +63,11 @@ for (const lod of [1, 2]) {
       assert.equal(c.count, p.count);
       checked += p.count;
     }
-    // Nothing reaches the knees or stands off the body like a board.
-    assert.ok(low > -.82 && wide < .45 && front < .3 && back > -.6, `${rider.id}: on the body (${low.toFixed(2)}, ${wide.toFixed(2)}, ${front.toFixed(2)}, ${back.toFixed(2)})`);
+    // Nothing reaches the knees or stands off the body like a board (a shield is out on the
+    // forearm, which the body holds level at rest).
+    assert.ok(low > -.82 && wide < (spec.shield ? 1 : .45) && front < .3 && back > (spec.shield ? -.66 : -.6), `${rider.id}: on the body (${low.toFixed(2)}, ${wide.toFixed(2)}, ${front.toFixed(2)}, ${back.toFixed(2)})`);
+    if (spec.shield) assert.ok(wide > .7 && wide < 1, `${rider.id}: the shield is on the forearm (${wide.toFixed(2)} m out)`);
+    if (spec.bustle) assert.ok(back < -.3 && back > -.6, `${rider.id}: the bustle stands behind the waist (${back.toFixed(2)} m)`);
     if (spec.bonnet) {
       assert.ok(top > .3 && top < .55, `${rider.id}: the bonnet's feathers stand ${top.toFixed(2)} m above the eyes`);
       assert.ok(wide > .2, 'and flare at the sides');
@@ -137,8 +140,8 @@ const boxOf = (g) => { g.computeBoundingBox(); return g.boundingBox; };
   for (const [x, z] of [[P.x0, P.z0], [P.x1, P.z0], [P.x0, P.z1], [P.x1, P.z1]]) assert.ok(outside(x, z, 3), 'the pen is outside the stand');
   for (const t of tents) assert.ok(Math.hypot(Math.max(P.x0 - t.x, 0, t.x - P.x1), Math.max(P.z0 - t.z, 0, t.z - P.z1)) > t.r + 3, 'and clear of the camp');
   const herd = bison.createBisonHerd({ detail: 'full' }), far = bison.createBisonHerd({ detail: 'light' });
-  assert.ok(herd.triangles < 30000 && far.triangles < 12000 && far.triangles < herd.triangles);
-  herd.update(3); herd.dispose(); far.dispose();
+  assert.ok(herd.triangles < 45000 && far.triangles < 18000 && far.triangles < herd.triangles, 'eighteen head');
+  herd.update(3); herd.update(4, 76); herd.update(5, null); herd.dispose(); far.dispose();
   // The camp's women and children: each her or his own, standing in the open.
   assert.equal(company.CAMP.length, 8);
   assert.equal(new Set(company.CAMP.map((c) => c.id)).size, 8);
@@ -162,13 +165,16 @@ const boxOf = (g) => { g.computeBoundingBox(); return g.boundingBox; };
     for (const p of [A.shooter, A.table, A.thrower]) assert.ok(Math.hypot(r.x - p.x, r.z - p.z) > 8, 'no horse within eight metres of the act');
   }
   // The Cossacks and Cody.
-  assert.equal(new Set(show.COSSACKS.map((k) => k.coat.join())).size, 4, 'four reds');
-  assert.ok(show.COSSACKS.every((k) => k.coat[0] > 3 * k.coat[1] && k.beard.every((b) => FACIAL_HAIR[b])), 'red-gowned, bearded');
+  assert.equal(show.COSSACKS.length, 12, 'the Tribune\'s dozen');
+  assert.equal(show.COSSACKS.filter((k) => k.coat[0] > 3 * k.coat[1]).length, 9, 'nine red-gowned, three in the poster\'s dark coat');
+  assert.ok(show.COSSACKS.every((k) => k.beard.every((b) => FACIAL_HAIR[b])), 'bearded');
   assert.ok(FACIAL_HAIR.imperial_1893.region_cm.x[1] < 2.5, 'a narrow chin beard');
   assert.ok(regaliaSpec({ locks: { rgb: [.1, .07, .05], length_m: .3 } }).locks, 'long hair to the shoulders');
   // Their ponies are dun by name, and no other horse draws that coat by chance.
   const coats = JSON.parse(await text('data/transport/horse-coats.json'));
-  for (let k = 0; k < 4; k++) assert.equal(horseIdentity(coats, { scene: '1893', row: 'wild-west-cossack-' + k, individual: 'left' }).palette, 'dun');
+  for (let k = 0; k < 12; k++) assert.equal(horseIdentity(coats, { scene: '1893', row: 'wild-west-cossack-' + k, individual: 'left' }).palette, 'dun');
+  // The troopers ride greys (the 1895 poster).
+  for (let k = 0; k < 4; k++) assert.equal(horseIdentity(coats, { scene: '1893', row: 'wild-west-cavalry-' + k, individual: 'left' }).palette, 'iron_grey');
   for (let k = 0; k < 400; k++) assert.notEqual(horseIdentity(coats, { scene: '1893', row: 'any-horse-' + k, individual: 'left' }).palette, 'dun');
   // The paint: four red patterns after the five black ones, each its own code.
   const reds = FACE_PAINT.kinds.filter((k) => /^red_/.test(k));
@@ -184,6 +190,75 @@ const boxOf = (g) => { g.computeBoundingBox(); return g.boundingBox; };
   assert.ok(note.includes('The rest of the company'));
   assert.match(grounds, /penRails\(\)/);
   assert.ok(saddles.rider.also['1893'].includes('glessner_john_j_1904'), 'the saddle is fitted to the Cossacks\' and Cody\'s body');
+}
+// T-4633, third round: the vaqueros, the twelve Cossacks and the cavalry, what they wear and
+// carry, the six buffalo of the hunt and their yard, and the records behind them.
+let thirdRound = 0;
+{
+  const gent = async (lod) => loader.parseAsync(geometryOnly(await fs.readFile(new URL(`assets/humans/web/glessner_john_j_1904.lod${lod}.glb`, root))), '');
+  const wear = async (i, lod) => {
+    const scene = (await gent(lod)).scene, rec = show.riderRecord(i);
+    scene.updateMatrixWorld(true);
+    const off = new RegExp(`(^|_)(${rec.dress.hide.join('|')})(_lod\\d+)?$`);
+    scene.traverse((o) => { if (o.isMesh && off.test(o.name)) o.visible = false; });
+    let hair = null;
+    scene.traverse((o) => { if (o.isSkinnedMesh && /^hair($|__)/.test(o.material?.name ?? '')) hair = o; });
+    const made = dressRegalia(scene, rec.dress.regalia, { person: rec.dress.regalia.key, lod }), f = headFrame(hair, scene);
+    assert.ok(made?.meshes.length === 1 && made.meshes[0].skeleton === hair.skeleton, 'one mesh on the body\'s own bones');
+    const p = made.meshes[0].geometry.attributes.position, w = made.meshes[0].geometry.attributes.skinWeight, v = new THREE.Vector3(), pts = [];
+    for (let k = 0; k < p.count; k++) {
+      v.fromBufferAttribute(p, k).sub(f.o);
+      pts.push([v.dot(f.x), v.dot(f.y), v.dot(f.z)]);
+      assert.ok(pts[k].every(Number.isFinite) && Math.abs(w.getX(k) + w.getY(k) + w.getZ(k) + w.getW(k) - 1) < 1e-4);
+    }
+    thirdRound += p.count;
+    return { made, pts, spec: regaliaSpec(rec.dress.regalia) };
+  };
+  const span = (pts, c) => [Math.min(...pts.map((q) => q[c])), Math.max(...pts.map((q) => q[c]))];
+  for (const [i, what] of [[show.VAQUEROS_FROM, 'vaquero'], [show.COSSACKS_FROM, 'Cossack'], [show.CAVALRY_FROM, 'trooper']]) {
+    const near = await wear(i, 1), far = await wear(i, 2), [x0, x1] = span(near.pts, 0), [y0, y1] = span(near.pts, 1), [z0, z1] = span(near.pts, 2);
+    assert.ok(far.made.triangles < near.made.triangles * .75, what + ': fewer triangles far off');
+    assert.ok(near.made.triangles < 900, `${what}: ${near.made.triangles} triangles`);
+    assert.ok(x0 > -.3 && x1 < .6 && z1 < .22 && z0 > -1.05, `${what}: on the body (${x0.toFixed(2)}..${x1.toFixed(2)}, ${z0.toFixed(2)}..${z1.toFixed(2)})`);
+    if (near.spec.sabre) {
+      // The sabre hangs from the left hip, down and back, and stops short of the ground.
+      assert.ok(y0 < -1.05 && y0 > -1.4 && x1 > .3 && z0 < -.6, `${what}: the sabre hangs at the left side (${y0.toFixed(2)} m down, ${z0.toFixed(2)} m back)`);
+    } else assert.ok(y0 > -.95, what + ': a sash, no sabre');
+    assert.equal(y1 > .18, !!near.spec.plume, what + ': only the helmet has a plume');
+    assert.ok(near.spec.sash, what + ': belted or sashed at the waist');
+  }
+  assert.ok(regaliaSpec(show.riderRecord(show.COSSACKS_FROM).dress.regalia).gazyrs, 'cartridge rows on the Cossack\'s breast');
+  assert.ok(!regaliaSpec(show.riderRecord(show.VAQUEROS_FROM).dress.regalia).sabre && regaliaSpec(show.riderRecord(show.VAQUEROS_FROM).dress.regalia).sash.ends, 'a vaquero\'s sash hangs at the hip');
+  // The Lakota riders' shields and bustles: three shields, each painted its own way; two bustles, on the riders in roaches.
+  const shields = show.LAKOTA_RIDERS.filter((r) => r.regalia.shield), bustles = show.LAKOTA_RIDERS.filter((r) => r.regalia.bustle);
+  assert.equal(shields.length, 3);
+  assert.equal(new Set(shields.map((r) => JSON.stringify(r.regalia.shield))).size, 3, 'no two shields painted alike');
+  assert.ok(bustles.length === 2 && bustles.every((r) => r.regalia.roach), 'bustles with the roach');
+  // The hats: a sombrero's brim is wider than any round hat's.
+  const { hatSpec } = await import(new URL('js/human-hats.js', web));
+  const brims = show.VAQUEROS.map((_, k) => hatSpec(show.riderRecord(show.VAQUEROS_FROM + k).dress.hat));
+  assert.ok(brims.every((h) => h.kind === 'sombrero' && h.brim >= .19) && hatSpec({ kind: 'round', rgb: [0, 0, 0], brim_m: .3 }).brim <= .13);
+  assert.equal(new Set(show.VAQUEROS.map((q) => q.jacket.join() + q.hat.join())).size, 4, 'no two vaqueros dressed alike');
+  // What they carry: the loop of a lasso stands over the hand; the flag flies from a staff held like a lance.
+  const lasso = boxOf(props.lassoGeometry()), flag = boxOf(props.flagGeometry());
+  assert.ok(lasso.max.x - lasso.min.x > 1.5 && lasso.max.x - lasso.min.x < 1.8 && lasso.min.y > -.4 && lasso.max.y > .6 && lasso.max.y < .9, 'a loop five feet across over the hand');
+  assert.ok(Math.abs(flag.min.y + props.LANCE_GRIP_M) < .02 && flag.max.y > 1.9 && flag.min.z < -1.1 && flag.min.z > -1.3, 'the flag streams behind its staff');
+  // The six of the hunt wait in a yard behind the scenery's east wing, clear of the camp.
+  const Y = bison.YARD;
+  assert.ok(Y.z1 < -93 && Y.x0 > 10 && Y.x1 < 80, 'behind the east wing of the scenery');
+  for (let k = 0; k < 6; k++) {
+    const r = bison.runnerAt(k, 0);
+    assert.ok(r.mps === 0 && r.x > Y.x0 + 1 && r.x < Y.x1 - 1 && r.z > Y.z0 + 1 && r.z < Y.z1 - 1, 'each waits inside the yard');
+  }
+  assert.ok(props.penRails(Y, true).every(([a, e]) => !(a[0] === Y.x0 && e[0] === Y.x0 && a[2] !== e[2])), 'the yard is open at its west end');
+  assert.ok(props.penRails(Y, true).length < props.penRails(Y).length);
+  for (const id of ['wild_west_vaqueros_poster_1893', 'wild_west_cossacks_poster_1893', 'wild_west_close_call_poster_1893', 'wild_west_rough_riders_poster_1895']) {
+    const src = JSON.parse(await text(`data/sources/${id}.json`));
+    assert.ok(src.id === id && src.verified && src.what_it_supplies.length && src.what_it_does_not_supply.length);
+  }
+  assert.match(liberties, /### L-1893-wild-west-hunt-4633 /);
+  assert.ok(note.includes('third round'));
+  assert.match(grounds, /penRails\(YARD,true\)/);
 }
 // The bare-chested racers keep their chest and arms: the skin that only the shirt covered is
 // kept beside the body when hidden cloth is culled, and drawn on those who leave the shirt off.
@@ -213,5 +288,5 @@ let bareTriangles = 0;
   }
   assert.match(await text('renderers/web/js/humans.js'), /dressCloth\(scene, dress\)\); wearCut\(scene, dress\);\s*if \(dress\?\.hide\?\.length\) bareSkin\(scene, drawn, dress\.hide\);/);
 }
-console.log(`Wild West company OK: ${show.CAST} riders, ${company.CAMP.length} in the camp, ${bison.HERD.length} buffalo, 4 red paints, 3 lances, ${bareTriangles} triangles of skin back on a bare chest`);
+console.log(`Wild West company OK: ${show.CAST} riders, ${company.CAMP.length} in the camp, ${bison.HERD.length} buffalo in the pen and 6 in the hunt, 4 red paints, 3 lances, 3 shields, 2 bustles, ${thirdRound} vertices of sabres, sashes, plumes and cartridge rows, ${bareTriangles} triangles of skin back on a bare chest`);
 console.log(`Wild West Lakota riders OK: 7 riders at 2 levels, ${checked} regalia vertices on the body, richest ${most} triangles near, ${Math.max(...show.LAKOTA_RIDERS.map((r) => cost.get(r.id + 2)))} far`);

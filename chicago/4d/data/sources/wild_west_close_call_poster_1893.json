@@ -1,0 +1,22 @@
+{
+  "id": "wild_west_close_call_poster_1893",
+  "type": "illustration",
+  "citation": "Col. W. F. Cody (Buffalo Bill): A Close Call, colour lithograph poster for Buffalo Bill's Wild West. A. Hoen & Co., Baltimore, 1893. Buffalo Bill Center of the West, 1.69.83a.",
+  "author": "A. Hoen & Co.",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "The William F. Cody Archive; Buffalo Bill Center of the West, Cody, Wyoming",
+  "url": "https://codyarchive.org/item/wfc.img.pst.00062",
+  "locator": "1.69.83a; archive image wfc.img.pst.00062.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Read for dress and equipment only. The image is not reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "Mounted Lakota men as the show drew them in 1893 (T-4633): eagle-feather bonnets, feathered lances, and a round painted shield hung with feathers."
+  ],
+  "what_it_does_not_supply": [
+    "The arena: it pictures a fight on the plains, not the show. How a shield was carried in the review, its painting in any detail, or which men had one."
+  ]
+}

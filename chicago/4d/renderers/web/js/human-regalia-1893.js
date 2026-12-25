@@ -24,6 +24,20 @@
  *
  *   roach        the porcupine-hair roach over the crown with a feather standing in it.
  *
+ * and from the season's posters (the third round, L-1893-wild-west-hunt-4633):
+ *
+ *   shield       the round painted hide shield with feathers at its edge that the 1893 poster
+ *                "A Close Call" draws among the bonneted riders; worn here on the left forearm;
+ *   bustle       a fan of eagle feathers tied at the back of the waist (the owner's undated
+ *                photograph of a show dancer; reconstructed for 1893);
+ *   sabre        the Cossack's sabre in its white scabbard at his left side (the 1893 poster
+ *                "Russian Cossacks ... by permission of the Czar"), and the trooper's steel one;
+ *   gazyrs       the rows of cartridge tubes on the breast of the Cossack's coat (same poster);
+ *   sash         the vaquero's red sash (the poster "A Colony of Genuine Mexican Vaqueros"),
+ *                and with a buckle a soldier's belt;
+ *   plume        the yellow horsehair plume and brass plate of the cavalry's dress helmet (the
+ *                1895 poster's "Cavalry of all Nations").
+ *
  * Every piece is fitted to the body it is put on, as human-hats.js fits a hat: the head's own
  * radius under the cap, the chest's own surface under the pipes. Each vertex takes the bone
  * weights of the cloth or skin it lies on, so the breastplate follows the chest, the braids the
@@ -46,6 +60,7 @@ const C = Object.freeze({
   brass: [.5, .34, .08], white: [.78, .76, .7], dark: [.03, .022, .016], hair: [.012, .01, .009],
   red: [.42, .03, .022], blue: [.03, .07, .26], yellow: [.6, .42, .05], green: [.04, .2, .08],
   fur: [.14, .08, .04], quill: [.5, .46, .36],
+  steel: [.32, .33, .35], rawhide: [.62, .52, .34],
 });
 
 /** A regalia record with its numbers held to what was worn; null where it names nothing. */
@@ -63,8 +78,17 @@ export function regaliaSpec(r) {
     kerchief: rgb3(r.kerchief, null),
     braids: r.braids ? { wrap: rgb3(r.braids.wrap, null), length: clamp(r.braids.length_m, .2, .42, .34) } : null,
     locks: r.locks ? { rgb: rgb3(r.locks.rgb, C.hair), length: clamp(r.locks.length_m, .15, .5, .3) } : null,
+    shield: r.shield ? { field: rgb3(r.shield.field, C.rawhide), rim: rgb3(r.shield.rim, C.red), mark: rgb3(r.shield.mark, C.dark),
+      radius: clamp(r.shield.radius_m, .19, .28, .235), feathers: Math.round(clamp(r.shield.feathers, 0, 6, 4)) } : null,
+    bustle: r.bustle ? { feathers: Math.round(clamp(r.bustle.feathers, 10, 24, 16)), cloth: rgb3(r.bustle.cloth, C.red) } : null,
+    sabre: r.sabre ? { scabbard: rgb3(r.sabre.scabbard, C.steel), hilt: rgb3(r.sabre.hilt, C.dark), guard: rgb3(r.sabre.guard, null),
+      length: clamp(r.sabre.length_m, .7, .92, .84) } : null,
+    gazyrs: r.gazyrs ? { rgb: rgb3(r.gazyrs.rgb, C.white), pocket: rgb3(r.gazyrs.pocket, C.dark), count: Math.round(clamp(r.gazyrs.count, 5, 8, 7)) } : null,
+    sash: r.sash ? { rgb: rgb3(r.sash.rgb, C.red), width: clamp(r.sash.width_m, .035, .12, .09), ends: !!r.sash.ends, buckle: rgb3(r.sash.buckle, null) } : null,
+    plume: r.plume ? { rgb: rgb3(r.plume.rgb, C.yellow), crown: clamp(r.plume.crown_m, .02, .12, .05), length: clamp(r.plume.length_m, .1, .26, .2),
+      plate: rgb3(r.plume.plate, null) } : null,
   };
-  return spec.bonnet || spec.roach || spec.feathers || spec.breastplate || spec.kerchief || spec.braids || spec.locks ? spec : null;
+  return ['bonnet', 'roach', 'feathers', 'breastplate', 'kerchief', 'braids', 'locks', 'shield', 'bustle', 'sabre', 'gazyrs', 'sash', 'plume'].some((k) => spec[k]) ? spec : null;
 }
 
 /** Positions, colours and bone weights gathered into one skinned geometry. */
@@ -206,7 +230,9 @@ function fitBody(root, hair, f) {
     top4.forEach(([i, w], c) => { out.i[c] = i; out.w[c] = w / sum; });
     return out;
   };
-  return { world, rest, rigid, headR, top, cz, midReach, frontZ, backZ, weightsAt, blend, trunk: X.length };
+  // The trunk's half width at a height (below the arms, which are held out level at rest).
+  const widthAt = (y) => { let w = 0; for (let i = 0; i < X.length; i++) if (Math.abs(Y[i] - y) < .02) w = Math.max(w, Math.abs(X[i])); return w || .16; };
+  return { world, rest, rigid, headR, top, cz, midReach, frontZ, backZ, widthAt, weightsAt, blend, trunk: X.length };
 }
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -475,6 +501,156 @@ function braids(b, B, spec, lod, over) {
 }
 
 /**
+ * A round hide shield on the left forearm: a painted field, a rim, a mark at its middle and
+ * four about it, eagle feathers at its lower edge. At rest the arm is held out level with the
+ * back of the hand up: up is the shield's face (it faces outward when the arm hangs), and
+ * behind is its lower edge when the forearm is raised to the reins.
+ */
+function shield(b, B, spec, lod) {
+  const el = B.rest('lowerarm_l'), hd = B.rest('hand_l');
+  if (!el || !hd) return;
+  const w = B.rigid('lowerarm_l'), a = hd.clone().sub(el).normalize();
+  const n = V3(0, 1, 0).addScaledVector(a, -a.y).normalize(), d = V3(0, 0, 0).crossVectors(a, n).normalize();
+  const c = el.clone().lerp(hd, .42).addScaledVector(n, .052), R = spec.radius, SEG = lod >= 2 ? 10 : 20;
+  const at = (r, th, lift = 0) => c.clone().addScaledVector(a, r * Math.cos(th)).addScaledVector(d, r * Math.sin(th)).addScaledVector(n, .04 * (1 - (r / R) ** 2) + lift);
+  const band = (r0, r1, c0, c1 = c0) => {
+    let prev = null;
+    for (let j = 0; j <= SEG; j++) {
+      const th = j / SEG * 2 * Math.PI, p = at(r0, th), q = at(r1, th);
+      const row = [b.v(B.world(p.x, p.y, p.z), c0, w), b.v(B.world(q.x, q.y, q.z), c1, w)];
+      if (prev) b.quad(prev[0], prev[1], row[1], row[0]);
+      prev = row;
+    }
+  };
+  band(0, R * .26, spec.mark);
+  band(R * .26, R * .85, spec.field, spec.field.map((v) => v * .86));
+  band(R * .85, R, spec.rim);
+  if (lod < 2) for (let k = 0; k < 4; k++) {
+    // Four painted marks about the middle.
+    const th = k * Math.PI / 2 + Math.PI / 4, q = [[.48, -.1], [.48, .1], [.68, .07], [.68, -.07]].map(([r, o]) => { const p = at(R * r, th + o, .003); return b.v(B.world(p.x, p.y, p.z), spec.mark, w); });
+    b.quad(q[0], q[1], q[2], q[3]);
+  }
+  // The arm loops' side is hidden by the arm; the feathers hang from the lower edge.
+  for (let i = 0; i < spec.feathers; i++) {
+    const th = -Math.PI / 2 + (i - (spec.feathers - 1) / 2) * .42, base = at(R * .97, th);
+    const out = V3(0, 0, 0).addScaledVector(a, Math.cos(th)).addScaledVector(d, Math.sin(th));
+    const dir = out.multiplyScalar(.4).addScaledVector(d, -.6).normalize();
+    feather(b, B, base, dir, n, .2 + .03 * (i % 2), .04, w, lod, { wrap: spec.rim });
+  }
+}
+
+/** A fan of eagle feathers at the back of the waist, about a cloth rosette. */
+function bustle(b, B, spec, lod) {
+  const pelvis = B.rest('pelvis');
+  if (!pelvis) return;
+  const w = B.rigid('pelvis'), y = pelvis.y + .12, c = V3(0, y, B.backZ(0, y) - .03), N = spec.feathers;
+  for (let i = 0; i < N; i++) {
+    const t = N > 1 ? i / (N - 1) : .5, th = (t - .5) * 3.9;                  // a little past level each side
+    const d = V3(Math.sin(th), Math.cos(th), -.42 - .12 * Math.cos(th)).normalize(), nrm = V3(0, 0, -1).addScaledVector(d, d.z).normalize();
+    const base = c.clone().add(V3(Math.sin(th) * .03, Math.cos(th) * .03, 0));
+    feather(b, B, base, d, nrm, .34 - .08 * Math.abs(t - .5) * 2 + .02 * (i % 2), .055, w, lod);
+  }
+  // The rosette the quills are tied under, and its brass middle.
+  const SEG = lod >= 2 ? 6 : 10, hub = b.v(B.world(c.x, c.y, c.z - .028), C.brass, w), ring = [];
+  for (let j = 0; j < SEG; j++) { const th = j / SEG * 2 * Math.PI; ring.push(b.v(B.world(c.x + .055 * Math.sin(th), c.y + .055 * Math.cos(th), c.z - .012), spec.cloth, w)); }
+  for (let j = 0; j < SEG; j++) b.tri(hub, ring[j], ring[(j + 1) % SEG]);
+}
+
+/** A sabre in its scabbard at the left hip, slung back along the horse's flank. */
+function sabre(b, B, spec, lod) {
+  const pelvis = B.rest('pelvis');
+  if (!pelvis) return;
+  const w = B.rigid('pelvis'), y = pelvis.y + .1, hip = V3(Math.min(.24, B.widthAt(y) + .025), y, pelvis.z + .03);
+  const d = V3(.3, -.6, -.74).normalize(), side = V3(1, 0, 0).addScaledVector(d, -d.x).normalize(), e = V3(0, 0, 0).crossVectors(d, side).normalize();
+  const tube = (stations, colour) => {
+    let prev = null;
+    for (const [t, hw, th, bow, c] of stations) {
+      const p = hip.clone().addScaledVector(d, t).addScaledVector(e, bow), col = c ?? colour;
+      const ring = [[hw, 0, 1], [0, th, .8], [-hw, 0, .62], [0, -th, .8]].map(([u, v, shade]) => { const q = p.clone().addScaledVector(e, u).addScaledVector(side, v); return b.v(B.world(q.x, q.y, q.z), col.map((x) => x * shade), w); });
+      if (prev) for (let q = 0; q < 4; q++) b.quad(prev[q], prev[(q + 1) % 4], ring[(q + 1) % 4], ring[q]);
+      prev = ring;
+    }
+  };
+  const L = spec.length, bow = (t) => .05 * 4 * t * (1 - t), n = lod >= 2 ? 3 : 6, st = [];
+  for (let k = 0; k <= n; k++) { const t = k / n; st.push([.03 + L * t, .019 - .008 * t, .008, bow(t), k === 0 || k === n ? C.brass : null]); }
+  st.push([.03 + L + .012, .002, .002, 0, C.brass]);
+  tube(st, spec.scabbard);
+  // The grip above the scabbard's mouth, and a soldier's guard bowed from it to the pommel.
+  tube([[.03, .016, .012, 0], [-.005, .012, .012, 0], [-.13, .013, .013, 0], [-.15, .016, .014, .008], [-.158, .003, .003, .01]], spec.hilt);
+  if (spec.guard) {
+    const pts = [[.0, .02], [-.03, .062], [-.1, .058], [-.15, .012]].map(([t, u]) => hip.clone().addScaledVector(d, t).addScaledVector(e, u));
+    strip(b, B, pts, side, .009, spec.guard, w);
+  }
+}
+
+/** The rows of cartridge tubes sewn on the breast of a Cossack's coat. */
+function gazyrs(b, B, spec, lod) {
+  const neck = B.rest('neck_01')?.y ?? -.14, H = .062, PITCH = .0155;
+  for (const sgn of [-1, 1]) for (let k = 0; k < spec.count; k++) {
+    const x = sgn * (.04 + k * PITCH), top = neck - .165 - .0022 * k;
+    const row = [0, .32, 1].map((t) => { const y = top - H * t, z = B.frontZ(x, y) + .007; return { y, z, w: B.weightsAt(x, y, z - .012) }; });
+    for (let r = 0; r < 2; r++) {
+      const c = r === 0 ? spec.rgb : spec.pocket, p = row[r], q = row[r + 1];
+      if (lod >= 2) { b.quad(b.v(B.world(x - .0055, p.y, p.z), c, p.w), b.v(B.world(x + .0055, p.y, p.z), c, p.w), b.v(B.world(x + .0055, q.y, q.z), c, q.w), b.v(B.world(x - .0055, q.y, q.z), c, q.w)); continue; }
+      const A = [-.0055, 0, .0055].map((dx, i) => b.v(B.world(x + dx, p.y, p.z + (i === 1 ? .006 : 0)), c.map((v) => v * (i === 2 ? .7 : 1)), p.w));
+      const D = [-.0055, 0, .0055].map((dx, i) => b.v(B.world(x + dx, q.y, q.z + (i === 1 ? .006 : 0)), c.map((v) => v * (i === 2 ? .7 : 1)), q.w));
+      b.quad(A[0], A[1], D[1], D[0]); b.quad(A[1], A[2], D[2], D[1]);
+    }
+  }
+}
+
+/** A sash wound round the waist, its ends at the left hip; with a buckle, a belt. */
+function sash(b, B, spec, lod) {
+  const pelvis = B.rest('pelvis');
+  if (!pelvis) return;
+  const y0 = pelvis.y + .135, SEG = lod >= 2 ? 10 : 20, P = 2.6;
+  const ringAt = (y, grow) => {
+    const zf = B.frontZ(0, y), zb = B.backZ(0, y), cz = (zf + zb) / 2, W = B.widthAt(y) + grow, D = (zf - zb) / 2 + grow, row = [];
+    for (let j = 0; j <= SEG; j++) {
+      const th = j / SEG * 2 * Math.PI - Math.PI, sn = Math.sin(th), cs = Math.cos(th);
+      const r = 1 / ((Math.abs(sn) / W) ** P + (Math.abs(cs) / D) ** P) ** (1 / P), x = sn * r;
+      let z = cz + cs * r;
+      // Never inside the cloth it is wound over.
+      if (Math.abs(x) < W - .03) z = cs >= 0 ? Math.max(z, B.frontZ(x, y) + grow * .8) : Math.min(z, B.backZ(x, y) - grow * .8);
+      row.push({ x, y, z });
+    }
+    return row;
+  };
+  const h = spec.width / 2, rows = [[y0 + h, .006, 1], [y0, .013, 1], [y0 - h, .006, .7]].map(([y, grow, shade]) => ringAt(y, grow).map((p) => b.v(B.world(p.x, p.y, p.z), spec.rgb.map((v) => v * shade), B.weightsAt(p.x, p.y, p.z))));
+  for (let r = 0; r + 1 < rows.length; r++) for (let j = 0; j < SEG; j++) b.quad(rows[r][j], rows[r][j + 1], rows[r + 1][j + 1], rows[r + 1][j]);
+  if (spec.buckle) {
+    const z = B.frontZ(0, y0) + .017, w = B.weightsAt(0, y0, z - .02), q = [[-.02, h * .9], [.02, h * .9], [.02, -h * .9], [-.02, -h * .9]].map(([x, dy]) => b.v(B.world(x, y0 + dy, z), spec.buckle, w));
+    b.quad(q[0], q[1], q[2], q[3]);
+  }
+  if (spec.ends) for (const k of [0, 1]) {
+    // The two ends hang over the left hip, on the thigh.
+    const x0 = Math.min(.17, B.widthAt(y0) - .03) - .035 * k, pts = [0, .07, .15 + .04 * k].map((drop, i) => { const y = y0 - h * .6 - drop, x = x0 + .012 * i; return V3(x, y, B.frontZ(x, y) + .016 - .003 * i); });
+    strip(b, B, pts, V3(1, 0, 0), (i) => [.02, .024, .028][i], [spec.rgb, spec.rgb.map((v) => v * .8), spec.rgb.map((v) => v * .65)], pts.map((p) => B.weightsAt(p.x, p.y, p.z - .02)));
+  }
+}
+
+/**
+ * A dress helmet's horsehair plume, falling round from its socket, and the plate on its front;
+ * `crown` is how far the helmet's top stands over the head's.
+ */
+function plume(b, B, spec, lod) {
+  const head = B.rigid('head'), top = V3(0, B.top + spec.crown + .045, B.cz), N = lod >= 2 ? 6 : 12;
+  // The socket.
+  const foot = [0, 1, 2, 3].map((q) => { const th = q * Math.PI / 2; return b.v(B.world(.014 * Math.sin(th), top.y - .05, top.z + .014 * Math.cos(th)), C.brass, head); }), tip = b.v(B.world(top.x, top.y, top.z), C.brass, head);
+  for (let q = 0; q < 4; q++) b.tri(foot[q], foot[(q + 1) % 4], tip);
+  for (let i = 0; i < N; i++) {
+    const th = i / N * 2 * Math.PI, out = V3(Math.sin(th), 0, Math.cos(th)), side = V3(Math.cos(th), 0, -Math.sin(th)), L = spec.length * (.86 + .14 * (i % 3) / 2);
+    const pts = [[0, .004], [.03, .016], [.058, -.25], [.07, -1]].map(([r, dy]) => top.clone().addScaledVector(out, r).add(V3(0, dy < 0 ? dy * L : dy, 0)));
+    strip(b, B, pts, side, (k) => [.007, .017, .02, .012][k], [spec.rgb, spec.rgb, spec.rgb.map((v) => v * .82), spec.rgb.map((v) => v * .62)], head);
+  }
+  if (spec.plate) {
+    const y = B.top - .05, r = (dy) => B.headR(Math.min(B.top - .03, y + dy * .5), 0) + .017;
+    const q = [[-.026, .032], [.026, .032], [.02, -.026], [-.02, -.026]].map(([x, dy]) => b.v(B.world(x, y + dy, B.cz + Math.sqrt(Math.max(1e-4, r(dy) ** 2 - x * x))), spec.plate, head));
+    b.quad(q[0], q[1], q[2], q[3]);
+  }
+}
+
+/**
  * T-4633: long loose hair, worn under a hat: from above the ears round the back of the head and
  * down to the shoulders or the back (Cody's, and Annie Oakley's, as their 1893 pictures show).
  */
@@ -531,6 +707,12 @@ export function dressRegalia(root, regalia, { person = null, lod = 0 } = {}) {
     if (spec.bonnet) bonnet(b, cap, B, spec.bonnet, level);
     if (spec.roach) roach(b, B, spec.roach, level);
     if (spec.feathers) hairFeathers(b, B, spec.feathers, level);
+    if (spec.shield) shield(b, B, spec.shield, level);
+    if (spec.bustle && B.trunk > 200) bustle(b, B, spec.bustle, level);
+    if (spec.sabre) sabre(b, B, spec.sabre, level);
+    if (spec.gazyrs && B.trunk > 200) gazyrs(b, B, spec.gazyrs, level);
+    if (spec.sash && B.trunk > 200) sash(b, B, spec.sash, level);
+    if (spec.plume) plume(b, B, spec.plume, level);
     entry = { regalia: b.geometry(), cap: cap.geometry(), R: metricSurface(hair, root).R, triangles: b.triangles + cap.triangles };
     cache.set(key, entry);
   }

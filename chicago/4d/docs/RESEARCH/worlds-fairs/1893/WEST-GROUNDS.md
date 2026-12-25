@@ -122,9 +122,9 @@ Who rode in which act, and the track. The Lakota riders are anonymous, carry
 no cards, and their faces are stand-ins from the shared photograph library.
 The body under the regalia is the trade-cloth dress made for the Potawatomi
 of the lakes, recoloured. The programme says bareback; the riders sit a pad
-saddle with stirrups because the riding pose needs irons. Shields and
-bustles are not drawn. Vaqueros, gauchos and the cavalry troops are not
-drawn. These are recorded in L-1893-wild-west-lakota-4633.
+saddle with stirrups because the riding pose needs irons. These are
+recorded in L-1893-wild-west-lakota-4633. (Shields, bustles, vaqueros and
+the cavalry came in the third round, below.)
 
 ### The rest of the company (second round, T-4633)
 
@@ -148,4 +148,24 @@ any 1893 account of a paint's colour. The New York Sun of 13 May 1894
 mentions "pots and pans of war paint" in the tipis at Brooklyn, a year
 later. The Annie Oakley poster is undated. What was invented is recorded in
 L-1893-wild-west-company-4633.
+
+### Shields, bustles, vaqueros, cavalry, the Buffalo Hunt and twelve Cossacks (third round, T-4633)
+
+The owner asked for these six. What the sources give for each, and what was
+built:
+
+| Asked for | What the sources give | Built |
+|---|---|---|
+| Shields | The 1893 poster "A Close Call" draws a round painted shield hung with feathers among bonneted riders | Three Lakota riders carry one on the left arm, each painted differently |
+| Bustles | Only the owner's undated photograph of a show dancer | Feather fans at the back of the waist of the two riders in roaches; reconstructed for 1893 |
+| Vaqueros | Programme item 9: "A Group of Mexicans from Old Mexico, will illustrate the use of the Lasso". The poster "A Colony of Genuine Mexican Vaqueros" (1893-1894) for their dress | Four riders in sombreros, short jackets and red sashes, spinning a lasso as they ride |
+| Cavalry | Programme item 12: "a Company of the Sixth Cavalry of the United States Army", with Uhlans, Chasseurs and the 12th Lancers. An 1895 poster for the Americans' dress | Four troopers on greys in dark blue, with plumed helmets and sabres, the first with the flag |
+| Buffalo Hunt | Programme item 17: "“Buffalo Bill” and Indians. The last of the only known Native Herd." The 1895 poster shows riders beside a running bull | Six buffalo come through the scenery and run twice round; Cody and the four young Lakota riders ride beside them |
+| Twelve Cossacks | Tribune, 8 May 1893: "A dozen Cossacks mounted on yellow ponies". The 1893 Cossack poster for cartridge rows and a sabre in a white scabbard | Twelve, nine in red and three in dark coats, each with a sabre |
+
+Not found: any account of how the hunt was run in the Chicago arena, where
+the herd was kept, or a uniform source for the German, French and British
+troops, which are left out with the Arab horsemen and the gauchos. The loop
+now runs a little over two minutes: review, race, hunt, Salute. What was
+invented is recorded in L-1893-wild-west-hunt-4633.
 

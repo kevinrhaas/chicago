@@ -219,7 +219,7 @@ export function createCompany({ parent, detail = 'full' } = {}) {
       // The buffalo: there day and night through the season.
       if (season && dist < HERD_NEAR) {
         if (!herd) { herd = createBisonHerd({ detail }); parent.add(herd.group); }
-        herd.update(clock);
+        herd.update(clock, loop);
       } else if (herd && (!season || dist > HERD_NEAR + 20)) { herd.dispose(); herd = null; }
       const shown = season && humans?.shown !== false && !!humans, groundY = parent.position.y;
       // The women and children: about the tipis by day.
