@@ -1884,3 +1884,32 @@ The owner's decision card (recommended "Raise to 800 MB"; the other choices were
 798 and re-saving the close-ups softer for about 1.1 MiB, and keeping 798 and holding #3251).
 The allowance moves to **800 MiB**: 800 + 138.5 = 938.5 MiB, 15 MiB under the deploy's
 1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 31. The photographed faces' workshop pictures stay home, 48.9 MiB (T-4296, 2026-12-25)
+
+A read of where the tree's bytes are (`tools/site_budget.py`) found 57 MiB under
+`data/humans/web/photo_faces`, and most of it was pictures no published page asks for:
+
+| pictures | files | MiB | who reads them |
+|---|---:|---:|---|
+| isolated hair pages, `page_NN_hair_{full,light}.png` | 52 | 34.09 | the bake and its review only |
+| each face's source portrait, `<id>_source.jpg` | 411 | 13.59 | the bake only |
+| half-size face pages, `page_NN_face_light.jpg` | 26 | 1.17 | nothing (the far crowd draws `faces_light.jpg`) |
+
+The walk draws a photographed face from its library's crowd sheet (`faces_light.jpg`), its
+page (`page_NN_face_full.jpg`, the one file `runtime.json` names for a page) and, up close,
+its close-up tile; the character creator reads `thumbs.jpg`; a stand-in's card shows its
+`_reference.jpg`. No script, style sheet, page or data file in the published tree names any
+of the three kinds above except the historical review table's own records of them, and the
+year packs, which list every published file. So each year a visitor kept for offline use
+carried 51.2 MB (48.85 MiB) the page could never open.
+
+`publish.sh` now leaves the 489 files out, as §27 left out the recipes and review tables.
+They stay in the repository, where `photo_face_library.py --check` still holds each to its
+hash. `check_published.mjs` checks membership both ways: a picture the runtime table names,
+the crowd sheet, the thumbnails and a reference must be published, and a workshop picture
+must not be. Measured on `dev` 2123743d2: 795.73 -> 746.88 MiB, and each year pack 51.2 MB
+smaller (1904: 544.6 -> 493.3 MB); with §30's close-up tiles the tree reads about 750. The
+allowance stays at §30's 800 MiB. Storage only; every
+other gate is unchanged, and no pixel a visitor sees moves.
+

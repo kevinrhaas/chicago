@@ -983,6 +983,15 @@ if [ -d assets/humans/web ]; then
   # review for the reference cards. Keep only these five workshop files off-site.
   faces="$SITE/data/humans/web/photo_faces"
   rm -f "$faces"/{pilot,children,historical}/recipe.json "$faces"/{pilot,children}/review.json
+  # T-4296: nor the workshop pictures no page asks for. The walk draws a photographed face from
+  # its library's crowd sheet (faces_light.jpg), its page (page_NN_face_full.jpg, named by
+  # runtime.json) and its close-up; the creator from thumbs.jpg; a stand-in's card from its
+  # _reference.jpg. Each face's source portrait (_source.jpg), the half-size face pages
+  # (page_NN_face_light.jpg) and the isolated hair pages (page_NN_hair_{full,light}.png) are the
+  # bake's inputs and review outputs: nothing published names them but the historical review
+  # table's own records, and they were 48.9 MiB of the site and of each year pack. They stay
+  # in the repository; tools/check_published.mjs holds both lists (docs/SITE-BUDGET.md §31).
+  rm -f "$faces"/*/*_source.jpg "$faces"/*/page_*_face_light.jpg "$faces"/*/page_*_hair_full.png "$faces"/*/page_*_hair_light.png
   # T-3451: a figure that nothing in the town draws (no instance, pose binding,
   # animation or renderer line names its asset) stays in the repository; a record
   # that places it publishes it. The wardrobe catalogue was built before any of its
