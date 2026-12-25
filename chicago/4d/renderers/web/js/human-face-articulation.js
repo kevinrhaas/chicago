@@ -157,26 +157,26 @@ export function articulationField(which, x, y, z, f, lower, out) {
 
 /**
  * Speech's lip shapes, set frame by frame: upper (0..1) raises the upper lip, lower (0..1)
- * drops the lower, round (0..1) narrows the mouth. They add to the expression's own lips and
- * take no transition. null (or nothing) returns the lips to the expression.
+ * drops the lower, round (0..1) narrows the mouth, spread (0..1) widens it. They add to the
+ * expression's own lips and take no transition. null (or nothing) returns the lips to the expression.
  */
 export function createSpeechLips() {
-  const lips = { upper: 0, lower: 0, round: 0, active: false };
+  const lips = { upper: 0, lower: 0, round: 0, spread: 0, active: false };
   return {
     set(next) {
-      if (!next || typeof next !== 'object') { lips.upper = lips.lower = lips.round = 0; lips.active = false; return false; }
-      lips.upper = level(next.upper); lips.lower = level(next.lower); lips.round = level(next.round);
-      lips.active = lips.upper > 0 || lips.lower > 0 || lips.round > 0;
+      if (!next || typeof next !== 'object') { lips.upper = lips.lower = lips.round = lips.spread = 0; lips.active = false; return false; }
+      lips.upper = level(next.upper); lips.lower = level(next.lower); lips.round = level(next.round); lips.spread = level(next.spread);
+      lips.active = lips.upper > 0 || lips.lower > 0 || lips.round > 0 || lips.spread > 0;
       return true;
     },
     get active() { return lips.active; },
-    get state() { return { upper: lips.upper, lower: lips.lower, round: lips.round }; },
+    get state() { return { upper: lips.upper, lower: lips.lower, round: lips.round, spread: lips.spread }; },
     /** The five articulated weights now (expression channels at `at` plus speech), into `out`; returns the width channel's speech change. */
     compose(current, at, out) {
       for (let j = 0; j < M; j++) out[j] = current[at + j];
       out[UPPER_LIP] = clamp(out[UPPER_LIP] + lips.upper, -1, 1);
       out[LOWER_LIP] = clamp(out[LOWER_LIP] + lips.lower, -1, 1);
-      return -.8 * lips.round;
+      return .5 * lips.spread - .8 * lips.round;
     },
   };
 }

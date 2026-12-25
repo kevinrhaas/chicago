@@ -66,11 +66,28 @@ function early(t) {
 const finite = (x, fallback) => Number.isFinite(x) ? x : fallback;
 const expressionSources = new WeakMap();
 
+/**
+ * T-4300: Ultra's own expression allowance (device-profile.js PEOPLE_ULTRA `expressions`), or
+ * null for Full's. Full's 32 MiB holds two articulated lod0 heads (each about 18 to 23 MiB with
+ * Three's morph texture), so its third and fourth near faces get the six fields only; Ultra, on a
+ * strong computer that chose it, holds four articulated heads. Balanced and Light never change.
+ */
+let ultraExpressions = null;
+const livePools = new Set();
+/** Set Ultra's expression allowance ({ heads, bytes }) or null, and re-cap every pool at Full now. */
+export function setUltraExpressionBudget(o = null) {
+  const next = o && Number.isFinite(o.heads) && Number.isFinite(o.bytes) ? { heads: o.heads, bytes: o.bytes } : null;
+  if (next?.heads === ultraExpressions?.heads && next?.bytes === ultraExpressions?.bytes) return !!next;
+  ultraExpressions = next;
+  for (const ref of livePools) { const pool = ref.deref(); if (!pool) livePools.delete(ref); else if (pool.detail === 'full' && !pool.capped) pool.configure(); }
+  return !!next;
+}
+
 /** A shared nearest-first allowance. configure() also evicts admissions above the new cap. */
 export function createExpressionPool({ detail = 'balanced', maxHeads = null, maxBytes = null, maxTextureSize = null } = {}) {
   const entries = new Map();
   let heads = 0, bytes = 0, used = 0, tier = detail, texture = Math.max(1, Math.floor(finite(maxTextureSize, 4096)));
-  let textureEstimated = !Number.isFinite(maxTextureSize);
+  let textureEstimated = !Number.isFinite(maxTextureSize), capped = false;
   const drop = owner => {
     const entry = entries.get(owner);
     if (!entry) return false;
@@ -82,8 +99,11 @@ export function createExpressionPool({ detail = 'balanced', maxHeads = null, max
     configure(options = {}) {
       tier = options.detail ?? tier;
       const full = tier === 'full', light = tier === 'light';
-      heads = light ? 0 : Math.max(0, Math.floor(finite(options.maxHeads, full ? EXPRESSION_LIMITS.full_heads : EXPRESSION_LIMITS.balanced_heads)));
-      bytes = light ? 0 : Math.max(0, finite(options.maxBytes, full ? EXPRESSION_LIMITS.full_bytes : EXPRESSION_LIMITS.balanced_bytes));
+      // An explicit cap (a hidden layer's 0 heads, a test's numbers) holds until the next configure.
+      capped = Number.isFinite(options.maxHeads) || Number.isFinite(options.maxBytes);
+      const fullHeads = ultraExpressions?.heads ?? EXPRESSION_LIMITS.full_heads, fullBytes = ultraExpressions?.bytes ?? EXPRESSION_LIMITS.full_bytes;
+      heads = light ? 0 : Math.max(0, Math.floor(finite(options.maxHeads, full ? fullHeads : EXPRESSION_LIMITS.balanced_heads)));
+      bytes = light ? 0 : Math.max(0, finite(options.maxBytes, full ? fullBytes : EXPRESSION_LIMITS.balanced_bytes));
       if (options.maxTextureSize !== undefined) {
         const next = Math.max(1, Math.floor(finite(options.maxTextureSize, 4096)));
         if (next !== texture) { while (entries.size) drop(entries.keys().next().value); texture = next; }
@@ -109,14 +129,16 @@ export function createExpressionPool({ detail = 'balanced', maxHeads = null, max
     fits(cost) { return !!cost && entries.size < heads && used + cost.bytes <= bytes; },
     get maxTextureSize() { return texture; },
     get detail() { return tier; },
+    get capped() { return capped; },
     snapshot() {
       let cpu = 0, gpu = 0;
       for (const e of entries.values()) { cpu += e.cost.cpuBytes; gpu += e.cost.gpuBytes; }
       return { detail: tier, heads: entries.size, max_heads: heads, bytes: used, max_bytes: bytes, cpu_bytes: cpu, gpu_bytes: gpu,
-        max_texture_size: texture, max_texture_size_estimated: textureEstimated };
+        max_texture_size: texture, max_texture_size_estimated: textureEstimated, ultra: tier === 'full' && !capped && !!ultraExpressions };
     },
   };
   pool.configure({ detail, maxHeads, maxBytes });
+  livePools.add(new WeakRef(pool));
   return pool;
 }
 
@@ -323,6 +345,9 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
   const phase = seededRandom(`expression:${id}`)() * Math.PI * 2;
   // T-4300: the person's own lean (which brow sits higher), speech's lips, and their composed weights.
   const lean = personalLean(seededRandom(`face-lean:${id}`)), speech = createSpeechLips(), lips = new Float64Array(M);
+  // T-4300: and the lips of the mouth's own talk (human-mouth.js `lips`), where speak() has set none.
+  const voiced = createSpeechLips();
+  let talkingNow = false;
   let root = null, candidates = [], shape = null, bindings = [], price = null, richPrice = null, priceTexture = 0, admitted = false, disposed = false, articulated = false;
   let name = 'indifferent', intensity = 0, elapsed = 1, transition = 0, hold = Infinity, manual = false, clock = 0, nearNow = false, lastMouth = null;
   let generation = 0, building = null, failure = null, geometryBlend = 1;
@@ -442,8 +467,14 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       if (disposed) return;
       dt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, .1) : 0;
       nearNow = near === true;
-      let moving = speech.active;
-      for (let k = 0; k < TOTAL && !moving; k++) if ((k < N || k >= ART) && (Math.abs(current[k]) > 1e-5 || Math.abs(target[k]) > 1e-5)) moving = true;
+      // T-4300: a talking mouth's lips (null while it is not talking; at rest between syllables
+      // and phrases, so the face is kept through them) ask for a face only where Full can
+      // articulate it: the six symmetric fields have no lips to give them, so talk never takes those.
+      const talking = talkingNow = !speech.active && !!mouth?.lips;
+      voiced.set(talking ? mouth.lips : null);
+      let expressing = speech.active;
+      for (let k = 0; k < TOTAL && !expressing; k++) if ((k < N || k >= ART) && (Math.abs(current[k]) > 1e-5 || Math.abs(target[k]) > 1e-5)) expressing = true;
+      const moving = expressing || (talking && pool?.detail === 'full');
       if (!nearNow || !moving || !shape || !pool) release();
       else {
         if (!price || priceTexture !== pool.maxTextureSize) {
@@ -456,7 +487,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
         else if (admitted || building) pool.request(api, price, distance, drop);
         else {
           const rich = pool.detail === 'full' && !!pool.fits?.(richPrice);
-          if (pool.request(api, rich ? richPrice : price, distance, drop)) start(rich);
+          if ((rich || expressing) && pool.request(api, rich ? richPrice : price, distance, drop)) start(rich);
         }
       }
       if (!building) {
@@ -485,7 +516,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       }
       if (admitted) for (const binding of bindings) {
         const influences = binding.mesh.morphTargetInfluences, rich = binding.slots.length > N;
-        const widen = rich ? speech.compose(current, ART, lips) : 0;
+        const widen = rich ? (speech.active ? speech : voiced).compose(current, ART, lips) : 0;
         for (let k = 0; k < N; k++) {
           const channel = binding.picturedSmile && k >= CHEEK && k <= WIDTH ? PORTRAIT + k - CHEEK : k;
           influences[binding.slots[k]] = (k === WIDTH && widen ? clamp(current[channel] + widen, -1, 1) : current[channel]) * geometryBlend;
@@ -507,7 +538,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     },
     snapshot() { return { expression: name, intensity, admitted, preparing: !!building, error: failure, near: nearNow, manual, blend: transition ? clamp(elapsed / transition, 0, 1) : 1,
       lid: current[LID], jaw_deg: current[JAW], weights: Array.from(current.subarray(0, N)), cost: (articulated ? richPrice : price) ? { ...(articulated ? richPrice : price) } : null,
-      articulated, articulation: Array.from(current.subarray(ART, TOTAL)), speech: speech.state }; },
+      articulated, articulation: Array.from(current.subarray(ART, TOTAL)), speech: speech.state, voiced: talkingNow ? voiced.state : null }; },
     dispose() { if (disposed) return; release(); lastMouth?.express?.(null); root = null; candidates = []; shape = null; lastMouth = null; nearNow = false; disposed = true; },
   };
   if (scene) api.bind(scene);
