@@ -3000,7 +3000,9 @@ async function boot() {
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
     : null;
   // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
-  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904') && params.get('interiors') !== '0';
+  // T-4579: and 1835's town (interiors/lib/early-entry.mjs; written for 1812's too, which joins with its own stream)
+  const earlyInteriors = YEAR === '1835';
+  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
     preserveMaterials: inspectionLod,
@@ -3296,11 +3298,14 @@ async function boot() {
     // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
     // worker by interiors/lib/mansion.mjs), never the faded context town round them
     const houses1904 = YEAR === '1904';
+    // T-4579: in 1835 every building its archetype generators draw is entered, planned on the worker
+    // from interiors/exteriors/1835.json by interiors/lib/early.mjs; there is no context town kit
+    const ownRows = houses1904 || earlyInteriors;
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase), year: Number(YEAR),
         dataBase: layerBase('context') ?? bases.dataBase,
-        kitPath: houses1904 ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
+        kitPath: ownRows ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
         // T-4115: the rooms' surfaces from the materials library, through the exterior's KTX2 loader
         // (the light tier drops the top mip), else the masters as images, else flat finishes
         THREE, problems, textures: { base: new URL('textures/interiors_cc0/', bases.assetBase), loadCompressed, countSheet,
@@ -3335,8 +3340,22 @@ async function boot() {
           else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
         }
       } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
-      // T-4583: the authored landmarks of either year (1904: the Glessner House, interiors/landmarks/1904.json)
-      try {
+      if (earlyInteriors) try {
+        const fetchJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(Error(`${r.status} ${r.url}`))));
+        const [exteriors, EE] = await Promise.all([
+          fetchJson(new URL(`../interiors/exteriors/${YEAR}.json`, bases.dataBase)),
+          import(new URL('../interiors/lib/early-entry.mjs', bases.dataBase).href)]);
+        for (const ex of exteriors.buildings ?? []) {
+          if (!EE.walkable(ex)) continue;
+          const m = buildings.matrixOf?.(ex.id);
+          if (!m) continue;   // not drawn in this year's town
+          const record = EE.earlyRecord(ex, m.elements);
+          if (record) landmarkRows.push({ id: ex.id, record, early: { ex } });
+          else problems.push(`interiors: ${ex.id}: its building is not drawn upright, so its rooms are not placed`);
+        }
+      } catch (error) { problems.push(`interiors: ${YEAR} buildings: ${error.message}`); }
+      // T-4583: the authored landmarks of 1871 and of 1904 (the Glessner House, interiors/landmarks/1904.json)
+      else try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
           fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }),
@@ -3352,7 +3371,7 @@ async function boot() {
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
-        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !houses1904,
+        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !ownRows,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
         // T-4583: and in 1904 its hung doors (the Glessner House's Prairie Avenue door), bound as passages are
         passages: () => (!api.houseDoors ? null : houses1904
@@ -3375,6 +3394,7 @@ async function boot() {
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
         groundCut: (cuts) => {
           contextCity?.holdCut?.(cuts);
+          api.yards?.holdCut?.(cuts);   // T-4579: and the fenced yards' ground drawn under a held floor
           terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
             z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
         } });

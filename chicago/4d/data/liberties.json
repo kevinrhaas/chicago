@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1739,
+  "count": 1740,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105764,6 +105764,40 @@
       ],
       "work_refs": [
         "T-4568"
+      ]
+    },
+    {
+      "id": "L-1835-walk-in-4579",
+      "title": "Walking into the 1835 houses, stores and taverns",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (“Generated interiors are reconstructions”); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), and ten pieces made from AI-drawn reference pictures (“Period furniture made 3D from museum photographs and AI-drawn references”): a barrel, a writing table, a kitchen dresser, a high stool, a trestle table, a settle, a sideboard, a plain table, a water pail and a wood box. Phones keep the procedural pieces."
+        },
+        {
+          "label": "Evidence",
+          "text": "The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The museum chair is dated and measured by its museum; the drawn pieces are scaled to the heights the room library gives their kinds. No 1835 Chicago inventory, floor plan or interior view is used."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither the museum chair nor any drawn piece is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4579"
       ]
     },
     {

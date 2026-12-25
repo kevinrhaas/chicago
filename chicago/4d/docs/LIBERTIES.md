@@ -52705,6 +52705,15 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
 
+### L-1835-walk-in-4579 — Walking into the 1835 houses, stores and taverns
+
+**Decision:** Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (L-interiors-generated-4055); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), and ten pieces made from AI-drawn reference pictures (L-furniture-collection-4449): a barrel, a writing table, a kitchen dresser, a high stool, a trestle table, a settle, a sideboard, a plain table, a water pail and a wood box. Phones keep the procedural pieces.
+**Evidence:** The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The museum chair is dated and measured by its museum; the drawn pieces are scaled to the heights the room library gives their kinds. No 1835 Chicago inventory, floor plan or interior view is used.
+**What is reconstructed:** Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither the museum chair nor any drawn piece is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative.
+**How to resolve:** Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree.
+**Ticket:** T-4579.
+**Recorded:** 2026-12-24.
+
 ### L-1871-surfaces-interiors — Wood grain, floor boards and cloth in the 1871 rooms
 
 **Decision:** Draw the furniture's wood with its grain along each leg, rail, stile, spindle and board, lay every floor and wall board as its own board, and let a cloth swing out as it falls over an edge.
