@@ -655,6 +655,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       region = null;
       if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, round, decks, flags, walkEdges, topiary, stair, ground,
         addService: (service, meshes) => services.push({service, meshes, record}),
+        // T-4616: a piece that is no building (the Cliff Dwellers' rock) is its own mesh, picked as the record.
+        piece: mesh => services.push({service: null, meshes: [mesh], record}),
         glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
       else for (const part of record.parts) {
         draw(modern && record.comfort_front!=null ? {...part,washroom:true} : part,datum,bottom);

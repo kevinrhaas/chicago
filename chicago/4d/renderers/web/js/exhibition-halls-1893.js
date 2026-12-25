@@ -52,6 +52,12 @@ import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
 import { drawForestry } from './forestry-1893.js';
 import { iceRailway, captiveBalloon } from './midway-rides-1893.js';
+import { drawRabida } from './la-rabida-1893.js';
+import { drawKrupp } from './krupp-1893.js';
+import { drawLeather } from './leather-1893.js';
+import { drawCliffDwellers } from './cliff-dwellers-1893.js';
+import { drawYucatan } from './yucatan-ruins-1893.js';
+import { drawTransportAnnex } from './transport-annex-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -107,6 +113,13 @@ export const halls = new Map([
   ...yardFacades,
   ['cold_storage_house', drawColdStorage],
   ['forestry_building', drawForestry],
+  // T-4616: the south grounds, each from its 1893 photograph
+  ['la_rabida_convent', drawRabida],
+  ['krupp_exhibit', drawKrupp],
+  ['leather_exhibit', drawLeather],
+  ['cliff_dwellers', drawCliffDwellers],
+  ['ruins_of_yucatan', drawYucatan],
+  ['transportation_annex', drawTransportAnnex],
 ]);
 
 // T-4412: the Midway's two rides stand in the lots behind and beside these
