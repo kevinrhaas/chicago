@@ -1424,7 +1424,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
   // through the canopy, tall glass runs between them and GENERAL MOTORS stands in one line on the roof.
   function mainEntrance(face,y) {
     const {xy,w,ledge}=face, d=1.5, low=6.9, step=w*.152;
-    ledge(0,w,low,y,lobby.wall,d,bronze);
+    ledge(0,w,low,y,lobby.wall,d);
     const front=offset(face,d), {panel}=front;
     front.ledge(0,w,y-2.05,y+.16,hall.wall,.16,ash);
     front.ledge(0,w,y-.12,y+.16,silver,.3,nickel);
