@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1835,
+  "count": 1836,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109399,6 +109399,45 @@
       "work_refs": [
         "T-4630"
       ]
+    },
+    {
+      "id": "L-1871-river-plume",
+      "title": "The river's brown water thins and streaks out into the lake past the piers instead of ending in a line",
+      "section": "per_subject",
+      "subjects": [
+        "north_pier",
+        "south_pier"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The 1871 river and harbour drawn as brown, ruffled water that breaks up what it reflects”, whose harbour was one even brown inside a box with a 30 m edge. The owner, 2026-12-25, from over the harbour: \"the line of it is very sharp, i would think it would blur blend with the clean water area\". The river's water now lies full in its mouth and thins with distance from the channel. Less of it lies behind the north pier and behind the 1870 breakwater. Past the harbour's entrance it spreads, leans downwind, breaks into streaks, and is gone about 900 m out. The slips of the Illinois Central's made ground keep most of it. North of Division Street the same brown lay in a straight-edged wedge off the beach, where the river's side of the shoreline had been read past the shoreline's last point; the plan's own shoreline is now followed there and the lake is clean."
+        },
+        {
+          "label": "Not invented",
+          "text": "The piers' and the breakwater's lines (north pier 1871, south pier 1871, breakwater east 1871 in the research data) and the south-west wind of the vessels' record."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How far the brown water carries, how fast it thins, how much the piers hold back, its lean downwind, and its streaks and their slow wander. No picture or measurement of the plume is held. The gates of the deepened Illinois and Michigan Canal were opened on 15 July 1871 to turn the river away from the lake (greatchicagofire.org, timeline, 15 July 1871, which calls the result only partly effective), so from that day on the plume may have been weaker than it is drawn; it is drawn the same on every day of the year."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An account or a picture of the water off the river's mouth in the summer or autumn of 1871, before and after the canal's gates were opened."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at e 1555, n 560, 150 m up, facing south-east at 14:30 on 15 July 1871."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",
