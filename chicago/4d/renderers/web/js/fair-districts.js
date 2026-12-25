@@ -7,7 +7,7 @@ import { smoothRuns } from './smooth-normals.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
-import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
+import { drawSears, drawFederal, drawMaya, drawGeneralMotors,
   drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
 import { drawAirShow } from './air-show-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
@@ -50,6 +50,7 @@ import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
 import { drawLunchRoom } from './lunch-rooms-1933.js';
+import { drawAdministrationFront } from './administration-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -128,7 +129,7 @@ const facades = new Map([
   ['fair_railway_terminal', drawTerminal],
   ['midway_19', drawMoorish],
   ['fisheries', drawFisheries],
-  ['administration_1933', drawAdministration],
+  ['administration_1933', drawAdministrationFront],
   ['general_motors', drawGeneralMotors],
   ['havoline_thermometer', drawHavoline],
   ['electrical_radio', drawElectrical],
