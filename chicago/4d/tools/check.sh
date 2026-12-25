@@ -10676,12 +10676,13 @@ step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filter
 step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
   node tools/qa_human_underarm_raise.mjs --check
 
-# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
-# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
-# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
-# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
-# end to keep earlier steps in their --part k/N slots.
-step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+# T-4294 (People H08): the close-up look (human-closeup.js) is what everyone's near levels wear by
+# the owner's ruling of 25 December 2026, with ?closeup=today for the look before. It lays each
+# piece once on the geometry figures share (lids, hair edge, a collar's ease as an offset of its
+# own), never writes a shared position, takes its work in build steps of its own and is wired
+# after the hair and cloth, before the eyes are fitted. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Close-up look: on for everyone's near levels (?closeup=today for the look before), each piece laid once on shared geometry with no position written, the next figure of a body finding it done, collars eased to their gap, covered scalp told from bare skin, wired in steps of its own after hair and cloth and before the eyes (T-4294)" \
   node tools/test_human_closeup.mjs
 
 check_summary

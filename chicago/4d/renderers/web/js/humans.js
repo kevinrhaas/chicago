@@ -79,7 +79,7 @@ import { createCheckpoint } from './boot-phases.js';
 import { createApproachPlanner } from './human-approach.js';
 import { createClothPool } from './human-cloth-pool.js';
 import { dressCollars } from './human-collar.js';
-import { closeupCandidate, refineCloseup } from './human-closeup.js'; // T-4294 (H08): ?closeup=h08
+import { closeupLevel, closeupSteps, closeupSourceReady, closeupSourceSteps } from './human-closeup.js'; // T-4294 (H08): the near levels' lids, hairline and collars
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
 import { tailor1835 } from './human-tailor-1835.js';
@@ -2623,6 +2623,9 @@ export class HumanActor {
     // T-4455: the export's shared blink and cornea, once per parse, from the export itself, in a
     // step of its own (the first figure of each parse pays it), so no later step writes the source.
     if (!figureSourceReady(gltf.scene)) { this.buildPhase = 'source'; readyFigureSource(gltf.scene); yield; }
+    // T-4294 (People H08): and a near level's close-up pieces that lie on the parse's own geometry
+    // (human-closeup.js closeupSourceSteps), once per parse and from the parse alone, likewise.
+    if (closeupLevel(lod) && !closeupSourceReady(gltf.scene)) { this.buildPhase = 'closeup'; yield* closeupSourceSteps(gltf.scene); yield; }
     this.buildPhase = 'clone';
     const scene = cloneSkinned(gltf.scene);
     scene.traverse(joinJawSeams);
@@ -2744,9 +2747,9 @@ export class HumanActor {
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
     // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
-    // T-4294 (People H08): `?closeup=h08` dresses John's and Mary's near levels as the paired
-    // close-up candidate (human-closeup.js): lash line, socket, hair roots, cap and collar edge.
-    if (closeupCandidate(this.instance.appearance.asset_id, lod)) refineCloseup(scene, { hair });
+    // T-4294 (People H08): a near level's lash line, socket, cap, hairline and collar edge
+    // (human-closeup.js), in steps of its own (`closeup`); `?closeup=today` leaves them off.
+    if (closeupLevel(lod)) { yield SLICE; this.buildPhase = 'closeup'; yield* closeupSteps(scene, { hair }); }
     yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
