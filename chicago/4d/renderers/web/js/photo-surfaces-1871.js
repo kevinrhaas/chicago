@@ -42,6 +42,11 @@ const RELIEF = [1.0, 0.8, 0.9, 0.8, 1.0, 0.8, 0.3, 0.7, 0.8, 0.7, 1.0];
 /** Masonry layers that take soot streaks. */
 const SOOTY = [1, 1, 0, 0.4, 0, 0, 0.5, 0, 0, 0, 0];
 const LAYERS = TILE_M.length;
+/** T-4630: a ground's triangle at the water's edge carries its shore on top of its own layer (the
+ *  layer plus one of these): tipped stone, or a beach's wet sand. The layer under it draws as ever;
+ *  the ground's own shader (landmarks.js) lays the stone or the wet over it by the fragment's height
+ *  over the water, read from `photoShore` (0 none, 1 stone, 2 beach). */
+export const PHOTO_SHORE = Object.freeze({ stone: 32, beach: 64 });
 const STRIP = 'textures/photo_1871_cc0/detail/surfaces_strip.jpg';
 
 let shared = null;           // { texture, uniforms, promise }
@@ -131,9 +136,13 @@ vec2 photoPlane(vec3 w, vec3 n) {
 }
 float photoHeight = 0.5;
 float photoLayerK = -1.0;
+float photoShore = 0.0;
 ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  // T-4630: a layer of ${PHOTO_SHORE.stone} or more is a ground's own layer with its shore on top (PHOTO_SHORE)
+  photoShore = vPhotoLayer > ${PHOTO_SHORE.stone}.0 - 0.5 ? floor((vPhotoLayer + 0.5) / ${PHOTO_SHORE.stone}.0) : 0.0;
+  float photoLayerV = vPhotoLayer - ${PHOTO_SHORE.stone}.0 * photoShore;
   // derivatives in uniform control flow, before any branch
-  int photoK = int(clamp(vPhotoLayer + 0.5, 0.0, ${LAYERS - 1}.0));
+  int photoK = int(clamp(photoLayerV + 0.5, 0.0, ${LAYERS - 1}.0));
   vec2 photoUv = photoPlane(vPhotoW, normalize(vPhotoN));
   vec2 photoTu = photoUv / PHOTO_TILE[photoK];
   vec2 photoGx = dFdx(photoTu), photoGy = dFdy(photoTu);
@@ -142,7 +151,7 @@ float photoLayerK = -1.0;
   vec2 photoTs = vPhotoW.xz / 0.85;
   vec2 photoTsx = dFdx(photoTs), photoTsy = dFdy(photoTs);
   // T-4136: a layer past the strip's is a heap's own surface (heap-surfaces-1871.js), not a photograph
-  if (uPhotoOn > 0.5 && vPhotoLayer > -0.5 && vPhotoLayer < ${LAYERS}.0 - 0.5) {
+  if (uPhotoOn > 0.5 && photoLayerV > -0.5 && photoLayerV < ${LAYERS}.0 - 0.5) {
     photoLayerK = float(photoK);
     photoHeight = textureGrad(uPhotoStrip, vec3(photoTu, float(photoK)), photoGx, photoGy).r;
     diffuseColor.rgb *= clamp(1.0 + (photoHeight - 0.5) * 2.0 * PHOTO_STRENGTH[photoK], 0.35, 1.6);
