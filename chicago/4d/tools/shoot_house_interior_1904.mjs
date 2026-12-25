@@ -22,6 +22,8 @@ assert(out && ['desktop', 'mobile'].includes(size), 'supply OUT and optionally d
 fs.mkdirSync(out, { recursive: true });
 const viewport = size === 'desktop' ? { width: 1280, height: 800 } : { width: 390, height: 780 };
 const query = process.env.QUERY ?? '';
+// VIEWS is either T-4583's list of views in the plan's frame, written inline (it opens with '['), or T-4588's views file
+const PLAN_VIEWS = (process.env.VIEWS ?? '').trim().startsWith('[') ? JSON.parse(process.env.VIEWS) : null;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm' };
@@ -214,13 +216,14 @@ try {
     }, want);
     // T-4588: the views are kept beside the pictures, and `VIEWS=<that file>` takes the same ones again
     // (a "before" from where a piece will stand, in a tree that does not place it yet)
-    const taken = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : views;
+    // (a VIEWS that opens with '[' is T-4583's list of plan-frame views below, not a file)
+    const taken = process.env.VIEWS && !PLAN_VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : views;
     fs.writeFileSync(path.join(out, `views-${house}.json`), JSON.stringify(taken, null, 1) + '\n');
     for (const [name, v] of Object.entries(taken)) await shoot(name, v);
   }
   // T-4583: VIEWS='[{"name", "at": [x, z], "to": [x, z], "floor": m over the base, "pitch"}]' in the plan's frame
-  if (process.env.VIEWS) {
-    const spec = JSON.parse(process.env.VIEWS);
+  if (PLAN_VIEWS) {
+    const spec = PLAN_VIEWS;
     const views = await page.evaluate(async (spec) => {
       const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(window.__shoot.id);
       const D = await import(new URL('../interiors/lib/door.mjs', location.href));
