@@ -117,7 +117,7 @@ function gate(ctx,corner) {
 function stockade(ctx,f,eave) {
   // Keep the pointed sections against the cabin backs where the April
   // buildings already block movement. Leave both intervening paths open.
-  const {pale,round,hash}=ctx.logs, tints=['#8f7354','#a08462','#7f6448','#977b5a','#ab8f6c'];
+  const {pale,round,hash}=ctx.logs, tints=['#b79c79','#c5ab87','#a98d6a','#bda27e','#cfb691'];
   const n=Math.round(f.w/(ctx.light ? .27 : .215)), w=f.w/n;
   f.panel(0,f.w,0,Math.min(2.3,eave-.54)+.05,'#3a2d22',.07);
   round(()=>{
@@ -127,7 +127,7 @@ function stockade(ctx,f,eave) {
     }
   },66,66);
   // The split rail that ties the row together.
-  for(const y of [.62,1.72])ctx.logs.box(f,0,f.w,y,y+.1,.12,.26,'#8a6d4d','#5c4732');
+  for(const y of [.62,1.72])ctx.logs.box(f,0,f.w,y,y+.1,.12,.26,'#b0946f','#7a6147');
 }
 
 // The openings on each front, cut out between the courses.

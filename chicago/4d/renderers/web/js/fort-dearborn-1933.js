@@ -11,7 +11,7 @@ const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 const logs=['#9b7d5c','#8c6e4f','#a68862','#85694d','#957555','#7d6248'];
 const chink='#e2d8c3', oak='#5b4534', iron='#2c2a28', bark='#6f5945';
 const shakes=['#6d5a48','#62503f','#776250','#5a4a3b'];
-const stones=['#d9cfbb','#cdc1aa','#e2d9c6','#c3b69f'], bed='#a99d87';
+const stones=['#efe6d4','#e2d7c2','#f4ecdc','#d6c9b2'], bed='#b7ab95';
 
 function edges(pts,visit) {
   pts.forEach((p,i)=>visit(p,pts[(i+1)%pts.length],i));

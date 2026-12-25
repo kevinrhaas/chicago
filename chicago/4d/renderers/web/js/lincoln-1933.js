@@ -5,7 +5,7 @@ import { logWork, tone } from './log-walls-1933.js';
 
 const mix = (a,b,t=.5) => a.map((x,i)=>x+(b[i]-x)*t);
 const cream='#f1dfb9', shade='#46372c', dark='#282d2d', eaves='#755538';
-const buff='#c7986a', board='#cfa67a';
+const buff='#e0b88a', board='#e8c599';
 
 function perimeter(pts,visit) {
   // The two outlines in the trace run clockwise.
@@ -103,7 +103,7 @@ function blindArch(ctx,f,x,y,scale=1) {
 }
 
 // Lapped siding: each board leans out over the one below and shades it.
-const siding=['#d6af84','#cba377','#dcb78d','#c99f72'];
+const siding=['#efcea3','#e6c297','#f4d7ae','#e2bc90'];
 function clapboard(ctx,f,lo,high,step) {
   const {quad,hash}=ctx.logs, k=ctx.light?1.7:1;
   const n=Math.round((high-lo)/(step*k)), dy=(high-lo)/n;
