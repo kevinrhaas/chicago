@@ -1298,6 +1298,32 @@ for (const fail of [false, true]) {
   layer.dispose();
 }
 
+// T-4322: and so for one walking as their whole figure: made behind the visitor and now walking in
+// front of them, they are looked for where the figure is, not where it was made.
+{
+  let actor = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: {}, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) { const b = this.path.pts.at(-1); this.n = Math.min(b.n, this.n + this.path.speed * dt); this.path.arrived = this.n >= b.n; },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [{ person: 'by', asset_id: 'dress_by', d: 14, activity: 'walk', far: true, phase: 0, at: { e: 2, n: -14, heading_deg: 0 }, path: [[2, -14], [2, 40]], open: [true, true], minute: 600, pace: 2, ends_m: 1.2 }];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  look(true);
+  for (let k = 0; k < 200 && !(actor?.n > 8); k++) run(0.1);
+  const made = actor;
+  ok(made && made.instance.placement.local_n < 0 && made.n > 8 && !made.disposed, `made whole behind the visitor, they walk by into view (${made?.instance.placement.local_n.toFixed(1)} to ${made?.n.toFixed(1)} m)`);
+  rows = [];
+  run(4);
+  ok(!made.disposed, 'no longer listed, their whole figure stays while it is looked at');
+  look(false); run(4);
+  ok(made.disposed, 'and goes once it is not');
+  layer.dispose();
+}
+
 // And out of a door close by, handed to their whole figure while its body still loads, they are
 // drawn whole from the doorway on, never left a ghost of themselves along the walk.
 {
