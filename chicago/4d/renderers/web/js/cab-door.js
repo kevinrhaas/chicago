@@ -294,3 +294,31 @@ export function createCabDoor(vehicle, spec) {
   pose();
   return door;
 }
+
+/**
+ * T-4311 (the Brougham's corners, T-3553 P7: "Inside the Brougham the back corners show
+ * through to the outside"). The coach body is one painted shell drawn from outside only, so
+ * from the cab seat its back wall, above the squab and into the corners, is the far side of the
+ * shell and is culled: the street shows through. Each opaque body material (the door leaf's
+ * too) is drawn from both sides, so the inside of the shell is seen from the seat. The
+ * materials are this assembly's own (its own parse, and coachwork.js's own copies), so they are
+ * changed in place, keeping any shader patch on them; glass is left as it is. Returns
+ * { materials, dispose }, and dispose puts each material's side back.
+ */
+export function showCabInside(scene, match = /^surface_vehicle_body/) {
+  const restore = new Map();
+  scene?.traverse?.(node => {
+    const m = node.material;
+    if (!node.isMesh || node.isSkinnedMesh || Array.isArray(m) || !m || !match.test(node.name)) return;
+    if (restore.has(m) || m.transparent || m.visible === false || m.side === THREE.DoubleSide) return;
+    restore.set(m, m.side);
+    m.side = THREE.DoubleSide; m.needsUpdate = true;
+  });
+  return {
+    materials: restore.size,
+    dispose() {
+      for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
+      restore.clear();
+    },
+  };
+}
