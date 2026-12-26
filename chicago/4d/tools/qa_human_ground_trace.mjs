@@ -38,7 +38,7 @@ export function fixtures() {
   const street = { e: way[0].e + (way[0].e - way[1].e) / Math.hypot(way[0].e - way[1].e, way[0].n - way[1].n) * 2, n: way[0].n, y: null };
   out.push({ id: 'treads-1904-kimball-stoop', heightAt: prairie.heightAt, up: [street, ...way], speed: null });
   // 1904: the Pullman groom's staged walk out of the stable yard (pullmans-other-son, stop "ship").
-  out.push({ id: 'pullman-groom-1904', heightAt: prairie.heightAt, up: [{ e: 1472.8, n: -3192.5, y: null }, { e: 1472.2, n: -3196.6, y: null }, { e: 1467.5, n: -3197.0, y: null }], speed: 0.9 });
+  out.push({ id: 'pullman-groom-1904', heightAt: prairie.heightAt, up: [{ e: 1472.1, n: -3192.5, y: null }, { e: 1472.1, n: -3196.6, y: null }, { e: 1467.5, n: -3197.0, y: null }], speed: 0.9 });
   // 1812: the steepest even ground (at most 20%) within 60 m of the fort's wharf on the river bank.
   const t1812 = loadTerrain('e1830_natural'), slope = steepestLine(t1812, 1120, 220);
   out.push({ id: `slope-1812-bank-${Math.round(slope.grade * 100)}pct`, heightAt: t1812.surfaceHeight, up: [{ ...slope.a, y: null }, { ...slope.b, y: null }], speed: null });
