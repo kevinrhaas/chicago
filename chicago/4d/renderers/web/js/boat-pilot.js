@@ -212,15 +212,18 @@ export function openWater(craft, p, test, { fixed = test, reach = CLEAR_REACH_M,
   return best;
 }
 
+/** T-4407: from this near on her own deck the eye walks to the helm; from farther it is taken there (m). */
+const HELM_WALK_M = 6;
 /**
  * @param {object} o
  *   nav () => the scene's navigation rules · ground (e, n) => bed height · hulls () => every
  *   hull on the water · standable (e, n) => true where the visitor can be put down · onBoard
  *   (craft, aboard) · say (text) · reducedMotion () => true when a change of view is not glided (Settings › Look › Motion when not given)
  *   · now () => seconds, the way aboard's clock (a test's; performance.now when not given)
+ *   · transfer () => the view's quick fade, for a way too long to walk the eye along (T-4407)
  */
 export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGround, hulls: sceneHulls = () => [], standable = () => false, onBoard = () => {}, say = () => {},
-  reducedMotion, now } = {}) {
+  reducedMotion, now, transfer = () => {} } = {}) {
   let craft = null, cruise = 0, astern = false, rudder = 0, speed = 0, blocked = null, lastBearing = null;
   // T-4413: her own water's rules while she is held, where she brings them; the scene's otherwise.
   const nav = () => (craft?.rules?.nav ? craft.rules.nav() : sceneNav());
@@ -360,13 +363,13 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
       return true;
     },
 
-    /** Aboard and at the helm. False if a boat is already held. */
-    take(c) {
+    /** Aboard and at the helm (`aboard`: from a seat or the deck of this same boat). False if a boat is already held. */
+    take(c, { aboard = false } = {}) {
       if (craft || !c) return false;
       craft = c;
       cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null; still();
       eye.reset(); captain = null; handOver = false;
-      stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; cameFrom = null; boardWay.cancel();
+      stepOn = boardWay.moves && (aboard ? 'aboard' : 'on'); stepping = null; landing = null; boardedFrom = null; cameFrom = null; boardWay.cancel();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
       return true;
@@ -534,9 +537,17 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
       // them alongside first.
       const fr = { e: p.e, n: p.n, y: water, bearing: p.bearing };
       if (stepOn) {
+        const already = stepOn === 'aboard';
         stepOn = false;
         const from = eyeOf(walker);
-        if (from) {
+        // T-4407: already aboard, from a seat or her deck: a few steps to the helm are walked; from the
+        // far end of a long deck the eye is there at once (`transfer`), never flown through what lies between
+        if (from && already) {
+          cameFrom = { e: from.e, n: from.n };
+          if (Math.hypot(from.e - seat.e, from.n - seat.n) < HELM_WALK_M && Math.abs(from.y - seat.y) < 1.2) {
+            boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: ['seat'] });
+          } else transfer();
+        } else if (from) {
           const lf = toFrame(fr, from.e, from.n), half = Math.max(0.3, (craft.beam ?? 2) / 2), L = craft.length ?? 6;
           const fAt = clamp(lf.f, -L / 2 + 0.8, L / 2 - 0.8);
           const far = Math.hypot(Math.max(0, Math.abs(lf.r) - half), Math.max(0, Math.abs(lf.f) - L / 2)) > 8;

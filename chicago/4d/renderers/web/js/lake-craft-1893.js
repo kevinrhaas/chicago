@@ -10,6 +10,13 @@
  *    beyond the scene, so her trip here is a loop on the open lake: out along the pier, north
  *    outside the Viking's water, round, and back alongside, where she lies while people come and go
  *    from the pier deck.
+ *    T-4407: she is boarded by one of her four gangways, which run out to the shelters' gates while
+ *    she lies there and are drawn in before she leaves. The visitor walks up it to her side, passes
+ *    the stair inside one of her turrets in a fade, and comes out standing on the upper promenade
+ *    abaft the skylight. From there they have the run of her two promenades (ride-floors.js
+ *    `columbus`), the stern stairs between them, and the way forward to the pilot house, where the
+ *    captain stands at the wheel on the port bridge wing. Handed the wheel, he stands aside; handed
+ *    it back, the visitor is left on their feet beside it. Passengers stand along her rails.
  *  - THE VIKING. Plate 70 shows her at anchor off the paved shore (viking-1893.js). Here she lies
  *    beside a plank landing stage and, with her crew at the oars, makes a short trip out and back.
  *
@@ -27,6 +34,8 @@ import { launchCircuit1893 } from './launch-circuit-1893.js';
 import { LAUNCH_CIRCUIT_1893 } from './launch-circuit-1893-route.js';
 import { plankStage } from './gondolas-1893.js';
 import { VIKING } from './viking-1893.js';
+import { COLUMBUS_GANGWAY, COLUMBUS_WHEEL } from './fair-boats-1893.js';
+import { COLUMBUS_DECKS } from './ride-floors.js';
 import { navalObstacles1893 } from './naval-1893.js';
 
 const DEG = Math.PI / 180;
@@ -35,6 +44,10 @@ const DEG = Math.PI / 180;
 export const COLUMBUS_KIND = Object.freeze({ draft_m: 2.4, masted: false, max_speed_m_s: 6, turn_deg_s: 3.5, accel: 0.15 });
 /** About ten miles an hour on her loop, a minute and a half at the pier. */
 export const COLUMBUS = Object.freeze({ speed_m_s: 4.5, accel: 0.15, dwell_s: 90, gap_m: 150, rejoin_m_s: 3 });
+/** Her gangways run in or out in this long, and she lies this long at least once a visitor has come up one (s). */
+const GANGWAY_S = 4, LEAVE_S = 9;
+/** The gangway a visitor takes, and where they come out on deck (her frame: x ahead, z to starboard). */
+const BOARD_AT = -13.18, DECK_AT = -22.6;
 /** Her helm, out on the bridge wing beside the wheelhouse forward on the upper deck, so the view clears its solid sides (her frame: x ahead, y up from the water, z across). */
 export const COLUMBUS_HELM = Object.freeze({ x: 31, y: 9.5, z: 4 });
 /** How the Viking answers her steering oar. */
@@ -130,8 +143,10 @@ export const columbusProfile = Object.freeze({
   word: 'whaleback steamer', name: 'Christopher Columbus', craftName: 'the Christopher Columbus', carPrefix: 'steamer:',
   thingId: 'fair-steamer:christopher_columbus', floorY: 7.89, height: 2.2, airDraft: 20, routeName: 'Christopher Columbus trips',
   firstDwell: { christopher_columbus: 45 },
-  takeLabel: 'Steer the Columbus', takeSaid: 'In the wheelhouse of the Christopher Columbus',
-  takeOverSaid: 'In the wheelhouse: the captain stands aside', handLabel: 'Hand her back to the captain',
+  // T-4407: on foot aboard, over two decks; her record's own place is where her stair comes out
+  plan: 'columbus', seated: false, roams: true, seatX: DECK_AT, leaveS: LEAVE_S, rejoinTurn: 4,
+  takeLabel: 'Steer the Columbus', takeSaid: 'At the wheel of the Christopher Columbus, on her port bridge wing',
+  takeOverSaid: 'At the wheel on her bridge wing: the captain stands aside', handLabel: 'Hand her back to the captain',
   handSaid: 'The captain takes her back to her course', none: 'No steamer here',
   noWayBack: 'Her captain sees no clear way back to her course from here: bring her nearer it',
   leftSaid: 'Her captain will bring her round once you are ashore',
@@ -164,6 +179,90 @@ function carried(mesh, bow) {
   return { group, e: p.x, n: -p.z, bearing };
 }
 
+/** Where her passengers stand (her frame: f ahead, r to starboard, h over the water, `face` off her bow), clear of
+ *  the lanes a visitor walks: at the rails of both promenades, as plate 82 shows her decks lined. */
+export const COLUMBUS_PASSENGERS = Object.freeze((() => {
+  const out = [], { lower, upper } = COLUMBUS_DECKS;
+  const jig = (k, a) => ((Math.imul(k + 3, 2654435761) >>> 0) % 1000 / 1000 - 0.5) * a;
+  let k = 0;
+  const stand = (f, r, h, face) => { out.push(Object.freeze({ f: f + jig(k, 0.5), r, h, face: face + jig(k + 40, 40), i: Math.floor((jig(k + 90, 1) + 0.5) * 4096) })); k++; };
+  for (const side of [-1, 1]) {
+    for (const f of [-11.6, -9.7, -8.9, -5.2, -4.2, -1.1, 1.4, 11.9, 13]) stand(f, side * 5.42, upper, side * 90);
+    for (const f of [-33.2, -34.3]) stand(f, side * 5.3, upper, side * 100);
+    for (const f of [41.4, 43.1, 45.8]) stand(f, side * 5.1, lower, side * 70);
+    for (const f of [-42.6, -44.4]) stand(f, side * 5.1, lower, side * 110);
+  }
+  return out;
+})());
+
+/**
+ * What of her moves: the gangways and the shelters' gates run out while she lies alongside, the wheel
+ * turns with her helm, the captain stands aside for a visitor, her passengers ride with her.
+ */
+function steamerFittings(at, pieces, lake) {
+  const part = (name) => pieces.find((p) => p.mesh.userData.part === name)?.mesh ?? null;
+  const boards = part('gangways'), wheel = part('wheel'), gates = part('steamer-gates');
+  const { x: along, z: [z0, z1], y: [y0, y1] } = COLUMBUS_GANGWAY, W = COLUMBUS_WHEEL;
+  let home = null, frame = null, gateHome = null;
+  if (boards) { boards.updateMatrixWorld(true); at.group.attach(boards); home = boards.position.clone(); }
+  if (wheel) {
+    // her own frame: x ahead, y up from the water, z to starboard
+    frame = new THREE.Group();
+    frame.rotation.y = Math.PI / 2; frame.position.y = lake;
+    at.group.add(frame); frame.add(wheel);
+    wheel.position.set(W.x, W.y, W.z); wheel.rotation.set(0, 0, 0);
+  }
+  if (gates) gateHome = gates.position.clone();
+  let out = 1, aside = 0, last = null;
+  // in along their own slope: toward her middle line and up
+  const inward = new THREE.Vector3(z1 - z0 + 0.1, 0, 0), slope = (y0 - y1) / (z1 - z0);
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const world = (pose, f, r) => { const a = pose.bearing * DEG, s = Math.sin(a), c = Math.cos(a); return { e: pose.e + f * s + r * c, n: pose.n + f * c - r * s }; };
+  const api = {
+    get out() { return out; },
+    placed(b, clock) {
+      const dt = last === null ? 0 : Math.max(0, clock - last);
+      last = clock;
+      const lying = b.mode === 'circuit' && !!b.stop && b.v === 0;
+      const want = lying && (b.held || b.dwell > GANGWAY_S + 1) ? 1 : 0;
+      out = Math.max(0, Math.min(1, out + Math.sign(want - out) * Math.min(Math.abs(want - out), dt / GANGWAY_S)));
+      if (boards) {
+        const k = 1 - smooth(out);
+        // the group's x is to starboard; the gangways stand out to port
+        boards.position.copy(home).addScaledVector(inward, k);
+        boards.position.y = home.y + slope * inward.x * k;
+      }
+      if (gates) { const k = smooth(out) * 2.75, a = gates.rotation.y; gates.position.set(gateHome.x + Math.cos(a) * k, gateHome.y, gateHome.z - Math.sin(a) * k); }
+      const off = b.mode === 'held' ? 1 : 0;
+      aside += Math.sign(off - aside) * Math.min(Math.abs(off - aside), dt / 1.2);
+      return out > 0.98;
+    },
+    /** The visitor's gangway, wharf to her doorway: the feet's places in the world. */
+    way(pose) {
+      return [[z1, y1], [z0, y0], [1.7, y0]].map(([z, y]) => ({ ...world(pose, BOARD_AT, -z), y: lake + y + 0.03 }));
+    },
+    captains(b) {
+      const k = smooth(aside), x = W.x - 0.42 - 1.25 * k, z = W.z + 0.75 * k, station = { x, y: COLUMBUS_DECKS.upper, z, heading: 0, scale: 1 };
+      const p = world(b.pose, x, z);
+      return [{ key: 'crew1893:christopher_columbus', kind: 'launch', e: p.e, n: p.n, y: lake + station.y, heading: b.pose.bearing, scale: 1,
+        hidden: false, dress: { asset_id: 'glessner_john_j_1904' }, station: k > 0.02 ? null : station, bearing: b.pose.bearing,
+        gear: { spec: { wheel: W } }, hold: true, wheel, oar: null }];
+    },
+    passengers(b, eye, reach = Infinity) {
+      if (eye && Math.hypot(b.pose.e - eye.e, b.pose.n - eye.n) > reach + 60) return [];
+      return COLUMBUS_PASSENGERS.map((q, j) => {
+        const p = world(b.pose, q.f, q.r), item = pool[j] ?? (pool[j] = { m: new THREE.Matrix4(), i: q.i, kind: 'standing' });
+        const h = (b.pose.bearing + q.face) * DEG;
+        // +z the way they face: compass h is (sin h, -cos h) in x and z
+        item.m.makeRotationY(Math.PI - h).setPosition(p.e, lake + q.h, -p.n);
+        return item;
+      });
+    },
+  };
+  const pool = [];
+  return api;
+}
+
 /** A piece the service can move: her group, and no ripples or wake of her own. */
 function pieceOf(site, kind, length, beam, at, group) {
   const none = { mesh: new THREE.Object3D() };
@@ -191,17 +290,23 @@ export function lakeCraft1893({ pieces, decks = [], lake, ground, material, boun
   if (columbus) {
     const at = carried(columbus.mesh, new THREE.Vector3(-1, 0, 0));
     const route = columbusRoute();
-    // the gangway: on the pier deck beside her, a step from her side
+    // on the pier in the shelter at the foot of her gangway, inside its gate
     const B = COLUMBUS_BERTH, f = [Math.sin(B.bearing * DEG), Math.cos(B.bearing * DEG)], port = [-f[1], f[0]];
-    const out = 11.4 + 1;            // a step onto the deck from the edge her side lies off
+    const out = COLUMBUS_GANGWAY.z[1] + 0.95;
     const deckY = decks.find((d) => /^great_landing_pier:\d+$/.test(d.id ?? ''))?.y ?? 1.77;
-    const stop = { id: 'columbus_gangway', name: 'Christopher Columbus, Landing Pier', e: B.e + port[0] * out, n: B.n + port[1] * out, y: deckY, s: 0 };
+    const stop = { id: 'columbus_gangway', name: 'Christopher Columbus, Landing Pier', e: B.e + f[0] * BOARD_AT + port[0] * out, n: B.n + f[1] * BOARD_AT + port[1] * out, y: deckY, s: 0,
+      yaw_deg: (B.bearing + 90) % 360 };
+    const fittings = steamerFittings(at, pieces, lake);
     let service = null;
     service = launchCircuit1893({
       pieces: [pieceOf(columbus.site, 'whaleback', 110.3, 12.8, at, at.group)], level: lake, ground, circuit: { route },
       profile: columbusProfile, stops: [stop], obstacles, bounds, craft: () => hulls(service)(),
+      placed: fittings.placed, aboard: (b) => ({ gangway: fittings.out > 0.98 ? fittings.way(b.pose) : null }),
     });
     service.group = at.group;
+    service.captains = () => fittings.captains(service.boats[0]);
+    service.line.riders = (eye, reach) => fittings.passengers(service.boats[0], eye, reach);
+    service.fittings = fittings;
     services.push(service);
   }
   const viking = piece('viking_ship');

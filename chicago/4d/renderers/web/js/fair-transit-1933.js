@@ -68,6 +68,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     const name=line.upperDeck ? car.name+(active.rise?' · Upper deck':' · Lower deck') : car.name;
     // Transfer from the visitor's actual position. A long walk down the
     // platform must not be animated diagonally through several carriages.
+    // (T-4407: a ship's gangway is walked first, and her inside stair passed in a fade: transit-ride.js)
     return {...car,name,kind:'fair',transfer:transfer(car,offer.boardFrom ?? stop)};
   }
   function seat(id) {

@@ -7,7 +7,7 @@ import { drawBoat } from './marine-landing-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const white='#f5ecd8',salt='#e4d9c3',block='#52483e',black='#24282c';
-const hull='#372e28',gold='#ce9a48',oak='#905637',rope='#88765c',deck='#ba946c';
+const hull='#372e28',gold='#ce9a48',oak='#905637',rope='#88765c',deck='#ba946c',wood='#6d5139';
 const pane='#35495a',red='#a93731',blue='#263d62',jade='#42645c';
 const pi=Math.PI,signs=[-1,1],source_ids=['flinn_1893_official_guide'];
 function vessel(id,label,note,[e,n]) {
@@ -64,18 +64,53 @@ function columbus({light,attach,en,flag,text,axis,water}) {
       s.rod([u,3.71,z],[u+.037*i,3.71,z+.125*side],.178,.178,black,n);
     }
   }
+  // T-4407: the upper deck is cut open over each stern flight, so that the
+  // stairs come up through it. The strips between two stations of the
+  // outline are drawn across the deck, broken by whatever hole they meet.
+  function openDeck(outline,y,c,holes) {
+    const edge=x=>{
+      for(let i=0;i<outline.length;i++) {
+        const [u,v]=outline[i],[p,q]=outline[(i+1)%outline.length];
+        if(v<0 || q<0 || Math.abs(p-u)<1e-6 || (x-u)*(x-p)>1e-9) continue;
+        return v+(q-v)*(x-u)/(p-u);
+      }
+      return 0;
+    };
+    const xs=[...new Set([...outline.map(p=>p[0]),...holes.flatMap(o=>[o[0],o[1]])].map(x=>+x.toFixed(5)))].sort((a,b)=>a-b);
+    for(let i=1;i<xs.length;i++) {
+      const a=xs[i-1],b=xs[i],u=edge(a),v=edge(b),mid=(a+b)/2;
+      let from=[-u,-v];
+      for(const [,,lo,hi] of holes.filter(o=>mid>o[0]&&mid<o[1]).sort((p,q)=>p[2]-q[2])) {
+        s.quad([a,y,from[0]],[b,y,from[1]],[b,y,lo],[a,y,lo],c);
+        from=[hi,hi];
+      }
+      s.quad([a,y,from[0]],[b,y,from[1]],[b,y,v],[a,y,u],c);
+    }
+  }
   // Rounded promenade, sheer stripe and swept bows.
-  function promenade(a,w,r,y,h,railStart) {
+  function promenade(a,w,r,y,h,railStart,holes=null) {
     const outline=[];
     for(const side of signs) for(let k=0;k<=n;k++) {
       const t=pi*k/n;
       outline.push([side*(a-r+r*Math.sin(t)),side*w*Math.cos(t)]);
     }
+    if(holes) {
+      openDeck(outline,h,deck,holes);
+      openDeck(outline,y,salt,holes);
+      for(const [a,b,c,d] of holes) {
+        s.quad([a,y,c],[b,y,c],[b,h,c],[a,h,c],white);
+        s.quad([a,y,d],[b,y,d],[b,h,d],[a,h,d],white);
+        s.quad([a,y,c],[a,y,d],[a,h,d],[a,h,c],white);
+        s.quad([b,y,c],[b,y,d],[b,h,d],[b,h,c],white);
+      }
+    }
     outline.forEach(([x,z],i)=>{
       const [u,v]=outline[(i+1)%outline.length];
       s.quad([x,y,z],[u,y,v],[u,h,v],[x,h,z],white);
-      s.tri([x,h,z],[u,h,v],[0,h,0],deck);
-      s.tri([u,y,v],[x,y,z],[0,y,0],salt);
+      if(!holes) {
+        s.tri([x,h,z],[u,h,v],[0,h,0],deck);
+        s.tri([u,y,v],[x,y,z],[0,y,0],salt);
+      }
       const span=Math.hypot(x-u,z-v),count=Math.ceil(span/(light?3.82:2.24));
       for(let k=0;k<count;k++) {
         const b=x+k*(u-x)/count,d=z+k*(v-z)/count;
@@ -91,7 +126,7 @@ function columbus({light,attach,en,flag,text,axis,water}) {
     });
   }
   promenade(53.85,6.03,6,4.41,4.74,true);
-  promenade(39.16,5.94,4.7,7.6,7.89,false);
+  promenade(39.16,5.94,4.7,7.6,7.89,false,[[36.5,37.7,-4.2,-1.5],[36.5,37.7,1.5,4.2]]);
   for(const side of signs) {
     // The company name is visible all along the white bow in plate 82.
     broadside(s,side,-39.93,6.03,15.88,4.71,5.73,white);
@@ -118,7 +153,14 @@ function columbus({light,attach,en,flag,text,axis,water}) {
       s.oval([x,9.42,z],[3.18,.34,.79],salt,light?5:8,4);
       for(const d of signs) s.rod([x+d*2.1,7.86,z-.8*side],[x+d*2.1,10.18,z+.32*side],.078,.079,block,5,false);
     }
-    ladder(s,37.1,4.72,.13*side,1.06,3.18,4.03*side,light);
+    // The stern flights rise outward from the promenade to the deck above
+    // (ride-floors.js COLUMBUS_DECKS), each head railed on its other sides.
+    ladder(s,37.1,4.72,.6*side,1.06,3.17,3.55*side,light);
+    for(const [a,b] of [[[36.5,1.5],[36.5,4]],[[37.7,1.5],[37.7,4]],[[36.5,1.5],[37.7,1.5]]]) {
+      const p=([x,z],h)=>[x,7.89+h,z*side];
+      for(const h of light?[1.02]:[.5,1.02]) s.rod(p(a,h),p(b,h),.04,.04,h>1?oak:rope,4,false);
+      for(const q of [a,b]) s.rod(p(q,0),p(q,1.04),.04,.036,block,4,false);
+    }
   }
   s.box([0,6.17,0],[68.58,2.88,9.144],white);
   s.box([0,8.06,0],[42.06,.37,4.57],pane);
@@ -169,25 +211,52 @@ function columbus({light,attach,en,flag,text,axis,water}) {
     s.rod([x,4.54,0],[x,h,0],.14,.066,oak,7);
     s.oval([x,h,0],[.158,.16,.158],gold,7,4);
     for(const a of signs) {
-      s.rod([x,h-2,0],[x+8.82*a,5.47,3.9*a],.023,.023,rope,4,false);
+      // (T-4407: the one that comes down over the upper deck is made fast at its rail, clear of the walk)
+      const over=a!==side;
+      s.rod([x,h-2,0],over?[x+7*a,7.95,5.9*a]:[x+8.82*a,5.47,3.9*a],.023,.023,rope,4,false);
       s.rod([4.7,17.3,0],[4.7+12.5*side,7.91,4.52*a],.023,.023,rope,4,false);
     }
     flag(s,cloth,x,0,h-.118,4.11,side<0?[blue,salt,red]:[red,white],side<0?3:13,
       side<0?{tip:.36}:{canton:blue});
     s.rod([x,4.53,4.52],[x+side*4.87,2.06,8.83],.08,.08,rope,5,false);
   }
-  // Short boards meet the four openings under the promenade. The queues
-  // stop at the gate on the wharf. Ship interiors are outside this scene.
-  for(const x of [-39.54,-13.18,13.18,39.54]) {
-    s.quad([x-1.06,2.53,3.2],[x+1.06,2.53,3.2],[x+1.06,1.61,8.63],[x-1.06,1.61,8.63],deck);
-    for(const k of signs) {
-      s.rod([x+k,3.54,3.2],[x+k,2.62,8.63],.051,.051,white,5,false);
-      s.rod([x+k,1.58,8.63],[x+k,2.62,8.63],.051,.051,white,5,false);
-    }
-    s.rod([x-1,2.56,8.65],[x+1,2.56,8.65],.063,.063,block,5,false);
-  }
+  // The pedestal of the wheel on her port wing, where the captain stands (COLUMBUS_WHEEL).
+  const wheel=COLUMBUS_WHEEL;
+  s.rod([-wheel.x-.16,7.89,-wheel.z],[-wheel.x-.16,wheel.y-.02,-wheel.z],.1,.07,oak,light?5:8);
+  s.rod([-wheel.x-.16,wheel.y,-wheel.z],[-wheel.x,wheel.y,-wheel.z],.05,.05,gold,light?5:8);
   attach(tagFairCloth(s.geometry(),cloth),owner,water,axis,berth);
+  // T-4407: the wheel itself, turned with her helm (boat-crew.js), in her own frame: x across the rim's face.
+  const rim=sculpture(),k=light?8:14,r=wheel.r;
+  const at=(i,u=r)=>[0,u*Math.cos(2*pi*i/k),u*Math.sin(2*pi*i/k)];
+  for(let i=0;i<k;i++) rim.rod(at(i),at(i+1),.024,.024,oak,light?4:6,false);
+  for(let i=0;i<8;i++) rim.rod([0,0,0],at(i*k/8,r+.11),.013,.019,oak,light?3:5);
+  attach(rim.geometry(),owner,water,axis,berth).userData.part='wheel';
+  // Short boards meet the four openings under the promenade (plate 82). T-4407: they reach
+  // the shelters' gates on the wharf while she lies there, and are drawn aboard when she
+  // leaves (lake-craft-1893.js slides them along their own slope).
+  const boards=sculpture(),{x:along,z:[z0,z1],y:[y0,y1]}=COLUMBUS_GANGWAY;
+  for(const x of along) {
+    for(const d of [0,.05]) boards.quad([x-1.06,y0-d,z0],[x+1.06,y0-d,z0],[x+1.06,y1-d,z1],[x-1.06,y1-d,z1],d?wood:deck);
+    if(!light) for(let i=1;i<10;i++) {
+      const t=i/10,z=z0+(z1-z0)*t,y=y0+(y1-y0)*t+.018;
+      boards.box([x,y,z],[1.9,.03,.05],oak);
+    }
+    for(const side of signs) {
+      const e=x+side;
+      boards.rod([e,y0+1,z0],[e,y1+1,z1],.042,.042,white,5,false);
+      for(const t of light?[0,1]:[0,.33,.66,1]) {
+        const z=z0+(z1-z0)*t,y=y0+(y1-y0)*t;
+        boards.rod([e,y,z],[e,y+1,z],.036,.036,white,4,false);
+      }
+    }
+  }
+  attach(boards.geometry(),owner,water,axis,berth).userData.part='gangways';
 }
+/** T-4407: her gangways in her drawn frame (bow on -x, the pier on +z): where along her, from the hull's
+ *  deck (z0, y0) to the wharf (z1, y1, over the water), and her wheel on the port bridge wing (x ahead,
+ *  z to starboard, y over the water). */
+export const COLUMBUS_GANGWAY=Object.freeze({x:Object.freeze([-39.54,-13.18,13.18,39.54]),z:Object.freeze([2.75,11.55]),y:Object.freeze([2.53,1.66])});
+export const COLUMBUS_WHEEL=Object.freeze({x:31.5,y:8.86,z:4,r:.4});
 
 // Plate 35. Two separate booms carry striped, quadrilateral sails.
 // Bow and stern rise clear of the lagoon on the Venetian hulls.

@@ -180,7 +180,7 @@ function lamp(s,x,z,light) {
   s.lathe([x,0,z],[[5.4,.157],[5.77,.22]],pale,light?4:7);
   s.lathe([x,0,z],[[5.77,.29],[6.02,0]],iron,light?4:7);
 }
-function shelter(s,x,z,light,block) {
+function shelter(s,x,z,light,block,gate=null) {
   const l=x-5.24,r=x+5.24;
   for(const side of signs) {
     const a=z+side*1.77;
@@ -196,7 +196,20 @@ function shelter(s,x,z,light,block) {
       square(s,u,railZ,w,.076,.83,.92,wood);
       block(u,railZ,w,.11,.92,'rail');
     };
-    if(z*side>0) rail(x,9.55);
+    if(z*side>0 && gate) {
+      // T-4407: the four shelters at the Columbus's gangways have a gate in the lakeside
+      // bar, slid open behind it while she lies alongside (lake-craft-1893.js). The walk
+      // stays barred: her passengers go through with Board, and nobody else to the edge.
+      for(const k of signs) {
+        square(s,x+3.05*k,railZ,3.45,.076,.83,.92,wood);
+        square(s,x+1.33*k,railZ,.091,.091,0,1.02,posts);
+      }
+      square(gate,x,railZ+.09*side,2.64,.05,.84,.91,wood);
+      square(gate,x,railZ+.09*side,2.64,.05,.42,.48,wood);
+      for(const k of [-1,0,1]) square(gate,x+1.27*k,railZ+.09*side,.06,.05,.42,.91,caps);
+      block(x,railZ,9.55,.11,.92,'rail');
+    }
+    else if(z*side>0) rail(x,9.55);
     else for(const k of signs) {
       rail(x+3.02*k,3.54);
       square(s,x+1.25*k,railZ,.091,.091,0,2.79,posts);
@@ -409,13 +422,13 @@ function waitingRail(s,x,side,light,screen,block) {
   block((a+b)/2,z,b-a,.1,1.46,'rail');
 }
 
-function passengers(s,light,block,screen) {
+function passengers(s,light,block,screen,gates) {
   for(const side of signs) {
     const z=side*35.57;
     fence(s,side<0?-52:-148,73,side*37.8,light);
     for(let j=0;j<18;j++) {
       const x=84+j*26.36;
-      shelter(s,x,z,light,block);
+      shelter(s,x,z,light,block,side<0 && j>=3 && j<=6 ? gates : null);
       fence(s,x+5.1,x+21.26,37.24*side,light);
       waitingRail(s,x,side,light,screen,block);
       if(side<0 && j===3) waitingSeats(s,x,light,block);
@@ -526,7 +539,8 @@ export function createLandingPier(detail,confidence) {
   }
   piles(dock,light);
   const screen=sheet(true),shed=sheet(false);
-  passengers(dock,light,block,screen);
+  const gates=sculpture();
+  passengers(dock,light,block,screen,gates);
   const loop=movingSidewalk(track,light,footprints,shed);
   track.rod([-4,2.82,0],[-4,8.94,0],.063,.039,wood,6);
   flag(track,cloth,-4,0,8.8,3.82,['#772f34']);
@@ -537,6 +551,7 @@ export function createLandingPier(detail,confidence) {
   }
   attach(tagFairCloth(dock.geometry(),ends),pier,level);
   attach(tagFairCloth(track.geometry(),cloth),walk,level);
+  attach(gates.geometry(),pier,level).userData.part='steamer-gates';
   for(const [surface,owner] of [[screen,pier],[shed,walk]]) {
     confidence?.patch(surface.material);
     const m=attach(surface.geometry(),owner,level,axis,[e0,n0],surface.material);
