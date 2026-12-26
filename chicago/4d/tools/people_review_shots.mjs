@@ -263,10 +263,12 @@ async function bootTown(year, date, time) {
     a.world.setSun({ date, time });
     window.__rv = {
       frames: 0,
-      /** n app frames of 0.05 s each, drawing nothing; the page's loads run between them. */
+      /** n app frames of 0.05 s each, drawing nothing to the canvas; the page's loads run between
+       *  them. Draws into a render target still run (the sky's cloud picture is marched that way,
+       *  and a sky never marched after the visitor moves far draws black). */
       async step(n) {
         const draw = a.renderer.render;
-        a.renderer.render = () => {};
+        a.renderer.render = function (scene, camera) { if (a.renderer.getRenderTarget() !== null) return draw.call(this, scene, camera); };
         try { for (let i = 0; i < n; i++) { window.__skew.ms += 50; a.step(); window.__rv.frames++; if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0)); } }
         finally { a.renderer.render = draw; }
         return window.__rv.frames;
@@ -427,7 +429,7 @@ async function legStage() {
       await page.evaluate(() => window.__stage.review.light('daylight'));
       const life = await page.evaluate(() => !!window.__stage.actor.life?.bound);
       const take = async (id, d, pred, maxS, what) => {
-        const near = { distance_m: d, bearing_deg: 10, eye_above_head_m: 0.08, aim_below_head_m: -0.08, fov: d <= 1 ? 12 : 5 };
+        const near = { distance_m: d, bearing_deg: 10, eye_above_head_m: 0.04, aim_below_head_m: -0.04, fov: d <= 1 ? 12 : 5 };
         await shootStage(page, near);
         const found = await page.evaluate(({ pred, maxS }) => window.__stage.review.scan(new Function('s', 'a', `return (${pred})`), maxS), { pred, maxS });
         const cam = await shootStage(page, near);
@@ -782,7 +784,7 @@ async function walkerToWalking(page, year, where) {
   // app's own HumanActor.walkPath (shots.json says so).
   const sent = await page.evaluate(() => {
     const s = window.__chicago4d.walker.state;
-    const x = window.__rv.figures().filter((x) => !x.indoors && x.body && !x.task && x.root?.visible !== false)
+    const x = window.__rv.figures().filter((x) => !x.indoors && x.body && x.root?.visible !== false && Math.hypot(x.e - s.e, x.n - s.n) < 80)
       .sort((p, q) => Math.hypot(p.e - s.e, p.n - s.n) - Math.hypot(q.e - s.e, q.n - s.n))[0];
     if (!x) return null;
     x.walkPath([{ e: x.e, n: x.n }, { e: x.e + 18, n: x.n }], {});
@@ -797,14 +799,22 @@ async function leg1835() {
   try {
     await attempt('feet', 'plank-walk-1835', async () => {
       // Lake Street at the Green Tree: the town's plank walks are along its business street.
-      await page.evaluate(() => window.__chicago4d.goTo('green_tree'));
-      await settle(page, 20);
-      const pick = await walkerToWalking(page, 1835, 'green_tree');
+      let pick = null, where = null;
+      const why = [];
+      for (const anchor of ['green_tree', 'lake_market', 'sauganash', 'south_water']) {
+        await page.evaluate((id) => window.__chicago4d.goTo(id), anchor);
+        await settle(page, 20);
+        note(`1835 at ${anchor}: ${JSON.stringify(await page.evaluate(() => { const f = window.__rv.figures(); const s = window.__chicago4d.walker.state;
+          return { figures: f.length, drawn: f.filter((x) => x.body).length, outdoorsDrawnWithin60m: f.filter((x) => x.body && !x.indoors && Math.hypot(x.e - s.e, x.n - s.n) < 60).length,
+            records: window.__chicago4d.humans?.records?.length ?? null, states: [...new Set(f.slice(0, 200).map((x) => x.state))] }; }))}`);
+        try { pick = await walkerToWalking(page, 1835, anchor); where = anchor; break; } catch (e) { why.push(`${anchor}: ${e.message}`); }
+      }
+      if (!pick) throw Error(why.join(' | '));
       await followStrip(page, 'feet', 'plank-walk-1835', pick.id, { frames: 8, step: 5, bearing: 90, dist: 2.1, eye: 0.32, aim: 0.12, lead: 0.35, fov: 48,
         note: 'from his right side, 2.1 m off, the camera 0.32 m above the ground, aimed 0.12 m above the ground at his feet, 0.35 m ahead of his centre; 48 degree lens; 8 frames 0.25 s apart (5 app frames of 0.05 s)' },
-      { year: 1835, place: 'Lake Street by the Green Tree tavern (scene anchor green_tree), where the walker found was walking; the surface under the feet is whatever the town has there (see the picture)',
+      { year: 1835, place: `near the scene anchor ${where} (Lake Street at the Green Tree was tried first), where the person was walking;`, place_note: ' the surface under the feet is whatever the town has there (see the picture)',
         person: `${pick.id} (${pick.asset}${pick.name ? `, ${pick.name}` : ''})`, time_of_day: '1835-07-01 10:00 (sun clock)', light: 'the town\'s sun and sky',
-        substitution: pick.sent ? 'nobody was walking near the Green Tree at 10:00, so the nearest person drawn outdoors was sent 18 m east along the street (HumanActor.walkPath) for this strip' : null });
+        substitution: pick.sent ? 'nobody was walking there at 10:00, so the nearest person drawn outdoors was sent 18 m east (HumanActor.walkPath) for this strip' : null });
     });
     await attempt('riders', 'rider-1835', () => riderShots(page, 1835, 'on a rider\'s round about the 1835 town (lay_town_riders.mjs)', '1835-07-01 10:00 (sun clock)'));
   } finally { await page.close(); }
@@ -934,7 +944,7 @@ async function leg1904() {
       // A camera on the walk, out from the door and off to one side, sees the steps and the doorway.
       const cDoor = around(around(door.step, out, 6.5), (out + 90) % 360, 3.2);
       await settle(page, 2);
-      const cFeet = around(around(door.step, out, 2.6), (out - 90 + 360) % 360, 1.7);
+      const cFeet = around(around(door.step, out, 1.6), (out - 90 + 360) % 360, 2.4);
       // The visitor stands well off (16 m out along the walk): people turn to a visitor close by,
       // and the cameras do not need the visitor where they are.
       const away = around(door.step, out, 16);
@@ -951,25 +961,25 @@ async function leg1904() {
       const gStep = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), door.step);
       const leaf = door.leaf ?? door.step;
       for (let i = 0; i < 10; i++) {
-        if (i) await step(page, 20);
+        if (i) await step(page, 30);
         const now = await page.evaluate((id) => window.__rv.at(id), pick.x.id);
         const gd = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), cDoor);
         const cam = await draw(page, { e: cDoor.e, n: cDoor.n, y: gd + 1.62, le: (door.step.e + leaf.e) / 2, ln: (door.step.n + leaf.n) / 2, ly: gStep + 1.0, fov: 50 });
-        frames.push({ file: await grab(page, fileFor('doorways', `prairie-door-1904-f${String(i).padStart(2, '0')}`)), scene_time_s: +((waited + i * 20) * 0.05).toFixed(2), camera: cam, person_state: now });
+        frames.push({ file: await grab(page, fileFor('doorways', `prairie-door-1904-f${String(i).padStart(2, '0')}`)), scene_time_s: +((waited + i * 30) * 0.05).toFixed(2), camera: cam, person_state: now });
         if (groups.includes('feet')) {
           const gf = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), cFeet);
-          const tgt = now && !now.indoors ? now : door.step;
-          const camF = await draw(page, { e: cFeet.e, n: cFeet.n, y: gf + 0.35, le: tgt.e, ln: tgt.n, ly: gStep + 0.25, fov: 55 });
-          feet.push({ file: await grab(page, fileFor('feet', `steps-1904-f${String(i).padStart(2, '0')}`)), scene_time_s: +((waited + i * 20) * 0.05).toFixed(2), camera: camF, person_state: now });
+          const tgt = { e: (door.step.e + leaf.e) / 2, n: (door.step.n + leaf.n) / 2 };
+          const camF = await draw(page, { e: cFeet.e, n: cFeet.n, y: gf + 0.35, le: tgt.e, ln: tgt.n, ly: gStep + 0.4, fov: 60 });
+          feet.push({ file: await grab(page, fileFor('feet', `steps-1904-f${String(i).padStart(2, '0')}`)), scene_time_s: +((waited + i * 30) * 0.05).toFixed(2), camera: camF, person_state: now });
         }
       }
       const meta = { year: 1904, place: `a front door near the W. W. Kimball house on Prairie Avenue (door ${door.id}, its step at ${door.step.e.toFixed(1)}, ${door.step.n.toFixed(1)}, facing ${out} degrees)`,
         person: `${pick.x.id} (${pick.x.asset}${pick.x.name ? `, ${pick.x.name}` : ''}), sent home with api.days.request(person, null, { inside: 'home' }) as a person card's "go inside" does`,
         time_of_day: '1904-06-15 15:30 (sun clock)', light: 'the town\'s sun and sky' };
-      addShot({ group: 'doorways', id: 'prairie-door-1904', kind: 'strip', frames, frame_interval_s: 1.0, ...meta,
-        camera: { note: 'on the walk 6.5 m out from the door\'s step and 3.2 m to one side, eye height, aimed 1 m above the step at the doorway; 50 degree lens; 10 frames 1.0 s apart, from when the person came within 7 m of the step; the visitor (walker) stood 16 m out along the walk' } });
-      if (feet.length) addShot({ group: 'feet', id: 'steps-1904', kind: 'strip', frames: feet, frame_interval_s: 1.0, ...meta,
-        camera: { note: 'a second, low camera at the same moments: 2.6 m out from the step and 1.7 m to the other side, 0.35 m above the ground, aimed at the person\'s position 0.25 m above the step\'s ground; 55 degree lens' } });
+      addShot({ group: 'doorways', id: 'prairie-door-1904', kind: 'strip', frames, frame_interval_s: 1.5, ...meta,
+        camera: { note: 'on the walk 6.5 m out from the door\'s step and 3.2 m to one side, eye height, aimed 1 m above the step at the doorway; 50 degree lens; 10 frames 1.5 s apart, from when the person came within 7 m of the step; the visitor (walker) stood 16 m out along the walk' } });
+      if (feet.length) addShot({ group: 'feet', id: 'steps-1904', kind: 'strip', frames: feet, frame_interval_s: 1.5, ...meta,
+        camera: { note: 'a second, low camera at the same moments: 1.6 m out from the foot of the steps and 2.4 m to the other side, 0.35 m above the ground, aimed up the steps (midway from their foot to the door leaf, 0.4 m above the foot); 60 degree lens' } });
     });
 
     // ---- encounter (H45): walking up to John Glessner on the Prairie Avenue walk -------------------
