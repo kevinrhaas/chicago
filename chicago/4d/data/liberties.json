@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1934,
+  "count": 1936,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -112983,6 +112983,74 @@
       ],
       "work_refs": [
         "T-4633"
+      ]
+    },
+    {
+      "id": "L-1933-staff-at-work-4390",
+      "title": "What the fair's staff do with their hands in 1933",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A counter cleaner draws a folded cloth along his counter or bends to a low café table. A piece of work man tears a piece of work at his window and holds it out. A food seller passes a packet over the counter and the buyer in front of him takes it, in step. The Flying Turns man looks along his platform and raises an arm to send the cars off. Guides and ushers point the way, police walk their beat, and the grounds sweepers keep the broom on the ground. All of them wear the uniform or cap of their work, where most had worn a black derby."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley's June visitor instructions, p. 8, and Lohr, pp. 193-197, describe the guides', the police and the maintenance crews' dress and hours (the research notes on worlds fairs); the Official Guide, p. 96, records women serving coffee at the Costa Rica exhibit. The posts themselves are those of the project's notes on fair ushers and the project's notes on fair vendors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every motion, its order and its timing; the cloth, the pieces of work and the packets; which man stands where; the caps and jackets of the operators, piece of work men, waiters and counter hands. No money changes hands, and nobody is a named person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated film or photograph of a counter, a piece of work window or a ride platform at the fair, or an operating manual of the concessions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4390"
+      ]
+    },
+    {
+      "id": "L-1933-vehicle-people-4390",
+      "title": "The people who ride the Sky Ride and drive the Greyhound coaches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Sky Ride's passengers and the Greyhound drivers are figures of the same kind as the visitors on the walks, with faces, summer dress and hats of 1933, seated, breathing and looking about. Three men and three women ride on the two decks. A driver sits on a bench in an open cab with both hands on a wheel that turns with the coach."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide, pp. 120-121 and 143-144, describes both services; its plate on p. 143 shows the low tractor and swept windscreen from outside. The Sky Ride's two decks and benches follow the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Who rides, how many, where they sit and what they wear; the drivers' uniform and complexions; the inside of the cab, its bench, dash and steering column; the angle of the wheel and the place of the hands on it. Farther off the same people are drawn in one still pose."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph taken inside a Sky Ride car in 1933, or one of an auto-liner's cab from the driver's side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4390"
       ]
     },
     {
