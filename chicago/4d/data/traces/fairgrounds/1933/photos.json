@@ -207,7 +207,22 @@
       1933
     ],
     "display_sha256": "4aa653cae0a6fa9a781adab84d6cf6393748e30ac754d0435ca9f5654df16db3",
-    "thumb_sha256": "05b10ccd40217b4a92679611a4355d5304b983f48af6373df48ee42792cb500a"
+    "thumb_sha256": "05b10ccd40217b4a92679611a4355d5304b983f48af6373df48ee42792cb500a",
+    "view_note": "The photographer stood above the west promenade. From the lagoon shore, compare the four towers on the left with the paired pylons on the right.",
+    "walk_views": {
+      "electrical_court": {
+        "e": 2097.0,
+        "n": -3042.0,
+        "yaw": 111.0,
+        "pitch": 3.0
+      },
+      "electrical_radio": {
+        "e": 2083.0,
+        "n": -3020.0,
+        "yaw": 94.0,
+        "pitch": 1.0
+      }
+    }
   },
   {
     "id": "guide-home-planning-hall",

@@ -45,3 +45,16 @@ The line of the viaduct across the tracks leads to the gate. The tall thermomete
 | `streets_paris` | 2130.0 | -3850.0 | 85.0° | 12.0° |
 
 From the plaza the tall entrance shafts stand apart, while at the Paris frontage the booths hide parts of its wall. The thermometer has its own view down the approach. No one of these positions reproduces the foreground railway or the apparent spacing of all three landmarks. Align both ends of the viaduct before inferring wall spacing from this panorama.
+
+## Electrical Group · T-4648
+
+[The Electrical Building and the Radio and Communications Building](https://archive.org/details/officialguideboo00centu/page/n63/mode/1up) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-electrical-court.jpg) · 1933 guide, exposure undated.
+
+The foreground rail is high above the west promenade. The four towers sit to the left of the two gateway pylons across the water.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `electrical_court` | 2097.0 | -3042.0 | 111.0° | 3.0° |
+| `electrical_radio` | 2083.0 | -3020.0 | 94.0° | 1.0° |
+
+The first positions in the court and beside the radio hall faced window bays. The lagoon shore lets the four green towers and paired red uprights rise above the low halls again. From this height the towers overlap more closely, and the Sky Ride cuts into the view on the left. The foreground railing of the guide view is overhead. Check the pylon spacing against a level view from the opposite shore.
