@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 4292, ts: '2026-12-26T16:44:17.438Z', date: 'Dec 26, 2026, 10:44 AM CT', title: 'See the 1933 fair beneath the aerial photographs', kind: 'feature',
+    items: [
+      'Compare Soldier Field, the Field Museum and the Sky Ride with a panorama.',
+      'Trace the rail platforms from the South Entrance.',
+      'See Sinclair’s dinosaurs from the path below the rocks.',
+      'Compare Shedd’s steps with the September aerial view.',
+    ] },
+  { v: 4291, ts: '2026-12-26T16:44:17.438Z', date: 'Dec 26, 2026, 10:44 AM CT', title: 'Compare 1933 Midway photographs from street level', kind: 'feature',
+    items: [
+      'Follow the Midway panorama to five stops along the drive.',
+      'Find the Infant Incubators window on the plaza.',
+      'Trace the viaduct view from the entrance to Paris.',
+      'Compare the Electrical towers from both sides.',
+      'See why the Enchanted Island guide shows two scenes.',
+    ] },
+  { v: 4290, ts: '2026-12-26T16:44:17.438Z', date: 'Dec 26, 2026, 10:44 AM CT', title: 'Behind the fences on the 1893 Midway', kind: 'improvement',
+    items: [
+      'Look for planting rows at the west nursery and worn paths between the balloon landing and restaurant.',
+      'From the Ferris Wheel, see the village courts and the strips of grass beside the promenade.',
+    ] },
   { v: 4289, ts: '2026-12-26T16:20:46.944Z', date: 'Dec 26, 2026, 10:20 AM CT', title: 'North Clark Street back on its true line, 1871', kind: 'fix',
     items: [
       'Past the old City Cemetery the street and its horse cars now run where they really did, up to 40 metres further east.',
