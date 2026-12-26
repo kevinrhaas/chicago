@@ -123,8 +123,9 @@ const GRIP_FIT = Object.freeze({ press: 0.001, step: 3, miss: 1, carry: 0.5 });
 // than `rate` (radians a second; a hand closing on a tool in about a fifth of a second), and for `linger`
 // seconds after its last hold, so the hand opens off a let-go handle as fingers do. Taken at once, the
 // fit changed in one frame by up to 111 deg at a joint (a thumb flipping round a pestle, a hold's slant
-// changed; tools/test_tool_grip.mjs). Liberty L-human-actions-3415.
-const GRIP_SLEW = Object.freeze({ rate: 480 * DEG, linger: 0.6 });
+// changed; tools/test_tool_grip.mjs). Liberty L-human-actions-3415. T-4329 (H44): exported for
+// tools/test_people_finger_grip.mjs, which holds the maid's fingers on her brush, broom and pail to it.
+export const GRIP_SLEW = Object.freeze({ rate: 480 * DEG, linger: 0.6 });
 const GRIP = Object.freeze({ along: 0.82, slant: 16 * DEG, radius: 0.075, finger: 0.036, squeeze: 0.3, thumb: 0.045, share: Object.freeze([0.62, 1, 0.5]), limits: Object.freeze([80, 105, 75]), tip: 0.8 });
 // T-3553: how far a free hand and forearm keep outside a skirt (metres), the most they are put out for
 // it, and how fast they come back in once it no longer needs them out (m/s).
@@ -379,7 +380,12 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     L.pelvisY = at('pelvis').y;
     const eyes = found.eye_l && found.eye_r ? at('eye_l').add(at('eye_r')).multiplyScalar(0.5) : at('head').add(new THREE.Vector3(0, 0.05, 0.09));
     L.brow = eyes.add(new THREE.Vector3(0, 0.055, 0.035));
-    brim = null; tip = null; pads = null; grips = {}; slewQ = { l: null, r: null };
+    // T-4329 (H44): the fingers as last shown (slewQ, GRIP_SLEW) are kept through a new level's bind:
+    // the same rig's bones, and the grip fitted to the new level's own skin (grips, reset here) is eased
+    // to from them. Reset with the rest, the first frame of a level showed its fit at once: a maid's
+    // little finger stepped 32.7 deg in one frame as her figure went from lod3 back to lod2 with the
+    // brush in hand (lod3's simplified skin closes the pinky 8-23 deg less round the handle).
+    brim = null; tip = null; pads = null; grips = {};
     L.backZ = Math.min(at('pelvis').z, at('spine_03').z) - 0.13; // the small of the back's surface, roughly
     // A smaller hand keeps the thumb further out. On a large hand the
     // root slides forward as it comes to rest along the index.

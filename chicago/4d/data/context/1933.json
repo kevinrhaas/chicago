@@ -10912,7 +10912,7 @@
         {
           "id": "general_exhibits",
           "label": "General Exhibits Building",
-          "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. A fire insurance map marks four ramps. Their slopes and landing positions are estimates.",
+          "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. A fire insurance map marks four ramps. A viaduct linked the north end to the Hall of Science. The inclines, access stairs and landing positions are estimates.",
           "parts": [
             {
               "pts": [
@@ -11967,7 +11967,7 @@
         {
           "id": "hall_of_religion",
           "label": "Hall of Religion",
-          "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. Trees frame the deep entrance arch. Their positions are estimates. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
+          "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. Two flights lead up from the lagoon garden to the east terrace. Their dimensions and the planting positions are estimates. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
           "parts": [
             {
               "pts": [
@@ -39290,7 +39290,7 @@
     [
       "kiosk",
       1921,
-      -3120,
+      -3128,
       3.25,
       270,
       "#d5ab42",
@@ -44059,8 +44059,8 @@
     ],
     [
       "shrub",
-      2039.27,
-      -3515.7,
+      2040.28,
+      -3515.11,
       0.93,
       202,
       null,
@@ -44069,8 +44069,8 @@
     ],
     [
       "shrub",
-      2040.63,
-      -3516.7,
+      2041.33,
+      -3515.85,
       1.22,
       338,
       null,
@@ -44079,8 +44079,8 @@
     ],
     [
       "shrub",
-      2042.02,
-      -3517.31,
+      2042.72,
+      -3516.46,
       0.86,
       276,
       null,
@@ -44089,8 +44089,8 @@
     ],
     [
       "shrub",
-      2056.86,
-      -3530.14,
+      2057.56,
+      -3529.29,
       0.76,
       154,
       null,
@@ -44099,8 +44099,8 @@
     ],
     [
       "shrub",
-      2057.95,
-      -3530.97,
+      2058.65,
+      -3530.12,
       0.98,
       322,
       null,
@@ -64449,12 +64449,22 @@
     ],
     [
       "border",
-      1912.21,
-      -3183.22,
-      1.22,
+      1912.33,
+      -3186.99,
+      1.17,
       88.06,
       null,
-      11.55,
+      4.02,
+      1.3
+    ],
+    [
+      "border",
+      1912.04,
+      -3178.2,
+      1.21,
+      88.06,
+      null,
+      2.51,
       1.3
     ],
     [
@@ -65455,76 +65465,6 @@
       358.67,
       null,
       9.02,
-      1.3
-    ],
-    [
-      "border",
-      2047.1,
-      -3524.0,
-      0.89,
-      39.72,
-      null,
-      9.47,
-      1.3
-    ],
-    [
-      "conifer",
-      2050.2,
-      -3526.58,
-      3.61,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "border",
-      2036.18,
-      -3514.93,
-      0.9,
-      39.72,
-      null,
-      11.96,
-      1.3
-    ],
-    [
-      "conifer",
-      2032.12,
-      -3511.55,
-      3.6,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "border",
-      2029.09,
-      -3509.04,
-      0.96,
-      39.72,
-      null,
-      6.48,
-      1.3
-    ],
-    [
-      "border",
-      2019.2,
-      -3500.37,
-      1.0,
-      88.79,
-      null,
-      1.65,
-      1.3
-    ],
-    [
-      "border",
-      2022.05,
-      -3492.06,
-      0.95,
-      60.76,
-      null,
-      2.56,
       1.3
     ],
     [

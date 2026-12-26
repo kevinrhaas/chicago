@@ -101,3 +101,9 @@ The clock and the air are read by `world.js`, which sets them for 1933 alone.
 ## Limits of the evening views
 
 The walk lights 445 standards and 84 globe lamps at their reconstructed positions. The fixtures follow the same solar fade as the other Chicago years. Each has a glow and a pool of light. The architecture uses light applied to selected surfaces, including the ribs, glass, painted signs, metal and Sky Ride towers. These estimates do not simulate individual bulbs, shadows cast by every lamp or measured light intensities. The camera, exposure, foreground trees, landscape and sky can differ substantially from the historical photographs.
+
+### Federal Building across the lagoon
+
+The lower photograph on [Official Guide scan 124](https://archive.org/details/officialguideboo00centu/page/n124/mode/1up) shows a red reflection broken by pale bands under the three pylons. Compare it with the west-bank view from E 2024, N −2740, looking 90.2° east at 21:30. That time is a test setting. The plate does not establish the switching schedule for July 1.
+
+The three entries already in the bank survey used the same pale light as the other fronts. The survey now records which way each fluted face points, toward the drum as in the [pylon study](FEDERAL-VIEWS.md). Two face the observer on this bank. The visible share of red changes with bearing. Short waves spread the bright shafts sideways and break up their edges. The amount of spread and the intensities are estimates. The effect uses the existing light mesh, including its dusk fade, distance falloff and attenuation where Ultra adds its own reflections.

@@ -6859,68 +6859,6 @@
       "liberties": "L-1871-street-network (T-4117). State Street carried on south of Thirty-first Street, where the 1870 map's frame ends, to the city's southern limit at Egan Avenue (Thirty-ninth), on the line of today's State Street. Its line there in 1871 is not read from any source; the plan's reconstructed street grid south of Thirty-first did not carry it, and a stable stood across the end of the State Street horse railway. Width, walks and surface are the plan's arterial reconstruction.",
       "overlay": "T-4117",
       "through_core": true
-    },
-    {
-      "id": "north_clark_street_1870_cemetery",
-      "name": "North Clark Street",
-      "points": [
-        [
-          498.46,
-          2710.5
-        ],
-        [
-          399.62,
-          2958.41
-        ],
-        [
-          333.57,
-          3143.06
-        ],
-        [
-          314.0,
-          3197.0
-        ],
-        [
-          302.21,
-          3250.01
-        ]
-      ],
-      "width_m": 13,
-      "walk_m": 2.5,
-      "surface": "packed_earth",
-      "source_pixels": [
-        [
-          1331.912,
-          696.212
-        ],
-        [
-          1307.929,
-          635.774
-        ],
-        [
-          1291.924,
-          590.76
-        ],
-        [
-          1287.181,
-          577.61
-        ],
-        [
-          1284.347,
-          564.688
-        ]
-      ],
-      "sources": [
-        "mitchell_1870_chicago_map",
-        "edwards_chicago_directory_1871"
-      ],
-      "grade": "inferred",
-      "liberties": "L-1871-north-clark-cemetery-front-4168. North Clark Street along the old City Cemetery's west front, from North Avenue to where the platted street goes on by Lincoln Avenue. The city's line of the street here lies inside the cemetery as this plan draws it (the parcel's west edge was read about 20 m too far west off the 1870 map), so no street was drawn and the horse railway's track crossed ten house lots; the street is drawn just west of the parcel's front instead. Width, walks and surface are the city's common street reconstruction.",
-      "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "The 1870 map prints North Clark Street running straight on past the cemetery's west side with the horse railway's dotted line in it. The points are the plan's own cemetery front (city_cemetery_remnants) moved 9 m west, so the walk's outer edge meets the cemetery, and the pixels are those points carried back through the map fit, not a new reading.",
-      "overlay": "T-3553",
-      "through_core": true,
-      "set_back_m": 24
     }
   ],
   "grid": {
@@ -7325,6 +7263,56 @@
       "name": "Old City Cemetery parcels",
       "polygon": [
         [
+          295.71,
+          3297.95
+        ],
+        [
+          671.22,
+          3298.09
+        ],
+        [
+          845.06,
+          2703.29
+        ],
+        [
+          554.36,
+          2703.17
+        ],
+        [
+          553.72,
+          2713.64
+        ],
+        [
+          550.88,
+          2728.18
+        ],
+        [
+          538.17,
+          2758.74
+        ],
+        [
+          460.2,
+          2932.11
+        ],
+        [
+          427.49,
+          3005.02
+        ],
+        [
+          374.09,
+          3123.32
+        ],
+        [
+          335.0,
+          3210.41
+        ],
+        [
+          295.71,
+          3297.95
+        ]
+      ],
+      "first_polygon": [
+        [
           284.28,
           3297.95
         ],
@@ -7362,8 +7350,8 @@
       "liberties": "The period map labels cemetery parcels. Individual graves, retained lots and trees are unresolved; do not render the complete modern Lincoln Park landscape here.",
       "source_pixels": [
         [
-          1280,
-          553
+          1282.806,
+          553.002
         ],
         [
           1375,
@@ -7374,24 +7362,44 @@
           698
         ],
         [
-          1335,
-          698
+          1345.628,
+          698.003
         ],
         [
-          1310,
-          635
+          1345.483,
+          695.451
         ],
         [
-          1294,
-          590
+          1344.802,
+          691.907
         ],
         [
-          1280,
-          553
+          1341.717,
+          684.456
+        ],
+        [
+          1322.772,
+          642.19
+        ],
+        [
+          1314.825,
+          624.416
+        ],
+        [
+          1301.85,
+          595.575
+        ],
+        [
+          1292.353,
+          574.343
+        ],
+        [
+          1282.806,
+          553.002
         ]
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Independent review kept the cemetery envelope east of the actual North Clark alignment and below the northern street row at approximately y553. The old west boundary crossed ordinary street blocks; internal parcels and grave survival remain unresolved."
+      "raster_reading_note": "Independent review kept the cemetery envelope east of North Clark Street and below the northern street row at approximately y553; internal parcels and grave survival remain unresolved. The west side was first picked about 40 m too far west at North Avenue, running to nothing at Wisconsin Street, and it took in North Clark Street itself (the owner, 2026-12-25). It now follows the east walk of the street: the city's own centreline of North Clark Street (modern_clip.json), 13.7 m east of it, and those pixels are the points carried back through the map fit, not a new reading; the first reading is kept as first_polygon, for the generator's draws alone (L-1871-north-clark-cemetery-front-4168)."
     },
     {
       "id": "union_park",

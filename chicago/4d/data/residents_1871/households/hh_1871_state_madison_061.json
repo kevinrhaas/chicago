@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_061",
  "scene": "1871",
- "name": "The Walker household at 49 Jackson",
+ "name": "The Klein household at 163 Clark",
  "head": "hh_1871_state_madison_061_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0100_001_n_r01",
+   "place_or_structure_id": "context1871_core_0052_032_n_r05",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Walker at 49 Jackson (p. 917); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Bernard Klein at 163 Clark (p. 511); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 917",
-   "claim": "The head of the household as the alphabetical directory prints them: Walker Charles, clerk, r. 49 Jackson. The rest of the household is reconstructed."
+   "locator": "p. 511",
+   "claim": "The head of the household as the alphabetical directory prints them: Klein Bernard, (Meinhold & Co.), r. 163 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_061_1",
-   "name": "Charles Walker",
+   "name": "Bernard Klein",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 43,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 917."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 917: printed 'Walker Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 511: printed 'Klein Bernard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 917)",
+     "value": "As Edwards' 1871 directory prints it (p. 511)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "49 Jackson",
+     "value": "163 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 223 Clark",
+     "value": "An office at 333 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 917",
-     "claim": "Walker Charles, clerk, r. 49 Jackson"
+     "locator": "p. 511",
+     "claim": "Klein Bernard, (Meinhold & Co.), r. 163 Clark"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Walker, clerk, living at 49 Jackson (p. 917). He was born about 1828 in Saxony and came to Chicago about 1865. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 223 Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Bernard Klein living at 163 Clark (p. 511). He was born about 1828 in Saxony and came to Chicago about 1865. On a working day he leaves home in the morning for work at an office at 333 N. Wells. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_061_2",
-   "name": "Catharina Walker",
+   "name": "Catharina Klein",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Saxony and came to Chicago about 1865. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1831 in Saxony and came to Chicago about 1865. She keeps house for her husband Bernard and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_061_3",
-   "name": "Hermann Walker",
+   "name": "Hermann Klein",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +291,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_4",
-   "name": "Friedrich Walker",
+   "name": "Friedrich Klein",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +375,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_5",
-   "name": "Franz Walker",
+   "name": "Franz Klein",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

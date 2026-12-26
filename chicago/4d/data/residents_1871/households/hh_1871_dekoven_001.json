@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_001",
  "scene": "1871",
- "name": "The Kennedy household at 388 S. Jefferson",
+ "name": "The Kennedy household at 367 W. Taylor",
  "head": "hh_1871_dekoven_001_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_022_n_05",
+   "place_or_structure_id": "context1871_core_0668_035_s_20",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Kennedy at 388 S. Jefferson (p. 499); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Kennedy at 367 W. Taylor (p. 499); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,7 +37,7 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 499",
-   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Thomas, (Crowley & Kennedy), r. 388 S. Jefferson. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Thomas, hay merchant, r. 367 W. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
@@ -85,7 +85,7 @@
     },
     {
      "label": "Lives at",
-     "value": "388 S. Jefferson",
+     "value": "367 W. Taylor",
      "grade": "attested"
     },
     {
@@ -110,7 +110,7 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 721 S. Halsted",
+     "value": "A commission house at 43 S. Water",
      "grade": "reconstructed"
     }
    ],
@@ -118,7 +118,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 499",
-     "claim": "Kennedy Thomas, (Crowley & Kennedy), r. 388 S. Jefferson"
+     "claim": "Kennedy Thomas, hay merchant, r. 367 W. Taylor"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Kennedy living at 388 S. Jefferson (p. 499). He was born about 1838 in County Clare, Ireland and came to Chicago about 1851. On a working day he leaves home in the morning for work at an office at 721 S. Halsted. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Thomas Kennedy living at 367 W. Taylor (p. 499). He was born about 1838 in County Clare, Ireland and came to Chicago about 1851. On a working day he leaves home in the morning for work at a commission house at 43 S. Water. The family's church is Holy Family."
     ]
    }
   },

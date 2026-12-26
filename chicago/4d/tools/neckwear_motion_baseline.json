@@ -3,6 +3,9 @@
   "lod0": {
    "folds": {
     "shirt_standing_collar": 43
+   },
+   "neck": {
+    "shirt_standing_collar": 0.0025
    }
   },
   "lod1": {
@@ -14,25 +17,6 @@
   "lod2": {
    "lift": {
     "frock_coat_lapels": 0.3077
-   }
-  }
- },
- "reynolds_mary_1904_maid": {
-  "lod1": {
-   "through": {
-    "apron_bib over maid_bodice": 0.0607
-   }
-  },
-  "lod2": {
-   "lift": {
-    "apron_bib": 0.2727
-   }
-  }
- },
- "ryan_kate_1904_cook": {
-  "lod2": {
-   "through": {
-    "cook_apron_bib over cook_bodice": 0.0691
    }
   }
  },
@@ -59,7 +43,7 @@
  "peck_philip_1835": {
   "lod2": {
    "through": {
-    "tailcoat_lapels over tailcoat_body": 0.06
+    "tailcoat_lapels over tailcoat_body": 0.0558
    }
   }
  }

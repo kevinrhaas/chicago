@@ -32,6 +32,9 @@
 //             (no further from the skin round it than it stands open)
 //   glasses   spectacles: wire and lens clear of the globe and of every lash, all looks
 //   hats      no hat vertex inside a globe or within reach of a lash
+//   retract   how far each globe draws back through a blink (human-skin.js eyeRetraction), so
+//             a lid on its linear blink target stays outside it; the lids are posed through
+//             actor.blinkFace, which moves the globes with them, as the street does
 //
 // What this cannot see, and stays open on T-4298: shading (the pupil in shade, the corneal
 // highlight, tear line), catchlights tracking a moving light, and a person's review of
@@ -76,12 +79,16 @@ const GATE = Object.freeze({
     seat_m: .0004,            // fitted pivot to the posed globe's own centre (worst 0.01 mm)
     shut_eye: 0,              // not one sample of the eye shows between shut lids, any view
     shut_gap_m: .0002,        // the shut margins' remaining gap across the opening (0.09 mm)
-    contact_shut_min_m: 0,    // a shut lid margin is outside its globe, not through it (+0.16 mm)
-    leak_shut: 12,            // see-through at shut: the folded lid's own inner skin, oblique (9)
-    leak_open: 4,             // the head's inside or nothing seen through an open eye (3)
-    iris_clip_m: .0008,       // ratchet: iris under the open lid's margin at full gaze (0.71 mm)
-    globe_clip_m: .0007,      // ratchet: the globe through the open margin (0.60 mm)
-    poke_samples: 14,         // ratchet: eye drawn over the lid's front in one view at 1 m
+    contact_shut_min_m: 0,    // a shut lid margin is outside its globe, not through it (+0.14 mm)
+    contact_open_min_m: 0,    // T-4298: an open, half or wide margin too (+0.13 mm; was -0.78 mm)
+    leak_shut: 0,             // see-through at shut: none (the folded lid's inner skin showed 9)
+    leak_open: 4,             // the head's inside seen through an open eye: one pixel at 1 m, an
+                              // oblique view from below at downward gaze, where the globe has drawn
+                              // back 0.3 mm with the lid's follow (retractEyes; was 2 before it)
+    iris_clip_m: .0001,       // no iris or pupil in front of the skin, any look or lid (0; was 0.77 mm)
+    globe_clip_m: .0001,      // nor the globe (0; was 0.60 mm)
+    poke_samples: 8,          // ratchet: eye drawn over the lid's front in one view at 1 m (7)
+    retract_m: .0008,         // the globe's draw-back through a blink (0.6 mm at most; humans.js)
     iris_proud_m: .0002,      // iris within the globe's sphere (0.11 mm)
     lash_in_globe_m: 0,       // no lash vertex inside a globe
     lash_root_m: .0015,       // a lash root no further from its lid's skin shut than open (1.29 mm)
@@ -89,7 +96,8 @@ const GATE = Object.freeze({
     hat_min_m: .01,           // a hat's nearest approach to a globe (22.6 mm)
     pupil_hidden: 0,          // the pupil seen straight on at LOD0, open
   },
-  far: { seat_m: .0004, iris_clip_m: .0015, globe_clip_m: .0016, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
+  // LOD2 and LOD3 lid margins are a few long edges; their sag is lifted only to BLINK.sag_cm (LOD3 1.05 mm, was 1.21).
+  far: { seat_m: .0004, iris_clip_m: .0011, globe_clip_m: .0012, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
 });
 
 const loader = await gltfLoader();
@@ -211,6 +219,9 @@ function buildFigure(gltf, who, lod) {
 
 /** Everything the readings need, from the built figure at rest. */
 function bindEyes(actor) {
+  // T-4298: the globes draw back with their lids' blink weight (human-skin.js retractEyes); the
+  // frame is read with the lids open (weight 0, no retraction), and every look sets its own.
+  if (actor.body.faces?.length) { actor.blinkFace(0); actor.body.scene.updateMatrixWorld(true); }
   const scene = actor.body.scene, meshes = [];
   scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   const named = re => meshes.filter(m => re.test([m.material].flat()[0]?.name ?? ''));
@@ -434,7 +445,7 @@ function raster(E, S, name, cam, open) {
 raster.maps = Number(process.env.EYE_SEAT_MAP) || 0;
 // ---------------------------------------------------------------- the readings
 const report = { ticket: 'T-4298', gates: GATE, eye_limits: EYE, view: VIEW, figures: [] };
-const fresh = () => ({ seat_m: 0, iris_clip_m: 0, globe_clip_m: 0, leak_open: 0, leak_shut: 0, shut_eye: 0, poke_samples: 0, shut_gap_m: 0, lash_in_globe_m: 0, lash_root_m: 0,
+const fresh = () => ({ retract_m: 0, seat_m: 0, iris_clip_m: 0, globe_clip_m: 0, leak_open: 0, leak_shut: 0, shut_eye: 0, poke_samples: 0, shut_gap_m: 0, lash_in_globe_m: 0, lash_root_m: 0,
   glasses_m: Infinity, hat_globe_m: Infinity, contact_open_m: [Infinity, -Infinity], contact_shut_m: [Infinity, -Infinity], iris_proud_m: -Infinity,
   pupil_behind_m: -Infinity, pupil_hidden: 0 });
 // The levels a face is read closely at (LOD0, LOD1) and the far ones, each its own worst; the
@@ -457,6 +468,11 @@ for (const who of people) {
     report.figures.push(fig);
     // T-4298: the lids' lines the eye's shade is fitted to (human-skin.js fitLidShade), read off this face.
     fig.lid_lines = (() => { let l = null; actor.root.traverse(o => { l ??= o.userData?.chiEyeLidLines ?? null; }); return l; })();
+    // T-4298: the open lid seated outside its globe (human-skin.js seatOpenLids) and how far the
+    // globe draws back through a blink (eyeRetraction), read off this face.
+    fig.lid_seat = E.skin.geometry.userData.chiLidSeat ?? null;
+    fig.retract_mm = actor.body.retract ? +(Math.max(...actor.body.retract.eyes.flatMap(e => Array.from(e.table))) * 1e3).toFixed(3) : 0;
+    note('retract_m', fig.retract_mm / 1e3, label);
     // The looks: nine targets; at each the open lid, half shut and full shut where it blinks;
     // and the widest lid (surprise) straight ahead.
     const looks = [];
@@ -622,9 +638,11 @@ for (const [band, gate] of Object.entries(GATE)) {
   const w = WORST[band], at = key => WHERE[band][key] ?? '-';
   if (!report.figures.some(f => f.band === band)) continue;
   const most = (key, limit = gate[key]) => { if (limit !== undefined && w[key] > limit + 1e-9) fail.push(`${band} ${key} ${w[key]} > ${limit} (${at(key)})`); };
-  for (const key of ['seat_m', 'shut_eye', 'shut_gap_m', 'leak_shut', 'leak_open', 'iris_clip_m', 'globe_clip_m', 'poke_samples', 'iris_proud_m', 'lash_in_globe_m', 'lash_root_m', 'pupil_hidden']) most(key);
+  for (const key of ['seat_m', 'shut_eye', 'shut_gap_m', 'leak_shut', 'leak_open', 'iris_clip_m', 'globe_clip_m', 'poke_samples', 'iris_proud_m', 'lash_in_globe_m', 'lash_root_m', 'pupil_hidden', 'retract_m']) most(key);
   if (gate.contact_shut_min_m !== undefined && Number.isFinite(w.contact_shut_m[0]) && w.contact_shut_m[0] < gate.contact_shut_min_m)
     fail.push(`${band} shut lid margin ${mm(w.contact_shut_m[0])} mm inside its globe`);
+  if (gate.contact_open_min_m !== undefined && Number.isFinite(w.contact_open_m[0]) && w.contact_open_m[0] < gate.contact_open_min_m)
+    fail.push(`${band} open lid margin ${mm(w.contact_open_m[0])} mm inside its globe`);
   if (gate.glasses_min_m !== undefined && w.glasses_m < gate.glasses_min_m) fail.push(`${band} spectacles ${mm(w.glasses_m)} mm from an eye or lash (${at('glasses_m')})`);
   if (gate.hat_min_m !== undefined && w.hat_globe_m < gate.hat_min_m) fail.push(`${band} a hat ${mm(w.hat_globe_m)} mm from a globe (${at('hat_globe_m')})`);
 }

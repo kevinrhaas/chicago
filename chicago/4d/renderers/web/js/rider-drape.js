@@ -39,6 +39,7 @@
  * simplest that keeps cloth on the coat (liberty L-rider-drape-3560).
  */
 import * as THREE from 'three';
+import { seatLiftOf } from './saddlery.js';
 
 const DEG = Math.PI / 180;
 export const MARGIN_M = 0.014;  // the cloth lies this far off the coat
@@ -46,6 +47,55 @@ export const CLAMP_DEG = 105;   // below this far round from the top: laid on th
 const SCALE_M = 0.8;            // the texture's byte 255 is this radius
 export const PRESS_DEPTH_M = 0.04;  // a leg point deeper in the coat than this is not pressed out
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ---- T-4311 (People H26): the rider's seat on the seat leather ----------------------------------
+//
+// Kevin, 2026-12-26: "Yes riders should not sink into saddles". The figures are skinned standing:
+// astride, the buttock and the inner thigh hang below the seat bones with no flesh pressed flat,
+// so the drawn seat leather passed 2 to 7 cm into every rider (tools/test_seated_fit.mjs). A
+// seated body's flesh spreads on what it sits on. So a point of the rider over the seat (within
+// its half angle round from the top, between cantle and pommel), on or under the leather and no
+// deeper than SEAT_DEPTH_M under the coat, goes straight out from the spine to SEAT_MARGIN_M
+// over the leather (cloth that hangs, SEAT_CLOTH_M, so it stays outside the skin and the
+// trousers), through a smooth maximum SEAT_BLEND_M wide so the spread flesh meets the rest
+// without a crease; it eases out over SEAT_FADE_DEG past the seat's edge and SEAT_FADE_S past
+// its ends, where the leg's press onto the flaps (pressLift) takes over. The seat bones, the
+// hands on the reins and the legs keep their places: only the flesh and cloth under the seat
+// move. `seatPoint` is the rule on the CPU; the shader's `drapeSeat` writes it out again.
+// Reconstructed: how far a given rider's seat spread is not recorded (liberty L-rider-drape-3560).
+export const SEAT_MARGIN_M = 0.005, SEAT_CLOTH_M = 0.008, SEAT_BLEND_M = 0.01, SEAT_DEPTH_M = 0.12;
+export const SEAT_FADE_DEG = 6, SEAT_FADE_S = 0.03;
+/** How fully the seat press holds at (s, |phi| degrees): 1 over the seat leather, easing to 0 past it. */
+export function seatWeight(seat, s, a) {
+  const len = seat.pommel_z_m - seat.cantle_z_m, u = (s - seat.cantle_z_m) / len, half = seat.seat_half_angle_deg;
+  return smooth(half + SEAT_FADE_DEG, half, a) * smooth(-SEAT_FADE_S / len, 0, u) * smooth(1 + SEAT_FADE_S / len, 1, u);
+}
+/** A smooth max of `r` and `m`, `k` wide (never under either; `r` itself from `m + k` up). */
+export const smoothMax = (r, m, k = SEAT_BLEND_M) => { const h = Math.min(1, Math.max(0, .5 + .5 * (r - m) / k)); return m * (1 - h) + r * h + k * h * (1 - h); };
+/**
+ * The seat press on the CPU: `q` as in drapePoint (a point in the trunk's rest frame less the
+ * envelope's origin), `seat` the saddle spec's seat (pressZone(S).seat). A point over the seat on
+ * or under its leather goes out onto it, `margin` over (and no lower than `floor(s, |phi|)` over the
+ * coat, when given). Returns whether it moved.
+ */
+export function seatPoint(q, env, seat, margin = SEAT_MARGIN_M, floor = null) {
+  if (!seat) return false;
+  const x = q.dot(env.side), y = q.dot(env.up), s = q.dot(env.dir);
+  const phi = Math.atan2(x, y) / DEG, a = Math.abs(phi), w = seatWeight(seat, s, a);
+  if (!(w > 1e-4)) return false;
+  const r = Math.hypot(x, y), R = env.radius(s, phi);
+  if (!(r > R - SEAT_DEPTH_M && r > 1e-4)) return false;
+  const len = seat.pommel_z_m - seat.cantle_z_m, u = Math.min(1, Math.max(0, (s - seat.cantle_z_m) / len));
+  const m = R + seatLiftOf(seat, u, Math.min(a, seat.seat_half_angle_deg)) + margin;
+  // `floor(s, a)` (hanging cloth): wherever the press reaches, even easing out past the seat's ends
+  // and edge (under the saddle cloth), the cloth lies at least that far over the coat, never in it
+  // (a habit: over the saddle cloth and flaps there, overLift).
+  const r2 = Math.max(r + w * (smoothMax(r, m) - r), floor ? smoothMax(r, R + floor(s, a)) : r);
+  if (!(r2 - r > 1e-7)) return false;
+  const k = r2 / r;
+  q.copy(env.dir).multiplyScalar(s).addScaledVector(env.up, y * k).addScaledVector(env.side, x * k);
+  return true;
+}
 
 /**
  * Where the tack lies that a leg is pressed onto: from the cloth's back to its front (`s0`,
@@ -55,8 +105,11 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 export function pressZone(S) {
   const C = S.cloth ?? { behind_m: 0, ahead_m: 0, half_angle_deg: S.seat_half_angle_deg + (S.flap?.drop_deg ?? 40) };
   const flapEnd = S.flap ? S.seat_half_angle_deg - 4 + S.flap.drop_deg : 0;
+  // T-4311: the seat leather the rider's seat is pressed onto (saddlery.js seatLiftOf).
+  const seat = { cantle_z_m: S.cantle_z_m, pommel_z_m: S.pommel_z_m, seat_half_angle_deg: S.seat_half_angle_deg,
+    thickness_m: S.thickness_m, cantle_rise_m: S.cantle_rise_m, pommel_rise_m: S.pommel_rise_m };
   return { s0: S.cantle_z_m - C.behind_m, s1: S.pommel_z_m + C.ahead_m, seatHalfDeg: S.seat_half_angle_deg,
-    maxDeg: Math.max(C.half_angle_deg, flapEnd), lift: S.flap ? .034 : .02 };
+    maxDeg: Math.max(C.half_angle_deg, flapEnd), lift: S.flap ? .034 : .02, seat };
 }
 /** How far out a leg is pressed at (s, |phi|): the zone's lift, eased in at its edges. */
 export function pressLift(z, s, a) {
@@ -93,18 +146,20 @@ export function drapes(mesh, kind = null) {
  * (x toward `env.side`, y toward `env.up`, z along `env.dir`); moved in place. Returns whether
  * it moved. `seatHalfDeg` is the saddle's seat half angle.
  */
-export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin = MARGIN_M, clampDeg = CLAMP_DEG, over = null } = {}) {
+export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin = MARGIN_M, clampDeg = CLAMP_DEG, over = null, seat = null } = {}) {
+  // T-4311: over the seat, hanging cloth lies on the leather (`seat`, pressZone(S).seat).
+  const sat = seatPoint(q, env, seat, SEAT_CLOTH_M, over ? (s, a) => overLift(over, s, a) : () => 0);
   const x = q.dot(env.side), y = q.dot(env.up), s = q.dot(env.dir);
-  if (s <= s0 + 0.02 || s >= s1 - 0.02) return false;
+  if (s <= s0 + 0.02 || s >= s1 - 0.02) return sat;
   const phi = Math.atan2(x, y) / DEG, a = Math.abs(phi), r = Math.hypot(x, y);
-  if (a < seatHalfDeg && y > 0) return false;
+  if (a < seatHalfDeg && y > 0) return sat;
   // `over` (a pressZone): the cloth lies over the saddle cloth and flaps, not on the coat under them.
   if (over) margin += overLift(over, s, a);
   const sgn = x < 0 ? -1 : 1;
   const inside = r < env.radius(s, phi) + margin;
   const width = env.radius(s, sgn * clampDeg) * Math.sin(clampDeg * DEG);
   const under = a > clampDeg && Math.abs(x) < width + margin;
-  if (!inside && !under) return false;
+  if (!inside && !under) return sat;
   const p2 = sgn * Math.min(a, clampDeg), r2 = env.radius(s, p2) + margin;
   const nx = Math.sin(p2 * DEG) * r2, ny = Math.cos(p2 * DEG) * r2;
   q.copy(env.dir).multiplyScalar(s).addScaledVector(env.up, ny).addScaledVector(env.side, nx);
@@ -116,12 +171,14 @@ export function drapePoint(q, env, { seatHalfDeg = 45, s0 = -0.7, s1 = 1, margin
  * deeper than PRESS_DEPTH_M in the coat) goes straight out onto it. Returns whether it moved.
  */
 export function pressPoint(q, env, zone) {
+  // T-4311: first the seat onto the seat leather (seatPoint), then the leg onto the flaps.
+  const sat = seatPoint(q, env, zone.seat, SEAT_MARGIN_M);
   const x = q.dot(env.side), y = q.dot(env.up), s = q.dot(env.dir);
   const phi = Math.atan2(x, y) / DEG, a = Math.abs(phi), r = Math.hypot(x, y);
   const lift = pressLift(zone, s, a);
-  if (!(lift > 1e-4)) return false;
+  if (!(lift > 1e-4)) return sat;
   const R = env.radius(s, phi);
-  if (!(r < R + lift && r > R - PRESS_DEPTH_M && r > 1e-4)) return false;
+  if (!(r < R + lift && r > R - PRESS_DEPTH_M && r > 1e-4)) return sat;
   const k = (R + lift) / r;
   q.copy(env.dir).multiplyScalar(s).addScaledVector(env.up, y * k).addScaledVector(env.side, x * k);
   return true;
@@ -334,6 +391,8 @@ uniform sampler2D drapeR;
 uniform vec4 drapeK; // s0, ds, ns, na
 uniform vec4 drapeP; // scale, margin, seat half angle, clamp angle (radians)
 uniform vec4 drapeZ; // a leg's press: s0, s1, the cloth's edge (radians), lift (0: a cloth's drape)
+uniform vec4 drapeS; // T-4311: the seat leather: cantle s, length, half angle (radians), thickness
+uniform vec4 drapeT; // T-4311: cantle rise, pommel rise, 1 to press the seat onto it (0: none)
 float drapeSmooth(float a, float b, float x) { return smoothstep(0.0, 1.0, (x - a) / (b - a)); }
 float drapeTackLift(float s, float a) {
   float d10 = 0.174533, d4 = 0.069813, ed = ${(OVER_DEG * Math.PI / 180).toFixed(6)}, es = ${OVER_S.toFixed(4)};
@@ -346,6 +405,28 @@ float drapeRad(float s, float phi) {
   float u = phi / 6.28318530718 + 0.5 / drapeK.w;
   float v = ((s - drapeK.x) / drapeK.y + 0.5) / drapeK.z;
   return texture2D(drapeR, vec2(u, v)).r * drapeP.x;
+}
+// T-4311: seatPoint (above), on the GPU: a point over the seat on or under its leather goes out onto it.
+bool drapeSeat(inout vec3 dq, float margin, bool cloth, bool over) {
+  if (drapeT.z <= 0.0) return false;
+  float phi = atan(dq.x, dq.y), a = abs(phi), u = (dq.z - drapeS.x) / drapeS.y, fs = ${SEAT_FADE_S.toFixed(4)} / drapeS.y;
+  float w = drapeSmooth(drapeS.z + ${(SEAT_FADE_DEG * Math.PI / 180).toFixed(6)}, drapeS.z, a) * drapeSmooth(-fs, 0.0, u) * drapeSmooth(1.0 + fs, 1.0, u);
+  if (w <= 0.0001) return false;
+  float r = length(dq.xy), R = drapeRad(dq.z, phi < 0.0 ? phi + 6.28318530718 : phi);
+  if (!(r > R - ${SEAT_DEPTH_M.toFixed(4)} && r > 0.0001)) return false;
+  float uc = clamp(u, 0.0, 1.0), q = min(a, drapeS.z) / drapeS.z;
+  float m = R + drapeS.w + drapeT.x * drapeSmooth(0.2, 0.0, uc) * (1.0 - 0.5 * q * q) + drapeT.y * drapeSmooth(0.75, 1.0, uc) * (1.0 - q * q)
+    + 0.008 * (1.0 - q * q) + margin;
+  float k = ${SEAT_BLEND_M.toFixed(4)}, h = clamp(0.5 + 0.5 * (r - m) / k, 0.0, 1.0);
+  float r2 = r + w * (mix(m, r, h) + k * h * (1.0 - h) - r);
+  if (cloth) {
+    float f = R + (over ? drapeTackLift(dq.z, a) : 0.0);
+    h = clamp(0.5 + 0.5 * (r - f) / k, 0.0, 1.0);
+    r2 = max(r2, mix(f, r, h) + k * h * (1.0 - h));
+  }
+  if (r2 - r <= 1e-7) return false;
+  dq.xy *= r2 / r;
+  return true;
 }
 `;
 const GLSL_HABIT_HEAD = /* glsl */`
@@ -380,6 +461,7 @@ const GLSL_HABIT = /* glsl */`
 const GLSL_PRESS = /* glsl */`
 {
   vec3 dq = (drapeIn * vec4(transformed, 1.0)).xyz;
+  bool moved = drapeSeat(dq, ${SEAT_MARGIN_M.toFixed(4)}, false, false);
   float a = abs(atan(dq.x, dq.y));
   float d10 = 0.174533, d4 = 0.069813;
   float lift = drapeZ.w * drapeSmooth(drapeP.z - d10, drapeP.z + d4, a) * drapeSmooth(drapeZ.z + d4, drapeZ.z - d10, a)
@@ -390,9 +472,10 @@ const GLSL_PRESS = /* glsl */`
     float r = length(dq.xy);
     if (r < R + lift && r > R - ${PRESS_DEPTH_M.toFixed(4)} && r > 0.0001) {
       dq.xy *= (R + lift) / r;
-      transformed = (drapeOut * vec4(dq, 1.0)).xyz;
+      moved = true;
     }
   }
+  if (moved) transformed = (drapeOut * vec4(dq, 1.0)).xyz;
 }
 `;
 // `over`: the cloth lies over the saddle cloth and flaps (their lift, drapeTackLift), not on the
@@ -400,6 +483,7 @@ const GLSL_PRESS = /* glsl */`
 const glslBody = (over = false) => /* glsl */`
 {
   vec3 dq = (drapeIn * vec4(transformed, 1.0)).xyz;
+  bool moved = drapeSeat(dq, ${SEAT_CLOTH_M.toFixed(4)}, true, ${over});
   float sEnd = drapeK.x + drapeK.y * (drapeK.z - 1.0);
   if (dq.z > drapeK.x + drapeK.y && dq.z < sEnd - drapeK.y) {
     float phi = atan(dq.x, dq.y);
@@ -416,10 +500,11 @@ const glslBody = (over = false) => /* glsl */`
         float p2 = sgn * min(a, cl);
         float r2 = drapeRad(dq.z, p2 < 0.0 ? p2 + 6.28318530718 : p2) + dm;
         dq.xy = vec2(sin(p2), cos(p2)) * r2;
-        transformed = (drapeOut * vec4(dq, 1.0)).xyz;
+        moved = true;
       }
     }
   }
+  if (moved) transformed = (drapeOut * vec4(dq, 1.0)).xyz;
 }
 `;
 const GLSL_BODY = glslBody(false), GLSL_BODY_OVER = glslBody(true);
@@ -438,6 +523,10 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
   const P = new THREE.Vector4(SCALE_M, MARGIN_M, seatHalfDeg * DEG, CLAMP_DEG * DEG);
   // `press` (pressZone): the legs, skin and boots that lie on the saddle are pressed onto it.
   const Z = press ? new THREE.Vector4(press.s0, press.s1, press.maxDeg * DEG, press.lift) : null;
+  // T-4311: the seat leather the seat and the cloth over it are pressed onto (none without a press zone).
+  const st = press?.seat;
+  const SS = st ? new THREE.Vector4(st.cantle_z_m, st.pommel_z_m - st.cantle_z_m, st.seat_half_angle_deg * DEG, st.thickness_m) : new THREE.Vector4(0, 1, 1, 0);
+  const ST = new THREE.Vector4(st?.cantle_rise_m ?? 0, st?.pommel_rise_m ?? 0, st ? 1 : 0, 0);
   // Root frame -> envelope frame (origin off, axes onto x side, y up, z along).
   const basis = new THREE.Matrix4().makeBasis(env.side, env.up, env.dir).transpose();
   const toEnv = basis.multiply(new THREE.Matrix4().makeTranslation(-env.origin.x, -env.origin.y, -env.origin.z));
@@ -471,7 +560,7 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
       c.onBeforeCompile = (shader, renderer) => {
         m.onBeforeCompile?.call(c, shader, renderer);
         Object.assign(shader.uniforms, { drapeIn: uIn, drapeOut: uOut, drapeR: { value: tex }, drapeK: { value: K }, drapeP: { value: P },
-          drapeZ: { value: Z ?? new THREE.Vector4() } }, habitU ?? {});
+          drapeZ: { value: Z ?? new THREE.Vector4() }, drapeS: { value: SS }, drapeT: { value: ST } }, habitU ?? {});
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>\n${GLSL_HEAD}${habitU ? GLSL_HABIT_HEAD : ''}`)
           .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${body}`);

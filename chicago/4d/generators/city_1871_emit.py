@@ -1036,7 +1036,9 @@ class City:
         self.shore=sorted(self.shore,key=lambda p:p[1])
         self.rivers=plan.get("rivers",[])
         self.river_points={r["id"]:[tuple(p) for p in r["points"]] for r in self.rivers}
-        self.parks=plan.get("parks",[])
+        # A park whose edge was read again keeps its first reading (`first_polygon`) in the city laid
+        # only to read its draws back, so the new edge moves no lot, tree or street id away from it.
+        self.parks=plan.get("parks",[]) if north else [dict(k,polygon=k.get("first_polygon",k["polygon"])) for k in plan.get("parks",[])]
         # T-3985: a park laid on its block (parks_1871.json) takes the place of the map's reading
         # of it where one is named (`replaces`), and closes the streets that ran through it.
         # parks=False is the city before them, which generate() lays only to read its draws back

@@ -1277,6 +1277,13 @@ export const FAR_WAISTCOAT = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/,
  * top is kept `clear` under the head's lowest skin there (the jaw and chin), the band between
  * `band` under that line and the top pressed down into it (texture and all, so lace stays lace). */
 export const CHIN = Object.freeze({ pieces: /(collar|stock|neckband|neckcloth|jabot|ruff)(_lod\d+)?$/, clear: 0.012, band: 0.035, sectors: 36 });
+/** People H22 (T-4308, round 8): John Glessner's standing shirt collar at the front, under the
+ * chin. Its top there stood 3 mm under the chin at rest (the head's skin weighted to the head
+ * lies higher than the chin's underside, so `clear` under it is not clear of the chin) and a
+ * deep breath, the head held level as the chest lifts, brought the chin down to within half a
+ * millimetre of it: the two edges met raggedly. Within `deg` of the front (easing out over
+ * `ease`) such a collar's top is kept `more` further under. */
+export const CHIN_FRONT = Object.freeze({ pieces: /shirt_standing_collar(_lod\d+)?$/, more: 0.0035, deg: 30, ease: 20 });
 
 /** The underside of the head round the neck, by angle: a function of (x, z) giving the lowest
  * height of the head's skin over that direction, or Infinity. */
@@ -1297,17 +1304,19 @@ function jawOf(body, J) {
 
 function clearChin(mesh, jaw) {
   const C = CHIN, P = bindPositions(mesh), n = P.length / 3, pos = mesh.geometry.attributes.position, inv = mesh.bindMatrix.clone().invert(), v = new THREE.Vector3();
+  const F = CHIN_FRONT, front = F.pieces.test(mesh.name ?? '');
+  const capAt = (x, z) => jaw(x, z) - C.clear - (front ? F.more * (1 - smooth01((Math.abs(Math.atan2(x, z)) * 180 / Math.PI - F.deg) / F.ease)) : 0);
   // The piece's top by direction, then each point pressed into the band under the line.
   const top = new Map(), keyOf = (i) => Math.round(Math.atan2(P[i * 3], P[i * 3 + 2]) * C.sectors / (2 * Math.PI));
   for (let i = 0; i < n; i++) { const k = keyOf(i); top.set(k, Math.max(top.get(k) ?? -Infinity, P[i * 3 + 1])); }
   // ...and its radius at the band's foot there: what is pressed down comes no further out (a top
   // that flared forward under the chin would stand out as a shelf).
   const foot = new Map();
-  for (let i = 0; i < n; i++) { const cap = jaw(P[i * 3], P[i * 3 + 2]) - C.clear; if (!Number.isFinite(cap) || Math.abs(P[i * 3 + 1] - (cap - C.band)) > 0.008) continue; const k = keyOf(i), r = Math.hypot(P[i * 3], P[i * 3 + 2]); (foot.get(k) ?? foot.set(k, []).get(k)).push(r); }
+  for (let i = 0; i < n; i++) { const cap = capAt(P[i * 3], P[i * 3 + 2]); if (!Number.isFinite(cap) || Math.abs(P[i * 3 + 1] - (cap - C.band)) > 0.008) continue; const k = keyOf(i), r = Math.hypot(P[i * 3], P[i * 3 + 2]); (foot.get(k) ?? foot.set(k, []).get(k)).push(r); }
   const footOf = (k) => { const a = foot.get(k) ?? foot.get(k - 1) ?? foot.get(k + 1); if (!a) return Infinity; a.sort((x, y) => x - y); return a[a.length >> 1]; };
   let moved = 0;
   for (let i = 0; i < n; i++) {
-    const cap = jaw(P[i * 3], P[i * 3 + 2]) - C.clear, t = top.get(keyOf(i)), y = P[i * 3 + 1];
+    const cap = capAt(P[i * 3], P[i * 3 + 2]), t = top.get(keyOf(i)), y = P[i * 3 + 1];
     if (!Number.isFinite(cap) || !(t > cap)) continue;
     const base = cap - C.band; if (y <= base) continue;
     const ny = base + (y - base) * (cap - base) / Math.max(1e-6, t - base);

@@ -63,7 +63,6 @@ RUNS_THROUGH = {
     "great_central_depot_1871": (("ic_shed_", "ic_main_w"), "the depot's train shed, open at its south end: its tracks end inside"),
     "cnw_wells_street_depot_1871": (("cnw_shed_", "cnw_wells_", "cnw_yard_"), "the depot's train shed, open at both ends for its tracks"),
     "michigan_southern_rock_island_depot_1871": (("ms_main_", "ms_depot_"), "the depot's train shed, its tracks in through the south arches"),
-    "old_city_cemetery_1871": (("north_clark_street_",), "its footprint is the open ground the graves are laid out in; none stands within 9 m of the track"),
 }
 
 

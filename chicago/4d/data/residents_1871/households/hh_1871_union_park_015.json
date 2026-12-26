@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_015",
  "scene": "1871",
- "name": "The Head household at 527 W. Washington",
+ "name": "The Best household at 655 W. Monroe",
  "head": "hh_1871_union_park_015_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0673_014_s_10",
+   "place_or_structure_id": "context1871_core_0663_012_s_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Head at 527 W. Washington (p. 742); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William E. Best at 655 W. Monroe (p. 120); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 742",
-   "claim": "The head of the household as the alphabetical directory prints them: Head John, sailor, r. 527 W. Washington. The rest of the household is reconstructed."
+   "locator": "p. 120",
+   "claim": "The head of the household as the alphabetical directory prints them: Best William E., timekpr, r. 655 W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_015_1",
-   "name": "John Head",
+   "name": "William E. Best",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 32,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 742."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 742: printed 'Head John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 120: printed 'Best William E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 742)",
+     "value": "As Edwards' 1871 directory prints it (p. 120)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "527 W. Washington",
+     "value": "655 W. Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Sailor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 742",
-     "claim": "Head John, sailor, r. 527 W. Washington"
+     "locator": "p. 120",
+     "claim": "Best William E., timekpr, r. 655 W. Monroe"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Head, sailor, living at 527 W. Washington (p. 742). He was born about 1839 in Indiana and came to Chicago about 1854. He works as a sailor, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William E. Best living at 655 W. Monroe (p. 120). He was born about 1839 in Indiana and came to Chicago about 1854. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_015_2",
-   "name": "Harriet Head",
+   "name": "Harriet Best",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in Indiana and came to Chicago about 1854. She keeps house for her husband John and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1840 in Indiana and came to Chicago about 1854. She keeps house for her husband William and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_015_3",
-   "name": "Joseph Head",
+   "name": "Joseph Best",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_union_park_015_4",
-   "name": "Susan Head",
+   "name": "Susan Best",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +350,7 @@
   },
   {
    "id": "hh_1871_union_park_015_5",
-   "name": "Harriet Head",
+   "name": "Harriet Best",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -430,159 +419,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1863 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_union_park_015_6",
-   "name": "Walter Head",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "7-7",
-    "low": 7,
-    "high": 7,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 7",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1864 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_union_park_015_10",
-   "name": "Horace Baker",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "20-20",
-    "low": 20,
-    "high": 20,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 20",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Vermont",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Clerk",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1851 in Vermont. He boards with the Head household and works as a clerk."
     ]
    }
   }

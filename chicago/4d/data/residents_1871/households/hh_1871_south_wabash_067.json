@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_water_works_034",
+ "id": "hh_1871_south_wabash_067",
  "scene": "1871",
- "name": "The Dalton household at Pearson",
- "head": "hh_1871_water_works_034_1",
- "division": "water_works",
+ "name": "The Grady household at 288 State",
+ "head": "hh_1871_south_wabash_067_1",
+ "division": "south_wabash",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,18 +15,13 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0158_002_s_21",
+   "place_or_structure_id": "context1871_sanborn_s15_t1591",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Dalton at Pearson (p. 244); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Hannah Grady at 288 State (p. 368); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
- "arrival": {
-  "value": "1849",
-  "precision": "year",
-  "tier": "reconstructed"
- },
  "card_evidence": [
   {
    "source_id": "census_1870_us_vol1",
@@ -36,33 +31,33 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 244",
-   "claim": "The head of the household as the alphabetical directory prints them: Dalton James, shoemaker, r. Pearson. The rest of the household is reconstructed."
+   "locator": "p. 368",
+   "claim": "The head of the household as the alphabetical directory prints them: Grady Hannah, clerk James Cook, r. 288 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_water_works_034_1",
-   "name": "James Dalton",
+   "id": "hh_1871_south_wabash_067_1",
+   "name": "Hannah Grady",
    "relationship": "head",
    "grade": "attested",
    "sources": [
     "edwards_chicago_directory_1871",
     "census_1870_us_vol1"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "50-50",
-    "low": 50,
-    "high": 50,
+    "value": "56-56",
+    "low": 56,
+    "high": 56,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "shoemaker",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 244."
+    "note": "As Edwards' 1871 directory prints the calling, p. 368."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,37 +76,37 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 244: printed 'Dalton James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 368: printed 'Grady Hannah', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 244)",
+     "value": "As Edwards' 1871 directory prints it (p. 368)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Pearson",
+     "value": "288 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Shoemaker",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
      "label": "Age in 1871",
-     "value": "About 50",
+     "value": "About 56",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "New York",
+     "value": "Maine",
      "grade": "reconstructed"
     },
     {
@@ -121,31 +116,31 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 34 W. Lake",
+     "value": "A clothing store at 375 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 244",
-     "claim": "Dalton James, shoemaker, r. Pearson"
+     "locator": "p. 368",
+     "claim": "Grady Hannah, clerk James Cook, r. 288 State"
     }
    ],
    "history": {
     "title": "From the directory, and a reconstructed history",
     "grade": "reconstructed",
     "liberty": "L-1871-people-at-work-4023",
-    "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
+    "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Dalton, shoemaker, living at Pearson (p. 244). He was born about 1821 in New York and came to Chicago about 1849. He works as a shoemaker, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at works at 34 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Hannah Grady, clerk, living at 288 State (p. 368). She was born about 1815 in Maine. She works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day she leaves home in the morning for work at a clothing store at 375 Clark. The family's church is Second Presbyterian."
     ]
    }
   },
   {
-   "id": "hh_1871_water_works_034_2",
-   "name": "Emma Dalton",
-   "relationship": "wife",
+   "id": "hh_1871_south_wabash_067_3",
+   "name": "Lucy Grady",
+   "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
@@ -154,9 +149,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "44-44",
-    "low": 44,
-    "high": 44,
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -186,22 +181,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 44",
+     "value": "About 17",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "New York",
+     "value": "Maine",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
      "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Keeping house",
      "grade": "reconstructed"
     }
    ],
@@ -212,7 +202,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in New York and came to Chicago about 1849. She keeps house for her husband James and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1854 in Maine. On a weekday afternoon she goes down town to the stores, to a drug store on Randolph Street and along the street."
     ]
    }
   }

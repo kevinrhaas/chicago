@@ -99,6 +99,19 @@ for(const tier of ['light','full']){
   // The lamps: the landing's own at once; the walk lamps read off the lamplight mesh when drawn.
   const own=1+census.fronts;
   ok(census.fronts===(tier==='light'?24:40)&&streaks.geometry.instanceCount===own&&streaks.visible===false,'own lamp and the lit fronts laid down, dark by day');
+  // Only the three Federal pylons have a fluted inner face. From the
+  // west-bank comparison two face us, as in the guide's night plate.
+  const {aRedFace,aLamp}=streaks.geometry.attributes;
+  const facing=[];
+  for(let i=0;i<own;i++){
+    const x=aRedFace.getX(i),z=aRedFace.getY(i);
+    if(!x&&!z)continue;
+    ok(Math.abs(Math.hypot(x,z)-1)<.001,'Federal inward normal has unit length');
+    const dx=2024-aLamp.getX(i),dz=2740-aLamp.getY(i);
+    facing.push((x*dx+z*dz)/Math.hypot(dx,dz));
+  }
+  ok(facing.length===3 && facing.filter(v=>v>.2).length===2 &&
+     facing.filter(v=>v<0).length===1,'two visible red returns and one pale front');
   const group=new T.Group();
   const glow=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial(),4);
   glow.name='context:fair:lamplight';

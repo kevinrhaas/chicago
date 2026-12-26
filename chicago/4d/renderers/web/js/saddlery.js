@@ -24,6 +24,27 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /**
+ * T-4311: a metal stirrup iron: a ring `ring_m` round of `tube_m` tube, `arc` of it standing as an
+ * arch (tipped `tilt` so it stands even), its ends `ends_y` under its centre on the ends of the
+ * tread, a bar `tread_m` thick across them.
+ */
+export const IRON = (() => {
+  const ring_m = .065, arc = Math.PI * 1.15, tilt = (arc - Math.PI) / 2;
+  return Object.freeze({ ring_m, tube_m: .007, arc, tilt, ends_y: -ring_m * Math.sin(tilt), tread_m: .008, tread_w_m: .11, tread_d_m: .05 });
+})();
+/**
+ * The seat leather's height over the coat (metres) at `u` (0 at the cantle, 1 at the pommel) and
+ * `phi` degrees round from the top: its thickness, the cantle and pommel rising at its ends, a
+ * little crown down the middle. The drawn seat is this over the envelope; rider-drape.js presses
+ * the rider's seat onto the same surface (T-4311), its shader writing this formula out again.
+ */
+export function seatLiftOf(S, u, phi) {
+  const a = Math.abs(phi) / S.seat_half_angle_deg;
+  return S.thickness_m + S.cantle_rise_m * smooth(.2, 0, u) * (1 - .5 * a * a) + S.pommel_rise_m * smooth(.75, 1, u) * (1 - a * a)
+    + .008 * (1 - a * a);
+}
+
+/**
  * A polar envelope of `points` about the line origin + s * dir: for s along it and an angle phi
  * round it (0 toward `up`, + toward `side`), the farthest point out. Bins of `ds` metres and
  * `dphi` degrees; empty bins are filled from their neighbours.
@@ -308,11 +329,7 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
     const s = zc - C.behind_m + u * (len + C.behind_m + C.ahead_m), phi = (v * 2 - 1) * C.half_angle_deg;
     return env.at(s, phi, .01 + .004 * Math.cos(phi * DEG), out);
   }), mats.cloth));
-  const seatLift = (u, phi) => {
-    const a = Math.abs(phi) / S.seat_half_angle_deg;
-    return S.thickness_m + S.cantle_rise_m * smooth(.2, 0, u) * (1 - .5 * a * a) + S.pommel_rise_m * smooth(.75, 1, u) * (1 - a * a)
-      + .008 * (1 - a * a);
-  };
+  const seatLift = (u, phi) => seatLiftOf(S, u, phi);
   onBody.add(new THREE.Mesh(gridGeometry(18, 15, (u, v, out) => {
     const s = zc + u * len, phi = (v * 2 - 1) * S.seat_half_angle_deg;
     return env.at(s, phi, seatLift(u, phi), out);
@@ -424,8 +441,15 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
     const leather = new THREE.Mesh(new THREE.BufferGeometry(), mats.leather); leather.name = 'tack:leather'; free.add(leather);
     const iron = spec.stirrup === 'wood'
       ? new THREE.Mesh(new THREE.BoxGeometry(.11, .05, .09), material('#5a3d26', { rough: .8 }))
-      : new THREE.Mesh(new THREE.TorusGeometry(.065, .007, 6, 18, Math.PI * 1.15), mats.metal);
-    if (spec.stirrup !== 'wood') { const tread = new THREE.Mesh(new THREE.BoxGeometry(.11, .008, .05), mats.metal); tread.position.y = -.0; iron.add(tread); }
+      : new THREE.Mesh(new THREE.TorusGeometry(IRON.ring_m, IRON.tube_m, 6, 18, IRON.arc), mats.metal);
+    // T-4311: the iron's arch stands over its tread (the ring's ends on the tread's ends), the
+    // tread a bar across the foot under the ball; it was drawn upside down, the tread across the
+    // middle of the ring and the arch hanging under it.
+    if (spec.stirrup !== 'wood') {
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(IRON.tread_w_m, IRON.tread_m, IRON.tread_d_m), mats.metal);
+      tread.position.set(-IRON.ends_y * Math.sin(IRON.tilt), IRON.ends_y * Math.cos(IRON.tilt), 0); tread.rotation.z = IRON.tilt;
+      iron.add(tread);
+    }
     free.add(iron);
     lines.leather.push({ side: sideSign, mesh: leather, iron });
   }
@@ -453,14 +477,19 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
       frames();
       for (const l of lines.leather) {
         const top = barAt[l.side](), foot = rider?.feet?.[l.side] ?? api.hanging(l.side);
-        const ironAt = rider ? foot.clone().add(new THREE.Vector3(0, -.015, 0)) : clear(foot, .03);
-        const end = ironAt.clone().add(new THREE.Vector3(0, .06, 0)), way = [top];
+        // T-4311: ridden, `foot` is where the sole bears (rider-pose.js rootFrame): the tread's top
+        // there and the iron turned square across the foot, its arch over the instep; empty, the
+        // iron hangs from the leather's end as it falls, turned along the horse.
+        const wood = spec.stirrup === 'wood';
+        const ironAt = rider ? foot.clone().add(new THREE.Vector3(0, wood ? -.025 : -.015, 0)) : clear(foot, .03);
+        const centre = rider ? foot.clone().add(new THREE.Vector3(0, -IRON.tread_m / 2 - IRON.ends_y, 0)) : ironAt.clone().add(new THREE.Vector3(0, .06 - IRON.ring_m, 0));
+        const end = wood ? ironAt.clone().add(new THREE.Vector3(0, .06, 0)) : centre.clone().add(new THREE.Vector3(0, IRON.ring_m, 0)), way = [top];
         if (!rider) clear(end, .016);
         for (let i = 1; i < 8; i++) way.push(clear(top.clone().lerp(end, i / 8), .016));
         way.push(end);
         tubeThrough(way, .006, l.mesh.geometry, 4);
-        l.iron.position.copy(ironAt).add(new THREE.Vector3(0, spec.stirrup === 'wood' ? 0 : .058, 0));
-        l.iron.rotation.set(0, Math.PI / 2, spec.stirrup === 'wood' ? 0 : Math.PI);
+        if (wood) { l.iron.position.copy(ironAt); l.iron.rotation.set(0, Math.PI / 2, 0); }
+        else { l.iron.position.copy(centre); l.iron.rotation.set(0, rider ? 0 : Math.PI / 2, -IRON.tilt); }
       }
       for (const r of lines.rein) {
         const from = bitAt[r.side]();

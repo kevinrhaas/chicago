@@ -82,9 +82,11 @@ const streetDoc=read('data/street_trees/1871.json');
 // probe pair keep their places as .01974/.01975).
 // T-4092: a walk tree's crown keeps wholly clear of a landmark a visitor walks into; the one too
 // near the O'Leary cottage goes: 9566 (the probe pair keep their places as .01973/.01974).
-assert.equal(doc.trees.length,3386,'the current context planting is preserved');
+// 2026-12-26: 3,382 of 3,386: four stood where houses were laid again along North Clark and LaSalle Streets, now on their own lines.
+assert.equal(doc.trees.length,3382,'the current context planting is preserved');
 // 2026-12-25: 9,565, one street tree fewer now that North Clark Street is drawn past the cemetery and the hacks and drays moved (the pair keep their places as .01972/.01973).
-assert.equal(streetDoc.trees.length,9565,'the current street planting is preserved');
+// 2026-12-26: 9,560, the planting along that street laid again on its own line.
+assert.equal(streetDoc.trees.length,9560,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

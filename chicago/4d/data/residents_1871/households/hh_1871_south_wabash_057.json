@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_057",
  "scene": "1871",
- "name": "The Russell household at 16 Congress",
+ "name": "The Snllivan household at 513 State",
  "head": "hh_1871_south_wabash_057_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0053_001_s_r02",
+   "place_or_structure_id": "context1871_core_0193_015_n_10",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward C. Russell at 16 Congress (p. 775); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Snllivan at 513 State (p. 868); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 775",
-   "claim": "The head of the household as the alphabetical directory prints them: Russell Edward C., clerk news depot, Sherman Honse, r. 16 Congress. The rest of the household is reconstructed."
+   "locator": "p. 868",
+   "claim": "The head of the household as the alphabetical directory prints them: Snllivan John, cooper, r. 513 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_057_1",
-   "name": "Edward C. Russell",
+   "name": "John Snllivan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 49,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "cooper",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 868."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 775: printed 'Russell Edward C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 868: printed 'Snllivan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 775)",
+     "value": "As Edwards' 1871 directory prints it (p. 868)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "16 Congress",
+     "value": "513 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Cooper",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 374 N. Clark",
+     "value": "A manufacturer's shop at 181 W. Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 775",
-     "claim": "Russell Edward C., clerk news depot, Sherman Honse, r. 16 Congress"
+     "locator": "p. 868",
+     "claim": "Snllivan John, cooper, r. 513 State"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward C. Russell living at 16 Congress (p. 775). He was born about 1822 in Illinois. On a working day he leaves home in the morning for work at a commission house at 374 N. Clark. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Snllivan, cooper, living at 513 State (p. 868). He was born about 1822 in Illinois. He works as a cooper, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a manufacturer's shop at 181 W. Randolph. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_057_2",
-   "name": "Louisa Russell",
+   "name": "Louisa Snllivan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Illinois. She keeps house for her husband Edward and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1822 in Illinois. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_057_3",
-   "name": "Joseph Russell",
+   "name": "Joseph Snllivan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +297,7 @@
   },
   {
    "id": "hh_1871_south_wabash_057_4",
-   "name": "Elizabeth Russell",
+   "name": "Elizabeth Snllivan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

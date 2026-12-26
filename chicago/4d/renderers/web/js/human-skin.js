@@ -49,13 +49,15 @@ import * as THREE from 'three';
 import { PhotoFacePages, PHOTO_FACE_BUDGET, faceBlend } from './photo-face-pages.js';
 import { dressLooks, EYE_COLOUR } from './human-looks.js';
 import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
-import { setLidRest } from './human-variation.js';
+import { setLidRest, seatedRest } from './human-variation.js';
 import { fineCells, fineOf } from './human-fine.js';
 import { teethStrip, teethOf, createMouth, drawnTeeth, drawnLook, TEETH_DRAWN } from './human-mouth.js';
-import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature } from './skin-light.js';
+import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature, SURFACE, TRANSMISSION, SKIN_TRANSMIT_DECLARE } from './skin-light.js';
 
-/** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. */
-export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .14, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
+/** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. Oil: how far the
+ * oiliest blotch lowers the roughness (H11: 0.14 took it to 0.41, glossier than skin measures;
+ * skin-light.js SURFACE). */
+export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .06, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
 export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
   // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
@@ -96,6 +98,16 @@ function environmentLighting() {
   // Resolve this chunk only when a shader actually includes environment light.
   return environmentLight ??= THREE.ShaderChunk.envmap_physical_pars_fragment
     .replaceAll(' * envMapIntensity;', ' * envMapIntensity * chiEnvironmentScale;');
+}
+// H11 (T-4297): skin's fill is diffuse. Its sky REFLECTION is the sky's own (SURFACE.sky_gloss),
+// not SKIN.environment's 2.1, which mirrored the sky on every face as wax.
+let skinEnvironmentLight;
+const SKY_GLOSS_LINE = 'return envMapColor.rgb * envMapIntensity * chiEnvironmentScale;';
+function skinEnvironmentLighting() {
+  const chunk = environmentLighting();
+  if (!chunk.includes(SKY_GLOSS_LINE)) return chunk;
+  return skinEnvironmentLight ??= chunk.replace(SKY_GLOSS_LINE,
+    `return envMapColor.rgb * envMapIntensity * chiEnvironmentScale * ${glsl(+(SURFACE.sky_gloss / SKIN.environment).toFixed(6))};`);
 }
 const environmentWatched = new WeakSet();
 function watchEnvironment(mesh) {
@@ -375,7 +387,7 @@ float chiSkinLip = 0.0;
 float chiSkinCrease = 0.0;
 float chiSkinTooth = 0.0;     // 1 on a drawn tooth (T-3553): wet
 float chiSkinIn = 0.0;        // 1 inside the mouth (its own island, and a drawn tooth): no pores, no blood's glow
-${SKIN_LIGHT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
+${SKIN_LIGHT_DECLARE}${SKIN_TRANSMIT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
 // A drawn row of teeth (DRAWN_TEETH): the colour this far across the row (0..1) and this far
 // along a tooth from its gum (0) to its biting edge (1), of the upper row or the lower, in one
 // of the sets and tones. Past a tooth's edge and between two teeth it is the mouth's dark.
@@ -647,7 +659,7 @@ const SKIN_COLOR = `
 const SKIN_ROUGHNESS = `
   {
     float oil = smoothstep( 0.35, 0.8, chiSkinNoise( vChiSkinP * 14.0 + 11.3 ) );
-    roughnessFactor = clamp( min( roughnessFactor, chiSkinSheen.z ) - chiSkinSheen.x * oil * ( 1.0 - chiLikeHair ) + chiSkinMatte * 0.1 + chiSkinLip * 0.15, 0.3, 1.0 );
+    roughnessFactor = clamp( min( roughnessFactor, chiSkinSheen.z ) - chiSkinSheen.x * oil * ( 1.0 - chiLikeHair ) + chiSkinMatte * 0.1 + chiSkinLip * 0.15, ${glsl(SURFACE.roughness[0])}, 1.0 );
     roughnessFactor = mix( roughnessFactor, max( roughnessFactor, 0.8 ), chiLikeHair );
     roughnessFactor = mix( roughnessFactor, ${glsl(DRAWN_TEETH.gloss)}, chiSkinTooth );
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
@@ -680,10 +692,16 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   float into = chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
   ${diffusedLight('into')}
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
+  // H11: light through thin skin lit from behind (skin-light.js TRANSMISSION): an ear's rim, red.
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
 `;
+// H11 (T-4297): skin's specular is a dielectric of index about 1.4 (skin-light.js SURFACE).
+const SKIN_SPECULAR = `
+material.specularColor = vec3( ${glsl(SURFACE.f0)} );
+material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );`;
 // The fine hair on a face: a little more light at grazing angles.
 const SKIN_FUZZ = `
   {
@@ -835,7 +853,8 @@ function patchSkin(material, rest, look = NO_LOOK) {
   chain(material, KEY.skin, uniforms, shader => {
     shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
+      .replace('#include <envmap_physical_pars_fragment>', skinEnvironmentLighting)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>${SKIN_SPECULAR}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${SKIN_COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${SKIN_ROUGHNESS}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${SKIN_NORMAL}`)
@@ -1138,9 +1157,10 @@ export function lidEdges(face, f) {
  * down to `meet` of the way from the lower lid's edge, the lower lid's up to the same line,
  * the skin above the upper edge following less and less to `upper_cm` above it, below the
  * lower to `lower_cm`, and nothing past `corner_cm` beyond either corner. T-4298: shut, the
- * two margins overlap by `overlap_cm`, and a fitted globe's lid passes `clear_cm` outside it.
+ * two margins overlap by `overlap_cm`, and a fitted globe's lid passes `clear_cm` outside it;
+ * open, a varied lid rests that far outside it too, more by its coarse margin's sag (to `sag_cm`).
  */
-export const BLINK = Object.freeze({ meet: .3, upper_cm: 1.1, lower_cm: .55, corner_cm: .45, clear_cm: .02, overlap_cm: .02 });
+export const BLINK = Object.freeze({ meet: .3, upper_cm: 1.1, lower_cm: .55, corner_cm: .45, clear_cm: .02, overlap_cm: .02, rest_cm: .015, sag_cm: .05 });
 const blinked = new WeakSet();
 
 /** T-3860: a lid's turn varies across its surface. Rotating each normal by
@@ -1419,6 +1439,7 @@ export function fitEyePivots(root) {
   if (Object.keys(forward).length) root.userData.chiEyeForward = forward;
   if (Object.keys(globes).length) root.userData.chiEyeGlobe = globes;
   seatEyeGlobes(root, meshes);
+  seatOpenLids(root, meshes);
   fitLidShade(root);
   root.userData.chiEyePivotsFitted = true;
   return changed;
@@ -1433,6 +1454,9 @@ function seatEyeGlobes(root, meshes) {
   if (!f) return;
   const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
   for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
+  // T-4298: a shared varied face is read as it was made, before a figure seated its lids (seatOpenLids).
+  const seat = seatedRest.get(skin.geometry);
+  if (seat) for (let k=0;k<seat.ids.length;k++) v.fromArray(seat.was,3*k).applyMatrix4(R).toArray(P,3*seat.ids[k]);
   const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
   const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map(), lidLines = [];
   for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
@@ -1480,6 +1504,205 @@ function seatEyeGlobes(root, meshes) {
   if(lidLines.length) root.userData.chiEyeLidLines={upper:lidLines.reduce((t,l)=>t+l[0],0)/lidLines.length,lower:lidLines.reduce((t,l)=>t+l[1],0)/lidLines.length};
   if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
   root.updateMatrixWorld(true);
+}
+
+/**
+ * T-4298: how far outside a globe (centre `c`, radius `r`, metres) each vertex of a lid must stand,
+ * squared from the centre. `BLINK.clear_cm`, and more where the lid's margin is coarse: a straight
+ * edge between two margin vertices on the globe dips inside it by L²/8r at its middle (a 6.7 mm edge
+ * at LOD1, 0.46 mm), and the iris passed in front of it there. Read off the edges whose two ends lie
+ * within 1.5 mm of the globe's front, up to `BLINK.sag_cm`; one value per position, so the copies
+ * of a UV seam move together.
+ */
+function lidClearance(P, index, c, r, z) {
+  const near = (r + .0015) ** 2, at = new Map(), key = i => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
+  const front = i => {
+    const x = P[3 * i] - c.x, y = P[3 * i + 1] - c.y, w = P[3 * i + 2] - c.z;
+    return x * z.x + y * z.y + w * z.z > 0 && x * x + y * y + w * w < near;
+  };
+  for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
+    const a = index[t + k], b = index[t + (k + 1) % 3];
+    if (!front(a) || !front(b)) continue;
+    const L2 = (P[3 * a] - P[3 * b]) ** 2 + (P[3 * a + 1] - P[3 * b + 1]) ** 2 + (P[3 * a + 2] - P[3 * b + 2]) ** 2;
+    const sag = Math.min(BLINK.sag_cm / 100, L2 / (8 * r));
+    for (const i of [a, b]) { const q = key(i); if (!(at.get(q) >= sag)) at.set(q, sag); }
+  }
+  return i => (r + BLINK.rest_cm / 100 + (at.get(key(i)) ?? 0)) ** 2;
+}
+
+/**
+ * T-4298: an open lid rests on its globe, never inside it. A varied face's lid margin rested up
+ * to 0.9 mm inside its fitted globe, so an iris turned towards a corner (the life layer's ±28°)
+ * was drawn in front of the lid. Each skin vertex of the opening that lies inside the globe, on
+ * its front half, is brought forward along the face's own z (so the lid line seen from the front
+ * does not move) to `BLINK.clear_cm` outside the globe, and its normal turns as its surface does.
+ * Only a varied face's own skin (its positions and normals are its own, human-variation.js
+ * variantGeometry), once per geometry: the figures that share one share its eyes. The export's
+ * geometry is never written. fitBlinkTargets then shapes the blink from this rest.
+ */
+const seatedLids = new WeakSet();
+function seatOpenLids(root, meshes) {
+  const globes = root.userData.chiEyeGlobe;
+  if (!globes) return 0;
+  let moved = 0;
+  for (const mesh of meshes) {
+    const g = mesh.geometry, pos = g?.attributes?.position;
+    if (!g?.userData?.chiVariedSkin || !pos || seatedLids.has(g) || !/^skin($|__)/.test(mesh.material?.name ?? '')) continue;
+    seatedLids.add(g);
+    const f = headFrame(mesh, root);
+    if (!f) continue;
+    const n = pos.count, R = restMatrix(mesh, root), back = new THREE.Matrix3().setFromMatrix4(R).invert();
+    const P = new Float32Array(n * 3), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) v.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+    const index = g.index?.array ?? null;
+    const edges = lidEdges({ P, index: index ?? Array.from({ length: n }, (_, i) => i), count: n }, f);
+    const bones = mesh.skeleton?.bones ?? [], shift = new Float32Array(n);   // metres along f.z
+    let deepest = 0, count = 0;
+    for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
+      const r = globes[name], bi = bones.findIndex(b => b.name === name), mine = edges.filter(e => e.side === side);
+      if (!r || bi < 0 || mine.length < 6) continue;
+      const c = boneRest(mesh, root, bi), clearOf = lidClearance(P, index ?? Array.from({ length: n }, (_, i) => i), c, r, f.z);
+      const xs = mine.flatMap(e => [Math.abs(e.la[0]), Math.abs(e.lb[0])]);
+      const x0 = (Math.min(...xs) - BLINK.corner_cm) / 100, x1 = (Math.max(...xs) + BLINK.corner_cm) / 100;
+      for (let i = 0; i < n; i++) {
+        const px = P[3 * i], py = P[3 * i + 1], pz = P[3 * i + 2];
+        const lx = (px - f.o.x) * f.x.x + (py - f.o.y) * f.x.y + (pz - f.o.z) * f.x.z;
+        if (Math.sign(lx) !== side || Math.abs(lx) < x0 || Math.abs(lx) > x1) continue;
+        const ex = px - c.x, ey = py - c.y, ez = pz - c.z;
+        const dx = ex * f.x.x + ey * f.x.y + ez * f.x.z, dy = ex * f.y.x + ey * f.y.y + ez * f.y.z, dz = ex * f.z.x + ey * f.z.y + ez * f.z.z;
+        const across = dx * dx + dy * dy;
+        if (dz <= 0 || Math.abs(dy) > .016) continue;
+        const R2 = clearOf(i);
+        if (across + dz * dz >= R2) continue;
+        shift[i] = Math.sqrt(R2 - across) - dz;
+        deepest = Math.max(deepest, shift[i]); count++;
+      }
+    }
+    if (!count) continue;
+    // Each moved surface's normals turn as their faces do (as variantGeometry turns a varied
+    // face's): only triangles with a moved corner change, and every face round their corners counts.
+    const nrm = g.attributes.normal, tri = index ?? Uint32Array.from({ length: n }, (_, i) => i);
+    const touched = new Uint8Array(n);
+    for (let t = 0; t < tri.length; t += 3) if (shift[tri[t]] || shift[tri[t + 1]] || shift[tri[t + 2]]) touched[tri[t]] = touched[tri[t + 1]] = touched[tri[t + 2]] = 1;
+    const before = new Float32Array(n * 3), after = new Float32Array(n * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), u = new THREE.Vector3();
+    const corner = (i, moved, out) => out.fromArray(P, 3 * i).addScaledVector(f.z, moved ? shift[i] : 0);
+    for (let t = 0; t < tri.length; t += 3) {
+      const [i, j, k] = [tri[t], tri[t + 1], tri[t + 2]];
+      if (!(touched[i] || touched[j] || touched[k])) continue;
+      for (const [moved, out] of [[false, before], [true, after]]) {
+        corner(i, moved, a); corner(j, moved, b); corner(k, moved, q);
+        u.subVectors(b, a).cross(q.sub(a));
+        for (const m of [i, j, k]) { out[3 * m] += u.x; out[3 * m + 1] += u.y; out[3 * m + 2] += u.z; }
+      }
+    }
+    const turn = new THREE.Quaternion(), w = new THREE.Vector3(), toMesh = new THREE.Matrix3().setFromMatrix4(R).transpose();
+    const ids = new Uint32Array(count), was = new Float64Array(count * 3);
+    for (let i = 0, k = 0; i < n; i++) {
+      if (shift[i]) {
+        ids[k] = i; was[3 * k] = pos.getX(i); was[3 * k + 1] = pos.getY(i); was[3 * k + 2] = pos.getZ(i); k++;
+        w.copy(f.z).multiplyScalar(shift[i]).applyMatrix3(back);
+        pos.setXYZ(i, pos.getX(i) + w.x, pos.getY(i) + w.y, pos.getZ(i) + w.z);
+      }
+      if (!nrm || !touched[i]) continue;
+      a.fromArray(before, 3 * i); b.fromArray(after, 3 * i);
+      if (a.lengthSq() < 1e-24 || b.lengthSq() < 1e-24) continue;
+      // The face normals are in the metric rest frame; the stored normal in the mesh's own.
+      a.applyMatrix3(toMesh).normalize(); b.applyMatrix3(toMesh).normalize();
+      w.fromBufferAttribute(nrm, i).normalize().applyQuaternion(turn.setFromUnitVectors(a, b));
+      nrm.setXYZ(i, w.x, w.y, w.z);
+    }
+    pos.needsUpdate = true;
+    if (nrm) nrm.needsUpdate = true;
+    seatedRest.set(g, { ids, was });
+    g.userData.chiLidSeat = { vertices: count, deepest_mm: +(deepest * 1e3).toFixed(3) };
+    moved += count;
+  }
+  return moved;
+}
+
+/**
+ * T-4298: the globe draws back as its lid comes down. A blink is one linear morph target, so a
+ * lid's margin goes from rest to shut along a chord of its turn, not round the globe: between
+ * the two, at a resting lid lowered by age or picture (restingLid, lid_rest), at the life
+ * layer's lidFollow looking down, and through every blink, it passed up to 0.3 mm inside the
+ * globe, and the iris was drawn over it. A real eye retracts a little in a blink. For each
+ * weight (17 steps, 0..1) the least distance the globe must move back along the face's own z
+ * for every lid vertex of the opening to stay `BLINK.clear_cm` outside it is read once per
+ * varied face's geometry (after fitBlinkTargets has shaped the blink), capped at `retract_cm`;
+ * eyeRetraction gives a figure's carriers and tables, retractEyes moves them for the weights
+ * the face is drawn with. No GPU memory: the eye bones turn every frame already.
+ */
+const RETRACT = Object.freeze({ steps: 16, cap_cm: .1 });
+const retractTables = new WeakMap();
+function retractTable(mesh, root, name, side, f) {
+  const g = mesh.geometry, dict = mesh.morphTargetDictionary, slot = dict?.[side > 0 ? 'eyeBlinkLeft' : 'eyeBlinkRight'];
+  const delta = g.morphAttributes?.position?.[slot], r = root.userData.chiEyeGlobe?.[name];
+  const bi = mesh.skeleton.bones.findIndex(b => b.name === name);
+  if (!delta || !r || bi < 0 || !g.morphTargetsRelative) return null;
+  let own = retractTables.get(g);
+  if (!own) retractTables.set(g, own = {});
+  if (own[name] !== undefined) return own[name];
+  const pos = g.attributes.position, n = pos.count, R = restMatrix(mesh, root), L = new THREE.Matrix3().setFromMatrix4(R);
+  const c = boneRest(mesh, root, bi), p = new THREE.Vector3(), d = new THREE.Vector3();
+  const P = new Float32Array(n * 3), index = g.index?.array ?? Array.from({ length: n }, (_, i) => i);
+  for (let i = 0; i < n; i++) p.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+  const edges = lidEdges({ P, index, count: n }, f).filter(e => e.side === side), clearOf = lidClearance(P, index, c, r, f.z);
+  if (edges.length < 6) return (own[name] = null);
+  const xs = edges.flatMap(e => [Math.abs(e.la[0]), Math.abs(e.lb[0])]);
+  const x0 = (Math.min(...xs) - BLINK.corner_cm) / 100, x1 = (Math.max(...xs) + BLINK.corner_cm) / 100;
+  const table = new Float32Array(RETRACT.steps + 1);
+  for (let i = 0; i < n; i++) {
+    p.fromArray(P, 3 * i);
+    const lx = p.clone().sub(f.o).dot(f.x);
+    if (Math.sign(lx) !== side || Math.abs(lx) < x0 || Math.abs(lx) > x1) continue;
+    d.fromBufferAttribute(delta, i);
+    if (!d.x && !d.y && !d.z) continue;
+    d.applyMatrix3(L);
+    p.sub(c);
+    if (Math.abs(p.dot(f.y)) > .016 || p.dot(f.z) <= 0) continue;
+    const R2 = clearOf(i);
+    for (let k = 1; k <= RETRACT.steps; k++) {
+      const w = k / RETRACT.steps, qx = p.x + w * d.x, qy = p.y + w * d.y, qz = p.z + w * d.z;
+      const along = qx * f.z.x + qy * f.z.y + qz * f.z.z, need = R2 - (qx * qx + qy * qy + qz * qz);
+      if (along <= 0 || need <= 0) continue;
+      table[k] = Math.max(table[k], Math.min(RETRACT.cap_cm / 100, Math.sqrt(along * along + need) - along));
+    }
+  }
+  return (own[name] = table.some(t => t > 1e-6) ? table : null);
+}
+
+/** A figure's eye retraction: its face's skin and geometry, and per eye its carrier, rest offset,
+ * back direction and table; or null. */
+export function eyeRetraction(root, faces) {
+  const mesh = faces?.find(m => m.isSkinnedMesh && m.geometry?.userData?.chiVariedSkin && m.morphTargetDictionary?.eyeBlinkLeft !== undefined
+    && /^skin($|__)/.test(m.material?.name ?? ''));
+  if (!mesh || !root.userData.chiEyeGlobe) return null;
+  const f = headFrame(mesh, root);
+  if (!f) return null;
+  const s = mesh.skeleton, bindToMesh = new THREE.Matrix3().setFromMatrix4(restMatrix(mesh, root)).invert(), eyes = [];
+  for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
+    const table = retractTable(mesh, root, name, side, f), bone = root.getObjectByName(name);
+    if (!table || !bone?.parent) continue;
+    const carrier = eyeCarrier(bone), pi = s.bones.indexOf(carrier.parent);
+    if (pi < 0) continue;
+    // Back along the face's z, in the carrier's parent's own frame (its bind: mesh to that bone).
+    const toBone = new THREE.Matrix3().setFromMatrix4(s.boneInverses[pi].clone().multiply(mesh.bindMatrix));
+    const back = f.z.clone().negate().applyMatrix3(bindToMesh).applyMatrix3(toBone);
+    eyes.push({ carrier, base: carrier.position.clone(), back, table, slot: mesh.morphTargetDictionary[side > 0 ? 'eyeBlinkLeft' : 'eyeBlinkRight'] });
+  }
+  return eyes.length ? { mesh, geometry: mesh.geometry, eyes } : null;
+}
+
+/** Move each globe back as far as its lid's blink weight now asks (eyeRetraction). A face whose
+ * geometry has since been replaced keeps its globes where they rest. */
+export function retractEyes(rig) {
+  if (!rig) return;
+  const { mesh, eyes } = rig, same = mesh.geometry === rig.geometry, inf = mesh.morphTargetInfluences;
+  for (let k = 0; k < eyes.length; k++) {
+    const e = eyes[k], w = same ? Math.min(1, Math.max(0, inf[e.slot] ?? 0)) * RETRACT.steps : 0;
+    const i = Math.min(RETRACT.steps - 1, Math.floor(w)), t = w - i, d = e.table[i] + (e.table[i + 1] - e.table[i]) * t;
+    e.carrier.position.copy(e.base).addScaledVector(e.back, d);
+  }
 }
 
 /** One side's globe moved by `raw` (its mesh's own units), the other side as it was. */

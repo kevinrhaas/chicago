@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_141",
  "scene": "1871",
- "name": "The Andrews household at 187 Wabash av.",
+ "name": "The Reynolds household at 52 Jackson",
  "head": "hh_1871_state_madison_141_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_078",
+   "place_or_structure_id": "context1871_core_0100_001_n_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Alfred H. Andrews at 187 Wabash av. (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Sidney G. Reynolds at 52 Jackson (p. 751); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 81",
-   "claim": "The head of the household as the alphabetical directory prints them: Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 751",
+   "claim": "The head of the household as the alphabetical directory prints them: Reynolds Sidney G., clerk Boweu. Hunt & Winslow \", r. 52 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_141_1",
-   "name": "Alfred H. Andrews",
+   "name": "Sidney G. Reynolds",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 751."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrews Alfred H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 751: printed 'Reynolds Sidney G.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 81)",
+     "value": "As Edwards' 1871 directory prints it (p. 751)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "187 Wabash av.",
+     "value": "52 Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 12 N. Clinton",
+     "value": "A grocery at 38 N. Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 81",
-     "claim": "Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av."
+     "locator": "p. 751",
+     "claim": "Reynolds Sidney G., clerk Boweu. Hunt & Winslow \", r. 52 Jackson"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Alfred H. Andrews living at 187 Wabash av. (p. 81). He was born about 1841 in Scotland and came to Chicago about 1867. On a working day he leaves home in the morning for work at an office at 12 N. Clinton. The family's church is St. James's."
+     "Edwards' 1871 directory prints Sidney G. Reynolds, clerk, living at 52 Jackson (p. 751). He was born about 1841 in Scotland and came to Chicago about 1867. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a grocery at 38 N. Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_2",
-   "name": "Jane Andrews",
+   "name": "Jane Reynolds",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband Alfred and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
+     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband Sidney and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_3",
-   "name": "James Andrews",
+   "name": "James Reynolds",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

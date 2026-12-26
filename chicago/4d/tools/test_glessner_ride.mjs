@@ -44,8 +44,8 @@ const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.modul
 const { routeFor, routeDistanceNear, createTransportLoop } = await import('../renderers/web/js/transport-loop.js');
 const { conflictZones, createCrossings, footprintAt, overlaps } = await import('../renderers/web/js/transport-crossings.js');
 const { createCarriagewayReader } = await import('../renderers/web/js/team-drive.js');
-const { createCabDoor } = await import('../renderers/web/js/cab-door.js');
-const { seatInCab, passengerRoot, CAB_SEAT_POSE } = await import('../renderers/web/js/cab-passenger.js');
+const { createCabDoor, showCabInside } = await import('../renderers/web/js/cab-door.js');
+const { seatInCab, passengerRoot, CAB_SEAT_POSE, cushionPoint, CUSHION_MARGIN_M } = await import('../renderers/web/js/cab-passenger.js');
 const { createTeamRide, registerTransportInteraction, RIDE_S } = await import('../renderers/web/js/transport-interactions.js');
 const { createInteractions } = await import('../renderers/web/js/interact.js');
 const { glessnerCoachPlan, takeDoorLeaf, planPoint, doorLeafMaterial } = await import('../renderers/web/js/house-doors.js');
@@ -324,7 +324,33 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
   ok(openHits === 0, 'open, the doorway is clear from the walk to the seat, forward of the leaf');
   const closing = door.close(); door.update(.01, { reducedMotion: true });
   ok(await closing && door.state === 'shut', 'reduced motion: the door is set shut, not swung');
+  // T-4311 (T-3553 P7, "Inside the Brougham the back corners show through to the outside"):
+  // from either cab-seat eye, rays that meet the shell only from behind (the far side of a
+  // material drawn from outside) see the street through it. Counted with the body as loaded,
+  // then with the cab's inside shown as the assembly shows it (showCabInside).
+  const eyes = [-1, 1].map(k => new THREE.Vector3(k * Math.abs(row.cab_seat_local_m[0]), row.cab_seat_local_m[1] + row.cab_eye_m, row.cab_seat_local_m[2]));
+  const seeThrough = () => {
+    const list = solids(), by = {}; let n = 0;
+    for (const eye of eyes) for (let i = 0, N = 2000; i < N; i++) {
+      const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = i * 2.399963;
+      ray.set(eye, new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r)); ray.far = 4;
+      const drawn = ray.intersectObjects(list, false)[0];
+      const sides = list.map(o => o.material.side); for (const o of list) o.material.side = THREE.DoubleSide;
+      const any = ray.intersectObjects(list, false)[0];
+      list.forEach((o, j) => { o.material.side = sides[j]; });
+      if (any && /^surface_vehicle_body/.test(any.object.name) && (!drawn || drawn.distance > any.distance + 1e-4)) { n++; by[any.object.name] = (by[any.object.name] ?? 0) + 1; }
+    }
+    return { n, by };
+  };
+  door.set(0);
+  const before = seeThrough(), inside = showCabInside(vehicle), after = seeThrough();
+  ok(before.n > 100, `as loaded, ${before.n} of 4000 rays from the two seat eyes see out through the back of the body shell (${Object.entries(before.by).map(([k, v]) => `${k} ${v}`).join(', ')}): the check sees the fault`);
+  ok(inside.materials >= 1 && after.n === 0, `with the cab's inside shown (${inside.materials} body materials drawn both sides), ${after.n} rays see through the shell`);
+  inside.dispose();
+  ok(seeThrough().n === before.n, 'and dispose puts the materials back');
+  const cornersLine = `corners PASS: ${before.n} of 4000 seat-eye rays saw through the shell as loaded, ${after.n} with its inside shown (${inside.materials} materials)`;
   lines.push(`door PASS: ${door.cut.meshes} body meshes cut, leaf ${door.cut.leaf_triangles} triangles, ${door.cut.area_leaf_m2.toFixed(3)} m2 of ${door.cut.area_cut_m2.toFixed(3)} m2 cut, no area lost; open ${row.cab_door.open_deg} deg in ${row.cab_door.duration_s} s, doorway clear; shut, closed`);
+  lines.push(cornersLine);
 }
 
 // ---------------------------------------------------------------- Mr. Glessner, and the visitor's eye
@@ -368,6 +394,22 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     for (let i = 0; i < o.geometry.attributes.position.count; i += 5) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(toVehicle); points.push(v.clone()); }
   });
   ok(points.length > 500, 'his figure, sampled');
+  // T-4311 (Kevin, 2026-12-26: "riders should not sink into saddles"): as drawn, his underside and
+  // the cloth under him are lifted onto the cushion (cab-passenger.js cushionPoint, the shader's
+  // CPU twin). Measured before the press (as skinned) and after it (as drawn).
+  const C = row.cab_cushion;
+  ok(C && C.top_m === row.cab_seat_local_m[1] && C.depth_m > .2, `the cab's cushion is given (top ${C?.top_m} m, ${C?.depth_m} m of give pressed)`);
+  const overCushion = q => q.x > C.x_m[0] && q.x < C.x_m[1] && q.z > C.z_m[0] && q.z < C.z_m[1];
+  let skinnedDeep = 0, skinnedUnder = 0, lifted = 0;
+  for (const q of points) {
+    if (overCushion(q) && q.y < C.top_m) { skinnedUnder++; skinnedDeep = Math.max(skinnedDeep, C.top_m - q.y); }
+    if (cushionPoint(q, C)) lifted++;
+  }
+  let drawnDeep = -Infinity, drawnUnder = 0;
+  for (const q of points) if (overCushion(q) && q.y > C.top_m - C.depth_m) { drawnDeep = Math.max(drawnDeep, C.top_m - q.y); if (q.y < C.top_m) drawnUnder++; }
+  ok(skinnedDeep > .1, `as skinned, ${skinnedUnder} points of him were under the cushion top, to ${(skinnedDeep * 100).toFixed(1)} cm (the check sees the fault)`);
+  ok(drawnDeep <= .01 && drawnDeep <= -CUSHION_MARGIN_M + 1e-6, `as drawn, none of him is in the cushion: ${drawnUnder} points under its top (his lowest ${(-drawnDeep * 1000).toFixed(1)} mm over it; ${lifted} lifted onto it)`);
+  const cushionLine = `as skinned ${skinnedUnder} points to ${(skinnedDeep * 100).toFixed(1)} cm under the cushion top, as drawn ${drawnUnder} (lowest ${(-drawnDeep * 1000).toFixed(1)} mm over it, ${lifted} lifted)`;
   // Inside: the cab's own inner walls, read from its middle below the windows (the glass is
   // not drawn, so a ray out through a window finds nothing): every sampled point between them,
   // under the roof lining (an upward ray from it meets the cab) and over the seat or floor.
@@ -415,7 +457,7 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
   ok(up && eyeClear >= .12 && up.distance >= .12, `the visitor's eye ${eyeClear.toFixed(3)} m clear of the cab (${up?.distance.toFixed(3)} m under the roof)`);
   ok(fromHim >= .2, `and ${fromHim.toFixed(2)} m from Mr. Glessner`);
   const head = Math.max(...points.map(q => q.y));
-  lines.push(`seats PASS: Mr. Glessner bent to the cab (${seat.bones.length} bones, hat off), hands on his thighs (${laps.join('; ')}), every sampled point inside; roof ${(roof * 100).toFixed(1)} cm over his head (top ${head.toFixed(3)} m), `
+  lines.push(`seats PASS: Mr. Glessner bent to the cab (${seat.bones.length} bones, hat off), hands on his thighs (${laps.join('; ')}), ${cushionLine}; every sampled point inside; roof ${(roof * 100).toFixed(1)} cm over his head (top ${head.toFixed(3)} m), `
     + `walls ${(wall * 100).toFixed(1)} cm, ${cushion} points into the seat (to ${(cushionDepth * 100).toFixed(1)} cm under the cushion top); visitor eye y ${eye.y.toFixed(3)} m (cushion ${row.cab_seat_local_m[1]} + ${row.cab_eye_m}), ${(eyeClear * 100).toFixed(1)} cm clear, roof ${(up.distance * 100).toFixed(1)} cm over, ${fromHim.toFixed(2)} m from him`);
 }
 

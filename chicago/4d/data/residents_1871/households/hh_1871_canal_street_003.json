@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_003",
  "scene": "1871",
- "name": "The Turner household at 115 Market",
+ "name": "The Lange household at 136 Market",
  "head": "hh_1871_canal_street_003_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0119_004_s_r04",
+   "place_or_structure_id": "context1871_core_0119_005_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Turner at 115 Market (p. 900); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ernst F. Lange at 136 Market (p. 532); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 900",
-   "claim": "The head of the household as the alphabetical directory prints them: Turner Joseph, fruit pedlar, r. 115 Market. The rest of the household is reconstructed."
+   "locator": "p. 532",
+   "claim": "The head of the household as the alphabetical directory prints them: Lange Ernst F., cigarinnfr. 203 North av. I.aiigr Fri'd, bartender. J. Schmi, r. 136 Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_003_1",
-   "name": "Joseph Turner",
+   "name": "Ernst F. Lange",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 532: printed 'Lange Ernst F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 900)",
+     "value": "As Edwards' 1871 directory prints it (p. 532)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "115 Market",
+     "value": "136 Market",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "203 North av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 900",
-     "claim": "Turner Joseph, fruit pedlar, r. 115 Market"
+     "locator": "p. 532",
+     "claim": "Lange Ernst F., cigarinnfr. 203 North av. I.aiigr Fri'd, bartender. J. Schmi, r. 136 Market"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Turner living at 115 Market (p. 900). He was born about 1835 in Baden and came to Chicago about 1849. On a working day he goes round the streets near home with his basket. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Ernst F. Lange living at 136 Market (p. 532). He was born about 1835 in Baden and came to Chicago about 1849. On a working day he leaves home in the morning for work at 203 North av. (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_003_2",
-   "name": "Friederike Turner",
+   "name": "Friederike Lange",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in Baden and came to Chicago about 1849. She keeps house for her husband Joseph and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "She was born about 1840 in Baden and came to Chicago about 1849. She keeps house for her husband Ernst and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_003_3",
-   "name": "Peter Turner",
+   "name": "Peter Lange",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +281,7 @@
   },
   {
    "id": "hh_1871_canal_street_003_4",
-   "name": "Bertha Turner",
+   "name": "Bertha Lange",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,159 +350,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1861 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_canal_street_003_5",
-   "name": "Emilie Turner",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "8-8",
-    "low": 8,
-    "high": 8,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 8",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1863 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_canal_street_003_10",
-   "name": "Hermann Lorenz",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "29-29",
-    "low": 29,
-    "high": 29,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "butcher",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 29",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bavaria",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Butcher",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1842 in Bavaria. He boards with the Turner household and works as a butcher."
     ]
    }
   }
