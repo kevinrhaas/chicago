@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4289, ts: '2026-12-26T16:20:46.944Z', date: 'Dec 26, 2026, 10:20 AM CT', title: 'North Clark Street back on its true line, 1871', kind: 'fix',
+    items: [
+      'Past the old City Cemetery the street and its horse cars now run where they really did, up to 40 metres further east.',
+      'LaSalle Street goes on past North Avenue to meet it.',
+      'The old graves and the Great Fire walk\'s cemetery stop moved east with the street.',
+    ] },
   { v: 4288, ts: '2026-12-26T15:37:45.031Z', date: 'Dec 26, 2026, 9:37 AM CT', title: 'Terrace walks and lagoon lights at the 1933 fair', kind: 'improvement',
     items: [
       'Climb the Hall of Religion garden stairs or cross from General Exhibits to the Hall of Science above the avenue.',
