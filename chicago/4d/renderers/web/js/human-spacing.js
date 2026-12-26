@@ -129,6 +129,10 @@ const BACK_DEG = 20;
 const YIELDED_K = 0.5;
 /** T-4320: a way on that turns no further than this (degrees) off theirs still takes them on. */
 const ON_DEG = 60;
+/** T-4320: what coming inside the visitor's room costs, against 10 for coming as near as anyone may. */
+const ROOM_COST = 5;
+/** T-4320: how fast waiting on someone going by counts, and how fast a wait is forgotten walking on. */
+const GOING_BY_K = 0.6, CALM_K = 0.25;
 export const LOOK_M = 7;
 export const PASS_M = MIN_M + 0.12;
 export const STEER_MAX_DEG = 90;
@@ -144,6 +148,8 @@ const ACROSS_DEG = 75;
 const PACES = [1, 0.75, 0.5, 0.25, 0];
 /** T-4320: how far along their walk one looks for a door they are to go in by (m). */
 const DOOR_AHEAD_M = [0.5, 1, 1.5, 2, 2.5];
+/** T-4320: into a standing team's body no further than this (m), one steps out by its nearest side. */
+const EDGED_M = 0.3;
 const D2R = Math.PI / 180;
 const CELL = 1;
 
@@ -623,7 +629,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (vis) {
         const d = Math.hypot(vis.e - pa.e, vis.n - pa.n);
         // T-4614: with VISITOR_ROOM_M about them where there is room (the nearer, the dearer).
-        if (d < LOOK_M) others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, need: VISITOR_ROOM_M });
+        // Held, they ask for less of it the longer they have waited, down to VISITOR_M: with it dear
+        // whatever the wait, one stopped by the visitor among others stood there for good (T-4320).
+        if (d < LOOK_M) {
+          const must = VISITOR_M + 0.06, eased = Math.min(1, m.held / PATIENCE_S);
+          others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, must, need: VISITOR_ROOM_M - (VISITOR_ROOM_M - must) * eased });
+        }
       }
       const nearTeam = teams?.list?.some((b) => Math.hypot(b.e - pa.e, b.n - pa.n) < b.r + LOOK_M + Math.abs(b.v ?? 0) * LOOK_S);
       const off = Math.hypot(a.spaceE, a.spaceN);
@@ -678,7 +689,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           + (aim == null ? 0.15 * Math.max(0, Math.abs(lat1) - 0.3) : 0.8 * Math.min(2, Math.abs(lat1 - aim)))
           + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS));
         const arrive = s > 0 ? left / (v0 * s) : Infinity;
-        let hits = 0, bar = 0;
+        // `room`: of the hits, what is only for coming inside the visitor's room, not for reaching them.
+        let hits = 0, bar = 0, room = 0;
         // A way round the other side from the one they are turned to (a turn back through
         // straight on) is followed as they would come round to it; any other, as if at once.
         const back = th * m.th < 0 && Math.abs(m.th) >= BACK_DEG;
@@ -690,7 +702,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           const pe = back ? at[2 * k] : pa.e + vce * t, pn = back ? at[2 * k + 1] : pa.n + vcn * t;
           for (const o of others) {
             const d = Math.hypot(pe - (o.e + o.ve * t), pn - (o.n + o.vn * t));
-            if (d < o.need) hits += (d < 2 * BODY_R_M ? 40 : 10) * (o.need - d) / o.need * w;
+            if (d >= o.need) continue;
+            if (o.must == null) { hits += (d < 2 * BODY_R_M ? 40 : 10) * (o.need - d) / o.need * w; continue; }
+            const near = ROOM_COST * (o.need - d) / o.need * w;
+            hits += near;
+            if (d < o.must) hits += 10 * (o.must - d) / o.must * w;
+            else room += near;
           }
           if (nearTeam && !a.staged && teams.within?.(pe, pn, t, BODY_R_M + 0.02)) hits += 25 * w;
           if (t <= 1.2) {
@@ -701,7 +718,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         }
         cost += hits + bar;
         if (th === 0 && s === 1) straight = hits;
-        if (s >= 0.5 && Math.abs(th) <= ON_DEG && hits + bar === 0) clear = true;
+        if (s >= 0.5 && Math.abs(th) <= ON_DEG && hits - room + bar < 1e-9) clear = true;
         if (!best || cost < best.cost) best = { cost, th, s };
       }
       best ??= { th: 0, s: 1 };
@@ -712,14 +729,17 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       m.s += Math.max(-PACE_RATE_S * dt, Math.min(PACE_RATE_S * dt, best.s - m.s));
       // Passing still (straight on would come too near someone), they hold the line they took.
       m.steering = Math.abs(m.th) > 0.5 || m.s < 0.99 || straight > 0.05;
-      // Waiting on someone still going by is no stand-off; waiting where nobody near is moving is,
-      // and so is waiting with a way on clear of everyone: someone going by elsewhere is no reason
-      // to stand. (Held so, the maid stood at the end of a carriage just walked round, a way on past
-      // it clear, while people walked by on the far side of the walk: T-4320, crossing #50.)
-      // A way on is one within ON_DEG of theirs; one held by their walk for a team going by waits
-      // as before (whether that wait is a stand-off is its own question).
+      // Waiting where nobody near is moving is a stand-off, and so is waiting with a way on clear of
+      // everyone (one within ON_DEG of theirs; the visitor's room is no bar to it): someone going by
+      // elsewhere is no reason to stand. (Held so, the maid stood at the end of a carriage just walked
+      // round, a way on past it clear, while people walked by on the far side of the walk: T-4320,
+      // crossing #50.) Waiting on someone going by wears on them slower (GOING_BY_K), but it does: on
+      // a busy walk there is always someone, and one waited there for as long as they came. One held
+      // by their walk for a team going by waits as before (whether that is a stand-off is its own
+      // question). Moving again, they are slow to forget it (CALM_K): forgotten at once, they took
+      // two steps, asked for all their room again and stopped.
       const goingBy = others.some((o) => Math.hypot(o.ve, o.vn) > 0.3 && Math.hypot(o.e - pa.e, o.n - pa.n) < 3);
-      m.held = m.s < 0.3 && (!goingBy || (clear && !a.waitingFor)) ? m.held + dt : Math.max(0, m.held - dt);
+      m.held = m.s < 0.3 && (!goingBy || !a.waitingFor) ? m.held + dt * (!goingBy || clear ? 1 : GOING_BY_K) : Math.max(0, m.held - dt * CALM_K);
       if (a.yields) { a.paceK = m.s * Math.cos(m.th * D2R); a.strideK = m.s; }
       // Held by their walk (a step into a team's way refused: humans.js keepOff), they wait where they
       // are, turning to the way picked (settle); a way well across their own (ACROSS_DEG) they step
@@ -743,6 +763,18 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const p = where(a);
       if (!into(p.e, p.n) || into(a.e, a.n)) continue;
       const off = Math.hypot(a.spaceE, a.spaceN), most = shownNow(a) ? SIDESTEP_M_S * dt : off;
+      // Only just into a standing team (walking round its end, say): out by its nearest side. Their
+      // own way may lie beyond it, and drawn back toward that from round a carriage's pole end, one
+      // was taken across the horses' heads into them (T-4320, crossing #23).
+      const out = blockedAt?.(p.e, p.n) ? null : teams?.outOf?.(p.e, p.n, BODY_R_M - 0.02)?.find((q) => q.d <= EDGED_M
+        && !into(q.e, q.n) && Math.hypot(q.e - a.e, q.n - a.n) <= PASS_MAX_M + EDGED_M);
+      if (out) {
+        const len = Math.min(1, most / Math.max(1e-6, out.d));
+        a.spaceE += (out.e - p.e) * len; a.spaceN += (out.n - p.n) * len;
+        a.place?.();
+        stats.moved++;
+        continue;
+      }
       const k = Math.max(0, off - most) / off;
       a.spaceE *= k; a.spaceN *= k;
       if (off - most <= 0) { a.spaceE = 0; a.spaceN = 0; }

@@ -447,19 +447,23 @@ if (argv.includes('--report')) {
 if (opt('--json')) await fs.writeFile(opt('--json'), JSON.stringify({ ticket: 'T-4320', spacing: spacingFile ?? 'renderers/web/js/human-spacing.js', dt: DT,
   thresholds: { OVERLAP_M, OVERLAP_S, STANDOFF_S, STANDOFF_M, SKATE_DEG, SKATE_M_S, SKATE_S }, tally, byScene, crossings: results.map(({ i, seed, label, events, people, minPair, maxWait }) => ({ i, seed, label, people, minPair: +minPair.toFixed(3), maxWait: +maxWait.toFixed(2), events })) }, null, 2));
 const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.people, 0)} people: ${kinds.map((k) => `${tally[k]} ${k}`).join(', ')}; ${bad.length} crossings with an event; standers shuffled aside by the visitor ${results.reduce((s, r) => s + r.shuffled, 0).toFixed(1)} s`;
-// The gate. Not yet zero (T-4320, 2026-12-24): what is left is open, not accepted. A child turning a
-// corner of their walk at a run (#96) and one out of the barracks door turning its corner past
-// someone standing by it (#99): humans.js brakes for a corner and leads into it (T-4314), which this
-// walk does not play. The maid crossing to the road and one of the household going out to the
-// carriage meet at its step among the others, and pressed apart they slide (#50). Dev before T-4320 measured 51
-// overlaps, 9 stand-offs and 554 skates here (`--spacing`); PR #3118 left 2, 1 and 5 in 7 crossings,
-// #3211 1, 0 and 4 in 4. Then #63's overlap (two in the barracks doorway the opposite ways at once)
-// went with the door's one-way rule, which the town keeps and this now plays; #41 and #89 (a turn
-// back round a knot of people taken at a walk through one of them) went with the turn followed as a
-// body turns. The ceiling holds what is fixed; lower it when one of these is fixed, never raise it.
-// These 100 are the crossings the code was tuned on: `--from 100` and `--from 200` (not gated) find
-// more, most of them crossers waiting out a team in the road.
-const CEILING = { overlap: 0, standoff: 0, skate: 4, crossings: 3 };
+// The gate. Not yet zero (T-4320, 2026-12-26): what is left is open, not accepted. Two of the
+// garrison out of the 1835 barracks door turning its corner past someone by it (#63, #99): humans.js
+// brakes for a corner and leads into it (T-4314), which this walk does not play. And one walking
+// round the heads of a standing carriage's horses, just over the skate's line (#23). Dev before T-4320
+// measured 51 overlaps, 9 stand-offs and 554 skates here (`--spacing`); PR #3118 left 2, 1 and 5 in
+// 7 crossings, #3211 1, 0 and 4 in 4, and T-4614 (walkers leave the visitor VISITOR_ROOM_M in
+// passing, and those beside a visitor who has just arrived stand clear) 1, 0 and 5 in 4. Then two in
+// the barracks doorway the opposite ways at once went with the door's one-way rule, which the town
+// keeps and this now plays; a turn back round a knot of people taken at a walk through one of them
+// went with the turn followed as a body turns; and the overlap left, one drawn back across the heads
+// of a standing carriage's horses, went with a step out by its nearest side. The visitor's room is
+// asked for less the longer one is held: asked for whatever the wait, it left 6 stood for good here.
+// The ceiling holds what is fixed; lower it when one of these is fixed, never raise it. These 100
+// are the crossings the code was tuned on: `--from 100`, `200` and `300` (not gated) find more, most
+// of them crossers waiting out a team in the road (dev 4 overlaps, 37 stand-offs and 20 skates in 50
+// of those 300; now 1, 26 and 15 in 39).
+const CEILING = { overlap: 0, standoff: 0, skate: 3, crossings: 3 };
 if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);
