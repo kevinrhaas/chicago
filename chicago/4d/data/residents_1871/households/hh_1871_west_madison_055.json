@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_055",
  "scene": "1871",
- "name": "The Moore household at 324 W. Monroe",
+ "name": "The Holden household at 286 W. Adams",
  "head": "hh_1871_west_madison_055_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0663_005_n_18",
+   "place_or_structure_id": "context1871_core_0651_022_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Silas M. Moore at 324 W. Monroe (p. 640); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Isaac H. Holden at 286 W. Adams (p. 439); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 640",
-   "claim": "The head of the household as the alphabetical directory prints them: Moore Silas M., (S. M. Moore & Co., Moore & Stearns, and J. M. Stead & Co.), r. 324 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 439",
+   "claim": "The head of the household as the alphabetical directory prints them: Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_055_1",
-   "name": "Silas M. Moore",
+   "name": "Isaac H. Holden",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 640: printed 'Moore Silas M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 439: printed 'Holden Isaac H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 640)",
+     "value": "As Edwards' 1871 directory prints it (p. 439)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "324 W. Monroe",
+     "value": "286 W. Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 640",
-     "claim": "Moore Silas M., (S. M. Moore & Co., Moore & Stearns, and J. M. Stead & Co.), r. 324 W. Monroe"
+     "locator": "p. 439",
+     "claim": "Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Silas M. Moore living at 324 W. Monroe (p. 640). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Isaac H. Holden living at 286 W. Adams (p. 439). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_055_2",
-   "name": "Lucy Moore",
+   "name": "Lucy Holden",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Silas and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Isaac and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

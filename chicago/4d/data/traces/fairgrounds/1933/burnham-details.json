@@ -64,15 +64,389 @@
       "title": "Kaufmann & Fabry, Adler Planetarium and Terrazzo Esplanade, 1933",
       "url": "https://chicagology.com/centuryprogress/1933fair60/",
       "reading": "The daylight view shows a snowflake and branching mosaic, rectangular pools divided by narrow crossbars, clipped borders, paired lamps, benches and trees. The night view shows the flaring posts lit beneath conical shades."
+    },
+    {
+      "title": "Official View Book, 1933 — 12th Street Entrance",
+      "url": "https://archive.org/details/officialviewbook00cent/page/n9/mode/1up",
+      "reading": "An artist's colour view over the ticket range toward the lagoon. A round stand with a flaring glazed head stands on a red round floor inside a ring of hedge at the centre of the plaza. Five slender young trees with high crowns stand about it on the side of the lagoon. No mast rises from the stand."
     }
   ],
   "notes": [
     "The 1933 guide photographs and color plate establish the silhouettes of flags, plantings and lamps. Its text supplies the flag colors, stand arrangement, dining location and number of pools. Repeated objects follow the walks traced from Sanborn image 1. Positions, heights and spacings are estimates, including the numbers of poles, lamps and stalls.",
     "The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.",
     "The twelve pools share continuous side coping. The 13.75 m pitch and 5.4 m width are estimates. Only two mosaic motifs are legible. The low cone lights and side trees follow the photographs. Their number and spacing are approximate. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace.",
-    "The lamp spacing at Shedd follows the September aerial. The lamp tops, shrub species, individual heights and groups are estimates. The north return is partly hidden in shadow."
+    "The lamp spacing at Shedd follows the September aerial. The lamp tops, shrub species, individual heights and groups are estimates. The north return is partly hidden in shadow.",
+    "The round stand at the centre of the North Entrance plaza is drawn by the entrance module from the View Book's colour view, which the guide's loudspeaker of unusual size is read into; the mast that stood for the loudspeaker is withdrawn. The five plaza trees follow the same view. Their places, heights and species are estimates."
   ],
   "sites": [
+    {
+      "kind": "shrub",
+      "e": 2026.75,
+      "n": -2717,
+      "height": 2.06,
+      "yaw": 299,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2026.67,
+      "n": -2715.66,
+      "height": 1.3,
+      "yaw": 335,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2025.96,
+      "n": -2717.9,
+      "height": 1.54,
+      "yaw": 111,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2027.17,
+      "n": -2718.23,
+      "height": 1.51,
+      "yaw": 266,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2034,
+      "n": -2731,
+      "height": 1.71,
+      "yaw": 42,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.39,
+      "n": -2729.77,
+      "height": 1.36,
+      "yaw": 299,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2033.21,
+      "n": -2730.16,
+      "height": 1.18,
+      "yaw": 204,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2032.82,
+      "n": -2731.21,
+      "height": 1.27,
+      "yaw": 110,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2033.85,
+      "n": -2732.61,
+      "height": 1.29,
+      "yaw": 150,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.61,
+      "n": -2732.05,
+      "height": 1.26,
+      "yaw": 21,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2036.75,
+      "n": -2747,
+      "height": 1.75,
+      "yaw": 140,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2036.32,
+      "n": -2745.83,
+      "height": 1.5,
+      "yaw": 70,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2035.58,
+      "n": -2747.99,
+      "height": 1.28,
+      "yaw": 358,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2036.88,
+      "n": -2749,
+      "height": 1.44,
+      "yaw": 270,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2044.5,
+      "n": -2758,
+      "height": 1.98,
+      "yaw": 238,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2044.26,
+      "n": -2756.5,
+      "height": 1.08,
+      "yaw": 271,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2043.7,
+      "n": -2757.54,
+      "height": 1.35,
+      "yaw": 68,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2043.89,
+      "n": -2759.96,
+      "height": 1.43,
+      "yaw": 200,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2045.27,
+      "n": -2759.63,
+      "height": 1.29,
+      "yaw": 180,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2047,
+      "n": -2771,
+      "height": 1.93,
+      "yaw": 184,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2046.27,
+      "n": -2769.32,
+      "height": 1.1,
+      "yaw": 259,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2045.71,
+      "n": -2771.46,
+      "height": 1.44,
+      "yaw": 345,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2047.38,
+      "n": -2772.33,
+      "height": 1.23,
+      "yaw": 199,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2055.5,
+      "n": -2786,
+      "height": 1.94,
+      "yaw": 177,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2055.79,
+      "n": -2784.17,
+      "height": 1.06,
+      "yaw": 356,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2054.52,
+      "n": -2785,
+      "height": 1.48,
+      "yaw": 213,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2054.91,
+      "n": -2787.52,
+      "height": 1.43,
+      "yaw": 113,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2055.76,
+      "n": -2787.26,
+      "height": 1.42,
+      "yaw": 185,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2058,
+      "n": -2799,
+      "height": 1.74,
+      "yaw": 151,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.4,
+      "n": -2797.66,
+      "height": 1.07,
+      "yaw": 195,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.16,
+      "n": -2797.62,
+      "height": 1.18,
+      "yaw": 160,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.13,
+      "n": -2799.51,
+      "height": 1.43,
+      "yaw": 185,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.65,
+      "n": -2801.16,
+      "height": 1.3,
+      "yaw": 264,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.58,
+      "n": -2800.3,
+      "height": 1.52,
+      "yaw": 242,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2066,
+      "n": -2811,
+      "height": 1.9,
+      "yaw": 28,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2065.91,
+      "n": -2809.58,
+      "height": 1.41,
+      "yaw": 306,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2065.05,
+      "n": -2811.51,
+      "height": 1.35,
+      "yaw": 108,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2066.25,
+      "n": -2812.25,
+      "height": 1.12,
+      "yaw": 333,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2069.25,
+      "n": -2825,
+      "height": 1.86,
+      "yaw": 47,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2069.15,
+      "n": -2823.06,
+      "height": 1.14,
+      "yaw": 225,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2068.07,
+      "n": -2823.92,
+      "height": 1.23,
+      "yaw": 150,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2068.8,
+      "n": -2826.78,
+      "height": 1.38,
+      "yaw": 228,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2069.95,
+      "n": -2825.93,
+      "height": 1.37,
+      "yaw": 223,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2029,
+      "n": -2736,
+      "height": 6.46,
+      "yaw": 79,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2056.25,
+      "n": -2800,
+      "height": 6.41,
+      "yaw": 358,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2063.25,
+      "n": -2822,
+      "height": 6.74,
+      "yaw": 331,
+      "ref": 6
+    },
     {
       "kind": "avenue_flag",
       "e": 1977.42,
@@ -1028,12 +1402,44 @@
       "color": "#414b50"
     },
     {
-      "kind": "speaker",
-      "e": 1965,
-      "n": -2290,
-      "height": 8.6,
-      "yaw": 176,
-      "ref": 1
+      "kind": "deciduous",
+      "e": 1977.41,
+      "n": -2262.14,
+      "height": 10.2,
+      "yaw": 282.0,
+      "ref": 13
+    },
+    {
+      "kind": "deciduous",
+      "e": 1989.68,
+      "n": -2272.07,
+      "height": 9.4,
+      "yaw": 252.0,
+      "ref": 13
+    },
+    {
+      "kind": "deciduous",
+      "e": 1995.33,
+      "n": -2286.81,
+      "height": 10.8,
+      "yaw": 222.0,
+      "ref": 13
+    },
+    {
+      "kind": "deciduous",
+      "e": 1992.86,
+      "n": -2302.41,
+      "height": 9.8,
+      "yaw": 192.0,
+      "ref": 13
+    },
+    {
+      "kind": "deciduous",
+      "e": 1982.93,
+      "n": -2314.68,
+      "height": 10.4,
+      "yaw": 162.0,
+      "ref": 13
     },
     {
       "kind": "us_flag",

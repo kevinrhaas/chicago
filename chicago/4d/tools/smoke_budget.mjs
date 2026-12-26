@@ -381,8 +381,10 @@ const COVERAGE = [
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
+  ['renderers/web/js/wakes-1871.js', [2], 'the wakes behind the 1871 hulls under way (T-3553)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
   ['renderers/web/js/fleet-decks.js', [2], 'the 1871 moored hulls\' decks and gangways as ground (T-3553)'],
+  ['renderers/web/js/fleet-fire.js', [2], 'the 1871 hulls burning or towed clear in the Great Fire (T-4644)'],
   ['renderers/web/js/fleet-helm.js', [2], 'taking the helm of an 1871 hull, her hands and her way home (T-3553)'],
   ['renderers/web/js/swing-bridges-1871.js', [2], 'the 1871 swing bridges turned for a held hull (T-3553)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
@@ -586,6 +588,9 @@ const COVERAGE = [
   // T-2743: every tree in 1812, 1835 and the 1904 parkway is grown and instanced by these two.
   ['renderers/web/js/tree-model.js', [5, 10, 11, 14], 'the grown species trees, their detail ceilings, the timber parts and the 1904 parkway elms'],
   ['renderers/web/js/tree-instances.js', [5, 10, 11, 14], 'the grown trees\' instancing, detail ceilings, levels and shadow ring: the timber parts and the 1904 elms'],
+  ['renderers/web/js/tree-cards.js', [5, 10, 11, 14], 'the far street trees\' pictures, taken from the grown trees\' own meshes: read where tree-instances.js is'],
+  ['tools/test_tree_cards_browser.mjs', NONE, 'a rendering test of a tree beside its far picture, not a shipped renderer'],
+  ['tools/qa_tree_cards.mjs', NONE, 'captures a tree beside its far picture by distance, bearing, height and sun; no runtime consumer'],
   ['renderers/web/js/leaf-light.js', [10, 11, 14], 'the shared thin-leaf lighting of grown trees, vines and woody shrubs (T-3747)'],
   ['tools/test_tree_rebuilds.mjs', NONE, 'a native regression for overlapping seasonal tree builds'],
   ['tools/test_leaf_lighting_browser.mjs', NONE, 'a rendering test of shadowed leaf light, not a shipped renderer'],
@@ -822,6 +827,8 @@ const COVERAGE = [
   ['renderers/web/js/lots-1871.js', NONE, 'the 1871 house lots as drawn (T-3895): lot_shots_1871.mjs'],
   ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
   ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/rear_yards_1871.py', NONE, 'the ground behind the 1871 business blocks (T-4643), called by the lots writer: its --check'],
+  ['tools/test_rear_yards_1871.mjs', NONE, 'the 1871 rear yards\u2019 node test, in check.sh'],
   ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
   // T-3553 P11: the town's animals mount beside the 1871 lots only (main.js, after lots1871); its
   // data rides data/lots/ above. test_town_animals_1871.mjs and lay_1871_animals.py --check hold it.
@@ -829,6 +836,17 @@ const COVERAGE = [
   ['tools/lay_1871_animals.py', NONE, 'the 1871 town animals writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/test_town_animals_1871.mjs', NONE, 'the 1871 town animals\u2019 node test, in check.sh'],
   ['tools/animals_shots_1871.mjs', NONE, 'the 1871 town animals\u2019 before-and-after camera (T-3553 P11), a diagnostic'],
+  // T-4629: the smoke over the 1871 works' stacks mounts only in 1871 (main.js, YEAR === '1871'), from
+  // the stacks data/landmarks/1871.json lists; the smoke walks 1835 and never loads it.
+  // test_stack_smoke_1871.mjs (check.sh) holds the list, the column and the layer.
+  ['renderers/web/js/stack-smoke-1871.js', NONE, 'the smoke over the 1871 works\u2019 stacks (T-4629): test_stack_smoke_1871.mjs'],
+  ['tools/test_stack_smoke_1871.mjs', NONE, 'the 1871 stack smoke\u2019s node test, in check.sh'],
+  // the owner's 1871 walk, 2026-12-25: the walls close to and the named buildings' wear load only with
+  // the 1871 city (city-context.js, and main.js's import under YEAR === '1871'); the smoke walks 1835.
+  // test_wall_close_1871.mjs and test_soot_mud_1871.mjs (check.sh) hold them.
+  ['renderers/web/js/wall-close-1871.js', NONE, 'the 1871 city\u2019s walls close to: test_wall_close_1871.mjs'],
+  ['renderers/web/js/structure-wear-1871.js', NONE, 'the 1871 named buildings\u2019 wear: test_wall_close_1871.mjs'],
+  ['tools/test_wall_close_1871.mjs', NONE, 'the 1871 walls\u2019 node test, in check.sh'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.
@@ -851,6 +869,7 @@ const COVERAGE = [
   ['renderers/web/js/train-ride-1871.js', NONE, 'boarding, riding and driving the 1871 trains: test_train_ride_1871.mjs'],
   ['renderers/web/js/train-words-es.js', NONE, 'the 1871 trains named in Spanish (T-4170): test_train_ride_1871.mjs'],
   ['tools/loco_views_1871.mjs', NONE, 'the 1871 engine and cars against their reference angles (T-4121), a diagnostic'],
+  ['tools/fleet_fire_shots_1871.mjs', NONE, 'the 1871 hulls on the fire night, before and after (T-4644), a diagnostic'],
   ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs

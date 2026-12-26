@@ -68,7 +68,9 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   const ctx = json('data/context/1933.json');
   const {visits} = json('data/traces/fairgrounds/1933/wayfinding.json');
   const sites = [ctx.fair_landmark, ctx.north_bridge, ...ctx.lagoon_bridges,
-    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures, ...visits];
+    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures, ...visits,
+    {id: "outer_drive_1933", label: "Outer Drive (Lake Shore Drive today)"}, {id: "inner_drive_1933", label: "Inner Drive at 31st Street"},   // T-4610: the lakefront drives
+    {id: "jantzens_beach_1933", label: "Jantzen\u2019s Beach"}];   // T-4636: the beach, which no building record covers
   const fair = json('data/goto/1933.json');
   let flooded = null;
   const terrain = { surfaceHeight: () => 3, isWater: (e, n) => !!flooded && Math.hypot(e - flooded.e, n - flooded.n) < 1.8 };
@@ -141,7 +143,8 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   const center = screen[0].map((x, i) => (x + screen[3][i]) / 2);
   assert(Math.hypot(center[0] - wilson.of[0], center[1] - wilson.of[1]) < .02,
     'the visitor faces Wilson’s poles between the two shows');
-  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,8]]) {
+  // T-4606: the Host House's front is the portico on the Avenue of Flags (guide, p. 90), not its back on the bus lane.
+  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,15]]) {
     const poly = sites.find(s => s.id === id).parts[part].pts;
     const target = d.byId('place',id).of;
     const midpoint = poly[edge].map((v,i) => (v+poly[(edge+1)%poly.length][i])/2);

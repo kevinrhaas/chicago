@@ -70,6 +70,54 @@ Beds and tree clumps follow named gardens and the edges of registered April Sanb
 
 The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown.
 
+## The banks and the lights on the water
+
+T-4598. The round-7 audit found lawn meeting water in a ruled line, with nothing at the edge. Two guide photographs show what stood there, and a third shows the water at night.
+
+- [Official Guide, 1933, p. 56, The Electrical Building and the Radio and Communications Building](https://archive.org/details/officialguideboo00centu/page/n63/mode/1up) looks across the lagoon to Northerly Island. A pale, low, upright wall follows the island's bank in long straight runs from the Radio building past the red pylons, with planting and lawn above it. On the near side a paved terrace runs to a hard edge at the water.
+- [Official Guide, 1933, p. 31, The Court of the Hall of Science](https://archive.org/details/officialguideboo00centu/page/n38/mode/1up) looks at the mainland bank from the water. A grassed slope comes down to the lagoon, and a continuous fringe of tall pale grass stands in the water's edge along it, with a few breaks. At the left edge a low timber structure of posts and a rail stands in the water.
+- [Official Guide, 1933, p. 28, A Century of Progress at Night](https://archive.org/details/officialguideboo00centu/page/n35/mode/1up) shows every bright front and tower on the banks lying on the lagoon as a long pale column towards the camera.
+
+The [Kaufmann & Fabry panorama](https://www.loc.gov/resource/pan.6a27910/) is too small at the lagoon to show either edge.
+
+In the model (`renderers/web/js/shore-1933.js`, wired through `lagoon-boats-1933.js`) the waterline is traced off the terrain's own heightfield, so the edge follows the April Sanborn shore exactly as the ground is drawn. The terrain and the water sheet are unchanged.
+
+- **The island's lagoon bank** carries the wall for about 1.9 km: a concrete face standing 0.55 m out from the waterline, a darker wet foot, and a coping 0.74 m over the water, with a grassed shelf behind it that meets the slope and fades into the lawn.
+- **The mainland's lagoon bank** carries the fringe for about 1.75 km: two ragged ribbons of tall grass, 0.7 to 1.2 m high, one standing in the water's edge and leaning over it and one a pace up the bank, broken in about one place in ten.
+- **After dusk** each fair lamp within 46 m of either bank, each landing lamp and the forty nearest floodlit fronts (`tools/shore_fronts_1933.mjs` works them out from the surveyed footprints) lie on the water as a streak towards the viewer: a light h above the water, seen from an eye c above it at a distance D, mirrors at D·h/(h+c) from its foot, and ripples draw that point out along the line to the eye. Land, hulls and decks hide a streak by depth. The six tower reflections of T-4444 are unchanged.
+
+The two photographs each show one stretch. Carrying the wall along the whole island bank and the fringe along the whole mainland bank, the wall's height and section, the fringe's height, and the strength and length of the streaks are reconstructed (L-1933-lagoon-banks-4598, L-1933-lagoon-lights-4598). The lake side is below. Run `node tools/test_shore_1933.mjs` and `node tools/shore_fronts_1933.mjs --check`.
+
+### The Edison Memorial's terrace and the Italian bank
+
+T-4624. The owner's walk found the Edison Memorial's foot over the lagoon bank and the Italian pavilion's lawn running down to the water as a bare plane.
+
+[April plan, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2), full-image pixels 1550–1730 by 3600–3730, draws the memorial as an L, one storey, 20 ft, plaster on wood studding, with a small projection on the drive side. A dashed line marked TERR. rounds its north end and runs along the lagoon side. The shore line lies about 5 m beyond the terrace. The former model used a four-cornered outline and left the terrace out. The [Official Guide, p. 58](https://archive.org/details/officialguideboo00centu/page/58/mode/1up), puts it "on the edge of the Lagoon" with a garden from Edison's home around it. No photograph has been found.
+
+The model's bank starts to fall further inland than the plan's shore, so the terrace stands on its own wall, 0.4 to 3 m high, down to dry ground. The wall is carried round the south end as a garden terrace, because the ground falls there under the building too. The wall, parapet, beds, seats, entrance and lettering are reconstructed (L-1933-edison-terrace-4624). `node tools/test_small_pavilions_1933.mjs` holds every length of it to the ground.
+
+On the Italian bank the slope stays: the guide's p. 31 shows the mainland bank as grass falling to the water. The plan's dashed plot line stops above the bank. Shrubs in loose drifts and three trees now break the slope, from the guide's account of the fair's planting (p. 78). Their places are estimates.
+
+### The Cactus Pergola
+
+The horseshoe on the drive marked CONCESSION on image 2 is the Cactus Pergola of Lohr's *Fair Management*, p. 95: "a flat roof in the form of a segment of a circle ... supported high in the air by slender, round columns", over concrete benches and a small fountain of rain spouting "suggestive of a clump of cacti". The plan gives 50 ft, a steel frame and a wood roof. So the ring of thin columns is what the sources describe. T-4624 keeps the form and adds what makes it legible: the steel joists and boarded underside, column footings, a paved floor and a larger fountain. The two low buildings on the drive, which had closed office glazing, are open stands with counters and awnings. Those finishes and goods are reconstructed (L-1933-cactus-pergola-4624). Run `node tools/test_island_south_1933.mjs`.
+
+## The lake shore
+
+T-4605. On the lake side, lawn still ran into the water in a ruled line, all the way round Northerly Island and south to the 39th Street end.
+
+- [Keystone's view](https://chicagology.com/wp-content/themes/revolution-20/century/keystoneskyride.jpg), from the west tower over the island, is the one picture on file that shows the lake edge. In the 505 x 449 reproduction the picnic grounds, with light canopies near the water, end at about y 290 to 300 in a low, pale, ragged line with white water along it, which turns the corner at the right behind the States Building. There is no wall, rail or walk. The print is hand-coloured, so it gives no reliable stone colour.
+- [Official Guide, 1933, p. 126, A Bathing Beach](https://archive.org/details/officialguideboo00centu/page/n137/mode/1up): "Where the lake comes in to wash upon the north tip of Northerly island, Jantzen's Beach offers children or grown-ups a place to bathe safely, in a scene as colorful as the rest of the Fair. There are diving boards, and clean sands, and lifeguards, and gay umbrellas." The concession list names Century Beach, Inc. as the operator.
+
+In the model (`renderers/web/js/lake-shore-1933.js`, wired through `shore-1933.js`):
+
+- **Stone** for about 5.3 km: a rubble apron on the foot of the bank, thinning into the grass, with separate quarry blocks laid near the viewer (95 m in Light, 190 m in Full). At the three places where a mapped building stands on the bank itself, it keeps to the water's edge.
+- **Jantzen's Beach**, about 200 m of sand lakeward of the mapped dressing rooms (N -2462 to -2318), with fifteen umbrellas, two lifeguards' chairs, a stand of two diving boards 17 m off the sand, and nine pairs of folding chairs (`lawns-details.json`), some of them taken. No bathers are staged.
+- **Hollywood's beach** takes the same sand.
+- **The wash**, a moving line of broken water along the whole edge. It holds still for visitors who ask for reduced motion.
+
+The stone, its extent beyond the one view, the beach's place and length and the form of its furnishings are reconstructed (L-1933-lake-shore-4605, L-1933-jantzen-beach-4605). The harbour side of the North Entrance, by the Shedd, is unchanged.
+
 ## Sky Ride cable profile
 
 The [1933 Official Guide](https://archive.org/details/officialguideboo00centu), printed p. 120, credits a night view of the Sky Ride to its designers, Robinson & Steinman. This is a design view with dramatic illumination. Its crossed stays run from the two tower crowns toward the opposite boarding decks. The repeated diagonal members above the track ropes form a lattice that narrows toward each end. The 1933 Kaufmann & Fabry panorama confirms the open towers and decks, but does not resolve each cable.

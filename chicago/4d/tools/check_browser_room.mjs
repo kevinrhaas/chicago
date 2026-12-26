@@ -175,7 +175,8 @@ check('the PR gate requires the 32-bit browser room, and the promotion runs it b
   assert.match(promote, /\n  browser-room:\n/);
   assert.match(promote, /\n  promote:\n    needs: browser-room\n/);
   assert.match(promote, /year: \['1812', '1835', '1871', '1893', '1904', '1933'\]/);
-  assert.match(promote, /ref: dev/);
+  // dev for a promotion; main for a hotfix, which publishes main without dev.
+  assert.match(promote, /ref: \$\{\{ inputs\.hotfix && 'main' \|\| 'dev' \}\}/);
   assert.match(ktx2, /get\('wasm-cap'\) === '0'/, 'the self-test\'s before switch is still in ktx2.js');
   const doc = read(path.join(ROOT4D, 'docs/RELEASE-CHECK.md'));
   assert.match(doc, /pc_32bit_check\.mjs/);

@@ -399,10 +399,58 @@ export function teethOf(src, key, opts) {
 export const MOUTH = Object.freeze({ within_m: 3.2, front_deg: 60, in_s: .3, out_s: .7, after_s: 2.2, attention_smile: .18, greeting_smile: .6, talk: .4, jaw_deg: 7, syllable_hz: 3.6, say_deg: 12, teeth_m: 6, teeth_deg: .3 });
 const DEG = Math.PI / 180;
 
+/**
+ * T-4300 (H14): the lips while someone talks, for a face with lip fields to take them
+ * (human-face-articulation.js `createSpeechLips`, Full's articulated heads only; anyone else
+ * keeps the jaw alone). Two drives, as the jaw has:
+ *
+ *   timed   a reviewed line's mouth pose (human-visemes.js POSE_KEYS, through `articulate(pose)`):
+ *           the upper lip lifts off the upper teeth as far as the sound shows them, the lower
+ *           lip drops past the jaw's own share, the lips round or spread with the sound, and they
+ *           are held together for a closure (seal) and the lower one kept on the teeth for f, v (tuck).
+ *   talk    a voice's level, or the mouth's own run of syllables: the lower lip follows the jaw
+ *           and the upper lifts a little with it, and the lips round and spread in turn, a little
+ *           differently each syllable, so a talker's mouth is not one shape opening and shutting.
+ *
+ * Neither ever moves the teeth (the fields stop behind the lips' inner edge). Reconstructed
+ * motion, general articulation rather than any measured speaker: liberty L-human-expressions-3902.
+ */
+export const LIP_TALK = Object.freeze({
+  upper_teeth: .55, upper_spread: .15,   // timed: the upper lip off the teeth
+  lower_jaw: .45, lower_teeth: .3,       // timed: the lower lip past the jaw's share
+  talk_lower: .7, talk_upper: .3,        // talk: shares of the jaw's opening (of the talk's own jaw_deg, a voice's beyond it counted whole)
+  talk_round: .6, talk_spread: .45,      // talk: the largest rounding and spreading of a syllable (full from a third of jaw_deg)
+});
+const POSE = { jaw: 0, seal: 1, round: 2, spread: 3, tuck: 4, teeth: 5 };
+const unit01 = x => Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
+
+/** A viseme pose (human-visemes.js POSE_KEYS order, or an object with those keys) as lips { upper, lower, round, spread }, into `out`. */
+export function lipsFromPose(pose, out = { upper: 0, lower: 0, round: 0, spread: 0 }) {
+  const at = (k, i) => unit01(Array.isArray(pose) || ArrayBuffer.isView(pose) ? (i === POSE.jaw ? pose[i] / MOUTH.say_deg : pose[i]) : (k === 'jaw_deg' ? pose?.[k] / MOUTH.say_deg : pose?.[k]));
+  const jaw = at('jaw_deg', POSE.jaw), open = 1 - at('seal', POSE.seal), teeth = at('teeth', POSE.teeth), spread = at('spread', POSE.spread);
+  out.upper = unit01((LIP_TALK.upper_teeth * teeth + LIP_TALK.upper_spread * spread) * open);
+  out.lower = unit01((LIP_TALK.lower_jaw * jaw + LIP_TALK.lower_teeth * teeth) * open * (1 - at('tuck', POSE.tuck)));
+  out.round = at('round', POSE.round);
+  out.spread = spread * open;
+  return out;
+}
+
 export function createMouth({ id = 'human', scene = null } = {}) {
   const rand = seededRandom(`mouth:${id}`);
   let faces = [], jaw = null, teeth = [], shown = false, time = rand() * 40, smile = 0, after = 0, open = 0, said = null, rest = false, last = 0;
   let sharp = false;   // T-4301: the voice's level is exact (say(level, { exact: true }))
+  // T-4300: the lips while talking (LIP_TALK): `timed` while a reviewed line's pose drives them.
+  const lips = { upper: 0, lower: 0, round: 0, spread: 0 };
+  let lipsOn = false, timed = false;
+  const talkLips = (talking) => {
+    // The lower lip follows the jaw and the upper lifts a little with it; each syllable rounds or spreads them its own way.
+    const v = Math.min(1, open / MOUTH.jaw_deg), g = Math.min(1, 3 * v);
+    // At each of the talk's syllables (its jaw's peaks) the first term is +1 or -1 in turn; the others make each one its own.
+    const shape = Math.sin(time * Math.PI * MOUTH.syllable_hz) * (.6 + .4 * Math.sin(time * 1.3 + off[1])) + .35 * Math.sin(time * .9 + off[0]);
+    lips.lower = LIP_TALK.talk_lower * v; lips.upper = LIP_TALK.talk_upper * v;
+    lips.round = LIP_TALK.talk_round * g * Math.min(1, Math.max(0, shape)); lips.spread = LIP_TALK.talk_spread * g * Math.min(1, Math.max(0, -shape));
+    lipsOn = talking;
+  };
   // T-3902: one coordinated expression channel, over the greeting's own smile and jaw.
   // Its values are already eased by human-expression.js. A voice still owns its jaw level.
   let expressionWeight = 0, expressionSmile = 0, expressionJaw = 0;
@@ -462,6 +510,7 @@ export function createMouth({ id = 'human', scene = null } = {}) {
     say(level, { exact = false } = {}) {
       said = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null; rest = false;
       sharp = exact === true && said !== null;
+      if (!sharp) timed = false;
       if (sharp) { open = MOUTH.say_deg * said; show(); }
       return api;
     },
@@ -471,7 +520,18 @@ export function createMouth({ id = 'human', scene = null } = {}) {
      * silence, so there is none until that talk is over, or another is taken up (the talk's
      * level no longer falling), or a voice or `say(null)` comes.
      */
-    hush() { said = null; sharp = false; rest = true; return api; },
+    hush() { said = null; sharp = false; rest = true; timed = false; lipsOn = false; return api; },
+    /**
+     * T-4300: a reviewed line's whole mouth pose this frame (human-visemes.js POSE_KEYS), for
+     * the lips: it holds them until the next pose, a level that is not exact, a hush or `say(null)`.
+     */
+    articulate(pose) {
+      if (!pose) { timed = false; return api; }
+      lipsFromPose(pose, lips); timed = true; lipsOn = true;
+      return api;
+    },
+    /** T-4300: the lips while talking ({ upper, lower, round, spread }, 0..1; at rest between syllables), or null when not talking. */
+    get lips() { return lipsOn ? lips : null; },
     /** Hold the face so (a still): `smile` 0..1 of the smile, `jaw` degrees open; its drawn teeth are in view where the jaw is open, until the next `apply`. */
     pose({ smile: s = smile, jaw: j = open } = {}) {
       smile = Math.min(1, Math.max(0, Number(s) || 0)); open = Math.max(0, Number(j) || 0); shown = true;
@@ -533,9 +593,10 @@ export function createMouth({ id = 'human', scene = null } = {}) {
       }
       open = sharp && said !== null ? to : open + (to - open) * (1 - Math.exp(-dt / .04));
       if (open < 1e-3 && to === 0) open = 0;
+      if (!timed) talkLips(said !== null || (talking > 1e-3 && !rest));
       show();
     },
-    snapshot() { return { smile: +smileNow().toFixed(3), jaw_deg: +jawNow().toFixed(3), faces: faces.length, said, hushed: rest }; },
+    snapshot() { return { smile: +smileNow().toFixed(3), jaw_deg: +jawNow().toFixed(3), faces: faces.length, said, hushed: rest, ...(lipsOn ? { lips: { ...lips, timed } } : {}) }; },
   };
   if (scene) api.bind(scene);
   return api;

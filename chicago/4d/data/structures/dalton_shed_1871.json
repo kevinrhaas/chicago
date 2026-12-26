@@ -87,19 +87,19 @@
         "storeys": [
          2.4
         ],
-        "wall": "boards",
-        "trim": "wood_trim",
-        "cornice": {
-         "kind": "light",
-         "proj": 0.08,
-         "material": "wood_trim"
-        },
+        "wall": "boards_weathered",
+        "trim": "wood_weathered",
         "roof": {
          "kind": "gable",
          "h": 0.9,
          "eave": 0.2,
-         "covering": "shingle",
-         "ridge": "y"
+         "covering": "shingle_wood",
+         "ridge": "y",
+         "boards": {
+          "t": 0.05,
+          "rake": 0.12,
+          "material": "wood_weathered"
+         }
         },
         "faces": {
          "S": {
@@ -114,7 +114,12 @@
             "w": 1.0,
             "h": 1.95,
             "sill": 0.0,
-            "hood": "none"
+            "hood": "none",
+            "depth": 0.07,
+            "leaf": "batten",
+            "casing": 0.09,
+            "jamb": "wood_weathered",
+            "casing_material": "wood_weathered"
            }
           ]
          },
@@ -126,7 +131,7 @@
         "sources": [
          "andreas_1885_v2"
         ],
-        "note": "A shed twelve by twenty feet at the rear of Dalton's lot on its west line, joined to his house by an eight-foot fence (Andreas vol. 2, p. 712); its roof and door are reconstructed."
+        "note": "A shed twelve by twenty feet at the rear of Dalton's lot on its west line, joined to his house by an eight-foot fence (Andreas vol. 2, p. 712). No picture of it is known: it is built as the barn beside it is, rough upright boards left bare under a shingle roof with plain rake boards and no cornice, and a board door; all reconstructed."
        }
       ],
       "fire": {
@@ -147,7 +152,7 @@
      "note": "Sizes from Andreas's account where he gives them; storeys, roofs and openings from the photograph where it shows them, else reconstructed as the neighbourhood's one-storey frame cottages."
     },
     "wall_material": {
-     "value": "Sawn boards on a frame",
+     "value": "Rough upright boards on a frame, a shingle roof",
      "confidence": "inferred",
      "sources": [
       "andreas_1885_v2"
@@ -156,7 +161,7 @@
      "geometry": "simplified"
     }
    },
-   "build_note": "Built T-3689 (2026-11-20): the O'Leary site on DeKoven Street, on the landmark_1871 archetype in the 1835 town's clapboard and shingles."
+   "build_note": "Built T-3689 (2026-11-20): the O'Leary site on DeKoven Street, on the landmark_1871 archetype in the 1835 town's clapboard and shingles. T-4628 (2026-12-25): rebuilt with the O'Leary barn beside it, as a rough board shed: bare upright boards, a shingle roof with roof boards and rake boards, no cornice, a board door on strap hinges; reconstructed, no picture shows it."
   }
  ]
 }

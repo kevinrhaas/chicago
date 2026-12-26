@@ -10,16 +10,18 @@
  * texture: a shader patch that reads each body's own bind pose, in metres.
  *
  * Skin:
- *  - pores and the fine criss-cross lines of the skin's surface, tipping the
- *    shading normal (no geometry changes); each fades by its screen-space
- *    rate before it can alias, so they show only up close;
+ *  - pores and the fine furrows of the skin's surface, tipping the shading
+ *    normal (no geometry changes): one tile of them (tools/skin_pores.mjs,
+ *    T-3553), its mip levels fading them before they can alias, so they show
+ *    only up close;
  *  - colour that is not one surface: blotches of blood under the skin pushed
  *    toward red, others toward a browner tone, a few percent each;
  *  - an uneven sheen: some places a little oilier, pores matte;
  *  - light that goes INTO skin: the diffuse is lit from a smoothed normal
- *    (red most of all, so pores read in the highlight and not as grit), and a
- *    warm glow wraps a little past the terminator, the cheap form of
- *    subsurface scattering;
+ *    (red most of all, so pores read in the highlight and not as grit), through
+ *    a table of how skin spreads light by the surface's curvature, so a nose or
+ *    an ear glows red at the shadow's edge and a cheek barely does (T-3553,
+ *    skin-light.js; until 2026-12-24 one warm wrap past the terminator);
  *  - a faint grazing bloom: the fine hair on every face.
  * Hair: a Kajiya-Kay strand highlight in two lobes, a pale one and one tinted
  * by the hair's own colour, both stretched ACROSS the strands, which run from
@@ -44,17 +46,22 @@
  * confidence.js requires of a hook it chains beneath (and as fabric.js does).
  */
 import * as THREE from 'three';
-import { PhotoFacePages, PHOTO_FACE_BUDGET } from './photo-face-pages.js';
+import { PhotoFacePages, PHOTO_FACE_BUDGET, faceBlend } from './photo-face-pages.js';
 import { dressLooks, EYE_COLOUR } from './human-looks.js';
 import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
 import { fineCells, fineOf } from './human-fine.js';
 import { teethStrip, teethOf, createMouth, drawnTeeth, drawnLook, TEETH_DRAWN } from './human-mouth.js';
+import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature } from './skin-light.js';
 
 /** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. */
 export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .14, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
-export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52 });
+export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
+  // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
+  lid_upper: .3, lid_lower: -.36, lid_upper_shade: .62, lid_lower_shade: .22, lid_soft: .34, cornea_globe: .65,
+  // T-4298, second round: the lids' lines fitted to each face (fitLidShade), arched to the corners, and the tear line.
+  lid_arch: .55, lid_upper_span: [.22, .62], lid_lower_span: [-.62, -.2], tear: .5, tear_width: .05 });
 
 /** A photographed white includes the lid's shade; bound its albedo before lighting it again. */
 export function photoSclera(rgb) {
@@ -77,7 +84,7 @@ export function surfaceFor(material) {
   return null;
 }
 
-const KEY = { skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
+const KEY = { eyeLids: 'chicago-eye-lids-v1', skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
 
 // three r185 uses scene.environmentIntensity instead of a material's intensity
 // when its environment comes from the scene. Preserve our skin/eye fill without
@@ -217,9 +224,14 @@ export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.3906
 //   black     the paint's colour (linear), red the vermilion's; roughness, a greased surface
 //   kinds     the patterns: whole, streaked (finger-laid, skin between), above the mouth (mouth and
 //             chin bare), and whole with vermilion under the eyes or across the brow
+// T-4633: and vermilion alone, for the Lakota riders of the 1893 Wild West (Chicago Tribune, 8 May
+// 1893: a rider "in war paint"; no account of that season gives a colour or a pattern, so these
+// are ours, L-1893-wild-west-company-4633): bars across the cheeks, a band across the brow,
+// finger strokes down the cheeks, a band across the eyes.
 export const FACE_PAINT = Object.freeze({ chin: -11.2, brow_top: 6.2, ear: 6.6, back: -5.5, rough: 0.8, uneven: 0.16,
   black: Object.freeze([0.016, 0.015, 0.014]), red: Object.freeze([0.42, 0.035, 0.018]), roughness: 0.5,
-  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow']) });
+  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow',
+    'red_bars', 'red_brow', 'red_streaked', 'red_eyes']) });
 /** The code a paint is drawn by (0: none). */
 export function paintCode(kind) { const i = FACE_PAINT.kinds.indexOf(kind); return i < 0 ? 0 : i + 1; }
 const LIKE_VERTEX_DECLARE = `
@@ -340,6 +352,11 @@ uniform vec4 chiFaceLibGain;    // RGB gain; w: 0 waiting, 1 stock face, 2 photo
 uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for native exposed skin
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
+#ifdef CHI_FACE_BLEND
+uniform sampler2D chiFaceLibFrom; // T-4292: the picture the face is fading from (photo-face-pages.js faceBlend)
+uniform vec4 chiFaceLibFromAt;  // the face on it, as chiFaceLibAt
+uniform float chiFaceLibMix;    // how far the fade has come: 1 is chiFaceLib alone
+#endif
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
 uniform vec4 chiPaint;          // T-3553: face paint (FACE_PAINT): its code (0 none), -, a seed, -
 float chiSkinPaint = 0.0;       // how much paint lies here
@@ -358,7 +375,7 @@ float chiSkinLip = 0.0;
 float chiSkinCrease = 0.0;
 float chiSkinTooth = 0.0;     // 1 on a drawn tooth (T-3553): wet
 float chiSkinIn = 0.0;        // 1 inside the mouth (its own island, and a drawn tooth): no pores, no blood's glow
-uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
+${SKIN_LIGHT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
 // A drawn row of teeth (DRAWN_TEETH): the colour this far across the row (0..1) and this far
 // along a tooth from its gum (0) to its biting edge (1), of the upper row or the lower, in one
 // of the sets and tones. Past a tooth's edge and between two teeth it is the mouth's dark.
@@ -417,6 +434,9 @@ const SKIN_COLOR = `
       float fd = length( max( fq, 0.0 ) ) + min( max( fq.x, fq.y ), 0.0 ) - chiFaceLibEdge.x;
       float fa = 1.0 - smoothstep( -chiFaceLibEdge.y, 0.0, fd );
       vec3 fc = texture2D( chiFaceLib, chiFaceLibAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibAt.zw ).rgb;
+      #ifdef CHI_FACE_BLEND
+      if ( chiFaceLibMix < 1.0 ) fc = mix( texture2D( chiFaceLibFrom, chiFaceLibFromAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibFromAt.zw ).rgb, fc, chiFaceLibMix );
+      #endif
       c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );
       photoCoverage = fa * step( 1.5, chiFaceLibGain.w );
     }
@@ -439,18 +459,18 @@ const SKIN_COLOR = `
     float pigment = chiSkin.z * ( 1.0 - photoCoverage );
     c *= 1.0 + pigment * ( vec3( 0.10, -0.03, -0.05 ) * blood + vec3( -0.06, -0.08, -0.11 ) * tone );
     c *= 1.0 - pigment * spot * vec3( 0.10, 0.14, 0.17 );
-    // Pores: pits about half a millimetre across, a fraction of that deep.
-    float poreF = 1500.0;
-    float poreFade = clamp( 1.4 - pix * poreF * 0.9, 0.0, 1.0 );
-    float pore = smoothstep( 0.58, 0.86, chiSkinNoise( p * poreF ) ) * poreFade;
-    // The skin's own lines: two families of shallow grooves a millimetre or so
-    // apart, crossing, bent by a slow noise so they never read as a grid.
-    float lineF = 700.0;
-    float lineFade = clamp( 1.4 - pix * lineF * 0.9, 0.0, 1.0 );
-    float bend = chiSkinNoise( p * 60.0 ) * 6.0;
-    float l1 = 1.0 - abs( sin( dot( p, vec3( 0.80, 0.55, 0.25 ) ) * lineF + bend ) );
-    float l2 = 1.0 - abs( sin( dot( p, vec3( -0.45, 0.75, 0.50 ) ) * lineF * 1.17 + bend * 1.3 ) );
-    float lines = ( pow( l1, 6.0 ) + pow( l2, 6.0 ) ) * chiSkinNoise( p * 180.0 + 2.3 ) * lineFade;
+    // Pores and the skin's furrows (T-3553, Kevin 2026-12-24): a tile of skin micro-relief laid
+    // three ways in the bind pose (skin-light.js). pore is how far into a pit or a furrow (its
+    // shade and its matte); lines the tile's own height, as a furrow's depth (PORE_TILE.furrow_um
+    // to 1). Its mip levels fade both; a fragment too far off to show them fetches nothing.
+    float poreFade = 1.0 - smoothstep( ${PORE_TILE.fade_m.map(glsl).join(', ')}, pix );
+    vec3 pdx = dFdx( p ), pdy = dFdy( p );
+    float pore = 0.0, lines = 0.0;
+    if ( poreFade > 0.0 ) {
+      vec2 tile = chiSkinPoreTile( p, pdx, pdy );
+      pore = tile.y * poreFade;
+      lines = - tile.x / ${glsl(PORE_TILE.furrow_um / 1e6)} * poreFade;
+    }
     // A soft unevenness at a few millimetres that is visible from further away.
     float grain = ( chiSkinNoise( p * 260.0 + 5.5 ) - 0.5 ) * clamp( 1.4 - pix * 260.0 * 0.9, 0.0, 1.0 );
     c *= 1.0 - chiSkin.x * pore * 0.05 - chiSkin.y * lines * 0.03;
@@ -603,7 +623,17 @@ const SKIN_COLOR = `
       // Vermilion: a bar under each eye, or a band across the brow.
       float red = 0.0;
       if ( kind > 3.5 && kind < 4.5 ) red = smoothstep( -3.0, -2.5, y + wob * 0.3 ) * ( 1.0 - smoothstep( -1.6, -1.1, y + wob * 0.3 ) ) * smoothstep( 1.0, 1.6, ax ) * ( 1.0 - smoothstep( 5.2, 5.9, ax + wob * 0.3 ) );
-      if ( kind > 4.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      if ( kind > 4.5 && kind < 5.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      // T-4633: vermilion alone, laid where its pattern puts it and nowhere else.
+      if ( kind > 5.5 ) {
+        float yy = y + wob * 0.3, cheek = smoothstep( 1.3, 1.9, ax ) * ( 1.0 - smoothstep( 5.2, 5.8, ax + wob * 0.3 ) ), m = 0.0;
+        if ( kind < 6.5 ) m = cheek * ( smoothstep( -3.9, -3.6, yy ) * ( 1.0 - smoothstep( -3.0, -2.7, yy ) ) + smoothstep( -5.5, -5.2, yy ) * ( 1.0 - smoothstep( -4.6, -4.3, yy ) ) );
+        else if ( kind < 7.5 ) m = smoothstep( 2.2, 2.7, yy ) * ( 1.0 - smoothstep( 4.5, 5.0, yy ) );
+        else if ( kind < 8.5 ) m = cheek * smoothstep( -8.6, -7.6, yy ) * ( 1.0 - smoothstep( -2.8, -2.2, yy ) ) * smoothstep( 0.25, 0.6, abs( sin( q.x * 3.3 + chiSkinNoise( p * 14.0 + chiPaint.z ) * 1.2 ) ) );
+        else m = smoothstep( -1.7, -1.3, yy ) * ( 1.0 - smoothstep( 0.9, 1.3, yy ) );
+        a *= m;
+        red = 1.0;
+      }
       paint = mix( paint, vec3( ${FACE_PAINT.red.map(glsl).join(', ')} ), red * a );
       c = mix( c, paint, a );
       chiSkinPaint = a;
@@ -623,7 +653,7 @@ const SKIN_ROUGHNESS = `
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
   }`;
 const SKIN_NORMAL = `
-  chiSkinN0 = normal;
+  chiSkinN0 = normal;${SKIN_CURVATURE}
   normal = chiSkinPerturb( - vViewPosition, normal, vec2( dFdx( chiSkinH ), dFdy( chiSkinH ) ), faceDirection );
   if ( chiLikeStand > 0.0 ) {
     vec3 gx = normalize( vChiLikeX ), gy = normalize( vChiLikeY );
@@ -639,18 +669,17 @@ const SKIN_NORMAL = `
     normal = normalize( mix( normal, grown, stands ) );
     chiSkinN0 = normalize( mix( chiSkinN0, grown, stands ) );
   }`;
-// Light into skin: per channel, part of the diffuse is lit from the smooth
-// normal, and a warm glow wraps past the terminator. Specular keeps the relief.
+// Light into skin (T-3553, skin-light.js): per channel, part of the diffuse is the skin's own
+// spread of light for this angle and this curvature, lit from the smooth normal (red most of
+// all, so pores read in the highlight and not as grit). Specular keeps the relief.
 const SKIN_LIGHT = `
 void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
   float nB = dot( geometryNormal, directLight.direction );
   float nS = dot( chiSkinN0, directLight.direction );
-  vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
-  vec3 lit = mix( vec3( saturate( nB ) ), vec3( saturate( nS ) ), soft );
-  float wrap = 0.35;
-  vec3 glow = ( saturate( ( nS + wrap ) / ( 1.0 + wrap ) ) - saturate( nS ) ) * vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
-  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) + glow );
+  float into = chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
+  ${diffusedLight('into')}
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
@@ -792,13 +821,19 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLibTone: { value: new THREE.Vector4() },
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
+    chiFaceLibFrom: { value: null },
+    chiFaceLibFromAt: { value: new THREE.Vector4() },
+    chiFaceLibMix: { value: 1 },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
     chiPaint: { value: new THREE.Vector4(look.paint ?? 0, 0, look.paintSeed ?? 0, 0) },
+    ...skinLightUniforms(),
   };
   setLikeness(uniforms, look.like);
   setLibraryFace(uniforms, look.lib);
+  // T-4292: a capable computer's faces fade between their pictures (a second sampler, so not on phones).
+  if (look.lib?.detail && photoPages.limits.capable) material.defines = { ...(material.defines ?? {}), CHI_FACE_BLEND: '' };
   chain(material, KEY.skin, uniforms, shader => {
-    shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}`);
+    shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
       .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
       .replace('#include <color_fragment>', `#include <color_fragment>${SKIN_COLOR}`)
@@ -839,6 +874,119 @@ varying vec3 vChiSkinN;
 const SCLERA_COLOR = `
   diffuseColor.rgb *= 1.0 - chiSclera.w * ( 1.0 - smoothstep( 0.2, 0.8, dot( normalize( vChiSkinN ), chiSclera.xyz ) ) );`;
 
+/**
+ * T-4298: the lids shade the eye, and the shade stays with the head, not the eyeball. A real
+ * upper lid and its lashes overhang the globe and darken its top third, the iris's top with
+ * it; the lower lid a little; the corners, where the globe turns away under the lids, most.
+ * Before, the whites were lit evenly to the lid's edge and their corner shade turned with the
+ * eye (it was read off the eyeball's own rest normal), so a look aside carried a dark rim
+ * across the white. Here each fragment's facing is taken back into the head's rest frame: the
+ * skinned normal, less the head bone's turn (read from the figure's own bone texture, so
+ * figures that share the material each use their own head). The iris and pupil wear a
+ * cornea's dome of normals (domeCornea), steeper than the globe's; their sideways part is
+ * scaled by `cornea_globe` (the cornea's radius over the globe's) to find where on the globe
+ * they sit. `lid_upper` and `lid_lower` are where the lids' edges lie in that facing, as a
+ * share of the globe's radius, up the head (seatEyeGlobes centres each globe between its
+ * lids); the shade grows over `lid_soft` beneath the upper edge. Light from the sky and the
+ * sun alike is shaded; the catchlight low on the cornea survives. A rendering choice, not
+ * measured from anyone's eye (liberty L-eye-lid-shade-4298).
+ */
+const EYE_LIDS_VERTEX_DECLARE = `
+uniform float chiEyeHeadBone;
+uniform vec3 chiEyeFwd;
+uniform float chiEyeDome;
+varying vec3 vChiEyeN;
+`;
+const EYE_LIDS_VERTEX = `
+  {
+    vec3 chiN = normalize( objectNormal ), chiG = chiEyeFwd;
+    #ifdef USE_SKINNING
+      if ( chiEyeHeadBone >= 0.0 ) {
+        mat3 chiBack = inverse( mat3( bindMatrixInverse * getBoneMatrix( chiEyeHeadBone ) * bindMatrix ) );
+        chiN = normalize( chiBack * objectNormal );
+        chiG = normalize( chiBack * mat3( skinMatrix ) * chiEyeFwd );
+      }
+    #endif
+    float chiA = dot( chiN, chiG );
+    vChiEyeN = chiG * chiA + ( chiN - chiG * chiA ) * chiEyeDome;
+  }`;
+const EYE_LIDS_DECLARE = `
+uniform vec3 chiEyeUp;
+uniform vec3 chiEyeFwd;
+uniform vec4 chiEyeLid;   // upper edge, lower edge, upper shade, lower shade
+uniform vec2 chiEyeCorner; // corner shade, softness
+uniform vec3 chiEyeTear;   // tear line's strength, its width, the lids' arch
+varying vec3 vChiEyeN;
+`;
+const EYE_LIDS = `
+  {
+    vec3 n = normalize( vChiEyeN );
+    float up = dot( n, chiEyeUp ), ahead = dot( n, chiEyeFwd );
+    // The lids arch from corner to corner: their lines fall toward the corners with the square of the way across.
+    float across = dot( n, cross( chiEyeUp, chiEyeFwd ) );
+    float arch = 1.0 - chiEyeTear.z * across * across;
+    float upper = chiEyeLid.x * arch, lower = chiEyeLid.y * arch;
+    float lid = chiEyeLid.z * smoothstep( upper - chiEyeCorner.y, upper + 0.02, up )
+      + chiEyeLid.w * smoothstep( lower + 0.5 * chiEyeCorner.y, lower - 0.02, up );
+    float occ = clamp( 1.0 - lid - chiEyeCorner.x * ( 1.0 - smoothstep( 0.2, 0.8, ahead ) ), 0.0, 1.0 );
+    reflectedLight.directDiffuse *= occ;
+    reflectedLight.indirectDiffuse *= occ;
+    reflectedLight.directSpecular *= occ * occ;
+    reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
+    // The tear line: the film of tears stands in a meniscus along the lower lid's margin and
+    // mirrors the sky as a thin bright line. Its light is the sky's the eye already receives.
+    float tear = chiEyeTear.x * smoothstep( lower, lower + 0.4 * chiEyeTear.y, up ) * ( 1.0 - smoothstep( lower + 0.4 * chiEyeTear.y, lower + chiEyeTear.y, up ) );
+    reflectedLight.indirectSpecular += tear * ( reflectedLight.indirectDiffuse + 0.5 * reflectedLight.directDiffuse ) / max( diffuseColor.rgb, vec3( 0.04 ) );
+  }`;
+
+/**
+ * T-4298: the lids' lines as this face has them. seatEyeGlobes reads each lid's edge over its
+ * globe's centre (`root.userData.chiEyeLidLines`: upper and lower, shares of the globe's radius
+ * up the head, the two eyes' mean); the eye materials' shade takes them here, once a material:
+ * figures of one export share the material and the face, and a pictured face's twin takes its
+ * own figure's. A face whose edges could not be read keeps EYES.lid_upper and lid_lower.
+ */
+const lidFitted = new WeakSet();
+export function fitLidShade(root) {
+  const lines = root?.userData?.chiEyeLidLines;
+  if (!lines) return 0;
+  let n = 0;
+  root.traverse(o => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      const lid = patched.get(m)?.chiEyeLid;
+      if (!lid || lidFitted.has(m)) continue;
+      lidFitted.add(m);
+      lid.value.x = lines.upper; lid.value.y = lines.lower;
+      n++;
+    }
+  });
+  return n;
+}
+
+/** The eye's lid shade (above): one patch for the whites, irises and pupils alike. */
+function shadeEyeLids(material, mesh, root, cornea) {
+  const R = restMatrix(mesh, root), back = new THREE.Matrix3().setFromMatrix4(R).invert();
+  const inMesh = v => v.applyMatrix3(back).normalize();
+  const bones = mesh.skeleton?.bones ?? [], head = bones.findIndex(b => b.name === 'head');
+  const photo = !!material.userData?.chiPhotoOwned;
+  const uniforms = {
+    chiEyeHeadBone: { value: head },
+    chiEyeFwd: { value: inMesh(forwardOf(mesh, root)) },
+    chiEyeUp: { value: inMesh(new THREE.Vector3(0, 1, 0)) },
+    chiEyeDome: { value: cornea ? EYES.cornea_globe : 1 },
+    chiEyeLid: { value: new THREE.Vector4(EYES.lid_upper, EYES.lid_lower, EYES.lid_upper_shade, EYES.lid_lower_shade) },
+    chiEyeCorner: { value: new THREE.Vector2(cornea ? 0 : photo ? EYES.photo_corner_shade : EYES.corner_shade, EYES.lid_soft) },
+    chiEyeTear: { value: new THREE.Vector3(cornea ? 0 : EYES.tear, EYES.tear_width, EYES.lid_arch) },
+  };
+  chain(material, KEY.eyeLids, uniforms, shader => {
+    shader.vertexShader = EYE_LIDS_VERTEX_DECLARE + shader.vertexShader
+      .replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>${EYE_LIDS_VERTEX}`);
+    shader.fragmentShader = EYE_LIDS_DECLARE + shader.fragmentShader
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${EYE_LIDS}`);
+  });
+  return uniforms;
+}
+
 function patchEyes(material, mesh, root) {
   const cornea = /__(iris|pupil)$/.test(material.name);
   material.roughness = Math.min(material.roughness, cornea ? EYES.cornea_roughness : EYES.roughness);
@@ -852,7 +1000,7 @@ function patchEyes(material, mesh, root) {
         .replace('#include <envmap_physical_pars_fragment>', environmentLighting);
     });
     patchIrisDetail(material);
-    return uniforms;
+    return { ...uniforms, ...shadeEyeLids(material, mesh, root, true) };
   }
   // Photographic whites are already measured and muted in the library. Applying
   // the stock-eye correction again made them dark beside the face's sky fill.
@@ -868,7 +1016,9 @@ function patchEyes(material, mesh, root) {
       .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
       .replace('#include <color_fragment>', `#include <color_fragment>${SCLERA_COLOR}`);
   });
-  return uniforms;
+  // T-4298: the corner shade moved into the lids' (head-fixed) shade; the old one turned with the eye.
+  uniforms.chiSclera.value.w = 0;
+  return { ...uniforms, ...shadeEyeLids(material, mesh, root, false) };
 }
 
 /** Iris fibres for flat recorded colours, without another image or pass.
@@ -1269,6 +1419,7 @@ export function fitEyePivots(root) {
   if (Object.keys(forward).length) root.userData.chiEyeForward = forward;
   if (Object.keys(globes).length) root.userData.chiEyeGlobe = globes;
   seatEyeGlobes(root, meshes);
+  fitLidShade(root);
   root.userData.chiEyePivotsFitted = true;
   return changed;
 }
@@ -1283,7 +1434,7 @@ function seatEyeGlobes(root, meshes) {
   const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
   for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
   const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
-  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map();
+  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map(), lidLines = [];
   for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
     const bone = root.getObjectByName(name);
     if (!bone?.parent) continue;
@@ -1301,6 +1452,10 @@ function seatEyeGlobes(root, meshes) {
     if(up===null||down===null||up-down<.2||up-down>1.8) continue;
     // A relaxed upper lid overlaps the iris slightly more than the lower lid.
     const want=(up+down)/200+Math.min(.001,(up-down)*.001), dy=Math.max(-.004,Math.min(.004,want-c.dot(f.y)));
+    { // T-4298: where the lids' edges lie on the seated globe, for their shade (fitLidShade)
+      const r=root.userData.chiEyeGlobe?.[name]??.012, cy=c.dot(f.y)+dy, span=(v,[a,b])=>Math.max(a,Math.min(b,v));
+      lidLines.push([span((up/100-cy)/r,EYES.lid_upper_span),span((down/100-cy)/r,EYES.lid_lower_span)]);
+    }
     if(Math.abs(dy)<1e-5) continue;
     const carrier=eyeCarrier(bone), delta=f.y.clone().multiplyScalar(dy), parent=rootInv.clone().multiply(carrier.parent.matrixWorld);
     const B=rootInv.clone().multiply(bone.matrixWorld);
@@ -1322,6 +1477,7 @@ function seatEyeGlobes(root, meshes) {
   // its pivots to globes already moved). A figure's own eyes (a photographed face's) move in
   // place; otherwise figures whose eyes move alike share one moved copy (seatedEyes).
   for(const [mesh,moves] of seats) mesh.geometry=seatedEyes(mesh.geometry,moves);
+  if(lidLines.length) root.userData.chiEyeLidLines={upper:lidLines.reduce((t,l)=>t+l[0],0)/lidLines.length,lower:lidLines.reduce((t,l)=>t+l[1],0)/lidLines.length};
   if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
   root.updateMatrixWorld(true);
 }
@@ -1416,6 +1572,9 @@ export function readyFigureSource(root) {
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const surface = surfaceFor(m);
       if (!surface || !m?.isMeshStandardMaterial) continue;
+      // T-3553: how the skin spreads light (skin-light.js), baked onto the parse here so that
+      // building a figure never writes to a geometry other figures share.
+      if (surface === 'skin') skinCurvature(mesh.geometry, restMatrix(mesh, root));
       if (surface === 'skin' && mesh.isSkinnedMesh) shapeBlink(mesh, root);
       else if (surface === 'eyes' && /__(iris|pupil)$/.test(m.name)) domeCornea(mesh, root);
     }
@@ -1907,6 +2066,7 @@ function setLibraryFace(uniforms, lib) {
   who.add(new WeakRef(uniforms));
 }
 
+const fades = new WeakMap();   // T-4292: each skin material's picture fade (faceBlend)
 function watchPhotoPage(mesh, root, lib) {
   if (!lib?.detail || mesh.userData.chiPhotoPageWatch) return;
   mesh.userData.chiPhotoPageWatch = true;
@@ -1920,11 +2080,19 @@ function watchPhotoPage(mesh, root, lib) {
     const uniforms = patched.get(this.material);
     if (!uniforms?.chiFaceLib) return;
     const distance = head.getWorldPosition(at).distanceTo(camera.getWorldPosition(eye));
-    photoPages.demand(lib.detail, distance);
+    // T-4292: a person saying something aloud (humans.js marks the figure) keeps their page first.
+    photoPages.demand(lib.detail, distance, { speaking: root.userData.chiSpeaking === true });
     const sharp = distance <= PHOTO_FACE_BUDGET.nearM ? photoPages.get(lib.detail.url) : null;
-    uniforms.chiFaceLib.value = sharp ?? crowd;
-    uniforms.chiFaceLibAt.value.set(...(sharp ? lib.detail.at : lib.at));
-    uniforms.chiFaceLibGain.value.w = (sharp ?? crowd)?.image ? 2 : 0;
+    // T-4292: the change of picture fades (faceBlend); the state is the material's, like its uniforms.
+    let fade = fades.get(uniforms);
+    if (!fade) fades.set(uniforms, fade = {});
+    const f = faceBlend(fade, sharp ?? crowd, sharp ? lib.detail.at : lib.at, renderer.info.render.frame, performance.now());
+    uniforms.chiFaceLib.value = f.picture;
+    uniforms.chiFaceLibAt.value.set(...f.at);
+    uniforms.chiFaceLibGain.value.w = f.picture?.image ? 2 : 0;
+    uniforms.chiFaceLibFrom.value = f.from;
+    if (f.from) uniforms.chiFaceLibFromAt.value.set(...f.fromAt);
+    uniforms.chiFaceLibMix.value = f.mix;
   };
 }
 
@@ -2190,6 +2358,7 @@ export function dressSkin(root, person = {}) {
         shapeBlink(mesh, root);
         fineSkin(mesh, root, look.like);
         teethSkin(mesh, root, look.like, person);
+        skinCurvature(mesh.geometry, restMatrix(mesh, root));   // T-3553: how the skin spreads light (skin-light.js)
         watchHat(mesh, root, look);
         watchPhotoPage(mesh, root, look.lib);
         dressed[m.name] = surface;
@@ -2212,6 +2381,7 @@ export function dressSkin(root, person = {}) {
     }
   }
   if (!person.deferEyes) { fitEyePivots(root); fitBlinkTargets(root); }
+  fitLidShade(root);   // T-4298: a material patched after the fit (a pictured face's twin) takes the lines too
   // T-3553: every figure with a jaw, or a smile to move into, is given its mouth's play
   // (human-mouth.js); human-actions.js finds it here and tells it when the person greets and talks.
   {

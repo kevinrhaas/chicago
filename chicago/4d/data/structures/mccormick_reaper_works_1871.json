@@ -1,0 +1,1795 @@
+{
+  "id": "mccormick_reaper_works_1871",
+  "name": "McCormick's Reaper Works, North Water Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "factory",
+    "confidence": "attested",
+    "sources": [
+      "sanborn_1868_9_chicago_insurance_map",
+      "chicago_tribune_1859_04_06_mccormick_reaper_works"
+    ],
+    "note": "C. H. McCormick & Bro.'s reaper and mower works: warehouse and paint shop, offices, wood shops, machine shops, foundries and blacksmith shops (Sanborn 1868-9, sheet 13)."
+  },
+  "built": {
+    "value": 1847,
+    "confidence": "attested",
+    "sources": [
+      "chicago_tribune_1859_04_06_mccormick_reaper_works",
+      "andreas_1885_v2"
+    ],
+    "note": "The first building went up in 1846-47 'on the north side of the river, below Rush street bridge'; the five-storey warehouse was added in 1858 (Tribune, 6 April 1859)."
+  },
+  "research_note": "McCORMICK'S REAPER WORKS, built by T-4629 for the 1871 scene in place of the two plain brick sheds T-3859 drew from Colbert & Chamberlin's list of the buildings destroyed. The owner's audit of 2026-12-24: 'plain two-storey brick sheds with one or two stacks'. Sheet 13 of Sanborn's atlas of 1868-9 draws the works building by building with their storeys and uses, about 160 to 250 m east of Rush Street between North Water Street and the river; the works are built to it and moved about 100 m east to stand there. See docs/RESEARCH/landmarks-1871-4629/README.md.",
+  "phases": [
+    {
+      "id": "works_1858_1871",
+      "documented_range": {
+        "from": "1858-12-31",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "chicago_tribune_1859_04_06_mccormick_reaper_works",
+          "sanborn_1868_9_chicago_insurance_map",
+          "colbert_chamberlin_1871_great_conflagration"
+        ],
+        "note": "Five buildings by April 1859, the warehouse of 1858 the last (Tribune); surveyed as built here in 1868-9 (Sanborn); burned 9 October 1871 (Colbert & Chamberlin, p. 342)."
+      },
+      "build_note": "Built T-4629 (2026-12-25) on the landmark_1871 archetype from sheet 13 of the 1868-9 Sanborn atlas.",
+      "history": "Cyrus McCormick built his reaper factory here below Rush Street bridge in 1847. By 1871 it filled the ground between North Water Street and the river: a five-storey warehouse, wood and machine shops, foundries and forges. It burned on Monday 9 October.",
+      "position": {
+        "utm_e": 448272.94,
+        "utm_n": 4637630.47,
+        "rotation_deg": 358.99,
+        "symbolic_location": "South side of North Water Street, east of Rush Street bridge, running back to its dock on the river.",
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1868_9_chicago_insurance_map",
+          "chicago_tribune_1859_04_06_mccormick_reaper_works",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "Sheet 13's inset draws the warehouse's west wall about 161 m east of Rush Street's centre line and the works' east end about 247 m east of it, from North Water Street's south line back about 70 m to the dock. Set by those distances on the 1871 plan's North Water Street (data/context/1871.json), squared to the street; the plan's river bank lies 12 to 27 m south of the works' dock line here, which the sheet draws at the water. The footprint's origin is local E 1200.24 N 234.67 (stepped 1.9 m south of the first setting, off the plan's walk on North Water Street).",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the place the sources name; no platted lot or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            20.6
+          ],
+          [
+            17.85,
+            20.6
+          ],
+          [
+            17.85,
+            20.87
+          ],
+          [
+            24.03,
+            20.87
+          ],
+          [
+            24.03,
+            48.74
+          ],
+          [
+            17.85,
+            48.74
+          ],
+          [
+            17.85,
+            61.51
+          ],
+          [
+            34.87,
+            61.51
+          ],
+          [
+            34.87,
+            57.25
+          ],
+          [
+            35.29,
+            57.25
+          ],
+          [
+            35.29,
+            0.0
+          ],
+          [
+            46.68,
+            0.0
+          ],
+          [
+            46.68,
+            12.36
+          ],
+          [
+            71.67,
+            12.36
+          ],
+          [
+            71.67,
+            9.61
+          ],
+          [
+            77.85,
+            9.61
+          ],
+          [
+            77.85,
+            40.5
+          ],
+          [
+            79.91,
+            40.5
+          ],
+          [
+            79.91,
+            46.0
+          ],
+          [
+            86.09,
+            46.0
+          ],
+          [
+            86.09,
+            69.34
+          ],
+          [
+            0.0,
+            69.34
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1868_9_chicago_insurance_map"
+        ],
+        "note": "The outline of the works' buildings read off sheet 13's inset at 0.137 m to a pixel of a 2 000 px view (the sheet's scale bar: 150 ft = 666 px at full size)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "colbert_chamberlin_1871_great_conflagration"
+              ],
+              "note": "Burned on Monday 9 October 1871 with everything on the north bank (Colbert & Chamberlin list McCormick's Reaper Works among the buildings destroyed, p. 342); photographs of the ruin show brick walls standing."
+            },
+            "finish": "plain_trim",
+            "blocks": [
+              {
+                "name": "the warehouse and paint shop, five storeys of brick, its west half",
+                "box": [
+                  0.0,
+                  20.6,
+                  8.92,
+                  69.34
+                ],
+                "storeys": [
+                  4.0,
+                  3.6,
+                  3.6,
+                  3.6,
+                  3.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": {
+                    "bays": {
+                      "n": 14,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map",
+                  "chicago_tribune_1859_04_06_mccormick_reaper_works"
+                ],
+                "note": "'Ware Ho. and Paint Shop', five storeys, brick, in two halves (sheet 13). The Tribune of 6 April 1859 calls the 1858 warehouse five storeys of 'Milwaukee brick', so it is drawn in cream brick.",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the warehouse and paint shop, its east half",
+                "box": [
+                  8.92,
+                  20.6,
+                  17.85,
+                  69.34
+                ],
+                "storeys": [
+                  4.0,
+                  3.6,
+                  3.6,
+                  3.6,
+                  3.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 14,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map",
+                  "chicago_tribune_1859_04_06_mccormick_reaper_works"
+                ],
+                "note": "The warehouse's east half (sheet 13); cream 'Milwaukee brick' (Tribune, 6 April 1859).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "a three-storey frame store beside the warehouse",
+                "box": [
+                  17.85,
+                  20.87,
+                  24.03,
+                  48.74
+                ],
+                "storeys": [
+                  3.6,
+                  3.2,
+                  3.0
+                ],
+                "wall": "boards",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.7,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.5,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.7,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.5,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 7,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.7,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.5,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "A frame building of three storeys against the warehouse's east wall (sheet 13, yellow).",
+                "trim": "wood_trim"
+              },
+              {
+                "name": "a one-storey frame shed on the street",
+                "box": [
+                  17.85,
+                  61.51,
+                  34.87,
+                  69.34
+                ],
+                "storeys": [
+                  3.8
+                ],
+                "wall": "boards",
+                "roof": {
+                  "kind": "gable",
+                  "h": 1.4,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 4,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 4,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "A one-storey frame shed along North Water Street between the warehouse and the offices (sheet 13).",
+                "trim": "wood_trim"
+              },
+              {
+                "name": "the offices, three storeys of brick on North Water Street",
+                "box": [
+                  34.87,
+                  57.25,
+                  46.68,
+                  69.34
+                ],
+                "storeys": [
+                  4.0,
+                  3.6,
+                  3.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Offices', three storeys, brick, on the street front (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the wood shop, three storeys",
+                "box": [
+                  35.29,
+                  34.74,
+                  46.68,
+                  56.29
+                ],
+                "storeys": [
+                  4.0,
+                  3.6,
+                  3.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Wood Shop', three storeys, brick (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the machine shop, two storeys",
+                "box": [
+                  35.29,
+                  24.03,
+                  46.68,
+                  32.95
+                ],
+                "storeys": [
+                  4.2,
+                  3.6
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Mach. Shop', two storeys, brick (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the wood shop on the dock, three and a half storeys",
+                "box": [
+                  35.29,
+                  0.0,
+                  46.68,
+                  22.65
+                ],
+                "storeys": [
+                  4.0,
+                  3.6,
+                  3.4,
+                  2.2
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.4,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 0.8,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 6,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 0.8,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 6,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.0,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 0.8,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Wood Shop', three and a half storeys, brick, its south end on the dock (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the castings cleaning room, one storey",
+                "box": [
+                  46.68,
+                  22.65,
+                  56.84,
+                  57.25
+                ],
+                "storeys": [
+                  5.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.0,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Castings Cleaning Room', one storey, brick, between the wood shops and the foundry (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the machine shop and engine room",
+                "box": [
+                  46.68,
+                  12.36,
+                  56.84,
+                  22.65
+                ],
+                "storeys": [
+                  5.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.0,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 2,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Mach. Shop' with the engine room ('Engine 80 H.P.'), one storey, brick (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the foundry, one storey",
+                "box": [
+                  56.84,
+                  24.03,
+                  71.67,
+                  57.25
+                ],
+                "storeys": [
+                  6.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.6,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Foundry', one storey, brick (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the blacksmith shop",
+                "box": [
+                  56.84,
+                  12.36,
+                  71.67,
+                  24.03
+                ],
+                "storeys": [
+                  5.4
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.2,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Blacksmith', one storey, brick, south of the foundry (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the frame blacksmith shop along the east side",
+                "box": [
+                  71.67,
+                  9.61,
+                  77.85,
+                  37.07
+                ],
+                "storeys": [
+                  4.2
+                ],
+                "wall": "boards",
+                "roof": {
+                  "kind": "gable",
+                  "h": 1.4,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 7,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "A frame blacksmith shop of one storey along the works' east side (sheet 13).",
+                "trim": "wood_trim"
+              },
+              {
+                "name": "the foundry's small engine house",
+                "box": [
+                  71.67,
+                  37.07,
+                  77.85,
+                  40.5
+                ],
+                "storeys": [
+                  4.2
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Eng. 10 H.P.' beside the cupolas (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the cupola house, two storeys of brick",
+                "box": [
+                  71.67,
+                  40.5,
+                  79.91,
+                  46.68
+                ],
+                "storeys": [
+                  4.4,
+                  4.0
+                ],
+                "wall": "brick_cream",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin_dark"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": {
+                    "bays": {
+                      "n": 1,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "The foundry's cupolas in a two-storey brick house on its east side (sheet 13).",
+                "water_table": 0.4,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                }
+              },
+              {
+                "name": "the frame foundry at the north-east corner",
+                "box": [
+                  71.67,
+                  46.0,
+                  86.09,
+                  69.34
+                ],
+                "storeys": [
+                  5.0
+                ],
+                "wall": "boards",
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.0,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 6,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.2,
+                        "h": 1.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Foundry', frame, one storey, at the corner of the works on North Water Street (sheet 13).",
+                "trim": "wood_trim"
+              },
+              {
+                "name": "the one-storey frame sheds along North Water Street",
+                "box": [
+                  46.68,
+                  57.25,
+                  71.67,
+                  69.34
+                ],
+                "storeys": [
+                  3.8
+                ],
+                "wall": "boards",
+                "roof": {
+                  "kind": "gable",
+                  "h": 1.6,
+                  "eave": 0.3,
+                  "covering": "tin_dark",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": {
+                    "bays": {
+                      "n": 6,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 2.8,
+                        "h": 3.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "One-storey frame sheds on the street front before the foundry (sheet 13).",
+                "trim": "wood_trim"
+              }
+            ],
+            "towers": [
+              {
+                "name": "the works' chimney",
+                "at": [
+                  52.04,
+                  34.87
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "brick_cream",
+                "stages": [
+                  {
+                    "w": 2.75,
+                    "h": 4.0,
+                    "cornice_proj": 0.1
+                  },
+                  {
+                    "w": 2.2,
+                    "h": 22.7,
+                    "cornice_proj": 0.15
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "'Ch. 70' ab. roof' (sheet 13): the engine's brick chimney, seventy feet above the roof of the castings cleaning room. On a Sunday the works are still and its fires banked: a thin smoke.",
+                "smoke": {
+                  "kind": "coal",
+                  "rate": 0.35
+                }
+              },
+              {
+                "name": "a cupola's stack",
+                "at": [
+                  75.1,
+                  42.29
+                ],
+                "z0": 0.0,
+                "plan": "round",
+                "wall": "iron_stone",
+                "stages": [
+                  {
+                    "w": 1.62,
+                    "h": 2.7,
+                    "cornice_proj": 0.1
+                  },
+                  {
+                    "w": 1.3,
+                    "h": 10.8,
+                    "cornice_proj": 0.15
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "The stack of one of the foundry's cupolas, rising through the cupola house's roof; its height is reconstructed."
+              },
+              {
+                "name": "a cupola's stack",
+                "at": [
+                  75.1,
+                  45.03
+                ],
+                "z0": 0.0,
+                "plan": "round",
+                "wall": "iron_stone",
+                "stages": [
+                  {
+                    "w": 1.62,
+                    "h": 2.7,
+                    "cornice_proj": 0.1
+                  },
+                  {
+                    "w": 1.3,
+                    "h": 10.8,
+                    "cornice_proj": 0.15
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "The stack of the foundry's second cupola; its height is reconstructed."
+              },
+              {
+                "name": "the blacksmith shop's forge chimney",
+                "at": [
+                  64.26,
+                  18.48
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "brick_cream",
+                "stages": [
+                  {
+                    "w": 1.25,
+                    "h": 2.1,
+                    "cornice_proj": 0.1
+                  },
+                  {
+                    "w": 1.0,
+                    "h": 8.4,
+                    "cornice_proj": 0.15
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "A forge chimney on the blacksmith shop; reconstructed."
+              },
+              {
+                "name": "the frame blacksmith shop's forge chimney",
+                "at": [
+                  74.83,
+                  23.34
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "brick_cream",
+                "stages": [
+                  {
+                    "w": 1.12,
+                    "h": 1.7,
+                    "cornice_proj": 0.1
+                  },
+                  {
+                    "w": 0.9,
+                    "h": 6.8,
+                    "cornice_proj": 0.15
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "sanborn_1868_9_chicago_insurance_map"
+                ],
+                "note": "A forge chimney on the frame blacksmith shop; reconstructed."
+              }
+            ],
+            "note": "McCormick's Reaper Works as sheet 13 of Sanborn's atlas of 1868-9 draws them, building by building: the five-storey warehouse and paint shop, the offices on North Water Street, the wood and machine shops, the castings cleaning room, the foundries, the blacksmith shops and the chimney '70' ab. roof'. The Tribune of 6 April 1859: five buildings 'of from two to five stories each', a warehouse of Milwaukee brick built in 1858, a dock of about 300 ft. Storey heights, windows, roofs' pitch and the lesser chimneys are reconstructed (L-1871-landmarks-4629).",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map",
+              "chicago_tribune_1859_04_06_mccormick_reaper_works",
+              "colbert_chamberlin_1871_great_conflagration",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "inferred",
+          "sources": [
+            "sanborn_1868_9_chicago_insurance_map",
+            "chicago_tribune_1859_04_06_mccormick_reaper_works",
+            "colbert_chamberlin_1871_great_conflagration",
+            "andreas_1885_v2"
+          ],
+          "note": "McCormick's Reaper Works as sheet 13 of Sanborn's atlas of 1868-9 draws them, building by building: the five-storey warehouse and paint shop, the offices on North Water Street, the wood and machine shops, the castings cleaning room, the foundries, the blacksmith shops and the chimney '70' ab. roof'. The Tribune of 6 April 1859: five buildings 'of from two to five stories each', a warehouse of Milwaukee brick built in 1858, a dock of about 300 ft. Storey heights, windows, roofs' pitch and the lesser chimneys are reconstructed (L-1871-landmarks-4629)."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+    "confidence": "reconstructed",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS ONLY 23 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the south-west fractional quarter of section 10",
+    "entries": [
+      "ls0057"
+    ],
+    "date_purchased": "1835-05-28",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 23.4,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

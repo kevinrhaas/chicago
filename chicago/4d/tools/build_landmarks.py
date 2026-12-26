@@ -85,13 +85,15 @@ def load(path):
 
 def canonical(v):
     """One landmark to a line, so a diff reads by landmark and the file stays small."""
-    head = {k: x for k, x in v.items() if k not in ("landmarks", "grounds", "tracks")}
+    head = {k: x for k, x in v.items() if k not in ("landmarks", "grounds", "tracks", "smoke_stacks")}
     one = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
     body = json.dumps(head, indent=1, ensure_ascii=False)[:-2]
     out = body + ',\n "landmarks": [\n  ' + ",\n  ".join(one(r) for r in v.get("landmarks", [])) + "\n ]"
     if "grounds" in v:
         out += ',\n "grounds": [\n  ' + ",\n  ".join(one(r) for r in v["grounds"]) + "\n ]"
         out += ',\n "tracks": ' + one(v["tracks"])
+    if v.get("smoke_stacks"):
+        out += ',\n "smoke_stacks": [\n  ' + ",\n  ".join(one(r) for r in v["smoke_stacks"]) + "\n ]"
     return (out + "\n}\n").encode()
 
 
@@ -1220,6 +1222,37 @@ def scene_structure_polys():
     return out
 
 
+def scene_smoke_stacks():
+    """T-4629: the stacks of the 1871 scene's own structures that smoke. A landmark_1871 record's
+    tower may carry `smoke` ({kind, rate 0..1}); the archetype does not draw it. Each is listed where
+    its top stands (scene metres, and metres over the structure's ground), for
+    renderers/web/js/stack-smoke-1871.js."""
+    out = []
+    for sid in load(ROOT / "data/scenes/1871.json")["structure_ids"]:
+        f = ROOT / "data/structures" / f"{sid}.json"
+        if not f.exists():
+            continue
+        rec = load(f)
+        if rec.get("archetype") != "landmark_1871":
+            continue
+        ph = rec["phases"][-1]
+        towers = ((ph.get("form") or {}).get("composition") or {}).get("value", {}).get("towers", [])
+        pos = ph["position"]
+        e0, n0 = pos["utm_e"] - 447072.7, pos["utm_n"] - 4637395.8
+        th = math.radians(pos.get("rotation_deg", 0))
+        c, s_ = math.cos(th), math.sin(th)
+        for k, t in enumerate(towers):
+            sm = t.get("smoke")
+            if not sm:
+                continue
+            u, v = t["at"]
+            out.append({"id": f"{sid}:{k}", "structure": sid, "what": t.get("name", "a stack"),
+                        "e": round(e0 + u * c + v * s_, 2), "n": round(n0 - u * s_ + v * c, 2),
+                        "top_m": round(t.get("z0", 0.0) + math.fsum(st["h"] for st in t["stages"]), 2),
+                        "w_m": t["stages"][-1]["w"], "kind": sm.get("kind", "coal"), "rate": sm["rate"]})
+    return out
+
+
 def same_family(sid, lid):
     """A scene structure and a generated landmark that are one place (the Great Central's house and
     its shed, a square and its fences)."""
@@ -1527,10 +1560,28 @@ def river_bank_polys(runs, kind, wet_m):
     return out
 
 
+LAID_TRACKS = ROOT / "data/railway/1871.json"   # tools/lay_railways_1871.py; no heap decides where a track runs
+HEAP_TRACK_CLEAR_M = 2.4                        # generators/city_1871_emit.py RAIL_CLEAR_M
+
+
+def on_laid_track(pts):
+    """Does a patch lie on, or within HEAP_TRACK_CLEAR_M of, a railway track as it is laid?"""
+    e, n = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    reach = max(math.hypot(p[0] - e, p[1] - n) for p in pts) + HEAP_TRACK_CLEAR_M
+    samples = edge_points(pts)
+    for tr in load(LAID_TRACKS)["tracks"]:
+        line = tr["centreline_local_m"]
+        for a, b in zip(line, line[1:]):
+            if seg_dist((e, n), a, b) < reach and (in_poly(*a, pts) or in_poly(*b, pts)
+                                                   or any(seg_dist(p, a, b) < HEAP_TRACK_CLEAR_M for p in samples)):
+                return True
+    return False
+
+
 def dock_heap_polys(runs, mix, seed, every_m, size, on_road):
     """Heaps on the docks (Colbert and Chamberlin p. 175's lumber, coal and cord wood): a ragged
     patch every so often along each run, its kind drawn by a seeded hand from the mix, set back
-    from the water's edge onto the dock and kept off the carriageways."""
+    from the water's edge onto the dock and kept off the carriageways and the railways' tracks."""
     h = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16)
 
     def rnd():
@@ -1569,7 +1620,8 @@ def dock_heap_polys(runs, mix, seed, every_m, size, on_road):
                 if r < wt:
                     kind = k2; break
                 r -= wt
-            out.append({"kind": kind, "pts": pts})
+            if not on_laid_track(pts):      # after its goods are drawn, so the other heaps keep theirs
+                out.append({"kind": kind, "pts": pts})
     return out
 
 
@@ -2021,6 +2073,13 @@ def build(check=False):
                    "where": L["where"], "says": says, "sources": L["sources"], "note": L.get("note", "")}
             if L.get("burned_1871") and year == "1871":
                 row["burned_1871"] = True
+            if year == "1871":
+                # T-4625: one whose middle stands on ground a fire had burned before the scene's
+                # own hour (the fire file's zones with `burnt_at`: the Saturday night fire of
+                # 7 October) is drawn as its ruin from then (landmarks.js setBurnt)
+                before = burnt_before(row["e"], row["n"])
+                if before:
+                    row["burnt_before"] = before
             if L.get("beyond_context"):
                 row["beyond_context"] = True
             if L.get("walk_parts"):      # T-3888 round 5: the walker meets its parts, not its whole box
@@ -2062,8 +2121,38 @@ def build(check=False):
             "grounds": grounds,
             "tracks": tracks,
         }
+        if year == "1871":
+            smokes = scene_smoke_stacks()
+            if smokes:      # T-4629: the smoking stacks of the scene's own works (stack-smoke-1871.js)
+                doc["smoke_stacks"] = smokes
         outs[year] = doc
     return outs, problems
+
+
+_BURNT_ZONES = None
+
+
+def burnt_before(e, n):
+    """T-4625: the fire file's zone already burnt (`burnt_at`) that holds (e, n), as the
+    landmark's own note of it, or None. The same rule the Great Fire's clock applies at every
+    fire time (fire-map.js catchAt: such a zone's ground is burnt from `burnt_at`)."""
+    global _BURNT_ZONES
+    if _BURNT_ZONES is None:
+        fire = json.loads((ROOT / "data/fire/1871.json").read_text())
+        _BURNT_ZONES = [z for z in fire.get("zones", []) if z.get("burnt_at") and len(z.get("local") or []) >= 3]
+    for z in _BURNT_ZONES:
+        poly, inside = z["local"], False
+        for i in range(len(poly)):
+            (xi, yi), (xj, yj) = poly[i], poly[i - 1]
+            if (yi > n) != (yj > n) and e < (xj - xi) * (n - yi) / ((yj - yi) or 1e-12) + xi:
+                inside = not inside
+        if inside:
+            return {"zone": z["id"], "at": z["burnt_at"], "sources": z.get("sources", []),
+                    "note": "Its place in the scene lies on the ground the fire of Saturday night, 7 October 1871, "
+                            "burned (Clinton Street to the river, Adams Street to a quarter of a block north of Van Buren; "
+                            "Andreas vol. 2 pp. 705-706). That it stood inside those blocks rests on where this "
+                            "project places it, not on an account naming it."}
+    return None
 
 
 def main():

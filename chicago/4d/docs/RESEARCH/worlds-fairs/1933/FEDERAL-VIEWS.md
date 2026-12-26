@@ -29,3 +29,7 @@ Both detail levels give the side panels sills and dividing bars, end the gold up
 | Across the lagoon (guide-federal-building) | 2024 | −2740 | 90.2° | 2.8° |
 | Portal from the west plaza | 2327 | −2736 | 102.6° | 14° |
 | Towers above the entrance | 2310 | −2745 | 85° | 24° |
+
+## The lagoon wings (T-4601)
+
+Leaf 59 shows each low wing as a pale wall in broad tinted fields, with a white rail on the roof and, towards the outer end, a blue frame around two dark doorways under a spread gilt eagle. In the guide's p. 87 photograph a dark opening stands low in each wing at about the same place. The model draws that portal, the fields and the rail, and a gold slab behind each white nose of the Hall of States, which both views show standing a little higher and wider than the nose. The blue walls beside the gate take pale flutes and the panels beside the doors are blue, as painted. Beside the seal the drawing has two short groups of letters that cannot be read; they are left out.

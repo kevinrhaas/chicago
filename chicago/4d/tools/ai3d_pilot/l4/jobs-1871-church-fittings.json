@@ -1,0 +1,89 @@
+{
+ "note": "T-4599: 1871 church fittings from AI-drawn references (inputs/1871/ai/church_fittings), cut out on the machine.",
+ "jobs": [
+  {
+   "name": "high_altar_drawn-s1",
+   "kind": "high_altar",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/high_altar-s1.jpg",
+   "seed": 1,
+   "height_m": 8.4
+  },
+  {
+   "name": "high_altar_drawn-s2",
+   "kind": "high_altar",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/high_altar-s2.jpg",
+   "seed": 1,
+   "height_m": 8.4
+  },
+  {
+   "name": "side_altar_drawn-s1",
+   "kind": "side_altar",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/side_altar-s1.jpg",
+   "seed": 1,
+   "height_m": 4.26
+  },
+  {
+   "name": "side_altar_drawn-s2",
+   "kind": "side_altar",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/side_altar-s2.jpg",
+   "seed": 1,
+   "height_m": 4.26
+  },
+  {
+   "name": "gothic_pulpit_drawn-s1",
+   "kind": "gothic_pulpit",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/gothic_pulpit-s1.jpg",
+   "seed": 1,
+   "height_m": 4.6
+  },
+  {
+   "name": "gothic_pulpit_drawn-s2",
+   "kind": "gothic_pulpit",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/gothic_pulpit-s2.jpg",
+   "seed": 1,
+   "height_m": 4.6
+  },
+  {
+   "name": "font_drawn-s1",
+   "kind": "font",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/font-s1.jpg",
+   "seed": 1,
+   "height_m": 1.5
+  },
+  {
+   "name": "font_drawn-s2",
+   "kind": "font",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/font-s2.jpg",
+   "seed": 1,
+   "height_m": 1.5
+  },
+  {
+   "name": "altar_rail_drawn-s1",
+   "kind": "altar_rail",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/altar_rail-s1.jpg",
+   "seed": 1,
+   "height_m": 0.84
+  },
+  {
+   "name": "altar_rail_drawn-s2",
+   "kind": "altar_rail",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/altar_rail-s2.jpg",
+   "seed": 1,
+   "height_m": 0.84
+  },
+  {
+   "name": "organ_case_drawn-s1",
+   "kind": "organ_case",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/organ_case-s1.jpg",
+   "seed": 1,
+   "height_m": 6.48
+  },
+  {
+   "name": "organ_case_drawn-s2",
+   "kind": "organ_case",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/organ_case-s2.jpg",
+   "seed": 1,
+   "height_m": 6.48
+  }
+ ]
+}

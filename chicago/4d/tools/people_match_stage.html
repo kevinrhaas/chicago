@@ -12,7 +12,8 @@
      still shows this tree's figure (the garment layers as they are on disk) in a stage light.
        ?asset=<id>&lod=0&instance=<hi_...>&year=1904&w=1280&h=800
      window.__stage = { ready, pose({pose, at_s}), shoot({distance_m, bearing_off_heading_deg,
-       eye_m, aim_below_head_m}), step(seconds), head(), box(up, down), heading() }. -->
+       eye_m, aim_below_head_m, sun_follow_deg}), step(seconds), head(), box(up, down), heading(),
+       light(sun|shade), fov(deg), speak(lips), closeup() }. -->
 <style>html,body{margin:0;height:100%;background:#c3c8cc;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">{"imports":{
   "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
@@ -121,7 +122,7 @@ try {
   /** Place the camera as the rig's still says: on the ground at eye_m, distance_m from the head
    *  over the ground, at a bearing clockwise from the way the figure faces, aimed at a point
    *  aim_below_head_m under the head bone. Returns the camera, as people_match.mjs records it. */
-  stage.shoot = ({ distance_m, bearing_off_heading_deg, eye_m, aim_below_head_m }) => {
+  stage.shoot = ({ distance_m, bearing_off_heading_deg, eye_m, aim_below_head_m, sun_follow_deg = null }) => {
     const [hx, hy, hz] = stage.head(), heading = stage.heading();
     const b = (heading + bearing_off_heading_deg) * Math.PI / 180;
     const he = hx, hn = -hz;
@@ -130,7 +131,11 @@ try {
     camera.up.set(0, 1, 0);
     camera.lookAt(hx, hy - aim_below_head_m, hz);
     camera.updateMatrixWorld(true);
-    sun.position.set(hx + 3, 9, hz + 5); sun.target.position.set(hx, 0, hz); sun.target.updateMatrixWorld();
+    // T-4294: a turntable's light keeps its place by the camera (sun_follow_deg off the camera's
+    // bearing from the figure); otherwise the stage's fixed sun.
+    if (sun_follow_deg === null) sun.position.set(hx + 3, 9, hz + 5);
+    else { const sb = b + sun_follow_deg * Math.PI / 180; sun.position.set(hx + Math.sin(sb) * 5.8, 6.5, hz - Math.cos(sb) * 5.8); }
+    sun.target.position.set(hx, 0, hz); sun.target.updateMatrixWorld();
     renderer.render(scene, camera);
     const look = ((Math.atan2(he - e, hn - n) * 180 / Math.PI) + 360) % 360;
     const pitch = Math.atan2(hy - aim_below_head_m - eye_m, distance_m) * 180 / Math.PI;
@@ -145,6 +150,14 @@ try {
     return [Math.round(top[0] - w / 2), Math.round(top[1] - 0.06 * h), Math.round(w), Math.round(h * 1.12)];
   };
   stage.render = () => renderer.render(scene, camera);
+  // T-4324 (People H39): the parts tools/pan_edge_flicker.mjs drives (a screen-space pan by view offset).
+  Object.assign(stage, { THREE, renderer, scene, camera, layer, sun, W, H });
+  // T-4294 (tools/closeup_pair_h08.mjs): sun or shade (the sky alone, as under an awning or a
+  // building's shadow), the lens, and speech's lip shapes (HumanActor.setSpeech).
+  stage.light = (kind = 'sun') => { sun.intensity = kind === 'shade' ? 0 : 2.4; sun.castShadow = kind !== 'shade'; renderer.render(scene, camera); return kind; };
+  stage.fov = (deg) => { camera.fov = deg; camera.updateProjectionMatrix(); renderer.render(scene, camera); return deg; };
+  stage.speak = (lips) => actor.setSpeech(lips);
+  stage.closeup = () => actor.body?.scene?.userData?.chiCloseup ?? null;
   resolveReady({ asset, lod, instance: record?.id ?? null, person: record?.person_id ?? null, year: Number(year), clips: actor.clips ?? null });
 } catch (err) {
   rejectReady(err);

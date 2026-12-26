@@ -11,6 +11,12 @@ The [1933 Official Guide Book](https://archive.org/details/officialguideboo00cen
 
 The four sculptures are static. Their silhouettes follow the fair’s period models. The reddish stone follows the account on the photograph page. The green and ochre paint, foliage, unseen sides, exact poses and orientation are estimates. The lights at the foot of the stone, the branches over the entrance and the low wall at the right follow the guide view. The small card on that wall has no legible transcription. The cavern is a dark closed opening. Its interior oil displays, the mechanisms and the described Trachodon pool remain unmodeled.
 
+### The rock and the hides (T-4604)
+
+Both photographs show sprayed work with broad rounded swells, creases between lumps and overhung ledges. No flat facet is visible anywhere. The model now lays the hill, the ledges and the bank under the Brontosaurus as finely divided lumps shaded as continuous surfaces, worn inward from the two outlines and never beyond them. Eight tones of the reddish stone run from the crevices to the shoulders. The individual lumps are not copied from the prints.
+
+The Brontosaurus's hide hangs in folds down the flanks and round the limbs in the entrance view. The model shapes and shades these folds in place of the earlier regular rings. Their exact courses are invented. The animals' backs no longer take the grain of roofing felt.
+
 ## Ground control
 
 [Sanborn’s April 1933 plan, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) locates the bent timber frame labeled for Sinclair. The first part of `sinclair_exhibit` retains the seven traced corners and uses the 45-foot annotation as a 13.716 m peak. Treating that frame as the support for the high artificial hill and sign is an interpretation.
@@ -43,7 +49,7 @@ These isolated-render cameras use local east and north in metres, yaw clockwise 
 | Elevated rear | 1957.5 | −3639 | 12° | −16.5° | 8.6 | 42° |
 | Facing pair | 1950 | −3629 | 36° | 4.5° | 2.5 | 47° |
 
-The isolated district renderer emitted 17,715 triangles in Full and 9,651 in Light. Both retained two footprints and resolved the first and last face to Sinclair. Checks found no degenerate triangles or vertices outside the two outlines at centimetre tolerance.
+The isolated district renderer emits 34,618 triangles in Full and 13,387 in Light (T-4604). Both retained two footprints and resolved the first and last face to Sinclair. Checks found no degenerate triangles or vertices outside the two outlines at centimetre tolerance.
 
 ## Entrance signs
 

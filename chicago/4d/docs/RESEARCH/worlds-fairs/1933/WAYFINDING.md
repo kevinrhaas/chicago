@@ -53,3 +53,19 @@ Picnic lawn looking southwest, E 2621.53, N −2828.66, eye height 1.65 m, headi
 ![High windows and the TOILETS board over the Food and Agriculture doorway](visitor-views/comfort-station.jpg)
 
 Food and Agriculture approach from E 2497.79, N −2609.48, facing E 2485.45, N −2600.79, eye height 1.67 m, field of view 42°. Visitors are hidden in this view to show the entrance.
+
+## Where Go to sets the visitor down (T-4606)
+
+`node tools/check_goto_stands_1933.mjs` looks from every stand of the fair without a browser. It builds the scene, puts the walker on the stand, and draws the built geometry as a 96 by 60 picture. It fails a stand where the walker is pushed aside, where the first wall is under 3.5 m ahead, or where one plain face fills half of the middle of the view and hardly a door or window shows. `--around <id>` pictures a stand off each long wall of a place, `--try` a proposed one, and `--sheet` writes the pictures.
+
+It cannot tell which side of a hall is its entrance. The fair records carry no doors (only the comfort stations name a front), so a stand can pass while it looks at a well-drawn side. The fronts below were chosen by eye from the pictures and from what each building's own notes cite.
+
+| Moved to | Places |
+| --- | --- |
+| The front its picture shows | Adler Planetarium's steps; Dairy (guide, p. 76); Foods and Agriculture; the Court of States; the Illinois Host House (guide, p. 90); the first General Exhibits pavilion (guide, pp. 97 and 99); American Radiator's garden front; the Hall of Science's north court; Christian Science; the Italian and Japanese pavilions; the Maya Temple's stair; Johns-Manville's curved front; the Royal Scot at the railroad exhibition |
+| The front, from a blank side or rear | The Midway Funhouse, the Egyptian temple, the Lincoln Group's birthplace cabin, the scout camp's tent street, the archery ground |
+| Farther back | The Field Museum's portico, Soldier Field's colonnade |
+| The street front, off the grounds | The Chicago Bee, Olivet Baptist, Quinn Chapel, the Eighth Regiment Armory, the Soldiers' Home |
+
+A fingerpost's arm may agree with a place's stand, with what the stand looks at, or, within 20 degrees, with a corner of the place's own plan. The last was added here: the Hall of Science is 200 m long, and a post beside its wing points at the wing, not round it to the north court.
+

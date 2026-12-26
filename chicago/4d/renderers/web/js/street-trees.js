@@ -35,11 +35,11 @@ import * as THREE from 'three';
 import { inertStreetTrees } from './inert-layers.js';
 import { SPECIES } from './trees.js';
 import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
-import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
+import { TreeInstances, createGrownTreeMaterials, spreadVariants } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
-import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
-import { streetHabit1871 } from './street-trees-1871.js';
+import { createStreetCanopy, decodeOuter, DISTANT_REACH_M } from './street-canopy.js';
+import { cappedHabit1871, crownCapAt } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -142,8 +142,10 @@ const FORMS = {
   high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
   // T-4477: the 1871 account names small oaks. Use the native white oak's habit at sapling scale.
-  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba',
-    form: 'open', h: [3.0, 5.4], crownW: [2.3, 4.1], dbh: [0.07, 0.14] }),
+  // T-4629: taller, on a clear stem (ARCH.quercus_alba_small), so that a small oak shows its trunk
+  // under its head and does not read as a crown set on the ground.
+  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba_small',
+    form: 'open', h: [4.4, 6.4], crownW: [2.4, 3.8], dbh: [0.10, 0.17] }),
   // T-4194: `arborvitae`, the clumps in the old Catholic Cemetery's family lots (Pinkerton 1878, p. 80:
   // "a heavy clump of arbor vita ornamenting a family lot"): the front yards' American arborvitae
   // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
@@ -273,37 +275,52 @@ export function treeBoxGeometry() {
 }
 /** Every walk tree's box: the core's (on a plank walk, `y_m`) and the outer streets' (not a yard's). */
 export function createTreeBoxes(core, outer) {
-  const at = [];
-  for (const t of core) if (Number.isFinite(t.y_m)) at.push({ e: t.e, n: t.n, y: t.y_m, yaw: null });
-  for (const r of outer) if (!r.yard) at.push({ e: r.e, n: r.n, y: r.y, yaw: null });
-  if (!at.length) return null;
-  const cells = new Map();
+  // T-4009: the 81,000 trees in plain number arrays, a cell's side by side (its trees `cells` first
+  // to last); as an object a tree and a list a cell they were 9 MB of a phone's page memory.
   const key = (i, j) => `${i},${j}`;
-  at.forEach((b, k) => {
-    const c = key(Math.floor(b.e / BOX_CELL_M), Math.floor(b.n / BOX_CELL_M));
-    if (!cells.has(c)) cells.set(c, []);
-    cells.get(c).push(k);
-  });
+  const listed = new Map();
+  let total = 0;
+  const list = (e, n, y) => {
+    const c = key(Math.floor(e / BOX_CELL_M), Math.floor(n / BOX_CELL_M));
+    if (!listed.has(c)) listed.set(c, []);
+    listed.get(c).push(e, n, y);
+    total += 1;
+  };
+  for (const t of core) if (Number.isFinite(t.y_m)) list(t.e, t.n, t.y_m);
+  for (const r of outer) if (!r.yard) list(r.e, r.n, r.y);
+  if (!total) return null;
+  const E = new Float64Array(total), N = new Float64Array(total), Y = new Float64Array(total);
+  const yaws = new Map();         // a box's bearing, found the first time it is laid
+  const cells = new Map();
+  let filled = 0;
+  for (const [c, rows] of listed) {
+    const first = filled;
+    for (let i = 0; i < rows.length; i += 3, filled += 1) { E[filled] = rows[i]; N[filled] = rows[i + 1]; Y[filled] = rows[i + 2]; }
+    cells.set(c, [first, filled]);
+  }
+  listed.clear();
   const near = (e, n, reach, fn) => {
     const r = Math.ceil(reach / BOX_CELL_M);
     const ci = Math.floor(e / BOX_CELL_M), cj = Math.floor(n / BOX_CELL_M);
     for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
-      for (const k of cells.get(key(i, j)) ?? []) {
-        const d2 = (at[k].e - e) ** 2 + (at[k].n - n) ** 2;
+      const cell = cells.get(key(i, j));
+      if (cell) for (let k = cell[0]; k < cell[1]; k += 1) {
+        const d2 = (E[k] - e) ** 2 + (N[k] - n) ** 2;
         if (d2 < reach * reach) fn(k, d2);
       }
     }
   };
   // A box is square to its walk: the bearing to the nearest tree of its file, folded to a quarter turn.
   const yawOf = (k) => {
-    const b = at[k];
-    if (b.yaw !== null) return b.yaw;
+    const known = yaws.get(k);
+    if (known !== undefined) return known;
     let best = Infinity, yaw = 0;
-    near(b.e, b.n, BOX_FILE_M, (q, d2) => {
-      if (q !== k && d2 > 4 && d2 < best) { best = d2; yaw = Math.atan2(at[q].n - b.n, at[q].e - b.e); }
+    near(E[k], N[k], BOX_FILE_M, (q, d2) => {
+      if (q !== k && d2 > 4 && d2 < best) { best = d2; yaw = Math.atan2(N[q] - N[k], E[q] - E[k]); }
     });
-    b.yaw = ((yaw % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
-    return b.yaw;
+    yaw = ((yaw % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+    yaws.set(k, yaw);
+    return yaw;
   };
   const geometry = treeBoxGeometry();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'tree-box' });
@@ -318,18 +335,17 @@ export function createTreeBoxes(core, outer) {
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let last = null, k = BOX_K.full, reach = BOX_REACH_M.full, burnt = null;
-  const stats = { boxes: 0, triangles: 0, total: at.length };
+  const stats = { boxes: 0, triangles: 0, total };
   const deal = (x, z, force = false) => {
     if (!force && last && (last.x - x) ** 2 + (last.z - z) ** 2 < BOX_STEP_M * BOX_STEP_M) return;
     last = { x, z };
     const e = x, n = -z;
     const got = [];
-    near(e, n, reach, (q, d2) => { if (!burnt?.(at[q].e, at[q].n)) got.push([d2, q]); });
+    near(e, n, reach, (q, d2) => { if (!burnt?.(E[q], N[q])) got.push([d2, q]); });
     if (got.length > k) { got.sort((a, b) => a[0] - b[0]); got.length = k; }
     got.forEach(([, q], i) => {
-      const b = at[q];
       q4.setFromAxisAngle(up, yawOf(q));
-      m4.compose(pos.set(b.e, b.y, -b.n), q4, one);
+      m4.compose(pos.set(E[q], Y[q], -N[q]), q4, one);
       mesh.setMatrixAt(i, m4);
     });
     mesh.count = got.length;
@@ -487,7 +503,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null,
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null, renderer = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -532,7 +548,9 @@ export async function createStreetTrees({
   const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
-  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => streetHabit1871(s, m, d) : (s) => s;
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => cappedHabit1871(s, m, d)
+    // T-4613: the 1893 fair's trees keep their own habit, their crowns closed from above
+    : jackson ? (s, m, d) => (s && crownCapAt(d) > 0 ? { ...s, crownCap: crownCapAt(d) } : s) : (s) => s;
   // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
   // run shows whether the build it shot draws these trees; null in every other year.
   stats.habit = String(doc.scene ?? sceneId) === '1871'
@@ -559,6 +577,13 @@ export async function createStreetTrees({
       : terrain.surfaceHeight(t.e, t.n) + (levelAt?.(t.e, t.n) ?? 0) + PARKWAY_LIFT_M;
     return { t, y, variant: t.variant ?? 0, h: 20 };
   });
+  // T-4533: the 1871 walk trees' crowns dealt so a file's neighbours do not twin (the wood grows
+  // three a kind there, `variants` below); the outer canopy deals its own the same way.
+  if (String(doc.scene ?? sceneId) === '1871') {
+    const dealt = spreadVariants(placed.length, (i) => placed[i].t.e, (i) => placed[i].t.n, (i) => placed[i].variant,
+      Math.min(variants, 3));
+    placed.forEach((p, i) => { p.variant = dealt[i]; });
+  }
 
   let forest = null;
   let burnt = null;
@@ -625,7 +650,11 @@ export async function createStreetTrees({
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
           // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.
-          const poolK = outer.length ? (POOL_K[wantDetail] ?? POOL_K.full) : 0;
+          // T-4620: a scene's outer trees may bring the phone tier in (`outer_trees.light`: `far_m`,
+          // the last metre of a `far` crown, where the soft pictures take over; `pool_k`, the
+          // grown stems stood round the eye).
+          const near = wantDetail === 'light' ? ot.light : null;
+          const poolK = outer.length ? (near?.pool_k ?? POOL_K[wantDetail] ?? POOL_K.full) : 0;
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
@@ -636,13 +665,14 @@ export async function createStreetTrees({
             slot0 += k;
           }
           const pause = grow(); if (pause) await pause;
-          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? ['far', 'distant'] : null,
+          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? [] : null,
+            // Past the mid ring a tree is a soft picture of itself (tree-cards.js), in every year and Season.
+            cards: { renderer, problems },
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
           for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
             const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),
-              materials: mats, rings: { far: rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
-              blobM: BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
-              lowSpec: lowSpec || wantDetail === 'light', problems });
+              cards: candidate.cards, rings: { far: near?.far_m ?? rings.distant ?? 420 },
+              reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full, castShadow: true, problems });
             nextCanopies.push({ id: g.id, canopy, pool: { assigned: new Map(),
               free: Array.from({ length: k }, (_, i) => start + i).reverse(),
               at: null, radius: (rings.mid ?? 40) + POOL_PAST_MID_M, k } });

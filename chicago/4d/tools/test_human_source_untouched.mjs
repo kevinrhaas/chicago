@@ -16,7 +16,10 @@
  * kit (plain figures, varied people, the same person twice), it checks that:
  *
  *   1. Readying a parse (human-skin.js readyFigureSource, the build's first step on a parse) writes
- *      only the export's blink targets and its iris and pupil normals, once.
+ *      only the export's blink targets and its iris and pupil normals, once. A near level's parse
+ *      is readied for close-up too (T-4294, human-closeup.js closeupSourceSteps, the build's next
+ *      step on it): that lays the lids' line, the cap's edge and the collars' ease as attributes
+ *      of their own, from the parse alone, once, and writes nothing else.
  *   2. After that, building any number of figures and tearing them down leaves every byte of the
  *      parse's geometry (attributes, morph targets, index, groups, user data), every node's
  *      transform, every bind and inverse bind matrix and every morph weight exactly as it was.
@@ -50,6 +53,7 @@ const hooks = registerHooks({ resolve(spec, ctx, next) {
 const H = await import(new URL('js/humans.js', web));
 const S = await import(new URL('js/human-skin.js', web));
 const V = await import(new URL('js/human-variation.js', web));
+const C = await import(new URL('js/human-closeup.js', web));
 hooks.deregister();
 
 // Interleaved morph targets are copied once for a varied face's private blink (human-skin.js
@@ -172,19 +176,33 @@ const variationOf = (c) => (c.variation === 'kit' ? { kit, persons: {} } : { per
 const parse = async (bytes) => loader.parseAsync(bytes.slice(0), '');
 
 const out = { assets: {}, seats: {} };
+let closeupLaid = 0;
 let checked = 0, figuresBuilt = 0, seatBytes = 0, seatFigures = 0, sharedSeats = 0;
 for (const assetId of ASSETS) for (const lod of [0, 1, 2, 3]) {
   const label = `${assetId} lod${lod}`;
   const bytes = geometryOnly(await fs.readFile(new URL(`${assetId}.lod${lod}.glb`, folder)));
 
-  // 1. Readying writes the blink targets and the iris/pupil normals, once.
+  // 1. Readying writes the blink targets, the iris/pupil normals and the skin's curvature, once.
   const gltf = await parse(bytes);
   const raw = snapshot(gltf.scene, gltf.animations);
   assert.equal(S.figureSourceReady(gltf.scene), false, `${label}: a fresh parse is not ready`);
   assert.equal(S.readyFigureSource(gltf.scene), true, `${label}: readied`);
+  // T-4294: a near level's close-up pieces that lie on the parse's own geometry, as the build's
+  // next step lays them: attributes of their own and nothing else, once.
+  const skinReady = snapshot(gltf.scene, gltf.animations);
+  assert.equal(C.closeupSourceReady(gltf.scene), false, `${label}: a fresh parse holds no close-up piece`);
+  if (C.closeupLevel(lod)) {
+    assert.equal(C.readyCloseupSource(gltf.scene), true, `${label}: readied for close-up`);
+    const laid = changes(skinReady, snapshot(gltf.scene, gltf.animations), [...KINDS, 'materials']);
+    for (const c of laid) assert(/^geometry g\d+:[^.]*\.chiH08(Edge|Move)?$/.test(c), `${label}: readying for close-up laid only its own attributes, not ${c}`);
+    assert(laid.some((c) => /\.chiH08$/.test(c)), `${label}: the lids' line is laid on the parse`);
+    assert.equal(C.readyCloseupSource(gltf.scene), false, `${label}: readying for close-up twice does nothing`);
+    closeupLaid += laid.length;
+  }
   const ready = snapshot(gltf.scene, gltf.animations);
-  const readied = changes(raw, ready, KINDS);
-  for (const c of readied) assert(/^geometry g\d+:[^.]*\.(morph\.(position|normal)\.\d+|normal)$/.test(c), `${label}: readying wrote only blink targets and cornea normals, not ${c}`);
+  const readied = changes(raw, skinReady, KINDS);
+  // T-3553 (the skin pass): and the skin's curvature, a new attribute skin-light.js bakes once.
+  for (const c of readied) assert(/^geometry g\d+:[^.]*\.(morph\.(position|normal)\.\d+|normal|chiCurv)$/.test(c), `${label}: readying wrote only blink targets, cornea normals and skin curvature, not ${c}`);
   const eyeNormals = readied.filter((c) => /\.normal$/.test(c)).length;
   assert(eyeNormals >= 1, `${label}: the iris and pupil take their domed normals`);
   if (lod <= 1) assert(readied.some((c) => /\.morph\.position\./.test(c)), `${label}: the near levels' blink targets are shaped`);
@@ -276,6 +294,7 @@ for (const assetId of ASSETS) for (const lod of [0, 1, 2, 3]) {
 out.seats = { shared_copies: sharedSeats, plain_figures: seatFigures, position_bytes: seatBytes };
 console.log(`ok  ${checked} parses (${ASSETS.length} people x 4 levels), ${figuresBuilt} figures built: after readying (blink targets and cornea normals, once) no build or teardown changed a byte of geometry, a transform, a bind or a morph weight; shared materials patched by the first figure only`);
 console.log(`ok  the same person is the same figure whoever was built first and on a fresh parse; a build on an unreadied parse writes only what readying writes`);
+console.log(`ok  close-up (T-4294): the near levels' parses took ${closeupLaid} attributes of their own when readied, from the parse alone, and none from a figure`);
 console.log(`ok  moved eyes: ${sharedSeats} shared copies for ${seatFigures} plain figures (${(seatBytes / 1024).toFixed(1)} KiB of positions in all, the rest the source's own attributes), disposed by the last figure; the parse's own never disposed`);
 if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(out, null, 1));
 console.log('human source untouched: OK');

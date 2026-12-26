@@ -1,15 +1,60 @@
 /** Railroad Exhibition. Sanborn image 5, Official Guide pp. 49–50,
  * 220–221 and Newberry 2768, 2791. See RAIL-DISPLAY.md. */
 import { signWriter } from './exhibition-signs-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const black='#1f2526', iron='#373e40', steel='#81969e', nickel='#d4d6d2';
 const glass='#315264', timber='#655442', ivory='#f6e7c7', brass='#d2a65a';
 const railTop=.245, deck=.135;
+
+// T-4603. The traced paints are dark enough to read as black slabs in shade.
+// The same hues, as gloss paint reads by day. Newberry 2779 shows the lining,
+// the 6100 and the LMS on the British engine; no picture gives a colour.
+const livery={burlington:'#667f64',scot:'#7a2a30',capitol:'#42628c',mexican:'#75845c',freight:'#3d4445'};
+const gilt='#e3c27c', truck='#5c6567', journal='#7b8486';
+const mahogany='#a87850', ceiling='#f6eed8', plush=['#86a07b','#b0615a'], shade='#d9c79b';
+const digits={
+  3:[[[.08,.93],[.64,.97],[.83,.79],[.66,.55],[.35,.52],[.69,.49],[.84,.22],[.65,.04],[.09,.08]]],
+  X:[[[.05,.97],[.85,.03]],[[.05,.03],[.85,.97]]]
+};
+// The phone's letters turn their curves in fewer strokes.
+const plain={...digits,
+  O:[[[.25,.03],[.06,.24],[.06,.76],[.25,.97],[.65,.97],[.84,.76],[.84,.24],[.65,.03],[.25,.03]]],
+  R:[[[.08,0],[.08,.95],[.6,.95],[.78,.82],[.78,.62],[.6,.49],[.08,.49]],[[.43,.49],[.81,0]]],
+  B:[[[.09,.03],[.09,.97],[.58,.97],[.77,.85],[.77,.62],[.6,.51],[.82,.38],[.82,.15],[.62,.03],[.09,.03]],[[.09,.51],[.6,.51]]],
+  D:[[[.09,.03],[.09,.97],[.55,.97],[.83,.72],[.83,.28],[.55,.03],[.09,.03]]],
+  C:[[[.82,.78],[.62,.97],[.27,.97],[.06,.74],[.06,.26],[.27,.03],[.62,.03],[.82,.22]]],
+  G:[[[.82,.78],[.62,.97],[.27,.97],[.06,.74],[.06,.26],[.27,.03],[.62,.03],[.84,.22],[.84,.49],[.5,.49]]],
+  S:[[[.8,.84],[.6,.97],[.28,.97],[.1,.82],[.13,.64],[.76,.4],[.8,.18],[.6,.03],[.28,.03],[.09,.17]]],
+  U:[[[.08,1],[.08,.26],[.28,.03],[.62,.03],[.82,.26],[.82,1]]]};
+// Lettering along one side of a car or engine, centred on t.
+function sideWord(axis,word,s,u,t,text,z,size,width,tint=gilt) {
+  const glyphs=axis.light ? plain : digits;
+  word({xy:(x,d)=>axis.xy(t+s*(width/2-x),s*(u+d))},text,0,z,size,tint,
+    {inlay:true,depth:.012,radius:.075,glyphs,width,gap:size*.2,space:size*.75});
+}
+// A thin painted line round a panel.
+function lined(axis,s,u,a,b,z,h,tint=gilt,t=.022) {
+  const v=s*(u+.006);
+  const line=(p,q,l,k)=>axis.quad([p,v,l],[q,v,l],[q,v,k],[p,v,k],tint,s>0);
+  line(a,b,z,z+t); line(a,b,h-t,h); line(a,a+t,z+t,h-t); line(b-t,b,z+t,h-t);
+}
+// Coal heaped in a tender: a low uneven mound.
+function coal(axis,a,b,half,z,light) {
+  const n=light?6:12,m=light?4:6;
+  const at=(i,j)=>{
+    const x=i/n,y=j/m,k=Math.sin(12.9898*i+78.233*j)*43758.5453;
+    const edge=i%n&&j%m;
+    return [a+(b-a)*x,-half+2*half*y,z+(edge ? .1+.34*Math.sin(Math.PI*x)**.5*Math.sin(Math.PI*y)+.13*(k-Math.floor(k)) : 0)];
+  };
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++)
+    axis.quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),(i*5+j*3)%4?'#2b2e30':'#474c4e');
+}
 const tau=Math.PI*2;
 
 // Each registered rectangle starts at its north-west corner. t runs along
 // the track, u across it to the left. Reverse both axes for the south engine.
-function local(part,datum,{vertex,strip},reverse=false) {
+function local(part,datum,{vertex,strip,light=false},reverse=false) {
   const [a,b,c,d]=part.pts;
   const origin=reverse?b:a, end=reverse?a:b;
   const width=Math.hypot(a[0]-d[0],a[1]-d[1]);
@@ -45,7 +90,7 @@ function local(part,datum,{vertex,strip},reverse=false) {
       put(at(end,x,y),cap); put(w,cap); put(s,cap);
     }
   }
-  return {xy,quad,box,lid,cylinder,width,length};
+  return {xy,quad,box,lid,cylinder,width,length,light};
 }
 
 // The 1904 context supplies the physical rail and tie section. Only the
@@ -215,6 +260,16 @@ function shelter(part,datum,api,west,adjacent) {
       if (!light && side===1) box(t-.12,t+.12,-.34,.34,h-.6,h-.4,'#727c74');
     }
   }
+  // T-4638. Shaded lamps hung under the roof by the bents, over the boarding edges by turns.
+  // No picture shows the sheds lit (L-1933-train-lamplight-4638).
+  const lit=lampRow('travel_rail_exhibit_1933:'+(west?'west':'east')), hung=light?8:10;
+  for (let i=0;i<hung;i++) {
+    const t=1+(l-2)*(i+.5)/hung, u=(i%2?1:-1)*r*.56, n=light?6:12;
+    if (!light) box(t-.012,t+.012,u-.012,u+.012,h-.6,h-.22,iron);
+    axis.cylinder(2,h-.62,h-.55,t,u,.25,'#3f5b46',n);
+    axis.cylinder(2,h-.8,h-.62,t,u,.12,'#f7edd2',n);
+    lit(...axis.xy(t,u),{y:datum+h-.72,halo:1.05,s:1.25});
+  }
   if (west) {
     sign(axis,signWriter(datum,api),light);
     box(.81,.91,-.32,.32,1.92,2.87,'#babab1');
@@ -230,11 +285,11 @@ function shelter(part,datum,api,west,adjacent) {
 function engine(axis,type,word,light) {
   const {xy,box,cylinder,quad}=axis;
   const british=type==='scot', freight=type==='freight';
-  const body=british?'#652329':black, r=british ? .93 : freight ? 1.17 : 1.2192;
+  const body=british?livery.scot:black, r=british ? .93 : freight ? 1.17 : 1.2192;
   const center=british?2.57:2.82, nose=british ? .81 : 1.29;
   const cab=british?10.6:13.34, tail=cab+(british?2.72:3.29);
   const tender=british?20.37:freight?30.81:29.6;
-  const hw=axis.width*.49, steps=light?10:22;
+  const hw=axis.width*.49, steps=light?12:22;
   const end={xy:(u,d)=>xy(nose-d,-u)};
   const letter=(text,x,h,size,depth,tint=ivory)=>{
     word(end,text,x,h,size,tint,{inlay:true,depth,advance:.89,
@@ -263,14 +318,58 @@ function engine(axis,type,word,light) {
     cylinder(2,top-.17,top+.35,t,0,.47,body,steps);
     cylinder(2,top+.35,top+.41,t,0,.4,iron,steps);
   }
-  box(cab,tail,-hw,hw,1.33,top+.22,body);
-  box(cab-.14,tail+.14,-hw-.06,hw+.06,top+.22,top+.36,iron);
+  if (british) {
+    // Newberry 2779: a cab with a rounded roof, not a flat lid.
+    box(cab,tail,-hw,hw,1.33,3.27,body);
+    const n=light?8:14, arch=(i,o=0)=>{
+      const a=Math.PI*i/n;
+      return [(hw+o)*Math.cos(a),3.27+(.56+o)*Math.sin(a)];
+    };
+    for (let i=0;i<n;i++) {
+      const [u,h]=arch(i,.04),[v,k]=arch(i+1,.04);
+      quad([cab-.12,u,h],[tail+.42,u,h],[tail+.42,v,k],[cab-.12,v,k],iron,true);
+      quad([cab-.12,0,3.27],[cab-.12,u,h],[cab-.12,v,k],[cab-.12,0,3.27],body,true);
+      quad([tail+.42,0,3.27],[tail+.42,u,h],[tail+.42,v,k],[tail+.42,0,3.27],black);
+    }
+  } else {
+    box(cab,tail,-hw,hw,1.33,top+.22,body);
+    box(cab-.14,tail+.14,-hw-.06,hw+.06,top+.22,top+.36,iron);
+  }
   for (const s of [-1,1]) {
     const u=s*hw;
     if (type==='burlington') box(2.86,cab,s*1.48-.107,s*1.48+.107,1.91,2.027,iron,steel);
     else box(.7,cab,u-.12,u+.12,1.57,1.69,iron,steel);
-    box(cab+.38,tail-.37,u-.022,u+.022,2.31,top-.06,glass);
-    box(cab+1.1,cab+1.18,u-.037,u+.037,2.31,top-.06,iron);
+    if (british) {
+      for (const [a,b] of [[cab+.42,cab+1.07],[cab+1.5,cab+2.42]]) {
+        box(a-.05,b+.05,u-.02,u+.02,2.5,3.22,brass);
+        box(a,b,u-.03,u+.03,2.55,3.17,'#23292b');
+      }
+      lined(axis,s,hw,cab+.16,tail-.16,1.47,2.4);
+      sideWord(axis,word,s,hw,(cab+tail)/2,'6100',1.67,.5,1.62);
+      sideWord(axis,word,s,hw,(tail+tender)/2,'L M S',1.72,.52,2.9);
+      lined(axis,s,hw,tail+.26,tender-.18,1.24,2.52);
+      lined(axis,s,hw,cab-.02,cab+.01,1.34,3.25);
+      // The curved splashers over the coupled wheels; the middle one
+      // carries the name.
+      for (const t of [5.24,7.36,9.48]) {
+        const n=light?6:12, lo=.44;
+        const p=i=>{const a=lo+(Math.PI-2*lo)*i/n;return [t-1.08*Math.cos(a),1.235+1.08*Math.sin(a)];};
+        for (let i=0;i<n;i++) {
+          const [a,h]=p(i),[b,k]=p(i+1),v=s*1.17;
+          quad([a,s*.85,h],[b,s*.85,k],[b,v,k],[a,v,h],body,s<0);
+          quad([a,v,1.69],[b,v,1.69],[b,v,k],[a,v,h],body,s>0);
+          quad([a,v+s*.005,h-.05],[b,v+s*.005,k-.05],[b,v+s*.005,k-.02],[a,v+s*.005,h-.02],gilt,s>0);
+        }
+      }
+      box(6.74,7.98,s*1.17-.03,s*1.17+.03,1.93,2.13,black);
+      sideWord(axis,word,s,1.2,7.36,'ROYAL SCOT',1.975,.11,1.08);
+    } else {
+      box(cab+.38,tail-.37,u-.022,u+.022,2.31,top-.06,'#23292b');
+      for (const x of [cab+.38,cab+1.42,tail-.42]) box(x-.04,x+.04,u-.037,u+.037,2.27,top-.02,iron);
+      box(cab+.34,tail-.33,u-.05,u+.05,2.25,2.31,steel);
+      if (!freight) sideWord(axis,word,s,hw,(cab+tail)/2,'3000',1.62,.36,1.42,ivory);
+      sideWord(axis,word,s,hw,(tail+tender)/2,freight?'DELAWARE AND HUDSON':'BURLINGTON',1.92,.46,freight?9.4:6.2,ivory);
+    }
     if (!light) {
       cylinder(0,nose+.33,cab+.3,s*r,center+.37,.036,steel,6);
       cylinder(0,nose+.5,cab,s*(r+.08),center-.15,.065,iron,6);
@@ -360,12 +459,13 @@ function engine(axis,type,word,light) {
   box(.12,.58,-.12,.12,.65,1.11,iron);
 
   // Separate driving wheels, coupling rod, leading bogie and coal tender.
+  const wheelIron='#474f51';
   const drivers=freight?[5.8,7.68,9.56,11.44]:british?[5.24,7.36,9.48]:[6.44,8.56,10.68];
   const radius=freight ? .89 : british ? .99 : .9906;
   const wheels=(t,r,drive=false)=>{
     for (const s of [-1,1]) {
       const u=.75*s,z=railTop+r;
-      cylinder(1,u-.092,u+.092,z,t,r,iron,drive?steps:8,black);
+      cylinder(1,u-.092,u+.092,z,t,r,steel,drive?steps:light?10:16,wheelIron);
       if (!light && drive) {
         for (let j=0;j<9;j++) {
           const angle=j*Math.PI/9;
@@ -385,8 +485,9 @@ function engine(axis,type,word,light) {
     box(drivers[0],drivers.at(-1),s*1.03-.055,s*1.03+.055,.89,1.01,steel);
     box(2.21,drivers[1],s*1.17-.05,s*1.17+.05,1.02,1.125,nickel);
   }
-  box(tail+.08,tender,-hw,hw,1.08,3.16,body,black);
-  box(tail+.37,tender-.56,-hw+.24,hw-.24,3.16,3.47,iron,black);
+  box(tail+.08,tender,-hw,hw,1.08,3.16,freight?livery.freight:body,black);
+  coal(axis,tail+.37,tender-2.1,hw-.2,3.17,light);
+  for (const s of [-1,1]) box(tail+.2,tender,s*(hw-.05)-.05,s*(hw-.05)+.05,3.16,3.38,body,iron);
   for (const t of [tail+.8,tail+2.15,tender-2.15,tender-.8]) wheels(t,.48);
   return tender+.15;
 }
@@ -394,10 +495,11 @@ function engine(axis,type,word,light) {
 // Heavyweight cars. The guide specifies the Burlington consist and shows
 // paired lights in the Mexican dining saloon. Sash divisions, running gear
 // and roof sections are interpretations from comparable surviving stock.
-function coaches(axis,start,part,count,light,type) {
+function coaches(axis,start,part,count,api,type,word,datum) {
+  const {light}=api, clear=api.glazing && local(part,datum,api.glazing);
   const {box,quad,lid,cylinder,width,length}=axis;
   const pitch=(length-start)/count, w=width*.48;
-  const top=Math.min(4.2,part.height_m), body=part.wall;
+  const top=Math.min(4.2,part.height_m), body=livery[type]??part.wall;
   const scot=type==='scot', eave=top-.45;
   // LMS arc roof and the two shoulders of the American clerestory.
   const profile=scot ? [[w,eave],[w-.14,top-.21],[w*.55,top-.055],[0,top]]
@@ -425,31 +527,33 @@ function coaches(axis,start,part,count,light,type) {
       const side=(t,r,z,h,tint,d=w,topD=d)=>quad([t,s*d,z],[r,s*d,z],
         [r,s*topD,h],[t,s*topD,h],tint,s>0);
       function sash(t,r,z,h,index) {
-        if (light) return side(t,r,z,h,glass);
-        const f=.052,d=w-.056;
-        const rim=(u,inset)=>[[t+inset,s*u,z+inset],[r-inset,s*u,z+inset],
-          [r-inset,s*u,h-inset],[t+inset,s*u,h-inset]];
-        const outer=rim(w,0),inner=rim(d,f);
-        for (let k=0;k<4;k++) {
-          const next=(k+1)%4;
-          quad(outer[k],outer[next],inner[next],inner[k],k===0?'#897f66':iron,s>0);
+        if (light && index<0) return side(t,r,z,h,glass);
+        // T-4603. The sash is open to the car behind it. A roller blind is
+        // drawn to its own height in about half of them.
+        const f=light ? .001 : .052,d=light ? w-.004 : w-.056;
+        if (!light) {
+          const rim=(u,inset)=>[[t+inset,s*u,z+inset],[r-inset,s*u,z+inset],
+            [r-inset,s*u,h-inset],[t+inset,s*u,h-inset]];
+          const outer=rim(w,0),inner=rim(d,f);
+          for (let k=0;k<4;k++) {
+            const next=(k+1)%4;
+            quad(outer[k],outer[next],inner[next],inner[k],k===0?'#897f66':'#6a563f',s>0);
+          }
         }
-        let glassTop=h-f;
-        if (scot && index>=0) {
-          side(t+f,r-f,h-.28,h-f,'#45616b',d);
-          side(t+f,r-f,h-.32,h-.28,body,d);
-          glassTop=h-.32;
-        } else if (index>=0 && !mail && (index+3*i)%7===2) {
-          // A few partly drawn roller shades behind the head rail.
-          side(t+f,r-f,h-.32,h-f,'#ab9d79',d);
-          glassTop=h-.32;
+        if (index<0) return side(t+f,r-f,z+f,h-f,glass,d);
+        const drop=mail ? 0 : [0,.18,.42,0,.3,0,.62,.18][(index*5+3*i+(s>0?2:0))%8];
+        if (drop) {
+          side(t+f,r-f,h-f-drop,h-f,shade,d);
+          quad([t+f,s*d,h-f-drop],[r-f,s*d,h-f-drop],[r-f,s*d,h-f],[t+f,s*d,h-f],shade,s<0);
         }
-        side(t+f,r-f,z+f,glassTop,glass,d);
+        // The meeting rail of the two sashes, and its brass lifts.
+        const y=scot ? h-.3 : z+.66*(h-z);
+        side(t+f,r-f,y-.022,y+.022,scot?body:mahogany,d+.004);
       }
       // The post office has broad blank end panels, inset doors and a
       // group of three lights by the mail catcher (compare CB&Q 1926).
       const l=a+(mail?5.25:1.36),r=b-(mail?5.25:1.36),z=2.035,h=3.085;
-      side(a,b,1.06,1.225,iron);
+      side(a,b,1.06,1.225,truck);
       side(l,r,1.225,1.91,body);
       side(l,r,1.91,1.944,brass);
       if (light) side(l,r,1.944,z,body);
@@ -469,21 +573,39 @@ function coaches(axis,start,part,count,light,type) {
       side(a,b,eave-.11,eave-.08,scot?brass:iron);
       side(a,b,eave-.08,eave,body);
       const span=(r-l)/bays;
+      const inner=light ? w-.005 : w-.09;
+      const lining=(t,r,z,h,tint)=>quad([t,s*inner,z],[r,s*inner,z],
+        [r,s*inner,h],[t,s*inner,h],tint,s<0);
+      const pier=(t,r)=>{ side(t,r,z,h,body); lining(t,r,z,h,mahogany); };
+      lining(l,r,1.225,z,mahogany); lining(l,r,h,eave,ceiling);
+      if (clear) clear.quad([l,s*(w-.012),z],[r,s*(w-.012),z],[r,s*(w-.012),h],[l,s*(w-.012),h],0,s>0);
       let cursor=l;
       for (let j=0;j<(mail?3:bays);j++) {
         const margin=scot ? .38 : paired ? .29 : .24;
         const p=mail?l+.24+j*1.08:l+j*span+margin;
         const q=mail?p+.74:l+(j+1)*span-margin;
-        side(cursor,p,z,h,body);
+        pier(cursor,p);
         cursor=q;
         if (paired) {
           const c=(p+q)/2;
           sash(p,c-.048,z,h,2*j);
-          side(c-.048,c+.048,z,h,body);
+          pier(c-.048,c+.048);
           sash(c+.048,q,z,h,2*j+1);
         } else sash(p,q,z,h,j);
       }
-      side(cursor,r,z,h,body);
+      pier(cursor,r);
+      const wide=r-l, cars={burlington:mail?'RAILWAY POST OFFICE':'BURLINGTON ROUTE',
+        capitol:'BALTIMORE AND OHIO',mexican:'NACIONALES DE MEXICO'};
+      if (scot) {
+        // Newberry 2779: the first carriage is lined out in panels.
+        lined(axis,s,w,l+.05,r-.05,1.3,1.86);
+        lined(axis,s,w,l+.05,r-.05,h+.05,eave-.15);
+        sideWord(axis,word,s,w,mid,'L M S',1.45,.27,1.5);
+      } else {
+        sideWord(axis,word,s,w,mid,cars[type],h+.15,.24,Math.min(wide*.5,mail?3.9:6.2));
+        side(l,r,1.27,1.292,gilt,w+.004);
+        if (mail) sideWord(axis,word,s,w,mid,'BURLINGTON ROUTE',1.5,.22,3.6);
+      }
       if (mail) {
         side(a,l-1.36,1.225,eave-.11,body);
         side(r+1.36,b,1.225,eave-.11,body);
@@ -513,27 +635,84 @@ function coaches(axis,start,part,count,light,type) {
       }
     }
 
+    // The room behind the glass: floor, pale ceiling, end bulkheads, seats
+    // back to back along the aisle and a row of ceiling lamps.
+    const l=a+(mail?5.25:1.36), r=b-(mail?5.25:1.36), sky=eave-.02;
+    lid(l,r,-w,w,1.24,'#8e7a68');
+    lid(l,r,w,-w,sky,ceiling);
+    quad([l,-w,1.24],[l,w,1.24],[l,w,sky],[l,-w,sky],mahogany);
+    quad([r,-w,1.24],[r,w,1.24],[r,w,sky],[r,-w,sky],mahogany,true);
+    if (!mail) {
+      const rows=light ? 8 : 15, cloth=plush[scot||type==='mexican' ? 1 : 0];
+      for (let j=0;j<rows;j++) {
+        const t=l+(r-l)*(j+.5)/rows;
+        for (const s of [-1,1]) {
+          const p=s*.36,q=s*(w-.13),hi=2.44,x=t+.13;
+          quad([t,p,1.6],[t,q,1.6],[t,q,hi],[t,p,hi],cloth,s>0);
+          quad([x,p,1.6],[x,q,1.6],[x,q,hi],[x,p,hi],cloth,s<0);
+          quad([t,p,hi],[x,p,hi],[x,q,hi],[t,q,hi],'#ece2c8',s<0);
+        }
+      }
+      for (let j=0;j<(light?3:6);j++) {
+        const t=l+(r-l)*(j+.5)/(light?3:6);
+        if (light) lid(t-.2,t+.2,.2,-.2,sky-.05,'#f7edd2');
+        else cylinder(2,sky-.2,sky-.03,t,0,.17,'#f7edd2',10);
+      }
+    } else for (const s of [-1,1]) box(l+.3,r-.3,s*.75-.3,s*.75+.3,1.24,2.4,'#8a7a5e');
+    // Roof ventilators: Newberry 2779 has them along the British roof.
+    for (let j=0;j<(light?4:7);j++) {
+      const t=a+(b-a)*(j+.5)/(light?4:7);
+      if (light) box(t-.13,t+.13,-.08,.08,top-.02,top+.13,part.roof);
+      else cylinder(0,t-.13,t+.13,0,top+.05,.085,part.roof,8);
+    }
+
+    // The end a visitor meets first: a vestibule door in its frame, two end
+    // lights, hand rails and a pair of marker lamps.
+    for (const [t,out,open] of [[a,-1,!start && !i],[b,1,i===count-1]]) {
+      if (!open) continue;
+      const slab=(d,...rest)=>box(Math.min(t,t+out*d),Math.max(t,t+out*d),...rest);
+      slab(.09,-.52,.52,1.2,3.34,truck);
+      slab(.11,-.38,.38,1.26,3.2,body);
+      slab(.125,-.27,.27,2.2,3.02,'#23292b');
+      for (const s of [-1,1]) {
+        slab(.02,s*.95-.23,s*.95+.23,2.2,3.0,'#23292b');
+        slab(.05,s*.62-.02,s*.62+.02,1.5,2.9,steel);
+        slab(.16,s*1.12-.07,s*1.12+.07,3.12,3.3,brass);
+      }
+      slab(.03,-w+.06,w-.06,1.3,1.34,gilt);
+    }
+
     // A low center sill, hangers, equipment chests and a brake reservoir.
     box(a+.25,b-.25,-.4,.4,.805,1.06,black,black,black);
-    box(mid-2.25,mid+.12,-1.04,1.04,.502,1.06,iron,black,black);
+    box(mid-2.25,mid+.12,-1.04,1.04,.502,1.06,truck,black,black);
     if (!light) {
-      cylinder(0,mid+.34,mid+2.2,.71,.779,.233,iron,8,black);
+      for (const u of [-.71,.71]) cylinder(0,mid+.34,mid+2.2,u,.779,.233,truck,12,iron);
       for (const t of [mid-2.04,mid-.16]) box(t,t+.068,-1.09,1.09,.47,1.06,black);
     }
     for (const t of [a+2.82,b-2.82]) {
       const axles=scot?[t-1.07,t+1.07]:[t-1.24,t,t+1.24];
-      box(t-1.46,t+1.46,-1.12,1.12,.832,1.06,iron,black,black);
+      box(t-1.46,t+1.46,-1.02,1.02,.832,1.06,iron,black,black);
+      const reach=axles.at(-1)-t+.3;
       for (const s of [-1,1]) {
-        const u=.75*s;
-        if (light) {
-          box(t-1.33,t+1.33,u-.091,u+.091,railTop,.832,black);
-          continue;
-        }
-        const v=s*1.02;
-        box(t-1.45,t+1.45,v-.075,v+.075,.61,.832,black);
+        const u=.75*s, v=s*1.02, n=light?10:16, z=railTop+.42;
         for (const x of axles) {
-          cylinder(1,u-.087,u+.087,railTop+.42,x,.42,iron,8,black);
-          box(x-.148,x+.148,v-.145,v+.145,.55,.795,iron);
+          // The tread and the face a visitor sees; nothing turns inward.
+          const rim=(i,d,r=.42)=>[x+r*Math.cos(tau*i/n),u+s*d,z+r*Math.sin(tau*i/n)];
+          for (let i=0;i<n;i++) {
+            quad(rim(i,-.07),rim(i,.07),rim(i+1,.07),rim(i+1,-.07),'#7d898c',s>0);
+            if (i%2) quad([x,u+s*.07,z],rim(i+1,.07),rim(i,.07),rim(i-1,.07),truck,s<0);
+            if (!light) quad(rim(i,.074,.42),rim(i+1,.074,.42),rim(i+1,.074,.36),rim(i,.074,.36),'#8e9a9c',s>0);
+          }
+          if (light) quad([x-.14,v+s*.08,.56],[x+.14,v+s*.08,.56],[x+.14,v+s*.08,.8],[x-.14,v+s*.08,.8],journal,s>0);
+          else box(x-.14,x+.14,v-.12,v+.12,.56,.8,journal,truck);
+          if (!light) cylinder(1,Math.min(v+s*.12,v+s*.16),Math.max(v+s*.12,v+s*.16),.68,x,.085,truck,8,steel);
+        }
+        // Pedestal frame, dropped equaliser and the spring between.
+        box(t-reach,t+reach,v-.06,v+.06,.79,.9,truck,truck,black);
+        const mids=axles.length>2 ? [t-.62,t+.62] : [t];
+        for (const x of mids) {
+          box(x-.3,x+.3,v-.05,v+.05,.5,.59,journal,truck,black);
+          if (!light) for (const y of [.6,.66,.72]) box(x-.17,x+.17,v-.075,v+.075,y,y+.045,truck);
         }
       }
     }
@@ -798,6 +977,6 @@ export function drawRailDisplay(record,datum,_bottom,api) {
     [capitol,null,6],[mexican,null,5],[freight,'freight',0]]) {
     const axis=local(part,datum,api,kind==='freight');
     const t=kind ? engine(axis,kind,word,api.light) : 0;
-    if (count) coaches(axis,t,part,count,api.light,kind??(part===mexican?'mexican':'capitol'));
+    if (count) coaches(axis,t,part,count,api,kind??(part===mexican?'mexican':'capitol'),word,datum);
   }
 }

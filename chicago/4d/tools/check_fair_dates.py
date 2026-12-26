@@ -48,6 +48,7 @@ OFFSITE_1933 = {
         "sanborn_1911_chicago_v3_sheet_87": "1911",
         "sanborn_1950_chicago_v3_sheet_87": "1950",
         "chicagology_mercy_hospital": None,
+        "glessner_house_mercy_postcard_c1910": "c. 1910",
         "loc_chicago_white_pages_1932_m_z": "1932",
         "loc_chicago_white_pages_1933_09_lyngd_z": "1933-09",
     },

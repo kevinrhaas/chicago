@@ -1,0 +1,737 @@
+{
+ "id": "cathedral_ss_peter_paul_1871",
+ "name": "Cathedral of SS. Peter and Paul (Episcopal), Washington and Peoria streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'Cathedral (Bishop's Church), W. Washington, cor. Peoria' (Edwards 1871); the cathedral of the Episcopal Diocese of Illinois under Bishop Henry J. Whitehouse (Andreas vol. 2)."
+ },
+ "built": {
+  "value": 1854,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The Church of the Atonement built it in 1854; the vestry gave it over to Bishop Whitehouse on 4 March 1861, and it was enlarged as the cathedral in the 1860s (Andreas vol. 2)."
+ },
+ "research_note": "CATHEDRAL OF SS. PETER AND PAUL (Protestant Episcopal), built by T-4629 for the 1871 scene in place of the generic towered church T-3859 drew from the directory's words. The owner's audit of 2026-12-24 found 'a plain stone box with a stretched texture and leaning windows, with no tower'. The Land Owner engraved the church in September 1873 (the plate of churches, with St. James's as rebuilt): it had no tower at all, but a tall stone bell-cote on the front gable, and that is what is built. See docs/RESEARCH/landmarks-1871-4629/README.md.",
+ "phases": [
+  {
+   "id": "cathedral_1861_1871",
+   "documented_range": {
+    "from": "1861-03-04",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+    ],
+    "note": "The bishop's church from 4 March 1861 (Andreas vol. 2); the enlargement is not dated nearer than the 1860s, and the engraving of 1873 is taken to show the church as it stood in 1871. The range ends with the year the 1871 scene covers."
+   },
+   "build_note": "Built T-4629 (2026-12-25) on the landmark_1871 archetype from The Land Owner's engraving of September 1873.",
+   "history": "The Church of the Atonement built this stone church in 1854. Bishop Whitehouse made it his cathedral in 1861 and had it enlarged. It had no tower: one bell hung in a stone bell-cote on the front gable.",
+   "position": {
+    "utm_e": 446115.65,
+    "utm_n": 4636988.6,
+    "rotation_deg": 180.0,
+    "symbolic_location": "South-east corner of West Washington and Peoria streets, the front to Washington Street.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "land_owner_1873_09_cathedral_ss_peter_paul_plate",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'W. Washington, cor. Peoria' (Edwards 1871); the engraving looks at the front and the right-hand side from the street corner, so the church stands on the south-east corner with its front to Washington Street and its side along Peoria Street (the T-3859 research placement agrees). Set on the 1871 plan's building lines: the front wall 6 m back from Washington Street's south line behind its trees, the side 3 m in from Peoria Street's east line; both set-backs are reconstructed. The footprint's origin is local E -957.05 N -407.2 (stepped 1.05 m east and 1.7 m south of the first setting, off the plan's walks on Washington and Peoria streets).",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the place the sources name; no platted lot or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      3.6,
+      -3.4
+     ],
+     [
+      7.2,
+      -3.4
+     ],
+     [
+      7.2,
+      0.0
+     ],
+     [
+      8.5,
+      0.0
+     ],
+     [
+      8.5,
+      0.5
+     ],
+     [
+      13.2,
+      0.5
+     ],
+     [
+      13.2,
+      31.0
+     ],
+     [
+      9.9,
+      31.0
+     ],
+     [
+      9.9,
+      36.5
+     ],
+     [
+      3.3,
+      36.5
+     ],
+     [
+      3.3,
+      31.0
+     ],
+     [
+      0.0,
+      31.0
+     ],
+     [
+      0.0,
+      0.5
+     ],
+     [
+      3.6,
+      0.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+    ],
+    "note": "The body 13.2 m across by 30.5 m long with the porch before its front and the chancel behind; the engraving gives the proportions of the front only, and the plan's size is reconstructed (L-1871-landmarks-4629)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2",
+        "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+       ],
+       "note": "On the West Side at Peoria Street, a mile west of the burnt district, whose western edge was the South Branch; The Land Owner engraved it standing in September 1873."
+      },
+      "finish": "plain_trim",
+      "blocks": [
+       {
+        "name": "the church's body, nave and aisles under one steep slate roof",
+        "box": [
+         0.0,
+         0.5,
+         13.2,
+         31.0
+        ],
+        "storeys": [
+         7.0
+        ],
+        "wall": "limestone_rubble",
+        "water_table": 0.6,
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 10.100000000000001,
+         "eave": 0.35,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.55,
+            10.65
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 4.4,
+            "hood": "none",
+            "mullion": 0.1,
+            "depth": 0.2
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.54,
+            7.62,
+            12.71,
+            17.79,
+            22.88,
+            27.96
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.15,
+            "h": 3.4,
+            "sill": 1.7,
+            "hood": "none",
+            "mullion": 0.1,
+            "depth": 0.2
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 5.08,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 10.17,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 15.25,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 20.33,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 25.42,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.54,
+            7.62,
+            12.71,
+            17.79,
+            22.88,
+            27.96
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.15,
+            "h": 3.4,
+            "sill": 1.7,
+            "hood": "none",
+            "mullion": 0.1,
+            "depth": 0.2
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 5.08,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 10.17,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 15.25,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 20.33,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           },
+           {
+            "s": 25.42,
+            "w": 0.8,
+            "proj": 0.75,
+            "joints": false
+           }
+          ]
+         },
+         "N": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The body as the engraving draws it from the corner of Washington and Peoria streets: rough coursed stone, one broad steep slate roof from the ridge down to low side walls, and a great gable to Washington Street. Its length (100 ft), the side windows and the buttresses between them are reconstructed: trees hide the Peoria Street side in the engraving."
+       },
+       {
+        "name": "the front's centre bay, standing forward between its buttresses under the gable",
+        "box": [
+         4.699999999999999,
+         0.0,
+         8.5,
+         0.6
+        ],
+        "storeys": [
+         14.19
+        ],
+        "wall": "limestone_rubble",
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 2.91,
+         "eave": 0.18,
+         "covering": "stone_trim",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.9
+           ]
+          },
+          "levels": [
+           6.7,
+           7.49
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 2.5,
+            "h": 4.4,
+            "sill": 0.2,
+            "hood": "arch",
+            "depth": 0.3,
+            "tracery": {
+             "lights": 2,
+             "radius": 0.5,
+             "above_spring": 0.55,
+             "roundels": [
+              0.0
+             ]
+            }
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank",
+         "N": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The centre bay of the front: a pointed window of two lights with a round light over them, high in the wall above the porch's ridge, between two stepped buttresses, its coping rising with the gable to the foot of the bell-cote, as the engraving draws it."
+       },
+       {
+        "name": "the bell-cote on the apex of the front gable",
+        "box": [
+         5.3,
+         0.0,
+         7.8999999999999995,
+         0.8
+        ],
+        "z0": 17.7,
+        "storeys": [
+         3.7
+        ],
+        "wall": "limestone_rubble",
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.15,
+         "covering": "stone_trim",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.95,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "arch",
+            "louvre": true,
+            "depth": 0.3
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            1.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.95,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none",
+            "louvre": true,
+            "depth": 0.3
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The cathedral had no tower. The engraving draws a tall gabled stone bell-cote rising from the apex of the front gable, one pointed opening through it for the bell, its top about 81 ft (24.6 m) from the ground against the figures at the door."
+       },
+       {
+        "name": "the gabled porch before the front, east of its middle, its pointed doorway to Washington Street",
+        "box": [
+         3.6,
+         -3.4,
+         7.2,
+         0.5
+        ],
+        "storeys": [
+         3.5
+        ],
+        "wall": "clapboard",
+        "roof": {
+         "kind": "gable",
+         "h": 2.9,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 2.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch",
+            "depth": 0.5
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank",
+         "N": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The porch the engraving draws left of the front's middle: a pale gabled porch with one broad pointed doorway, its ridge reaching the sill of the centre window. The engraving lines it as boarding, so it is drawn as a painted wooden porch; its depth is reconstructed."
+       },
+       {
+        "name": "the chancel at the south end",
+        "box": [
+         3.3,
+         31.0,
+         9.899999999999999,
+         36.5
+        ],
+        "storeys": [
+         7.0
+        ],
+        "wall": "limestone_rubble",
+        "water_table": 0.6,
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 5.6,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            3.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 2.4,
+            "h": 4.3,
+            "sill": 1.6,
+            "hood": "none",
+            "mullion": 0.12,
+            "depth": 0.2
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank",
+         "S": "none"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The end away from the street is not in the engraving; a chancel lower than the nave is reconstructed there, as an Episcopal church of the 1850s and 60s had."
+       },
+       {
+        "name": "the shaft that carries the bell-cote, rising from the centre bay behind its gable",
+        "box": [
+         4.8,
+         0.15,
+         8.4,
+         0.8
+        ],
+        "z0": 13.99,
+        "storeys": [
+         3.71
+        ],
+        "wall": "limestone_rubble",
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "W": "blank",
+         "E": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "Above the buttresses' heads the engraving carries the centre bay up as a narrower shaft, set off with weathered shoulders, to the foot of the bell-cote about 58 ft (17.7 m) up."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the buttress on the east of the centre bay",
+        "at": [
+         4.35,
+         0.15
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 1.15,
+          "h": 5.6,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.95,
+          "h": 4.2,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.75,
+          "h": 4.09,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.7,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "A stepped buttress beside the centre bay, set off three times as it rises to the gable's coping, as the engraving draws it."
+       },
+       {
+        "name": "the buttress on the west of the centre bay",
+        "at": [
+         8.85,
+         0.15
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 1.15,
+          "h": 5.6,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.95,
+          "h": 4.2,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.75,
+          "h": 4.09,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.7,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "A stepped buttress beside the centre bay, set off three times as it rises to the gable's coping, as the engraving draws it."
+       },
+       {
+        "name": "the buttress at the front's east corner",
+        "at": [
+         0.0,
+         0.5
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.6,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.8,
+          "h": 2.4,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.7,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The low buttress with a gabled cap at the corner of the front, as the engraving draws it."
+       },
+       {
+        "name": "the buttress at the front's west corner",
+        "at": [
+         13.2,
+         0.5
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_rubble",
+        "stages": [
+         {
+          "w": 1.0,
+          "h": 3.6,
+          "cornice_proj": 0.08
+         },
+         {
+          "w": 0.8,
+          "h": 2.4,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.7,
+         "covering": "stone_trim"
+        },
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ],
+        "note": "The low buttress with a gabled cap at the corner of the front, as the engraving draws it."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         6.6,
+         8.0
+        ],
+        "z0": 16.8,
+        "h": 2.1,
+        "w": 0.75,
+        "d": 0.75,
+        "material": "stone_trim",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "land_owner_1873_09_cathedral_ss_peter_paul_plate"
+        ]
+       }
+      ],
+      "steps": [
+       {
+        "block": 3,
+        "face": "S",
+        "s0": 0.3,
+        "s1": 3.3,
+        "n": 2,
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "Built to The Land Owner's engraving of September 1873, 'Cathedral of Sts. Peter and Paul, cor. W. Washington and Peoria Sts.': a Gothic church of rough coursed stone with a very steep front gable, no tower, and a gabled stone bell-cote on the gable's apex. Andreas (vol. 2): the Church of the Atonement built 'a tasteful house of worship in 1854' on this corner; Bishop Whitehouse took it for his cathedral and it 'was enlarged and improved in appearance, until it became one of the finest specimens of church architecture in the West'. Heights and the front's width are read off the engraving through a camera fitted to it (data/reference_views/cathedral_ss_peter_paul_1871/); the body's length, the Peoria Street side behind the trees and the south end are reconstructed (L-1871-landmarks-4629).",
+      "sources": [
+       "land_owner_1873_09_cathedral_ss_peter_paul_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "land_owner_1873_09_cathedral_ss_peter_paul_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to The Land Owner's engraving of September 1873, 'Cathedral of Sts. Peter and Paul, cor. W. Washington and Peoria Sts.': a Gothic church of rough coursed stone with a very steep front gable, no tower, and a gabled stone bell-cote on the gable's apex. Andreas (vol. 2): the Church of the Atonement built 'a tasteful house of worship in 1854' on this corner; Bishop Whitehouse took it for his cathedral and it 'was enlarged and improved in appearance, until it became one of the finest specimens of church architecture in the West'. Heights and the front's width are read off the engraving through a camera fitted to it (data/reference_views/cathedral_ss_peter_paul_1871/); the body's length, the Peoria Street side behind the trees and the south end are reconstructed (L-1871-landmarks-4629)."
+    }
+   }
+  }
+ ]
+}

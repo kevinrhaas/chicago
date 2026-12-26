@@ -7,10 +7,15 @@ import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
+import {nearRange} from './reach-1933.js';
+import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf,lampsAtDusk} from './lake-shore-drive-1933.js';
 import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
-  koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933';
+  koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933',
+  chart='us_lake_survey_chicago_harbor_july_1933', roadMap='rand_mcnally_century_progress_road_map_1933',
+  tribune='chicagology_getting_to_the_fair_1933', centennial='chicago_century_of_progress_events_1933',
+  naming='leif_ericson_drive_tribune_1927', cplDrive='cpl_lake_shore_drive_streets';
 // A summer Saturday's cars (T-4436): about a third still black, the rest the darker factory
 // lacquers of 1928-33 (maroons, Brewster and moss greens, gunmetal and navy blues, the sand
 // and drab tans), each on black fenders. The mix is reconstructed (LIBERTIES).
@@ -80,6 +85,113 @@ function material(confidence,opts={},prepare=null) {
   return m;
 }
 
+// T-4624. The boundary fence's sheets, their capping and the frame behind them. Travelling
+// along F (north to south) +y is the fair's side, where the posts and rails stand.
+const FENCE={cream:0xe2d8bf,blue:0x8aa3ad,cap:0xece5d2,foot:0x5d5a50,back:0x8d938f,iron:0x69716f,high:2.25};
+function boundaryFence(F,gaps,ground,light) {
+  const p=[],c=[],sheet=[],color=new THREE.Color();
+  // sheet: metres along the run, metres over the ground, and 1 on the painted face, 2 on its back.
+  const quad=(pts,tint,marks)=>{
+    color.setHex(tint);
+    for(const k of [0,1,2,0,2,3]) { p.push(...pts[k]); c.push(color.r,color.g,color.b); sheet.push(...(marks?.[k]??[0,0,0])); }
+  };
+  const runs=[];
+  for(let i=0;i+1<F.length;i++) {
+    if(gaps.has(i)) continue;
+    const last=runs.at(-1);
+    if(last&&last.key===i>>1) last.segs.push(i); else runs.push({key:i>>1,segs:[i]});
+  }
+  runs.forEach((run,k)=>{
+    const {segs}=run,joined=k&&runs[k-1].segs.at(-1)===segs[0]-1;
+    const gs=[...segs,segs.at(-1)+1].map(i=>ground(...F[i]));
+    // One slope to a panel; the step to the next is taken at the post.
+    const mean=(gs[0]+gs.at(-1))/2,fall=(gs.at(-1)-gs[0])*.55;
+    const crown=t=>Math.max(mean+(t-.5)*fall,...gs.map(g=>g-.18))+FENCE.high;
+    const tint=run.key%2?FENCE.blue:FENCE.cream;
+    let along=0;
+    segs.forEach((i,j)=>{
+      const [e0,n0]=F[i],[e1,n1]=F[i+1],l=Math.hypot(e1-e0,n1-n0),a=(e1-e0)/l,b=(n1-n0)/l;
+      const at=(x,y,z)=>[e0+x*a-y*b,z,-n0-x*b-y*a];
+      const g0=gs[j],g1=gs[j+1],T=segs.length,h0=crown(j/T),h1=crown((j+1)/T);
+      const g=x=>g0+(g1-g0)*x/l,h=x=>h0+(h1-h0)*x/l;
+      const box=(x0,x1,y0,y1,lo,hi,tone,faces='io')=>{       // a bar along the fence, following it
+        const v=(x,y,z)=>at(x,y,z(x));
+        if(faces.includes('o')) quad([v(x0,y0,lo),v(x1,y0,lo),v(x1,y0,hi),v(x0,y0,hi)],tone);
+        if(faces.includes('i')) quad([v(x1,y1,lo),v(x0,y1,lo),v(x0,y1,hi),v(x1,y1,hi)],tone);
+        quad([v(x0,y0,hi),v(x1,y0,hi),v(x1,y1,hi),v(x0,y1,hi)],tone);
+        if(faces.includes('u')) quad([v(x0,y1,lo),v(x1,y1,lo),v(x1,y0,lo),v(x0,y0,lo)],tone);
+        if(faces.includes('e')) {
+          quad([v(x0,y1,lo),v(x0,y0,lo),v(x0,y0,hi),v(x0,y1,hi)],tone);
+          quad([v(x1,y0,lo),v(x1,y1,lo),v(x1,y1,hi),v(x1,y0,hi)],tone);
+        }
+      };
+      const low=x=>g(x)-.12,s0=along,s1=along+l;
+      quad([at(0,-.02,low(0)),at(l,-.02,low(l)),at(l,-.02,h(l)),at(0,-.02,h(0))],tint,
+        [[s0,-.12,1],[s1,-.12,1],[s1,h(l)-g(l),1],[s0,h(0)-g(0),1]]);
+      quad([at(l,.02,low(l)),at(0,.02,low(0)),at(0,.02,h(0)),at(l,.02,h(l))],FENCE.back,
+        [[s1,-.12,2],[s0,-.12,2],[s0,h(0)-g(0),2],[s1,h(l)-g(l),2]]);
+      // The pale capping that catches the light in the print, turned down over both faces.
+      const end=j===0||j===T-1?'ioeu':'iou';
+      box(0,l,-.06,.06,x=>h(x)-.05,x=>h(x)+.035,FENCE.cap,light?end.replace('u',''):end);
+      // A post at each end of a sheet and three rails between, on the fair's side.
+      const post=(x,w)=>box(x-w,x+w,.02,.13,low,x=>h(x)-.05,FENCE.iron,'ie');
+      if(j||!joined) post(j?0:.055,.045); else post(.0,.055);
+      if(i+1===F.length-1||gaps.has(i+1)) post(l-.055,.045);
+      for(const z of light?[.42,1.72]:[.3,1.12,1.94])
+        box(.05,l-.05,.02,.085,x=>g(x)+z,x=>g(x)+z+.07,FENCE.iron,light?'i':'iu');
+      if(!light) {
+        // A raking stay to every other post, footed inside the fence.
+        if(j===0) {
+          const [q,r]=[at(.06,.1,g(0)+1.75),at(.06,.95,g(0)-.04)],w=.035;
+          const off=(v,d)=>[v[0]+a*d,v[1],v[2]-b*d];
+          quad([off(r,-w),off(r,w),off(q,w),off(q,-w)],FENCE.iron);
+          quad([off(q,-w),off(q,w),off(r,w),off(r,-w)],FENCE.iron);
+        }
+        box(0,l,-.045,-.02,low,x=>g(x)+.06,FENCE.foot,'o');
+      }
+      along+=l;
+    });
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  g.setAttribute('aSheet',new THREE.Float32BufferAttribute(sheet,3));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+  g.computeVertexNormals();
+  return g;
+}
+
+// The sheets' joints, a season's dust along the foot and run marks under the capping. All of
+// it fades once a joint is narrower than a pixel, so the far fence stays two flat tones.
+function paintedSheet(m) {
+  m.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec3 aSheet;\nvarying vec3 vSheet;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n  vSheet=aSheet;');
+    shader.fragmentShader=`varying vec3 vSheet;
+float sheetHash(float x) { return fract(sin(x*127.1)*43758.5453); }
+float sheetNoise(float x) { float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(sheetHash(i),sheetHash(i+1.),f); }
+`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(vSheet.z>.5) {
+    float px=max(fwidth(vSheet.x),1e-4),sheet=vSheet.x/.75,edge=(.5-abs(fract(sheet)-.5))*.75;
+    float near=1.-smoothstep(.02,.09,px),id=floor(sheet);
+    // Lapped sheets 30 inches wide: a shadow line beside a lit lip, rivets down the lap.
+    float lap=1.-smoothstep(.006,.006+px,edge);
+    float lip=(1.-smoothstep(.02,.02+px,edge))*(1.-lap);
+    float dot_=length(vec2(fract(sheet)*.75-.03,(fract(vSheet.y/.3)-.5)*.3));
+    float rivet=1.-smoothstep(.009,.009+px,dot_);
+    float tone=1.+.07*(sheetHash(id+3.)-.5)+.05*(sheetNoise(vSheet.x*3.1)-.5)*near;
+    tone*=1.-near*(.42*lap+.2*rivet)+near*.1*lip;
+    // Dust thrown up from the ground, uneven along the foot; streaks washed down from the top.
+    float splash=.16+.2*sheetNoise(vSheet.x*1.7)+.1*sheetNoise(vSheet.x*7.3);
+    float dirt=1.-smoothstep(0.,splash+.25,vSheet.y);
+    float streak=smoothstep(.62,.95,sheetNoise(vSheet.x*9.))*smoothstep(.9,2.3,vSheet.y);
+    diffuseColor.rgb*=tone*(1.-.1*streak);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.2,.155),.55*dirt);
+  }`);
+  };
+  m.customProgramCacheKey=()=>'fair-fence-4624';
+}
+
 // Drape a polygon on the terrain, splitting long triangles so that the
 // surface follows the made ground instead of cutting through it.
 function drape(outline,ground,lift) {
@@ -133,29 +245,221 @@ async function texture(mesh,dir,tint) {
 /** One parked car at the origin, length along local y, front toward +y. The parts in
  * pure white take the instance's paint (`paint` = 1, see paintByInstance); the rest
  * (tyres, fenders, glass, nickel) keep their own colour, so a maroon car keeps black
- * fenders and grey glass. The far car (T-4436) is 28 triangles: a black running-gear
- * band, the painted body over it, and the glass cabin under a painted roof. */
+ * fenders and grey glass.
+ * T-4589 (the owner, on a phone: the cars were "still pretty blocky"). `full` and `mid` are
+ * the modelled car (approaches-1933.js parkedCar) with its glass taken out into `glass`, a
+ * geometry of its own for one transparent draw: the windscreen, the back light and the side
+ * windows wound up. `low` is the car a field of them shows at 25 to 120 m, about 220
+ * triangles: a hood narrower than the body, a cabin with a rounded roof and its black insert,
+ * four fenders over eight-sided wheels with pale hubs, running boards, a spare, lamps and
+ * bumpers. `far` (38 triangles; it was 28) is the same massing in four boxes: running gear,
+ * body, a narrower hood and the cabin under a painted roof. T-4609: `speck` (10) is a lot of them
+ * seen from a street or a bridge 600 m off, where a car is under two pixels tall. */
+const SPECK_M={light:450,full:800},SPECK_SIDE=0x707070;
 function carGeometry(level) {
-  const k=kit();
+  const k=kit(),glassTint=0x3a4b55;
+  let glass=null;
+  // One face in car-local metres, turned to face away from `inside`.
+  const face=(pts,inside,tint)=>{
+    const [a,b,c]=pts,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const m=[0,1,2].map(i=>pts.reduce((t,q)=>t+q[i],0)/pts.length);
+    const out=n[0]*(m[0]-inside[0])+n[1]*(m[1]-inside[1])+n[2]*(m[2]-inside[2])>=0;
+    const W=(out?pts:[...pts].reverse()).map(q=>k.at(...q));
+    if(W.length===4) k.quad(...W,tint); else k.tri(...W,tint);
+  };
+  const strip=(rings,inside,tint)=>{
+    for(let r=0;r+1<rings.length;r++) for(let i=0;i+1<rings[r].length;i++) {
+      const t=tint(r,i);
+      if(t!=null) face([rings[r][i],rings[r][i+1],rings[r+1][i+1],rings[r+1][i]],inside(r),t);
+    }
+  };
+  const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,pane=0x27323a,W=0xffffff;
   if(level==='far') {
-    const P=(x,y,z)=>k.at(x,y,z);
     const box=(w,y0,y1,z0,z1,sides,top,scale=1)=>{
-      const r=(z,c)=>[[-w/2,y0],[w/2,y0],[w/2,y1],[-w/2,y1]].map(([x,y])=>P(x*c,(y-(y0+y1)/2)*c+(y0+y1)/2,z));
-      const a=r(z0,1),b=r(z1,scale);
-      for(let i=0;i<4;i++) { const j=(i+1)%4; k.quad(a[i],a[j],b[j],b[i],sides); }
-      if(top!=null) k.quad(...b,top);
+      const r=(z,c)=>[[-w/2,y0],[w/2,y0],[w/2,y1],[-w/2,y1]].map(([x,y])=>[x*c,(y-(y0+y1)/2)*c+(y0+y1)/2,z]);
+      const a=r(z0,1),b=r(z1,scale),mid=[0,(y0+y1)/2,(z0+z1)/2];
+      for(let i=0;i<4;i++) { const j=(i+1)%4; face([a[i],a[j],b[j],b[i]],mid,sides); }
+      if(top!=null) face(b,mid,top);
     };
-    box(1.6,-2.08,2.1,.05,.64,0x1d1d1c,null);
-    box(1.6,-2.08,2.1,.64,1.0,0xffffff,0xffffff);
-    box(1.48,-1.85,.5,1.0,1.74,0x3a4b55,0xffffff,.95);
+    box(1.72,-2.08,2.1,.05,.6,black,null);
+    box(1.5,-2.05,.52,.6,1.17,W,W);
+    box(.92,.5,2.08,.6,1.15,W,W,.94);
+    box(1.47,-1.9,.5,1.17,1.8,pane,W,.9);
+  } else if(level==='speck') {
+    // One tapered block with a car's outline from afar: its sides the mean of the paint, the
+    // black running gear and the dark glass of the far car (0.42 of the paint), its top painted.
+    const y0=.12,y1=1.62,ring=(z,sx,a,b)=>[[-sx,a,z],[sx,a,z],[sx,b,z],[-sx,b,z]];
+    const lo=ring(y0,.84,-2.05,2.08),up=ring(y1,.74,-1.95,1.05);
+    for(let i=0;i<4;i++) { const j=(i+1)%4; face([lo[i],lo[j],up[j],up[i]],[0,0,.8],SPECK_SIDE); }
+    face(up,[0,0,.8],W);
+  } else if(level==='low') {
+    const hub=0x6b665c,grille=0x2f302d,lens=0xe6e2d2;
+    // The body: radiator, cowl, the waist and the tail turned in. Six points a section.
+    const sec=(y,w,z0,z1,ch)=>[[-w,y,z0],[-w,y,z1-ch],[-w+ch,y,z1],[w-ch,y,z1],[w,y,z1-ch],[w,y,z0]];
+    const body=[sec(2.08,.4,.5,1.18,.16),sec(.5,.6,.56,1.16,.13),sec(.42,.75,.55,1.17,.08),sec(-1.72,.75,.55,1.17,.08),sec(-2.02,.52,.6,1.15,.12)];
+    strip(body,r=>[0,(body[r][0][1]+body[r+1][0][1])/2,.8],()=>W);
+    const [f,t]=[body[0],body.at(-1)];
+    face([f[0],f[5],f[4],f[1]],[0,1.5,.8],grille); face([f[1],f[4],f[3],f[2]],[0,1.5,.8],nickel);
+    face([t[0],t[5],t[4],t[1]],[0,-1.5,.8],W); face([t[1],t[4],t[3],t[2]],[0,-1.5,.8],W);
+    // The cabin: a raked windscreen, the windows, the roof's rolled edge and black insert,
+    // and the back rounded down.
+    const cab=(y,sx=1,sz=1,rake=0)=>[[-.735,1.17],[-.665,1.6],[-.47,1.8],[0,1.87],[.47,1.8],[.665,1.6],[.735,1.17]]
+      .map(([x,z])=>[x*sx,y-rake*(z-1.17),1.17+(z-1.17)*sz]);
+    const cabin=[cab(.55,.985,.965,.12),cab(-1.5),cab(-1.72),cab(-1.93,.925,.74)];
+    strip(cabin,r=>[0,(cabin[r][0][1]+cabin[r+1][0][1])/2,1.3],(r,i)=>r?W:i===0||i===5?pane:i===2||i===3?tyre:W);
+    const [s,e]=[cabin[0],cabin.at(-1)];
+    face([s[0],s[6],s[5],s[1]],[0,0,1.4],pane); face([s[1],s[5],s[4],s[2]],[0,0,1.4],W); face([s[2],s[4],s[3]],[0,0,1.4],W);
+    face([e[0],e[6],e[5],e[1]],[0,-1,1.4],W); face([e[1],e[5],e[4],e[2]],[0,-1,1.4],W); face([e[2],e[4],e[3]],[0,-1,1.4],W);
+    // Frame, running boards, and a fender over each wheel swept down to the board.
+    for(const x of [-.6,.6]) face([[x,-1.9,.22],[x,1.95,.22],[x,1.95,.56],[x,-1.9,.56]],[0,0,.4],black);
+    for(const y of [-1.9,1.95]) face([[-.6,y,.22],[.6,y,.22],[.6,y,.56],[-.6,y,.56]],[0,0,.4],black);
+    const oct=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+    for(const side of [-1,1]) {
+      face([[side*.65,-.81,.47],[side*.95,-.81,.47],[side*.95,.58,.47],[side*.65,.58,.47]],[side*.8,0,0],black);
+      for(const end of [-1,1]) {
+        const cy=1.43*end,path=[[cy+end*.47,.4],[cy+end*.33,.76],[cy+end*.05,.875],[cy-end*.4,.66],[end>0?.58:-.81,.47]];
+        for(let i=0;i+1<path.length;i++) {
+          const [[y0,z0],[y1,z1]]=[path[i],path[i+1]];
+          face([[side*.62,y0,z0],[side*.95,y0,z0],[side*.95,y1,z1],[side*.62,y1,z1]],[side*.78,cy,.3],black);
+        }
+        // The wheel: its face, a pale hub, and the tread where it shows under the fender.
+        const r=.367,cz=.414,x=side*.92,ring=Array.from({length:8},(_,i)=>oct((i+.5)*Math.PI/4,r)).map(([a,b])=>[x,cy+a,cz+b]);
+        const inner=[side*.5,cy,cz];
+        for(let i=1;i<7;i++) face([ring[0],ring[i],ring[i+1]],inner,tyre);
+        const h=.2;
+        face([[x+side*.015,cy-h,cz],[x+side*.015,cy,cz-h],[x+side*.015,cy+h,cz],[x+side*.015,cy,cz+h]],inner,hub);
+        for(let i=4;i<8;i++) {
+          const a=ring[i],b=ring[(i+1)%8];
+          face([a,b,[b[0]-side*.17,b[1],b[2]],[a[0]-side*.17,a[1],a[2]]],[x-side*.08,cy,cz],tyre);
+        }
+      }
+      face([[side*.58-.1,2.0,.9],[side*.58+.1,2.0,.9],[side*.58+.1,2.0,1.1],[side*.58-.1,2.0,1.1]],[0,1,1],lens);
+    }
+    // The spare on the tail, and the bumpers.
+    const spare=Array.from({length:8},(_,i)=>oct((i+.5)*Math.PI/4,.36)).map(([a,b])=>[a,-2.2,.78+b]);
+    for(let i=1;i<7;i++) face([spare[0],spare[i],spare[i+1]],[0,-1,.78],tyre);
+    face([[-.17,-2.215,.78],[0,-2.215,.61],[.17,-2.215,.78],[0,-2.215,.95]],[0,-1,.78],hub);
+    face([[-.86,2.2,.43],[.86,2.2,.43],[.86,2.2,.52],[-.86,2.2,.52]],[0,0,.5],nickel);
+    face([[-.8,-2.3,.43],[.8,-2.3,.43],[.8,-2.3,.52],[-.8,-2.3,.52]],[0,0,.5],nickel);
   } else {
-    parkedCar({block:k.block,quad:k.quad,tri:k.tri,pos:k.at,solid(){},light:level==='mid'},0,0,1,0xffffff);
+    parkedCar({block:k.block,quad:k.quad,tri:k.tri,pos:k.at,solid(){},light:level==='mid',glazed:true},0,0,1,W);
+    // The glass out of the body, into its own geometry: darker at the sill, paler to the sky
+    // at the head (the belt is at 1.17 m and the head of the glass at 1.6 m).
+    const tint=new THREE.Color(glassTint),sill=new THREE.Color(0x1b2429),head=new THREE.Color(0x8aa0ab),mix=new THREE.Color();
+    const gp=[],gc=[],p=[],c=[];
+    for(let i=0;i<k.p.length;i+=9) {
+      const is=Math.abs(k.c[i]-tint.r)+Math.abs(k.c[i+1]-tint.g)+Math.abs(k.c[i+2]-tint.b)<1e-4;
+      for(let j=i;j<i+9;j+=3) {
+        if(!is) { p.push(k.p[j],k.p[j+1],k.p[j+2]); c.push(k.c[j],k.c[j+1],k.c[j+2]); continue; }
+        mix.copy(sill).lerp(head,Math.min(1,Math.max(0,(k.p[j+1]-1.17)/.43)));
+        gp.push(k.p[j],k.p[j+1],k.p[j+2]); gc.push(mix.r,mix.g,mix.b);
+      }
+    }
+    k.p.length=k.c.length=0; k.p.push(...p); k.c.push(...c);
+    glass=new THREE.BufferGeometry();
+    glass.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));
+    glass.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
+    glass.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(gp.length/3).fill(1),1));
+    glass.computeVertexNormals();
   }
   const g=k.geometry(),col=g.attributes.color.array,paint=new Float32Array(col.length/3);
   for(let i=0;i<paint.length;i++) paint[i]=col[i*3]>.999&&col[i*3+1]>.999&&col[i*3+2]>.999?1:0;
   g.setAttribute('paint',new THREE.Float32BufferAttribute(paint,1));
-  return surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
+  if(level==='speck') {
+    const mark=new THREE.Color(SPECK_SIDE);
+    for(let i=0;i<paint.length;i++) if(Math.abs(col[i*3]-mark.r)<1e-3) { col.fill(.42,i*3,i*3+3); paint[i]=1; }
+  }
+  surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
+  g.userData.glass=glass;
+  return g;
 }
+
+/** T-4589. The lots' cars, each drawn at the detail its own distance asks for. Round 7 chose a
+ * level for a whole tile of 100 to 312 cars by the distance to the tile's middle, 50 to 93 m
+ * from its ends, so on a phone a car 3 m away could be the far box, and a visitor in the middle
+ * of the biggest lot had 804,000 triangles of cars before him (3.9 million on Full).
+ * Now every car stands in its tile's far mesh, and the cars within reach of the eye are taken
+ * out of it (their instance scaled to nothing) and drawn from a pool for each nearer level,
+ * nearest first, refilled when the eye has moved 1.5 m. It is a THREE.LOD so that the renderer
+ * calls `update(camera)` each frame and context.js registers the pools for picking; it keeps
+ * none of LOD's own switching.
+ * `tiers`: [{level, reach, cap, mesh, glass?}], nearest first. */
+class CarField extends THREE.LOD {
+  constructor(cars,tiles,tiers,plain=null) {
+    super();
+    this.plain=plain;   // {near, far, from}: the tiles' geometry within and past `from` metres
+    this.cars=cars; this.tiles=tiles; this.tiers=tiers;
+    this.state=new Int8Array(cars.length).fill(-1);   // the pool a car is drawn from; -1: its tile
+    this.stamp=new Int32Array(cars.length); this.round=0;
+    this.shown=[];
+    this.eye=new THREE.Vector3(Infinity,0,0);
+    this.reach=Math.max(...tiers.map(t=>t.reach));
+    // Cars by 24 m cell, to find the ones in reach.
+    this.cell=24; this.grid=new Map();
+    this.box=new THREE.Box3();
+    cars.forEach((car,i)=>{
+      const key=Math.floor(car.x/this.cell)+','+Math.floor(car.z/this.cell);
+      if(!this.grid.has(key)) this.grid.set(key,[]);
+      this.grid.get(key).push(i);
+      this.box.expandByPoint(CarField.v.set(car.x,car.y,car.z));
+    });
+    tiers.forEach((t,i)=>{ this.addLevel(t.mesh,i); if(t.glass) this.add(t.glass); });
+  }
+  update(camera) {
+    const v=CarField.v.setFromMatrixPosition(camera.matrixWorld);
+    this.worldToLocal(v);
+    if(v.distanceToSquared(this.eye)<2.25) return;
+    this.eye.copy(v);
+    this.refill(v);
+    if(this.plain) for(const tile of this.tiles) {
+      const {center,radius}=tile.boundingSphere,w=CarField.w.copy(center).add(tile.position).sub(this.position);
+      tile.geometry=w.distanceTo(v)-radius>this.plain.from?this.plain.far:this.plain.near;
+    }
+  }
+  /** Draw the cars nearest `eye` (this object's frame) from the pools. */
+  refill(eye) {
+    const {cars,tiers,state,cell}=this,near=[];
+    if(this.box.distanceToPoint(eye)<this.reach) {
+      const R=this.reach,x0=Math.floor((eye.x-R)/cell),x1=Math.floor((eye.x+R)/cell),z0=Math.floor((eye.z-R)/cell),z1=Math.floor((eye.z+R)/cell);
+      for(let a=x0;a<=x1;a++) for(let b=z0;b<=z1;b++) for(const i of this.grid.get(a+','+b)??[]) {
+        const car=cars[i],d=Math.hypot(car.x-eye.x,car.y-eye.y,car.z-eye.z);
+        if(d<R) near.push([d,i]);
+      }
+      near.sort((p,q)=>p[0]-q[0]);
+    }
+    // In and out of the tiles' far meshes: a car drawn from a pool is scaled to nothing where
+    // it stands in its tile (the three basis columns zeroed; the place kept).
+    const dirty=new Set(),round=++this.round;
+    const set=(i,k)=>{
+      if((state[i]<0)!==(k<0)) {
+        const car=cars[i],tile=this.tiles[car.tile],at=tile.instanceMatrix.array;
+        if(k<0) at.set(car.far,car.slot*16); else at.fill(0,car.slot*16,car.slot*16+12);
+        dirty.add(tile);
+      }
+      state[i]=k;
+    };
+    const shown=[];
+    for(const t of tiers) t.mesh.count=0;
+    for(const [d,i] of near) {
+      const k=tiers.findIndex(t=>d<t.reach&&t.mesh.count<t.cap);
+      if(k<0) continue;
+      const {mesh}=tiers[k],j=mesh.count++;
+      mesh.instanceMatrix.array.set(cars[i].m,j*16);
+      mesh.instanceColor.array.set(cars[i].c,j*3);
+      this.stamp[i]=round; shown.push(i); set(i,k);
+    }
+    for(const i of this.shown) if(this.stamp[i]!==round) set(i,-1);
+    this.shown=shown;
+    for(const tile of dirty) tile.instanceMatrix.needsUpdate=true;
+    for(const t of tiers) {
+      t.mesh.instanceMatrix.needsUpdate=true; t.mesh.instanceColor.needsUpdate=true;
+      t.mesh.visible=t.mesh.count>0;
+      if(t.glass) { t.glass.count=t.mesh.count; t.glass.visible=t.mesh.visible; }
+    }
+  }
+}
+CarField.v=new THREE.Vector3(); CarField.w=new THREE.Vector3();
 
 /** The instance colour paints only the vertices marked `paint`. */
 function paintByInstance(material) {
@@ -194,23 +498,73 @@ export async function edges1933(ground,confidence,detail) {
     const q=[side(i,1),side(i+1,1),side(i+1,-1),side(i,-1)];
     for(const j of [0,1,2,0,2,3]) { const [e,n]=q[j]; road.push(e,ground(e,n)+.08,-n); }
   }
+  // T-4610. The drive ran on past both ends of the plan's: north under the Roosevelt Road
+  // viaduct to Grant Park, south past 31st Street and the Travel and Transport Building to join
+  // Leif Eriksen Drive below the South Entrance (the July 1933 chart and the 1933 road map).
+  const base=skirtOf(ground),north=publicDrive('inner_north').axis,south=publicDrive('inner_south').axis,
+    lower=publicDrive('eriksen_south').axis,cut=light?12:6;
+  const strip=line=>{ for(const q of band(stations(line,cut),-half,half,base,.08)) for(const j of [0,1,2,0,2,3]) road.push(...q[j]); };
+  strip(north); strip(south);
   const driveRecord=record('fair_inner_drive_1933','Inner Drive',
-    'The April 1933 plan draws an Inner Drive just outside the fair fence from Soldier Field to about 27th Street, with the parking entrances opening off it. Only official vehicles entered the grounds. Its single carriageway, width and paving are estimates.',[sanborn,guide]);
+    'The public road past the fair. The fence kept motorists off Leif Eriksen Drive, and the 1933 road map and the July 1933 harbor chart both draw a road outside it, from Grant Park and Soldier Field along the Illinois Central to join Leif Eriksen Drive just south of the South Entrance. The April 1933 plan names it Inner Drive as far as about 27th Street and marks the parking entrances off it. That through traffic went this way is read from the maps; no text found says so. Its single carriageway, width, paving, walk and lamps are estimates.',
+    [sanborn,chart,roadMap,guide,tribune,centennial]);
   const drive=surface('inner-drive',road,4,0x5f5c58,confidence,3);
   applySurface1933(drive.material,{layer:ASPHALT,light,wear:true,relief:1.1});
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
+  {
+    // Kerbs both sides, a cement walk and lamps on the railway side, open at the parking
+    // entrances and the 23rd Street forecourt; and Leif Eriksen Drive on to the south.
+    const W=kit(),asphalt=0x5f5c58,curb=0xcfc8b8,walk=0xb9b2a2,post=0x343a35,globe=0xf1ead6;
+    const quads=(list,tint)=>{ for(const q of list) W.quad(...q,tint); };
+    const whole=[...north,...axis.slice(1),...south.slice(1)],at=stations(whole,cut);
+    const approach=EDGES.traffic.approach,park=[[1440,-1050],[1440,-2095],[1455,-2118],[1480,-2124],[1540,-2123]];
+    const free=(e,n)=>lineDist(e,n,park)>6.8&&lineDist(e,n,approach)>5.2;
+    const west=(e,n)=>free(e,n)&&!(n<-3796&&n>-3903)&&EDGES.entrances.every(([x,y])=>Math.hypot(e-x,n-y)>13);
+    quads(band(at,half,half+.3,base,.13,west),curb);
+    // The fence steps toward the drive where it clears the fair's walks: no kerb behind it.
+    const F=EDGES.fence,fenceE=n=>{ const i=F.findIndex(p=>p[1]<n); return i<1?Infinity:F[i][0]+(F[i-1][0]-F[i][0])*(n-F[i][1])/(F[i-1][1]-F[i][1]||1); };
+    quads(band(at,-half-.3,-half,base,.13,(e,n)=>free(e,n)&&e<fenceE(n)-.3),curb);
+    quads(band(at,half+.3,half+2.7,base,.11,west),walk);
+    const turn=stations(lower,cut);
+    quads(band(turn,-half,half,base,.09),asphalt);
+    const below=(e,n)=>n<-6890;
+    for(const s of [-1,1]) {
+      quads(band(turn,s*half,s*(half+.3),base,.13,below),curb);
+      quads(band(turn,s*(half+.3),s*(half+3.3),base,.11,below),walk);
+    }
+    const spots=[...spaced(whole,48,half+1.1,west),...spaced(lower,48,half+1.1,below),...spaced(lower,48,-half-1.1,below,48)];
+    for(const [e,n] of spots) {
+      const h=base(e,n);
+      W.frame(e,n,h);
+      W.block(0,0,0,.3,.3,.45,0x8f897c); W.block(0,0,.45,.14,.14,3.65,post); W.block(0,0,4.1,.42,.42,.46,globe,.7);
+      footprints.push({id:'inner_drive_lamp_'+footprints.length,pts:[[e-.16,n-.16],[e+.16,n-.16],[e+.16,n+.16],[e-.16,n+.16]],top:h+4.6});
+    }
+    const g=surfaceCodes(W.geometry(),new Map([[asphalt,ASPHALT],[curb,CONCRETE],[walk,CONCRETE]]),CONCRETE);
+    const m=new THREE.Mesh(g,lampsAtDusk(applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+      {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}),'step(.75,vColor.r)'));
+    m.name='context:fair:edges:drive-walks';
+    m.receiveShadow=true;
+    pieces.push({mesh:m,record:record('lakefront_drive_kerbs_1933','Inner Drive and Leif Eriksen Drive · kerbs, walks and lamps',
+      'South of Oakwood Boulevard the lakefront drive went on toward Jackson Park, as the July 1933 harbor chart draws it. In 1927 the South Park board named it for Leif Ericson from 23rd Street to Jackson Park; people went on saying the Outer Drive, and it became Lake Shore Drive in 1946. The kerbs, walks, lamps and paving are estimates.',
+      [chart,roadMap,naming,cplDrive])});
+  }
 
-  // --- Parked cars. Each block of rows is one LOD: the near model within
-  // a short reach, the photographed proportions beyond it and a three-box
-  // car in the distance. Every tier draws them.
-  const levels=light?['mid','far']:['full','mid','far'];
+  // --- Parked cars (T-4589). Every car stands in its tile's far mesh; the ones near the eye
+  // are drawn from a pool for each nearer level (CarField): on Light the modelled car within
+  // 25 m and the low car to 70 m; on Full the best car within 20 m, the modelled car to 50 m
+  // and the low car to 120 m. The caps are the most cars that stand within each reach of a
+  // visitor anywhere in the lots (142 within 25 m, 641 within 70 m, 1,140 within 120 m).
+  const tiers=(light?[['mid',25,150],['low',70,600]]:[['full',20,110],['mid',50,360],['low',120,900]])
+    .map(([level,reach,cap])=>({level,reach,cap}));
+  const levels=[...tiers.map(t=>t.level),'far'];
   const geos=Object.fromEntries(levels.map(l=>[l,carGeometry(l)]));
-  // T-4436: varnished paint and nickel take a highlight; the reaches are pulled in because
-  // the near models now carry round wheels and arched fenders (README: triangles per tier).
-  const mats=Object.fromEntries(levels.map(l=>[l,applySurface1933(material(confidence,{roughness:l==='far'?.6:.38,metalness:.18},paintByInstance),
-    {project:'object',codes:true,layer:ENAMEL,light:light||l==='far',rough:1})]));
-  const reach=light?{mid:0,far:40}:{full:0,mid:45,far:110};
+  // T-4436: varnished paint and nickel take a highlight.
+  const plain=l=>l==='far'||l==='low';
+  const mats=Object.fromEntries(levels.map(l=>[l,applySurface1933(material(confidence,{roughness:plain(l)?.6:.38,metalness:.18},paintByInstance),
+    {project:'object',codes:true,layer:ENAMEL,light:light||plain(l),rough:1})]));
+  // The glass of the nearest cars: one transparent draw, tinted, the cabin seen through it.
+  const glassMaterial=material(confidence,{roughness:.08,metalness:0,transparent:true,opacity:.46,depthWrite:false,side:THREE.DoubleSide});
   const matrix=new THREE.Matrix4(),tint=new THREE.Color();
   const X=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3();
   const avoid=[];  // circles (e, n, r) kept free of cars: bents, stairs, pylon, booths, lamps
@@ -256,30 +610,31 @@ export async function edges1933(ground,confidence,detail) {
     footprints.push({id:'fair_parking_pylon',pts:[[x-2.1,y-2.1],[x+2.1,y-2.1],[x+2.1,y+2.1],[x-2.1,y+2.1]],top:h+18.6});
     avoid.push([x,y,6]);
   }
-  // --- The steel fence: alternating light and dark panels on steel posts,
-  // as both 1933 panoramas show it along General Exhibits and Firestone.
-  const fence=kit(),F=EDGES.fence,gaps=new Set(EDGES.fence_gaps);
+  // --- The steel fence (T-4624): a wall of flat painted sheet, read off the full scan of
+  // the Koss panorama (15,200-18,600 px): panels about two and three-quarter times as long
+  // as they are high, cream and a middle tone turn about, a pale capping on every panel, the
+  // panels stepping where the ground does, a seam half way along, and no post on the drive's
+  // side. The frame behind it, toward the fair, is reconstructed (LIBERTIES).
+  const F=EDGES.fence,gaps=new Set(EDGES.fence_gaps);
+  const fenceGeometry=boundaryFence(F,gaps,ground,light);
   for(let i=0;i+1<F.length;i++) {
     if(gaps.has(i)) continue;
     const [e0,n0]=F[i],[e1,n1]=F[i+1],l=Math.hypot(e1-e0,n1-n0);
-    const h0=ground(e0,n0),h1=ground(e1,n1);
-    fence.frame(e0,n0,h0,(e1-e0)/l,(n1-n0)/l);
-    const panel=i%2?0x46525c:0xd9d0bb;
-    fence.block(l/2,0,.12+(h1-h0)/2,l-.12,.07,2.25,panel);
-    fence.block(0,0,0,.11,.11,2.55,0x2f3335);
-    if(!light) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
     const ox=-(n1-n0)/l*.15,oy=(e1-e0)/l*.15;
     // The 23rd Street steel walk passes above the fence. Keep the panels
     // solid at grade while letting walkers cross on a deck above the posts.
     footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],
-      top:Math.max(h0,h1)+2.55,clearAbove:true});
+      top:Math.max(ground(e0,n0),ground(e1,n1))+2.55,clearAbove:true});
   }
-  const fenceMesh=new THREE.Mesh(fence.geometry(),applySurface1933(material(confidence,{roughness:.85}),
+  const fenceMesh=new THREE.Mesh(fenceGeometry,applySurface1933(material(confidence,{roughness:.6},paintedSheet),
     {project:'object',layer:ENAMEL,light,rough:.3,strength:.8}));
   fenceMesh.name='context:fair:edges:fence';
   fenceMesh.castShadow=fenceMesh.receiveShadow=true;
+  // T-4609: four kilometres of panels; the ones past a kilometre are 1.5 pixels tall on a phone,
+  // and the sun's pass, which reaches 120 m (240 m on Full), drew them all.
+  nearRange(fenceMesh,light?1000:1800,{shadow:light?170:320});
   pieces.push({mesh:fenceMesh,record:record('fair_fence_1933','The fair fence',
-    'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and dark panels. Its height, panel width and colours are estimates.',[sanborn,koss,kaufmann])});
+    'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and darker panels, each with a pale capping, about two and three-quarter times as long as high. Its height, its colours and the frame on the fair\'s side are estimates.',[sanborn,koss,kaufmann])});
 
   // --- T-4436: the 23rd Street entrance in the fence line (tools/edges_1933.py GATES):
   // two pylons, a bank of turnstiles between pipe-railed lanes, an exit gate swung open
@@ -338,6 +693,14 @@ export async function edges1933(ground,confidence,detail) {
       furniture.block(0,0,2.5,2.9,2.5,.22,0x3e4a52);
       furniture.block(0,1.01,1.0,1.6,.04,.9,0x27313a);
       furniture.block(0,1.06,.95,1.7,.12,.06,0x8a6b3f);
+      // T-4575 (round-7 audit: the entrance read as bare boxes): a plinth, a slate band under
+      // the eaves, a hood over the window, a seller's door at the back and a pane in each side.
+      furniture.block(0,0,0,2.52,2.12,.16,0x8f877a);
+      furniture.block(0,0,2.26,2.46,2.06,.24,0x46525c);
+      furniture.block(0,1.3,2.02,2.0,.62,.07,0x3e4a52);
+      furniture.block(0,-1.01,.16,.82,.04,1.9,0x46525c);
+      furniture.block(.3,-1.04,1.1,.05,.04,.05,0x8a6b3f);
+      for(const sx of [-1,1]) furniture.block(sx*1.21,.15,1.05,.04,1.0,.8,0x27313a);
       footprints.push({id:'gate_23rd_booth_'+label,pts:[[x-1.4,y-1.4],[x+1.4,y-1.4],[x+1.4,y+1.4],[x-1.4,y+1.4]],top:ground(x,y)+2.7});
     }
     // Keep the southern lamp clear of the steel walk's deck and truss.
@@ -468,6 +831,10 @@ export async function edges1933(ground,confidence,detail) {
     pieces.push({mesh:m,record:bridgeRecord});
   }
   let cars=0;
+  const all=[],farTiles=[];
+  let me=0,mn=0;
+  for(const lot of EDGES.lots) for(const [e,n] of lot.outline) { me+=e/lot.outline.length/EDGES.lots.length; mn+=n/lot.outline.length/EDGES.lots.length; }
+  const my=ground(me,mn);
   for(const lot of EDGES.lots) {
     const tiles=[];
     lot.rows.forEach((row,r)=>{
@@ -498,30 +865,59 @@ export async function edges1933(ground,confidence,detail) {
     });
     tiles.forEach((list,t)=>{
       if(!list.length) return;
-      const lod=new THREE.LOD();
       let ce=0,cn=0;
       for(const [e,n] of list) { ce+=e/list.length; cn+=n/list.length; }
-      lod.position.set(ce,ground(ce,cn),-cn);
-      lod.name='context:fair:edges:cars:'+lot.id+':'+t;
-      for(const level of levels) {
-        const mesh=new THREE.InstancedMesh(geos[level],mats[level],list.length);
-        list.forEach(([e,n,fe,fn,paint],i)=>{
-          // Columns: car width (right of the facing), up, and -length in three's z.
-          X.set(fn,0,fe); Z.set(-fe,0,fn);
-          matrix.makeBasis(X,Y,Z).setPosition(e-ce,ground(e,n)-lod.position.y,-n+cn);
-          mesh.setMatrixAt(i,matrix);
-          mesh.setColorAt(i,tint.setHex(paint));
-        });
-        mesh.computeBoundingSphere();
-        mesh.castShadow=level!=='far';
-        mesh.receiveShadow=level==='full';
-        mesh.name=lod.name+':'+level;
-        lod.addLevel(mesh,reach[level]);
-      }
+      const cy=ground(ce,cn);
+      const mesh=new THREE.InstancedMesh(geos.far,mats.far,list.length);
+      mesh.position.set(ce,cy,-cn);
+      mesh.name='context:fair:edges:cars:'+lot.id+':'+t+':far';
+      list.forEach(([e,n,fe,fn,paint],i)=>{
+        // Columns: car width (right of the facing), up, and -length in three's z.
+        X.set(fn,0,fe); Z.set(-fe,0,fn);
+        const y=ground(e,n);
+        matrix.makeBasis(X,Y,Z).setPosition(e-ce,y-cy,-n+cn);
+        mesh.setMatrixAt(i,matrix);
+        mesh.setColorAt(i,tint.setHex(paint));
+        const far=Float32Array.from(matrix.elements);
+        matrix.setPosition(e-me,y-my,-n+mn);
+        all.push({x:e-me,y:y-my,z:-n+mn,tile:farTiles.length,slot:i,far,m:Float32Array.from(matrix.elements),c:tint.toArray()});
+      });
+      mesh.computeBoundingSphere();
+      farTiles.push(mesh);
       cars+=list.length;
-      pieces.push({mesh:lod,record:lotRecord,instances:list.length,
-        triangles:geos[levels.at(-1)].attributes.position.count/3*list.length});
+      pieces.push({mesh,record:lotRecord,instances:list.length,triangles:geos.far.attributes.position.count/3*list.length});
     });
+  }
+  {
+    const big=new THREE.Sphere(new THREE.Vector3(),1e5);
+    for(const t of tiers) {
+      const pool=(geometry,mat)=>{
+        const mesh=new THREE.InstancedMesh(geometry,mat,t.cap);
+        mesh.count=0; mesh.visible=false; mesh.frustumCulled=false; mesh.boundingSphere=big;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        return mesh;
+      };
+      t.mesh=pool(geos[t.level],mats[t.level]);
+      t.mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(t.cap*3),3);
+      t.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      t.mesh.castShadow=t.level!=='low';
+      t.mesh.receiveShadow=t.level==='full';
+      t.mesh.name='context:fair:edges:cars:'+t.level;
+      const glass=geos[t.level].userData.glass;
+      if(glass) {
+        t.glass=pool(glass,glassMaterial);
+        t.glass.instanceMatrix=t.mesh.instanceMatrix;   // the same cars
+        t.glass.name=t.mesh.name+':glass';
+        t.glass.raycast=()=>{};
+        t.glass.renderOrder=2;
+      }
+    }
+    const speck=carGeometry('speck');
+    mats.far.addEventListener('dispose',()=>{ geos.far.dispose(); speck.dispose(); });
+    const field=new CarField(all,farTiles,tiers,{near:geos.far,far:speck,from:light?SPECK_M.light:SPECK_M.full});
+    field.position.set(me,my,-mn);
+    field.name='context:fair:edges:cars:near';
+    pieces.push({mesh:field,record:lotRecord,instances:0,triangles:0});
   }
   for(const [e,n] of lampSpots) {
     furniture.frame(e,n,ground(e,n));

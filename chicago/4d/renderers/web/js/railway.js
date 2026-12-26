@@ -64,6 +64,7 @@ import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
 import { compactStreams, constantConfidence } from './compact-streams.js';
+import { roundBends, railStations } from './curve-line-1871.js';
 import { buildDecks, buildCribs, buildEnds } from './railway-decks.js';
 const { compactNormals, uniformGrade } = compactStreams(THREE);
 
@@ -153,7 +154,13 @@ function rng(seed) {
  * every few-centimetre wobble of a 2.5 m grid, and the ties must sit on the same
  * line the rails do.
  */
-function trackPath(line, terrain, bed = null) {
+function trackPath(line, terrain, bed = null, bends = false) {
+  if (bends) {
+    // each recorded point's elbow turned as a curve, its bed's height with it
+    const high = bed?.length === line.length;
+    line = roundBends(line.map(([e, n], i) => (high ? [e, n, bed[i]] : [e, n])), { step: 1, least: 1 });
+    bed = high ? line.map((p) => p[2]) : null;
+  }
   const pts = line.map(([e, n]) => ({ e, n }));
   const cum = [0];
   for (let i = 1; i < pts.length; i += 1) cum.push(cum[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].n - pts[i - 1].n));
@@ -201,7 +208,7 @@ function trackPath(line, terrain, bed = null) {
     const L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
     return { e: p.e, n: p.n, te: (b.e - a.e) / L, tn: (b.n - a.n) / L, y: gradeAt(s) };
   };
-  return { length, at };
+  return { length, at, bends };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -367,13 +374,17 @@ function railProfile(r, full) {
   ];
 }
 
+/** 1871's rails: how far a straight piece may leave the track (m) and turn (degrees), near and far. */
+const RAIL_BENDS = { near: { off: 0.008, turn: 2 }, far: { off: 0.025, turn: 4 } };
+
 /** Both rails of one track, from s0 to s1, into the arrays given. */
 function laySection(path, s0, s1, prof, spec, out) {
+  const bends = path.bends ? (prof.length > 4 ? RAIL_BENDS.near : RAIL_BENDS.far) : null;
   const half = spec.gauge_m / 2 + spec.rail.head_width_m / 2;
   const seat = spec.ties.exposed_m + GROUND.bed.lift;
-  const steps = Math.max(1, Math.ceil((s1 - s0) / 5));
-  const ring = [];
-  for (let i = 0; i <= steps; i += 1) ring.push(path.at(s0 + ((s1 - s0) * i) / steps));
+  const ring = bends ? railStations(path.at, s0, s1, bends) : [];
+  const steps = bends ? ring.length - 1 : Math.max(1, Math.ceil((s1 - s0) / 5));
+  for (let i = 0; !bends && i <= steps; i += 1) ring.push(path.at(s0 + ((s1 - s0) * i) / steps));
   for (const side of [-1, 1]) {
     for (let i = 0; i < steps; i += 1) {
       const A = ring[i]; const B = ring[i + 1];
@@ -404,7 +415,9 @@ function laySection(path, s0, s1, prof, spec, out) {
         const base = out.pos.length / 3;
         for (const p of [a0, b0, b1, a1]) {
           out.pos.push(wx(p[0]), p[1], wz(p[2]));
-          out.nrm.push(nrm[0], nrm[1], nrm[2]);
+          // round a bend each end is lit the way the track lies there, so the rail's side turns smoothly
+          if (bends) { const E = p === a0 || p === a1 ? A : B; out.nrm.push(E.tn * lx, ly, E.te * lx); }
+          else out.nrm.push(nrm[0], nrm[1], nrm[2]);
           out.col.push(tone.r, tone.g, tone.b);
         }
         const order = gx * nrm[0] + gy * nrm[1] + gz * nrm[2] >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
@@ -981,7 +994,7 @@ export async function createRailway({
   }
 
   const tracks = (data.tracks ?? []).filter((t) => (t.centreline_local_m ?? []).length >= 2);
-  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain, t.bed_m ?? null));
+  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain, t.bed_m ?? null, sceneId === '1871'));
   out.census.tracks = tracks.length;
   out.census.track_m = Math.round(paths.reduce((a, p) => a + p.length, 0));
 
@@ -1833,7 +1846,9 @@ export async function createRailway({
     const was = out.dispose; out.dispose = () => { ends.dispose(); was(); };
   }
   if ((data.crib_edge?.runs ?? []).length) {
-    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
+    // the made land's tops wear the depot grounds' own fill (landmarks.js, which 1871 has open already)
+    const { cribEarth } = await import('./landmarks.js');
+    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence, earth: cribEarth(confidence, detail) });
     group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }

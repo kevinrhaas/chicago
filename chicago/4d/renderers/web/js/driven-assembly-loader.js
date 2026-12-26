@@ -10,9 +10,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { fitHorseSupport, roughHorseSupport } from './transport-support.js';
 import { createDriverLife } from './driver-life.js';
 import { clothHuman } from './fabric.js';
+import { weatherGarments } from './garment-weather.js';
 import { loadLivery, dressInLivery } from './driver-livery.js';
 import { acquireDraftHorse, draftHorseTextureCap } from './draft-horse-assets.js';
-import { createHorseGait, attachHorseLods, loadGaitClip } from './horse-rig.js';
+import { createHorseGait, attachHorseLods, loadGaitClip, LEGS_M_S } from './horse-rig.js';
 import { applyHorseAppearance } from './horse-appearance.js';
 import { applyCoachwork } from './coachwork.js';
 import { lightFigure } from './figure-light.js';
@@ -214,7 +215,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           // T-3557: a team backed under the visitor's reins steps backwards. The heard hoof
           // distance only grows (audio reads it as metres walked); the gait's own phase is signed.
           const step = horse.prior ? current.distanceTo(horse.prior) : 0;
-          horse.distance += step;
+          // no quicker than a hard gallop's beat, however fast the visitor drives it (horse-rig.js)
+          horse.distance += step * Math.min(1, LEGS_M_S / Math.max(Math.abs(pose.speed_m_s) || 0, 1e-6));
           const signed = pose.reversing ? -step : step;
           horse.gait = (horse.gait ?? horse.distance) + signed;
           horse.prior = current;
@@ -399,6 +401,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
     const identity = resolveHumanIdentity(instance, { sceneId, people, profiles });
     const rider = new HumanActor({ instance, identity, person: identity.person, assets: humanAssets, heightAt: () => 0,
       tier: 'full', variation: 'face', clipLibrary: [clip] });
+    // T-4328: inside the closed cab, out of the rain (garment-weather.js keeps their clothes dry).
+    rider.sheltered = true;
     try {
       await rider.setLod(riderLod);
       if (!rider.body || !rider.play(clipName, { fade: 0, time: 0 })) throw Error('driven assembly: the passenger cannot take the seated clip');
@@ -516,6 +520,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       if (livery && (livery.asset_id !== row.driver_asset || livery.body_master_sha256 !== row.driver_livery_body_sha256)) throw Error('driven assembly: livery was draped on another body');
       undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
       if (undress?.prepareHands) await undress.prepareHands(createCheckpoint({ budgetMs: 6 }));
+      // T-4328 (People H43): the livery's coat and hat, and his own dyed copies of the body's
+      // garments, take his own weather as the rest of his clothes do (no more the town's one wet).
+      if (actor.body?.scene) weatherGarments(actor.body.scene, actor.body.looked ??= [], actor);
       // T-1790: breathing, the ride, weight shifts, looking around and hands on the
       // reins, layered over the seated clip each frame (driver-life.js). Bound to the
       // clip's first pose; a rig that is not the contract skeleton is left as it was.

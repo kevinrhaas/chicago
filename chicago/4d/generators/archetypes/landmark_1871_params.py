@@ -33,8 +33,12 @@ CONSUMED = {"composition"}
 #: the fabrics a composition may name, each the 1904 kit's own (see landmark_1871.MATERIALS)
 WALLS = ("marble", "lockport_marble", "limestone", "brick_red", "brick_cream", "iron_stone",
          "lockport_weathered", "limestone_pale", "clapboard", "clapboard_bare", "boards", "sod", "sand",
-         "limestone_rubble", "wrought_iron")
-ROOFS = ("slate", "tin", "tin_dark", "shingle", "stone_trim", "sod", "sand", "rubble_stone", "wrought_iron")
+         "limestone_rubble", "wrought_iron",
+         # T-4628: the frame city's unpainted wood, photographed (landmark_1871.MATERIALS)
+         "siding_weathered", "siding_whitewash", "boards_weathered")
+ROOFS = ("slate", "tin", "tin_dark", "shingle", "stone_trim", "sod", "sand", "rubble_stone", "wrought_iron",
+         "shingle_wood")
+LEAVES = ("panel", "batten")   # T-4628: a door that is carpentry (landmark_1871._board_door)
 OPENINGS = ("flat", "segment", "round", "pair_round", "store", "door_round", "door_flat",
             "oculus", "blank", "pointed", "door_pointed",
             # T-3944: an archway left open (a train shed's track arches): its reveal only
@@ -68,8 +72,9 @@ class LandmarkParams:
         blocks = c.get("blocks") or []
         if not blocks:
             raise ParamError("a landmark needs at least one block")
-        if c.get("finish", "photo") != "photo":
-            raise ParamError("finish, where given, is 'photo' (T-4168: the CC0 photographed walling and slate)")
+        if c.get("finish", "photo") not in ("photo", "plain_trim"):
+            raise ParamError("finish, where given, is 'photo' (T-4168: the CC0 photographed walling and slate) "
+                             "or 'plain_trim' (T-4629: dressed stone drawn as one flat colour)")
         for i, b in enumerate(blocks):
             where = f"blocks[{i}] ({b.get('name', '?')})"
             x0, y0, x1, y1 = b["box"]
@@ -111,6 +116,11 @@ class LandmarkParams:
                     raise ParamError(f"{where}: face {fk!r} is not one of {FACES}")
                 if f in ("none", "blank"):
                     continue
+                if f.get("wall") is not None and f["wall"] not in WALLS:
+                    raise ParamError(f"{where} face {fk}: wall {f['wall']!r} is not one of {WALLS}")
+                for o in list(f.get("storeys") or []) + list(f.get("override") or []):
+                    if o and o.get("leaf") is not None and not isinstance(o["leaf"], list) and o["leaf"] not in LEAVES:
+                        raise ParamError(f"{where} face {fk}: a door's leaf {o['leaf']!r} is not one of {LEAVES}")
                 fst = f.get("levels") or st
                 if abs(sum(fst) - sum(st)) > 0.01:
                     raise ParamError(f"{where} face {fk}: its levels {fst} must rise to the "
@@ -129,6 +139,14 @@ class LandmarkParams:
                             raise ParamError(f"{where} face {fk} storey {k}: an opening "
                                              f"{o.get('sill', 0.9)} + {o.get('h', 2.4)} m does "
                                              f"not fit its {fst[k]} m storey")
+        for i, p in enumerate(c.get("stoops") or []):   # T-4628
+            if not (0 <= p.get("block", -1) < len(blocks)) or p.get("face") not in FACES:
+                raise ParamError(f"stoops[{i}]: names a block and one of its faces {FACES}")
+            if p.get("run", "left") not in ("left", "right"):
+                raise ParamError(f"stoops[{i}]: the flight runs 'left' or 'right' along the wall")
+            if not (p.get("n", 0) >= 2 and 0.12 <= p["z"] / p["n"] <= 0.23):
+                raise ParamError(f"stoops[{i}]: {p.get('n')} risers to a landing {p.get('z')} m up: "
+                                 f"a riser is 0.12-0.23 m")
         for i, t in enumerate(c.get("towers") or []):
             if (t.get("cap") or {}).get("kind", "dome") not in CAPS:
                 raise ParamError(f"towers[{i}]: cap must be one of {CAPS}")

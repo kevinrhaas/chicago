@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_141",
  "scene": "1871",
- "name": "The Peacock household at Madison, cor. Clark",
+ "name": "The Andrews household at 187 Wabash av.",
  "head": "hh_1871_state_madison_141_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s9_t0294",
+   "place_or_structure_id": "context1871_wabash_0209_078",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Peacock at Madison, cor. Clark (p. 705); the drawn home there: At the corner the book prints: the drawn home nearest the crossing, on the side it names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Alfred H. Andrews at 187 Wabash av. (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 705",
-   "claim": "The head of the household as the alphabetical directory prints them: Peacock John, butcher, r. Madison, cor. Clark. The rest of the household is reconstructed."
+   "locator": "p. 81",
+   "claim": "The head of the household as the alphabetical directory prints them: Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_141_1",
-   "name": "John Peacock",
+   "name": "Alfred H. Andrews",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "butcher",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 705."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 705: printed 'Peacock John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrews Alfred H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 705)",
+     "value": "As Edwards' 1871 directory prints it (p. 81)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Madison, cor. Clark",
+     "value": "187 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the corner the book prints: the drawn home nearest the crossing, on the side it names",
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
      "grade": "inferred"
-    },
-    {
-     "label": "Calling",
-     "value": "Butcher",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 128 W. Lake",
+     "value": "An office at 12 N. Clinton",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 705",
-     "claim": "Peacock John, butcher, r. Madison, cor. Clark"
+     "locator": "p. 81",
+     "claim": "Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Peacock, butcher, living at Madison, cor. Clark (p. 705). He was born about 1841 in Scotland and came to Chicago about 1867. He works as a butcher, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a meat market at 128 W. Lake. The family's church is St. James's."
+     "Edwards' 1871 directory prints Alfred H. Andrews living at 187 Wabash av. (p. 81). He was born about 1841 in Scotland and came to Chicago about 1867. On a working day he leaves home in the morning for work at an office at 12 N. Clinton. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_2",
-   "name": "Jane Peacock",
+   "name": "Jane Andrews",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband John and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
+     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband Alfred and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_3",
-   "name": "James Peacock",
+   "name": "James Andrews",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

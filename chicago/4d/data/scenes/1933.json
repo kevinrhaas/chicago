@@ -5,7 +5,9 @@
   "terrain_epoch": "e1933_burnham_park",
   "released": false,
   "lighting": {
-    "local_time": "10:30"
+    "local_time": "10:30",
+    "note": "Mid-morning, 1 July 1933, in local mean solar time at the datum. The sky's fill is drawn at the colour of 12,000 K daylight (lighting.skylight_cct_k, liberty L-skylight-colour-4611): a reconstruction bounded by the CIE daylight locus, not a record of that day's sky.",
+    "skylight_cct_k": 12000
   },
   "layers": [
     "terrain",
@@ -22,9 +24,9 @@
     "glessner_house": "pre-v4"
   },
   "spawn": {
-    "local_e": 1977,
-    "local_n": -2195,
-    "yaw_deg": 180
+    "local_e": 1968.5,
+    "local_n": -2212,
+    "yaw_deg": 182.6
   },
   "roam_starts": {
     "default": "start_north_entrance",

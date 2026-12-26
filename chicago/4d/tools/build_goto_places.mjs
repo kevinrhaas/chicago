@@ -719,7 +719,7 @@ async function places1933(ground) {
   // exclude a stand but do not screen the view across a planted court.
   const beds = obstacleIndex();
   for (const [kind, e, n, h, angle, , width, depth] of ctx.fair_furnishings) {
-    const low = ['flowerbed', 'hedge', 'pool', 'bench', 'planter', 'shrub'].includes(kind);
+    const low = ['flowerbed', 'hedge', 'border', 'pool', 'bench', 'planter', 'shrub'].includes(kind);
     const span = ['kiosk', 'awning'].includes(kind) ? h : kind === 'bench' ? 2.4 : 1;
     (low ? beds : obstacles).add({ id: kind, poly: rect1904(e, n, width || span, depth || span, angle) });
   }
@@ -805,7 +805,53 @@ async function places1933(ground) {
     firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
     federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
     house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },
-    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] } };
+    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] },
+    // T-4575 (round-7 audit item 24). The search set the visitor east of the lot, 10 m from the
+    // blank back of the outdoor sets. Stand north-west of the Sound Stage instead, by the fountain
+    // lawn, where the drum's lettering, its canopy and the long block's roof letters are in view.
+    hollywood_1933: { part: 0, stand: [2386.0, -3590.0], look: [2411.7, -3600.7] },
+    // T-4592. The Electrical court's stand faced a blank glass wall: turn it to the fountain.
+    electrical_court: { part: 12, stand: [2322.0, -3190.0], look: [2362.5, -3181.5] },
+    // T-4606. Every stand was pictured from the built scene (tools/check_goto_stands_1933.mjs).
+    // These faced a blank side or the back of their building; each now looks at its front.
+    adler_planetarium: { part: 0, stand: [2522.0, -2279.0], look: [2553.0, -2279.5] },
+    dairy_exhibit: { part: 0, stand: [2338.0, -2461.0], look: [2327.5, -2437.5] },
+    states_building: { part: 0, stand: [2424.0, -2745.0], look: [2457.1, -2711.9] },
+    foods_agriculture: { part: 0, stand: [2388.0, -2480.0], look: [2403.3, -2492.9] },
+    illinois_host_house: { part: 0, stand: [1936.0, -2660.0], look: [1918.07, -2647.65] },
+    general_exhibits: { part: 5, stand: [1976.5, -3222.0], look: [1957.4, -3215.0] },
+    american_radiator: { part: 0, stand: [1946.0, -3515.0], look: [1929.0, -3515.0] },
+    midway_funhouse: { part: 0, stand: [2161.0, -4349.6], look: [2148.4, -4352.3] },
+    lincoln_group_cabins: { part: 0, stand: [2305.4, -4585.3], look: [2294.1, -4589.2] },
+    scout_camp_1933: { part: 0, stand: [2462.0, -2942.0], look: [2486.0, -2942.0] },
+    egyptian_temple_1933: { part: 0, stand: [2393.0, -3568.5], look: [2406.0, -3568.5] },
+    maya_temple: { part: 0, stand: [2344.3, -5262.0], look: [2344.0, -5281.0] },
+    johns_manville: { part: 0, stand: [2254.0, -4722.0], look: [2239.6, -4720.2] },
+    travel_rail_exhibit_1933: { part: 0, stand: [2537.6, -5815.4], look: [2534.5, -5830.0] },
+    italian_pavilion: { part: 0, stand: [1992.0, -2788.4], look: [2012.0, -2788.1] },
+    japanese_pavilion: { part: 0, stand: [1788.0, -2960.0], look: [1788.0, -2979.0] },
+    christian_science_pavilion: { part: 0, stand: [1987.0, -3355.0], look: [2003.0, -3352.2] },
+    hall_of_science_1933: { part: 30, stand: [1970.5, -2878.0], look: [1970.0, -2960.0] },
+    seminole_grounds_1933: { part: 0, stand: [2262.0, -4635.0], look: [2255.5, -4628.5] },
+    fort_dearborn_1933: { part: 2, stand: [2292.0, -4512.0], look: [2286.0, -4507.0] },
+    // From across the walk, where the portico or the colonnade is in view whole.
+    field_museum_natural_history: { part: 2, stand: [1719.0, -2186.0], look: [1718.7, -2224.0] },
+    soldier_field: { part: 1, stand: [1880.0, -2706.0], look: [1853.0, -2692.0] },
+    // Off the grounds: the street fronts, where the search had taken a rear or a party wall.
+    chicago_bee_1933: { part: 0, stand: [894.0, -6515.2], look: [909.5, -6515.2] },
+    // T-4623: from the street corner, where the tower, the gable and the side are in view together.
+    olivet_baptist_1933: { part: 1, stand: [1676.0, -5355.0], look: [1707.0, -5386.0] },
+    quinn_chapel_1933: { part: 1, stand: [996.0, -4153.0], look: [1023.0, -4178.0] },
+    // T-4623: the lettered porch between the splayed wings, the view of its postcard.
+    michael_reese_hospital_1933: { part: 0, stand: [1893.0, -4957.0], look: [1914.0, -4934.0] },
+    // T-4635: the Shedd's west portico up both flights, and the Administration Building's entrance front.
+    john_g_shedd_aquarium: { part: 0, stand: [1876.0, -2134.5], look: [1920.7, -2134.4] },
+    administration_1933: { part: 0, stand: [1974.0, -2446.0], look: [1991.1, -2428.4] },
+    eighth_regiment_armory_1933: { part: 0, stand: [1490.0, -6271.0], look: [1511.0, -6271.0] },
+    // Round 9's two villages: the Moroccan gate from the drive, the Belgian market square.
+    moroccan_village_1933: { part: 4, stand: [2121.0, -3882.5], look: [2111.0, -3884.0] },
+    belgian_village_1933: { part: 13, stand: [2070.5, -3974.0], look: [2057.0, -3936.0] },
+    soldiers_home_1933: { part: 0, stand: [2441.0, -6172.0], look: [2447.6, -6188.0] } };
   for (const site of entries) {
     if (fixed[site.id]) {
       const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);
@@ -867,6 +913,20 @@ async function places1933(ground) {
     if (!item || !dry(stand) || !clearTo(stand, at, place, obstacles))
       throw new Error(id + ': expected a clear view of the mapped ' + kind);
     out.push({ ...row(place, stand), pitch_deg: kind === 'table' ? -3 : -10 });
+  }
+  // T-4610. The lakefront drives, each from its own walk, looking along the roadway.
+  for (const [id, label, sub, stand, look, keywords] of [
+    ['outer_drive_1933', 'Outer Drive (Lake Shore Drive today)', 'Grant Park, by the lake', [1702.5, -1990], [1714, -1940],
+      'lake shore drive lakeshore lsd east drive leif eriksen ericson boulevard'],
+    ['inner_drive_1933', 'Inner Drive at 31st Street', 'The motorists\u2019 way round the fair', [2280.4, -5274], [2288, -5326],
+      'lake shore drive lakeshore lsd leif eriksen ericson boulevard through traffic'],
+    // T-4636: the bathing beach north of the planetarium, which has no building to list it by.
+    ['jantzens_beach_1933', 'Jantzen\u2019s Beach', 'Lake shore, Northerly Island', [2604, -2424], [2602.9, -2416],
+      'beach bathing swimming swim sand lake shore jantzen'],
+  ]) {
+    const place = { id, label, sub, at: look, glyph: 'arch', from: 'fair:' + id, poly: rect1904(...look, 1, 1, 0) };
+    if (!dry(stand) || !clearTo(stand, look, place, obstacles)) throw new Error(id + ': the given stand is not clear');
+    out.push({ ...row(place, stand), pitch_deg: -2, keywords });
   }
   const byId = new Map(out.map(p => [p.id, p]));
   for (const { terms, sites } of survey.search_groups) {

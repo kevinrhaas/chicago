@@ -24,7 +24,9 @@ def test_lots():
     assert Counter(site['route'] for site in extra) == {
         'cottage_grove': 12, 'ellis_north': 2, 'ellis_south': 61, 'woodlawn_south': 67}
     assert sum(bool(site['locator']) for site in extra) == 25
-    measured = [r for r in rows if district['faces'][r[8]].get('sheet')]
+    # The lots measured by hand. T-4620's outlines read off the same sheets by tint
+    # carry their sheet too, under use 'plan', and are checked with every wall below.
+    measured = [r for r in rows if district['faces'][r[8]].get('sheet') and district['faces'][r[8]]['use'] != 'plan']
     assert len(measured) == len(records) + 6
     assert [r[9] for r in measured[:6]] == ['6403', None, None, None, '6411', '6417']
     for site, row in zip(records, measured[6:], strict=True):

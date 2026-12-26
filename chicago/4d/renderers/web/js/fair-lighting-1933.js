@@ -2,10 +2,12 @@
  * from the special effects. See NIGHT.md for the evidence and estimates.
  * Use the same solar fade as the other Chicago street lamps. */
 import * as THREE from 'three';
-import {onDaylight} from './time-of-day.js';
+import {onDaylight,setYearLight} from './time-of-day.js';
+import {fairLook} from './fair-air-1933.js';
 import {reducedMotion} from './motion.js';
 import {windowGlowFor} from './night-lights.js';
-import {addFigureLamps,addFigureGlow} from './figure-light.js';
+import {addFigureLamps,addFigureGlow,FIGURE_LIGHT} from './figure-light.js';
+import {laidLamps} from './night-lamps-1933.js';
 
 // T-4444. The fair's lamps, floodlights and fountains come on at dusk, not
 // once the sky's fill has gone: from the sun 3° up to 4° under, about the
@@ -34,6 +36,21 @@ export function stepFountain(dt) {
     fountainPhase.value=(fountainPhase.value+Math.min(dt,.1)*Math.PI/10)%(Math.PI*2);
   }
 }
+
+// T-4638. The map of lamplight that figure-light.js bakes round the eye for the people
+// (every lamp's reach over the ground, with the fair's faint even glow) also lights the
+// surfaces near those lamps: one read of a small texture, and none by day.
+export const lampUniforms={uFairLamps:FIGURE_LIGHT.uFigMap,uFairLampBox:FIGURE_LIGHT.uFigBox,uFairLampK:FIGURE_LIGHT.uFigK};
+export const lampField=/* glsl */`
+uniform sampler2D uFairLamps;
+uniform vec4 uFairLampBox;
+uniform float uFairLampK;
+vec3 fairLampAt(vec2 p){
+  vec3 s=texture2D(uFairLamps,(p-uFairLampBox.xy)*uFairLampBox.zw).rgb;
+  // The even glow over the whole grounds counts for a third here: a lit thing stands out.
+  return uFairLampK*max(s*s*8.-.66*vec3(.3,.26,.2),vec3(0.));
+}
+`;
 
 // The upper nibble of the material byte describes the kind of lighting.
 // 0 is unlit. The vertex shader removes the wood-grain flag. The diffuse
@@ -82,17 +99,6 @@ if(uFairLight>0.) {
   } else if(fixture==8.) {
     vec3 gel=.61+.39*cos(uFountain+vec3(0.,2.094,4.189));
     light=gel*mix(.66,1.14,smoothstep(.15,2.2,h)); // fountain
-  } else if(fixture==9.) {
-    // T-4444. Lit rooms behind the glass, not a lit sheet: each pane of
-    // about 1.25 m by a 3.6 m storey holds its own lamps, some brighter, a few
-    // dark, strongest toward the ceiling of each storey. What the glass
-    // shows (the painted atlas, the showroom cars) stays in its own colour.
-    vec2 bay=floor(point.xz*.8+vec2(0.,floor(h/3.6)*7.31));
-    float roll=fract(sin(dot(bay,vec2(12.9898,78.233)))*43758.5453);
-    float room=step(.14,roll)*(.45+.55*fract(roll*7.13));
-    float ceiling=.3+.7*smoothstep(.8,3.3,mod(h,3.6));
-    vec3 lamp=mix(vec3(1.,.74,.48),vec3(1.,.9,.74),fract(roll*3.7));
-    light=lamp*(.005+.1*room*ceiling)+coat*(.02+.045*room);
   } else if(fixture==10.) {
     // The pale body of the thermometer fades toward the top. Only
     // the square shaft below the Religion pinnacle is bright (pp. 103, 147).
@@ -104,6 +110,15 @@ if(uFairLight>0.) {
     light=coat*clear*power;
   } else if(fixture==11.) {
     light=vec3(1.,.83,.54)*.98; // illuminated lettering
+    // T-4638: on glass, or on the brown lining of an open shop or doorway, this is a
+    // lamplit room: brightest about its lamp, and its strength easing along the front.
+    float room=smoothstep(1.7,2.1,coat.r/max(coat.g,.001))*(1.-step(.3,coat.r));
+    if(abs(vFairUv.z-6.)<.5||room>.5){
+      float along=dot(point.xz,vec2(.31,.27)), up=mod(h,3.1)-1.9;
+      float hearth=.62+.38*sin(along+2.4*sin(.37*along))*sin(1.7*floor(h/3.1)+.6*along);
+      light=mix(vec3(1.,.56,.22),vec3(1.,.72,.40),hearth)*hearth*(.035+.105*exp(-.9*up*up));
+      light*=.85+.3*fract(vFairUv.x*.5);
+    }
   } else if(fixture==13.) {
     vec3 gel=.61+.39*cos(uFountain+.28*vFairUv.x+vec3(0.,2.094,4.189));
     light=gel*1.08; // edge of the letters
@@ -122,7 +137,18 @@ if(uFairLight>0.) {
       light=tint*(h>15.? .23 : mix(pool,jet,smoothstep(.24,.68,h)));
     }
   } else if(fixture==12.) {
-    light=coat*vec3(.45,.64,.83)*.64; // Sky Ride steel
+    if(h>50.)light=coat*vec3(.45,.64,.83)*.64; // Sky Ride steel
+    else {
+      // T-4638: a court, a yard or a platform lit by its own lanterns. A floor takes the
+      // lamps near it; a wall takes them low down, so roofs and gables stay dark.
+      float floorward=smoothstep(.6,.85,dot(normal,viewMatrix[1].xyz));
+      float rise=max(0.,h-2.8)/3.6;
+      vec3 lamp=fairLampAt(point.xz);
+      light=coat*lamp*mix(.34/(1.+rise*rise),.28,floorward);
+      // The two villages keep a share of the Midway's clear wash on their walls.
+      if(point.x<2126.&&point.x>2020.&&point.z>3850.&&point.z<4000.)
+        light+=coat*clear*(1.-floorward)*(.01+.13*wash);
+    }
   }
   totalEmissiveRadiance+=uFairLight*uFairGain*light;
 }
@@ -144,6 +170,7 @@ function reconstructed(mesh,confidence) {
 export function fairLampGlow(rows,ground,detail,confidence) {
   const lamps=rows.filter(([kind])=>kind==='standard'||kind==='globe');
   if(!lamps.length)return null;
+  const laid=laidLamps(); // T-4638: the lanterns and drive lamps the scene's modules laid
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute([
     -1,-1,0, 1,-1,0, 1,1,0, -1,1,0,
@@ -163,7 +190,7 @@ export function fairLampGlow(rows,ground,detail,confidence) {
         float fade=1.-smoothstep(.73*uReach,uReach,distanceM);
         if(position.z<.5) {
           centre.xz+=position.xy*instanceMatrix[0].x;
-          centre.y+=.105;
+          centre.y+=.105+instanceMatrix[2].x; // over a drive's own walk
         } else centre.y+=instanceMatrix[1].y;
         vec4 view=modelViewMatrix*centre;
         if(position.z>.5)view.xy+=position.xy*instanceMatrix[2].z;
@@ -183,7 +210,7 @@ export function fairLampGlow(rows,ground,detail,confidence) {
       }`
   });
   mat.forceSinglePass=true;
-  const mesh=new THREE.InstancedMesh(geo,mat,lamps.length);
+  const mesh=new THREE.InstancedMesh(geo,mat,lamps.length+laid.length);
   mesh.name='context:fair:lamplight';
   mesh.frustumCulled=false;
   const m=new THREE.Matrix4();
@@ -192,12 +219,20 @@ export function fairLampGlow(rows,ground,detail,confidence) {
     m.setPosition(e,ground(e,n),-n);
     mesh.setMatrixAt(i,m);
   });
+  laid.forEach(({e,n,y,h,halo,pool,at},i)=>{
+    const g=ground(...(at??[e,n]));
+    m.makeScale(pool,y===null?h:y-g,halo);
+    m.elements[8]=at?.1:0;
+    m.setPosition(e,g,-n);
+    mesh.setMatrixAt(lamps.length+i,m);
+  });
   const remove=onDaylight(()=>{mesh.visible=fairLight.value>0});
   // T-4444: the same lamps light the people who pass under them (figure-light.js).
   // Over the grounds (east of the Illinois Central, the 12th Street to the
   // Oakwood entrances) a faint even share of the 15,000 lamps and the
   // floodlit walls (Guide pp. 28–29) lights people from above.
-  const unlamp=addFigureLamps(lamps.map(([kind,e,n])=>({x:e,z:-n,colour:[1.,.755,.416],s:kind==='globe'?.8:1})));
+  const unlamp=addFigureLamps(lamps.map(([kind,e,n])=>({x:e,z:-n,colour:[1.,.755,.416],s:kind==='globe'?.8:1})).concat(
+    laid.map(({e,n,s})=>({x:e,z:-n,colour:[1.,.72,.38],s}))));
   const unglow=addFigureGlow({x0:1880,z0:2150,x1:2950,z1:6450,edge:40,rgb:[.3,.26,.2]});
   mat.addEventListener('dispose',()=>{remove();unlamp();unglow();});
   return reconstructed(mesh,confidence);
@@ -302,7 +337,16 @@ const apronLight=/* glsl */`
     vec2 p=cameraPosition.xz-(vec4(vViewPosition,0.)*viewMatrix).xz;
     vec3 warm=vec3(1.,.81,.55);
     vec3 bounce=vec3(0.);
-    if(p.y>3775.){
+    if(p.y>4425.&&p.y<4712.){
+      // T-4575: the Midway's lit fronts and the globe lamps on standards before
+      // them (the street photograph, MIDWAY.md) spill on the drive and both
+      // walks: strongest down the middle, falling off 16 m either side.
+      vec2 a=vec2(2213.39,4451.94), b=vec2(2219.5,4466.11), c=vec2(2256.24,4558.99),
+           d=vec2(2285.48,4639.61), e=vec2(2312.07,4727.19);
+      float off=min(min(fairSeg(p,a,b),fairSeg(p,b,c)),min(fairSeg(p,c,d),fairSeg(p,d,e)));
+      float ends=smoothstep(4425.,4468.,p.y)*(1.-smoothstep(4672.,4712.,p.y));
+      bounce=warm*ends*(.11*(1.-smoothstep(5.,16.,off))+.04*(1.-smoothstep(0.,7.5,off)));
+    }else if(p.y>3775.){
       float r=length(p-vec2(2044.28,3811.91));
       bounce=warm*.23*(1.-smoothstep(2.,8.,abs(r-25.5)));
     }else if(p.y>3734.){
@@ -333,6 +377,8 @@ const apronLight=/* glsl */`
       bounce=warm*.18*(1.-smoothstep(4.,12.,abs(length(q)-47.)))
              *(1.-smoothstep(13.,26.,q.x));
     }
+    // T-4638: and the lamps' reach between their pools, so a walk is dim, not a black void.
+    bounce+=.17*fairLampAt(p);
     totalEmissiveRadiance+=bounce*uFairLight*diffuseColor.rgb;
   }
 `;
@@ -376,8 +422,19 @@ const streaks=/* glsl */`
     }
 `;
 
+// Metres from p to the segment a-b, on the ground plane.
+const fairSeg=/* glsl */`
+float fairSeg(vec2 p,vec2 a,vec2 b){
+  vec2 u=b-a, v=p-a;
+  return length(v-u*clamp(dot(v,u)/dot(u,u),0.,1.));
+}
+`;
 const relit=new WeakSet();
 export function nightSurfaces(meshes,water,buildings,ground,confidence){
+  // T-4595. The fair's own evening and night (fair-air-1933.js): context.js calls
+  // this for 1933 alone, so no other year's light is touched. world.js sets the same
+  // look before the first frame.
+  setYearLight(fairLook);
   function patch(mat,key,fn){
     if(!mat||relit.has(mat))return;
     relit.add(mat);
@@ -391,11 +448,12 @@ export function nightSurfaces(meshes,water,buildings,ground,confidence){
     mat.needsUpdate=true;
   }
   for(const {name,material} of meshes){
-    if(!/^context:fair:(walk:|streets$|leif_eriksen$)/.test(name))continue;
+    if(!/^context:fair:(walk:|streets$|leif_eriksen$|edges:(inner-drive|drive-walks)$|surroundings:grant-park-drives$)/.test(name))continue;
     patch(material,'path',shader=>{
       shader.uniforms.uFountain=fountainPhase;
+      Object.assign(shader.uniforms,lampUniforms);
       const hook='#include <emissivemap_fragment>';
-      shader.fragmentShader='uniform float uFairLight,uFountain;\n'+
+      shader.fragmentShader='uniform float uFairLight,uFountain;\n'+lampField+fairSeg+
         shader.fragmentShader.replace(hook,hook+apronLight);
     });
   }

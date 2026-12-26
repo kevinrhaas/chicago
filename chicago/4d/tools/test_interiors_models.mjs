@@ -36,10 +36,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as M from '../interiors/lib/models.mjs';
-import { createModelKit, furnitureOf } from '../interiors/lib/furniture-draw.mjs';
+import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN, fitBays, baysIn } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
-import { prepareEntry } from '../interiors/lib/door.mjs';
+import { prepareEntry, drawnFittings } from '../interiors/lib/door.mjs';
 import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
 import { asPlaced } from '../interiors/lib/critic.mjs';
 
@@ -74,7 +74,8 @@ test('every kind the kits place has a model in every year it is placed', () => {
   const authored = new Set(Object.keys(mk.authored_kinds ?? {}));
   assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k) && !authored.has(k)), [], 'entries for kinds the kits do not hold');
   const seated = new Set(fs.readdirSync(path.join(ROOT, 'interiors/landmarks')).filter((f) => f.endsWith('.plan.json'))
-    .flatMap((f) => (read(`interiors/landmarks/${f}`).seats ?? []).map((s) => s.piece)));
+    // T-4599: and the fittings a drawn piece stands in for (a plan's church.drawn)
+    .flatMap((f) => { const p = read(`interiors/landmarks/${f}`); return [...(p.seats ?? []), ...(p.church?.drawn ?? [])].map((s) => s.piece); }));
   assert.deepEqual([...authored].filter((k) => !mk.kinds[k] || all.includes(k) || !seated.has(k)), [], 'authored kinds with no model, held by a kit, or seated by no landmark plan');
   const undated = [];
   for (const [kind, years] of placed) for (const y of years) if (!M.modelFor(mk, kind, y)) undated.push(`${kind} ${y}`);
@@ -110,8 +111,42 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
   assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
+// 1871 smooth sweep, round 2 (2026-12-24; the owner: "anything that's supposed to be rounded and is
+// faceted blocky"). A turned part (a stove, a pipe, a barrel, a leg) was a prism lit one flat shade a
+// side: `lathe` now gives the two sides that meet on an edge one normal there, and a wide turned part
+// takes its sides from its radius (`turned`), so its outline is not a decagon's.
+test('a turned part shades round, and a wide one takes its sides from its radius', () => {
+  // where two walls of a stove, a barrel or a pipe meet, their corners carry one normal
+  for (const id of ['parlor_stove', 'barrel', 'tub', 'keg', 'kettle', 'laundry_stove', 'center_table']) {
+    const m = built.get(id);
+    let walls = 0, shared = 0;
+    for (const p of m.parts) {
+      const seen = new Map();
+      for (let i = 0; i < p.position.length; i += 3) {
+        const n = [p.normal[i], p.normal[i + 1], p.normal[i + 2]];
+        assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-4, `${id}: a normal not unit`);
+        if (Math.abs(n[1]) > 0.999) continue;   // a lid or a foot: flat
+        walls++;
+        const key = [p.position[i], p.position[i + 1], p.position[i + 2]].map((v) => v.toFixed(4)).join(',');
+        const at = seen.get(key) ?? [];
+        if (at.some((o) => o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > 0.9999)) shared++;
+        at.push(n); seen.set(key, at);
+      }
+    }
+    assert.ok(walls > 0 && shared >= walls * 0.2, `${id}: ${shared} of ${walls} wall corners share a normal with their neighbour (a prism shares none)`);
+  }
+  // the sides: at least what the family asked, more as the radius grows, even, never past SIDES_MAX
+  assert.equal(M.turned(0.03, 8), 8, 'a stovepipe keeps its 8');
+  assert.ok(M.turned(0.3, 8) >= 14 && M.turned(0.6, 12) >= 20, 'a tub and a round table read round');
+  for (const r of [0.01, 0.05, 0.1, 0.2, 0.4, 0.8, 2]) for (const seg of [5, 8, 12, 30]) {
+    const n = M.turned(r, seg);
+    assert.ok(n >= seg && n <= Math.max(seg, M.SIDES_MAX) && (n === seg || n % 2 === 0), `turned(${r}, ${seg}) = ${n}`);
+    assert.ok(n === seg || r * (1 - Math.cos(Math.PI / n)) <= M.SAG_M + 1e-9 || n === M.SIDES_MAX, `turned(${r}, ${seg}): the corners stand off the circle`);
+  }
+});
+
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
-  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
+  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => [e, e.hotel, e.theatre].filter(Boolean))) {
     const classes = M.classesOf(mk, e.model);
     for (const [cls, roles] of classes) {
       const tints = new Set();
@@ -151,7 +186,9 @@ test('every generated piece has its GLB, its source and credit, and a procedural
     assert.match(m.glb.source, /^(aic|met|si|reconstructed):/, `${id}: its source`);
     assert.ok(m.glb.credit?.length > 10, `${id}: its credit`);
     assert.ok(built.get(id)?.triangles > 0, `${id}: its procedural fallback`);
-    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id)), `${id}: no kind draws it`);
+    // a lamp's drawn body (T-4569) is drawn by the lamp kind lamp_bodies names it for
+    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id))
+      || Object.entries(mk.lamp_bodies ?? {}).some(([k, bs]) => k !== 'note' && bs.some((b) => b.model === id)), `${id}: no kind draws it`);
   }
 });
 
@@ -172,12 +209,18 @@ function glbPositions(file) {
 // stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
 // as furniture-draw.mjs rotates it), must hold its tall back there too.
 test('every generated seat faces the room: its back (the top 15%) stands at -z once turned', () => {
-  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking|pew)(_|$)/;   // benches have no back to face by
   let seen = 0;
   for (const [id, m] of Object.entries(mk.models)) {
     if (!m.glb || !SEATS.test(id)) continue;
     const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    let P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    // a run's ends (a Gothic pew's pointed end panels) may stand above its back: judge its middle (T-4580)
+    if (m.glb.run) {
+      const xs = P.map((q) => q[0]), xc = (Math.min(...xs) + Math.max(...xs)) / 2, hw = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const zs0 = P.map((q) => q[2]), z0 = Math.min(...zs0), z1 = Math.max(...zs0);
+      P = P.filter((q) => Math.abs(q[0] - xc) < 0.5 * hw).concat([[xc, 0, z0], [xc, 0, z1]]);   // the whole depth kept
+    }
     const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
     const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
@@ -186,6 +229,47 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
     seen++;
   }
   assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
+// T-4580: a pew, bench or long table stands in a run 2.4 to 7.2 m long. A generated piece with
+// glb.run keeps its ends at their own size and draws its plain middle to the slot's length.
+test('a generated run fills its slot: ends at their own size, the middle stretched, too short a slot scaled whole', () => {
+  const spec = { size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6], run: { ends_m: 0.1 } } };
+  const fit = fitOf(spec);
+  assert.deepEqual(fit.run, { half: 1.5, end: 0.1 });
+  // the plan's matrix: x scaled to the slot over the model's width, facing turned 90 degrees
+  const place = (slot, depth = 0.62) => {
+    const sx = slot / 2.4, sz = depth / 0.5, src = new Float32Array([0, 0, -sx, 0, 0, 0.9, 0, 0, sz, 0, 0, 0, 4, 0, 7, 1]);
+    const out = new Float32Array(16);
+    fitGenerated(src, 0, out, 0, fit);
+    const ax = Math.hypot(out[0], out[2]), ay = out[5], az = Math.hypot(out[8], out[10]);
+    return { k: ax / ay, s: ay, ax, az, dir: [out[0] / ax, out[2] / ax], at: [out[12], out[14]] };
+  };
+  // the shader's map of a vertex's x, then the matrix's x scale: its drawn distance from the middle
+  const drawn = (x, f) => {
+    const gk = f.k, gm = (1.5 * gk - 0.1) / (1.5 - 0.1), h = 1.4, a = Math.abs(x);
+    return Math.sign(x) * (a <= h ? a * gm : h * gm + a - h) / gk * f.ax;
+  };
+  for (const slot of [2.8, 4.4, 6.48, 7.22]) {
+    const f = place(slot);
+    assert.equal(f.s, 1, `${slot} m: drawn at its own height`);
+    assert.ok(Math.abs(f.k * 3.0 - slot) < 1e-5, `${slot} m: the run is the slot's length`);
+    assert.ok(Math.abs(drawn(1.5, f) - slot / 2) < 1e-5 && Math.abs(drawn(-1.5, f) + slot / 2) < 1e-5, `${slot} m: its ends reach the slot's ends`);
+    assert.ok(Math.abs((drawn(1.5, f) - drawn(1.42, f)) - 0.08) < 1e-5, `${slot} m: an end keeps its own size`);
+    assert.deepEqual([...f.dir].map((v) => Math.round(v)), [0, -1], 'its facing');
+    assert.deepEqual(f.at, [4, 7]);
+  }
+  // a slot so short its middle would shrink below RUN_MIN: the old fit, one scale, never stretched
+  const short = place(0.7);
+  assert.ok(Math.abs(short.k - 1) < 1e-6 && short.s < 1, 'scaled whole');
+  // a piece with no run keeps the one-scale fit
+  const plain = fitOf({ size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6] } });
+  assert.equal(plain.run, null);
+  // the patch compiles into three's chunks: the end and middle split, the normal bent
+  const shader = { uniforms: {}, vertexShader: '#include <common>\nvoid main() {\n#include <beginnormal_vertex>\n#include <begin_vertex>\n}' };
+  runPatch(fit.run)(shader);
+  assert.deepEqual(shader.uniforms.genRun.value, [1.5, 0.1]);
+  for (const t of ['uniform vec2 genRun;', 'objectNormal.x *=', 'transformed.x = sign( transformed.x )']) assert.ok(shader.vertexShader.includes(t), t);
 });
 
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
@@ -327,6 +411,39 @@ test('the slice from every 0.15 m of its walk: within 60 draws and 150,000 trian
   console.log(`  # ${n} stands; ${dropped} leave furniture draws out (at most ${worst}); at most ${most} triangles`);
 });
 
+// T-4587: a shop counter, bar, back bar or shelving 1.5 to 7 m long is drawn from a generated piece
+// made as one bay: whole bays repeated end to end that fill the plan's run exactly, bodies abutting.
+test('a generated bay piece fills a long run with whole bays, end to end, each its own height', () => {
+  for (const overlap of [0, 0.07]) {
+    const fit = fitOf({ size: [3.0, 0.95, 0.75], glb: { size: [1.25, 0.95, 0.7], bay: overlap ? { overlap } : true } });
+    assert.ok(fit.bay);
+    assert.equal(baysIn(0.9, 1.25, overlap), 1);
+    assert.equal(baysIn(5.0, 1.25), 4);
+    for (const [w, yaw] of [[1.5, 0], [3.0, 0.7], [5.4, Math.PI / 2], [7.0, -2.1]]) {
+      // the plan's matrix (models.mjs instancesOf): x across scaled to the run over the model's width
+      const c = Math.cos(yaw), s = Math.sin(yaw), kx = w / 3.0;
+      const src = new Float32Array([c * kx, 0, -s * kx, 0, 0, 1, 0, 0, s, 0, c, 0, 10, 0.2, -4, 1]);
+      const out = new Float32Array(16 * 8), n = fitBays(src, 0, out, 0, fit);
+      assert.equal(n, baysIn(w, 1.25, overlap));
+      const bays = [];
+      for (let j = 0; j < n; j++) {
+        const o = j * 16, sx = Math.hypot(out[o], out[o + 2]);
+        assert.ok(Math.abs(out[o + 5] - 1) < 0.01, 'each bay at its own height');
+        assert.ok(sx > 0.66 && sx < 1.5, `bay ${j} of a ${w} m run stretched ${sx.toFixed(2)}`);
+        bays.push([(out[o + 12] - 10) * c - (out[o + 14] + 4) * s, sx * 1.25, out[o + 5]]);
+        assert.ok(Math.abs(out[o + 13] - 0.2) < 1e-6);
+      }
+      // the first and last end where the run does; neighbours' bodies abut (their tops lap by the overlap)
+      assert.ok(Math.abs(bays[0][0] - bays[0][1] / 2 + w / 2) < 1e-4, 'the run starts at its end');
+      assert.ok(Math.abs(bays[n - 1][0] + bays[n - 1][1] / 2 - w / 2) < 1e-4, 'the run ends at its end');
+      for (let j = 1; j < n; j++) {
+        assert.ok(Math.abs(bays[j][0] - bays[j - 1][0] - bays[j][1] * (1 - overlap)) < 1e-4, 'bays end to end');
+        assert.notEqual(bays[j][2], bays[j - 1][2], 'lapped tops never in one plane');
+      }
+    }
+  }
+});
+
 test('the page\'s module: an instanced draw a (model, class), the kit shared and kept, the view packed', async () => {
   const THREE = await import(pathToFileURL(path.join(ROOT, 'renderers/web/vendor/three-0.185.1/three.module.js')).href);
   const { res } = prepared();
@@ -383,4 +500,250 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
     assert.equal(m.material.customProgramCacheKey(), `k-${m.userData.furniture.cls}`);
   }
   c.dispose(); modelKit.dispose();
+});
+
+// T-4599: the churches' fittings (church-decor.mjs's blocks) as drawn pieces of the collection
+test('a church fitting takes its drawn piece on a visit that draws the collection, and its blocks on any other', () => {
+  const tris = (res) => res.mesh.stats.triangles;
+  for (const [id, want, dropped] of [
+    ['st_michaels_church_1871', ['high_altar', 'side_altars', 'pulpit', 'font', 'altar_rail'], 10],
+    ['second_presbyterian_church_1871', ['organ_towers'], 0],
+  ]) {
+    const plan = read(`interiors/landmarks/${id}.plan.json`);
+    const fittings = plan.church.drawn;
+    assert.ok(fittings.length >= want.length, `${id}: fittings`);
+    for (const f of fittings) {
+      // a fitting blocks only where its blocks had no seat of their own to hold the visitor off (the organ)
+      assert.equal(f.blocks, f.piece === 'organ_case', f.id);
+      assert.ok(plan.rooms.some((r) => r.id === f.room), `${f.id}: room ${f.room}`);
+      // its piece is a generated one in 1871, at the size of the blocks it replaces (within the fit's reach)
+      const spec = mk.models[M.modelFor(mk, f.piece, 1871)?.id];
+      assert.ok(spec?.glb?.size, `${f.piece}: no drawn piece in 1871`);
+      assert.match(spec.glb.source, /^reconstructed:/, `${f.piece}: an AI-drawn reference is reconstructed`);
+      const [W, H, D] = spec.glb.size, [w, d] = f.footprint;
+      assert.ok(W <= w * 1.16 && W >= w * 0.6, `${f.id}: ${W} m across a ${w} m place`);
+      assert.ok(D <= d * 1.51, `${f.id}: ${D} m deep in a ${d} m place`);
+      assert.ok(H <= f.height_m * 1.15 && H >= f.height_m * 0.6, `${f.id}: ${H} m tall for ${f.height_m} m`);
+    }
+    // off (a phone, ?generated=0): the plan as it was, every block drawn, no fitting seated
+    const off = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits });
+    assert.equal(off.plan.church.drawing, undefined);
+    // on: the decor named, the fittings seated, what stood on the blocks gone, fewer triangles in the rooms
+    const on = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits, drawn: true });
+    assert.deepEqual(on.plan.church.drawing, want);
+    assert.deepEqual(on.furniture.missing, []);
+    assert.ok(tris(on) < tris(off), `${id}: the blocks are left out`);
+    const f = drawnFittings(plan, mk);
+    assert.equal(f.seats.length, plan.seats.length + fittings.length - dropped);
+    for (const s of f.seats) assert.ok(!('replaces' in s) && !('drops' in s), s.id);
+    const models = new Set(fittings.map((x) => M.modelFor(mk, x.piece, 1871).id));
+    for (const m of models) {
+      assert.ok(on.furniture.models.includes(m), `${m} drawn`);
+      assert.ok(!off.furniture.models.includes(m), `${m} not drawn off`);
+    }
+    // a kit with no such piece changes nothing
+    const bare = structuredClone(mk);
+    for (const m of models) delete bare.models[m].glb;
+    assert.equal(drawnFittings(plan, bare).plan, plan);
+  }
+});
+
+// --- T-4581: the cloth's period patterns and the houses' carpet and paper (cloth-patterns.mjs) ---
+const C = await import('../interiors/lib/cloth-patterns.mjs');
+const P = await import('../interiors/lib/prints.mjs');
+
+test('T-4581: every pattern a model names is drawn, with four schemes of four colours', () => {
+  const named = new Set();
+  for (const [kind, k] of Object.entries(mk.kinds)) {
+    for (const e of Array.isArray(k) ? k : [k]) {
+      const p = e?.pattern;
+      for (const n of Array.isArray(p) ? p : p ? [p] : []) named.add(`${kind}:${n}`);
+    }
+  }
+  assert.ok(named.size >= 25, `${named.size} patterned kinds`);
+  assert.deepEqual([...named].filter((x) => !C.CLOTH[x.split(':')[1]]), [], 'patterns with no drawing');
+  for (const [name, p] of Object.entries(C.CLOTH)) {
+    assert.equal(p.schemes.length, C.SCHEMES, `${name} schemes`);
+    for (const s of p.schemes) assert.equal(s.length, 4, `${name}: ground and three inks`);
+    if (p.border) assert.ok(C.CLOTH[p.border], `${name}: border ${p.border}`);
+    if (p.print) continue;   // set in type, not drawn in the array (prints.mjs)
+    const d = p.draw(0.37, 0.61);
+    assert.ok(d.length === 4 && d.every(Number.isFinite), `${name}: four finite masks`);
+  }
+});
+
+test('T-4581: the cloth layers are small, made in code, and every patterned instance has its layer', () => {
+  const p = C.clothPatterns(32);
+  assert.equal(p.size, 32);
+  assert.equal(p.depth, C.CLOTH_NAMES.length + 1, 'a layer a pattern, and the palette');
+  assert.equal(p.data.length, 32 * 32 * p.depth * 4);
+  assert.ok(C.clothBytes(256) < 12 * MiB, `${(C.clothBytes(256) / MiB).toFixed(1)} MiB at 256`);
+  const { res } = prepared();
+  let patterned = 0;
+  for (const d of res.furniture.draws) {
+    if (!d.cloth) continue;
+    assert.ok(d.stand_in, `${d.model}: only the cloth class is patterned`);
+    assert.equal(d.cloth.length, d.instances.length * 2, `${d.model}: [layer, scheme] an instance`);
+    assert.equal(d.ctints.length, d.tints.length, `${d.model}: a patterned tint an instance`);
+    for (let j = 0; j < d.instances.length; j++) {
+      const l = d.cloth[j * 2];
+      if (l < 0) continue;
+      patterned++;
+      const printed = l >= P.PRINT_BASE && l < P.PRINT_BASE + P.printLayout(1871).cells.length;
+      assert.ok((l < C.PALETTE_LAYER || printed) && d.cloth[j * 2 + 1] < C.SCHEMES, `${d.model}: layer ${l}`);
+    }
+  }
+  assert.ok(patterned > 0, 'the slice has patterned cloth');
+});
+
+test('T-4581: a house\'s parlour takes its fitted carpet and its rooms their paper, in one draw a class', () => {
+  const b = buildings.find((x) => x.id === 'context1871_core_0000_000_n_06');
+  const res = prepareEntry({ building: b, template: kit1871.templates.find((t) => t.id === b.kit), library: libraries[1871], kits });
+  assert.ok(res.ok, `the villa: ${res.errors}`);
+  const { patterns, classes } = res.mesh;
+  assert.ok(patterns, 'the house has a pattern array');
+  assert.equal(patterns.depth, Object.keys(C.DWELLING_PATTERN).length);
+  assert.equal(new Set(classes.map((c) => c.material)).size, classes.length, 'one batch a class');
+  const pat = (cls) => classes.find((c) => c.material === cls)?.pattern;
+  const has = (cls, idx) => { const p = pat(cls); return !!p && p.some((v) => v === idx); };
+  assert.ok(has('textile', C.DWELLING_PATTERN.carpet), 'the parlour floor is carpeted');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_parlor), 'the parlour is papered');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_chamber), 'the chambers are papered');
+  // a multiplier over the scan: never brighter than it, and the plain layer is the scan itself
+  const plain = patterns.data.subarray(0, patterns.size * patterns.size * 4);
+  assert.ok(plain.every((v) => v === 255), 'the plain layer');
+  assert.equal(C.dwellingPatterns(b.id).data.length, patterns.data.length);
+  assert.equal(C.dwellingFinish({ kind: 'kitchen' }, { kitchen: { floor: 'pine_boards', walls: 'lime_plaster' } }), null, 'a kitchen keeps its boards and plaster');
+  // round 2: the windows' muslin with its coloured hem, and the parlour paper's border under the cornice
+  assert.ok(has('textile', C.DWELLING_PATTERN.muslin), 'the window curtains are muslin');
+  assert.ok(has('textile', C.DWELLING_PATTERN.hem), 'with a coloured hem');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.border), 'the parlour paper has its border');
+  const paper = classes.find((c) => c.material === 'wallpaper_ground');
+  let lo = Infinity, hi = -Infinity;
+  for (let v = 0; v < paper.pattern.length; v++) {
+    if (paper.pattern[v] !== C.DWELLING_PATTERN.border) continue;
+    lo = Math.min(lo, paper.uv[v * 2 + 1]); hi = Math.max(hi, paper.uv[v * 2 + 1]);
+  }
+  assert.ok(lo > -1e-6 && hi < C.BORDER_M + 1e-6 && hi - lo > C.BORDER_M / 2, `the border's own height ${lo}..${hi}`);
+  const f = C.dwellingFinish({ kind: 'parlor' }, { parlor: { floor: 'carpet_on_pine', walls: 'wallpaper', windows: { curtains: true } } });
+  assert.deepEqual(f.curtain, { cloth: C.DWELLING_PATTERN.muslin, hem: C.DWELLING_PATTERN.hem, hem_m: C.HEM_M });
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper', windows: { blind: [0.2, 0.6] } } }).curtain, undefined, 'no curtains, no muslin');
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper' } }).border, undefined, 'only the parlour paper is bordered');
+});
+
+// --- the printed papers' words (prints.mjs): Kevin, 2026-12-25, "it looks like alien language" ---
+
+test('printed papers: every year hangs real words from a source the project holds', () => {
+  for (const year of [1812, 1835, 1871, 1904]) {
+    const all = P.printsOf(year);
+    assert.ok(all.some((p) => p.kind === 'notice') && all.some((p) => p.kind === 'almanac'), `${year}: a notice and an almanac`);
+    for (const p of all.filter((x) => x.kind === 'notice')) {
+      assert.ok(fs.existsSync(new URL(`../data/sources/${p.source}.json`, import.meta.url)), `${year} ${p.id}: source ${p.source}`);
+      const words = [p.over, ...p.head, ...p.body, p.foot].join(' ');
+      assert.match(words, /^[A-Za-z0-9 .,;:’-]+$/, `${year} ${p.id}: plain letters the faces carry`);
+      assert.ok(p.body.join(' ').split(' ').length >= 20, `${year} ${p.id}: a rule, not a label`);
+    }
+  }
+  for (const kind of ['notice', 'almanac', 'text']) assert.ok(C.CLOTH[kind].print && !C.CLOTH[kind].draw, `${kind} is set in type`);
+});
+
+test('printed papers: the year\'s sheets lie side by side in one small picture', () => {
+  for (const year of [1812, 1835, 1871, 1904]) {
+    const { w, h, cells } = P.printLayout(year);
+    assert.ok(cells.length <= P.PRINT_MAX, `${year}: ${cells.length} sheets`);
+    assert.ok(P.printBytes(year) < 1.4 * MiB, `${year}: ${P.printBytes(year)} bytes`);
+    cells.forEach((a, i) => {
+      assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h, `${year}: sheet ${i} inside`);
+      for (const b of cells.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${year}: sheets apart`);
+    });
+  }
+  assert.deepEqual(P.printLayout(1893).cells, []);
+});
+
+test('printed papers: a building\'s notices take turns, so one room never hangs the same rule twice', () => {
+  const of = (nth) => C.clothOf('notice', { building: 'b1', room: 'g_sales', at: [nth, 0], year: 1871, nth }).layer;
+  assert.equal(new Set([0, 1, 2, 3].map(of)).size, 4);
+  assert.equal(of(4), of(0));
+  assert.equal(C.clothOf('text', { building: 'b1', year: 1904 }), null, 'a year with no such sheet hangs it plain');
+});
+
+test('printed papers: the almanac is its year\'s true calendar', () => {
+  assert.deepEqual(P.monthOf(1871, 9), { days: 31, first: 0 });   // 8 October 1871, the fire, was a Sunday
+  assert.deepEqual(P.monthOf(1812, 7), { days: 31, first: 6 });   // 15 August 1812 was a Saturday
+  assert.equal(P.monthOf(1904, 1).days, 29);
+  assert.equal(P.yearLine(1871), 'Being the third after Leap Year');
+});
+
+test('printed papers: a sheet\'s words stay on the sheet, and every word is set', () => {
+  // a stand-in context: a letter is half its size wide
+  const ctx = () => { const set = []; let px = 10; return { set, get font() { return ''; }, set font(f) { px = Number(/([\d.]+)px/.exec(f)[1]); },
+    textAlign: 'left', measureText: (t) => ({ width: t.length * px * 0.5 }), fillRect() {},
+    fillText(t, x, y) { const wide = t.length * px * 0.5; set.push([t, this.textAlign === 'center' ? x - wide / 2 : x, y, wide]); } }; };
+  for (const year of [1812, 1835, 1871, 1904]) for (const c of P.printLayout(year).cells) {
+    const x = ctx(), head = P.paintPrint(x, c.print, year, c.w, c.h);
+    assert.ok(head >= 0 && head < 0.5, `${year} ${c.print.id}: heading to ${head}`);
+    for (const [t, left, y, wide] of x.set) assert.ok(left >= -0.5 && left + wide <= c.w + 0.5 && y > 0 && y <= c.h, `${year} ${c.print.id}: "${t}" on the sheet`);
+    const got = x.set.map((q) => q[0]).join(' ').toLowerCase();
+    for (const word of (c.print.body ?? []).join(' ').toLowerCase().split(' ')) assert.ok(got.includes(word), `${year} ${c.print.id}: "${word}" is set`);
+  }
+});
+
+// T-4586: a plan sets what stands on a piece at the piece's overall height; the drawn top is lower on a
+// washstand (its splash) and on collection pieces of their own size, and lamps, jugs and clocks hung 3 to
+// 25 cm over it. restOf's height is held to the drawn geometry itself: the procedural model's, and the GLB's.
+/** The triangles of a GLB, in its own metres with its foot on 0 and its middle on 0, its glb.turn applied. */
+function trianglesOfGlb(spec) {
+  const b = fs.readFileSync(path.join(ROOT, 'interiors/furniture/generated', spec.glb.file));
+  const jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl).toString('utf8')), bin = 20 + jl + 8;
+  const read1 = (ix, n) => {
+    const a = j.accessors[ix], v = j.bufferViews[a.bufferView], T = { 5126: [4, 'readFloatLE'], 5123: [2, 'readUInt16LE'], 5125: [4, 'readUInt32LE'], 5122: [2, 'readInt16LE'], 5121: [1, 'readUInt8'] }[a.componentType];
+    const at = bin + (v.byteOffset ?? 0) + (a.byteOffset ?? 0), step = v.byteStride ?? T[0] * n;
+    return Array.from({ length: a.count }, (_, i) => Array.from({ length: n }, (_, k) => b[T[1]](at + i * step + k * T[0])));
+  };
+  const p = j.meshes[0].primitives[0], t = (spec.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  const V = read1(p.attributes.POSITION, 3).map(([x, y, z]) => [x * c + z * s, y, z * c - x * s]);
+  const lo = [0, 1, 2].map((k) => V.reduce((m, q) => Math.min(m, q[k]), Infinity)), hi = [0, 1, 2].map((k) => V.reduce((m, q) => Math.max(m, q[k]), -Infinity));
+  const k = spec.glb.size[1] / (hi[1] - lo[1]), P = V.map((q) => [(q[0] - (lo[0] + hi[0]) / 2) * k, (q[1] - lo[1]) * k, (q[2] - (lo[2] + hi[2]) / 2) * k]);
+  const I = p.indices === undefined ? P.map((_, i) => i) : read1(p.indices, 1).map((q) => q[0]);
+  return Array.from({ length: I.length / 3 }, (_, i) => [P[I[3 * i]], P[I[3 * i + 1]], P[I[3 * i + 2]]]);
+}
+/** The heights of the surfaces over (x, z), highest first. */
+function heightsAt(tris, x, z) {
+  const out = [];
+  for (const [a, b, c] of tris) {
+    const den = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(den) < 1e-10) continue;
+    const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / den, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / den;
+    if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) out.push(u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+  }
+  return out.sort((p, q) => q - p);
+}
+test('what stands on a piece stands on its drawn top, not at its overall height (T-4586)', () => {
+  const kit = read('interiors/furniture/models.json'), used = [];
+  for (const [kind, entries] of Object.entries(kit.kinds)) for (const e of entries) {
+    const spec = kit.models[e.model], year = e.years[0], host = { piece: kind, height_m: spec.size[1], footprint: [spec.size[0], spec.size[2]] };
+    if (M.modelFor(kit, kind, year)?.id !== e.model) continue;
+    if (spec.family === 'carcase' && spec.params?.splash > 0) {
+      const tris = M.buildModel(kit, e.model).parts.flatMap((q) => Array.from({ length: q.index.length / 3 }, (_, i) => [0, 1, 2].map((k) => Array.from(q.position.subarray(q.index[3 * i + k] * 3, q.index[3 * i + k] * 3 + 3)))));
+      const top = heightsAt(tris, 0, 0)[0], r = M.restOf(kit, host, year, null, false);
+      assert.ok(Math.abs(top - r.y) < 0.006, `${e.model}: stands at ${r.y}, its top is drawn at ${top}`);
+      used.push(e.model);
+    }
+    if (spec.glb?.rest_m > 0) {
+      const tris = trianglesOfGlb(spec), z = spec.glb.rest_out_m ?? -(spec.glb.rest_back_m ?? 0), at = heightsAt(tris, 0, z);
+      assert.ok(at.some((y) => Math.abs(y - spec.glb.rest_m) < 0.01), `${e.model}: rest_m ${spec.glb.rest_m}, but its surfaces there are at ${at.slice(0, 4).map((y) => y.toFixed(3))}`);
+      used.push(e.model);
+    }
+  }
+  assert.ok(used.includes('washstand_1871') && used.some((m) => m.startsWith('sideboard_1871_g')) && used.length >= 7, used.join(', '));
+  const slot = (id, piece, h, w, d) => ({ id, piece, room: 'r', at: [2, 3], facing_deg: 90, height_m: h, footprint: [w, d], floor_m: 0, tags: ['surface'] });
+  const plan = { year: 1871, rooms: [{ id: 'r', kind: 'chamber', level: 0 }], levels: [{ floor_m: 0 }],
+    slots: [slot('w', 'washstand', 0.8, 0.8, 0.45), slot('b', 'bureau', 1.1, 1, 0.5), slot('k', 'cook_stove', 0.85, 1.1, 0.7)],
+    lamps: [{ id: 'a', room: 'r', on: 'w', at: [2, 0.8, 3] }, { id: 'c', room: 'r', on: 'b', at: [2, 1.1, 3] }, { id: 'h', room: 'r', at: [0, 2, 0] }],
+    fittings: [{ id: 'j', piece: 'pitcher_basin', place: 'on', on: 'w', base_m: 0.8, at: [2, 3] }, { id: 't', piece: 'kettle', place: 'on', on: 'k', base_m: 0.85, at: [2, 2.9] }, { id: 'g', piece: 'looking_glass', place: 'over', on: 'w', base_m: 1.2, at: [2, 2.7] }] };
+  const got = M.settleOn(plan, kit, { drawn: true });
+  assert.deepEqual(got.lamps.map((l) => l.at), [[2, 0.62, 3], [2, 1.1, 3], [0, 2, 0]], 'the washstand lamp comes down to the marble; the bureau\'s and the hanging lamp stay');
+  assert.deepEqual(got.fittings.map((f) => f.base_m), [0.62, 0.424, 1.2], 'the jug and the kettle come down; the glass on the wall stays');
+  assert.deepEqual(got.fittings[1].at, [2, 3.13], 'the kettle stands on the front hob, clear of the stove\'s pots');
+  assert.deepEqual(M.settleOn(plan, kit).fittings[1].at, [2, 2.9], 'a phone draws the procedural stove, whose top is its height');
 });

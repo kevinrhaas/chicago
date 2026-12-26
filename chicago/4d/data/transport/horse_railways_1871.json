@@ -80,7 +80,7 @@
   ],
   "grade": "reconstructed",
   "liberty": "L-1871-north-clark-cemetery-front-4168",
-  "basis": "A horse railway is laid in a street; where the plan the city is drawn on has no street under a track (it breaks North Clark Street along the old City Cemetery's front) the track gets a roadway of packed earth about the width of a country road, so it never runs over grass or graves. Its width and tone are reconstructed (L-1871-north-clark-cemetery-front-4168)."
+  "basis": "A horse railway is laid in a street; where the plan the city is drawn on has no street under a track (the turn from North Clark Street to North Avenue at the old City Cemetery's corner) the track gets a roadway of packed earth about the width of a country road, so it never runs over grass or graves. Its width and tone are reconstructed (L-1871-north-clark-cemetery-front-4168)."
  },
  "fire_warp": {
   "after_catch_min": 20,
@@ -126,7 +126,7 @@
    "asset_id": "mahoney_patrick_1835",
    "dress_of": [
     "hh_1871_dekoven_059_1",
-    "hh_1871_canal_street_020_1",
+    "hh_1871_canal_street_018_1",
     "hh_1871_city_13_001_1",
     "hh_1871_north_clark_011_1",
     "hh_1871_state_madison_033_1",
@@ -140,13 +140,13 @@
   "conductor": {
    "asset_id": "glessner_john_j_1904",
    "dress_of": [
-    "hh_1871_city_05_004_1",
-    "hh_1871_archer_road_015_1",
+    "hh_1871_city_04_003_1",
+    "hh_1871_archer_road_009_1",
     "hh_1871_south_wabash_041_1",
     "hh_1871_union_park_009_1",
-    "hh_1871_union_park_003_1",
-    "hh_1871_state_madison_107_1",
-    "hh_1871_west_madison_049_1",
+    "hh_1871_union_park_002_1",
+    "hh_1871_state_madison_106_1",
+    "hh_1871_west_madison_048_1",
     "hh_1871_north_clark_083_1",
     "hh_1871_west_madison_089_1",
     "hh_1871_north_clark_002_1"
@@ -1090,7 +1090,7 @@
    "streets": [
     "North Clark Street"
    ],
-   "length_m": 2584.4,
+   "length_m": 2584.2,
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -1116,28 +1116,32 @@
      2517.9
     ],
     [
-     538.48,
-     2702.0
+     538.52,
+     2702.47
     ],
     [
-     510.45,
-     2702.51
+     499.51,
+     2711.76
     ],
     [
-     503.83,
-     2709.18
+     496.04,
+     2716.51
     ],
     [
-     403.83,
-     2960.0
+     421.79,
+     2901.16
     ],
     [
-     337.79,
-     3144.62
+     397.75,
+     2963.36
     ],
     [
-     273.8,
-     3313.3
+     312.66,
+     3201.8
+    ],
+    [
+     301.67,
+     3251.21
     ],
     [
      178.3,
@@ -1159,40 +1163,12 @@
    "roadbed": [
     [
      [
-      534.45,
-      2701.93
+      534.8,
+      2703.21
      ],
      [
-      513.56,
-      2701.71
-     ],
-     [
-      510.45,
-      2702.51
-     ],
-     [
-      507.66,
-      2704.11
-     ],
-     [
-      505.4,
-      2706.39
-     ],
-     [
-      503.83,
-      2709.18
-     ],
-     [
-      403.83,
-      2960.0
-     ],
-     [
-      337.79,
-      3144.62
-     ],
-     [
-      300.05,
-      3243.83
+      511.27,
+      2707.93
      ]
     ]
    ]
@@ -6119,9 +6095,9 @@
    "liberty": "L-1871-horse-railways-3844",
    "cars": 4,
    "turnouts_m": [
-    451.9,
-    1297.7,
-    2143.6
+    451.8,
+    1297.6,
+    2143.5
    ],
    "loop": [
     [
@@ -6134,11 +6110,11 @@
     ],
     [
      546.93,
-     2325.31
+     2325.2
     ],
     [
      548.07,
-     2337.33
+     2337.22
     ],
     [
      548.02,
@@ -6146,11 +6122,11 @@
     ],
     [
      547.57,
-     2373.33
+     2373.22
     ],
     [
      546.08,
-     2385.31
+     2385.2
     ],
     [
      545.5,
@@ -6173,120 +6149,144 @@
      2699.81
     ],
     [
-     540.8,
-     2700.1
+     540.79,
+     2700.19
     ],
     [
-     540.72,
-     2700.39
+     540.69,
+     2700.55
     ],
     [
-     540.62,
-     2700.67
+     540.55,
+     2700.9
     ],
     [
-     540.47,
-     2700.92
+     540.36,
+     2701.23
     ],
     [
-     540.3,
-     2701.16
+     540.13,
+     2701.53
     ],
     [
-     540.09,
-     2701.38
+     539.86,
+     2701.8
     ],
     [
-     539.87,
-     2701.56
+     539.56,
+     2702.03
     ],
     [
-     539.61,
-     2701.72
+     539.24,
+     2702.22
     ],
     [
-     539.35,
-     2701.84
+     538.89,
+     2702.37
     ],
     [
-     539.06,
-     2701.93
+     538.52,
+     2702.47
     ],
     [
-     538.77,
-     2701.98
+     504.82,
+     2709.23
     ],
     [
-     538.48,
-     2702.0
+     503.38,
+     2709.61
     ],
     [
-     515.16,
-     2701.63
+     502.0,
+     2710.16
     ],
     [
-     513.56,
-     2701.71
+     500.71,
+     2710.88
     ],
     [
-     511.97,
-     2702.01
+     499.51,
+     2711.76
     ],
     [
-     510.45,
-     2702.51
+     498.43,
+     2712.78
     ],
     [
-     509.0,
-     2703.22
+     497.48,
+     2713.92
     ],
     [
-     507.66,
-     2704.11
+     496.68,
+     2715.17
     ],
     [
-     506.46,
-     2705.17
+     496.04,
+     2716.51
     ],
     [
-     505.4,
-     2706.39
+     421.79,
+     2901.16
     ],
     [
-     504.52,
-     2707.73
+     397.75,
+     2963.36
     ],
     [
-     503.83,
-     2709.18
+     373.68,
+     3029.33
     ],
     [
-     403.83,
-     2960.0
+     345.29,
+     3109.69
     ],
     [
-     349.96,
-     3110.59
+     342.54,
+     3121.44
     ],
     [
-     347.16,
-     3122.33
+     332.76,
+     3149.12
     ],
     [
-     339.03,
-     3145.06
+     330.39,
+     3155.36
     ],
     [
-     334.81,
-     3156.17
+     324.89,
+     3166.11
     ],
     [
-     329.31,
-     3166.92
+     319.54,
+     3180.17
     ],
     [
-     280.07,
-     3296.35
+     315.33,
+     3192.59
+    ],
+    [
+     312.66,
+     3201.8
+    ],
+    [
+     309.19,
+     3216.24
+    ],
+    [
+     302.48,
+     3248.72
+    ],
+    [
+     302.27,
+     3249.57
+    ],
+    [
+     302.0,
+     3250.4
+    ],
+    [
+     301.67,
+     3251.21
     ],
     [
      273.8,
@@ -6309,24 +6309,24 @@
      3713.0
     ],
     [
-     13.87,
-     3886.35
+     13.83,
+     3886.44
     ],
     [
-     10.25,
-     3897.86
+     10.21,
+     3897.96
     ],
     [
      3.01,
      3914.33
     ],
     [
-     -4.27,
-     3930.81
+     -4.31,
+     3930.91
     ],
     [
-     -10.32,
-     3941.26
+     -10.36,
+     3941.35
     ],
     [
      -152.7,
@@ -6341,24 +6341,24 @@
      4263.8
     ],
     [
-     -10.32,
-     3941.26
+     -10.36,
+     3941.35
     ],
     [
-     -6.68,
-     3929.74
+     -6.72,
+     3929.84
     ],
     [
      0.59,
      3913.27
     ],
     [
-     7.83,
-     3896.8
+     7.79,
+     3896.9
     ],
     [
-     13.87,
-     3886.35
+     13.83,
+     3886.44
     ],
     [
      90.1,
@@ -6381,120 +6381,144 @@
      3313.3
     ],
     [
-     280.07,
-     3296.35
+     301.67,
+     3251.21
     ],
     [
-     329.31,
-     3166.92
+     302.0,
+     3250.4
     ],
     [
-     332.34,
-     3155.23
+     302.27,
+     3249.57
     ],
     [
-     336.55,
-     3144.18
+     302.48,
+     3248.72
     ],
     [
-     344.68,
-     3121.44
+     309.19,
+     3216.24
     ],
     [
-     349.96,
-     3110.59
+     312.66,
+     3201.8
     ],
     [
-     403.83,
-     2960.0
+     315.33,
+     3192.59
     ],
     [
-     503.83,
-     2709.18
+     319.54,
+     3180.17
     ],
     [
-     504.52,
-     2707.73
+     324.89,
+     3166.11
     ],
     [
-     505.4,
-     2706.39
+     327.92,
+     3154.42
     ],
     [
-     506.46,
-     2705.17
+     330.28,
+     3148.24
     ],
     [
-     507.66,
-     2704.11
+     340.05,
+     3120.56
     ],
     [
-     509.0,
-     2703.22
+     345.29,
+     3109.69
     ],
     [
-     510.45,
-     2702.51
+     373.68,
+     3029.33
     ],
     [
-     511.97,
-     2702.01
+     397.75,
+     2963.36
     ],
     [
-     513.56,
-     2701.71
+     421.79,
+     2901.16
     ],
     [
-     515.16,
-     2701.63
+     496.04,
+     2716.51
     ],
     [
-     538.48,
-     2702.0
+     496.68,
+     2715.17
     ],
     [
-     538.77,
-     2701.98
+     497.48,
+     2713.92
     ],
     [
-     539.06,
-     2701.93
+     498.43,
+     2712.78
     ],
     [
-     539.35,
-     2701.84
+     499.51,
+     2711.76
     ],
     [
-     539.61,
-     2701.72
+     500.71,
+     2710.88
     ],
     [
-     539.87,
-     2701.56
+     502.0,
+     2710.16
     ],
     [
-     540.09,
-     2701.38
+     503.38,
+     2709.61
     ],
     [
-     540.3,
-     2701.16
+     504.82,
+     2709.23
     ],
     [
-     540.47,
-     2700.92
+     538.52,
+     2702.47
     ],
     [
-     540.62,
-     2700.67
+     538.89,
+     2702.37
     ],
     [
-     540.72,
-     2700.39
+     539.24,
+     2702.22
     ],
     [
-     540.8,
-     2700.1
+     539.56,
+     2702.03
+    ],
+    [
+     539.86,
+     2701.8
+    ],
+    [
+     540.13,
+     2701.53
+    ],
+    [
+     540.36,
+     2701.23
+    ],
+    [
+     540.55,
+     2700.9
+    ],
+    [
+     540.69,
+     2700.55
+    ],
+    [
+     540.79,
+     2700.19
     ],
     [
      540.84,
@@ -6518,11 +6542,11 @@
     ],
     [
      546.08,
-     2385.31
+     2385.2
     ],
     [
      544.93,
-     2373.29
+     2373.18
     ],
     [
      545.38,
@@ -6530,11 +6554,11 @@
     ],
     [
      545.43,
-     2337.29
+     2337.18
     ],
     [
      546.93,
-     2325.31
+     2325.2
     ],
     [
      550.2,
@@ -6547,9 +6571,9 @@
    ],
    "cusp_m": [
     0.0,
-    2559.88
+    2559.68
    ],
-   "length_m": 5119.7,
+   "length_m": 5119.29,
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
@@ -11931,7 +11955,7 @@
     ],
     [
      546.93,
-     2325.31
+     2325.2
     ]
    ]
   },
@@ -11940,11 +11964,11 @@
    "pts": [
     [
      546.93,
-     2325.31
+     2325.2
     ],
     [
      548.07,
-     2337.33
+     2337.22
     ],
     [
      548.02,
@@ -11952,11 +11976,11 @@
     ],
     [
      547.57,
-     2373.33
+     2373.22
     ],
     [
      546.08,
-     2385.31
+     2385.2
     ]
    ],
    "turnout": true
@@ -11966,11 +11990,11 @@
    "pts": [
     [
      546.93,
-     2325.31
+     2325.2
     ],
     [
      545.43,
-     2337.29
+     2337.18
     ],
     [
      545.38,
@@ -11978,11 +12002,11 @@
     ],
     [
      544.93,
-     2373.29
+     2373.18
     ],
     [
      546.08,
-     2385.31
+     2385.2
     ]
    ],
    "turnout": true
@@ -11992,7 +12016,7 @@
    "pts": [
     [
      546.08,
-     2385.31
+     2385.2
     ],
     [
      545.5,
@@ -12015,100 +12039,96 @@
      2699.81
     ],
     [
-     540.8,
-     2700.1
+     540.79,
+     2700.19
     ],
     [
-     540.72,
-     2700.39
+     540.69,
+     2700.55
     ],
     [
-     540.62,
-     2700.67
+     540.55,
+     2700.9
     ],
     [
-     540.47,
-     2700.92
+     540.36,
+     2701.23
     ],
     [
-     540.3,
-     2701.16
+     540.13,
+     2701.53
     ],
     [
-     540.09,
-     2701.38
+     539.86,
+     2701.8
     ],
     [
-     539.87,
-     2701.56
+     539.56,
+     2702.03
     ],
     [
-     539.61,
-     2701.72
+     539.24,
+     2702.22
     ],
     [
-     539.35,
-     2701.84
+     538.89,
+     2702.37
     ],
     [
-     539.06,
-     2701.93
+     538.52,
+     2702.47
     ],
     [
-     538.77,
-     2701.98
+     504.82,
+     2709.23
     ],
     [
-     538.48,
-     2702.0
+     503.38,
+     2709.61
     ],
     [
-     515.16,
-     2701.63
+     502.0,
+     2710.16
     ],
     [
-     513.56,
-     2701.71
+     500.71,
+     2710.88
     ],
     [
-     511.97,
-     2702.01
+     499.51,
+     2711.76
     ],
     [
-     510.45,
-     2702.51
+     498.43,
+     2712.78
     ],
     [
-     509.0,
-     2703.22
+     497.48,
+     2713.92
     ],
     [
-     507.66,
-     2704.11
+     496.68,
+     2715.17
     ],
     [
-     506.46,
-     2705.17
+     496.04,
+     2716.51
     ],
     [
-     505.4,
-     2706.39
+     421.79,
+     2901.16
     ],
     [
-     504.52,
-     2707.73
+     397.75,
+     2963.36
     ],
     [
-     503.83,
-     2709.18
+     373.68,
+     3029.33
     ],
     [
-     403.83,
-     2960.0
-    ],
-    [
-     349.96,
-     3110.59
+     345.29,
+     3109.69
     ]
    ]
   },
@@ -12116,50 +12136,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     349.96,
-     3110.59
+     345.29,
+     3109.69
     ],
     [
-     347.16,
-     3122.33
-    ],
-    [
-     339.03,
-     3145.06
-    ],
-    [
-     334.81,
-     3156.17
-    ],
-    [
-     329.31,
-     3166.92
-    ]
-   ],
-   "turnout": true
-  },
-  {
-   "section": "north_clark_street_single",
-   "pts": [
-    [
-     349.96,
-     3110.59
-    ],
-    [
-     344.68,
+     342.54,
      3121.44
     ],
     [
-     336.55,
-     3144.18
+     332.76,
+     3149.12
     ],
     [
-     332.34,
-     3155.23
+     330.39,
+     3155.36
     ],
     [
-     329.31,
-     3166.92
+     324.89,
+     3166.11
     ]
    ],
    "turnout": true
@@ -12168,12 +12162,66 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     329.31,
-     3166.92
+     345.29,
+     3109.69
     ],
     [
-     280.07,
-     3296.35
+     340.05,
+     3120.56
+    ],
+    [
+     330.28,
+     3148.24
+    ],
+    [
+     327.92,
+     3154.42
+    ],
+    [
+     324.89,
+     3166.11
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "north_clark_street_single",
+   "pts": [
+    [
+     324.89,
+     3166.11
+    ],
+    [
+     319.54,
+     3180.17
+    ],
+    [
+     315.33,
+     3192.59
+    ],
+    [
+     312.66,
+     3201.8
+    ],
+    [
+     309.19,
+     3216.24
+    ],
+    [
+     302.48,
+     3248.72
+    ],
+    [
+     302.27,
+     3249.57
+    ],
+    [
+     302.0,
+     3250.4
+    ],
+    [
+     301.67,
+     3251.21
     ],
     [
      273.8,
@@ -12196,8 +12244,8 @@
      3713.0
     ],
     [
-     13.87,
-     3886.35
+     13.83,
+     3886.44
     ]
    ]
   },
@@ -12205,24 +12253,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     13.87,
-     3886.35
+     13.83,
+     3886.44
     ],
     [
-     10.25,
-     3897.86
+     10.21,
+     3897.96
     ],
     [
      3.01,
      3914.33
     ],
     [
-     -4.27,
-     3930.81
+     -4.31,
+     3930.91
     ],
     [
-     -10.32,
-     3941.26
+     -10.36,
+     3941.35
     ]
    ],
    "turnout": true
@@ -12231,24 +12279,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     13.87,
-     3886.35
+     13.83,
+     3886.44
     ],
     [
-     7.83,
-     3896.8
+     7.79,
+     3896.9
     ],
     [
      0.59,
      3913.27
     ],
     [
-     -6.68,
-     3929.74
+     -6.72,
+     3929.84
     ],
     [
-     -10.32,
-     3941.26
+     -10.36,
+     3941.35
     ]
    ],
    "turnout": true
@@ -12257,8 +12305,8 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     -10.32,
-     3941.26
+     -10.36,
+     3941.35
     ],
     [
      -152.7,
@@ -14851,7 +14899,7 @@
     "depot": "union_depot_west_side_1871",
     "stand_from_door_m": [
      19.1,
-     17.9
+     19.2
     ],
     "way": "North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street bridge.",
     "headway_s": 570,
@@ -15093,6 +15141,54 @@
       -667.56
      ],
      [
+      -142.09,
+      -639.0
+     ],
+     [
+      -142.19,
+      -636.25
+     ],
+     [
+      -142.38,
+      -633.5
+     ],
+     [
+      -143.43,
+      -622.52
+     ],
+     [
+      -143.62,
+      -619.77
+     ],
+     [
+      -143.71,
+      -617.02
+     ],
+     [
+      -144.3,
+      -577.02
+     ],
+     [
+      -144.28,
+      -574.27
+     ],
+     [
+      -144.18,
+      -571.52
+     ],
+     [
+      -143.44,
+      -560.51
+     ],
+     [
+      -143.34,
+      -557.76
+     ],
+     [
+      -143.32,
+      -555.01
+     ],
+     [
       -143.46,
       -545.73
      ],
@@ -15219,9 +15315,9 @@
     ],
     "cusp_m": [
      0.0,
-     1518.02
+     1518.45
     ],
-    "length_m": 2355.51,
+    "length_m": 2355.6,
     "sources": [
      {
       "id": "edwards_chicago_directory_1871",
@@ -16139,5 +16235,187 @@
     ]
    }
   ]
- }
+ },
+ "stands": [
+  {
+   "id": "stand_central_depot_omnibus",
+   "operator": "parmelee",
+   "vehicle": "omnibus",
+   "name": "A Parmelee omnibus waiting at the Great Central Depot",
+   "board": "PARMELEE'S LINE — ALL HOTELS",
+   "standing": true,
+   "at": [
+    1250.77,
+    -115.43
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1247.96,
+     -125.03
+    ],
+    [
+     1259.2,
+     -86.64
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_1",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1253.62,
+    -104.8
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1250.81,
+     -114.4
+    ],
+    [
+     1262.05,
+     -76.01
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_2",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1258.07,
+    -89.59
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1255.26,
+     -99.19
+    ],
+    [
+     1266.5,
+     -60.8
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  },
+  {
+   "id": "stand_central_depot_hack_3",
+   "operator": "hack",
+   "vehicle": "hack",
+   "name": "A hack waiting at the Great Central Depot",
+   "board": "A hack waiting at the Great Central Depot",
+   "standing": true,
+   "at": [
+    1260.32,
+    -81.91
+   ],
+   "bearing_deg": 16.31,
+   "way": "Standing in the depot's carriage way for the trains.",
+   "headway_s": 86400,
+   "cars": 1,
+   "grade": "reconstructed",
+   "liberty": "L-1871-depot-stands-4531",
+   "basis": "Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train'). These four stand in the carriage way along the passenger house's east front, the town's own omnibus and hack with their pairs and drivers on the box; the stand's place, how many stand there and which way they face are reconstructed (L-1871-depot-stands-4531).",
+   "loop": [
+    [
+     1257.51,
+     -91.51
+    ],
+    [
+     1268.74,
+     -53.12
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    40.0
+   ],
+   "length_m": 80.0,
+   "stand_m": 10.0,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+    }
+   ]
+  }
+ ]
 }

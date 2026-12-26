@@ -133,7 +133,8 @@ export function movingSidewalkRun({ loop, frame, bench, slat, material, light = 
     return { id: benchId(k), name, word, speed: 0, still: true,
       stop: stop ?? stopAt(benchU(k), 'moving-sidewalk:here', 'Moving Sidewalk'),
       nextStop: null, halfWidth: 0.85, seated: true, e, n, y: level + FLOOR, heading: h, travel: h,
-      body: { e: be, n: bn, y: level + FLOOR, length: 2.4 }, height: 1.2 };
+      body: { e: be, n: bn, y: level + FLOOR, length: 2.4 }, height: 1.2,
+      floor: { plan: 'sidewalk', e: en(p.x, p.z)[0], n: en(p.x, p.z)[1], y: level + FLOOR, heading: h } };
   }
   let current = [];
   function records() {

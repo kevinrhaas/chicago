@@ -26,12 +26,14 @@ const model = await import(new URL('tools/measure_thin_edge_flicker.mjs', here))
 const src = async (p) => fs.readFile(new URL(p, here), 'utf8');
 
 // --- the switches' addresses ---
-assert.equal(edge.resolveRimEdgeMode(''), 'today', 'today by default');
-assert.equal(edge.resolveLaceEdgeMode(''), 'today', 'today by default');
+assert.equal(edge.resolveRimEdgeMode(''), 'filtered', 'filtered by default (T-4324 round 3, the rendered pans)');
+assert.equal(edge.resolveLaceEdgeMode(''), 'filtered', 'filtered by default (T-4324 round 3, the rendered pans)');
+assert.equal(edge.resolveRimEdgeMode('?rimedge=today'), 'today', 'today\'s rims by address');
+assert.equal(edge.resolveLaceEdgeMode('?laceedge=today'), 'today', 'today\'s lace by address');
 assert.equal(edge.resolveRimEdgeMode('?rimedge=filtered'), 'filtered');
 assert.equal(edge.resolveLaceEdgeMode('?laceedge=filtered&x=1'), 'filtered');
-assert.equal(edge.resolveRimEdgeMode('?laceedge=filtered'), 'today', 'each switch is its own');
-assert.equal(edge.resolveLaceEdgeMode(new URLSearchParams('laceedge=yes')), 'today');
+assert.equal(edge.resolveRimEdgeMode('?laceedge=today'), 'filtered', 'each switch is its own');
+assert.equal(edge.resolveLaceEdgeMode(new URLSearchParams('laceedge=yes')), 'filtered');
 assert.throws(() => edge.setRimEdgeMode('temporal'));
 assert.equal(edge.RIM_MIN_PX, model.RIM_MIN_PX, 'the shader and the model share the rims\' pixel floor');
 
@@ -83,14 +85,14 @@ function balanced(s, label) {
 }
 const person = 'glessner_john_j', spec = PEOPLE_SPECTACLES[person];
 
-// --- today's spectacles, untouched by default ---
+// --- today's spectacles, kept by ?rimedge=today ---
 edge.setRimEdgeMode('today');
 const today = dressSpectacles(figure(), { lod: 0, person });
 assert.equal(today?.meshes.length, 2, 'a pair is dressed');
 const [tWire, tLens] = today.meshes;
-assert.deepEqual(Object.keys(tWire.geometry.attributes).sort(), ['normal', 'position', 'skinIndex', 'skinWeight'], 'no attribute added by default');
+assert.deepEqual(Object.keys(tWire.geometry.attributes).sort(), ['normal', 'position', 'skinIndex', 'skinWeight'], 'no attribute added for today\'s rims');
 assert.equal(tWire.material.transparent, false); assert.equal(tWire.material.userData.chiRimEdge, undefined);
-assert.equal('radius' in today.fit.wire, false, 'no radius is kept by default');
+assert.equal('radius' in today.fit.wire, false, 'no radius is kept for today\'s rims');
 assert(!compile(tWire.material).vertexShader.includes('chiWire'), "today's wire keeps three's shader");
 
 // --- the rim switch ---

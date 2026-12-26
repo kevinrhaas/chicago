@@ -108,6 +108,18 @@ const WIRE_FADE_M = [110, 240];
  * sacks, cellar doors, barber poles) burned with them; iron and stone stand, smoked.
  */
 export const FIRE_POLE_STANDS = 0.3;
+/**
+ * The light a street lamp gives, linear RGB, by scene. T-4631 (the walkthrough of 2026-12-24:
+ * "gas lamps throw cold white light where gaslight was warm yellow"): 1871's lamps burn coal gas
+ * at an open fish-tail burner, a yellow flame. (1.0, 0.8, 0.5) is a light of about 4,600 K, and
+ * the night's exposure took it to white; 1871's is drawn at about 2,800 K (the flame itself is
+ * redder still, nearer 2,000 K: drawn so it would not tell from the fire's own orange), and its
+ * lantern's panes and its halo less bright (`LAMP_GLOW`: one drawn over the other they went
+ * past yellow to white whatever their colour). Reconstructed (L-1871-fire-look-4631). Other
+ * scenes keep the light they had.
+ */
+export const LAMP_LIGHT = Object.freeze({ default: Object.freeze([1.0, 0.8, 0.5]), 1871: Object.freeze([1.0, 0.5, 0.12]) });
+export const LAMP_GLOW = Object.freeze({ default: Object.freeze({ pane: 1.4, halo: 1.1 }), 1871: Object.freeze({ pane: 0.4, halo: 0.45 }) });
 const FIRE_WOOD_DRESS = new Set(['packing_case', 'crate', 'barrel', 'sack', 'cellar_door', 'barber_pole']);
 const fireHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 10007) / 10007; };
 // A hitching post is a little over a metre: past this it is a speck (the 1871 shop walks).
@@ -416,8 +428,11 @@ export function poleGeometry(m) {
     return { wood: merge(wood), glass: glass.length ? merge(glass) : null };
   };
   // Past the near ring a pole is a few pixels wide: six sides, so it is not a square post edge-on.
+  // T-4534 (the State Street walk): it keeps every crossarm, as the near level has them. With the
+  // top arm alone, each pole walked up to turned from a T into a ladder of five at the near ring;
+  // only the pins and insulators, a pixel or less out there, are left to the near level.
   const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 6), H / 2)];
-  if (arms) farWood.push(at(new THREE.BoxGeometry(0.1, 0.12, armL), armY));
+  for (let k = 0; k < arms; k += 1) farWood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), armY - k * step));
   return {
     close: level(20, 10),
     near: level(10, 6),
@@ -1154,11 +1169,13 @@ export async function createStreetFurniture({
     };
     group.add(wires);
     stats.wireSegments = wirePos.length / 6;
+    wirePos.length = wireSpan.length = 0;   // T-4009: in the geometry now; this layer's functions kept them (4 MB)
   }
 
   /* ---- the deal: which lamps each level draws, from where the eye is ----- */
   let tier = RINGS[detail] ? detail : 'full';
   let burnt = null;
+  let relight = null;   // T-4631: the lamps the fire has put out (set where the night's lights are built)
   const goneAt = (p) => (burnt && burnt(p.x, -p.z)) || fireStage(p) === 2;
   // Share the drawn goods' lifetime with the walkers, including through the fire.
   out.walkGoods = placed.filter(({ it }) => ['packing_case', 'crate', 'barrel', 'sack'].includes(it.kind))
@@ -1265,6 +1282,7 @@ export async function createStreetFurniture({
   out.setBurnt = (fn) => {
     burnt = typeof fn === 'function' ? fn : null;
     if (Number.isFinite(last.x)) deal(last.clone());
+    relight?.();
   };
   /**
    * Kevin 2026-12-11: the Great Fire, at its own minute: `f` { minute, catchMinute(e, n) } (city-fire.js),
@@ -1283,6 +1301,7 @@ export async function createStreetFurniture({
     fire = next ? { minute: next.minute, catchMinute: next.catchMinute } : null;
     const changed = !next || near.some((p, i) => fireStage(p) * 2 + (fireAge(p) > FIRE_CHAR_MIN ? 1 : 0) !== before[i]);
     if (eye && changed) deal(last.clone());
+    relight?.();
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */
   out.settle = (camera) => { if (camera) deal(camera.position.clone()); };
@@ -1328,9 +1347,10 @@ export async function createStreetFurniture({
   /* ---- by night (T-3334): the lanterns lit, a halo in each, a pool under it -- */
   const lampsPlaced = placed.filter((p) => isLamp(p.it));
   /** T-4030: every gas lamp's place and light, for the light on the people (figure-light.js). */
-  out.lamps = lampsPlaced.map((p) => ({ x: p.x, z: p.z, colour: [1.0, 0.8, 0.5] }));
+  const GAS_LIGHT = LAMP_LIGHT[String(sceneId)] ?? LAMP_LIGHT.default, GAS_GLOW = LAMP_GLOW[String(sceneId)] ?? LAMP_GLOW.default;
+  out.lamps = lampsPlaced.map((p) => ({ x: p.x, z: p.z, colour: GAS_LIGHT.slice() }));
   const lanternMid = ((model.lantern_m?.foot ?? 2.45) + (model.lantern_m?.top ?? 2.77)) / 2;
-  const GAS = new THREE.Color().setRGB(1.0, 0.8, 0.5, THREE.LinearSRGBColorSpace);
+  const GAS = new THREE.Color().setRGB(...GAS_LIGHT, THREE.LinearSRGBColorSpace);
   const DAY_OPACITY = mats.glass.opacity;
   const glowTex = glowTexture(64);
   const haloPos = new Float32Array(lampsPlaced.length * 3);
@@ -1363,18 +1383,40 @@ export async function createStreetFurniture({
   pools.computeBoundingSphere();
   halos.visible = pools.visible = false;
   if (lampsPlaced.length) group.add(halos, pools);
+  // T-4631 (the walkthrough of 2026-12-24, the burnt district at 3:30: "its gas lamps are still
+  // lit"): a lamp the fire has reached is out, its halo and its pool with it (its panes are gone a
+  // few minutes on, above). Written only when a lamp's state changes.
+  const lampOut = new Uint8Array(lampsPlaced.length);
+  const poolNone = new THREE.Matrix4().makeScale(0, 0, 0);
+  const lampsLit = () => {
+    let changed = false, outN = 0;
+    lampsPlaced.forEach((p, i) => {
+      const o = (burnt && burnt(p.x, -p.z)) || fireStage(p) > 0 ? 1 : 0;
+      outN += o;
+      if (o === lampOut[i]) return;
+      lampOut[i] = o; changed = true;
+      // An out halo is put far under the ground (a point has no scale to take away).
+      haloPos[i * 3 + 1] = o ? -1e5 : p.y + (p.it.footing ? footH : 0) + lanternMid;
+      pools.setMatrixAt(i, o ? poolNone : poolAt.makeTranslation(p.x, p.y + 0.07, p.z));
+    });
+    stats.lampsOut = outN;
+    if (changed) { haloGeo.attributes.position.needsUpdate = true; pools.instanceMatrix.needsUpdate = true; }
+  };
+  stats.lampsOut = 0;
+  relight = lampsLit;
   stats.nightLit = 0;
   const unhookNight = onDaylight(({ grade }) => {
     const k = windowGlowFor(grade);
     stats.nightLit = k;
-    mats.glass.emissive.copy(GAS).multiplyScalar(1.4 * k);
+    mats.glass.emissive.copy(GAS).multiplyScalar(GAS_GLOW.pane * k);
     mats.glass.opacity = DAY_OPACITY + (0.92 - DAY_OPACITY) * k;
-    haloMat.color.copy(GAS).multiplyScalar(1.1 * k);
+    haloMat.color.copy(GAS).multiplyScalar(GAS_GLOW.halo * k);
     poolMat.color.copy(GAS).multiplyScalar(0.16 * k);
     halos.visible = pools.visible = k > 0 && lampsPlaced.length > 0;
     // T-3906: the painted band is lit from behind by the gas, its letters dark against it.
     if (signMat) signMat.emissive.copy(GAS).multiplyScalar(0.35 * k);
   });
+  lampsLit();
 
   out.dispose = () => {
     unhookNight();

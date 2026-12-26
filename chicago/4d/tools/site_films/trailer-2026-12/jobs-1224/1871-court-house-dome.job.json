@@ -1,0 +1,55 @@
+{
+ "id": "1871-court-house-dome",
+ "year": 1871,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.12,
+ "what": "Inside the 1871 Court House: the Circuit Court under its 40-foot dome, slow tilt up.",
+ "setup": "if(!window.__court){const a = api, ie = a.interiorEntry, id = 'cook_county_court_house_1871';\nawait a.timeOfDay.set('11:00', {date: '1871-10-07'});\nObject.assign(a.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); a.weather.refresh();\na.nameCards?.setShown?.(false); a.targetTag?.setTagShown?.(false); await a.setUltra(true);\na.setFly(false);\nconst row = ie.landmarks.find(r => r.id === id);\nconst D = await import(new URL('../interiors/lib/door.mjs', location.href));\nconst plan = row.plan || await (await fetch(row.planUrl)).json();\nconst mid = p => (p.edge[0][0] + p.edge[1][0]) / 2;\nconst main = plan.portals.filter(p => p.kind === 'street_door' && Math.abs(p.edge[0][1] + row.d / 2) < 0.001).sort((x, y) => Math.abs(mid(x)) - Math.abs(mid(y)))[0];\nconst f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, mid(main), -row.d / 2 - 1.5), [te, tn] = D.toWorld(f, mid(main), 0);\na.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });\nconst t0 = performance.now();\nwhile (!ie.entries.has(id)) { if (performance.now() - t0 > 300000) throw Error('prep failed'); ie.update(0.25); await new Promise(r => setTimeout(r, 50)); }\nconst door = ie.doors().find(d => d.building === id && d.portal === main.id);\nif (!a.interactions.act(door.id, 'open').ok) throw Error('door');\nfor (let i = 0; i < 30; ++i) a.interactions.update(0.1);\nconst intent = { forward: 1, strafe: 0, sprint: false, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };\nfor (let i = 0; i < 30; i++) a.walker.update(0.16 / a.walkBudget.speed, intent);\nconst s = a.walker.state, entry = ie.entries.get(id);\nconst inside = D.inRoom(entry.res, entry.frame, s.e, s.n, s.groundY);\nfor (let k = 0; k < 400; k++) { const light = entry.light; if (light?.draw.lit && !light.job) break; ie.update(1/60); await new Promise(r=>setTimeout(r,5)); }\nwindow.__court = { frame: entry.frame, toWorld: (x, z) => D.toWorld(entry.frame, x, z) };\nconst P = {}; for (const [k, [x, z]] of Object.entries({cc:[-8.5,0], ccS:[-8.5,-9.5], ccN:[-8.5,9.5], ccE:[-3,0], ccW:[-14,0], door:[0,-19.49]})) P[k] = D.toWorld(entry.frame, x, z).map(v=>+v.toFixed(3));\nwindow.__enterInfo={inside, lit: entry.light?.draw.lit, P};\n}\nif (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; }\nif (!api.walker.__ieWrapped) { const o2 = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = o2(p); const n = window.__ieN ?? 1; for (let i = 0; i < n; i++) api.interiorEntry.update(window.__ieDt ?? (1/24)); return r; }; api.walker.__ieWrapped = true; }\nwindow.__absBase=3.2; window.__ieN=2; window.__ieDt=1/24; await api.timeOfDay.set('11:00',{date:'1871-10-07'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); const _e=api.interiorEntry.entries.get('cook_county_court_house_1871'); return {lit:_e?.light?.draw.lit, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, info: window.__enterInfo};",
+ "keys": [
+  {
+   "e": 528.7,
+   "n": -337.2,
+   "alt": 10.0,
+   "look": [
+    528.7,
+    -318.0,
+    9.6
+   ]
+  },
+  {
+   "e": 528.7,
+   "n": -335.0,
+   "alt": 11.2,
+   "look": [
+    528.7,
+    -319.5,
+    13.0
+   ]
+  },
+  {
+   "e": 528.7,
+   "n": -332.6,
+   "alt": 12.6,
+   "look": [
+    528.7,
+    -323.5,
+    20.0
+   ]
+  },
+  {
+   "e": 528.7,
+   "n": -330.6,
+   "alt": 13.6,
+   "look": [
+    528.72,
+    -328.3,
+    30.0
+   ]
+  }
+ ],
+ "note": "Entered through the south street door (interiorEntry, door.mjs). Circuit Court room is level 1 (floor alt 8.4 over the base 3.2); dome oculus straight above (528.7,-328.6).",
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm';"
+}

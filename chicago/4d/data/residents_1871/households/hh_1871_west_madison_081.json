@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_081",
  "scene": "1871",
- "name": "The Reynolds household at 171 S. Desplaines",
+ "name": "The Enwright household at 196 S. Jefferson",
  "head": "hh_1871_west_madison_081_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_004_s_06",
+   "place_or_structure_id": "context1871_core_0184_032_s_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Catherine Reynolds at 171 S. Desplaines (p. 751); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Eliza Enwright at 196 S. Jefferson (p. 299); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 751",
-   "claim": "The head of the household as the alphabetical directory prints them: Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 299",
+   "claim": "The head of the household as the alphabetical directory prints them: Enwright Eliza, widow of John, r. 196 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_081_1",
-   "name": "Catherine Reynolds",
+   "name": "Eliza Enwright",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 751."
+    "note": "As Edwards' 1871 directory prints the calling, p. 299."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 751: printed 'Reynolds Catherine', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 299: printed 'Enwright Eliza', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 751)",
+     "value": "As Edwards' 1871 directory prints it (p. 299)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "171 S. Desplaines",
+     "value": "196 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 751",
-     "claim": "Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines"
+     "locator": "p. 299",
+     "claim": "Enwright Eliza, widow of John, r. 196 S. Jefferson"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Catherine Reynolds, widow, living at 171 S. Desplaines (p. 751). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Eliza Enwright, widow, living at 196 S. Jefferson (p. 299). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_081_3",
-   "name": "Carl Reynolds",
+   "name": "Carl Enwright",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,7 +223,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_4",
-   "name": "Caroline Reynolds",
+   "name": "Caroline Enwright",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_5",
-   "name": "Bertha Reynolds",
+   "name": "Bertha Enwright",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -52,6 +52,21 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     const a=Math.atan2(Y-y,X-x), dx=-w*sin(a), dy=w*cos(a);
     face(color,[x-dx,y-dy,z],[X-dx,Y-dy,z],[X+dx,Y+dy,z],[x+dx,y+dy,z]);
   }
+  // T-4576: a turned limb through centres [x,y,z], one radius each. The
+  // rings stand square to the line from the first centre to the last.
+  // `flat` thins a body from front to back. No radius may be zero.
+  function tube(path,radii,color,n,flat=1) {
+    const a=path[0], b=path.at(-1);
+    const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L=Math.hypot(...d);
+    const [u,v,w]=d.map(t=>t/L), k=Math.hypot(u,w);
+    const s=k<.02?[1,0,0]:[u*v/k,-k,w*v/k], t=k<.02?[0,0,flat]:[-w*flat/k,0,u*flat/k];
+    const at=(j,i)=>{
+      const c=radii[j]*cos(i*tau/n), e=radii[j]*sin(i*tau/n);
+      return [path[j][0]+c*s[0]+e*t[0],path[j][1]+c*s[1]+e*t[1],path[j][2]+c*s[2]+e*t[2]];
+    };
+    for(let j=1;j<path.length;j++)for(let i=0;i<n;i++)
+      face(color,at(j-1,i),at(j-1,i+1),at(j,i+1),at(j,i));
+  }
 
   // The main shafts are 50 ft high, 5 ft across. Narrower orders repeat
   // below the arched lights. Break the capital into a bell and an abacus.
@@ -135,24 +150,39 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     panel(x-.8,x+.8,z,6.31,6.87,shadow);
     panel(x-.96,x+.96,z-.09,6.8,7.06,stone);
   }
-  function figure(x,y,z,h) {
-    const r=h*.16;
-    ring(x,z,y,y+h*.71,1.15*r,.75*r,light?4:6,wall);
-    ring(x,z,y+.71*h,y+.83*h,.75*r,r,5,edge);
-    ring(x,z,y+.83*h,y+.98*h,.59*r,.46*r,5,wall);
-    if(!light) {
-      for(const s of [-1,1])beam(x+s*r*.83,y+h*.78,x+s*r*1.08,y+h*.48,z-r*.68,r*.23,stone);
-    }
+  // T-4576: the roof figures were stacks of five-sided rings with flat
+  // strips for arms. Turn each as a draped body, broad across the
+  // shoulders and thin from front to back, with a round head and arms.
+  function figure(x,y,z,h,arms=true) {
+    const n=light?6:10, at=(t,dx=0,dz=0)=>[x+dx*h,y+t*h,z+dz*h];
+    const robe=light?[[0,.172],[.3,.138],[.56,.108],[.77,.155],[.83,.045]]:
+      [[0,.168],[.045,.176],[.3,.14],[.52,.114],[.62,.11],[.7,.134],[.775,.156],[.812,.1],[.838,.04]];
+    tube(robe.map(([t])=>at(t)),robe.map(([,r])=>r*h),wall,n,.7);
+    const head=light?[[.83,.036],[.88,.062],[.95,.058],[.995,.02]]:
+      [[.836,.036],[.866,.037],[.884,.056],[.915,.067],[.948,.066],[.976,.049],[.996,.018]];
+    tube(head.map(([t])=>at(t)),head.map(([,r])=>r*h),wall,n);
+    if(light||!arms) return;
+    // One staff white throughout: the darker trim colour wears masonry
+    // courses under fair-photo-1893.js, which no carved figure carries.
+    for(const s of [-1,1]) tube([at(.765,s*.142),at(.61,s*.172,-.03),at(.47,s*.15,-.085)],
+      [.042*h,.035*h,.03*h],wall,6);
   }
   function group(x,y,z,h) {
     // Relief groups above the paired piers. Keep a break in the silhouette
     // below each of the two animal bodies.
     figure(x,y,z,h);
+    // T-4576: each beast was a box on two strips. A barrel, a neck and
+    // head toward the corner, and four round legs.
+    const n=light?5:8;
     for(const s of [-1,1]) {
-      const u=x+s*h*.47, w=.22*h;
-      box(u-w,u+w,z-w,z+w,y+h*.25,y+h*.56,stone,true);
-      for(const j of [-1,1])beam(u+j*w*.66,y,u+j*w*.63,y+h*.36,z-w,.17*w,wall);
-      beam(u+.72*w*s,y+h*.46,u+w*s,y+h*.69,z-w,.38*w,edge);
+      const u=x+s*h*.47, w=.22*h, at=(dx,t,dz=0)=>[u+s*dx*w,y+t*h,z+dz*w];
+      tube([at(-1.02,.44),at(-.8,.43),at(-.2,.41),at(.45,.42),at(.86,.45)],
+        [.07*h,.13*h,.145*h,.15*h,.1*h],wall,n);
+      tube([at(.7,.47),at(.98,.6),at(1.16,.71)],[.105*h,.075*h,.055*h],wall,n);
+      tube([at(1.08,.73),at(1.34,.665),at(1.56,.6)],[.06*h,.052*h,.034*h],wall,n);
+      for(const j of [-1,1])for(const k of light?[0]:[-1,1])
+        tube([at(j*.64,.36,k*.36),at(j*.66,.17,k*.36),at(j*.63,0,k*.36)],
+          [.058*h,.036*h,.03*h],wall,light?4:6);
     }
   }
   function flag(x,z,y,h,striped,stars=false,w=h*.46) {
@@ -532,8 +562,10 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     frame(mid,[mid[0]+b[0]-a[0],mid[1]+b[1]-a[1]]);
     box(-1.21,1.21,-1.2,1.2,y,y+.66,edge,true);
     for(const s of [-1,1]) {
-      figure(.56*s,y+.66,0,3.91);
-      beam(s*.82,y+3.19,s*1.35,y+5.07,-.27,.16,wall);
+      // T-4576: the bearers' raised arms were flat strips.
+      figure(.56*s,y+.66,0,3.91,false);
+      tube([[s*.98,y+3.62,-.12],[s*1.22,y+4.4,-.2],[s*1.37,y+5.07,-.24]],
+        [.16,.125,.1],wall,light?4:8);
     }
     // Upright open meridians read from the bridge as well as the basin.
     const count=light?8:12, meridians=light?2:5;
@@ -636,28 +668,34 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   }
   ring(0,0,dome-.03,dome+.78,.68,.31,8,bronze);
   // Diana above the lantern, one foot on the ball and veil swept back.
-  const gold='#ac7936', h=dome+.86;
-  ring(0,0,h-.25,h+.16,.33,.28,6,gold);
-  // Give the existing foot-to-plinth connection depth in the west view.
-  ring(.05,0,h+.1,h+1.84,.13,.175,6,gold);
-  ring(0,0,h+1.81,h+3.65,.47,.4,7,gold);
-  ring(0,0,h+3.65,h+4.37,.4,.65,7,gold);
-  ring(.15,0,h+4.37,h+4.58,.22,.21,6,gold);
-  ring(.19,0,h+4.58,h+5.33,.37,.31,7,gold);
-  beam(0,h,.13,h+2.23,-.16,.18,gold);
-  beam(-.24,h+2.38,-.85,h+1.35,-.23,.22,gold);
-  beam(-.85,h+1.35,-2.02,h+.58,-.23,.16,gold);
-  beam(-.46,h+4.13,-1.31,h+4.3,-.19,.14,gold);
-  beam(.21,h+4.28,1.89,h+4.14,-.14,.13,gold);
-  if(!light) {
-    for(let i=0;i<9;i++) {
-      const a=i*tau/9;
-      beam(.15+cos(a)*.13,h+5.15+sin(a)*.13,.06+cos(a)*.36,h+5.19+sin(a)*.36,-.19,.081,gold);
-    }
-    beam(-1.27,h+4.3,.07,h+4.8,-.26,.105,gold);
-    beam(-.13,h+3.69,-.65,h+2.28,-.33,.22,gold);
-    beam(-.38,h+2.24,-.99,h+1.48,-.34,.17,gold);
-  }
+  // T-4576: she was six-sided rings and flat strips. Turn the ball, the
+  // standing and trailing legs, a body broad along the line of the shot,
+  // the head and both arms as round, tapering limbs at the same joints.
+  const gold='#ac7936', h=dome+.86, m=light?6:12, thin=light?5:8;
+  const ball=light?[[-.36,.1],[-.14,.31],[.16,.3],[.3,.12]]:
+    [[-.37,.07],[-.3,.19],[-.17,.3],[-.02,.34],[.13,.31],[.24,.22],[.31,.1]];
+  tube(ball.map(([t])=>[0,h+t,0]),ball.map(([,r])=>r),gold,m);
+  tube([[.02,h+.28,.05],[.04,h+.46,.05],[.06,h+.98,.05],[.08,h+1.37,.05],[.11,h+1.95,.06],[.14,h+2.5,.06]],
+    [.085,.09,.165,.135,.235,.27],gold,thin);
+  tube([[-.06,h+2.46,-.1],[-.33,h+1.95,-.11],[-.64,h+1.42,-.12]],[.27,.225,.14],gold,thin);
+  tube([[-.64,h+1.42,-.12],[-1.1,h+1.14,-.12],[-1.76,h+.76,-.12],[-2.04,h+.6,-.12]],
+    [.135,.16,.085,.05],gold,thin);
+  const body=light?[[2.3,.32],[2.55,.47],[3.28,.33],[4.1,.52],[4.25,.54],[4.4,.14]]:
+    [[2.28,.3],[2.5,.47],[2.9,.4],[3.27,.33],[3.7,.4],[4.02,.5],[4.2,.55],[4.3,.44],[4.37,.2],[4.44,.14]];
+  tube(body.map(([t])=>[.13+.02*(t-2.3),h+t,0]),body.map(([,r])=>r),gold,m,.58);
+  const head=light?[[4.44,.13],[4.72,.25],[5.05,.28],[5.31,.1]]:
+    [[4.44,.135],[4.6,.13],[4.7,.21],[4.86,.285],[5.02,.3],[5.17,.25],[5.27,.15],[5.32,.05]];
+  tube(head.map(([t])=>[.19,h+t,0]),head.map(([,r])=>r),gold,m);
+  tube([[.6,h+4.2,0],[1.2,h+4.19,-.02],[1.76,h+4.17,-.04],[1.94,h+4.16,-.04]],
+    [.14,.105,.075,.09],gold,thin);
+  tube([[-.34,h+4.18,0],[-.62,h+4.25,-.04],[-.9,h+4.3,-.08]],[.14,.125,.105],gold,thin);
+  tube([[-.9,h+4.3,-.08],[-.42,h+4.4,-.2],[-.04,h+4.47,-.27]],[.105,.08,.085],gold,thin);
+  // Her bow and arrow, the attribute the strips never drew. A liberty
+  // to confirm: Jackson's North Front shows the figure at this scale only.
+  tube([[1.52,h+5.26,-.04],[1.74,h+4.93,-.04],[1.88,h+4.55,-.04],[1.93,h+4.16,-.04],
+    [1.88,h+3.77,-.04],[1.74,h+3.39,-.04],[1.52,h+3.06,-.04]],
+    [.022,.036,.045,.05,.045,.036,.022],gold,light?4:6);
+  if(!light) tube([[-.1,h+4.45,-.2],[2.34,h+4.14,-.06]],[.022,.02],gold,4);
   let p,q;
   for(let j=0;j<=12;j++) {
     const theta=4.85-4.88*j/12;

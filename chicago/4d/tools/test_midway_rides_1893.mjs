@@ -25,8 +25,8 @@ assert.ok(lots.length>60,'the traced Midway lots are read');
 function build(fn,id,light) {
   const v=[], decks=[]; let ride;
   const api={light,decks,ground:()=>0,draw:()=>{},
-    vertex:(p,y)=>v.push([p[0],p[1],y]),
-    strip:(a,b,y0,y1)=>{v.push([a[0],a[1],y0],[b[0],b[1],y1]);},
+    vertex:(p,y,tint)=>v.push([p[0],p[1],y,tint]),
+    strip:(a,b,y0,y1,tint,c=b,d=a)=>{v.push([a[0],a[1],y0,tint],[b[0],b[1],y0,tint],[c[0],c[1],y1,tint],[d[0],d[1],y1,tint]);},
     addService:(service,meshes)=>{ride={service,meshes};}};
   fn({id,parts:[]},0,api);
   return {v,decks,ride};
@@ -61,6 +61,29 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
     }
     assert.ok(Math.abs(wall-1.05)<1e-5,'wicker stops flush with the underside');
     assert.equal(tops,ride===full.ride?40:24,'two top triangles per basket side');
+  }
+  // T-4576: the rides are timber and iron, and the district batch chooses a photographed
+  // surface by colour alone (fair-photo-1893.js fairPhotoLayer, family mixed). No tint may
+  // read as brick, and the decks, skirts, fences and sheds must read as boards.
+  const lin=c=>c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  const reads=hex=>{
+    const [r,g,b]=[1,3,5].map(i=>lin(parseInt(hex.slice(i,i+2),16)/255));
+    const lum=.2126*r+.7152*g+.0722*b;
+    if(r>g*1.45 && r>b*1.7 && lum<.3)return 'brick';
+    return r>g*1.08 && g>=b*.95 && lum<.26 ? 'boards' : 'other';
+  };
+  const tints=new Map();
+  for(const [, , ,tint] of full.v)tints.set(tint,(tints.get(tint)??0)+1);
+  for(const tint of tints.keys())assert.notEqual(reads(tint),'brick',`${name}: ${tint} would be drawn as brick`);
+  const boards=[...tints].filter(([tint])=>reads(tint)==='boards').reduce((sum,[,k])=>sum+k,0);
+  assert.ok(boards>full.v.length*.5,`${name}: most of the ride reads as sawn boards (${boards} of ${full.v.length})`);
+  // The stacks are round flues: a ring of at least eight (Light) or twelve (Full) corners at the mouth.
+  const [fe,fnn,fr]=name==='ice' ? [3212,-11176.5,.34*1.08] : [2922.5+16,-11062+12,.29*1.08];
+  for(const [tier,least] of [[full,12],[light,8]]){
+    const top=Math.max(...tier.v.filter(([e,n])=>Math.hypot(e-fe,n-fnn)<fr+.01).map(q=>q[2]));
+    const mouth=new Set(tier.v.filter(([e,n,y])=>y===top && Math.abs(Math.hypot(e-fe,n-fnn)-fr)<1e-6)
+      .map(([e,n])=>Math.round(Math.atan2(n-fnn,e-fe)*1e4)));
+    assert.ok(mouth.size>=least,`${name}: a round stack, ${mouth.size} sides`);
   }
   rides[name].ride=full.ride.service;
 }
@@ -115,7 +138,10 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   const d=s.driver, offer=d.controls(car.id);
   assert.ok(offer && /winch/.test(offer.label) && /aeronaut/.test(offer.gave),'the winch is offered: '+JSON.stringify(offer));
   assert.ok(d.take(car.id)!==false,'the visitor takes the winch');
-  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);}
+  // Kevin, 2026-12-25: five times the crew's pace at the top of the lever, coming to it no quicker
+  let quick=0, was=car.body.y;
+  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);const v=(car.body.y-was)/.1;was=car.body.y;quick=Math.max(quick,v);if(i===9)assert.ok(v<3,'no snatch at the start: '+v.toFixed(1));}
+  assert.ok(quick>4*CAPTIVE_BALLOON.up_m_s,'the winch runs far faster than the crew work it: '+quick.toFixed(1)+' m/s');
   assert.ok(car.body.y>150,'forward winds it up: '+car.body.y.toFixed(0));
   for(let i=0;i<200;i++){d.drive(car.id,{throttle:-1},.1);s.update(.1);}
   const part=car.body.y;
@@ -148,8 +174,11 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
 {
   const s=rides.balloon.ride, car=s.cars()[0];
   s.waitFor('captive_balloon'); s.update(.1);
-  const crews=s.crews(null,0), riders=s.riders(null,0);
+  // T-4619: the same list carries the diners at the park restaurant's tables, seated
+  // (tools/test_rides_4619.mjs has them); in the car everyone stands.
+  const crews=s.crews(null,0), riders=s.riders(null,0).filter(r=>r.kind!=='seated');
   assert.equal(crews.length,1,'the aeronaut');
+  assert.equal(riders.length,4,'four passengers at the rail');
   assert.ok(crews[0].kind==='standing' && riders.every(r=>r.kind==='standing'));
   for(const f of [...crews,...riders]){
     const e=f.m.elements, x=e[12], y=e[13], n=-e[14];
