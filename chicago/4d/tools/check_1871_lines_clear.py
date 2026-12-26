@@ -166,6 +166,9 @@ def obstacles():
             for t in json.loads(FURNITURE.read_text())["items"] if t["kind"] in ITEM_R_M]
     lots = json.loads(LOTS.read_text())
     names = {v: k for k, v in lots["item_kinds"].items()}
+    from lay_1871_lots import REAR_SIZE
+    from rear_yards_1871 import STANDS
+    room = {**REAR_SIZE, **STANDS}
     for lot in lots["lots"]:
         bid, e, n, bearing = lot[:4]
         a = math.radians(bearing)
@@ -178,7 +181,10 @@ def obstacles():
             out.append(("fence", bid, LineString([p, q]) if p != q else Point(p)))
         g = lot[9]
         for k in range(0, len(g), 5):
-            out.append(("yard", f"{bid} ({names[g[k]]})", Point(at(g[k + 1], g[k + 2])).buffer(.4)))
+            # a privy, a dray or a freight platform takes the room it is laid out with (T-4643)
+            w, d = room.get(names[g[k]], (.8, .8))
+            out.append(("yard", f"{bid}[{k // 5}] ({names[g[k]]})",
+                        turned(*at(g[k + 1], g[k + 2]), bearing + g[k + 3] * 15, -w / 2, w / 2, -d / 2, d / 2)))
     return out + goods()
 
 
