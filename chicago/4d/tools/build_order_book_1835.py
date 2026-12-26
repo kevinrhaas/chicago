@@ -251,8 +251,8 @@ PERSON_TICKET_RULES = (
     # rule takes those six cells before the under-twenty rule sees them. There is no
     # `under_10` trade cell — children carry no trade — so nothing else turns on it.
     #
-    # T-1407 (the crews and the harbour-works gang) stays the one live descendant of
-    # T-1175 and is NOT given cells here: a crew sleeps aboard rather than in a division's
+    # T-1407 (the crews and the harbour-works gang) is the other descendant of
+    # T-1175, seated in the transient ledger, and is NOT given cells here: a crew sleeps aboard rather than in a division's
     # house, and the book has no axis that separates them. T-1534 carries that refusal.
     # SWEPT OFF T-1532 ONTO T-2023 ON 2026-10-04 (T-2076). T-1532 dealt the working
     # lodgers and closed with every cell at its order. Then T-2076 read the second printing

@@ -13385,7 +13385,7 @@ register NAMES, and mints the remaining **307** as reconstructed visitors in 83 
 **equally across the six classes** T-1352 names, remainder to the first in its printed order:
 51 apiece, 52 to "a room in a public house".
 
-**Scope:** `residents.persons[transients]` — 307 people in 83 cards, re-derivable from `tools/reconstruct_transients_1835.py --check`. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented.
+**Scope:** `residents.persons[transients]` — 379 people in 155 cards, of which **307** in 83 cards are this entry's and 72 are **L-crews-gang-1835-1407**'s ships' hands and harbour gang (T-1407), restated whole for the reason L250 gives; re-derivable from `tools/reconstruct_transients_1835.py --check`. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented.
 
 **Why:** because T-1352 bounded the crowd and deliberately adopted no point, printing two
 candidates and leaving the choice to this ticket, and because a bracket nobody spends is a
@@ -13428,6 +13428,9 @@ carry 320 surge beds — the gap between their ordinary night and their crowded 
 town had 42 boarding houses and this reconstruction has built five; the programme's full
 surge is 764. The fit measures how far the structure band has got, and letting it choose a
 population would be reading this project's own incompleteness as evidence.
+
+**Resolved in part, 2026-12-26 (T-1407).** The crews and the harbour-works gang are seated now, on
+cited complements and beside this entry's 307 rather than out of them: see L-crews-gang-1835-1407.
 
 **What it leaves open.** These cards are outside `data/residents/households/` and therefore
 outside `data/residents/index.json`, for the reason T-1172's re-admissions and T-1347's
@@ -54602,3 +54605,13 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena.
 **Ticket:** T-4633.
 **Recorded:** 2026-12-25.
+
+### L-crews-gang-1835-1407 — The hands of the 1835 vessels and the gang on the harbour piers
+
+**Decision:** Seat 72 reconstructed men who came with a vessel or a public work: five hands aboard each of the five schooners the Marine Journal has in port on 1 July 1835, 19 for the unnamed steamboat, and 28 men on the federal piers. Each has a card of his own in `data/residents/transients/`, written by `tools/reconstruct_transients_1835.py`. The schooners' hands are drawn aboard them and the gang is drawn at work on the two piers.
+**Scope:** `residents.persons[transients]` — 379 people in 155 cards, of which **72** are this entry's and 307 are **L249**'s summer crowd. Restated whole for the reason L250 gives. Re-derivable from `tools/reconstruct_transients_1835.py --check`.
+**Evidence:** A lake schooner's crew: Mansfield prints of the Comet, lost in the gale of 11 November 1835, "The crew consisted of six sailors" (mansfield_1899_great_lakes_v1). A lake steamboat's: Blois gives "from 20 to 30" hands to those "running through the lakes" (blois_1839_gazetteer_michigan). The works: the Chief Engineer's report for 1835 has both piers building and complains of "the difficulties attendant upon procuring supplies of materials and workmen", and gives no number of men (asp_military_affairs_v_chief_engineer_1835). The same department's estimate for one crib pier at Dunkirk in October 1836 prices 29 men under a superintendent: a foreman, a carpenter, two assistant carpenters and 25 labourers, with their boarding (asp_military_affairs_vi_dunkirk_estimate_1836).
+**What is reconstructed:** Every man, his name, age, face and dress. That these hulls carried the crews printed for others: six to a schooner, her master among them, and 20 to the steamboat, the floor of the range. That Chicago kept Dunkirk's gang: 29 is a floor, since two piers were building, and the money spent would keep about 72 men at Dunkirk's rates. How the gang divided between the piers (16 and 12), each man's post, the hours of 6 to noon and 1 to 6, and the work shown: sawing, hewing and spiking timber, carrying plank and stone. A named master, the steamboat's master and the works' foreman are counted and not drawn. In spring and autumn, when the hulls go unnamed, their hands are anonymous again. No boarding house or works yard is built for the gang; no source mentions one.
+**How to resolve:** An enrolment, a shipping article or a passenger's count for any of these hulls; a payroll, a return of hands or a letter of the superintendent's for the Chicago works in 1835.
+**Ticket:** T-1407.
+**Recorded:** 2026-12-26.

@@ -707,8 +707,8 @@ def household_record(slot: str, hid: str, head_id: str, surname: str, persons: l
             "confidence": RECONSTRUCTED,
             "tier": "unknown",
             "note": "Not seated. No trade is drawn for a visitor, so there is no workplace "
-                    "to name; the harbour-works gang, which would have had one, is refused "
-                    "for want of a strength (see the ledger's refusals).",
+                    "to name. The harbour-works gang, which has one, is seated on "
+                    "cards of its own (T-1407).",
         },
         "present_on_scene_date": {
             "value": "present",

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1934,
+  "count": 1935,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -21100,7 +21100,7 @@
       "covers": [],
       "scope": {
         "enumeration": "residents.persons[transients]",
-        "count": 307
+        "count": 379
       },
       "recorded": "2026-09-19",
       "revised": null,
@@ -21111,7 +21111,7 @@
         },
         {
           "label": "Scope",
-          "text": "`residents.persons[transients]` — 307 people in 83 cards, re-derivable from the reconstruct transients 1835 tool --check. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented."
+          "text": "`residents.persons[transients]` — 379 people in 155 cards, of which **307** in 83 cards are this entry's and 72 are “The hands of the 1835 vessels and the gang on the harbour piers”'s ships' hands and harbour gang, restated whole for the reason “Eighty-seven men of the company the 1832 roll heads INDIAN are carded under the licence that carded the other company on the same page” gives; re-derivable from the reconstruct transients 1835 tool --check. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented."
         },
         {
           "label": "Why",
@@ -21119,7 +21119,7 @@
         },
         {
           "label": "What is invented, exactly",
-          "text": "two things, and no more. (1) **The point.** 384 is the measured 1843 transient rate doubled because 1 July 1835 was a land-sale week and 1 August 1843 was not; the rate is Chicago's own enumerator's and the multiplier is ours. The alternative, 550, is the midpoint of the American's phrase — an editor's impression printed eighteen days before the scene and before the sale crowd arrived — and this project prefers a measured comparandum with one invented step to a rhetorical band read at its middle. Both sit inside the bracket; this is the lower. (2) **The equal deal.** No source in this corpus gives any of the six sleeping-place classes a share, and other work ranks none of them. An equal deal is the only apportionment that adds no ranking the record does not carry. Everything else is drawn: party size from the 1840 Chicago size histogram cut at eight, sex and age band from the 1840 free-white age columns, names from the invented pools and checked against every real name in the layer, each with the seed that redraws it. **What this deliberately does NOT do.** It mints **no crew**: other work records 4 to 6 hulls lying at Chicago from the Marine Journal of 4 July 1835 and no committed source gives a crew complement for an 1830s lake schooner, so the hulls carry nobody and other work is told what it is waiting for. It mints **no harbour-works gang**: the improvement was at work through 1835 and no source gives its strength in any month. It mints **no named land-sale purchaser and no traveller of business or of state**: the register names 105 purchasers and the Democrat of 1 July names Lewis Cass, and a drawn person may never stand in for a person a source names — 77 slots are reserved and left empty for exactly that reason. It names **no inn**: the four roofed classes resolve to the CLASS of place and not to a house, because the lodging places' beds belong to the lodging model and are dealt by other work, and a bed dealt twice is a bed invented once. It authors **no coordinate**: the two out-of-doors classes name the landing place, the one camp ground a committed source puts people on, as a *candidate* — other work owns where a camp stands and how large it is. And it writes **no lives at**: a visitor of the season kept no residence, and the town census counts a person as housed through that field, so writing one would have moved the resident count. **And one argument this entry records in order to refuse it.** The BUILT lodging places carry 320 surge beds — the gap between their ordinary night and their crowded one — against 307 minted visitors, which reads as a confirmation of the point adopted. It is not one. The town had 42 boarding houses and this reconstruction has built five; the programme's full surge is 764. The fit measures how far the structure band has got, and letting it choose a population would be reading this project's own incompleteness as evidence. **What it leaves open.** These cards are outside the households data and therefore outside the residents data, for the reason other work's re-admissions and other work's trade households are — and for one more of their own: a card in that directory is a card the manifest, the town census and every resident count read, and a visitor must move none of them. the town census data reports them on a row of its own, as Chicago's own enumerator printed `Transient persons` on a row of his own in 1843."
+          "text": "two things, and no more. (1) **The point.** 384 is the measured 1843 transient rate doubled because 1 July 1835 was a land-sale week and 1 August 1843 was not; the rate is Chicago's own enumerator's and the multiplier is ours. The alternative, 550, is the midpoint of the American's phrase — an editor's impression printed eighteen days before the scene and before the sale crowd arrived — and this project prefers a measured comparandum with one invented step to a rhetorical band read at its middle. Both sit inside the bracket; this is the lower. (2) **The equal deal.** No source in this corpus gives any of the six sleeping-place classes a share, and other work ranks none of them. An equal deal is the only apportionment that adds no ranking the record does not carry. Everything else is drawn: party size from the 1840 Chicago size histogram cut at eight, sex and age band from the 1840 free-white age columns, names from the invented pools and checked against every real name in the layer, each with the seed that redraws it. **What this deliberately does NOT do.** It mints **no crew**: other work records 4 to 6 hulls lying at Chicago from the Marine Journal of 4 July 1835 and no committed source gives a crew complement for an 1830s lake schooner, so the hulls carry nobody and other work is told what it is waiting for. It mints **no harbour-works gang**: the improvement was at work through 1835 and no source gives its strength in any month. It mints **no named land-sale purchaser and no traveller of business or of state**: the register names 105 purchasers and the Democrat of 1 July names Lewis Cass, and a drawn person may never stand in for a person a source names — 77 slots are reserved and left empty for exactly that reason. It names **no inn**: the four roofed classes resolve to the CLASS of place and not to a house, because the lodging places' beds belong to the lodging model and are dealt by other work, and a bed dealt twice is a bed invented once. It authors **no coordinate**: the two out-of-doors classes name the landing place, the one camp ground a committed source puts people on, as a *candidate* — other work owns where a camp stands and how large it is. And it writes **no lives at**: a visitor of the season kept no residence, and the town census counts a person as housed through that field, so writing one would have moved the resident count. **And one argument this entry records in order to refuse it.** The BUILT lodging places carry 320 surge beds — the gap between their ordinary night and their crowded one — against 307 minted visitors, which reads as a confirmation of the point adopted. It is not one. The town had 42 boarding houses and this reconstruction has built five; the programme's full surge is 764. The fit measures how far the structure band has got, and letting it choose a population would be reading this project's own incompleteness as evidence. **Resolved in part, 2026-12-26.** The crews and the harbour-works gang are seated now, on cited complements and beside this entry's 307 rather than out of them: see “The hands of the 1835 vessels and the gang on the harbour piers”. **What it leaves open.** These cards are outside the households data and therefore outside the residents data, for the reason other work's re-admissions and other work's trade households are — and for one more of their own: a card in that directory is a card the manifest, the town census and every resident count read, and a visitor must move none of them. the town census data reports them on a row of its own, as Chicago's own enumerator printed `Transient persons` on a row of his own in 1843."
         },
         {
           "label": "How to resolve",
@@ -21134,6 +21134,7 @@
         "T-1353",
         "T-1178",
         "T-1352",
+        "T-1407",
         "T-1372",
         "T-1371",
         "T-1214",
@@ -112983,6 +112984,48 @@
       ],
       "work_refs": [
         "T-4633"
+      ]
+    },
+    {
+      "id": "L-crews-gang-1835-1407",
+      "title": "The hands of the 1835 vessels and the gang on the harbour piers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "scope": {
+        "enumeration": "residents.persons[transients]",
+        "count": 379
+      },
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Seat 72 reconstructed men who came with a vessel or a public work: five hands aboard each of the five schooners the Marine Journal has in port on 1 July 1835, 19 for the unnamed steamboat, and 28 men on the federal piers. Each has a card of his own in the transients data, written by the reconstruct transients 1835 tool. The schooners' hands are drawn aboard them and the gang is drawn at work on the two piers."
+        },
+        {
+          "label": "Scope",
+          "text": "`residents.persons[transients]` — 379 people in 155 cards, of which **72** are this entry's and 307 are “The summer crowd of 1835 is minted at 384, and the six places it slept are dealt equally because no source ranks them”'s summer crowd. Restated whole for the reason “Eighty-seven men of the company the 1832 roll heads INDIAN are carded under the licence that carded the other company on the same page” gives. Re-derivable from the reconstruct transients 1835 tool --check."
+        },
+        {
+          "label": "Evidence",
+          "text": "A lake schooner's crew: Mansfield prints of the Comet, lost in the gale of 11 November 1835, \"The crew consisted of six sailors\" (J. B. Mansfield, ed. History of the Great Lakes). A lake steamboat's: Blois gives \"from 20 to 30\" hands to those \"running through the lakes\" (John T. Blois. Gazetteer of the State of Michigan, in Three Parts... and a…). The works: the Chief Engineer's report for 1835 has both piers building and complains of \"the difficulties attendant upon procuring supplies of materials and workmen\", and gives no number of men (American State Papers, Class V, Military Affairs, Volume V. Washington: Gales &…). The same department's estimate for one crib pier at Dunkirk in October 1836 prices 29 men under a superintendent: a foreman, a carpenter, two assistant carpenters and 25 labourers, with their boarding (American State Papers, Class V, Military Affairs, Volume VI)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every man, his name, age, face and dress. That these hulls carried the crews printed for others: six to a schooner, her master among them, and 20 to the steamboat, the floor of the range. That Chicago kept Dunkirk's gang: 29 is a floor, since two piers were building, and the money spent would keep about 72 men at Dunkirk's rates. How the gang divided between the piers (16 and 12), each man's post, the hours of 6 to noon and 1 to 6, and the work shown: sawing, hewing and spiking timber, carrying plank and stone. A named master, the steamboat's master and the works' foreman are counted and not drawn. In spring and autumn, when the hulls go unnamed, their hands are anonymous again. No boarding house or works yard is built for the gang; no source mentions one."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An enrolment, a shipping article or a passenger's count for any of these hulls; a payroll, a return of hands or a letter of the superintendent's for the Chicago works in 1835."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-1407"
       ]
     },
     {
