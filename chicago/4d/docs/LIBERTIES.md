@@ -51452,6 +51452,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4417.
 **Recorded:** 2026-12-18.
 
+### L-1893-midway-yards — The ground behind the Midway fronts
+**Decision:** Break the lawns inside the concession lines into working courts, narrow approaches and planting rows. Keep grass around the wheel approaches, the balloon and the crossing at Woodlawn.
+**Evidence:** [The lot register](RESEARCH/worlds-fairs/1893/MIDWAY-LOTS.md) compares Union News and Raymond and Whitcomb, the Heinze souvenir plan and Official Views plates 97, 98, 105, 110 and 111. The registered buildings, ride decks and surveyed walks take precedence over the plotted ground.
+**What is reconstructed:** The limits and colour of worn earth, the aisles and nursery stock, the position and number of small stalls and awnings, and the open court inside an otherwise unlabelled west plot. An outline does not by itself establish a roof, a tenant or the surface on July 1.
+**How to resolve:** A dated concession lease plan and photographs looking into the yards would identify the tenant, service ranges, planting rows and surfaces.
+**Ticket:** T-4641.
+**Recorded:** 2026-12-26.
+
 ### L-1893-lagoon-banks-4417 — Willows and rushes on the lagoon shores
 **Decision:** Plant the natural banks of North Pond, the Lagoon and South Pond with small shrubby willows and clumps of rushes in irregular runs with open water views between, as on Wooded Island; thicken the island's groves and understory.
 **Evidence:** Olmsted's 1893 report to the American Institute of Architects: shores of "willows, chiefly of the shrubby sorts" and "flags, cat-tails, rushes", and "Altogether, we have planted on the shores of the lagoons one hundred thousand small willows". Official Views plates 54 and 57 show the island's massed foliage.
