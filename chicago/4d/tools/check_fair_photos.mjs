@@ -113,7 +113,7 @@ for (const sceneId of ['1893','1933']) {
     occupied:city.footprintsNear(e,n).filter(f=>!f.ground && !f.walls && inside([e,n],f.pts)).map(f=>f.id)
   });
   let destinations = 0;
-  for (const {id,sites:subjects,control,spot} of links) {
+  for (const {id,sites:subjects,control,spot,walk_views} of links) {
     const info = {subjects};
     assert(!cameras.has(id),id);
     cameras.set(id,info);
@@ -133,32 +133,43 @@ for (const sceneId of ['1893','1933']) {
       records.get(sid).views.push(id);
       info.source = picture.url;
       info.kind = picture.kind;
-      const pose = spotTarget(picture, record.sidecar.placement);
-      if (!picture.spot) {
+      const historical = spotTarget(picture, record.sidecar.placement);
+      assert.deepEqual(picture.walk_view,walk_views?.[sid],id+' / '+sid);
+      if (picture.walk_view) {
+        assert(!historical && !picture.spot && picture.view_note,id);
+        const {e,n} = picture.walk_view;
+        const stand = {...picture.walk_view,...ground(e,n)};
+        (info.comparisons ??= {})[sid] = stand;
+        if (!stand.dry || stand.occupied.length) issues.push([id,sid,stand]);
+      }
+      const pose = historical ?? picture.walk_view;
+      if (!picture.spot && !picture.walk_view) {
         assert(!spot || sid !== subjects[0],id);
         continue;
       }
       // Some cards link a neighbouring subject's photograph. E.g. the
       // Travel and Transport card includes the view of the two trains.
       // Check the named primary subject once per unique camera.
-      if (sid !== subjects[0]) continue;
+      if (sid !== subjects[0] && !picture.walk_view) continue;
       assert(pose,id);
-      destinations++;
-      info.stand = {...pose,...ground(pose.e,pose.n)};
-      if (spot) {
-        assert.equal(picture.spot.fov,spot.fov,id+' estimated vertical field of view');
-        assert(Math.hypot(pose.e-spot.u,pose.n-spot.v)<.001,id+' estimate moved');
+      if (historical) {
+        destinations++;
+        info.stand = {...pose,...ground(pose.e,pose.n)};
+        if (spot) {
+          assert.equal(picture.spot.fov,spot.fov,id+' estimated vertical field of view');
+          assert(Math.hypot(pose.e-spot.u,pose.n-spot.v)<.001,id+' estimate moved');
+        }
+        if (info.fit) {
+          const advance=picture.spot.closer_m ?? 0;
+          const yaw=pose.yaw*Math.PI/180;
+          assert(Math.hypot(pose.e-info.fit.e-advance*Math.sin(yaw),
+            pose.n-info.fit.n-advance*Math.cos(yaw))<.001,id+' comparison offset');
+          if (advance) info.stand.closer_m=advance;
+        }
+        if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
       }
-      if (info.fit) {
-        const advance=picture.spot.closer_m ?? 0;
-        const yaw=pose.yaw*Math.PI/180;
-        assert(Math.hypot(pose.e-info.fit.e-advance*Math.sin(yaw),
-          pose.n-info.fit.n-advance*Math.cos(yaw))<.001,id+' comparison offset');
-        if (advance) info.stand.closer_m=advance;
-      }
-      if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
       const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
-      camera.position.set(pose.e,info.stand.grade_m+1.65,-pose.n);
+      camera.position.set(pose.e,field.sample(pose.e,pose.n)+1.65,-pose.n);
       camera.rotation.set(pose.pitch*Math.PI/180,-pose.yaw*Math.PI/180,0,'YXZ');
       camera.updateMatrixWorld();
       const hits = new Set();

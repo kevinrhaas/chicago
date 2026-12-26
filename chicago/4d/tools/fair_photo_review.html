@@ -205,17 +205,18 @@ async function start(){
     $('status').textContent='Loading '+p.title+'…';
     review(site,p);
     const fit=controls[p.id.replace(/^fair-1893-/,'').replaceAll('-','_')];
-    const stand=p.spot && spotTarget(p,city.fairRecord(site.id).sidecar.placement);
-    $('walking').disabled=!stand;
+    const stand=p.walk_view ?? (p.spot && spotTarget(p,city.fairRecord(site.id).sidecar.placement));
+    // Ground comparisons have no common projection with the original.
+    $('walking').disabled=!stand || !!p.walk_view;
     if(!stand) $('walking').checked=false;
-    const walk=stand && $('walking').checked;
+    const walk=!!p.walk_view || (stand && $('walking').checked);
     $('cut').disabled=!fit || !!walk;
     if($('cut').disabled || previous!==keyFor(rows[index])) $('cut').checked=false;
     previous=keyFor(rows[index]);
     const overview=!stand && !fit;
     $('side').disabled=!overview;
-    $('mix').disabled=overview;
-    $('ghost').style.opacity=overview ? 0 : $('mix').value/100;
+    $('mix').disabled=overview || !!p.walk_view;
+    $('ghost').style.opacity=$('mix').disabled ? 0 : $('mix').value/100;
     const parts=planParts(site);
     const vertices=parts.flatMap(part=>part.pts);
     const box=new THREE.Box2().setFromPoints(vertices.map(([x,y])=>new THREE.Vector2(x,y)));
@@ -239,7 +240,8 @@ async function start(){
         camera.position.set(stand.e,terrain.surfaceHeight(stand.e,stand.n)+(walk ? 1.65 : p.spot.h),-stand.n);
         camera.rotation.set(stand.pitch*Math.PI/180,-stand.yaw*Math.PI/180,0,'YXZ');
         $('pose').textContent=walk ? 'Walking position · 65° field of view' : 'Estimated '+sceneId+' view · '+p.spot.fov+'° vertical field of view';
-        if(walk && p.spot.closer_m) $('pose').textContent+=' · '+p.spot.closer_m+' m closer than the survey camera';
+        if(p.walk_view) $('pose').textContent='Ground comparison · '+stand.e+' E, '+stand.n+' N · bearing '+stand.yaw+'° · pitch '+stand.pitch+'°';
+        if(walk && p.spot?.closer_m) $('pose').textContent+=' · '+p.spot.closer_m+' m closer than the survey camera';
       } else {
         camera=new THREE.PerspectiveCamera(45,w/h,.1,7000);
         const angle=-$('side').selectedIndex*Math.PI/2;

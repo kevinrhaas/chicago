@@ -141,6 +141,23 @@ ok('fair photos use the recorded scene position and credit the estimate without 
   assert.deepEqual(arrived, target);
 });
 
+ok('a ground comparison keeps its own button, note and destination outside the camera register', () => {
+  const view = { e: 2214.4, n: -4356.18, yaw: 159.8, pitch: 9 };
+  const p = { id: 'panorama', kind: 'PHOTO', holder: 'Archive', caption: 'South along the drive.',
+    held: { t: 'small.jpg', f: 'large.jpg' }, walk_view: view, view_note: 'The camera was elevated.' };
+  const doc = fakeDoc(), pane = doc.createElement('section');
+  const pics = { image_store: { base_url: 'https://store.test/' }, by_structure: { ride: [p] } };
+  let choice;
+  renderPhotos(pane, { doc: pics, id: 'ride', sceneYear: 1933, featured: p.id, onSpot: pic => { choice = pic; } });
+  assert.equal(cls(pane, 'ph-hero-k')[0].textContent, 'Compare from the ground');
+  assert(cls(pane, 'ph-item')[0].textContent.includes(p.view_note));
+  const [button] = cls(pane, 'ph-spot');
+  assert.equal(button.textContent, 'Compare from the ground');
+  button.click();
+  assert.deepEqual(choice.walk_view, view);
+  assert.equal(spotTarget(choice, null), null);
+});
+
 ok('an offset comparison discloses the distance on the tile, action and arrival', () => {
   const p = { id: 'hall', kind: 'PHOTO', exhibit_caption: 'General view', years: [1893, 1893],
     holder: 'The archive', held: { t: 'small.jpg', f: 'large.jpg' },

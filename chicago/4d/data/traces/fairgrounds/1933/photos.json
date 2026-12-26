@@ -1067,7 +1067,40 @@
     "reference_copy": true,
     "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
     "display_sha256": "60854bf50a943c61e9bb090b74df8704a3f4f39249f23879bc29de279fd8fede",
-    "thumb_sha256": "fcf3d1bca4d37eb2ef5175475385c64fa5e4d6a1a16ac782a33a74156f9c8eab"
+    "thumb_sha256": "fcf3d1bca4d37eb2ef5175475385c64fa5e4d6a1a16ac782a33a74156f9c8eab",
+    "view_note": "The camera looked down the drive from above the crowd. At street level, use the striped piers and the wooden chute to find your bearings.",
+    "walk_views": {
+      "flying_turns_entrance": {
+        "e": 2214.4,
+        "n": -4356.18,
+        "yaw": 159.8,
+        "pitch": 9
+      },
+      "midway_miniature_village": {
+        "e": 2224.3,
+        "n": -4440.84,
+        "yaw": 89.9,
+        "pitch": 6
+      },
+      "lindy_loop_1933": {
+        "e": 2170.95,
+        "n": -4340.67,
+        "yaw": 152.3,
+        "pitch": 10
+      },
+      "bozo_1933": {
+        "e": 2186.54,
+        "n": -4365.02,
+        "yaw": 150.5,
+        "pitch": 8
+      },
+      "dance_ship_1933": {
+        "e": 2232.4,
+        "n": -4475.93,
+        "yaw": 98.6,
+        "pitch": 10
+      }
+    }
   },
   {
     "id": "sinclairview",

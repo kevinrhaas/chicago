@@ -318,6 +318,12 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         for (const site of plate.sites) {
           assert.equal(pictures.names[site],city.fairRecord(site).sidecar.name);
           const row=pictures.by_structure[site].find(p=>p.id===plate.id);
+          if (row.walk_view) {
+            const {e,n,yaw,pitch}=row.walk_view;
+            assert.ok(!row.spot && dry(e,n),site);
+            walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:pitch});
+            assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,site+' comparison blocked');
+          }
           assert.ok(row.holder && row.url && row.held.f.endsWith('/'+plate.id+'.jpg'),plate.id);
         }
         const target=menu.byId('photo',plate.id);
