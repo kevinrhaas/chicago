@@ -10,7 +10,7 @@
  *     60 Hz frame (tools/qa_human_ground_trace.mjs, the same trace a reviewer reruns);
  *   - round 2: across that bank too (along its contour), and the worst single frame as well as the
  *     95th percentile: a planted shoe never more than 10 mm into the ground at any frame (the
- *     stoop's 133 mm toe dip at impact), a swinging one never more than 50 mm (a toe brushing a
+ *     stoop's 133 mm toe dip at impact), a swinging one never more than 35 mm (a toe brushing a
  *     nosing for a frame); and stopped at the end of each trace, a stander's two soles each on the
  *     ground under it within 10 mm (the 1812 bank's 69 mm, a heel sunk on the downhill side);
  *   - round 2: a hand standing on a deck, heeled, heaving and under way (fleet-helm.js: his ground
@@ -41,7 +41,7 @@ let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; };
 
 // ---- 1. Heel and toe over real ground ----
-const LIMIT_MM = 10, DROP_MM = 40, SWING_MM = 50;
+const LIMIT_MM = 10, DROP_MM = 40, SWING_MM = 35;
 const BODIES = ['glessner_john_j_1904', 'reynolds_mary_1904_maid', 'child_boy_1904', 'private_first_infantry_1812'];
 const out = execFileSync(process.execPath, [new URL('qa_human_ground_trace.mjs', import.meta.url).pathname,
   '--bodies', BODIES.join(','), '--fixtures', 'treads,slope,plank,cross'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -68,6 +68,22 @@ for (const r of rows) {
   ok(r.swingMax <= SWING_MM, `${at}: a swinging shoe never more than ${SWING_MM} mm in (${r.swingMax} mm)`);
   ok(r.standN >= 60, `${at}: stopped and standing at the end (${r.standN} frames)`);
   ok(r.standGap <= LIMIT_MM && r.standPen <= LIMIT_MM, `${at}: standing, each sole on its ground (gap ${r.standGap}, penetration ${r.standPen} mm <= ${LIMIT_MM})`);
+}
+
+// The same bodies under other numbers: where the feet fall on the treads differs from one person
+// to the next (their own step, stride and phase). Before round 3 two maids in twelve and two boys
+// in eighteen struck a riser with the back of the heel going down, 143-155 mm, and three boys cut
+// 52-53 mm into the nosing they were leaving; none of 64 does now. Those seven, held here.
+for (const [body, ids] of [['reynolds_mary_1904_maid', '2,5'], ['child_boy_1904', '1,2,5,8,13']]) {
+  const text = execFileSync(process.execPath, [new URL('qa_human_ground_trace.mjs', import.meta.url).pathname,
+    '--bodies', body, '--fixtures', 'treads', '--ids', ids], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const lines = text.split('\n').filter(l => /\t(up|down)\t/.test(l)).map(l => l.split('\t'));
+  ok(lines.length === ids.split(',').length * 2, `${body} #${ids}: each up and down the stoop`);
+  for (const [who, , dir, , , , , , stanceMax, swingMax, drop] of lines) {
+    ok(+stanceMax <= LIMIT_MM, `${who} ${dir} the stoop: a planted shoe never more than ${LIMIT_MM} mm in (${stanceMax} mm)`);
+    ok(+swingMax <= SWING_MM, `${who} ${dir} the stoop: a swinging shoe never more than ${SWING_MM} mm in (${swingMax} mm)`);
+    ok(+drop <= DROP_MM, `${who} ${dir} the stoop: the root's largest one-frame move ${drop} mm`);
+  }
 }
 
 // ---- 1b. A hand standing on a deck, heeled, heaving, under way ----

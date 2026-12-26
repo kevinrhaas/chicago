@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-4315 (People H30). Heel and toe over real ground, both ways, in Node (no GPU, no cloth).
-//   node tools/qa_human_ground_trace.mjs [--out dir] [--hz 60] [--bodies a,b] [--fixtures slope,plank] [--deck]
+//   node tools/qa_human_ground_trace.mjs [--out dir] [--hz 60] [--bodies a,b] [--fixtures slope,plank] [--ids 0,1,7] [--deck]
 // Prints one row per body, fixture and direction: loaded shoe gap and penetration (p95 and max,
 // mm), the worst stance and swing penetration, the root's largest one-frame move, and (T-4315
 // round 2) the frames stood at rest at the end with both shoes' largest gap and penetration.
@@ -97,11 +97,16 @@ if (argv.includes('--deck')) {
   process.exit(0);
 }
 const rows = [];
+// --ids 0,1,7: the same body walked under these numbers (a person's own step, stride and phase
+// come from their id, so where the feet fall on a stair's treads differs from one to the next).
+const IDS = arg('ids', null)?.split(',').map(Number) ?? [null];
 const ONLY = arg('fixtures', null)?.split(',');
 const list = fixtures().filter(fx => !ONLY || ONLY.some(k => fx.id.startsWith(k)));
 for (const asset of BODIES) {
   const gltf = await loader.parseAsync(geometryOnly(read(asset + '.lod0.glb')), '');
-  const instance = { id: 'hi_ground_trace_' + asset, scene: '1904', appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
+  for (const nth of IDS) {
+  const tag = nth === null ? asset : `${asset}#${nth}`;
+  const instance = { id: 'hi_ground_trace_' + tag, scene: '1904', appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
     placement: { local_e: 0, local_n: 0, heading_deg: 90, anchor: 'terrain' }, animation: { clip: 'idle', loop: true, phase: 0 },
     behaviour: { state: 'standing' }, display: 'shown' };
   for (const fx of list) {
@@ -110,12 +115,13 @@ for (const asset of BODIES) {
       // (Stood 3 s at the end: the closing steps, then a second and more at rest, T-4315 round 2.)
       const trace = traceWalk(gltf, variation, instance, { heightAt: fx.heightAt, points, speed: fx.speed, hz: HZ, standS: 3 });
       const s = summarize(trace.frames);
-      rows.push({ build, asset, fixture: fx.id, dir, hz: HZ, ...s });
-      console.log([asset, fx.id, dir, s.loaded_samples, s.loaded_gap_p95_mm, s.loaded_gap_max_mm, s.loaded_penetration_p95_mm,
+      rows.push({ build, asset: tag, fixture: fx.id, dir, hz: HZ, ...s });
+      console.log([tag, fx.id, dir, s.loaded_samples, s.loaded_gap_p95_mm, s.loaded_gap_max_mm, s.loaded_penetration_p95_mm,
         s.loaded_penetration_max_mm, s.stance_penetration_max_mm, s.swing_penetration_max_mm, s.root_frame_drop_max_mm,
         s.stand_samples, s.stand_gap_max_mm, s.stand_penetration_max_mm].join('\t'));
-      if (OUT) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${asset}-${fx.id}-${dir}.json`, JSON.stringify({ build, ...trace })); }
+      if (OUT) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${tag}-${fx.id}-${dir}.json`, JSON.stringify({ build, ...trace })); }
     }
+  }
   }
 }
 if (OUT) fs.writeFileSync(`${OUT}/summary.json`, JSON.stringify(rows, null, 1));
