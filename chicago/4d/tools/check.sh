@@ -77,9 +77,12 @@
 # part). What sets a part's length is its longest one or two steps, not its share of the
 # steps, so more parts would have bought little and cost a runner each. Instead the two
 # longest wasteful ones were cut (the K12 coach-house check 290 s to 15, the 1933 walkers
-# 239 s to 33 on Light), and every step of 100 s or more is marked `starts_first`. A
+# 239 s to 33 on Light), and every step of 100 s or more is marked `starts_first`, and
+# the 1871 town re-derive, now the longest, runs across the publish (`spans_barriers`). A
 # part's summary now lists its steps of a minute or more, and a part stopped by its time
 # limit says what had failed and what was running: read those before raising the limit.
+# The pool also lost a place whenever two steps ended together, down to one at a time on
+# a run of short steps (check_harness.sh, check_flush); it now counts what is running.
 #
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
@@ -1300,6 +1303,21 @@ step "Every human GLB is the one the browser measured: sha256 and verdicts in da
 # It costs about a second (measured: 1.0 s on a warm tree), and it is a REAL publish
 # rather than a `--dry-run`, so publish.sh's own refusals — a derivative that no longer
 # answers for its master — fail the gate here rather than at deploy time.
+# THE 1871 TOWN, RE-DERIVED ACROSS THE PUBLISH (2026-12-26). It rebuilds the whole 1871 town
+# on one core, 6.5 minutes in a sandbox and 8 to 10 on a CI runner since the Sanborn drawing
+# (T-4183): longer than all that follows the publish in its part. Declared after the publish
+# it was a part's first pool, then the publish, then this, end to end, and on 2026-12-25 that
+# passed CI's 1200 s with nothing red. It may run beside the publish because it needs nothing
+# from it: traced under strace, it opens 41 files (data/, generators/, tools/ and two
+# assets/gltf terrain meshes) and nothing under site/, and the publish writes none of them.
+# Keep it so. An emitter that starts reading the mirror must go back below the publish.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
+# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
+# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
+spans_barriers step "1871 city, infrastructure and terrain are reproducible" \
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+
 # THE TICKETS ARE A SEPARATE REPOSITORY (2026-09-23) — kevinrhaas/chicago-tickets,
 # cloned at tickets/. Fetched first because the publish below builds tickets.json from
 # them and `ticket.mjs check` gates them; a missing clone fails that check loudly rather
@@ -5327,21 +5345,10 @@ step "1869 harbor relative traces retain their verified raster and unregistered 
 step "1871 portable period kit is reproducible" \
   python3 generators/city_context_emit.py --check
 
-# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
-# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
 # T-4015. The West Division's streets are the 1870 map's: which of today's lines it prints and
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
-# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
-# of its part's pool together; queued in declared order it started minutes late and took part
-# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged;
-# CI's per-part cap went to 1200 s with it, because the step alone is 8-10 minutes there.
-# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
-# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
-starts_first step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
