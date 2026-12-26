@@ -12036,10 +12036,10 @@ async function boot() {
     return showMe.show(target);
   }
   api.showMe = { show: showMeFor, get last() { return showMe.last; }, cancel: () => showMe.cancel() };
-  // T-2645: the Photos tab's From this spot — where a solved camera of the building says the
-  // picture was taken, facing its way, with Show me's glide and outline. Never anywhere else.
+  // Keep the separately labelled visitor comparison out of the historical
+  // camera registry. Both buttons use Show me's glide and subject outline.
   function fromSpotFor(id, picture) {
-    const target = spotTarget(picture, loaded.registry.get(id)?.sidecar?.placement)
+    const target = picture.walk_view ?? spotTarget(picture, loaded.registry.get(id)?.sidecar?.placement)
       ?? spotTarget(picture, contextCity?.exhibitRecord?.(id)?.sidecar?.placement);
     if (!target) return Promise.resolve(false);
     travel?.stop?.('show-me');

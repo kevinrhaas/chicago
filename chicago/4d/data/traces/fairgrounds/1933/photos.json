@@ -207,7 +207,22 @@
       1933
     ],
     "display_sha256": "4aa653cae0a6fa9a781adab84d6cf6393748e30ac754d0435ca9f5654df16db3",
-    "thumb_sha256": "05b10ccd40217b4a92679611a4355d5304b983f48af6373df48ee42792cb500a"
+    "thumb_sha256": "05b10ccd40217b4a92679611a4355d5304b983f48af6373df48ee42792cb500a",
+    "view_note": "The photographer stood above the west promenade. From the lagoon shore, compare the four towers on the left with the paired pylons on the right.",
+    "walk_views": {
+      "electrical_court": {
+        "e": 2097.0,
+        "n": -3042.0,
+        "yaw": 111.0,
+        "pitch": 3.0
+      },
+      "electrical_radio": {
+        "e": 2083.0,
+        "n": -3020.0,
+        "yaw": 94.0,
+        "pitch": 1.0
+      }
+    }
   },
   {
     "id": "guide-home-planning-hall",
@@ -575,7 +590,16 @@
       1933
     ],
     "display_sha256": "df189faeb06cd9968ec481827d30975c3756df9211c403f2f617af279541028a",
-    "thumb_sha256": "df96a92da7d00d1ce4cb61b2ec33ee1e5eb359296abedf43e58bf3ae959702f0"
+    "thumb_sha256": "df96a92da7d00d1ce4cb61b2ec33ee1e5eb359296abedf43e58bf3ae959702f0",
+    "view_note": "The guide pairs two different scenes. Compare the slope of Magic Mountain in the upper picture. The children’s theater in the lower picture is a separate view.",
+    "walk_views": {
+      "enchanted_island": {
+        "e": 2374.0,
+        "n": -3344.0,
+        "yaw": 125.0,
+        "pitch": 13.0
+      }
+    }
   },
   {
     "id": "guide-fort-dearborn-1933",
@@ -1067,7 +1091,40 @@
     "reference_copy": true,
     "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
     "display_sha256": "60854bf50a943c61e9bb090b74df8704a3f4f39249f23879bc29de279fd8fede",
-    "thumb_sha256": "fcf3d1bca4d37eb2ef5175475385c64fa5e4d6a1a16ac782a33a74156f9c8eab"
+    "thumb_sha256": "fcf3d1bca4d37eb2ef5175475385c64fa5e4d6a1a16ac782a33a74156f9c8eab",
+    "view_note": "The camera looked down the drive from above the crowd. At street level, use the striped piers and the wooden chute to find your bearings.",
+    "walk_views": {
+      "flying_turns_entrance": {
+        "e": 2214.4,
+        "n": -4356.18,
+        "yaw": 159.8,
+        "pitch": 9
+      },
+      "midway_miniature_village": {
+        "e": 2224.3,
+        "n": -4440.84,
+        "yaw": 89.9,
+        "pitch": 6
+      },
+      "lindy_loop_1933": {
+        "e": 2170.95,
+        "n": -4340.67,
+        "yaw": 152.3,
+        "pitch": 10
+      },
+      "bozo_1933": {
+        "e": 2186.54,
+        "n": -4365.02,
+        "yaw": 150.5,
+        "pitch": 8
+      },
+      "dance_ship_1933": {
+        "e": 2232.4,
+        "n": -4475.93,
+        "yaw": 98.6,
+        "pitch": 10
+      }
+    }
   },
   {
     "id": "sinclairview",
@@ -1241,7 +1298,28 @@
     ],
     "creator": "Kaufmann & Fabry Co.",
     "display_sha256": "0b8ed4c1098fa4dcaf7e3c83c212ce077d233ce71d12e9d3caec2dec73192c14",
-    "thumb_sha256": "400e843f55ded0e053b9e5e0e966de83a56d39e45eca8ddac03c56a635faecc8"
+    "thumb_sha256": "400e843f55ded0e053b9e5e0e966de83a56d39e45eca8ddac03c56a635faecc8",
+    "view_note": "This panorama spans the rail yards from above. Follow the entrance towers, the Paris funnels and the thermometer from the ground.",
+    "walk_views": {
+      "gate_23rd_1933": {
+        "e": 2098.0,
+        "n": -3797.0,
+        "yaw": 257.0,
+        "pitch": 11.0
+      },
+      "havoline_thermometer": {
+        "e": 2128.0,
+        "n": -3799.0,
+        "yaw": 12.0,
+        "pitch": 25.0
+      },
+      "streets_paris": {
+        "e": 2130.0,
+        "n": -3850.0,
+        "yaw": 85.0,
+        "pitch": 12.0
+      }
+    }
   },
   {
     "id": "nby-2791",
@@ -1507,6 +1585,15 @@
       1933
     ],
     "display_sha256": "f05424e7489af00d3d03b3a41e03ea3da490f1c6ff8afb36a54c1a38652971e2",
-    "thumb_sha256": "f233fc65896216303af47b5c7f12c90b40f77f29185390979c330d1ad5e7d266"
+    "thumb_sha256": "f233fc65896216303af47b5c7f12c90b40f77f29185390979c330d1ad5e7d266",
+    "view_note": "The photographer looked down from above the tracks. From the plaza, follow the long window above the two round signs.",
+    "walk_views": {
+      "infant_incubators_1933": {
+        "e": 2137.0,
+        "n": -3811.0,
+        "yaw": 114.0,
+        "pitch": 4.0
+      }
+    }
   }
 ]

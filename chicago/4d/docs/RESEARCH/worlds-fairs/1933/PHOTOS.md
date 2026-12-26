@@ -360,6 +360,8 @@ This hand-colored photograph includes a group in front of the village. The compa
 
 ## Further views without a walking position
 
+For the fair photographs with alternative visitor positions, see [Walking comparisons](PHOTO-WALKS.md). Inspect offers **Compare from the ground** on each linked site. The position changes with the site. The original picture and credit stay the same.
+
 These elevated views, illustrations and composite plates do not establish individual ground-level positions.
 
 - [The Electrical Building and the Radio and Communications Building](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-electrical-court.jpg) · [Source and credit](<https://archive.org/details/officialguideboo00centu/page/n63/mode/1up>) · Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.
