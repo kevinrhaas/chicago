@@ -500,12 +500,12 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
         beds = unary_union([beds, *trunks])
         worn = cut_corners(whole, available, beds)
         lanes = unary_union(list(earth)).intersection(available) if earth else Polygon()
-        from midway_yards_1893 import midway_yards
+        from midway_yards_1893 import midway_yards, service_verges
         # The same remainder already excludes roads, ground-floor walls and every
         # laid walk. Keep the planted beds and the surveyed trees on turf too.
         # Inset the cut by 3 cm so centimetre snapping cannot overlap an oblique apron.
         yards = unary_union(list(midway_yards())).intersection(available).difference(beds)
-        yards = yards.buffer(-.03, join_style="mitre")
+        yards = yards.difference(unary_union(list(service_verges()))).buffer(-.03, join_style="mitre")
         worn = set_precision(unary_union([worn, lanes, yards]), .01)
         if worn.intersects(wet) or worn.intersection(buildings).area > .01 or worn.intersection(paved).area > .05:
             raise ValueError('Trodden ground crossed the bank, a wall or a walk')
