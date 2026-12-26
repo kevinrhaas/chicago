@@ -36,9 +36,9 @@
  *
  * No bone is added and no weight or point changes, so every export, level and clip binds as before.
  * Cost: two arms of a few quaternion products each a posed figure a frame; nothing is allocated per frame.
- * Not here, and open on the ticket: the hips and knees in a kneel or a sit, the elbow's crease
- * folded, the skin between chest and arm in a lift (pose-space correctives baked in Blender; the
- * test records each joint's measure).
+ * The hips, knees and elbows a bend thins are human-joint-volume.js's, where the skin is drawn. Not
+ * here, and open on the ticket: the skin between chest and arm in a lift, and the groin's seam in a
+ * sit (weights or correctives baked in Blender; the test records each joint's measure).
  */
 import * as THREE from 'three';
 

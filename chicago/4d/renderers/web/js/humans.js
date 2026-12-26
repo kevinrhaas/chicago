@@ -38,6 +38,7 @@ import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
+import { keepJointVolume } from './human-joint-volume.js';
 import { createHumanExpression, createExpressionPool, setUltraExpressionBudget } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
@@ -2826,6 +2827,8 @@ export class HumanActor {
     // grounded at the order, the ground takes most of it.
     const arms = next.garrison?.arms;
     this.life?.wear?.(kit && carry === kit ? { kind: 'musket', mode: arms === 'shoulder' ? 'shoulder' : 'hand', hold: kit, kg: arms === 'order' ? 1.5 : undefined } : null);
+    // T-4306: and a bent knee, hip and elbow keep their thickness (human-joint-volume.js).
+    keepJointVolume(next.scene);
     if (this.joints) this.joints.bind(next.scene);
     else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
