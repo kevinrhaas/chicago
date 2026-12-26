@@ -130,6 +130,14 @@ export const PACE_RATE_S = 1.6;
  *  (s) one waits, slowed right down, before pressing on (their slowing then counts for less). */
 export const PASS_MAX_M = TEAM_MAX_M;
 export const PATIENCE_S = 2;
+/** T-4320: how far along their walk (m) one looks for a standing team a way round would box them
+ *  in against, and what such a lane costs (against a turn's 1.2 a quarter turn). */
+export const LANE_M = 6;
+const LANE_COST = 0.8;
+/** T-4320: a walker who looked ahead faces where their drawn body goes, not the way picked, when
+ *  that is more than FOLLOW_DEG off it while going on at more than FOLLOW_M_S, and turns to it at
+ *  twice STEER_RATE_DEG_S (a walk's turn, under humans.js's PATH_TURN_DEG_S). */
+const FOLLOW_DEG = 12, FOLLOW_M_S = 0.3;
 const STEERS = [0, 12, -12, 24, -24, 36, -36, 54, -54, 72, -72, 90, -90];
 /** T-4320: held by their walk, how far round (degrees) one must face before stepping aside. */
 const ACROSS_DEG = 75;
@@ -512,15 +520,29 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // aside), as far as STEER_MAX_DEG, at STEER_RATE_DEG_S. Standing, back to its own heading.
       // T-4320: one who looked ahead faces the way picked, held by their walk too (they turn
       // where they stand before stepping aside: anticipate), so the turn is made before they go.
-      let want = 0;
-      if (m.active) want = m.th;
-      else if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && dt > 0) {
+      let want = 0, follow = false;
+      if (m.active) {
+        want = m.th;
+        // T-4320: but where the body goes on well off the way picked (pressed apart from someone,
+        // drawn back out of a carriage it was walked into, a step aside quicker than the walk
+        // under it), it turns to where it goes: faced the way picked, it slid sideways (crossings
+        // #12, #41, #74). Not one held by their walk or stepped back out of a team's way: they
+        // turn first and step after (ACROSS_DEG), and are not going on.
+        if (walking(a) && !fixed(a) && Number.isFinite(a.heading)) {
+          const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
+          const lat = m.we * fn - m.wn * fe, fwd = m.we * fe + m.wn * fn;
+          if (fwd > FOLLOW_M_S && !a.waitingFor) {
+            const mot = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
+            if (Math.abs(mot - m.th) > FOLLOW_DEG) { want = mot; follow = true; }
+          }
+        }
+      } else if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && dt > 0) {
         const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
         const de = a.spaceE - m.se, dn = a.spaceN - m.sn;
         const lat = (de * fn - dn * fe) / dt, fwd = m.ve * fe + m.vn * fn + (de * fe + dn * fn) / dt;
         if (Math.hypot(lat, fwd) > 0.15) want = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
       }
-      const most = STEER_RATE_DEG_S * dt, now = a.steer ?? 0;
+      const most = (follow ? 2 * STEER_RATE_DEG_S : STEER_RATE_DEG_S) * dt, now = a.steer ?? 0;
       a.steer = now + Math.max(-most, Math.min(most, want - now));
       if (Math.abs(a.steer) < 0.01) a.steer = 0;
       if (!m.active) {
@@ -544,6 +566,26 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   function goesIn(a) {
     const q = a.path?.pts?.[a.path.pts.length - 1];
     return !!q && (q.y != null || !!blockedAt?.(q.e, q.n));
+  }
+
+  /**
+   * T-4320: whether a body walking straight on (along (fe, fn), their heading) `lat` m to the right
+   * of their walk runs into a STANDING team's body within `reach` m: a way round someone that boxes
+   * the walker in against a carriage at the kerb (crossing #23: passing the visitor on the road side
+   * of the walk with the household's carriage just ahead, they went on round it in the road and
+   * back into it). Straight on, not along the walk's later legs: followed round its turns, the
+   * lane changed which way round a talk across the walk one went and held them there (#50).
+   */
+  function laneShut(a, fe, fn, lat, reach) {
+    const r = BODY_R_M + 0.05, le = a.e + fn * lat, ln = a.n - fe * lat;
+    for (const b of teams.list) {
+      if (b.moving || !Number.isFinite(b.x0) || Math.hypot(b.e - a.e, b.n - a.n) > b.r + reach + Math.abs(lat)) continue;
+      for (let s = 0.3; s <= reach; s += 0.25) {
+        const de = le + fe * s - b.e, dn = ln + fn * s - b.n, x = b.c * de + b.s * dn, z = b.s * de - b.c * dn;
+        if (x >= b.x0 - r && x <= b.x1 + r && z >= b.z0 - r && z <= b.z1 + r) return true;
+      }
+    }
+    return false;
   }
 
   function anticipate(list, dt, vis) {
@@ -629,6 +671,17 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // own line before the door: a step aside there walks into its jamb.
       const door = !round && !baseBlocked && blockedAt && DOOR_AHEAD_M.some((x) => x <= left + 0.3 && blockedAt(a.e + fe * x, a.n + fn * x));
       const aim = round ? lat0 + round.e * re + round.n * rn : door ? 0 : null;
+      // T-4320: a lane that runs into a standing team ahead (no further than their walk goes) costs
+      // a way round taken into it; where they must walk round the team (`aim`), that rules.
+      const stillNear = aim == null && !a.staged && !onSill && teams?.list?.some((b) => !b.moving && Number.isFinite(b.x0) &&
+        Math.hypot(b.e - pa.e, b.n - pa.n) < b.r + LANE_M + PASS_MAX_M);
+      const shut = new Map();
+      const laneCost = (lat) => {
+        if (!stillNear) return 0;
+        const key = Math.round(lat * 10);
+        if (!shut.has(key)) shut.set(key, laneShut(a, fe, fn, key / 10, Math.min(LANE_M, left - 0.3)) ? LANE_COST : 0);
+        return shut.get(key);
+      };
       let best = null, straight = 0;
       for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
         const dir = h + th * D2R, vce = Math.sin(dir) * v0 * s, vcn = Math.cos(dir) * v0 * s;
@@ -645,7 +698,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         let cost = 1.2 * Math.abs(th) / STEER_MAX_DEG + (1.2 + 2.5 * Math.min(1, m.held / PATIENCE_S)) * (1 - s)
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)
           + (aim == null ? 0.15 * Math.max(0, Math.abs(lat1) - 0.3) : 0.8 * Math.min(2, Math.abs(lat1 - aim)))
-          + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS));
+          + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS))
+          + laneCost(lat1);
         const arrive = s > 0 ? left / (v0 * s) : Infinity;
         let hits = 0;
         for (const t of LOOK_AT_S) {
