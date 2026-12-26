@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 4303, ts: '2026-12-26T22:58:57.776Z', date: 'Dec 26, 2026, 4:58 PM CT', title: 'Less graphics work on iPhones and Macs', kind: 'fix',
+    items: [
+      'Trees, brick walls and lit windows no longer make Apple devices rebuild their geometry every frame, a known cause of lost graphics on iPhones.',
+    ] },
+  { v: 4302, ts: '2026-12-26T22:58:57.776Z', date: 'Dec 26, 2026, 4:58 PM CT', title: 'Mute works while a year loads', kind: 'fix',
+    items: [
+      'The loading screen\'s sound button has its own place on phones, clear of the row of icons.',
+      'Mute now stops the travel music at once on iPhones, and stays muted.',
+    ] },
   { v: 4301, ts: '2026-12-26T22:17:40.611Z', date: 'Dec 26, 2026, 4:17 PM CT', title: 'People near you no longer vanish while you watch', kind: 'fix',
     items: [
       'Someone walking past you in open ground now leaves the scene only once you look away, never while you are watching them.',

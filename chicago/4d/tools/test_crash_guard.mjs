@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {
   createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
 
 const ORDER = ['full', 'balanced', 'light'];
 const store = () => {
@@ -216,6 +218,26 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const t = { session: deny, local: deny, win: new EventTarget() };
   assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'full');
   hide(t);
+}
+
+// T-4009: `flat` varyings are read from a triangle's first corner, where the context can be asked,
+// so an iPhone does not rewrite the index list of every such draw (WebKit bug 268071).
+{
+  const asked = [];
+  const ext = { FIRST_VERTEX_CONVENTION_WEBGL: 0x8E4D, provokingVertexWEBGL: (mode) => asked.push(mode) };
+  assert.equal(useFirstVertex({ getExtension: (name) => (name === 'WEBGL_provoking_vertex' ? ext : null) }), 'first');
+  assert.deepEqual(asked, [0x8E4D]);
+  assert.equal(useFirstVertex({ getExtension: () => null }), 'last');
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.equal((main.match(/useFirstVertex\(renderer\.getContext\(\)\)/g) ?? []).length, 2, 'asked at boot and after a restore');
+  // The files whose `flat` values are known to be the same at all three corners. A new one is added
+  // here only once its value is an instance's or a whole draw's, never a vertex's.
+  const known = ['brick-bond.js', 'context.js', 'crowd.js', 'flora-gpu-carry.js', 'flora-gpu-far.js', 'flora-gpu-farshrub.js',
+    'flora-gpu-forb.js', 'flora-gpu-mid.js', 'flora-gpu-near.js', 'gpu-pick.js', 'masonry-surfaces.js', 'night-lights.js', 'tree-cards.js'];
+  const found = readdirSync(js).filter((f) => f.endsWith('.js')
+    && /\bflat (?:varying|out|in) (?:(?:high|medium|low)p )?(?:u|i)?(?:vec[234]|int|float)\b/.test(readFileSync(new URL(f, js), 'utf8'))).sort();
+  assert.deepEqual(found, known, 'files with a flat varying');
 }
 
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');
