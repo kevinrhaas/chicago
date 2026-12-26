@@ -205,6 +205,36 @@ export function animateEvery(distance, tier = 'full') {
   for (const [m, n] of strides) if (distance >= m * pixelScale) every = n;
   return every;
 }
+/**
+ * T-4325: how often a figure outside the camera's view is posed. It is drawn all the same (its
+ * shadow, and the figure itself the moment the camera turns), but nobody sees its pose, so past
+ * UNSEEN_NEAR_M it is posed once every UNSEEN_POSE_S with all the time and ground since the last,
+ * as a far figure is (ANIMATE_STRIDE_M). Its place still moves every frame. UNSEEN_MARGIN_DEG is
+ * how far outside the picture's corner one must be, and one coming back inside it is posed that
+ * same frame, so none is ever seen between poses. A camera of any other kind sees everyone.
+ */
+export const UNSEEN_NEAR_M = 6, UNSEEN_POSE_S = 1 / 15, UNSEEN_MARGIN_DEG = 12;
+/** The test: `aim(camera)` once a frame, then `unseen(position)` for each figure's ground point. */
+export function createUnseen() {
+  const at = new THREE.Vector3(), way = new THREE.Vector3();
+  let cos = -1;
+  return {
+    aim(camera, eye) {
+      cos = -1;
+      if (!camera?.isPerspectiveCamera || camera.isArrayCamera) return;
+      const t = Math.tan(camera.getEffectiveFOV() * Math.PI / 360);
+      const half = Math.atan(t * Math.hypot(1, camera.aspect)) + UNSEEN_MARGIN_DEG * Math.PI / 180;
+      if (!(half < Math.PI)) return;
+      camera.getWorldDirection(way); at.copy(eye); cos = Math.cos(half);
+    },
+    unseen(p) {
+      if (cos === -1) return false;
+      // The middle of a standing body.
+      const x = p.x - at.x, y = p.y + 0.9 - at.y, z = p.z - at.z, d = Math.sqrt(x * x + y * y + z * z);
+      return d > UNSEEN_NEAR_M && x * way.x + y * way.y + z * way.z < cos * d;
+    },
+  };
+}
 export const DRAW_M = 140;
 /**
  * T-3463: how far the `light` tier (a phone's) draws a figure. 1812's town put some 160 people
@@ -1256,6 +1286,9 @@ export class HumanActor {
     this.animTurn = Math.floor(hashPhase(`${instance.id}:pose`) * 6);
     this.animDt = 0;
     this.animMoved = 0;
+    // T-4325: outside the camera's view (createUnseen, set by the layer), and the time since its last pose there.
+    this.unseen = false;
+    this.unseenS = null;
     this.distance = Infinity;
     this.inRange = false;
     this.recheck = 0;
@@ -3655,8 +3688,12 @@ export class HumanActor {
     const routePoseDue = every > 1 && this.routeWalker && this.tier === 'full' && this.state === 'walking' &&
       (dt + (this.animDt || 0) >= 1 / 75 ||
         moved + (this.animMoved || 0) + (this.animTurned || 0) >= 0.035 * (this.gait?.strideNow || 1));
+    // T-4325: outside the camera's view, by the time since the last pose; back in it, or in a body
+    // not posed yet, at once.
+    const unseen = this.unseen === true, seenAgain = !unseen && this.unseenS != null;
+    if (unseen) this.unseenS = (this.unseenS ?? hashPhase(`${this.id}:unseen`) * UNSEEN_POSE_S) + dt;
     const poseNow = this.distance < (this.animateM ?? ANIMATE_M) &&
-      (every === 1 || (this.needsWalkPose && this.state === 'walking') ||
+      (unseen ? this.unseenS >= UNSEEN_POSE_S || !b.posed : seenAgain || every === 1 || (this.needsWalkPose && this.state === 'walking') ||
         (this.animTurn = (this.animTurn | 0) + 1) % every === 0 || routePoseDue);
     if (this.distance < (this.animateM ?? ANIMATE_M) && !poseNow) {
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
@@ -3668,6 +3705,8 @@ export class HumanActor {
       this.counters.strided = (this.counters.strided ?? 0) + 1;
     } else if (poseNow) {
       this.needsWalkPose = false;
+      this.unseenS = unseen ? 0 : null;
+      b.posed = true;
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
@@ -3861,7 +3900,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   const raycaster = new THREE.Raycaster();
   const eyeProbe = new THREE.Vector3();
   // T-4325: the eye each frame is read into this one vector, not a new one a frame.
-  const eyeAt = new THREE.Vector3();
+  const eyeAt = new THREE.Vector3(), view = createUnseen();
   // T-4293 (H07): the camera's track, for who it is about to meet (human-approach.js): the build
   // order's rank, and the levels prepared ahead (on the tiers in PREFETCH_TIERS).
   // T-4291 + T-4293: on Ultra a level is prepared ahead by the people's own bands, as it is drawn.
@@ -4130,6 +4169,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const vn = visitor ? visitor.n : -eye.z;
       // T-4293: where the camera is going, and which way it looks.
       meet.frame(dt, camera, eye, tier);
+      view.aim(camera, eye);
       for (const a of actors.values()) {
         // T-3553: one who walks out of a stop's neighbourhood is held; one who walks in is drawn.
         // T-3553: one drawn as it walks out of a stop's neighbourhood walks on (`stay`) until it
@@ -4139,6 +4179,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           else { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
         }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
+        a.unseen = view.unseen(a.root.position);
         a.update(dt, eye, visualDt);
         // T-4323: the ground under them, every figure drawn: a contact shade at the feet, and the
         // sun's shadow of a body that is not casting into the shadow map (figure-contact.js).
@@ -4164,8 +4205,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         }
       }
       for (const a of guests) {
-        if (a.disposed) guests.delete(a);
-        else meet.actor(a);
+        if (a.disposed) { guests.delete(a); continue; }
+        a.unseen = view.unseen(a.root.position);
+        meet.actor(a);
       }
       // T-4293: the nearest-ranked first, a few at a time (each is a level's memory until used).
       meet.flush();
@@ -4184,7 +4226,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * `unguest`.
      */
     guest(actor) { if (actor && !actor.disposed) guests.add(actor); },
-    unguest(actor) { guests.delete(actor); if (actor) { actor.approach = null; actor.prefetchKeep = false; } },
+    unguest(actor) { guests.delete(actor); if (actor) { actor.unseen = false; actor.approach = null; actor.prefetchKeep = false; } },
     /** T-4293: the figures met so now (the street crowd's whole walkers), for the harness. */
     get guests() { return [...guests].filter((a) => !a.disposed); },
     /**
