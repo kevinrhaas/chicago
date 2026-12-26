@@ -47,6 +47,7 @@ FENCE_SET_M = 5.85        # fence line from a street's centre, on the fair side
 IC_HALF_M = 14.75         # fair-rail-1893.js icHalf: the raised fill
 STAND_FRONT_M = 8.25      # stand fronts from Stony Island's centre (carriageway + plank walk)
 CROSS_FRONT_M = 7.75      # stand fronts from a cross street's centre
+DOORYARD_M = 5.0          # clear ground in front of a house: its steps, then room to walk past
 LANE_M, EXIT_M = 0.8, 1.1  # one turnstile lane, one exit gate
 NORTH_FENCE_N = -10401.3
 # Woodlawn Avenue crossed the Midway on a viaduct (woodlawn-viaduct-1893.js):
@@ -174,6 +175,16 @@ def neighbours(doc):
     return unary_union(out)
 
 
+def dooryards(doc):
+    """Open ground in front of every neighbourhood house, across its whole front."""
+    out = []
+    for e, n, bearing, _type, _variant, w, d in (row[:7] for row in doc['neighborhood']['rows']):
+        a = math.radians(bearing)
+        reach = (d + DOORYARD_M) / 2
+        out.append(rect(e + math.sin(a) * reach, n + math.cos(a) * reach, bearing, w, DOORYARD_M))
+    return unary_union(out)
+
+
 def ic_fill(doc, lines):
     """The raised Illinois Central fill, open where streets and the Midway pass under."""
     rows = [b for b in doc['batches'] if b['id'] == 'illinois_central'][0]['rows']
@@ -235,6 +246,7 @@ def build():
     halls = buildings(doc)
     axis, fill = ic_fill(doc, lines)
     homes = neighbours(doc)
+    fronts = dooryards(doc)
 
     # --- The fence lines, one per side, each offset onto the fair's side.
     si = extend(LineString(lines['stony_island']), 20, 20)
@@ -570,6 +582,10 @@ def build():
                         take(poly)
             e += step
         n -= step
+
+    # A stand in front of a house shuts its door. Those are dropped after the
+    # laying, so every other stand keeps its place (T-4620).
+    placed = [p for p in placed if not fronts.intersects(rect(p[0], p[1], p[2], p[4], p[5]))]
 
     # --- The Windmill exhibit, on the open lawn south of Machinery Hall:
     # "on the left of the roadway, near the French Bakery and almost opposite
