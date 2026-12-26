@@ -2732,7 +2732,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (p.walker) {
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
-          if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+          if (walkers.shown(p.walker)) {
+            // T-4322: kept where their figure walks (the room others make it too), not on the spot
+            // it was handed over at: until the next sort they are still listed (and read by the
+            // harness, `sample`), and a party's others behind them read there walked into them.
+            if (!p.walker.standing) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; }
+            p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue;
+          }
           p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.steer = a.steer ?? 0; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
           // (Drawn here until their figure stands: whole as they come out of the doorway.)
           if (p.route) p.loopFade = endFade(p, walkers.progress(p.walker));
