@@ -7234,6 +7234,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_garment_riders.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_garments.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8270,7 +8274,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_people_fort_skeleton.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_people_match.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_motion_lockstep.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9259,6 +9271,10 @@
       "wrote_ignored": []
     },
     "tools/test_walker_passage.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_walkers_ready_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

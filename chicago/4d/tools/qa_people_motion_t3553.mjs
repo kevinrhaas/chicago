@@ -38,12 +38,39 @@
 // QA_TRACE_OUT=1 also writes each run's trace beside the report. Shoes are not probed here
 // (no shoe slip in a browser run); tools/qa_people_motion_cpu.mjs walks them on the CPU and is
 // the gate. The clock is scripted, so `timing` here reads only gait phase, not frame pacing.
+//
+// T-4329, REPEATABLE (the Mac check, 2026-12-24: three identical runs of glessner-household-tour
+// stops 1 and 2 gave 6, 1, 1 and 0, 0, 1 pose errors and different digests). A scripted
+// THREE.Clock was not enough: levels, builds, route jobs and face pages landed at whichever frame
+// the real clock reached first; human-days, crowd, route and the build queue budget their frame
+// by performance.now(); load() stepped a frame each REAL second while bodies came in; and
+// Math.random() was the browser's. So the run is now held in LOCKSTEP
+// (tools/people_motion_lockstep.mjs, put in the page before it loads): from the moment the
+// recorder takes over (before the world is entered, the people still held by the welcome),
+// performance.now() and Date.now() are a virtual clock the recorder advances a frame at a time,
+// Math.random() is seeded (the scene, then each run's label), requestAnimationFrame is delivered
+// by the recorder, and after EVERY frame it steps the recorder waits until nothing it asked for is
+// in flight (bodies being made or queued, prefetches, route jobs, face pages and skin sheets)
+// before stepping the next. A frame's requests are therefore always answered before the next
+// frame, on any machine. Each run reports `lockstep` (frames that could not be settled within
+// QA_SETTLE_MS, what was still busy) and `classes.trace_digest` (the whole trace's fingerprint,
+// besides the classifier's digest); identical runs must give identical digests.
+//   QA_REPEAT=3   the whole run three times, in three browsers, and the digests compared per run
+//                 (exit 1 when any differ)
+//   QA_LOCKSTEP=0 the old free-running recorder, to compare   QA_SEED=<text> (default the scene)
+// The cost of holding it: a frame now waits for its bodies, so a run reads motion as a machine
+// that builds instantly draws it. A slow build's late swap is not what this measures
+// (tools/measure_people_ready.mjs does that on a real GPU).
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { classifyTrace } from './people_motion_classify.mjs';
+import { installLockstep, traceDigest } from './people_motion_lockstep.mjs';
+import { install, TH } from './people_motion_recorder.mjs';
 
 const root = process.cwd(), require = createRequire(path.join(root, 'tools/qa.mjs'));
 const { chromium } = require('playwright');
@@ -65,11 +92,36 @@ const VIEWS = (process.env.QA_VIEWS ?? '').split(';').filter(Boolean).map((x) =>
 const TRACE = (process.env.QA_TRACE ?? '').split(',').filter(Boolean);
 // T-4329: the classifier's trace (on unless QA_CLASSIFY=0), and how many near figures' bones it keeps.
 const CLASSIFY = process.env.QA_CLASSIFY !== '0', POSE_N = Number(process.env.QA_POSE_N ?? 4), TRACE_OUT = !!process.env.QA_TRACE_OUT;
+// T-4329: lockstep (see the header) unless QA_LOCKSTEP=0; a frame's wait for its work gives up after QA_SETTLE_MS.
+const LOCK = process.env.QA_LOCKSTEP !== '0', SEED = process.env.QA_SEED || SCENE, SETTLE_MS = Number(process.env.QA_SETTLE_MS) || 30000;
+const REPEAT = Number(process.env.QA_REPEAT) || 1;
 
-// Thresholds (see the header). A run is 3.4 m/s in the fire night's crowd (crowd.js RUN_M_S);
-// a frame of 1/30 s at 6 m/s is 0.2 m, so JUMP_M is well clear of any gait.
-const TH = { JUMP_M: 0.45, RISE_M: 0.2, SPIN_DEG: 20, SPIN_NEAR_M: 60, POP_NEAR_M: 90, INSIDE_PROBE_M: 0.5, OVERLAP_M: 0.34,
-  GLIDE_M_S: 0.45, GLIDE_FRAMES: 8, TREAD_M_S: 0.08, TREAD_FRAMES: 30 };
+// T-4329: QA_REPEAT=n runs the whole recording n times, each in a browser of its own, and compares
+// every run's digests (the classifier's and the trace's): a repeatable recorder gives one of each.
+if (REPEAT > 1) {
+  const reports = [];
+  for (let i = 1; i <= REPEAT; i++) {
+    const dir = path.join(out, `repeat-${i}`);
+    console.log(`repeat ${i} of ${REPEAT} -> ${dir}`);
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { stdio: 'inherit', cwd: root, env: { ...process.env, QA_REPEAT: '1', QA_OUT: dir } });
+    if (r.status !== 0) console.log(`  repeat ${i} exited ${r.status}`);
+    try { reports.push(JSON.parse(fs.readFileSync(path.join(dir, `${SCENE}-motion.json`), 'utf8'))); } catch { reports.push(null); }
+  }
+  let differ = 0;
+  const labels = [...new Set(reports.flatMap((r) => (r?.runs ?? []).map((x) => x.label)))];
+  for (const label of labels) {
+    const got = reports.map((r) => r?.runs?.find((x) => x.label === label)?.classes ?? null);
+    const key = (c) => (c ? `${c.digest}/${c.trace_digest}` : 'missing');
+    const same = new Set(got.map(key)).size === 1;
+    if (!same) differ++;
+    const pose = got.map((c) => c?.counts?.errors?.pose ?? '-').join(', ');
+    console.log(`${same ? 'same' : 'DIFFERENT'}  ${label}: ${got.map(key).join('  ')}  (pose errors ${pose})`);
+  }
+  const summary = { scene: SCENE, repeats: REPEAT, lockstep: LOCK, runs: labels.length, differ };
+  fs.writeFileSync(path.join(out, `${SCENE}-repeat.json`), JSON.stringify(summary, null, 1));
+  console.log(`${SCENE}: ${labels.length} runs x ${REPEAT}: ${differ ? `${differ} DIFFER` : 'every digest the same'}`);
+  process.exit(differ || reports.some((r) => !r) ? 1 : 0);
+}
 
 const jauntsDir = path.join(root, 'data/jaunts');
 const allJaunts = fs.readdirSync(jauntsDir)
@@ -102,6 +154,8 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
   args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1 });
+// T-4329: the lockstep kit, dormant until the recorder holds it (install, below).
+await context.addInitScript(installLockstep);
 await context.addInitScript((detail) => {
   try { localStorage.setItem('chicago4d.reading.ages', JSON.stringify(['18+'])); } catch { /* none */ }
   // QA_DETAIL=light|balanced|full: the scene detail the visitor would have chosen in Settings.
@@ -109,179 +163,9 @@ await context.addInitScript((detail) => {
 }, process.env.QA_DETAIL || '');
 const page = await context.newPage(); page.setDefaultTimeout(BOOT_MS);
 const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
-const report = { scene: SCENE, frame_s: FRAME_S, detail: process.env.QA_DETAIL || null, thresholds: TH, runs: [] };
+const report = { scene: SCENE, frame_s: FRAME_S, detail: process.env.QA_DETAIL || null, thresholds: TH,
+  lockstep: LOCK ? { seed: SEED, settle_ms: SETTLE_MS } : null, runs: [] };
 
-// The in-page half: a scripted clock, the loop stopped, and a recorder that keeps each drawn
-// person's last frame and writes an event when the next one breaks a rule.
-const install = ([TH, FPS, CLASSIFY, POSE_N]) => {
-  const a = window.__chicago4d;
-  // T-4329: the face pages' own counter, from the very module the page loaded (same URL, same instance).
-  const skinURL = performance.getEntriesByType('resource').map((x) => x.name).find((n) => /\/human-skin\.js(\?|$)/.test(n));
-  const pages = skinURL ? import(skinURL).then((m) => m.photoFaceTextureStats ?? null, () => null) : Promise.resolve(null);
-  return Promise.all([import('three'), pages]).then(([THREE, pageStats]) => {
-    const C = THREE.Clock.prototype;
-    if (!C.__qaPatched) {
-      C.__qaPatched = true; C.__qaDt = 0;
-      C.getDelta = function () { const d = C.__qaDt; C.__qaDt = 0; this.elapsedTime += d; return d; };
-      C.getElapsedTime = function () { return this.elapsedTime; };
-    }
-    a.renderer.setAnimationLoop(null);
-    const deg = (r) => (r * 180) / Math.PI;
-    const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
-    const blocked = (e, n) => !!a.router?.built && !!a.router.blockedAt(e, n);
-    const deep = (e, n) => { const r = TH.INSIDE_PROBE_M; return blocked(e, n) && blocked(e + r, n) && blocked(e - r, n) && blocked(e, n + r) && blocked(e, n - r); };
-    const water = (e, n) => { try { return !!a.terrain?.isWater?.(e, n); } catch { return false; } };
-    const rec = { last: new Map(), seen: new Map(), pairs: new Map(), events: [], frame: 0, label: '', quiet: 0, hour: null, eye: null, cuts: 0, tr: [] };
-    const r5 = (x) => (Number.isFinite(x) ? +x.toFixed(5) : null);
-    // A cut (the hour set, the eye carried more than 40 m: crowd.js CUT_M / CUT_H) re-places the town
-    // on purpose; motion and pops are not read for CUT_QUIET frames after one.
-    const CUT_QUIET = 4;
-    const ev = (kind, id, extra) => {
-      if (!rec.recording) return;
-      if (rec.quiet > 0 && kind !== 'inside' && kind !== 'water' && kind !== 'overlap') return;
-      if (rec.events.length < 4000) rec.events.push({ kind, id, f: rec.frame, at: rec.label, ...extra });
-    };
-    a.__qaMotion = {
-      // Only the frames a run plays are read (never the travel to a stop or the wait for its bodies),
-      // and each run starts from the town as it stands then.
-      reset(label) { rec.last.clear(); rec.seen.clear(); rec.pairs.clear(); rec.events.length = 0; rec.frame = 0; rec.label = label; rec.cuts = 0; rec.recording = true; rec.quiet = 0; rec.tr = []; },
-      takeTrace() { return rec.tr.splice(0); },
-      get cuts() { return rec.cuts; },
-      take() { rec.recording = false; const e = rec.events.splice(0); return e; },
-      trace(keys) { rec.trace = keys?.length ? keys : null; rec.traced = []; },
-      traced() { return rec.traced.splice(0); },
-      frames(n, drawEvery) {
-        const eye = () => ({ e: a.walker.state.e, n: a.walker.state.n });
-        let drawn = 0, peak = 0;
-        for (let i = 0; i < n; i++) {
-          C.__qaDt = 1 / FPS;
-          const r = a.renderer, render = r.render;
-          if ((rec.frame % drawEvery) !== 0) r.render = () => {};
-          try { a.step(); } finally { r.render = render; }
-          rec.frame++;
-          const v = eye();
-          const hr = a.days?.when?.hour ?? null;
-          if (rec.quiet > 0) rec.quiet--;
-          if ((rec.hour != null && hr != null && Math.abs(hr - rec.hour) > 0.05) || (rec.eye && Math.hypot(v.e - rec.eye.e, v.n - rec.eye.n) > 40)) { rec.quiet = CUT_QUIET; rec.cuts++; }
-          rec.hour = hr; rec.eye = v;
-          // Whole figures: the town's (humans) and the stage's cast, by person.
-          const now = new Map();
-          const figs = [...(a.humans?.actors ?? []), ...(a.jauntStage?.cast ?? [])];
-          for (const x of figs) {
-            if (!x?.root || x.disposed) continue;
-            const id = String(x.personId ?? x.id ?? x.instance?.id ?? '');
-            if (!id) continue;
-            const on = !!x.root.visible && !!x.root.parent && !x.indoors && !!x.body && x.inRange !== false;
-            const p = x.root.getWorldPosition ? x.root.getWorldPosition(new THREE.Vector3()) : x.root.position;
-            const e = p.x, nn = -p.z, y = p.y;
-            const q = new THREE.Quaternion(); x.root.getWorldQuaternion?.(q);
-            const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-            const hd = deg(Math.atan2(fwd.x, fwd.z));
-            const d = Math.hypot(e - v.e, nn - v.n);
-            const prev = now.get(id);
-            if (prev && prev.on && !on) continue;
-            now.set(id, { on, e, n: nn, y, hd, d, w: on ? 1 : 0, kind: 'figure', wade: !!x.wade || !!x.posture?.wade, seated: !!x.posture || !!x.seat, state: x.state ?? null,
-              gait: x.gait?.bound ? x.gait.mode : null, carried: !!(x.seated || x.riding || x.mounted || x.ride || x.tow),
-              tier: Number.isFinite(x.lod) && x.lod >= 0 ? `figure.lod${x.lod}` : 'figure', look: x.instance?.appearance?.asset_id ?? null,
-              gp: x.gait?.bound ? { mode: x.gait.mode, phase: r5(x.gait.phase), weight: r5(x.gait.weight), run: r5(x.gait.run ?? 0) } : null, actor: x });
-          }
-          // The crowd's middle bodies and cards, by person (a built one is drawn by its figure).
-          for (const c of (a.crowd?.sample?.(400) ?? [])) {
-            const id = String(c.key), w = (c.wm ?? 0) + (c.wf ?? 0);
-            const f = now.get(id);
-            if (f?.on) continue;
-            now.set(id, { on: w > 0.5, e: c.e, n: c.n, y: c.y ?? NaN, hd: NaN, d: c.d, w: Math.min(1, w), kind: 'crowd', going: c.going, tier: 'crowd' });
-          }
-          for (const [id, s] of now) {
-            const p = rec.last.get(id);
-            if (s.on) drawn++;
-            if (p) {
-              const step = Math.hypot(s.e - p.e, s.n - p.n);
-              if (p.on && s.on && step > TH.JUMP_M) ev('jump', id, { m: +step.toFixed(2), from: [+p.e.toFixed(1), +p.n.toFixed(1)], to: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), tier: s.kind, was: p.kind });
-              if (p.on && s.on && s.kind === 'figure' && p.kind === 'figure' && Math.abs(s.y - p.y) > TH.RISE_M) ev('rise', id, { m: +(s.y - p.y).toFixed(2), at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1) });
-              if (p.on && s.on && s.kind === 'figure' && p.kind === 'figure' && s.d < TH.SPIN_NEAR_M) {
-                const t = Math.abs(wrap(s.hd - p.hd));
-                if (t > TH.SPIN_DEG) ev('spin', id, { deg: Math.round(t), at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), state: s.state });
-              }
-              // Feet and ground disagree: gliding (moving with the idle's feet still) or
-              // treading (the walk's legs going with the body still), for GLIDE_FRAMES running.
-              if (p.on && s.on && s.kind === 'figure' && p.kind === 'figure' && s.gait && !s.carried && !s.seated && s.d < TH.SPIN_NEAR_M) {
-                const vel = step * FPS;
-                s.glide = s.gait === 'idle' && vel > TH.GLIDE_M_S ? (p.glide ?? 0) + 1 : 0;
-                s.tread = s.gait === 'walk' && vel < TH.TREAD_M_S ? (p.tread ?? 0) + 1 : 0;
-                if (s.glide === TH.GLIDE_FRAMES) ev('glide', id, { m_s: +vel.toFixed(2), at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), state: s.state });
-                if (s.tread === TH.TREAD_FRAMES) ev('tread', id, { at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), state: s.state });
-              }
-              if (s.d < TH.POP_NEAR_M && ((p.w >= 0.8 && s.w <= 0.1) || (p.w <= 0.1 && s.w >= 0.8))) ev(s.w > p.w ? 'pop-in' : 'pop-out', id, { at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), tier: `${p.kind}>${s.kind}`, going: !!s.going });
-            } else if (rec.frame > 1 && s.w >= 0.8 && s.d < TH.POP_NEAR_M) {
-              ev('pop-in', id, { at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), tier: `none>${s.kind}`, fresh: true });
-            }
-            if (s.on && s.kind === 'figure' && (rec.frame % 5) === 0) {
-              if (deep(s.e, s.n)) { const k = `in:${id}`; if (!rec.seen.has(k)) { rec.seen.set(k, 1); ev('inside', id, { at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1), state: s.state }); } }
-              if (!s.wade && water(s.e, s.n)) { const k = `w:${id}`; if (!rec.seen.has(k)) { rec.seen.set(k, 1); ev('water', id, { at_en: [+s.e.toFixed(1), +s.n.toFixed(1)], d: +s.d.toFixed(1) }); } }
-            }
-          }
-          // Vanished outright from every list while seen.
-          for (const [id, p] of rec.last) if (!now.has(id) && p.w >= 0.8 && p.d < TH.POP_NEAR_M) ev('pop-out', id, { at_en: [+p.e.toFixed(1), +p.n.toFixed(1)], d: +p.d.toFixed(1), tier: `${p.kind}>none` });
-          // Overlaps between drawn whole figures (each pair reported once per run of frames).
-          const on = [...now].filter(([, s]) => s.on && s.kind === 'figure' && s.d < 60);
-          const open = new Set();
-          for (let i2 = 0; i2 < on.length; i2++) for (let j = i2 + 1; j < on.length; j++) {
-            const [ia, sa] = on[i2], [ib, sb] = on[j];
-            const g = Math.hypot(sa.e - sb.e, sa.n - sb.n);
-            if (g < TH.OVERLAP_M && Math.abs(sa.y - sb.y) < 1) {
-              const k = ia < ib ? `${ia}|${ib}` : `${ib}|${ia}`; open.add(k);
-              const r = rec.pairs.get(k);
-              if (!r) { rec.pairs.set(k, { from: rec.frame, n: 1, gap: g, at: [+sa.e.toFixed(1), +sa.n.toFixed(1)], states: [sa.state, sb.state], seated: sa.seated || sb.seated }); }
-              else { r.n++; r.gap = Math.min(r.gap, g); }
-            }
-          }
-          for (const [k, r] of rec.pairs) if (!open.has(k)) { if (r.n >= 3) ev('overlap', k, { frames: r.n, gap: +r.gap.toFixed(2), at_en: r.at, states: r.states, seated: r.seated }); rec.pairs.delete(k); }
-          if (rec.trace) {
-            const c = a.crowd?.census?.() ?? {};
-            const row = { f: rec.frame, reads: c.reads, cuts: c.cuts ?? 0, kept: a.humans?.crowdKept?.length ?? null, area: a.humans?.crowdArea ?? null, hour: a.days?.when?.hour, date: a.days?.when?.date, eye: [+v.e.toFixed(1), +v.n.toFixed(1)] };
-            for (const k of rec.trace) { const s = now.get(k); row[k] = s ? [+s.e.toFixed(2), +s.n.toFixed(2), +s.w.toFixed(2), s.kind] : null; }
-            rec.traced.push(row);
-          }
-          if (CLASSIFY && rec.recording) {
-            // T-4329: one trace frame for tools/people_motion_classify.mjs (actors are not kept).
-            const people = [], contacts = [];
-            for (const [id, s] of now) {
-              // Crowd bodies and cards nearer 60 m (hundreds a frame otherwise); whole figures to POP_NEAR_M.
-              if (!(s.w > 0) || !(s.d < (s.kind === 'crowd' ? 60 : TH.POP_NEAR_M))) continue;
-              people.push({ id, on: s.on, w: r5(s.w), d: r5(s.d), e: r5(s.e), n: r5(s.n), tier: s.tier ?? s.kind, look: s.look ?? null, gait: s.gp ?? null, state: s.state ?? null });
-            }
-            const near = [...now].filter(([, s]) => s.on && s.kind === 'figure' && s.actor && s.d < 30).sort((p, q) => p[1].d - q[1].d).slice(0, POSE_N);
-            for (const [id, s] of near) {
-              try {
-                const bones = s.actor.body?.meshes?.find?.((m) => m.skeleton?.bones?.length)?.skeleton.bones ?? [];
-                const pose = {};
-                for (const b of bones) if (b.name) pose[b.name] = [r5(b.quaternion.x), r5(b.quaternion.y), r5(b.quaternion.z), r5(b.quaternion.w)];
-                const row = people.find((r) => r.id === id);
-                if (row && bones.length) row.pose = pose;
-              } catch { /* a body mid-swap: no pose this frame */ }
-            }
-            const figs = [...now].filter(([, s]) => s.on && s.kind === 'figure' && s.d < 60);
-            for (let i2 = 0; i2 < figs.length; i2++) for (let j = i2 + 1; j < figs.length; j++) {
-              const [ia, sa] = figs[i2], [ib, sb] = figs[j];
-              const g = Math.hypot(sa.e - sb.e, sa.n - sb.n);
-              if (g < 1 && Math.abs(sa.y - sb.y) < 1) contacts.push({ a: ia, b: ib, kind: 'body', gap_m: r5(g - TH.OVERLAP_M), allowed: !!(sa.seated || sb.seated) });
-            }
-            let page = null;
-            try { page = pageStats ? pageStats().page ?? null : null; } catch { /* none */ }
-            rec.tr.push({ f: rec.frame, t: r5(rec.frame / FPS), cut: rec.quiet > 0, page, people, contacts });
-          }
-          for (const s of now.values()) delete s.actor;
-          rec.last = now;
-          peak = Math.max(peak, now.size);
-        }
-        return { drawn: Math.round(drawn / Math.max(1, n)), tracked: peak };
-      },
-      flush() { for (const [k, r] of rec.pairs) if (r.n >= 3) ev('overlap', k, { frames: r.n, gap: +r.gap.toFixed(2), at_en: r.at, states: r.states, seated: r.seated, open: true }); rec.pairs.clear(); },
-    };
-    return true;
-  });
-};
 
 const settle = (ms) => new Promise((r) => setTimeout(r, ms));
 const runFrames = async (label, seconds) => {
@@ -296,8 +180,11 @@ const runFrames = async (label, seconds) => {
   await page.evaluate(() => window.__chicago4d.__qaMotion.flush());
   const events = await page.evaluate(() => window.__chicago4d.__qaMotion.take());
   stats.cuts = await page.evaluate(() => window.__chicago4d.__qaMotion.cuts);
+  // T-4329: frames held in lockstep, and any the recorder could not settle (then the run is not repeatable).
+  const lockstep = await page.evaluate(() => window.__chicago4d.__qaMotion.lockstep);
   const tally = events.reduce((o, e) => { o[e.kind] = (o[e.kind] ?? 0) + 1; return o; }, {});
   console.log(`  ${label}: ${seconds} s in ${Math.round((Date.now() - w0) / 1000)} s; drawn ~${stats.drawn}, tracked ${stats.tracked}, cuts ${stats.cuts}; ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') || 'clean'}`);
+  if (lockstep) console.log(`    lockstep: ${lockstep.frames} frames held${lockstep.unsettled ? `, ${lockstep.unsettled} NOT SETTLED (last: ${lockstep.why}); not repeatable` : ', every one settled'}`);
   if (SHOTS) {
     const url = await page.evaluate(() => { const a = window.__chicago4d; a.step(); return a.renderer.domElement.toDataURL('image/jpeg', 0.8); });
     fs.writeFileSync(path.join(out, `${SCENE}-${label.replace(/[^a-z0-9-]+/gi, '_')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
@@ -309,20 +196,20 @@ const runFrames = async (label, seconds) => {
     const frames = await page.evaluate(() => window.__chicago4d.__qaMotion.takeTrace());
     const trace = { hz: FPS, source: `${SCENE} ${label}${published ? ' (published)' : ''}`, frames };
     const r = classifyTrace(trace);
-    classes = { counts: r.counts, digest: r.digest, errors: r.errors.slice(0, 200), review: r.review.slice(0, 200), truncated: r.errors.length > 200 || r.review.length > 200 };
+    classes = { counts: r.counts, digest: r.digest, trace_digest: traceDigest(frames), errors: r.errors.slice(0, 200), review: r.review.slice(0, 200), truncated: r.errors.length > 200 || r.review.length > 200 };
     const line = (k) => Object.entries(r.counts[k]).filter(([, n]) => n).map(([c, n]) => `${c} ${n}`).join(', ') || 'none';
-    console.log(`    classes: errors ${line('errors')}; review ${line('review')}`);
+    console.log(`    classes: errors ${line('errors')}; review ${line('review')}; digest ${classes.digest}, trace ${classes.trace_digest}`);
     if (TRACE_OUT) fs.writeFileSync(path.join(out, `${SCENE}-${label.replace(/[^a-z0-9-]+/gi, '_')}-trace.json`), JSON.stringify(trace));
   }
-  report.runs.push({ label, ...stats, tally, events, ...(classes ? { classes } : {}), ...(traced ? { traced } : {}) });
+  report.runs.push({ label, ...stats, tally, events, ...(lockstep ? { lockstep } : {}), ...(classes ? { classes } : {}), ...(traced ? { traced } : {}) });
   fs.writeFileSync(path.join(out, `${SCENE}-motion.json`), JSON.stringify(report, null, 1));
 };
 // Walk the jaunt on to the next stop: the legs want frames, so step until the visitor is there.
 const reach = async (label) => {
   for (let i = 0; i < 400; i++) {
-    const phase = await page.evaluate(() => {
-      const a = window.__chicago4d; const C = a.__qaClock;
-      if (a.jaunts.state?.phase !== 'atStop') { a.jaunts.straight(); a.__qaMotion.frames(3, 1000); }
+    const phase = await page.evaluate(async () => {
+      const a = window.__chicago4d;
+      if (a.jaunts.state?.phase !== 'atStop') { a.jaunts.straight(); await a.__qaMotion.frames(3, 1000); }
       return a.jaunts.state?.phase;
     });
     if (phase === 'atStop') return true;
@@ -331,11 +218,13 @@ const reach = async (label) => {
   }
   return false;
 };
-// Let the bodies near the eye load (their GLBs come in over real time, not the scripted clock).
-const load = async () => {
+// Let the bodies near the eye load. Free-running, their GLBs came in over real time and a frame
+// was stepped each real second meanwhile; in lockstep every frame already waits for what it asked
+// for, so this steps frames (the same number on any machine) only until nobody near is unbuilt.
+const load = async (label) => {
   for (let i = 0; i < 60; i++) {
-    const waiting = await page.evaluate(() => {
-      const a = window.__chicago4d; a.__qaMotion.frames(1, 1000);
+    const waiting = await page.evaluate(async () => {
+      const a = window.__chicago4d; await a.__qaMotion.frames(1, 1000);
       const figs = [...(a.humans?.actors ?? []), ...(a.jauntStage?.cast ?? [])];
       const town = (a.humans?.actors ?? []).filter((x) => x?.root && !x.disposed && !x.indoors && x.inRange && !x.body && (x.distance ?? 0) < 40).length;
       // A stage's cast, as tools/qa_jaunt_stage_t3553.mjs waits for it: every body in the scene made.
@@ -343,10 +232,11 @@ const load = async () => {
       return town + cast;
     });
     if (!waiting) break;
-    await settle(1000);
+    if (!LOCK) await settle(1000);
   }
-  // The stage played from its beginning, with its bodies made (the visitor's travel builds them).
-  await page.evaluate(() => { const a = window.__chicago4d; if (a.jauntStage?.cast?.length) a.jaunts.replay?.(); });
+  // The stage played from its beginning, with its bodies made (the visitor's travel builds them);
+  // T-4329: the chance it draws from begins again too.
+  await page.evaluate((l) => { const a = window.__chicago4d; a.__qaMotion.seed(`stage:${l}`); if (a.jauntStage?.cast?.length) a.jaunts.replay?.(); }, label ?? '');
 };
 
 try {
@@ -356,13 +246,25 @@ try {
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: BOOT_MS, polling: 1000 });
   const bootErr = await page.evaluate(() => window.__chicago4d.error);
   if (bootErr) throw new Error(`boot: ${bootErr}`);
-  await page.evaluate(async () => { const a = window.__chicago4d; for (let i = 0; i < 40 && a.welcome.state !== 'world'; i++) { a.welcome.enter('spawn'); await new Promise((r) => setTimeout(r, 500)); } });
-  console.log(`booted ${SCENE} in ${Math.round((Date.now() - t0) / 1000)} s; ${want.length} jaunts`);
-  await page.evaluate(install, [TH, FPS, CLASSIFY, POSE_N]);
+  // T-4329: in lockstep the recorder takes the page over BEFORE the world is entered (the welcome
+  // holds the people until then), so no frame of the town runs at the machine's own rate; the
+  // welcome is then tried every 15 held frames instead of every half second.
+  const args = [TH, FPS, CLASSIFY, POSE_N, LOCK, SEED, SETTLE_MS];
+  if (LOCK) await page.evaluate(install, args);
+  await page.evaluate(async (lock) => {
+    const a = window.__chicago4d;
+    for (let i = 0; i < 40 && a.welcome.state !== 'world'; i++) {
+      a.welcome.enter('spawn');
+      if (a.welcome.state === 'world') break;
+      if (lock) await a.__qaMotion.frames(15, 1000); else await new Promise((r) => setTimeout(r, 500));
+    }
+  }, LOCK);
+  console.log(`booted ${SCENE} in ${Math.round((Date.now() - t0) / 1000)} s; ${want.length} jaunts${LOCK ? `; lockstep, seed ${SEED}` : ''}`);
+  if (!LOCK) await page.evaluate(install, args);
   if (TRACE.length) await page.evaluate((k) => window.__chicago4d.__qaMotion.trace(k), TRACE);
   for (const h of TOWN) {
     await page.evaluate((h) => window.__chicago4d.timeOfDay?.set?.(h), h);
-    await load(); await runFrames(`town@${h}`, SECONDS);
+    await load(`town@${h}`); await runFrames(`town@${h}`, SECONDS);
   }
   for (const id of want) {
     const ok = await page.evaluate((id) => { try { window.__chicago4d.jaunts.start(id, { mode: 'instantly' }); return true; } catch (e) { return String(e); } }, id);
@@ -374,14 +276,14 @@ try {
       // A staged stop is played until its last beat has had time to finish (its walks), up to STAGE_MAX_S.
       const staged = stageSpan(id, stopId);
       if (!STOP_FILTER || STOP_FILTER.has(s)) {
-        await load(); await runFrames(`${id}#${s}:${stopId}`, staged ? Math.min(STAGE_MAX_S, Math.max(SECONDS, staged + 8)) : SECONDS);
+        await load(`${id}#${s}:${stopId}`); await runFrames(`${id}#${s}:${stopId}`, staged ? Math.min(STAGE_MAX_S, Math.max(SECONDS, staged + 8)) : SECONDS);
         for (const [k, v] of VIEWS.filter(([k]) => k === `${id}#${s}`)) {
-          const url = await page.evaluate((v) => {
+          const url = await page.evaluate(async (v) => {
             const a = window.__chicago4d, w = a.walker, back = { local_e: w.state.e, local_n: w.state.n, yaw_deg: w.bearingDeg, pitch_deg: ((w.state.pitch ?? 0) * 180) / Math.PI };
             w.teleport({ local_e: v[0], local_n: v[1], yaw_deg: v[2], pitch_deg: v[3] ?? 0 });
-            a.__qaMotion.frames(2, 1);
+            await a.__qaMotion.frames(2, 1);
             const shot = a.renderer.domElement.toDataURL('image/jpeg', 0.85);
-            w.teleport(back); a.__qaMotion.frames(1, 1000);
+            w.teleport(back); await a.__qaMotion.frames(1, 1000);
             return shot;
           }, v);
           const file = path.join(out, `${SCENE}-${k.replace(/[^a-z0-9-]+/gi, '_')}-view.jpg`);

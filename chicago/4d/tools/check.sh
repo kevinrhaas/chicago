@@ -1120,6 +1120,8 @@ step "The motion classifier catches one injected shoe slip, body contact, pose s
   node tools/test_people_motion_regression.mjs
 step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
   node tools/qa_people_motion_cpu.mjs --check
+step "The browser motion recorder held in lockstep (virtual clock, seeded chance, every frame's bodies in before the next) records the same street three times frame for frame, whenever its bodies arrive; free-running it does not (T-4329)" \
+  node tools/test_people_motion_lockstep.mjs
 starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -11019,6 +11021,35 @@ step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train ru
   python3 tools/check_1871_lines_clear.py
 selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
   python3 tools/check_1871_lines_clear.py --self-test
+
+# T-4325 (People H40): the Fort's 1812 crowd (every record, the real humans.js layer over the
+# exported GLBs, geometry only) posed in two processes, one keeping each figure's world matrices
+# until what makes them changes (human-world-matrices.js) and one on three.js's own: every drawn
+# bone, skinned piece and morph must match to the bit over 300 frames, and the kept run composes at
+# most a fifth of the local matrices (at most 250 a posed figure a frame) and works out no Euler
+# angles from bone quaternions. Counts, not times (about 20 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The Fort's 1812 crowd poses the same to the bit with kept world matrices, and composes at most a fifth of three.js's local matrices (at most 250 a posed figure) with no bone Euler angles worked out (T-4325)" \
+  node tools/test_people_fort_skeleton.mjs
+
+# T-4293 (People H07, the 1871 half): the street crowd's walkers made whole figures near the eye
+# (crowd-walkers.js) are ranked and prepared ahead by the people layer's approach planner like its
+# own figures, their own walk counted in the meeting. The fire's corner at Clark and Washington,
+# after the fire and on the fire night, on a modelled 60 Hz clock with build and source costs
+# slower than Prairie's walk (about 55 s). Not a device reading; the Mac check is the acceptance.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "1871 street walkers near the eye at Clark and Washington: after the fire at least 80% of walker-seconds inside 20 m at the requested detail and at most 1 s of stand-in inside 10 m in view; on the fire night at least 30% in view and at most 2.5 s of stand-in (T-4293)" \
+  node tools/test_walkers_ready_1871.mjs --quick
+
+# T-4308 (People H22, the Mac check of 2026-12-24): the near soldiers' crossbelts torn at the
+# shoulder at Full. The live coat (human-garments.js) under a strap laid on the skeleton
+# (human-layover.js riders) is held to its skinned place, easing free over 3 cm, on the real 1812
+# private dressed by dress()'s own passes, idle and a turning walk at lod0 and lod1 and as Joseph
+# Bowen (CPU, about 15 s). Before, the coat's back stood 3.2-4.2 mm out under the crossing, through
+# belts laid 1.5 mm over it. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
+  node tools/test_human_garment_riders.mjs
 
 check_summary
 exit $CHECK_FAILED

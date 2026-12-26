@@ -7,6 +7,10 @@
 // drawn within NEAR_M (default 20 m): whole figures drawn, and crowd drawings (the shared
 // middle body, or a card) with what they are (a source walker, a day person, waiting/handing).
 // Screenshots at the end. Serves SMOKE_ROOT or the source tree.
+// T-4293 (the 1871 Mac check, 2026-12-24): it counted only the people layer's own figures, so the
+// street crowd's walkers made whole (crowd-walkers.js) always read 0 whole figures. They are read
+// now from humans.guests, each against the level its distance asks (`figsReady`, `walkerFigs`,
+// `walkerReady`), with the build queue's depth (`pending`) and its cancellations since load.
 //   ROAM=after QA_DESKTOP=1 OUT=/tmp/roam node tools/probe_roam_people_1871.mjs
 import fs from 'node:fs';
 import http from 'node:http';
@@ -63,12 +67,22 @@ try {
   const rows = [];
   const t0 = Date.now();
   for (let s = 0; s < SECONDS; s++) {
-    const r = await page.evaluate((NEAR_M) => {
+    const r = await page.evaluate(async (NEAR_M) => {
       const a = window.__chicago4d;
-      const figs = a.humans.actors.filter((x) => !x.disposed && !x.indoors && x.distance < NEAR_M && x.body && x.root?.visible !== false).map((x) => ({ id: x.id, d: +x.distance.toFixed(1), lod: x.body.lod }));
+      // The page's own module (the URL it imported), for the build queue it shares.
+      const H = await import('/renderers/web/js/humans.js').catch(() => null);
+      // T-4293: the street crowd's walkers made whole figures (humans.guests) are figures too, and
+      // each is read against the level its distance asks (the people's budget's bands, no hysteresis).
+      const budget = a.peopleBudget?.drawn ?? null, bands = budget?.lodBands ?? [12, 30, 60], allowed = budget?.allowedLods ?? [0, 1, 2, 3];
+      const want = (d) => { let l = bands.findIndex((b) => d < b); if (l < 0) l = bands.length; return Math.min(Math.max(l, allowed[0]), allowed[allowed.length - 1]); };
+      const drawn = (x) => !x.disposed && !x.indoors && x.distance < NEAR_M && x.body && x.root?.visible !== false;
+      const guests = (a.humans.guests ?? []).filter(drawn);
+      const figs = [...a.humans.actors.filter(drawn), ...guests].map((x) => ({ id: x.id, d: +x.distance.toFixed(1), lod: x.body.lod, ready: x.body.lod <= want(x.distance) }));
+      const turns = H?.buildTurnStats?.() ?? null;
       const crowd = (a.crowd?.sample?.(200) ?? []).filter((p) => p.d < NEAR_M && p.wm > 0.5);
       const src = crowd.filter((p) => /^fire:|^tun/.test(p.key)).length;
-      return { figs: figs.length, lods: figs.map((f) => f.lod).join(''), coarse: crowd.length, coarseSource: src, coarseDay: crowd.length - src,
+      return { figs: figs.length, figsReady: figs.filter((f) => f.ready).length, walkerFigs: guests.length, walkerReady: figs.filter((f) => f.ready && /^(walker|stander):/.test(f.id)).length,
+        pending: H?.pendingBuilds?.() ?? null, cancelled: turns?.cancelled ?? null, lods: figs.map((f) => f.lod).join(''), coarse: crowd.length, coarseSource: src, coarseDay: crowd.length - src,
         waiting: crowd.filter((p) => p.built || p.handing).length, near: crowd.slice(0, 6).map((p) => `${p.key.slice(0, 22)}@${p.d}${p.handing ? 'H' : ''}${p.built ? 'B' : ''}`).join(' '),
         walkersNow: a.crowd?.census?.().walkersNow ?? null, walkersMade: a.crowd?.census?.().walkers ?? 0,
         walkerWaiting: crowd.filter((p) => p.walker === 'waiting').length,
@@ -83,7 +97,7 @@ try {
   await page.screenshot({ path: path.join(out, `${tag}.jpg`), type: 'jpeg', quality: 88 });
   const last = rows.slice(-10);
   const avg = (k) => +(last.reduce((x, r) => x + r[k], 0) / last.length).toFixed(1);
-  const summary = { tag, walkers: avg('walkersNow'), figs: avg('figs'), coarse: avg('coarse'), coarseSource: avg('coarseSource'), coarseDay: avg('coarseDay'), errors: errors.slice(0, 5) };
+  const summary = { tag, walkers: avg('walkersNow'), figs: avg('figs'), figsReady: avg('figsReady'), walkerFigs: avg('walkerFigs'), walkerReady: avg('walkerReady'), coarse: avg('coarse'), coarseSource: avg('coarseSource'), coarseDay: avg('coarseDay'), errors: errors.slice(0, 5) };
   fs.writeFileSync(path.join(out, `${tag}.json`), JSON.stringify({ summary, rows }, null, 1));
   log('SUMMARY', JSON.stringify(summary));
 } catch (e) { log('ERROR', String(e)); }

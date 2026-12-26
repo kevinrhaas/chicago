@@ -48,6 +48,7 @@ import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
+import { rememberWorldMatrices, rememberWorldMatrix } from './human-world-matrices.js';
 import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
 import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forgetVariedCopies } from './human-shared-geometry.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
@@ -3674,6 +3675,8 @@ export class HumanActor {
         skirt: { state: '', root: null, gait: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
+      // T-4325 (H40): its matrices made again only where a bone, or the figure, moved (human-world-matrices.js).
+      if (!b.worldKept) { rememberWorldMatrices(b.scene); rememberWorldMatrix(this.root); rememberWorldMatrix(this.root.parent); b.worldKept = true; }
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
       // (T-4315: and before it, the stander's feet the gait set on the ground over the life layer.)
       if (this.gait?.bound && !b.oneShot) this.gait.unstand?.();
@@ -3853,6 +3856,11 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   // order's rank, and the levels prepared ahead (on the tiers in PREFETCH_TIERS).
   // T-4291 + T-4293: on Ultra a level is prepared ahead by the people's own bands, as it is drawn.
   const meet = createApproachPlanner({ choose: (d, t, c, p) => chooseHumanLod(d, t, c, p, peopleLodBands(t)), tiers: PREFETCH_TIERS, max: PREFETCH_MAX, busy: () => buildQueue.length > PREFETCH_IDLE });
+  // T-4293 (the 1871 Mac check, 2026-12-24): figures this layer makes but does not stand or
+  // update itself (crowd-walkers.js, the street crowd's walkers made whole near the visitor), met
+  // all the same: ranked in the build order by what the camera is about to meet, and prepared
+  // ahead, as the layer's own are. Their owner updates them; each is let go when disposed.
+  const guests = new Set();
   // T-4325: the per-pass clock (createPeopleTiming) while a measurement runs (layer.measure).
   let timing = null;
   const near = new Set();
@@ -4145,6 +4153,10 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           emit('leave', a);
         }
       }
+      for (const a of guests) {
+        if (a.disposed) guests.delete(a);
+        else meet.actor(a);
+      }
       // T-4293: the nearest-ranked first, a few at a time (each is a level's memory until used).
       meet.flush();
       if (T) { const t1 = T.now(); hairBudget.update(null, visualDt, tier); T.lap('cloth', t1); T.frame(T.now() - t0); }
@@ -4157,6 +4169,15 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      */
     get approach() { return meet.approach; },
     /**
+     * T-4293: met as the layer's own figures are (the build order, levels prepared ahead), though
+     * another updates it: an actor made by createActor (crowd-walkers.js). Until it is disposed or
+     * `unguest`.
+     */
+    guest(actor) { if (actor && !actor.disposed) guests.add(actor); },
+    unguest(actor) { guests.delete(actor); if (actor) { actor.approach = null; actor.prefetchKeep = false; } },
+    /** T-4293: the figures met so now (the street crowd's whole walkers), for the harness. */
+    get guests() { return [...guests].filter((a) => !a.disposed); },
+    /**
      * T-4323: lay the ground under a figure this layer made but another module drives (createActor:
      * a jaunt stage's cast), as update() does for its own (figure-contact.js layFigure).
      */
@@ -4164,7 +4185,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     /** T-4293: prepare levels ahead of the camera (true/false), or follow the tier (null). */
     setPrefetch(on) { meet.setPrefetch(on); },
     /** T-4293: levels prepared ahead, taken over while under way, and drawn, across the figures. */
-    get prefetchStats() { return meet.stats(actors.values()); },
+    get prefetchStats() { return meet.stats([...actors.values(), ...guests]); },
     /**
      * T-4325 (H40): measure the people's own time, pass by pass. `measure()` starts a fresh clock
      * (createPeopleTiming) on every figure and every one added later; `measure(false)` stops it,
@@ -4225,6 +4246,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       hairBudget.dispose();
       for (const token of [...withheld.values()]) token.release();
       for (const id of [...actors.keys()]) layer.remove(id);
+      guests.clear();
       group.removeFromParent();
       releaseSkinLight();   // T-3553: the skin's shared table and pores leave the GPU with the layer
     },
