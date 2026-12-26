@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_039",
  "scene": "1871",
- "name": "The Cobb household at 211 Randolph",
+ "name": "The Kneip household at 145 Washington",
  "head": "hh_1871_court_house_039_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r04",
+   "place_or_structure_id": "context1871_core_0210_007_n_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles E. Cobb at 211 Randolph (p. 208); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Theodore Kneip at 145 Washington (p. 513); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 208",
-   "claim": "The head of the household as the alphabetical directory prints them: Cobb Charles E., printer, Jameson & Morse, r. 211 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 513",
+   "claim": "The head of the household as the alphabetical directory prints them: Kneip Theodore, machinist, 145 Dearborn, r. 145 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_039_1",
-   "name": "Charles E. Cobb",
+   "name": "Theodore Kneip",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "printer",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 208."
+    "note": "As Edwards' 1871 directory prints the calling, p. 513."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 208: printed 'Cobb Charles E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 513: printed 'Kneip Theodore', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 208)",
+     "value": "As Edwards' 1871 directory prints it (p. 513)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "211 Randolph",
+     "value": "145 Washington",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Printer",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Jameson & Morse, 112 Madison",
+     "value": "145 Dearborn",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 208",
-     "claim": "Cobb Charles E., printer, Jameson & Morse, r. 211 Randolph"
+     "locator": "p. 513",
+     "claim": "Kneip Theodore, machinist, 145 Dearborn, r. 145 Washington"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles E. Cobb, printer, living at 211 Randolph (p. 208). He was born about 1813 in County Kilkenny, Ireland and came to Chicago about 1866. He works as a printer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at Jameson & Morse, 112 Madison (the directory prints it). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Theodore Kneip, machinist, living at 145 Washington (p. 513). He was born about 1813 in County Kilkenny, Ireland and came to Chicago about 1866. He works as a machinist, and the household lives near the Court House square. On a working day he leaves home in the morning for work at 145 Dearborn (the directory prints it). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_039_2",
-   "name": "Sarah Cobb",
+   "name": "Sarah Kneip",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in County Kilkenny, Ireland and came to Chicago about 1866. She keeps house for her husband Charles and their family near the Court House square. The family's church is Holy Family."
+     "She was born about 1817 in County Kilkenny, Ireland and came to Chicago about 1866. She keeps house for her husband Theodore and their family near the Court House square. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_039_3",
-   "name": "Edward Cobb",
+   "name": "Edward Kneip",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_court_house_039_4",
-   "name": "Bridget Cobb",
+   "name": "Bridget Kneip",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

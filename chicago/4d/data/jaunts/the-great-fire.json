@@ -4885,7 +4885,7 @@
             "dress": "ryan_kate_1904_cook",
             "name": "A woman watching (unnamed)",
             "at": [
-              471.59,
+              553.59,
               2851.71
             ],
             "heading": 186.8
@@ -4895,7 +4895,7 @@
             "dress": "peck_philip_1835",
             "name": "A man watching (unnamed)",
             "at": [
-              469.13,
+              551.13,
               2849.97
             ],
             "heading": 186.5
@@ -4905,7 +4905,7 @@
             "dress": "child_girl_1904",
             "name": "A child watching (unnamed)",
             "at": [
-              466.78,
+              548.78,
               2853.25
             ],
             "heading": 186.2
@@ -4915,7 +4915,7 @@
             "dress": "ryan_kate_1904_cook",
             "name": "A woman watching (unnamed)",
             "at": [
-              464.32,
+              546.32,
               2851.51
             ],
             "heading": 185.9
@@ -4925,7 +4925,7 @@
             "dress": "mahoney_patrick_1835",
             "name": "A man watching (unnamed)",
             "at": [
-              462.2,
+              544.2,
               2848.73
             ],
             "heading": 185.6
@@ -4935,7 +4935,7 @@
             "dress": "bardwell_otis_1835",
             "name": "A man watching (unnamed)",
             "at": [
-              473.6,
+              555.6,
               2853.5
             ],
             "heading": 187.0
@@ -4945,7 +4945,7 @@
             "dress": "flynn_mary_1835_dress_study",
             "name": "A woman getting away (unnamed)",
             "at": [
-              466.16,
+              548.16,
               2810.06
             ],
             "heading": 5.4,
@@ -4954,11 +4954,11 @@
                 "t": 1,
                 "walk": [
                   [
-                    470.68,
+                    552.68,
                     2841.75
                   ],
                   [
-                    472.23,
+                    554.23,
                     2873.78
                   ]
                 ],
@@ -4972,7 +4972,7 @@
             "dress": "anonymous_working_driver_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              460.85,
+              542.85,
               2806.62
             ],
             "heading": 5.6,
@@ -4981,11 +4981,11 @@
                 "t": 3,
                 "walk": [
                   [
-                    462.66,
+                    544.66,
                     2840.63
                   ],
                   [
-                    467.46,
+                    549.46,
                     2874.31
                   ]
                 ],
@@ -4999,7 +4999,7 @@
             "dress": "bardwell_otis_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              463.85,
+              545.85,
               2808.3
             ],
             "heading": 5.2,
@@ -5008,11 +5008,11 @@
                 "t": 6,
                 "walk": [
                   [
-                    468.34,
+                    550.34,
                     2841.01
                   ],
                   [
-                    469.85,
+                    551.85,
                     2874.04
                   ]
                 ],
@@ -5027,7 +5027,7 @@
           {
             "kind": "bundle",
             "at": [
-              473.53,
+              555.53,
               2860.15
             ],
             "heading": 0.0
@@ -5035,7 +5035,7 @@
           {
             "kind": "chair",
             "at": [
-              463.31,
+              545.31,
               2860.48
             ],
             "heading": 200.0
@@ -5043,7 +5043,7 @@
           {
             "kind": "trunk",
             "at": [
-              462.29,
+              544.29,
               2862.2
             ],
             "heading": 120.0
@@ -5051,7 +5051,7 @@
           {
             "kind": "shawl_bundle",
             "at": [
-              474.73,
+              556.73,
               2858.21
             ],
             "heading": 0.0
@@ -5059,7 +5059,7 @@
           {
             "kind": "featherbed",
             "at": [
-              462.27,
+              544.27,
               2858.38
             ],
             "heading": 80.0
@@ -5067,7 +5067,7 @@
           {
             "kind": "chair",
             "at": [
-              472.98,
+              554.98,
               2856.99
             ],
             "heading": 160.0

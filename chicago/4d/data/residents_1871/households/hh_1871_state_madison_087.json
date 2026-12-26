@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_087",
  "scene": "1871",
- "name": "The Bremner household at Washington av.",
+ "name": "The Miller household at 188 Wabash av.",
  "head": "hh_1871_state_madison_087_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0007_000_s_r10",
+   "place_or_structure_id": "context1871_core_0209_023_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Daniel Bremner at Washington av. (p. 147); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James K. Miller at 188 Wabash av. (p. 630); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 147",
-   "claim": "The head of the household as the alphabetical directory prints them: Bremner Daniel, (Bremn-r & Co.\\, r. Washington av.. The rest of the household is reconstructed."
+   "locator": "p. 630",
+   "claim": "The head of the household as the alphabetical directory prints them: Miller James K., (Miller & Drewl, r. 188 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_087_1",
-   "name": "Daniel Bremner",
+   "name": "James K. Miller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 147: printed 'Bremner Daniel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller James K.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 147)",
+     "value": "As Edwards' 1871 directory prints it (p. 630)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Washington av.",
+     "value": "188 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 147",
-     "claim": "Bremner Daniel, (Bremn-r & Co.\\, r. Washington av."
+     "locator": "p. 630",
+     "claim": "Miller James K., (Miller & Drewl, r. 188 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Daniel Bremner living at Washington av. (p. 147). He was born about 1829 in Württemberg and came to Chicago about 1861. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints James K. Miller living at 188 Wabash av. (p. 630). He was born about 1829 in Württemberg and came to Chicago about 1861. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_087_2",
-   "name": "Dorothea Bremner",
+   "name": "Dorothea Miller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Württemberg and came to Chicago about 1861. She keeps house for her husband Daniel and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Madison Street and along the street. The family's church is St. Michael's."
+     "She was born about 1829 in Württemberg and came to Chicago about 1861. She keeps house for her husband James and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Madison Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_087_3",
-   "name": "Peter Bremner",
+   "name": "Peter Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_state_madison_087_4",
-   "name": "Anton Bremner",
+   "name": "Anton Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -375,7 +375,7 @@
   },
   {
    "id": "hh_1871_state_madison_087_5",
-   "name": "Carl Bremner",
+   "name": "Carl Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -522,7 +522,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in County Mayo, Ireland. She is the hired girl of the Bremner household, living in, and has Sunday afternoons to herself."
+     "She was born about 1846 in County Mayo, Ireland. She is the hired girl of the Miller household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

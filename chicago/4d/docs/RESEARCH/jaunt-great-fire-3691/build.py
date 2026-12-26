@@ -82,7 +82,8 @@ ANCHORS = [
     # stand is at the south side of Washington Square (the square is 570-671 E, 1391-1437 N), so the whole burnt
     # park, its families' goods and the house beyond (T-3689 builds it at 612-628 E, 1475-1487 N) are in the view.
     ('fire_ogden_house', 'Washington Square, looking at the house of Mahlon D. Ogden', 'Ogden house', (616.0, 1400.0), (620.0, 1481.0)),
-    ('fire_old_cemetery', 'The old City Cemetery in Lincoln Park, looking south over the burning North Side', 'Old cemetery', (470.0, 2870.0), (420.0, 2420.0)),
+    # 2026-12-26: moved 82 m east with the graves, when North Clark Street went back to its own line.
+    ('fire_old_cemetery', 'The old City Cemetery in Lincoln Park, looking south over the burning North Side', 'Old cemetery', (552.0, 2870.0), (502.0, 2420.0)),
 ]
 ANCHOR = {a[0]: a for a in ANCHORS}
 

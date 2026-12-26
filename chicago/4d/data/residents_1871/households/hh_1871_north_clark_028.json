@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_028",
  "scene": "1871",
- "name": "The Wirth household at 253 N. Market",
+ "name": "The Peters household at Superior, bet. LaSalle and Wells",
  "head": "hh_1871_north_clark_028_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0142_015_s_04",
+   "place_or_structure_id": "context1871_sanborn_s1_t0347",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Wirth at 253 N. Market (p. 961); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Peters at Superior, bet. LaSalle and Wells (p. 711); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 961",
-   "claim": "The head of the household as the alphabetical directory prints them: Wirth Frederick, varnisher, J. M. Brunswick & Bro, r. 253 N. Market. The rest of the household is reconstructed."
+   "locator": "p. 711",
+   "claim": "The head of the household as the alphabetical directory prints them: Peters Charles, saloon, 158 N. Wells, r. Superior, bet. LaSalle and Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_028_1",
-   "name": "Frederick Wirth",
+   "name": "Charles Peters",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "varnisher",
+    "value": "saloon",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 961."
+    "note": "As Edwards' 1871 directory prints the calling, p. 711."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 961: printed 'Wirth Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 711: printed 'Peters Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 961)",
+     "value": "As Edwards' 1871 directory prints it (p. 711)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "253 N. Market",
+     "value": "Superior, bet. LaSalle and Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Varnisher",
+     "value": "Saloon",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "J. M. Brunswick & Bro, 47 State",
-     "grade": "inferred"
+     "value": "158 N. Wells",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 961",
-     "claim": "Wirth Frederick, varnisher, J. M. Brunswick & Bro, r. 253 N. Market"
+     "locator": "p. 711",
+     "claim": "Peters Charles, saloon, 158 N. Wells, r. Superior, bet. LaSalle and Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Wirth, varnisher, living at 253 N. Market (p. 961). He was born about 1834 in Wales and came to Chicago about 1851. He works as a varnisher, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at J. M. Brunswick & Bro, 47 State (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Charles Peters, saloon, living at Superior, bet. LaSalle and Wells (p. 711). He was born about 1834 in Wales and came to Chicago about 1851. He works as a saloon, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 158 N. Wells (the directory prints it). The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_028_2",
-   "name": "Mary Wirth",
+   "name": "Mary Peters",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband Frederick and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_028_3",
-   "name": "Elizabeth Wirth",
+   "name": "Elizabeth Peters",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_north_clark_028_4",
-   "name": "Thomas Wirth",
+   "name": "Thomas Peters",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

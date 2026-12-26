@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_05_001",
  "scene": "1871",
- "name": "The Howley household at S. Canal",
+ "name": "The Smith household at 167 18th",
  "head": "hh_1871_city_05_001_1",
  "division": "city_05",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_013_s_04",
+   "place_or_structure_id": "context1871_core_0064_025_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Howley at S. Canal (p. 450); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Bernard Smith at 167 18th (p. 832); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 450",
-   "claim": "The head of the household as the alphabetical directory prints them: Howley Edward, clerk J. Zuchermann, r. S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 832",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Bernard, laborer, r. 167 18th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_05_001_1",
-   "name": "Edward Howley",
+   "name": "Bernard Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 450."
+    "note": "As Edwards' 1871 directory prints the calling, p. 832."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 450: printed 'Howley Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 832: printed 'Smith Bernard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 450)",
+     "value": "As Edwards' 1871 directory prints it (p. 832)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Canal",
+     "value": "167 18th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 140 Monroe",
+     "value": "A commission house at 91 S. Water",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 450",
-     "claim": "Howley Edward, clerk J. Zuchermann, r. S. Canal"
+     "locator": "p. 832",
+     "claim": "Smith Bernard, laborer, r. 167 18th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Howley, clerk, living at S. Canal (p. 450). He was born about 1824 in Westphalia and came to Chicago about 1857. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a hardware and stove store at 140 Monroe. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Bernard Smith, laborer, living at 167 18th (p. 832). He was born about 1824 in Westphalia and came to Chicago about 1857. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 91 S. Water. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_05_001_2",
-   "name": "Caroline Howley",
+   "name": "Caroline Smith",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Westphalia and came to Chicago about 1857. She keeps house for her husband Edward and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1826 in Westphalia and came to Chicago about 1857. She keeps house for her husband Bernard and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

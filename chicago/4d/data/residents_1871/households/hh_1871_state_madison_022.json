@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_022",
  "scene": "1871",
- "name": "John Geary's lodging at 67 State",
+ "name": "Henry C. Childs's lodging at 10 Randolph",
  "head": "hh_1871_state_madison_022_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_008_n_r08",
+   "place_or_structure_id": "context1871_core_0165_007_s_r02",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Geary at 67 State (p. 349); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry C. Childs at 10 Randolph (p. 197); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 349",
-   "claim": "The head of the household as the alphabetical directory prints them: Geary John, wks. P. Parmelee & Co, r. 67 State. The rest of the household is reconstructed."
+   "locator": "p. 197",
+   "claim": "The head of the household as the alphabetical directory prints them: Childs Henry C., iChi'ds & Verdier), r. 10 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_022_1",
-   "name": "John Geary",
+   "name": "Henry C. Childs",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 349: printed 'Geary John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 197: printed 'Childs Henry C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 349)",
+     "value": "As Edwards' 1871 directory prints it (p. 197)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "67 State",
+     "value": "10 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 349",
-     "claim": "Geary John, wks. P. Parmelee & Co, r. 67 State"
+     "locator": "p. 197",
+     "claim": "Childs Henry C., iChi'ds & Verdier), r. 10 Randolph"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Geary living at 67 State (p. 349). He was born about 1842 in Ohio and came to Chicago about 1849. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Henry C. Childs living at 10 Randolph (p. 197). He was born about 1842 in Ohio and came to Chicago about 1849. The family's church is Second Presbyterian."
     ]
    }
   }

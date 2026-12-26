@@ -2676,136 +2676,136 @@
    "note": "That goods were carried in and some burned is the account's; the number of heaps, where they lie, what is in them, which of them burn (two in five) and when, between ten past five and twenty to seven on Monday evening, are reconstructed (L-1871-great-fire-goods-3751). The cemetery itself is a survivor; only these goods burn. They are drawn in the cemetery from six on Monday morning, a reconstructed hour inside the day the North Side fled north.",
    "local_heaps": [
     [
-     464.32,
+     546.32,
      2821.99,
      204.8,
      843754
     ],
     [
-     471.47,
-     2857.59,
-     10.0,
-     878078
+     546.32,
+     2803.1,
+     52.7,
+     867261
     ],
     [
-     461.4,
-     2838.86,
-     82.2,
-     546757
+     575.09,
+     2820.11,
+     327.8,
+     627472
     ],
     [
-     487.63,
-     2798.07,
-     330.6,
-     461743
+     550.29,
+     2820.53,
+     89.7,
+     249101
     ],
     [
-     467.31,
-     2827.19,
-     308.0,
-     262551
+     537.35,
+     2836.14,
+     293.9,
+     53121
     ],
     [
-     493.23,
-     2804.11,
-     349.5,
-     856352
+     547.48,
+     2817.8,
+     335.6,
+     335076
     ],
     [
-     472.29,
-     2850.23,
-     55.5,
-     269149
+     538.65,
+     2842.0,
+     8.5,
+     401285
     ],
     [
-     477.32,
-     2827.2,
-     316.9,
-     382718
+     570.27,
+     2840.03,
+     78.4,
+     505163
     ],
     [
-     449.8,
-     2863.34,
-     239.1,
-     856077
+     559.67,
+     2821.11,
+     347.9,
+     116219
     ],
     [
-     504.16,
-     2826.16,
-     323.0,
-     706201
+     574.18,
+     2813.87,
+     117.2,
+     539093
     ],
     [
-     497.03,
+     545.69,
+     2791.1,
+     93.3,
+     338431
+    ],
+    [
+     531.05,
+     2862.43,
+     172.3,
+     940876
+    ],
+    [
+     542.35,
+     2816.59,
+     59.6,
+     600687
+    ],
+    [
+     574.42,
+     2803.0,
+     225.6,
+     165082
+    ],
+    [
+     579.03,
      2810.7,
      88.6,
      645939
     ],
     [
-     469.71,
+     551.71,
      2811.03,
      111.0,
      41258
     ],
     [
-     469.02,
-     2859.97,
-     352.9,
-     705873
+     555.31,
+     2797.35,
+     87.4,
+     491779
     ],
     [
-     480.39,
+     562.39,
      2860.26,
      316.5,
      723540
     ],
     [
-     452.91,
+     534.91,
      2855.72,
      278.1,
      69802
     ],
     [
-     466.97,
+     548.97,
      2863.06,
      328.4,
      945547
     ],
     [
-     474.16,
-     2835.26,
-     37.8,
-     945541
+     534.87,
+     2815.76,
+     165.7,
+     637849
     ],
     [
-     464.49,
-     2844.79,
-     191.7,
-     586049
-    ],
-    [
-     487.63,
-     2821.83,
-     221.9,
-     766133
-    ],
-    [
-     484.92,
-     2842.98,
-     324.2,
-     741968
-    ],
-    [
-     505.29,
-     2802.6,
-     42.2,
-     106082
-    ],
-    [
-     477.26,
-     2795.68,
-     241.4,
-     556603
+     549.08,
+     2827.94,
+     54.6,
+     117640
     ]
    ],
    "appear": "1871-10-09T06:00"
@@ -2968,8 +2968,8 @@
    "label": "Lincoln Park and the old City Cemetery",
    "local": [
     [
-     420.0,
-     2700.0
+     554.4,
+     2703.0
     ],
     [
      920.0,
@@ -2982,13 +2982,29 @@
     [
      420.0,
      3450.0
+    ],
+    [
+     420.0,
+     3022.0
+    ],
+    [
+     460.3,
+     2932.0
+    ],
+    [
+     538.2,
+     2758.8
+    ],
+    [
+     550.9,
+     2728.0
     ]
    ],
    "per_m2": 0.022,
    "look_deg": 200,
    "clear": [
     [
-     468.0,
+     550.0,
      2830.0,
      14.0
     ]
@@ -3020,7 +3036,7 @@
     "colbert_chamberlin_1871_chicago_great_conflagration"
    ],
    "locator": "Colbert and Chamberlin pp. 265-266: the refugees at 'Lincoln Park and the old cemetery to the south of it'; 'By nightfall on Monday' some thirty thousand there.",
-   "note": "That the park and the cemetery filled through Monday, to some thirty thousand by nightfall, is the account's; the ground drawn (the park and cemetery of the 1871 plan between the lake and e 420, North Avenue to n 3450), how many of them are drawn (one to about forty-five square metres, the crowd's own share of them), where each stands, clear of the jaunt's stand and the goods, and the hours they come in (from three, the most by nightfall) are reconstructed (L-1871-fire-refuges-4149)."
+   "note": "That the park and the cemetery filled through Monday, to some thirty thousand by nightfall, is the account's; the ground drawn (the park and cemetery of the 1871 plan between the lake and North Clark Street's walk, or e 420 north of the bend, North Avenue to n 3450), how many of them are drawn (one to about forty-five square metres, the crowd's own share of them), where each stands, clear of the jaunt's stand and the goods, and the hours they come in (from three, the most by nightfall) are reconstructed (L-1871-fire-refuges-4149)."
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_006",
  "scene": "1871",
- "name": "The Ryan household at 5th av.",
+ "name": "The Rigney household at 179 Washington av.",
  "head": "hh_1871_court_house_006_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_037_s_r00",
+   "place_or_structure_id": "context1871_sanborn_s9_t0721",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Ryan at 5th av. (p. 778); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Rigney at 179 Washington av. (p. 756); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 778",
-   "claim": "The head of the household as the alphabetical directory prints them: Ryan Michael, miller, r. 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 756",
+   "claim": "The head of the household as the alphabetical directory prints them: Rigney Michael, carbuiuier, r. 179 Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_006_1",
-   "name": "Michael Ryan",
+   "name": "Michael Rigney",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "miller",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 778."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 778: printed 'Ryan Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 756: printed 'Rigney Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 778)",
+     "value": "As Edwards' 1871 directory prints it (p. 756)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "5th av.",
+     "value": "179 Washington av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Miller",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 778",
-     "claim": "Ryan Michael, miller, r. 5th av."
+     "locator": "p. 756",
+     "claim": "Rigney Michael, carbuiuier, r. 179 Washington av."
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Ryan, miller, living at 5th av. (p. 778). He was born about 1841 in County Kerry, Ireland and came to Chicago about 1864. He works as a miller, and the household lives near the Court House square. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Rigney living at 179 Washington av. (p. 756). He was born about 1841 in County Kerry, Ireland and came to Chicago about 1864. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_006_2",
-   "name": "Ann Ryan",
+   "name": "Ann Rigney",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
