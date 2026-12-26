@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4282, ts: '2026-12-26T05:01:31.888Z', date: 'Dec 25, 2026, 11:01 PM CT', title: 'Softer side hair on bald men, portrait cards redrawn', kind: 'polish',
+    items: [
+      'Balding men\'s hair thins out above the ears instead of ending in a hard square.',
+      'Full moustaches cover the whole lip on every head shape, Kimball\'s included.',
+      'Prairie Avenue person cards now show the full beards, fuller moustaches and eyebrow hairs.',
+    ] },
+  { v: 4281, ts: '2026-12-26T05:01:31.888Z', date: 'Dec 25, 2026, 11:01 PM CT', title: 'No house stands on an 1871 line any more', kind: 'fix',
+    items: [
+      'The North Clark Street horse car no longer drives through houses past the old City Cemetery; its street is drawn and the houses stand back.',
+      'Porches, sheds, freight houses, dock goods and parked wagons are off the other horse-car, omnibus and railroad lines too.',
+    ] },
   { v: 4280, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: '1871 downtown back yards show paths, wagon ruts and goods', kind: 'improvement',
     items: [
       'Footpaths run from back doors to the street, and wagon ruts cross the yards to the freight doors.',
