@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_glessner_john_j_c1900_kate_ryan.json",
- "fit_sha256": "7d243bae4ac4765b595e6762e6a495299f5f1a5b59fdafc43c1760d3dd1c25df",
+ "fit_sha256": "ac2e014536fe302459c6b009283d555e1531daaaaf6a0e9a2633b42a857a1945",
  "body": "ryan_kate_1904_cook",
  "yaw_deg": -1.1
 }

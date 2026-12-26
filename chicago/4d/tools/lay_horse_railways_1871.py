@@ -97,13 +97,8 @@ ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the
 HORSE_NOSE_M = 1.4         # a leader's nose ahead of its middle (the renderer's car envelope)
 HOLD_CLEAR_M = 1.5         # kept between a waiting car's leaders and the crossover
 LIBERTY_3868 = "L-1871-horse-railways-3868"
-# T-4168: the plan breaks North Clark Street along the old City Cemetery's front, and the join
-# across the break ran the single track straight over the graves. The cemetery's parcels on the
-# plan stop "east of the actual North Clark alignment" (plan.json city_cemetery_remnants), so the
-# street's line past the cemetery is its west front, moved out by CEMETERY_FRONT_M
-PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
-CEMETERY_PARCEL = "city_cemetery_remnants"
-CEMETERY_FRONT_M = 4.5     # the track's centre this far west of the parcel's front (graves 3 m inside it)
+# T-4168, 2026-12-25: North Clark Street past the old City Cemetery is the plan's own overlay street
+# (plan.json north_clark_street_1870_cemetery), and the single track runs in it as in any other
 LIBERTY_4168 = "L-1871-north-clark-cemetery-front-4168"
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
@@ -279,12 +274,11 @@ HORSE_PATH = {
               "reconstructed (L-1871-horse-railways-3844)."),
     "sources": [{"id": "andreas_1885_v2", "locator": "City Railways, p. 121"}],
 }
-# T-4168: where a track lies off the drawn streets (North Clark past the cemetery, a join round a
-# park) it has a roadbed of its own: a band of packed earth under it, drawn over the ground
+# T-4168: where a track lies off the drawn streets (a join round a corner the plan leaves open) it has a roadbed of its own: a band of packed earth under it, drawn over the ground
 ROADBED = {
     "width_m": 7.0, "tone": [0.70, 0.56, 0.40], "grade": "reconstructed", "liberty": LIBERTY_4168,
     "basis": ("A horse railway is laid in a street; where the plan the city is drawn on has no street under a track "
-              "(it breaks North Clark Street along the old City Cemetery's front) the track gets a roadway of packed "
+              "(the turn from North Clark Street to North Avenue at the old City Cemetery's corner) the track gets a roadway of packed "
               "earth about the width of a country road, so it never runs over grass or graves. Its width and tone are "
               "reconstructed (L-1871-north-clark-cemetery-front-4168)."),
 }
@@ -324,16 +318,18 @@ FIRE_WARP = {
 # take the nearest card on their street still cut for the same body.
 # The 1871 leftovers (rounds 2-4, 2026-12-20) re-laid lots and households again, so one driver and two
 # conductors take the nearest card on their street still cut for the same body.
+# North Clark Street past the cemetery (2026-12-25) moved households once more, so some drivers and conductors do too
+# (one takes the next section's, where no conductor's dress is left in his).
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_020_1", "hh_1871_city_13_001_1",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_001_1",
                             "hh_1871_north_clark_011_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
                             "hh_1871_water_works_015_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_004_1", "hh_1871_archer_road_015_1", "hh_1871_south_wabash_041_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_107_1",
-                               "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_089_1",
+                  "dress_of": ["hh_1871_city_04_003_1", "hh_1871_archer_road_009_1", "hh_1871_south_wabash_041_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_106_1",
+                               "hh_1871_west_madison_048_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_089_1",
                                "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
@@ -493,7 +489,9 @@ OMNIBUS_RUNS = [
               (["Madison Street"], "end:w", "Fifth Avenue")],
      "way": ("North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton "
              "Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street "
-             "bridge.")},
+             "bridge."),
+     # past the two wagons standing at the depot's kerb (data/transport/parked/placements.json), as the photograph has them
+     "aside": {"between": [[-142.4, -617.0], [-142.8, -577.0]], "by_m": 1.3, "ease_m": 22.0}},
 ]
 OMNIBUS_BASIS = ("Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the "
                  "railroad depots on the departure of each train, and from the depots to the hotels on the arrival "
@@ -637,37 +635,7 @@ def load_plan():
         if d.get("kind") == "bridge" and d.get("axis_endpoints"):
             a, b = d["axis_endpoints"]
             by[f"bridge:{d['id']}"] = [(tuple(a), tuple(b))]
-    front = cemetery_front()
-    if front and "North Clark Street" in by:
-        by["North Clark Street"] += list(zip(front, front[1:]))
     return by
-
-
-def cemetery_front():
-    """T-4168: North Clark Street's line past the old City Cemetery, where the plan draws no street:
-    the cemetery parcel's west front (from its south-west corner at North Avenue round to its
-    north-west corner), moved CEMETERY_FRONT_M west, its ends carried onto the street's runs"""
-    if not PLAN.exists():
-        return None
-    park = next((q for q in json.loads(PLAN.read_text()).get("parks", []) if q.get("id") == CEMETERY_PARCEL), None)
-    if not park:
-        return None
-    poly = [tuple(q) for q in park["polygon"]]
-    if poly[0] == poly[-1]:
-        poly = poly[:-1]
-    n = len(poly)
-    mx = (min(q[0] for q in poly) + max(q[0] for q in poly)) / 2
-    west = [q[0] < mx for q in poly]
-    first = next(i for i in range(n) if west[i] and not west[i - 1])
-    run = []
-    for k in range(n):
-        if not west[(first + k) % n]:
-            break
-        run.append(poly[(first + k) % n])
-    run.sort(key=lambda q: q[1])     # south to north
-    # moved h to the right of a northward run's direction is east, into the parcel: move it left
-    moved = offset(run, -CEMETERY_FRONT_M)
-    return [(round(q[0], 2), round(q[1], 2)) for q in moved]
 
 
 def seg_closest(p, a, b):
@@ -1408,6 +1376,24 @@ def circuit(plan, legs, lane, corner_r):
     return offset(ring, lane)
 
 
+def pull_aside(ring, between, by_m, ease_m):
+    """The round moved `by_m` to the left of its way between two points on one straight of it, easing
+    out and back over `ease_m`: how it is driven past what stands at the kerb."""
+    p, q = between
+    for i in range(1, len(ring)):
+        a, b = ring[i - 1], ring[i]
+        (s, ds), (t, dt) = seg_closest(p, a, b), seg_closest(q, a, b)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        u0, u1 = math.hypot(s[0] - a[0], s[1] - a[1]), math.hypot(t[0] - a[0], t[1] - a[1])
+        if max(ds, dt) < 2 and u0 - ease_m > 0 and u1 + ease_m < L and u1 > u0:
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            smooth = [k / 8 for k in range(9)]
+            course = [(u0 - ease_m + ease_m * k, by_m * k * k * (3 - 2 * k)) for k in smooth] \
+                + [(u1 + ease_m * k, by_m * (1 - k * k * (3 - 2 * k))) for k in smooth]
+            return ring[:i] + [(a[0] + ux * d - uy * w, a[1] + uy * d + ux * w) for d, w in course] + ring[i:]
+    raise SystemExit("lay_horse_railways_1871: no straight of the round to pull aside on")
+
+
 def stand_at(ring, c, door):
     """How far round the ring its stand for `door` is: the ring's nearest point with the building on its right."""
     best = None
@@ -1430,6 +1416,8 @@ def omnibus_runs(plan):
     v, dwell = OMNIBUS["speed_m_s"], OMNIBUS["dwell_s"]
     for run in OMNIBUS_RUNS:
         ring = circuit(plan, run["legs"], OMNIBUS["lane_m"], OMNIBUS["corner_r_m"])
+        if run.get("aside"):
+            ring = pull_aside(ring, **run["aside"])
         c = cum(ring)
         P = c[-1]
         hotel = building_centre(run["hotel"])

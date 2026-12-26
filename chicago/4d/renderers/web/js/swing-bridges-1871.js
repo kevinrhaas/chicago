@@ -14,8 +14,8 @@
  * cannot be lifted out of them. Instead, while a bridge swings, the infrastructure materials leave
  * out (discard) what lies in its swing span's box above the rest piers, and a span built here from
  * the same numbers (deck, stringers, floor beams, railings, trusses, lamps: bridge_dress's forms,
- * simplified) is drawn in its place, turned about the pivot. Two bridges at most at once (the one
- * ahead and the one closing astern); otherwise nothing is drawn and the discard test is one uniform
+ * simplified) is drawn in its place, turned about the pivot. MAX_SWINGING bridges at most at once
+ * (those ahead and the one closing astern; four since 2026-12-25, for a vessel at thirty knots); otherwise nothing is drawn and the discard test is one uniform
  * compare. Built when first swung, one draw, weathered like the city's structures.
  *
  * THE RAILWAYS' BRIDGES SWING TOO (T-4117). Kevin, 2026-12-09, at the helm of the bark Fontenelle by
@@ -45,7 +45,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const SWING_S = 16;
 /** A bridge is asked to open when the vessel is this near it (m) and coming on; it closes once she is this far off. */
 const ASK_M = 110, CLEAR_M = 95;
-const MAX_SWINGING = 2;
+const MAX_SWINGING = 4;
+/** Kevin, 2026-12-25 (thirty knots): the tender sees a faster vessel further off, by this many seconds
+ * of her way past SLOW_M_S, out to ASK_MOST_M, and swings his span up to QUICKEST times as fast for her. */
+const SLOW_M_S = 4, ASK_AHEAD_S = 14, ASK_MOST_M = 340, QUICKEST = 2.5;
 /** The city's merged meshes that run across a span: cut where a span is turned. */
 const BRIDGE_LAYERS = new Set(['bridges', 'bridge_trusses', 'bridge_rails', 'bridge_lamps']);
 /** How far under the deck the cut reaches (m). The emitter hangs the deck's edge stringers 0.6 m
@@ -91,8 +94,10 @@ export const RAIL_SPAN_MAX_M = 70;
 const RAIL_WATER_MIN_M = 12;
 /** Water: the bed this far under the datum (m). */
 const RAIL_WATER_BELOW_M = -0.5;
-/** No railway span opens while a train is this near its pivot (m), and an open one closes for it. */
+/** No railway span opens while a train on its way to it is this near its pivot (m), and an open one closes for it. */
 export const TRAIN_NEAR_M = 220;
+/** A vessel waits this long (s) for trains on their way; then the span opens and they wait for her (`setGates`). */
+export const TRAIN_WAIT_S = 20;
 /** The deck's timber under the rails (railway-decks.js): a tie's seat and depth, the girders' depth. */
 const RAIL_SEAT_M = 0.049, RAIL_TIE_M = 0.12, RAIL_GIRDER_M = 1.1;
 
@@ -248,7 +253,7 @@ export function bridgeObstacles(r) {
   const out = [];
   const half = r.span / 2;
   if (r.angle <= 0.001 && r.target === 0) {
-    out.push({ id: r.id, kind: 'swing_bridge', pts: r.pts });
+    out.push({ id: r.id, kind: 'swing_bridge', pts: r.pts, wait: r.waiting ? (r.rail ? 'a train is on the bridge' : 'a horse car is on the bridge') : null });
     return out;
   }
   // The fixed approaches either side of the swing span.
@@ -488,7 +493,7 @@ function patchCut(material, uniforms) {
     shader.fragmentShader = CUT_FRAG_DECL + shader.fragmentShader.replace('void main() {', `void main() {${CUT_FRAG}`);
   };
   material.customProgramCacheKey = function customProgramCacheKey() {
-    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v2`;
+    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v3`;
   };
   material.needsUpdate = true;
 }
@@ -516,7 +521,7 @@ function cutShadow(o, uniforms) {
  * @param {object} o  city () => the 1871 context city (doc, group) · rail () => { doc (data/railway/1871.json),
  *   group (railway.js's), trains (trains-1871.js's) } once they are up · bed (e, n) => the bed under (e, n) ·
  *   confidence · problems
- * @returns {{ rows, group, ask(craft, speed), update(dt), obstaclesNear(e, n, r), dispose() }}
+ * @returns {{ rows, group, ask(craft, speed, dt), update(dt), obstaclesNear(e, n, r), dispose() }}
  */
 export function createSwingBridges({ city = () => null, rail = () => null, horse = () => null, bed = null, confidence = null, problems = [] } = {}) {
   const group = new THREE.Group();
@@ -525,6 +530,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
     uSwA: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
     uSwB: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
   };
+  let haste = 1;   // how much quicker than SWING_S the spans turn for her now
   let rows = null, patchedFor = null, material = null, railDone = false, railPatched = new WeakSet(), pierMesh = null, gatesFor = null, horseFor = null;
   const census = { bridges: 0, rail: 0, swinging: 0, opened: 0, waitedForTrain: 0 };
 
@@ -579,11 +585,29 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
       });
     } catch { return false; }
   }
-  /** A train on a railway span or coming to it. */
+  /**
+   * A train on a railway span ('on'), or running toward it ('coming'); null for neither. A car standing in a
+   * yard close by is neither: read as one, it kept the span shut for good (Kevin, 2026-12-25: "i got stuck
+   * at the bridge").
+   */
   function trainNear(r) {
     const trains = rail?.()?.trains;
-    if (!r.rail || !trains?.bodiesNear) return false;
-    try { return trains.bodiesNear(r.c[0], r.c[1], TRAIN_NEAR_M).length > 0; } catch { return false; }
+    if (!r.rail || !trains?.runningNear) return null;
+    let near = null;
+    try {
+      for (const c of trains.runningNear(r.c[0], r.c[1], 4 * TRAIN_NEAR_M)) {
+        const de = c.e - r.c[0], dn = c.n - r.c[1];
+        const along = Math.abs(de * r.ue + dn * r.un) - c.length / 2, across = Math.abs(-de * r.un + dn * r.ue);
+        if (along < r.span / 2 + 3 && across < r.W / 2 + 2) return 'on';
+        if (!(c.speed > 0.3 && c.de * de + c.dn * dn < 0)) continue;
+        // a train under the visitor's hand may come five times as fast (drive-speed.js): inside what it
+        // takes to stop, it has the span
+        const far = Math.hypot(de, dn);
+        if (c.speed > 13 && far < c.speed * 10) return 'on';
+        if (far < TRAIN_NEAR_M) near = 'coming';
+      }
+    } catch { return null; }
+    return near;
   }
 
   function ensure() {
@@ -651,17 +675,30 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
      * The vessel the visitor steers asks the bridges ahead of her to open: any within ASK_M whose deck
      * her course (or her own hull) meets, or whose pivot she is closing on. Those she is clear of close.
      */
-    ask(craft) {
-      const list = ensure();
+    ask(craft, speed = 0, dt = 0) {
+      const v = Math.abs(speed) || 0;
+      haste = clamp(v / SLOW_M_S, 1, QUICKEST);
+      const seen = clamp(ASK_M + (v - SLOW_M_S) * ASK_AHEAD_S, ASK_M, ASK_MOST_M);
+      let list = ensure();
       if (!craft?.pose) { for (const r of list) r.target = 0; return; }
       const p = craft.pose, b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
+      // The nearest first: no more are opened than can be drawn open at once.
+      const away = (r) => Math.hypot(r.c[0] - p.e, r.c[1] - p.n);
+      list = [...list].sort((x, y) => away(x) - away(y));
+      let open = list.reduce((k, r) => k + (r.target > 0 || r.angle > 0.001 ? 1 : 0), 0);
       for (const r of list) {
         const de = r.c[0] - p.e, dn = r.c[1] - p.n, d = Math.hypot(de, dn);
         const ahead = de * fe + dn * fn;
         const across = Math.abs(-de * fn + dn * fe);
-        const want = d < ASK_M + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30;
+        // Close to it she need not head for it: a vessel lying at a shut bridge, however she has swung, is let through.
+        const by = d < r.span / 2 + craft.length / 2 + 18;
+        const want = by || (d < seen + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30);
         // A railway span waits for a train on it or coming, and closes for one once she is clear of its sweep.
-        const train = (r.rail && (want || r.target === 90) && trainNear(r)) || (!r.rail && want && r.target === 0 && r.angle === 0 && carOn(r));
+        let train = r.rail && (want || r.target === 90) ? trainNear(r) : null;
+        if (!r.rail && want && r.target === 0 && r.angle === 0 && carOn(r)) train = 'on';
+        // One only on its way is waited for a while; then it waits for her, and the span stays open till she is by.
+        r.waited = !want ? 0 : r.waiting ? (r.waited ?? 0) + dt : (r.waited ?? 0);
+        if (train === 'coming' && want && r.waited >= TRAIN_WAIT_S) train = null;
         if (train) {
           if (r.target === 0) { if (!r.waiting) census.waitedForTrain++; r.waiting = true; continue; }
           if (d > r.span / 2 + craft.length / 2 + 2) { r.target = 0; r.waiting = true; }
@@ -669,7 +706,10 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
         }
         r.waiting = false;
         if (want) {
-          if (r.target === 0) { census.opened++; if (r.rail) patchRail(); }
+          if (r.target === 0) {
+            if (r.angle <= 0.001 && open >= MAX_SWINGING) continue;
+            census.opened++; open++; if (r.rail) patchRail();
+          }
           r.target = 90;
         } else if (d > CLEAR_M + craft.length / 2) r.target = 0;
       }
@@ -684,7 +724,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
       for (const r of list) {
         if (r.angle !== r.target) {
           // Never back across a hull: a span closing waits while anything stands in its sweep (the caller's check).
-          const step = (90 / SWING_S) * clamp(dt, 0, 0.25);
+          const step = (90 / SWING_S) * haste * clamp(dt, 0, 0.25);
           r.angle = r.target > r.angle ? Math.min(r.target, r.angle + step) : Math.max(r.target, r.angle - step);
         }
         const on = r.angle > 0.001;

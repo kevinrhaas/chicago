@@ -1,0 +1,524 @@
+{
+  "kind": "saturday_fire_ground",
+  "scene": "1871",
+  "ticket": "T-4625",
+  "title": "The ground the Saturday night fire of 7 October 1871 burned, as it lay on Sunday 8 October and after",
+  "liberty": "L-1871-saturday-fire-ground-4625",
+  "grade": "reconstructed",
+  "note": "The fire's own file (1871.json, zone saturday_fire) says where the Saturday night fire burned and when; the context city leaves those blocks bare (plan.json exclusion saturday_night_fire). This file says what the scene shows on that ground from the night of 7 October on: the burnt lots, what stands and lies on them, the coal and lumber still burning through the Sunday, and the people who came to look. What the accounts say is cited under `accounts`; where each thing stands, how big it is and how many there are is reconstructed (docs/LIBERTIES.md L-1871-saturday-fire-ground-4625).",
+  "zone": {
+    "id": "saturday_fire",
+    "of": "data/fire/1871.json",
+    "burnt_at": "1871-10-07T22:30",
+    "local": [
+      [
+        -260.6,
+        -1066.2
+      ],
+      [
+        -258.7,
+        -810.8
+      ],
+      [
+        5.9,
+        -827.0
+      ],
+      [
+        18.8,
+        -915.5
+      ],
+      [
+        58.2,
+        -1090.0
+      ]
+    ],
+    "note": "A copy of the fire file's zone (tools/test_saturday_fire.mjs keeps the two equal), so the city before the fire need not load the whole fire file to know these four blocks."
+  },
+  "clock": {
+    "from": "1871-10-07T22:30",
+    "blaze_until": "1871-10-09T06:00",
+    "smoke_until": "1871-10-13T18:00",
+    "to": "1871-10-13T18:00",
+    "grade": "reconstructed",
+    "note": "Shown from the fire's own hour. The coal and lumber blaze through the Sunday and its night (Sheahan and Upton: 'burned all day on Sunday, and when night set in the sky reflected the brilliant light of the blazing mass below'); that they sink to embers and thin smoke by the Monday morning and smoke on through the days After the fire shows is ours. On any other day of the year (the town's summer, winter or spring day) the ground is bare earth: the buildings that stood here before 7 October are not drawn (left over)."
+  },
+  "accounts": [
+    {
+      "id": "mill-block",
+      "grade": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "vol. II, 'The Burning of Chicago', pp. 705-706, the paragraphs beginning 'Some time between ten and eleven' and 'In the rear of the planing mill'",
+      "text": "The fire began in the boiler room of Lull & Holmes's planing mill, No. 209 South Canal Street; 'The greater portion of the block was filled with lumber, sheds, outbuildings, and dwelling houses'; 'the area between Jackson and Adams streets and Clinton Street and the river was ablaze', its south line about a quarter of a block north of Van Buren Street."
+    },
+    {
+      "id": "coal-lumber",
+      "grade": "attested",
+      "sources": [
+        "sheahan_upton_1871_great_conflagration"
+      ],
+      "locator": "pp. 63-64, the paragraphs ending the account of the Saturday fire",
+      "text": "'Between Canal street and the river were a number of coal yards, and the extensive lumber yard of Chapin & Foss. The piles of coal and lumber burned all day on Sunday, and when night set in the sky reflected the brilliant light of the blazing mass below.'"
+    },
+    {
+      "id": "visitors",
+      "grade": "attested",
+      "sources": [
+        "sheahan_upton_1871_great_conflagration"
+      ],
+      "locator": "pp. 63-64, the paragraphs ending the account of the Saturday fire",
+      "text": "'The neighborhood was visited during the day by thousands of persons. About one hundred families were turned out of their homes by the fire.'"
+    },
+    {
+      "id": "four-blocks",
+      "grade": "attested",
+      "sources": [
+        "greatchicagofire_touring_the_fire_2011"
+      ],
+      "locator": "landmark 'Saturday Night Fire' and timeline entry 'A Fiery Prelude' (1871-10-07)",
+      "text": "It burned 'well into Sunday afternoon', by which time 'four square blocks and close to a million dollars in property had gone up in smoke'."
+    },
+    {
+      "id": "firemen",
+      "grade": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "vol. II, p. 710, the Board of Police and Fire Commissioners' report, the paragraph beginning 'The firemen and their officers were sober'",
+      "text": "'A large part of the Department had worked on Saturday night, and Sunday until 3 p.m.'"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "clinton_canal_adams_jackson",
+      "name": "Clinton to Canal Street, Adams to Jackson Street",
+      "local": [
+        [
+          -257.4,
+          -833.3
+        ],
+        [
+          -153.3,
+          -832.2
+        ],
+        [
+          -151.4,
+          -951.8
+        ],
+        [
+          -255.6,
+          -952.7
+        ]
+      ],
+      "fronts": [
+        "n",
+        "e",
+        "s",
+        "w"
+      ],
+      "lots": {
+        "house": 0.62,
+        "shed": 0.26
+      },
+      "back": {
+        "sheds": 10,
+        "lumber": 2
+      },
+      "grade": "reconstructed",
+      "evidence": [
+        "visitors",
+        "four-blocks"
+      ],
+      "note": "No account says what stood on this block lot by lot. Drawn as frame dwellings and their sheds, for the hundred families the fire turned out; the share and the places are ours."
+    },
+    {
+      "id": "clinton_canal_jackson_van_buren",
+      "name": "Clinton to Canal Street, Jackson Street to the fire's south line (the mill's block)",
+      "local": [
+        [
+          -255.2,
+          -973.9
+        ],
+        [
+          -151.3,
+          -973.0
+        ],
+        [
+          -151.3,
+          -1074.3
+        ],
+        [
+          -253.6,
+          -1066.5
+        ]
+      ],
+      "fronts": [
+        "n",
+        "e",
+        "w"
+      ],
+      "lots": {
+        "house": 0.45,
+        "shed": 0.35
+      },
+      "back": {
+        "sheds": 9,
+        "lumber": 8
+      },
+      "grade": "reconstructed",
+      "evidence": [
+        "mill-block"
+      ],
+      "note": "Andreas: 'filled with lumber, sheds, outbuildings, and dwelling houses'. Which lot held which is ours."
+    },
+    {
+      "id": "canal_river_adams_jackson",
+      "name": "Canal Street to the river, Adams to Jackson Street",
+      "local": [
+        [
+          -132.1,
+          -832.1
+        ],
+        [
+          -6,
+          -832.5
+        ],
+        [
+          4,
+          -950.4
+        ],
+        [
+          -130.2,
+          -951.6
+        ]
+      ],
+      "fronts": [
+        "w"
+      ],
+      "lots": {
+        "house": 0.2,
+        "shed": 0.4
+      },
+      "back": {
+        "sheds": 4,
+        "lumber": 0,
+        "coal": 8
+      },
+      "grade": "reconstructed",
+      "evidence": [
+        "coal-lumber"
+      ],
+      "note": "Sheahan and Upton: 'Between Canal street and the river were a number of coal yards'. How many heaps, how big and where is ours."
+    },
+    {
+      "id": "canal_river_jackson_van_buren",
+      "name": "Canal Street to the river, Jackson Street to the fire's south line",
+      "local": [
+        [
+          -129.0,
+          -972.8
+        ],
+        [
+          8,
+          -972.5
+        ],
+        [
+          40,
+          -1084
+        ],
+        [
+          -129.0,
+          -1075.8
+        ]
+      ],
+      "fronts": [
+        "w"
+      ],
+      "lots": {
+        "house": 0.2,
+        "shed": 0.4
+      },
+      "back": {
+        "sheds": 3,
+        "lumber": 0,
+        "coal": 4
+      },
+      "grade": "reconstructed",
+      "evidence": [
+        "coal-lumber"
+      ],
+      "note": "Coal yards and Chapin & Foss's lumber yard (below). How many heaps, how big and where is ours."
+    }
+  ],
+  "lot": {
+    "frontage_m": 7.62,
+    "setback_m": [
+      6.5,
+      9.5
+    ],
+    "house_m": [
+      6.0,
+      10.5
+    ],
+    "chimney_stands": 0.55,
+    "chimney_h_m": [
+      4.2,
+      7.5
+    ],
+    "grade": "reconstructed",
+    "note": "A lot every twenty-five feet of street front (the 1871 town's own lot, T-4014), a frame house's heap of ash and charred sills set back from the walk, its brick chimney standing on a little more than half of them (the after-fire photographs' chimneys among frame ruins, Colbert and Chamberlin pp. 389-390, as L-1871-collapse-3891 draws the Great Fire's), fallen to a heap of brick on the rest."
+  },
+  "lumber_yard": {
+    "id": "chapin_foss",
+    "landmark": "lumber_yard_1_1871",
+    "piles": 18,
+    "pile_m": [
+      5.5,
+      11.0
+    ],
+    "height_m": [
+      0.7,
+      1.7
+    ],
+    "grade": "attested",
+    "evidence": [
+      "coal-lumber"
+    ],
+    "note": "Chapin & Foss's yard burned on the Saturday night and its piles through the Sunday (Sheahan and Upton pp. 63-64). The yard's place is the scene's (the landmark's own footprint); the burnt piles' number, size and places in it are ours."
+  },
+  "coal": {
+    "radius_m": [
+      5.0,
+      8.5
+    ],
+    "height_m": [
+      1.3,
+      2.4
+    ],
+    "grade": "reconstructed",
+    "note": "Burnt down from their stacked height, grey with ash and red in their crevices (heap-surfaces-1871.js, as the days after the Great Fire draw the South Branch's heaps)."
+  },
+  "works": {
+    "rule": "A landmark or named building whose middle lies on the fire's ground is drawn as its ruin from the fire's hour (the same rule the Great Fire's clock already applies to it at every fire time).",
+    "grade": "reconstructed",
+    "note": "The works placed on these blocks by the 1871 directory's street numbers (T-4007) stand where this project's numbering model puts them, not where a map does; that each stood inside the burnt blocks rests on that model. Brick works keep broken walls and their stack; frame works are down to a heap.",
+    "evidence": [
+      "mill-block",
+      "four-blocks"
+    ]
+  },
+  "structures": {
+    "ruined": [
+      {
+        "id": "lull_holmes_planing_mill_1871",
+        "eaves_m": 8.3,
+        "grade": "inferred",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "locator": "vol. II, 'The Burning of Chicago', p. 705",
+        "note": "Where the fire began: 'Almost before the firemen reached the spot, the mill and contents were consumed.' The mill was 'two stories high, and built of brick'; its own record already has it burned at 22:30 on the Saturday with its walls left (inferred). From that hour the whole mill is left out and its broken walls drawn; at a fire time the Great Fire's own clock draws its shell."
+      }
+    ],
+    "standing": [
+      {
+        "id": "national_elevator_1871",
+        "grade": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "locator": "vol. II, 'The Burning of Chicago', p. 706; the table 'Elevators destroyed by fire, October 9, 1871', p. 373",
+        "note": "The National Elevator, south of the Adams Street bridge by the river, stood through the Saturday fire, which set it alight several times; it burned in the Great Fire on the Monday morning. It is drawn whole on the burnt ground, and nothing is laid against it."
+      }
+    ]
+  },
+  "tracks": {
+    "clear_m": 4.5,
+    "grade": "reconstructed",
+    "note": "The Pittsburgh, Fort Wayne & Chicago tracks cross the blocks between Canal Street and the river as the scene lays them (data/railway/1871.json, read here as simplified lines the gate checks against it). Nothing is laid on or beside a track; that the line was cleared and running on the Sunday is ours.",
+    "lines": [
+      {
+        "id": "fw_main_w",
+        "local": [
+          [
+            -99.8,
+            -1118.7
+          ],
+          [
+            -93.8,
+            -811.0
+          ],
+          [
+            -93.9,
+            -801.0
+          ]
+        ]
+      },
+      {
+        "id": "fw_main_e",
+        "local": [
+          [
+            -95.2,
+            -1118.7
+          ],
+          [
+            -89.3,
+            -801.1
+          ]
+        ]
+      },
+      {
+        "id": "fw_coach_1",
+        "local": [
+          [
+            -90.9,
+            -900.0
+          ],
+          [
+            -90.7,
+            -895.0
+          ],
+          [
+            -90.1,
+            -890.2
+          ],
+          [
+            -88.1,
+            -881.1
+          ],
+          [
+            -85.4,
+            -872.6
+          ],
+          [
+            -77.4,
+            -852.3
+          ],
+          [
+            -75.2,
+            -846.2
+          ],
+          [
+            -73.4,
+            -840.0
+          ],
+          [
+            -72.1,
+            -833.6
+          ],
+          [
+            -71.4,
+            -826.9
+          ],
+          [
+            -71.5,
+            -819.9
+          ],
+          [
+            -74.2,
+            -800.6
+          ]
+        ]
+      },
+      {
+        "id": "fw_coach_2",
+        "local": [
+          [
+            -72.8,
+            -837.3
+          ],
+          [
+            -71.8,
+            -830.2
+          ],
+          [
+            -71.8,
+            -825.8
+          ],
+          [
+            -72.1,
+            -821.5
+          ],
+          [
+            -73.6,
+            -813.3
+          ],
+          [
+            -77.7,
+            -798.9
+          ]
+        ]
+      },
+      {
+        "id": "fw_crossover",
+        "local": [
+          [
+            -93.7,
+            -1040.0
+          ],
+          [
+            -94.0,
+            -1030.4
+          ],
+          [
+            -96.9,
+            -1006.9
+          ],
+          [
+            -97.4,
+            -995.0
+          ]
+        ]
+      }
+    ]
+  },
+  "sightseers": {
+    "per_m2": 0.07,
+    "strip_m": [
+      0.6,
+      6.0
+    ],
+    "hold_share": 0.06,
+    "hours": [
+      [
+        "1871-10-08T05:30",
+        0
+      ],
+      [
+        "1871-10-08T08:30",
+        0.45
+      ],
+      [
+        "1871-10-08T11:00",
+        1
+      ],
+      [
+        "1871-10-08T17:30",
+        1
+      ],
+      [
+        "1871-10-08T19:30",
+        0.4
+      ],
+      [
+        "1871-10-08T21:30",
+        0.15
+      ]
+    ],
+    "grade": "reconstructed",
+    "evidence": [
+      "visitors"
+    ],
+    "note": "'Visited during the day by thousands of persons': people stood along the burnt lots' street fronts looking in, a few walking a step or two. How many are drawn, where each stands and the hours' shares are ours; a few hold a bundle (the families burnt out)."
+  },
+  "smoke": {
+    "wind_from_deg": 225,
+    "grade": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "locator": "p. 727, the Times: 'the wind was blowing a gale from a southwesterly direction'",
+    "note": "The smoke leans north-east, down the Sunday's south-west wind (the fire file's wind)."
+  }
+}

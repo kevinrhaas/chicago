@@ -25,12 +25,17 @@
  * stops short of a buffer, the end of the drawn line and the train ahead, and `drive(id, false)`
  * hands it back to its crew, who take it on to the next stop.
  *
+ * Kevin, 2026-12-25: a driven train's top is five times its crew's pace, gathered at the same rate
+ * and with a brake that bites harder above that pace (drive-speed.js); a crew never runs faster.
+ *
  * A train standing at a stop also waits while `t.busy` (riders still stepping off and on and its
  * gates not yet shut, fair-boarding-1893.js), and a driven one will not start till then.
  *
  * Reconstructed throughout (liberty L-1893-rail-runs-4414): speeds, dwells and headways follow
  * the period's reports in outline only.
  */
+
+import { TOP_SCALE, brakes } from './drive-speed.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** A train this near its stop and this slow is standing at it (m, m/s). */
@@ -40,6 +45,8 @@ export const DRIVEN_STOP_M = 9;
 
 /** The speed that still stops within `d` metres at `brake` m/s². */
 const stopping = (d, brake) => Math.sqrt(2 * brake * Math.max(0, d));
+/** The same for a train the visitor has: `b` its brakes, `v` its speed, `dt` the step it is about to run. */
+const pullUp = (d, b, v, v0, dt) => b.speedFor(d - (v > v0 ? v * dt : 0));
 
 /**
  * LOOP. `length` of the circuit; `stops` [{ id, u, dwell? }] by circuit position (where the head
@@ -48,6 +55,7 @@ const stopping = (d, brake) => Math.sqrt(2 * brake * Math.max(0, d));
 export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, accel = 0.7, brake = 0.9, dwell = 20,
   gap = 30, start = 0 }) {
   const order = [...stops].sort((a, b) => a.u - b.u);
+  const hand = brakes(brake, cruise), eased = brakes(brake * 0.85, cruise);
   const ahead = (from, to) => ((to - from) % length + length) % length;
   const list = [];
   for (let i = 0; i < trains; i++) {
@@ -74,7 +82,7 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
     const room = leaderGap(t) - gap;
     let want;
     if (t.driven) {
-      want = t.throttle > 0 && !t.busy ? cruise * t.throttle : 0;
+      want = t.throttle > 0 && !t.busy ? cruise * TOP_SCALE * t.throttle : 0;
       if (t.throttle < 0) want = 0;
       if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
@@ -86,8 +94,8 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
         return;
       }
     }
-    want = Math.min(want, stopping(room, brake * 0.85));
-    const rate = want > t.v ? accel : (t.driven && t.throttle < 0 ? brake * 1.2 : brake);
+    want = Math.min(want, pullUp(room, eased, t.v, cruise, dt));
+    const rate = want > t.v ? accel : hand.at(t.v) * (t.driven && t.throttle < 0 ? 1.2 : 1);
     t.v = t.v + clamp(want - t.v, -rate * dt, rate * dt);
     if (t.v < 0.02 && want <= 0) t.v = 0;
     const du = t.v * dt;
@@ -115,8 +123,10 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
       if (!on) {
         // The motorman takes it on to the next stop ahead (or stands where the visitor stopped it
         // if that was a stop).
-        const k = order.findIndex((s) => ahead(t.u, s.u) > AT_STOP_M);
-        t.next = k < 0 ? 0 : k;
+        // (the first it can still pull up at, from the pace it was left at)
+        const clear = Math.max(AT_STOP_M, eased.distance(t.v));
+        t.next = order.reduce((b, s, k) => (ahead(t.u, s.u) > clear && (b < 0 || ahead(t.u, s.u) < ahead(t.u, order[b].u)) ? k : b), -1);
+        if (t.next < 0) t.next = 0;
         if (t.at && t.v <= STAND_M_S) { t.next = order.indexOf(t.at); t.dwell = 6; }
       }
     },
@@ -142,6 +152,7 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
 export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, brake = 0.7, dwell = 30, away = 300,
   phase = 0, margin = 2 }) {
   const order = [...stops].sort((a, b) => a.s - b.s);
+  const hand = brakes(brake, cruise), eased = brakes(brake * 0.85, cruise);
   // s: the buffer-side end of the train; the train covers [s - train, s].
   const t = { s: -1, dir: 0, v: 0, dwell: 0, at: null, left: null, held: false, busy: false, driven: false, throttle: 0, away: 0, roll: 0, gone: true };
   const cycleGuess = () => 2 * (length / cruise + 30) + order.reduce((a, s) => a + (s.dwell ?? dwell), 0) + away;
@@ -183,8 +194,8 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
       // Against the way it rolls it brakes; from a stand it reverses.
       const way = Math.sign(t.throttle);
       if (way && way !== t.dir && t.v <= STAND_M_S) t.dir = way;
-      want = way && way === t.dir && !t.busy ? cruise * Math.abs(t.throttle) : 0;
-      limit = stopping(t.dir > 0 ? toBuffer : toEdge, brake);
+      want = way && way === t.dir && !t.busy ? cruise * TOP_SCALE * Math.abs(t.throttle) : 0;
+      limit = pullUp(t.dir > 0 ? toBuffer : toEdge, eased, t.v, cruise, dt);
       if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
       const stop = nextStop();
@@ -199,11 +210,13 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
       want = cruise;
     }
     want = Math.min(want, limit);
-    const rate = want > t.v ? accel : brake;
+    const rate = want > t.v ? accel : hand.at(t.v);
     t.v = t.v + clamp(want - t.v, -rate * dt, rate * dt);
     if (t.v < 0.02 && want <= 0) t.v = 0;
     // roll signed: positive toward the buffer, so a train backing out turns its wheels back
-    t.s += t.dir * t.v * dt; t.roll += t.dir * t.v * dt;
+    let go = t.v * dt;
+    if (t.driven && go > Math.max(0, t.dir > 0 ? toBuffer : toEdge)) { go = Math.max(0, t.dir > 0 ? toBuffer : toEdge); t.v = 0; }
+    t.s += t.dir * go; t.roll += t.dir * go;
     if (t.driven && t.v <= STAND_M_S) {
       const near = order.find((o) => Math.abs((t.dir > 0 ? o.s : (o.out ?? o.s)) - t.s) < DRIVEN_STOP_M);
       t.at = near ?? null;
@@ -242,14 +255,14 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
  * `line.driver`): `service.controls(id)` names them ({ name, taken, back }); take and give hand
  * them over and back (`service.drive(id, on)`); each frame the forward key is the throttle
  * (`service.throttle(id, f)`: its sign the way to go, back brakes, held from a stand reverses
- * where the line can, never while pulling up to get off).
+ * where the line can, never while pulling up to get off). `pace` the crew's own (m/s): past it the
+ * train is slowed before it is handed back.
  */
-export function handOver(service, { verb = 'Driving', seat = 'cab' } = {}) {
+export function handOver(service, { verb = 'Driving', seat = 'cab', pace = Infinity } = {}) {
   return {
     controls(id) {
       const c = service.controls?.(id);
-      return c ? { label: 'Take the ' + c.name, back: 'Hand back the ' + c.name, said: c.taken, gave: c.back, seat, verb,
-        nextStop: c.back + ': off at the next stop' } : null;
+      return c ? { label: 'Take the ' + c.name, back: 'Hand back the ' + c.name, said: c.taken, gave: c.back, seat, verb } : null;
     },
     take(id) { service.drive(id, true); return true; },
     give(id) { service.drive(id, false); },
@@ -258,7 +271,7 @@ export function handOver(service, { verb = 'Driving', seat = 'cab' } = {}) {
       if (Math.abs(f) < 0.15 || (f < 0 && ctl?.noBack)) f = 0; // no throttle: it brakes to a stand
       service.throttle(id, f);
       const car = service.cars().find((c) => c.id === id);
-      return { speed: car?.speed ?? 0, held: null };
+      return { speed: car?.speed ?? 0, held: null, over: (car?.speed ?? 0) > pace * 1.05 };
     },
   };
 }

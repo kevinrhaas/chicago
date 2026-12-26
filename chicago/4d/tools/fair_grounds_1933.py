@@ -10,7 +10,7 @@ visitor is set down on, or anything already placed. So a hall that is redrawn, o
 laid, moves the planting and does not break the compile.
 """
 from base64 import b64decode
-from math import atan2, ceil, cos, degrees, dist, floor, hypot, pi, sin
+from math import atan2, ceil, cos, degrees, dist, floor, fsum, hypot, pi, sin
 
 from shapely import STRtree
 from shapely.affinity import rotate
@@ -54,7 +54,9 @@ def paving(walks):
 
 def chance(*seed):
     """A repeatable 0..1 from a place, so the compile gives the same garden every time."""
-    x = sin(sum(v * k for v, k in zip(seed, (12.9898, 78.233, 37.719)))) * 43758.5453
+    # fsum, not sum: Python 3.12 changed how sum() adds floats, and this hash turns a last-bit
+    # difference into another garden, so 3.11 and 3.13 disagreed about the same compile (T-4637).
+    x = sin(fsum(v * k for v, k in zip(seed, (12.9898, 78.233, 37.719)))) * 43758.5453
     return x - floor(x)
 
 

@@ -24,7 +24,7 @@
     {"id": "coir_mat", "name": "Coir door mat", "layer": "textile", "place": "door", "footprint": [0.8, 0.5], "height": 0.015, "tags": ["mat", "coir", "textile"], "basis": "reconstructed", "years": [1840, 1904], "material": "coir", "grade": "reconstructed"},
     {"id": "floorcloth", "name": "Painted floorcloth", "layer": "textile", "place": "path", "footprint": [0.9, 2.4], "height": 0.005, "tags": ["floorcloth", "painted_canvas", "textile"], "basis": "household_guide", "years": [1800, 1880], "material": "painted_canvas", "grade": "reconstructed"},
     {"id": "hall_runner", "name": "Hall runner", "layer": "textile", "place": "path", "footprint": [0.8, 2.6], "height": 0.01, "tags": ["runner", "wool", "textile"], "basis": "reconstructed", "years": [1860, 1904], "material": "wool_ingrain", "grade": "reconstructed"},
-    {"id": "table_cover", "name": "Table cover", "layer": "textile", "place": "cover", "footprint": [1.0, 1.0], "height": 0.005, "tags": ["table_cover", "wool", "textile"], "basis": "household_guide", "years": [1830, 1904], "hosts": ["table"], "material": "wool_ingrain", "overhang_m": 0.12, "grade": "reconstructed"},
+    {"id": "table_cover", "name": "Table cover", "layer": "textile", "place": "cover", "footprint": [1.0, 1.0], "height": 0.005, "tags": ["table_cover", "wool", "textile"], "basis": "household_guide", "years": [1830, 1904], "hosts": ["table"], "not_on": ["console_table"], "material": "wool_ingrain", "overhang_m": 0.12, "grade": "reconstructed"},
     {"id": "coverlet", "name": "Coverlet", "layer": "textile", "place": "cover", "footprint": [1.4, 1.9], "height": 0.02, "tags": ["coverlet", "wool", "textile"], "basis": "household_guide", "years": [1800, 1904], "hosts": ["bed"], "material": "wool_ingrain", "overhang_m": -0.05, "top_m": 0.6, "grade": "reconstructed"},
     {"id": "blanket", "name": "Wool blanket", "layer": "textile", "place": "cover", "footprint": [0.9, 1.8], "height": 0.02, "tags": ["blanket", "wool", "textile"], "basis": "reconstructed", "years": [1800, 1904], "hosts": ["bunk", "guard_bed", "straw_tick", "cot", "bench", "bed"], "material": "wool_blanket", "overhang_m": -0.05, "top_m": 0.6, "grade": "reconstructed"},
     {"id": "curtains", "name": "Window curtains", "layer": "textile", "place": "window", "footprint": [0.3, 0.06], "height": 0.0, "tags": ["curtain", "muslin", "textile"], "basis": "household_guide", "years": [1820, 1904], "material": "cotton_muslin", "grade": "reconstructed"},
@@ -248,5 +248,8 @@
     "sacristy": "office",
     "lecture_room": "school"
   },
-  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
+  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}},
+  "tops": [
+    {"host": "center_table", "years": [1895, 1904], "top": [0.53, 0.53], "bare": true, "why": "T-4588: the round oak centre table of about 1900 is 0.75 m across in the 1 m slot every centre table shares; what is set on it stands within the square its round top holds, and it takes no cover, so the top shows."}
+  ]
 }

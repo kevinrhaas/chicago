@@ -35,9 +35,10 @@ import { properlyCross } from './geometry.mjs';
 // T-4116: the rooms furnished (T-4073), dressed (T-4074) and drawn from the model kit
 import { furnishPlan } from './furnish.mjs';
 import { dressPlan, holdDressing } from './dress.mjs';
-import { instancesOf } from './models.mjs';
+import { instancesOf, modelFor, settleOn } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
+import { STAND_FLAME_M } from './lamp-draw.mjs';   // T-4586
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 import { housePlan } from './prairie-1904.mjs';     // T-4440: a 1904 Prairie Avenue house, planned here
@@ -140,6 +141,21 @@ const inBox = (x, z, pts) => {
 // --- one job: everything an entry needs ------------------------------------------------------
 
 /**
+ * T-4599. The fittings of an authored plan that a piece of the period-furniture collection stands in
+ * for on this visit (`plan.church.drawn`, church-1871.mjs): those whose kind's model for the plan's
+ * year is a generated piece. The plan comes back with their decor named in `church.drawing`, so
+ * church-decor.mjs leaves those blocks out, and with the seats to draw in their place, less the seats
+ * that stood on the blocks. A plan with none, a kit with no such piece, a phone: the plan as it was.
+ */
+export function drawnFittings(plan, models) {
+  const pieces = (plan.church?.drawn ?? []).filter((f) => !!models?.models?.[modelFor(models, f.piece, plan.year)?.id]?.glb);
+  if (!pieces.length) return { plan, seats: plan.seats ?? [] };
+  const drops = new Set(pieces.flatMap((f) => f.drops ?? []));
+  const seats = [...(plan.seats ?? []).filter((s) => !drops.has(s.id)), ...pieces.map(({ replaces, drops: _d, ...seat }) => seat)];
+  return { plan: { ...plan, church: { ...plan.church, drawing: [...new Set(pieces.map((f) => f.replaces))] } }, seats };
+}
+
+/**
  * Plan, walk, mesh and stoop of one building, for the worker (entry-worker.mjs) or the main
  * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
  * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
@@ -152,7 +168,7 @@ const inBox = (x, z, pts) => {
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null, business = null, authored = null, mansion = null, early = null }) {
+export function prepareEntry({ building, template, library, kits = null, business = null, authored = null, mansion = null, early = null, drawn = false }) {
   const t0 = Date.now();
   // T-4440: a 1904 house's rooms are planned from its shell here, off the main thread, then taken as authored
   if (!authored && mansion?.shell) {
@@ -185,7 +201,17 @@ export function prepareEntry({ building, template, library, kits = null, busines
     const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
     // T-4086: an authored plan's own seats (an opera house's rows), set after the rooms are furnished
-    if (authored && Array.isArray(g.plan.seats) && g.plan.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...g.plan.seats] };
+    // T-4599: on a visit that draws the collection, an authored fitting's drawn piece takes its blocks' place
+    const fitted = authored && drawn ? drawnFittings(g.plan, kits.models) : { plan: g.plan, seats: g.plan.seats };
+    g.plan = fitted.plan;
+    if (authored && Array.isArray(fitted.seats) && fitted.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...fitted.seats] };
+    // T-4586: the lamps and the small things stand on the tops as drawn, not at each piece's overall height
+    d.plan = settleOn(d.plan, kits.models, { drawn });
+    // T-4586: the page lights and draws the lamps where the furniture puts them (a table lamp on its table,
+    // one pendant over the room's table), not spread again without it (light.mjs lampsOf), which hung every
+    // table lamp beside a wall. A lamp on a surface (`on`) burns its flame's height over it.
+    g.plan = { ...g.plan, furnished: d.plan.furnished,
+      lamps: (d.plan.lamps ?? []).map((l) => (l.on ? { ...l, at: [l.at[0], Math.round((l.at[1] + STAND_FLAME_M) * 1000) / 1000, l.at[2]] } : l)) };
     furniture = instancesOf(d.plan, kits.models, bake.flights);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);

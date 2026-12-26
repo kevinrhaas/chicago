@@ -20,7 +20,7 @@
  * is no sw.js or pack beside it. A visitor who never taps the control gets no
  * worker at all, and every failure here is shown on the control, never thrown.
  */
-import { verifiedPackAliases } from './published-assets.js';
+import { verifiedPackAliases, validateHostedAssets } from './published-assets.js';
 import { iconSvg } from './menu-icons.js';
 
 const MANIFEST = '__pack__.json';
@@ -191,6 +191,11 @@ export function createYearPack({ year, mount, base = document.baseURI, dev = fal
    *  already stored (rel -> hash), so a retry picks up where the last attempt stopped. */
   async function fetchFiles(next, old, put, cache, onProgress, carried = 0) {
     const aliases = await verifiedPackAliases(next, root);
+    // T-4640: a model the media host serves (the pack's `hosted`) is downloaded from there
+    // and stored under its own address on this site, so the worker answers for it offline.
+    // An origin the host does not allow, and a host that refuses, take the site's copy.
+    const hosted = next.hosted ? validateHostedAssets(next.hosted) : null;
+    const hostAllows = !!hosted?.origins.includes(root.origin);
     const base = new Map((old?.files || []).map(([rel, hash]) => [rel, hash]));
     for (const [rel, hash] of put) base.set(rel, hash);
     const have = new Set((await cache.keys()).map((r) => decodeURIComponent(new URL(r.url).pathname.slice(root.pathname.length))));
@@ -212,7 +217,18 @@ export function createYearPack({ year, mount, base = document.baseURI, dev = fal
           // (sw.js passes `c4d-pack` requests straight to the network).
           const alias = aliases?.aliases[rel];
           const source = alias ? new URL(alias.source, root).href : url(rel);
-          const got = await fetch(`${source}?c4d-pack=${hash}`, { cache: 'no-store' });
+          const host = hostAllows ? hosted.assets[rel] : null;
+          let got = null, hostWhy = '';
+          if (host) {
+            try {
+              got = await fetch(new URL(host.media, hosted.base), { credentials: 'omit' });
+              if (got.status !== 200 || got.headers.has('content-range')) { hostWhy = `HTTP ${got.status}`; got = null; }
+            } catch { hostWhy = 'no answer'; got = null; }
+          }
+          got ||= await fetch(`${source}?c4d-pack=${hash}`, { cache: 'no-store' });
+          // A deployed site holds no copy of a hosted model, so say which host failed: the
+          // files already kept stay, and the next try fetches only what is missing.
+          if (!got.ok && hostWhy) throw new Error(`the media host did not send ${rel.split('/').pop()} (${hostWhy}); try again in a few minutes`);
           if (!got.ok) throw new Error(`${rel}: ${got.status}`);
           if (alias && (got.status !== 200 || got.headers.has('content-range')))
             throw new Error(`${rel}: publication source is not a complete response`);
@@ -237,7 +253,8 @@ export function createYearPack({ year, mount, base = document.baseURI, dev = fal
           // A file that does not match its entry is a site mid-deploy: stop, and let
           // download() read the list again.
           const fullHash = hex(await crypto.subtle.digest('SHA-256', body));
-          if (body.byteLength !== size || fullHash.slice(0, 16) !== hash || (alias && fullHash !== alias.sha256)) throw Object.assign(new Error(`${rel} changed while downloading`), { stale: true, rel });
+          if (body.byteLength !== size || fullHash.slice(0, 16) !== hash || (alias && fullHash !== alias.sha256)
+            || (hosted?.assets[rel] && fullHash !== hosted.assets[rel].sha256)) throw Object.assign(new Error(`${rel} changed while downloading`), { stale: true, rel });
           await cache.put(url(rel), new Response(body, { headers: {
             'content-type': got.headers.get('content-type') || 'application/octet-stream' } }));
           put.set(rel, hash);

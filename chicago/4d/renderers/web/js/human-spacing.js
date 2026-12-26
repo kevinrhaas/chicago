@@ -293,11 +293,14 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     return list;
   }
 
+  // T-4009: a cell's key as one number. As a string, each figure's look ahead made some fifty of them
+  // a frame, the most throwaway memory of anything drawn (a phone frees it late).
+  const cellKey = (i, j) => (i + 1048576) * 2097152 + (j + 1048576);
   function cells(list, size = CELL) {
     const grid = new Map();
     for (const a of list) {
       const p = where(a);
-      const k = `${Math.floor(p.e / size)},${Math.floor(p.n / size)}`;
+      const k = cellKey(Math.floor(p.e / size), Math.floor(p.n / size));
       if (!grid.has(k)) grid.set(k, []);
       grid.get(k).push(a);
     }
@@ -306,7 +309,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   function neighbours(grid, p, size = CELL) {
     const ce = Math.floor(p.e / size), cn = Math.floor(p.n / size), out = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const c = grid.get(`${ce + i},${cn + j}`);
+      const c = grid.get(cellKey(ce + i, cn + j));
       if (c) out.push(...c);
     }
     return out;
@@ -441,7 +444,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let want = null;
       // T-4320: a drawn walker who looked ahead has already turned or slowed for the people.
       if (!a.h35?.active) for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
-        for (const b of grid.get(`${ce + i},${cn + j}`) ?? []) {
+        for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
           if (b === a) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n;
           const ahead = de * fe + dn * fn, lat = de * re + dn * rn;
@@ -565,7 +568,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const ce = Math.floor(pa.e / size), cn = Math.floor(pa.n / size);
       const others = [];
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
-        for (const b of grid.get(`${ce + i},${cn + j}`) ?? []) {
+        for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
           if (b === a) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n, d = Math.hypot(de, dn);
           if (d > LOOK_M) continue;

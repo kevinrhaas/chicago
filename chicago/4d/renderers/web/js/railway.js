@@ -1846,7 +1846,9 @@ export async function createRailway({
     const was = out.dispose; out.dispose = () => { ends.dispose(); was(); };
   }
   if ((data.crib_edge?.runs ?? []).length) {
-    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
+    // the made land's tops wear the depot grounds' own fill (landmarks.js, which 1871 has open already)
+    const { cribEarth } = await import('./landmarks.js');
+    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence, earth: cribEarth(confidence, detail) });
     group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }

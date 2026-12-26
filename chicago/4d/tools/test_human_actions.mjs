@@ -918,4 +918,36 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
   }
   console.log('carrying thumbs: basket at four LODs walking/standing, late carry on both sides, no thumb/index/palm/handle crossings: PASS');
 }
+// The owner, 2026-12-24: runners "hold their fingers out straight ... when people run they put their
+// hands in a gentle fist". A runner's fingers close on the palm, the thumb over them; a walker's
+// hand stays loosely open as before, and the hand closes as the run comes in.
+{
+  const hand = async (run, speed) => {
+    const r = await rig('bardwell_otis_1835', 1, 'walk');
+    const life = createHumanLife({ id: 'fist', scene: r.scene }), acts = createHumanActions({ id: 'fist', scene: r.scene });
+    const gait = standInGait({ speed, cadence: run ? 2.8 : 1.8 });
+    Object.assign(gait.g, { run, speedNow: speed });
+    const rows = [];
+    for (let i = 0; i < 240; i++) {
+      gait.step(1 / 60); step(r, life, acts, 1 / 60, { state: 'walking', root: r.root, gait: gait.g });
+      if (i < 120) continue;
+      for (const s of ['l', 'r']) {
+        const at = name => world(r.bone(`${name}_${s}`));
+        const palm = at('middle_01').sub(world(r.bone(`hand_${s}`)));
+        const bend = f => palm.angleTo(at(`${f}_03`).sub(at(`${f}_02`))) * 180 / Math.PI;
+        rows.push({ bends: ['index', 'middle', 'ring', 'pinky'].map(bend), reach: at('middle_03').distanceTo(world(r.bone(`hand_${s}`))) / palm.length(),
+          thumb: at('thumb_03').distanceTo(at('index_02')) / palm.length() });
+      }
+    }
+    const all = rows.flatMap(x => x.bends);
+    return { least: Math.min(...all), most: Math.max(...all), reach: Math.max(...rows.map(x => x.reach)), thumb: Math.max(...rows.map(x => x.thumb)) };
+  };
+  const walk = await hand(0, 1.25), jog = await hand(0.5, 2.0), run = await hand(1, 3.5);
+  assert(run.least > 95, `run: every finger's last joint is turned back toward the palm through the whole stride (least ${run.least.toFixed(0)} deg)`);
+  assert(run.reach < 1.25, `run: the fingertips stay in by the palm (${run.reach.toFixed(2)} palm lengths from the wrist)`);
+  assert(run.thumb < 0.75, `run: the thumb lies on the fingers (${run.thumb.toFixed(2)} palm lengths from the index)`);
+  assert(walk.most < 90 && walk.reach > run.reach + 0.2, `walk: the hand stays loosely open (${walk.most.toFixed(0)} deg, reach ${walk.reach.toFixed(2)})`);
+  assert(jog.least > walk.least + 10 && jog.least < run.least - 10, `the hand closes as the run comes in (${walk.least.toFixed(0)} < ${jog.least.toFixed(0)} < ${run.least.toFixed(0)} deg)`);
+  console.log(`running hands: fingers ${run.least.toFixed(0)}-${run.most.toFixed(0)} deg closed in a run (walk ${walk.least.toFixed(0)}-${walk.most.toFixed(0)}), tips ${run.reach.toFixed(2)} palm lengths out (walk ${walk.reach.toFixed(2)}), thumb on the fingers: PASS`);
+}
 console.log('human actions: PASS');

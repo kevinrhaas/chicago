@@ -3,6 +3,7 @@
 // carried by one tapering tower on either side of a north/south axle.
 // The cars hang vertically from their own pivots, even on the upper arc.
 import * as THREE from 'three';
+import { CABIN, cabinChairs } from './ferris-cabin-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { reducedMotion } from './motion.js';
 import { ferrisStation } from './ferris-station-1893.js';
@@ -309,6 +310,10 @@ export function createCustom(building, ground, confidence, detail, access={}) {
         }
         box(0,-.39,sign*d/2,1.14,.14,.106,cream);
       }
+      // T-4619: the Tribune's "forty revolving chairs, made of wire and screwed to the floor"
+      // (ferris-cabin-1893.js has their places). Each is a plate, a post, a round seat and a
+      // hooped wire back.
+      for (const c of cabinChairs()) chair(c.x,c.z,c.yaw);
     } else {
       box(0,-h+.41,0,w,.82,d,ocher);
       box(0,-1.085,0,w-.092,1.71,d-.092,glass);
@@ -343,6 +348,24 @@ export function createCustom(building, ground, confidence, detail, access={}) {
         for (const t of [-1,1]) box(t*1.21,-1.214,end,.052,1.31,.089,trim);
         for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
       }
+    }
+  }
+  function chair(x,z,yaw) {
+    const wire=0x2f3033, seat=CABIN.seat, r=CABIN.chair/2;
+    const spin=new THREE.Quaternion().setFromAxisAngle(up,yaw);
+    // a point of the chair's own frame (a across, b up from the floor, c forward) in the car's
+    const at=(a,b,c)=>[x+a*Math.cos(yaw)+c*Math.sin(yaw),-h+b,z-a*Math.sin(yaw)+c*Math.cos(yaw)];
+    const put=(prim,tint,a,b,c,sw,sh,sd)=>stamp(prim,tint,...at(a,b,c),sw,sh,sd,spin);
+    put(drum,wire,0,.008,0,.27,.016,.27);
+    put(drum,wire,0,seat/2,0,.045,seat-.03,.045);
+    put(drum,0x4c4034,0,seat-.016,0,2*r,.032,2*r);
+    // the back: two wires up from the seat's rim and a hoop between them
+    const top=seat+.4, back=-r+.02;
+    for (const a of [-1,1]) put(unitBox,wire,a*(r-.05),(seat+top)/2,back,.014,top-seat,.014);
+    put(unitBox,wire,0,top,back,2*r-.086,.014,.014);
+    if (!light) {
+      put(unitBox,wire,0,seat+.2,back,2*r-.086,.011,.011);
+      for (const a of [-.07,.07]) put(unitBox,wire,a,(seat+top)/2+.1,back,.009,top-seat-.2,.009);
     }
   }
   function door(end) {
@@ -466,6 +489,11 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     e,n,base,platforms,duration:cycle,dock,
     // The middle of the through turn is the crown for a car that
     // starts straight down. Offset for this particular loading berth.
+    /** T-4619: the middle of the occupied car's floor while a visitor is aboard, else null
+     *  (ferris-cabin-1893.js seats its riders and stands its conductor by it). */
+    cabinFloor() {
+      return selected<0 ? null : {e:e+cabin.position.x,n,y:base+axle+cabin.position.y-h};
+    },
     topTime(index) {
       return Math.round(loadingSeconds+throughSeconds/2+(index-2.5)*(throughSeconds-4)/cars);
     },

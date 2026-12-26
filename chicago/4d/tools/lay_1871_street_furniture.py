@@ -268,7 +268,11 @@ def city_cemetery_oaks_1871():
     gid = "city_cemetery_oaks"
     # Local metres. Within city_cemetery_remnants, north and east of the modelled grave patch.
     # The two large context trees in this area are at 587,2876 and 590,3021.
-    clumps = [(521, 2808), (556, 2826), (518, 2857), (474, 2878), (497, 2896),
+    # T-4629: the clump at 474,2878 stood on the Great Fire jaunt's cemetery stand (470,2870), which
+    # put the visitor inside an oak's crown; it now stands 20 m north-east of the stand, out of its view south.
+    # T-4629: the first clump stood at 521,2808, inside the LaSalle Street Primary School (built since at
+    # 513-532 east, 2802-2823 north); it stands 55 m east of there, clear of the school's walls.
+    clumps = [(576, 2800), (556, 2826), (518, 2857), (484, 2886), (497, 2906),
               (549, 2881), (605, 2845), (535, 2916), (566, 2926), (531, 2940),
               (570, 2960), (490, 2947), (602, 2931), (516, 2986), (609, 2988)]
     trees = []
@@ -520,38 +524,48 @@ TRACK_TREE_CLEAR_M = 2.2
 #: T-4152: the lamps and the telegraph poles too (they had kept their places for the street signs
 #: and wires; the North Water Street engine ran through four of them).
 TRACK_ITEM_CLEAR_M = 1.6
+#: clear air beside a horse car, an omnibus or a hack (tools/check_1871_lines_clear.py MARGIN_M)
+VEHICLE_MARGIN_M = 0.3
 #: A gas lamp's post and lantern, for its clearance from a track (m).
 LAMP_R_M = 0.2
 RAIL = None
 
 
-def track_bins_1871():
+def track_bins_1871(street=False):
     """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid),
     and (T-4152) the switching runs' own track where the railway lays none (data/transport/
     trains_1871.json `locals`: the North Water Street engine's plain track on to the river's bend,
-    where Kevin, 2026-12-11, found the lamps it ran into)."""
+    where Kevin, 2026-12-11, found the lamps it ran into). `street`: the horse cars' rails and the
+    omnibuses' and hacks' rounds too (data/transport/horse_railways_1871.json; the owner, 2026-12-25:
+    "no lines should be blocked"), each segment with how much narrower its vehicle runs than a train."""
     path = ROOT / "data/railway/1871.json"
     bins = defaultdict(list)
     if not path.exists():
         return bins
-    lines = [t["centreline_local_m"] for t in json.loads(path.read_text())["tracks"]]
+    lines = [(t["centreline_local_m"], 0.0) for t in json.loads(path.read_text())["tracks"]]
     trains = ROOT / "data/transport/trains_1871.json"
     if trains.exists():
-        lines += [l["pts"] for l in json.loads(trains.read_text()).get("locals", []) if len(l.get("pts", [])) >= 2]
-    for P in lines:
+        lines += [(l["pts"], 0.0) for l in json.loads(trains.read_text()).get("locals", []) if len(l.get("pts", [])) >= 2]
+    horse = ROOT / "data/transport/horse_railways_1871.json"
+    if street and horse.exists():
+        h = json.loads(horse.read_text())
+        room = lambda v: TRACK_ITEM_CLEAR_M - max(v["width_m"], v.get("track_m") or 0) / 2 - VEHICLE_MARGIN_M  # noqa: E731
+        lines += [(r["pts"], room(h["car"])) for r in h["rails"]]
+        lines += [(r["loop"], room(h[k])) for k in ("omnibus", "hacks") for r in h[k]["runs"]]
+    for P, less in lines:
         for a, b in zip(P, P[1:]):
             for i in range(int(min(a[0], b[0]) // 50) - 1, int(max(a[0], b[0]) // 50) + 2):
                 for j in range(int(min(a[1], b[1]) // 50) - 1, int(max(a[1], b[1]) // 50) + 2):
-                    bins[(i, j)].append((a, b))
+                    bins[(i, j)].append((a, b, less))
     return bins
 
 
 def on_track(bins, e, n, clear=TRACK_TREE_CLEAR_M) -> bool:
-    for a, b in bins.get((int(e // 50), int(n // 50)), ()):
+    for a, b, less in bins.get((int(e // 50), int(n // 50)), ()):
         dx, dy = b[0] - a[0], b[1] - a[1]
         L = dx * dx + dy * dy or 1e-9
         f = max(0.0, min(1.0, ((e - a[0]) * dx + (n - a[1]) * dy) / L))
-        if math.hypot(e - a[0] - dx * f, n - a[1] - dy * f) < clear:
+        if math.hypot(e - a[0] - dx * f, n - a[1] - dy * f) < clear - less:
             return True
     return False
 
@@ -677,7 +691,7 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
     span reaches is not set up; each line's end poles are dead ends, raked back against the pull
     and guyed to an anchor beyond them. Returns (pole items, wires)."""
     global RAIL
-    RAIL = track_bins_1871()
+    RAIL = track_bins_1871(street=True)
     half_arm = 2.2 / 2 + wire_check.BAND_PAD_M + 0.1
     by_street = defaultdict(list)
     for w in walks:
@@ -930,7 +944,7 @@ def build() -> dict:
     street_half = {s["street_id"]: s["width_m"] / 2 + s["walk_m"] for s in ctx["streets"]}
 
     # 1. Corner lamps: at each walk end that stops at a named junction, one per corner.
-    rail = track_bins_1871()
+    rail = track_bins_1871(street=True)
     corner_pts = []
     for w in walks:
         reach = street_half.get(w.run, 10) + CORNER_REACH_M + 8
@@ -1379,7 +1393,7 @@ def build() -> dict:
     kinds.update(dress_kinds())
     # T-3996: no hitching post on a laid track (the lamps and poles carry the street signs and wires,
     # so they keep their places; a dress item already keeps clear in build_dress's clear()).
-    rail = track_bins_1871()
+    rail = track_bins_1871(street=True)
     items = [it for it in items
              if not (it["kind"] == "hitching_post" and on_track(rail, it["e"], it["n"], TRACK_ITEM_CLEAR_M))]
     count = defaultdict(int)
@@ -2071,7 +2085,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
     for q in pts:
         grid[(int(q[0] // 10), int(q[1] // 10))].append(q)
 
-    rail = track_bins_1871()
+    rail = track_bins_1871(street=True)
 
     def clear(p, r, group=None):
         if on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + r):  # T-3996: nothing stands on a track
@@ -2754,7 +2768,7 @@ def listed_corner_self_test(doc, ctx):
     expect(not try_walk(99.8, 140, lookup={}), "missing junction")
     expect(not try_walk(99.8, 140, lookup={frozenset(h["streets"]): [j, j]}), "ambiguous junction")
     expect(not try_walk(99.8, 140, clear=lambda p, r: False), "blocked kerb")
-    rail = {(-1, 2): [((-7, 100), (-7, 110))]}
+    rail = {(-1, 2): [((-7, 100), (-7, 110), 0)]}
     expect(not try_walk(99.8, 140, clear=lambda p, r: not on_track(rail, *p, TRACK_ITEM_CLEAR_M + r)), "railway")
 
     rec = json.loads(RECORDS.read_text())
@@ -2768,7 +2782,7 @@ def listed_corner_self_test(doc, ctx):
     expect(not alarm_junction(single, {pair: single[pair] * 2}, st), "box 272 ambiguous")
     items = {it["id"]: it for it in doc["items"]}
     expect("firebox.272" in items, "box 272 missing from the scene")
-    for name, h in zip(("0049", "0071", "0072", "0073", "0074", "0075"),
+    for name, h in zip(("0049", "0070", "0071", "0072", "0073", "0074"),
                        (rec["hydrants"]["listed"][i] for i in (6, 16, 24, 26, 34, 35))):
         post = items.get("hydrant." + name)
         j = unique_junction(all_j, h["streets"])
@@ -2861,7 +2875,7 @@ def main() -> int:
         return 1
     # T-4152 (Kevin, 2026-12-11, riding the North Water Street engine: "lamp posts in the middle of
     # the train tracks ... and we run into them"): nothing standing on the walks stands on a track.
-    on_rails = items_on_track(doc["items"], track_bins_1871())
+    on_rails = items_on_track(doc["items"], track_bins_1871(street=True))
     if on_rails:
         print("TRACK CHECK refuses the laying: these stand on a railway track (within "
               f"{TRACK_ITEM_CLEAR_M} m and their own radius of its centreline):\n  " + "\n  ".join(on_rails[:40]))

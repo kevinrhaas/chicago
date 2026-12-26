@@ -18,7 +18,7 @@
   ],
   "note": "An open square before the fire (p. 759); when it was laid out is not researched here, and 1842 stands for it."
  },
- "research_note": "WASHINGTON SQUARE, built by T-3689 for the 1871 scene: the open square on the North Side between Clark and Dearborn Streets, south of Mahlon D. Ogden's house. 'Washington Square had been filled with fugitives earlier in the night, but they had been compelled to flee, leaving their household goods scattered on the ground. These light goods quickly vanished in the flames'; 'the open square immediately south of it' is one reason Andreas gives that the Ogden house was ordinarily beyond danger (Andreas vol. 2, p. 759). The square is laid on today's Washington Square Park, between Clark, Dearborn and Walton Streets; its fence is reconstructed.",
+ "research_note": "WASHINGTON SQUARE, built by T-3689 for the 1871 scene: the open square on the North Side between Clark and Dearborn Streets, south of Mahlon D. Ogden's house. 'Washington Square had been filled with fugitives earlier in the night, but they had been compelled to flee, leaving their household goods scattered on the ground. These light goods quickly vanished in the flames'; 'the open square immediately south of it' is one reason Andreas gives that the Ogden house was ordinarily beyond danger (Andreas vol. 2, p. 759). The square is laid on today's Washington Square Park, between Clark, Dearborn and Walton Streets; its fence is reconstructed. T-4629 (2026-12-25): the fence this record drew is withdrawn; the square's whole ground, walks and white board fence are T-3985's (data/landmarks/research.json), and this record keeps the north part of the square where the fugitives' goods lay.",
  "phases": [
   {
    "id": "square_1860_1871",
@@ -71,7 +71,7 @@
      "andreas_1885_v2",
      "chicago_street_center_lines"
     ],
-    "note": "The open ground of the square, inside its streets."
+    "note": "The north part of the square's open ground, where the fugitives' goods are laid for the Great Fire; the whole square is T-3985's ground washington_square_ground_1871."
    },
    "form": {
     "composition": {
@@ -79,20 +79,21 @@
       "confidence": "reconstructed",
       "blocks": [
        {
-        "name": "the south fence, west of the gate",
+        "name": "a marker under the turf in the middle of this ground, not seen",
         "box": [
-         0,
-         0,
-         48.5,
-         0.22
+         49.9,
+         22.4,
+         50.1,
+         22.6
         ],
+        "z0": -0.5,
         "storeys": [
-         0.95
+         0.3
         ],
-        "wall": "boards",
+        "wall": "sod",
         "roof": {
          "kind": "flat",
-         "covering": "shingle"
+         "covering": "sod"
         },
         "faces": {
          "S": "blank",
@@ -104,203 +105,7 @@
         "sources": [
          "andreas_1885_v2"
         ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the south fence, east of the gate",
-        "box": [
-         51.5,
-         0,
-         100.0,
-         0.22
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the north fence, west of the gate",
-        "box": [
-         0,
-         44.78,
-         48.5,
-         45.0
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the north fence, east of the gate",
-        "box": [
-         51.5,
-         44.78,
-         100.0,
-         45.0
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the west fence, south of the gate",
-        "box": [
-         0,
-         0.22,
-         0.22,
-         21.0
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the west fence, north of the gate",
-        "box": [
-         0,
-         24.0,
-         0.22,
-         44.78
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the east fence, south of the gate",
-        "box": [
-         99.78,
-         0.22,
-         100.0,
-         21.0
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
-       },
-       {
-        "name": "the east fence, north of the gate",
-        "box": [
-         99.78,
-         24.0,
-         100.0,
-         44.78
-        ],
-        "storeys": [
-         0.95
-        ],
-        "wall": "boards",
-        "roof": {
-         "kind": "flat",
-         "covering": "shingle"
-        },
-        "faces": {
-         "S": "blank",
-         "N": "blank",
-         "E": "blank",
-         "W": "blank"
-        },
-        "confidence": "reconstructed",
-        "sources": [
-         "andreas_1885_v2"
-        ],
-        "note": "A low wooden fence round the square, a gateway in the middle of each side; reconstructed (no text or picture of the square's fence before the fire was found)."
+        "note": "T-4629: this record no longer draws a fence. T-3689 drew a low dark board fence round the north part of the square from no source; T-3985 then laid the whole square from the guides of 1866 and 1868 with its white board fence on the true lines (data/landmarks/research.json, washington_square_fence_*_1871), which left this record's south fence standing across the middle of the square, where the owner's audit of 2026-12-24 found 'low black board walls beside the paths'. The archetype needs one block, so one small block lies half a metre under the turf, out of sight; the record is kept for the square's place in the Great Fire (the goods left on it, data/fire/1871.json) and its card."
        }
       ],
       "fire": {
@@ -309,7 +114,7 @@
        "sources": [
         "andreas_1885_v2"
        ],
-       "note": "The goods left in the square 'quickly vanished in the flames' (Andreas vol. 2, p. 759); its wooden fence is taken to have burned with them."
+       "note": "The goods left in the square 'quickly vanished in the flames' (Andreas vol. 2, p. 759). The square's fence is drawn by the landmark fences of T-3985, not by this record (T-4629)."
       },
       "note": "WASHINGTON SQUARE, built by T-3689 for the 1871 scene: the open square on the North Side between Clark and Dearborn Streets, south of Mahlon D. Ogden's house. 'Washington Square had been filled with fugitives earlier in the night, but they had been compelled to flee, leaving their household goods scattered on the ground. These light goods quickly vanished in the flames'; 'the open square immediately south of it' is one reason Andreas gives that the Ogden house was ordinarily beyond danger (Andreas vol. 2, p. 759). The square is laid on today's Washington Square Park, between Clark, Dearborn and Walton Streets; its fence is reconstructed."
      },

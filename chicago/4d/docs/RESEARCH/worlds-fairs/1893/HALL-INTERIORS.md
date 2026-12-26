@@ -43,3 +43,20 @@ This is a review of the current geometry and existing photographic controls. Sev
 ## Verification
 
 Run `node tools/test_hall_interiors_1893.mjs` from `chicago/4d`. It builds all seventeen elevations in Full and Light, checks finite geometry, and picks an interior surface through each of eleven openings from eye height outside the mapped wall. The checks use the buildings in isolation to separate an occluded doorway from a blocked approach. They do not certify access through the surrounding fairgrounds.
+
+## Through the glass · T-4621
+
+The walkthrough audit of 2026-12-24 found that "no building shows anything inside" (finding 93-11). The first round gave the flat windows their sashes; it left the glass itself dark, and the owner asked for that to be fixed on 2026-12-25.
+
+Behind wall glass the view now runs into a space. No geometry is added: the ray from the eye through each pane is followed into a box, and the surface it meets is drawn.
+
+| Where | What shows | What it rests on |
+| --- | --- | --- |
+| The exhibition halls' wall glass, and the Administration Building's lights | One generic hall: a floor, a far wall with a daylit window in every 7.3 m bay, a roof with a skylight over trusses, and a gallery front on columns one bay in. | Flinn pp. 66, 69–71, 84–86 and 92–94 give galleries and roof lights in Electricity, Machinery and Manufactures. The section, depth and heights are one guess for every hall (liberty L-1893-hall-behind-glass-4621). |
+| Hotels, flat buildings, the World's Inn, the university halls | A papered room with a dado, a door, a picture, one piece of furniture, a gas pendant, and a plant at some windows. | No source shows these rooms. The ordinary room of an 1890s hotel or flat (liberty L-1893-rooms-behind-glass-4621). |
+| Stands, railway cars, cabins, pier pavilions | A shallow boarded space with the opposite window's daylight in its far wall. | The models are glazed on both sides. |
+
+This view does not match the five interiors above, which are seen through open doors. A hall's windows glow after dark as before, and the glow covers the view. Roof glass is unchanged.
+
+Phones draw the hotel and house windows too. The sashes had been full detail only: they need eight bytes for every vertex of a building that has a window, which at phone detail is 2.8 MB against 246 MB of vertex data in the 1893 scene (measured on 2026-12-25, 390 × 780, light detail: 355,905 vertices on 233 pieces, and the same 1.52 million triangles drawn before and after).
+

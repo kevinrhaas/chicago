@@ -36,6 +36,10 @@ import { patchBark } from './bark-detail.js';
  * With `castFar` the far set casts too, with its coarse crowns, out to the sun's
  * own box: the owner saw the street's shade end 32 m ahead and pop in as he walked.
  *
+ * WITH `cards` (street-trees.js) the far set is not a mesh at all: past the shade ring a stem is a
+ * soft picture of its own `mid` mesh (tree-cards.js), so nothing changes shape as the eye comes up
+ * to it; the same dissolve brings the mesh in over its picture. No `far` or `distant` is grown.
+ *
  * Positions, species, heights and the density are the planters' (`trees.js`),
  * unchanged; this file decides only how a stem is drawn.
  */
@@ -50,6 +54,7 @@ import { loadCompressed, countSheet } from './ktx2.js';
 import { instanceDraws, patchInstancedDraws, extraSlots } from './batch-instance.js';
 import { releaseAfterUpload } from './upload-release.js';
 import { datedTreeCrown } from './tree-phenology.js';
+import { cardShape, createCardSet, createTreeCards, setCardEye } from './tree-cards.js';
 
 /** Level distances by Scene detail, metres from the eye. A near tree is a few
  *  thousand triangles, so the near ring is kept to the trees a visitor walks
@@ -221,7 +226,7 @@ export class TreeInstances {
   }
 
   async _build({ woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, checkpoint = () => null,
-    season = {}, keep = null }) {
+    season = {}, keep = null, cards = null }) {
     const group = new THREE.Group();
     group.name = grownGroupName(this.name);
     const stats = { stems: this.stems.length, archetypes: this.kinds.size, variants: 0,
@@ -233,6 +238,8 @@ export class TreeInstances {
       for (const m of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance]) if (m) patchFade(m);
     }
     const t0 = performance.now();
+    // The pictures take over where the meshes and their shadows end, on one ring.
+    if (cards) this.shadowM = this.dist.mid = Math.min(this.dist.mid, this.shadowM);
     orientCrowns(this.stems, this.footprints, this.waterAt);
     let paused = 0;
 
@@ -264,8 +271,8 @@ export class TreeInstances {
           ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true,
               rootLimit: this.name === 'timber' ? 1.25 : .39 }) : null;
         const mid = light ? first : buildTreeTemplate(spec, seed, 'mid', { ...o, skeleton: first.skeleton });
-        const far = buildTreeTemplate(spec, seed, 'far', { ...o, skeleton: first.skeleton });
-        const distant = Number.isFinite(this.distantM)
+        const far = cards ? null : buildTreeTemplate(spec, seed, 'far', { ...o, skeleton: first.skeleton });
+        const distant = !cards && Number.isFinite(this.distantM)
           ? buildTreeTemplate(spec, seed, 'distant', { ...o, skeleton: first.skeleton }) : null;
         const mass = first.skeleton?.clumps?.reduce((p,c) => {
           p[0] += c.at[0] * c.r; p[1] += c.at[2] * c.r;
@@ -278,12 +285,14 @@ export class TreeInstances {
         const tips = first.flowerTips;
         first.skeleton = null;
         if (close) close.skeleton = null;
-        far.skeleton = null;
+        if (far) far.skeleton = null;
         if (distant) distant.skeleton = null;
-        const levels = light ? { mid, far } : { near: first, mid, far };
+        const levels = light ? { mid } : { near: first, mid };
+        if (far) levels.far = far;
         if (close) levels.close = close;
         if (distant) levels.distant = distant;
-        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels, twig, tips, rootFoot: close?.rootFoot });
+        const shape = cards ? cardShape(mid.wood, mid.leaves, first.height, this.dist.mid) : null;
+        kind.variants.push({ shape, H: first.height, R: first.crownR, bearing, levels, twig, tips, rootFoot: close?.rootFoot });
         stats.variants++;
       }
     }
@@ -293,7 +302,7 @@ export class TreeInstances {
     //    and far; on the phone's tier the shade set mid and the far set far.
     const sets = this.level === 'light' ? { shade: ['mid'], far: ['far'] } : { shade: ['near', 'mid'], far: ['mid', 'far'] };
     if (this.level === 'full') sets.shade.unshift('close');
-    if (Number.isFinite(this.distantM)) sets.far.push('distant');
+    if (cards) delete sets.far; else if (Number.isFinite(this.distantM)) sets.far.push('distant');
     const sizes = {};
     for (const [set, lv] of Object.entries(sets)) {
       const s = { wood: [0, 0], leaves: [0, 0] };
@@ -334,8 +343,8 @@ export class TreeInstances {
     const batches = {
       shade: { wood: make('shade', 'wood', woodMat, woodDepth, woodDistance),
         leaves: make('shade', 'leaves', leafMat, leafDepth, leafDistance) },
-      far: { wood: make('far', 'wood', woodMat, castFar ? woodDepth : null, castFar ? woodDistance : null),
-        leaves: make('far', 'leaves', leafMat, castFar ? leafDepth : null, castFar ? leafDistance : null) },
+      ...(cards ? {} : { far: { wood: make('far', 'wood', woodMat, castFar ? woodDepth : null, castFar ? woodDistance : null),
+        leaves: make('far', 'leaves', leafMat, castFar ? leafDepth : null, castFar ? leafDistance : null) } }),
     };
     // A stem's instance pair (wood and leaves) in one set: shown, given a level,
     // given a fade (1 whole; 0..1 coming in; -1..0 going out, see patchFade).
@@ -344,10 +353,12 @@ export class TreeInstances {
     const closePairs = this.level === 'full' && this.trackTreeShadows?.(batches.shade);
     const show = (p, set, on) => {
       if (!on && closePairs) closePairs.delete(p);
+      if (p.card != null) { pictures.show(p.card, on); return; }
       batches[set].wood.setVisibleAt(p.wood, on);
       batches[set].leaves.setVisibleAt(p.leaves, on && !p.s?.bare);
     };
     const shape = (p, set, v, l) => {
+      if (p.card != null) return;   // a picture has one level, and `stand` names its tree
       if (closePairs) {
         if (l === 'close' || l === 'near') {
           p.visibleLevel = l;
@@ -359,6 +370,7 @@ export class TreeInstances {
     };
     let bareTint = BARE_TINT;
     const fadeTo = (p, set, a) => {
+      if (p.card != null) { pictures.fade(p.card, a); pictures.bare(p.card, !!p.s?.bare); return; }
       if (p.s?.bare) _fade.set(bareTint[0], bareTint[1], bareTint[2], a); else _fade.set(1, 1, 1, a);
       batches[set].wood.setColorAt(p.wood, _fade);
       batches[set].leaves.setColorAt(p.leaves, _fade);
@@ -388,6 +400,22 @@ export class TreeInstances {
       }
     }
 
+    // The pictures, taken from the meshes the shade set now holds.
+    let sheet = null, pictures = null;
+    if (cards) {
+      const rows = [];
+      for (const kind of this.kinds.values()) {
+        for (const v of kind.variants) {
+          const part = (b, id) => { const r = b.getGeometryRangeAt(id); return { geometry: b.geometry, start: r.indexStart ?? r.start, count: r.indexCount ?? r.count }; };
+          v.row = rows.length;
+          v.tris.card = 2;
+          rows.push({ wood: part(batches.shade.wood, v.ids.shade.mid.wood), leaves: part(batches.shade.leaves, v.ids.shade.mid.leaves), shape: v.shape });
+        }
+      }
+      sheet = await createTreeCards({ ...cards, woodMat, leafMat, templates: rows, detail: this.level, confidence: this.confidence, checkpoint });
+      const conf = Math.max(...[...this.kinds.values()].map((k) => k.spec.conf ?? 0.5));
+      pictures = createCardSet(sheet, n, { name: `${this.name}-cards`, conf, cast: castFar });
+    }
     stats.batchMs = Math.round(performance.now() - t0 - paused - stats.growMs);
     // 3. Every stem in both sets, starting far and unshaded until the first update.
     const m = new THREE.Matrix4();
@@ -395,6 +423,7 @@ export class TreeInstances {
     const up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3();
     const scl = new THREE.Vector3();
+    let drawn = 0;
     for (const s of this.stems) {
       const nv = s.kind.variants.length;
       const v = s.kind.variants[s.variant != null ? s.variant % nv : Math.min(nv - 1, Math.floor(s.pick * nv))];
@@ -409,9 +438,11 @@ export class TreeInstances {
       const w = s.crownW && v.R ? (s.crownW / (2 * v.R)) * (0.96 + s.pick * 0.04) : k * (0.92 + s.pick * 0.16);
       scl.set(w, k, w);
       m.compose(pos, q, scl);
+      if (pictures) pictures.place(s.i = drawn++, { x: pos.x, y: pos.y, z: pos.z, yaw: crownYaw(s, v.bearing), w, k, row: v.row });
       s.inst = {};
       s.ghost = fading ? {} : null;
       for (const set of ['shade', 'far']) {
+        if (set === 'far' && pictures) { s.inst.far = { card: s.i, s }; show(s.inst.far, 'far', true); continue; }
         const l = sets[set][sets[set].length - 1];
         const pair = () => {
           const p = {
@@ -430,7 +461,7 @@ export class TreeInstances {
         }
       }
       show(s.inst.shade, 'shade', false);
-      s.level = sets.far[sets.far.length - 1];
+      s.level = pictures ? 'card' : sets.far[sets.far.length - 1];
       s.shade = false;
       s.fade = null;
       // A re-build (trees.js setSeason, T-2864) starts every stem drawn, so none is culled yet.
@@ -451,6 +482,7 @@ export class TreeInstances {
         stats.drawCalls++;
       }
     }
+    if (pictures) { pictures.flush(); group.add(pictures.mesh); stats.drawCalls++; }
     // The templates are copied into the batches; their own buffers are scratch,
     // and are let go here, not kept beside the copies. T-3885: the levels a caller asks to `keep`
     // (the street canopy's far and distant crowns, street-canopy.js) are handed back instead, so a
@@ -464,7 +496,7 @@ export class TreeInstances {
           if (keep?.includes(l)) own[l] = g;
           else { g.wood.dispose(); g.leaves.dispose(); }
         }
-        if (keep) held.push({ H: v.H, R: v.R, levels: own });
+        if (keep) held.push({ H: v.H, R: v.R, row: v.row ?? null, levels: own });
         v.levels = null;
       }
       if (keep) kept.set(kind.key, held);
@@ -489,7 +521,7 @@ export class TreeInstances {
     // paces back and forth. This adds no ghost slots or shader work on Light.
     const hyst = HYSTERESIS_M;
     const closeM = this.level === 'full' ? Math.min(CLOSE_M, dist.near) : -1;
-    const levelAt = (d) => (d <= closeM ? 'close' : d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
+    const levelAt = (d) => (pictures && d > dist.mid ? 'card' : d <= closeM ? 'close' : d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
     // T-2948: the stems dissolving from one level (or set) to another.
     const live = new Set();
     const settle = (s) => {
@@ -531,6 +563,7 @@ export class TreeInstances {
       s.level = want;
       if (s.fade) live.add(s);
     };
+    const wanted = pictures ? { shade: sets.shade, far: ['card'] } : sets;
     let at = null;
     const local = { stems: [], wood: batches.shade.wood, matrix: new THREE.Matrix4() };
     const update = (eye, dt = 0) => {
@@ -544,12 +577,15 @@ export class TreeInstances {
           fadeTo(f.out, f.outSet, f.t - 1);
         }
         stats.fading = live.size;
+        pictures?.flush();
       }
+      if (sheet) { setCardEye(eye); sheet.refresh(); }
       if (at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < STEP_M * STEP_M) return;
       // A jump (the first look, a teleport, a Jump) is drawn as it stands, no dissolve.
       const smooth = fading && !!at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < JUMP_M * JUMP_M;
       if (!smooth) settleAll();
       at = { x: eye.x, z: eye.z };
+      pictures?.arrange(eye);
       contact?.begin();
       local.stems.length = 0;
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;
@@ -583,13 +619,14 @@ export class TreeInstances {
         let level = levelAt(d);
         if (hyst && s.level && ORDER[level] > ORDER[s.level]) level = levelAt(Math.max(0, d - hyst));
         // The nearest level the set holds to the one wanted (see `sets`).
-        const want = nearestLevel(sets[shade ? 'shade' : 'far'], level);
+        const want = nearestLevel(wanted[shade ? 'shade' : 'far'], level);
         if (shade !== s.shade || want !== s.level) move(s, shade, want, smooth);
         t += s.v.tris[want] * 1;
-        if (want === 'near' || want === 'close') nn++; else if (want === 'mid') nm++; else if (want === 'far') nf++; else nd++;
+        if (want === 'near' || want === 'close') nn++; else if (want === 'mid') nm++; else if (want === 'far' || want === 'card') nf++; else nd++;
         if (shade) ns++;
       }
       contact?.finish();
+      pictures?.flush();
       stats.triangles = Math.round(t)+(contact?.triangles??0);
       stats.near = nn; stats.mid = nm; stats.far = nf; stats.shade = ns; stats.culled = nc; stats.distant = nd;
       stats.fading = live.size;
@@ -613,11 +650,14 @@ export class TreeInstances {
         s.bare = b; changed++;
         for (const set of ['shade', 'far']) {
           const p = s.inst[set];
+          if (p.card != null) { pictures.bare(p.card, b); continue; }
           batches[set].leaves.setVisibleAt(p.leaves, !b && batches[set].wood.getVisibleAt(p.wood));
           if (fading) fadeTo(p, set, 1);
         }
       }
       if (changed) contact?.draw();
+      if (bare) sheet?.needBare();
+      pictures?.flush();
       stats.bare = bare;
       return changed;
     };
@@ -645,19 +685,22 @@ export class TreeInstances {
       for (const set of ['shade', 'far']) {
         for (const p of [s.inst[set], s.ghost?.[set]]) {
           if (!p) continue;
+          if (p.card != null) { pictures.place(p.card, { x: pos.x, y: pos.y, z: pos.z, yaw: s.yaw, w, k, row: v.row }); show(p, set, false); continue; }
           batches[set].wood.setMatrixAt(p.wood, m);
           batches[set].leaves.setMatrixAt(p.leaves, m);
           show(p, set, false);
         }
       }
       s.bare = !!(bareTest && bareTest(x, -z));
-      if (fading) for (const set of ['shade', 'far']) fadeTo(s.inst[set], set, 1);
+      if (fading) fadeTo(s.inst.shade, 'shade', 1);
+      if (fading || pictures) fadeTo(s.inst.far, 'far', 1);
       s.level = null; s.shade = false;
       const eye = at ?? { x, z };
       const d = Math.hypot(x - eye.x, z - eye.z) * s.lodK;
       const shade = d <= shadeM;
-      move(s, shade, nearestLevel(sets[shade ? 'shade' : 'far'], levelAt(d)), false);
+      move(s, shade, nearestLevel(wanted[shade ? 'shade' : 'far'], levelAt(d)), false);
       show(s.inst[shade ? 'shade' : 'far'], shade ? 'shade' : 'far', true);
+      pictures?.flush();
       return true;
     };
     const park = (i) => {
@@ -666,6 +709,7 @@ export class TreeInstances {
       if (s.fade) settle(s);
       for (const set of ['shade', 'far']) show(s.inst[set], set, false);
       s.parked = true; s.level = null; s.shade = false; s.bare = false;
+      pictures?.flush();
       return true;
     };
     const dispose = () => {
@@ -676,16 +720,18 @@ export class TreeInstances {
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
       for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
       kept.clear();
+      if (pictures) { group.remove(pictures.mesh); pictures.dispose(); }
+      sheet?.dispose();
     };
     neighbours.set(group,local);
     LIVE.add(this.stems); liveEpoch++;
-    return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length,
+    return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length, cards: sheet,
       /** T-3885: the kept levels of a spec's variants ([{ H, R, levels }]), or null. */
       templatesFor: (spec) => kept.get(archetypeKey(spec)) ?? null };
   }
 }
 
-const ORDER = { close: 0, near: 1, mid: 2, far: 3, distant: 4 };
+const ORDER = { close: 0, near: 1, mid: 2, far: 3, card: 3, distant: 4 };
 const fadedMaterials = new WeakSet();
 const WHOLE = new THREE.Vector4(1, 1, 1, 1);
 // T-3751: burnt bark, as a multiplier of the bark's own colour (city-fire.js's scorched tree).

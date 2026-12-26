@@ -1,0 +1,101 @@
+{
+ "note": "T-4588 stream 6: 1904 Prairie Avenue house pieces (AI-drawn references, reconstructed, not evidence); water closet retried from the T-4449 drawing with seed 2. Run inside the shared batch 51653033604. Afterwards each piece went through polish_normals.py (water closet --crease 60; washstand --cut-above 0.689 --cap --height 0.78, its pitcher and bowl trimmed off). Not wired: cradle (came out half its length), loveseat and wine_bin (out of GPU memory).",
+ "jobs": [
+  {
+   "name": "center_table_d1904-s1",
+   "kind": "center_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/center_table_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.76
+  },
+  {
+   "name": "cradle_d1904-s1",
+   "kind": "cradle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/cradle_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "footstool_d1904-s1",
+   "kind": "footstool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/footstool_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.4
+  },
+  {
+   "name": "hat_stand_d1904-s1",
+   "kind": "hat_stand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/hat_stand_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.9
+  },
+  {
+   "name": "high_chair_d1904-s1",
+   "kind": "high_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/high_chair_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "loveseat_d1904-s1",
+   "kind": "loveseat",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/loveseat_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "rocking_chair_d1904-s1",
+   "kind": "rocking_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/rocking_chair_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.05
+  },
+  {
+   "name": "settee_d1904-s1",
+   "kind": "settee",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/settee_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.98
+  },
+  {
+   "name": "umbrella_stand_d1904-s1",
+   "kind": "umbrella_stand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/umbrella_stand_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "washstand_d1904-s1",
+   "kind": "washstand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/washstand_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.05
+  },
+  {
+   "name": "wine_bin_d1904-s1",
+   "kind": "wine_bin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/wine_bin_d1904.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "water_closet_d1904-s2",
+   "kind": "water_closet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-q80vyu/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/water_closet.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 0.8
+  }
+ ]
+}

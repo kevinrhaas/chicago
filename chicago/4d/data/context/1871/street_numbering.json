@@ -6,7 +6,7 @@
 {"key":"N|canal|","names":["North Canal Street"],"grade":"reconstructed","tier":"rate","c":[-159.47,-82.62],"u":[-0.026165,0.999658],"t":[-453.4,342.4],"ew":false,"origin_t":-169.5,"dir":1,"rate":0.2615,"anchors":[]},
 {"key":"N|carpenter|","names":["North Carpenter Street"],"grade":"reconstructed","tier":"rate","c":[-1281.58,375.31],"u":[-0.013748,0.999905],"t":[-925.5,824.0],"ew":false,"origin_t":-630.6,"dir":1,"rate":0.2615,"anchors":[]},
 {"key":"N|chase|","names":["North Chase Street"],"grade":"reconstructed","tier":"rate","c":[-1844.06,1653.52],"u":[-0.033369,0.999443],"t":[-790.5,219.2],"ew":false,"origin_t":-1911.4,"dir":1,"rate":0.2615,"anchors":[]},
-{"key":"N|clark|","names":["North Clark Street"],"grade":"reconstructed","tier":"rate","c":[431.15,2006.45],"u":[-0.152932,0.988237],"t":[-1891.4,2376.0],"ew":false,"origin_t":-1919.0,"dir":1,"rate":0.2615,"anchors":[]},
+{"key":"N|clark|","names":["North Clark Street"],"grade":"reconstructed","tier":"rate","c":[395.06,2601.76],"u":[-0.130619,0.991433],"t":[-2489.1,1774.9],"ew":false,"origin_t":-2513.3,"dir":1,"rate":0.2615,"anchors":[]},
 {"key":"N|cleaver|","names":["North Cleaver Street"],"grade":"reconstructed","tier":"rate","c":[-2143.47,2419.59],"u":[-0.022507,0.999747],"t":[-552.9,55.5],"ew":false,"origin_t":-2677.9,"dir":1,"rate":0.2615,"anchors":[]},
 {"key":"N|clinton|","names":["North Clinton Street"],"grade":"reconstructed","tier":"rate","c":[-279.5,-88.75],"u":[-0.01244,0.999923],"t":[-448.9,350.5],"ew":false,"origin_t":-163.7,"dir":1,"rate":0.2615,"anchors":[]},
 {"key":"N|curtis|","names":["North Curtis Street"],"grade":"reconstructed","tier":"rate","c":[-1358.16,600.33],"u":[0.015553,0.999879],"t":[-1150.8,430.2],"ew":false,"origin_t":-855.9,"dir":1,"rate":0.2615,"anchors":[]},

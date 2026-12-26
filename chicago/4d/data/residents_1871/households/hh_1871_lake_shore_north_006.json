@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_006",
  "scene": "1871",
- "name": "The Quinn household at Illinois",
+ "name": "The Mackin household at Indiana",
  "head": "hh_1871_lake_shore_north_006_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0096_015_s_05",
+   "place_or_structure_id": "context1871_core_0099_019_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Quinn at Illinois (p. 735); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Mackin at Indiana (p. 598); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 735",
-   "claim": "The head of the household as the alphabetical directory prints them: Quinn John, no calling printed, r. Illinois. The rest of the household is reconstructed."
+   "locator": "p. 598",
+   "claim": "The head of the household as the alphabetical directory prints them: Mackin Thomas, contract r, r. Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_006_1",
-   "name": "John Quinn",
+   "name": "Thomas Mackin",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 735: printed 'Quinn John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 598: printed 'Mackin Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 735)",
+     "value": "As Edwards' 1871 directory prints it (p. 598)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Illinois",
+     "value": "Indiana",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 735",
-     "claim": "Quinn John, no calling printed, r. Illinois"
+     "locator": "p. 598",
+     "claim": "Mackin Thomas, contract r, r. Indiana"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Quinn living at Illinois (p. 735). He was born about 1835 in County Galway, Ireland and came to Chicago about 1856. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Thomas Mackin living at Indiana (p. 598). He was born about 1835 in County Galway, Ireland and came to Chicago about 1856. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_006_2",
-   "name": "Mary Ann Quinn",
+   "name": "Mary Ann Mackin",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband John and their family on the North Side near the lake shore. The family's church is Holy Family."
+     "She was born about 1842 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband Thomas and their family on the North Side near the lake shore. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_006_3",
-   "name": "Kate Quinn",
+   "name": "Kate Mackin",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

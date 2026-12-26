@@ -241,6 +241,12 @@
       "asset": "gltf/carpenter_school_1871__school_1871.glb"
     },
     {
+      "id": "cathedral_ss_peter_paul_1871",
+      "name": "Cathedral of SS. Peter and Paul (Episcopal), Washington and Peoria streets",
+      "sidecar": "sidecars/1871/cathedral_ss_peter_paul_1871.json",
+      "asset": "gltf/cathedral_ss_peter_paul_1871__cathedral_1861_1871.glb"
+    },
+    {
       "id": "catholic_cemetery_1871",
       "name": "The old Catholic Cemetery, North Side",
       "sidecar": "sidecars/1871/catholic_cemetery_1871.json",
@@ -1015,6 +1021,12 @@
       "asset": "gltf/matteson_house_1871__hotel_1866_1871.glb"
     },
     {
+      "id": "mccormick_reaper_works_1871",
+      "name": "McCormick's Reaper Works, North Water Street",
+      "sidecar": "sidecars/1871/mccormick_reaper_works_1871.json",
+      "asset": "gltf/mccormick_reaper_works_1871__works_1858_1871.glb"
+    },
+    {
       "id": "mcvickers_theatre_1871",
       "name": "McVicker's Theatre, Madison Street",
       "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
@@ -1133,6 +1145,12 @@
       "name": "North Branch Primary School, Vedder Street",
       "sidecar": "sidecars/1871/north_branch_primary_1871.json",
       "asset": "gltf/north_branch_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "north_chicago_rolling_mill_1871",
+      "name": "North Chicago Rolling Mill, North Branch at Wabansia Avenue",
+      "sidecar": "sidecars/1871/north_chicago_rolling_mill_1871.json",
+      "asset": "gltf/north_chicago_rolling_mill_1871__rolling_mill_1870_1871.glb"
     },
     {
       "id": "north_market_hall_1871",

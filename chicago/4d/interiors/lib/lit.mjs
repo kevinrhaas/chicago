@@ -348,6 +348,11 @@ export function shaftMaterial(THREE) {
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  // Both sides in ONE draw. Left to three, a see-through two-sided material is drawn twice (its
+  // back faces, then its front), and the page counted a shaft once: a phone's stair hall drew 63
+  // of its 60 draws inside (the interior-memory gate, 2026-12-25). A side's light is the same seen
+  // from either face (ipFace is |n.v|) and is laid on screened, so the order of the two is not seen.
+  m.forceSinglePass = true;
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute vec3 ipShaft;\nvarying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
@@ -387,7 +392,60 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
-  let shaftMat = null;
+  const shaftParts = [];          // the hour's shafts as staged, a level each, until commitSun() makes them one mesh
+  let shaftMat = null, shaftRgb = null;
+  /** Whether a sun mesh is drawn for `levels` (all of them without), and a shaft mesh's run of its index for them. */
+  function sunOn(m, levels) {
+    const s = m.userData.interiorSun;
+    if (!s.runs) return !levels || levels.has(s.level);
+    let a = Infinity, b = -Infinity;
+    for (const r of s.runs) if (!levels || levels.has(r.level)) { a = Math.min(a, r.start); b = Math.max(b, r.start + r.count); }
+    if (!(b > a)) return false;
+    m.geometry.setDrawRange(a, b - a);
+    return true;
+  }
+  /**
+   * The staged shafts as ONE mesh, their levels in order along its index (`runs`: { level, start,
+   * count }), so every level's shafts are a single draw and showSun() draws the run from the lowest
+   * level in view to the highest. A mesh a level was a draw a level, three in a stair hall that
+   * sees three floors, of a phone's 60 inside.
+   */
+  function shaftMesh() {
+    if (!shaftParts.length) return null;
+    const parts = shaftParts.splice(0).sort((p, q) => p.level - q.level);
+    let nv = 0, ni = 0;
+    for (const g of parts) { nv += g.position.length / 3; ni += g.index.length; }
+    const position = new Float32Array(nv * 3), normal = new Float32Array(nv * 3), both = new Float32Array(nv * 3);
+    const index = new Uint32Array(ni), runs = [];
+    let v = 0, at = 0;
+    for (const g of parts) {
+      const n = g.position.length / 3;
+      position.set(g.position, v * 3);
+      normal.set(g.normal, v * 3);
+      for (let i = 0; i < n; i++) { const o = (v + i) * 3; both[o] = g.along[i]; both[o + 1] = g.across[i]; both[o + 2] = g.gain?.[i] ?? 1; }
+      for (let i = 0; i < g.index.length; i++) index[at + i] = g.index[i] + v;
+      runs.push({ level: g.level, start: at, count: g.index.length });
+      v += n; at += g.index.length;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geo.setAttribute('ipShaft', new THREE.BufferAttribute(both, 3));
+    geo.setIndex(new THREE.BufferAttribute(index, 1));
+    const m = shaftMat.clone();
+    m.onBeforeCompile = shaftMat.onBeforeCompile;
+    m.customProgramCacheKey = shaftMat.customProgramCacheKey;
+    m.color.setRGB(shaftRgb[0], shaftRgb[1], shaftRgb[2]);
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.name = 'interior_shaft';
+    mesh.userData.interiorSun = { cls: 'shaft', runs };
+    mesh.renderOrder = 10;
+    mesh.castShadow = false; mesh.receiveShadow = false;
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    group.add(mesh);
+    return mesh;
+  }
   let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
   let hotel, cellBytes = 0;
@@ -567,43 +625,29 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       return mesh;
     },
     /**
-     * One level of the hour's sun shafts (daylight.mjs sunShafts), built hidden with the patches and
+     * One level of the hour's sun shafts (daylight.mjs sunShafts), staged with the patches and
      * shown with them: faint air lit by the key light (keyRgb, square to it) through the glass,
      * added over the room, fading in from the glass and out where it lands, and thinning where a
-     * side is seen edge on, so the prism reads as a soft beam rather than a box.
+     * side is seen edge on, so the prism reads as a soft beam rather than a box. Every level
+     * staged for an hour shares its key, and commitSun() makes them one mesh (shaftMesh).
      */
     stageShaft(g, keyRgb, sunK = 1) {
       if (!lit || !g?.index?.length) return null;
       shaftMat ??= shaftMaterial(THREE);
-      const geo = new THREE.BufferGeometry(), n = g.position.length / 3, both = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { both[i * 3] = g.along[i]; both[i * 3 + 1] = g.across[i]; both[i * 3 + 2] = g.gain?.[i] ?? 1; }
-      geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
-      geo.setAttribute('ipShaft', new THREE.BufferAttribute(both, 3));
-      geo.setIndex(new THREE.BufferAttribute(g.index, 1));
-      const m = shaftMat.clone();
-      m.onBeforeCompile = shaftMat.onBeforeCompile;
-      m.customProgramCacheKey = shaftMat.customProgramCacheKey;
       // the key light's hue at the shafts' own brightness, less what the glass and a hotel's blinds keep
       const top = Math.max(keyRgb[0], keyRgb[1], keyRgb[2], 1e-6);
       const k = SHAFT_OUT * Math.max(0, Math.min(1, sunK)) * glassT * (1 - (hotel?.scatter ?? 0)) / top;
-      m.color.setRGB(keyRgb[0] * k, keyRgb[1] * k, keyRgb[2] * k);
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.name = `interior_shaft:${g.level}`;
-      mesh.userData.interiorSun = { cls: 'shaft', level: g.level };
-      mesh.renderOrder = 10;
-      mesh.castShadow = false; mesh.receiveShadow = false;
-      mesh.frustumCulled = false;
-      mesh.visible = false;
-      group.add(mesh);
-      staged.push(mesh);
-      return mesh;
+      shaftRgb = [keyRgb[0] * k, keyRgb[1] * k, keyRgb[2] * k];
+      shaftParts.push(g);
+      return g;
     },
     /** The staged patches take the place of the last hour's, all at once. Answers how many. */
     commitSun() {
       for (const m of sunMeshes) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
       sunMeshes.length = 0;
-      for (const m of staged) { m.visible = sunShown && (!sunLevels || sunLevels.has(m.userData.interiorSun.level)); sunMeshes.push(m); }
+      const shafts = shaftMesh();
+      if (shafts) staged.push(shafts);
+      for (const m of staged) { m.visible = sunOn(m, sunLevels) && sunShown; sunMeshes.push(m); }
       staged.length = 0;
       return sunMeshes.length;
     },
@@ -614,16 +658,17 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
     get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
     /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut),
-     * only on `levels` where given (T-4075: a patch is a draw). Answers how many are shown. */
+     * only on `levels` where given (T-4075: a patch is a draw). Answers how many are shown, which is
+     * the draws they make: a patch one, and every level's shafts one between them (shaftMesh). */
     showSun(visible, levels = null) {
       sunShown = visible; sunLevels = levels;
       let n = 0;
-      for (const m of sunMeshes) { m.visible = visible && (!levels || levels.has(m.userData.interiorSun.level)); if (m.visible) n++; }
+      for (const m of sunMeshes) { m.visible = sunOn(m, levels) && visible; if (m.visible) n++; }
       return n;
     },
     dispose() {
       for (const m of [...sunMeshes, ...staged]) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
-      sunMeshes.length = 0; staged.length = 0;
+      sunMeshes.length = 0; staged.length = 0; shaftParts.length = 0;
       for (const [b, o] of own) { if (b.material === o.lit) b.material = o.street; o.lit.dispose(); }
       own.clear();
       shaftMat?.dispose(); shaftMat = null;

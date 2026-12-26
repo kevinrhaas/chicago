@@ -25,10 +25,12 @@ export function drawChurchDecor(B, plan, room, tags) {
   const y = plan.levels[room.level].floor_m;
   const top = y + room.ceiling.height_m;
   const D = () => painter(B, room, tags);
+  // T-4599: the fittings a drawn piece stands in for on this visit (door.mjs prepareEntry)
+  const off = new Set(ch.drawing ?? []);
   if (room.kind === 'church_gallery' && ch.galleries) galleryFront(D(), ch, room, plan.levels[ch.galleries.level].floor_m);
   if (ch.galleries && room.kind === 'church_nave' && room.id.startsWith('under_')) galleryColumns(D(), ch, room, y, plan.levels[ch.galleries.level].floor_m);
   if (ch.kind === 'presbyterian') {
-    if (room.id === 'gallery_west' && ch.organ) organCase(D(), ch.organ.x, ch.organ.z, ch.organ.w, ch.organ.gap, y, Math.min(top - 0.25, y + 6.2), -22.2 + 0.18);
+    if (room.id === 'gallery_west' && ch.organ) organCase(D(), ch.organ.x, ch.organ.z, ch.organ.w, ch.organ.gap, y, Math.min(top - 0.25, y + 6.2), -22.2 + 0.18, !off.has('organ_towers'));
     if (room.id === 'church' && ch.platform) {
       const P = D();
       platform(P, ch.platform, y);
@@ -43,16 +45,16 @@ export function drawChurchDecor(B, plan, room, tags) {
       for (const [x, z] of ch.columns) column(P, x, z, y, spring);
       vaultRibs(P, room, ch.columns, spring, top);
       loftFront(P, room, ch.loft, y);
-      if (ch.pulpit) pulpit(P, ch.pulpit, y);
+      if (ch.pulpit) pulpit(P, ch.pulpit, y, !off.has('pulpit'));
     }
     if (room.id === 'west_aisle' || room.id === 'east_aisle') aisleRibs(D(), room, ch.columns, top);
     if (room.id === 'sanctuary') {
       const P = D();
-      highAltar(P, ch.altar, room, y);
-      altarRail(P, ch.rail, y);
+      highAltar(P, ch.altar, room, y, !off.has('high_altar'));
+      altarRail(P, ch.rail, y, !off.has('altar_rail'));
     }
-    for (const [k, at] of (ch.sideAltars || []).entries()) if (room.id === (k ? 'east_aisle' : 'west_aisle')) sideAltar(D(), at, room, y);
-    if (room.id === 'vestibule' && ch.font) font(D(), ch.font, y);
+    for (const [k, at] of (ch.sideAltars || []).entries()) if (room.id === (k ? 'east_aisle' : 'west_aisle')) sideAltar(D(), at, room, y, !off.has('side_altars'));
+    if (room.id === 'vestibule' && ch.font && !off.has('font')) font(D(), ch.font, y);
   }
   // the windows' coloured glass: Andreas gives the Second Presbyterian stained glass; St. Michael's
   // is drawn glazed the same way (reconstructed)
@@ -153,9 +155,9 @@ function galleryColumns(D, ch, room, y, gy) {
 }
 
 /** The organ: two cased towers of pipes either side of the great window, a low case between. */
-function organCase(D, cx, cz, w, gap, y, top, back) {
+function organCase(D, cx, cz, w, gap, y, top, back, towers = true) {
   const front = cz + 0.55;
-  for (const sgn of [-1, 1]) {
+  for (const sgn of towers ? [-1, 1] : []) {
     const x0 = cx + sgn * gap / 2, x1 = x0 + sgn * w, a = Math.min(x0, x1), b = Math.max(x0, x1);
     D.box('grained_wood', WALNUT, a, y, back, b, y + 2.2, front, false);                 // the case's base
     D.box('grained_wood', WALNUT, a, y + 2.2, back, a + 0.14, top, front);               // its stiles
@@ -328,21 +330,23 @@ function loftFront(D, room, loft, y) {
 /** The pulpit at the nave's head, on the west side of the sanctuary's arch: an eight-sided tub corbelled out
  *  from its stem, a sunk panel to each side between moulded rails, a back board up to the sounding
  *  board with its roof and plain cross, and a stair with a rail coming up from the aisle. */
-function pulpit(D, [x, z], y) {
+function pulpit(D, [x, z], y, tub = true) {
   const c = [x, z];
-  D.cyl('grained_wood', OAK_DK, 'y', c, 0.34, y, y + 0.1, 8, true);                      // the base
-  band(D, 'grained_wood', OAK, c, 0.3, 0.2, y + 0.1, y + 0.22);
-  D.cyl('grained_wood', OAK, 'y', c, 0.2, y + 0.22, y + 0.95, 8, false);                 // the stem
-  band(D, 'grained_wood', OAK_LT, c, 0.2, 0.42, y + 0.95, y + 1.1);                      // the corbelling, in two swells
-  band(D, 'grained_wood', OAK, c, 0.42, 0.66, y + 1.1, y + 1.3);
-  D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 1.3, y + 1.38, 8, true);                // the tub's base rail
-  D.cyl('grained_wood', OAK, 'y', c, 0.64, y + 1.38, y + 2.3, 8, false);                 // the tub
-  D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 2.3, y + 2.4, 8, true);                 // its top rail
-  for (let i = 0; i < 8; i++) {                                                          // a sunk panel to each side
-    const t0 = 2 * Math.PI * i / 8, t1 = 2 * Math.PI * (i + 1) / 8, tm = (t0 + t1) / 2, r = 0.64;
-    const a = [x + r * Math.cos(t0), z + r * Math.sin(t0)], b = [x + r * Math.cos(t1), z + r * Math.sin(t1)];
-    const P = (u, h) => [a[0] + (b[0] - a[0]) * u + 0.006 * Math.cos(tm), h, a[1] + (b[1] - a[1]) * u + 0.006 * Math.sin(tm)];
-    D.face('grained_wood', OAK_DK, [P(0.16, y + 1.48), P(0.84, y + 1.48), P(0.84, y + 2.2), P(0.16, y + 2.2)], [Math.cos(tm), 0, Math.sin(tm)]);
+  if (tub) {   // T-4599: a drawn tub on its stem stands here instead; the board, the sounding board and the stair stay
+    D.cyl('grained_wood', OAK_DK, 'y', c, 0.34, y, y + 0.1, 8, true);                      // the base
+    band(D, 'grained_wood', OAK, c, 0.3, 0.2, y + 0.1, y + 0.22);
+    D.cyl('grained_wood', OAK, 'y', c, 0.2, y + 0.22, y + 0.95, 8, false);                 // the stem
+    band(D, 'grained_wood', OAK_LT, c, 0.2, 0.42, y + 0.95, y + 1.1);                      // the corbelling, in two swells
+    band(D, 'grained_wood', OAK, c, 0.42, 0.66, y + 1.1, y + 1.3);
+    D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 1.3, y + 1.38, 8, true);                // the tub's base rail
+    D.cyl('grained_wood', OAK, 'y', c, 0.64, y + 1.38, y + 2.3, 8, false);                 // the tub
+    D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 2.3, y + 2.4, 8, true);                 // its top rail
+    for (let i = 0; i < 8; i++) {                                                          // a sunk panel to each side
+      const t0 = 2 * Math.PI * i / 8, t1 = 2 * Math.PI * (i + 1) / 8, tm = (t0 + t1) / 2, r = 0.64;
+      const a = [x + r * Math.cos(t0), z + r * Math.sin(t0)], b = [x + r * Math.cos(t1), z + r * Math.sin(t1)];
+      const P = (u, h) => [a[0] + (b[0] - a[0]) * u + 0.006 * Math.cos(tm), h, a[1] + (b[1] - a[1]) * u + 0.006 * Math.sin(tm)];
+      D.face('grained_wood', OAK_DK, [P(0.16, y + 1.48), P(0.84, y + 1.48), P(0.84, y + 2.2), P(0.16, y + 2.2)], [Math.cos(tm), 0, Math.sin(tm)]);
+    }
   }
   // the back board behind the preacher, and the sounding board with its valance, roof and cross
   D.box('grained_wood', OAK, x - 0.3, y + 2.4, z + 0.66, x + 0.3, y + 4.3, z + 0.73, false);
@@ -370,12 +374,13 @@ function pulpit(D, [x, z], y) {
 
 /** The high altar on its three steps: a mensa on a plinth, its front an arcade of round arches
  *  between colonnettes, two gradines, a gabled tabernacle with a plain cross, and a retable. */
-function highAltar(D, a, room, y) {
+function highAltar(D, a, room, y, blocks = true) {
   const b = bounds(room.polygon), wall = b.z1 - 0.18, z0 = a.z - 1.5;
   for (let k = 0; k < a.steps; k++) {
     D.box('lime_plaster', MARBLE, -3.0, y + k * 0.18, z0 + k * 0.3, 3.0, y + (k + 1) * 0.18, wall, false);
     D.box('lime_plaster', VEIN, -3.02, y + (k + 1) * 0.18 - 0.04, z0 + k * 0.3 - 0.025, 3.02, y + (k + 1) * 0.18 - 0.012, z0 + k * 0.3, true);   // the nosing's shadow line
   }
+  if (!blocks) return;   // T-4599: the steps stay; the drawn altar stands on them
   const f = y + a.steps * 0.18, hw = a.w / 2, zf = a.z - 0.65;
   D.box('lime_plaster', VEIN, -hw - 0.05, f, zf - 0.05, hw + 0.05, f + 0.1, a.z + 0.2, false);    // the plinth
   D.box('lime_plaster', MARBLE, -hw, f + 0.1, zf, hw, f + 0.9, a.z + 0.2, false);                 // the mensa's body
@@ -433,10 +438,11 @@ function retable(D, cx, wall, hw, y0, y1, spire) {
 
 /** A side altar against an aisle's end wall: a step, a mensa on a plinth with an arcaded front, a
  *  gradine and a small retable. */
-function sideAltar(D, [x, z], room, y) {
+function sideAltar(D, [x, z], room, y, blocks = true) {
   const b = bounds(room.polygon), wall = b.z1 - 0.18;
   D.box('lime_plaster', MARBLE, x - 1.3, y, z - 0.6, x + 1.3, y + 0.14, wall, false);
   D.box('lime_plaster', VEIN, x - 1.32, y + 0.1, z - 0.625, x + 1.32, y + 0.128, z - 0.6, true);
+  if (!blocks) return;   // T-4599: the step stays under the drawn altar
   D.box('lime_plaster', VEIN, x - 1.04, y + 0.14, z - 0.49, x + 1.04, y + 0.22, z + 0.15, false);
   D.box('lime_plaster', MARBLE, x - 1.0, y + 0.22, z - 0.45, x + 1.0, y + 0.9, z + 0.15, false);
   D.box('lime_plaster', GILT, x - 1.02, y + 0.86, z - 0.47, x + 1.02, y + 0.9, z + 0.15);
@@ -448,14 +454,16 @@ function sideAltar(D, [x, z], room, y) {
 }
 
 /** The altar rail across the sanctuary's mouth: a marble cap on balusters, a gate in the middle. */
-function altarRail(D, r, y) {
+function altarRail(D, r, y, blocks = true) {
   for (const [a, b] of [[r.x0, r.gate[0]], [r.gate[1], r.x1]]) {
-    D.box('lime_plaster', MARBLE, a, y, r.z - 0.12, b, y + 0.12, r.z + 0.12, false);
-    D.box('lime_plaster', MARBLE, a, y + 0.76, r.z - 0.14, b, y + 0.84, r.z + 0.14, false);
-    for (let x = a + 0.1; x < b - 0.05; x += 0.2) D.cyl('lime_plaster', STONE, 'y', [x, r.z], 0.04, y + 0.12, y + 0.76, 6, false);
+    if (blocks) {   // T-4599: a drawn rail stands here in sections; the kneeling step stays
+      D.box('lime_plaster', MARBLE, a, y, r.z - 0.12, b, y + 0.12, r.z + 0.12, false);
+      D.box('lime_plaster', MARBLE, a, y + 0.76, r.z - 0.14, b, y + 0.84, r.z + 0.14, false);
+      for (let x = a + 0.1; x < b - 0.05; x += 0.2) D.cyl('lime_plaster', STONE, 'y', [x, r.z], 0.04, y + 0.12, y + 0.76, 6, false);
+    }
     D.box('grained_wood', [120, 40, 40], a, y, r.z - 0.5, b, y + 0.12, r.z - 0.14, false);   // the kneeling step's cushion
   }
-  for (const x of r.gate) D.box('lime_plaster', GILT, x - 0.06, y + 0.12, r.z - 0.05, x + 0.06, y + 0.82, r.z + 0.05);
+  if (blocks) for (const x of r.gate) D.box('lime_plaster', GILT, x - 0.06, y + 0.12, r.z - 0.05, x + 0.06, y + 0.82, r.z + 0.05);
 }
 
 /** The font in the vestibule: a stem, an octagonal bowl, a lid. */

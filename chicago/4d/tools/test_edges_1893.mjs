@@ -8,7 +8,8 @@
 //  3. The fence stands on dry ground and off every building.
 //  4. Each gate opens onto a walk: its lanes are clear and paving or a
 //     gravel path reaches it.
-//  5. Stands stand clear of every other footprint, street and track.
+//  5. Stands stand clear of every other footprint, street and track, and
+//     neither a stand nor a tree is in the 5 m before a house's front.
 //  6. Within 150 m outside the fence no open grass is left that nothing
 //     accounts for: every 5 m cell there is a building, stand, street, rail,
 //     water, a house lot behind a drawn frontage, or ground a source names as
@@ -32,6 +33,7 @@ const {EDGES_1893:E}=await import('../renderers/web/js/edges-1893-data.js');
 const dataBase=new URL('../data/',import.meta.url);
 const doc=JSON.parse(await readFile(new URL('context/1893.json',dataBase)));
 const scene=JSON.parse(await readFile(new URL('scenes/1893.json',dataBase)));
+const trees=JSON.parse(await readFile(new URL('street_trees/1893.json',dataBase)));
 const field=await loadHeightfield(scene.terrain_epoch);
 const wet=(e,n)=>!(field.contains(e,n)&&field.sample(e,n)>field.meta.water_surface_m);
 const terrain={surfaceHeight:field.sample,walkHeight:field.sample,isWater:wet};
@@ -262,6 +264,25 @@ for(const detail of ['full','light']) {
       for(const [e,n] of f.pts) assert.ok(!inside(e,n,s.pts),`${f.id} reaches into ${s.id}`);
     }
   }
+  const inFront=(kind,e,n,out)=>{
+    for(const [he,hn,bearing,,,w,d] of doc.neighborhood.rows) {
+      if(Math.abs(he-e)>40||Math.abs(hn-n)>40) continue;
+      const a=bearing*Math.PI/180,u=Math.sin(a),v=Math.cos(a);
+      const ahead=(e-he)*u+(n-hn)*v-d/2,across=(e-he)*v-(n-hn)*u;
+      if(ahead>0&&ahead<5-.01&&Math.abs(across)<w/2-.01) out.push(`${kind} at ${e.toFixed(1)},${n.toFixed(1)} before the house at ${he},${hn}`);
+    }
+  };
+  const shut=[];
+  for(const [e,n,bearing,kind,w,d] of E.stands) {
+    const a=bearing*Math.PI/180,u=Math.sin(a),v=Math.cos(a),I=Math.ceil(w/.5),J=Math.ceil(d/.5);
+    for(let i=0;i<=I;i++) for(let j=0;j<=J;j++) {
+      const x=(i/I-.5)*w,y=(j/J-.5)*d;
+      inFront(kind,e+x*v+y*u,n-x*u+y*v,shut);
+    }
+  }
+  const outer=trees.outer_trees.rows;
+  for(let i=0;i<outer.length;i+=4) inFront('tree',outer[i]/100,outer[i+1]/100,shut);
+  assert.equal(shut.length,0,`house fronts shut in: ${JSON.stringify(shut.slice(0,8))}`);
   const c=[edges.stands,edges.footprints.length];
   if(counts) assert.deepEqual(c,counts,'both tiers place the same stands and footprints');
   counts=c;

@@ -1106,6 +1106,75 @@ test("the sun's shafts run from a sunlit window's glass to a floor or a wall, in
   console.log(`# sun shafts: ${shafts} prism-hours over ${hours} building-hours`);
 });
 
+test("every level's shafts are one draw in one pass, a level's run of it shown with its rooms (lit.mjs stageShaft, commitSun, showSun)", async () => {
+  const { toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
+  // The interior-memory gate, 2026-12-25: a phone's stair hall drew 63 of its 60 draws inside. The
+  // shafts were a mesh a level, each see-through and two-sided, so three drew each twice (back
+  // faces, then front) where the page counted one. They are one mesh now, drawn in one pass, its
+  // levels in order along its index; showSun() answers the draws it makes and draws the run from
+  // the lowest level in view to the highest.
+  const p = slice;
+  let hh = null, out = null, day = null, keyPlan = null;
+  for (const h of HOURS) {
+    const d = streetAt(h).day;
+    if (!(d.sunK > 0)) continue;
+    const kp = L.toPlanDir(p.frame, d.keyDir), o = DL.sunShafts(p.mesh.daylight, kp.map((v) => -v), p.plan);
+    if (o.length > (out?.length ?? 1)) { hh = h; out = o; day = d; keyPlan = kp; }
+  }
+  assert.ok(out, 'the slice has an hour with shafts on two levels or more');
+  const materials = new Map(p.mesh.classes.map(({ material }) => [material, new THREE.MeshStandardMaterial({ name: material })]));
+  const batches = toBatchedMeshes(THREE, p.mesh, (cls) => materials.get(cls));
+  const group = new THREE.Group();
+  const light = LT.createEntryLight({ THREE, group, batches });
+  const bake = L.createLightBake({ plan: p.plan, panes: p.mesh.daylight.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const job = L.job(L.relighting(bake, p.plan, { daylight: { ...day, keyPlan }, finishes, panes: p.mesh.daylight.panes }));
+  while (!job.step());
+  light.apply(job.value, bake.layout);
+  for (const g of out) light.stageShaft(g, day.key, day.sunK);
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 0, 'nothing of the hour is in the scene until it is committed');
+  assert.equal(light.commitSun(), 1, `${hh}: ${out.length} levels' shafts are one mesh`);
+  const [mesh] = group.children.filter((o) => o.userData.interiorSun?.cls === 'shaft');
+  assert.ok(mesh.material.forceSinglePass && mesh.material.side === THREE.DoubleSide && mesh.material.transparent,
+    'both sides of a shaft in one draw: three draws a see-through two-sided material twice unless told');
+  const runs = mesh.userData.interiorSun.runs, levels = out.map((g) => g.level).sort((a, b) => a - b);
+  assert.deepEqual(runs.map((r) => r.level), levels, 'the levels in order along the index');
+  const index = mesh.geometry.index.array, pos = mesh.geometry.attributes.position, sh = mesh.geometry.attributes.ipShaft;
+  assert.equal(index.length, out.reduce((a, g) => a + g.index.length, 0));
+  for (const r of runs) {
+    const g = out.find((x) => x.level === r.level), base = index[r.start] - g.index[0];
+    assert.equal(r.count, g.index.length);
+    for (let i = 0; i < g.index.length; i++) {
+      const v = index[r.start + i];
+      assert.equal(v - base, g.index[i], 'a level keeps its own triangles');
+      assert.deepEqual([pos.getX(v), pos.getY(v), pos.getZ(v)], [...g.position.subarray(g.index[i] * 3, g.index[i] * 3 + 3)]);
+      assert.deepEqual([sh.getX(v), sh.getY(v), sh.getZ(v)], [g.along[g.index[i]], g.across[g.index[i]], Math.fround(g.gain[g.index[i]])]);
+    }
+  }
+  const range = () => [mesh.geometry.drawRange.start, mesh.geometry.drawRange.count];
+  assert.equal(light.showSun(true, null), 1, 'every level in view: one draw');
+  assert.deepEqual(range(), [0, index.length]);
+  for (const r of runs) {
+    assert.equal(light.showSun(true, new Set([r.level])), 1);
+    assert.deepEqual(range(), [r.start, r.count], `level ${r.level} alone: its own run`);
+  }
+  const lo = runs[0], hi = runs[runs.length - 1];
+  assert.equal(light.showSun(true, new Set([lo.level, hi.level])), 1);
+  assert.deepEqual(range(), [lo.start, hi.start + hi.count - lo.start], 'from the lowest level in view to the highest');
+  assert.equal(light.showSun(true, new Set([levels[levels.length - 1] + 7])), 0, 'no level of its own in view: not drawn');
+  assert.equal(mesh.visible, false);
+  assert.equal(light.showSun(false, null), 0, 'hidden with the rooms');
+  // the next hour's take the last hour's place, one mesh again
+  for (const g of out.slice(0, 1)) light.stageShaft(g, day.key, day.sunK);
+  assert.equal(light.commitSun(), 1);
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 1);
+  assert.equal(mesh.parent, null, "the last hour's shafts are gone");
+  light.dispose();
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 0);
+  for (const b of batches) b.dispose();
+  for (const m of materials.values()) m.dispose();
+});
+
 test("a gallery window's sun clears the gallery front and crosses the church (daylight.mjs sunShafts, a `void` opening)", () => {
   // A church's gallery opens to the nave by a `void` portal over its panelled front. The band of a
   // gallery window whose light clears that front (SHAFT.rail_m) is carried on to the nave's floor
@@ -1201,7 +1270,7 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
     assert.ok(lamps.lamps[kind], `${kind}: a lamp kind`);
     assert.ok(models.models[b.model]?.glb?.size, `${b.model}: a generated piece with its size`);
     assert.ok(b.anchor[1] > 0 && b.anchor[1] < 1 && Math.abs(b.anchor[0]) < 0.5 && Math.abs(b.anchor[2]) < 0.5, `${b.model}: its flame inside it`);
-    assert.ok(['ceiling', 'wall', 'hook'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
+    assert.ok(['ceiling', 'wall', 'hook', 'stand'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
   }
   const bake = L.createLightBake({ plan, panes: [], kit: lamps, finishes });
   while (!bake.done) bake.step();
@@ -1233,8 +1302,22 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
   fix.glow(v, scale);
   const lp = bake.lamps.find((l) => l.id === 'pend');
   assert.ok(v.lit[0], 'the parlour\'s lamps burn by night');
-  const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
-  assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
+  // T-4586: a body's glass never burns past BODY_GLASS.burn of its room's key (the globe's radiance clipped it to
+  // a flat white disc on a real graphics card), its colour part-way from white to the flame's; out, pale glass
+  const full = lp.candela * scale / (gb.globes * Math.PI * gb.glass_r ** 2), top = Math.max(...lp.rgb), key = v.meter[0].key;
+  const cap = Math.min(full * top, LD.BODY_GLASS.burn * key), got = fix.glowOf('pend');
+  assert.ok(cap > 0 && cap < full * top, 'by night the glass is held under the globe\'s own radiance');
+  for (let c = 0; c < 3; c++) {
+    const want = cap * (1 - LD.BODY_GLASS.warm + LD.BODY_GLASS.warm * lp.rgb[c] / top);
+    assert.ok(Math.abs(got[c] - want) <= 1e-6 * want, 'the gasolier\'s glass at its cap, warmed toward its flame');
+  }
+  assert.ok(got[0] > got[1] && got[1] > got[2] && got[1] > 4 * key, 'warm, and far brighter than its room');
+  fix.glow({ ...v, lit: new Uint8Array(v.lit.length) }, scale);
+  assert.ok(Math.abs(fix.glowOf('pend')[1] - LD.BODY_GLASS.out * key) <= 1e-6 * key, 'out, pale frosted glass in the room\'s light');
+  // its stem in its own metal, the desk lamp's column in the fittings' class
+  const rodMesh = fix.meshes.find((m) => m.name === 'interior_lamps:fittings'), tints = new Set();
+  for (let i = 0; i < rodMesh.count; i++) tints.add([...rodMesh.instanceColor.array.subarray(i * 3, i * 3 + 3)].map((x) => x.toFixed(2)).join());
+  assert.ok(tints.has('1.00,1.00,1.00') && tints.has(gb.metal.map((x) => x.toFixed(2)).join()), 'the gasolier\'s rod in brass');
   // the glass patch: the instance colour tints only the glass, never the metal
   const shader = { vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>\n}' };
   const bodyMesh = fix.meshes.find((m) => m.name.endsWith(':gasolier_drawn'));
@@ -1242,6 +1325,60 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
   assert.ok(!shader.fragmentShader.includes('#include <color_fragment>') && shader.fragmentShader.includes('ipGlass') && shader.vertexShader.includes('vIPLampLocal'));
   assert.equal(bodyMesh.material.interiorSurface.patch, bodyMesh.material.onBeforeCompile, 'the lit copy keeps the glass');
   fix.dispose();
+});
+
+// T-4586: the page's plan carries the lamps where the furniture set them, so a table lamp burns and is
+// drawn on its table (it was spread again without the furniture, and hung beside a wall).
+test('a table lamp stands on its table, and no chest carries a row of them (door.mjs, furnish.mjs, T-4586)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const { LAMP_SPAN_M } = await import('../interiors/lib/furnish.mjs');
+  const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'), models: read('interiors/furniture/models.json') };
+  const house = buildings.find((b) => b.id === 'context1871_core_0000_000_s_03');
+  const res = D.prepareEntry({ building: house, template: kit.templates.find((t) => t.id === house.kit), library, kits });
+  assert.ok(res.ok && res.plan.furnished, 'the plan the page lights is the furnished one');
+  const placed = L.lampsOf(res.plan, lamps), byId = new Map(res.plan.lamps.map((l) => [l.id, l]));
+  assert.equal(placed.length, res.plan.lamps.filter((l) => lamps.lamps[l.kind]).length);
+  for (const l of placed) assert.deepEqual(l.at, byId.get(l.id).at, `${l.id}: lit where the plan sets it`);
+  const stand = placed.filter((l) => lamps.lamps[l.kind].mount === 'stand'), on = stand.filter((l) => l.on);
+  assert.ok(on.length >= 5 && on.length >= stand.length / 2, `most table lamps find a table (${on.length} of ${stand.length})`);
+  const rooms = new Map(res.plan.rooms.map((r) => [r.id, r])), perSurface = new Map();
+  for (const l of on) {
+    perSurface.set(l.on, (perSurface.get(l.on) ?? 0) + 1);
+    const floor = L.floorY(res.plan, rooms.get(l.room)), foot = l.at[1] - LD.STAND_FLAME_M;
+    assert.ok(foot > floor + 0.3 && foot < floor + 1.4, `${l.id}: its foot on a table top (${(foot - floor).toFixed(2)} m up)`);
+    // drawn: its column down to the table, and no bracket out of a wall
+    const rods = LD.fittingOf(res.plan, rooms.get(l.room), l, 'stand');
+    assert.equal(rods.length, 2);
+    assert.ok(Math.abs(Math.min(...rods.map((r) => r.a[1])) - foot) < 1e-9, `${l.id}: its foot at the table top`);
+  }
+  assert.ok(Math.max(...perSurface.values()) <= Math.ceil(2.4 / LAMP_SPAN_M), 'a lamp to every span of a surface, never a row');
+  for (const l of stand.filter((q) => !q.on)) {
+    const w = LD.nearestWall(rooms.get(l.room), l.at[0], l.at[2]);
+    assert.ok(w && w.d <= LD.ROD.arm_max, `${l.id}: with no table left, by a wall`);
+    assert.equal(LD.fittingOf(res.plan, rooms.get(l.room), l, 'stand').length, 3, `${l.id}: on a bracket out of it`);
+  }
+  // lit by those lamps at night, no room's darkest is a probe in a lamp's glare (light.mjs LAMP_GLARE_M): the
+  // lamp on the front chamber's washstand stood beside a probe, whose far side rang to nothing, and the eye
+  // in any room that saw that chamber opened three stops and a half (the kitchen bleached white)
+  const night = streetAt('21:00').day;
+  const lightBake = L.createLightBake({ plan: res.plan, panes: res.mesh.daylight?.panes ?? [], kit: lamps, finishes });
+  while (!lightBake.done) lightBake.step();
+  const lightNow = lightBake.compose(night), all = res.plan.rooms.map((_, i) => i);
+  res.plan.rooms.forEach((r, i) => {
+    if (!lightNow.lit[i]) return;
+    const m = lightNow.meter[i];
+    assert.ok(m.dark > m.key / 40, `${r.id}: its darkest corner within the eye's reach of its key (key ${m.key.toFixed(3)}, dark ${m.dark.toFixed(4)})`);
+    const own = L.meterStops(L.meterView(lightNow.meter, i, [i]), night.exposure), seeing = L.meterStops(L.meterView(lightNow.meter, i, all), night.exposure);
+    assert.ok(seeing - own < 2.5, `${r.id}: seeing every other room opens the eye ${(seeing - own).toFixed(2)} stops, never to white`);
+  });
+  // a standing body: its foot on the table under the flame; it serves no lamp set by a wall
+  const body = { model: 'm', hang: 'stand', anchor: [0, 0.6, 0], glass_alpha: 0.5, glass_r: 0.05 };
+  const models = { lamp_bodies: { oil_lamp: [body, { model: 'w', hang: 'wall', anchor: [0, 0.7, 0.2] }] }, models: { m: { glb: { size: [0.2, 0.5, 0.2] } }, w: { glb: { size: [0.1, 0.4, 0.2] } } } };
+  const l0 = on.find((l) => l.kind === 'oil_lamp'), r0 = rooms.get(l0.room);
+  assert.equal(LD.lampBodyOf(models, l0, r0, 1871), body);
+  const at = LD.bodyPlace(res.plan, r0, l0, body, [0.2, 0.5, 0.2]);
+  assert.ok(Math.abs(at.at[1] - (l0.at[1] - LD.STAND_FLAME_M)) < 1e-9 && at.at[0] === l0.at[0] && at.at[2] === l0.at[2] && !at.stem.length);
+  assert.equal(LD.lampBodyOf(models, { ...l0, on: undefined }, r0, 1871).model, 'w', 'a table lamp with no table takes the wall body');
 });
 
 // T-4490. Exercise all the coefficients, including mixed terms which should

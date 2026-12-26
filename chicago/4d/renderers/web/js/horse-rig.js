@@ -67,6 +67,8 @@ export const GAIT_NAMES = Object.freeze(['walk', 'trot', 'canter', 'gallop']);
  * signed metres on its own cycle and eases the level toward the pace's; then the pose is
  * written (mixer.update(0)). Without a trot it is the walk alone, exactly as before.
  */
+/** The fastest a horse's legs are drawn, or its hooves heard (m/s over the ground). */
+export const LEGS_M_S = 11;
 export function createHorseGait(root, { walk, walkCycle_m, trot = null, trotCycle_m = null, canter = null, canterCycle_m = null,
   gallop = null, gallopCycle_m = null, mixer = null, gait_m = 0, rest = false }) {
   if (!walk || !(walkCycle_m > 0) || (trot && !(trotCycle_m > 0)) || (canter && !(trot && canterCycle_m > 0))
@@ -108,7 +110,8 @@ export function createHorseGait(root, { walk, walkCycle_m, trot = null, trotCycl
     /** Signed metres (backing is negative), the pace, and the frame's time for easing the blend.
      *  `hold`: the blend stays as it is (a pose no clock moved, T-3553). */
     advance(step_m, speed_m_s, dt = 0, { hold = false } = {}) {
-      distance += Number.isFinite(step_m) ? step_m : 0;
+      // past a hard gallop (only under the visitor's own hand, drive-speed.js) the legs go no quicker, the ground does
+      if (Number.isFinite(step_m)) distance += step_m * Math.min(1, LEGS_M_S / Math.max(Math.abs(speed_m_s) || 0, 1e-6));
       if (top > 0 && !hold) {
         const want = Math.min(top, gaitLevel(speed_m_s));
         // At most a third of a second from one gait to the next: quick, but never a jump

@@ -278,6 +278,12 @@ const TRANSFORMED = [
         + 'it lists, each pack holds its own door, the index carries each pack\'s id, and sw.js is its source '
         + '(or the killed form exactly when the switch is thrown); --self-test holds which files go in which '
         + 'year\'s pack and the update diff the page downloads by.' },
+  { re: /^data\/hosted-assets\.json$/,
+    what: 'tools/hosted_assets.mjs --publish (T-4640, run by publish.sh) writes which published models the '
+        + 'media host serves, each by its SHA-256 and size, from tools/hosted-assets.json and the mirror',
+    gate: 'hosted_assets.mjs --check (check.sh) rebuilds the catalogue from the stamp and the mirror and '
+        + 'compares it byte for byte, so a model is listed only when the mirror\'s bytes are the stamped ones '
+        + 'and its fallback ships; chicago-4d-hosted-assets.yml reads each object back from the public address.' },
   { re: /^build\.json$/,
     what: 'publish.sh writes it each run from the same BUILD_VERSION and BUILD_CT as the visible stamp',
     gate: 'tools/test_dev_preview.mjs reads it. Until 2026-08-15 it was written ONCE by hand and never '
@@ -520,6 +526,27 @@ if (existsSync(path.join(REPO, 'assets/humans/web/photo_faces'))) {
       if (existsSync(path.join(SITE, rel)) !== required)
         problems.push(rel + (required ? ': missing visitor catalogue' : ': authoring file in published mirror'));
     }
+    // T-4296: the pictures follow the same rule. A page the runtime table names, the crowd sheet,
+    // the creator's thumbnails, a stand-in's reference and a close-up are what a visitor's page
+    // asks for; a source portrait, a half-size face page and an isolated hair page are the bake's
+    // own and stay in the repository (publish.sh). Membership is checked both ways, so neither
+    // an over-broad prune nor a returning workshop picture passes.
+    const from = path.join(REPO, 'assets/humans/web/photo_faces', library);
+    const to = path.join(SITE, 'data/humans/web/photo_faces', library);
+    const runtimeFile = path.join(from, 'runtime.json');
+    const runtime = existsSync(runtimeFile) ? JSON.parse(readFileSync(runtimeFile, 'utf8')) : null;
+    const asked = new Set([runtime?.textures?.light?.file,
+      ...(runtime?.pages ?? []).flatMap((page) => Object.values(page.textures ?? {}).map((t) => t.file))].filter(Boolean));
+    const workshop = /_source\.jpg$|^page_\d+_face_light\.jpg$|^page_\d+_hair_(?:full|light)\.png$/;
+    for (const file of existsSync(from) ? readdirSync(from) : []) {
+      const rel = 'data/humans/web/photo_faces/' + library + '/' + file;
+      const there = existsSync(path.join(to, file));
+      if (asked.has(file) || file === 'thumbs.jpg' || /_reference\.jpg$/.test(file)) {
+        if (!there) problems.push(rel + ': a picture the walk asks for is missing from the published mirror');
+      } else if (workshop.test(file) && there) problems.push(rel + ': workshop picture in published mirror');
+    }
+    for (const file of asked) if (workshop.test(file))
+      problems.push('data/humans/web/photo_faces/' + library + '/' + file + ': the runtime table names a picture publish.sh leaves out');
   }
 }
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))

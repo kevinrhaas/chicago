@@ -21,12 +21,14 @@
 // an outer wall is the inside face only (the street renderer draws the outside).
 
 import { triangulate, signedArea, onSegment, strictlyInside } from './geometry.mjs';
+import { Planes } from './planes.mjs';
 import { dormers } from './exterior.mjs';
 import { drawWindow, windowsOf, PLAIN } from './window.mjs';
 import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { dwellingFinish, dwellingPatterns, BORDER_M } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
 import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
@@ -49,6 +51,13 @@ export const FINISH_CLASS = {
   lime_plaster: 'lime_plaster', lime_plaster_painted: 'lime_plaster', lime_plaster_whitewashed: 'lime_plaster',
   wallpaper: 'wallpaper_ground',
   grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
+  // T-4585: the 1812 and 1835 rooms' own finishes (rooms-1812.json, rooms-1835.json). A log house's
+  // hewn walls, its rough board partitions, its loft boards and rafters read as the timber they are,
+  // where every name not listed here fell to white lime plaster (a log cabin drawn plastered inside)
+  hewn_logs: 'pine_boards', hewn_logs_chinked: 'pine_boards', hewn_logs_or_boards: 'pine_boards',
+  rough_boards_or_logs: 'pine_boards', rafters_and_gable_logs: 'pine_boards', plank_cribbing: 'pine_boards',
+  boards_and_shelving: 'pine_boards', boards: 'pine_boards', joists_and_loft_boards: 'pine_boards',
+  lime_plaster_or_boards: 'pine_boards',
 };
 /**
  * The I02 ceilings this assembly is held to: T-4056's, priced in tools/memory_ceilings.json
@@ -309,12 +318,27 @@ function breaksAlong(regions, p, d, len) {
   return us.filter((u, k) => k === 0 || u - us[k - 1] > 1e-9);
 }
 
+/** How far inside its room's outline a trim face looking out of the room is drawn. */
+const BACK_SET_M = 0.003;
+/** How far apart overlapping faces of a room's trim in one plane are set, and the surfaces it holds for. */
+const TRIM_STEP_M = 0.001;
+const STEPPED = new Set([TAG.trim, TAG.dressing, TAG.skirting, TAG.ceiling]);
+/** A room's walls as lines: [{ p, n }], n the unit normal out of the room. */
+function outwardWalls(poly) {
+  const ccw = signedArea(poly) > 0;
+  return poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+    return { p, n: ccw ? [d[1], -d[0]] : [-d[1], d[0]] };
+  });
+}
+
 // --- the buffers being built ------------------------------------------------------------
 
 class Builder {
   // T-4069: with `byCell`, a part is a level's ROOM (its index in plan.rooms, set in `cell` as
   // each room and flight is emitted), so portal culling (cells.mjs) can hide a room whole.
-  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; }
+  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; this.walls = []; this.planes = new Planes(TRIM_STEP_M); }
   part(cls, level) {
     const cell = this.byCell ? this.cell : -1;
     const key = `${cls}|${level}|${cell}`;
@@ -349,6 +373,21 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
+    // The back of a pilaster, a gallery front or a door's casing lies on its room's outline facing out, and
+    // a partition has no thickness: the back lay in the plane of the next room's wall and flickered through it.
+    if (tag === TAG.trim || tag === TAG.dressing) {
+      const w = this.walls.find((e) => e.n[0] * normal[0] + e.n[1] * normal[2] > 0.9999 &&
+        pts.every((q) => Math.abs((q[0] - e.p[0]) * e.n[0] + (q[2] - e.p[1]) * e.n[1]) < BACK_SET_M));
+      if (w) {
+        const back = BACK_SET_M + (pts[0][0] - w.p[0]) * w.n[0] + (pts[0][2] - w.p[1]) * w.n[1];
+        pts = pts.map((q) => [q[0] - w.n[0] * back, q[1], q[2] - w.n[1] * back]);
+      }
+    }
+    // and trim drawn over trim in one plane (a cap on a plinth, a rail across a stile) steps out over it
+    if (STEPPED.has(tag)) {
+      const out = this.planes.step(pts, normal) * TRIM_STEP_M;
+      if (out) pts = pts.map((q) => [q[0] + normal[0] * out, q[1] + normal[1] * out, q[2] + normal[2] * out]);
+    }
     if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); tints?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
@@ -776,7 +815,9 @@ function drawSunkSteps(B, r, y0, sunk, portals, tag) {
     // the riser at the tread's near edge, facing down the steps
     const face = alongX ? [[x0, y], [x1, y], [x1, yUp], [x0, yUp]] : [[z0, y], [z1, y], [z1, yUp], [z0, yUp]];
     const nrm = alongX ? [0, 0, dir] : [dir, 0, 0];
-    B.poly('grained_wood', r.level, face.map(([u, v]) => (alongX ? [u, v, w0] : [w0, v, u])), face, nrm, tag.stair);
+    // the top riser stands against the wall under the doorway's sill, a hair in front of it
+    const at = k === 1 ? w0 + dir * BACK_SET_M : w0;
+    B.poly('grained_wood', r.level, face.map(([u, v]) => (alongX ? [u, v, at] : [at, v, u])), face, nrm, tag.stair);
   }
 }
 
@@ -798,6 +839,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const B = new Builder(debug, cells);
   const crosby = plan.building === 'crosbys_opera_house_1871';
   const hotel = hotelPatterns(plan.building, plan);
+  let dwelling = false;   // T-4581: some room of a house took its carpet or paper (dwellingFinish)
   const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
@@ -820,9 +862,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const sunk = r.sunk_m > 0 ? r.sunk_m : 0;
     const lv = levels[r.level], L = r.level, y0 = lv.floor_m - sunk;
     B.cell = roomIndex.get(r.id);
+    B.walls = outwardWalls(r.polygon);
+    B.planes = new Planes(TRIM_STEP_M);
     if (sunk && r.steps?.polygon) drawSunkSteps(B, r, y0, sunk, plan.portals ?? [], TAG);
     if (r.platform) drawStage(B, r, y0, TAG);
-    const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
+    const finish = hotel ? hotelFinish(r) : crosby ? houseFinish(r) : dwellingFinish(r, finishes);
+    if (!hotel && !crosby && finish) dwelling = true;
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     if (crosby) drawCrosbyRoomsDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
@@ -858,7 +903,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     // where a dormer's ceiling meets the roof's, the step between them
     if (r.ceiling?.form !== 'void') for (const g of regions) if (g.dormer) dormerSteps(B, r, L, y0, g, regions, classOf(finishes, r.kind, 'ceiling'));
     // the walls, each edge of the outline, with every opening along it cut through
-    const wc = classOf(finishes, r.kind, 'walls');
+    const wc = (!hotel && !crosby && finish?.wallClass) || classOf(finishes, r.kind, 'walls');   // T-4583: a 1904 finish names the scan it lies over
     const ccw = signedArea(r.polygon) > 0;
     const m = r.polygon.length;
     for (let i = 0; i < m; i++) {
@@ -902,7 +947,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag, tint, normals) => B.poly(cls, L, pts, uvs, nrm, tag, tint, 0, 0, normals),
+            put: (cls, pts, uvs, nrm, tag, tint, normals, pattern) => B.poly(cls, L, pts, uvs, nrm, tag, tint, pattern ?? 0, 0, normals),
+            curtain: finish?.curtain,
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
@@ -946,12 +992,18 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         });
       };
       for (const s of strips) {
+        if (finish?.wall && finish.dado === false) {
+          // T-4581: a papered wall, papered from the skirting up
+          put(wc, s, finish.wall);
+          receiver(wc, s, finish.wall);
+          continue;
+        }
         if (finish?.wall) {
           // Sunlight follows the same cut as the wall so each side of the rail keeps its print.
           const lo = clip(s, [0, -1, REPEAT_M]), hi = clip(s, [0, 1, -REPEAT_M]);
-          const panel = finish.panel ?? PATTERN.walnut;
-          put('grained_wood', lo, panel);
-          receiver('grained_wood', lo, panel);
+          const panel = finish.panel ?? PATTERN.walnut, pc = finish.panelClass ?? 'grained_wood';
+          put(pc, lo, panel);
+          receiver(pc, lo, panel);
           put(wc, hi, finish.wall);
           receiver(wc, hi, finish.wall);
           continue;
@@ -965,7 +1017,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       }
       // the skirting: the strips' foot, stood proud of the wall, with its top; cut where they are
       const skirtCls = 'pine_boards';   // the floors' class: no draw of its own
-      const { height_m: sh, proud_m: so } = SKIRTING;
+      // drawn a hair prouder than the 2 cm trim boards, so the two never share a face
+      const sh = SKIRTING.height_m, so = SKIRTING.proud_m + 0.0014;
       const off = (u, v, o) => { const [x, z] = at(u); return [x + inward[0] * o, y0 + v, z + inward[1] * o]; };
       for (const s of strips) {
         const sk = clip(s, [0, -1, sh]);
@@ -1016,6 +1069,15 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ch = CORNICE.depth_m * k, cb = CORNICE.bed_m * k, cf = CORNICE.fascia_m, cp = CORNICE.proud_m * k;
           const l = Math.hypot(cp - cf, ch - cb), nCove = [inward[0] * (ch - cb) / l, -(cp - cf) / l, inward[1] * (ch - cb) / l];
           const y = (dv) => top + dv;
+          // T-4581: the parlour paper's narrow border, under the cornice's bed, a hair proud of the paper
+          if (finish?.border && finish.dado === false) {
+            const b1 = y(-ch), b0 = b1 - BORDER_M;
+            for (const st of strips) {
+              const bd = clip(clip(st, [0, 1, -b0]), [0, -1, b1]);
+              if (bd.length < 3 || area2(bd) <= AREA_EPS) continue;
+              B.poly(wc, L, bd.map(([u, v]) => off(u, v, 0.003)), bd.map(([u, v]) => [u, v - b0]), [inward[0], 0, inward[1]], TAG.wall, null, finish.border);
+            }
+          }
           for (const [u0, u1] of runs) {
             if (u1 - u0 < 0.05) continue;
             // Narrow ochre and umber lines below the plaster cove.
@@ -1086,8 +1148,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
   const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
   const mesh = { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
-  if (hotel || crosby) {
-    mesh.patterns = hotel ?? housePatterns();
+  if (hotel || crosby || dwelling) {
+    mesh.patterns = hotel ?? (crosby ? housePatterns() : dwellingPatterns(plan.building ?? ''));
     // The entire mip chain of the square array, including the 1x1 layer.
     const { size, depth } = mesh.patterns;
     mesh.stats.patternBytes = depth * 4 * (4 * size * size - 1) / 3;

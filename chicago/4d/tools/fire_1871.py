@@ -36,6 +36,7 @@ import math
 import random
 import sys
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ CONTEXT = ROOT / "data/context/1871.json"
 SIDECARS = ROOT / "data/sidecars/1871"
 JAUNTS = ROOT / "data/jaunts"
 SCENE = ROOT / "data/scenes/1871.json"
+STREET_CLEAR_M = 0.9       # a goods heap's half width past a street's walk
 FATES = {"walls_stand", "roof_burns", "collapses", "survives"}
 GRADES = {"attested", "inferred", "reconstructed"}
 ACRE_M2 = 4046.8564224
@@ -148,6 +150,17 @@ def footprint_world(side: dict):
     return to_world, side["footprint"]["polygon"]
 
 
+@lru_cache(maxsize=1)
+def context_streets() -> list:
+    return json.loads(CONTEXT.read_text())["streets"]
+
+
+def seg_distance(p, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    f = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1e-9)))
+    return math.hypot(p[0] - a[0] - dx * f, p[1] - a[1] - dy * f)
+
+
 def lay_heaps(goods: dict) -> list:
     """Heaps of goods on a structure's open ground, deterministic from the goods' seed: inside the
     footprint less `margin_m`, clear of its own blocks (graves, fence, gateways) by `clear_m`, of
@@ -181,6 +194,13 @@ def lay_heaps(goods: dict) -> list:
                 # T-3814: the stage's own goods set down on the ground.
                 for prop in (stop.get("stage") or {}).get("props", []):
                     keep_out.append((prop["at"][0], prop["at"][1], 1.6))
+    # no heap in a street: the cars run there (the owner, 2026-12-25: "no lines should be blocked")
+    cu, cv = (min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2
+    ce, cn = to_world(cu, cv)
+    reach = math.hypot(max(us) - min(us), max(vs) - min(vs)) / 2 + 40
+    streets = [(s["a"], s["b"], s["width_m"] / 2 + s["walk_m"] + STREET_CLEAR_M) for s in context_streets()
+               if min(s["a"][0], s["b"][0]) - reach < ce < max(s["a"][0], s["b"][0]) + reach
+               and min(s["a"][1], s["b"][1]) - reach < cn < max(s["a"][1], s["b"][1]) + reach]
     rng = random.Random(goods["seed"])
     heaps, tries = [], 0
     while len(heaps) < goods["heaps"] and tries < 20000:
@@ -193,6 +213,8 @@ def lay_heaps(goods: dict) -> list:
         if any(math.hypot(e - k[0], n - k[1]) < k[2] for k in keep_out):
             continue
         if any(math.hypot(e - h[0], n - h[1]) < apart for h in heaps):
+            continue
+        if any(seg_distance((e, n), a, b) < r for a, b, r in streets):
             continue
         heaps.append([round(e, 2), round(n, 2), round(rng.uniform(0, 360), 1), rng.randrange(1, 10 ** 6)])
     if len(heaps) < goods["heaps"]:
