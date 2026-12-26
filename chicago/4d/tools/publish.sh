@@ -403,6 +403,10 @@ cp -f data/modern/streets.json "$SITE/data/modern/"
 # T-3674: the on-site tour (js/onsite.js), fetched only when Window mode starts in its year.
 mkdir -p "$SITE/data/onsite"
 cp -f data/onsite/*.json "$SITE/data/onsite/"
+# T-4301: the timed sounds of people's recorded lines (js/human-lip-timings.js), one file a set of
+# recordings, fetched when the first of them is about to be heard.
+mkdir -p "$SITE/data/lips"
+cp -f data/lips/*.json "$SITE/data/lips/"
 # T-2200 frozen metric/photo comparison, consumed by the isolated review page.
 mkdir -p "$SITE/data/comparisons/glessner"
 cp -f data/comparisons/glessner/*.json "$SITE/data/comparisons/glessner/"

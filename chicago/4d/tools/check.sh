@@ -1201,6 +1201,8 @@ step "A host's lips follow the timed sounds of a reviewed line: closures median 
   node tools/test_human_visemes.mjs
 step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
   node tools/test_lip_alignment.mjs
+step "The timed sounds shipped for the town's own recordings all read, and hosts and street talkers follow them; loudness for any other recording and with ?lips=loudness (T-4301)" \
+  node tools/test_lip_timings.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \

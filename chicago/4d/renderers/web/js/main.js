@@ -164,6 +164,7 @@ import * as groupPace from './group-pace.js';
 import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
+import { createLipTimings } from './human-lip-timings.js';
 import { createTourApproach } from './tour-approach.js'; // T-4293: the tour's route and speaker, for the people's build queue
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
@@ -2348,6 +2349,8 @@ async function boot() {
   bootController.start('scene');
   await yieldToPaint();
   const bases = resolveBases();
+  // T-4301: the timed sounds of people's recordings, one reader for the jaunts' hosts and the street.
+  const lipTimings = () => (api.lipTimings ??= createLipTimings({ base: bases.dataBase }));
   const coarse = prefersTouch();
   /**
    * T-3575: a standalone VR headset (the Quest's browser, Pico's) reports a fine pointer
@@ -6053,6 +6056,7 @@ async function boot() {
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
           walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
+          lips: lipTimings(), // T-4301: their lips by the sounds of their own recordings
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
@@ -10202,7 +10206,8 @@ async function boot() {
               router: { plan: (...args) => api.router?.plan(...args) ?? null },
               visitor: () => ({ e: walker.state.e, n: walker.state.n }),
               eye: () => camera.getWorldPosition(new THREE.Vector3()),
-              cue: () => api.narration?.cue?.() ?? null });   // T-4301: the clip sounding, for timed lips
+              // T-4301: the clip sounding, and the timed sounds that shape its speaker's lips
+              cue: () => api.narration?.cue?.() ?? null, lips: lipTimings() });
             const standOf = (at) => {
               const target = at ? resolveJaunt(at.destination) : null;
               const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
