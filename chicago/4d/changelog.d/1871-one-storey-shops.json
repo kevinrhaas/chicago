@@ -1,9 +1,0 @@
-{
-  "title": "Small 1871 shops are whole, with real fronts",
-  "kind": "fix",
-  "items": [
-    "One-storey shops no longer have a gap over the door; windows, door and name board are full size.",
-    "Wooden shops wear boards instead of stone or brick.",
-    "The wood-block paving's dark lines are softer."
-  ]
-}

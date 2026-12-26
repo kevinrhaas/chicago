@@ -1,9 +1,0 @@
-{
-  "title": "Phones keep a little more furniture in tall rooms",
-  "kind": "fix",
-  "items": [
-    "On a phone, a room that looks onto three floors shows up to two more pieces of furniture.",
-    "Sunbeams look the same and are drawn once for the whole building.",
-    "The glow on doors you can open is no longer drawn where a wall hides it."
-  ]
-}

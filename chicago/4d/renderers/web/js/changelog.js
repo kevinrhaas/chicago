@@ -1,4 +1,107 @@
 export const CHANGELOG = [ // newest first
+  { v: 4275, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Boats burn on the river in the Great Fire', kind: 'fix',
+    items: [
+      'The nine vessels recorded as lost burn at their quays, from deck to masthead, and are left as black hulks.',
+      'The other boats are gone before the fire reaches both banks, as the record says they were towed clear.',
+    ] },
+  { v: 4274, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Horse-car rails stay on the 1871 bridges', kind: 'fix',
+    items: [
+      'The rails no longer sink under the planks on the Clark, Randolph and Madison Street bridges.',
+      'Sloped planks close the green strip where each street meets its bridge.',
+      'On the Light setting the rails are solid iron, not see-through.',
+    ] },
+  { v: 4273, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1893: rooms behind the windows, on phones too', kind: 'change',
+    items: [
+      'Windows show sashes, blinds and a room behind the glass, on phones too; halls show their galleries and far windows through theirs.',
+    ] },
+  { v: 4272, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1893: Hyde Park and Woodlawn built up round the fair', kind: 'feature',
+    items: [
+      'A thousand more houses and flats, placed from the 1895 Sanborn plan.',
+      'Thirty-four missing streets laid, with plank walks and street trees.',
+      'Trees and far streets carry the town to the horizon from the Ferris Wheel.',
+    ] },
+  { v: 4271, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Drawn altars, pulpit and organ in the 1871 churches', kind: 'feature',
+    items: [
+      'St. Michael\'s high altar, side altars, pulpit, altar rail and font are drawn from period-style 3D pieces in place of plain blocks.',
+      'The Second Presbyterian Church\'s organ stands in two carved cases with gilt pipes either side of the great window.',
+      'The altars are drawn without figures. Phones keep the simpler blocks.',
+    ] },
+  { v: 4270, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1904 rooms get oak floors, panelling and wallpaper', kind: 'improvement',
+    items: [
+      'Prairie Avenue rooms in 1904 now have oak parquet, oak panelling or a panelled dado, and papered walls, not bare boards and white plaster.',
+      'The Glessner House\'s bow and bay windows now look out on the street and the court.',
+    ] },
+  { v: 4269, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Notices inside the buildings can be read', kind: 'fix',
+    items: [
+      'Wall notices in 1871\'s shops now print real city rules of the day, such as cab fares and carrying fire.',
+      'Notices in 1812, 1835 and 1904 quote their own years\' rules, and every almanac shows its year\'s true calendar.',
+      'Samplers show the alphabet.',
+    ] },
+  { v: 4268, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Window curtains get dotted muslin and a coloured hem', kind: 'improvement',
+    items: [
+      'Curtains at the windows of 1871 houses are dotted muslin with a hem in the house\'s colour.',
+      'The parlour wallpaper has a narrow maroon border under the cornice.',
+    ] },
+  { v: 4267, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'The Water Works\' brick no longer flickers', kind: 'fix',
+    items: [
+      'Six whole boilers stand in the 1871 boiler rooms, set in the same brick, with iron fronts, drums and chimneys.',
+      'Furniture and trim no longer flicker against walls in the 1871 rooms.',
+      'Desks, tables and machinery that stood sideways in the landmarks face the right way.',
+    ] },
+  { v: 4266, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Everyone looks better up close', kind: 'improvement',
+    items: [
+      'Walk up to anyone: lash lines, hairlines that end in strands, and collars that sit on the neck.',
+      'Add ?closeup=today to the address to see the look before.',
+    ] },
+  { v: 4265, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Phones keep a little more furniture in tall rooms', kind: 'fix',
+    items: [
+      'On a phone, a room that looks onto three floors shows up to two more pieces of furniture.',
+      'Sunbeams look the same and are drawn once for the whole building.',
+      'The glow on doors you can open is no longer drawn where a wall hides it.',
+    ] },
+  { v: 4264, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1871 holds less of a phone\'s memory', kind: 'fix',
+    items: [
+      'On a phone, close-up houses are now set up only for the blocks near you as you walk; the streets look the same.',
+      'On every device, lists left over from building the 1871 streets, tunnels and trees are let go once the city stands.',
+    ] },
+  { v: 4263, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Boats under way in 1871 leave wakes', kind: 'feature',
+    items: [
+      'Tugs, tows and schooners trail spreading waves, white water at the bow and a churned lane astern.',
+      'Take the helm and your own wake bends as you turn, grows with speed and fades when you stop.',
+    ] },
+  { v: 4262, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Indoors, you look right and the camera stays inside', kind: 'fix',
+    items: [
+      'In the Camera views your own figure takes the room\'s light instead of glowing white.',
+      'Turning round inside no longer swings the view out through the wall into the street.',
+    ] },
+  { v: 4261, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Drive five times faster, get off anywhere, walk about aboard', kind: 'feature',
+    items: [
+      'Everything you drive reaches five times its old top speed on the same gentle throttle, and works free where it used to stick.',
+      'Get off anywhere: with nowhere to step down, you land on the nearest walkable ground.',
+      'Walk around inside trains, cars and the Ferris Wheel as they move, and take the reins or throttle and give them back.',
+    ] },
+  { v: 4260, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1871 walls look real up close, and less dreary', kind: 'improve',
+    items: [
+      'Brick, stone and windows on ordinary buildings, front and back, are sharp when you walk up to them, with sashes set back in the wall.',
+      'Soot and stains are lighter and different on every building; shaded walls are no longer navy blue.',
+      'Bright new-looking buildings, like the red stable on Franklin Street, now wear a little of the same smoke.',
+    ] },
+  { v: 4259, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: '1871: the river\'s brown water fades into the lake', kind: 'fix',
+    items: [
+      'The dirty water off the river\'s mouth no longer ends in a straight line.',
+      'It thins past the piers, drifts downwind and breaks into streaks until the lake is clean.',
+    ] },
+  { v: 4258, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'The 1871 piers at the river\'s mouth are one ground', kind: 'fix',
+    items: [
+      'The piers\' tops wear the depot yard\'s packed earth instead of one spotted pattern repeated with a bare patch in it.',
+      'A hole in the made ground at the head of the basin is filled.',
+    ] },
+  { v: 4257, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Small 1871 shops are whole, with real fronts', kind: 'fix',
+    items: [
+      'One-storey shops no longer have a gap over the door; windows, door and name board are full size.',
+      'Wooden shops wear boards instead of stone or brick.',
+      'The wood-block paving\'s dark lines are softer.',
+    ] },
   { v: 4256, ts: '2026-12-25T21:13:58.297Z', date: 'Dec 25, 2026, 3:13 PM CT', title: 'Nothing you can see: Glessner\'s model moves to media storage', kind: 'chore',
     items: [
       'The Glessner house\'s full model now comes from the media store, which frees 34 MB of the site\'s size limit.',
