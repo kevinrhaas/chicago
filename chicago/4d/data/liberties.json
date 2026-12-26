@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1914,
+  "count": 1927,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -82262,7 +82262,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "where each deck lands: the drawn street's own end on each bank (or, where one bank has no run of the street, along its line to the far bank; Rush and Polk streets have none and keep the map's axis, trimmed to dry ground, with a plain dirt approach road from each deck end to the nearest end of their street: Rush Street and Michigan Avenue, and Polk Street across the gap the platted core leaves to the river; alignment bridge approach), so the pivot can stand up to 45 m from the map's reading of the crossing (bridge reading allowance m; the 1870 sheet's fit checks to 25.65 m at worst). The deck's width is the street's carriageway with its walks as footways (to 2.6 m), at road level. The swing span is the reported length centred on the pivot; the fixed timber approach spans on pile bents that carry the deck from the span's ends to the banks, the stone abutments, the round stone pivot pier (5 m radius, its top under the deck), the pointed timber protection pier along the river, the two low timber Howe trusses, the central tower over the pivot with iron tie rods to the panel points and ends, the overhead bracing, the floor beams and the railed footways are the general form of the period's centre-pivot swing bridge, not a drawing of any one: no picture of an 1871 Chicago river bridge is in the sources data. Quay bays no longer run under a deck, and a generic building may not stand on one."
+          "text": "where each deck lands: the drawn street's own end on each bank (or, where one bank has no run of the street, along its line to the far bank; Rush and Polk streets have none and keep the map's axis, trimmed to dry ground, with a plain dirt approach road from each deck end to the nearest end of their street: Rush Street and Michigan Avenue, and Polk Street across the gap the platted core leaves to the river; alignment bridge approach), so the pivot can stand up to 45 m from the map's reading of the crossing (bridge reading allowance m; the 1870 sheet's fit checks to 25.65 m at worst). The deck's width is the street's carriageway with its walks as footways (to 2.6 m), at road level. The swing span is the reported length centred on the pivot; the fixed timber approach spans on pile bents that carry the deck from the span's ends to the banks, the stone abutments, the round stone pivot pier (5 m radius, its top under the deck), the pointed timber protection pier along the river, the two low timber Howe trusses, the central tower over the pivot with iron tie rods to the panel points and ends, the overhead bracing, the floor beams and the railed footways are the general form of the period's centre-pivot swing bridge, not a drawing of any one: no picture of an 1871 Chicago river bridge is in the sources data. Quay bays no longer run under a deck, and a generic building may not stand on one. Where a deck meets its street, a tapered course of planks 0.8 m long carries the four centimetres down to the paving across the deck's width (the owner, 2026-12-25, on Clark Street: a strip of the ground under the bridge showed across the street, and the horse-car rails sank under the first planks); no picture shows how the boards met the paving, so the planks and their reach are ours (the walkthrough's bridge aprons 1871 code)."
         },
         {
           "label": "How to resolve",
@@ -89269,7 +89269,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "which photograph stands for which 1871 surface: Poly Haven's red brick for Chicago common brick and its darker red brick 03 for pressed brick fronts; a sandstone ashlar, desaturated toward grey-buff, for Athens (Joliet) limestone, and a darker, streaked one for the same stone sooted; a painted weatherboard for clapboard; weathered planks for board-and-batten, sheds and plank walks; split wood \"slates\" for sawn shingles; a bitumen sheet for tar-and-gravel roofs; chipped paint on steel for painted cast iron; a dry trodden mud for the dirt streets and yards; the project's own procedural cinders, made ground and limestone riprap for the yards, the fill and the shore. Their scale (each scan's stated size: a brick course of about 75 mm, clapboard at about 110 mm to the board, ashlar courses of about 0.4 m), their tone (each set desaturated and toned toward the record's colour, and only its high-pass laid over the face's own colour on the massings), the soot and wash streaks (procedural: heavier under sills and cornices, at the tops of walls and in a splash band at their feet; on the massings, streaks down masonry walls), and where a yard's ground turns to stone at the water's edge (below 1.2 m over the water)."
+          "text": "which photograph stands for which 1871 surface: Poly Haven's red brick for Chicago common brick and its darker red brick 03 for pressed brick fronts; a sandstone ashlar, desaturated toward grey-buff, for Athens (Joliet) limestone, and a darker, streaked one for the same stone sooted; a painted weatherboard for clapboard; weathered planks for board-and-batten, sheds and plank walks; split wood \"slates\" for sawn shingles; a bitumen sheet for tar-and-gravel roofs; chipped paint on steel for painted cast iron; a dry trodden mud for the dirt streets and yards; the project's own procedural cinders, made ground and limestone riprap for the yards, the fill and the shore. Their scale (each scan's stated size: a brick course of about 75 mm, clapboard at about 110 mm to the board, ashlar courses of about 0.4 m), their tone (each set desaturated and toned toward the record's colour, and only its high-pass laid over the face's own colour on the massings), the soot and wash streaks (procedural: heavier under sills and cornices, at the tops of walls and in a splash band at their feet; on the massings, streaks down masonry walls), and where a yard's ground turns to stone at the water's edge (below 1.2 m over the water). Since 2026-12-25 (the owner: \"i walk up to many of these and they are fake blurry\") a generic building's wall seen from the street wears the same photographs in its own plane at their real size, every course or few courses slid along by an amount of its own so that no patch comes round again; and its windows are drawn there as sashes with stiles, a meeting rail and bars of the period's common sizes, standing a brick's width back in a masonry wall and a board's in a frame one, under a stone hood or lintel and over a sill. Which brick or block lies where, and the sashes' measures, are reconstructed."
         },
         {
           "label": "How to resolve",
@@ -89277,11 +89277,11 @@
         },
         {
           "label": "Review",
-          "text": "the photo 1871 textures tool (LIBRARY, STRIP), the city context emit generator (wall photo, roof photo, trim photo, photo cell, `weather`, front walls), the walkthrough's photo surfaces 1871 code, the walkthrough's landmarks code (ground photo, `massPhotoLayer`, shore stone y), the walkthrough's street surfaces 1871 code (photo detail)."
+          "text": "the photo 1871 textures tool (LIBRARY, STRIP), the city context emit generator (wall photo, roof photo, trim photo, photo cell, `weather`, front walls), the walkthrough's photo surfaces 1871 code, the walkthrough's landmarks code (ground photo, `massPhotoLayer`, shore stone y), the walkthrough's street surfaces 1871 code (photo detail), the walkthrough's wall close 1871 code (close layers, close windows)."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-01 (T-3951)."
+          "text": "2026-12-01 (T-3951). Walls and windows close to, 2026-12-25 (the owner's walk)."
         }
       ],
       "work_refs": [
@@ -93687,7 +93687,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "every building's age and wear (seeded by its own tint): how strongly its paint has chalked and worn through, its soot and rain streaks, the height and darkness of its mud splash; which flat roof is tar and gravel, old tar, red-oxide or grey tin, which shingle roof is silvered or brown, which slate blue, purple or green; which frame fronts have blinds (about two thirds) and their colours (dark green, black-green, bottle green, brown, grey-green); the retoning of a generic row whose side neighbour has its form and colour (the next tone of its palette that differs from both neighbours; rows restyled from a street's views keep theirs); the far shop fronts' boards beyond the business district (North Clark and State, the river streets, the West Side's shops) and the canvas awnings over about six in ten shops outside the rings (plain duck or striped ticking, 1.35-1.65 m out, 0.55 m drop); the painted signs on the blank side walls of far buildings of three storeys or more that stand above a lower neighbour (the firm's name where the directory places one there, otherwise trade words only); the goods' boards, battens, staves, hoops, bands, burlap and the lumber's sawn ends, each grade its own piece, sacks crosswise course on course, a third of the barrel piles racked on their sides; in 1871 a dock or yard's frayed edge turns to trodden mud before the last metre or two meets the ground under it; the made land's cinder drifts, paler sand and rubble stones. On the phone's Light row the far boards stay in the business district and each pile of goods stays one block drawn as its rows, so the Light ceilings hold."
+          "text": "every building's age and wear (seeded by its own tint): how strongly its paint has chalked and worn through, its soot and rain streaks, the height and darkness of its mud splash; which flat roof is tar and gravel, old tar, red-oxide or grey tin, which shingle roof is silvered or brown, which slate blue, purple or green; which frame fronts have blinds (about two thirds) and their colours (dark green, black-green, bottle green, brown, grey-green); the retoning of a generic row whose side neighbour has its form and colour (the next tone of its palette that differs from both neighbours; rows restyled from a street's views keep theirs); the far shop fronts' boards beyond the business district (North Clark and State, the river streets, the West Side's shops) and the canvas awnings over about six in ten shops outside the rings (plain duck or striped ticking, 1.35-1.65 m out, 0.55 m drop); the painted signs on the blank side walls of far buildings of three storeys or more that stand above a lower neighbour (the firm's name where the directory places one there, otherwise trade words only); the goods' boards, battens, staves, hoops, bands, burlap and the lumber's sawn ends, each grade its own piece, sacks crosswise course on course, a third of the barrel piles racked on their sides; in 1871 a dock or yard's frayed edge turns to trodden mud before the last metre or two meets the ground under it; the made land's cinder drifts, paler sand and rubble stones. On the phone's Light row the far boards stay in the business district and each pile of goods stays one block drawn as its rows, so the Light ceilings hold. The owner, 2026-12-25, on the walls at Lake and LaSalle Streets: \"it honestly looks dreary and the weathering is so regular in many places it makes the whole city look fake\", and that a few clean bright buildings among them \"stands out as not natural\". So the wear is lighter, most fronts kept and a few old; a rain or soot run is placed one by one, a few to a wall, each its own place, width and length; each brick front leans to a red, a salmon or a brown of its own; a shaded wall takes warm light back from the sunlit street; and the named buildings (the structures data) wear the same light smoke, foot dust and occasional run, a pure red brick going browner under it."
         },
         {
           "label": "How to resolve",
@@ -93695,11 +93695,11 @@
         },
         {
           "label": "Review",
-          "text": "the walkthrough's city weather 1871 code, the walkthrough's city context code (`retoneNeighbours`, the weathering wiring), the walkthrough's city signs 1871 code (far districts, `AWNINGS`, `buildFasciae`), the walkthrough's city fronts code (`farShopFrames` awning, `farWallAds`), the walkthrough's river front 1871 code (`goodsPile`, `lumberPile`, `patchGoods`), the walkthrough's landmarks code (`groundMaterial` muddy fray), the walkthrough's photo surfaces 1871 code (the fill layer)."
+          "text": "the walkthrough's city weather 1871 code, the walkthrough's city context code (`retoneNeighbours`, the weathering wiring), the walkthrough's city signs 1871 code (far districts, `AWNINGS`, `buildFasciae`), the walkthrough's city fronts code (`farShopFrames` awning, `farWallAds`), the walkthrough's river front 1871 code (`goodsPile`, `lumberPile`, `patchGoods`), the walkthrough's landmarks code (`groundMaterial` muddy fray), the walkthrough's photo surfaces 1871 code (the fill layer), the walkthrough's wall close 1871 code (`cwRunsAt`), the walkthrough's structure wear 1871 code."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-06 (T-4025)."
+          "text": "2026-12-06 (T-4025). Lightened and carried to the named buildings 2026-12-25 (the owner's walk)."
         }
       ],
       "work_refs": [
@@ -97437,7 +97437,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The engines' form, size and places (beam engines drawn after the type, not after drawings of these engines), the arcade under the gallery, partitions, the boilers, the elevator's floor heights, posts, bins, legs, scales, spouts, stair and line shafting, the cottages' rooms, the barn's stalls and loft ladder, all furniture, colours and lamp positions, and the stone underpinning that carries the Galena elevator's walls 0.05 m over the track-side ground (the bank falls 1.47 m to the river under them, and bedded at its lowest corner the car doors stood half in the ground)."
+          "text": "The engines' form, size and places (beam engines drawn after the type, not after drawings of these engines), the arcade under the gallery, partitions, the boilers (three to a room, each a long shell front to back in a brick setting with an iron front, a steam dome and its own uptake to the roof, after the horizontal boilers of the day and not after a drawing of these; the bricks are drawn about four times a brick's length), the elevator's floor heights, posts, bins, legs, scales, spouts, stair and line shafting, the cottages' rooms, the barn's stalls and loft ladder, all furniture, colours and lamp positions, and the stone underpinning that carries the Galena elevator's walls 0.05 m over the track-side ground (the bank falls 1.47 m to the river under them, and bedded at its lowest corner the car doors stood half in the ground)."
         },
         {
           "label": "How to resolve",
@@ -105035,7 +105035,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-24",
+      "recorded": "2026-12-25",
       "revised": null,
       "fields": [
         {
@@ -105057,10 +105057,49 @@
         {
           "label": "Recorded",
           "text": "2026-12-24."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
         }
       ],
       "work_refs": [
         "T-4577"
+      ]
+    },
+    {
+      "id": "L-1871-church-fittings-4599",
+      "title": "The churches' altars, pulpit, altar rail, font and organ case drawn from AI-drawn references",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, St. Michael's high altar with its reredos, its two side altars, its pulpit, its altar rail (in six sections either side of the gate) and its font, and the two towers of the Second Presbyterian Church's organ case, are drawn from 3D pieces made from AI-drawn reference pictures of each kind (\"American, about 1870\") in place of the blocks earlier work built them from. Each piece stands where the blocks stood and at their size, with two exceptions. The organ towers stand 2.13 m out from the wall where the blocks stood 1.3 m, and hold the visitor off. Of the pulpit only the tub on its stem is the drawn piece (drawn a quarter wider than its reference, to the blocks' tub of 1.4 m); the blocks' stair from the aisle, back board and sounding board with its cross stay around it. The altars are drawn without figures: every niche is empty. The candlesticks that stood on the blocks' shelves are left out under a drawn altar. The altar steps, the kneeling step, the organ's console, the platforms, galleries, columns, vault and glass are unchanged. Phones and the Light row keep the blocks."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (thread \"Furnish 1871 churches, schools and halls\": \"Keep going\"; card \"Pick what this furniture stream keeps going on next\", \"Church altars, organ and font\"). Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian a choir and organ gallery facing the pulpit and says nothing of the organ's case; no source in hand describes St. Michael's altars, rail, pulpit or font of 1871 (“Inside the Second Presbyterian Church and St. Michael's” records them all as reconstructed). The drawings are generic period types and evidence of nothing in either church."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece's form, proportions, material and finish (the drawing's, `glb.source` \"reconstructed:ai-drawn reference …\"), the 3D shape behind what the drawing shows, each piece's size (the blocks' own, “Inside the Second Presbyterian Church and St. Michael's”), the organ towers' depth, and that these churches held fittings of these forms at all beyond what that entry records."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a piece with one made from a photograph, engraving or description of the church's own fitting before the fire when one is found (the parish's records for St. Michael's; the Second Presbyterian's organ builder's specification)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4092",
+        "T-4599"
       ]
     },
     {
@@ -108180,7 +108219,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms."
+          "text": "Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms. Hang the windows of those rooms with dotted white muslin that has a strip of the house's colour in a hem down the inner edge and along the foot, and run a narrow maroon border round the parlour paper under the cornice."
         },
         {
           "label": "Evidence",
@@ -108188,7 +108227,15 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn."
+          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The muslin's woven dot, the hem's exact colour and the border's gilt lozenges are illustrative. The guide gives the hem as an inch wide and the border only as dark and narrow. The border is drawn 9 cm high."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. The notices, almanacs and texts carry real words since 2026-12-25 (“The words on the notices, almanacs, scripture cards and samplers indoors”). The parlour paper's maroon border is not drawn."
         },
         {
           "label": "How to resolve",
@@ -108197,6 +108244,40 @@
         {
           "label": "Recorded",
           "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4581"
+      ]
+    },
+    {
+      "id": "L-readable-prints-4581",
+      "title": "The words on the notices, almanacs, scripture cards and samplers indoors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Print the papers on the walls of the 1812, 1835, 1871 and 1904 interiors in words a visitor can read. A notice quotes a rule of its own time. An almanac shows the true calendar of its year. A scripture card carries a verse, and a sampler the alphabet, the numerals and a maker's line."
+        },
+        {
+          "label": "Evidence",
+          "text": "1871's notices quote the city's rules on hackney fares, carrying fire and ashes, gunpowder and cruelty to animals (Laws and Ordinances Governing the City of Chicago, January 1, 1873). 1835's quote the village ordinances on stove pipes, fire arms, hogs and the streets, signed by Thomas J. V. Owen, President (The Chicago Democrat. Vol. I, No. 1. Chicago, Ill.: John Calhoun, Tuesday…). 1812's quote the Act of March 16, 1802 on the soldier's ration and clothing (An Act fixing the military peace establishment of the United States, ch. 9, 16…, An Act Establishing Rules and Articles for the Government of the Armies of the…). 1904's quotes section 667 of the city's code on ashes (The Revised Code of Chicago. Edited and revised by William G. Beale…). The verses are Psalm 23:1 and Genesis 16:13 in the Authorized Version."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That any of these rules was printed as a wall notice, and that one hung in a given room. The rules are shortened to fit the sheet, with words left out and no mark where they were. The 1873 compilation prints no date for the sections on fire, ashes and cruelty, so their standing in October 1871 is inferred. The headings, layout, typefaces and coloured first lines are ours: modern revivals of fat face, slab and grotesque type. The almanac is a single sheet of twelve months in place of a real almanac's title page. The sampler's name, Ann, is invented and stands for nobody."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a surviving Chicago handbill, posted ordinance, sheet almanac or sampler of each year, and set its own words and type."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
         }
       ],
       "work_refs": [
@@ -108307,7 +108388,7 @@
     },
     {
       "id": "L-closeup-h08-4294",
-      "title": "A close-up candidate for John Glessner and Mary Reynolds",
+      "title": "The close-up look of everyone's near levels",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -108316,23 +108397,23 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Behind `?closeup=h08`, draw the near levels of John J. Glessner and Mary Reynolds with a lash line and socket shade, hair roots on the skin beside the hairline and moustache, a cap tinted to the strands over it, a hairline that breaks into strand ends, and collars eased off the neck. Off by default."
+          "text": "Draw every person's near levels with a lash line and socket shade, a cap tinted to the strands over it, a hairline that breaks into strand ends, and standing collars eased off the neck. `?closeup=today` shows the look before. The look was first proved on John J. Glessner and Mary Reynolds behind `?closeup=h08`; the owner's two blind reviews preferred it in at most 6 pairs of 10, short of the 8 the piece of work asked, and on 25 December 2026 he ruled that it goes on all the same, and for people in general rather than those two."
         },
         {
           "label": "Evidence",
-          "text": "None for these details. The faces, hair colours, dress and bodies are the existing records for both people; nothing here changes who either person is or what they wear."
+          "text": "None for these details. Faces, hair colours, dress and bodies are each person's existing records; nothing here changes who anyone is or what they wear."
         },
         {
           "label": "What is reconstructed",
-          "text": "The lash line's darkness and width, the socket's tint, the root speckle, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of either person."
+          "text": "The lash line's darkness and width, the socket's tint, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of any person, and they are the same for every person of a body. The prototype's hair-root speckle under a moustache is not carried over."
         },
         {
           "label": "How to resolve",
-          "text": "The owner's blind review at 1.5 and 3 m in sun and shade decides whether the candidate replaces today's drawing. Period photographs of the pair would fix the hairline and collar heights."
+          "text": "The owner's ruling stands until he reverses it; `?closeup=today` keeps the comparison. Period photographs of a person would fix that person's hairline and collar heights."
         },
         {
           "label": "Recorded",
-          "text": "2026-12-24."
+          "text": "2026-12-24; ruling recorded 2026-12-25."
         }
       ],
       "work_refs": [
@@ -112240,6 +112321,422 @@
       "work_refs": [
         "T-3553"
       ]
+    },
+    {
+      "id": "L-1871-wakes-3553",
+      "title": "The wakes behind the 1871 hulls under way",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner, 2026-12-25: \"i think the boats are missing their wakes in 1871\". Every hull that moves (the tugs on their round, the schooner on the tow line, the schooners in the offing, and any hull the visitor takes out or rides) trails a wake along the way she came: the ship waves spreading astern, white water at her bow and churned behind her, and a smoothed lane after the foam has gone. A hull at rest has none."
+        },
+        {
+          "label": "Evidence",
+          "text": "None is claimed for any one vessel. The waves' wedge (19.5 degrees either side of the track) and their lengths for a given speed are the physics of deep-water ship waves (Kelvin's), not a source on Chicago. The hulls, their rounds and their speeds keep their own record (“The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses”, “Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How high the waves stand, how white the water is and how long it lasts (the foam for ten seconds or so, the smoothed lane for about a minute); that a tug's, a propeller's or a side-wheeler's screw or paddles churn it two to three times as white as a sailing hull; that the river's banks and shallow bed do not bend, slow or throw back the waves."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of a tug or a propeller under way on the river or off the piers in the 1860s or 1870s would settle how white and how long her wake was."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; the walkthrough's wakes 1871 code (`CHURN`, `wakeStrength`, life s). Stand 150 m over e 1700, n 330 at 14:30 on 15 July 1871 and look south-east over the harbour."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-1893-sanborn-plan-4620",
+      "title": "The 1895 plan's buildings and streets round the 1893 fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Beyond the avenue faces measured by hand, every building the 1895 Sanborn plan tints inside the terrain box is drawn where the plan puts it (about 1,090 buildings on sheets 4 to 10, 19 to 22, 27 to 32, 39 to 46 and 53 to 60), and the 34 streets the plan draws that the scene lacked are laid with plank walks (Jackson, Drexel, Ingleside, Greenwood, Lexington, Minerva, Jefferson and Washington Avenues by their blocks, 64th Street west of Woodlawn, 66th Street, 66th Place and 67th Street east of the railway). The outlines were read off the Library of Congress scans by their tint with the sanborn fair 1895 reader: yellow is frame, pink is brick. Where a plan building stands on ground that “The fair fence, its street gates, the stands outside and the windmills” had given to the reconstructed stands along Stony Island Avenue, the plan's building stands and the stand is not drawn (656 stands became 486); the Chattanooga panorama and the 64th Street observation tower keep their ground."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn-Perris Map Co. Chicago, vol. 16, 1895. Each sheet is fitted to the scene by the centrelines of streets both carry; over the 501 lots measured by hand, the nearest read outline lies a median 4.3 m away centre to centre (three in four within 6.7 m; the hand reading splits rows the tint reads as one). The audit of 2026-12-25 (finding 93-05) found the fair standing in an empty plain; Rand McNally and Company. Bird's eye view of the World's Columbian Exposition… draws the same blocks built up."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Whether a building of the 1895 plan stood in July 1893. Its storeys (two for a frame house, one for a small one, three for brick flats, four for the large brick blocks east of the railway), its front, roof and finish, the split of a long outline into houses of a row, and which street it faces (the nearest). A building may be moved up to 8 m to clear a street or a neighbour the scene had already placed. The reading takes no street number, name or storey figure from the plan. The Coliseum of 1895, its fireworks amphitheatre and the Shooting the Chutes of 1894 are left out. Street widths and paving follow the scene's common carriageway."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A lot-by-lot reading of each sheet by eye, with its storey figures and names; the 1893 Rascher or Greeley-Carlson atlas sheets of Hyde Park and Woodlawn; dated photographs taken from the Ferris Wheel."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4620"
+      ]
+    },
+    {
+      "id": "L-1893-neighbourhood-woods-4620",
+      "title": "Trees of the streets, vacant lots and Washington Park round the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "About 6,200 trees stand in the neighbourhoods inside the terrain box (the fair woods 1893 tool, the 1893 street trees data outer trees): a file behind the plank walk on both sides of every house street, about 30 ft apart with a third to a half of the places empty; groves on the ground the 1895 plan leaves vacant; Washington Park's belt west of Cottage Grove Avenue; and, for audit finding 93-67, a file inside each boundary fence of the Midway with a few trees in the open back lots behind the concessions. They are drawn as elm, silver maple and cottonwood, older north of the Midway than south of it. None stands on a building, a street, a laid walk, the university's blocks, the Wild West's lot, or the stands, gates and fence outside the fair (“The fair fence, its street gates, the stands outside and the windmills”)."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand McNally and Company. Bird's eye view of the World's Columbian Exposition… (Hyde Park, Woodlawn and Washington Park as a canopy to the horizon); C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian… plate 4 (houses beyond the fair under trees) and plate 98 (grass plots and trees beside the Midway's walk, trees along the Woodlawn streets). The 1895 Sanborn plans record no trees."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every tree's place, kind, age and size; that the vacant blocks carried groves and not bare prairie; the files inside the Midway's fences. A publisher's bird's-eye view flatters a town, and the true cover in July 1893 was probably thinner on the newest Woodlawn blocks."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs from the Ferris Wheel looking north, west and south; the South Park Commissioners' planting plans for Washington Park and the Midway."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4620"
+      ]
+    },
+    {
+      "id": "L-1893-outskirts-4620",
+      "title": "The town carried past the modelled ground",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The terrain box ends at 56th Street, 67th Street and 100 m west of Cottage Grove Avenue. Forty streets that leave it are carried on over the level apron for two and a half to four blocks, lined with about 1,750 houses, flats, cottages and shop rows and about 8,100 trees: Hyde Park north to 52nd Street, the streets west of Cottage Grove south of 63rd and between 60th and 61st, and Washington, Jefferson and Stony Island Avenues south of 67th. Washington Park is trees round open ground, the Washington Park race track between 61st and 63rd is left open, and Oakwoods Cemetery south of 67th is in trees. The Illinois Central's embankment runs on north and south on its last bearing as a plain cinder bank at the fill's height, with no rails or bridges, and no house or tree stands on it. A visitor cannot walk there; it is seen from the wheel and from the air."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand McNally and Company. Bird's eye view of the World's Columbian Exposition… (the town running on to the horizon); Sanborn-Perris Map Co. Chicago, vol. 16, 1895, sheets 18, 23, 39 and 53 and the volume's index (the race track, the streets west of Cottage Grove, Oakwoods Cemetery); Rand, McNally & Co.'s Handbook of the World's Columbian Exposition (Washington Park)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All of it but the street lines' general place: every house, its kind and size, how full each street is (about half the lots in Hyde Park, a third west of Cottage Grove, a sixth south of 67th), the street names' exact lines, and every tree. No record places any one building. The race track's stand, stables and club house, the mining camp show and the Great Eastern Hotel at 60th Street are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Sanborn volume 14 (north of 57th Street) and volume 16 sheets 18, 23 and 53 read as the sheets inside the box were, and a wider terrain model."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4620"
+      ]
+    },
+    {
+      "id": "L-1871-river-fire-4644",
+      "title": "The nine lost vessels of the Great Fire burn on the river with their own flames, and the rest are towed clear before the fire is on both banks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-25: \"in one of the 1871 fire scenes you can see the fire on all the banks north and south but the boats are not burning?\" The nine vessels Andreas lists as destroyed now burn where they lie: flames along the deck and houses and up the masts, a column of smoke, light on the water and the quay; the masts burn down from the head and are gone some forty minutes after she catches; she burns on low until her own quay has burnt, and lies a black hulk, glowing for some hours. Every other hull at a quay the fire reached fades from the river forty-five minutes before the fire would take her."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "which nine were lost, and that \"a number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch\" (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, p. 77); a large propeller burning at her dock near the river's mouth, and the \"black hulks of vessels\" left in the river (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration, pp. 259 and 280); the south-west gale and the hour the fire reached each bank (the 1871 fire data). No vessel is shown burning that Andreas does not list."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the minute each hull catches: from her own quay, or twenty minutes after the ground up the gale across the river is alight, whichever is first (the north bank's hulls lay under the south bank's brands for hours before their own quays burned); that ground burnt on the Saturday night sets nothing alight; how long she burns hard (about seventy-five minutes) and low (to between two and a half and five hours), how fast her masts go, and where on her each flame stands; the hour each saved hull is towed away. Her berth stays “The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses”'s."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the tugs taking the saved hulls up the North Branch (they fade out at their quays); her masts falling (they burn away from the head)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a marine reporter's or underwriter's account of the losses that gives a dock and an hour for any of the nine, or a log of the tugs that night."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; node the fleet fire shots 1871 tool; the Great Fire roam at 1:58 on Monday morning, 9 October, at e 888, n 92, looking east at the bark Glen Beulah."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4644)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4644"
+      ]
+    },
+    {
+      "id": "L-1904-room-finishes-4583",
+      "title": "The 1904 rooms' oak parquet, panelling, dados and papers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the finishes the 1904 room library names for the Prairie Avenue houses and the Glessner House, which until now stood in bare boards and white plaster: oak parquet floors, oak-panelled halls, an oak dado under paper in dining rooms and libraries, and papered parlours, stair halls and bedrooms."
+        },
+        {
+          "label": "Evidence",
+          "text": "None beyond the 1904 room library (interiors/library/the rooms 1904 data), which names each room kind's floor, walls and ceiling, is itself graded reconstructed and cites no source for them. No account of the Glessner House's own interior finishes was read for this."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every figure. The parquet is a basket weave of foot squares, the panel a plain framed oak panel four feet high, and the papers are the 1871 houses' own drawn papers reused by room. The colours, the height of the dado, which rooms are papered rather than hung with cloth, and the pattern of every surface are ours. A library's walls are drawn as dado and paper behind its bookcases. Rugs named with the parquet come from the furnishing, not the floor."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Match each house's rooms to period photographs and descriptions of its own interiors, room by room, beginning with the Glessner House's wallpapers and woodwork."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4583"
+      ]
+    },
+    {
+      "id": "L-1893-rooms-behind-glass-4621",
+      "title": "A room behind each window of the 1893 hotels, flats, university halls, stands, cars and cabins",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Sashes, lights, blinds and curtains on the 1893 windows that were one flat pane”. Behind the glass of every window that entry describes, the view now runs into a room instead of stopping at dark glass. The ray from the eye through the pane is carried into a box and what it meets is drawn. On a stone, brick or frame building (the hotels, the flat buildings, the World's Inn, the university halls) the box is a furnished room: the floor 0.8 m below the sill (0.25 m under a pane taller than 2.4 m), the ceiling 3.0 to 3.5 m above the floor, 3.4 to 5.2 m deep and 0.5 to 2.1 m wider than the window on each side; papered walls in ochre, sage or a dusty rose with a dark dado 0.95 m high and a pale frieze, a door 0.9 by 2.1 m in the far wall, a framed picture in six rooms in ten, a pale ceiling, a board floor or a red carpet, one dark piece of furniture 1.0 to 1.9 m high standing mid-room (some with a white cover), a two-armed gas fitting with globes hanging 0.95 m from the middle of the ceiling, and a plant in a pot just inside three windows in ten. On a stand, a railway car, a cabin or a pier pavilion the box is 2.4 m deep, boarded, with the opposite window's daylight in its far wall. The room is lit from its window, dimmer with every step back and in its corners, and at most 0.8 as bright as the wall outside; the glass still mirrors the sky, more as the view grows oblique. Blinds and curtains hang in front of it. Phones draw the windows and the rooms too (the sashes had been full detail only)."
+        },
+        {
+          "label": "Evidence",
+          "text": "The owner, 2026-12-25, on what this work left undone: \"Fix this nothing shows behind glass, and phones keep flat windows.\" The walkthrough audit of 2026-12-24, finding 93-11 (\"no building shows anything inside\"). A papered room with a dado, a picture rail, a panelled door and a gas pendant is the ordinary room of an 1890s American hotel or flat; no source shows the inside of any of these buildings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every room: its size, its paper and its colour, the dado, the door and where it stands, the picture, the furniture and what it is, the gas fitting, the plants, the carpet, and how bright it is. Each window has a room of its own, so two windows of one real room do not show the same room. The far window in a car or a stand stands for glazing on both sides, which the models have but the picture does not look through."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan or an interior photograph of the building in 1893; model the rooms that front the street from it, and drop this entry for that building."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's fair openings 1893 code (`ROOM`, `roomHit`, `paneGlsl`), the walkthrough's fair photo 1893 code, the surfaces 4621 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4621"
+      ]
+    },
+    {
+      "id": "L-1893-hall-behind-glass-4621",
+      "title": "A hall behind the wall glass of the 1893 exhibition halls and the Administration Building",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Behind the wall glass of every district hall, and behind the Administration Building's lights above its basement, the view runs into one generic hall: a floor 0.6 m up, a roof at 19 m (4 m above the glass where the glass is higher), a far wall 36 m back with a daylit window 3.6 by 9 m in every 7.3 m bay, a skylight 12 m wide down the middle of the roof over a truss at every bay, and one bay in a gallery front: columns 0.4 m thick at every bay carrying a deck at 7.3 m with a rail above it. The floor is brightest under the skylight. Beyond the distance at which a column is narrower than a pixel the hall is its mean tone, and the glass mirrors the sky more as the view grows oblique. Roof glass is unchanged, and so is the glow of a lit hall's windows after dark, which covers the view."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn, *Official Guide* (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition): pp. 92-94, galleries in Manufactures and Liberal Arts; pp. 66 and 69-71, galleries and roof lights in Electricity; pp. 84-86, three spans and galleries in Machinery Hall. That the great halls were iron-framed sheds lit from the roof and from tall wall lights, with galleries on columns, is common to them; the 7.3 m bay is the one the halls' night lighting already uses (“Glass roofs and windows at night, and the arc lamps' pools”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything seen: one hall for every building whatever its real section, so its depth, roof height, gallery height, bay, columns, trusses, skylight and far windows are the same behind every pane, and none is measured from any one hall. No exhibit is shown. It does not match the interiors modelled behind the open doors of five halls (the project's notes on hall interiors), which are seen through the doorways, not through the glass. The Administration Building's pavilions held offices, not a hall."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A section of each hall giving its spans, gallery and roof; give each building its own figures, or model its interior and make the glass see through to it."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's fair openings 1893 code (hall behind, `hallHit`, `hallBehindGlsl`), the walkthrough's fair materials 1893 code, the surfaces 4621 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4264",
+        "T-4621"
+      ]
+    },
+    {
+      "id": "L-1871-river-plume",
+      "title": "The river's brown water thins and streaks out into the lake past the piers instead of ending in a line",
+      "section": "per_subject",
+      "subjects": [
+        "north_pier",
+        "south_pier"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The 1871 river and harbour drawn as brown, ruffled water that breaks up what it reflects”, whose harbour was one even brown inside a box with a 30 m edge. The owner, 2026-12-25, from over the harbour: \"the line of it is very sharp, i would think it would blur blend with the clean water area\". The river's water now lies full in its mouth and thins with distance from the channel. Less of it lies behind the north pier and behind the 1870 breakwater. Past the harbour's entrance it spreads, leans downwind, breaks into streaks, and is gone about 900 m out. The slips of the Illinois Central's made ground keep most of it. Off the beach north of the Water Works (from n 1423) the same brown lay in a straight-edged wedge off the beach, where the river's side of the shoreline had been read past the shoreline's last point; the plan's own shoreline is now followed there and the lake is clean."
+        },
+        {
+          "label": "Not invented",
+          "text": "The piers' and the breakwater's lines (north pier 1871, south pier 1871, breakwater east 1871 in the research data) and the south-west wind of the vessels' record."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How far the brown water carries, how fast it thins, how much the piers hold back, its lean downwind, and its streaks and their slow wander. No picture or measurement of the plume is held. The gates of the deepened Illinois and Michigan Canal were opened on 15 July 1871 to turn the river away from the lake (greatchicagofire.org, timeline, 15 July 1871, which calls the result only partly effective), so from that day on the plume may have been weaker than it is drawn; it is drawn the same on every day of the year."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An account or a picture of the water off the river's mouth in the summer or autumn of 1871, before and after the canal's gates were opened."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at e 1555, n 560, 150 m up, facing south-east at 14:30 on 15 July 1871."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-drive-top-speed",
+      "title": "Everything the visitor drives runs up to five times its old top speed, finds its way past what stops it, and can be left anywhere",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked on 2026-12-25 for \"your top speed to be 5x the current top speed... on everything you can pilot, boats, trains, et al\", with \"about the same throttle\"; for something \"to help avoid getting stuck\" at a bridge; and that \"you should always be able to exit driving or riding... land someone on the nearest walkable shore area\". This is play, never a claim about how fast anything ran. Anything still in its own crew's hands keeps its period pace."
+        },
+        {
+          "label": "Evidence",
+          "text": "None is claimed for these speeds. The vehicles' own paces keep their own sources and liberties (“The vessels of 1835 and 1812: the Marine Journal's schooners rigged and crewed, a harbour circuit, and the helm of any boat”, “Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn”, “Taking the helm of a 1933 lagoon launch or gondola”, “Boarding, riding and driving any 1871 train”, “The 1893 trains and the Moving Sidewalk running, with their riders and crews”, “Riding and driving the 1933 land vehicles”, “The visitor climbs up beside a driver and takes the reins of his team”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The top of the throttle, five times what it was, reached at the old rate of gain. The brakes, which grow with the speed (to 10 m/s² at most) so that a vehicle stands in a length the visitor can judge and never passes a buffer, a closed bridge or what it follows. The wider turns at speed. A horse and a team have a fifth gait, \"flat out\", past any real gallop, their legs capped at what a leg can do. An 1871 swing bridge opens earlier for a fast boat and waits only for a train that is truly coming; a boat that touches a pier, a wharf or another hull with its helm held is worked round to open water; a 1933 car boxed in at the kerb is backed and steered out. Where nothing walkable lies beside a vehicle, the visitor who gets off is set down on the nearest ground that can be walked on, however far that is, without the walk down being shown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Nothing to resolve: the paces a crew keeps are the record's, and the visitor's are a game."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test, node the train ride 1871 test, node the land drive 1933 test, node the transit ride test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-ride-walk",
+      "title": "The visitor may walk about inside what they ride, and take its controls or give them back",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked on 2026-12-25: \"anything you can ride you should be able to walk around the vehicle like trains or the ferris wheel or rail cars and you should be able to interact and switch to driving and back and forth between driving and riding\". So whoever is aboard a car with a floor may leave their place and walk it while it moves, and where a crew works a car the visitor may take its reins, throttle or controller and hand them back. A ride that is a seat only (a sedan, a rolling chair, an ice sled, a gondola, a saddle) stays a seat, and nobody drives the Ferris Wheel from inside its car."
+        },
+        {
+          "label": "Evidence",
+          "text": "The cars' lengths, widths, benches, doors and platforms keep their own sources and liberties (“Boarding, riding and driving any 1871 train”, “The 1893 trains and the Moving Sidewalk running, with their riders and crews”, “Riders stepping off and on at the Alley L terminal, the Terminal Station and the cable car corners”, “Riding and driving the 1933 land vehicles”). A company's rules on standing or walking through a moving car are not claimed."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Where a visitor may set foot in each car (the walkthrough's ride floors code, `trainFloors`, `carFloors`), clear of its benches and rails by half a body. The inside of the 1871 horse car the visitor is in: a bench down each side, poles and straps, a lamp at each end, a painted ceiling and end doors slid open, drawn plain because no picture of the inside of a Chicago horse car of 1871 is in the project's sources. Coach doors that stand open for the visitor's way through, and the step from one coach's platform to the next. The Illinois Central's 1893 coach, inside, is the 1871 ride's own coach. A horse car's and an omnibus's driver steps aside while the visitor has the reins, and the car makes up its time-table gently after they are handed back."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or a builder's drawing of the inside of a Chicago City Railway car of about 1871 would settle its benches, lamps, straps and doors."
+        },
+        {
+          "label": "Review",
+          "text": "node the horse car hand 1871 test, node the train ride 1871 test, node the ferris ride 1893 test, node the fair rail runs 1893 test, node the fair transit 1933 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",
