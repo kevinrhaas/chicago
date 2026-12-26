@@ -26,8 +26,8 @@
  *
  *   node tools/test_human_ground_trace.mjs
  *
- * Not traced here: the Pullman groom's walk (his mark sits on the conservatory's floor grid, 2 m
- * over the yard: a data question for in-app review), walking on a moving deck (no figure walks
+ * The Pullman groom's walk is traced by tools/qa_human_ground_trace.mjs (his mark sat on the
+ * conservatory's floor, 2 m over the yard; it is in the yard now). Not traced here: walking on a moving deck (no figure walks
  * one: fleet-helm.js stands its hands), and running. Node evidence only: device review is open.
  */
 import assert from 'node:assert/strict';
