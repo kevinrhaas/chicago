@@ -13138,7 +13138,6 @@ async function boot() {
     contextCity.update?.(dt, camera, fairWindMps);
     api.floridaShow?.update(visualDt, camera);
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
-    api.fairRiders?.update(visualDt, camera); // T-4390: seated where their cars and coaches are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
@@ -13198,6 +13197,9 @@ async function boot() {
     if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
     // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
     if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // T-4390: seated where their cars and coaches are now, and after the ride has the visitor's eye in
+    // its seat: until then the eye is on the ground under a Sky Ride car, 60 m from the people beside it.
+    api.fairRiders?.update(visualDt, camera);
     paintTransit(elapsed);
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });

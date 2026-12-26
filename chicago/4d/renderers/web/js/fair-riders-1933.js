@@ -41,7 +41,7 @@ const rider = (id, sex, complexion) => ({ id, ...visitorDress1933(id, sex), comp
 /** Everyone who rides: three men and three women, and two drivers in the operators' uniform. */
 export const RIDER_LOOKS = Object.freeze({
   m: Object.freeze([rider('sky-rider-a', 'm', 'light'), rider('sky-rider-b', 'm', 'deep_brown'), rider('sky-rider-c', 'm', 'ruddy')]),
-  f: Object.freeze([rider('sky-rider-d', 'f', 'light'), rider('sky-rider-e', 'f', 'brown'), rider('sky-rider-f', 'f', 'fair')]),
+  f: Object.freeze([rider('sky-rider-d', 'f', 'light'), rider('sky-rider-m', 'f', 'brown'), rider('sky-rider-h', 'f', 'fair')]),
   driver: Object.freeze(['light', 'ruddy'].map((complexion, i) => ({ id: `greyhound-driver-${i}`, asset_id: 'glessner_john_j_1904',
     look1933: studyLook({ id: `greyhound-driver-${i}`, role: 'operator', sex: 'm' }, 4390 + i * 7), complexion }))),
 });

@@ -128,7 +128,8 @@ function builder(light) {
   // the driving position are interpretations at the scale of the cab.
   function helm() {
     const [x,y,z]=BUS_WHEEL.hub;
-    box(x,y,z-.047,.038,.04,.119,iron);
+    hull([0,.33].map(d=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>{
+      const [a,,c]=BUS_WHEEL.axis; return [x+a*d-c*v*.018,y+u*.018,z+c*d+a*v*.018];})),iron);
     bone=6;
     box(x,y,z-.005,.027,.37,.024,silver);
     // Closed rim tilted up from the steering column.
@@ -257,11 +258,13 @@ function builder(light) {
     // upright radiator and individual bezels on either side.
     bone=1;
     body(blue,[[4.45,.72,.29,.87,.14],[4.55,.93,.27,1.1,.17],[4.77,1.09,.24,1.27,.20],
-      [5.47,1.15,.23,1.41,.15],[6.79,1.04,.22,1.29,.18],[7.1,.95,.24,1.26,.19],[7.3,.84,.27,1.23,.19],[7.42,.72,.31,1.2,.19]]);
+      [5.47,1.15,.23,1.41,.15],[5.72,1.129,.228,1.387,.156],[6.79,1.04,.22,1.29,.18],[7.1,.95,.24,1.26,.19],[7.3,.84,.27,1.23,.19],[7.42,.72,.31,1.2,.19]],
+      (r,i)=>i===2*(light?3:4)+3 && r>1 && r<4 ? false : blue);
     // The guide shows daylight through the split screen and arched side
     // lights. Model the framing around open apertures in both detail tiers.
     body(ivory,[[4.47,.82,1.06,1.47,.08],[4.7,.93,1.19,1.47,.04],
-      [5.42,.92,1.32,1.47,.04],[6.15,.89,1.32,1.47,.04]]);
+      [5.42,.92,1.32,1.47,.04],[5.72,.908,1.32,1.47,.04],[6.15,.89,1.32,1.47,.04]],
+      (r,i)=>i===2*(light?3:4)+3 && (r===1 || r===2) ? false : ivory);
     body(ivory,[[4.47,.82,1.45,1.74,.16],[4.71,.93,1.45,1.99,.13]]);
     body(ivory,[[4.7,.93,1.84,1.99,.11],[4.91,.94,1.94,2.04,.09],
       [5.42,.92,1.99,2.07,.07]]);
@@ -280,7 +283,12 @@ function builder(light) {
       hull([[5.385,.882,2.021],[6.13,.855,1.455]].map(([x,w,h])=>
         [[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>[x,w*j+u*.036,h+v*.051])),j?ivory:silver);
     }
-    box(5.3,0,1.425,1.17,1.81,.02,iron);
+    // T-4390: the cab is open inside its coaming, so the driver sits in it whole: walls and floor
+    // seen from within, a bench across it, and the dash his steering column goes down into.
+    hull([[4.7,.89],[5.42,.88],[5.72,.868]].map(([x,w])=>
+      [[x,w,1.47],[x,w,.6],[x,-w,.6],[x,-w,1.47]]),iron,(r,i)=>i===3?false:iron);
+    box(4.97,0,.965,.5,1.62,.25,leather);
+    box(4.76,0,1.27,.1,1.62,.42,leather);
     helm();
     box(4.38,0,.48,.72,1.06,.25,iron);
     box(7.43,0,.79,.071,.72,.83,silver);
