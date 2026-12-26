@@ -1268,7 +1268,28 @@
       1933
     ],
     "display_sha256": "aae6d5b66911f6d1d738ee13c834cf2f21da3ca5fdf5978ba175b0436712f9f5",
-    "thumb_sha256": "bd18bebb85262d2d18f0f4c6bb567dd1527e27da4325860a49a68c4a4f96c22d"
+    "thumb_sha256": "bd18bebb85262d2d18f0f4c6bb567dd1527e27da4325860a49a68c4a4f96c22d",
+    "view_note": "This elevated panorama looks north across the tracks. Compare the stadium rim, museum roof or Sky Ride tower from the grounds.",
+    "walk_views": {
+      "soldier_field": {
+        "e": 1903.0,
+        "n": -2592.0,
+        "yaw": 249.0,
+        "pitch": 7.0
+      },
+      "field_museum_natural_history": {
+        "e": 1718.0,
+        "n": -2162.0,
+        "yaw": 179.0,
+        "pitch": 9.0
+      },
+      "sky_ride_1933": {
+        "e": 2083.0,
+        "n": -3020.0,
+        "yaw": 69.0,
+        "pitch": 21.0
+      }
+    }
   },
   {
     "id": "loc-kaufmann-23rd-1933",

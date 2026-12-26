@@ -70,3 +70,17 @@ The upper panel shows Jumbo and Magic Mountain. The lower panel faces a crowd be
 | `enchanted_island` | 2374.0 | -3344.0 | 125.0° | 13.0° |
 
 The visitor faces the chute on the mountain’s west slope with the arcades behind it. The scene gives the slope a regular faceted profile. The upper photograph’s elephant is not established at this spot. It does not locate the crowd at the theater either. Locate the theater doors in a wider ground view before matching the second panel.
+
+## Rail approach and north skyline · T-4650
+
+[Rail yards and the 12th and 18th Street bridges](https://www.loc.gov/pictures/item/2007663371/) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/loc-koss-north-1933.jpg) · 1933.
+
+Above the wires and parked cars, the panorama looks north to Soldier Field and the museum. The bridge label fixes the direction. The Sky Ride tower in the foreground is a separate depth cue.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `soldier_field` | 1903.0 | -2592.0 | 249.0° | 7.0° |
+| `field_museum_natural_history` | 1718.0 | -2162.0 | 179.0° | 9.0° |
+| `sky_ride_1933` | 2083.0 | -3020.0 | 69.0° | 21.0° |
+
+The east approach separates the stadium wall from the closer fair buildings. From the museum plaza the portico and long wings are visible together. The shore view shows the cables on the near Sky Ride tower. All three lose the elevated panorama’s view over the railway, so their apparent heights cannot be compared directly. Fit the bridge and the stadium rim jointly before using the distant skyline as an alignment target.
