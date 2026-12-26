@@ -427,24 +427,24 @@ if (argv.includes('--report')) {
   for (const r of bad) for (const e of r.events) console.log(`#${r.i} ${r.label}: ${e.kind} ${e.key} at ${e.at}s (${e.what})`);
   console.table(Object.fromEntries(Object.entries(byScene).map(([k, s]) => [k, { ...s, minPair: +s.minPair.toFixed(3), minTeam: +s.minTeam.toFixed(3), maxWait: +s.maxWait.toFixed(1), shuffledS: +s.shuffledS.toFixed(1) }])));
 }
+// Stand-offs waiting on a team (a crosser holding for a wagon or a car to go by) apart, both ways of
+// counting them reported: whether waiting 5 s or more for a slow wagon is a stand-off is the owner's call.
+const onTeam = results.reduce((s, r) => s + r.events.filter((e) => e.kind === 'standoff' && e.what === 'waiting on a team').length, 0);
 if (opt('--json')) await fs.writeFile(opt('--json'), JSON.stringify({ ticket: 'T-4320', spacing: spacingFile ?? 'renderers/web/js/human-spacing.js', dt: DT,
-  thresholds: { OVERLAP_M, OVERLAP_S, STANDOFF_S, STANDOFF_M, SKATE_DEG, SKATE_M_S, SKATE_S }, tally, byScene, crossings: results.map(({ i, seed, label, events, people, minPair, maxWait }) => ({ i, seed, label, people, minPair: +minPair.toFixed(3), maxWait: +maxWait.toFixed(2), events })) }, null, 2));
-const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.people, 0)} people: ${kinds.map((k) => `${tally[k]} ${k}`).join(', ')}; ${bad.length} crossings with an event; standers shuffled aside by the visitor ${results.reduce((s, r) => s + r.shuffled, 0).toFixed(1)} s`;
-// The gate. Not yet zero (T-4320, 2026-12-24): what is left is open, not accepted. Two walkers
-// stepping into the 1835 barracks doorway the opposite ways at once (#63: humans.js's door ways are
-// one way at a time, human-days.js wayFree, which this does not play); a walker turned the other
-// way round a knot of people talking while at a walk, the turn taking them into it (#41, #89); and
-// a child turning a corner of their walk at a run (#96: humans.js brakes for a corner, this does
-// not). Dev before T-4320 measured 51 overlaps, 9 stand-offs and 554 skates here (`--spacing`);
-// PR #3118 left 2, 1 and 5 in 7 crossings. The ceiling holds what is fixed; lower it when one of
-// these is fixed, never raise it. These 100 are the crossings the code was tuned on: `--from 100`
-// and `--from 200` (not gated) find more, most of them crossers waiting out a team in the road.
-// T-4614 (walkers leave the visitor VISITOR_ROOM_M in passing, and those beside a visitor who has
-// just arrived stand clear): every crossing with a visitor in it plays out anew, and which few go
-// wrong moves with it. These hundred went from 4 skates to 5 (one overlap and four crossings with
-// an event, as before); the two hundred after them (--from 100, --from 200), which nothing was
-// tuned on, from 41 events to 41 (4 overlaps, 25 stand-offs, 12 skates -> 3, 25, 13).
-const CEILING = { overlap: 1, standoff: 0, skate: 5, crossings: 4 };
+  thresholds: { OVERLAP_M, OVERLAP_S, STANDOFF_S, STANDOFF_M, SKATE_DEG, SKATE_M_S, SKATE_S }, tally, standoffWaitingOnTeam: onTeam, byScene, crossings: results.map(({ i, seed, label, events, people, minPair, maxWait }) => ({ i, seed, label, people, minPair: +minPair.toFixed(3), maxWait: +maxWait.toFixed(2), events })) }, null, 2));
+const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.people, 0)} people: ${kinds.map((k) => `${tally[k]} ${k}`).join(', ')} (${onTeam} of the stand-offs waiting on a team, ${tally.standoff - onTeam} held by people); ${bad.length} crossings with an event; standers shuffled aside by the visitor ${results.reduce((s, r) => s + r.shuffled, 0).toFixed(1)} s`;
+// The gate (T-4320). Dev before T-4320 measured 51 overlaps, 9 stand-offs and 554 skates here
+// (`--spacing`); PR #3118 left 2, 1 and 5 in 7 crossings; #3211 left 1, 0 and 4; after T-4614 (the
+// visitor's room) dev measured 1, 0 and 5 in 4: a walker into the carriage on Prairie Avenue (#23),
+// and four sideways slides (#12, #41 twice, #74). Now none: a walker no longer passes someone on the
+// side where a standing carriage just ahead would box them in (#23), and one carried well off the way
+// they picked while going on (pressed apart from someone, drawn back out of a carriage) turns to where
+// they go (#12, #41, #74). The ceiling holds what is fixed; never raise it. These 100 are the crossings
+// the code was tuned on: the two hundred after them (`--from 100`, `--from 200`, not gated) went from
+// 1 overlap, 12 stand-offs and 3 skates to 1, 12 and 2, and from 2, 13 and 10 to 2, 13 and 8. Most of
+// their stand-offs are crossers waiting out a slow wagon in the road ("waiting on a team": the owner
+// has not yet said whether waiting 5 s or more for a slow wagon counts, so the gate counts it).
+const CEILING = { overlap: 0, standoff: 0, skate: 0, crossings: 0 };
 if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);
