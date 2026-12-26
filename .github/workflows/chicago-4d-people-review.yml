@@ -1,0 +1,117 @@
+name: Chicago 4D — people review shots
+
+# PEOPLE REVIEW (owner, 2026-12-26: "one workflow file and its runs for the people review.
+# Keep the runs to what the review needs.")
+#
+# Draws close-ups and short motion frame strips of the town's people in headless
+# Chromium (SwiftShader, software WebGL) at the Full tier on a 1600x1000 viewport, so
+# a reviewer can judge the people-realism tickets by eye. The shot list is built into
+# chicago/4d/tools/people_review_shots.mjs (groups: skin, eyes, hair, collars,
+# materials, riders, feet, doorways, groups, finger, clothing, encounter). Five legs
+# run side by side (the stage pages, and the walk app in 1904, 1871, 1835 and 1812);
+# a last job folds them into ONE artifact, `people-review`: every PNG and shots.json
+# (year, place, person, camera, time of day and frame times for each shot).
+#
+# It judges nothing and gates nothing. It runs only by hand (optionally for a comma
+# list of groups) and on a push to its own branch.
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: 'Comma list of shot groups to draw (empty: all)'
+        required: false
+        default: ''
+  push:
+    branches: [claude/people-review-shots]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chicago-4d-people-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [stage, '1904', '1871', '1835', '1812']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GROUPS: ${{ github.event.inputs.groups || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Does this leg draw a selected group?
+        id: work
+        working-directory: chicago/4d
+        env:
+          LEG: ${{ matrix.leg }}
+        run: echo "has=$(node tools/people_review_shots.mjs --leg "$LEG" --groups "$GROUPS" --has-work)" >> "$GITHUB_OUTPUT"
+
+      # Installed GLOBALLY, as chicago-4d-moving-frames.yml does: the tool resolves
+      # Playwright through `npm root -g` when the workspace has none.
+      - name: Install Playwright
+        if: steps.work.outputs.has == 'true'
+        run: |
+          set -e
+          python3 .github/prepare-ubuntu-browser-mirrors.py --self-test
+          python3 .github/prepare-ubuntu-browser-mirrors.py
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Draw the shots
+        if: steps.work.outputs.has == 'true'
+        working-directory: chicago/4d
+        env:
+          LEG: ${{ matrix.leg }}
+        run: node tools/people_review_shots.mjs --leg "$LEG" --groups "$GROUPS" --out "$RUNNER_TEMP/people-review" --w 1600 --h 1000
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.work.outputs.has == 'true'
+        with:
+          name: people-review-leg-${{ matrix.leg }}
+          path: ${{ runner.temp }}/people-review
+          if-no-files-found: ignore
+          retention-days: 1
+
+  collect:
+    needs: shots
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            chicago/4d/tools
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: people-review-leg-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/people-review
+
+      - name: Fold the legs into shots.json
+        working-directory: chicago/4d
+        run: |
+          set -e
+          node tools/people_review_shots.mjs --merge "$RUNNER_TEMP/people-review"
+          find "$RUNNER_TEMP/people-review" -name '*.png' | wc -l | xargs echo "PNG files:"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: people-review
+          path: ${{ runner.temp }}/people-review
+          retention-days: 14
