@@ -1124,6 +1124,8 @@ step "The browser motion recorder held in lockstep (virtual clock, seeded chance
   node tools/test_people_motion_lockstep.mjs
 step "The 1904 maid's fingers on her brush, broom and pail turn no faster than GRIP_SLEW a frame, walking and working at 30, 60 and 120 Hz, on a skipping clock and through level swaps; the old 41 deg little-finger flip put back into the real walk is caught at each frame (T-4329)" \
   node tools/test_people_finger_grip.mjs
+step "The 1904 maid's hands close round her broom handle as she sweeps, at LOD0 and LOD1: the fingers come over it, no finger or palm through it; the old open hand put back into the real sweep is caught (T-4329)" \
+  node tools/test_people_broom_grip.mjs
 starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
