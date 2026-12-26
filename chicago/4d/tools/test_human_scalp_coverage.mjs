@@ -61,6 +61,26 @@ assert.deepEqual(paleShader.uniforms.chiScalpUndercoat.value.toArray(), pale.map
 assert.deepEqual(shader.uniforms.chiScalpUndercoat.value.toArray(), colour.map(value => value * SCALP_COVERAGE.undercoat), 'all palettes remain actor-local');
 assert.equal(second.material.customProgramCacheKey(), cap.material.customProgramCacheKey(), 'palettes share one program');
 
+// T-4302: a bald cut's undercoat thins out in strokes past its line. It must not end on a ruled
+// line (a hard grey block stood by the ear of every bald man with his hat off), its number of
+// strokes must grow with the depth inside the line, and strokes finer than a pixel go to their mean.
+{
+  const frame = { o: new THREE.Vector3(), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) }, baldCap = make();
+  const bald = { ...cut, bald: { side_cm: 3.6, back_cm: 3.9, front_z_cm: -2.8 } };
+  const dressedBald = dressScalpCoverage(baldCap, { root: new THREE.Group(), cut: bald, colour: pale, scalp: 900, fringe: { R: new THREE.Matrix4(), f: frame } });
+  assert(dressedBald, 'a bald cut with its fringe is coated');
+  const s = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  dressedBald.material.onBeforeCompile(s, {});
+  assert(!/chiIn < chiFringe\.w \) discard/.test(s.fragmentShader), 'no ruled edge');
+  const feather = Number(/smoothstep\( chiFringe\.w, chiFringe\.w \+ ([\d.]+), chiIn \) <= chiDraw \) discard;/.exec(s.fragmentShader)?.[1]);
+  assert.equal(feather, SCALP_COVERAGE.fringe_feather_cm, 'the undercoat thins out over its feather');
+  assert(feather >= 1, 'over a centimetre or more');
+  assert.match(s.fragmentShader, /mix\( chiDraw, 0\.5, smoothstep\([^;]*fwidth\( chiLie\.x \)/, 'finer than a pixel, a still edge');
+  assert(!/\bundefined\b|\bNaN\b/.test(s.fragmentShader), 'every number reached the shader');
+  assert.deepEqual(s.uniforms.chiScalpUndercoat.value.toArray(), pale.map(value => value * SCALP_COVERAGE.fringe_undercoat));
+  dressedBald.dispose();
+}
+
 // Light and distance remove the cards, never the person's cap pigment. Exercise
 // the real far-level early-return path, retaining the same one baseline mesh.
 for (const lod of [2, 3]) {
