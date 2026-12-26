@@ -52,10 +52,12 @@ import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
 import { fineCells, fineOf } from './human-fine.js';
 import { teethStrip, teethOf, createMouth, drawnTeeth, drawnLook, TEETH_DRAWN } from './human-mouth.js';
-import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature } from './skin-light.js';
+import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature, SURFACE, TRANSMISSION, SKIN_TRANSMIT_DECLARE } from './skin-light.js';
 
-/** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. */
-export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .14, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
+/** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. Oil: how far the
+ * oiliest blotch lowers the roughness (H11: 0.14 took it to 0.41, glossier than skin measures;
+ * skin-light.js SURFACE). */
+export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .06, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
 export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
   // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
@@ -96,6 +98,16 @@ function environmentLighting() {
   // Resolve this chunk only when a shader actually includes environment light.
   return environmentLight ??= THREE.ShaderChunk.envmap_physical_pars_fragment
     .replaceAll(' * envMapIntensity;', ' * envMapIntensity * chiEnvironmentScale;');
+}
+// H11 (T-4297): skin's fill is diffuse. Its sky REFLECTION is the sky's own (SURFACE.sky_gloss),
+// not SKIN.environment's 2.1, which mirrored the sky on every face as wax.
+let skinEnvironmentLight;
+const SKY_GLOSS_LINE = 'return envMapColor.rgb * envMapIntensity * chiEnvironmentScale;';
+function skinEnvironmentLighting() {
+  const chunk = environmentLighting();
+  if (!chunk.includes(SKY_GLOSS_LINE)) return chunk;
+  return skinEnvironmentLight ??= chunk.replace(SKY_GLOSS_LINE,
+    `return envMapColor.rgb * envMapIntensity * chiEnvironmentScale * ${glsl(+(SURFACE.sky_gloss / SKIN.environment).toFixed(6))};`);
 }
 const environmentWatched = new WeakSet();
 function watchEnvironment(mesh) {
@@ -375,7 +387,7 @@ float chiSkinLip = 0.0;
 float chiSkinCrease = 0.0;
 float chiSkinTooth = 0.0;     // 1 on a drawn tooth (T-3553): wet
 float chiSkinIn = 0.0;        // 1 inside the mouth (its own island, and a drawn tooth): no pores, no blood's glow
-${SKIN_LIGHT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
+${SKIN_LIGHT_DECLARE}${SKIN_TRANSMIT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
 // A drawn row of teeth (DRAWN_TEETH): the colour this far across the row (0..1) and this far
 // along a tooth from its gum (0) to its biting edge (1), of the upper row or the lower, in one
 // of the sets and tones. Past a tooth's edge and between two teeth it is the mouth's dark.
@@ -647,7 +659,7 @@ const SKIN_COLOR = `
 const SKIN_ROUGHNESS = `
   {
     float oil = smoothstep( 0.35, 0.8, chiSkinNoise( vChiSkinP * 14.0 + 11.3 ) );
-    roughnessFactor = clamp( min( roughnessFactor, chiSkinSheen.z ) - chiSkinSheen.x * oil * ( 1.0 - chiLikeHair ) + chiSkinMatte * 0.1 + chiSkinLip * 0.15, 0.3, 1.0 );
+    roughnessFactor = clamp( min( roughnessFactor, chiSkinSheen.z ) - chiSkinSheen.x * oil * ( 1.0 - chiLikeHair ) + chiSkinMatte * 0.1 + chiSkinLip * 0.15, ${glsl(SURFACE.roughness[0])}, 1.0 );
     roughnessFactor = mix( roughnessFactor, max( roughnessFactor, 0.8 ), chiLikeHair );
     roughnessFactor = mix( roughnessFactor, ${glsl(DRAWN_TEETH.gloss)}, chiSkinTooth );
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
@@ -680,10 +692,16 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   float into = chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
   ${diffusedLight('into')}
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
+  // H11: light through thin skin lit from behind (skin-light.js TRANSMISSION): an ear's rim, red.
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
 `;
+// H11 (T-4297): skin's specular is a dielectric of index about 1.4 (skin-light.js SURFACE).
+const SKIN_SPECULAR = `
+material.specularColor = vec3( ${glsl(SURFACE.f0)} );
+material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );`;
 // The fine hair on a face: a little more light at grazing angles.
 const SKIN_FUZZ = `
   {
@@ -835,7 +853,8 @@ function patchSkin(material, rest, look = NO_LOOK) {
   chain(material, KEY.skin, uniforms, shader => {
     shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
+      .replace('#include <envmap_physical_pars_fragment>', skinEnvironmentLighting)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>${SKIN_SPECULAR}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${SKIN_COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${SKIN_ROUGHNESS}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${SKIN_NORMAL}`)
