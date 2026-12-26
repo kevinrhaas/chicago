@@ -99,3 +99,15 @@ From the air the two long platform roofs converge toward the round Travel and Tr
 | `general_motors` | 2464.0 | -5414.0 | 55.0° | 10.0° |
 
 At platform height the train side hides much of the parallel track. The round hall and the masts at its rim remain strong orientation marks. Separate approaches expose the lettering over the South Entrance and the GM tower above the curved showroom. The full track fan and the skyline cannot both be recovered from the gate. Check platform lengths against the dated railway sheet before using this two-season photograph to amend July 1933.
+
+## Sinclair garden · T-4652
+
+[Sinclair Exhibit](https://chicagology.com/centuryprogress/1933fair46/) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/sinclairview.jpg) · Published in 1933, exact exposure unknown.
+
+The camera looks down over the rockwork. The dinosaur silhouettes and the rail separate the public path from the enclosed display.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `sinclair_exhibit` | 1976.57 | -3614.51 | 242.3° | 7° |
+
+The street view puts the animal and the climbing path in front of the rocks. The large rear rock face forms a continuous brown mass where the print resolves several light and dark ledges. The visitor cannot see over its crest into the crowd. Find a reverse view of the boundary between the rocks and the visitor rail before revising its height.

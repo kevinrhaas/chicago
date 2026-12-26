@@ -1143,7 +1143,16 @@
     "reference_copy": true,
     "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
     "display_sha256": "9a3d7ddc6479b0fbd0e6d9d54e94ec44856eda4079caa57159df7e987f078d9c",
-    "thumb_sha256": "7020ad83ca980604fccca6dd2bcfa1836e072bf1440c1293e5ae3a66c41adb56"
+    "thumb_sha256": "7020ad83ca980604fccca6dd2bcfa1836e072bf1440c1293e5ae3a66c41adb56",
+    "view_note": "The camera looked down from behind the rocks. The visitor path gives a lower view of the dinosaurs and garden.",
+    "walk_views": {
+      "sinclair_exhibit": {
+        "e": 1976.57,
+        "n": -3614.51,
+        "yaw": 242.3,
+        "pitch": 7
+      }
+    }
   },
   {
     "id": "nby-417708",
