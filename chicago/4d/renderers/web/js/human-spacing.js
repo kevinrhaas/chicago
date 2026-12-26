@@ -145,6 +145,14 @@ function hashAngle(key) {
   return (h / 4294967296) * Math.PI * 2;
 }
 
+/**
+ * T-4322 (People H37): two of one party walking together (crowd.js, town-crowd-1871.js `party`):
+ * they keep their places beside and behind one another by their party's pace (group-pace.js), so
+ * neither steps aside nor steers round the other as round a stranger in their way (giveWay,
+ * anticipate); the push that keeps every pair MIN_M apart still holds between them.
+ */
+const together = (a, b) => a.party != null && a.party === b.party;
+
 /** Whether someone sees the figure now: drawn itself, or drawn in its place by the crowd while its
  *  body comes (crowd.js `crowdShown`, T-3553: settled at once there, it leapt up to MAX_M in view). */
 const shownNow = (a) => (!!a.root?.visible && !!a.inRange) || !!a.crowdShown;
@@ -445,7 +453,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // T-4320: a drawn walker who looked ahead has already turned or slowed for the people.
       if (!a.h35?.active) for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
-          if (b === a) continue;
+          if (b === a || together(a, b)) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n;
           const ahead = de * fe + dn * fn, lat = de * re + dn * rn;
           if (ahead <= 0.05 || ahead > AHEAD_M || Math.abs(lat) >= MIN_M + 0.06) continue;
@@ -569,7 +577,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const others = [];
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
-          if (b === a) continue;
+          if (b === a || together(a, b)) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n, d = Math.hypot(de, dn);
           if (d > LOOK_M) continue;
           const mb = b.h35;
