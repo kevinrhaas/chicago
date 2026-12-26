@@ -266,7 +266,9 @@ export const PHOTO_FACIAL = Object.freeze({
   // from the side (William W. Kimball's) lays its reviewed outline on the face as two thin tufts at
   // the corners of the mouth; the look's own full moustache fills the lip between them, never
   // wider across the face than the reviewed outline reaches and never lower down it.
-  lip: Object.freeze({ length_cm: 1.3, width_mm: .7, density_width_mm: .95, cover: 3.5, jitter_deg: 16, max_cards: Object.freeze({ 0: 520, 1: 200 }) }),
+  // Its place is read on the skin's own map (one map for every head: the foot of the nose, the
+  // middle line, half the nostrils' width), so a long lip fitted from a portrait is covered too.
+  lip: Object.freeze({ nose_foot_u: .8835, mid_v: .5168, nose_half_v: .015, region_cm: Object.freeze({ x: [0, 4.2], y: [-12, -5], z_min: .1 }), length_cm: 1.3, width_mm: .7, density_width_mm: .95, cover: 3.5, jitter_deg: 16, max_cards: Object.freeze({ 0: 520, 1: 200 }) }),
   // A full beard runs on from the pictured cheeks along the jaw and up before the ears, where
   // the face picture shows nothing (it ends at about the cheekbone). These roots lie only
   // BESIDE the reviewed outline's own reach across the face (and below its reach down the chin),
@@ -302,11 +304,14 @@ export function photoLipPiece(record) {
   const b = record?.uv_box, full = FACIAL_HAIR.moustache_full;
   if (record?.kind !== 'moustache' || !Array.isArray(record.colour_linear) || !Array.isArray(b) || b.length !== 4 || !full) return null;
   const S = PHOTO_FACIAL.lip;
-  return { region_cm: full.region_cm, facing: 'front', exact: true, even: .65,
+  // From the foot of the nose, sloping out to the top of the outline at its two ends.
+  const foot = Math.min(S.nose_foot_u, b[0]), low = b[0] + .75 * (b[2] - b[0]);
+  const top = v => { const reach = v < S.mid_v ? S.mid_v - b[1] : b[3] - S.mid_v, t = (Math.abs(v - S.mid_v) - S.nose_half_v) / Math.max(1e-4, reach - S.nose_half_v); return foot + (b[0] - foot) * Math.min(1, Math.max(0, t)); };
+  return { region_cm: S.region_cm, facing: 'front', exact: true, even: .65,
     length_cm: S.length_cm, fall: 1, outward: full.outward, lift_mm: { root: 1, tip: PHOTO_FACIAL.moustache_full.tip_mm }, width_mm: S.width_mm,
     density_width_mm: S.density_width_mm, cover: S.cover, spread: .2, jitter_deg: S.jitter_deg, curl: .035,
     // Across the face no wider than the reviewed outline, and down it no lower (the tile's u runs down the face).
-    contains: uv => !!uv && uv.y >= b[1] && uv.y <= b[3] && uv.x <= b[0] + .75 * (b[2] - b[0]),
+    contains: uv => !!uv && uv.y >= b[1] && uv.y <= b[3] && uv.x >= top(uv.y) && uv.x <= low,
     max_cards: S.max_cards, colour: record.colour_linear };
 }
 /**

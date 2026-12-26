@@ -104,7 +104,9 @@ for (const id of ['pa1904_buckingham_e', 'pa1904_otis_f_r']) {
   const id = 'pa1904_kimball_william_w', f = faceOf(id), hair = looksOf(id), w = photoWhiskers(f, photoLook(hair.facial)), [u0, v0, u1, v1] = f.facial_hair.uv_box;
   assert.deepEqual(names(w), ['photo_facial', 'photo_lip'], `${id}: the outline's moustache and the lip between its tufts`);
   const lip = w[1][1], mid = (v0 + v1) / 2;
-  assert(lip.contains(uvAt(u0 - .02, mid)) && lip.contains(uvAt(u0, v0 + 1e-4)), `${id}: from under the nose`);
+  const L = PHOTO_FACIAL.lip;
+  assert(lip.contains(uvAt(L.nose_foot_u + 1e-4, L.mid_v)) && lip.contains(uvAt(u0 + 1e-4, v0 + 1e-4)), `${id}: from under the nose, out to the outline's ends`);
+  assert(!lip.contains(uvAt(L.nose_foot_u - 1e-3, L.mid_v)) && !lip.contains(uvAt(u0 - 1e-3, v0 + 1e-4)), `${id}: never on the nose or the cheek`);
   assert(!lip.contains(uvAt(u1 + 1e-4, mid)) && !lip.contains(uvAt(u0, v0 - 1e-3)) && !lip.contains(uvAt(u0, v1 + 1e-3)), `${id}: no lower and no wider than the outline`);
   assert.equal(w[0][1].length_cm, PHOTO_FACIAL.moustache_full.length_cm);
   // His hair and moustache were re-read grey from the 1896 halftone (portraits.json).
