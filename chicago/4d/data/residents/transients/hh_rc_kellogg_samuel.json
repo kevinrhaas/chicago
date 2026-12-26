@@ -1,8 +1,8 @@
 {
- "id": "hh_rc_kellogg_john",
- "name": "John Kellogg — a hand of the steamboat in port, whose name the column leaves out",
+ "id": "hh_rc_kellogg_samuel",
+ "name": "Samuel Kellogg — a hand of the steamboat in port, whose name the column leaves out",
  "division": "unplaced",
- "head": "rc_kellogg_john",
+ "head": "rc_kellogg_samuel",
  "source_pass": "reconstructed_transient",
  "transient": {
   "ticket": "T-1407",
@@ -92,8 +92,8 @@
  },
  "persons": [
   {
-   "id": "rc_kellogg_john",
-   "name": "John Kellogg",
+   "id": "rc_kellogg_samuel",
+   "name": "Samuel Kellogg",
    "relationship": "head",
    "grade": "reconstructed",
    "sex": "male",
@@ -108,7 +108,7 @@
      "id": "age_bands_1840",
      "note": "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age columns. That a hand was of those ages is this project's reading of the work."
     },
-    "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_john:age_band",
+    "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_samuel:age_band",
     "replaceable_by": {
      "kind": "person",
      "match": "a source that states this person's age or their birth year"
@@ -127,7 +127,7 @@
     "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent out of the occupation model, which counts residents."
    },
    "name_basis": {
-    "value": "John Kellogg",
+    "value": "Samuel Kellogg",
     "confidence": "reconstructed",
     "tier": "reconstructed",
     "basis": {
@@ -135,7 +135,7 @@
      "id": "1835_invented_name_pools",
      "note": "Both parts are drawn from the New England and New York pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
     },
-    "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_john:name",
+    "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_samuel:name",
     "replaceable_by": {
      "kind": "person",
      "match": "a shipping article, a crew list or a log naming her hands"
@@ -147,7 +147,7 @@
     "id": "1835_vessels_in_port",
     "note": "One of the 19 drawn hands of the steamboat in port, whose name the column leaves out: 20 men to a steamboat, her master among them (blois_1839_gazetteer_michigan). No source counts these men at Chicago."
    },
-   "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_john",
+   "seed": "transients:steamboat_unnamed_1835_06_29:008:head:rc_kellogg_samuel",
    "replaceable_by": {
     "kind": "person",
     "match": "a source that names or counts the hands of this vessel"

@@ -178,7 +178,7 @@ export const POTTER = Object.freeze({ off_m: [1.4, 3.0], spots: 2 });
 /** T-3553: a job's haul to a named spot further than this (m) is, for the crowd, a walk to and fro. */
 export const HAUL_WALK_M = 4;
 /** T-4172 (L9): a haul's thing (human-tasks.js `haul`) as crowd.js draws it afar (its LOADS). */
-export const HAUL_LOADS = Object.freeze({ crate: 'crate', sack: 'sack', keg: 'keg', boards: 'boards', armful: 'armful', bricks: null, pail: null });
+export const HAUL_LOADS = Object.freeze({ crate: 'crate', sack: 'sack', keg: 'keg', boards: 'boards', armful: 'armful', bricks: null, stone: null, pail: null });
 /** What a post is: the span's own words say the person keeps a watch there. */
 export const POST_RE = /\b(sentry|sentinel|sentries|guard|watch|post|picket|lookout)\b/i;
 /** T-3505: a gathering's beat (each knot its own, seconds), how long it lasts, the chance each of

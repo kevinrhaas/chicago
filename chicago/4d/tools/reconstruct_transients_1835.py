@@ -355,6 +355,17 @@ def names_outside_this_stage() -> set:
     return out
 
 
+def names_in_every_other_folder() -> set:
+    """What a hand must step past: every card of the layer but this stage's own.
+
+    The crowd's draw is older than the lodgers' and the institutions' stages, which step
+    past ITS names. The hands came after them (T-1407), so they step past theirs.
+    """
+    return {" ".join(str(person.get("name") or "").split()).lower()
+            for path in sorted(RESIDENTS.glob("*/hh_*.json")) if path.parent != TRANSIENTS
+            for person in load(path).get("persons") or []}
+
+
 def surname_for(seed: str, community: dict, people: list, taken: set,
                 used: set) -> str:
     """A surname whose pool still has a free forename for everybody in this party.
@@ -1023,7 +1034,7 @@ def plan() -> dict:
                                else "sleeping_class"),
         })
 
-    hands = hands_plan(taken, used_surnames, pool)
+    hands = hands_plan(taken | names_in_every_other_folder(), used_surnames, pool)
     ids = [h["record"]["id"] for h in households + hands]
     if len(set(ids)) != len(ids):
         raise SystemExit("TRANSIENTS REFUSED\n  - the draw produced two households with the "
@@ -1330,6 +1341,9 @@ def self_test() -> int:
          not ({" ".join(str(person["name"]).split()).lower()
                for h in p["households"] + p["hands"] for person in h["record"]["persons"]}
               & names_outside_this_stage()))
+    case("no hand bears a name any other folder of the layer bears",
+         not ({" ".join(h["persons"][0]["name"].split()).lower() for h in hands}
+              & names_in_every_other_folder()))
     case("every party's head is an adult",
          all(h["record"]["persons"][0]["age_band"]["low"] >= 20 for h in p["households"]))
 

@@ -288,6 +288,14 @@ def drawn_people():
             d['drawn_as'].append(f"data/humans/inside_{scene}.json#{row['person']}")
             d.setdefault('scenes', set()).add(scene)
             d.setdefault('bodies', []).append(row.get('asset_id'))
+    # T-1407: the hands aboard the 1835 vessels and on the harbour piers, who keep no house.
+    fleet = json.loads((ROOT / 'data/boats/vessels_1835.json').read_text())
+    for place in fleet['vessels'] + fleet['works']:
+        for hand in place.get('hands') or []:
+            d = out.setdefault(hand['person'], {'scene': '1835', 'drawn_as': []})
+            d['drawn_as'].append(f"data/boats/vessels_1835.json#{place['id']}")
+            d.setdefault('scenes', set()).add('1835')
+            d.setdefault('bodies', []).append(hand['asset_id'])
     for path in sorted(FITS.glob('*.json')) if FITS.exists() else []:
         fit = json.loads(path.read_text())
         # A fitted face is carried for the person whether or not a figure draws them yet.

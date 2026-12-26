@@ -1,8 +1,8 @@
 {
- "id": "hh_rc_quinn_michael",
- "name": "Michael Quinn — a hand of the steamboat in port, whose name the column leaves out",
+ "id": "hh_rc_hastings_reuben",
+ "name": "Reuben Hastings — a hand of the schooner Hiram",
  "division": "unplaced",
- "head": "rc_quinn_michael",
+ "head": "rc_hastings_reuben",
  "source_pass": "reconstructed_transient",
  "transient": {
   "ticket": "T-1407",
@@ -11,16 +11,16 @@
   "household_kind": "crew",
   "cohort_row": "crews ashore",
   "sleeping_class": null,
-  "sleeping_place": "aboard the steamboat in port, whose name the column leaves out",
-  "belongs_to": "steamboat_unnamed_1835_06_29",
-  "belongs_to_name": "the steamboat in port, whose name the column leaves out",
+  "sleeping_place": "aboard the schooner Hiram",
+  "belongs_to": "schr_hiram",
+  "belongs_to_name": "the schooner Hiram",
   "post": "hand",
-  "slot": "transients:steamboat_unnamed_1835_06_29:003",
+  "slot": "transients:schr_hiram:001",
   "point_adopted": null,
   "point_reading": null,
-  "class_quota": 19,
-  "ordinal_in_class": 3,
-  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 20 men to a steamboat, her master among them (blois_1839_gazetteer_michigan). Seated beside T-1353's adopted point and not out of it.",
+  "class_quota": 5,
+  "ordinal_in_class": 1,
+  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1). Seated beside T-1353's adopted point and not out of it.",
   "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
  },
  "presence_kind": {
@@ -40,7 +40,7 @@
  "lodged_at": [
   {
    "kind": "vessel",
-   "place_id": "steamboat_unnamed_1835_06_29",
+   "place_id": "schr_hiram",
    "resolves_to": "vessel_in_port",
    "sleeping_class": null,
    "tier": "reconstructed",
@@ -48,7 +48,7 @@
    "basis": {
     "kind": "rule",
     "id": "a_crew_sleeps_aboard",
-    "note": "A crew slept aboard her own vessel. He is one of the hands of the steamboat in port, whose name the column leaves out, which the Marine Journal has in port on 1 July 1835."
+    "note": "A crew slept aboard her own vessel. He is one of the hands of the schooner Hiram, which the Marine Journal has in port on 1 July 1835."
    },
    "replaceable_by": {
     "kind": "place",
@@ -74,7 +74,7 @@
   "value": null,
   "confidence": "reconstructed",
   "tier": "unknown",
-  "note": "Not a house of trade. He works aboard the steamboat in port, whose name the column leaves out."
+  "note": "Not a house of trade. He works aboard the schooner Hiram."
  },
  "present_on_scene_date": {
   "value": "present",
@@ -92,8 +92,8 @@
  },
  "persons": [
   {
-   "id": "rc_quinn_michael",
-   "name": "Michael Quinn",
+   "id": "rc_hastings_reuben",
+   "name": "Reuben Hastings",
    "relationship": "head",
    "grade": "reconstructed",
    "sex": "male",
@@ -108,7 +108,7 @@
      "id": "age_bands_1840",
      "note": "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age columns. That a hand was of those ages is this project's reading of the work."
     },
-    "seed": "transients:steamboat_unnamed_1835_06_29:003:head:rc_quinn_michael:age_band",
+    "seed": "transients:schr_hiram:001:head:rc_hastings_reuben:age_band",
     "replaceable_by": {
      "kind": "person",
      "match": "a source that states this person's age or their birth year"
@@ -122,20 +122,20 @@
     "basis": {
      "kind": "model",
      "id": "1835_vessels_in_port",
-     "note": "He is a hand of the steamboat in port, whose name the column leaves out. The number is 20 men to a steamboat, her master among them, from blois_1839_gazetteer_michigan."
+     "note": "He is a hand of the schooner Hiram. The number is 6 men to a schooner, her master among them, from mansfield_1899_great_lakes_v1."
     },
     "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent out of the occupation model, which counts residents."
    },
    "name_basis": {
-    "value": "Michael Quinn",
+    "value": "Reuben Hastings",
     "confidence": "reconstructed",
     "tier": "reconstructed",
     "basis": {
      "kind": "model",
      "id": "1835_invented_name_pools",
-     "note": "Both parts are drawn from the Irish pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
+     "note": "Both parts are drawn from the New England and New York pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
     },
-    "seed": "transients:steamboat_unnamed_1835_06_29:003:head:rc_quinn_michael:name",
+    "seed": "transients:schr_hiram:001:head:rc_hastings_reuben:name",
     "replaceable_by": {
      "kind": "person",
      "match": "a shipping article, a crew list or a log naming her hands"
@@ -145,16 +145,16 @@
    "basis": {
     "kind": "model",
     "id": "1835_vessels_in_port",
-    "note": "One of the 19 drawn hands of the steamboat in port, whose name the column leaves out: 20 men to a steamboat, her master among them (blois_1839_gazetteer_michigan). No source counts these men at Chicago."
+    "note": "One of the 5 drawn hands of the schooner Hiram: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1). No source counts these men at Chicago."
    },
-   "seed": "transients:steamboat_unnamed_1835_06_29:003:head:rc_quinn_michael",
+   "seed": "transients:schr_hiram:001:head:rc_hastings_reuben",
    "replaceable_by": {
     "kind": "person",
     "match": "a source that names or counts the hands of this vessel"
    },
    "reconstruction": {
     "stage": "transients",
-    "community": "irish",
+    "community": "yankee",
     "cohort_row": "crews ashore",
     "sleeping_class": null
    },

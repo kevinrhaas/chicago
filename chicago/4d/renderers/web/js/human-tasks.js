@@ -552,6 +552,12 @@ export const TASKS = Object.freeze({
     body: (u, d, own, low = 0.2) => haulStoop(d, haulDepth(u), low),
     hands: null,
   },
+  // T-1407: stone for the cribs of the 1835 harbour piers, a piece at a time out along the deck.
+  stone: {
+    cycle: 3.4, label: 'carrying stone', tool: { r: 'stone' }, carry: true, haul: 'stone',
+    body: (u, d, own, low = 0.2) => haulStoop(d, haulDepth(u), low),
+    hands: null,
+  },
   // Sacks of grain, flour or coffee, taken off the pile at the door and stacked by the dray.
   sack: {
     cycle: 3.2, label: 'carrying sacks', tool: { r: 'sack' }, carry: true, haul: 'sack',
@@ -1349,7 +1355,7 @@ const TWILIGHT_H = 0.5;
 const DAYLIGHT = new Set(['weed', 'hoe', 'rake', 'hay', 'sweep', 'split', 'pound', 'sew', 'whittle', 'clean_gun', 'scrub',
   'wash', 'scrape', 'cut', 'fish', 'play', 'jacks', 'top', 'skip',
   // T-4023: and the 1871 trades out of doors: no building, yard or street trade after dark.
-  'saw', 'hammer', 'trowel', 'bricks', 'shovel', 'boards', 'beat_rug', 'basket', 'papers', 'hod', 'shovel_sand', 'shovel_grain']);
+  'saw', 'hammer', 'trowel', 'bricks', 'shovel', 'boards', 'stone', 'beat_rug', 'basket', 'papers', 'hod', 'shovel_sand', 'shovel_grain']);
 /** Months each seasonal kind is done in: the garden grows April to September, its leaves are raked
  *  in the fall and the spring clearing, the wash and the fishing stop while the ground is frozen. */
 const MONTHS = { weed: [4, 5, 6, 7, 8, 9], hoe: [4, 5, 6, 7, 8, 9, 10], rake: [3, 4, 9, 10, 11], hay: [6, 7, 8, 9],

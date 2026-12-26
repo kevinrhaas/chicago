@@ -17,9 +17,12 @@
  *    or an anchorage in the offing);
  *  - lays every vessel up for the winter (canvas off, snow on the decks, nobody aboard) or takes
  *    it out of the scene when the record says it was not here then;
- *  - puts a crew aboard a schooner the visitor is near (anonymous working men, the profile's own
- *    reconstructed figures), standing their stations or walking the deck, an anchor watch at night;
- *  - answers a pick with the vessel's own card, and offers Take the helm (boat-pilot.js steers);
+ *  - puts a crew aboard a schooner the visitor is near, standing their stations or walking the
+ *    deck, an anchor watch at night: a named schooner's own hands (T-1407, `hands`) in the summer
+ *    she is entered in, anonymous working men aboard the others;
+ *  - stands the harbour works' men on the two piers (pier-gang.js, the doc's `works`);
+ *  - answers a pick with the vessel's own card, or with the hand's, and offers Take the helm
+ *    (boat-pilot.js steers);
  *  - hands boat-pilot.js the navigation rules the file carries (obstacles, channel, depths).
  *
  * Every vertex is `reconstructed` for the Confidence view: the hulls are ours (L-vessels-3612)
@@ -28,13 +31,14 @@
 import * as THREE from 'three';
 import { buildVessel, vesselLight } from './vessel-model.js';
 import { resolveHumanIdentity } from './human-identity.js';
+import { createPierGang, handInstance, rayMeets } from './pier-gang.js';
 import { loopPlan, outAndBackPlan, offerWhen } from './boat-captain.js';
 
 const DEG = Math.PI / 180;
 const WATER_Y = 0;
 /** A crew is aboard while the camera is this near (by detail), and never more than these at once. */
 const CREW_NEAR_M = { full: 170, balanced: 140, light: 110 };
-const CREW_CAP = { full: 14, balanced: 10, light: 6 };
+const CREW_CAP = { full: 16, balanced: 11, light: 6 };
 /** Rope and ratlines are drawn this near; past it a hairline is noise. */
 // Rigging fades out between these distances (T-4176: Kevin saw the 1835 ropes pop on in a fly-over;
 // they were switched on whole at 220 m). Full inside FADE_IN, gone past FADE_OUT.
@@ -53,7 +57,7 @@ const CREW_PROFILE = { 1835: 'anonymous_adult_1835' };
 const CREW_ASSET = { 1835: 'mahoney_patrick_1835' };
 /** The town's own seamen and boatmen, considered for a crew and found standing ashore (their own days). */
 const CREW_CONSIDERED = ['rc_newell_hiram', 'rc_tuttle_benjamin', 'rc_bourassa_hyacinthe', 'rc_dufresne_hyacinthe', 'rc_robillard_michel'];
-const CREW_FALLBACK = 'The crews of the hulls the Marine Journal enters at this port came in with them from Green Bay, Milwaukee, Michigan and St. Joseph, and no record names a man of any of them. The town\'s own seaman, master mariner and boatmen are considered, and stand ashore at their own houses by their own days, so the hands aboard are anonymous working men.';
+const CREW_FALLBACK = 'No record names a man of this vessel, and no column names her, so this project has drawn no hands of her own. The town\'s own seaman, master mariner and boatmen are considered, and stand ashore at their own houses by their own days, so the hands aboard are anonymous working men.';
 const CREW_BASIS = 'An anonymous hand of a lake schooner, 1835: his stations and his work are reconstructed (L-vessels-3612), never a man of the vessel\'s own crew, whom no record names.';
 
 const KIND_WORDS = {
@@ -105,6 +109,13 @@ export function trimFor(bearing, windFrom) {
   };
 }
 
+/** T-1407: how many she carries, on whose word, and who they are. */
+function crewNote(rec, named) {
+  if (!rec.crew?.day) return '';
+  if (!named || !rec.hands?.length) return 'Her hands are anonymous working men: no record names any of her crew. ';
+  return `She is given ${rec.crew.complement} men, her master among them, the crew printed for a lake schooner lost in November 1835; no source counts her own. Her ${rec.hands.length} hands are reconstructed, each on his own card. `;
+}
+
 function cardRecordFor(v, ctx) {
   const rec = v.rec, ex = rec.existence ?? {}, h = rec.hull;
   const named = rec.name && (!rec.named_on || ctx.season === 'summer');
@@ -125,6 +136,9 @@ function cardRecordFor(v, ctx) {
     beam_m: r(h.beam_m, 'Reconstructed within the run of its kind.'),
     draft_m: r(h.draft_m, 'Reconstructed; the pilot holds the boat to water this deep.'),
   };
+  if (named && rec.hands?.length) {
+    attributes.crew = r(`${rec.crew.complement} men, her master among them`, 'The crew the History of the Great Lakes prints for the schooner Comet, lost in the gale of 11 November 1835. Carried to this vessel; no source counts her own.', 'reconstructed', rec.crew.complement_sources ?? []);
+  }
   if (named && rec.master) attributes.master = r(rec.master, `The Marine Journal's own spelling of her master's name.`, ex.confidence ?? 'documented', ex.sources ?? []);
   if (!named && rec.named_on) {
     attributes.name = r('not known at this season', `The Marine Journal enters her by name across ${rec.named_on}; which hulls lay here at other seasons is not recorded, so she goes unnamed.`);
@@ -143,7 +157,7 @@ function cardRecordFor(v, ctx) {
       },
       attributes,
       citations: [],
-      research_note: `${KIND_WORDS[rec.kind] ?? ''} ${ex.note ?? ''} ${rec.crew?.day ? 'Her hands are anonymous working men: no record names any of her crew. ' : ''}`
+      research_note: `${KIND_WORDS[rec.kind] ?? ''} ${ex.note ?? ''} ${crewNote(rec, named)}`
         + `Her build, colours and rig are reconstructed; see ${rec.liberty}. Walk up to her and Interact to ${PILOT_LABEL[rec.kind]?.toLowerCase() ?? 'take her'}.`,
     },
   };
@@ -430,19 +444,30 @@ export async function createVessels({
     })();
   }
 
+  // T-1407: the harbour works' men, on the piers this file's `works` rows post them to.
+  const gang = doc.works?.length
+    ? createPierGang({ works: doc.works, scene: sceneId, tier, humans: peopleLayer, people: () => (crewKit ? crewKit.people : null), problems })
+    : null;
+  if (gang) group.add(gang.group);
+  out.gang = gang;
+
+  /** Her own hands, while she is here under her own name; null for a vessel with none drawn. */
+  const handsOf = (v) => (v.rec.hands?.length && (!v.rec.named_on || season() === 'summer') ? v.rec.hands : null);
+
   /** The jobs aboard by what the vessel is doing: [station id | 'walk', state]. */
   function jobsFor(v, day) {
     const piloted = v.state === 'piloted';
-    if (v.state === 'sailing' || piloted) return [[piloted ? 'main_rail' : 'helm', 'standing'], ['fore_rail', 'standing'], ['walk', 'walking']];
+    if (v.state === 'sailing' || piloted) return [[piloted ? 'main_rail' : 'helm', 'standing'], ['fore_rail', 'standing'], ['walk', 'walking'], ['windlass', 'standing'], [piloted ? 'galley' : 'main_rail', 'standing']];
     if (!day) return [['helm', 'standing']];
-    if (v.state === 'resting' || v.state === 'anchored') return [['main_rail', 'standing'], ['walk', 'walking']];
-    return [['main_hatch_s', 'standing'], ['main_hatch_p', 'standing'], ['walk', 'walking']];
+    if (v.state === 'resting' || v.state === 'anchored') return [['main_rail', 'standing'], ['walk', 'walking'], ['windlass', 'standing'], ['galley', 'standing'], ['main_hatch_s', 'standing']];
+    return [['main_hatch_s', 'standing'], ['main_hatch_p', 'standing'], ['walk', 'walking'], ['windlass', 'standing'], ['main_rail', 'standing']];
   }
 
   function makeCrew(v, k, job) {
     const { profile, people, considered } = crewKit;
     const [where, state] = job;
-    const instance = {
+    const own = handsOf(v)?.[k];
+    const instance = own ? handInstance(own, { scene: sceneId, kind: 'crew', liberty: 'L-crews-gang-1835-1407', e: v.pose.e, n: v.pose.n, heading: v.pose.bearing, state, phase: (k * 0.37) % 1 }) : {
       id: `crew:${v.id}:${k}`, contract_version: 1, scene: String(sceneId), display: 'shown', review_required: false,
       anonymous_profile_id: profile.id, role: state === 'walking' ? 'walking' : 'standing',
       fallback_basis: CREW_FALLBACK, considered_person_ids: considered,
@@ -455,7 +480,7 @@ export async function createVessels({
     };
     const identity = resolveHumanIdentity(instance, { sceneId: String(sceneId), people, profiles: [profile] });
     const actor = peopleLayer().createActor(instance, { identity });
-    const c = { actor, where, state, walkT: k * 0.31, v };
+    const c = { actor, where, state, walkT: k * 0.31, v, person: own?.person ?? null, name: identity.person?.name ?? null };
     actor.standY = WATER_Y;
     actor.tow = () => crewAt(c);
     actor.setState?.(state);
@@ -667,6 +692,11 @@ export async function createVessels({
       for (const c of v.crew) { stepCrew(c, dt); c.actor.update(dt, camera.position); }
     }
     out.census.sailing = sailing;
+    if (gang) {
+      if (!crewKit && gang.wants(camera, h, sea)) loadCrewKit();
+      gang.update(dt, camera, h, sea);
+      out.census.gang = gang.count;
+    }
   };
 
   function updateCrews(camera, day, sea) {
@@ -674,7 +704,8 @@ export async function createVessels({
     const near = CREW_NEAR_M[tier], cap = CREW_CAP[tier];
     const wanted = [];
     for (const v of out.vessels) {
-      const count = v.present && v.state !== 'laid_up' && sea !== 'winter' ? (day ? v.rec.crew?.day : v.rec.crew?.night) ?? 0 : 0;
+      const full = day ? (handsOf(v) ? v.rec.crew.day : v.rec.crew?.other_seasons ?? v.rec.crew?.day) : v.rec.crew?.night;
+      const count = v.present && v.state !== 'laid_up' && sea !== 'winter' ? full ?? 0 : 0;
       const d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
       if (count > 0 && d < near) wanted.push({ v, d, count: coarse ? Math.min(count, 2) : count });
       else if (v.crew.length) dropCrew(v);
@@ -686,7 +717,7 @@ export async function createVessels({
     for (const w of wanted) {
       const jobs = jobsFor(w.v, day).slice(0, Math.min(w.count, left));
       left -= jobs.length;
-      const key = jobs.map((j) => j.join('/')).join(',');
+      const key = `${handsOf(w.v) ? 'own' : 'unnamed'}:${jobs.map((j) => j.join('/')).join(',')}`;
       if (key === w.v.crewKey) continue;
       dropCrew(w.v);
       try {
@@ -701,8 +732,18 @@ export async function createVessels({
     out.census.crew = out.vessels.reduce((a, v) => a + v.crew.length, 0);
   }
 
+  /** T-1407: a named hand aboard or on a pier under `raycaster`, for his own card. */
+  out.pickPerson = (raycaster) => {
+    let best = gang?.pick(raycaster.ray) ?? null;
+    for (const v of out.vessels) for (const c of v.crew) {
+      const distance = c.person ? rayMeets(raycaster.ray, c.actor) : null;
+      if (distance !== null && (!best || distance < best.distance)) best = { personId: c.person, actor: c.actor, name: c.name, distance };
+    }
+    return best && best.distance <= raycaster.far ? best : null;
+  };
+
   /** For the smoke and the Inspector: whether crews can be made here, and how many stand aboard. */
-  out.crewState = () => ({ kit: crewKit === null ? 'unloaded' : crewKit ? 'ready' : 'none', loading: !!crewLoading,
+  out.crewState = () => ({ gang: gang?.count ?? 0, kit: crewKit === null ? 'unloaded' : crewKit ? 'ready' : 'none', loading: !!crewLoading,
     aboard: out.vessels.reduce((a, v) => a + v.crew.length, 0) });
 
   /**
@@ -738,9 +779,10 @@ export async function createVessels({
       if (!v.present || !v.model.group.visible) continue;
       const hits = raycaster.intersectObject(v.model.group, true).filter((h) => h.object.name !== 'water-lid');
       if (hits.length && (!best || hits[0].distance < best.distance)) best = { v, distance: hits[0].distance, point: hits[0].point.clone() };
-      // A hand aboard answers for his vessel.
+      // An unnamed hand aboard answers for his vessel; a named one for himself (pickPerson).
       ray.copy(raycaster.ray);
       for (const c of v.crew) {
+        if (c.person) continue;
         const p = c.actor.root.position;
         const foot = new THREE.Vector3(p.x, p.y, p.z), head = new THREE.Vector3(p.x, p.y + 1.75, p.z);
         const sq = ray.distanceSqToSegment(foot, head, null, null);
@@ -755,6 +797,7 @@ export async function createVessels({
   };
 
   out.dispose = () => {
+    gang?.dispose();
     for (const v of out.vessels) { dropCrew(v); v.model.dispose(); }
   };
   group.userData.census = out.census;

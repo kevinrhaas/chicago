@@ -63,11 +63,38 @@
     "depth_m": 2.95
    },
    "winter": "laid_up",
-   "crew": {
-    "day": 3,
-    "night": 1
-   },
    "doing": "Moored in the reach below the drawbridge, her hands at the hatches: she came in with lumber from Michigan.",
+   "hands": [
+    {
+     "person": "rc_hastings_reuben",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_dolan_dennis",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_crandall_levi",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_nichols_joseph",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_sawyer_eli",
+     "asset_id": "mahoney_patrick_1835"
+    }
+   ],
+   "crew": {
+    "day": 5,
+    "night": 1,
+    "complement": 6,
+    "complement_sources": [
+     "mansfield_1899_great_lakes_v1"
+    ],
+    "other_seasons": 3
+   },
    "liberty": "L-vessels-3612"
   },
   {
@@ -112,11 +139,38 @@
     "depth_m": 2.91
    },
    "winter": "absent",
-   "crew": {
-    "day": 3,
-    "night": 1
-   },
    "doing": "Moored in the reach below the drawbridge. The register advertises a Chicago & St. Joseph packet, the Phillips, for freight and passengers.",
+   "hands": [
+    {
+     "person": "rc_newell_orrin",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_hubbard_silas",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_nichols_orrin",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_wilcox_erastus",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_connor_bryan",
+     "asset_id": "settler_1812"
+    }
+   ],
+   "crew": {
+    "day": 5,
+    "night": 1,
+    "complement": 6,
+    "complement_sources": [
+     "mansfield_1899_great_lakes_v1"
+    ],
+    "other_seasons": 3
+   },
    "liberty": "L-vessels-3612"
   },
   {
@@ -158,11 +212,38 @@
     "depth_m": 2.88
    },
    "winter": "absent",
-   "crew": {
-    "day": 3,
-    "night": 1
-   },
    "doing": "Lying in the stream off the merchants' landings with merchandize, the Journal says; which landing took it is not recorded.",
+   "hands": [
+    {
+     "person": "rc_shea_daniel",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_hubbard_eli",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_barnes_lemuel",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_dickinson_horace",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_ingalls_otis",
+     "asset_id": "mahoney_patrick_1835"
+    }
+   ],
+   "crew": {
+    "day": 5,
+    "night": 1,
+    "complement": 6,
+    "complement_sources": [
+     "mansfield_1899_great_lakes_v1"
+    ],
+    "other_seasons": 3
+   },
    "liberty": "L-vessels-3612"
   },
   {
@@ -211,11 +292,38 @@
     "bearing": 98.0,
     "depth_m": 2.73
    },
-   "crew": {
-    "day": 3,
-    "night": 1
-   },
    "doing": "Cleared on 1 July: under sail between the river and the lake. At nightfall she lies at anchor in the offing.",
+   "hands": [
+    {
+     "person": "rc_murphy_owen",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_chapin_reuben",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_ingalls_rufus",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_woodruff_asa",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_woodruff_alvah",
+     "asset_id": "mahoney_patrick_1835"
+    }
+   ],
+   "crew": {
+    "day": 5,
+    "night": 1,
+    "complement": 6,
+    "complement_sources": [
+     "mansfield_1899_great_lakes_v1"
+    ],
+    "other_seasons": 3
+   },
    "liberty": "L-vessels-3612",
    "berth": {
     "e": 1895.08,
@@ -265,11 +373,38 @@
     "speed_m_s": 2.4
    },
    "winter": "absent",
-   "crew": {
-    "day": 3,
-    "night": 1
-   },
    "doing": "The St. Joseph packet: under sail between the river and the lake, in and out again. At nightfall she lies in the basin below the bend.",
+   "hands": [
+    {
+     "person": "rc_lyman_orrin",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_nolan_edward",
+     "asset_id": "settler_1812"
+    },
+    {
+     "person": "rc_hale_benjamin",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_stiles_levi",
+     "asset_id": "mahoney_patrick_1835"
+    },
+    {
+     "person": "rc_sawyer_reuben",
+     "asset_id": "mahoney_patrick_1835"
+    }
+   ],
+   "crew": {
+    "day": 5,
+    "night": 1,
+    "complement": 6,
+    "complement_sources": [
+     "mansfield_1899_great_lakes_v1"
+    ],
+    "other_seasons": 3
+   },
    "liberty": "L-vessels-3612",
    "berth": {
     "e": 912.0,
@@ -638,6 +773,406 @@
    },
    "doing": "Drawn up at the bank.",
    "liberty": "L-vessels-3612"
+  }
+ ],
+ "works": [
+  {
+   "id": "works_north_pier",
+   "structure_id": "north_pier",
+   "ticket": "T-1407",
+   "liberty": "L-crews-gang-1835-1407",
+   "shore": [
+    1245.84,
+    315.29
+   ],
+   "hours": [
+    [
+     6.0,
+     12.0
+    ],
+    [
+     13.0,
+     18.0
+    ]
+   ],
+   "idle_seasons": [
+    "winter"
+   ],
+   "strength": 29,
+   "sources": [
+    "asp_military_affairs_v_chief_engineer_1835",
+    "asp_military_affairs_vi_dunkirk_estimate_1836"
+   ],
+   "doing": "At work on the federal pier: crib timber sawn, hewn and spiked, plank and stone carried out to its head.",
+   "hands": [
+    {
+     "person": "rc_dickinson_luther",
+     "asset_id": "bardwell_otis_1835",
+     "trade": "carpenter",
+     "task": "saw",
+     "at": [
+      1499.16,
+      253.16
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_hale_jared",
+     "asset_id": "bardwell_otis_1835",
+     "trade": "carpenter",
+     "task": "hammer",
+     "at": [
+      1502.96,
+      256.17
+     ],
+     "heading": 283.4
+    },
+    {
+     "person": "rc_lyman_asa",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "boards",
+     "at": [
+      1478.08,
+      259.61
+     ],
+     "heading": 103.4,
+     "to": [
+      1497.06,
+      255.1
+     ]
+    },
+    {
+     "person": "rc_hubbard_calvin",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "split",
+     "at": [
+      1492.33,
+      254.68
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_duffy_patrick",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "stone",
+     "at": [
+      1486.17,
+      259.02
+     ],
+     "heading": 103.4,
+     "to": [
+      1506.6,
+      254.17
+     ]
+    },
+    {
+     "person": "rc_flynn_edward",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "stand",
+     "at": [
+      1505.95,
+      251.45
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_sheldon_henry",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1496.22,
+      258.07
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_hubbard_horace",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "saw",
+     "at": [
+      1487.93,
+      255.62
+     ],
+     "heading": 283.4
+    },
+    {
+     "person": "rc_dickinson_harvey",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "boards",
+     "at": [
+      1466.41,
+      262.38
+     ],
+     "heading": 103.4,
+     "to": [
+      1475.16,
+      260.3
+     ]
+    },
+    {
+     "person": "rc_dickinson_henry",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "split",
+     "at": [
+      1489.92,
+      259.67
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_pratt_henry",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "stone",
+     "at": [
+      1460.87,
+      265.03
+     ],
+     "heading": 103.4,
+     "to": [
+      1482.27,
+      259.95
+     ]
+    },
+    {
+     "person": "rc_rice_rufus",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1482.58,
+      256.9
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_newell_william",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "saw",
+     "at": [
+      1472.89,
+      263.72
+     ],
+     "heading": 283.4
+    },
+    {
+     "person": "rc_stebbins_hiram",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "split",
+     "at": [
+      1475.74,
+      258.42
+     ],
+     "heading": 103.4
+    },
+    {
+     "person": "rc_rice_lemuel",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1467.01,
+      260.59
+     ],
+     "heading": 283.4
+    },
+    {
+     "person": "rc_parmelee_harvey",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "stand",
+     "at": [
+      1462.15,
+      261.75
+     ],
+     "heading": 103.4
+    }
+   ]
+  },
+  {
+   "id": "works_south_pier",
+   "structure_id": "south_pier",
+   "ticket": "T-1407",
+   "liberty": "L-crews-gang-1835-1407",
+   "shore": [
+    1216.49,
+    248.42
+   ],
+   "hours": [
+    [
+     6.0,
+     12.0
+    ],
+    [
+     13.0,
+     18.0
+    ]
+   ],
+   "idle_seasons": [
+    "winter"
+   ],
+   "strength": 29,
+   "sources": [
+    "asp_military_affairs_v_chief_engineer_1835",
+    "asp_military_affairs_vi_dunkirk_estimate_1836"
+   ],
+   "doing": "At work on the federal pier: crib timber sawn, hewn and spiked, plank and stone carried out to its head.",
+   "hands": [
+    {
+     "person": "rc_lyman_charles",
+     "asset_id": "bardwell_otis_1835",
+     "trade": "carpenter",
+     "task": "saw",
+     "at": [
+      1323.33,
+      224.72
+     ],
+     "heading": 103.5
+    },
+    {
+     "person": "rc_thayer_horace",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1325.35,
+      220.32
+     ],
+     "heading": 283.5
+    },
+    {
+     "person": "rc_dickinson_charles",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "boards",
+     "at": [
+      1302.34,
+      227.29
+     ],
+     "heading": 103.5,
+     "to": [
+      1320.33,
+      222.97
+     ]
+    },
+    {
+     "person": "rc_stiles_george",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "stone",
+     "at": [
+      1309.46,
+      226.92
+     ],
+     "heading": 103.5,
+     "to": [
+      1328.9,
+      222.25
+     ]
+    },
+    {
+     "person": "rc_cobb_luther",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "split",
+     "at": [
+      1315.61,
+      222.56
+     ],
+     "heading": 103.5
+    },
+    {
+     "person": "rc_thayer_alvah",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "saw",
+     "at": [
+      1317.58,
+      226.51
+     ],
+     "heading": 283.5
+    },
+    {
+     "person": "rc_gilbert_seth",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "stand",
+     "at": [
+      1329.72,
+      223.49
+     ],
+     "heading": 103.5
+    },
+    {
+     "person": "rc_ryan_patrick",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1310.72,
+      223.63
+     ],
+     "heading": 103.5
+    },
+    {
+     "person": "rc_tuttle_harvey",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "stone",
+     "at": [
+      1290.98,
+      231.35
+     ],
+     "heading": 103.5,
+     "to": [
+      1305.08,
+      227.97
+     ]
+    },
+    {
+     "person": "rc_pratt_reuben",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "split",
+     "at": [
+      1304.94,
+      229.54
+     ],
+     "heading": 103.5
+    },
+    {
+     "person": "rc_cobb_willard",
+     "asset_id": "settler_1812",
+     "trade": "labourer",
+     "task": "saw",
+     "at": [
+      1304.89,
+      225.03
+     ],
+     "heading": 283.5
+    },
+    {
+     "person": "rc_walsh_hugh",
+     "asset_id": "mahoney_patrick_1835",
+     "trade": "labourer",
+     "task": "hammer",
+     "at": [
+      1297.11,
+      226.9
+     ],
+     "heading": 103.5
+    }
+   ]
   }
  ],
  "routes": {

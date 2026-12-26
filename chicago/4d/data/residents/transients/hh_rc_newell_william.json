@@ -1,8 +1,8 @@
 {
- "id": "hh_rc_thayer_warren",
- "name": "Warren Thayer — labourer at the federal harbour works",
+ "id": "hh_rc_newell_william",
+ "name": "William Newell — labourer at the federal harbour works",
  "division": "unplaced",
- "head": "rc_thayer_warren",
+ "head": "rc_newell_william",
  "source_pass": "reconstructed_transient",
  "transient": {
   "ticket": "T-1407",
@@ -15,11 +15,11 @@
   "belongs_to": "the_federal_harbour_works",
   "belongs_to_name": "the federal harbour works",
   "post": "labourer",
-  "slot": "transients:the_federal_harbour_works:018",
+  "slot": "transients:the_federal_harbour_works:014",
   "point_adopted": null,
   "point_reading": null,
   "class_quota": 28,
-  "ordinal_in_class": 18,
+  "ordinal_in_class": 14,
   "stands_on": "data/reconstruction/1835_vessels_in_port.json: 29 men to one pier's gang, the foreman among them (asp_military_affairs_v_chief_engineer_1835, asp_military_affairs_vi_dunkirk_estimate_1836). Seated beside T-1353's adopted point and not out of it.",
   "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
  },
@@ -92,15 +92,15 @@
  },
  "persons": [
   {
-   "id": "rc_thayer_warren",
-   "name": "Warren Thayer",
+   "id": "rc_newell_william",
+   "name": "William Newell",
    "relationship": "head",
    "grade": "reconstructed",
    "sex": "male",
    "age_band": {
-    "value": "20-29",
-    "low": 20,
-    "high": 29,
+    "value": "40-49",
+    "low": 40,
+    "high": 49,
     "confidence": "reconstructed",
     "tier": "reconstructed",
     "basis": {
@@ -108,7 +108,7 @@
      "id": "age_bands_1840",
      "note": "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age columns. That a hand was of those ages is this project's reading of the work."
     },
-    "seed": "transients:the_federal_harbour_works:018:head:rc_thayer_warren:age_band",
+    "seed": "transients:the_federal_harbour_works:014:head:rc_newell_william:age_band",
     "replaceable_by": {
      "kind": "person",
      "match": "a source that states this person's age or their birth year"
@@ -127,7 +127,7 @@
     "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent out of the occupation model, which counts residents."
    },
    "name_basis": {
-    "value": "Warren Thayer",
+    "value": "William Newell",
     "confidence": "reconstructed",
     "tier": "reconstructed",
     "basis": {
@@ -135,7 +135,7 @@
      "id": "1835_invented_name_pools",
      "note": "Both parts are drawn from the New England and New York pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
     },
-    "seed": "transients:the_federal_harbour_works:018:head:rc_thayer_warren:name",
+    "seed": "transients:the_federal_harbour_works:014:head:rc_newell_william:name",
     "replaceable_by": {
      "kind": "person",
      "match": "a payroll or a letter naming the men of the harbour works"
@@ -147,7 +147,7 @@
     "id": "1835_vessels_in_port",
     "note": "One of the 28 drawn hands of the federal harbour works: 29 men to one pier's gang, the foreman among them (asp_military_affairs_v_chief_engineer_1835, asp_military_affairs_vi_dunkirk_estimate_1836). No source counts these men at Chicago."
    },
-   "seed": "transients:the_federal_harbour_works:018:head:rc_thayer_warren",
+   "seed": "transients:the_federal_harbour_works:014:head:rc_newell_william",
    "replaceable_by": {
     "kind": "person",
     "match": "a source that names or counts the men of the harbour works in 1835"

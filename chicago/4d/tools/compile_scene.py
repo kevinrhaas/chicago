@@ -1597,6 +1597,9 @@ def compile_people(scene_id: str, outdir: Path) -> int:
                 "cohort_row": tr.get("cohort_row"),
                 "sleeping_class": tr.get("sleeping_class"),
                 "sleeping_place": tr.get("sleeping_place"),
+                # T-1407: a hand's vessel or works, by id and as the card says it.
+                **({"belongs_to": tr["belongs_to"], "belongs_to_name": tr["belongs_to_name"],
+                    "post": tr["post"]} if tr.get("belongs_to") else {}),
                 "point_adopted": tr.get("point_adopted"),
                 "point_reading": tr.get("point_reading"),
                 "lodged_at_kind": lodged.get("kind"),

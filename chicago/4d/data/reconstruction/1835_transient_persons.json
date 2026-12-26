@@ -1003,8 +1003,8 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_hastings_levi",
-   "file": "transients/hh_rc_hastings_levi.json",
+   "id": "hh_rc_hastings_reuben",
+   "file": "transients/hh_rc_hastings_reuben.json",
    "household_kind": "crew",
    "sleeping_class": null,
    "slot": "transients:schr_hiram:001",
@@ -1099,16 +1099,16 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_quinn_michael",
-   "file": "transients/hh_rc_quinn_michael.json",
+   "id": "hh_rc_quinn_thomas",
+   "file": "transients/hh_rc_quinn_thomas.json",
    "household_kind": "crew",
    "sleeping_class": null,
    "slot": "transients:steamboat_unnamed_1835_06_29:003",
    "persons": 1
   },
   {
-   "id": "hh_rc_sawyer_horace",
-   "file": "transients/hh_rc_sawyer_horace.json",
+   "id": "hh_rc_sawyer_jared",
+   "file": "transients/hh_rc_sawyer_jared.json",
    "household_kind": "crew",
    "sleeping_class": null,
    "slot": "transients:steamboat_unnamed_1835_06_29:004",
@@ -1139,8 +1139,8 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_kellogg_john",
-   "file": "transients/hh_rc_kellogg_john.json",
+   "id": "hh_rc_kellogg_samuel",
+   "file": "transients/hh_rc_kellogg_samuel.json",
    "household_kind": "crew",
    "sleeping_class": null,
    "slot": "transients:steamboat_unnamed_1835_06_29:008",
@@ -1251,8 +1251,8 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_lyman_henry",
-   "file": "transients/hh_rc_lyman_henry.json",
+   "id": "hh_rc_lyman_charles",
+   "file": "transients/hh_rc_lyman_charles.json",
    "household_kind": "works_gang",
    "sleeping_class": null,
    "slot": "transients:the_federal_harbour_works:003",
@@ -1339,8 +1339,8 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_newell_alvah",
-   "file": "transients/hh_rc_newell_alvah.json",
+   "id": "hh_rc_newell_william",
+   "file": "transients/hh_rc_newell_william.json",
    "household_kind": "works_gang",
    "sleeping_class": null,
    "slot": "transients:the_federal_harbour_works:014",
@@ -1371,8 +1371,8 @@
    "persons": 1
   },
   {
-   "id": "hh_rc_thayer_warren",
-   "file": "transients/hh_rc_thayer_warren.json",
+   "id": "hh_rc_thayer_horace",
+   "file": "transients/hh_rc_thayer_horace.json",
    "household_kind": "works_gang",
    "sleeping_class": null,
    "slot": "transients:the_federal_harbour_works:018",

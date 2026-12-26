@@ -384,6 +384,8 @@ function familyFacts(f) {
   const surname = surnameOf(head?.name ?? f.name);
   const children = (we) => (kids.length ? `${we} ${num(kids.length)} ${kids.length === 1 ? 'child' : 'children'}: ${namesWithAges(kids)}.` : '');
   const work = (k) => { const c = callingWords(k?.occupation).toLowerCase(); const s = c in CALLINGS ? CALLINGS[c] : c; return s ? an(s) : ''; };
+  // T-1407: a ship's hand or a man of the harbour works has no household here to tell of.
+  if (f.roots?.stay?.hand) return '';
   if (f.lodging && (f.rel === 'boarder' || f.rel === 'head')) {
     const others = f.kin.length;
     out.push(`I lodge in ${lowerFirst(f.household)}${others ? `, with ${num(others)} other ${f.kin.every((k) => k.sex !== 'f') ? 'men' : 'lodgers'}` : ''}.`);
@@ -441,6 +443,8 @@ const SLEEPS = {
 function homeFacts(f) {
   // T-4186: 1835's strangers of the season and its men in barracks.
   const stay = f.roots?.stay;
+  if (stay?.hand === 'crew') return `I'm one of the hands of ${/name the column/.test(stay.of) ? 'a steamboat lying here' : stay.of}, and I sleep aboard her. I'll be gone when she sails.`;
+  if (stay?.hand === 'works_gang') return "I'm at work on the harbour piers, for the government. The works find us our board.";
   if (stay && (FAMILY.has(f.rel) || f.rel === 'household_member')) {
     const waiting = /awaiting lots/.test(stay.cohort) ? "We're newly come, and waiting for our lots" : "We're here for the season";
     return `${waiting}${SLEEPS[stay.sleeps] ? `; for now ${SLEEPS[stay.sleeps]}` : ''}.`;
