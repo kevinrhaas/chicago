@@ -1116,7 +1116,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     // T-4090: a plan's flight may carry its own finish (the Chamber of Commerce's iron stairways)
     // T-4529: in a boarded building (the elevator, a cottage) the flight's underside and the well's edge
     // are boards like its walls, not a white plaster slab
-    const lined = classOf(finishes, below.kind, 'wall') === 'pine_boards' ? 'pine_boards' : WELL_CLASS;
+    const lined = classOf(finishes, below.kind, 'walls') === 'pine_boards' ? 'pine_boards' : WELL_CLASS;
     emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish, lined);
     const fd = flightDirection(s, below, above, stairs);
     // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every

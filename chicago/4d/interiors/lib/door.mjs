@@ -243,18 +243,19 @@ export { transferablesOf, contextFrame, toPlan, toWorld };
  */
 export function leafBoxes(w, h) {
   const st = Math.min(0.12, w / 5), t = LEAF_M, out = [];
-  const box = (x0, x1, y0, y1, thick, up) => out.push({ x0, x1, y0, y1, t: thick, up });
-  box(0, st, 0, h, t, true); box(w - st, w, 0, h, t, true);
+  // `sides`: the edges to draw, x and y; the rest stand against the next member and are never seen
+  const box = (x0, x1, y0, y1, thick, up, sides = 'xy') => out.push({ x0, x1, y0, y1, t: thick, up, sides });
+  box(0, st, 0, h, t, true, 'x'); box(w - st, w, 0, h, t, true, 'x');
   const lock = Math.min(0.95, h * 0.42), rails = [[0, 0.22], [lock - 0.1, lock + 0.1], [h - st, h]];
   if (h > 2.6) { const y = lock + 0.1 + (h - st - lock - 0.1) * 0.62; rails.splice(2, 0, [y - st / 2, y + st / 2]); }
-  for (const [y0, y1] of rails) box(st, w - st, y0, y1, t - 0.002, false);
+  for (const [y0, y1] of rails) box(st, w - st, y0, y1, t - 0.002, false, 'y');
   const cols = w > 0.62 ? [[st, (w - st) / 2], [(w + st) / 2, w - st]] : [[st, w - st]];
   for (let i = 0; i + 1 < rails.length; i++) {
     const y0 = rails[i][1], y1 = rails[i + 1][0];
-    if (cols.length > 1) box(cols[0][1], cols[1][0], y0, y1, t - 0.002, true);
+    if (cols.length > 1) box(cols[0][1], cols[1][0], y0, y1, t - 0.002, true, 'x');
     for (const [x0, x1] of cols) {
-      box(x0, x1, y0, y1, t * 0.36, true);
-      if (x1 - x0 > 0.16 && y1 - y0 > 0.16) box(x0 + 0.05, x1 - 0.05, y0 + 0.05, y1 - 0.05, t * 0.66, true);
+      box(x0, x1, y0, y1, t * 0.36, true, '');
+      if (x1 - x0 > 0.16 && y1 - y0 > 0.16) box(x0 + 0.05, x1 - 0.05, y0 + 0.05, y1 - 0.05, t * 0.66, true, 'x');
     }
   }
   return out;
@@ -267,14 +268,18 @@ export function leafMesh(w, h) {
     for (let i = 0; i < 4; i++) { position.push(...pts[i]); normal.push(...n); uv.push(...uvs[i]); }
     index.push(k, k + 1, k + 2, k, k + 2, k + 3);
   };
-  for (const { x0, x1, y0, y1, t, up } of leafBoxes(w, h)) {
+  for (const { x0, x1, y0, y1, t, up, sides } of leafBoxes(w, h)) {
     const z = t / 2, g = up ? (a, b) => [b, a] : (a, b) => [a, b];
     quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [0, 0, 1], [g(x0, y0), g(x1, y0), g(x1, y1), g(x0, y1)]);
     quad([[x1, y0, -z], [x0, y0, -z], [x0, y1, -z], [x1, y1, -z]], [0, 0, -1], [g(x1, y0), g(x0, y0), g(x0, y1), g(x1, y1)]);
-    quad([[x1, y0, z], [x1, y0, -z], [x1, y1, -z], [x1, y1, z]], [1, 0, 0], [g(z, y0), g(-z, y0), g(-z, y1), g(z, y1)]);
-    quad([[x0, y0, -z], [x0, y0, z], [x0, y1, z], [x0, y1, -z]], [-1, 0, 0], [g(-z, y0), g(z, y0), g(z, y1), g(-z, y1)]);
-    quad([[x0, y1, z], [x1, y1, z], [x1, y1, -z], [x0, y1, -z]], [0, 1, 0], [[x0, z], [x1, z], [x1, -z], [x0, -z]]);
-    quad([[x0, y0, -z], [x1, y0, -z], [x1, y0, z], [x0, y0, z]], [0, -1, 0], [[x0, -z], [x1, -z], [x1, z], [x0, z]]);
+    if (sides.includes('x')) {
+      quad([[x1, y0, z], [x1, y0, -z], [x1, y1, -z], [x1, y1, z]], [1, 0, 0], [g(z, y0), g(-z, y0), g(-z, y1), g(z, y1)]);
+      quad([[x0, y0, -z], [x0, y0, z], [x0, y1, z], [x0, y1, -z]], [-1, 0, 0], [g(-z, y0), g(z, y0), g(z, y1), g(-z, y1)]);
+    }
+    if (sides.includes('y')) {
+      quad([[x0, y1, z], [x1, y1, z], [x1, y1, -z], [x0, y1, -z]], [0, 1, 0], [[x0, z], [x1, z], [x1, -z], [x0, -z]]);
+      quad([[x0, y0, -z], [x1, y0, -z], [x1, y0, z], [x0, y0, z]], [0, -1, 0], [[x0, -z], [x1, -z], [x1, z], [x0, z]]);
+    }
   }
   // the tints: the leaf shares its material with the rooms' woodwork, which turns its vertex tints
   // on where a building paints some of it; a leaf with none then drew solid black (St. Michael's)
