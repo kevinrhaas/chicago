@@ -111,3 +111,15 @@ The camera looks down over the rockwork. The dinosaur silhouettes and the rail s
 | `sinclair_exhibit` | 1976.57 | -3614.51 | 242.3° | 7° |
 
 The street view puts the animal and the climbing path in front of the rocks. The large rear rock face forms a continuous brown mass where the print resolves several light and dark ledges. The visitor cannot see over its crest into the crowd. Find a reverse view of the boundary between the rocks and the visitor rail before revising its height.
+
+## Shedd Aquarium · T-4653
+
+[Shedd Aquarium from the air, September 29, 1933](https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/shedd-nara-23939593.jpg) · September 29, 1933.
+
+The camera is airborne west of the museum. The portico, dome, skylights and outer shoreline are visible together. This photograph postdates the July 1 scene by almost three months.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `john_g_shedd_aquarium` | 1880.0 | -2142.0 | 85.0° | 9.0° |
+
+From the west, the columned front and both stair returns are visible. The upper part of the portico masks the roof, so this view can check the stairs but cannot certify the three glazed ridges. Keep those on the aerial comparison and see the [Shedd study](SHEDD.md). Use a July ground view to check the stair edges independently of the September roof evidence.

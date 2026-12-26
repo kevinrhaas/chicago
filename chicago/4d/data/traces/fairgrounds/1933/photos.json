@@ -1535,7 +1535,16 @@
       1933
     ],
     "display_sha256": "5c3afa8d1ea97a0c359cab701ede2fd1459da2bcbb3dbf40ecb68a9c2d1c0547",
-    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5"
+    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5",
+    "view_note": "A September flight shows the skylights behind the dome. From the July approach, compare the portico and steps. The roof is largely hidden here.",
+    "walk_views": {
+      "john_g_shedd_aquarium": {
+        "e": 1880.0,
+        "n": -2142.0,
+        "yaw": 85.0,
+        "pitch": 9.0
+      }
+    }
   },
   {
     "id": "adler-construction-1930",
