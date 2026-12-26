@@ -378,6 +378,7 @@ const COVERAGE = [
   ['renderers/web/js/working-bank.js', [2], 'the worked river bank and its landing aprons (T-1771)'],
   ['renderers/web/js/boats.js', [2], 'the boats on the river (T-0063)'],
   ['renderers/web/js/vessels.js', [2], 'the vessels on the river and the lake, their crews and circuits (T-3612)'],
+  ['renderers/web/js/pier-gang.js', [2], 'the men at work on the 1835 harbour piers (T-1407)'],
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],

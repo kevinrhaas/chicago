@@ -1923,7 +1923,7 @@ def compile_people(scene_id: str, outdir: Path) -> int:
                 for k in sorted({r["transient"]["household_kind"] for r in transients})},
             "transient_by_sleeping_class": {
                 c: sum(1 for r in transients if r["transient"]["sleeping_class"] == c)
-                for c in sorted({r["transient"]["sleeping_class"] for r in transients})},
+                for c in sorted({r["transient"]["sleeping_class"] for r in transients} - {None})},
         },
         "vocabulary": {
             "occupations": [{"value": k, "count": v} for k, v in occupations.items()],
