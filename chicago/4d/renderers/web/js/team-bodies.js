@@ -158,6 +158,21 @@ export function createTeamBodies({ sources = () => [] } = {}) {
       return false;
     },
     /**
+     * T-4320: for a body of radius r at (e, n) reaching into a STANDING team's body: the places
+     * just clear of its four sides, nearest first: [{ e, n, d (m there) }]. null when in none.
+     */
+    outOf(e, n, r = 0.3) {
+      for (const b of list) {
+        if (b.moving || Math.abs(e - b.e) > b.r + r || Math.abs(n - b.n) > b.r + r) continue;
+        const [x, z] = local(b, e, n);
+        if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;
+        const by = (dx, dz) => ({ e: e + b.c * dx + b.s * dz, n: n + b.s * dx - b.c * dz, d: Math.abs(dx + dz) });
+        const pad = r + 0.005;
+        return [by(b.x0 - pad - x, 0), by(b.x1 + pad - x, 0), by(0, b.z0 - pad - z), by(0, b.z1 + pad - z)].sort((p, q) => p.d - q.d);
+      }
+      return null;
+    },
+    /**
      * For a body of radius r at (e, n) in a moving team's way: the nearest places beside it,
      * square across its heading, r + a little clear of its side, nearer side first: [{ e, n, id }].
      * null when (e, n) is in no moving team's way.
