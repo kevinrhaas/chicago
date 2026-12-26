@@ -1,7 +1,0 @@
-{
-  "title": "Less graphics work on iPhones and Macs",
-  "kind": "fix",
-  "items": [
-    "Trees, brick walls and lit windows no longer make Apple devices rebuild their geometry every frame, a known cause of lost graphics on iPhones."
-  ]
-}
