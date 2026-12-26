@@ -868,6 +868,18 @@ def add_fair_pictures(out, scene):
                     or not all(math.isfinite(spot[k]) for k in ("u", "v", "bearing", "pitch", "h", "fov"))
                     or not (0 < spot["h"] < 2.1 and 0 < spot["fov"] < 180 and -90 < spot["pitch"] < 90)):
                 raise ValueError(f"Invalid fair walking viewpoint: {key}")
+        # A high camera or a composite plate cannot have a walking spot.
+        # Keep the alternative with its subject, including on shared panoramas.
+        views = row.get("walk_views", {})
+        if "walk_views" in row:
+            if (scene != "1933" or "spot" in row or row["kind"] != "PHOTO"
+                    or not row.get("view_note", "").strip() or set(views) != set(sites)):
+                raise ValueError(f"Invalid ground comparisons for {key}")
+            for sid, pose in views.items():
+                if (set(pose) != {"e", "n", "yaw", "pitch"}
+                        or not all(math.isfinite(v) for v in pose.values())
+                        or not (0 <= pose["yaw"] < 360 and -60 <= pose["pitch"] <= 60)):
+                    raise ValueError(f"Invalid ground comparison for {key} at {sid}")
         entry = {k: row[k] for k in ("id", "kind", "title", "caption", "creator", "rights",
                                      "reference_copy", "years", "spot") if k in row}
         entry.update(holder=row["credit"], url=row["catalog_url"],
@@ -876,6 +888,8 @@ def add_fair_pictures(out, scene):
         for sid in sites:
             doc["names"][sid] = names[sid]
             picture = entry
+            if views:
+                picture = dict(entry, walk_view=views[sid], view_note=row["view_note"])
             if scene == "1893":
                 # From this spot uses the same first surveyed vertex as the
                 # 1893 fitted views. A shared plate has one walking destination,

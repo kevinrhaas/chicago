@@ -318,6 +318,12 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         for (const site of plate.sites) {
           assert.equal(pictures.names[site],city.fairRecord(site).sidecar.name);
           const row=pictures.by_structure[site].find(p=>p.id===plate.id);
+          if (row.walk_view) {
+            const {e,n,yaw,pitch}=row.walk_view;
+            assert.ok(!row.spot && dry(e,n),site);
+            walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:pitch});
+            assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,site+' comparison blocked');
+          }
           assert.ok(row.holder && row.url && row.held.f.endsWith('/'+plate.id+'.jpg'),plate.id);
         }
         const target=menu.byId('photo',plate.id);
@@ -330,6 +336,18 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     if (sceneId==='1893') {
+      // T-4641. Check the rendered surface, including the turf beside the
+      // wheel and the planted island inside the German Village court.
+      const worn = paving.find(m => m.name.endsWith(':worn'));
+      const onEarth = (east,north) => new THREE.Raycaster(
+        new THREE.Vector3(east,10,-north), new THREE.Vector3(0,-1,0)
+      ).intersectObject(worn,false).length > 0;
+      for (const point of [[2680,-11053],[2680,-11146],[2793,-11090],[2923,-11057],[3940,-11134]]) {
+        assert.ok(onEarth(...point), 'lost Midway yard at '+point);
+      }
+      for (const point of [[3255,-11087],[3502,-11068]]) {
+        assert.ok(!onEarth(...point), 'lost Midway grass at '+point);
+      }
       // Walk under both grades on the mapped 63rd Street centreline.
       const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
         r=>r[4]==='63rd_st' && r[0]<3853 && r[2]>3853);
