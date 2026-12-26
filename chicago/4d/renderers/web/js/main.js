@@ -6171,7 +6171,7 @@ async function boot() {
       const { createFairRiders } = await import('./fair-riders-1933.js');
       const group = new THREE.Group(); group.name = 'fair riders';
       api.fairRiders = createFairRiders({ humans: api.humans, tier: () => detailLevel, group, problems: layerProblems('context'),
-        seats: () => (contextCity?.fairTransit?.services ?? []).flatMap((s) => s.seated?.() ?? []) });
+        seats: () => (contextCity?.fairTransit?.services ?? []).flatMap((service) => service.seated?.() ?? []) });
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair riders: ${error.message}`); }
   }
