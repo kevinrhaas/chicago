@@ -255,12 +255,12 @@ const actorSource = slice('export function chooseHumanLod(', '\nconst verbOf') +
 const stub = () => ({ bound: true, bind() { return true; }, apply() {}, nod() {}, takeNod() { return false; } });
 const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
   'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
-  'sourcesOf', 'noteVariedCopies', 'rememberWorldMatrices', 'rememberWorldMatrix',
+  'sourcesOf', 'noteVariedCopies', 'rememberWorldMatrices', 'rememberWorldMatrix', /* T-4306 */ 'keepJointVolume',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stub, stub, stub, () => null, (e, n, h, out) => out.set(e, h, -n), S.restingLid, () => null, null,
   V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes,
   figureTakesShade, shadeFigure,
   () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }),
-  G.sourcesOf, G.noteVariedCopies, W.rememberWorldMatrices, W.rememberWorldMatrix);
+  G.sourcesOf, G.noteVariedCopies, W.rememberWorldMatrices, W.rememberWorldMatrix, () => {});
 const defer = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const instance = { id: 'private-lifetime-instance', person_id: 'original-visitor-identity', scene: '1904',

@@ -43,10 +43,12 @@ const stubReleaseSeatedEyes = () => {};
 const stubKeepWorld = () => 0;
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
 const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
-  'rememberWorldMatrices', 'rememberWorldMatrix',
+  'rememberWorldMatrices', 'rememberWorldMatrix', 'keepJointVolume',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld);
+  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld,
+  // T-4306: what a bent joint keeps of its thickness (human-joint-volume.js); no skin here to keep it for.
+  () => {});
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
