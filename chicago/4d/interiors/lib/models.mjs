@@ -961,7 +961,7 @@ export const FAMILIES = {
   vessel(B, [w, h, d], p) {
     const r = Math.min(w, d) / 2, prof = PROFILES[p.profile ?? 'jar'], n = p.n ?? 1;
     const at = n === 1 ? [[0, 0]] : Array.from({ length: n }, (_, k) => [-w / 2 + (k + 0.5) * w / n, 0]);
-    const rr = n === 1 ? r : Math.min(w / n, d) / 2;
+    const rr = n === 1 ? r : Math.min(w / n, d) / 2 * 0.84;   // T-4529: a row stands apart; touching, four cups drew as one lump
     // the body and its hoops in the same count, so a hoop lies on its staves; 12 at most: a store's
     // stock room holds fourteen barrels, and Crosby's block is within 1,500 triangles of the
     // 150,000 a view indoors may draw (test_interiors_landmark.mjs)

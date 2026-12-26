@@ -2530,8 +2530,50 @@ a partition has no thickness, so its back showed through the next room's wallpap
   (St. Michael's) a leaf without any drew solid black.
 - *Grain.* Casings, sashes, jambs and the decor painter's narrow uprights run their grain up the member.
 - *Boarded buildings.* Under a flight and round its well a boarded building is boarded, not plastered.
+- *Lamps.* The landmarks' plans spread bracket lamps over the floor as they do pendants: 44 of them, in the
+  O'Leary cottage, the Water Works, the Second Presbyterian, the bank and Field & Leiter's, had no wall in reach
+  and drew as a globe on a stub. `lampsToWalls` (`lamp-draw.mjs`) takes each to the nearest free stretch of
+  wall, and a lantern out in a room hangs from the joists.
+- *Tall shafts.* A room over 4.5 m that falls between the light's probes takes one in every layer of the grid
+  (`probeLayout`): the elevator's stairs had one at the foot, and their upper walls and ceiling drew black.
+- *Window shades.* The dressing's shade hangs across its window; it went up as a pair of curtains, beside it.
+- *The yard at the wall's foot.* The town's yard sheets are pulled to the eye, so the strip outside a held
+  wall drew a bright line over its skirting. They are cut 0.2 m beyond the walls (`HOLD_GROUND_GROW_M`).
 - *Churches.* No coat, towel or blanket hangs in a church's body, and the yard tree that stood in
   St. Michael's nave is gone (`lay_1871_street_furniture.py` keeps yard trees off the named structures).
+
+  The review (one independent critic, 26 December, from the published frames, before the last five fixes above).
+  Nothing passes the bar of 8 with no axis under 7:
+
+  | | light | material | texture | geometry | atmosphere | post | composition | history | mean |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Chamber of Commerce | 7 | 6 | 6 | 6 | 7 | 6 | 6 | 6 | 6.3 |
+  | Water Works | 6 | 5 | 5 | 6 | 6 | 6 | 4 | 6 | 5.5 |
+  | Court House | 5 | 6 | 6 | 5 | 4 | 6 | 5 | 5 | 5.3 |
+  | Crosby's | 6 | 5 | 6 | 6 | 6 | 6 | 7 | 6 | 6.0 |
+  | Field & Leiter | 7 | 6 | 6 | 6 | 7 | 6 | 7 | 6 | 6.4 |
+  | First National Bank | 6 | 6 | 6 | 6 | 5 | 6 | 6 | 7 | 6.0 |
+  | Galena elevator | 3 | 5 | 4 | 5 | 4 | 2 | 5 | 5 | 4.1 |
+  | O'Leary barn | 4 | 5 | 4 | 4 | 5 | 5 | 4 | 5 | 4.5 |
+  | O'Leary cottage | 4 | 5 | 6 | 4 | 5 | 5 | 3 | 4 | 4.5 |
+  | Palmer House | 6 | 6 | 6 | 6 | 6 | 7 | 7 | 6 | 6.3 |
+  | Second Presbyterian | 5 | 5 | 5 | 5 | 5 | 4 | 5 | 5 | 4.9 |
+  | Sherman House | 6 | 6 | 6 | 5 | 6 | 6 | 5 | 7 | 5.9 |
+  | St. Michael's | 6 | 5 | 5 | 6 | 6 | 6 | 6 | 5 | 5.6 |
+  | Tremont House | 7 | 6 | 5 | 6 | 6 | 7 | 7 | 7 | 6.4 |
+  | Generated shop, workshop, factory, home | 6 | 5 | 5 | 5 | 5 | 4 | 5 | 5 | 5.0 |
+  | Phone frames (six rooms and the generated) | 6 | 5 | 5 | 4 | 5 | 4 | 5 | 5 | 4.9 |
+
+  Left as they are after the fourth round:
+  - Rooms too bare for their size: the workshop and factory floors, the Second Presbyterian's session room, the
+    Chamber's offices, Crosby's hall, Field & Leiter's counters, the barn.
+  - Blank walls: both churches, St. Michael's aisles. No interior view of either is known.
+  - A sunlit floor clips to white beside a dark one (the elevator's working floor).
+  - Hotel cloths fall square, tableware is faceted and its glasses read grey; plates barely part from the cloth.
+  - A low sun's patch has a ragged edge on parquet (the Tremont's ladies' ordinary).
+  - Crosby's box columns stand single where Leslie's shows pairs, and its parquet is level.
+  - Coats hang with no peg drawn. The elevator's engine house has a cartoonish rubble footing.
+  - A phone draws the kit's plain furniture, not the collection's.
 
 Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
 travel, light and draw counts. After publishing, run

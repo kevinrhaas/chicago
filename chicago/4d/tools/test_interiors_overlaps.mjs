@@ -11,7 +11,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { prepareEntry } from '../interiors/lib/door.mjs';
+import { prepareEntry, leafMesh } from '../interiors/lib/door.mjs';
 import { landmarkRecord } from '../interiors/lib/landmark.mjs';
 import { buildModel } from '../interiors/lib/models.mjs';
 import { fitBays, fitGenerated, fitOf } from '../interiors/lib/furniture-draw.mjs';
@@ -198,4 +198,37 @@ test('nor in the town\'s rooms: two buildings of every kit', () => {
   }
   assert.ok(n >= 20, `${n} buildings`);
   console.log(`  # ${n} buildings of ${byKit.size} kits`);
+});
+
+// T-4529, the round-four review: a globe on a stub in the middle of a room, a strip of blind beside
+// each window, dishes standing inside a sideboard's urn, a street door that drew black.
+test('what hangs has something to hang on, and a sideboard is set once', () => {
+  let brackets = 0, shades = 0, service = 0;
+  for (const { l, plan } of plans) {
+    const building = landmarkRecord({ ...l, sidecar: read(`data/sidecars/1871/${l.id}.json`), inset_m: l.wall_m, baseY: 0 });
+    const res = prepareEntry({ building, authored: plan, library, kits }), rooms = new Map(res.plan.rooms.map((r) => [r.id, r]));
+    for (const lamp of res.plan.lamps) if (lamp.kind.endsWith('_bracket')) {
+      const d = fromWall([lamp.at[0], lamp.at[2]], rooms.get(lamp.room).polygon);
+      assert.ok(d <= 0.45, `${l.id} ${lamp.id}: a bracket ${d.toFixed(2)} m from any wall`);
+      brackets++;
+    }
+    const { kind, room, matrix } = res.furniture.instances;
+    kind.forEach((k, i) => {
+      const [x, y, z] = matrix.subarray(i * 16 + 12, i * 16 + 15), id = res.plan.rooms[room[i]].id;
+      if (k === 'window_shade') {
+        const near = Math.min(...res.plan.portals.filter((p) => p.kind === 'window' && p.rooms.includes(id))
+          .map((p) => Math.hypot((p.edge[0][0] + p.edge[1][0]) / 2 - x, (p.edge[0][1] + p.edge[1][1]) / 2 - z)));
+        assert.ok(near < 0.15, `${l.id} ${id}: a shade ${near.toFixed(2)} m off its window's middle`);
+        shades++;
+      }
+      if (k !== 'crockery' && k !== 'shelf_clock') return;
+      for (const f of res.plan.fixtures ?? []) if (f.kind === 'service_ware' && f.room === id && rooms.get(id).kind === 'hotel_dining')
+        assert.ok(Math.hypot(f.at[0] - x, f.at[1] - z) > 0.8, `${l.id} ${id}: ${k} in the service at y ${y.toFixed(2)}`);
+    });
+    service += (res.plan.fixtures ?? []).filter((f) => f.kind === 'service_ware').length;
+  }
+  assert.ok(brackets >= 40 && shades > 0 && service > 5, `${brackets} brackets, ${shades} shades, ${service} services`);
+  const leaf = leafMesh(1.1, 2.9);
+  assert.equal(leaf.color.length, leaf.position.length, 'a leaf carries its tints');
+  assert.ok(leaf.color.every((c) => c === 1) && leaf.index.length / 3 <= 160, `${leaf.index.length / 3} triangles a leaf`);
 });

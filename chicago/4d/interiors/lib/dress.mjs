@@ -59,6 +59,8 @@ const WORSHIP = new Set(['church_nave', 'church_gallery', 'sanctuary']), CLOTHES
 // household spreads on its one table is left out: one green cover and one square of carpet
 // lay among two dozen tables.
 const HOTEL_DINING_WITHOUT = new Set(['table_cover', 'carpet_square', 'candlestick']);
+// Its sideboards are set with the service (laidTables): the family's dishes and clock stood in the urn.
+const SERVICE_IN_PLACE_OF = new Set(['crockery', 'shelf_clock']);
 const HOTEL_DISPLAYS = {
   hotel_dining: [{ piece: 'crockery', each: 'dining_table', along_m: -0.42 }],   // between two covers, clear of the castor
   hotel_hall: [{ piece: 'ledger', on: 'counter' }, { piece: 'shelf_clock', on: 'table' }],
@@ -454,6 +456,14 @@ export function dressPlan(plan, opts) {
         const [A, B] = e, L = Math.hypot(B[0] - A[0], B[1] - A[1]), eu = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
         const sa = (a[0] - A[0]) * eu[0] + (a[1] - A[1]) * eu[1], sb = (b[0] - A[0]) * eu[0] + (b[1] - A[1]) * eu[1];
         const s0 = Math.min(sa, sb), s1 = Math.max(sa, sb), off = CURTAIN.out_m;   // (a wall with a window in it is drawn on the outline: assemble.mjs wallFaceInset)
+        // T-4529: a shade hangs across the opening from its head; it went up as a pair of curtains, a
+        // strip of blind on the wall either side of the glass
+        if (piece.tags?.includes('window_shade')) {
+          const m = (s0 + s1) / 2;
+          out.push({ at: [A[0] + eu[0] * m + n[0] * off, A[1] + eu[1] * m + n[1] * off], n, w: s1 - s0 + 2 * CURTAIN.lap_m, d: d0,
+            base: sill + CURTAIN.over_stool_m, height: head - sill - CURTAIN.over_stool_m + CURTAIN.lap_m, on: p.id });
+          continue;
+        }
         for (const [lo, hi] of [[Math.max(CURTAIN.end_m, s0 - CURTAIN.beside_m), s0 + CURTAIN.lap_m], [s1 - CURTAIN.lap_m, Math.min(L - CURTAIN.end_m, s1 + CURTAIN.beside_m)]]) {
           if (hi - lo < CURTAIN.least_m) continue;
           const m = (lo + hi) / 2;
@@ -589,6 +599,7 @@ export function dressPlan(plan, opts) {
     for (const e of [...display, ...(fam?.entries ?? [])]) {
       const stock = pieces.get(e.piece);
       if (!stock || !applies(r, e, stock)) continue;
+      if (r.kind === 'hotel_dining' && !r.use && !e.each && SERVICE_IN_PLACE_OF.has(e.piece)) continue;
       const piece = e.on ? { ...stock, hosts: [e.on] } : stock;
       const hosts = e.each ? slots.filter((s) => s.room === r.id && s.piece === e.each) : null;
       const n = hosts?.length ?? e.n ?? 1;
