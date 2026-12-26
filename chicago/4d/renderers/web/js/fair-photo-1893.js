@@ -51,6 +51,7 @@ const NAMED = [
   // T-4619: the Ferris Wheel car's inside is painted joinery seen from an arm's length; by colour
   // alone its cream posts took clapboard and its ochre lining coursed stone, magnified.
   [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893|ferris-wheel-1893:cabin$/, FAMILY.signpaint],
+  [/wild_west_1893:camp$/, FAMILY.cloth],
   [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
   [/captive-balloon/, FAMILY.cloth],
 ];

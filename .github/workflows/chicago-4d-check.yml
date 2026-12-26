@@ -214,7 +214,11 @@ jobs:
         # 1/8 hit 900 s on dev and on most PRs that day with nothing red. Raised by the
         # project's coordinator while the owner was away, every merge being blocked on
         # it; the owner holds the decision and may lower it again.
-        run: timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"
+        # 2026-12-26: 1200 s -> 1800 s, on the owner's own card. dev's run 51847079088
+        # (af3d3da93) timed out on part 7 with nothing red: its publish alone took 10
+        # minutes, and the part holding the 1871 emit check sits at the limit. No check
+        # is skipped; a timed-out part still fails.
+        run: timeout --kill-after=5s 1800s ./tools/check.sh --part "${{ matrix.part }}/8"
 
       # T-0409 — deliberately NOT inside check.sh. The nightly bake regenerates
       # data/ and correctly ships no entry, so a gate in check.sh would fail

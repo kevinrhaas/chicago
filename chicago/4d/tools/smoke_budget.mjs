@@ -588,6 +588,9 @@ const COVERAGE = [
   // T-2743: every tree in 1812, 1835 and the 1904 parkway is grown and instanced by these two.
   ['renderers/web/js/tree-model.js', [5, 10, 11, 14], 'the grown species trees, their detail ceilings, the timber parts and the 1904 parkway elms'],
   ['renderers/web/js/tree-instances.js', [5, 10, 11, 14], 'the grown trees\' instancing, detail ceilings, levels and shadow ring: the timber parts and the 1904 elms'],
+  ['renderers/web/js/tree-cards.js', [5, 10, 11, 14], 'the far street trees\' pictures, taken from the grown trees\' own meshes: read where tree-instances.js is'],
+  ['tools/test_tree_cards_browser.mjs', NONE, 'a rendering test of a tree beside its far picture, not a shipped renderer'],
+  ['tools/qa_tree_cards.mjs', NONE, 'captures a tree beside its far picture by distance, bearing, height and sun; no runtime consumer'],
   ['renderers/web/js/leaf-light.js', [10, 11, 14], 'the shared thin-leaf lighting of grown trees, vines and woody shrubs (T-3747)'],
   ['tools/test_tree_rebuilds.mjs', NONE, 'a native regression for overlapping seasonal tree builds'],
   ['tools/test_leaf_lighting_browser.mjs', NONE, 'a rendering test of shadowed leaf light, not a shipped renderer'],
@@ -824,6 +827,8 @@ const COVERAGE = [
   ['renderers/web/js/lots-1871.js', NONE, 'the 1871 house lots as drawn (T-3895): lot_shots_1871.mjs'],
   ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
   ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/rear_yards_1871.py', NONE, 'the ground behind the 1871 business blocks (T-4643), called by the lots writer: its --check'],
+  ['tools/test_rear_yards_1871.mjs', NONE, 'the 1871 rear yards\u2019 node test, in check.sh'],
   ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
   // T-3553 P11: the town's animals mount beside the 1871 lots only (main.js, after lots1871); its
   // data rides data/lots/ above. test_town_animals_1871.mjs and lay_1871_animals.py --check hold it.

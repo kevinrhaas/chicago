@@ -28,6 +28,10 @@
  *   grounds  the alley's dirt lane, the walk to the door (planks or stone flags), the kitchen
  *            garden's dug rows, worn earth by the back door, the hens' run, flower beds: flat
  *            instanced quads and ovals on the ground, each textured at its own size.
+ *   wear     (T-4643, tools/rear_yards_1871.py) the ground behind the business blocks as it was used:
+ *            footpaths worn from the back doors to the street, wagons' ruts, and the damp, ash and
+ *            straw trodden in round what stands there. One mesh of soft-edged ribbons and patches,
+ *            coloured in its shader with no picture, filled again with each deal (createWear).
  *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out cards whose
  *            pictures change with the Season. Bushes stay branched out to FAR.
  *
@@ -41,12 +45,13 @@
  * on its coping. `setSeason(s)` replants the gardens, beds and bushes; snow lies on the tops
  * through season.js (patchSeason).
  *
- * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895.
+ * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895, L-1871-rear-yards-4643.
  */
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
+import { detailTexture } from './street-surfaces-1871.js';
 import { packGardenWind, patchGardenWind } from './garden-wind.js';
 
 const CELL_M = 100;
@@ -56,14 +61,22 @@ export const REACH = {
   balanced: { near: 55, far: 290, plants: 95 },
   light: { near: 40, far: 190, plants: 60 },
 };
+/** T-4643: how far the worn ways and the goods behind the business blocks are drawn, metres. */
+export const REAR_REACH = { full: { wear: 240, goods: 300 }, balanced: { wear: 180, goods: 200 }, light: { wear: 100, goods: 90 } };
 const BURN_GONE_MIN = 25;     // minutes after the fire reaches a lot that its wood is gone
 
 // The data file's codes.
 const F = { picket_white: 1, picket_raw: 2, post_rail: 3, board_low: 4, board_tall: 5, board_tall_white: 6, iron: 7, hedge: 8, lath: 9 };
 const K = { privy: 1, woodshed: 2, coalshed: 3, woodpile: 4, coop: 5, cowshed: 6, pigpen: 7, pump: 8, rain_barrel: 9,
   clothes_line: 10, wagon: 11, dray: 12, buggy: 13, carriage: 14, handcart: 15, shrub: 16, ash_box: 17, hitching_post: 18,
-  barrels: 19, bench: 20, rear_cottage: 21, shanty: 22, summer_kitchen: 23, greenhouse: 24, conservatory: 25 };
-const G = { alley: 1, walk_plank: 2, walk_flag: 3, garden: 4, worn: 5, run: 6, flower_bed: 7 };
+  barrels: 19, bench: 20, rear_cottage: 21, shanty: 22, summer_kitchen: 23, greenhouse: 24, conservatory: 25,
+  crates: 26, cases: 27, hogsheads: 28, lumber: 29, heap: 30, hatch: 31, platform: 32, clutter: 33, weeds: 34 };
+const G = { alley: 1, walk_plank: 2, walk_flag: 3, garden: 4, worn: 5, run: 6, flower_bed: 7,
+  stain_damp: 8, stain_ash: 9, stain_straw: 10 };
+const REAR_GOODS = (k) => k >= K.crates && k <= K.clutter;
+// What a heap is of, by its variant: ashes, coal, stable sweepings, cinders (linear).
+const WHITE = [1, 1, 1];
+const HEAP = [[.21, .185, .155], [.022, .021, .022], [.12, .078, .038], [.11, .094, .078]];
 
 // Fence runs: the pattern they wear, height, the pattern's tile length, colour (over grey).
 const FENCE = {
@@ -123,6 +136,11 @@ const FAR_BOX = {
   [K.rear_cottage]: [7.3, 4.4, 5.5, [.6, .52, .42]], [K.shanty]: [4.9, 2.4, 3.7, [.44, .37, .3]],
   [K.summer_kitchen]: [3.0, 2.9, 3.2, [.6, .5, .4]], [K.greenhouse]: [3.8, 2.3, 12.0, [.74, .8, .8]],
   [K.conservatory]: [3.4, 3.4, 6.0, [.82, .86, .86]],
+  // T-4643: the goods behind the business blocks.
+  [K.crates]: [1.9, 1.2, 1.0, [.46, .37, .25]], [K.cases]: [2.0, .9, 1.1, [.44, .35, .24]],
+  [K.hogsheads]: [1.8, 1.2, 1.1, [.36, .27, .18]], [K.lumber]: [3.7, .65, .9, [.5, .41, .28]],
+  [K.heap]: [1.7, .5, 1.2, [1, 1, 1]], [K.hatch]: [1.5, .5, 1.75, [.36, .3, .23]],
+  [K.platform]: [3.2, .8, 1.6, [.36, .3, .23]], [K.clutter]: [1.7, .6, .7, [.34, .27, .19]],
 };
 const WOODEN_ITEM = (k) => k !== K.hitching_post;   // all wood but the iron hitching post
 
@@ -403,6 +421,30 @@ function plantPicture(kind, season) {
   return map;
 }
 
+/** T-4643: dock, burdock and rank grass at the foot of a wall: one clump, small, by season. */
+function weedPicture(season) {
+  const W = 256, H = 160;
+  const [c, g] = canvas(W, H);
+  g.clearRect(0, 0, W, H);
+  seed = 4643;
+  const cols = season === 'winter' ? ['#7d6a4a', '#8d7a56', '#6a593f'] : season === 'fall' ? ['#7c7340', '#92804a', '#6b6a38', '#a08d58']
+    : season === 'spring' ? ['#57702f', '#688440', '#4c6529'] : ['#4d5528', '#5d6130', '#3f4a23', '#7a7040', '#8b7c4a'];
+  g.lineCap = 'round';
+  for (let i = 0; i < (season === 'winter' ? 44 : 120); i++) {
+    const x = W * (.2 + rnd() * .6), lean = (x / W - .5) * 120 + (rnd() - .5) * 70, h = H * (.3 + rnd() * .66) * (1 - Math.abs(x / W - .5));
+    g.strokeStyle = cols[(rnd() * cols.length) | 0]; g.lineWidth = 1.4 + rnd() * 1.7;
+    g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + lean * .3, H - h * .7, x + lean, H - h); g.stroke();
+  }
+  if (season !== 'winter') for (let i = 0; i < 34; i++) {
+    const x = W * (.16 + rnd() * .68), y = H - 3 - rnd() * 34;
+    g.fillStyle = cols[(rnd() * cols.length) | 0];
+    g.beginPath(); g.ellipse(x, y, 8 + rnd() * 8, 3.5 + rnd() * 3, (rnd() - .5) * 2, 0, Math.PI * 2); g.fill();
+  }
+  const map = tex(c);
+  map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  return map;
+}
+
 function woodPicture() {
   const S = 256;
   const [c, g] = canvas(S, S);
@@ -558,10 +600,10 @@ const ROUND = {
   // The sweep's third round (2026-12-24): what stands within CLOSE_M of the eye is drawn from
   // `close`, so `fine` need only hold past 14 m; a barrel is bellied on every tier ([sides, steps
   // up its staves]), its hoops bare bands, and costs no more triangles than the straight one did.
-  close: { rim: 36, hub: 14, rainBarrel: [24, 6], barrels: [24, 6], hitch: 12, pipe: 10, pump: 16, log: 12, body: 6, head: true },
-  fine: { rim: 20, hub: 8, rainBarrel: [12, 3], barrels: [12, 3], hitch: 12, pipe: 10, pump: 10, log: 6, body: 3 },
+  close: { heap: [24, 9], rim: 36, hub: 14, rainBarrel: [24, 6], barrels: [24, 6], hitch: 12, pipe: 10, pump: 16, log: 12, body: 6, head: true },
+  fine: { heap: [24, 9], rim: 20, hub: 8, rainBarrel: [12, 3], barrels: [12, 3], hitch: 12, pipe: 10, pump: 10, log: 6, body: 3 },
   // pump 0: the phone keeps the pump's square stock and spout (the sweep's second round, 2026-12-24)
-  light: { rim: 14, hub: 6, rainBarrel: [16, 2], barrels: [13, 2], hitch: 8, pipe: 6, pump: 0, log: 6, body: 0 },
+  light: { heap: [13, 4], rim: 14, hub: 6, rainBarrel: [16, 2], barrels: [13, 2], hitch: 8, pipe: 6, pump: 0, log: 6, body: 0 },
 };
 /** The near-only level: the kinds with `close` parts, drawn from them this near the eye (metres).
  *  The dealing follows the eye in steps of REDEAL_M, so a thing is always close within 14 m on
@@ -569,8 +611,8 @@ const ROUND = {
 export const CLOSE_M = { full: 26, balanced: 22, light: 0 };
 
 // The item kinds that have round parts, whose geometry differs between ROUND's sets.
-const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty, K.pump]);
-const CLOSE_KINDS = [K.woodpile, K.pump, K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.barrels];
+const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty, K.pump, K.hogsheads, K.clutter, K.heap]);
+const CLOSE_KINDS = [K.woodpile, K.pump, K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.barrels, K.hogsheads];
 
 class Parts {
   constructor(round = ROUND.fine) { this.list = []; this.round = round; }
@@ -916,7 +958,275 @@ function itemModels(round = ROUND.fine) {
     p.box(w / 4, h + rise / 2, 0, half, .04, d - .4, COL.glass, { rz: -slope, flat: true });
     p.box(0, h + rise, 0, .1, .1, d - .4, COL.sash, { flat: true }); }
   m[K.conservatory] = p.geometry();
+  rearModels(m, round);
   return m;
+}
+
+/** T-4643: what stands behind the business blocks. Backs to the wall (+z), front to the yard. */
+function rearModels(m, round) {
+  let p;
+  const PINE = [.5, .4, .26], OLD = [.36, .29, .2], WORN = [.27, .235, .19];
+  // A nailed case: its body, and the battens round the two faces a yard sees.
+  const crate = (q, x, y, z, w, h, d, col, ry = 0) => {
+    q.box(x, y + h / 2, z, w, h, d, col, { ry });
+    const dark = col.map((c) => c * .72), bat = .07;
+    for (const [u, v, bw, bh] of [[0, h - bat, w, bat], [0, 0, w, bat], [-w / 2 + bat / 2, 0, bat, h], [w / 2 - bat / 2, 0, bat, h]]) {
+      const n = q.list.length;
+      facing(q, 0, 0, 0, bw, bh, dark);
+      q.list[n].translate(u, y + v + bh / 2, -d / 2 - .012).rotateY(ry).translate(x, 0, z);
+    }
+    q.box(x, y + h + .008, z, bat * 1.4, .016, d * .98, dark, { ry });
+  };
+  p = new Parts();
+  crate(p, -.5, 0, .12, .92, .62, .7, PINE); crate(p, .46, 0, .1, .8, .7, .72, OLD, .06);
+  crate(p, -.42, .62, .16, .78, .52, .6, OLD, -.1); crate(p, .62, .7, .15, .5, .4, .5, PINE, .22);
+  m[K.crates] = p.geometry();
+  // Dry-goods cases: one shut, one on its side with the lid off and the straw coming out.
+  p = new Parts();
+  crate(p, -.52, 0, .1, 1.0, .86, .86, OLD, -.05);
+  { const x = .62, w = .92, h = .7, d = .9, t = .035;
+    p.box(x, t / 2, .1, w, t, d, PINE).box(x, h, .1, w, t, d, PINE).box(x - w / 2, h / 2, .1, t, h, d, PINE).box(x + w / 2, h / 2, .1, t, h, d, PINE)
+      .box(x, h / 2, .1 + d / 2, w, h, t, OLD.map((c) => c * .5));
+    p.box(x, .12, -.2, w * .8, .16, .7, COL.hay, { rx: -.12, flat: true }).box(x + .1, .045, -.62, .62, .06, .34, COL.hay, { ry: .4, flat: true });
+    p.box(x - .1, .03, -.78, .9, .025, .3, PINE, { ry: -.35 }); }      // its lid, thrown down
+  m[K.cases] = p.geometry();
+  // Hogsheads on skids, two and one, their heads to the yard.
+  p = new Parts(round);
+  for (const x of [-.42, .42]) p.box(x, .05, 0, .12, .1, 1.1, OLD);
+  for (const [x, y] of [[-.45, .5], [.45, .5], [0, 1.19]]) {
+    const n = p.list.length;
+    p.cask(0, 0, { r: .42, end: .35, h: 1.02, hoops: [.14, .34, .68, .88], band: .045 }, round.barrels, round.head);
+    for (const g of p.list.slice(n)) g.rotateX(-Math.PI / 2).translate(x, y, .5);
+  }
+  m[K.hogsheads] = p.geometry();
+  // Lumber: courses of boards on bearers, their ends uneven.
+  p = new Parts();
+  for (const x of [-1.2, 0, 1.2]) p.box(x, .06, 0, .1, .12, .9, WORN);
+  seed = 29;
+  for (let c = 0; c < 5; c++) for (let k = 0; k < 3; k++) {
+    if (c === 4 && k === 0) continue;
+    const v = .8 + rnd() * .35;
+    p.box((rnd() - .5) * .3, .16 + c * .085, -.29 + k * .29, 3.4, .07, .27, PINE.map((q) => q * v), { ry: c === 4 ? .05 : 0 });
+  }
+  m[K.lumber] = p.geometry();
+  // A heap: a low mound, uneven, lying up against the wall. Its colour comes with the instance (HEAP).
+  p = new Parts(round);
+  { // Every corner its own shade: a slope of lumps and dust, not one smooth hump.
+    const N = round.heap[0], rings = Array.from({ length: round.heap[1] + 1 }, (_, k) => k / round.heap[1]);
+    const at = (r, i) => {
+      const a = (i % N) / N * Math.PI * 2, k = i % N, rough = Math.sin(k * 2.3 + r * 11) * .6 + Math.sin(k * 5.1 - r * 23) * .4;
+      const out = r * (1 + .13 * Math.sin(a * 2 + 1) + .09 * Math.sin(a * 5) + (r && .05 * rough));
+      const y = r >= 1 ? -.03 : .5 * (1 - r ** 1.5) * (1 + .1 * rough) + .03 * rough * r;
+      return [Math.cos(a) * out * 1.08, y, Math.sin(a) * out * .78 + .1 + .12 * (1 - r)];
+    };
+    const pos = [], col = [];
+    seed = 71;
+    const shade = rings.map(() => Array.from({ length: N }, () => .55 + .75 * rnd()));
+    const idx = [];
+    rings.forEach((q, k) => { for (let i = 0; i < N; i++) { pos.push(...at(q, i)); col.push(shade[k][i], shade[k][i], shade[k][i]); } });
+    const tri = (...q) => idx.push(...q);
+    for (let k = 1; k < rings.length; k++) for (let i = 0; i < N; i++) {
+      const a = (k - 1) * N + i, b = (k - 1) * N + (i + 1) % N, c = k * N + i, d = k * N + (i + 1) % N;
+      if (k > 1) tri(a, b, d);
+      tri(a, d, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2).fill(.09), 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    p.list.push(g);
+    for (let i = 0; i < 9; i++) {      // what has rolled off it
+      const a = -Math.PI * (.06 + .88 * rnd()), d = .92 + .4 * rnd(), z = .05 + .07 * rnd();
+      p.box(Math.cos(a) * d * 1.1, z * .3, Math.sin(a) * d * .8 + .1, z * 1.3, z, z, [.9, .9, .9], { rx: rnd() * 3, ry: rnd() * 3, flat: true });
+    } }
+  m[K.heap] = p.geometry();
+  // A cellar way: two sloping leaves on plank cheeks, a ring in each.
+  p = new Parts();
+  { const w = 1.4, d = 1.75, hi = .72, lo = .16, slope = Math.atan2(hi - lo, d), run = Math.hypot(d, hi - lo) + .05;
+    yardWall(p, [-w / 2, d / 2], [-w / 2, -d / 2], hi, lo, WORN); yardWall(p, [w / 2, -d / 2], [w / 2, d / 2], lo, hi, WORN);
+    yardWall(p, [-w / 2, -d / 2], [w / 2, -d / 2], lo, lo, WORN);
+    for (const s of [-1, 1]) {
+      const x = s * (w / 4 + .01);
+      p.box(x, (hi + lo) / 2 + .02, 0, w / 2 - .01, .05, run, OLD, { rx: -slope });
+      for (const z of [-.5, .5]) p.box(x, (hi + lo) / 2 + .055 + z * Math.tan(slope), z, w / 2 - .06, .03, .1, WORN, { rx: -slope });
+      p.box(x - s * .2, (hi + lo) / 2 + .055 - .25 * Math.tan(slope), -.25, .1, .02, .1, COL.iron, { rx: -slope, flat: true });
+    } }
+  m[K.hatch] = p.geometry();
+  // A loading platform at wagon height, open underneath, steps at one end.
+  p = new Parts();
+  p.box(-.2, .74, 0, 2.7, .08, 1.6, OLD).box(-.2, .62, -.72, 2.7, .16, .08, WORN);
+  for (const x of [-1.48, -.2, 1.08]) p.box(x, .35, -.7, .13, .7, .13, WORN);
+  p.box(-.2, .35, .35, 2.6, .7, .04, [.06, .05, .04], { flat: true });
+  for (let k = 0; k < 3; k++) p.box(1.27 + k * .17, .56 - k * .2, .1, .24, .05, .9, OLD);
+  p.box(1.42, .3, -.36, .62, .1, .05, WORN, { rz: -.86 }).box(1.42, .3, .56, .62, .1, .05, WORN, { rz: -.86 });
+  crate(p, -1.05, .78, .25, .8, .56, .62, PINE, .08);
+  p.box(-.25, .87, .35, .55, .18, .4, [.55, .5, .38], { ry: .2, flat: true });      // a sack
+  m[K.platform] = p.geometry();
+  // Odds and ends: a wheel and some boards leant on the wall, a box, a bucket.
+  p = new Parts(round);
+  { const n = p.list.length;
+    p.wheel(0, 0, .5, COL.wheel);
+    for (const g of p.list.slice(n)) g.rotateY(Math.PI / 2).rotateX(.24).translate(-.5, .01, .1); }
+  for (const [x, z, l, a] of [[.18, .2, 1.7, .05], [.34, .16, 1.5, -.06], [.52, .2, 1.9, .1]]) p.box(x, l / 2 * .96, z, .16, l, .03, WORN, { rx: .2, rz: a });
+  p.box(.72, .16, -.28, .5, .32, .36, OLD, { ry: .5, rz: .12 }).cyl(.12, .14, -.36, .13, .28, OLD, { seg: 8, r2: .16 });
+  p.box(-.15, .03, -.4, 1.2, .04, .14, WORN, { ry: .3 });
+  m[K.clutter] = p.geometry();
+}
+
+// ------------------------------------------------------------------------------------------
+// The worn ground behind the business blocks (T-4643). Every way is a ribbon along its points and
+// every stain a quad, all in one mesh; `aWear` is (across -1..1, along in metres or -1..1, what it
+// is, how strong). The shader colours them from the ground's own position, so nothing repeats and no
+// picture is held: a footpath is packed pale earth with a soft ragged edge, a wagon's way two dark
+// grooves with turned-up lips and the horse's trodden middle, a stain an uneven pool.
+
+export const WEAR_STYLE = Object.freeze({ foot: 1, ruts: 2, damp: 3, ash: 4, straw: 5 });
+const STAIN_STYLE = { [G.stain_damp]: WEAR_STYLE.damp, [G.stain_ash]: WEAR_STYLE.ash, [G.stain_straw]: WEAR_STYLE.straw };
+const WEAR_GLSL = /* glsl */`
+float wrH( vec2 q ) { q = fract( q * vec2( 0.1031, 0.1030 ) ); q += dot( q, q.yx + 33.33 ); return fract( ( q.x + q.y ) * q.x * 7.13 ); }
+float wrN( vec2 q ) { vec2 i = floor( q ), f = fract( q ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( wrH( i ), wrH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( wrH( i + vec2( 0.0, 1.0 ) ), wrH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`;
+const WEAR_COLOUR = /* glsl */`
+{
+  float style = vWear.z, u = vWear.x, v = vWear.y, cover = 0.0;
+  vec2 g = vWearAt;
+  float px = max( fwidth( g.x ), fwidth( g.y ) );
+  float fine = 1.0 - smoothstep( 0.05, 0.25, px );
+  float big = wrN( g * 0.45 ), mid = wrN( g * 1.9 + 7.0 ), grit = mix( 0.5, wrN( g * 13.0 ), fine );
+  vec3 col;
+  if ( style < 1.5 ) {
+    float edge = 0.62 + 0.36 * ( mid - 0.5 ) + 0.3 * ( big - 0.5 );
+    cover = ( 1.0 - smoothstep( edge - 0.3, edge + 0.3, abs( u ) ) ) * ( 0.62 + 0.3 * big );
+    col = mix( vec3( 0.215, 0.136, 0.06 ), vec3( 0.3, 0.198, 0.095 ), mid * 0.6 + grit * 0.4 );
+    float heel = smoothstep( 0.66, 0.8, wrN( vec2( u * 3.1, v * 2.7 ) + 3.0 ) ) * fine;
+    col *= 1.0 - 0.28 * heel;
+  } else if ( style < 2.5 ) {
+    float wander = ( wrN( vec2( v * 0.4, 3.0 ) ) - 0.5 ) * 0.16;
+    // the last wagon's wheels, 1.4 m apart, and an older pair beside them; either deep in the soft
+    // places and all but lost on the hard
+    float ragged = ( grit - 0.5 ) * 0.042 + ( mid - 0.5 ) * 0.045, side = 1.7 * sign( u );
+    float t = abs( abs( u + wander ) - 0.5 ) + ragged;
+    float t2 = abs( abs( u - 1.6 * wander + 0.13 ) - 0.52 ) + ragged;
+    float deep = mix( 0.2, 1.0, smoothstep( 0.28, 0.68, wrN( vec2( v * 0.55, side ) ) ) );
+    float old = 0.6 * smoothstep( 0.35, 0.75, wrN( vec2( v * 0.4, side + 9.0 ) ) );
+    float groove = max( deep * ( 1.0 - smoothstep( 0.02, 0.085, t ) ), old * ( 1.0 - smoothstep( 0.02, 0.1, t2 ) ) );
+    float lip = deep * smoothstep( 0.06, 0.1, t ) * ( 1.0 - smoothstep( 0.11, 0.22, t ) );
+    float hoof = smoothstep( 0.52, 0.74, wrN( vec2( u * 5.2, v * 2.6 ) ) ) * ( 1.0 - smoothstep( 0.2, 0.4, abs( u + wander ) ) );
+    float wet = smoothstep( 0.6, 0.8, wrN( vec2( v * 0.33, 11.0 + sign( u ) * 4.0 ) ) );
+    col = mix( vec3( 0.13, 0.079, 0.034 ), vec3( 0.2, 0.127, 0.058 ), mid );
+    col = mix( col, vec3( 0.29, 0.19, 0.092 ), lip * 0.8 );
+    col = mix( col, vec3( 0.06, 0.035, 0.015 ), hoof * 0.65 * fine );
+    col = mix( col, mix( vec3( 0.055, 0.032, 0.014 ), vec3( 0.026, 0.017, 0.009 ), wet ), groove );
+    float body = 1.0 - smoothstep( 0.72, 1.0, abs( u ) + 0.22 * ( mid - 0.5 ) );
+    cover = max( body * ( 0.4 + 0.25 * big ), max( groove * 0.8, lip * 0.5 ) );
+  } else {
+    float d = length( vec2( u, v ) ) + 0.55 * ( mid - 0.5 ) + 0.6 * ( big - 0.5 );
+    cover = 1.0 - smoothstep( 0.35, 0.86, d );
+    if ( style < 3.5 ) { col = mix( vec3( 0.055, 0.034, 0.016 ), vec3( 0.1, 0.063, 0.03 ), mid ); cover *= 0.68; }
+    else if ( style < 4.5 ) { col = mix( vec3( 0.045, 0.034, 0.025 ), vec3( 0.13, 0.1, 0.07 ), smoothstep( 0.3, 0.8, grit * 0.7 + mid * 0.3 ) ); cover *= 0.72; }
+    else {
+      float a = wrN( vec2( g.x * 3.0 + g.y * 26.0, g.y * 3.0 ) ), b = wrN( vec2( g.x * 24.0, g.y * 4.0 - g.x * 9.0 ) );
+      float stalk = smoothstep( 0.62, 0.8, mix( a, b, step( 0.5, wrN( g * 2.3 ) ) ) ) * fine;
+      col = mix( vec3( 0.16, 0.108, 0.056 ), vec3( 0.42, 0.31, 0.14 ), stalk ); cover *= 0.34 + 0.5 * stalk;
+    }
+  }
+  float away = distance( cameraPosition.xz, vec2( g.x, g.y ) );
+  float sand = uWearGrainOn > 0.5 ? texture2D( uWearGrain, vec2( g.x, -g.y ) / 1.3 ).r : 0.5;
+  diffuseColor.rgb = col * ( 0.84 + 0.32 * grit ) * clamp( 1.0 + ( sand - 0.5 ) * 1.7, 0.4, 1.7 );
+  diffuseColor.a = clamp( cover * vWear.w, 0.0, 1.0 ) * ( 1.0 - smoothstep( 0.72, 1.0, away / uWearReach ) );
+  if ( diffuseColor.a < 0.01 ) discard;
+}`;
+
+/** `ways` is the lots document's `wear`; `stains` [style, e, n, y, rot, w, l, lot] eight at a time. */
+function createWear(ways, stains, ground) {
+  const LIFT = .046;
+  const pts = [], runs = [];               // points [e, n, y, out e, out n, along], runs [style, half width, first, count, e, n, reach]
+  for (const way of ways) {
+    const at = pts.length / 6, n = (way.length - 2) / 2;
+    if (n < 2) continue;
+    const E = (i) => way[2 + i * 2] / 10, N = (i) => way[3 + i * 2] / 10;
+    let along = 0, e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), de = E(b) - E(a), dn = N(b) - N(a), L = Math.hypot(de, dn) || 1;
+      if (i) along += Math.hypot(E(i) - E(i - 1), N(i) - N(i - 1));
+      pts.push(E(i), N(i), ground(E(i), N(i)) + LIFT, dn / L, -de / L, along);
+      e0 = Math.min(e0, E(i)); e1 = Math.max(e1, E(i)); n0 = Math.min(n0, N(i)); n1 = Math.max(n1, N(i));
+    }
+    runs.push(way[0], way[1] / 20, at, n, (e0 + e1) / 2, (n0 + n1) / 2, Math.hypot(e1 - e0, n1 - n0) / 2);
+  }
+  const P = Float32Array.from(pts), R = Float32Array.from(runs), S = Float32Array.from(stains);
+  // the yard ground's own photographed grit, the same texture it wears (street-surfaces-1871.js)
+  const grain = typeof document === 'undefined' ? null : detailTexture('dirt');
+  const uniforms = { uWearReach: { value: 200 }, uWearGrain: { value: grain?.texture ?? null }, uWearGrainOn: grain?.on ?? { value: 0 } };
+  const material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 });
+  material.name = 'lots-wear';
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'attribute vec4 aWear;\nvarying vec4 vWear;\nvarying vec2 vWearAt;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWear = aWear; vWearAt = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+    shader.fragmentShader = 'varying vec4 vWear;\nvarying vec2 vWearAt;\nuniform float uWearReach;\nuniform sampler2D uWearGrain;\nuniform float uWearGrainOn;\n' + WEAR_GLSL + '\n' + shader.fragmentShader
+      .replace('#include <map_fragment>', WEAR_COLOUR);
+  };
+  material.customProgramCacheKey = () => 'chicago4d-lots-wear-4643';
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+  mesh.name = 'lots-wear';
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  mesh.renderOrder = .3;                   // over the yard ground (0.1) and the landmarks' (0.2), under the streets
+  let room = 0, pos = null, wear = null, idx = null;
+  const fit = (verts) => {
+    if (verts <= room) return;
+    room = Math.ceil(verts * 1.3);
+    mesh.geometry.dispose();
+    const g = mesh.geometry = new THREE.BufferGeometry();
+    const attr = (size) => { const a = new THREE.BufferAttribute(new Float32Array(room * size), size); a.setUsage(THREE.DynamicDrawUsage); return a; };
+    g.setAttribute('position', pos = attr(3));
+    g.setAttribute('aWear', wear = attr(4));
+    const up = new Int8Array(room * 3); for (let i = 1; i < up.length; i += 3) up[i] = 127;
+    g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
+    g.setIndex(idx = new THREE.BufferAttribute(room > 65535 ? new Uint32Array(room * 3) : new Uint16Array(room * 3), 1));
+    idx.setUsage(THREE.DynamicDrawUsage);
+  };
+  return {
+    mesh, material, ways: R.length / 7,
+    /** Fill the mesh with what lies within `reach` of the eye. `left(e, n, lot)` is what the fire leaves of it, 0 to 1. */
+    deal(e, n, reach, left) {
+      uniforms.uWearReach.value = reach;
+      const pick = [], pool = [];
+      let verts = 0;
+      for (let o = 0; o < R.length; o += 7) if (Math.hypot(R[o + 4] - e, R[o + 5] - n) < reach + R[o + 6]) { pick.push(o); verts += R[o + 3] * 2; }
+      for (let o = 0; o < S.length; o += 8) if (Math.hypot(S[o + 1] - e, S[o + 2] - n) < reach) { pool.push(o); verts += 4; }
+      fit(verts);
+      let v = 0, t = 0;
+      const put = (x, y, z, a, b, c, d) => { pos.array.set([x, y, z], v * 3); wear.array.set([a, b, c, d], v * 4); return v++; };
+      const quad = (a, b, c, d) => { idx.array.set([a, b, c, b, d, c], t); t += 6; };
+      // the stains first, so the ways run over them
+      for (const o of pool) {
+        const k = left(S[o + 1], S[o + 2], S[o + 7]), cs = Math.cos(S[o + 4]), sn = Math.sin(S[o + 4]), at = v;
+        for (const b of [-1, 1]) for (const a of [-1, 1]) {
+          const x = a * S[o + 5] / 2, z = b * S[o + 6] / 2;
+          put(S[o + 1] + cs * x + sn * z, S[o + 3] + LIFT, -S[o + 2] - sn * x + cs * z, a, b, S[o], k);
+        }
+        quad(at, at + 2, at + 1, at + 3);
+      }
+      for (const o of pick) {
+        const half = R[o + 1] * 1.25, first = R[o + 2], count = R[o + 3], total = P[(first + count - 1) * 6 + 5], k = left(R[o + 4], R[o + 5], -1);
+        for (let i = 0; i < count; i++) {
+          const q = (first + i) * 6, end = Math.min(1, .15 + Math.min(P[q + 5], total - P[q + 5]) / 1.2) * k, at = v;
+          for (const s of [-1, 1]) put(P[q] + P[q + 3] * half * s, P[q + 2], -(P[q + 1] + P[q + 4] * half * s), s * 1.02, P[q + 5], R[o], end);
+          if (i + 1 < count) quad(at, at + 1, at + 2, at + 3);
+        }
+      }
+      mesh.visible = t > 0;
+      if (!t) return 0;
+      pos.needsUpdate = wear.needsUpdate = idx.needsUpdate = true;
+      mesh.geometry.setDrawRange(0, t);
+      return t / 3;
+    },
+  };
 }
 
 /** Radial planes for the woody shrubs and smaller flowering clumps. */
@@ -1040,7 +1350,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   // fences: [type, ax, an, bx, bn, y, lot]   items: [kind, e, n, y, rot, var, lot, cls]
   // grounds: [kind, e, n, y, rot, w, l, lot]
   const FEN = 7, ITM = 8, GRD = 8;
-  const fences = [], items = [], grounds = [];
+  const fences = [], items = [], grounds = [], stains = [];
   const cells = new Map();
   const cellOf = (e, n) => {
     const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
@@ -1103,6 +1413,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     }
     for (let k = 0; k + 4 < gl.length; k += 5) {
       const p = W(gl[k + 1] / 10, gl[k + 2] / 10);
+      if (STAIN_STYLE[gl[k]]) { stains.push(STAIN_STYLE[gl[k]], p[0], p[1], ground(p[0], p[1]), theta, gl[k + 3] / 10, gl[k + 4] / 10, li); continue; }
       const idx = grounds.length / GRD;
       grounds.push(gl[k], p[0], p[1], y0, theta, gl[k + 3] / 10, gl[k + 4] / 10, li);
       cellOf(p[0], p[1]).g.push(idx);
@@ -1114,6 +1425,8 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   // And the lots document itself goes once it is laid out: every row's fences, items and grounds
   // are in the arrays above, and nothing reads a row again (the lot's card is the layer's own).
   const lotsCard = doc.card ?? null;
+  const wear = createWear(doc.wear ?? [], stains, ground);
+  fences.length = items.length = grounds.length = stains.length = 0;     // the city's closures would hold them
   doc = null;
   stats.lots = lotE.length; stats.fences = FA.length / FEN; stats.items = IA.length / ITM; stats.grounds = GA.length / GRD;
   const cellList = [...cells.values()];
@@ -1171,7 +1484,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const itemMesh = {};
   for (const [code, geo] of Object.entries(models)) {
     if (!geo) continue;
-    itemMesh[code] = add(instanced(geo, itemMat, 512, { rep: true }));
+    itemMesh[code] = add(instanced(geo, itemMat, REAR_GOODS(+code) ? 48 : 512, { rep: true }));
     itemMesh[code].name = `lots-item-${code}`;
     itemMesh[code].castShadow = true;
     itemMesh[code].receiveShadow = true;
@@ -1202,7 +1515,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     plantMesh[kind] = add(instanced(geo, plantMat[kind], 2048, { rep: true }));
     plantMesh[kind].name = `lots-plant-${kind}`;
   }
-  const plantPictures = { fall: { crops: plantMat.crops.map, flowers: plantMat.flowers.map, shrub: plantMat.shrub.map } };
+  // T-4643: the weeds at the foot of the walls, one small card pair a clump
+  plantMat.weeds = keep(repeatedMaterial({ map: weedPicture('fall'), alphaTest: .4, side: THREE.DoubleSide }, 'plant-weeds'), .5);
+  plantMesh.weeds = add(instanced(crossGeometry(1, 1, 2), plantMat.weeds, 128, { rep: true }));
+  plantMesh.weeds.name = 'lots-plant-weeds';
+  patchSeason(wear.material, .55);
+  group.add(wear.mesh);
+  const plantPictures = { fall: { crops: plantMat.crops.map, flowers: plantMat.flowers.map, shrub: plantMat.shrub.map, weeds: plantMat.weeds.map } };
   let season = 'fall';
 
   /** Give a mesh another geometry: its repeats go with the mesh, the old one's GPU copy goes. */
@@ -1243,6 +1562,12 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     return m - c >= BURN_GONE_MIN ? 2 : 1;
   };
   const CHAR = .22;
+  /** What the fire leaves to be seen of the worn ground: its ash lies over it. */
+  const wearLeft = (e, n, li) => {
+    if (!fire) return 1;
+    const at = li >= 0 ? lotFire(li) : (() => { const c = fire.catchMinute?.(e, n); return Number.isFinite(c) && fire.minute >= c ? 2 : 0; })();
+    return at ? .4 : 1;
+  };
 
   // ---- dealing ---------------------------------------------------------------------------------
   let level = REACH[detail] ? detail : 'full';
@@ -1251,7 +1576,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   function deal(e, n) {
     stats.deals++;
     const reach = REACH[level];
-    const far2 = reach.far * reach.far, near2 = reach.near * reach.near, close2 = CLOSE_M[level] ** 2, plant2 = reach.plants * reach.plants;
+    const far2 = reach.far * reach.far, near2 = reach.near * reach.near, close2 = CLOSE_M[level] ** 2, plant2 = reach.plants * reach.plants, goods2 = REAR_REACH[level].goods ** 2;
     const near = cellList.filter((c) => Math.hypot(c.e - e, c.n - n) < reach.far + CELL_M * .72);
     // Count first, so every mesh can be grown before it is written.
     for (const w of writers.values()) w.reset();
@@ -1270,7 +1595,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
           if (raw >> LEAF_SHIFT) want(fenceMesh[d.pat]);
         }
       }
-      for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (closeMesh[k] && (IA[i * ITM + 1] - e) ** 2 + (IA[i * ITM + 2] - n) ** 2 < close2) want(closeMesh[k]); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
+      for (const i of c.i) { const k = IA[i * ITM]; if (k === K.weeds) { if ((IA[i * ITM + 1] - e) ** 2 + (IA[i * ITM + 2] - n) ** 2 < plant2) want(plantMesh.weeds); continue; } want(itemMesh[k] ?? solid); want(solid); if (closeMesh[k] && (IA[i * ITM + 1] - e) ** 2 + (IA[i * ITM + 2] - n) ** 2 < close2) want(closeMesh[k]); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
       for (const i of c.g) {
         const o = i * GRD, k = GA[o];
         want(groundMesh[k]);
@@ -1355,10 +1680,17 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const o = i * ITM, kind = IA[o], x = IA[o + 1], z = IA[o + 2], y = IA[o + 3], rot = IA[o + 4], v = IA[o + 5], li = IA[o + 6];
       const de = x - e, dn = z - n, d2 = de * de + dn * dn;
       if (d2 > far2) continue;
+      if (kind === K.weeds ? d2 > plant2 : REAR_GOODS(kind) && d2 > goods2) continue;
       const fs = lotFire(li);
       if (fs === 2 && WOODEN_ITEM(kind)) { burnt++; continue; }
       const k = fs ? CHAR : 1;
-      const tint = .86 + .14 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
+      // what stands out behind a store is greyer than a lot's kept sheds (T-4643)
+      const tint = (REAR_GOODS(kind) && kind !== K.heap ? .52 : .86) + (REAR_GOODS(kind) ? .34 : .14) * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
+      if (kind === K.weeds) {
+        const wide = .55 + .13 * v, tall = .26 + .1 * ((v * 7 + 3 * Math.abs(Math.sin(x * 5 + z))) % 3.2);
+        W(plantMesh.weeds).push(x, y, -z, rot, wide, tall, wide, k * tint, k * tint, k * tint);
+        continue;
+      }
       if (kind === K.shrub) {
         // Carry the same six triangles to FAR instead of a twelve-triangle
         // green box. Signed half repeats select either end of the shrub sheet.
@@ -1380,12 +1712,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         continue;
       }
       const sxl = kind === K.woodpile ? v / 24 : 1;
+      const [hr, hg, hb] = kind === K.heap ? HEAP[v & 3] : WHITE;
       if (d2 < near2 && itemMesh[kind]) {
-        W(d2 < close2 && closeMesh[kind] || itemMesh[kind]).push(x, y, -z, rot, sxl, 1, 1, k * tint, k * tint, k * tint);
+        W(d2 < close2 && closeMesh[kind] || itemMesh[kind]).push(x, y, -z, rot, sxl, 1, 1, k * tint * hr, k * tint * hg, k * tint * hb);
       } else {
         const fb = FAR_BOX[kind];
         if (!fb) continue;
-        W(solid).push(x, y, -z, rot, fb[0] * sxl, fb[1], fb[2], fb[3][0] * k * tint, fb[3][1] * k * tint, fb[3][2] * k * tint, fb[0] * sxl, fb[1]);
+        W(solid).push(x, y, -z, rot, fb[0] * sxl, fb[1], fb[2], fb[3][0] * k * tint * hr, fb[3][1] * k * tint * hg, fb[3][2] * k * tint * hb, fb[0] * sxl, fb[1]);
       }
     }
     // Grounds and what grows in them.
@@ -1435,7 +1768,8 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     for (const w of writers.values()) w.commit();
     for (const mesh of meshes) if (!writers.has(mesh)) { mesh.count = 0; }
     stats.burnt = burnt;
-    let drawn = 0, calls = 0, tris = 0;
+    const worn = wear.deal(e, n, REAR_REACH[level].wear, wearLeft);
+    let drawn = 0, calls = worn ? 1 : 0, tris = worn;
     for (const mesh of meshes) {
       if (!mesh.count) continue;
       calls++; drawn += mesh.count;
@@ -1449,9 +1783,9 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   function setPlants(s) {
     if (s === 'winter') bareHedge ??= twigPicture();
     hedgeMat.map = hedgeNearMat.map = s === 'winter' ? bareHedge : leafMap;
-    for (const kind of ['crops', 'flowers', 'shrub']) {
+    for (const kind of ['crops', 'flowers', 'shrub', 'weeds']) {
       plantPictures[s] ??= {};
-      if (!(kind in plantPictures[s])) plantPictures[s][kind] = plantPicture(kind, s);
+      if (!(kind in plantPictures[s])) plantPictures[s][kind] = kind === 'weeds' ? weedPicture(s) : plantPicture(kind, s);
       const map = plantPictures[s][kind];
       plantMesh[kind].visible = !!map;
       if (map && plantMat[kind].map !== map) { plantMat[kind].map = map; plantMat[kind].needsUpdate = false; }

@@ -3429,6 +3429,7 @@ async function boot() {
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
+    renderer,   // tree-cards.js: a far tree is a picture taken of its own mesh
   });
   scene3d.add(streetTrees.group);
   api.streetTrees = streetTrees;
@@ -3659,7 +3660,7 @@ async function boot() {
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
   // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
-  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('15:00', { transient: true });
   else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */
