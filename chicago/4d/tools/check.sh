@@ -11024,6 +11024,16 @@ step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train ru
 selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
   python3 tools/check_1871_lines_clear.py --self-test
 
+# T-4325 (People H40): the Fort's 1812 crowd (every record, the real humans.js layer over the
+# exported GLBs, geometry only) posed in two processes, one keeping each figure's world matrices
+# until what makes them changes (human-world-matrices.js) and one on three.js's own: every drawn
+# bone, skinned piece and morph must match to the bit over 300 frames, and the kept run composes at
+# most a fifth of the local matrices (at most 250 a posed figure a frame) and works out no Euler
+# angles from bone quaternions. Counts, not times (about 20 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The Fort's 1812 crowd poses the same to the bit with kept world matrices, and composes at most a fifth of three.js's local matrices (at most 250 a posed figure) with no bone Euler angles worked out (T-4325)" \
+  node tools/test_people_fort_skeleton.mjs
+
 # T-4293 (People H07, the 1871 half): the street crowd's walkers made whole figures near the eye
 # (crowd-walkers.js) are ranked and prepared ahead by the people layer's approach planner like its
 # own figures, their own walk counted in the meeting. The fire's corner at Clark and Washington,

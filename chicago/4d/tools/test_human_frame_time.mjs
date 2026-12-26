@@ -86,7 +86,10 @@ const lid = required(skin.match(/export const AGE = [^;]+;/), 'face age constant
   + '\n' + required(skin.match(/export function restingLid\([\s\S]*?\n\}/), 'resting lid')[0].replace(/^export /,'');
 // T-3553: update() mends any bone a pose layer left not a number (humans.js restBones/mendBones); lift the real ones.
 const mend = required(engine.match(/export function restBones\([\s\S]*?\n\}\nexport function mendBones\([\s\S]*?\n\}/), 'bone mend')[0].replace(/^export /gm,'');
-const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${mend}\n${update}}`)(THREE, standaloneExpressionPool);
+// T-4325: update() keeps a body's world matrices (human-world-matrices.js) on its first pose; the
+// stand-in bodies here have no bones, so nothing is kept and three's own update runs.
+const keepNone = () => 0;
+const actorUpdate = new Function('THREE', 'standaloneExpressionPool', 'rememberWorldMatrices', 'rememberWorldMatrix', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${mend}\n${update}}`)(THREE, standaloneExpressionPool, keepNone, keepNone);
 const actorDispose = new Function(dispose);
 function body() { const values = []; return {values,scene:new THREE.Group(),faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
 function actor() {

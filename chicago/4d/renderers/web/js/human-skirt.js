@@ -1429,8 +1429,14 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     const b = cur;
     if (!b || mode !== 'bell') return null;
     b.hang.updateWorldMatrix(true, false);
-    mT.copy(b.hang.matrixWorld).invert();
-    tmp.copy(p).applyMatrix4(mT).add(b.Wc);
+    // T-4325 (H40): the hang's inverse kept while its world matrix is the one it was taken from
+    // (its count in human-world-matrices.js, read as worldStamp reads it; not imported, so this
+    // module brings no import of its own beside three and human-skeletons.js to the tools that load
+    // it on its own): a hand's cloth probes ask a dozen points a side of one unchanged hang, and
+    // each inverted the same matrix to the same numbers. No count (0) inverts every time, as before.
+    const st = b.hang.c4dWorld ? b.hang.c4dWorld.stamp : 0, inv = b.hangInv ??= new THREE.Matrix4();
+    if (st === 0 || st !== b.hangInvAt || b.hangInvOf !== b.hang) { inv.copy(b.hang.matrixWorld).invert(); b.hangInvAt = st; b.hangInvOf = b.hang; }
+    tmp.copy(p).applyMatrix4(inv).add(b.Wc);
     toFrame(b, tmp, f3);
     const y = f3[1];
     if (y > b.yTop || y < b.yHem - DEPTH_UNDER_M) return null;
