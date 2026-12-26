@@ -1274,7 +1274,28 @@
     ],
     "creator": "Kaufmann & Fabry Co.",
     "display_sha256": "0b8ed4c1098fa4dcaf7e3c83c212ce077d233ce71d12e9d3caec2dec73192c14",
-    "thumb_sha256": "400e843f55ded0e053b9e5e0e966de83a56d39e45eca8ddac03c56a635faecc8"
+    "thumb_sha256": "400e843f55ded0e053b9e5e0e966de83a56d39e45eca8ddac03c56a635faecc8",
+    "view_note": "This panorama spans the rail yards from above. Follow the entrance towers, the Paris funnels and the thermometer from the ground.",
+    "walk_views": {
+      "gate_23rd_1933": {
+        "e": 2098.0,
+        "n": -3797.0,
+        "yaw": 257.0,
+        "pitch": 11.0
+      },
+      "havoline_thermometer": {
+        "e": 2128.0,
+        "n": -3799.0,
+        "yaw": 12.0,
+        "pitch": 25.0
+      },
+      "streets_paris": {
+        "e": 2130.0,
+        "n": -3850.0,
+        "yaw": 85.0,
+        "pitch": 12.0
+      }
+    }
   },
   {
     "id": "nby-2791",

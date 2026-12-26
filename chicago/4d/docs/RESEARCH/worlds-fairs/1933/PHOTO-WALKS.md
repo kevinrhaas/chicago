@@ -31,3 +31,17 @@ This crop of the Koss panorama looks across the railway at the gap between the e
 | `infant_incubators_1933` | 2137.0 | -3811.0 | 114.0° | 4.0° |
 
 The oblique plaza view shows both the projecting entrance and the side window over two circular signs. Moving a few metres north hides much of the side wall behind the entrance. The circles remain much sharper in the reconstruction than the crop warrants. Find a frontal print to settle the lettering and whether both signs carried the same text.
+
+## 23rd Street approach · T-4647
+
+[The 23rd Street approach above the railway](https://www.loc.gov/pictures/item/2007663370/) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/loc-kaufmann-23rd-1933.jpg) · 1933.
+
+The line of the viaduct across the tracks leads to the gate. The tall thermometer and the striped enclosure help separate the buildings behind it.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `gate_23rd_1933` | 2098.0 | -3797.0 | 257.0° | 11.0° |
+| `havoline_thermometer` | 2128.0 | -3799.0 | 12.0° | 25.0° |
+| `streets_paris` | 2130.0 | -3850.0 | 85.0° | 12.0° |
+
+From the plaza the tall entrance shafts stand apart, while at the Paris frontage the booths hide parts of its wall. The thermometer has its own view down the approach. No one of these positions reproduces the foreground railway or the apparent spacing of all three landmarks. Align both ends of the viaduct before inferring wall spacing from this panorama.
