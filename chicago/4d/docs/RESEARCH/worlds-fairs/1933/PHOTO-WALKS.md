@@ -84,3 +84,18 @@ Above the wires and parked cars, the panorama looks north to Soldier Field and t
 | `sky_ride_1933` | 2083.0 | -3020.0 | 69.0° | 21.0° |
 
 The east approach separates the stadium wall from the closer fair buildings. From the museum plaza the portico and long wings are visible together. The shore view shows the cables on the near Sky Ride tower. All three lose the elevated panorama’s view over the railway, so their apparent heights cannot be compared directly. Fit the bridge and the stadium rim jointly before using the distant skyline as an alignment target.
+
+## Rail platforms and South Entrance · T-4651
+
+[Rail exhibits and the South Entrance from the air](https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/nby-2791.jpg) · 1933–34, season unresolved.
+
+From the air the two long platform roofs converge toward the round Travel and Transport building. The GM group, the Sky Ride and downtown are farther north.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `travel_rail_exhibit_1933` | 2522.0 | -5935.0 | 45.0° | 5.0° |
+| `travel_and_transport` | 2595.01 | -5686.69 | 240.8° | 11° |
+| `south_entrance` | 2888.31 | -6434.02 | 330.4° | 8° |
+| `general_motors` | 2464.0 | -5414.0 | 55.0° | 10.0° |
+
+At platform height the train side hides much of the parallel track. The round hall and the masts at its rim remain strong orientation marks. Separate approaches expose the lettering over the South Entrance and the GM tower above the curved showroom. The full track fan and the skyline cannot both be recovered from the gate. Check platform lengths against the dated railway sheet before using this two-season photograph to amend July 1933.

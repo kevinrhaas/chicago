@@ -1363,7 +1363,34 @@
     "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
     "creator": "Chicago Aerial Survey Co.",
     "display_sha256": "ea04d3d4e4123ca6d21050f1562e3b7feb7cfc2c298b10d0c7bea88839b5688b",
-    "thumb_sha256": "41850208a4171f635deb8bc447bc409f798073b1831c6cf3228154ea1fde8f43"
+    "thumb_sha256": "41850208a4171f635deb8bc447bc409f798073b1831c6cf3228154ea1fde8f43",
+    "view_note": "This aerial view looks north over the platforms. At ground level, use the platform roofs and the round Travel building as landmarks.",
+    "walk_views": {
+      "travel_rail_exhibit_1933": {
+        "e": 2522.0,
+        "n": -5935.0,
+        "yaw": 45.0,
+        "pitch": 5.0
+      },
+      "travel_and_transport": {
+        "e": 2595.01,
+        "n": -5686.69,
+        "yaw": 240.8,
+        "pitch": 11
+      },
+      "south_entrance": {
+        "e": 2888.31,
+        "n": -6434.02,
+        "yaw": 330.4,
+        "pitch": 8
+      },
+      "general_motors": {
+        "e": 2464.0,
+        "n": -5414.0,
+        "yaw": 55.0,
+        "pitch": 10.0
+      }
+    }
   },
   {
     "id": "nby-2768",
