@@ -208,9 +208,7 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: (hash(s.key) % 97) / 97 }, lod: { policy: 'auto' },
       interaction: { opens: 'none', selectable: false, radius_m: 0 },
       provenance: { grade: 'reconstructed', basis: 'An anonymous boatman at the helm: no source names any crew; his place and dress are reconstructed.', liberty: LIBERTY } };
-    // T-4390: the study is laid over a dress; with none given he kept the body's own suit and derby.
-    const plain = s.dress.look1933 ? { dress: { asset: s.dress.asset_id, worn: 'grey coat and trousers' } } : {};
-    const actor = humans.createActor(instance, { variationRecord: { looks: { height_scale: s.scale ?? 1 }, ...plain },
+    const actor = humans.createActor(instance, { variationRecord: { looks: { height_scale: s.scale ?? 1 } },
       identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
     const c = { actor, at: s };
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading; actor.standY = s.y;

@@ -6083,7 +6083,7 @@ async function boot() {
     const fair = await import('./fair-people-1893.js');
     fairFooting = fair.fairFooting;
     const fairPeople = daysScene === '1933'
-      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour) : fair.createFairPeople(sunHour);
+      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour, undefined, (e, n) => terrain.surfaceHeight(e, n)) : fair.createFairPeople(sunHour);
     // T-4415 (the owner, 2026-12-18: "Almost nobody is there ... The fair drew more than 100,000
     // visits a day"): the 1893 day's own crowd, sized from the paid admissions of the fair day
     // and the hour, densest at the Court of Honor, the Midway and Wooded Island, with the

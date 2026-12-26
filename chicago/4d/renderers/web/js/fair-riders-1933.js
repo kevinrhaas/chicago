@@ -45,8 +45,6 @@ export const RIDER_LOOKS = Object.freeze({
   driver: Object.freeze(['light', 'ruddy'].map((complexion, i) => ({ id: `greyhound-driver-${i}`, asset_id: 'glessner_john_j_1904',
     look1933: studyLook({ id: `greyhound-driver-${i}`, role: 'operator', sex: 'm' }, 4390 + i * 7), complexion }))),
 });
-/** The dress the fair's clothing study is laid over, for a body whose look names nobody's dress. */
-const plainDress = (look) => (look.dress_of ? null : { asset: look.asset_id, worn: 'grey coat and trousers' });
 /** Whose look a seat has. */
 export function lookOf(seat) {
   const set = RIDER_LOOKS[seat.kind === 'driver' ? 'driver' : seat.sex];
@@ -96,7 +94,7 @@ export function createFairRiders({ humans, tier = () => 'full', seats, group, pr
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: (hash(s.key) % 89) / 89 }, lod: { policy: 'auto' },
       interaction: { opens: 'none', selectable: false, radius_m: 0 },
       provenance: { grade: 'reconstructed', basis: 'An anonymous rider or driver: no source names who rode or drove; the seat and the dress are reconstructed.', liberty: LIBERTY } };
-    const actor = humans.createActor(instance, { variationRecord: { looks: { complexion: { drawn: look.complexion } }, dress: plainDress(look) },
+    const actor = humans.createActor(instance, { variationRecord: { looks: { complexion: { drawn: look.complexion } } },
       identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
     const c = { actor, at: s };
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading; actor.standY = s.y - SPOT_UNDER_SEAT;
@@ -134,7 +132,7 @@ export function createFairRiders({ humans, tier = () => 'full', seats, group, pr
       if (gone) return;
       const dress = (root) => {
         const actor = { id: look.id, personId: null, instance: { scene: '1933', appearance: { asset_id: look.asset_id, dress_of: look.dress_of, dress_key: look.id, look1933: look.look1933 } } };
-        let worn = wornDress(plainDress(look) ?? persons[look.dress_of]?.dress ?? null, actor);
+        let worn = wornDress(persons[look.dress_of]?.dress ?? null, actor);
         worn = dressInSeason(worn, 'summer') ?? worn;
         dressCloth(root, worn); wearCut(root, worn);
         if (worn?.hat) dressHat(root, worn.hat, { lod: 3 });

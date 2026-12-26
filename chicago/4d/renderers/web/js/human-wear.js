@@ -21,7 +21,7 @@
  * anyone claimed.
  */
 
-import { tailorDress } from './human-menswear.js';
+import { bodyOf, tailorDress } from './human-menswear.js';
 import { dress1933, MODERN_FROM } from './human-wear-1933.js';
 import { dress1893, YEAR as FAIR_1893 } from './human-wear-1893.js';
 
@@ -435,7 +435,10 @@ export function wornDress(recorded, actor = null) {
   // clothing study where their source carries it (fair-wardrobe-1933.js studyLook).
   const key = a.dress_key ?? (modern || fair ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
   const study = modern ? a.look1933 ?? null : null;
-  let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen, study });
+  // T-4390: the study is laid over a dress. A man with none on record (the fair's operators, ushers and
+  // boatmen) was left in the body's own black suit and derby instead of the uniform and cap it gives him.
+  const plain = study && !recorded && !worn && bodyOf(asset, null) ? { asset, worn: 'grey coat and trousers' } : null;
+  let dress = tailorDress(plain ?? mergeDress(worn, recorded), { key, asset, year, chosen, study });
   if (modern && !a.look) dress = dress1933(dress, { key, asset, year, study });
   if (fair && !chosen) dress = dress1893(dress, { key, asset, year: FAIR_1893 });
   return fatigueShades(dress, key);

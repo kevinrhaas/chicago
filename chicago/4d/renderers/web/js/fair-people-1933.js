@@ -267,7 +267,7 @@ export function staffTask1933(r,selling=new Map()){
   return seller?{task:'buy',site:{counter:seller.counter+seller.dy-r.dy,pair:seller.id}}:null;
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()]){
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null){
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
     const seed=hash(r.id);
@@ -289,6 +289,9 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
       const work=staffTask1933(r,selling);
       row.task=work?.task??null;
       if(work?.site)row.taskSite=work.site;
+      // T-4390: one on a ride's stage stands on its boards, which the ground's reading leaves out
+      // (the Flying Turns dispatcher stood in his platform to the knee).
+      if(ground && r.dy>.15){let y;Object.defineProperty(row,'floor',{enumerable:true,get:()=>y??=ground(r.e,r.n)+r.dy});}
     }
     return row;
   });
