@@ -584,13 +584,22 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     held.__pelvisPos = { base: pelvis.position.clone(), out: new THREE.Vector3(NaN, NaN, NaN) };
     // Measure each leg in the body frame. Preserve the person's own
     // proportions when the actor is scaled or changes level of detail.
+    // T-4322 (H37): from the body as it was made (its skin's bind pose, as human-gait.js restPose
+    // reads it), not as the clip has it now. A level swapped in mid-walk was measured in the walk
+    // clip's crouch: the hip 4 cm low (0.825 m for a boy whose hip stands at 0.867), and a held pose
+    // put on him (his papers, eased off as he walks) lifted both his feet 6-10 cm off the walk.
+    const bindToBody = skeleton?.bones?.[0] && !skeleton.bones[0].parent?.isBone ? sceneInvM.clone().multiply(skeleton.bones[0].matrixWorld).multiply(skeleton.boneInverses[0]) : null;
+    const rest = (name) => {
+      const i = bindToBody ? skeleton.bones.indexOf(found[name]) : -1;
+      return i >= 0 ? new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert().premultiply(bindToBody)) : at(name);
+    };
     legs = [];
     if (LEGS.every(name => found[name])) {
-      const pivot = at('pelvis');
+      const pivot = rest('pelvis');
       for (const side of ['l', 'r']) {
         const thigh = 'thigh_' + side, calf = 'calf_' + side, foot = 'foot_' + side;
-        const hip = at(thigh), knee = at(calf), offset = hip.clone().sub(pivot);
-        const upper = hip.distanceTo(knee), lower = knee.distanceTo(at(foot));
+        const hip = rest(thigh), knee = rest(calf), offset = hip.clone().sub(pivot);
+        const upper = hip.distanceTo(knee), lower = knee.distanceTo(rest(foot));
         if (upper < .001 || lower < .001) continue;
         legs.push({ thigh, calf, foot, upper, lower, x: -offset.dot(right), y: offset.dot(up),
           z: offset.dot(forward), dx: 0, dz: 0, lift: 0, drop: 0 });
@@ -599,11 +608,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const toParent = sceneInv.clone().multiply(pelvis.parent.getWorldQuaternion(new THREE.Quaternion())).invert();
     pelvisUpLocal = up.clone().applyQuaternion(toParent);
     pelvisRightLocal = right.clone().applyQuaternion(toParent);
-    legLen = found.thigh_l && found.foot_l ? at('thigh_l').distanceTo(at('foot_l')) : 0.86;
+    legLen = found.thigh_l && found.foot_l ? rest('thigh_l').distanceTo(rest('foot_l')) : 0.86;
     // T-3553: this body's own thigh, shin and ankle, for a posture's pelvis.
     if (found.thigh_l && found.calf_l && found.foot_l) {
-      hipY0 = at('thigh_l').y; thighLen = at('thigh_l').distanceTo(at('calf_l'));
-      shinLen = at('calf_l').distanceTo(at('foot_l')); ankleY = Math.max(0.04, at('foot_l').y);
+      hipY0 = rest('thigh_l').y; thighLen = rest('thigh_l').distanceTo(rest('calf_l'));
+      shinLen = rest('calf_l').distanceTo(rest('foot_l')); ankleY = Math.max(0.04, rest('foot_l').y);
     } else { hipY0 = legLen + 0.08; thighLen = legLen * 0.52; shinLen = legLen * 0.48; ankleY = 0.08; }
     pelvisUpScale = 1 / pelvis.parent.getWorldScale(new THREE.Vector3()).y;
     stanceScale = next.getWorldScale(new THREE.Vector3()).y * pelvisUpScale;
