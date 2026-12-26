@@ -14,7 +14,7 @@
 // at most CLOSE_MAX (the far levels FAR_M more, and never wider than drawn), taken in only
 // (toward the leg, level, below the fork), and no shin, thigh or gaiter top out through them
 // (THROUGH_M) standing or walking, with the lengthened tails still over them; topology, UVs and
-// skin weights of everything else are kept, the crossbelts' own vertices untouched; it runs once per parse; a scene dated 1813 or later
+// skin weights of everything else are kept (but the cartridge box, round 9's), the crossbelts' own vertices untouched; it runs once per parse; a scene dated 1813 or later
 // (the 1835 garrison wears this asset recoloured) and every other body are left as drawn.
 //   node tools/test_human_regulars.mjs          the tree (must PASS)
 //   REGULARS_OLD=1 node tools/test_human_regulars.mjs   the exports as drawn (must FAIL)
@@ -169,8 +169,10 @@ for (const lod of [0, 1, 2, 3]) {
   const sole = Math.min(...bindPos(pieceOf(gltf.scene, 'closed_shoes')).filter((_, i) => i % 3 === 1));
   const knee = (joint(tails, 'calf_l').y + joint(tails, 'calf_r').y) / 2 - sole, hip = (joint(tails, 'thigh_l').y + joint(tails, 'thigh_r').y) / 2;
 
-  // Everything but the tails' positions and the crossbelts' added loops is as it was.
+  // Everything but the tails' positions and the crossbelts' added loops is as it was (and the
+  // cartridge box, rebuilt and hung from the belt: tools/test_human_fit_layers.mjs).
   for (const m of meshesOf(gltf.scene)) {
+    if (/_cartridge_box_and_scabbard_lod\d+$/.test(m.name)) { assert(m.geometry.userData.cartridgeBox, `LOD${lod} ${m.name}: the box hung`); continue; }
     const s = snap.get(m.name), a = attrs(m), n0 = s.a.position.length / 3;
     for (const k of Object.keys(s.a)) {
       if ((m === tails || m === overalls) && (k === 'position' || k === 'normal')) continue;
