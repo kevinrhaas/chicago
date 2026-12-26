@@ -638,6 +638,9 @@ def build(scene: str):
         # the open lake at its own edge depth.
         "ground_box": ground.box(),
     }
+    works = works_1835() if scene == "1835" else []
+    # T-1407: every named hand's body by person, the row a `drawn_as` pointer resolves to.
+    hands = [{"person": h["person"], "asset_id": h["asset_id"]} for p in rows + works for h in p.get("hands") or []]
     counts = {"vessels": len(rows)}
     for r in rows:
         counts[r["kind"]] = counts.get(r["kind"], 0) + 1
@@ -654,7 +657,7 @@ def build(scene: str):
         "sailing_hours": {"from": 6.0, "to": 19.5, "grade": "reconstructed"},
         "counts": counts,
         "vessels": rows,
-        **({"works": works_1835()} if scene == "1835" else {}),
+        **({"works": works, "people": hands} if works else {}),
         "routes": routes,
         "navigation": nav,
     }

@@ -9833,7 +9833,7 @@
   "renderers/web/js/human-variation.js": "f194ebf3b31e0fabca3f79e37541501adffc33da63e42a1863e449c226bdefb5",
   "renderers/web/js/human-looks.js": "599fc852491d552a73f6b9146a8c84280e4f6090db49731449de8cc14799fdf8",
   "renderers/web/js/human-hair-styles.js": "3583f85582cf7c43bea5d5a9307a44c52e37d493ce5c43c5c9ded5a573a21101",
-  "assets/humans/web/hm08_variation_persons.json": "0f12d74f73e321698127f56ae88d09e720f805b65fb8c129e8be70be58f8502e",
+  "assets/humans/web/hm08_variation_persons.json": "8cd45e79d98339b8e6bec14968612c384464133907ff5863145d2b37c266e706",
   "data/humans/variation/fits/glessner_john_j.json": "d38517d499d93a8bc63a060e59205a95d6b0d5e6b5d5acec7b5a7f875ab53285",
   "data/humans/variation/portraits/glessner_john_j.json": "ce8ac3b4fefa6e7c2156b940f9fda0345bb0265897fc64ac58ab20d57915ff54",
   "data/humans/variation/fits/glessner_williamson_martha_l.json": "a50b7fe0d0c80c07de98ca9d79ba8f03a28d1de2a3dfc5c36de5fd1cc64fb83b",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "55b6bc7b5150f5ad886e1545b084e50c0439b44ec19ab599e6fef01bff19684f"
+ "recipe_sha256": "449b99ecfba3993e5eaa63a52863504b988b143b097a4926f1a54982d3357873"
 }

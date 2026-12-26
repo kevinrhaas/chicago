@@ -293,7 +293,7 @@ def drawn_people():
     for place in fleet['vessels'] + fleet['works']:
         for hand in place.get('hands') or []:
             d = out.setdefault(hand['person'], {'scene': '1835', 'drawn_as': []})
-            d['drawn_as'].append(f"data/boats/vessels_1835.json#{place['id']}")
+            d['drawn_as'].append(f"data/boats/vessels_1835.json#{hand['person']}")
             d.setdefault('scenes', set()).add('1835')
             d.setdefault('bodies', []).append(hand['asset_id'])
     for path in sorted(FITS.glob('*.json')) if FITS.exists() else []:

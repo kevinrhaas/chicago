@@ -1175,6 +1175,220 @@
    ]
   }
  ],
+ "people": [
+  {
+   "person": "rc_hastings_reuben",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_dolan_dennis",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_crandall_levi",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_nichols_joseph",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_sawyer_eli",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_newell_orrin",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_hubbard_silas",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_nichols_orrin",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_wilcox_erastus",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_connor_bryan",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_shea_daniel",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_hubbard_eli",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_barnes_lemuel",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_dickinson_horace",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_ingalls_otis",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_murphy_owen",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_chapin_reuben",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_ingalls_rufus",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_woodruff_asa",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_woodruff_alvah",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_lyman_orrin",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_nolan_edward",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_hale_benjamin",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_stiles_levi",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_sawyer_reuben",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_dickinson_luther",
+   "asset_id": "bardwell_otis_1835"
+  },
+  {
+   "person": "rc_hale_jared",
+   "asset_id": "bardwell_otis_1835"
+  },
+  {
+   "person": "rc_lyman_asa",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_hubbard_calvin",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_duffy_patrick",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_flynn_edward",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_sheldon_henry",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_hubbard_horace",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_dickinson_harvey",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_dickinson_henry",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_pratt_henry",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_rice_rufus",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_newell_william",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_stebbins_hiram",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_rice_lemuel",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_parmelee_harvey",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_lyman_charles",
+   "asset_id": "bardwell_otis_1835"
+  },
+  {
+   "person": "rc_thayer_horace",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_dickinson_charles",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_stiles_george",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_cobb_luther",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_thayer_alvah",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_gilbert_seth",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_ryan_patrick",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_tuttle_harvey",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_pratt_reuben",
+   "asset_id": "mahoney_patrick_1835"
+  },
+  {
+   "person": "rc_cobb_willard",
+   "asset_id": "settler_1812"
+  },
+  {
+   "person": "rc_walsh_hugh",
+   "asset_id": "mahoney_patrick_1835"
+  }
+ ],
  "routes": {
   "harbour_loop": {
    "closed": true,
