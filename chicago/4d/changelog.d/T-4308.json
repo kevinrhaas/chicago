@@ -1,0 +1,7 @@
+{
+  "title": "Soldiers' crossbelts no longer tear over their coats up close",
+  "kind": "fix",
+  "items": [
+    "At Fort Dearborn the white crossbelts of the soldiers nearest you stay whole: the moving coat underneath no longer swells out through them."
+  ]
+}

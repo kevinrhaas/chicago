@@ -11024,5 +11024,15 @@ step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train ru
 selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
   python3 tools/check_1871_lines_clear.py --self-test
 
+# T-4308 (People H22, the Mac check of 2026-12-24): the near soldiers' crossbelts torn at the
+# shoulder at Full. The live coat (human-garments.js) under a strap laid on the skeleton
+# (human-layover.js riders) is held to its skinned place, easing free over 3 cm, on the real 1812
+# private dressed by dress()'s own passes, idle and a turning walk at lod0 and lod1 and as Joseph
+# Bowen (CPU, about 15 s). Before, the coat's back stood 3.2-4.2 mm out under the crossing, through
+# belts laid 1.5 mm over it. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
+  node tools/test_human_garment_riders.mjs
+
 check_summary
 exit $CHECK_FAILED
