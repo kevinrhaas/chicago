@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4283, ts: '2026-12-26T05:10:46.189Z', date: 'Dec 25, 2026, 11:10 PM CT', title: '1893: front doors by Stony Island are clear again', kind: 'fix',
+    items: [
+      'Snack stands and billboards no longer stand in front of house doors near Stony Island Avenue.',
+      'Street and yard trees keep off the same ground.',
+    ] },
   { v: 4282, ts: '2026-12-26T05:01:31.888Z', date: 'Dec 25, 2026, 11:01 PM CT', title: 'Softer side hair on bald men, portrait cards redrawn', kind: 'polish',
     items: [
       'Balding men\'s hair thins out above the ears instead of ending in a hard square.',
