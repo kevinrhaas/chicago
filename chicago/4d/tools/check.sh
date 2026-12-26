@@ -11077,5 +11077,15 @@ step "Live coats stay under the straps worn over them: no coat point under the 1
 step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
   node tools/test_crowd_parties.mjs
 
+# T-4308 (People H22 round 9, the independent review of #3344 on dev): Kate the cook's apron bib
+# was a strapless sheet, thin rings stood out from both sides of her neckline (her neckband, a flat
+# ring rebuilt a centimetre off the cloth), and John's tie knot stood out from his collar on a turn.
+# On the real exports dressed by dress()'s own passes, rest, a wide turn each way and a deep breath
+# (CPU, about 10 s): the neckband on the neckline, the bib's straps on the bodice and under the
+# waistband, the knot under the collar's edge and keeping to it. Not a visual review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
+  node tools/test_human_bib_collar_turn.mjs
+
 check_summary
 exit $CHECK_FAILED
