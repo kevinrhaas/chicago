@@ -60,7 +60,7 @@ export default register('pack', {
   'item.fare1871.where': 'Handed to you on arrival',
 
   'item.fare1893.title': 'Five cents for the Moving Sidewalk',
-  'item.fare1893.about': 'One ride on the Great Landing Pier’s Moving Sidewalk, as long as you like: Flinn’s Official Guide gives the fare as five cents. It is taken once, when you step on, and not again when you cross between the slow platform and the benches.',
+  'item.fare1893.about': 'One ride on the Great Landing Pier’s Moving Sidewalk, for as long as you like. Flinn’s Official Guide gives the fare as five cents. It is taken once, when you step on. Crossing to the benches costs nothing more.',
   'item.fare1893.where': 'Handed to you on arrival',
 
   'item.map1904.title': 'Map of Chicago, 1904',
