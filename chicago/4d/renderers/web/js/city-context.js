@@ -920,6 +920,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  out.raisedFloors=surfacing.floors ?? [];   // the walks' raised stretches, for the earth trodden onto them (landmarks.js treadOn)
   const houses=bridgeHouses(houseFrames,detail==='light');
   if (houses) {
     remember(houses);

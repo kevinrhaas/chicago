@@ -660,7 +660,7 @@ step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" 
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
-step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
+step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws each as a picture of the wood's own tree, and goes bare where the fire has been (T-3885)" \
   node tools/test_street_canopy_t3885.mjs
 step "1871 walk trees stand in a plank box near the eye, clear of building walls (T-4117)" \
   node tools/test_street_tree_boxes_t4117.mjs
@@ -7950,6 +7950,16 @@ step "no 1871 or 1904 ground is laid twice over itself, and none is lost in the 
   node tools/test_ground_overlaps.mjs
 selftest "the doubled-ground check fires on an uncut overlap and a lost piece (T-4155)" \
   node tools/test_ground_overlaps.mjs --self-test
+
+# The owner, 2026-12-25, over the depot's cinder lane beside the Adams House in 1871: "where the
+# path meets the walkway is a crisp line and the area around the walkway is very crisp, i would
+# expect that to be blurry not quite so sharp". Every lane, path and yard was a polygon cut out
+# of its neighbour and ended on a ruled line. ground-edges-1871.js frays each one over the ground
+# beside it and banks that ground's earth on the plank walks; this lays them from the real data.
+step "no 1871 lane, path or yard ends on a ruled line, and earth lies at the plank walks" \
+  node tools/test_ground_edges_1871.mjs
+selftest "the worn-edge check fires on a bare edge and a walk with no earth" \
+  node tools/test_ground_edges_1871.mjs --self-test
 # T-4154. The owner, 2026-12-11, 1871 at the end of LaSalle Street on the north bank: "when
 # walking under past this dock area i could see through it but over it it looks solid". The
 # quays', bridges' and tenders' plank floors are one upward face each; city-context.js draws
@@ -10971,6 +10981,20 @@ selftest "the bridge-rail check fires on the rails as they were laid, under the 
 # from a snapped number. Under a second. At the end to keep earlier steps in their --part k/N slots.
 step "1871's walls close to wear the shared strip at its real size, no map in step, no pane broken into static" \
   node tools/test_wall_close_1871.mjs
+# T-4643 (the owner, 2026-12-25, behind the Lake Street stores: "no natural paths wear and objects"): the
+# worn ways and the goods behind downtown's blocks run through no building and stand in no street, cross
+# the yard the owner stood in, are drawn on every tier within their reach, and cost a phone little
+# (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
+  node tools/test_rear_yards_1871.mjs
+# T-4633: the Wild West's Lakota riders (the owner, 2026-12-25: "depict natives in the show as they
+# are depicted in photos and videos and images of the show"). Each rider's regalia is put on the
+# rider's own body with no GL context (about 3 s): bonnet, roach or feathers over the head, the
+# hair-pipe breastplate on the chest, braids before the shoulders, on the body's own bones, fewer
+# triangles far off; the five sources and the liberty are on disk and the camp has tipis. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "The Wild West's seven Lakota riders wear the regalia of the 1893 Chicago photograph, fitted to their own bodies (T-4633)" \
+  node tools/test_wild_west_lakota_1893.mjs
 # The owner, 2026-12-25, riding the North Clark Street horse car through house after house: "no lines
 # should be blocked by buildings", "breaking through porches too". Every horse-car track, omnibus and
 # hack round and railway track of 1871, as wide as what runs on it, is swept over every building with

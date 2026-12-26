@@ -218,14 +218,17 @@ export function createYearPack({ year, mount, base = document.baseURI, dev = fal
           const alias = aliases?.aliases[rel];
           const source = alias ? new URL(alias.source, root).href : url(rel);
           const host = hostAllows ? hosted.assets[rel] : null;
-          let got = null;
+          let got = null, hostWhy = '';
           if (host) {
             try {
               got = await fetch(new URL(host.media, hosted.base), { credentials: 'omit' });
-              if (got.status !== 200 || got.headers.has('content-range')) got = null;
-            } catch { got = null; }
+              if (got.status !== 200 || got.headers.has('content-range')) { hostWhy = `HTTP ${got.status}`; got = null; }
+            } catch { hostWhy = 'no answer'; got = null; }
           }
           got ||= await fetch(`${source}?c4d-pack=${hash}`, { cache: 'no-store' });
+          // A deployed site holds no copy of a hosted model, so say which host failed: the
+          // files already kept stay, and the next try fetches only what is missing.
+          if (!got.ok && hostWhy) throw new Error(`the media host did not send ${rel.split('/').pop()} (${hostWhy}); try again in a few minutes`);
           if (!got.ok) throw new Error(`${rel}: ${got.status}`);
           if (alias && (got.status !== 200 || got.headers.has('content-range')))
             throw new Error(`${rel}: publication source is not a complete response`);

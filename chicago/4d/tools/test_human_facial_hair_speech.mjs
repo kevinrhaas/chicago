@@ -26,7 +26,7 @@ const THREE = await import(threeURL);
 const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 const { surfaceFor, restMatrix } = await import(new URL('renderers/web/js/human-skin.js', here));
-const { dressHair, growHair, metricSurface, photoFacialPiece, photoBrowPiece, headFrame } = await import(new URL('renderers/web/js/human-hair.js', here));
+const { dressHair, growHair, metricSurface, photoWhiskers, photoLook, photoBrowPiece, headFrame } = await import(new URL('renderers/web/js/human-hair.js', here));
 const { hairFor } = await import(new URL('renderers/web/js/human-hair-styles.js', here));
 const { createMouth, MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
 const bind = await import(new URL('renderers/web/js/human-facial-bind.js', here));
@@ -111,7 +111,10 @@ for (const K of CASES) {
   // The cards drawn, regrown with what dressHair grew them from: identical, so the roots are known.
   let style = hairFor(K.person, null);
   const record = root.userData.chiPhotoFace?.facial_hair;
-  if (record) style = { ...style, facial: ['photo_facial'], photo_facial: photoFacialPiece(record) };
+  // T-4302: what the person's own look says of their whiskers (a full moustache, a worn beard)
+  // decides how the photographed ones are grown, exactly as dressHair does.
+  const whiskers = photoWhiskers(root.userData.chiPhotoFace, photoLook(style.facial));
+  if (record) style = { ...style, facial: whiskers.map(([name]) => name), ...Object.fromEntries(whiskers) };
   // T-4302: and the hairs over the picture's own eyebrows, after the whiskers, as dressHair asks for them.
   const brows = K.lod <= 1 ? photoBrowPiece(root.userData.chiPhotoFace?.brows) : null;
   if (brows) style = { ...style, facial: [...(record ? style.facial : []), 'photo_brows'], photo_brows: brows };
@@ -163,7 +166,7 @@ for (const K of CASES) {
   const jawAt = i => { let s = 0; for (let k = 0; k < 4; k++) if (sb[sj.getComponent(i, k)] === 'jaw') s += sw.getComponent(i, k); return s; };
   let lowerLip = 0, moustache = 0;
   for (const c of cards) {
-    if (!/^(moustache|photo_facial)/.test(c.piece) || (c.piece === 'photo_facial' && record.kind !== 'moustache')) continue;
+    if (!/^(moustache|photo_facial|photo_lip)/.test(c.piece) || (c.piece === 'photo_facial' && record.kind !== 'moustache')) continue;
     moustache++;
     T.set(A.fromArray(S.P, 3 * SI[c.on]), B.fromArray(S.P, 3 * SI[c.on + 1]), C.fromArray(S.P, 3 * SI[c.on + 2]));
     const w = T.getBarycoord(c.root, new THREE.Vector3()), share = w.x * jawAt(SI[c.on]) + w.y * jawAt(SI[c.on + 1]) + w.z * jawAt(SI[c.on + 2]);
