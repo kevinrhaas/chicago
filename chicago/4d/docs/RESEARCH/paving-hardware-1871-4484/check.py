@@ -125,7 +125,8 @@ for box in (49, 51, 156, 173, 182, 327, 272):
     assert dist((it["e"], it["n"]), matches[0][:2]) < 30
     assert it["y_m"] == ctx["surface_heights_m"]["walk"]
     assert it["grade"] == "inferred"
-assert (len(placed), len(pending)) == (121, 50)
+# 2026-12-25: box 165, North Clark Street and North Avenue, now has its corner drawn
+assert (len(placed), len(pending)) == (122, 49)
 assert "August" in fur["kinds"]["fire_alarm_box"]["rule_note"]
 for i in fur["unplaced"]:
     if i["kind"] == "fire_alarm_box":
@@ -142,8 +143,9 @@ assert stations[272]["streets"] == ["West Madison Street", "Southwestern Avenue"
 assert read("data/context/1871/street_names_1871.json")["arterials"]["ogden_avenue"]["name"] == "Southwestern Avenue"
 hydrants = [it for it in fur["items"] if it["kind"] == "fire_hydrant"]
 omitted = {it["text"] for it in fur["unplaced"] if it["kind"] == "fire_hydrant"}
-assert len(hydrants) == 76
-assert omitted == {rec["hydrants"]["listed"][i]["text"] for i in (11, 22, 33)}
+# 2026-12-25: listed 7 (Sherman and Harrison, south-east) stands where the freight tracks cross the corner
+assert len(hydrants) == 75
+assert omitted == {rec["hydrants"]["listed"][i]["text"] for i in (7, 11, 22, 33)}
 checked = 0
 for h in rec["hydrants"]["listed"]:
     got = [it for it in hydrants if h["text"] in it.get("note", "")]
@@ -158,7 +160,7 @@ for h in rec["hydrants"]["listed"]:
     assert (post["e"] - j[0]) * (1 if "E" in h["corner"] else -1) > 0.22, h
     assert (post["n"] - j[1]) * (1 if "N" in h["corner"] else -1) > 0.22, h
     checked += 1
-assert checked == 33
+assert checked == 32
 print("Hydrants", checked, "listed corners verified,", len(omitted), "unplaced")
 if len(sys.argv) == 2:
     # Optional pre-T-4509 snapshot. No renumbering or silent move of an old item.

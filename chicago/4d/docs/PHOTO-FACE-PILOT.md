@@ -323,3 +323,20 @@ background has a boy and girl of two and six. The final child catalog has 64 ent
 four disk detail pages, with the same 512-pixel crowd edge and one global nearby slot.
 These references close the age-band fallback gap without changing any recorded age, seeded
 age, child body/head morph, stature or eye geometry.
+
+## Whiskers as full as the person's look (T-4302)
+
+A face picture fades into the body's skin toward its edge, so a painted beard dies away over the
+chin and jaw, and the reviewed outline of a moustache photographed from the side lands on the face
+as two thin tufts. Near a named person in their own portrait, `human-hair.js` therefore reads the
+person's own look (`photoLook`) and grows what it says (`photoWhiskers`):
+
+- a look's **beard** as worn locks over the whole reviewed outline, wherever on the face it lies
+  (`PHOTO_FACIAL.beard_full`), and on along the jaw to the ear beside the outline
+  (`photoBeardSides`);
+- a look's **full moustache** longer and thicker (`PHOTO_FACIAL.moustache_full`), and across the
+  lip from under the nose, no wider than the outline and no lower (`photoLipPiece`).
+
+Street faces and a face with no look keep the outline's fine hairs alone. No pinned input is
+involved. `tools/test_photo_face_brows.mjs` holds the rule; L-photo-beards-4302 records what is
+reconstructed.

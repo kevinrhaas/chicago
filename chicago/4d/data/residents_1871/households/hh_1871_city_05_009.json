@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_south_clark_034",
+ "id": "hh_1871_city_05_009",
  "scene": "1871",
- "name": "The Brooks household at Sherman",
- "head": "hh_1871_south_clark_034_1",
- "division": "south_clark",
+ "name": "The Ryan household at 689 S. Canal",
+ "head": "hh_1871_city_05_009_1",
+ "division": "city_05",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0172_001_n_01",
+   "place_or_structure_id": "context1871_core_0176_016_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Brooks at Sherman (p. 152); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Ryan at 689 S. Canal (p. 777); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1851",
+  "value": "1854",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 152",
-   "claim": "The head of the household as the alphabetical directory prints them: Brooks George, saloon. IM Monroe, r. Sherman. The rest of the household is reconstructed."
+   "locator": "p. 777",
+   "claim": "The head of the household as the alphabetical directory prints them: Ryan Michael, contractor, r. 689 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_south_clark_034_1",
-   "name": "George Brooks",
+   "id": "hh_1871_city_05_009_1",
+   "name": "Michael Ryan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,17 +52,17 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "53-53",
-    "low": 53,
-    "high": 53,
+    "value": "42-42",
+    "low": 42,
+    "high": 42,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "saloon",
+    "value": "contractor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 152."
+    "note": "As Edwards' 1871 directory prints the calling, p. 777."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,37 +81,37 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 152: printed 'Brooks George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 777: printed 'Ryan Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 152)",
+     "value": "As Edwards' 1871 directory prints it (p. 777)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Sherman",
+     "value": "689 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Saloon",
+     "value": "Contractor",
      "grade": "attested"
     },
     {
      "label": "Age in 1871",
-     "value": "About 53",
+     "value": "About 42",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Cork, Ireland",
+     "value": "County Limerick, Ireland",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A saloon at 69 W. Polk",
+     "value": "A frame building going up in the city's outer streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 152",
-     "claim": "Brooks George, saloon. IM Monroe, r. Sherman"
+     "locator": "p. 777",
+     "claim": "Ryan Michael, contractor, r. 689 S. Canal"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Brooks, saloon, living at Sherman (p. 152). He was born about 1818 in County Cork, Ireland and came to Chicago about 1851. He works as a saloon, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a saloon at 69 W. Polk. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Ryan, contractor, living at 689 S. Canal (p. 777). He was born about 1829 in County Limerick, Ireland and came to Chicago about 1854. He works as a contractor, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
-   "id": "hh_1871_south_clark_034_2",
-   "name": "Honora Brooks",
+   "id": "hh_1871_city_05_009_2",
+   "name": "Winifred Ryan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -154,9 +154,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "52-52",
-    "low": 52,
-    "high": 52,
+    "value": "35-35",
+    "low": 35,
+    "high": 35,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -186,12 +186,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 52",
+     "value": "About 35",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Cork, Ireland",
+     "value": "County Limerick, Ireland",
      "grade": "reconstructed"
     },
     {
@@ -212,13 +212,156 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in County Cork, Ireland and came to Chicago about 1851. She keeps house for her husband George and their family on the South Side near Clark Street. The family's church is Holy Family."
+     "She was born about 1836 in County Limerick, Ireland and came to Chicago about 1854. She keeps house for her husband Michael and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
-   "id": "hh_1871_south_clark_034_3",
-   "name": "Hugh Brooks",
+   "id": "hh_1871_city_05_009_3",
+   "name": "Julia Ryan",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "16-16",
+    "low": 16,
+    "high": 16,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 16",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1855 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_05_009_4",
+   "name": "Catherine Ryan",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "13-13",
+    "low": 13,
+    "high": 13,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 13",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1858 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_05_009_5",
+   "name": "Daniel Ryan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -228,16 +371,11 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
+    "value": "10-10",
+    "low": 10,
+    "high": 10,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "newsboy",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -265,7 +403,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 17",
+     "value": "About 10",
      "grade": "reconstructed"
     },
     {
@@ -280,12 +418,7 @@
     },
     {
      "label": "Work",
-     "value": "Newsboy",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A corner by a jeweller's on State Street",
+     "value": "At school",
      "grade": "reconstructed"
     }
    ],
@@ -296,145 +429,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he calls the papers at a corner by a jeweller's on State Street."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_south_clark_034_4",
-   "name": "Honora Brooks",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "15-15",
-    "low": 15,
-    "high": 15,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 15",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1856 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_south_clark_034_5",
-   "name": "Margaret Brooks",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "14-14",
-    "low": 14,
-    "high": 14,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 14",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1857 in Illinois and born in Chicago."
+     "He was born about 1861 in Illinois and born in Chicago."
     ]
    }
   }

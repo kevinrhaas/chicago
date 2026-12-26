@@ -19,7 +19,8 @@ const doc = JSON.parse(readFileSync(new URL('../data/landmarks/1871.json', impor
 // The far form's count is the city's heaps as data/landmarks/1871.json lists them: 47,482 and 21,194
 // when this was written; T-4629 re-laid the coal and lumber of the reaper works' and the rolling
 // mill's yards (the drawing code untouched), which makes them 47,568 and 21,126.
-const BEFORE = { full: 47568, balanced: 47568, light: 21126 };
+// The five heaps laid on railway tracks are gone (2026-12-25): 46,908 and 20,802.
+const BEFORE = { full: 46908, balanced: 46908, light: 20802 };
 
 for (const detail of ['full', 'balanced', 'light']) {
   const built = buildDockHeaps({ doc, groundH: () => 3, detail });

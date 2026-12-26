@@ -34,6 +34,7 @@ CONTEXT = ROOT / "data/context/1871.json"
 LANDMARKS = ROOT / "data/landmarks/1871.json"
 RIVER_SPOTS = ROOT / "data/context/1871/river_work_spots.json"
 DRIVEN = ROOT / "data/transport/driven/loops.json"
+RAILWAY = ROOT / "data/railway/1871.json"
 HORSE_CARS = ROOT / "data/transport/horse_railways_1871.json"
 
 _CACHE = {}
@@ -611,12 +612,26 @@ def _roads():
     return [s for s in _load(CONTEXT).get("walk_surfaces", []) if s.get("kind") == "road"]
 
 
+TRACK_CLEAR_M = 3.8   # half a coach and the wagon's length behind its middle, whichever way it stands
+HIRED_CLEAR_M = 2.4   # half an omnibus, half a wagon and a hand's breadth (check_1871_lines_clear.py)
+
+
 def _driven_lines():
     """The 1871 teams' driven rounds and the horse cars' rails: a standing dray keeps clear of both."""
     out = [r["route"]["points_enu_m"] for r in _load(DRIVEN).get("rows", [])
            if str(r.get("scene")) == "1871" and isinstance(r.get("route", {}).get("points_enu_m"), list)]
     out += [r["pts"] for r in _load(HORSE_CARS).get("rails", []) if isinstance(r.get("pts"), list)]
     return out
+
+
+def _hired_lines():
+    """The omnibuses' and hacks' rounds, which pass a kerb closer than a team is driven."""
+    return [r["loop"] for key in ("omnibus", "hacks") for r in _load(HORSE_CARS).get(key, {}).get("runs", [])]
+
+
+def _track_lines():
+    """The railways' tracks as they are laid."""
+    return [r["centreline_local_m"] for r in _load(RAILWAY)["tracks"]]
 
 
 def _seg_dist(p, a, b):
@@ -632,7 +647,7 @@ def dray_stands():
         return _CACHE["stands"]
     W = walks()
     roads = _roads()
-    driven = _driven_lines()
+    driven, hired, tracks = _driven_lines(), _hired_lines(), _track_lines()
     out = []
     for prefix, street, want in STREETS:
         lo, hi = STREET_SPAN[prefix]
@@ -660,6 +675,10 @@ def dray_stands():
             if any(math.dist(wagon, q) < STAND_APART_M for q in [s["wagon"] for s in picked] + [s["wagon"] for s in out]):
                 continue
             if any(_seg_dist(wagon, line[i], line[i + 1]) < 3.2 for line in driven for i in range(len(line) - 1)):
+                continue
+            if any(_seg_dist(wagon, line[i], line[i + 1]) < HIRED_CLEAR_M for line in hired for i in range(len(line) - 1)):
+                continue
+            if any(_seg_dist(wagon, line[i], line[i + 1]) < TRACK_CLEAR_M for line in tracks for i in range(len(line) - 1)):
                 continue
             tail = (wagon[0] - de * 1.9, wagon[1] - dn * 1.9)
             pile = (tail[0] - ne * (off - r["half"] * 0.55), tail[1] - nn * (off - r["half"] * 0.55))

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_050",
  "scene": "1871",
- "name": "The Dickman household at 100 5th av.",
+ "name": "The Siebert household at 3 Clark",
  "head": "hh_1871_court_house_050_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_035_n_r00",
+   "place_or_structure_id": "context1871_sanborn_s3_t0390",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Dickman at 100 5th av. (p. 261); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Siebert at 3 Clark (p. 824); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 261",
-   "claim": "The head of the household as the alphabetical directory prints them: Dickman Louis, bookbinder, Tzschucke & Hanson, r. 100 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 824",
+   "claim": "The head of the household as the alphabetical directory prints them: Siebert George, clerk Buck .'c Rayner, r. 3 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_050_1",
-   "name": "Louis Dickman",
+   "name": "George Siebert",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookbinder",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 261."
+    "note": "As Edwards' 1871 directory prints the calling, p. 824."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 261: printed 'Dickman Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 824: printed 'Siebert George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 261)",
+     "value": "As Edwards' 1871 directory prints it (p. 824)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "100 5th av.",
+     "value": "3 Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bookbinder",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 81 W. Chicago av.",
+     "value": "A commission house at 11 Dearborn",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 261",
-     "claim": "Dickman Louis, bookbinder, Tzschucke & Hanson, r. 100 5th av."
+     "locator": "p. 824",
+     "claim": "Siebert George, clerk Buck .'c Rayner, r. 3 Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Dickman, bookbinder, living at 100 5th av. (p. 261). He was born about 1836 in Ohio and came to Chicago about 1858. He works as a bookbinder, and the household lives near the Court House square. On a working day he leaves home in the morning for work at works at 81 W. Chicago av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George Siebert, clerk, living at 3 Clark (p. 824). He was born about 1836 in Ohio and came to Chicago about 1858. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house at 11 Dearborn. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_050_2",
-   "name": "Jane Dickman",
+   "name": "Jane Siebert",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Ohio and came to Chicago about 1858. She keeps house for her husband Louis and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1844 in Ohio and came to Chicago about 1858. She keeps house for her husband George and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   }

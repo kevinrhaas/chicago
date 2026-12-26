@@ -1560,10 +1560,28 @@ def river_bank_polys(runs, kind, wet_m):
     return out
 
 
+LAID_TRACKS = ROOT / "data/railway/1871.json"   # tools/lay_railways_1871.py; no heap decides where a track runs
+HEAP_TRACK_CLEAR_M = 2.4                        # generators/city_1871_emit.py RAIL_CLEAR_M
+
+
+def on_laid_track(pts):
+    """Does a patch lie on, or within HEAP_TRACK_CLEAR_M of, a railway track as it is laid?"""
+    e, n = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    reach = max(math.hypot(p[0] - e, p[1] - n) for p in pts) + HEAP_TRACK_CLEAR_M
+    samples = edge_points(pts)
+    for tr in load(LAID_TRACKS)["tracks"]:
+        line = tr["centreline_local_m"]
+        for a, b in zip(line, line[1:]):
+            if seg_dist((e, n), a, b) < reach and (in_poly(*a, pts) or in_poly(*b, pts)
+                                                   or any(seg_dist(p, a, b) < HEAP_TRACK_CLEAR_M for p in samples)):
+                return True
+    return False
+
+
 def dock_heap_polys(runs, mix, seed, every_m, size, on_road):
     """Heaps on the docks (Colbert and Chamberlin p. 175's lumber, coal and cord wood): a ragged
     patch every so often along each run, its kind drawn by a seeded hand from the mix, set back
-    from the water's edge onto the dock and kept off the carriageways."""
+    from the water's edge onto the dock and kept off the carriageways and the railways' tracks."""
     h = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16)
 
     def rnd():
@@ -1602,7 +1620,8 @@ def dock_heap_polys(runs, mix, seed, every_m, size, on_road):
                 if r < wt:
                     kind = k2; break
                 r -= wt
-            out.append({"kind": kind, "pts": pts})
+            if not on_laid_track(pts):      # after its goods are drawn, so the other heaps keep theirs
+                out.append({"kind": kind, "pts": pts})
     return out
 
 

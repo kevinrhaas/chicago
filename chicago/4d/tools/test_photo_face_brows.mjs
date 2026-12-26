@@ -13,7 +13,7 @@ import { registerHooks } from 'node:module';
 const here = new URL('../', import.meta.url);
 const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', here).href;
 registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: threeURL, shortCircuit: true } : next(s, c)) });
-const { PHOTO_BROWS, photoBrowPiece } = await import(new URL('renderers/web/js/human-hair.js', here));
+const { PHOTO_BROWS, PHOTO_FACIAL, photoBrowPiece, photoLook, photoWhiskers } = await import(new URL('renderers/web/js/human-hair.js', here));
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, here), 'utf8'));
 
 const Z = PHOTO_BROWS.zone, M = PHOTO_BROWS.face_mask, N = Z.places;
@@ -70,7 +70,54 @@ for (const bad of [null, undefined, 7, '', 'x'.repeat(60), b64(bytes).slice(0, 5
 const src = fs.readFileSync(new URL('renderers/web/js/human-hair.js', here), 'utf8');
 assert.match(src, /const browPiece = lod <= 1 && !photo\?\.customize_colour && photoBrowPiece\(photo\?\.brows\);/);
 assert.match(src, /facial: \[\.\.\.style\.facial, 'photo_brows'\], photo_brows: browPiece/);
-assert(src.indexOf("facial:['photo_facial']") < src.indexOf("'photo_brows'], photo_brows: browPiece"), 'the brows are grown after the photographed whiskers');
+assert(src.indexOf('facial: whiskers.map(') > 0 && src.indexOf('facial: whiskers.map(') < src.indexOf("'photo_brows'], photo_brows: browPiece"), 'the brows are grown after the photographed whiskers');
 assert.match(src, /facial: \[\], photo_brows: null/, 'a likeness sheet keeps its own brows');
 
-console.log(`photo-face brows: one zone in the reader and the renderer, ${faces} faces' brows in runtime.json as read, ${grown} grow hairs; roots inside the band only, both brows apart, malformed and faint records turned away: PASS`);
+// T-4302 (Kevin 2026-12-25): the person's own look says how full their photographed whiskers
+// are worn. A look's beard is grown as a worn one over the whole reviewed outline, wherever on
+// the face it lies, and on along the jaw beside it; a look's full moustache across the lip, no
+// wider than the outline and no lower. Only a named person's own portrait takes the additions,
+// and a face with no look keeps the fine hairs it had.
+assert.deepEqual(photoLook(['beard_short', 'brows_full']), { beard: true, moustache_full: false });
+assert.deepEqual(photoLook(['moustache_full']), { beard: false, moustache_full: true });
+assert.deepEqual(photoLook(['moustache_heavy_1904']), { beard: false, moustache_full: true });
+assert.deepEqual(photoLook(['moustache', 'brows_full']), { beard: false, moustache_full: false });
+assert.deepEqual(photoLook(null), { beard: false, moustache_full: false });
+const historical = read('assets/humans/web/photo_faces/historical/runtime.json').faces, pilot = read('assets/humans/web/photo_faces/pilot/runtime.json').faces;
+const faceOf = id => historical.find(f => f.historical?.person_id === id), looksOf = id => read(`data/humans/variation/looks/${id}.json`).hair;
+const names = w => w.map(([name]) => name), uvAt = (u, v) => ({ x: u, y: v });
+for (const id of ['pa1904_buckingham_e', 'pa1904_otis_f_r']) {
+  const f = faceOf(id), w = photoWhiskers(f, photoLook(looksOf(id).facial)), [u0, v0, u1, v1] = f.facial_hair.uv_box;
+  assert.deepEqual(names(w), ['photo_facial', 'photo_beard_sides'], `${id}: the outline's beard and its run along the jaw`);
+  const [, beard] = w[0], [, sides] = w[1];
+  assert.equal(beard.facing, 'outline', `${id}: rooted wherever the reviewed outline lies`);
+  assert(beard.length_cm >= 2.5 && beard.width_mm === PHOTO_FACIAL.beard_full.width_mm && beard.max_cards[0] > PHOTO_FACIAL.beard.max_cards[0] * 3, `${id}: locks of a worn beard`);
+  assert.equal(sides.facing, 'side');
+  assert.deepEqual(sides.colour, f.facial_hair.colour_linear, `${id}: one colour`);
+  assert(!sides.contains(uvAt((u0 + u1) / 2, (v0 + v1) / 2)) && !sides.contains(uvAt(u0 + 1e-4, v1 - 1e-4)), `${id}: no jaw hair where the reviewed outline decides`);
+  assert(sides.contains(uvAt((u0 + u1) / 2, v1 + .01)) && sides.contains(uvAt((u0 + u1) / 2, v0 - .01)) && sides.contains(uvAt(u1 + .01, (v0 + v1) / 2)), `${id}: beside it and below it`);
+  assert.deepEqual(names(photoWhiskers(f, null)), ['photo_facial'], `${id}: no look, no additions`);
+  assert.equal(photoWhiskers(f, null)[0][1].width_mm, PHOTO_FACIAL.beard.width_mm, `${id}: …and the fine ribbons as before`);
+  assert.deepEqual(names(photoWhiskers({ ...f, historical: null }, { beard: true })), ['photo_facial'], `${id}: only a named person's own portrait runs on along the jaw`);
+}
+{
+  const id = 'pa1904_kimball_william_w', f = faceOf(id), hair = looksOf(id), w = photoWhiskers(f, photoLook(hair.facial)), [u0, v0, u1, v1] = f.facial_hair.uv_box;
+  assert.deepEqual(names(w), ['photo_facial', 'photo_lip'], `${id}: the outline's moustache and the lip between its tufts`);
+  const lip = w[1][1], mid = (v0 + v1) / 2;
+  const L = PHOTO_FACIAL.lip;
+  assert(lip.contains(uvAt(L.nose_foot_u + 1e-4, L.mid_v)) && lip.contains(uvAt(u0 + 1e-4, v0 + 1e-4)), `${id}: from under the nose, out to the outline's ends`);
+  assert(!lip.contains(uvAt(L.nose_foot_u - 1e-3, L.mid_v)) && !lip.contains(uvAt(u0 - 1e-3, v0 + 1e-4)), `${id}: never on the nose or the cheek`);
+  assert(!lip.contains(uvAt(u1 + 1e-4, mid)) && !lip.contains(uvAt(u0, v0 - 1e-3)) && !lip.contains(uvAt(u0, v1 + 1e-3)), `${id}: no lower and no wider than the outline`);
+  assert.equal(w[0][1].length_cm, PHOTO_FACIAL.moustache_full.length_cm);
+  // His hair and moustache were re-read grey from the 1896 halftone (portraits.json).
+  assert.equal(hair.drawn, 'white_grey', `${id}: re-read grey`);
+  assert(f.facial_hair.colour_linear.every(v => v > .3), `${id}: and the library's whiskers with it`);
+}
+{
+  const bearded = pilot.find(f => f.facial_hair?.kind === 'beard'), moustached = pilot.find(f => f.facial_hair?.kind === 'moustache');
+  for (const f of [bearded, moustached]) if (f) assert.deepEqual(names(photoWhiskers(f, { beard: true, moustache_full: true })), ['photo_facial'], `${f.id}: a street face keeps its outline alone`);
+  assert.deepEqual(photoWhiskers(null, { beard: true }), []);
+  assert.deepEqual(photoWhiskers({ historical: {} }, { beard: true }), []);
+}
+
+console.log(`photo-face brows: one zone in the reader and the renderer, ${faces} faces' brows in runtime.json as read, ${grown} grow hairs; roots inside the band only, both brows apart, malformed and faint records turned away; looks' full beards and moustaches grown from the outline: PASS`);

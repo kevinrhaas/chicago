@@ -25,7 +25,7 @@ open ground or the race track.
 import argparse
 import json
 from hashlib import sha256
-from math import cos, hypot, sin
+from math import cos, hypot, radians, sin
 from pathlib import Path
 from random import Random
 
@@ -105,6 +105,9 @@ def compile_woods(doc):
     walls += [Point(g['at']).buffer(max(9, g['span'])) for g in edge['gates']]
     stems = [Point(t[1], t[2]) for t in doc['fair_furnishings'] if t[0] in ('deciduous', 'elm', 'shrub', 'conifer', 'willow')]
     built = STRtree(walls)
+    # The ground in front of each house, the same 5 m the stands keep clear (tools/edges_1893.py).
+    fronts = STRtree([rectangle(r[0] + sin(radians(r[2]))*(r[6]+5)/2, r[1] + cos(radians(r[2]))*(r[6]+5)/2, r[5], 5, r[2])
+                      for r in hood['rows']])
     road = STRtree(roads)
     rails = STRtree(rail)
     stony = max(r[0] for r in streets['rows'] if r[4] == 'stony_island')
@@ -142,6 +145,8 @@ def compile_woods(doc):
         if built.query(p.buffer(wall), predicate='intersects').size:
             return False
         if rails.query(p.buffer(19), predicate='intersects').size:
+            return False
+        if fronts.query(p.buffer(.4), predicate='intersects').size:
             return False
         return not road.query(p.buffer(half+2.9 if way is None else way), predicate='intersects').size
 

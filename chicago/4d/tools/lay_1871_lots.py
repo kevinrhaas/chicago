@@ -82,6 +82,8 @@ import math
 import sys
 from pathlib import Path
 
+import rear_yards_1871  # beside this file: the open ground behind the business blocks (T-4643)
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
 RINGS = ROOT / "data" / "context" / "1871" / "detail-rings.json"
@@ -94,6 +96,9 @@ SCENE = ROOT / "data" / "scenes" / "1871.json"
 SIDECARS = ROOT / "data" / "sidecars" / "1871"
 SOURCES = ROOT / "data" / "sources"
 OUT = ROOT / "data" / "lots" / "1871.json"
+RIVER_FRONT = ROOT / "data" / "context" / "1871" / "river_front_1871.json"
+WORK_SPOTS = RIVER_FRONT.with_name("river_work_spots.json")
+PARKED = ROOT / "data" / "transport" / "parked" / "placements.json"      # every year's: too wide to digest whole
 RAILWAY = ROOT / "data" / "railway" / "1871.json"                    # T-4117: no fence across a track
 HORSE_RAILS = ROOT / "data" / "transport" / "horse_railways_1871.json"
 RAIL_CLEAR_M = 2.6        # a steam track's half-width kept clear of fences: ties, ballast and the train's overhang
@@ -115,6 +120,13 @@ STORE_DISTRICT = "central_business"
 # What stands behind a store, as shares of the store lots (replacing the class's BACK_SHARE).
 STORE_SHARE = dict(privy=1.0, woodshed=.25, coalshed=.7, woodpile=.3, garden=0, clothes_line=0, pump=0,
                    rain_barrel=.5, coop=0, cowshed=0, pigpen=0, handcart=.3, ash_box=.85, bench=0)
+# T-4643: the ground a lot's own piece stands on, across and along (metres), kept clear by rear_rows().
+REAR_SIZE = {"privy": (1.25, 1.35), "woodshed": (3.0, 2.0), "coalshed": (2.2, 1.8), "woodpile": (2.4, .9),
+             "coop": (1.8, 1.4), "cowshed": (3.6, 3.0), "pigpen": (3.0, 2.4), "pump": (.9, .9), "rain_barrel": (.6, .6),
+             "clothes_line": (6.0, .3), "wagon": (1.8, 4.6), "dray": (1.7, 5.4), "buggy": (1.7, 4.4),
+             "carriage": (1.9, 5.2), "handcart": (1.2, 2.0), "ash_box": (.9, .6), "barrels": (1.8, 1.4),
+             "rear_cottage": (7.3, 5.5), "shanty": (4.9, 3.7), "summer_kitchen": (3.0, 3.2)}
+LIBERTY_4643 = "L-1871-rear-yards-4643"
 TICKET_4627 = "T-4627"
 LIBERTY_4627 = "L-1871-working-streets-4627"
 # T-4167 (W8): hedges before churches and institutions (the owner, 2026-12-09, T-4117: "Lots of
@@ -151,9 +163,13 @@ ITEMS = {
     "bench": 20,
     # T-4007: the dwellings and glass houses behind the street fronts.
     "rear_cottage": 21, "shanty": 22, "summer_kitchen": 23, "greenhouse": 24, "conservatory": 25,
+    # T-4643: what stands behind the business blocks (tools/rear_yards_1871.py).
+    "crates": 26, "cases": 27, "hogsheads": 28, "lumber": 29, "heap": 30, "hatch": 31, "platform": 32,
+    "clutter": 33, "weeds": 34,
 }
 # Ground kinds.
-GROUNDS = {"alley": 1, "walk_plank": 2, "walk_flag": 3, "garden": 4, "worn": 5, "run": 6, "flower_bed": 7}
+GROUNDS = {"alley": 1, "walk_plank": 2, "walk_flag": 3, "garden": 4, "worn": 5, "run": 6, "flower_bed": 7,
+           "stain_damp": 8, "stain_ash": 9, "stain_straw": 10}
 CLASSES = ("genteel", "trade", "labour")
 COMMUNITIES = ("American", "German", "Irish", "Scandinavian", "British", "Canadian", "Bohemian",
                "French", "Dutch", "Polish", "Black", "Other")
@@ -205,6 +221,20 @@ KIND_NOTES = {
     "ground.worn": "Ground worn bare about the back door, the shed and the pump.",
     "ground.run": "The hens' scratched-bare run.",
     "ground.flower_bed": "A bed of flowers cut in the front grass.",
+    "item.crates": "Packing crates stacked behind a store.",
+    "item.cases": "Emptied dry-goods cases, one on its side with its straw spilling out.",
+    "item.hogsheads": "Hogsheads lying on skids.",
+    "item.lumber": "Boards stacked on bearers.",
+    "item.heap": "A heap of ashes or of coal against the wall.",
+    "item.hatch": "The sloping doors of a cellar way.",
+    "item.platform": "A plank loading platform at a back door, with its steps.",
+    "item.clutter": "Broken things put out behind: a wheel, odd boards, a box.",
+    "item.weeds": "Weeds at the foot of a wall or a fence, where nobody treads.",
+    "ground.stain_damp": "Ground dark with slops, drips and old puddles.",
+    "ground.stain_ash": "Ash, cinders and coal dust trodden out from a heap.",
+    "ground.stain_straw": "Packing straw, chips and dung trodden into the ground.",
+    "wear.foot": "A path worn from a back door to the street.",
+    "wear.ruts": "A wagon's ruts across a yard to a freight door.",
 }
 
 
@@ -1238,7 +1268,45 @@ class Lots:
         lots.extend(self.sands_rows())
         lots.extend(self.institution_rows())
         lots.extend(self.store_rows(carved))
+        lots.extend(self.rear_rows(lots))
         return lots
+
+    # -- T-4643: the open ground behind the business blocks (tools/rear_yards_1871.py) --------
+    def rear_rows(self, lots):
+        """The ways worn across it (self.wear) and the rows of what stands on it, clear of every
+        row above, which none of these change."""
+        front = json.loads(RIVER_FRONT.read_text())
+        buildings = list(self.buildings)
+        for b in front["buildings"]:
+            buildings.append(dict(b, pts=rect_pts(b["e"], b["n"], b["width_m"], b["depth_m"], b["bearing_deg"])))
+        square = lambda p, w, d: rect_pts(p["e"], p["n"], w, d, p.get("heading_deg", 0))
+        solids = list(self.named)
+        solids += [square(p, 2.4, 2.4) for p in front["props"]["derricks"]]
+        solids += [square(p, 3.2, 2.6) for p in front["props"]["freight"]]
+        solids += [square(p, p.get("w", 3.4) + .6, p.get("d", 2.6) + .6) for p in front["props"]["yard"]]
+        # the men at work on the river front, and the teams standing there and down the alleys
+        for spot in json.loads(WORK_SPOTS.read_text())["work_spots"]:
+            if spot["kind"] not in ("hoist_door", "gangplank"):
+                team = spot["kind"] in ("team_yard", "wagon_bay")
+                solids.append(square(spot, 2.6 if team else 1.2, 8 if team else 1.2))
+        for stand in json.loads(PARKED.read_text())["scenes"]["1871"]:
+            (e, n), t = stand["at_local_enu_m"], math.radians(stand["bearing_deg"])
+            solids.append(rect_pts(e + 2.2 * math.sin(t), n + 2.2 * math.cos(t), 2.8, 9.4, stand["bearing_deg"]))
+        solids += [seg_rect(a, b, width) for a, b, width in rail_runs()]
+        solids += [[(t["e"] + x, t["n"] + y) for x, y in ((-.6, -.6), (.6, -.6), (.6, .6), (-.6, .6))] for t in self.ctx["trees"]]
+        solids += [[(e + x, n + y) for x, y in ((-.6, -.6), (.6, -.6), (.6, .6), (-.6, .6))] for e, n in yard_trees()]
+        for g in json.loads(LANDMARKS.read_text()).get("grounds", []):
+            for poly in g.get("polys") or []:
+                if isinstance(poly, dict) and poly.get("kind") != "dock" and len(poly["pts"]) >= 3:
+                    solids.append([tuple(q[:2]) for q in poly["pts"]])
+        solids += [[tuple(q) for q in d["pts"]] for d in self.ctx["walk_decks"]]
+        ways = [seg_rect(w["a"], w["b"], w["width_m"]) for w in self.ctx["walk_surfaces"] if w["kind"] in ("road", "walk")]
+        size = {ITEMS[k]: v for k, v in REAR_SIZE.items()}
+        yards = rear_yards_1871.RearYards(buildings, solids, ways, lots, ITEMS, GROUNDS, size)
+        rows, self.wear = yards.build(lambda p: int(min(ring_distance(self.rings, p), 9999)))
+        self.stats.update({k: v for k, v in yards.stats.items()})
+        self.stats["rear.rows"] = len(rows)
+        return rows
 
     # -- T-4627: the lots behind the business district's stores --------------------------------
     def store_rows(self, carved):
@@ -1664,7 +1732,7 @@ def generate():
     L = Lots()
     lots = L.build()
     digest = hashlib.sha256()
-    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN) + ((TREES,) if TREES.exists() else ()) + tuple(
+    for p in (CONTEXT, RINGS, LANDMARKS, INSIDE, SCENE, PLAN, RIVER_FRONT, WORK_SPOTS) + ((TREES,) if TREES.exists() else ()) + tuple(
             x for x in (RAILWAY, HORSE_RAILS) if x.exists()):
         digest.update(p.read_bytes())
     doc = {
@@ -1675,7 +1743,7 @@ def generate():
         "ticket": TICKET,
         "liberty": LIBERTY,
         "revised_by": TICKET_4007,
-        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167, LIBERTY_4627],
+        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167, LIBERTY_4627, LIBERTY_4643],
         "evidence_4007": {
             "rear_entry_rate": REAR_ENTRY_RATE,
             "rear_entry_rate_basis": ("Edwards 1871: 1,672 'r. rear' of 56,017 residence entries (2.98 %); 27,600 resolved "
@@ -1699,6 +1767,8 @@ def generate():
         "fences_row": ["type", "x0", "y0", "x1", "y1"],
         "items_row": ["kind", "x", "y", "yaw_15deg", "variant"],
         "grounds_row": ["kind", "x", "y", "w", "l"],
+        "wear_row": ["kind", "width_dm", "e0_dm", "n0_dm", "e1_dm", "n1_dm", "..."],
+        "wear_kinds": rear_yards_1871.WEAR,
         "classes": list(CLASSES),
         "communities": list(COMMUNITIES),
         "fence_types": FENCES,
@@ -1717,6 +1787,7 @@ def generate():
                      "shanties stand where the fire's accounts put them."),
         },
         "statistics": {k: (round(v, 1) if isinstance(v, float) else v) for k, v in sorted(L.stats.items())},
+        "wear": L.wear,
         "lots": lots,
     }
     text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n"

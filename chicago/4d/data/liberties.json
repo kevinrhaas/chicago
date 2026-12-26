@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1926,
+  "count": 1933,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -86833,7 +86833,7 @@
         },
         {
           "label": "How it is drawn",
-          "text": "far off, each kind's outer trees are its own far and distant crowns, instanced (the walkthrough's street canopy code, one set per kind), and past a kilometre or so a crown's mass of eight faces in its own colour, out to a reach set by the Sharpness; the nearest few are handed to the grown wood, so a tree a visitor walks under is a grown tree of its own kind, on a card that names the kind it is drawn as. The far boards are one atlas page at a coarser lettering than the stops' signs, drawn within a few hundred metres of the eye. Both burn on the fire clock (the trees bare, the boards gone) and the trees keep every Season."
+          "text": "far off, each outer tree is a picture of a grown tree of its own kind (the walkthrough's street canopy code, the walkthrough's tree cards code: the same trunk, limbs and leaves the visitor finds on walking up, seen from sixteen bearings and drawn softer), out to a reach set by the Sharpness; the nearest few are handed to the grown wood, so a tree a visitor walks under is a grown tree of its own kind, on a card that names the kind it is drawn as. The far boards are one atlas page at a coarser lettering than the stops' signs, drawn within a few hundred metres of the eye. Both burn on the fire clock (the trees bare, the boards gone) and the trees keep every Season."
         },
         {
           "label": "How to resolve",
@@ -86841,7 +86841,7 @@
         },
         {
           "label": "Review",
-          "text": "the lay 1871 street furniture tool, the 1871 street trees data, the walkthrough's street canopy code, the walkthrough's street trees code, the walkthrough's tree instances code, the walkthrough's city signs 1871 code, the walkthrough's city fronts code, the walkthrough's city context code."
+          "text": "the lay 1871 street furniture tool, the 1871 street trees data, the walkthrough's street canopy code, the walkthrough's tree cards code, the walkthrough's street trees code, the walkthrough's tree instances code, the walkthrough's city signs 1871 code, the walkthrough's city fronts code, the walkthrough's city context code."
         },
         {
           "label": "Recorded",
@@ -94797,7 +94797,7 @@
         },
         {
           "label": "Since done",
-          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work lays it along the cemetery's west front on a packed-earth roadbed instead, the cemetery's model unchanged (“North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn”)."
+          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work lays it along the cemetery's west front on a packed-earth roadbed instead, the cemetery's model unchanged (“North Clark Street's horse railway and the street itself laid along the old City Cemetery's front, and a roadbed of packed earth where a track runs off the drawn streets”)."
         },
         {
           "label": "How to resolve",
@@ -96084,7 +96084,7 @@
     },
     {
       "id": "L-1871-north-clark-cemetery-front-4168",
-      "title": "North Clark Street's horse railway laid along the old City Cemetery's front, on a roadbed of packed earth where no street is drawn",
+      "title": "North Clark Street's horse railway and the street itself laid along the old City Cemetery's front, and a roadbed of packed earth where a track runs off the drawn streets",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -96093,7 +96093,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants, which the plan's own reading note keeps \"east of the actual North Clark alignment\"), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`)."
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants, which the plan's own reading note keeps \"east of the actual North Clark alignment\"), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`). **2026-12-25:** the owner, riding the line: \"the car drove through the building blocking the line\", \"no lines should be blocked by buildings\". The track along the front crossed ten house lots, because the plan still drew no street there. North Clark Street is now drawn along the front as an overlay (the plan data north clark street 1870 cemetery), 13 m wide with 2.5 m walks, its centre 9 m west of the parcel so its walk meets the cemetery; the track runs in it, and the 4.5 m offset is withdrawn. Seven houses facing it stand back up to 19 m on their own lots, and thirteen lots with no room behind are left open. The roadbed remains only at the corner of North Avenue and the three short joins."
         },
         {
           "label": "What is attested",
@@ -96101,11 +96101,11 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "the track's line past the cemetery (the parcel's front moved 4.5 m out, since the street's own line is not drawn there); the roadbed's width and tone, and that the earth roadway stands for the street the plan leaves undrawn."
+          "text": "the street's line past the cemetery (the parcel's front moved 9 m out: the parcel's west edge was read about 20 m too far west off the 1870 map, so the street stands some 20 m west of its true line), its width and walks; the roadbed's width and tone."
         },
         {
           "label": "How to resolve",
-          "text": "a survey of North Clark Street's line past the cemetery in 1870, or the plan's street re-traced there from Mitchell's 1870 sheet, would set the track on the street's own centreline; the roadbed would then give way to the street's own surface."
+          "text": "a survey of North Clark Street's line past the cemetery in 1870, or the cemetery parcel re-traced from Mitchell's 1870 sheet with its graves, its dead house and the Great Fire walk's stand moved east with it, would set the street and its track on their true line."
         },
         {
           "label": "Review",
@@ -110768,10 +110768,6 @@
         {
           "label": "Recorded",
           "text": "2026-12-25."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-25."
         }
       ],
       "work_refs": [
@@ -110784,7 +110780,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-24",
+      "recorded": "2026-12-25",
       "revised": null,
       "fields": [
         {
@@ -110809,11 +110805,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25 (T-4631). @@REC@@"
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-24."
+          "text": "2026-12-25 (T-4631)."
         }
       ],
       "work_refs": [
@@ -112285,6 +112277,44 @@
       ]
     },
     {
+      "id": "L-1871-lines-clear-3553",
+      "title": "Every 1871 line kept clear: porches off the tracks, freight houses narrowed beside theirs, a depot and a works moved over",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner, riding the North Clark Street horse car on 2026-12-25: \"the car drove through the building blocking the line\", \"no lines should be blocked by buildings\", \"breaking through porches too\". Every horse-car track, omnibus and hack round and railway track is now swept, as wide as what runs on it, over everything standing (the 1871 lines clear check), and what stood on one gave way. A generated house whose porch or steps reached over a railway track stands back up to 4 m on its lot, or is left out where there is no room (about a dozen moved; a few left out, most of them small outlines of the 1868-9 Sanborn sheet 19 close by the Michigan Southern's track). The river lots of the North Branch keep off the laid tracks as well as the 1870 map's traced ones. The three Michigan Southern freight houses, which the two freight tracks ran through lengthwise, are drawn 9.2 m wide in place of 18 m on the two northern blocks and shorter at the ends the tracks curve past, with the tracks beside their track-side platforms; two house tracks inside the northern one are withdrawn. The Fort Wayne's two coach tracks stand beside its south freight depot's west wall, no longer through both depots. The Kinzie Street depot lies along Kinzie Street's walk, off the North-Western's Wells Street tracks; William Towl's wagon works is narrower; the Illinois Central's yard tank and two of its freight tracks moved about a metre. Four street lamps and an alarm box on the omnibuses' corners stand back. The docks' heaps of lumber, coal and cord wood, the freight piled on the quays and the drays in the yards behind them, all placed by lot, are left out where a track is laid; a standing dray keeps off the omnibuses' rounds; the five hacks at the Clark Street stand are a hand's breadth nearer the kerb; and the omnibus from the Briggs House pulls out round the two wagons standing before the Union Depot."
+        },
+        {
+          "label": "Evidence",
+          "text": "The freight houses' blocks and the depot's corner are as their own records cite them (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, p. 730; Edwards’ Annual Directory of the City of Chicago, 1871, p. 720): no source read gives the houses' widths, the depot's lie at its corner, or the yard tracks' places."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All of the moved positions, the narrower and shorter forms, and the yard tracks' lines."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An insurance sheet or a railway's own plan of Sherman Street's freight houses, the Fort Wayne's yard at Adams Street or the Kinzie Street corner, before October 1871."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the 1871 lines clear check --list; ride the North Clark Street car from North Avenue to Lincoln Avenue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-1871-wakes-3553",
       "title": "The wakes behind the 1871 hulls under way",
       "section": "per_subject",
@@ -112333,7 +112363,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Beyond the avenue faces measured by hand, every building the 1895 Sanborn plan tints inside the terrain box is drawn where the plan puts it (about 1,090 buildings on sheets 4 to 10, 19 to 22, 27 to 32, 39 to 46 and 53 to 60), and the 34 streets the plan draws that the scene lacked are laid with plank walks (Jackson, Drexel, Ingleside, Greenwood, Lexington, Minerva, Jefferson and Washington Avenues by their blocks, 64th Street west of Woodlawn, 66th Street, 66th Place and 67th Street east of the railway). The outlines were read off the Library of Congress scans by their tint with the sanborn fair 1895 reader: yellow is frame, pink is brick. Where a plan building stands on ground that “The fair fence, its street gates, the stands outside and the windmills” had given to the reconstructed stands along Stony Island Avenue, the plan's building stands and the stand is not drawn (656 stands became 486); the Chattanooga panorama and the 64th Street observation tower keep their ground."
+          "text": "Beyond the avenue faces measured by hand, every building the 1895 Sanborn plan tints inside the terrain box is drawn where the plan puts it (about 1,090 buildings on sheets 4 to 10, 19 to 22, 27 to 32, 39 to 46 and 53 to 60), and the 34 streets the plan draws that the scene lacked are laid with plank walks (Jackson, Drexel, Ingleside, Greenwood, Lexington, Minerva, Jefferson and Washington Avenues by their blocks, 64th Street west of Woodlawn, 66th Street, 66th Place and 67th Street east of the railway). The outlines were read off the Library of Congress scans by their tint with the sanborn fair 1895 reader: yellow is frame, pink is brick. Where a plan building stands on ground that “The fair fence, its street gates, the stands outside and the windmills” had given to the reconstructed stands along Stony Island Avenue, the plan's building stands and the stand is not drawn (656 stands became 486), and no stand or neighbourhood tree is drawn in the 5 m before a house's front, so its door can be walked up to (another 23 stands are not drawn, leaving 463); the Chattanooga panorama and the 64th Street observation tower keep their ground."
         },
         {
           "label": "Evidence",
@@ -112699,6 +112729,220 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1871-ground-edges",
+      "title": "The worn edges of the 1871 lanes, paths and yards, and the earth at the plank walks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner, 2026-12-25, over the cinder lane into the Great Central Depot beside the Adams House: \"where the path meets the walkway is a crisp line and the area around the walkway is very crisp, i would expect that to be blurry not quite so sharp\". Each lane, path, drive and yard of the 1871 ground was drawn as a flat shape that ended on a ruled line. Each now thins out over the ground beside it in broken tongues of its own cinders, gravel or earth (the walkthrough's ground edges 1871 code). Where a plank walk runs beside bare ground, that ground's earth is banked low against the boards and a little of it lies trodden on their edge. The mud and wet patches in the yards fade out at their rims instead of ending on an outline. Laid flags, concrete, planked docks and pens keep their own edges."
+        },
+        {
+          "label": "Evidence",
+          "text": "The lanes, paths and yards themselves are the ones already recorded in the 1871 landmarks data, each with its own source or liberty; none is moved, widened or added here. No source found describes how any one of their edges was worn."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every fray: how far each kind of ground spreads past its edge (0.5 m for a walk, 0.55 to 0.7 m for a path or a drive, 1 to 1.6 m for an alley, a lane or cinders), the pattern it breaks up in, the bank of earth at a plank walk's foot (1.15 m out, 10 cm high at the boards), the half metre of trodden earth on the planks, and the soft rims of the mud patches."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A sharp photograph taken before the fire of a depot yard, a park path or a plank walk's lot side would show how far the ground had spread, and whether the boards were swept."
+        },
+        {
+          "label": "Review",
+          "text": "node the ground edges 1871 test; stand at e 1125, n -125 (Michigan Avenue at the depot lane, looking north) and rise to about 12 m."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1871-rear-yards-4643",
+      "title": "The ground behind the 1871 business blocks: footpaths, wagon ruts, stains, weeds, and the goods and heaps standing there",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-25, behind the Lake Street stores west of Franklin Street: \"another rear area that just looks so fake\", \"a combination of the walls and windows that are bogus along with no natural paths wear and objects\" (the walls and windows are another 's). The lots laid behind houses and stores (“The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys”, “The backs of the business blocks, and the working streets' worn paint, grey fences, plank steps and panelled doors”) stop where buildings back on one another or stand askew, so the ground between them was bare and flat, with board fences painted on it as lines. the rear yards 1871 tool, called by the lay 1871 lots tool, now wears and fills the open ground of the business blocks (the river to the business district's south edge, and the North Division's by the bridges): a footpath from each back door the easiest way out to a street or the river docks, joining and widening as they meet; a wagon's ruts between a yard's openings and in to the freight doors, with a dray or wagon left standing on some; loading platforms and cellar hatches at back doors; crates, dry-goods cases, hogsheads, lumber, barrels, cordwood, ash and coal heaps, hand carts and odds and ends along the walls and here and there in the wider yards; damp, ash and straw trodden in round them; weeds where nobody treads. The painted fence lines are taken off the ground, and one lot's ground runs raggedly into the next."
+        },
+        {
+          "label": "Evidence",
+          "text": "the open ground itself is the town's own, which follows the insurance sheets of 1868-9 where they are traced (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9); the view from the Court House cupola of about 1858 (a visual reference only) shows the backs of the business lots as bare yards, lean-tos and sheds. Colbert and Chamberlin (Colbert, Elias, and Everett Chamberlin) describe sheds and outbuildings behind the working blocks. No source found draws or describes one downtown yard's paths, ruts or goods."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "everything drawn. Which door is the back door, the line and width of every path and rut, every platform, hatch, stack, heap, cart and weed, its kind and its place, are drawn by rule from the building's or the ground's own seed. The Sanborn sheets' smallest outlines were not used as sheds, as the research notes on sanborn yards found they cannot be read so."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph from an upper rear window or a roof downtown before October 1871, or a sheet that names what stood in a yard, settles that yard."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check; node the rear yards 1871 test; stand at e 157, n -48 facing west-north-west (the owner's place), e 760, n -606 and e 290, n -306."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4643)."
+        }
+      ],
+      "work_refs": [
+        "T-4643"
+      ]
+    },
+    {
+      "id": "L-photo-beards-4302",
+      "title": "Full beards and moustaches grown past what a portrait's face shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A named person whose look reads a beard or a full moustache from their portrait wears it as locks of hair: over the whole reviewed outline of the whiskers, on along the jaw to the ear beside it, and across the lip from under the nose. William W. Kimball's hair and moustache are drawn grey."
+        },
+        {
+          "label": "Evidence",
+          "text": "Halliday Witherspoon, Men of Illinois (Chicago, 1902), captioned photographic…, pp. 103 and 464: Ebenezer Buckingham and F. R. Otis each wear a full white beard that runs up before the ear. Henry Hall, editor, America's Successful Men of Affairs, volume II: The United…, plate facing p. 461: Kimball wears a heavy moustache over the whole lip, printed as light as his lit skin, as is his hair. The outline of each man's whiskers is the one reviewed for his face picture."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The length, thickness, number and lie of the locks. The beard's run along the jaw and under it, where the face picture ends: each portrait is one view, and the far side is taken to match the near one. The moustache across the middle of the lip where a portrait taken from the side lays its outline on the face as two tufts. Kimball's grey: a halftone gives a tone, not a colour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A second view or a written description of each man's beard; a description of Kimball's hair colour in his last years."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4302"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-lakota-4633",
+      "title": "The Lakota performers, their regalia and their camp",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put seven anonymous Lakota riders in the Wild West's arena, dressed from the photograph \"Indians with Buffalo Bill – Chicago 1893\": hair-pipe breastplate, dark neckerchief, cloth shirt, two wrapped braids, and for three of them the eagle-feather bonnet. Restage the loop as the 1893 programme's Grand Review, race between Indian riders and Salute. Draw the camp's lodges as canvas tipis and hang arc lamps before the stand."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1893 programme lists the Grand Review (item 1), \"racing between Indian boys on bareback horses\" (item 14) and the Salute (item 19) (Buffalo Bill's Wild West and Congress of Rough Riders of the World: Historical…). The 1893 advertisement gives the plan and \"100 Indians: Sioux, Comanche, Pawnee and Blackfeet\" (Buffalo Bill's Wild West, newspaper advertisement with a plan of the grounds at…). The 1893 photograph shows the dress and the lamps (\"Indians with Buffalo Bill – Chicago 1893\", group photograph of the show's…). See the note (the project's notes on west grounds)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour, since the photographs are black and white. The count of riders, who wears what, the single file, the turn into line, the track and the timings. The roach, the bare chest and the pad saddle follow an arena photograph dated only 1890 to 1910 (Native American men on horses at Buffalo Bill's Wild West, photograph, 1890-1910). The painted tipis follow an undated photograph the owner took in a museum (The owner's thirteen photographs (2026) of a museum display on Buffalo Bill's…). The riders sit a pad saddle with stirrups although the programme says bareback. The show hours are now the advertisement's 3 and 8 P.M. in place of the estimated 2:30 and 8:30 of “Buffalo Bill's audience”; the length of each show is still an estimate. The body under the regalia is the 1812 Potawatomi trade-cloth dress, recoloured. The faces are stand-ins from the shared photograph library. No rider is a named person and none carries a card. Lances, shields, bustles, face paint, women and children are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of the Chicago arena acts, a route book naming the riders of each act, or a body made for Lakota dress of the 1890s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4633"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-company-4633",
+      "title": "Cody, Annie Oakley, the Cossacks, the women and children, the buffalo",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Add to the Wild West of 1893: a rider standing for Col. Cody, who rides in last and halts before the line for the Salute; four Cossacks in red coats and fur caps on dun ponies; lances in the hands of the three riders in bonnets and red paint on the faces of the four racers; a woman standing for Annie Oakley, who breaks glass balls a man throws for her; eight Lakota women and children among the tipis; and a herd of twelve buffalo in a pen at the camp's south-east corner."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Chicago Tribune of 8 May 1893 saw Annie Oakley break \"a basket full of glass bulbs with her rifle\", a race against \"a Cossack, a Mexican and a Choctaw in war paint\", \"A dozen Cossacks mounted on yellow ponies\", \"red-gowned\", and Buffalo Bill \"doffing his broad white hat\" (Chicago Tribune, May 8, 1893, Thousands See the Wild West). The 1893 programme lists the buffalo hunt as item 17 and draws Cody on its cover with long hair, a moustache and a chin beard (Buffalo Bill's Wild West and Congress of Rough Riders of the World: Historical…). The 1893 photograph shows women, children, lances and a feathered staff among the company (\"Indians with Buffalo Bill – Chicago 1893\", group photograph of the show's…). Hornaday measured a bull, described the coat and counted eighteen head in Cody's own herd in 1888 (William T. Hornaday, The Extermination of the American Bison). The London press of 1892 describes the Cossacks as Georgians, \"black bearded\", in belted robes and sheepskin caps (Morning Leader (London), May 31, 1892, Cossacks at Earl's-Court)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Four Cossacks stand for the Tribune's dozen. Their coat is the 1904 gentleman's coat in red and their swords and daggers are not drawn; the cap's height and fur, each man's age and the dun's shade are ours. The 1892 account is of London, not Chicago. Cody's buckskin coat, the colour of his hat and where he rides are ours; no account says he rode through the line. No source of 1893 gives the paint's colour or pattern, so the four red patterns are ours, and the Tribune's painted rider was a Choctaw in a different race. Which riders carry lances, and the lances' length, feathers and cloth. Annie Oakley's dress follows an undated poster; her skirt hangs to the ground where the poster's ends below the knee; her act runs while the riders circle, where the show gave it as its own item; where she stands, the table and the timing of each throw are ours. The women's and children's dress is the Potawatomi dress of the lakes recoloured, their blankets and where they stand are ours, and the print is too small to read their cloth. The buffalo number twelve where the herd's size in 1893 is not known; the pen, its place and its fence are ours, and the buffalo hunt itself is not staged. Cody's, Annie Oakley's and every other face is a stand-in from the shared photograph library, not a likeness."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The 1893 route book or a dated Chicago photograph of the Cossacks, of the shooting act, of the painted riders or of the buffalo; a plan of the grounds showing the stock pens."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4633"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-hunt-4633",
+      "title": "The Buffalo Hunt, the vaqueros, the cavalry, twelve Cossacks, shields and bustles",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Add to the Wild West of 1893: the Buffalo Hunt, in which six buffalo come in through the opening in the scenery, run twice round the arena's north half with Cody and the four young Lakota riders beside them, and go back; a yard behind the scenery's east wing where the six wait; four Mexican vaqueros who spin their lassos in the review; four troopers of the Sixth United States Cavalry, one with the flag; the Cossacks made up to twelve, with sabres and cartridge rows; painted shields on three Lakota riders and feather bustles on two."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1893 programme gives item 17 as \"Buffalo Hunt, as it is in the Far West of North America—“Buffalo Bill” and Indians. The last of the only known Native Herd.\", item 9 as \"A Group of Mexicans from Old Mexico, will illustrate the use of the Lasso\", and item 12 as \"Military Evolutions by a Company of the Sixth Cavalry of the United States Army\" (Buffalo Bill's Wild West and Congress of Rough Riders of the World: Historical…). The Chicago Tribune of 8 May 1893 saw \"A dozen Cossacks mounted on yellow ponies\" (Chicago Tribune, May 8, 1893, Thousands See the Wild West). Hornaday counted eighteen head in Cody's herd in 1888 (William T. Hornaday, The Extermination of the American Bison). The season's posters draw the vaqueros in sombreros, short jackets and red sashes (A Colony of Genuine Mexican Vaqueros, colour lithograph poster for Buffalo…), a Cossack with cartridge rows on his coat and a sabre in a white scabbard (Russian Cossacks, for the first time in America, by permission of the Czar…), and Lakota riders with a round painted shield hung with feathers (Col. W. F. Cody (Buffalo Bill): A Close Call, colour lithograph poster for…). A poster of 1895 draws the United States troopers on greys, in dark blue coats, light blue trousers and plumed black helmets, under the Stars and Stripes, and mounted men riding beside a running bull (Buffalo Bill's Wild West and Congress of Rough Riders of the World, colour…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "No account says how the hunt was run at Chicago. The herd's way in through the scenery, its two rounds, its pace, where Cody waits and how the riders close with it, drop behind and ride home are ours; no shot is fired and no animal falls. Six buffalo run and twelve stay in the pen, which makes Hornaday's eighteen of five years earlier; the yard, its place and its fence are ours. The loop is longer, a little over two minutes, and the hunt follows the race directly, where the programme puts two items between them. Four vaqueros and four troopers stand for a group and a company; each man's jacket, hat and age are ours, and the vaqueros wear the 1904 gentleman's coat without its skirts. The troopers' dress follows a poster of 1895, two seasons later; their helmet is a round hat with a plume and plate, and their flag has the forty-four stars of 1893. The Uhlans, Chasseurs and Lancers of item 12, the Syrian and Arabian horsemen of item 6 and the gauchos are not drawn. Three of the twelve Cossacks wear dark coats after the poster and nine the Tribune's red; their daggers are not drawn and they do no trick riding. The poster's shield hangs in a fight on the plains; here three riders carry one on the left arm, and each shield's painting is ours. The bustles follow the owner's undated photograph of a show dancer and are not dated to 1893. The sabres are fixed at the hip and do not swing."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4633"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

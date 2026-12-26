@@ -846,24 +846,29 @@ function addYardPatches(material, lots = null) {
       '  float yGrassAmount = 0.32;',
       '  diffuseColor.rgb *= 0.8 + 0.4 * yBig;',
       ...(lots ? [
-        // T-3870: the lot map. Each lot its own tone and ground; a board fence line along its edges.
+        // T-3870: the lot map. Each lot its own tone and ground. The board fences it once painted flat along
+        // the edges are the standing ones of lots-1871.js now (T-4643).
         '  if ( vLotUv.x < 0.0 ) {',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.22, 0.135 ) * ( 0.9 + 0.2 * yBig ), 0.5 );', // graded made ground, sand and clay (linear)
         '    yGrassAmount = 0.12;',
         '  } else if ( yardLotOn > 0.5 ) {',
         '    vec2 lc = vLotUv * yardLotSize;',
         '    float lpx = max( fwidth( lc.x ), fwidth( lc.y ) );',
-        '    vec4 lot = texture2D( yardLots, ( floor( lc ) + 0.5 ) / yardLotSize );',
+        // T-4643: no lot ends on a ruled line underfoot. The place the map is read at is pushed about by
+        // up to a metre and a half, so one lot's ground runs raggedly into the next.
+        '    vec2 lw = lc + ( vec2( YN( yp * 0.55 ), YN( yp * 0.55 + 41.0 ) ) - 0.5 ) * 2.4 / yardLotCell + ( vec2( YN( yp * 2.6 + 9.0 ), YN( yp * 2.6 + 57.0 ) ) - 0.5 ) * 1.1 / yardLotCell;',
+        '    vec4 own = texture2D( yardLots, ( floor( lc ) + 0.5 ) / yardLotSize ), lot = texture2D( yardLots, ( floor( lw ) + 0.5 ) / yardLotSize );',
+        '    if ( lot.a < 0.5 ) lot = own;',
         '    float lfade = 1.0 - smoothstep( 0.4, 0.9, lpx );',
         '    if ( lot.a > 0.5 ) {',
         '      float ground = floor( lot.b * 3.0 + 0.5 ), tone = lot.r;',
-        '      vec3 lotTint = vec3( 0.86 + 0.26 * tone, 0.86 + 0.24 * tone, 0.86 + 0.2 * tone );',
-        '      if ( ground > 1.5 && ground < 2.5 ) lotTint *= vec3( 0.62, 0.6, 0.6 );', // cinders and ash
-        '      if ( ground > 2.5 ) lotTint *= vec3( 1.2, 1.12, 0.95 );', // sand and gravel
+        '      vec3 lotTint = vec3( 0.91 + 0.17 * tone, 0.91 + 0.16 * tone, 0.91 + 0.13 * tone );',
+        '      if ( ground > 1.5 && ground < 2.5 ) lotTint *= vec3( 0.76, 0.75, 0.75 );', // cinders and ash
+        '      if ( ground > 2.5 ) lotTint *= vec3( 1.12, 1.07, 0.96 );', // sand and gravel
         '      diffuseColor.rgb *= mix( vec3( 1.0 ), lotTint, lfade );',
         '      if ( tone > 0.82 && ground < 1.5 ) yGrassAmount = mix( yGrassAmount, 0.7, lfade );', // a weedy lot
-        '      float sides = floor( lot.g*255.0+.5 ), bits = floor( sides/16.0 );',
-        '      vec2 f = fract( lc ), w = vec2( 0.11 / yardLotCell );',
+        '      float sides = floor( own.g*255.0+.5 );',
+        '      vec2 f = fract( lc );',
         // A broken fringe of low leaves where feet seldom pass. The
         // footprint sample is coarse, so keep the boundary irregular.
         '      float walls = mod(sides,16.);',
@@ -874,13 +879,6 @@ function addYardPatches(material, lots = null) {
         '        float sprig = smoothstep(.41,.81,YN(yp*3.5))*smoothstep(.36,.67,yBig);',
         '        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.076,.113,.032),min(1.,edge)*sprig*lfade);',
         '      }',
-        '      float fence = max( max( mod( bits, 2.0 ) * step( 1.0 - w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, w.x ) ),',
-        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - w.y, f.y ), floor( bits / 8.0 ) * step( f.y, w.y ) ) );',
-        '      float shade = max( max( mod( bits, 2.0 ) * step( 1.0 - 4.0 * w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, 4.0 * w.x ) ),',
-        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - 4.0 * w.y, f.y ), floor( bits / 8.0 ) * step( f.y, 4.0 * w.y ) ) );',
-        '      float lineFade = 1.0 - smoothstep( 0.5, 1.2, lpx / ( 2.0 * w.x ) );',
-        '      diffuseColor.rgb *= mix( 1.0, 0.84, shade * lfade );', // the fence's foot: weeds, damp, its shadow
-        '      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.2, 0.15, 0.1 ), fence * lineFade * 0.85 );', // the boards, end on
         '    }',
         '  }',
       ] : []),
@@ -894,7 +892,7 @@ function addYardPatches(material, lots = null) {
       '#endif',
     ].join('\n'));
   };
-  material.customProgramCacheKey = () => `yard-3870-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
+  material.customProgramCacheKey = () => `yard-4643-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 
@@ -942,7 +940,8 @@ export const PHOTO_DETAIL = Object.freeze({
 });
 const DETAIL_M = { dirt: 1.3, wood: 2.0 };
 const detailTextures = new Map();
-function detailTexture(name) {
+/** The photographed grain by name, held once however many grounds wear it (the lots' worn ways too, T-4643). */
+export function detailTexture(name) {
   if (detailTextures.has(name)) return detailTextures.get(name);
   const on = { value: 0 };
   let texture = null;

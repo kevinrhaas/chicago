@@ -214,10 +214,26 @@ def rule_doubled(o, data):
     for key, items in buckets.items():
         if len(items) < 2:
             continue
-        for (ra, ta, k), (rb, tb, _) in itertools.combinations(items, 2):
-            ax = [i for i in range(3) if i != k]
-            pa = [(p[ax[0]], p[ax[1]]) for p in ta]
-            pb = [(p[ax[0]], p[ax[1]]) for p in tb]
+        # Each face flat once, with its box: two faces whose boxes are apart cannot overlap,
+        # and on a wall's plane that is nearly every pair, so only the rest are clipped. The
+        # bucket shares one normal, so it shares one dominant axis but for a tie at 45°, and
+        # a pair is still laid on the first face's.
+        flat = {}
+
+        def lay(i, k):
+            if (i, k) not in flat:
+                u, v = [x for x in range(3) if x != k]
+                pts = [(p[u], p[v]) for p in items[i][1]]
+                us, vs = [q[0] for q in pts], [q[1] for q in pts]
+                flat[i, k] = pts, min(us), max(us), min(vs), max(vs)
+            return flat[i, k]
+
+        for i, j in itertools.combinations(range(len(items)), 2):
+            (ra, _, k), (rb, _, _) = items[i], items[j]
+            pa, au0, au1, av0, av1 = lay(i, k)
+            pb, bu0, bu1, bv0, bv1 = lay(j, k)
+            if au1 <= bu0 or bu1 <= au0 or av1 <= bv0 or bv1 <= av0:
+                continue
             if overlap2d(pa, pb) > 1e-6:
                 return [f"doubled: a {ra} face and a {rb} face are coplanar and overlap "
                         f"(plane {key}) — z-fighting, a face drawn twice"]
