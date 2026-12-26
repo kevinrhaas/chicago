@@ -29,6 +29,15 @@ const ids=s=>s.split(',').map(t=>t.trim().replace(/'/g,'')).filter(Boolean);
 const lit=new Set([...ids(paint.match(/const towers=new Set\(\[([^\]]+)\]/)[1]),
   ...ids(paint.match(/const floodlit=new Set\(\[\.\.\.towers,([^\]]+)\]/)[1])]);
 const records=[{...city.fair_landmark,parts:city.fair_landmark.footprints},...city.fair_districts.flatMap(d=>d.buildings)].filter(b=>b?.parts&&lit.has(b.id));
+// drawFederal points the triangular pylons away from the drum. The
+// fluted (red) side faces inward. Store its unit normal in renderer XZ.
+function returnNormal(b,part){
+  if(b.id!=='federal_building'||part.style!=='tower')return [];
+  const centre=pts=>pts.reduce(([e,n],[x,y])=>[e+x/pts.length,n+y/pts.length],[0,0]);
+  const [e,n]=centre(part.pts),[x,y]=centre(b.parts[5].pts);
+  const d=Math.hypot(x-e,y-n);
+  return [x-e,n-y].map(v=>Math.round(1000*v/d)/1000);
+}
 const found=[];
 for(const b of records)for(const part of b.parts){
   const {pts,height_m:height}=part;
@@ -48,7 +57,7 @@ for(const b of records)for(const part of b.parts){
       let near=null,best=120;
       for(const p of bank){const d=Math.hypot(p.e-e,p.n-n);if(d<best){best=d;near=p;}}
       if(!near||((near.e-e)*oe+(near.n-n)*on)/best<.35)continue;
-      found.push({id:b.id,e,n,h:ground(e,n)+.6*height-SHORE_LEVEL,w:Math.min(9,.42*length/count),score:height/(best+20)});
+      found.push({id:b.id,normal:returnNormal(b,part),e,n,h:ground(e,n)+.6*height-SHORE_LEVEL,w:Math.min(9,.42*length/count),score:height/(best+20)});
     }
   }
 }
@@ -63,9 +72,9 @@ for(const f of found){
 }
 kept.sort((a,b)=>b.score-a.score);
 const round=v=>Math.round(v*10)/10;
-const table=kept.map(f=>[round(f.e),round(f.n),round(f.h),round(f.w)]);
+const table=kept.map(f=>[round(f.e),round(f.n),round(f.h),round(f.w),...f.normal]);
 if(process.argv.includes('--check')){
-  const same=FRONTS.length===table.length&&FRONTS.every((r,i)=>r.every((v,j)=>Math.abs(v-table[i][j])<.11));
+  const same=FRONTS.length===table.length&&FRONTS.every((r,i)=>r.length===table[i].length&&r.every((v,j)=>Math.abs(v-table[i][j])<(j<4 ? .11 : .001)));
   if(!same){console.error('shore-1933.js FRONTS is not the table the footprints give: run node tools/shore_fronts_1933.mjs and paste it');process.exit(1);}
   console.log('shore fronts 1933:',table.length,'fronts agree with the footprints');
 }else{
