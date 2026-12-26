@@ -91,6 +91,7 @@ if (has('--list')) {
 const LEG = opt('--leg');
 if (!LEGS[LEG]) { console.error(`--leg must be one of ${Object.keys(LEGS).join(', ')}`); process.exit(2); }
 const OUT = path.resolve(opt('--out', 'people-review'));
+const PREVIEWS = opt('--previews') ? path.resolve(opt('--previews')) : null;   // 960-pixel JPEG copies, for a log
 const W = Number(opt('--w', 1600)), H = Number(opt('--h', 1000));
 const wanted = (opt('--groups', '') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 for (const g of wanted) if (!GROUPS[g]) { console.error(`no group "${g}" (groups: ${Object.keys(GROUPS).join(', ')})`); process.exit(2); }
@@ -306,7 +307,10 @@ async function bootTown(year, date, time) {
             e: x.e, n: x.n, heading: x.heading ?? 0, state: x.state ?? null, task: x.task ?? null, d: Math.hypot(x.e - e, x.n - n) }))
           .sort((p, q) => p.d - q.d);
       },
-      actor(id) { return (a.humans?.actors ?? []).find((x) => x.id === id && !x.disposed) ?? null; },
+      /** The town's whole figures: the human layer's, and the crowd's route walkers (crowd-walkers.js),
+       *  which live outside humans.actors. */
+      figures() { return [...(a.humans?.actors ?? []), ...(a.crowd?.spacingActors?.() ?? [])].filter((x) => x && !x.disposed); },
+      actor(id) { return this.figures().find((x) => x.id === id) ?? null; },
       at(id) {
         const x = this.actor(id); if (!x) return null;
         return { e: x.e, n: x.n, heading: x.heading ?? 0, state: x.state ?? null, indoors: !!x.indoors, body: !!x.body, head: this.head(x.root) };
@@ -718,13 +722,15 @@ async function riderShots(page, year, label, hourWords) {
 /** The walking person of the town's human layer nearest the walker, the walker taken to 6 m off
  *  them and left there until their body is drawn. */
 async function walkerToWalking(page, year, where) {
-  const all = await page.evaluate(() => {
-    const s = window.__chicago4d.walker.state;
-    return (window.__chicago4d.humans?.actors ?? []).filter((x) => !x.disposed && !x.indoors && x.state === 'walking')
-      .map((x) => ({ id: x.id, e: x.e, n: x.n, body: !!x.body, asset: x.instance?.appearance?.asset_id ?? null, name: x.person?.name ?? null, d: Math.hypot(x.e - s.e, x.n - s.n) }))
+  const read = () => {
+    const s = window.__chicago4d.walker.state, crowd = new Set(window.__chicago4d.crowd?.spacingActors?.() ?? []);
+    return window.__rv.figures().filter((x) => !x.indoors && (x.state === 'walking' || (x.path && !x.path.arrived)))
+      .map((x) => ({ id: x.id, e: x.e, n: x.n, body: !!x.body, crowd: crowd.has(x), asset: x.instance?.appearance?.asset_id ?? null, name: x.person?.name ?? null, d: Math.hypot(x.e - s.e, x.n - s.n) }))
       .sort((p, q) => p.d - q.d);
-  });
-  note(`${year} walking people (nearest ${where} first, ${all.length} in all): ${all.slice(0, 15).map((x) => `${x.id}:${x.body ? 'drawn' : 'not drawn'}:${x.d.toFixed(0)}m`).join(', ')}`);
+  };
+  let all = await page.evaluate(read);
+  if (!all.length) { await settle(page, 30, () => window.__rv.figures().some((x) => !x.indoors && (x.state === 'walking' || (x.path && !x.path.arrived)))); all = await page.evaluate(read); }
+  note(`${year} walking people (nearest ${where} first, ${all.length} in all): ${all.slice(0, 15).map((x) => `${x.id}${x.crowd ? ' (crowd walker)' : ''}:${x.body ? 'drawn' : 'not drawn'}:${x.d.toFixed(0)}m`).join(', ')}; crowd census ${JSON.stringify(await page.evaluate(() => { const c = window.__chicago4d.crowd?.census?.(); return c ? { walkersNow: c.walkersNow, bodiesReady: c.bodiesReady, tier: c.tier } : null; }))}`);
   for (const w of all.slice(0, 6)) {
     await page.evaluate((w) => window.__rv.stand(w.e + 6, w.n, w.e, w.n), w);
     const r = await settle(page, 30, (id) => !!window.__rv.at(id)?.body && !!window.__rv.at(id)?.head, w.id);
@@ -959,6 +965,26 @@ try {
   record.failures.push({ group: '(leg)', shot: LEG, leg: LEG, error: String(e?.message ?? e).slice(0, 600) });
   log(`leg FAILED: ${e?.stack ?? e}`);
 } finally {
+  if (PREVIEWS) {
+    // Small JPEG copies of this leg's pictures, scaled in the browser (the runner has no image tool).
+    try {
+      const page = await browser.newPage({ viewport: { width: 400, height: 300 } });
+      const files = record.shots.flatMap((x) => (x.kind === 'strip' ? x.frames.map((f) => f.file) : [x.file]));
+      for (const rel of files) {
+        const b64 = fs.readFileSync(path.join(OUT, rel)).toString('base64');
+        const jpg = await page.evaluate(async (b64) => {
+          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+          const c = document.createElement('canvas'); c.width = 960; c.height = Math.round(img.height * 960 / img.width);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.74).split(',')[1];
+        }, b64);
+        const dest = path.join(PREVIEWS, rel.replace(/\.png$/, '.jpg'));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, Buffer.from(jpg, 'base64'));
+      }
+      await page.close();
+    } catch (e) { log(`previews: ${e?.message ?? e}`); }
+  }
   record.seconds = (Date.now() - t0) / 1000;
   record.missing_404 = [...missing.keys()].slice(0, 60);
   writeRecord();
