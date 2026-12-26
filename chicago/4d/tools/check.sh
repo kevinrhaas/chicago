@@ -1160,6 +1160,8 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
+  node tools/test_human_fit_layers.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \

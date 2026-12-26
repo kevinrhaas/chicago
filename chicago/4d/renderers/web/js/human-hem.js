@@ -34,6 +34,7 @@ import { SACK } from './human-menswear.js';
 import { drapeFolds } from './human-ease.js';
 import { fitBodices } from './human-bodice-fit.js';
 import { fitTrouserPanels } from './human-trouser-panels.js';
+import { bridgeFronts } from './human-seat.js';
 import { shape1893, shapePeriod } from './human-shape-1893.js';
 
 export { compactGeometry };
@@ -69,6 +70,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     drapeFolds(root, year);
     fitBodices(root);
     fitTrouserPanels(root);
+    bridgeFronts(root);
     shapePeriod(root, { sceneId });
   }
   // T-4415: at the 1893 fair the 1904 picture hat's ostrich plumes are put away too (a woman of
