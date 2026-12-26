@@ -57,7 +57,7 @@ import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { watchPhotoCloseups } from './photo-face-closeups.js';
 import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
-import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes, eyeRetraction, retractEyes } from './human-skin.js';
+import { fitEyePivots, fitBlinkTargets, fitEyeYaw, figureSourceReady, readyFigureSource, releaseSeatedEyes, eyeRetraction, retractEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { boxSteps } from './human-height.js';
 import { SLICE } from './human-build-steps.js';
@@ -3048,6 +3048,8 @@ export class HumanActor {
     this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
+    // T-4298, round 9: how far each eye turns sideways, with this person's resting lids.
+    fitEyeYaw(scene, this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age));
     shareSkeletons(scene);
     const mixer = new THREE.AnimationMixer(scene);
     mixer.addEventListener('finished', (ev) => { if (ev.action === this.body?.oneShot) this.endGesture(); });

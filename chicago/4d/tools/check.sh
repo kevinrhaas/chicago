@@ -11077,6 +11077,17 @@ step "Live coats stay under the straps worn over them: no coat point under the 1
 step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
   node tools/test_crowd_parties.mjs
 
+# T-4298 (People H12, round 9: the review of 2026-12-25 saw at 1 m, gaze left, the near eye's iris
+# flat black with a red sliver at its inner corner). The life layer turned every eye 28 degrees in
+# its head, driving every near face's iris under its inner corner (to 4.0 mm); each eye now turns only as
+# far as its own lids leave white at the corner (human-skin.js fitEyeYaw; the seat step above reads
+# the corners). Four real bodies at LOD0 and LOD1 played through the real human-life.js at 60 Hz
+# (CPU, about 1 s), looking far left, right, up and down: each eye within its fitted limits, both
+# together (no crossed or splayed gaze) and still reaching their range. Node evidence only, not a
+# visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and LOD1 looking far left, right, up and down through the life layer, each eye stays within its fitted sideways limit, the two turn together within 1.5 degrees and still reach 80 % of their range (T-4298)" \
+  node tools/test_human_eye_limits.mjs
+
 # T-4308 (People H22 round 9, the independent review of #3344 on dev): Kate the cook's apron bib
 # was a strapless sheet, thin rings stood out from both sides of her neckline (her neckband, a flat
 # ring rebuilt a centimetre off the cloth), and John's tie knot stood out from his collar on a turn.
