@@ -118,6 +118,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     get to() { return riding ? 'on' : 'off'; }, said: '',
     refuse: () => {
       if (!target) return 'Nothing to board here';
+      if (target.car.closed) return target.car.closed;
       if (target.car.kind === 'train' && target.car.speed > BOARD_MAX_M_S) return 'Too fast to board: wait for it to slow';
       return null;
     },
@@ -133,6 +134,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     steps: [{seconds:0,run(t) {
       if (t !== 0 || !riding) return;
       riding.requested = !riding.requested;
+      // T-4407: from the Moving Sidewalk's benches that is by way of its slow platform
+      if (riding.source.toAlight?.(riding.id, riding.requested)) toSeat(true);
       say(riding.requested ? 'Getting off at the next stop' : 'Staying aboard');
     }}],
   };
@@ -169,8 +172,19 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     get label() { return riding?.wasSeated === false ? 'Back to your place' : 'Sit down again'; },
     steps: [{ seconds: 0, run(t) { if (t === 0) toSeat(); } }],
   };
-  function toSeat() {
-    if (!riding || !afoot.walking) return false;
+  // T-4407: from one moving strip to the other (the Moving Sidewalk), the eye stepping over
+  const crossing = () => { try { return (!boardWay.active && !riding?.stepOn && riding?.source.across?.(riding.id)) || null; } catch { return null; } };
+  const stepAcross = {
+    id: 'step-across', iconName: 'enter', to: 'on', said: '',
+    get label() { return crossing()?.label ?? 'Step across'; },
+    refuse: () => (crossing() ? null : 'Not now'),
+    steps: [{ seconds: 0, run(t) {
+      const words = t === 0 && riding && !riding.requested ? crossing() : null;
+      if (words && riding.source.cross(riding.id)) { toSeat(true); say(words.said); }
+    } }],
+  };
+  function toSeat(moved = false) {
+    if (!riding || !(afoot.walking || moved)) return false;
     afoot.stop();
     riding.reseat = true; riding.lastHeading = null;
     return true;
@@ -189,7 +203,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       get on() {
         if (riding?.driving) return [alightDriving, handBack];
         const first = riding?.kind === 'fair' && !riding.last?.stop ? [request, offNow] : [alight];
-        const more = afoot.walking ? [...first, sitDown] : first;
+        const more = afoot.walking ? [...first, sitDown] : [...first];
+        if (riding && !riding.requested && crossing()) more.push(stepAcross);
         return offerOf() ? [...more, takeControls] : more;
       }
     } };
@@ -275,10 +290,11 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       const platform = r.kind === 'fair' && s.stop;
       // beside it, else the nearest ground a visitor can stand on, however far (nearest-stand.js); up on
       // a viaduct or a cable, that is the ground, and there is no step down to walk
-      const beside = platform ? null : tries.find(([e, n]) => standable(e, n));
+      // (T-4407: a ride that knows its own way off gives the place: `aside`, { e, n, y })
+      const beside = platform ? null : s.aside ? [s.aside.e, s.aside.n] : tries.find(([e, n]) => standable(e, n));
       const near = platform || beside ? null : nearestStand(s.e, s.n, standable);
       const spot = platform ? [platform.e, platform.n] : beside ?? (near ? [near.e, near.n] : tries[0]);
-      const drop = platform ? 0 : s.y - groundAt(spot[0], spot[1]);
+      const drop = platform ? 0 : s.y - (s.aside?.y ?? groundAt(spot[0], spot[1]));
       const walked = !(near?.d > STEP_FAR_M) && !(drop > STEP_DROP_M) && !(s.speed > BOARD_MAX_M_S);
       if (!walked && near?.d > STEP_FAR_M) r.ashore = true;
       // Down from the view behind or overhead, the visitor looks level again (T-4118).
@@ -336,6 +352,9 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         if (boardWay.active || riding.stepOn || riding.reseat || cam.view !== 'helm' || !riding.seat) return false;
         const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
         const walked = afoot.step(intent, step, { room: roomOf(), seat: riding.seat, bearing });
+        // T-4407: over the joint between the Moving Sidewalk's strips, or along the slow one
+        const over = walked ? riding.source.walkOver?.(riding.id, afoot.place) : null;
+        if (over?.from && over.to) afoot.cross(over.from, over.to);
         if (walked && intent) { intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; }
         return walked;
       }
@@ -356,6 +375,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     /** True where there is a floor to walk about aboard. */
     get walkable() { return !!riding && !riding.driving && !!roomOf()?.floors?.length; },
     sitDown: () => toSeat(),
+    /** T-4407: the step to the Moving Sidewalk's other platform: its words now (null: none here). */
+    get across() { return riding ? crossing()?.label ?? null : null; },
     /** T-3553: true while the eye walks on (to the step, up, onto the platform or the box) or steps down. */
     get stepping() { return !!(riding?.stepOn || stepping || boardWay.active); },
     /** T-4118: the camera aboard: 'helm' (the seat or the platform), 'chase' or 'overhead'. */

@@ -85,7 +85,9 @@ const plans = {
   /** The Illinois Central's (ic-terminal-run-1893.js): the same coach as 1871's. */
   ic: (L) => trainFloors('coach', L),
   /** The Moving Sidewalk: the boards before one of its linked benches, side to side (moving-sidewalk-1893.js). */
-  sidewalk: () => [[0.05, 0.55, 1.3, 1.0]],
+  sidewalk: () => [[-0.55, 0.55, 1.3, 1.0]],
+  /** T-4407: its slow outer platform, inside the hand posts; its floor comes along under whoever walks it. */
+  'sidewalk-slow': () => [[-1.35, -2.5, 0.05, 2.5]],
   /** The Intramural's open car: a bay between two cross benches, side to side. */
   intramural: (f = 0) => [[-1.05, f - 0.1, 1.05, f + 0.14]],
   /** A cable train's grip car: the floor round the grip, and the running board along either side. */

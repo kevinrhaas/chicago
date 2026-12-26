@@ -61,6 +61,10 @@ assert.deepEqual(P.itemsOf('1871'), ['paper-1871', 'directory-1871', 'map-1871',
 assert.equal(P.ITEMS['fare-1871'].spent, 'horse-car');
 assert.match(fs.readFileSync(path.join(DATA, 'sources', 'blair_v_chicago_1906_horse_railway_fares.json'), 'utf8'), /shall not exceed five cents/, 'the fare\'s ordinance words are held');
 assert.equal(t('pack.use.stops'), 'Find a car stop');
+// T-4407: five cents for the 1893 Moving Sidewalk (Flinn's guide), spent once a boarding.
+assert.deepEqual(P.itemsOf('1893'), ['fare-1893']);
+assert.equal(P.ITEMS['fare-1893'].spent, 'moving-sidewalk');
+assert.match(t('pack.spent.sidewalk'), /five cents/);
 assert.match(P.itemWords('paper-1871').reading, /none of this issue/, 'the 1871 paper says it holds none of the issue\'s words');
 assert.ok(catalog.some((f) => /^news depots?$/i.test(f.trade ?? '')), 'a news depot is in the 1871 directory');
 

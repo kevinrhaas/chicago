@@ -6298,6 +6298,11 @@ async function boot() {
       if (ride?.kind === 'horsecar' && packItems.has('fare-1871') && packItems.drop('fare-1871')) {
         setTimeout(() => hud.say(t('pack.spent')), 2200);
       }
+      // T-4407: and five go for the 1893 Moving Sidewalk, once a boarding: crossing between its slow
+      // and fast platforms is the same ride (transit-ride.js calls this only on stepping aboard)
+      if (ride?.word === 'moving sidewalk' && packItems.has('fare-1893') && packItems.drop('fare-1893')) {
+        setTimeout(() => hud.say(t('pack.spent.sidewalk')), 2200);
+      }
     },
   });
   interactions.add(transitRide.thing);
