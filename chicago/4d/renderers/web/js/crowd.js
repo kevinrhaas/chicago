@@ -1118,6 +1118,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // T-4322: one of a party: their companions are not strangers to step round (human-spacing.js).
       party: p.party?.id ?? null };
   }
+  /**
+   * T-4322: walker `p` is where their whole figure has walked to. Left where the figure was made,
+   * they were let go out of the visitor's sight (`inSight`), kept apart from their double (`alike`)
+   * and measured (`sample`) by a spot they had since walked away from. One standing has not moved,
+   * and is given back by how far from their place this is (`at`), so theirs is left alone.
+   */
+  function atFigure(p) {
+    const a = p.walker.actor;
+    if (p.walker.standing || !a) return;
+    p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
+  }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
   function giveBack(p, walkedUntil = clock) {
     const w = p.walker;
@@ -2509,6 +2520,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (seeing) sight.setFromProjectionMatrix(sightOf.multiplyMatrices(camera.projectionMatrix, sightOf.copy(camera.matrixWorld).invert()));
         for (const p of people.values()) {
           let waiting = false;
+          if (p.walker && walkers.shown(p.walker)) atFigure(p);
           // T-3553: one with no door at the end of their way who is wanted here no longer, or on a
           // new one, goes when the visitor is not looking, not at the end of a lap.
           if ((p.returnPath || p.open?.[1]) && (p.ending || p.next) && !p.gone && (p.unseen || !inSight(p))) {
@@ -2733,10 +2745,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) {
-            // T-4322: kept where their figure walks (the room others make it too), not on the spot
-            // it was handed over at: until the next sort they are still listed (and read by the
-            // harness, `sample`), and a party's others behind them read there walked into them.
-            if (!p.walker.standing) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; }
+            atFigure(p);
             p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue;
           }
           p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.steer = a.steer ?? 0; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
