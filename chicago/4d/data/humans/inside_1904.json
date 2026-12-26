@@ -35427,15 +35427,15 @@
        "to": 8.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35457,15 +35457,15 @@
        "to": 15.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35480,8 +35480,8 @@
        "to": 18.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -35532,15 +35532,15 @@
        "to": 9.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35562,15 +35562,15 @@
        "to": 16.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35585,8 +35585,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -35629,15 +35629,15 @@
        "to": 9.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35659,15 +35659,15 @@
        "to": 16.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.37,
-        "local_n": -3078.41
+        "local_e": 1385.62,
+        "local_n": -3074.42
        }
       },
       {
@@ -35682,8 +35682,8 @@
        "to": 19.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.33,
-        "local_n": -3075.41,
+        "local_e": 1385.58,
+        "local_n": -3071.42,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -35755,15 +35755,15 @@
        "to": 9.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -35785,15 +35785,15 @@
        "to": 16.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -35808,8 +35808,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -35860,15 +35860,15 @@
        "to": 10.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -35890,15 +35890,15 @@
        "to": 17.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -35913,8 +35913,8 @@
        "to": 20.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -35957,15 +35957,15 @@
        "to": 11.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -35987,15 +35987,15 @@
        "to": 15.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.36,
-        "local_n": -3077.35
+        "local_e": 1385.61,
+        "local_n": -3073.36
        }
       },
       {
@@ -36010,8 +36010,8 @@
        "to": 21.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.32,
-        "local_n": -3074.35,
+        "local_e": 1385.57,
+        "local_n": -3070.36,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36082,15 +36082,15 @@
        "to": 9.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36112,15 +36112,15 @@
        "to": 16.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36135,8 +36135,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36187,15 +36187,15 @@
        "to": 10.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36217,15 +36217,15 @@
        "to": 17.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36240,8 +36240,8 @@
        "to": 20.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36284,15 +36284,15 @@
        "to": 11.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36314,15 +36314,15 @@
        "to": 18.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.39,
-        "local_n": -3079.56
+        "local_e": 1385.64,
+        "local_n": -3075.57
        }
       },
       {
@@ -36337,8 +36337,8 @@
        "to": 21.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.35,
-        "local_n": -3076.56,
+        "local_e": 1385.6,
+        "local_n": -3072.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36411,15 +36411,15 @@
        "to": 8.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36441,15 +36441,15 @@
        "to": 15.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36464,8 +36464,8 @@
        "to": 18.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36516,15 +36516,15 @@
        "to": 9.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36546,15 +36546,15 @@
        "to": 16.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36569,8 +36569,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36613,15 +36613,15 @@
        "to": 9.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36643,15 +36643,15 @@
        "to": 16.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air and visiting along the frontage",
        "to_point": {
-        "local_e": 1382.4,
-        "local_n": -3080.56
+        "local_e": 1385.65,
+        "local_n": -3076.57
        }
       },
       {
@@ -36666,8 +36666,8 @@
        "to": 19.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.36,
-        "local_n": -3077.56,
+        "local_e": 1385.61,
+        "local_n": -3073.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36740,15 +36740,15 @@
        "to": 9.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36770,15 +36770,15 @@
        "to": 16.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36793,8 +36793,8 @@
        "to": 18.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36845,15 +36845,15 @@
        "to": 9.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36875,15 +36875,15 @@
        "to": 17.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36898,8 +36898,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -36942,15 +36942,15 @@
        "to": 10.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36972,15 +36972,15 @@
        "to": 18.0,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking a walk along the house frontage",
        "to_point": {
-        "local_e": 1382.35,
-        "local_n": -3076.56
+        "local_e": 1385.68,
+        "local_n": -3078.57
        }
       },
       {
@@ -36988,8 +36988,8 @@
        "to": 19.5,
        "indoors": false,
        "at": {
-        "local_e": 1382.39,
-        "local_n": -3079.56,
+        "local_e": 1385.64,
+        "local_n": -3075.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -37072,15 +37072,15 @@
        "to": 10.5,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air near home",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37095,15 +37095,15 @@
        "to": 15.5,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "a walk along the frontage",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37118,8 +37118,8 @@
        "to": 17.25,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -37170,15 +37170,15 @@
        "to": 11.0,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air near home",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37193,15 +37193,15 @@
        "to": 16.0,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "a walk along the frontage",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37216,8 +37216,8 @@
        "to": 17.5,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -37260,15 +37260,15 @@
        "to": 11.5,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "taking the air near home",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37283,15 +37283,15 @@
        "to": 16.5,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "walk",
        "doing": "a walk along the frontage",
        "to_point": {
-        "local_e": 1383.17,
-        "local_n": -3078.05
+        "local_e": 1385.59,
+        "local_n": -3071.57
        }
       },
       {
@@ -37306,8 +37306,8 @@
        "to": 17.75,
        "indoors": false,
        "at": {
-        "local_e": 1383.21,
-        "local_n": -3081.05,
+        "local_e": 1385.55,
+        "local_n": -3068.57,
         "heading_deg": 89.2
        },
        "activity": "talk",
@@ -60078,8 +60078,8 @@
        "to": 10.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "work",
@@ -60104,15 +60104,15 @@
        "to": 17.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "walk",
        "doing": "checking kitchen deliveries at the entrance",
        "to_point": {
-        "local_e": 1385.47,
-        "local_n": -3071.69
+        "local_e": 1386.19,
+        "local_n": -3064.68
        }
       },
       {
@@ -60127,8 +60127,8 @@
        "to": 19.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "talk",
@@ -60179,8 +60179,8 @@
        "to": 10.5,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "work",
@@ -60205,15 +60205,15 @@
        "to": 17.5,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "walk",
        "doing": "checking kitchen deliveries at the entrance",
        "to_point": {
-        "local_e": 1385.47,
-        "local_n": -3071.69
+        "local_e": 1386.19,
+        "local_n": -3064.68
        }
       },
       {
@@ -60228,8 +60228,8 @@
        "to": 20.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "talk",
@@ -60272,8 +60272,8 @@
        "to": 11.5,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "work",
@@ -60298,15 +60298,15 @@
        "to": 16.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "walk",
        "doing": "checking kitchen deliveries at the entrance",
        "to_point": {
-        "local_e": 1385.47,
-        "local_n": -3071.69
+        "local_e": 1386.19,
+        "local_n": -3064.68
        }
       },
       {
@@ -60321,8 +60321,8 @@
        "to": 21.0,
        "indoors": false,
        "at": {
-        "local_e": 1385.44,
-        "local_n": -3068.69,
+        "local_e": 1386.16,
+        "local_n": -3061.68,
         "heading_deg": 89.4
        },
        "activity": "talk",

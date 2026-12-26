@@ -4334,8 +4334,8 @@ async function boot() {
   // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
   houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // T-4321 (H36 leftover): and the reconstructed entrances on bare walls: 1812's, 1835's and 1904's
-  // two (2126 Prairie's draft front, the Shortall-Gregory house's bay), whose fronts are moved out of
-  // the barrier cells their models build there (house-doors.js bareShiftOut).
+  // one (2126 Prairie's draft front), a front moved out of whatever barrier cells its model builds
+  // there (house-doors.js bareShiftOut).
   houseDoors.bareDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker

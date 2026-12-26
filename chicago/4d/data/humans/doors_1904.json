@@ -13772,16 +13772,176 @@
     {
      "id": "shortall_gregory_house_1638_prairie_front:front",
      "leaf": {
-      "local_e": 1380.41,
-      "local_n": -3075.08
+      "local_e": 1379.25,
+      "local_n": -3071.16
      },
      "step": {
-      "local_e": 1381.53,
-      "local_n": -3075.07
+      "local_e": 1384.78,
+      "local_n": -3071.08
      },
      "outward_deg": 89.2,
      "width_m": 1.2,
-     "reconstructed": "No separate front leaf is modelled in this draft. A reconstructed entrance is placed at the middle of the street-facing front (the plan u axis); the survey does not attest a doorway here."
+     "passage": true,
+     "plan": {
+      "name": "Front door",
+      "origin": [
+       -0.075,
+       6.502
+      ],
+      "outward": [
+       1,
+       0
+      ],
+      "along": [
+       0,
+       1
+      ],
+      "jambs": [
+       -0.61,
+       0.61
+      ],
+      "sill": 1.55,
+      "head": 3.275,
+      "leaf": {
+       "front": 0,
+       "back": -0.015,
+       "s": [
+        -0.6,
+        0.6
+       ],
+       "foot": 1.555,
+       "top": 3.275
+      },
+      "hinge": "right",
+      "pair": true,
+      "revealBack": -0.005,
+      "leafBoxBack": -0.195,
+      "leafMaterials": [
+       "k16_backing",
+       "k16_glass",
+       "k16_stained"
+      ],
+      "way": [
+       [
+        5.525,
+        6.502,
+        null
+       ],
+       [
+        5.095,
+        6.502,
+        null
+       ],
+       [
+        4.855,
+        6.502,
+        0.155
+       ],
+       [
+        4.795,
+        6.502,
+        0.155
+       ],
+       [
+        4.555,
+        6.502,
+        0.31
+       ],
+       [
+        4.395,
+        6.502,
+        0.31
+       ],
+       [
+        4.155,
+        6.502,
+        0.465
+       ],
+       [
+        4.095,
+        6.502,
+        0.465
+       ],
+       [
+        3.855,
+        6.502,
+        0.62
+       ],
+       [
+        3.695,
+        6.502,
+        0.62
+       ],
+       [
+        3.455,
+        6.502,
+        0.775
+       ],
+       [
+        3.295,
+        6.502,
+        0.775
+       ],
+       [
+        3.055,
+        6.502,
+        0.93
+       ],
+       [
+        2.995,
+        6.502,
+        0.93
+       ],
+       [
+        2.755,
+        6.502,
+        1.085
+       ],
+       [
+        2.595,
+        6.502,
+        1.085
+       ],
+       [
+        2.355,
+        6.502,
+        1.24
+       ],
+       [
+        2.295,
+        6.502,
+        1.24
+       ],
+       [
+        2.055,
+        6.502,
+        1.395
+       ],
+       [
+        1.895,
+        6.502,
+        1.395
+       ],
+       [
+        1.655,
+        6.502,
+        1.55
+       ],
+       [
+        0.425,
+        6.502,
+        1.55
+       ]
+      ],
+      "grades": {
+       "leaf": "inferred",
+       "hinge": "reconstructed",
+       "swing": "reconstructed",
+       "vestibule": "reconstructed",
+       "treads": "inferred"
+      }
+     },
+     "reconstructed": "The double door under the corner porch, where the photograph of the house shows it (wing_wall doors): its two leaves are read off the model, and the way up to them off the porch's steps (derive_doors_scene.py stoop_way); one answering stands at their foot. The leaves open and shut as they pass (house-doors.js passages, T-4321); their hinge sides and swing are reconstructed."
     },
     {
      "id": "shortall_gregory_house_1638_prairie_front:back",
