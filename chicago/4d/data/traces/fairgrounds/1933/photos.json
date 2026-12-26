@@ -1540,6 +1540,15 @@
       1933
     ],
     "display_sha256": "f05424e7489af00d3d03b3a41e03ea3da490f1c6ff8afb36a54c1a38652971e2",
-    "thumb_sha256": "f233fc65896216303af47b5c7f12c90b40f77f29185390979c330d1ad5e7d266"
+    "thumb_sha256": "f233fc65896216303af47b5c7f12c90b40f77f29185390979c330d1ad5e7d266",
+    "view_note": "The photographer looked down from above the tracks. From the plaza, follow the long window above the two round signs.",
+    "walk_views": {
+      "infant_incubators_1933": {
+        "e": 2137.0,
+        "n": -3811.0,
+        "yaw": 114.0,
+        "pitch": 4.0
+      }
+    }
   }
 ]

@@ -19,3 +19,15 @@ The photograph looks down the drive over the crowd. It separates the striped pie
 | `dance_ship_1933` | 2232.4 | -4475.93 | 98.6° | 10° |
 
 The five stops separate what the long view compresses. The entrance sign sits in front of the wooden chute. The Lindy Loop steps fall between striped supports, and the Bozo ramp rises to the sign. At the Dance Ship, the portholes are much easier to pick out than the distant bracing. The miniature village arch is visible on the drive but the source does not fix its inscription. Check the registration of the signs before changing their size. Test the height of the sign above the piers against a second view facing north.
+
+## Infant Incubators · T-4646
+
+[Infant Incubators at Twenty-third Street Plaza](https://www.loc.gov/pictures/item/2007663371/) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/loc-koss-incubators-1933.jpg) · 1933.
+
+This crop of the Koss panorama looks across the railway at the gap between the entrance towers and the Paris funnels. The long dark window and the two circles distinguish the pale front.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `infant_incubators_1933` | 2137.0 | -3811.0 | 114.0° | 4.0° |
+
+The oblique plaza view shows both the projecting entrance and the side window over two circular signs. Moving a few metres north hides much of the side wall behind the entrance. The circles remain much sharper in the reconstruction than the crop warrants. Find a frontal print to settle the lettering and whether both signs carried the same text.
