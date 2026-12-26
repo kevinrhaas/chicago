@@ -12,7 +12,7 @@
  * with "look" (a piece-name pattern) it stands "dist" m off that piece and looks at it. Writes
  * DIR/<name>-<shot>.png and DIR/report.json (each building's census and plan rooms).
  * "generated": false (or --generated 0) draws every piece procedurally (the period-furniture collection's "before").
- * "cloth": false (or --cloth 0) draws the cloth and paper in flat colours (T-4581's "before").
+ * "cloth": false (or --cloth 0) draws the cloth and paper in flat colours (T-4581's "before"); "cloth": 128 as a phone draws them.
  * Run from chicago/4d. Playwright's Chromium, software GL: a building takes about a minute.
  */
 import fs from 'node:fs';
@@ -121,7 +121,7 @@ for (const item of spec) {
   const t0 = Date.now();
   const loaded = await page.evaluate(async (a) => { const r = await window.view.load(a); return { census: r.census, plan: window.view.plan, things: window.view.things, business: window.view.business }; },
     { building, hour: item.hour ?? null, plain: !!(item.plain ?? args.plain === '1'), generated: (item.generated ?? args.generated) !== '0' && item.generated !== false,
-      cloth: (item.cloth ?? args.cloth) !== '0' && item.cloth !== false }).catch((e) => ({ error: String(e) }));
+      cloth: typeof item.cloth === 'number' ? item.cloth : (item.cloth ?? args.cloth) !== '0' && item.cloth !== false }).catch((e) => ({ error: String(e) }));
   const out = { name: item.name, building: building.id, kit: building.kit, ms: Date.now() - t0, errors, shots: [] };
   if (loaded.error || !loaded.plan) { out.error = loaded.error ?? 'no plan installed'; out.census = loaded.census; report.push(out); await page.close(); continue; }
   out.census = loaded.census;

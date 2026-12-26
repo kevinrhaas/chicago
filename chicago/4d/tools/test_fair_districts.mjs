@@ -14,6 +14,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
+const { MASS_REACH_M } = await import('../renderers/web/js/streets-1893.js');
 
 const dataBase = new URL('../data/', import.meta.url);
 // `node tools/test_fair_districts.mjs 1933` checks one fair; without a year, both.
@@ -209,7 +210,16 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           eye.position.set(e,height,-n);
           eye.updateMatrixWorld();
           city.update(.016,eye);
-          assert.equal(count(':front')+count(':far'),neighborhood.rows.length);
+          // T-4620: the houses beyond the terrain box (`outskirts`) are drawn in the same batches.
+          // On Light a far house is its walls and roof alone (`:mass`), and none is drawn past
+          // MASS_REACH_M: every house well inside the reach is drawn, none wholly past it.
+          const houses=[...neighborhood.rows,...(neighborhood.outskirts?.rows ?? [])];
+          const shown=count(':front')+count(':far')+count(':mass');
+          if (detail==='light') {
+            const flat=([he,hn])=>Math.hypot(he-e,hn-n);
+            assert.ok(shown>=houses.filter(h=>flat(h)+height+50<MASS_REACH_M).length,'light houses within reach');
+            assert.ok(shown<=houses.filter(h=>flat(h)<=MASS_REACH_M).length,'light houses past reach');
+          } else assert.equal(shown,houses.length);
           assert.equal(count(':front')>0,height<100);
           const found=city.pickAt({x:0,y:0},eye);
           assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
@@ -574,8 +584,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           [3671.18921,-12036.88344,89.0936,3674.89529,-12036.82481,.47357,3],
           [3671.28927,-12043.24639,89.0936,3675.36236,-12043.18194,1.02,6],
           [3671.41674,-12051.28727,89.0936,3675.48983,-12051.22283,1.02,6],
-          [3899.56021,-12312.17606,358.435,3899.47526,-12309.06682,.36329,2],
-          [4039.54656,-12011.43072,179.0236,4039.58897,-12013.91927,.50734,3],
+          // T-4620 re-laid the cottage and the lodging house these two once named.
+          [3636.17322,-12200.55737,269.0936,3629.46906,-12200.66344,.34,2],
+          [4009.60775,-12012.03249,179.0236,4009.70606,-12017.80066,.51,3],
         ]) {
           visitor.teleport({local_e:east,local_n:north,yaw_deg:bearing});
           const state=visitor.state, base=state.groundY;

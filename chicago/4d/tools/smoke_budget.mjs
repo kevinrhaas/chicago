@@ -381,8 +381,10 @@ const COVERAGE = [
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
+  ['renderers/web/js/wakes-1871.js', [2], 'the wakes behind the 1871 hulls under way (T-3553)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
   ['renderers/web/js/fleet-decks.js', [2], 'the 1871 moored hulls\' decks and gangways as ground (T-3553)'],
+  ['renderers/web/js/fleet-fire.js', [2], 'the 1871 hulls burning or towed clear in the Great Fire (T-4644)'],
   ['renderers/web/js/fleet-helm.js', [2], 'taking the helm of an 1871 hull, her hands and her way home (T-3553)'],
   ['renderers/web/js/swing-bridges-1871.js', [2], 'the 1871 swing bridges turned for a held hull (T-3553)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
@@ -834,6 +836,12 @@ const COVERAGE = [
   // test_stack_smoke_1871.mjs (check.sh) holds the list, the column and the layer.
   ['renderers/web/js/stack-smoke-1871.js', NONE, 'the smoke over the 1871 works\u2019 stacks (T-4629): test_stack_smoke_1871.mjs'],
   ['tools/test_stack_smoke_1871.mjs', NONE, 'the 1871 stack smoke\u2019s node test, in check.sh'],
+  // the owner's 1871 walk, 2026-12-25: the walls close to and the named buildings' wear load only with
+  // the 1871 city (city-context.js, and main.js's import under YEAR === '1871'); the smoke walks 1835.
+  // test_wall_close_1871.mjs and test_soot_mud_1871.mjs (check.sh) hold them.
+  ['renderers/web/js/wall-close-1871.js', NONE, 'the 1871 city\u2019s walls close to: test_wall_close_1871.mjs'],
+  ['renderers/web/js/structure-wear-1871.js', NONE, 'the 1871 named buildings\u2019 wear: test_wall_close_1871.mjs'],
+  ['tools/test_wall_close_1871.mjs', NONE, 'the 1871 walls\u2019 node test, in check.sh'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.
@@ -856,6 +864,7 @@ const COVERAGE = [
   ['renderers/web/js/train-ride-1871.js', NONE, 'boarding, riding and driving the 1871 trains: test_train_ride_1871.mjs'],
   ['renderers/web/js/train-words-es.js', NONE, 'the 1871 trains named in Spanish (T-4170): test_train_ride_1871.mjs'],
   ['tools/loco_views_1871.mjs', NONE, 'the 1871 engine and cars against their reference angles (T-4121), a diagnostic'],
+  ['tools/fleet_fire_shots_1871.mjs', NONE, 'the 1871 hulls on the fire night, before and after (T-4644), a diagnostic'],
   ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs

@@ -27,6 +27,7 @@
 // triangles of any set of rooms.
 
 import { clothOf } from './cloth-patterns.mjs';
+import { Planes } from './planes.mjs';
 import { finishOfRole } from './finish.mjs';
 
 export const MODELS = 'interior-models/1';
@@ -1166,8 +1167,47 @@ export const FAMILIES = {
         B.box(-w * 0.42, sh * 0.12, d / 2, w * 0.42, sh * 0.95, d / 2 + 0.03, '-y');   // the front
         for (const sx of [-1, 1]) B.box(sx * w * 0.2 - 0.18, sh * 0.2, d / 2 + 0.03, sx * w * 0.2 + 0.18, sh * 0.45, d / 2 + 0.05, '-y');   // the fire doors
         const cr = Math.min(d * 0.34, h - sh - 0.02);
-        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], turned(cr, 10)))([0, sh, 0]);   // the shell's crown over the setting
+        across(() => B.cyl(0, 0, -w * 0.45, w * 0.45, cr, cr, turned(cr, 10), true))([0, sh, 0]);   // the shell's crown over the setting, its two heads closed
         B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, turned(0.16, 8));   // the stack's foot
+      });
+      return;
+    }
+    // a works' long boiler, drawn at its own size (3.2 m across, 6.4 m from the fire doors back): the
+    // brick setting under its coping, held by iron buckstays and their tie rods, the iron front with
+    // two pairs of doors, the shell lying front to back with both heads closed and a steam dome on it,
+    // and a round uptake at the back up to the roof (`h`). `brick` lays the masonry that many times
+    // its scan's length, courses kept.
+    if (style === 'long_boiler') {
+      const sh = p.setting_h ?? 1.95, hw = w / 2, hd = d / 2, front = hd - 0.12, long = p.brick ?? 1;
+      const laid = (fn) => {   // the masonry `fn` draws, its bricks laid `long` times their length
+        const part = B.part('masonry'), from = part.uv.length;
+        B.as('masonry', fn);
+        for (let i = from; i < part.uv.length; i += 2) part.uv[i] /= long;
+      };
+      laid(() => {
+        B.box(-hw + 0.08, 0, -hd + 0.08, hw - 0.08, sh, front, '-y+y');              // the setting
+        B.box(-hw + 0.03, sh, -hd + 0.03, hw - 0.03, sh + 0.16, front + 0.03);       // its coping
+      });
+      const cr = hw * 0.52, cy = sh + 0.02;
+      B.as('iron', () => {
+        B.box(-hw * 0.86, 0.02, front, hw * 0.86, sh - 0.08, front + 0.05, '-y-z');   // the front
+        for (const y of [0.64, 1.4]) B.box(-hw * 0.86, y, front + 0.05, hw * 0.86, y + 0.06, front + 0.075, '-z');   // its two mouldings
+        for (const x of [-hw * 0.86, -0.06, hw * 0.86 - 0.12]) B.box(x, 0.02, front + 0.05, x + 0.12, sh - 0.08, front + 0.07, '-y-z');   // and three pilasters
+        for (const sx of [-1, 1]) {
+          const x = sx * hw * 0.42;
+          B.box(x - 0.3, 0.8, front + 0.05, x + 0.3, 1.25, front + 0.085, '-z');       // the fire doors
+          B.box(x - 0.3, 0.2, front + 0.05, x + 0.3, 0.55, front + 0.08, '-z');        // and the ash doors under them
+          B.box(x - 0.34, 1.02, front + 0.085, x + 0.2, 1.07, front + 0.1, '-z');      // a strap and its latch
+          for (let k = 0; k < 4; k++) {                                                  // the buckstays down each side
+            const z = -hd + 0.6 + k * (d - 1.4) / 3;
+            B.box(sx < 0 ? -hw : hw - 0.08, 0, z - 0.05, sx < 0 ? -hw + 0.08 : hw, sh + 0.42, z + 0.05, sx < 0 ? '-y+x' : '-y-x');
+          }
+        }
+        for (let k = 0; k < 4; k++) { const z = -hd + 0.6 + k * (d - 1.4) / 3; B.rod([-hw + 0.04, sh + 0.34, z], [-hw * 0.4, sh + 0.34, z], 0.018, 5); B.rod([hw * 0.4, sh + 0.34, z], [hw - 0.04, sh + 0.34, z], 0.018, 5); }
+        B.at([0, cy, 0], () => B.lathe(0, 0, [[0, -hd + 0.5], [cr, -hd + 0.5], [cr, front - 0.3], [cr * 0.94, front - 0.2], [cr * 0.7, front - 0.11], [0, front - 0.05]], 28), 0, Math.PI / 2);   // the shell, both heads closed
+        B.lathe(0, 0.9, [[0.36, cy + cr * 0.82], [0.36, cy + cr + 0.34], [0.27, cy + cr + 0.47], [0, cy + cr + 0.53]], 18);   // the steam dome
+        B.lathe(0, -hd + 1.05, [[0.46, cy + cr * 0.75], [0.46, cy + cr + 0.14], [0.3, cy + cr + 0.34], [0.3, h]], 20);        // the uptake
+        for (const y of [0.38, 0.7]) B.lathe(0, -hd + 1.05, [[0.3, h * y], [0.335, h * y], [0.335, h * y + 0.07], [0.3, h * y + 0.07]], 20);   // and its bands
       });
       return;
     }
@@ -1175,7 +1215,7 @@ export const FAMILIES = {
       const bed = 0.35, r = Math.min((h - 0.04) / 2, w * 0.28), y = bed + 0.22;
       B.as('iron', () => {
         B.box(-w / 2, 0, -d * 0.2, w / 2 - r * 0.6, bed, d * 0.2, '-y');   // the bed
-        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], turned(0.22, 10)))([-w / 2 + 0.35, y, 0]);   // the cylinder
+        across(() => B.cyl(0, 0, -0.3, 0.3, 0.22, 0.22, turned(0.22, 10), true))([-w / 2 + 0.35, y, 0]);   // the cylinder and its covers
         B.bar([-w / 2 + 0.65, y, 0], [w / 2 - r - 0.1, y, 0], 0.06);   // the rod and its guides
         // the flywheel, its axle out from the wall, and the shaft through it
         B.at([w / 2 - r, r + 0.02, 0], () => {
@@ -1466,7 +1506,7 @@ export const FAMILIES = {
   /** A broom stood against the wall: a handle and a straw head. */
   broom(B, [w, h, d], p) {
     B.as('handle', () => B.rod([0, h * 0.3, 0.02], [0, h, -d / 2 + 0.02], 0.013, 5));
-    B.as('body', () => B.lathe(0, 0.03, [[0.02, h * 0.32], [w * 0.4, 0.02], [w * 0.4, 0], [0, 0]], 6));
+    B.as('body', () => B.lathe(0, 0.03, [[w * 0.4, 0], [w * 0.4, 0.02], [0.02, h * 0.32]], 6));   // the straw, foot up (its foot is on the floor, never seen)
   },
 };
 
@@ -1635,6 +1675,7 @@ export function buildModel(kit, id, { finish = false } = {}) {
   if (!gen) throw new Error(`models: model ${id} names family ${spec.family}, which is not one`);
   const B = new Builder((role) => GRAIN_CLASSES.has(partMaterial(kit, id, role)?.cls));
   gen(B, spec.size, spec.params ?? {});
+  separate(B.parts);
   const byCls = new Map();
   for (const p of B.parts.values()) {
     const mat = partMaterial(kit, id, p.role);
@@ -1662,6 +1703,29 @@ export function buildModel(kit, id, { finish = false } = {}) {
     parts.push(part);
   }
   return { id, size: spec.size, parts, triangles, bytes };
+}
+
+/** How far apart two faces of a model drawn in one plane are set, so the depth buffer can order them. */
+export const FACE_STEP_M = 0.0004;
+/**
+ * Two faces of a piece that lie in one plane and overlap (a stile let into a rail, a cushion's
+ * end on its frame) flicker through each other as the eye moves. Each face over an earlier one is
+ * moved out along its normal, a FACE_STEP_M for every face under it. Quads and triangles hold their
+ * own corners, so nothing else moves with them.
+ */
+function separate(parts) {
+  const planes = new Planes(FACE_STEP_M);
+  for (const p of parts.values()) {
+    for (let t = 0; t < p.idx.length;) {
+      const o = p.idx[t], quad = p.idx[t + 3] === o && p.idx[t + 5] === o + 3, n = quad ? 4 : 3;
+      t += quad ? 6 : 3;
+      const pts = Array.from({ length: n }, (_, k) => p.pos.slice((o + k) * 3, (o + k) * 3 + 3));
+      const c = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])), l = Math.hypot(...c);
+      if (l < 1e-9) continue;
+      const nor = c.map((v) => v / l), out = planes.step(pts, nor) * FACE_STEP_M;
+      if (out) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) p.pos[(o + i) * 3 + j] += nor[j] * out;
+    }
+  }
 }
 
 /** A finished role's facets rounded: this far apart (the cosine between two facets' normals) they are one surface. */
@@ -1744,6 +1808,47 @@ export function classesOf(kit, id) {
   return CLASSES.get(key);
 }
 
+/** The bounds of a model as it is drawn, [x0, z0, x1, z1] at its nominal size (cached). */
+const BOUNDS = new Map();
+function boundsOf(kit, id) {
+  const key = `${kit.id}:${id}`;
+  if (!BOUNDS.has(key)) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const { position: p } of buildModel(kit, id).parts) for (let i = 0; i < p.length; i += 3) {
+      b[0] = Math.min(b[0], p[i]); b[1] = Math.min(b[1], p[i + 2]); b[2] = Math.max(b[2], p[i]); b[3] = Math.max(b[3], p[i + 2]);
+    }
+    BOUNDS.set(key, b);
+  }
+  return BOUNDS.get(key);
+}
+
+/** A piece's flat back stays this far inside its room's outline; one reaching up to `reach_m` past it is drawn in. */
+export const WALL_CLEAR = { gap_m: 0.004, reach_m: 0.13 };
+/**
+ * How far to move a piece so no side of it lies in the plane of its room's wall. A partition has
+ * no thickness, so a bureau whose back moulding reached the line showed through the wallpaper of
+ * the room behind in flickering patches. `m` is the piece's matrix (scaled u, n and place).
+ */
+function clearOfWalls(poly, m, b) {
+  let mx = 0, mz = 0;
+  const c = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(([x, z]) => [m[0] * x + m[8] * z + m[12], m[2] * x + m[10] * z + m[14]]);
+  let turn = 0;
+  for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; turn += p[0] * q[1] - q[0] * p[1]; }
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (len < 1e-6) continue;
+    const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len], n = turn > 0 ? [-d[1], d[0]] : [d[1], -d[0]];
+    // only a side that lies along the wall: a corner that touches it shares a line, not a face
+    if (Math.min(Math.abs(d[0] * m[0] + d[1] * m[2]) / Math.hypot(m[0], m[2]), Math.abs(d[0] * m[8] + d[1] * m[10]) / Math.hypot(m[8], m[10])) > 1e-3) continue;
+    const along = c.map(([x, z]) => (x + mx - p[0]) * d[0] + (z + mz - p[1]) * d[1]);
+    if (Math.max(...along) < 1e-3 || Math.min(...along) > len - 1e-3) continue;
+    const gap = Math.min(...c.map(([x, z]) => (x + mx - p[0]) * n[0] + (z + mz - p[1]) * n[1]));
+    if (gap >= WALL_CLEAR.gap_m || gap < -WALL_CLEAR.reach_m) continue;
+    mx += n[0] * (WALL_CLEAR.gap_m - gap); mz += n[1] * (WALL_CLEAR.gap_m - gap);
+  }
+  return [mx, mz];
+}
+
 /**
  * The instance colour of a kind's piece in one class of its model: 1 unless the kind re-tints a
  * role drawn there, then the re-tint over the model's own (a kind re-tints every role of a class
@@ -1822,6 +1927,7 @@ export function instancesOf(plan, kit, flights = []) {
   };
   const hotel = year === 1871 && plan.rooms?.some(r => r.kind === 'hotel_lobby');
   const flats = new Map(), contacts = [];
+  const hung = new Map();   // how many patterned pieces of a kind so far: a building's printed sheets take turns
   const take = (thing, layer) => {
     const r = byRoom.get(thing.room);
     // T-4089: a hotel's guest chamber takes the house's own furniture where the kit has it
@@ -1835,7 +1941,7 @@ export function instancesOf(plan, kit, flights = []) {
     if (flat) {
       // T-4075: two flat pieces of a room that overlap (a path worn from the door over a scuffed
       // threshold) lie a step apart, never in one plane, where they flicker
-      const key = `${thing.room}|${layer}`, k = flats.get(key) ?? 0;
+      const key = `${thing.room}|${layer === 'wear' ? 'wear' : 'textile'}`, k = flats.get(key) ?? 0;
       flats.set(key, k + 1);
       y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (k % 3) * LIFT.step + (thing.base_m ?? 0);
     }
@@ -1847,6 +1953,7 @@ export function instancesOf(plan, kit, flights = []) {
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
     const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
+    if (!flat && r?.polygon) { const [mx, mz] = clearOfWalls(r.polygon, M, boundsOf(kit, m.id)); M[12] += mx; M[14] += mz; }
     // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
     if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
@@ -1858,7 +1965,8 @@ export function instancesOf(plan, kit, flights = []) {
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
     // T-4581: a kind whose entry names a pattern is drawn with it, in its room's colour scheme
-    const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at }) : null;
+    const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at, year, nth: hung.get(thing.piece) ?? 0 }) : null;
+    if (cloth) hung.set(thing.piece, (hung.get(thing.piece) ?? 0) + 1);
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry, cloth,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });

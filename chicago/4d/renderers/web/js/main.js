@@ -3009,7 +3009,9 @@ async function boot() {
   // the Kinzie house and the cabins, entered through the doors the house-doors layer swings (doors_1812.json)
   const earlyInteriors = YEAR === '1835' || YEAR === '1812';
   const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
-  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
+  // the owner, 2026-12-25: 1871's named buildings stood new among sooted fronts (structure-wear-1871.js)
+  const structureWear = YEAR === '1871' ? (await import('./structure-wear-1871.js')).wearStructure : null;
+  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
     shadowCasters,
     preserveMaterials: inspectionLod,
     // T-3012: every tier collects them now, Full too (refreshGlessnerOcclusion says
@@ -3378,7 +3380,7 @@ async function boot() {
         for (const L of reg.landmarks) {
           const rec = loaded.registry.get(L.id), m = buildings.matrixOf?.(L.id);
           if (!rec?.sidecar || !m) continue;
-          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m, box: L.box ?? null });
+          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m, box: L.box ?? null, cut_m: L.cut_m ?? 0 });
           if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
@@ -3399,8 +3401,9 @@ async function boot() {
           on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
           load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
         // T-4581: the cloth patterns' texture array at half size on a phone or the light tier
-        clothSize: lowMem || detailLevel === 'light' ? 128 : 256,
+        clothSize: params.get('cloth') === '0' ? 0 : lowMem || detailLevel === 'light' ? 128 : 256,   // `?cloth=0`: plain cloth, as before T-4581
         fire: () => api.fire,   // T-4097: set further down; read each frame
+        figures: () => api.humans?.actors ?? [],   // whoever comes in off the street takes the room's light
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
@@ -3712,6 +3715,7 @@ async function boot() {
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
+    if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
@@ -3758,6 +3762,8 @@ async function boot() {
     onFire(fn) { fireState.listeners.add(fn); try { fn(api.fire.time()); } catch { /* its own */ } return () => fireState.listeners.delete(fn); },
     /** When the fire reaches a place (local east/north metres): 'YYYY-MM-DDTHH:MM', or null where it never burned. */
     async catchAt(e, n) { return (await fireEngine())?.catchTime(e, n) ?? null; },
+    /** The river's burning hulls (fleet.js): fn(iso) lists them as fire records, or null. */
+    setHulls(fn) { fireState.hulls = fn; fireState.engine?.setHulls(fn); },
     /** What the fire is doing at a place at the fire time: { phase: 'none'|'before'|'burning'|'burnt', heat, minutesToFront, … }. */
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
@@ -4176,6 +4182,9 @@ async function boot() {
     lowMem, detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // T-4644 (Kevin, 2026-12-25: "the boats are not burning?"): the Great Fire's clock. Left out until
+    // now, so in the app no hull ever burned or was towed clear (set further down; read each frame).
+    fire: () => api.fire ?? null,
     // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
     // are taken out past its quays and through its swing bridges, her hands aboard with her.
     city: () => api.contextCity ?? null,
@@ -4845,7 +4854,7 @@ async function boot() {
           await rereadReleased(next, record.id);
           // Reapply the requested glass when swapping the full/light asset.
           // T-2183 defaults both to dark; an explicit comparison stays selected.
-          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors,
+          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
             shadowCasters, colourTwins: level !== 'full', farColourTier,
             checkpoint: switchCheckpoint, preserveMaterials: true, lowSpec: lowMem,
             collectViewBackings: true,
@@ -5705,7 +5714,8 @@ async function boot() {
       };
       api.bridgeHeight1871 = bridgeHeight1871;
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
-      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n) ?? roadHeight(e, n);
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n)
+        ?? api.contextCity?.apronHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
@@ -5723,6 +5733,7 @@ async function boot() {
       }
       doors = placed.doors;
       api.town1871 = placed.census;
+      if (lowMem && !uploadReleaseState().keptForHarness) api.contextCity?.packWalks?.();   // T-4009: the last reader of the walk records themselves
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
     }
     lodgeWalls = (doors?.structures ?? []).flatMap((row) => (row.walls ?? []).map((ring, i) => ({ id: `${row.structure}:walls${i + 1}`, pts: ring })));
@@ -6270,7 +6281,7 @@ async function boot() {
     sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit,
       contextCity.cityTraffic?.ride].filter((x) => typeof x?.boardable === 'function'), // T-4413 land: 1933's streetcars and cars
     say: (text) => hud.say(text),
-    standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    standable: standableAt, // Kevin, 2026-12-25: off anywhere, onto dry ground clear of every wall
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
     // The walk ends at the lift or ticket gate. Cut across the unmodelled
     // transfer instead of flying the visitor through the tower or track.
@@ -6446,6 +6457,7 @@ async function boot() {
           standable: standableAt,
           groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
           walkEye: () => WALK.eyeHeight,
+          transfer: () => renderer.domElement.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }),
           say: (text) => hud.say(text),
           onBoard: (on) => {
             if (!on) return;
@@ -11730,6 +11742,10 @@ async function boot() {
     const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name,
       note: stop?.note ?? '', stop: stop?.button ?? t('hud.transit.getOff'),
       view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
+    if (transitRide.walkable) {
+      const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+      state.note = [state.note, t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys')].filter(Boolean).join(' · ');
+    }
     // T-4413 land: at the wheel, the controller or the handle: the speed, what holds it, the keys
     const dv = transitRide.drive;
     if (dv) {
@@ -11741,14 +11757,16 @@ async function boot() {
         view: driveViewKey({ cam: transitRide, seat: dv.seat ?? 'cab' }) });
     }
     // T-4413 land: the bar's own Take the wheel / Hand back the wheel, beside Get off
-    const offer = dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null;
-    const key = JSON.stringify([state, offer]);
+    // (and, between stops, Get off now: down onto the nearest ground there is, Kevin 2026-12-25)
+    const offers = [!dv && stop && transitRide.offNow ? { id: 'off-now', label: t('hud.transit.offNow') } : null,
+      dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null].filter((o) => o?.label);
+    const key = JSON.stringify([state, offers]);
     if (key === transitPainted) return;
     transitPainted = key;
-    state.rideActions = offer?.label ? [{ ...offer, press() { // T-4413 land
+    state.rideActions = offers.map((offer) => ({ ...offer, press() { // T-4413 land
       const result = interactions.act(transitRide.thing.id, offer.id);
       if (!result?.ok && result?.why) hud.say(result.why);
-    } }] : [];
+    } }));
     hud.travelBanner(state);
   }
   /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
@@ -11832,7 +11850,7 @@ async function boot() {
     const notes = [];
     const phase = helm.captainPhase; // T-4413 boats: riding while her captain sails her
     if (phase === 'alongside' || phase === 'moored') notes.push(t(`hud.pilot.${phase}`));
-    else if (helm.blocked && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked }));
+    else if ((helm.blocked || (helm.easing && Math.abs(helm.speed) < 0.3)) && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked || helm.easing }));
     else notes.push(t('hud.pilot.speed', { knots: (Math.abs(helm.speed) * 1.944).toFixed(1) }));
     notes.push(t(phase ? (touch ? 'hud.pilot.captain.touch' : 'hud.pilot.captain') : touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
     const verb = phase ? 'hud.pilot.riding' : c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
@@ -11865,9 +11883,18 @@ async function boot() {
     const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
       dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off'),
       view: driveViewKey(trainView(ride)) }; // T-4118: seated, with the throttle or without
+    // Kevin, 2026-12-25: walk about it, and between riding and driving, from the bar too
+    if (!ride.driving) notes.push(t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys'));
+    state.note = notes.join(' · ');
+    const offers = ride.seated ? ride.swaps : [];
+    state.offers = offers.map((o) => o.id + o.label);
     const key = JSON.stringify(state);
     if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
     trainPainted = key; trainPaintAt = 0;
+    state.rideActions = offers.map((offer) => ({ ...offer, press() {
+      const result = interactions.act('train:aboard', offer.id);
+      if (!result?.ok && result?.why) hud.say(result.why);
+    } }));
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -12787,14 +12814,18 @@ async function boot() {
       control.checked = true;
       control.disabled = true;
       try {
-        const { createCamera1835 } = await import('./camera1835.js');
+        const [{ createCamera1835 }, { createRoomArm }] = await Promise.all([import('./camera1835.js'), import('./camera1835-rooms.js')]);
         if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
         camera1835 = createCamera1835({
           initialMode, onMode,
           walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
           pick: () => hitUnderAim(null, { names: false, pad: false }),
           selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
+          // Indoors the body takes the room's light, and the arm keeps to the rooms (camera1835-rooms.js).
+          roomFigures: () => api.interiorEntry?.figures ?? null,
           obstacles: { terrain, footprints, decks, occluders: standOccluders,
+            around: (e, n) => api.contextCity?.footprintsNear?.(e, n),
+            rooms: createRoomArm(() => api.interiorEntry?.entries?.values(), (id) => api.interiorEntry?.people?.held.get(id)?.figs.values()),
             bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
         });
         for (let i = 0; i < extraPresses; i++) camera1835.cycle();
@@ -12961,7 +12992,7 @@ async function boot() {
     if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving) && backends.name === 'touch' // T-4413 land
+    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving || transitRide.walkable || api.ferrisRide?.active) && backends.name === 'touch' // T-4413 land
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -12973,14 +13004,17 @@ async function boot() {
     // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
-    api.trainRide?.drive(intent);
+    api.trainRide?.drive(intent, visualDt, walker.bearingDeg);
     // T-4413 land: at the wheel or the controller of what the visitor rides, the keys drive it
-    transitRide.steer(intent, visualDt);
+    transitRide.steer(intent, visualDt, walker.bearingDeg);
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {
         api.ferrisRide.cancel({land:near && !intent.flying});
-      } else intent.forward = intent.strafe = 0;
+      } else {
+        api.ferrisRide.walk(intent, visualDt, walker.bearingDeg); // Kevin, 2026-12-25: about the car
+        intent.forward = intent.strafe = 0;
+      }
     }
     // Let inspection and the reins finish with their native inputs first.
     camera1835?.before({ dt: elapsed, intent, ride: rideViewNow(),
@@ -13159,6 +13193,8 @@ async function boot() {
     // The final seat pose has now been applied. Never feed the displaced
     // view back to the walker, routing, follow or transport controllers.
     camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
+    // The rooms and the street through their openings, as seen from where the view ended up.
+    api.interiorEntry?.seenFrom(camera1835 ? camera.position : null);
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);

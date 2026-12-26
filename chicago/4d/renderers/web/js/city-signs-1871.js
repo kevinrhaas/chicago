@@ -1074,6 +1074,9 @@ const AWNING_STRIP = 64;
 const VALANCE_TOP = 34;
 /** The board's depth and where it hangs: as the rings' fascia, from just under the storefront's head. */
 export const FAR_FASCIA_M = 0.61;
+/** The signboard fascia over a one-storey shop's front, metres under its eave in the kit's own size
+ * (city_context_emit.py ONE_STOREY_FASCIA; test_one_storey_shops_1871.mjs holds the two equal). */
+export const ONE_STOREY_FASCIA_M = { foot: 0.8, head: 0.2 };
 /**
  * T-4530 (the 2026-12-22 photo review: on phones the A. B. Van Cott and H. M. Wilmarth boards reached
  * into the first upper windows): a far board stands in the band between the storefront's head and the
@@ -1083,6 +1086,15 @@ export const FAR_FASCIA_M = 0.61;
  */
 export const FAR_MIN_M = 0.4, FAR_SILL_CLEAR_M = 0.03, FAR_FOOT_M = 0.06;
 export function farBoardSpan(fr, hM = FAR_FASCIA_M) {
+  if (fr.storeys === 1 && fr.r?.t?.shop) {
+    // Kevin, 2026-12-25 (A. L. Katz, 255 Lake, its board cut off by the cornice): a shop of one
+    // storey has no wall over its storefront, only its cornice or its gable. Its board hangs on the
+    // storefront's own fascia, drawn for it by the kit (city_context_emit.py ONE_STOREY_FASCIA).
+    const k = fr.gf / fr.r.t.eave_m, clear = 0.02 * k;
+    const y1 = fr.gf - ONE_STOREY_FASCIA_M.head * k - clear;
+    const h = Math.min(hM, (ONE_STOREY_FASCIA_M.foot - ONE_STOREY_FASCIA_M.head) * k - 2 * clear);
+    return { y0: y1 - h, y1, hM: h };
+  }
   const foot = fr.gf + FAR_FOOT_M;
   const head = Number.isFinite(fr.sill) ? fr.sill - FAR_SILL_CLEAR_M : Infinity;
   const h = Math.max(FAR_MIN_M, Math.min(hM, head - foot));

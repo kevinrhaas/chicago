@@ -27,6 +27,8 @@ If the character cannot load, use **Retry** or stay in first person. If people a
 5. Put a person or building under the crosshair and hold **L** or **Focus**. Release it to return. A selected person takes priority.
 6. Try a gate at Fort Dearborn. The camera should pull forward as the wall gets between you and the lens. Check that the walk and inspection still work at the threshold.
 
+7. Walk into a building in 1871, 1904 or 1835 and turn right round in each view. The camera should stay in the rooms, and your character should be lit as the room is.
+
 On a touch screen use the view menu, the walking stick and the ordinary drag gesture. On a standard controller, the right stick looks around and the left trigger holds focus. Outside jaunts, use right on the D-pad to change views, left to recenter and the bumpers to change distance.
 
 ## Rides and tours
@@ -44,6 +46,7 @@ Run from `chicago/4d` with Node and Playwright available.
 ```sh
 node tools/test_camera1835.mjs
 node tools/test_camera1835_rig.mjs
+node --test tools/test_camera1835_rooms.mjs
 node tools/test_camera1835_avatar.mjs
 node tools/test_camera1835_controls.mjs
 node tools/test_instrument_ring.mjs

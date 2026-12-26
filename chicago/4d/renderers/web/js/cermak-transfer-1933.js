@@ -225,6 +225,7 @@ export function addCermakTransfer(result,ground,confidence,detail){
     car.y=base+(driven?.84:.823);
     car.body.e=p.x;car.body.n=-p.y;car.body.y=base;
     car.travel=car.heading=(yaw*180/Math.PI+360)%360;
+    car.floor=driven?null:{plan:'coach',e:p.x,n:-p.y,y:car.y,heading:car.heading};
     footprint.top=base+3;
     for(let i=0;i<4;i++)footprint.pts[i]=at(i<2?-1.25:1.25,(i===1||i===2?1:-1)*length/2);
   }
@@ -273,7 +274,7 @@ export function addCermakTransfer(result,ground,confidence,detail){
         else{const p=line.point(s+step),yaw=line.yaw(s);car.stop=standHere(id,p.x+(1.9-lane.lat)*Math.cos(yaw),-p.y-(1.9-lane.lat)*Math.sin(yaw));}
       }
       pose();
-      return {speed:driven.speed,held};
+      return {speed:driven.speed,held,over:driven.over};
     },
     give(key){
       if(key!==id||!driven)return;

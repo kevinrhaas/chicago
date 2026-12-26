@@ -305,7 +305,8 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     return { id: r.s.id + ':' + t.i, name: r.s.label, word: 'cable car', speed: t.v,
       stop: t.at && t.v === 0 ? t.at : null, nextStop: r.line.stops[t.next] ?? null, halfWidth: 1.3, seated: !t.driven,
       e: s.e, n: s.n, y: s.y, heading, travel: deg(ahead.e - s.e, ahead.n - s.n), end: !r.shown[t.i],
-      body: { e: mid.e, n: mid.n, y: mid.y, length: r.trainLength }, height: 3.4 };
+      body: { e: mid.e, n: mid.n, y: mid.y, length: r.trainLength }, height: 3.4,
+      floor: t.driven ? null : { plan: 'grip', ...worldOf(f, 0, 0.77, 0), heading: deg(ahead.e - worldOf(f, 0, 0.77, 0).e, ahead.n - worldOf(f, 0, 0.77, 0).n) } };
   }
   let current = [];
   const refresh = () => { current = runs.flatMap((r) => r.line.trains.filter((t) => r.shown[t.i]).map((t) => record(r, t))); };
@@ -332,7 +333,7 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     throttle(id, f) { const x = find(id); if (x) x.r.line.throttle(x.t.i, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'platform' });
+  service.driver = handOver(service, { seat: 'platform', pace: CRUISE_M_S });
   service.boarding = runs.map((r) => r.exchange); // for the shot tools and tests
 
   // ---- people: riders on the open benches and those stepping down and up, a gripman at each lever ----

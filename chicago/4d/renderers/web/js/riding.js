@@ -49,6 +49,8 @@ import { footprintOfPose } from './team-drive.js';
 import { visitorActor } from './visitor-person.js';
 import { createDriveView } from './drive-view.js';
 import { createBoardWay, saddleKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
+import { TOP_SCALE, brakes } from './drive-speed.js';
+import { nearestStand } from './nearest-stand.js';
 
 const DEG = Math.PI / 180;
 export const LOAD_M = 90, DROP_M = 140;
@@ -269,30 +271,34 @@ export function dismountSpot(pose, standable, { side_m = 1.6 } = {}) {
     const a = i / 24 * 2 * Math.PI, e = pose.e + Math.sin(a) * r, n = pose.n + Math.cos(a) * r;
     if (standable(e, n)) return { e, n };
   }
-  return null;
+  // Kevin, 2026-12-25: "you should always be able to exit": the nearest ground there is, however far
+  const near = nearestStand(pose.e, pose.n, standable, { from: 30 });
+  return near ? { e: near.e, n: near.n } : null;
 }
 
 /** The four paces (m/s) a ridden horse is urged to: walk, trot, canter, gallop. */
 export const pacesOf = R => [R.walk_m_s, R.trot_m_s, R.canter_m_s ?? R.trot_m_s, R.gallop_m_s ?? R.canter_m_s ?? R.trot_m_s];
-export const PACE_NAMES = Object.freeze(['Walk', 'Trot', 'Canter', 'Gallop']);
+export const PACE_NAMES = Object.freeze(['Walk', 'Trot', 'Canter', 'Gallop', 'Flat out']);
+/** Kevin, 2026-12-25: the pace past the gallop, five times it, the visitor's own horse is urged to (drive-speed.js). */
+export const flatOut = R => pacesOf(R)[3] * TOP_SCALE;
 
 /**
- * The reins: speed and bearing for one step. `cmd` = { forward: -1..1, turn: -1..1, gear: 0..3 }
- * from the keys or stick (gear: walk, trot, canter, gallop; the older `trot: bool` is gear 1).
+ * The reins: speed and bearing for one step. `cmd` = { forward: -1..1, turn: -1..1, gear: 0..4 }
+ * from the keys or stick (gear: walk, trot, canter, gallop, flat out; the older `trot: bool` is gear 1).
  * Returns the new { speed, bearing } (no ground checks here).
  */
 export function rein(state, cmd, dt, R) {
-  const paces = pacesOf(R), gear = clamp(Math.round(cmd.gear ?? (cmd.trot ? 1 : 0)), 0, 3);
+  const paces = [...pacesOf(R), flatOut(R)], gear = clamp(Math.round(cmd.gear ?? (cmd.trot ? 1 : 0)), 0, 4);
   let want = 0;
   if (cmd.forward > .15) want = paces[gear];
   else if (cmd.forward < -.15) want = state.speed > .2 ? 0 : -R.back_m_s;
   // Faster paces take longer to reach; pulling up from a gallop is quicker than getting there.
-  const a = want > state.speed ? R.accel_m_s2 * (state.speed > R.trot_m_s ? R.accel_fast_share ?? 1 : 1) : R.brake_m_s2;
+  const a = want > state.speed ? R.accel_m_s2 * (state.speed > R.trot_m_s ? R.accel_fast_share ?? 1 : 1) : brakes(R.brake_m_s2, paces[3]).at(state.speed);
   let speed = state.speed + clamp(want - state.speed, -a * dt, a * dt);
   if (Math.abs(speed) < .01 && want === 0) speed = 0;
   // The faster it goes, the wider it turns.
   const rate = (speed > paces[2] - .4 ? (speed > paces[3] - .6 ? R.turn_gallop_deg_s ?? R.turn_trot_deg_s : R.turn_canter_deg_s ?? R.turn_trot_deg_s)
-    : speed > R.walk_m_s + .2 ? R.turn_trot_deg_s : R.turn_deg_s) * (Math.abs(speed) < .1 ? .6 : 1);
+    : speed > R.walk_m_s + .2 ? R.turn_trot_deg_s : R.turn_deg_s) * (Math.abs(speed) < .1 ? .6 : 1) * Math.sqrt(Math.min(1, paces[3] / Math.max(speed, 1e-6)));
   const bearing = (state.bearing + clamp(cmd.turn, -1, 1) * rate * dt * (speed < -.05 ? -1 : 1) + 360) % 360;
   return { speed, bearing };
 }
@@ -308,7 +314,7 @@ export function urgeStep(u, { forward = 0, urge = false, now = 0 }, R) {
   const every = R.urge_s ?? 1;
   let { gear = 0, urging = false, since = 0 } = u;
   if (forward > .15 && urge) {
-    if (!urging || now - since >= every - 1e-9) { gear = Math.min(3, gear + 1); since = now; }
+    if (!urging || now - since >= every - 1e-9) { gear = Math.min(PACE_NAMES.length - 1, gear + 1); since = now; }
     urging = true;
   } else urging = false;
   if (!(forward > .15)) gear = 0;
@@ -676,7 +682,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     /** T-4118: 'chase' (behind the horse), 'helm' (the saddle) or 'overhead'. */
     get view() { return cam.view; },
     get gait() { const g = riding?.built?.gait; return !riding ? null : !g?.moving ? 'standing' : g.name ?? (g.trot > .5 ? 'trot' : 'walk'); },
-    /** The pace the reins ask for: 0 walk .. 3 gallop. */
+    /** The pace the reins ask for: 0 walk .. 3 gallop, 4 flat out. */
     get gear() { return riding ? cmd.gear : null; },
     /** Saddle horses and riders still being fetched (a smoke waits for none before a capture). */
     get pending() { return horses.filter(h => h.building).length + riders.filter(r => r.building).length; },
@@ -783,9 +789,22 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         if (!b) continue;
         if (h === riding) {
           const next = rein({ speed: h.speed, bearing: h.pose.bearing }, cmd, dt, R);
-          const step = next.speed * dt, b2 = next.bearing;
+          const step = next.speed * dt;
+          // half a metre at a time past a gallop, so nothing is ridden through; and brushing a wall or the
+          // water's edge at more than a trot it is turned along it, a little slowed, not stopped dead
+          const along = b => {
+            const k = Math.max(1, Math.ceil(Math.abs(step) / .5));
+            for (let i = 1; i <= k; i++) {
+              const held = blockedAt(h.pose.e + Math.sin(b * DEG) * step * i / k, h.pose.n + Math.cos(b * DEG) * step * i / k, b, ask);
+              if (held) return held;
+            }
+            return null;
+          };
+          let b2 = next.bearing, why = step || b2 !== h.pose.bearing ? along(b2) : null;
+          if (why && next.speed > R.trot_m_s) for (const off of [4, -4, 10, -10, 20, -20, 32, -32]) if (!along(next.bearing + off)) {
+            b2 = (next.bearing + off + 360) % 360; next.speed *= .97; why = null; break;
+          }
           const ne = h.pose.e + Math.sin(b2 * DEG) * step, nn = h.pose.n + Math.cos(b2 * DEG) * step;
-          const why = step || b2 !== h.pose.bearing ? blockedAt(ne, nn, b2, ask) : null;
           if (!why) { h.pose.e = ne; h.pose.n = nn; h.pose.bearing = b2; h.speed = next.speed; blocked = null; }
           else {
             // Stopped by what is ahead; a turn where it stands is still allowed if that is clear.
@@ -951,12 +970,13 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       if (!riding) return null;
       const h = riding;
       if (land) {
-        const to = dismountSpot(h.pose, standable);
-        if (!to) { say('Nowhere to get down here'); return null; }
+        const to = dismountSpot(h.pose, standable) ?? { e: h.pose.e, n: h.pose.n };
+        const far = Math.hypot(to.e - h.pose.e, to.n - h.pose.n) > 12;
+        // (none in all the town: where the horse itself stands)
         // beside the horse, facing the way it faces (T-3553: facing the horse, after the way down)
         landing = { ...to, bearing: boardWay.moves ? bearingTo(to.e, to.n, h.pose.e, h.pose.n) : h.pose.bearing };
         // T-3553: and first the eye gets down from the saddle to it (hold).
-        if (boardWay.moves) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
+        if (boardWay.moves && !far) stepping = { pose: { ...h.pose }, to, seatEye: seatEyeUp ?? 2, begun: false };
       }
       stepOn = false; boardWay.cancel();
       riding = null; h.speed = 0; blocked = null; lastBearing = null; cmd = { forward: 0, turn: 0, gear: 0 }; urged = { gear: 0 };

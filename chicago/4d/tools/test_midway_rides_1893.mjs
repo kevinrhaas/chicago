@@ -138,7 +138,10 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   const d=s.driver, offer=d.controls(car.id);
   assert.ok(offer && /winch/.test(offer.label) && /aeronaut/.test(offer.gave),'the winch is offered: '+JSON.stringify(offer));
   assert.ok(d.take(car.id)!==false,'the visitor takes the winch');
-  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);}
+  // Kevin, 2026-12-25: five times the crew's pace at the top of the lever, coming to it no quicker
+  let quick=0, was=car.body.y;
+  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);const v=(car.body.y-was)/.1;was=car.body.y;quick=Math.max(quick,v);if(i===9)assert.ok(v<3,'no snatch at the start: '+v.toFixed(1));}
+  assert.ok(quick>4*CAPTIVE_BALLOON.up_m_s,'the winch runs far faster than the crew work it: '+quick.toFixed(1)+' m/s');
   assert.ok(car.body.y>150,'forward winds it up: '+car.body.y.toFixed(0));
   for(let i=0;i<200;i++){d.drive(car.id,{throttle:-1},.1);s.update(.1);}
   const part=car.body.y;

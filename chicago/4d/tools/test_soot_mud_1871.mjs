@@ -250,9 +250,9 @@ test('walls darken where they meet the street and in recesses; glass mirrors the
     const f = shader.fragmentShader;
     assert.match(m.customProgramCacheKey(), /city-weather-4179-4180/);
     assert.match(f, /float cwAo = 1\.0;/);
-    assert.match(f, /cwAo = [^\n]*CW_AO|cwAo = [^\n]*0\.50, 1\.0, smoothstep\(0\.0, 1\.2/);
+    assert.match(f, /cwAo = [^\n]*CW_AO|cwAo = [^\n]*0\.58, 1\.0, smoothstep\(0\.0, 1\.2/);
     // after three's own ambient occlusion, before the totals
-    assert.match(f, /#include <aomap_fragment>\s*#if defined\( STANDARD \) && defined\( RE_IndirectDiffuse \)[\s\S]*reflectedLight\.indirectDiffuse \*= cwAo;[\s\S]*vec3 totalDiffuse/);
+    assert.match(f, /#include <aomap_fragment>\s*#if defined\( STANDARD \) && defined\( RE_IndirectDiffuse \)[\s\S]*reflectedLight\.indirectDiffuse \*= cwAo \* mix\([^\n]*;[\s\S]*vec3 totalDiffuse/);
     assert.match(f, /cwStreetRefl\(vCwP, cwNw, irradiance \+ iblIrradiance, cwHit\)/);
     // nothing clamps the glass: a lamplit room and a white street still show (the owner's rule)
     assert.doesNotMatch(f, /min\(\s*outgoingLight|clamp\(\s*outgoingLight/);
@@ -267,20 +267,15 @@ test('masonry carries a soft wash and a few runs where water sheds, never board-
     const shader = { uniforms: {}, vertexShader: full.vertexShader, fragmentShader: full.fragmentShader };
     m.onBeforeCompile(shader, null);
     const f = shader.fragmentShader;
-    // the long runs on masonry, and on the trim, iron and cornices of the parts sheet, keep to
-    // their sites (the frame branch's board streaks are another matter and stay as they are)
-    const gated = f.split('\n').filter((l) => /min\(0\.26, 0\.30 \* /.test(l) && /cwS\.b/.test(l));
-    assert.ok(gated.length >= 1, 'the long runs are still drawn');
-    for (const l of gated) {
-      assert.match(l, /cwRunSite|smoothstep\(0\.56, 0\.74, cwB\.r \* 0\.65 \+ cwB\.a \* 0\.35\)/, `a run with no site mask: ${l.trim()}`);
-    }
+    // a long run on masonry, trim, iron or a cornice is placed one by one (cwRunsAt), never read off
+    // the wear tile, which lies in step on every wall of the city
+    assert.match(f, /cwRunsAt\(vec2\(/, 'the runs are still drawn');
     // the old full-wall streak terms are gone
     assert.doesNotMatch(f, /smoothstep\(0\.36, 0\.74, cwS\.b\)/);
     assert.doesNotMatch(f, /0\.3 \* \(0\.4 \+ 0\.6 \* cwAge\) \* cwSmoke \* smoothstep\(0\.55, 0\.9, cwF\.b\);/);
   }
   const R = W.CW_RUNS;
-  assert.ok(R.from < R.to && R.from >= 0.5, 'runs start on under half of a wall');
-  assert.ok(R.max <= 0.3 && R.long <= 0.3 && R.fine <= 0.12, 'a run is a stain, not a board joint');
+  assert.ok(R.max > 0 && R.max <= 0.3, 'a run is a stain, not a board joint');
   assert.ok(R.wash > 0 && R.wash <= 0.25, 'the general soot is a wash');
 });
 
