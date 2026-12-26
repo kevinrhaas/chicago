@@ -11057,5 +11057,16 @@ step "1871 street walkers near the eye at Clark and Washington: after the fire a
 step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
   node tools/test_human_garment_riders.mjs
 
+# T-4322 (People H37, the open item after #3171): the 1871 street crowd's parties walk together.
+# town-crowd-1871.js sends some passers-by out as a party of two to four on one stretch between the
+# same doors, laid abreast and in ranks as the walk has room (group-pace.js partyFormation), and
+# crowd.js keeps each at one pace (paceParties), single file through the doors. On the real 1871
+# streets and doors in Node: Sunday at four before (all alone) and after, and a modelled 137 s on
+# State Street with the real crowd layer, stand-in whole figures and human-spacing.js, the parties
+# walked as every walker was (before) and kept (after). About 20 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
+  node tools/test_crowd_parties.mjs
+
 check_summary
 exit $CHECK_FAILED

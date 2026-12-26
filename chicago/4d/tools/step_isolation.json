@@ -6462,6 +6462,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_parties.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_seated.mjs": {
       "wrote": [],
       "wrote_ignored": []
