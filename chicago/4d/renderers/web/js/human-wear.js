@@ -437,8 +437,8 @@ export function wornDress(recorded, actor = null) {
   const study = modern ? a.look1933 ?? null : null;
   // T-4390: the study is laid over a dress. A man with none on record (the fair's operators, ushers and
   // boatmen) was left in the body's own black suit and derby instead of the uniform and cap it gives him.
-  const plain = study && !recorded && !worn && bodyOf(asset, null) ? { asset, worn: 'grey coat and trousers' } : null;
-  let dress = tailorDress(plain ?? mergeDress(worn, recorded), { key, asset, year, chosen, study });
+  if (study && !recorded && !worn && bodyOf(asset, null)) recorded = { asset, worn: 'grey coat and trousers' };
+  let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen, study });
   if (modern && !a.look) dress = dress1933(dress, { key, asset, year, study });
   if (fair && !chosen) dress = dress1893(dress, { key, asset, year: FAIR_1893 });
   return fatigueShades(dress, key);
