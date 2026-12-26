@@ -1,0 +1,8 @@
+{
+  "title": "Mute works while a year loads",
+  "kind": "fix",
+  "items": [
+    "The loading screen's sound button has its own place on phones, clear of the row of icons.",
+    "Mute now stops the travel music at once on iPhones, and stays muted."
+  ]
+}

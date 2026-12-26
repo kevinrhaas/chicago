@@ -2172,8 +2172,11 @@ function flipSoundKey(key) {
   // Resume synchronously inside the trusted click, before the dynamic import.
   gesture.unlockAudio();
   const { saved, current } = soundNow();
-  if (key === MUTE_KEYS.all && launchHeard(current)) {
-    tripMuted = true;
+  // Muting mutes the trip whichever music it is: with Sound on over the launch page's music, turning
+  // Sound off alone handed the trip back to that music (Kevin, 2026-12-26).
+  const launchPlaying = launchHeard(current);
+  if (key === MUTE_KEYS.all && (launchPlaying || current.soundMaster > 0)) tripMuted = true;
+  if (key === MUTE_KEYS.all && launchPlaying) {
     paintSoundToggle();
     transitLevelAt = -Infinity; api.transitMusic?.sync();
     return;
