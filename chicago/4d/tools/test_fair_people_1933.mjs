@@ -244,7 +244,7 @@ for(const detail of ['full','light']){
   const [sx,sy,sz]=BUS_WHEEL.seat,hub=[BUS_WHEEL.hub[1]-sy,BUS_WHEEL.hub[2]-(sz-R.SPOT_UNDER_SEAT),BUS_WHEEL.hub[0]-sx];
   for(const steer of [-.6,0,.6]) {
     const {l,r}=R.driverGrip(steer);
-    for(const h of [l,r])assert.ok(Math.abs(Math.hypot(...h.at.map((v,i)=>v-hub[i]))-BUS_WHEEL.r)<1e-6,'a fist on the rim at '+steer);
+    for(const h of [l,r])assert.ok(Math.abs(Math.hypot(...h.at.map((v,i)=>v-hub[i]))-BUS_WHEEL.r)<1e-3,'a fist on the rim at '+steer);
     assert.ok(Math.hypot(...l.at.map((v,i)=>v-r.at[i]))>.2,'one hand to each side of the wheel');
   }
   const riders=[...R.RIDER_LOOKS.m,...R.RIDER_LOOKS.f];

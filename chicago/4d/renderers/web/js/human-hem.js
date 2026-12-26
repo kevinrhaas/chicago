@@ -56,8 +56,10 @@ const pieceOf = (o) => String(o.name ?? '').replace(/_lod\d*$/, '');
  * shares the pelvis and the thigh, it came out through the skirt (a visitor on Time-Fortune's terrace). */
 export const UNDER = Object.freeze({ top: 0.08, keep: 0.16 });
 const LEG_BONES = /^(pelvis|thigh|calf)/;
+/** The same under a man's trousers, seat to over the knee: a waiter bent to a low table showed the skin of his hips through them. */
+const TROUSERS = /(^|_)trousers(_\d+)?$/;
 
-/** Leave the leg skin a skirt with its hem at `hem` hides out of `mesh`'s triangles (only the index
+/** Leave the leg skin a skirt (or trousers, to the knee) with its hem at `hem` hides out of `mesh`'s triangles (only the index
  * is cut: the leg's girth is still measured from its points, human-skirt.js). Returns the count. */
 function dropLegSkin(mesh, hem) {
   const fr = frameOf(mesh.skeleton), g = mesh.geometry;
@@ -150,6 +152,11 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     mesh.userData.hem = { year, above_hips_m: Math.round(hem * 1000) / 1000 };
     report[piece] = cut.added;
   }
+  if (!hems.size) root.traverse((o) => {
+    if (!o.isSkinnedMesh || !TROUSERS.test(pieceOf(o))) return;
+    const fr = frameOf(o.skeleton);
+    if (fr) hems.set(/_lod(\d+)$/.exec(o.name)?.[1] ?? '', fr.knee);
+  });
   if (hems.size) root.traverse((o) => {
     if (!o.isSkinnedMesh || !o.skeleton || o.material?.name !== 'skin' || !o.geometry?.index) return;
     const hem = hems.get(/_lod(\d+)$/.exec(o.name)?.[1] ?? '') ?? (hems.size === 1 ? [...hems.values()][0] : null);

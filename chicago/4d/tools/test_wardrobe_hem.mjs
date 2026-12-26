@@ -186,4 +186,24 @@ for (const [asset, key] of [['reynolds_mary_1904_maid', 'maid_skirt'], ['william
     assert(Math.min(...back(part('apron_straps'))) < Math.max(...back(part(key))), 'straps reach the back waist');
   }
 }
+// T-4390: bent to a low table, a waiter showed the skin of his hips through his trousers. No skin is left
+// under them from the seat to over the knee in a scene of 1933, while 1904 keeps the body as it was.
+for (const asset of ['glessner_john_j_1904', 'anonymous_working_driver_1904']) for (const lod of [0, 1, 2, 3]) {
+  const left = {};
+  for (const year of [1904, 1933]) {
+    const { scene, part } = await load(asset, lod), skin = part('body_0');
+    hemSkirts(scene, { sceneId: year });
+    const { O, U, scale, knee } = frameOf(skin.skeleton), g = skin.geometry, p = new THREE.Vector3();
+    left[year] = 0;
+    for (let t = 0; t < g.index.count; t += 3) {
+      const inside = [0, 1, 2].every((k) => {
+        const i = g.index.getX(t + k), y = p.fromBufferAttribute(g.attributes.position, i).applyMatrix4(skin.bindMatrix).sub(O).dot(U);
+        const bone = skin.skeleton.bones[g.attributes.skinIndex.getX(i)].name;
+        return y < 0 && y > knee + .2 * scale && /^(pelvis|thigh)/.test(bone) && g.attributes.skinWeight.getX(i) > .7;
+      });
+      if (inside) left[year]++;
+    }
+  }
+  assert(left[1904] > 20 && left[1933] === 0, `${asset} lod${lod}: hip skin under trousers ${JSON.stringify(left)}`);
+}
 console.log('Wardrobe OK: calf coverage, print projection, straps and apron clearance during idle and walk.');
