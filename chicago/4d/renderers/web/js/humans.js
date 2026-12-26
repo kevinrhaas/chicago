@@ -152,12 +152,6 @@ function humanHoldsEye(root, eye, probe) {
 export const SHADOW_M = 30;
 export const ANIMATE_M = 70;
 /**
- * T-4322 (H37): the most ground a frame's steps aside (human-spacing.js) may add to what the gait
- * reads as walked, as a speed: a little under the gait's run (human-gait.js RUN.toWalk), so a walker
- * pushed along is never put into a run's stride by the push.
- */
-export const PUSH_READ_M_S = GAIT_RUN.toWalk * 0.95;
-/**
  * T-3639: how often a figure past these distances is posed, in frames: every second frame
  * beyond 30 m, every third beyond 50 m, out to ANIMATE_M. The pose (clip, gait, life, hands,
  * skirt) is computed on that frame with all the time since the last one, so a far figure
@@ -261,6 +255,13 @@ export const STAND_GROUND_M = 0.25;
 /** T-3553: the most a drawn figure turns in one frame, degrees (PATH_TURN_DEG_S at ~16 fps). */
 export const TURN_FRAME_MAX_DEG = 14;
 export const RECHECK_S = 0.5;
+/**
+ * T-4322 (H37): the most ground a frame's steps aside (human-spacing.js) may add to what the gait
+ * reads as walked, as a speed: a little under the gait's run (human-gait.js RUN.toWalk), so a walker
+ * pushed along is never put into a run's stride by the push.
+ * Kept after RECHECK_S, outside the slice tools/human_expression_test_scope.mjs lifts.
+ */
+export const PUSH_READ_M_S = GAIT_RUN.toWalk * 0.95;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
 /**
