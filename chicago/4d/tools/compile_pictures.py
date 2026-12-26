@@ -752,6 +752,8 @@ def add_reference_views(doc, scene, names):
     """Public reading links. Keep external sources separate from stored plates and cameras."""
     rows = load_json(ROOT / f"data/traces/fairgrounds/{scene}/reference-views.json")
     teich_views = {
+        "teich-417065": "Adler Planetarium · COP1357",
+        "teich-416721": "Cascades of the Months · COP1016",
         "teich-417261": "Circular Court of the Electrical Building · COP133",
         "teich-416852": "Entrance to Horticultural Building · COP1148",
         "teich-417028": "Entrance to Hall of Religion · COP1352",
@@ -804,7 +806,7 @@ def add_reference_views(doc, scene, names):
                 url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
                 title = f"Photographs and prints · Item {key[4:]}"
                 holder = "Library of Congress"
-            elif scene == "1933" and key in ("uic-44", "uic-45", "uic-50", "uic-1131", "uic-1133", "uic-1533"):
+            elif scene == "1933" and key in ("uic-44", "uic-45", "uic-50", "uic-327", "uic-1131", "uic-1133", "uic-1533"):
                 url = f"https://collections.carli.illinois.edu/digital/collection/uic_cop/id/{key[4:]}"
                 title = f"A Century of Progress · UIC {key[4:]}"
                 holder = "University of Illinois Chicago Library"
@@ -813,7 +815,7 @@ def add_reference_views(doc, scene, names):
                 url = f"https://collections.carli.illinois.edu/digital/collection/nby_teich/id/{key[6:]}"
                 title = teich_views[key]
                 holder = "Newberry Library, Curt Teich Postcard Archives"
-                if key == "teich-417261":
+                if key in ("teich-417261", "teich-416721"):
                     years = [1933, 1934]  # The card does not distinguish the two seasons.
             elif not re.fullmatch(r"[1-9][0-9]*", key) or int(key) > (115 if scene == "1893" else 235):
                 raise ValueError(f"Invalid {scene} reference for {sid} on {key}")
