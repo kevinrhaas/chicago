@@ -1308,9 +1308,10 @@ export const saturdayKnots1933 = [
   ["Time-Fortune lagoon terraces","walk",[[2038.89,-3208.43,168],[2038.56,-3209.45,48],[2039.61,-3209.23,288]]],
   ["Drinking fountain near the Hall of Science","walk",[[1916.5,-3169.91,212],[1915.84,-3170.97,32]]],
   ["Drinking fountain near the Hall of Science","walk",[[1919.08,-3171.94,9],[1919.9,-3171.34,279],[1919.3,-3170.52,189],[1918.48,-3171.12,99]]],
+  ["Drinking fountain near the Hall of Science","walk",[[1921.01,-3143.34,146],[1921.71,-3144.36,326]]],
   ["Drinking fountain near the Hall of Science","walk",[[1942.88,-3148.06,24],[1943.75,-3147.42,264],[1942.76,-3146.99,143]]],
-  ["Drinking fountain near the Hall of Science","walk",[[1938.59,-3147.65,142],[1939.35,-3148.63,322]]],
-  ["Drinking fountain near the Hall of Science","walk",[[1935.41,-3145.81,219],[1934.41,-3146.2,98],[1935.24,-3146.87,339]]],
+  ["Drinking fountain near the Hall of Science","walk",[[1937.14,-3156.66,91],[1938.38,-3156.68,271]]],
+  ["Drinking fountain near the Hall of Science","walk",[[1924.66,-3143.4,210],[1924.04,-3144.48,30]]],
   ["Drinking fountain at General Exhibits","walk",[[1891.85,-3462.61,286],[1890.65,-3462.27,106]]],
   ["Drinking fountain at General Exhibits","walk",[[1891.9,-3460.15,242],[1890.8,-3460.73,62]]],
   ["Drinking fountain at General Exhibits","walk",[[1894.23,-3480.5,346],[1893.93,-3479.3,166]]],
@@ -2311,7 +2312,6 @@ export const saturdayStands1933 = [
   ["Drinking fountain by Food and Agriculture","walk",2397.3,-2481.72,76],
   ["Drinking fountain by Food and Agriculture","walk",2397.27,-2482.67,107],
   ["Drinking fountain near the Hall of Science","walk",1914.79,-3172.02,355],
-  ["Drinking fountain near the Hall of Science","walk",1927.36,-3149.91,283],
   ["Drinking fountain on the Midway","walk",2116.64,-3971.92,54],
   ["Drinking fountain on the Midway","walk",2123.63,-3952.44,110],
   ["Drinking fountain on the Midway","walk",2118.13,-3968.91,55],
@@ -2326,7 +2326,7 @@ export const saturdayStands1933 = [
 ];
 // T-4597: hand-surveyed walkers withdrawn because their ground was rebuilt: an id,
 // or a party's ids up to its last underscore (fair-strollers-1933.js).
-export const saturdayWithdrawn1933 = ["stroll_1933_18_","stroll_1933_59_","stroll_1933_90_","stroll_1933_133_","stroll_1933_134_","promenade_1933_38","circuit_1933_17_","circuit_1933_171_","circuit_1933_180_","circuit_1933_181_","circuit_1933_182_","circuit_1933_184_","circuit_1933_185_","circuit_1933_186_","circuit_1933_187_","circuit_1933_188_","circuit_1933_190_","circuit_1933_191_","circuit_1933_192_","circuit_1933_193_","circuit_1933_194_","circuit_1933_197_","circuit_1933_215_"];
+export const saturdayWithdrawn1933 = ["stroll_1933_10_","stroll_1933_18_","stroll_1933_59_","stroll_1933_90_","stroll_1933_133_","stroll_1933_134_","promenade_1933_38","circuit_1933_17_","circuit_1933_109_","circuit_1933_111_","circuit_1933_171_","circuit_1933_180_","circuit_1933_181_","circuit_1933_182_","circuit_1933_184_","circuit_1933_185_","circuit_1933_186_","circuit_1933_187_","circuit_1933_188_","circuit_1933_190_","circuit_1933_191_","circuit_1933_192_","circuit_1933_193_","circuit_1933_194_","circuit_1933_197_","circuit_1933_215_"];
 // T-4597: loops kept for one pushed roller chair each, as the axes above
 // (fair-circuits-1933.js loop1933, CHAIR_TOUR_1933.radius).
 export const saturdayChairTours1933 = [

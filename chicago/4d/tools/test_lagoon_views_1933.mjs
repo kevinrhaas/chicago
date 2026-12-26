@@ -63,6 +63,24 @@ for (const tier of ['light','full']) {
           close(y,base+.035+3.875*(1-t),.006);
         }
       }
+      // The curved viaduct and its first-court flight share the roof
+      // datum. Check the actual upper faces as well as the underside
+      // at the Avenue crossing, where a street-level walk passes below.
+      const stairs=layer.decks.filter(d=>d.id.startsWith('general_exhibits:north-stair:'));
+      assert.equal(stairs.length,24);
+      for(const [i,d] of stairs.entries()) {
+        const e=d.pts.reduce((s,p)=>s+p[0]/4,0),n=d.pts.reduce((s,p)=>s+p[1]/4,0);
+        const ray=new Raycaster(new Vector3(e,d.y+.17,-n),new Vector3(0,-1,0));
+        close(d.y,base+3.91*(24-i)/24);
+        close(ray.intersectObject(piece)[0].distance,.17);
+      }
+      for (const [e,n] of [[1947,-3193],[1906.5,-3157],[1906.2,-3146],
+        [1911.58,-3128.91],[1917.8,-3122.87],[1928.6,-3118.6]]) {
+        const ray=new Raycaster(new Vector3(e,base+4.91,-n),new Vector3(0,-1,0));
+        close(ray.intersectObject(piece)[0].distance,1);
+      }
+      const below=new Raycaster(new Vector3(1911.58,base,3128.91),new Vector3(0,1,0));
+      close(below.intersectObject(piece)[0].distance,3.52);
       // Independent of walking collisions, the rail itself must stop
       // at the ramp head and at the terrace, with a guard between them.
       const east=n=>new Raycaster(new Vector3(1911,base+4.22,-n),

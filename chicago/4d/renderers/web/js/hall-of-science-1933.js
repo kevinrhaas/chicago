@@ -1042,6 +1042,9 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       prism(recess?.outline ?? pts, base - 1, top, ramp ? stone : ivory, roof);
       if (!ramp) sides(part, base, top, recess);
       else apron(part, base, top);
+      // Main-floor doors at the guide's south viaduct (p. 30). Match
+      // the approach deck of General Exhibits, not the apron roof.
+      if (id === 'south_ramp') entrance(facade(pts[3],pts[2]),0,4.4,base+3.91,sky,true);
       if (id === 'rostrum') arcturus(pts, top);
     }
   }
