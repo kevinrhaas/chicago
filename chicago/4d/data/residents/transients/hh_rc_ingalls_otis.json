@@ -1,0 +1,167 @@
+{
+ "id": "hh_rc_ingalls_otis",
+ "name": "Otis Ingalls — a hand of the schooner Whig",
+ "division": "unplaced",
+ "head": "rc_ingalls_otis",
+ "source_pass": "reconstructed_transient",
+ "transient": {
+  "ticket": "T-1407",
+  "parent_ticket": "T-1178",
+  "stage": "transients",
+  "household_kind": "crew",
+  "cohort_row": "crews ashore",
+  "sleeping_class": null,
+  "sleeping_place": "aboard the schooner Whig",
+  "belongs_to": "schr_whig",
+  "belongs_to_name": "the schooner Whig",
+  "post": "hand",
+  "slot": "transients:schr_whig:005",
+  "point_adopted": null,
+  "point_reading": null,
+  "class_quota": 5,
+  "ordinal_in_class": 5,
+  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1). Seated beside T-1353's adopted point and not out of it.",
+  "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
+ },
+ "presence_kind": {
+  "value": "transient",
+  "confidence": "reconstructed",
+  "tier": "reconstructed",
+  "basis": {
+   "kind": "rule",
+   "id": "counted_apart_from_the_residents",
+   "note": "Argued, not drawn. A vessel's hands and a season's works gang are in the town on the day and are not its residents, which is how T-1352 counts both."
+  },
+  "replaceable_by": {
+   "kind": "person",
+   "match": "a source placing this household in the town before or after the season, which would make them residents and not visitors"
+  }
+ },
+ "lodged_at": [
+  {
+   "kind": "vessel",
+   "place_id": "schr_whig",
+   "resolves_to": "vessel_in_port",
+   "sleeping_class": null,
+   "tier": "reconstructed",
+   "confidence": "conjectural",
+   "basis": {
+    "kind": "rule",
+    "id": "a_crew_sleeps_aboard",
+    "note": "A crew slept aboard her own vessel. He is one of the hands of the schooner Whig, which the Marine Journal has in port on 1 July 1835."
+   },
+   "replaceable_by": {
+    "kind": "place",
+    "match": "a source that puts this vessel's hands ashore for the night"
+   },
+   "note": "THE VESSEL, NOT A BERTH IN HER. No source says how her people slept."
+  }
+ ],
+ "arrival": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "NOT DRAWN, AND NOT THE SAME QUESTION. The arrival model dates when a household CAME TO STAY. He came in with his vessel, on the day the Marine Journal enters her.",
+  "seated_by": "nothing — a visitor of the season has no arrival year to fill"
+ },
+ "no_home": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "A VISITOR OF THE SEASON KEPT NO RESIDENCE. Where he slept is in `lodged_at`, at the rung the sources reach."
+ },
+ "no_workplace": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "Not a house of trade. He works aboard the schooner Whig."
+ },
+ "present_on_scene_date": {
+  "value": "present",
+  "confidence": "reconstructed",
+  "tier": "reconstructed",
+  "basis": {
+   "kind": "rule",
+   "id": "in_port_on_the_scene_date",
+   "note": "Ordered, not argued: his vessel is in port on 1 July 1835 by the Marine Journal, and her hands are with her."
+  },
+  "replaceable_by": {
+   "kind": "person",
+   "match": "a source that has this vessel out of port, or this gang laid off, on the day"
+  }
+ },
+ "persons": [
+  {
+   "id": "rc_ingalls_otis",
+   "name": "Otis Ingalls",
+   "relationship": "head",
+   "grade": "reconstructed",
+   "sex": "male",
+   "age_band": {
+    "value": "30-39",
+    "low": 30,
+    "high": 39,
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "age_bands_1840",
+     "note": "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age columns. That a hand was of those ages is this project's reading of the work."
+    },
+    "seed": "transients:schr_whig:005:head:rc_ingalls_otis:age_band",
+    "replaceable_by": {
+     "kind": "person",
+     "match": "a source that states this person's age or their birth year"
+    },
+    "note": "AN AGE BAND, NEVER A YEAR. This project writes no year it cannot read."
+   },
+   "occupation": {
+    "value": "seaman",
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "1835_vessels_in_port",
+     "note": "He is a hand of the schooner Whig. The number is 6 men to a schooner, her master among them, from mansfield_1899_great_lakes_v1."
+    },
+    "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent out of the occupation model, which counts residents."
+   },
+   "name_basis": {
+    "value": "Otis Ingalls",
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "1835_invented_name_pools",
+     "note": "Both parts are drawn from the New England and New York pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
+    },
+    "seed": "transients:schr_whig:005:head:rc_ingalls_otis:name",
+    "replaceable_by": {
+     "kind": "person",
+     "match": "a shipping article, a crew list or a log naming her hands"
+    },
+    "note": "AN INVENTED NAME, AND IT IS NEVER EVIDENCE. No source names this person. The name exists so a reader can tell one drawn visitor from another, and it is checked against every name the layer already bears."
+   },
+   "basis": {
+    "kind": "model",
+    "id": "1835_vessels_in_port",
+    "note": "One of the 5 drawn hands of the schooner Whig: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1). No source counts these men at Chicago."
+   },
+   "seed": "transients:schr_whig:005:head:rc_ingalls_otis",
+   "replaceable_by": {
+    "kind": "person",
+    "match": "a source that names or counts the hands of this vessel"
+   },
+   "reconstruction": {
+    "stage": "transients",
+    "community": "yankee",
+    "cohort_row": "crews ashore",
+    "sleeping_class": null
+   },
+   "note": "A HAND OF A VISITING VESSEL, NOT A RESIDENT. He came in with her and left with her."
+  }
+ ],
+ "touches_removal": false,
+ "review_required": false,
+ "research_note": "A RECONSTRUCTED HAND, NOT A RESIDENT. No source names him. He is here because a cited complement says how many men there were to be named."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "asp_military_affairs_vi_dunkirk_estimate_1836",
+  "type": "book",
+  "citation": "American State Papers, Class V, Military Affairs, Volume VI. Washington: Gales & Seaton, 1861. No. 699, Report of the Secretary of War, 1836: Thomas Forster, estimates for the works at Dunkirk harbor, New York, 10 October 1836, pp. 869-870.",
+  "author": "Thomas Forster, Superintendent, to Brig. Gen. C. Gratiot, Chief Engineer",
+  "date": "1836-10-10",
+  "describes_date": "1836/1837",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/americanstatepap_s06unit",
+  "locator": "Printed p. 869, estimates C No. 3 and C No. 4, the second running on to p. 870.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the United States government, printed 1861; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Printed pp. 869 and 870 read on the page images (Internet Archive leaves n908 and n909) on 2026-12-26.",
+  "what_it_supplies": [
+    "The gang the Engineer Department's own superintendent priced for one lake crib pier, 'a pier 320 yards long, to be sunk in eight feet water': '1 chief carpenter, or foreman, 234 days, at $2', '1 carpenter, 234 days, at $1 50', '2 assistant carpenters, each 234 days', '25 laborers, each 234 days', a superintendent, and 'boarding for mechanics and laborers' at 30 cents a day. Twenty-nine men under a superintendent.",
+    "The same gang of twenty-nine again, for 416 days, for 480 yards of crib work (C No. 4)."
+  ],
+  "what_it_does_not_supply": [
+    "Anything about Chicago. Dunkirk is on Lake Erie; the pier was estimated for and not yet built."
+  ],
+  "note": "Used as the nearest measured thing to a strength for the Chicago works: the same department, the same kind of work (timber cribs sunk with stone), the next season. A strength carried from it to Chicago is reconstructed, never attested."
+}

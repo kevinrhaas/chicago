@@ -1,0 +1,167 @@
+{
+ "id": "hh_rc_hubbard_calvin",
+ "name": "Calvin Hubbard — labourer at the federal harbour works",
+ "division": "unplaced",
+ "head": "rc_hubbard_calvin",
+ "source_pass": "reconstructed_transient",
+ "transient": {
+  "ticket": "T-1407",
+  "parent_ticket": "T-1178",
+  "stage": "transients",
+  "household_kind": "works_gang",
+  "cohort_row": "the harbour-works gang",
+  "sleeping_class": null,
+  "sleeping_place": "boarded by the works; no source says where",
+  "belongs_to": "the_federal_harbour_works",
+  "belongs_to_name": "the federal harbour works",
+  "post": "labourer",
+  "slot": "transients:the_federal_harbour_works:005",
+  "point_adopted": null,
+  "point_reading": null,
+  "class_quota": 28,
+  "ordinal_in_class": 5,
+  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 29 men to one pier's gang, the foreman among them (asp_military_affairs_v_chief_engineer_1835, asp_military_affairs_vi_dunkirk_estimate_1836). Seated beside T-1353's adopted point and not out of it.",
+  "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
+ },
+ "presence_kind": {
+  "value": "transient",
+  "confidence": "reconstructed",
+  "tier": "reconstructed",
+  "basis": {
+   "kind": "rule",
+   "id": "counted_apart_from_the_residents",
+   "note": "Argued, not drawn. A vessel's hands and a season's works gang are in the town on the day and are not its residents, which is how T-1352 counts both."
+  },
+  "replaceable_by": {
+   "kind": "person",
+   "match": "a source placing this household in the town before or after the season, which would make them residents and not visitors"
+  }
+ },
+ "lodged_at": [
+  {
+   "kind": "works",
+   "place_id": "the_federal_harbour_works",
+   "resolves_to": "employer_and_not_a_house",
+   "sleeping_class": null,
+   "tier": "reconstructed",
+   "confidence": "conjectural",
+   "basis": {
+    "kind": "source",
+    "id": "asp_military_affairs_vi_dunkirk_estimate_1836",
+    "note": "The same department's estimate for a pier at Dunkirk in 1836 prices the gang's boarding beside its wages, so the works kept its men. No source says where the Chicago gang slept."
+   },
+   "replaceable_by": {
+    "kind": "place",
+    "match": "a source that puts the harbour gang in a boarding house, a barrack or a camp in 1835"
+   },
+   "note": "NO HOUSE IS NAMED AND NONE IS BUILT. A works boarding house at the piers would be a building no source mentions."
+  }
+ ],
+ "arrival": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "NOT DRAWN, AND NOT THE SAME QUESTION. The arrival model dates when a household CAME TO STAY. When this man was taken on at the piers is not recorded.",
+  "seated_by": "nothing — a visitor of the season has no arrival year to fill"
+ },
+ "no_home": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "A VISITOR OF THE SEASON KEPT NO RESIDENCE. Where he slept is in `lodged_at`, at the rung the sources reach."
+ },
+ "no_workplace": {
+  "value": null,
+  "confidence": "reconstructed",
+  "tier": "unknown",
+  "note": "Not a house of trade. He works at the federal harbour works, on the two piers."
+ },
+ "present_on_scene_date": {
+  "value": "present",
+  "confidence": "reconstructed",
+  "tier": "reconstructed",
+  "basis": {
+   "kind": "rule",
+   "id": "at_work_through_1835",
+   "note": "The Chief Engineer's annual report for 1835 has the works going forward through the season, so the gang is at the piers on 1 July."
+  },
+  "replaceable_by": {
+   "kind": "person",
+   "match": "a source that has this vessel out of port, or this gang laid off, on the day"
+  }
+ },
+ "persons": [
+  {
+   "id": "rc_hubbard_calvin",
+   "name": "Calvin Hubbard",
+   "relationship": "head",
+   "grade": "reconstructed",
+   "sex": "male",
+   "age_band": {
+    "value": "20-29",
+    "low": 20,
+    "high": 29,
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "age_bands_1840",
+     "note": "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age columns. That a hand was of those ages is this project's reading of the work."
+    },
+    "seed": "transients:the_federal_harbour_works:005:head:rc_hubbard_calvin:age_band",
+    "replaceable_by": {
+     "kind": "person",
+     "match": "a source that states this person's age or their birth year"
+    },
+    "note": "AN AGE BAND, NEVER A YEAR. This project writes no year it cannot read."
+   },
+   "occupation": {
+    "value": "labourer",
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "1835_vessels_in_port",
+     "note": "He is at the federal harbour works as labourer. The number and the posts are 29 men to one pier's gang, the foreman among them, from asp_military_affairs_v_chief_engineer_1835, asp_military_affairs_vi_dunkirk_estimate_1836."
+    },
+    "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent out of the occupation model, which counts residents."
+   },
+   "name_basis": {
+    "value": "Calvin Hubbard",
+    "confidence": "reconstructed",
+    "tier": "reconstructed",
+    "basis": {
+     "kind": "model",
+     "id": "1835_invented_name_pools",
+     "note": "Both parts are drawn from the New England and New York pool, which is seeded from the attested residents of this town, on the pools' own default weighting. No source says where any of these men came from."
+    },
+    "seed": "transients:the_federal_harbour_works:005:head:rc_hubbard_calvin:name",
+    "replaceable_by": {
+     "kind": "person",
+     "match": "a payroll or a letter naming the men of the harbour works"
+    },
+    "note": "AN INVENTED NAME, AND IT IS NEVER EVIDENCE. No source names this person. The name exists so a reader can tell one drawn visitor from another, and it is checked against every name the layer already bears."
+   },
+   "basis": {
+    "kind": "model",
+    "id": "1835_vessels_in_port",
+    "note": "One of the 28 drawn hands of the federal harbour works: 29 men to one pier's gang, the foreman among them (asp_military_affairs_v_chief_engineer_1835, asp_military_affairs_vi_dunkirk_estimate_1836). No source counts these men at Chicago."
+   },
+   "seed": "transients:the_federal_harbour_works:005:head:rc_hubbard_calvin",
+   "replaceable_by": {
+    "kind": "person",
+    "match": "a source that names or counts the men of the harbour works in 1835"
+   },
+   "reconstruction": {
+    "stage": "transients",
+    "community": "yankee",
+    "cohort_row": "the harbour-works gang",
+    "sleeping_class": null
+   },
+   "note": "A HAND AT THE FEDERAL PIERS, COUNTED WITH THE SEASON'S VISITORS. No source says he stayed when the work stopped."
+  }
+ ],
+ "touches_removal": false,
+ "review_required": false,
+ "research_note": "A RECONSTRUCTED HAND, NOT A RESIDENT. No source names him. He is here because a cited complement says how many men there were to be named."
+}

@@ -10,6 +10,7 @@
  "inputs": [
   "data/reconstruction/1835_transient_cohort.json",
   "data/reconstruction/1835_camp_grounds.json",
+  "data/reconstruction/1835_vessels_in_port.json",
   "data/reconstruction/1835_lodging_model.json",
   "data/reconstruction/1835_invented_name_pools.json",
   "data/research/census_1840/composition_1840.json"
@@ -35,24 +36,92 @@
    "owed_to": "a reading of the tract-sales register against the resident layer"
   },
   {
-   "row": "crews ashore",
-   "slots_reserved": 0,
-   "why": "T-1352 records 4 to 6 hulls lying at Chicago on the scene date and no committed source in this corpus gives a crew complement for an 1830s lake schooner. Without one a crew is a number invented whole, so the hulls carry nobody. T-1372 has since SEATED those hulls — data/reconstruction/1835_vessels_in_port.json names each one, her master, her last port and her cargo, and moors her to the reach — and left every one of them empty.",
-   "owed_to": "a committed source that gives an 1830s Great Lakes schooner its complement. The hulls are seated and the `lodged_at` rung of kind `vessel` is gated and read; only the number is missing"
-  },
-  {
-   "row": "the harbour-works gang",
-   "slots_reserved": 0,
-   "why": "The federal harbour improvement was at work through 1835 and no committed source gives its strength in any month.",
-   "owed_to": "T-1372, and a reading that gives the works a strength"
-  },
-  {
    "row": "travellers of business and of state",
    "slots_reserved": 0,
    "why": "The papers name these one at a time - the Democrat of 1 July 1835 has Lewis Cass, Secretary of War, arrived on the 29th in the steamer Michigan. A man a newspaper names is a reading waiting to be made, and an invented traveller drawn beside him would bury him.",
    "owed_to": "a reading of the 1835 papers' visitor notices"
   }
  ],
+ "the_hands_of_the_ships_and_the_piers": {
+  "ticket": "T-1407",
+  "persons": 72,
+  "read_from": "data/reconstruction/1835_vessels_in_port.json",
+  "why_beside_the_point": "The adopted point is a rate for strangers wanting beds. A crew had its vessel and the gang had its employer, so these men are added to the point and not taken from it. The sum stays inside T-1352's bracket.",
+  "counted_and_not_drawn": "Each schooner's master, whom the Marine Journal names; the unnamed steamboat's master; and the works' foreman. A drawn man may not stand where a source names, or may name, a real one.",
+  "rows": [
+   {
+    "place_id": "schr_jesse_smith",
+    "called": "the schooner Jesse Smith",
+    "household_kind": "crew",
+    "persons": 5,
+    "the_number": "6 men to a schooner, her master among them",
+    "sources": [
+     "mansfield_1899_great_lakes_v1"
+    ]
+   },
+   {
+    "place_id": "schr_philips",
+    "called": "the schooner Philips",
+    "household_kind": "crew",
+    "persons": 5,
+    "the_number": "6 men to a schooner, her master among them",
+    "sources": [
+     "mansfield_1899_great_lakes_v1"
+    ]
+   },
+   {
+    "place_id": "schr_llewelling",
+    "called": "the schooner Llewelling",
+    "household_kind": "crew",
+    "persons": 5,
+    "the_number": "6 men to a schooner, her master among them",
+    "sources": [
+     "mansfield_1899_great_lakes_v1"
+    ]
+   },
+   {
+    "place_id": "schr_hiram",
+    "called": "the schooner Hiram",
+    "household_kind": "crew",
+    "persons": 5,
+    "the_number": "6 men to a schooner, her master among them",
+    "sources": [
+     "mansfield_1899_great_lakes_v1"
+    ]
+   },
+   {
+    "place_id": "schr_whig",
+    "called": "the schooner Whig",
+    "household_kind": "crew",
+    "persons": 5,
+    "the_number": "6 men to a schooner, her master among them",
+    "sources": [
+     "mansfield_1899_great_lakes_v1"
+    ]
+   },
+   {
+    "place_id": "steamboat_unnamed_1835_06_29",
+    "called": "the steamboat in port, whose name the column leaves out",
+    "household_kind": "crew",
+    "persons": 19,
+    "the_number": "20 men to a steamboat, her master among them",
+    "sources": [
+     "blois_1839_gazetteer_michigan"
+    ]
+   },
+   {
+    "place_id": "the_federal_harbour_works",
+    "called": "the federal harbour works",
+    "household_kind": "works_gang",
+    "persons": 28,
+    "the_number": "29 men to one pier's gang, the foreman among them",
+    "sources": [
+     "asp_military_affairs_v_chief_engineer_1835",
+     "asp_military_affairs_vi_dunkirk_estimate_1836"
+    ]
+   }
+  ]
+ },
  "the_liberty_this_stage_takes": {
   "what": "An EQUAL deal of the minted cohort across the six sleeping-place classes T-1352 names, remainder to the first class in its printed order.",
   "why": "No source in this corpus gives a share, and T-1352 ranks none of the six. An equal deal is the only apportionment that adds no ranking the record does not carry.",
@@ -64,13 +133,19 @@
   "reserved_not_minted": 77,
   "persons_minted": 307,
   "households_minted": 83,
+  "hands_of_the_ships_and_the_piers": 72,
+  "persons_in_all": 379,
   "persons_by_household_kind": {
    "camp": 51,
-   "party": 256
+   "crew": 44,
+   "party": 256,
+   "works_gang": 28
   },
   "households_by_household_kind": {
    "camp": 15,
-   "party": 68
+   "crew": 44,
+   "party": 68,
+   "works_gang": 28
   },
   "resident_counts_this_file_moves": 0
  },
@@ -806,6 +881,582 @@
    "sleeping_class": "a_tent_at_the_landing_place",
    "slot": "transients:a_tent_at_the_landing_place:015",
    "persons": 4
+  },
+  {
+   "id": "hh_rc_murphy_owen",
+   "file": "transients/hh_rc_murphy_owen.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_jesse_smith:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_chapin_reuben",
+   "file": "transients/hh_rc_chapin_reuben.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_jesse_smith:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_ingalls_rufus",
+   "file": "transients/hh_rc_ingalls_rufus.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_jesse_smith:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_woodruff_asa",
+   "file": "transients/hh_rc_woodruff_asa.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_jesse_smith:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_woodruff_alvah",
+   "file": "transients/hh_rc_woodruff_alvah.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_jesse_smith:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_newell_orrin",
+   "file": "transients/hh_rc_newell_orrin.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_philips:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hubbard_silas",
+   "file": "transients/hh_rc_hubbard_silas.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_philips:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_nichols_orrin",
+   "file": "transients/hh_rc_nichols_orrin.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_philips:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_wilcox_erastus",
+   "file": "transients/hh_rc_wilcox_erastus.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_philips:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_connor_bryan",
+   "file": "transients/hh_rc_connor_bryan.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_philips:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_lyman_orrin",
+   "file": "transients/hh_rc_lyman_orrin.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_llewelling:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_nolan_edward",
+   "file": "transients/hh_rc_nolan_edward.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_llewelling:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hale_benjamin",
+   "file": "transients/hh_rc_hale_benjamin.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_llewelling:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_stiles_levi",
+   "file": "transients/hh_rc_stiles_levi.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_llewelling:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_sawyer_reuben",
+   "file": "transients/hh_rc_sawyer_reuben.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_llewelling:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hastings_levi",
+   "file": "transients/hh_rc_hastings_levi.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_hiram:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dolan_dennis",
+   "file": "transients/hh_rc_dolan_dennis.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_hiram:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_crandall_levi",
+   "file": "transients/hh_rc_crandall_levi.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_hiram:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_nichols_joseph",
+   "file": "transients/hh_rc_nichols_joseph.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_hiram:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_sawyer_eli",
+   "file": "transients/hh_rc_sawyer_eli.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_hiram:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_shea_daniel",
+   "file": "transients/hh_rc_shea_daniel.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_whig:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hubbard_eli",
+   "file": "transients/hh_rc_hubbard_eli.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_whig:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_barnes_lemuel",
+   "file": "transients/hh_rc_barnes_lemuel.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_whig:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_horace",
+   "file": "transients/hh_rc_dickinson_horace.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_whig:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_ingalls_otis",
+   "file": "transients/hh_rc_ingalls_otis.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:schr_whig:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_willard",
+   "file": "transients/hh_rc_dickinson_willard.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_stebbins_seth",
+   "file": "transients/hh_rc_stebbins_seth.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_quinn_michael",
+   "file": "transients/hh_rc_quinn_michael.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_sawyer_horace",
+   "file": "transients/hh_rc_sawyer_horace.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_mahoney_james",
+   "file": "transients/hh_rc_mahoney_james.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_nichols_alvah",
+   "file": "transients/hh_rc_nichols_alvah.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:006",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_lyman_reuben",
+   "file": "transients/hh_rc_lyman_reuben.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:007",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_kellogg_john",
+   "file": "transients/hh_rc_kellogg_john.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:008",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_stebbins_erastus",
+   "file": "transients/hh_rc_stebbins_erastus.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:009",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_nichols_seth",
+   "file": "transients/hh_rc_nichols_seth.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:010",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_newell_otis",
+   "file": "transients/hh_rc_newell_otis.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:011",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_kellogg_amos",
+   "file": "transients/hh_rc_kellogg_amos.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:012",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_pratt_david",
+   "file": "transients/hh_rc_pratt_david.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:013",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_gilbert_levi",
+   "file": "transients/hh_rc_gilbert_levi.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:014",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_parmelee_willard",
+   "file": "transients/hh_rc_parmelee_willard.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:015",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_whitcomb_chauncey",
+   "file": "transients/hh_rc_whitcomb_chauncey.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:016",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_crandall_david",
+   "file": "transients/hh_rc_crandall_david.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:017",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_eastman_george",
+   "file": "transients/hh_rc_eastman_george.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:018",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hubbard_jared",
+   "file": "transients/hh_rc_hubbard_jared.json",
+   "household_kind": "crew",
+   "sleeping_class": null,
+   "slot": "transients:steamboat_unnamed_1835_06_29:019",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_luther",
+   "file": "transients/hh_rc_dickinson_luther.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:001",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hale_jared",
+   "file": "transients/hh_rc_hale_jared.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:002",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_lyman_henry",
+   "file": "transients/hh_rc_lyman_henry.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:003",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_lyman_asa",
+   "file": "transients/hh_rc_lyman_asa.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:004",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hubbard_calvin",
+   "file": "transients/hh_rc_hubbard_calvin.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:005",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_duffy_patrick",
+   "file": "transients/hh_rc_duffy_patrick.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:006",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_flynn_edward",
+   "file": "transients/hh_rc_flynn_edward.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:007",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_sheldon_henry",
+   "file": "transients/hh_rc_sheldon_henry.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:008",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_hubbard_horace",
+   "file": "transients/hh_rc_hubbard_horace.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:009",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_harvey",
+   "file": "transients/hh_rc_dickinson_harvey.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:010",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_henry",
+   "file": "transients/hh_rc_dickinson_henry.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:011",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_pratt_henry",
+   "file": "transients/hh_rc_pratt_henry.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:012",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_rice_rufus",
+   "file": "transients/hh_rc_rice_rufus.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:013",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_newell_alvah",
+   "file": "transients/hh_rc_newell_alvah.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:014",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_stebbins_hiram",
+   "file": "transients/hh_rc_stebbins_hiram.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:015",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_rice_lemuel",
+   "file": "transients/hh_rc_rice_lemuel.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:016",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_parmelee_harvey",
+   "file": "transients/hh_rc_parmelee_harvey.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:017",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_thayer_warren",
+   "file": "transients/hh_rc_thayer_warren.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:018",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_dickinson_charles",
+   "file": "transients/hh_rc_dickinson_charles.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:019",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_stiles_george",
+   "file": "transients/hh_rc_stiles_george.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:020",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_cobb_luther",
+   "file": "transients/hh_rc_cobb_luther.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:021",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_thayer_alvah",
+   "file": "transients/hh_rc_thayer_alvah.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:022",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_gilbert_seth",
+   "file": "transients/hh_rc_gilbert_seth.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:023",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_ryan_patrick",
+   "file": "transients/hh_rc_ryan_patrick.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:024",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_tuttle_harvey",
+   "file": "transients/hh_rc_tuttle_harvey.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:025",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_pratt_reuben",
+   "file": "transients/hh_rc_pratt_reuben.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:026",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_cobb_willard",
+   "file": "transients/hh_rc_cobb_willard.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:027",
+   "persons": 1
+  },
+  {
+   "id": "hh_rc_walsh_hugh",
+   "file": "transients/hh_rc_walsh_hugh.json",
+   "household_kind": "works_gang",
+   "sleeping_class": null,
+   "slot": "transients:the_federal_harbour_works:028",
+   "persons": 1
   }
  ]
 }
