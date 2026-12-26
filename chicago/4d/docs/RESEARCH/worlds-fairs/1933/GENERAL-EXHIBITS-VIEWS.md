@@ -41,7 +41,7 @@ Use a standing eye at 1.68 m. These are comparison positions chosen for the reco
 | First arcade landing, looking down the ramp | 1910.45 | −3225.29 | 92° | −12° |
 | Terrace of No. 2 | 1924 | −3263 | 110° | −1° |
 | North garden stair | 1927 | −3181.7 | 268° | 8° |
-| Terrace of No. 1 | 1943 | −3193 | 270° | −3° |
+| Terrace of No. 1 | 1943 | −3193 | 270° | 2° |
 | From the north apron towards Science | 1906.55 | −3159 | 5° | −8° |
 | On the viaduct facing the south doors | 1921 | −3119 | 53° | 2° |
-| Avenue under the viaduct | 1928 | −3141 | 311° | 8° |
+| Avenue under the viaduct | 1916 | −3139 | 282° | 18° |

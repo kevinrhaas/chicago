@@ -223,7 +223,7 @@ const waterfront = {
     ['hall_of_religion',2030.73,-3503.57,315.43,10,'terrace'],
     ['hall_of_religion',2039.14,-3509.72,202.14,6,'steps'],
     ['general_exhibits',1927,-3181.7,268,8,'north-stair'],
-    ['general_exhibits',1943,-3193,270,-9,'north-terrace',null,'general_exhibits:terrace:1'],
+    ['general_exhibits',1943,-3193,270,2,'north-terrace',null,'general_exhibits:terrace:1'],
     ['general_exhibits',1906.55,-3159,5,-8,'viaduct',null,'general_exhibits:north-apron'],
     ['general_exhibits',1916,-3139,282,18,'underpass']
   ]
