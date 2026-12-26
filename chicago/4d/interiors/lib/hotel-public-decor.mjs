@@ -57,7 +57,10 @@ function frameOf(D, at, facing_deg, y) {
     },
     /** A flat disc seen from above: a plate, a tray's water. */
     disc(cls, tint, lu, ln, r, h, sides = 8) {
-      const pts = Array.from({ length: sides }, (_, i) => { const t = 2 * Math.PI * i / sides; return P([lu + r * Math.cos(t), h, ln + r * Math.sin(t)]); });
+      // T-4529: its corners where D.cyl puts a side's, in the plan's axes and not the fixture's: a seven-sided
+      // urn's top lay turned on its body, and its rim drew torn
+      const [cx, cz] = W(lu, ln);
+      const pts = Array.from({ length: sides }, (_, i) => { const t = 2 * Math.PI * i / sides; return [cx + r * Math.cos(t), y + h, cz + r * Math.sin(t)]; });
       D.face(cls, tintOf(cls, tint), pts, [0, 1, 0]);
     },
     /** A flat sheet lying at height h. */
