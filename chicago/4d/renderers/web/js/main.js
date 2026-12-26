@@ -11851,7 +11851,12 @@ async function boot() {
   function paintPilot(elapsed) {
     const helm = api.pilot;
     if (!helm?.active) {
-      if (pilotPainted) { pilotPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      if (pilotPainted) {
+        pilotPainted = '';
+        // T-4407: handed back and riding on, the bar is the ride's already (paintTransit, this same frame): draw it afresh, not clear it
+        if (transitRide.aboard) { transitPainted = ''; paintTransit(); }
+        else if (travel?.state?.phase === 'idle') hud.travelBanner(null);
+      }
       return;
     }
     const c = helm.craft;
