@@ -153,7 +153,8 @@ test('behind the business district\'s stores: fenced back lots with a privy, no 
   assert.ok(n > 900, `${n} store lots`);
   const kinds = Object.fromEntries(Object.entries(doc.item_kinds).map(([k, v]) => [v, k]));
   const grounds = Object.fromEntries(Object.entries(doc.ground_kinds).map(([k, v]) => [v, k]));
-  const rows = doc.lots.slice(-n);
+  // the open ground behind the blocks comes last, a tile a row (T-4643, tools/rear_yards_1871.py)
+  const lots = doc.lots.filter(row => !row[0].startsWith('rear_')), rows = lots.slice(-n);
   const tally = {};
   for (const row of rows) {
     assert.equal(doc.classes[row[4]], 'trade', row[0]);
@@ -166,7 +167,7 @@ test('behind the business district\'s stores: fenced back lots with a privy, no 
   }
   assert.ok(tally.privy > .8 * n && tally.coalshed > .25 * n && tally.ash_box > .25 * n && tally.barrels > .25 * n, JSON.stringify(tally));
   // every store row follows the house lots, and no building has two rows
-  const before = new Set(doc.lots.slice(0, doc.lots.length - n).map(row => row[0]));
+  const before = new Set(lots.slice(0, lots.length - n).map(row => row[0]));
   for (const row of rows) assert.ok(!before.has(row[0]), row[0]);
   assert.equal(new Set(rows.map(row => row[0])).size, n, 'one row a store');
 });

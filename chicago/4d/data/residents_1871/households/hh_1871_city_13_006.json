@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_13_006",
  "scene": "1871",
- "name": "The Peach household at 301 S. Clinton",
+ "name": "The Herrick household at 329 S. Clinton",
  "head": "hh_1871_city_13_006_1",
  "division": "city_13",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_013_n_05",
+   "place_or_structure_id": "context1871_core_0177_014_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Peach at 301 S. Clinton (p. 705); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles K. Herrick at 329 S. Clinton (p. 424); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 705",
-   "claim": "The head of the household as the alphabetical directory prints them: Peach John, painter, r. 301 S. Clinton. The rest of the household is reconstructed."
+   "locator": "p. 424",
+   "claim": "The head of the household as the alphabetical directory prints them: Herrick Charles K., dep. clerk County Court, r. 329 S. Clinton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_13_006_1",
-   "name": "John Peach",
+   "name": "Charles K. Herrick",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,12 +52,6 @@
     "high": 51,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "painter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 705."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 705: printed 'Peach John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 424: printed 'Herrick Charles K.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 705)",
+     "value": "As Edwards' 1871 directory prints it (p. 424)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "301 S. Clinton",
+     "value": "329 S. Clinton",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Painter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 268 S. Jefferson",
+     "value": "A clothing store at 20 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 705",
-     "claim": "Peach John, painter, r. 301 S. Clinton"
+     "locator": "p. 424",
+     "claim": "Herrick Charles K., dep. clerk County Court, r. 329 S. Clinton"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Peach, painter, living at 301 S. Clinton (p. 705). He was born about 1820 in Michigan. He works as a painter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a smithy at 268 S. Jefferson. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles K. Herrick living at 329 S. Clinton (p. 424). He was born about 1820 in Michigan. On a working day he leaves home in the morning for work at a clothing store at 20 Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_006_2",
-   "name": "Louisa Peach",
+   "name": "Louisa Herrick",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Michigan. She keeps house for her husband John and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1828 in Michigan. She keeps house for her husband Charles and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_006_3",
-   "name": "Walter Peach",
+   "name": "Walter Herrick",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

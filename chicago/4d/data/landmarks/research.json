@@ -2665,16 +2665,16 @@
    ],
    "at": {
     "local": [
-     374.8,
-     -1230.0
+     375.4,
+     -1205.0
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block from Harrison Street to Van Buren Street, where the freight houses ended across the street from the passenger depot"
    },
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
-    "w": 18,
-    "d": 240.0,
+    "w": 9.2,
+    "d": 190.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2683,7 +2683,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson. 2026-12-25: narrowed and its end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2703,16 +2703,16 @@
    ],
    "at": {
     "local": [
-     413.0,
-     -1490.5
+     413.4,
+     -1468.5
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block"
    },
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
-    "w": 18,
-    "d": 236.2,
+    "w": 9.2,
+    "d": 192.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2721,7 +2721,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. 2026-12-25: narrowed and its end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2742,7 +2742,7 @@
    "at": {
     "local": [
      415.0,
-     -1746.2
+     -1778.5
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block"
@@ -2750,7 +2750,7 @@
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
     "w": 18,
-    "d": 231.3,
+    "d": 166.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2759,7 +2759,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. 2026-12-25: its north end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -3922,11 +3922,11 @@
    ],
    "at": {
     "local": [
-     -189.5,
-     226.5
+     -198.5,
+     240.5
     ],
-    "bearing": 152.6,
-    "basis": "at the south-west corner of Kinzie and Canal Streets, beside the North-Western's line as the 1870 plan draws it"
+    "bearing": 90.0,
+    "basis": "at the south-west corner of Kinzie and Canal Streets, along Kinzie Street's south walk, clear of the North-Western's Wells Street tracks, which ran through its south end until 2026-12-25"
    },
    "where": "Kinzie Street at Canal, the West Side",
    "form": {
@@ -9458,8 +9458,8 @@
    "liberty": "L-1871-birdseye-edges-3888",
    "at": {
     "local": [
-     1235.76,
-     -210.04
+     1234.86,
+     -209.78
     ],
     "bearing": 16.31,
     "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
@@ -41238,7 +41238,7 @@
    ],
    "at": {
     "local": [
-     -108.6,
+     -106.3,
      -2066.05
     ],
     "bearing": 0.0,
@@ -41252,9 +41252,9 @@
       0.0,
       -4.0,
       0,
-      10,
       7,
-      18,
+      7,
+      24,
       "timber_grey"
      ],
      [
@@ -41262,9 +41262,9 @@
       0.0,
       -4.0,
       7,
-      10,
+      7,
       2.2,
-      18,
+      24,
       "roof_dark"
      ],
      [
@@ -41272,7 +41272,7 @@
       0.0,
       9.0,
       0,
-      8,
+      6,
       4.5,
       8,
       "timber_grey"
@@ -41282,7 +41282,7 @@
       0.0,
       9.0,
       4.5,
-      8,
+      6,
       1.76,
       8,
       "roof_dark"

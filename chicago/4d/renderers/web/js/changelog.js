@@ -1,4 +1,44 @@
 export const CHANGELOG = [ // newest first
+  { v: 4282, ts: '2026-12-26T05:01:31.888Z', date: 'Dec 25, 2026, 11:01 PM CT', title: 'Softer side hair on bald men, portrait cards redrawn', kind: 'polish',
+    items: [
+      'Balding men\'s hair thins out above the ears instead of ending in a hard square.',
+      'Full moustaches cover the whole lip on every head shape, Kimball\'s included.',
+      'Prairie Avenue person cards now show the full beards, fuller moustaches and eyebrow hairs.',
+    ] },
+  { v: 4281, ts: '2026-12-26T05:01:31.888Z', date: 'Dec 25, 2026, 11:01 PM CT', title: 'No house stands on an 1871 line any more', kind: 'fix',
+    items: [
+      'The North Clark Street horse car no longer drives through houses past the old City Cemetery; its street is drawn and the houses stand back.',
+      'Porches, sheds, freight houses, dock goods and parked wagons are off the other horse-car, omnibus and railroad lines too.',
+    ] },
+  { v: 4280, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: '1871 downtown back yards show paths, wagon ruts and goods', kind: 'improvement',
+    items: [
+      'Footpaths run from back doors to the street, and wagon ruts cross the yards to the freight doors.',
+      'Crates, hogsheads, lumber, ash heaps, cellar hatches and loading platforms stand behind the stores.',
+      'The fence lines painted flat on the ground are gone.',
+    ] },
+  { v: 4279, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: 'The 1893 Wild West has its Lakota riders and company', kind: 'feature',
+    items: [
+      'Seven Lakota riders in bonnets, roaches and breastplates, with lances, shields and face paint.',
+      'The Buffalo Hunt: six buffalo run round the arena with Cody and the young riders beside them.',
+      'Twelve Cossacks, vaqueros with lassos, cavalry troopers, Annie Oakley shooting, and women and children among the tipis.',
+    ] },
+  { v: 4278, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: 'Full beards and moustaches on Prairie Avenue\'s bearded men', kind: 'polish',
+    items: [
+      'Ebenezer Buckingham and F. R. Otis wear full beards along the jaw to the ears, as their portraits show.',
+      'William W. Kimball\'s moustache covers his lip, and his hair and moustache are grey.',
+      'Other men photographed with a full moustache wear a fuller one.',
+    ] },
+  { v: 4277, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: 'Distant street trees no longer change shape as you approach', kind: 'fix',
+    items: [
+      'A far tree is now a softer view of the same tree, so its trunk, branches and leaves stay put as you walk up.',
+      'Every street tree in 1871, 1893, 1904 and 1933, in leaf or bare.',
+    ] },
+  { v: 4276, ts: '2026-12-26T03:12:02.189Z', date: 'Dec 25, 2026, 9:12 PM CT', title: '1871 paths and yards wear into the ground beside them', kind: 'improvement',
+    items: [
+      'Cinder lanes, paths and yards thin out in tongues of cinders and gravel instead of ending on a ruled line.',
+      'Earth lies against the plank walks and is trodden onto the edge of their boards.',
+      'Mud patches fade out at their rims.',
+    ] },
   { v: 4275, ts: '2026-12-26T01:48:40.715Z', date: 'Dec 25, 2026, 7:48 PM CT', title: 'Boats burn on the river in the Great Fire', kind: 'fix',
     items: [
       'The nine vessels recorded as lost burn at their quays, from deck to masthead, and are left as black hulks.',

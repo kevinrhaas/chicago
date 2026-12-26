@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_001",
  "scene": "1871",
- "name": "The Werner household at Hurlbut",
+ "name": "The Reiter household at 2 Linden",
  "head": "hh_1871_lincoln_park_001_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0313_001_s_10",
+   "place_or_structure_id": "context1871_core_0286_020_s_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Werner at Hurlbut (p. 938); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Reiter at 2 Linden (p. 748); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 938",
-   "claim": "The head of the household as the alphabetical directory prints them: Werner William, confectioner, r. Hurlbut. The rest of the household is reconstructed."
+   "locator": "p. 748",
+   "claim": "The head of the household as the alphabetical directory prints them: Reiter Peter, carpenter, r. 2 Linden. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_001_1",
-   "name": "William Werner",
+   "name": "Peter Reiter",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "confectioner",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 938."
+    "note": "As Edwards' 1871 directory prints the calling, p. 748."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 938: printed 'Werner William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 748: printed 'Reiter Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 938)",
+     "value": "As Edwards' 1871 directory prints it (p. 748)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Hurlbut",
+     "value": "2 Linden",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Confectioner",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A confectionery at 207 N. Wells",
+     "value": "A frame building going up on the North Side near Lincoln Park",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 938",
-     "claim": "Werner William, confectioner, r. Hurlbut"
+     "locator": "p. 748",
+     "claim": "Reiter Peter, carpenter, r. 2 Linden"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Werner, confectioner, living at Hurlbut (p. 938). He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a confectioner, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a confectionery at 207 N. Wells. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Peter Reiter, carpenter, living at 2 Linden (p. 748). He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a carpenter, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a frame building going up on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_001_2",
-   "name": "Dorothea Werner",
+   "name": "Dorothea Reiter",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Hesse-Darmstadt and came to Chicago about 1850. She keeps house for her husband William and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1851 in Hesse-Darmstadt and came to Chicago about 1850. She keeps house for her husband Peter and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_001_3",
-   "name": "Peter Werner",
+   "name": "Peter Reiter",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

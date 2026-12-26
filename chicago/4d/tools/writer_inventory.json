@@ -2575,8 +2575,8 @@
       "placement": "pending",
       "write_mode": "(bare)",
       "measured": "2026-12-04",
-      "finding": "Reproduces: two bare runs on the working tree wrote data/lots/1871.json byte for byte and changed no other byte; --check writes nothing and fails when the file is stale (T-3895). Re-measured 2026-12-04 (T-4007, rear cottages, shanties, summer kitchens, glass, privies): still writes only that file.",
-      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/detail-rings.json, data/landmarks/1871.json, data/sidecars/1871 footprints, data/residents_1871/households, data/humans/inside_1871.json, data/scenes/1871.json, data/context/1871/plan.json (the river lines and the shore, T-4007) and, when present, data/street_trees/1871.json's yard trees. Its slot is after city_1871_emit.py and tools/lay_1871_street_furniture.py; placing it waits on the 1871 city writer's own placement."
+      "finding": "Reproduces: two bare runs on the working tree wrote data/lots/1871.json byte for byte and changed no other byte; --check writes nothing and fails when the file is stale (T-3895). Re-measured 2026-12-04 (T-4007, rear cottages, shanties, summer kitchens, glass, privies): still writes only that file. 2026-12-25 (T-4643): calls tools/rear_yards_1871.py for the ground behind the business blocks, which writes nothing itself.",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/detail-rings.json, data/context/1871/river_front_1871.json and river_work_spots.json (tools/build_river_front_1871.py), data/transport/parked/placements.json's 1871 stands (T-4643), data/landmarks/1871.json, data/sidecars/1871 footprints, data/residents_1871/households, data/humans/inside_1871.json, data/scenes/1871.json, data/context/1871/plan.json (the river lines and the shore, T-4007) and, when present, data/street_trees/1871.json's yard trees. Its slot is after city_1871_emit.py and tools/lay_1871_street_furniture.py; placing it waits on the 1871 city writer's own placement."
     },
     "lay_1871_animals.py": {
       "placement": "pending",

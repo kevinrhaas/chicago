@@ -364,6 +364,7 @@ const hashOf = str => { let h = 2166136261; for (const c of String(str)) h = Mat
 
 /** T-4307: how long a seated rider's hands take to close on the reins (seconds). */
 export const REIN_PICKUP_S = 0.35;
+const CARRY_SIDE = new THREE.Vector3();
 
 export function leanAt(fit, level) {
   const at = [fit.lean_walk_rad, fit.lean_trot_rad, fit.lean_canter_rad ?? fit.lean_trot_rad, fit.lean_gallop_rad ?? fit.lean_canter_rad ?? fit.lean_trot_rad];
@@ -624,7 +625,13 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const t = saddleTargets(b.tack, f, { lean: leanAt(f, level) + (L?.lean ?? 0), rise: L?.rise ?? 0, give: L?.give ?? 0 });
     const targets = t.world(b.root);
     // Carry both reins in the left hand before the salute reaches full height.
-    const transfer = Math.min(1, (h.salute ?? 0) * 5);
+    // T-4633: or all the while, when the right hand carries something (a lance): that hand out
+    // to the right of the withers, a little up and back.
+    const carry = h.carry ?? 0, transfer = Math.min(1, Math.max((h.salute ?? 0) * 5, carry));
+    if (carry) {
+      targets.hands.r.addScaledVector(CARRY_SIDE.crossVectors(targets.forward, targets.up), .2 * carry)
+        .addScaledVector(targets.up, .05 * carry).addScaledVector(targets.forward, -.08 * carry);
+    }
     if (h.salute) {
       targets.hands.r.addScaledVector(targets.up, .66 * h.salute)
         .addScaledVector(targets.forward, -.24 * h.salute);
@@ -1012,9 +1019,10 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         },
         set visible(v) { b.root.visible = !!v; },
         /** Stand the horse at (e, n) facing `bearing`, going at `speed` (its gait from that). */
-        move({ e, n, bearing, speed = 0, eye = null, salute = 0 }, dt = 0) {
+        move({ e, n, bearing, speed = 0, eye = null, salute = 0, carry = 0 }, dt = 0) {
           if (gone) return;
           h.salute = clamp(salute, 0, 1);
+          h.carry = clamp(carry, 0, 1);
           const step = placed ? Math.hypot(e - h.pose.e, n - h.pose.n) : 0;
           h.pose.e = e; h.pose.n = n; h.pose.bearing = bearing; h.speed = speed; placed = h.placed = true;
           b.gait.advance(step, speed, dt);
