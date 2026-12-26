@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4286, ts: '2026-12-26T09:22:44.804Z', date: 'Dec 26, 2026, 3:22 AM CT', title: 'Soldiers\' crossbelts no longer tear over their coats up close', kind: 'fix',
+    items: [
+      'At Fort Dearborn the white crossbelts of the soldiers nearest you stay whole: the moving coat underneath no longer swells out through them.',
+    ] },
+  { v: 4285, ts: '2026-12-26T09:22:44.804Z', date: 'Dec 26, 2026, 3:22 AM CT', title: '1871 crowd walkers are prepared before you reach them', kind: 'fix',
+    items: [
+      'Walkers in the 1871 street crowds get their detailed figures in the order you will meet them, like the town\'s other people.',
+    ] },
   { v: 4284, ts: '2026-12-26T06:06:13.659Z', date: 'Dec 26, 2026, 12:06 AM CT', title: 'Lamps, jugs and kettles stand on the furniture', kind: 'fix',
     items: [
       '1871 rooms: table lamps on washstands, sideboards and desks stand on the top itself; one in five hung 3 to 25 cm above it.',
