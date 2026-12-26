@@ -1169,6 +1169,7 @@ export async function createStreetFurniture({
     };
     group.add(wires);
     stats.wireSegments = wirePos.length / 6;
+    wirePos.length = wireSpan.length = 0;   // T-4009: in the geometry now; this layer's functions kept them (4 MB)
   }
 
   /* ---- the deal: which lamps each level draws, from where the eye is ----- */

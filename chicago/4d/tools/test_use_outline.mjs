@@ -270,7 +270,8 @@ for (const [file, re] of [
   ['js/hud.js', /wireToggle\('s-door-glow', 'doorGlow'\)/],
   ['js/main.js', /api\.doorGlow\?\.update\(elapsed\)/],
   ['js/main.js', /enabled: \(\) => hud\.settings\.doorGlow !== false/],
-  ['js/interior-entry.js', /outline: \(\) => mark,/],
+  // the doorway's mark, where the eye could see it (markSeen: not from within its own building, 2026-12-25)
+  ['js/interior-entry.js', /outline: \(\) => \(markSeen\(entry, seenFrom, [^\n]*\) \? mark : null\),/],
 ]) assert.match(read(file), re, `${file}: ${re}`);
 const html = read('index.html');
 // Kevin 2026-12-07: for everyone, not only Expert: Settings › Display › Nearby people.

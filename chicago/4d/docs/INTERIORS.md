@@ -801,6 +801,10 @@ dressing kit, `interiors/furniture/dressing-kit.json`: 65 pieces in four layers.
   the washstand, sacking over the goods, bolts of cloth on a shop's shelves, a coat on a peg.
 - **On the walls**: prints, a looking glass over the washstand, bureau or sideboard, a sampler,
   an almanac, printed notices, a map, a clock, a school's maps and scripture texts.
+  The notices, almanacs and texts carry real words: `interiors/lib/prints.mjs` holds each year's
+  rules, verses and calendar, and `renderers/web/js/interior-prints.js` sets them in the shop
+  signs' typefaces into one 8-bit picture a year (1.2 MiB with its mips; 0.6 on a phone), painted when a
+  building that hangs one is first entered (L-readable-prints-4581).
 - **Small objects**: books, crockery, a pitcher and basin, a ledger, goods on the shelves, scale
   weights, tools on the bench, a kettle on the stove, a globe and hymn books, a potted plant;
   and on the floor beside a piece a spittoon, a coal scuttle or a firewood basket, a broom.
@@ -976,6 +980,12 @@ off, and then nothing loads and the page is what it was.
   when Open door will work. The mask hides the leaf from the street, and a line drawn on the leaf
   with it, so an interior door's line is drawn on a hidden box the opening's size 1 cm in front of
   the mask. Settings › Display › Nearby people, Glow on doors you can open, on by default.
+  The line is depth-tested, so a mark behind a wall shows nothing and is still a draw. A door
+  names its mark only where the eye could see it (`interior-entry.js markSeen`): from the street
+  always; from within its own building never (the mark stands outside the wall, and from the rooms
+  the leaf and the wall cover it); from another building's rooms where their openings look out on
+  it (the outlook). From the slice's first-floor stair hall the nearest doors' lines had been
+  five of a phone's 60 draws inside, none of them seen (the interior-memory gate, 2026-12-25).
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
   0.6, so a room keeps about its light while the street seen back through the door reads
@@ -1036,6 +1046,30 @@ nearer a wall, piece, flight or person than a body, per kit, and who is in at fi
 the knock on the slice building, on a Tuesday morning and on the Sunday. Reconstructed: which
 people a room holds, how many and where they stand are ours, bounded by the room library and the
 routines' liberty (L-town-people-1871). The figures are not yet lit by the rooms' probe light.
+
+### The visitor's own figure, and the Camera views (2026-12-25)
+
+The Camera views (`docs/1835-camera.md`) draw the visitor's own body and stand the lens behind it. Two
+things from the street followed them indoors: the body kept the sun's and the sky's light, which at a
+room's opened exposure is near white, and the arm knew only the town's outlines, so it swung out through
+a prepared building's walls.
+
+- **Light.** `room-figures.js` gives a figure that stands in a prepared room copies of its materials in
+  that room's light (`lit.mjs` `lightFigure`, what the people indoors are built in), and its own back on
+  the street. It serves the visitor's body (`camera1835-avatar.js`) and any of the town's people who
+  come in (`humans.js` `actors`); `roomLight` stays for the people a building was given.
+- **The arm.** `camera1835-rooms.js` holds the arm to the rooms, read from the cells, the walk's floors
+  and the inspectable pieces the page already has: off the walls, floors, treads, ceilings, furniture and
+  people, and through open doorways, archways and bays. Windows, hoist doors and street doors hold it,
+  open or shut. Under a sloped or vaulted ceiling it keeps below 2 m where a person can stand. From the
+  street it is held by the 1871 town's own buildings too.
+- **What is drawn.** The rooms in view, the leaves and the street through the openings are read from
+  where the view stands (`interior-entry.js` `seenFrom`), not from the visitor's eye. The room the
+  visitor is in still names the lamps, the sound and the exposure.
+
+`tools/test_camera1835_rooms.mjs` turns every view right round on every floor of two shops, a house and
+an 1835 house of several parts and holds the line from the eye to the lens clear of the drawn rooms. In
+the authored landmarks a column, an arch or a machine can still stand between the two.
 
 ## Windows from inside (T-4071)
 
@@ -1107,9 +1141,13 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
   where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
   off, so a beam reads soft and never as a box. The shafts are built with the hour's patches a
-  window a slice (`projectingShafts`), committed with them, shown on the levels in view and
-  counted with the sun's draws (one a level). They add no light to the rooms: the patches and
-  the grid already carry all the sun that comes in. They take no shadow of furniture, of a
+  window a slice (`projectingShafts`) and committed with them as ONE mesh, both sides drawn in one
+  pass (`forceSinglePass`), its index running level by level: `showSun` draws the run from the
+  lowest level in view to the highest and counts it as the one draw it is. (A mesh a level,
+  left to three's two passes for a see-through two-sided material, was two draws a level where
+  the page counted one: the slice's stair hall, which sees three floors, drew 63 of a phone's 60
+  draws inside, and the interior-memory gate went red on 2026-12-25.) They add no light to the
+  rooms: the patches and the grid already carry all the sun that comes in. They take no shadow of furniture, of a
   column or of an L-shaped room's partition, and they hop one opening only.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
@@ -1221,8 +1259,10 @@ south of the 18th Street face): the library with its alcove under the main stair
 down at the Prairie Avenue door's sill with its steps up to the hall floor, the stair hall, the
 hall and its bow, the parlour, the dining room and its bay, the corridor along 18th Street, and
 the upper hall the main stair climbs to. The bow and bay follow the sidecar footprint's measured
-outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), so the
-exterior's glass and window backing are cut away round a visitor; the house's four boxes (the
+outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), and the
+exterior's own sashes and panes stand in that depth, so the register's `cut_m` carries the shell cut
+that far past the rooms, to the outer face, and a window looks out on the street or the court,
+not on the back of a pane; the house's four boxes (the
 range, the east wing, the bow and the bay) share a cut group, so from inside any of them all four
 give way (buildings.js shell cut, T-4583). Furniture is authored: what Glessner's The Story of a
 House (1923) puts in each room, including the library's partners' desk and a wing chair (drawn
@@ -1230,6 +1270,21 @@ after descriptions, models.json authored kinds `partners_desk` and `wing_chair`)
 reconstructed (L-1904-glessner-rooms-4583). The kitchen wing, the south wing's rooms, the
 courtyard and the bedrooms stay shut. `tools/test_interiors_glessner.mjs` walks in from Prairie
 Avenue to the library.
+
+**The 1904 rooms' finishes** (T-4583, `interiors/lib/cloth-patterns.mjs` `dwellingFinish`). The 1904
+room library names an oak parquet, papered and silk-papered plaster, a panelled dado under paper
+and oak panelling, and until this they were not drawn: every 1904 room stood in bare boards and
+white plaster. A dwelling's pattern array (T-4581) carries two more layers, each a multiplier
+dyeing a lighter scan to oak: `parquet`, a basket weave of foot squares over the board scan, and
+`oak_panel`, a framed panel two to the four-foot repeat over the plaster scan (the board scan's
+knots would show through it). `oak_panelling` stacks the panel to the ceiling (a reception hall),
+`panelled_dado_paper` and `oak_bookcases` stand it as a four-foot dado under the room's paper (a
+dining room, a library), and `papered_plaster` and `silk_paper_plaster` take the dwelling's papers
+by the room's use. `dwellingFinish` names the scan each lies over (`wallClass`, `panelClass`,
+`floorClass`); the room library's finish names stay out of `FINISH_CLASS`, so the lighting's bounce
+and the rooms seen through windows from the street (fake-rooms.mjs) still read these rooms as
+plaster and boards. Every figure is reconstructed (L-1904-room-finishes-4583). It serves the
+Glessner House and every Prairie Avenue house alike.
 
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
@@ -2444,6 +2499,17 @@ supplies collision walls in place of the footprint. The exterior still draws on
 the street. The room batches include the decorative surfaces, and the walk and
 mesh use the same platform dimensions. The theatre-only rooms stay out of the
 street window atlas.
+
+A seat's `facing_deg` turns from +x toward +z and its `footprint` is [across its front, front to
+back]. So a piece against a room's low-z wall faces 90, against the high-z wall 270, against the
+low-x wall 0 and the high-x wall 180. The Water Works' boilers were written with 0 for +z: each stood
+sideways, through the next one and the walls, and their brick backs shared one plane and flickered
+(T-4529). `node --test tools/test_interiors_overlaps.mjs` holds every seat clear of the walls and of
+the others, and every surface of the rooms clear of sharing a plane with another. The code keeps
+them apart in three places: `models.mjs` sets a piece's own coplanar faces a fraction of a millimetre
+apart (`FACE_STEP_M`) and moves a piece whose side reaches its room's outline 4 mm in (`WALL_CLEAR`:
+a partition has no thickness, so its back showed through the next room's wallpaper), and
+`assemble.mjs` does the same for trim (`TRIM_STEP_M`, `BACK_SET_M`).
 
 Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
 travel, light and draw counts. After publishing, run

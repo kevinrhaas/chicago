@@ -9,7 +9,13 @@
  * the propellers and the wind kept it ruffled from bank to bank, so the banks and hulls lay on it
  * as broken dark streaks rather than as a picture.
  *
- * So, inside the river and the harbour between the piers only, this adds to that material:
+ * Kevin, 2026-12-25, over the harbour: "the line of it is very sharp, i would think it would blur
+ * blend with the clean water area". The harbour's brown was a box with a 30 m edge. It is now a
+ * plume (chiRivPlume): full in the river's mouth, thinning with its distance from the channel, held
+ * by the piers and the breakwater (its steps lie under their decks), and past the entrance
+ * spreading, drifting downwind and breaking into streaks until the lake has it.
+ *
+ * So, inside the river and as far as its plume reaches, this adds to that material:
  *   - murk: the body's colour taken toward an opaque brown-olive, lit as the water already is;
  *   - ripples: a few short wind waves from the day's south-west wind (data/boats/vessels_1871.json
  *     `wind`), moving, in patches of rougher and calmer water, each wave faded where one pixel
@@ -26,17 +32,20 @@
  * port's own layer and is handed the terrain) and advances its clock.
  *
  * Reconstructed (L-river-water-1871-4145): the colour, the waves and how much sky the river gives
- * back are ours, bounded by the accounts of the river's state in 1871 and the panoramas' streaked
+ * back and how far the plume carries are ours, bounded by the accounts of the river's state in 1871 and the panoramas' streaked
  * water; no photograph of the river's surface that day exists.
  */
 import * as THREE from 'three';
 import { ULTRA } from './ultra.js';
 
 /** The shoreline north to south (plan.json `shoreline`, local E/N metres): west of it is river. */
-const SHORE = [[1107.63, 1423.39], [1345.52, 1070.66], [1547.08, 644.06], [1695.25, 315.91], [1622.54, 184.61],
+const SHORE = [[499.72, 4262.13], [546.29, 3884.71], [638.19, 3392.44], [845.06, 2703.29], [1003.61, 1895.14], [1107.63, 1423.39], [1345.52, 1070.66], [1547.08, 644.06], [1695.25, 315.91], [1622.54, 184.61],
   [1574.11, 90.23], [1563.52, -258.49], [1343.67, -279.08], [1337.44, -689.34], [1340.41, -1325.23], [1348.46, -2178.56]];
-/** The harbour between the piers, out into the lake (E range, N range; metres). */
-const HARBOUR = [1480, 2150, -70, 330];
+/** The plume's reach, outside which its shader is skipped (E range, N range; metres). It is nothing well inside this. */
+const PLUME_BOX = [1440, 3300, -900, 1100];
+/** The harbour's walls (data/landmarks/research.json: north_pier_1871, south_pier_1871, breakwater_east_1871). */
+const NORTH_PIER = { n: 198.5, e1: 2120 };
+const BREAKWATER = { e0: 1830, n0: 121.5, e1: 2100, n1: 40 };
 /** The Lake Park lagoon and basin's box (plan.json water_polygons), left to them: E range and north of which it stops. */
 const LAGOON = [1150, 1380, -250];
 
@@ -84,6 +93,37 @@ float chiRivNoise(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(chiRivHash(i), chiRivHash(i + vec2(1.0, 0.0)), f.x), mix(chiRivHash(i + vec2(0.0, 1.0)), chiRivHash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+// How much of the river's water lies at a point of the harbour or the lake: 1 in the river's mouth, 0 in the clean lake.
+float chiRivPlume(vec2 en) {
+  if (en.x < ${PLUME_BOX[0].toFixed(1)} || en.x > ${PLUME_BOX[1].toFixed(1)} || en.y < ${PLUME_BOX[2].toFixed(1)} || en.y > ${PLUME_BOX[3].toFixed(1)}) return 0.0;
+  // eddies: the point is read from a little way off, further the further out, and the whole slowly wanders
+  float out1 = smoothstep(1600.0, 2300.0, en.x);
+  vec2 wander = vec2(sin(uRivT * 0.0174533), cos(uRivT * 0.0122173)) * 9.0;
+  vec2 q = en + wander;
+  vec2 eddy = vec2(chiRivNoise(q / 170.0), chiRivNoise(q / 170.0 + 31.0)) - 0.5
+    + 0.45 * (vec2(chiRivNoise(q / 61.0 + 7.0), chiRivNoise(q / 61.0 + 53.0)) - 0.5);
+  vec2 p = en + eddy * mix(70.0, 210.0, out1);
+  // off the channel's axis: straight out between the piers, then bent downwind (the wind's x is east, z south)
+  float s = max(p.x - ${NORTH_PIER.e1.toFixed(1)}, 0.0);
+  float axis = mix(160.0, 118.0, smoothstep(1640.0, 2110.0, p.x)) - uRivWind.y * 0.35 * s;
+  float off = abs(p.y - axis);
+  // in the dead water of the slips it hardly thins; in the open it thins faster, and the plume widens as it goes
+  float slips = (1.0 - smoothstep(1595.0, 1630.0, en.x)) * smoothstep(-250.0, -50.0, en.y);
+  float reach = mix(mix(430.0, 185.0, smoothstep(1660.0, 1800.0, en.x)), 900.0, slips) + 0.42 * s;
+  float m = exp(-pow(off / reach, 2.0) * 1.35) * exp(-s / 430.0) * mix(1.0, 0.84, out1);
+  // the walls hold it: less behind the north pier and behind the breakwater, the same again past their ends
+  float past = smoothstep(1640.0, ${NORTH_PIER.e1.toFixed(1)}, en.x);
+  m *= mix(1.0, mix(0.34, 1.0, past * past), smoothstep(${(NORTH_PIER.n - 5).toFixed(1)}, ${(NORTH_PIER.n + 5).toFixed(1)}, en.y));
+  float wall = mix(${BREAKWATER.n0.toFixed(1)}, ${BREAKWATER.n1.toFixed(1)}, clamp((en.x - ${BREAKWATER.e0.toFixed(1)}) / ${(BREAKWATER.e1 - BREAKWATER.e0).toFixed(1)}, 0.0, 1.0));
+  float along = smoothstep(${BREAKWATER.e0.toFixed(1)}, ${BREAKWATER.e1.toFixed(1)}, en.x);
+  m *= mix(1.0, mix(0.55, 1.0, along * along), (1.0 - smoothstep(wall - 4.0, wall + 4.0, en.y)) * smoothstep(1684.0, 1765.0, en.x));
+  // streaks of cleaner water drawn into it, most where it is half mixed
+  float streak = chiRivNoise(vec2(p.x / 95.0, p.y / 24.0) + 3.0) - 0.5;
+  m += streak * 0.9 * m * (1.0 - m) * out1;
+  // no last edge: it eases to nothing
+  m = clamp(m, 0.0, 1.0);
+  return m * smoothstep(0.0, 0.22, m);
+}
 // One wind wave's slope (d/dx, d/dz): wavelength lambda m, steepness a, its heading turned off the wind by ang.
 vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
   float c = cos(ang), s = sin(ang);
@@ -96,16 +136,14 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
   {
     vec2 chiRivEN = vec2(vChiWorld.x, -vChiWorld.z);
     float chiRivM = smoothstep(-6.0, 24.0, chiRivWest(chiRivEN));
-    float chiRivH = smoothstep(${HARBOUR[0].toFixed(1)}, ${(HARBOUR[0] + 40).toFixed(1)}, chiRivEN.x) * (1.0 - smoothstep(${(HARBOUR[1] - 120).toFixed(1)}, ${HARBOUR[1].toFixed(1)}, chiRivEN.x))
-      * smoothstep(${HARBOUR[2].toFixed(1)}, ${(HARBOUR[2] + 30).toFixed(1)}, chiRivEN.y) * (1.0 - smoothstep(${(HARBOUR[3] - 30).toFixed(1)}, ${HARBOUR[3].toFixed(1)}, chiRivEN.y));
-    chiRivM = max(chiRivM, chiRivH);
+    chiRivM = max(chiRivM, chiRivPlume(chiRivEN));
     // the lagoon and the basin are the shore work's
     chiRivM *= 1.0 - step(${LAGOON[0].toFixed(1)}, chiRivEN.x) * step(chiRivEN.x, ${LAGOON[1].toFixed(1)}) * step(chiRivEN.y, ${LAGOON[2].toFixed(1)});
     // T-4174: Ultra's reflections take the river at a third of the lake's weight (ultra.js).
     chiUltraW = mix(chiUltraW, ${ULTRA.riverWeight.toFixed(2)}, chiRivM);
     // derivatives first, in uniform control flow
     float chiRivPx = length(fwidth(vChiWorld.xz));
-    if (chiRivM > 0.001) {
+    if (chiRivM > 0.002) {
       vec3 chiRivV = normalize(cameraPosition - vChiWorld);
       // the waves' field warped a little, so their crossings never settle into a lattice
       vec2 p = vChiWorld.xz + (vec2(chiRivNoise(vChiWorld.xz / 7.0), chiRivNoise(vChiWorld.xz / 7.0 + 17.0)) - 0.5) * 3.0;

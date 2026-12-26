@@ -495,10 +495,20 @@ want "$(CHECK_JOBS=1 bash -c 'source tools/check_harness.sh; printf "%s" "$CHECK
 # assertions remain mandatory, and the timeout itself may not be removed.
 # T-4151 (owner, 2026-12-11): the 32-bit browser room is a third job the required gate
 # needs; it may not be skipped, conditioned away or left out of the gate's verdict.
+# 2026-12-25 (owner: "check batches, not every PR"): a draft or a held pull request gets
+# the `quick check` job instead of the nine. The nine and `gate` carry ONE condition,
+# FULL below, spelled the same on each; any other condition on them, or a quick check
+# that the gate needs or that wears a gate check's name, is refused. What FULL answers
+# for each kind of pull request is tools/test_pr_stuck.mjs's question. `gate` adds
+# !cancelled() to it and nothing else: it must answer when a part fails, and it must
+# not run on a cancelled run, where it would hold the run open waiting for a runner.
 if python3 - ../../.github/workflows/chicago-4d-check.yml <<'PY_GATE_PARTITION'
 from pathlib import Path
 import json, re, sys
 source = Path(sys.argv[1]).read_text()
+FULL = "github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))"
+QUICK = "github.event_name == 'pull_request' && github.event.action != 'unlabeled' && !startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'hold'))"
+GATE_IF = '${{ !cancelled() && (' + FULL + ') }}'
 def valid(text):
     text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
     if '\njobs:\n' not in text: return False
@@ -507,16 +517,21 @@ def valid(text):
     for match in re.finditer(r'^  ([a-z][a-z0-9-]*):\s*$', text, re.M):
         start = match.end(); following = re.search(r'^  [a-z][a-z0-9-]*:\s*$', text[start:], re.M)
         jobs[match.group(1)] = text[start:start + following.start()] if following else text[start:]
-    if set(jobs) != {'check-part', 'browser-room', 'gate'}: return False
-    part, gate, room = jobs['check-part'], jobs['gate'], jobs['browser-room']
-    if re.search(r'^    if:', room, re.M) or re.search(r'^\s+(?:include|exclude|matrix):', room, re.M): return False
-    if re.findall(r'^\s+if:\s*(.+)$', room, re.M) != ['always()']: return False
+    if set(jobs) != {'check-part', 'browser-room', 'quick', 'gate'}: return False
+    part, gate, room, quick = jobs['check-part'], jobs['gate'], jobs['browser-room'], jobs['quick']
+    if re.search(r'^\s+(?:include|exclude|matrix):', room, re.M): return False
+    if re.findall(r'^    if:\s*(.+)$', room, re.M) != [FULL]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', room, re.M) != [FULL, 'always()']: return False
+    if re.findall(r'^    if:\s*(.+)$', part, re.M) != [FULL]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', quick, re.M) != [QUICK]: return False
+    if re.findall(r'^    name:\s*(.+)$', quick, re.M) != ['quick check']: return False
+    if re.search(r'^\s+(?:needs|strategy|matrix):', quick, re.M): return False
     for line in ['    name: 32-bit browser room',
                  '        run: node tools/measure_browser_room.mjs --self-test --json browser-room-self-test.json',
                  '        run: node tools/measure_browser_room.mjs --gate --year 1904,1871 --json browser-room.json']:
         if line not in room.splitlines(): return False
     if re.search(r'^\s+(?:include|exclude):', part, re.M): return False
-    if re.findall(r'^\s+if:\s*(.+)$', gate, re.M) != ['${{ always() }}']: return False
+    if re.findall(r'^\s+if:\s*(.+)$', gate, re.M) != [GATE_IF]: return False
     required = [
         '    name: gate part ${{ matrix.part }}/8',
         '    runs-on: ubuntu-latest', '      fail-fast: false', '      max-parallel: 8',
@@ -531,9 +546,9 @@ def valid(text):
     if any(line not in part.splitlines() for line in required): return False
     matrix = re.search(r'^        part: (\[[^\n]+\])$', part, re.M)
     if not matrix or json.loads(matrix.group(1)) != list(range(1, 9)): return False
-    if re.findall(r'^\s+if:\s*(.+)$', part, re.M) != ["github.event_name == 'pull_request'"]: return False
+    if re.findall(r'^\s+if:\s*(.+)$', part, re.M) != [FULL, "github.event_name == 'pull_request'"]: return False
     if 'continue-on-error:' in text: return False
-    for line in ['    name: gate', '    needs: [check-part, browser-room]', '    if: ${{ always() }}',
+    for line in ['    name: gate', '    needs: [check-part, browser-room]', '    if: ' + GATE_IF,
                  '    runs-on: ubuntu-latest', '          PARTS_RESULT: ${{ needs.check-part.result }}',
                  '          ROOM_RESULT: ${{ needs.browser-room.result }}',
                  '        run: test "$PARTS_RESULT" = success && test "$ROOM_RESULT" = success']:
@@ -541,6 +556,10 @@ def valid(text):
     if len(re.findall(r'^\s+run:', gate, re.M)) != 1: return False
     return True
 assert valid(source), 'native CI partition or final required gate changed'
+def second(text, old, new):
+    # The second place `old` stands: the browser room's condition, after the parts'.
+    head, sep, tail = text.partition(old)
+    return head + sep + tail.replace(old, new, 1)
 controls = [
     source.replace('part: [1, 2, 3, 4, 5, 6, 7, 8]', 'part: [1, 2, 3, 4, 5, 6, 7]'),
     source.replace('1200s ./tools/check.sh', '1201s ./tools/check.sh'),
@@ -550,21 +569,43 @@ controls = [
     source.replace("C4D_GATE_REQUIRE_BASE: '1'", "C4D_GATE_REQUIRE_BASE: '0'"),
     source.replace('fetch-depth: 0', 'fetch-depth: 1'),
     source.replace('    steps:\n', '    if: false\n    steps:\n', 1),
-    source.replace('    if: ${{ always() }}\n', ''),
+    source.replace('    if: ' + GATE_IF + '\n', ''),
     source.replace('test "$PARTS_RESULT" = success', 'test "$PARTS_RESULT" != failure'),
     source.replace('    name: gate\n', '    name: different-check\n'),
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        exclude:\n          - part: 8'),
     source.replace('        part: [1, 2, 3, 4, 5, 6, 7, 8]', '        part: [1, 2, 3, 4, 5, 6, 7, 8]\n        include:\n          - part: 1'),
-    source.replace('    if: ${{ always() }}\n', '    if: ${{ always() }}\n    if: false\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ' + GATE_IF + '\n    if: false\n'),
     source.replace('needs: [check-part, browser-room]', 'needs: check-part'),
     source.replace(' && test "$ROOM_RESULT" = success', ''),
     source.replace('    name: 32-bit browser room\n', '    name: 32-bit browser room\n    if: false\n'),
     source.replace('--gate --year 1904,1871', '--year 1904,1871'),
+    # 2026-12-25. The nine and `gate` run on one condition, and it is FULL.
+    source.replace('    if: ' + FULL + '\n', '    if: false\n', 1),
+    second(source, '    if: ' + FULL + '\n', ''),
+    second(source, '    if: ' + FULL + '\n', "    if: github.event_name != 'pull_request'\n"),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() }}\n'),
+    # `gate` under always() runs on a cancelled run too, and holds that run open for
+    # a runner while the next head's run waits behind it; under no status function
+    # at all it is skipped when a part fails, which reads as mergeable.
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ always() && (' + FULL + ') }}\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ${{ ' + FULL + ' }}\n'),
+    source.replace('    if: ' + GATE_IF + '\n', '    if: ' + FULL + '\n'),
+    source.replace('!github.event.pull_request.draft && ', ''),
+    source.replace(" && !contains(github.event.pull_request.labels.*.name, 'hold')", ''),
+    source.replace("startsWith(github.event.pull_request.title, 'Batch:')", "startsWith(github.event.pull_request.title, 'B')"),
+    # …and the quick check is not a gate check, is not needed by the gate, and is
+    # only ever for a draft or a held pull request.
+    source.replace('    name: quick check\n', '    name: gate part 1/8\n'),
+    source.replace('    name: quick check\n', '    name: gate\n'),
+    source.replace('    if: ' + QUICK + '\n', ''),
+    source.replace('    if: ' + QUICK + '\n', '    if: ' + QUICK + '\n    needs: [check-part]\n'),
+    source.replace('needs: [check-part, browser-room]', 'needs: [check-part, browser-room, quick]'),
+    source.replace('  quick:\n', '  quick-check:\n'),
 ]
 for i, broken in enumerate(controls, 1):
     assert broken != source, f'CI shape control {i} did not alter the workflow'
     assert not valid(broken), f'unsafe CI shape control {i} passed'
-print(f'CI partition: required gate and all eight native parts; {len(controls)} refusal controls pass')
+print(f'CI partition: required gate, all eight native parts and the one full-gate condition; {len(controls)} refusal controls pass')
 PY_GATE_PARTITION
 then
   ok "CI requires every native part before the required gate can pass"

@@ -41,7 +41,7 @@ const tiles = [{ sets: [rows.slice(0, 43), [{ isTree: true }]] }, { sets: [rows.
 const first = rows[0], build = first.pts;
 first.releaseBuildOutline();
 const data = mapFootprints(tiles, true, rows.length);
-assert.equal(data.byteLength, rows.length * 12 * 8);
+assert.equal(data.byteLength, rows.length * 12 * 4);
 assert.notEqual(first.corners(), first.corners(), 'the compact map left no cached arrays');
 const hit = first.pts;
 assert.notEqual(hit, build);
@@ -69,7 +69,7 @@ for (const view of [null, { eMin: 3, eMax: 1700, nMin: -4, nMax: 4 },
     draw(() => actual.push(paint));
     for (let i = 0; i < visible.length; i++) {
       if (i % 100 === 0) expected.push('begin');
-      visible[i].forEach(([e, n], j) => expected.push(j ? 'line' : 'move', ...toPx(e, n)));
+      visible[i].forEach(([e, n], j) => expected.push(j ? 'line' : 'move', ...toPx(Math.fround(e), Math.fround(n))));
       expected.push('close');
       if (i % 100 === 99 || i === visible.length - 1) expected.push(paint);
     }

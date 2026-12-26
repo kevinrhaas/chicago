@@ -13,7 +13,7 @@ import { clothHuman } from './fabric.js';
 import { weatherGarments } from './garment-weather.js';
 import { loadLivery, dressInLivery } from './driver-livery.js';
 import { acquireDraftHorse, draftHorseTextureCap } from './draft-horse-assets.js';
-import { createHorseGait, attachHorseLods, loadGaitClip } from './horse-rig.js';
+import { createHorseGait, attachHorseLods, loadGaitClip, LEGS_M_S } from './horse-rig.js';
 import { applyHorseAppearance } from './horse-appearance.js';
 import { applyCoachwork } from './coachwork.js';
 import { lightFigure } from './figure-light.js';
@@ -215,7 +215,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           // T-3557: a team backed under the visitor's reins steps backwards. The heard hoof
           // distance only grows (audio reads it as metres walked); the gait's own phase is signed.
           const step = horse.prior ? current.distanceTo(horse.prior) : 0;
-          horse.distance += step;
+          // no quicker than a hard gallop's beat, however fast the visitor drives it (horse-rig.js)
+          horse.distance += step * Math.min(1, LEGS_M_S / Math.max(Math.abs(pose.speed_m_s) || 0, 1e-6));
           const signed = pose.reversing ? -step : step;
           horse.gait = (horse.gait ?? horse.distance) + signed;
           horse.prior = current;

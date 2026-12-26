@@ -1,8 +1,0 @@
-{
-  "title": "Nothing you can see: Glessner's model moves to media storage",
-  "kind": "chore",
-  "items": [
-    "The Glessner house's full model now comes from the media store, which frees 34 MB of the site's size limit.",
-    "If the store does not answer, the house is drawn with its lighter model."
-  ]
-}

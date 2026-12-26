@@ -504,6 +504,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         }
         const asset = await pending;
         if (disposed) break;
+        asset.parser = null;   // T-4009: the scene is all the stands use; the parser holds the whole file
         const root = asset.scene.clone(true);
         if (spec.paint) paintVehicle(root, row.model, spec.paint, paintedMaterials);
         if (spec.support_file) {

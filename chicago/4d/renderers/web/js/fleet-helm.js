@@ -32,7 +32,7 @@
  */
 import * as THREE from 'three';
 import { FLEET_KINDS, fleetDeckPlan } from './fleet-model.js';
-import { createSwingBridges } from './swing-bridges-1871.js';
+import { createSwingBridges, bridgeObstacles } from './swing-bridges-1871.js';
 import { blockedAt } from './boat-pilot.js';
 import { loopPlan, outAndBackPlan, offerWhen } from './boat-captain.js';
 
@@ -59,6 +59,10 @@ const TOW_M = 32;
 const OBSTACLE_CELL = 100;
 /** East of this (local e, m) the off-grid flat is the lake, not the prairie. */
 const LAKE_E = 1400;
+/** How far a vessel may be taken (local m): the drawn ground's own box north, south and west, and out
+ * over the lake past the crib, where there is nothing left to see (Kevin, 2026-12-25: at thirty knots
+ * the open lake is soon run out of). */
+const HELM_BOUNDS = Object.freeze({ e: [-7290, 9000], n: [-7090, 4340] });
 /** A sailing hull's heel comes and goes at this rate (rad/s): she leans over as she goes about, never
  * at a stroke (Kevin, 2026-12-06: at a stroke, everyone aboard jumped with her). */
 const HEEL_RATE = 1.5 * DEG;
@@ -166,10 +170,13 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     for (const d of c.doc.walk_decks ?? []) if (d.kind === 'quay' && d.pts?.length > 2) add({ id: d.id, kind: 'wharf', pts: d.pts });
     return fixed;
   }
+  /** Never what she lay against when taken, till she is clear of it. */
   function obstaclesNear(e, n, r) {
     return obstaclesNearRaw(e, n, r).filter((o) => !startedIn.has(o.id));
   }
-  function obstaclesNearRaw(e, n, r) {
+  /** The bridges as they stand now, and the quays. */
+  const obstaclesNearRaw = (e, n, r) => fixedNear(e, n, r).concat(bridges.obstaclesNear(e, n, r));
+  function fixedNear(e, n, r) {
     const idx = fixedIndex();
     const seen = new Set(), list = [];
     if (idx) {
@@ -179,15 +186,14 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
         }
       }
     }
-    // The bridges as they stand now; never what she lay against when taken, till she is clear of it.
-    return list.concat(bridges.obstaclesNear(e, n, r));
+    return list;
   }
 
   /* ------------------------------------------------------------ the rules boat-pilot.js reads */
   const kinds = {};
   for (const [k, h] of Object.entries(HELM_KINDS)) kinds[k] = { ...h, draft_m: NAV_DRAFT_M };
-  const nav = { kinds, under_keel_m: 0.2, channel: null, obstacles: [] };
-  let navAt = null;
+  const nav = { kinds, under_keel_m: 0.2, channel: null, bounds: HELM_BOUNDS, obstacles: [], passage: (craft, reach, held) => passage(craft, reach, held) };
+  let navAt = null, clock = 0;
   /** What she lay against or alongside when taken (her quay, a hull rafted beside her): let be till she is clear. */
   const startedIn = new Set();
   function noteStart(v) {
@@ -214,11 +220,70 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       if (!still) { startedIn.delete(id); navAt = null; }
     }
   }
+  /**
+   * The line through the swing bridge she is making for (Kevin, 2026-12-25: "i got stuck at the bridge"):
+   * { id, a, b (its ends), bearing }, clear of the open span's pier, the quays, the banks and the hulls
+   * lying there for the whole of her length, or null where none is within `reach` m ahead or it is not open.
+   * `stuck`: held fast there, so where none is clear, the clearest there is, the hulls let be.
+   */
+  const lines = new Map();
+  let linesAt = 0;
+  function passage(craft, reach, stuck = false) {
+    if (!held || craft.id !== held.id) return null;
+    const p = held.pose, fe = Math.sin(p.bearing * DEG), fn = Math.cos(p.bearing * DEG);
+    const near = [];
+    for (const r of bridges.rows) {
+      if (r.target < 90) continue;
+      const de = r.c[0] - p.e, dn = r.c[1] - p.n, d = Math.hypot(de, dn);
+      if (d < reach + r.span / 2 + craft.length / 2 && de * fe + dn * fn > -r.span / 2 - craft.length / 2) near.push([d, r]);
+    }
+    near.sort((x, y) => x[0] - y[0]);
+    // Hulls come and go: a line is found again every few seconds.
+    const now = Math.floor(clock / 5);
+    if (linesAt !== now) { linesAt = now; lines.clear(); }
+    for (const [, r] of near) {
+      const way = fe * r.un - fn * r.ue >= 0 ? 1 : -1, key = `${craft.id}|${r.id}|${way}|${stuck}`;
+      if (!lines.has(key)) lines.set(key, passLine(craft, r, way) ?? (stuck ? passLine(craft, r, way, true) : null));
+      const l = lines.get(key);
+      // not one she is through already
+      if (l && (l.b[0] - p.e) * Math.sin(l.bearing * DEG) + (l.b[1] - p.n) * Math.cos(l.bearing * DEG) > 3) return l;
+    }
+    return null;
+  }
+  function passLine(craft, r, way, any = false) {
+    const open = { ...r, angle: 90, target: 90 }, reach = r.span / 2 + craft.length + 20;
+    const obstacles = fixedIndex() ? [...fixedNear(r.c[0], r.c[1], reach), ...bridgeObstacles(open)] : bridgeObstacles(open);
+    const lying = any ? [] : vessels.filter((v) => v !== held && v.present && v.rec.tow_of !== held.id && Math.hypot(v.pose.e - r.c[0], v.pose.n - r.c[1]) < reach + v.L / 2)
+      .map((v) => ({ id: v.id, e: v.pose.e, n: v.pose.n, bearing: v.pose.bearing, length: v.L, beam: v.B }));
+    const rules = { kinds, under_keel_m: 0.2, obstacles }, hullsNear = () => lying;
+    const we = r.un * way, wn = -r.ue * way, base = Math.atan2(we, wn) / DEG;
+    const pier = Math.max(6, r.W * 0.42, r.W / 2) + 0.5, B = craft.beam / 2;
+    const near = pier + B + 0.4, far = r.span / 2 - B - 0.2, mid = (near + far) / 2;
+    const offs = [];
+    for (let d = 0; d <= Math.max(far - near, 0) / 2 + 0.01; d += 1) offs.push(...(d ? [mid - d, mid + d] : [mid]));
+    const p = held.pose, side = (p.e - r.c[0]) * r.ue + (p.n - r.c[1]) * r.un >= 0 ? 1 : -1;
+    // The whole length of the pier with her own length either side, or as much of it as there is clear.
+    for (const run of [r.span / 2 + craft.length / 2 + 4, r.span / 2, r.W / 2 + 2]) {
+      for (const turnBy of [0, 6, -6, 12, -12, 20, -20]) for (const sd of [side, -side]) for (const o of offs) {
+        const b = base + turnBy, ge = Math.sin(b * DEG), gn = Math.cos(b * DEG);
+        const ce = r.c[0] + r.ue * o * sd, cn = r.c[1] + r.un * o * sd;
+        let clear = true;
+        for (let t = 0; t <= run && clear; t += 5) for (const k of t ? [t, -t] : [0]) {
+          if (blockedAt(rules, craft, ce + ge * k, cn + gn * k, b, { ground: bed, hulls: hullsNear })) { clear = false; break; }
+        }
+        if (clear) return { id: r.id, a: [ce - ge * run, cn - gn * run], b: [ce + ge * run, cn + gn * run], bearing: (b + 360) % 360 };
+      }
+    }
+    if (!any) return null;
+    const run = r.span / 2 + craft.length / 2, o = Math.max(near, mid) * side;
+    const ce = r.c[0] + r.ue * o, cn = r.c[1] + r.un * o;
+    return { id: r.id, a: [ce - we * run, cn - wn * run], b: [ce + we * run, cn + wn * run], bearing: (base + 360) % 360 };
+  }
   function navNow() {
     if (held) {
       const p = held.pose;
       if (!navAt || Math.hypot(p.e - navAt[0], p.n - navAt[1]) > 20 || bridges.census.swinging || navAt.swung) {
-        nav.obstacles = obstaclesNear(p.e, p.n, 140 + held.L);
+        nav.obstacles = obstaclesNear(p.e, p.n, 140 + held.L + 12 * Math.abs(held.speed ?? 0));
         navAt = [p.e, p.n];
         navAt.swung = bridges.census.swinging > 0;
       }
@@ -506,6 +571,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
   }
 
   function update(dt, camera, { pilotNow = null } = {}) {
+    clock += dt > 0 ? dt : 0;
     const ce = camera.position.x, cn = -camera.position.z;
     // The pilot's craft (the one boat-pilot.js holds) may have been let go.
     for (const v of away) {
@@ -516,7 +582,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       if (!v.helm && far && !towed) goHome(v);
     }
     settleStart();
-    bridges.ask(held ? craftOf(held) : null);
+    bridges.ask(held ? craftOf(held) : null, held?.speed ?? 0, dt);
     bridges.update(dt);
     // The Interact thing stands at the nearest hull the visitor could take.
     let best = null, bd = Infinity;

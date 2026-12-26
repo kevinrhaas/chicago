@@ -80,8 +80,11 @@ for (const [detail, n] of [['full', 0], ['light', 0], ['light', 85]]) {
 test('keep recorded fronts, frieze lettering, one-storey forms and masonry unchanged', () => {
   const r = shop('corner', 7.5, 0);
   for (const change of [{ wall: { building: {} } }, { wall: { cornice: 'heavy' } },
-    { t: t.variants.find(v => v.half_storey), h: 4.2 }, { row: { facade: 'brick' } }]) {
+    { t: t.variants.find(v => v.half_storey), h: 4.2 }, { t: { ...t, material: 'brick' }, row: { facade: 'brick' } }]) {
     assert.equal(build({ ...r, ...change }, 'full').boarding, 0);
   }
+  // Kevin, 2026-12-25: a frame store is boarded whatever face its placement kept from the form it
+  // had before the Sanborn sheet's (city-fronts.js facadeOf)
+  assert.equal(build({ ...r, row: { ...r.row, facade: 'brick' } }, 'full').boarding, 8);
   assert.equal(build(r, 'full', ['frieze']).boarding, 0);
 });

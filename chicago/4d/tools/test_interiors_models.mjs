@@ -39,7 +39,7 @@ import * as M from '../interiors/lib/models.mjs';
 import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN, fitBays, baysIn } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
-import { prepareEntry } from '../interiors/lib/door.mjs';
+import { prepareEntry, drawnFittings } from '../interiors/lib/door.mjs';
 import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
 import { asPlaced } from '../interiors/lib/critic.mjs';
 
@@ -74,7 +74,8 @@ test('every kind the kits place has a model in every year it is placed', () => {
   const authored = new Set(Object.keys(mk.authored_kinds ?? {}));
   assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k) && !authored.has(k)), [], 'entries for kinds the kits do not hold');
   const seated = new Set(fs.readdirSync(path.join(ROOT, 'interiors/landmarks')).filter((f) => f.endsWith('.plan.json'))
-    .flatMap((f) => (read(`interiors/landmarks/${f}`).seats ?? []).map((s) => s.piece)));
+    // T-4599: and the fittings a drawn piece stands in for (a plan's church.drawn)
+    .flatMap((f) => { const p = read(`interiors/landmarks/${f}`); return [...(p.seats ?? []), ...(p.church?.drawn ?? [])].map((s) => s.piece); }));
   assert.deepEqual([...authored].filter((k) => !mk.kinds[k] || all.includes(k) || !seated.has(k)), [], 'authored kinds with no model, held by a kit, or seated by no landmark plan');
   const undated = [];
   for (const [kind, years] of placed) for (const y of years) if (!M.modelFor(mk, kind, y)) undated.push(`${kind} ${y}`);
@@ -501,8 +502,55 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   c.dispose(); modelKit.dispose();
 });
 
+// T-4599: the churches' fittings (church-decor.mjs's blocks) as drawn pieces of the collection
+test('a church fitting takes its drawn piece on a visit that draws the collection, and its blocks on any other', () => {
+  const tris = (res) => res.mesh.stats.triangles;
+  for (const [id, want, dropped] of [
+    ['st_michaels_church_1871', ['high_altar', 'side_altars', 'pulpit', 'font', 'altar_rail'], 10],
+    ['second_presbyterian_church_1871', ['organ_towers'], 0],
+  ]) {
+    const plan = read(`interiors/landmarks/${id}.plan.json`);
+    const fittings = plan.church.drawn;
+    assert.ok(fittings.length >= want.length, `${id}: fittings`);
+    for (const f of fittings) {
+      // a fitting blocks only where its blocks had no seat of their own to hold the visitor off (the organ)
+      assert.equal(f.blocks, f.piece === 'organ_case', f.id);
+      assert.ok(plan.rooms.some((r) => r.id === f.room), `${f.id}: room ${f.room}`);
+      // its piece is a generated one in 1871, at the size of the blocks it replaces (within the fit's reach)
+      const spec = mk.models[M.modelFor(mk, f.piece, 1871)?.id];
+      assert.ok(spec?.glb?.size, `${f.piece}: no drawn piece in 1871`);
+      assert.match(spec.glb.source, /^reconstructed:/, `${f.piece}: an AI-drawn reference is reconstructed`);
+      const [W, H, D] = spec.glb.size, [w, d] = f.footprint;
+      assert.ok(W <= w * 1.16 && W >= w * 0.6, `${f.id}: ${W} m across a ${w} m place`);
+      assert.ok(D <= d * 1.51, `${f.id}: ${D} m deep in a ${d} m place`);
+      assert.ok(H <= f.height_m * 1.15 && H >= f.height_m * 0.6, `${f.id}: ${H} m tall for ${f.height_m} m`);
+    }
+    // off (a phone, ?generated=0): the plan as it was, every block drawn, no fitting seated
+    const off = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits });
+    assert.equal(off.plan.church.drawing, undefined);
+    // on: the decor named, the fittings seated, what stood on the blocks gone, fewer triangles in the rooms
+    const on = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits, drawn: true });
+    assert.deepEqual(on.plan.church.drawing, want);
+    assert.deepEqual(on.furniture.missing, []);
+    assert.ok(tris(on) < tris(off), `${id}: the blocks are left out`);
+    const f = drawnFittings(plan, mk);
+    assert.equal(f.seats.length, plan.seats.length + fittings.length - dropped);
+    for (const s of f.seats) assert.ok(!('replaces' in s) && !('drops' in s), s.id);
+    const models = new Set(fittings.map((x) => M.modelFor(mk, x.piece, 1871).id));
+    for (const m of models) {
+      assert.ok(on.furniture.models.includes(m), `${m} drawn`);
+      assert.ok(!off.furniture.models.includes(m), `${m} not drawn off`);
+    }
+    // a kit with no such piece changes nothing
+    const bare = structuredClone(mk);
+    for (const m of models) delete bare.models[m].glb;
+    assert.equal(drawnFittings(plan, bare).plan, plan);
+  }
+});
+
 // --- T-4581: the cloth's period patterns and the houses' carpet and paper (cloth-patterns.mjs) ---
 const C = await import('../interiors/lib/cloth-patterns.mjs');
+const P = await import('../interiors/lib/prints.mjs');
 
 test('T-4581: every pattern a model names is drawn, with four schemes of four colours', () => {
   const named = new Set();
@@ -518,6 +566,7 @@ test('T-4581: every pattern a model names is drawn, with four schemes of four co
     assert.equal(p.schemes.length, C.SCHEMES, `${name} schemes`);
     for (const s of p.schemes) assert.equal(s.length, 4, `${name}: ground and three inks`);
     if (p.border) assert.ok(C.CLOTH[p.border], `${name}: border ${p.border}`);
+    if (p.print) continue;   // set in type, not drawn in the array (prints.mjs)
     const d = p.draw(0.37, 0.61);
     assert.ok(d.length === 4 && d.every(Number.isFinite), `${name}: four finite masks`);
   }
@@ -540,7 +589,8 @@ test('T-4581: the cloth layers are small, made in code, and every patterned inst
       const l = d.cloth[j * 2];
       if (l < 0) continue;
       patterned++;
-      assert.ok(l < C.PALETTE_LAYER && d.cloth[j * 2 + 1] < C.SCHEMES, `${d.model}: layer ${l}`);
+      const printed = l >= P.PRINT_BASE && l < P.PRINT_BASE + P.printLayout(1871).cells.length;
+      assert.ok((l < C.PALETTE_LAYER || printed) && d.cloth[j * 2 + 1] < C.SCHEMES, `${d.model}: layer ${l}`);
     }
   }
   assert.ok(patterned > 0, 'the slice has patterned cloth');
@@ -564,4 +614,76 @@ test('T-4581: a house\'s parlour takes its fitted carpet and its rooms their pap
   assert.ok(plain.every((v) => v === 255), 'the plain layer');
   assert.equal(C.dwellingPatterns(b.id).data.length, patterns.data.length);
   assert.equal(C.dwellingFinish({ kind: 'kitchen' }, { kitchen: { floor: 'pine_boards', walls: 'lime_plaster' } }), null, 'a kitchen keeps its boards and plaster');
+  // round 2: the windows' muslin with its coloured hem, and the parlour paper's border under the cornice
+  assert.ok(has('textile', C.DWELLING_PATTERN.muslin), 'the window curtains are muslin');
+  assert.ok(has('textile', C.DWELLING_PATTERN.hem), 'with a coloured hem');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.border), 'the parlour paper has its border');
+  const paper = classes.find((c) => c.material === 'wallpaper_ground');
+  let lo = Infinity, hi = -Infinity;
+  for (let v = 0; v < paper.pattern.length; v++) {
+    if (paper.pattern[v] !== C.DWELLING_PATTERN.border) continue;
+    lo = Math.min(lo, paper.uv[v * 2 + 1]); hi = Math.max(hi, paper.uv[v * 2 + 1]);
+  }
+  assert.ok(lo > -1e-6 && hi < C.BORDER_M + 1e-6 && hi - lo > C.BORDER_M / 2, `the border's own height ${lo}..${hi}`);
+  const f = C.dwellingFinish({ kind: 'parlor' }, { parlor: { floor: 'carpet_on_pine', walls: 'wallpaper', windows: { curtains: true } } });
+  assert.deepEqual(f.curtain, { cloth: C.DWELLING_PATTERN.muslin, hem: C.DWELLING_PATTERN.hem, hem_m: C.HEM_M });
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper', windows: { blind: [0.2, 0.6] } } }).curtain, undefined, 'no curtains, no muslin');
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper' } }).border, undefined, 'only the parlour paper is bordered');
+});
+
+// --- the printed papers' words (prints.mjs): Kevin, 2026-12-25, "it looks like alien language" ---
+
+test('printed papers: every year hangs real words from a source the project holds', () => {
+  for (const year of [1812, 1835, 1871, 1904]) {
+    const all = P.printsOf(year);
+    assert.ok(all.some((p) => p.kind === 'notice') && all.some((p) => p.kind === 'almanac'), `${year}: a notice and an almanac`);
+    for (const p of all.filter((x) => x.kind === 'notice')) {
+      assert.ok(fs.existsSync(new URL(`../data/sources/${p.source}.json`, import.meta.url)), `${year} ${p.id}: source ${p.source}`);
+      const words = [p.over, ...p.head, ...p.body, p.foot].join(' ');
+      assert.match(words, /^[A-Za-z0-9 .,;:’-]+$/, `${year} ${p.id}: plain letters the faces carry`);
+      assert.ok(p.body.join(' ').split(' ').length >= 20, `${year} ${p.id}: a rule, not a label`);
+    }
+  }
+  for (const kind of ['notice', 'almanac', 'text']) assert.ok(C.CLOTH[kind].print && !C.CLOTH[kind].draw, `${kind} is set in type`);
+});
+
+test('printed papers: the year\'s sheets lie side by side in one small picture', () => {
+  for (const year of [1812, 1835, 1871, 1904]) {
+    const { w, h, cells } = P.printLayout(year);
+    assert.ok(cells.length <= P.PRINT_MAX, `${year}: ${cells.length} sheets`);
+    assert.ok(P.printBytes(year) < 1.4 * MiB, `${year}: ${P.printBytes(year)} bytes`);
+    cells.forEach((a, i) => {
+      assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h, `${year}: sheet ${i} inside`);
+      for (const b of cells.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${year}: sheets apart`);
+    });
+  }
+  assert.deepEqual(P.printLayout(1893).cells, []);
+});
+
+test('printed papers: a building\'s notices take turns, so one room never hangs the same rule twice', () => {
+  const of = (nth) => C.clothOf('notice', { building: 'b1', room: 'g_sales', at: [nth, 0], year: 1871, nth }).layer;
+  assert.equal(new Set([0, 1, 2, 3].map(of)).size, 4);
+  assert.equal(of(4), of(0));
+  assert.equal(C.clothOf('text', { building: 'b1', year: 1904 }), null, 'a year with no such sheet hangs it plain');
+});
+
+test('printed papers: the almanac is its year\'s true calendar', () => {
+  assert.deepEqual(P.monthOf(1871, 9), { days: 31, first: 0 });   // 8 October 1871, the fire, was a Sunday
+  assert.deepEqual(P.monthOf(1812, 7), { days: 31, first: 6 });   // 15 August 1812 was a Saturday
+  assert.equal(P.monthOf(1904, 1).days, 29);
+  assert.equal(P.yearLine(1871), 'Being the third after Leap Year');
+});
+
+test('printed papers: a sheet\'s words stay on the sheet, and every word is set', () => {
+  // a stand-in context: a letter is half its size wide
+  const ctx = () => { const set = []; let px = 10; return { set, get font() { return ''; }, set font(f) { px = Number(/([\d.]+)px/.exec(f)[1]); },
+    textAlign: 'left', measureText: (t) => ({ width: t.length * px * 0.5 }), fillRect() {},
+    fillText(t, x, y) { const wide = t.length * px * 0.5; set.push([t, this.textAlign === 'center' ? x - wide / 2 : x, y, wide]); } }; };
+  for (const year of [1812, 1835, 1871, 1904]) for (const c of P.printLayout(year).cells) {
+    const x = ctx(), head = P.paintPrint(x, c.print, year, c.w, c.h);
+    assert.ok(head >= 0 && head < 0.5, `${year} ${c.print.id}: heading to ${head}`);
+    for (const [t, left, y, wide] of x.set) assert.ok(left >= -0.5 && left + wide <= c.w + 0.5 && y > 0 && y <= c.h, `${year} ${c.print.id}: "${t}" on the sheet`);
+    const got = x.set.map((q) => q[0]).join(' ').toLowerCase();
+    for (const word of (c.print.body ?? []).join(' ').toLowerCase().split(' ')) assert.ok(got.includes(word), `${year} ${c.print.id}: "${word}" is set`);
+  }
 });

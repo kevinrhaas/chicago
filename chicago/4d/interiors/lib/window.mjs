@@ -151,6 +151,8 @@ export const PLAIN = { head: 'flat', lights: [1, 1], meeting: false, kind: 'plai
  *                                        room (plaster or paper: a casing and a stool)
  *   sashClass                            the class the sash is drawn in
  *   dressing                             the room kind's `windows` ({ blind: [lo, hi], curtains }) or null
+ *   curtain                              T-4581: { cloth, hem, hem_m }, the pattern layers a house's curtains
+ *                                        and their hem are drawn in (cloth-patterns.mjs), or nothing
  *   seed                                 a string the window's seeded choices hang on
  *   tags                                 { sash, trim, dressing, glass, wall }
  *   clear(ua, ub, va, vb, w)             whether the box along the wall from ua to ub, va to vb up
@@ -303,7 +305,7 @@ export function drawWindow(ctx) {
       if (rod - DRESS.rod_m > sill + 0.3 && P > 0.06 && rodClear && foot !== undefined) {
         {
           box('grained_wood', u0 - reach - P - 0.01, u1 + reach + P + 0.01, rod - DRESS.rod_m, rod, DRESS.rod_w[0], DRESS.rod_w[1], 'fbtlr', tags.dressing);
-          for (const [ua, ub] of sides) {
+          for (const [si, [ua, ub]] of sides.entries()) {
             // shaded as a soft wave, not a zigzag: the cloth leans one way at a ridge, the other in a fall
             const fold = (i) => N((i % 2 ? 8 : -8) / 17, 0, 15 / 17);
             const k = DRESS.pleats, v0 = foot, v1 = rod - DRESS.rod_m;
@@ -311,8 +313,31 @@ export function drawWindow(ctx) {
               const a = ua + ((ub - ua) * i) / k, b = ua + ((ub - ua) * (i + 1)) / k;
               const wa = DRESS.panel_w[i % 2], wb = DRESS.panel_w[(i + 1) % 2];
               const L = Math.hypot(b - a, wb - wa), nu = -(wb - wa) / L, nw = (b - a) / L;
-              put('textile', [at(a, v0, wa), at(b, v0, wb), at(b, v1, wb), at(a, v1, wa)],
-                [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing, over ? dressing.drape_tint : undefined, [fold(i), fold(i + 1), fold(i + 1), fold(i)]);
+              const quad = (a0, b0, lo, hi, pattern) => {
+                const w = (u) => wa + ((wb - wa) * (u - a)) / (b - a), face = N(nu, 0, nw);
+                // the fold's lean at u, between the pleat's two edges
+                const lean = (u) => { const t = (u - a) / (b - a), f0 = fold(i), f1 = fold(i + 1); if (u === a) return f0; if (u === b) return f1; let m = f0.map((x, j) => x + (f1[j] - x) * t);
+                  // never behind the pleat's own face (a strip cut next the far edge starts where the wave leans away)
+                  for (let n = 0; n < 4; n++) {
+                    const l = Math.hypot(...m); m = m.map((x) => x / l);
+                    if (m[0] * face[0] + m[1] * face[1] + m[2] * face[2] >= 0.3) break;
+                    m = m.map((x, j) => x + face[j] * 0.35);
+                  }
+                  return m; };
+                put('textile', [at(a0, lo, w(a0)), at(b0, lo, w(b0)), at(b0, hi, w(b0)), at(a0, hi, w(a0))],
+                  [[a0, lo], [b0, lo], [b0, hi], [a0, hi]], N(nu, 0, nw), tags.dressing, over ? dressing.drape_tint : undefined,
+                  [lean(a0), lean(b0), lean(b0), lean(a0)], pattern);
+              };
+              // T-4581: a house's muslin, with its coloured hem along the foot and down the edge next the glass
+              const cloth = !over && ctx.curtain;
+              if (!cloth) { quad(a, b, v0, v1); continue; }
+              const h = Math.min(cloth.hem_m, (v1 - v0) / 4), inner = si === 0 ? i === k - 1 : i === 0;
+              quad(a, b, v0, v0 + h, cloth.hem);
+              if (!inner) { quad(a, b, v0 + h, v1, cloth.cloth); continue; }
+              if (b - a <= h + 0.002) { quad(a, b, v0 + h, v1, cloth.hem); continue; }   // a narrow pleat is all hem
+              const cut = si === 0 ? Math.max(a, b - h) : Math.min(b, a + h);
+              quad(si === 0 ? a : cut, si === 0 ? cut : b, v0 + h, v1, cloth.cloth);
+              quad(si === 0 ? cut : a, si === 0 ? b : cut, v0 + h, v1, cloth.hem);
             }
           }
           if (over) {

@@ -21,6 +21,8 @@ import { validatePlan } from '../interiors/lib/plan.mjs';
 import { reach } from '../interiors/lib/walk.mjs';
 import { modelFor } from '../interiors/lib/models.mjs';
 import { FT, at as atWS } from '../interiors/lib/glessner-1904.mjs';
+import { DWELLING_PATTERN, dwellingFinish } from '../interiors/lib/cloth-patterns.mjs';
+import { finishesOf } from '../interiors/lib/assemble.mjs';
 import * as door from '../interiors/lib/door.mjs';
 import * as job from '../interiors/lib/entry-job.mjs';
 import * as batched from '../interiors/lib/batched.mjs';
@@ -52,7 +54,7 @@ const sidecar = read(`data/sidecars/1904/${id}.json`);
 const library = read('interiors/library/rooms-1904.json');
 const models = read('interiors/furniture/models.json');
 const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'), models };
-const record = landmarkRecord({ id, sidecar, baseY: 2, front: row.front, inset_m: row.wall_m, box: row.box });
+const record = landmarkRecord({ id, sidecar, baseY: 2, front: row.front, inset_m: row.wall_m, box: row.box, cut_m: row.cut_m });
 const frame = door.contextFrame(record);
 const PASSAGE_M = 3.5;   // interior-entry.js PASSAGE_M
 
@@ -130,6 +132,31 @@ test('the entry is prepared whole: every room reached, the stair climbed, the tw
   for (const rid of ['library', 'hall', 'parlor', 'dining_room']) {
     assert.ok(kind.some((k, i) => k === 'mantel_fireplace' && plan.rooms[room[i]].id === rid), `${rid} fireplace`);
   }
+  // T-4583: the rooms wear the 1904 library's finishes, not bare boards and white plaster: the hall
+  // panelled in oak (over the plaster scan) and the floors in oak parquet (over the board scan), the parlour papered, the
+  // dining room and library papered over an oak dado
+  const { patterns, classes } = res.mesh;
+  assert.ok(patterns, 'the house has a pattern array');
+  assert.equal(patterns.depth, Object.keys(DWELLING_PATTERN).length);
+  assert.equal(new Set(classes.map((c) => c.material)).size, classes.length, 'one batch a class');
+  const has = (cls, idx) => !!classes.find((c) => c.material === cls)?.pattern?.some((v) => v === idx);
+  assert.ok(has('pine_boards', DWELLING_PATTERN.parquet), 'oak parquet');
+  assert.ok(has('lime_plaster', DWELLING_PATTERN.oak_panel), 'oak panelling and dados');
+  assert.ok(has('wallpaper_ground', DWELLING_PATTERN.paper_parlor), 'the parlour paper');
+  assert.ok(has('wallpaper_ground', DWELLING_PATTERN.paper_dining), 'the dining room and library paper');
+  const fin = (kind2) => dwellingFinish({ kind: kind2 }, finishesOf(library));
+  assert.deepEqual(fin('reception_hall'), { floor: DWELLING_PATTERN.parquet, floorClass: 'pine_boards', wall: DWELLING_PATTERN.oak_panel, dado: false, wallClass: 'lime_plaster' });
+  assert.equal(fin('dining_room').panel, DWELLING_PATTERN.oak_panel);
+  assert.equal(fin('kitchen')?.wall, undefined, 'a kitchen is not papered');
+  // a layer is a multiplier over its scan: the oak layers darken the boards, never past black
+  const layer = (k) => patterns.data.subarray(k * patterns.size * patterns.size * 4, (k + 1) * patterns.size * patterns.size * 4);
+  for (const k of [DWELLING_PATTERN.parquet, DWELLING_PATTERN.oak_panel]) {
+    const px = layer(k);
+    let sum = 0;
+    for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+    const mean = sum / (px.length / 4 * 3);
+    assert.ok(mean > 40 && mean < 170, `layer ${k} mean ${mean}`);
+  }
 });
 
 test('walk in from Prairie Avenue, up into the hall and the library; the house is cut as one', async (t) => {
@@ -182,4 +209,6 @@ test('walk in from Prairie Avenue, up into the hall and the library; the house i
   const cuts = shells.findLast((c) => c.length);
   assert.equal(cuts.length, 4);
   assert.ok(cuts.every((c) => c.group === id), 'one group');
+  // the cut reaches the exterior's outer face (0.381 m past the rooms), so no outer sash stands in a window
+  assert.ok(row.cut_m > 0.3 && Math.abs(cuts[0].hw - (plan.footprint.width_m / 2 + row.cut_m)) < 1e-6 && Math.abs(cuts[0].hd - (plan.footprint.depth_m / 2 + row.cut_m)) < 1e-6);
 });

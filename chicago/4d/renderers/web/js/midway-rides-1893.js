@@ -16,6 +16,7 @@
 // turn at the brake or the winch are reconstructed: docs/LIBERTIES.md
 // L-1893-midway-rides-4412.
 import * as THREE from 'three';
+import { TOP_SCALE, brakes } from './drive-speed.js';
 import { lettering } from './fair-signs-1893.js';
 
 // T-4576: these pieces are timber, and the fair's photographed surfaces are chosen here by
@@ -573,6 +574,7 @@ function iceTrains(record,base,light,at) {
 // ---------------------------------------------------------- Captive Balloon
 const BALLOON={C:[2922.5,-11062],ring:8,deck:.9,radius:10,lines:4,ring_r:1.6,car_r:1.6,car_h:1.1,
   top_m:455,up_m_s:3,dwell_s:60,top_s:45};
+const winchTop=BALLOON.up_m_s*1.3, winch=brakes(.6,winchTop);   // under the visitor's hand (drive-speed.js)
 export const CAPTIVE_BALLOON=Object.freeze({car_r:BALLOON.car_r,top_m:BALLOON.top_m,up_m_s:BALLOON.up_m_s,dwell_s:BALLOON.dwell_s,top_s:BALLOON.top_s});
 
 // The balloon, its net, lines, load ring and car, in a frame whose origin
@@ -777,13 +779,18 @@ function balloonFlight(record,light,at,deckY,floor) {
     car.body.e=e;car.body.n=n;car.body.y=deckY+lift;
     car.stop=phase==='dwell' && lift<.01 ? stop : null;
     car.driven=driven;car.altitude_m=lift;
+    car.floor=driven?null:{plan:'balloon',e,n,y:car.y,heading:0};
   }
   function tick(dt) {
     t+=dt;
     if(held)return;
     if(driven){
-      const want=input*BALLOON.up_m_s*1.3;
-      v+=Math.max(-.6*dt,Math.min(.6*dt,want-v));
+      // Kevin, 2026-12-25: five times the winch's old top, let out no quicker, and eased off short of
+      // the cable's end and of the platform
+      const left=v>0 ? BALLOON.top_m-lift : lift;
+      const want=Math.max(-winch.speedFor(lift*.85)-.1,Math.min(winch.speedFor((BALLOON.top_m-lift)*.85)+.1,input*winchTop*TOP_SCALE));
+      const rate=want*v>=0 && Math.abs(want)>Math.abs(v) ? .6 : winch.at(v)*(left<winch.distance(v)*1.1 ? 1.4 : 1);
+      v+=Math.max(-rate*dt,Math.min(rate*dt,want-v));
       lift=Math.max(0,Math.min(BALLOON.top_m,lift+v*dt));
       if(lift<=0 || lift>=BALLOON.top_m)v=0;
       return;
@@ -848,7 +855,7 @@ function balloonFlight(record,light,at,deckY,floor) {
         if(id!==car.id || !driven)return null;
         input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
         if(ctl?.noBack && lift>.01){input=0;return {speed:0,held:null};}
-        return {speed:Math.abs(v),held:null,feet:Math.round(lift*3.28084)};
+        return {speed:Math.abs(v),held:null,over:Math.abs(v)>winchTop*1.05,feet:Math.round(lift*3.28084)};
       },
     },
     update(dt){
