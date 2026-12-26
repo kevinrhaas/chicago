@@ -1,0 +1,24 @@
+{
+  "id": "hornaday_1889_extermination_bison",
+  "type": "book",
+  "citation": "William T. Hornaday, The Extermination of the American Bison. Report of the U.S. National Museum, 1886-87. Washington, 1889.",
+  "author": "William T. Hornaday",
+  "date": "1889",
+  "describes_date": "1886/1888",
+  "repository": "Project Gutenberg, ebook 17748",
+  "url": "https://gutenberg.org/files/17748/17748-h/17748-h.htm",
+  "locator": "Part I: the table of measurements (old bull, No. 15703), the description of the adult coat, the plate Bull Buffalo in National Museum Group (drawn by Ernest E. Thompson). Part III, Herd of Hon. W. F. Cody.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published by the United States Government in 1889. Read for measurements, the coat's description and the count of the show's herd. No plate is reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "An old bull measured: 5 ft 8 in at the shoulder to the skin, 10 ft 2 in head and body, chest 3 ft 10 in deep; hair of the forehead 16 in, chin beard 11.5 in, tail tuft 19 in.",
+    "The coat: \"the hair is pale yellow or straw-color\" on the shoulder, the fore-arm \"concealed in a mass of almost black hair\", the head \"a rich burnt-sienna brown\", horns black, calves redder.",
+    "\"Herd of Hon. W. F. Cody (“Buffalo Bill”).—The celebrated “Wild West Show” has, ever since its organization, numbered amongst its leading attractions a herd of live buffaloes of all ages. At present this herd contains eighteen head\", four of them calves born in London in 1888."
+  ],
+  "what_it_does_not_supply": [
+    "The herd's number in 1893, where it was kept at Chicago, or a pen."
+  ]
+}

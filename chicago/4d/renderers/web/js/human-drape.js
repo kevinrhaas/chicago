@@ -558,6 +558,44 @@ export function* drapeGarmentsSteps(root) {
   return report;
 }
 
+/**
+ * T-4633: a body some wear without its shirt (the Wild West's bare-chested Lakota racers,
+ * wild-west-show-1893.js). The shirt stays cover for everyone who wears it; the skin only it
+ * covered is kept beside the body (cullHiddenSteps) and drawn on the few who leave it off
+ * (bareSkin), so a shirt taken off does not leave a hole where the chest and arms were.
+ */
+export const BARE = Object.freeze({ body: /^potawatomi_man_1812_body_0_lod\d+$/, piece: /_(trade_shirt|trade_shirt_skirt)_lod\d+$/,
+  pieces: Object.freeze(['trade_shirt', 'trade_shirt_skirt']) });
+const bared = new WeakMap();
+/** Draw the skin under a shirt this person leaves off: each skin mesh of `scene` whose source
+ * (`sources.get(mesh)`, else its own geometry) keeps such skin, where `hide` names every piece
+ * that covered it. The body's attributes are shared, only the index is its own. Returns the count. */
+export function bareSkin(scene, sources, hide) {
+  if (!scene || !Array.isArray(hide) || !hide.length) return 0;
+  let n = 0;
+  scene.traverse((m) => {
+    if (!m.isSkinnedMesh || m.material?.name !== 'skin' || !m.geometry?.index) return;
+    const bare = sources?.get(m)?.userData?.chicagoBare ?? m.geometry.userData?.chicagoBare;
+    if (!bare?.index?.length || !bare.pieces.every((p) => hide.includes(p))) return;
+    const old = m.geometry;
+    let g = bared.get(old);
+    if (!g) {
+      g = new THREE.BufferGeometry();
+      for (const [name, a] of Object.entries(old.attributes)) g.setAttribute(name, a);
+      g.morphAttributes = old.morphAttributes; g.morphTargetsRelative = old.morphTargetsRelative;
+      const was = old.index.array, Arr = was.constructor, index = new Arr(was.length + bare.index.length);
+      index.set(was); index.set(bare.index, was.length);
+      g.setIndex(new THREE.BufferAttribute(index, 1));
+      g.boundingBox = old.boundingBox; g.boundingSphere = old.boundingSphere;
+      g.userData = { ...old.userData, chicagoBareWorn: true };
+      bared.set(old, g);
+      old.addEventListener('dispose', () => { bared.delete(old); g.dispose(); });
+    }
+    m.geometry = g; n++;
+  });
+  return n;
+}
+
 /** Pieces some people leave off (the `hide` lists of data/humans/variation and the looks):
  * never counted as cover, so what is under them is whole whether they are worn or not.
  * tools/test_human_drape.mjs fails when a data file hides a piece this does not name. */
@@ -680,6 +718,8 @@ export function* cullHiddenSteps(root) {
       for (const i of goredSkirt.geometry.index.array) hem = Math.min(hem, cloth[i * 3 + 1]);
       kneeCut = Math.max(kneeCut, hem + 0.05);
     }
+    // What of this mesh lies under `others` (T-4633: asked twice of a body some wear bare, BARE).
+    const coverOf = function* (others) {
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
     yield;
@@ -741,7 +781,9 @@ export function* cullHiddenSteps(root) {
       }
     }
     const seeds = []; for (let g = 0; g < W.G; g++) if (!covered[g]) seeds.push(g);
-    const D = distanceFrom(W, seeds);
+    return { W, covered, D: distanceFrom(W, seeds) };
+    };
+    const { W, covered, D } = yield* coverOf(others);
     const part = W.parts[0], idx = mesh.geometry.index.array, out = [];
     // a waistcoat under a coat at the far levels keeps no margin: its coarse faces, kept in a
     // band under the coat's edge, came through the coat as patches (T-3553 round 7)
@@ -763,6 +805,19 @@ export function* cullHiddenSteps(root) {
       out.push(idx[t], idx[t + 1], idx[t + 2]);
     }
     if (out.length === idx.length) continue;
+    // T-4633: the skin this body keeps when its shirt is left off (BARE): what only the shirt
+    // covered, as plain numbers so the cloth worker's delta carries them (bareSkin lays them on).
+    const off = skin && BARE.body.test(mesh.name) ? others.filter((c) => BARE.piece.test(c.name)) : [];
+    if (off.length) {
+      const B = yield* coverOf(others.filter((c) => !off.includes(c)));
+      const group = B.W.parts[0].group, goneBare = (g) => B.covered[g] && B.D[g] > margin, extra = [];
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+        if (!(gone(part.group[a]) && gone(part.group[b]) && gone(part.group[c]))) continue;
+        if (!(goneBare(group[a]) && goneBare(group[b]) && goneBare(group[c]))) extra.push(a, b, c);
+      }
+      if (extra.length) mesh.geometry.userData.chicagoBare = { pieces: BARE.pieces.slice(), index: extra };
+    }
     const Arr = idx.constructor; mesh.geometry.setIndex(new THREE.BufferAttribute(new Arr(out), 1));
     casts.delete(mesh);   // cover from here on counts only its kept triangles
     report.culled.push({ mesh: mesh.name, before: idx.length / 3, after: out.length / 3 });

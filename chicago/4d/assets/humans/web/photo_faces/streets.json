@@ -5,13 +5,13 @@
  "_doc": "Generic residents moved off a photo face a neighbour within 15 m already wears, onto another of their own compatible faces (same sex, adult or child library, reference pool; no further in age or tone than their seeded face or one bell width). Everyone not listed keeps their seeded draw. Portraits, fitted likenesses, skin sheets and visitor choices are never listed. renderers/web/js/human-variation.js re-checks each entry at runtime. Regenerate; never edit by hand.",
  "radius_m": 15,
  "inputs_sha256": {
-  "hm08_variation_persons.json": "65146c1768f8ce541a654fe5faa755cd9a2f5ae745e8d34d7633dd02b147255b",
+  "hm08_variation_persons.json": "7f67ab64be65607080beb640334cae396ce429af1bced270191b49057c7201aa",
   "hm08_variation_persons_1835.json": "8595272f6a9eafae9135591010d7365759f72365f02c886206a12a3a0c646f74",
   "hm08_variation_persons_1871.json": "4c1b0753244fba2745837c029adc71669587fa90d0762ceff3223e789c3bd741"
  },
  "libraries": {
   "pilot": {
-   "review_sha256": "a3491d773106cc29522df05d03e9b023b2355f1a58f39367eeb26ec95bac1eb6",
+   "review_sha256": "48195bdad4ed085ef4e1bbf1a25b2b3637937f4302a10dcce3c8d15b58363ef6",
    "faces": 320,
    "assign": {
     "a_l_osborn": "ref_european_01_08",
@@ -1144,7 +1144,7 @@
    }
   },
   "children": {
-   "review_sha256": "8abc38d63be079e469a8c0178bcee2a08c07d5493e5926c1d0dc39b66b6035eb",
+   "review_sha256": "945bac77faa1688292407f655c6cb70a8c8ac5c0a09b6c0c7f9a8ec54cf7a217",
    "faces": 64,
    "assign": {
     "cooper_isabella": "child_ref_toddler_04",

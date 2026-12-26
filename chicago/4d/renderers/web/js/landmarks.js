@@ -35,6 +35,7 @@ import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, coalMound, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { pondMaterial, POND } from './ponds-1871.js';
 import { curveGrounds } from './curve-line-1871.js';
+import { groundEdges } from './ground-edges-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER, PHOTO_SHORE } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -397,6 +398,16 @@ const GROUND_LIFT_M = 0.015;
  */
 export const GROUND_RENDER_ORDER = 0.2;
 export const WAYS_RENDER_ORDER = 1;
+// Kevin 2026-12-25: the worn edges of the 1871 lanes and paths (ground-edges-1871.js) lie on the
+// ground and under its ways and tracks; the earth trodden onto a plank walk lies on the planks
+// (STREET_DECAL_ORDER.walks, 10.3) and under any flags or raised stretch laid over them (10.31).
+export const EDGES_RENDER_ORDER = 0.5;
+export const TREAD_RENDER_ORDER = 10.305;
+export const TREAD_RAISED_RENDER_ORDER = 10.325;   // and on a raised stretch's planks (10.32), under raised flags (10.33)
+const EDGE_CELL_M = 250;
+/** How far off a cell's worn edges are drawn, metres: a metre of fray is a pixel or two past this,
+ *  along the ground or from the air, so the whole city seen from above draws none of them. */
+const EDGE_REACH_M = { full: 420, balanced: 300, light: 160 };
 // T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
 // heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
 // cutting a hole in it; the top layer stays under the tracks.
@@ -645,7 +656,7 @@ function partSolids(L) {
 }
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
-function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null, walks = null) {
+function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null, walks = null, detail = 'full') {
   doc = curveGrounds(doc);   // the 1871 parks' drives, walks and ponds as curves
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
@@ -1284,7 +1295,14 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null, walks 
       strip(ln.a[0], ln.a[1], ln.b[0], ln.b[1], ln.w, TRACK_LIFT_M, colourOfHex(kinds[ln.kind]?.hex ?? '#e9e5d8'), 0, 3);
     }
   }
-  return { pos, col, ranges, wpos, wcol, lay };
+  // Kevin 2026-12-25 ("where the path meets the walkway is a crisp line"): the worn edges, 1871's own
+  const edges = doc.scene === '1871' ? groundEdges(doc, { wet, walks, detail, layer: groundPhotoLayer,
+    colour: (kind) => colourOfHex(kinds[kind]?.hex ?? '#6f6455', kinds[kind]?.fade === false),
+    y: (e, n, up) => {
+      const g = hTop(e, n); const y = g + GROUND_LIFT_M + 3 * GROUND_LAYER_M;
+      return (ceiling !== null && g < ceiling ? Math.min(y, ceiling) : y) + up;
+    } }) : null;
+  return { pos, col, ranges, wpos, wcol, lay, edges };
 }
 
 /* T-3951: which photographed surface (photo-surfaces-1871.js) a ground kind and a massing's
@@ -1467,7 +1485,7 @@ function splitCells(mesh, cellM) {
   return out;
 }
 
-function groundMaterial(confidence, ways = false, detail = 'full', muddy = false) {
+function groundMaterial(confidence, ways = false, detail = 'full', muddy = false, edges = null) {
   // The ways are drawn after the ground, pulled further toward the eye and without writing
   // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
   // millimetre lifts alone are lost to the depth buffer at a bird's-eye distance.
@@ -1475,6 +1493,14 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, name: ways ? 'context-ground-ways' : 'context-grounds',
     polygonOffset: true, polygonOffsetFactor: ways ? -4 : -1, polygonOffsetUnits: ways ? -4 : -1, depthWrite: !ways,
   });
+  if (edges) {
+    // the worn edges (ground-edges-1871.js): blended over the ground, in the opaque pass's own order
+    // (CustomBlending: three leaves an opaque material's NormalBlending off), leaving no depth
+    material.name = 'context-ground-edges'; material.depthWrite = false;
+    material.polygonOffsetFactor = edges.factor; material.polygonOffsetUnits = edges.units;
+    material.blending = THREE.CustomBlending; material.blendSrc = THREE.SrcAlphaFactor; material.blendDst = THREE.OneMinusSrcAlphaFactor;
+    material.blendSrcAlpha = THREE.ZeroFactor; material.blendDstAlpha = THREE.OneFactor;
+  }
   material.onBeforeCompile = (shader) => {
     // T-4632 (the walkthrough audit, 2026-12-24: a hall near Twelfth Street, its floor "blown out to
     // pure white" in a wavy-edged sheet): a works' yard ground runs under the shed that stands on it,
@@ -1524,14 +1550,18 @@ float chiYardNoise(vec2 p) {
     // wharf planks): in 1871 a dock or a yard frays into the trodden mud of the town round it, not into
     // the prairie's sward; only its last metre or two frays to the ground under it
     float chiMud = texture(uPhotoStrip, vec3(vChiYardXZ / 2.6, 7.0), 2.5).r;   // its patches, not its grit
-    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) {
-      if (diffuseColor.a < chiFray * 0.3) discard;
+    // Kevin 2026-12-25 ("the area around the walkway is very crisp"): the yard's own ground runs into
+    // the mud over a band, and the mud's outer edge crumbles, where each stopped on a drawn outline
+    float chiMudK = 0.0; vec3 chiMudC = vec3(0.0);
+    ${edges ? '' : `if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) {
+      float chiCrumb = chiYardNoise(vChiYardXZ * 2.3) * 0.6 + chiYardNoise(vChiYardXZ * 9.0) * 0.4;
+      if (diffuseColor.a < chiFray * (0.18 + 0.24 * chiCrumb)) discard;
+      chiMudK = smoothstep(0.0, 0.05 + 0.13 * chiCrumb, chiFray - diffuseColor.a);
       float chiRut = chiYardNoise(vec2(vChiYardXZ.x * 0.35, vChiYardXZ.y * 2.2));
-      diffuseColor.rgb = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
+      chiMudC = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
       // T-4138: warm and gritty, trodden earth, not a smooth dark sheet (it read as fresh asphalt)
-      diffuseColor.rgb *= vec3(1.45, 1.15, 0.88) * clamp(1.0 + (photoHeight - 0.5) * 1.4, 0.5, 1.6);
-      photoLayerK = -1.0;
-    }
+      chiMudC *= vec3(1.45, 1.15, 0.88) * clamp(1.0 + (photoHeight - 0.5) * 1.4, 0.5, 1.6);
+    }`}
     // T-4138 (the owner's 1871 walk, 2026-12-11: the North-Western yard "is fresh grey asphalt", the
     // Great Central's ground "as smooth as a car park"): a yard's cinders are black-brown, not a
     // neutral grey, with the ballast's stones in them, coal spilled in drifts, old ties thrown down
@@ -1570,6 +1600,7 @@ float chiYardNoise(vec2 p) {
       diffuseColor.rgb = mix(chiWas, diffuseColor.rgb, chiCinder);
       chiYardWet *= chiCinder;
     }
+    diffuseColor.rgb = mix(diffuseColor.rgb, chiMudC, chiMudK); chiYardWet *= 1.0 - chiMudK;
     // T-4630 (the owner's walk, 2026-12-24: the Lake Park shore "an oversized crazy-paving texture
     // sloping into the water"): the made land's edge is tipped quarry stone, a foot or so
     // across, lying one on another; its top wanders along the shore and thins to single stones on
@@ -1603,14 +1634,24 @@ float chiYardNoise(vec2 p) {
         chiYardWet = max(chiYardWet, chiWetSand * 0.7);
       }
     }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
-    diffuseColor.a = 1.0;
+    ${edges ? `// the strip's fall broken against noise: tongues a metre or so long, clods a hand across, and
+    // past them single stones; blended over a band that widens with distance, so it never shimmers
+    float chiPx = length(fwidth(vChiYardXZ));
+    float chiFar = smoothstep(0.03, 0.3, chiPx);
+    float chiTongue = chiYardNoise(vChiYardXZ * 0.8 + 3.1) * 0.45 + chiYardNoise(vChiYardXZ * 2.7 + 8.7) * 0.3
+      + mix(chiYardNoise(vChiYardXZ * 11.0) * 0.6 + photoHeight * 0.4, 0.5, chiFar) * 0.25;
+    float chiBand = 0.16 + 0.2 * chiFar;
+    float chiCover = smoothstep(-chiBand, chiBand, diffuseColor.a - mix(0.08, 0.92, chiTongue));
+    float chiStray = smoothstep(0.66, 0.78, chiYardNoise(vChiYardXZ * 15.0 + 21.0)) * smoothstep(0.02, 0.45, diffuseColor.a) * (1.0 - chiFar);
+    diffuseColor.a = max(chiCover, 0.8 * chiStray) * ${edges.strength.toFixed(2)};
+    if (diffuseColor.a < 0.004) discard;` : 'diffuseColor.a = 1.0;'}
   }`);
     if (muddy) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
     }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138:shore-4630' : ''}:hold-4632`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138:shore-4630:soft-1225' : ''}${edges ? `:edges-${edges.strength}` : ''}:hold-4632`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -1886,7 +1927,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   }
   // the working ground (T-3871): one mesh of its own, under everything
   const colourOfHex = (hex, keep = false) => (doc.fade && fade && !keep ? fade(hex, 0) : hexRGB(hex));
-  const soup = yield* groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY, walks);
+  const soup = yield* groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY, walks, detail);
   // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
@@ -1952,10 +1993,34 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       for (const m of parts) { group.add(m); viewCells.push(m); }
     } else group.add(waysMesh);
   }
+  // Kevin 2026-12-25: the lanes', paths' and yards' worn edges, and the earth at the plank walks
+  const edgeMeshes = []; const edgeMats = []; let edgeTriangles = 0;
+  const TREAD_LOOK = { factor: -2, units: -8, strength: 0.75 };
+  const layEdges = (name, S, order, look) => {
+    if (!S?.pos.length) return;
+    const geo = indexedGround(S.pos, S.col, S.lay);
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+    geo.userData.releaseKeep = ['position', 'index'];
+    const mat = groundMaterial(confidence, false, detail, true, look);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = `${name}:${doc.scene}`; mesh.renderOrder = order;
+    mesh.castShadow = false; mesh.receiveShadow = true;
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: S.pos.length / 9 };
+    const parts = splitCells(mesh, EDGE_CELL_M);
+    if (parts[0] !== mesh) emptyGeometry(geo);
+    for (const m of parts) { group.add(m); edgeMeshes.push(m); }
+    edgeMats.push(mat); edgeTriangles += S.pos.length / 9;
+  };
+  layEdges('ground-edges', soup.edges?.ground, EDGES_RENDER_ORDER, { factor: -3, units: -3, strength: 1 });
+  yield;
+  layEdges('ground-tread', soup.edges?.tread, TREAD_RENDER_ORDER, TREAD_LOOK);
+  yield;
+  let treadOn = soup.edges?.treadOn ?? null;
+  const disposeEdges = () => { for (const m of edgeMeshes) m.geometry.dispose(); for (const m of edgeMats) m.dispose(); };
   const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
   // The soup's working arrays are plain JS numbers (~140 MB of page memory in 1871); once the
   // meshes hold their own copies only the ranges are wanted, for picks (the owner's phone, 2026-12-02).
-  soup.pos = soup.col = soup.lay = soup.wpos = soup.wcol = null;
+  soup.pos = soup.col = soup.lay = soup.wpos = soup.wcol = soup.edges = null;
   for (const m of dressMeshes) group.add(m);
   // T-3947: the docks' heaps stood up off their patches of ground (dock-heaps-1871.js)
   const heaps = doc.scene === '1871' ? buildDockHeaps({ doc, groundH, detail, confidence }) : null;
@@ -1968,7 +2033,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     for (const c of parts) { group.add(c); if (parts.length > 1) { viewCells.push(c); heapCells.push(c); } }
   }
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: (main.idx.length + main.near.length) / 3, ground_triangles: groundTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: (main.idx.length + main.near.length) / 3, ground_triangles: groundTriangles, edge_triangles: edgeTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     // What the walker meets: a landmark's whole footprint, or for one marked `walk_parts` (a row of
     // back yards, a fence with gates) each part of it that stands over knee height, so its gates
@@ -1988,8 +2053,15 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     // T-4629: the scene's smoking stacks (tools/build_landmarks.py lists them; stack-smoke-1871.js draws the smoke)
     smokeStacks: doc.smoke_stacks ?? [],
+    // Kevin 2026-12-25: earth trodden onto the walks' raised stretches, laid once the streets have them
+    treadOn: (floors) => {
+      const lay = treadOn; treadOn = null;     // once; the walks it holds are let go of
+      if (!lay || !floors?.length) return;
+      layEdges('ground-tread-raised', lay(floors), TREAD_RAISED_RENDER_ORDER, TREAD_LOOK);
+      out.census.edge_triangles = edgeTriangles;
+    },
     pickAt: () => null,
-    dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },
+    dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); disposeEdges(); group.clear(); },
   };
   const raycaster = new THREE.Raycaster();
   const pickGround = (ndc, camera) => {
@@ -2047,6 +2119,13 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       if (m.visible) shown += 1;
     }
     const cy = camera.position.y;
+    const edgeFar = EDGE_REACH_M[groundTier] ?? EDGE_REACH_M.full;
+    for (const m of edgeMeshes) {
+      const b = m.geometry.boundingBox;
+      const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
+      const dy = Math.max(cy - b.max.y, 0);
+      m.visible = dx * dx + dy * dy + dz * dz < edgeFar * edgeFar && (!boxed || inView(m));
+    }
     for (const m of landmarkMeshes) {
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
@@ -2182,7 +2261,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); for (const g of geometries) g.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); for (const g of geometries) g.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); disposeEdges(); group.clear(); };
   return out;
 }
 

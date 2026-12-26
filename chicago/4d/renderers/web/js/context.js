@@ -1831,8 +1831,11 @@ export async function createContext({
   if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
   if (isCity1871) {
     const [{ createCityContext }, access] = await Promise.all([import('./city-context.js'), quayAccess]);
-    return withLandmarks(await createCityContext({ doc: access?.doc ?? doc, quayRoutes: access?.corrections,
-      dataBase, terrain, footprints, confidence, detail, problems, trackLaid, splitNearTiles }), marks);
+    const city = await createCityContext({ doc: access?.doc ?? doc, quayRoutes: access?.corrections,
+      dataBase, terrain, footprints, confidence, detail, problems, trackLaid, splitNearTiles });
+    marks?.treadOn?.(city.raisedFloors);
+    delete city.raisedFloors;
+    return withLandmarks(city, marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));
