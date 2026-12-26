@@ -142,7 +142,7 @@ export function capMask(material) {
  * head (its normal on the face's up) a thinning crown's cover starts and is whole;
  * `coat_inset_cm`: how far inside a bald cut's line its undercoat stops (dressScalpCoverage).
  */
-export const EDGE = Object.freeze({ mask: Object.freeze([.3, .75]), blur_px: 2, fringe_cm: 1.8, floor: .3, broad: Object.freeze({ floor: 0, width: .4 }), crown_up: Object.freeze([.45, .8]), coat_inset_cm: 1.1 });
+export const EDGE = Object.freeze({ mask: Object.freeze([.3, .75]), blur_px: 2, fringe_cm: 1.8, floor: .3, broad: Object.freeze({ floor: 0, width: .4 }), crown_up: Object.freeze([-.1, .4]), coat_inset_cm: 1.1 });
 
 const softMasks = new WeakMap();
 /** The cap's mask (capMask) averaged over a (2 blur_px + 1)² box: near 1 inside the hair, falling across its edge. */
@@ -712,8 +712,9 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     for (let c = 0, tries = 0; c < most && laidTop < wantTop && tries < most * 4; tries++) {
       const s = thin.draw();
       if (!s) break;
-      // T-4302: the thin cover lies over the top of the head. Down the temples and toward its
-      // front it thins out, so no short dashes are left lying on the bare temple below it.
+      // T-4302: the thin cover lies over the top of the head and runs down the sides into the
+      // fringe, thinning out toward the fringe and toward its own front. (Kept to the top alone it
+      // left a bare band above the fringe, which stood by the ear as a block.)
       const z = l.copy(s.p).sub(f.o).dot(f.z) * 100;
       if (rc() > smooth(EDGE.crown_up[0], EDGE.crown_up[1], s.n.dot(f.y)) * smooth(0, EDGE.fringe_cm, cr.front_z_cm - z)) continue;
       c++;
