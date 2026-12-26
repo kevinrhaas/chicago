@@ -159,6 +159,23 @@ function hashAngle(key) {
   return (h / 4294967296) * Math.PI * 2;
 }
 
+/**
+ * T-4322 (People H37): two of one party walking together (crowd.js, town-crowd-1871.js `party`):
+ * they keep their places beside and behind one another by their party's pace (group-pace.js), so
+ * neither steps aside nor steers round the other as round a stranger in their way (giveWay,
+ * anticipate); the push that keeps every pair MIN_M apart still holds between them.
+ */
+const together = (a, b) => a.party != null && a.party === b.party;
+/**
+ * T-4322 with T-4320: one of a party never takes a way aside that leaves the one of their party
+ * nearest them further than this across their way (m) and further than now. A way round someone
+ * crossing that only kept them level with the crosser (a step aside each moment as far as they had
+ * come) took one of two 3.2 m off to the side while the other walked on: past this they wait (or
+ * go behind) as the party does, and the party's one pace (crowd.js paceParties) waits with them.
+ * Three abreast are 1.56 m from first to last; the nearest one beside is 0.78.
+ */
+const PARTY_ASIDE_M = 1.2;
+
 /** Whether someone sees the figure now: drawn itself, or drawn in its place by the crowd while its
  *  body comes (crowd.js `crowdShown`, T-3553: settled at once there, it leapt up to MAX_M in view). */
 const shownNow = (a) => (!!a.root?.visible && !!a.inRange) || !!a.crowdShown;
@@ -459,7 +476,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // T-4320: a drawn walker who looked ahead has already turned or slowed for the people.
       if (!a.h35?.active) for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
-          if (b === a) continue;
+          if (b === a || together(a, b)) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n;
           const ahead = de * fe + dn * fn, lat = de * re + dn * rn;
           if (ahead <= 0.05 || ahead > AHEAD_M || Math.abs(lat) >= MIN_M + 0.06) continue;
@@ -581,12 +598,19 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const pa = where(a);
       const ce = Math.floor(pa.e / size), cn = Math.floor(pa.n / size);
       const others = [];
+      let mate = null;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
           if (b === a) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n, d = Math.hypot(de, dn);
           if (d > LOOK_M) continue;
           const mb = b.h35;
+          // One of their own party is no stranger to pass (T-4322); where they will be in half a
+          // second is where this one keeps near (PARTY_ASIDE_M).
+          if (together(a, b)) {
+            if (!mate || d < mate.d) mate = { d, e: pb.e + (mb?.we ?? 0) * 0.5, n: pb.n + (mb?.wn ?? 0) * 0.5 };
+            continue;
+          }
           // One in a doorway (on its sill) goes on through it: those walking about it give way, and
           // anyone further off is passed once out of it (on the sill there is no room to turn); one
           // coming the other way through the same doorway is seen sooner, to wait for.
@@ -673,6 +697,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           at[2 * k] = e; at[2 * k + 1] = n;
         }
       };
+      // Across their way, where the nearest of their party will be in half a second (T-4322).
+      const mateLat = mate ? (mate.e - pa.e) * re + (mate.n - pa.n) * rn : null;
       for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
         // Their step aside after a second of it: back toward their way is better.
         const lat1 = a.spaceE * re + a.spaceN * rn + Math.sin(th * D2R) * v0 * s;
@@ -683,6 +709,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         // crossings #32 and #38).
         const latH = lat0 + Math.sin(th * D2R) * v0 * s * 0.5;
         if (Math.abs(latH) > Math.max(PASS_MAX_M, Math.abs(aim ?? 0) + 0.3) && Math.abs(latH) > Math.abs(lat0)) continue;
+        // One of a party: no further across their way from the nearest of it than PARTY_ASIDE_M
+        // (straight on, at any pace, is always left to them).
+        if (mateLat != null) {
+          const apart = Math.abs(mateLat - (latH - lat0));
+          if (apart > PARTY_ASIDE_M && apart > Math.abs(mateLat) + 1e-9) continue;
+        }
         // Held back a while, they press on: standing still costs more the longer it has gone on.
         let cost = 1.2 * Math.abs(th) / STEER_MAX_DEG + (1.2 + 2.5 * Math.min(1, m.held / PATIENCE_S)) * (1 - s)
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)

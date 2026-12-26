@@ -1122,6 +1122,8 @@ step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion erro
   node tools/qa_people_motion_cpu.mjs --check
 step "The browser motion recorder held in lockstep (virtual clock, seeded chance, every frame's bodies in before the next) records the same street three times frame for frame, whenever its bodies arrive; free-running it does not (T-4329)" \
   node tools/test_people_motion_lockstep.mjs
+step "The 1904 maid's fingers on her brush, broom and pail turn no faster than GRIP_SLEW a frame, walking and working at 30, 60 and 120 Hz, on a skipping clock and through level swaps; the old 41 deg little-finger flip put back into the real walk is caught at each frame (T-4329)" \
+  node tools/test_people_finger_grip.mjs
 starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -1189,12 +1191,16 @@ step "A driver's plain garments read as cloth: weave, heather and sheen by shade
   node tools/test_fabric.mjs
 step "Every person's skin has pores, blood and a glow, hair a strand sheen and eyes a wet glint: shader patch, no texture (T-3400)" \
   node tools/test_human_skin.mjs
+step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, sky reflection at gain 1, roughness in band, red light through thin ears only (T-4297)" \
+  node tools/test_skin_calibration.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
 step "A host's lips follow the timed sounds of a reviewed line: closures median under 50 ms and p95 under 90 ms on synthetic lines, seek, interrupt, language and silence, else the voice's level as before (T-4301)" \
   node tools/test_human_visemes.mjs
+step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
+  node tools/test_lip_alignment.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
@@ -10700,8 +10706,10 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 # T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
 # three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
 # seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
-# mapping. Added at the end to keep earlier steps in their --part k/N slots.
-starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+# mapping. Round 8: John's standing collar keeps room under his chin and the neck does not come
+# out through its top edge (CHIN, NECK), and an arm swung across a bib is counted apart from
+# the bodice under it (ACROSS). Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a standing collar keeps room under the chin; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
 # T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
 # bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
@@ -10773,11 +10781,12 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
   node tools/test_garment_weather_h43.mjs
 
 # T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
-# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
-# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
-# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
-# in their --part k/N slots.
-starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+# no WebGL, about 3-7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, the open margin outside its globe and no iris or globe
+# in front of the skin at LOD0/LOD1 across nine gaze targets and every lid (the varied lids seated
+# on their globes, the globes drawing back through a blink), poke-through ratchet, lash, spectacles
+# and hat clearance. Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, open and shut margins outside the globe, no iris or globe in front of the lids across nine gaze targets and every lid, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
 # T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
@@ -11050,6 +11059,17 @@ step "1871 street walkers near the eye at Clark and Washington: after the fire a
 # --part k/N slots.
 step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
   node tools/test_human_garment_riders.mjs
+
+# T-4322 (People H37, the open item after #3171): the 1871 street crowd's parties walk together.
+# town-crowd-1871.js sends some passers-by out as a party of two to four on one stretch between the
+# same doors, laid abreast and in ranks as the walk has room (group-pace.js partyFormation), and
+# crowd.js keeps each at one pace (paceParties), single file through the doors. On the real 1871
+# streets and doors in Node: Sunday at four before (all alone) and after, and a modelled 137 s on
+# State Street with the real crowd layer, stand-in whole figures and human-spacing.js, the parties
+# walked as every walker was (before) and kept (after). About 20 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
+  node tools/test_crowd_parties.mjs
 
 check_summary
 exit $CHECK_FAILED

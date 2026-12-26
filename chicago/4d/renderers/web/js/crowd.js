@@ -59,6 +59,7 @@ import { figureLightShader } from './figure-light-shader.js';
 import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
 import { layContact } from './figure-contact.js';
+import { partySpeeds, partyGap, formationWeight, pathSpeedFor } from './group-pace.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, DOOR_KEEP_M as WALKER_DOOR_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 // T-4328 (People H43): a far person's clothes take the same weather as their whole figure's.
 import { personWeather, crowdSlotColours, jobOf } from './garment-weather.js';
@@ -305,6 +306,8 @@ export function turnToward(hd, want, most, dir = 0) {
 export const RUN_FROM_M_S = 2.4;
 /** T-3816: a walker on a one-way loop (a path walked and begun again) dissolves out and in over this, at each end (s). */
 export const LOOP_FADE_S = 1.2;
+/** T-4322: one of a party further than this (m) from where the rest have their place walks alone. */
+export const PARTY_JOIN_M = 12;
 /** T-3553: seconds a walker to and fro takes to turn round at an end, at the end of its pause there. */
 export const TURN_S = 0.9;
 /**
@@ -503,8 +506,27 @@ export const CUT_M = 40;
  */
 export const DOOR_OPEN_AHEAD_M = 2.2;
 export const DOOR_SHUT_PAST_M = 1.3;
-/** T-4321: a hung door's way is walked through by this layer only where it is this level (m). */
+/** T-4321: a hung door's way within this of the ground is level (m); one up its steps is walked
+ *  too since #3214's leftover, at the way's own heights (doorWayFor). */
 export const DOOR_LEVEL_M = 0.15;
+/**
+ * T-4321: a door's way for the crowd to walk through ({ opens, pts, stop, leafAt }: outside to in,
+ * each point's height as the way gives it (null on open ground: `heightAt`'s), the stop before its
+ * leaf and the leaf's own point), where `pass` (days.doorFor(...).opens) is a doorway (a plain door's
+ * or a bare wall's) or a hung door: on level ground (1812's) or up its steps (1904's stoops and
+ * stairs, #3214's leftover: they were dissolved on the landing, at the ground's height). Up steps,
+ * one walking it stands where the way stands them (`along`), as HumanActor's standY does: between two
+ * points with heights at the height eased between them, else on the ground. Null for a door with no
+ * such way.
+ */
+export function doorWayFor(pass) {
+  if (!pass || typeof pass.way !== 'function' || typeof pass.hold !== 'function' || typeof pass.isOpen !== 'function') return null;
+  const w = pass.way();
+  if (!w || w.length < 3 || !Number.isInteger(w.door) || w.door + 1 >= w.length) return null;
+  const pts = w.map((q) => ({ e: q.e, n: q.n, y: Number.isFinite(q.y) ? q.y : null }));
+  if (!pts.every((q) => Number.isFinite(q.e) && Number.isFinite(q.n))) return null;
+  return { opens: pass, pts, stop: w.door, leafAt: w.door + 1 };
+}
 /** T-3553: a change of the hour of more than this between reads is a cut too (h): a clock set, not one running. */
 export const CUT_H = 0.25;
 export const EDGE_M = 30;
@@ -1092,7 +1114,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
       spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0,
       // T-4320: slowed and turned by those it looks ahead at (human-spacing.js anticipate).
-      yields: true, paceK: 1, strideK: 1, steer: 0 };
+      yields: true, paceK: 1, strideK: 1, steer: 0,
+      // T-4322: one of a party: their companions are not strangers to step round (human-spacing.js).
+      party: p.party?.id ?? null };
   }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
   function giveBack(p, walkedUntil = clock) {
@@ -1134,6 +1158,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   void store?.variation?.().then((v) => { kit = v; }, () => {});
   const stats = { mid: 0, far: 0, outdoors: 0, built: 0, bodies: 0, baked: 0, midTriangles: 0, bytes: 0, reads: 0, ms: 0, readMs: 0, bakeMs: 0, buildMs: 0, groundMs: 0, handed: 0 };
   const people = new Map();         // key -> presence
+  // T-4322 (People H37): a source's parties walking together (town-crowd-1871.js `party`): id -> members.
+  const parties = new Map();
   // T-3816: other sources of people out of doors beside the day (the fire night's crowd,
   // fire-crowd.js): each `outdoors(v, within, limit)` in the day's shape, plus `path` (a walk
   // along it, begun again at its start: a one-way loop), `pace` (m/s), `far` (drawn only past
@@ -1618,6 +1644,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
+        // T-4322: one of a party walking together: their place in it (paceParties keeps them to it).
+        p.party = o.party?.id != null ? o.party : null;
         p.sightAt = o.sightAt ?? null;
         // Keep sightseeing independent of where a fair visitor starts on the lane.
         if ((scene === '1893' || scene === '1933') && p.sightAt) p.interest ??= hash01(`interest:${o.person}`);
@@ -1628,8 +1656,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.ending = false; p.gone = false;
         const way = { path: o.path, returnPath: o.returnPath ?? null, housed: !!o.housed, open: o.open ?? null, drawnFar: !!o.drawnFar };
         if (!p.route) {
-          // An open walk starts along its lane. Doorways start at the door between cuts.
-          takeWay(p, way, routeCut);
+          // An open walk starts along its lane. Doorways start at the door between cuts (T-4322: a
+          // party's one after another, their place in single file behind the first, still inside).
+          takeWay(p, way, routeCut, routeCut ? 0 : -(p.party?.file ?? 0));
         } else if (p.route !== o.path && p.route !== o.returnPath) {
           // A new stretch for one drawn: taken at the end of the lap they are on.
           // T-3553: one walking as their figure takes it at the end of the lap, as one drawn here does.
@@ -1699,14 +1728,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: on their way in, their hour has them out again: back out from where they are
           // (T-4321: back through their doorway if they are at it or past it).
           const through = !cut && backOut(p);
+          const down = !cut && !through ? backDown(p) : null;
           p.going = null; p.gone = false;
-          if (!cut && !through) setLead(p, [{ e: p.e, n: p.n }]);
+          if (!cut && !through) setLead(p, down ?? [{ e: p.e, n: p.n }]);
         }
         // A new place (the hour moved them): there at once if far off or at a cut; else they
         // walk there from where they are (T-3553).
         if (!p.from || p.from.e !== from.e || p.from.n !== from.n) {
           const was = p.from ? { e: p.e, n: p.n } : null;
-          p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.len = null; p.leadCum = null;
+          p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.yWay = null; p.len = null; p.leadCum = null;
           // (T-4321: one coming back out through their doorway keeps that way, and walks on from it.)
           if (was && !cut && p.v > 0 && !p.leadDoor && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
         }
@@ -1775,6 +1805,60 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (p.walker) giveBack(p);
       people.delete(k);
     }
+    parties.clear();
+    for (const p of people.values()) {
+      p.partyV = null;
+      if (!p.party || !p.route) continue;
+      let g = parties.get(p.party.id);
+      if (!g) parties.set(p.party.id, g = []);
+      g.push(p);
+    }
+    for (const [id, g] of parties) if (g.length < 2) parties.delete(id);
+  }
+
+  /**
+   * T-4322 (People H37, "make groups respond to one another"): a party walks together. Once a
+   * frame, before anyone is moved, each party's members are given one pace (group-pace.js
+   * `partySpeeds`): how far along each has come (laps and ground, as a share of their own way, so
+   * lanes a little longer or shorter across the walk keep level), less the gap their place in the
+   * party keeps behind the first (`partyGap`: in single file within PARTY.ease_m of the doors,
+   * abreast and in ranks on the walk between), with the slowing spacing gives each (`paceK`). The
+   * party goes at its slowest one's pace; one behind catches up and one ahead eases off. A figure
+   * walking for one of them (crowd-walkers.js) is given the same pace (its path's `speed`). One
+   * further than PARTY_JOIN_M from the rest of their party (listed late, at the edge of a read) walks
+   * alone rather than holding the others back.
+   */
+  function paceParties() {
+    for (const g of parties.values()) {
+      let ref = 0, n = 0, w = 1;
+      const rows = [];
+      for (const p of g) {
+        if (!p.route || p.gone || p.unseen || !(p.cum?.length > 1)) { p.partyV = null; continue; }
+        const len = p.cum[p.cum.length - 1];
+        if (!(len > 1)) { p.partyV = null; continue; }
+        const s = p.walker && !p.walker.standing && p.walker.actor && !p.walker.gone ? walkers.progress(p.walker) : p.s;
+        const lf = p.returnPath ? -Infinity : p.cum[Math.min(2, p.cum.length - 1)], lt = p.returnPath ? Infinity : p.cum[Math.max(0, p.cum.length - 3)];
+        w = Math.min(w, formationWeight(s - lf, lt - s));
+        ref += len; n++;
+        rows.push({ p, share: (p.laps ?? 0) + s / len });
+      }
+      if (n < 2) { for (const r of rows) r.p.partyV = null; continue; }
+      ref /= n;
+      for (const r of rows) {
+        const k = r.p.walker?.actor ? r.p.walker.actor.paceK ?? 1 : r.p.spacing?.paceK ?? 1;
+        Object.assign(r, { along: r.share * ref, gap: partyGap(r.p.party, w), k });
+      }
+      const at = rows.map((r) => r.along + r.gap).sort((a, b) => a - b), mid = at[at.length >> 1];
+      const close = rows.filter((r) => Math.abs(r.along + r.gap - mid) <= PARTY_JOIN_M);
+      for (const r of rows) r.p.partyV = null;
+      if (close.length < 2) continue;
+      const v = partySpeeds(close, close[0].p.pace ?? PACE_M_S);
+      close.forEach((r, i) => {
+        r.p.partyV = v[i];
+        const path = r.p.walker?.actor?.path;
+        if (path && !path.arrived) path.speed = pathSpeedFor(v[i], r.p.walker.actor.paceK ?? 1);
+      });
+    }
   }
 
   /** T-3553: walk `p` along `points` (then on to `p.from`) from now, at a walker's pace. */
@@ -1812,22 +1896,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.e = door.leaf.e; p.n = door.leaf.n;
     setLead(p, [door.leaf, door.step]);
   }
-  /**
-   * T-4321: a door's way to walk through ({ pass, pts, stop, leafAt }: outside to in, the stop
-   * before its leaf and the leaf's own point), where `door.opens` is a doorway (a plain door's or a
-   * bare wall's) or a hung door on level ground (1812's: its sill within DOOR_LEVEL_M of the ground
-   * this layer stands people on); null for any other (a hung door up its steps keeps the old way).
-   */
-  function doorWayOf(door) {
-    const pass = door?.opens;
-    if (!pass || typeof pass.way !== 'function' || typeof pass.hold !== 'function' || typeof pass.isOpen !== 'function') return null;
-    const w = pass.way();
-    if (!w || w.length < 3 || !Number.isInteger(w.door) || w.door + 1 >= w.length) return null;
-    const pts = w.map((q) => ({ e: q.e, n: q.n }));
-    if (!pts.every((q) => Number.isFinite(q.e) && Number.isFinite(q.n))) return null;
-    if (!pass.doorway && !w.every((q) => !Number.isFinite(q.y) || Math.abs(q.y - (heightAt(q.e, q.n) ?? q.y)) <= DOOR_LEVEL_M)) return null;
-    return { opens: pass, pts, stop: w.door, leafAt: w.door + 1 };
-  }
+  /** T-4321: a door's way to walk through (doorWayFor), with this layer's ground. */
+  const doorWayOf = (door) => doorWayFor(door?.opens);
   /** T-4321: who holds which doorway: person -> pass (let go by `sweepDoors`). */
   const doorHolds = new Map();
   /**
@@ -1872,11 +1942,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (s < cum[d.stop]) return false;
     let i = 1;
     while (i < cum.length - 1 && cum[i] <= s) i++;
-    const back = [{ e: p.e, n: p.n }, ...g.points.slice(d.stop, i).reverse()];
-    const leafAt = d.leafAt < i ? back.length - 1 - (d.leafAt - d.stop) : 0;
+    // (Back down the whole way, its steps at their heights, not straight to their place from its stop.)
+    const back = [{ e: p.e, n: p.n, y: p.yWay ?? null }, ...g.points.slice(1, i).reverse()];
+    const leafAt = d.leafAt < i ? i - d.leafAt : 0;
     setLead(p, back);
     p.leadDoor = { opens: d.opens, stop: 0, leafAt, held: false, seen: clock, out: true };
     return true;
+  }
+  /**
+   * T-4321: one on their way in, short of the stop, whose hour takes them out again: back down the
+   * way they came (its steps at their heights), not straight to their place from halfway up.
+   */
+  function backDown(p) {
+    const g = p.going;
+    if (!g?.door) return null;
+    const cum = cumOf(p, g.points, 'goingCum');
+    const s = Math.min((clock - g.t0) * PACE_M_S, cum[cum.length - 1]);
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] <= s) i++;
+    return [{ e: p.e, n: p.n, y: p.yWay ?? null }, ...g.points.slice(1, i).reverse()];
   }
   /** T-3553: one no longer listed walks to their door and in, if it is near and in sight: true if so. */
   function leave(p, v, far) {
@@ -1901,16 +1985,27 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     }
     return cum;
   }
+  /**
+   * T-4321: the height a door's way stands `p` at now (`y`, null off its heights: the ground's).
+   * Kept as `yWay` (drawn as standY is) and as their logical height; stepped off the heights onto
+   * open ground, their height is read from the ground again, not left at the last tread's.
+   */
+  function onWayAt(p, y) {
+    if (y != null) { p.y = y; p.ye = p.e; p.yn = p.n; } else if (p.yWay != null) p.y = null;
+    p.yWay = y;
+  }
   /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
   function along(p, points, t0, cumKey) {
     const cum = cumOf(p, points, cumKey);
     const s = (clock - t0) * PACE_M_S, len = cum[cum.length - 1];
-    if (s >= len) { const q = points[points.length - 1]; p.e = q.e; p.n = q.n; return false; }
+    if (s >= len) { const q = points[points.length - 1]; p.e = q.e; p.n = q.n; onWayAt(p, q.y ?? null); return false; }
     let i = 1;
     while (i < cum.length - 1 && cum[i] < s) i++;
     const a = points[i - 1], b = points[i], seg = cum[i] - cum[i - 1];
     const k = seg > 0 ? (s - cum[i - 1]) / seg : 1;
     p.e = a.e + (b.e - a.e) * k; p.n = a.n + (b.n - a.n) * k;
+    // T-4321: on a door's way up its steps, at the way's height there (HumanActor's standY).
+    onWayAt(p, a.y != null && b.y != null ? a.y + (b.y - a.y) * k : null);
     if (seg > 0.05) p.heading = ((Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI + 360) % 360;
     p.walk = 1;
     return true;
@@ -2065,22 +2160,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // The feet keep stepping through a half turn. Hold the root at the
     // endpoint until the same angular limits as the drawn body allow it away.
     if (p.pivot > 0) p.pivot = Math.max(0, p.pivot - Math.min(TURN_DEG_S * step, TURN_FRAME_DEG));
-    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace * (p.spacing?.paceK ?? 1);
+    // T-4322: one of a party goes at the party's pace (paceParties: spacing's slowing is in it).
+    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * (p.partyV ?? p.pace * (p.spacing?.paceK ?? 1));
     if (p.s >= len) {
       if (p.returnPath === p.route) {
         // Round, up one walk and down the other: on past the join, no turn.
-        p.s %= len; p.leg = 0;
+        p.s %= len; p.leg = 0; p.laps = (p.laps ?? 0) + 1;
       } else if (p.returnPath) {
         // T-4370: the reverse of a single segment has the same cumulative
         // length. Keep the person, gait phase, height and spacing intact.
         [p.route, p.returnPath] = [p.returnPath, p.route];
-        p.s = 0; p.leg = 0; p.pivot = 180;
+        p.s = 0; p.leg = 0; p.pivot = 180; p.laps = (p.laps ?? 0) + 1;
       } else if (p.open?.[1] && p.v > 0 && inSight(p)) {
         // T-3553: no door here to go in at: they stand until the visitor looks away.
         p.s = len;
       } else if (p.ending) { p.s = len; p.gone = true; }
       else {
-        p.s -= len; p.spacing = null;
+        p.s -= len; p.spacing = null; p.laps = (p.laps ?? 0) + 1;
         if (p.open?.[0] && !p.next) { p.s = 0; hide(p); }
         if (p.next) { takeWay(p, p.next, false, p.s); p.sAt = t; len = p.cum[p.cum.length - 1]; }
         if (!(len > 1)) { p.walk = 0; p.loopFade = 0; return; }
@@ -2093,7 +2189,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     let i = p.leg > 0 && cum[p.leg - 1] <= s ? p.leg : 1;
     while (i < cum.length - 1 && cum[i] < s) i++;
     const a = path[i - 1], b = path[i], seg = cum[i] - cum[i - 1];
-    const k = seg > 0 ? (s - cum[i - 1]) / seg : 0;
+    // (T-4322: one of a party still inside, waiting their turn through the door, stands at its start.)
+    const k = seg > 0 ? Math.max(0, (s - cum[i - 1]) / seg) : 0;
     p.e = a[0] + (b[0] - a[0]) * k; p.n = a[1] + (b[1] - a[1]) * k;
     // T-3887: a path under the street (the river tunnels) carries its own floor as a third
     // coordinate, which the ground under the same e, n (the street over it) is not.
@@ -2318,10 +2415,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       return out;
     },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
-    sample(n = 5) {
-      return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), yd: p.yd == null ? null : +p.yd.toFixed(2), d: +(p.d ?? -1).toFixed(1),
+    sample(n = 5, { exact = false } = {}) {
+      // (T-4321: `exact`, for a harness measuring feet on a stair: e, n and yd as they are, not rounded.)
+      const r = (x, k) => (exact ? x : +x.toFixed(k));
+      return order.slice(0, n).map((p) => ({ key: p.key, e: r(p.e, 1), n: r(p.n, 1), y: p.y == null ? null : r(p.y, 2), yd: p.yd == null ? null : r(p.yd, 2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
-        built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
+        built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone,
+        door: !!(p.going?.door || p.leadDoor) }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
@@ -2561,6 +2661,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               // T-4614: not drawn here until now (the fair's people wait unseen for a figure): nobody
               // has seen where they stand, so beside the visitor they stand clear (human-spacing.js).
               w.actor.cameUnseen = !(p.wm > 0 || p.wf > 0);
+              // T-4322: one of a party walks as one of it (human-spacing.js `together`).
+              w.actor.party = p.party?.id ?? null;
               p.walker = w;
               if (p.alike) (worn.get(p.alike) ?? worn.set(p.alike, []).get(p.alike)).push(p);
               if (p.route) stats.walkers = (stats.walkers ?? 0) + 1;
@@ -2624,6 +2726,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       drawNo++;
       let standIns = 0;
       standInCache.clear();
+      if (parties.size && !still) paceParties();
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.card >= 1 && p.v === p.tv && !p.handing && !p.walker && p.reveal == null) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.walker) {
@@ -2760,6 +2863,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // tread the ground under them is read from, a jump of a riser at a time.
         const standY = (p.actor ?? p.handing)?.standY ?? p.fixedY;
         if (Number.isFinite(standY)) { p.y = standY; p.ye = p.e; p.yn = p.n; }
+        // T-4321: on a door's way up its steps (doorWayFor), at the way's own height, as standY.
+        else if (p.yWay != null) { p.y = p.yWay; p.ye = p.e; p.yn = p.n; }
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
@@ -2786,10 +2891,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // or moved further than a walk at once, it is where the ground is.
         {
           const moved = p.yd == null ? Infinity : Math.hypot(p.e - p.yde, p.n - p.ydn);
-          if (Number.isFinite(standY) || sitAt != null || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
+          if (Number.isFinite(standY) || p.yWay != null || sitAt != null || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
           else { const most = Math.max(moved * KERB_RISE, KERB_CREEP_M), d = p.y - p.yd; p.yd += Math.abs(d) <= most ? d : Math.sign(d) * most; }
           if (p.tread) {
-            if (!p.walk || p.wm <= 0 || Number.isFinite(standY) || p.yPath != null || drawNo - p.ydAt > 3 || moved >= KERB_SNAP_M) p.tread = null;
+            if (!p.walk || p.wm <= 0 || Number.isFinite(standY) || p.yWay != null || p.yPath != null || drawNo - p.ydAt > 3 || moved >= KERB_SNAP_M) p.tread = null;
             else if (p.e !== p.ye || p.n !== p.yn) {
               p.tread.back += moved;
               if (p.tread.back > 0.65) p.tread = null;

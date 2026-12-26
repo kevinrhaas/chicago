@@ -57,7 +57,7 @@ import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { watchPhotoCloseups } from './photo-face-closeups.js';
 import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
-import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
+import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes, eyeRetraction, retractEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { boxSteps } from './human-height.js';
 import { SLICE } from './human-build-steps.js';
@@ -3198,6 +3198,7 @@ export class HumanActor {
         applied.add(name);
       }
     }
+    this.retractEyes();
     return [...applied];
   }
 
@@ -3221,6 +3222,15 @@ export class HumanActor {
       i = dict.eyeBlinkRight;
       if (i !== undefined) inf[i] = w;
     }
+    this.retractEyes();
+  }
+
+  /** T-4298: each globe draws back as far as its lid's blink weight asks (human-skin.js eyeRetraction). */
+  retractEyes() {
+    const b = this.body;
+    if (!b?.faces?.length) return;
+    if (b.retract === undefined) b.retract = eyeRetraction(b.scene, b.faces);
+    retractEyes(b.retract);
   }
 
   /** Shadows and the face, by distance and LOD. Writes only when a band is crossed. */

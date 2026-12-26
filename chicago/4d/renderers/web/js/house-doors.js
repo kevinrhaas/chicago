@@ -60,6 +60,7 @@
  */
 import * as THREE from 'three';
 import { footprintToWorld } from './walker.js';
+import { createHouseBarriers } from './house-barriers.js';
 
 /** The doors a visitor works, per structure. Only these. */
 export const HOUSE_DOORS = Object.freeze({
@@ -195,7 +196,31 @@ export const DOORWAY = Object.freeze({ proud_m: 0.06, inset_m: 0.03, head_m: 2.0
   // footprint's edge (the 1812 and 1835 walls measured there stand 0.0 to 0.067 m out of it, a log's
   // bulge the most), this wide where the row gives no width, and its head this far under the
   // record's wall_height_m where that is lower than head_m allows.
-  bare_proud_m: 0.08, bare_width_m: 0.9, bare_head_under_m: 0.1 });
+  bare_proud_m: 0.08, bare_width_m: 0.9, bare_head_under_m: 0.1,
+  // Where the house's barrier cells (house-barriers.js: what its model builds there, 1904's) stand
+  // over a bare entrance's front, its doorway is moved out of them, in steps of this much, at most
+  // this far, until its dark stands this far clear of every cell across its width.
+  bare_shift_step_m: 0.01, bare_shift_most_m: 1, bare_clear_m: 0.02 });
+/**
+ * T-4321 (H36): how far out along its outward bearing a bare entrance's front must move so its
+ * dark (`proud` m out of the front, `half` m to each side) stands clear of `fence`'s cells
+ * (createHouseBarriers): 0 where it already does, null where nothing within bare_shift_most_m does.
+ */
+export function bareShiftOut(fence, leaf, outwardDeg, half, proud) {
+  if (!fence?.near) return 0;
+  const rad = (outwardDeg * Math.PI) / 180, o = { e: Math.sin(rad), n: Math.cos(rad) }, side = { e: -o.n, n: o.e };
+  const clear = (d) => {
+    for (let s = -half; s <= half + 1e-9; s += 0.05) {
+      if (fence.near(leaf.e + o.e * (d + proud) + side.e * s, leaf.n + o.n * (d + proud) + side.n * s, DOORWAY.bare_clear_m)) return false;
+    }
+    return true;
+  };
+  for (let k = 0; k * DOORWAY.bare_shift_step_m <= DOORWAY.bare_shift_most_m + 1e-9; k += 1) {
+    const d = +(k * DOORWAY.bare_shift_step_m).toFixed(3);
+    if (clear(d)) return d;
+  }
+  return null;
+}
 /** T-4321: whether a doors-file row is a plain door whose leaf its model draws (not hung as a
  *  passage, its width read off the leaf, and no reconstructed entrance on a bare wall). */
 export function doorwayDrawn(row) {
@@ -1204,19 +1229,24 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
   const doorways = [];
   const doorwayById = new Map();
   let doorwayMaterial = null;
-  function doorwayFrom(row, { bare = false } = {}) {
+  function doorwayFrom(row, { bare = false, fence = null } = {}) {
     const known = row?.id ? doorwayById.get(row.id) ?? null : null;
     const onWall = !doorwayDrawn(row) && bareEntrance(row) && (bare || !!known?.bare);
     if (!onWall && !doorwayDrawn(row)) return null;
     if (known) return known;
-    const L = { e: row.leaf.local_e, n: row.leaf.local_n };
     const rad = (row.outward_deg * Math.PI) / 180;
     const o = { e: Math.sin(rad), n: Math.cos(rad) };
     const side = { e: -o.n, n: o.e };
-    const at = (d, s = 0) => ({ e: L.e + o.e * d + side.e * s, n: L.n + o.n * d + side.n * s });
-    const stepOut = Math.max(DOORWAY.before_m + 0.2, (row.step.local_e - L.e) * o.e + (row.step.local_n - L.n) * o.n);
     const width = onWall ? (Number.isFinite(row.width_m) && row.width_m > 0.4 ? row.width_m : DOORWAY.bare_width_m) : row.width_m;
     const half = Math.max(0.3, width / 2 - DOORWAY.inset_m);
+    // (H36: a bare entrance whose front its house's barrier cells cover, 1904's draft fronts that
+    //  stand inside what their models build there, is moved out of them; none stays where none can.)
+    const leaf0 = { e: row.leaf.local_e, n: row.leaf.local_n };
+    const shift = onWall && fence ? bareShiftOut(fence, leaf0, row.outward_deg, half, DOORWAY.bare_proud_m) : 0;
+    if (shift == null) return null;
+    const L = { e: leaf0.e + o.e * shift, n: leaf0.n + o.n * shift };
+    const at = (d, s = 0) => ({ e: L.e + o.e * d + side.e * s, n: L.n + o.n * d + side.n * s });
+    const stepOut = Math.max(DOORWAY.before_m + 0.2, (row.step.local_e - L.e) * o.e + (row.step.local_n - L.n) * o.n);
     const structureId = row.structure ?? String(row.id).split(':')[0];
     const wallH = onWall ? Number(val(registry?.get?.(structureId)?.sidecar, 'wall_height_m')) : NaN;
     const head = onWall && wallH > 1.6 ? Math.min(DOORWAY.head_m, wallH - DOORWAY.bare_head_under_m) : DOORWAY.head_m;
@@ -1228,7 +1258,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
       return sill;
     };
     const way = {
-      id: row.id, structureId, name: 'Door', kind: 'passage', doorway: true, bare: onWall, swing: 0, holders,
+      id: row.id, structureId, name: 'Door', kind: 'passage', doorway: true, bare: onWall, shifted_m: shift, swing: 0, holders,
       plan: { jambs: [-half, half], doorway: true, ...(onWall ? { bare: true } : {}) },
       get state() { return this.swing <= 0 ? 'closed' : this.swing >= 1 ? 'open' : holders.size ? 'opening' : 'closing'; },
       isOpen() { return this.swing >= 0.9; },
@@ -1319,9 +1349,17 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
       return doorways.length;
     },
     /** T-4321 (H36 leftover): and the doorways of the reconstructed entrances on bare walls of the
-     *  doors files given (bareEntrance; 1812's and 1835's), which `doorway(row)` then finds too. */
+     *  doors files given (bareEntrance; 1812's, 1835's and 1904's), which `doorway(row)` then finds
+     *  too. Where the structure's row has barrier cells (1904's), a front inside them is moved out. */
     bareDoors(files) {
-      for (const file of [files].flat()) for (const s of file?.structures ?? []) for (const d of s.doors ?? []) doorwayFrom({ ...d, structure: s.structure }, { bare: true });
+      for (const file of [files].flat()) for (const s of file?.structures ?? []) {
+        let fence;
+        for (const d of s.doors ?? []) {
+          if (!bareEntrance(d) || doorwayDrawn(d)) continue;
+          fence ??= s.barrier ? createHouseBarriers([s]) : null;
+          doorwayFrom({ ...d, structure: s.structure }, { bare: true, fence });
+        }
+      }
       return doorways.filter((x) => x.bare).length;
     },
     /** T-4440: hide (or show again) a door's dark vestibule while the house's own rooms stand behind

@@ -1,0 +1,7 @@
+{
+  "title": "Eyes no longer show through the lids when looking aside",
+  "kind": "fix",
+  "items": [
+    "An eye turned to the side, up or down now stays behind its lid instead of being drawn over the lid's edge, through every blink."
+  ]
+}
