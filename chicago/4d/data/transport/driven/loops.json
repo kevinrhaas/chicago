@@ -3197,6 +3197,20 @@
         -0.62
       ],
       "cab_eye_m": 0.74,
+      "cab_cushion": {
+        "top_m": 1.086,
+        "x_m": [
+          -0.46,
+          0.46
+        ],
+        "z_m": [
+          -0.918,
+          -0.545
+        ],
+        "depth_m": 0.24,
+        "basis": "T-4311: the cab seat's cushion in the coach's frame (brougham-v20-near.glb, read by ray): its top 1.086 m, from the squab (z -0.918) to its rounded front edge (z -0.545), 0.46 m either side of the middle, short of the seat's side boards; the seat box's bottom is 0.246 m under its top. A passenger's points over it and under its top are lifted onto it (cab-passenger.js cushionPoint). Reconstructed: how far it gave is not recorded.",
+        "liberty": "L-glessner-ride-3557"
+      },
       "cab_via_local_m": [
         [
           -1.4,

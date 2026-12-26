@@ -16,6 +16,7 @@
  */
 import * as THREE from 'three';
 import { createReinGrip } from './rein-grip.js';
+import { IRON } from './saddlery.js';
 
 const NEED = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r',
   'foot_l', 'foot_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'];
@@ -77,6 +78,10 @@ export function createRiderPose(scene, root) {
   const leftLocal = new THREE.Vector3().crossVectors(upLocal, fwdLocal).normalize();
   const legLength = wp(bones.thigh_l).distanceTo(wp(bones.calf_l)) + wp(bones.calf_l).distanceTo(wp(bones.foot_l));
   const pelvisHeight = local(wp(bones.pelvis).sub(root.getWorldPosition(new THREE.Vector3()))).y;
+  // T-4311: how far the sole is under the ball of the foot, standing (the ball joint over the
+  // ground the figure stands on): where a foot in an iron bears on its tread (saddleTargets rootFrame).
+  const soleBelowBall = bones.ball_l && bones.ball_r
+    ? (['l', 'r'].map(s => local(wp(bones[`ball_${s}`]).sub(root.getWorldPosition(new THREE.Vector3()))).y).reduce((a, b) => a + b) / 2) : NaN;
   // T-4307 (People H21): the hands closed on the reins (rein-grip.js), bound in the standing
   // pose (restored, before any reach) the first time a pose asks for `reins`; null for a rig
   // without the contract hand. It reads only the hands' own frames, so the bind is the same
@@ -89,8 +94,74 @@ export function createRiderPose(scene, root) {
     }
     return grip;
   };
+  // T-4311: each foot's vertices about the ball of the foot (the shoe's, or the skin's when
+  // bare), found once from the bind pose, and the sole under the ball: where a foot in an iron
+  // bears on its tread.
+  let soles;
+  const solesOf = () => {
+    if (soles) return soles;
+    soles = { l: [], r: [], under: { l: null, r: null } };
+    const cand = { l: [], r: [] }, shod = { l: false, r: false }, p = new THREE.Vector3(), ballAt = { l: null, r: null };
+    scene.traverse(m => {
+      if (!m.isSkinnedMesh || !m.skeleton) return;
+      const name = (Array.isArray(m.material) ? m.material[0] : m.material)?.name ?? '';
+      const shoe = /^footwear/.test(name);
+      if (!shoe && name.split('__')[0] !== 'skin') return;
+      const names = m.skeleton.bones.map(b => b?.name ?? ''), si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, P = m.geometry.attributes.position;
+      if (!si || !sw) return;
+      const ball = {};
+      for (const s of ['l', 'r']) {
+        const k = names.indexOf(`ball_${s}`);
+        ball[s] = k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(m.skeleton.boneInverses[k].clone().invert());
+        if (k >= 0 && !ballAt[s]) ballAt[s] = { inv: m.skeleton.boneInverses[k], at: ball[s] };
+      }
+      for (let i = 0; i < P.count; i++) {
+        let bj = 0, bw = -1;
+        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bj = si.getComponent(i, k); } }
+        const f = /^(foot|ball)_([lr])$/.exec(names[bj] ?? '');
+        if (!f || !ball[f[2]]) continue;
+        p.fromBufferAttribute(P, i).applyMatrix4(m.bindMatrix);
+        if (Math.hypot(p.x - ball[f[2]].x, p.z - ball[f[2]].z) > .09) continue;
+        cand[f[2]].push({ m, i, y: p.y, shoe }); if (shoe) shod[f[2]] = true;
+      }
+    });
+    for (const s of ['l', 'r']) {
+      const c = shod[s] ? cand[s].filter(x => x.shoe) : cand[s], low = Math.min(...c.map(x => x.y));
+      soles[s] = c.map(x => [x.m, x.i]);
+      // The sole under the ball, standing, in the ball's own frame: it rides the ball as posed.
+      if (ballAt[s] && Number.isFinite(low)) soles.under[s] = new THREE.Vector3(ballAt[s].at.x, low, ballAt[s].at.z).applyMatrix4(ballAt[s].inv);
+    }
+    return soles;
+  };
   const pose = {
-    bones, legLength, pelvisHeight,
+    bones, legLength, pelvisHeight, soleBelowBall,
+    /**
+     * T-4311: where foot `s` ('l', 'r') bears on a tread under the ball of its foot, as now posed:
+     * the point in `frame`'s local space (the horse root) at the sole under the ball (where it
+     * was standing, carried with the ball), raised or lowered to the lowest of the sole over a
+     * tread `IRON.tread_w_m` across and `IRON.tread_d_m` deep there; null without a ball joint.
+     */
+    soleOn(s, frame) {
+      const S = solesOf(), list = S[s], ball = bones[`ball_${s}`];
+      if (!S.under[s] || !ball) return null;
+      frame.updateWorldMatrix(true, false); ball.updateWorldMatrix(true, false);
+      const inv = new THREE.Matrix4().copy(frame.matrixWorld).invert();
+      const B = S.under[s].clone().applyMatrix4(ball.matrixWorld).applyMatrix4(inv), p = new THREE.Vector3();
+      // The forefoot's sole about the ball, as posed: the tread centred across its width, its top
+      // at the lowest of the sole over it and SOLE_CLEAR_M round its edges (the arch's feet).
+      const pts = [];
+      for (const [m, i] of list) {
+        m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+        if (Math.hypot(p.x - B.x, p.z - B.z) <= SOLE_REACH_M) pts.push(p.clone());
+      }
+      if (!pts.length) return B;
+      let x0 = Infinity, x1 = -Infinity;
+      for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); }
+      const xc = (x0 + x1) / 2, ha = IRON.tread_w_m / 2 + SOLE_CLEAR_M, hb = IRON.tread_d_m / 2 + SOLE_CLEAR_M;
+      let low = Infinity;
+      for (const q of pts) if (Math.abs(q.x - xc) <= ha && Math.abs(q.z - B.z) <= hb) low = Math.min(low, q.y);
+      return Number.isFinite(low) ? new THREE.Vector3(xc, low, B.z) : B;
+    },
     /** The bound rein grip (rein-grip.js), once a pose has asked for `reins`; else null. */
     get grip() { return grip ?? null; },
     /** What the last pose's rein grip did per hand (rein-grip.js apply), or null. */
@@ -186,6 +257,10 @@ export function createRiderPose(scene, root) {
   return pose;
 }
 
+/** T-4311: how far about the ball the forefoot's sole is read for the plane a tread meets (rider-pose soleOn). */
+const SOLE_REACH_M = 0.08, SOLE_CLEAR_M = 0.01;
+/** T-4311: the tread's top over the fit's iron point (`iron`) as it was drawn before irons hung from the foot. */
+const FIT_TREAD_M = 0.047;
 /**
  * Where a rider's seat, irons and hands are on a fitted saddle (saddlery.js `fitTack`), as the
  * horse's trunk now rides. `fit` = saddle_horses.json `fit` (metres in the horse root's frame,
@@ -226,8 +301,24 @@ export function saddleTargets(tack, fit, { lean = fit.lean_walk_rad ?? .08, rise
       // The tack follows the entire path through the palm when a grip is bound.
       if (transfer && l && r) r.forEach((p, i) => p.lerp(l[i], transfer));
       else if (transfer) right.lerp(left, transfer);
+      // T-4311 (Kevin, 2026-12-26, "riders should not sink into saddles"; the sole stood 2 to 6 cm
+      // through the tread): each iron is hung where the foot in it bears, its tread's top under the
+      // ball of the foot at the lowest of the sole over it (pose.soleOn; else soleBelowBall under the
+      // ball), not where the fit aims the ankle from; the leather takes up the difference. Without a
+      // ball joint, the tread where the fit put it.
+      // The foot is held to its ankle's place over the iron (`ankle`), so where it bears is found
+      // once for the body and this fit and kept as an offset from the iron's place: the iron rides
+      // with the foot and does not jump as single vertices of the sole come over its edges.
+      const tread = (side, s) => {
+        const at = iron(side), kept = pose.treadOffsets?.fit === fit ? pose.treadOffsets : (pose.treadOffsets = { fit });
+        if (!(s in kept)) { const on = pose.soleOn?.(s, root); kept[s] = on ? on.sub(at) : null; }
+        if (kept[s]) return at.add(kept[s]);
+        const ball = pose.bones?.[`ball_${s}`];
+        return ball && Number.isFinite(pose.soleBelowBall) ? local(ball).add(new THREE.Vector3(0, -pose.soleBelowBall, 0))
+          : iron(side).add(new THREE.Vector3(0, FIT_TREAD_M, 0));
+      };
       // T-4307: letting go, the reins on their way from the hands to the neck (saddlery.js).
-      return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: left, [-1]: right },
+      return { feet: { 1: tread(1, 'l'), [-1]: tread(-1, 'r') }, hands: { 1: left, [-1]: right },
         grips: { 1: l, [-1]: transfer === 1 ? l : r }, drop: pose.reinDrop ?? 0 };
     },
   };

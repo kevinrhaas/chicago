@@ -313,7 +313,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
             const qq = p.clone().sub(new THREE.Vector3(0, S.axis_y_m, 0));
             if (H) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(H.rest.matrix), qq, habitL, H.lift);
-            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null }); else pressPoint(qq, env, zone);
+            if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
             P.push(qq);
             leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
           }
@@ -360,7 +360,7 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
             if (out > .01) { bare++; worstBare = Math.max(worstBare, out); }
           }
           // The habit lies over the saddle cloth and flaps (rider-drape.js `over`), as the shader lays it.
-          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null })) {
+          if (draped && drapePoint(q, env, { seatHalfDeg: S.seat_half_angle_deg, over: H ? zone : null, seat: zone.seat })) {
             laid++;
             // ...and so is never under the saddle cloth's outside, where it came through in patches.
             if (H) { const s = q.dot(env.dir), x = q.dot(env.side), yy = q.dot(env.up), a = Math.abs(Math.atan2(x, yy)) / Math.PI * 180;

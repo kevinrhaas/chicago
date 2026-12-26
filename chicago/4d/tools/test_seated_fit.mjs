@@ -25,14 +25,18 @@
 // before this ticket is drawn beside it to show the check catches the ticket's find (Mary
 // Flynn's 1835 habit at lod2, 52 px from above at the walk).
 //
-// Found, not fixed here (so held only as guards, SINK_GUARD_MM and SOLE_GUARD_MM, at what was
-// measured on 2026-12-22): every seat sits 4 to 8 cm into the drawn leather. The hip joints are
-// where saddle_horses.json puts them (a man's about 9.6 cm over the leather; a woman astride
-// 3.3 cm, T-3644's deeper seat), but a skinned standing figure's buttock and inner thigh hang
-// below its seat bones with no flesh pressed flat, so the leather passes into them. And the
-// iron's tread is drawn across the middle of its ring, fore and aft (saddlery.js): the sole
-// crosses it, heel through the bar and ball above it. Both are seen only with the owner's eye
-// in motion; raising seats or turning irons changes every rider's look.
+// Found on 2026-12-22: every seat sat 2 to 7 cm into the drawn leather. The hip joints are where
+// saddle_horses.json puts them (a man's about 9.6 cm over the leather; a woman astride 3.3 cm,
+// T-3644's deeper seat), but a skinned standing figure's buttock and inner thigh hang below its
+// seat bones with no flesh pressed flat, so the leather passed into them. And the iron's tread
+// was drawn across the middle of its ring, fore and aft (saddlery.js): the sole crossed it by 2
+// to 6 cm. Kevin, 2026-12-26: "Yes riders should not sink into saddles". Fixed (T-4311, round 8):
+// the seat's flesh and cloth are pressed onto the leather (rider-drape.js seatPoint, measured
+// here on its CPU twin as drawn: SINK_MM, CONTACT_MM; the seat as skinned is reported beside it),
+// and each iron hangs where its foot bears, square across the foot with its arch over the instep
+// (rider-pose.js soleOn, saddlery.js IRON): the lowest sole over the tread and 1 cm round it
+// within SINK_MM under and CONTACT_MM over the tread's top, the arch no more than ARCH_MM into
+// the foot.
 //
 // Limitations: CPU linear-blend skinning in Node, no GPU, no shader-side cloth beyond the CPU
 // twins (drapePoint, pressPoint, habitVertex), a fixed seed. The owner's visual review in
@@ -65,7 +69,11 @@ let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks++; };
 const MM = 0.001, HZ = 60, DEG = Math.PI / 180;
 /** The ticket's own figure: hips within 15 mm of the seat; a sole within 15 mm of its tread or floor. */
-const SEAT_MM = 15, FOOT_MM = 15, DRAWN_LEG_PX = 10, SINK_GUARD_MM = 80, SOLE_GUARD_MM = 60;
+const SEAT_MM = 15, FOOT_MM = 15, DRAWN_LEG_PX = 10, ARCH_MM = 5;
+/** T-4311, Kevin 2026-12-26 ("riders should not sink into saddles"): the drawn seat (its flesh and
+ * cloth pressed onto the leather, rider-drape.js seatPoint) no deeper in the leather than SINK_MM,
+ * a cushion's give, and on it: its lowest point no more than CONTACT_MM over it at a stand. */
+const SINK_MM = 10, CONTACT_MM = 15;
 const config = json('data/transport/riding/saddle_horses.json');
 const loops = json('data/transport/driven/loops.json');
 const person = json('data/humans/visitor_person.json');
@@ -91,7 +99,7 @@ function dominant(m) {
 }
 /** The seat's and the soles' vertex lists of a figure: { seat: [[mesh, i]], sole: { l, r } }. */
 function parts(meshes, asset) {
-  const seat = [], sole = { l: [], r: [] };
+  const seat = [], sole = { l: [], r: [] }, footAll = { l: [], r: [] };
   for (const m of meshes) {
     const name = matName(m);
     if (/^(eyes|hair|headwear|teeth|accessory)/.test(name)) continue;
@@ -101,11 +109,12 @@ function parts(meshes, asset) {
       if (!draped && !foot && /^(pelvis|thigh_[lr])$/.test(b)) seat.push([m, i, b]);
       const s = /^(foot|ball)_([lr])$/.exec(b);
       if (s && (foot || name.split('__')[0] === 'skin')) sole[s[2]].push([m, i, foot]);
+      if (s) footAll[s[2]].push([m, i]);
     }
   }
   // A shod foot's sole is its shoe's; a bare foot's, its skin.
   for (const s of ['l', 'r']) if (sole[s].some(x => x[2])) sole[s] = sole[s].filter(x => x[2]);
-  return { seat, sole };
+  return { seat, sole, footAll };
 }
 const skinnedAt = ([m, i], out) => m.getVertexPosition(i, out).applyMatrix4(m.matrixWorld);
 
@@ -173,6 +182,26 @@ function treads(tack) {
   }
   return out;
 }
+/**
+ * T-4311: how far into the iron's arch a foot's points go (metres; <= 0 clear): each point against
+ * the arch's tube (the torus's centre circle over its arc, saddlery.js IRON) in the iron's frame.
+ */
+function inArch(iron, pts) {
+  const g = iron.geometry?.parameters;
+  if (!g) return { depth: -Infinity, n: 0 };
+  iron.updateWorldMatrix(true, false);
+  const inv = iron.matrixWorld.clone().invert(), q = new THREE.Vector3();
+  let depth = -Infinity, n = 0;
+  for (const p of pts) {
+    q.copy(p).applyMatrix4(inv);
+    let ang = Math.atan2(q.y, q.x); if (ang < 0) ang += 2 * Math.PI;
+    const t = ang <= g.arc ? ang : (ang - g.arc < 2 * Math.PI - ang ? g.arc : 0);
+    const d = Math.hypot(q.x - g.radius * Math.cos(t), q.y - g.radius * Math.sin(t), q.z);
+    if (d < g.tube) n++;
+    depth = Math.max(depth, g.tube - d);
+  }
+  return { depth, n };
+}
 /** A tread's top face and footprint in the world: { centre, up, a, b, ha, hb } (half widths along a, b). */
 function treadTop(tread, up) {
   tread.updateWorldMatrix(true, false);  // its iron was moved after the root's matrices: bring the chain up to date
@@ -211,7 +240,7 @@ function drawnHabit({ meshes, asset, pose, bones, root, actorRoot, tack, S, H })
       m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld).applyMatrix4(back);
       const qq = p.clone().sub(axis);
       if (hb) habitVertex(sheet, r.fromBufferAttribute(pos, i).applyMatrix4(hb.rest.matrix), qq, habitL, hb.lift, H);
-      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: hb ? zone : null }); else pressPoint(qq, env, zone);
+      if (draped) drapePoint(qq, env, { seatHalfDeg: S.seat_half_angle_deg, over: hb ? zone : null, seat: zone.seat }); else pressPoint(qq, env, zone);
       P.push(qq);
       leg.push(!!legsRest && r.fromBufferAttribute(pos, i).applyMatrix4(legsRest.matrix).y < -.15);
     }
@@ -263,7 +292,7 @@ for (const s of todo) for (const lod of lods) {
   const pose = createRiderPose(fig, actorRoot);
   ok(pose, `${s.asset} lod${lod}: the contract skeleton`);
   const meshes = []; fig.traverse(n => { if (n.isSkinnedMesh) meshes.push(n); });
-  const { seat, sole } = parts(meshes, s.asset);
+  const { seat, sole, footAll } = parts(meshes, s.asset);
   ok(seat.length > 200 && sole.l.length > 10 && sole.r.length > 10, `${s.asset} lod${lod}: its seat and soles found (${seat.length}, ${sole.l.length}, ${sole.r.length})`);
   const gait = createHorseGait(root, { walk: clips.walk, walkCycle_m: spec.stride_m, trot: clips.trot, trotCycle_m: spec.trot_stride_m,
     canter: clips.canter, canterCycle_m: spec.canter_stride_m, gallop: clips.gallop, gallopCycle_m: spec.gallop_stride_m, rest: true });
@@ -271,7 +300,9 @@ for (const s of todo) for (const lod of lods) {
   const stirrups = s.side ? ['l'] : ['l', 'r'];
   // The habit before this ticket is drawn beside it on the ticket's own case (or every side seat with SEATED_FIT_BEFORE_ALL).
   const before = s.side && (process.env.SEATED_FIT_BEFORE_ALL || s.asset === TICKET_CASE && lod === 2);
-  const row = { drawn: { leg: 0, where: 'none' }, before: { leg: 0, where: 'none' }, drawnFigure: 0, by: {}, hipsBy: {}, hips: [], footBy: {}, ballBy: {}, seat: [], foot: { l: [], r: [] }, off: 0, missing: 0 };
+  const row = { drawn: { leg: 0, where: 'none' }, before: { leg: 0, where: 'none' }, drawnFigure: 0, by: {}, hipsBy: {}, hips: [], footBy: {}, ballBy: {}, seat: [], seatDrawn: [], seatDrawnBy: {}, spread: 0, foot: { l: [], r: [] }, off: 0, missing: 0 };
+  // T-4311: the seat as drawn, pressed onto the leather as the shader does (pressPoint, its CPU twin).
+  const zone = pressZone(S), env = tack.envelope, back = new THREE.Matrix4(), backInv = new THREE.Matrix4(), qd = new THREE.Vector3();
   const life = {}, rand = seeded(s.asset.length * 7919 + lod);
   const v = new THREE.Vector3();
   const frame = (phase, { hold, L = {}, level = 0, at }) => {
@@ -284,9 +315,17 @@ for (const s of todo) for (const lod of lods) {
     // Rising at the trot the seat bones leave the leather by the rise asked for while the thighs stay on it:
     // the pelvis's points are taken less the rise, the thighs' as they are.
     const rise = L.rise ?? 0;
-    let low = Infinity, lowAt = null, lowUV = null, hips = Infinity;
+    back.copy(tack.bodyRest).multiply(backInv.copy(bones.horse_body.matrixWorld).invert()); backInv.copy(back).invert();
+    let low = Infinity, lowAt = null, lowUV = null, hips = Infinity, lowDrawn = Infinity;
     for (const x of seat) {
-      let g = surf.gap(skinnedAt(x, v));
+      skinnedAt(x, v);
+      qd.copy(v).applyMatrix4(back).sub(env.origin);
+      const q0 = qd.clone();
+      pressPoint(qd, env, zone);
+      row.spread = Math.max(row.spread, qd.distanceTo(q0));
+      const gd = surf.gap(qd.add(env.origin).applyMatrix4(backInv));
+      if (gd !== null) lowDrawn = Math.min(lowDrawn, gd);
+      let g = surf.gap(v);
       if (g === null) continue;
       if (x[2] === 'pelvis') { g -= rise; hips = Math.min(hips, g); }
       if (g < low) { low = g; lowAt = x; lowUV = surf.last; }
@@ -298,6 +337,7 @@ for (const s of todo) for (const lod of lods) {
     }
     if (!Number.isFinite(low)) { row.missing++; return; }
     row.seat.push(low); (row.by[phase] ??= []).push(low); (row.hipsBy[phase] ??= []).push(hips); row.hips.push(hips);
+    row.seatDrawn.push(lowDrawn); (row.seatDrawnBy[phase] ??= []).push(lowDrawn);
     // Aside, drawn twice a stride: her bare legs must not show through the habit (and, for the
     // record, how the habit before this ticket fared on the same frame).
     if (s.side && (at === '0/12' || at === `${STRIDE_SAMPLES / 2}/${STRIDE_SAMPLES}`) && phase !== 'sit') {
@@ -324,6 +364,11 @@ for (const s of todo) for (const lod of lods) {
       // The lowest sole point is for where it stands; at the coarse level one vertex in or out
       // of the footprint moves that a few centimetres without the foot moving.
       const ball = pose.bones[`ball_${f}`].getWorldPosition(new THREE.Vector3()).sub(top.centre).dot(top.up);
+      // T-4311: the iron's arch over the foot, not through it (its shoe or skin, the instep and toes).
+      if (tread.parent?.geometry?.type === 'TorusGeometry') {
+        const arch = inArch(tread.parent, footAll[f].map(x => skinnedAt(x, new THREE.Vector3())));
+        row.arch = Math.max(row.arch ?? -Infinity, arch.depth); row.archN = Math.max(row.archN ?? 0, arch.n);
+      }
       (row.ballBy[f] ??= []).push(ball);
       if (!Number.isFinite(best)) row.off++; else { row.foot[f].push(best); (row.footBy[`${phase} ${f}`] ??= []).push(best); }
     }
@@ -350,25 +395,28 @@ for (const s of todo) for (const lod of lods) {
   const seatMove = Math.max(...row.hips.map(e => Math.abs(e - hips0))), wholeMove = Math.max(...row.seat.map(e => Math.abs(e - seat0)));
   const footMove = Math.max(0, ...stirrups.flatMap(f => row.ballBy[f].map(e => Math.abs(e - ball0[f]))));
   const label = `${s.y}${s.tk ? ` (${s.tk})` : ''} ${s.asset} lod${lod}`;
-  report.push(`  ${label}: seat ${mm(seat0)} mm on the leather at a stand (hips ${mm(hips0)}); the hips move ${mm(seatMove)} mm at most through the paces`
+  const drawn0 = row.seatDrawnBy.sit.at(-1), drawnLow = Math.min(...row.seatDrawn);
+  report.push(`  ${label}: seat as skinned ${mm(seat0)} mm on the leather at a stand (hips ${mm(hips0)}), as drawn ${mm(drawn0)} mm (lowest ${mm(drawnLow)} through the paces; flesh and cloth spread ${mm(row.spread)} mm at most); the hips move ${mm(seatMove)} mm at most through the paces`
     + ` (the whole seat ${mm(wholeMove)}: ${mm(Math.min(...row.seat))} to ${mm(Math.max(...row.seat))}); lowest sole ${mm(Math.min(...F))} to ${mm(Math.max(...F))} mm on its tread`
-    + ` (the ball moving ${mm(footMove)} mm on it), off it ${row.off} frames${s.side ? `; habit drawn: ${row.drawn.leg} px of bare leg at most (${row.drawn.where})${before ? `, before T-4311 ${row.before.leg} px (${row.before.where})` : ''}` : ''}`);
+    + ` (the ball moving ${mm(footMove)} mm on it), off it ${row.off} frames${row.arch !== undefined ? `; the iron's arch ${row.arch > 0 ? `${mm(row.arch)} mm into the foot (${row.archN} points)` : `${mm(-row.arch)} mm clear of the foot`}` : ''}${s.side ? `; habit drawn: ${row.drawn.leg} px of bare leg at most (${row.drawn.where})${before ? `, before T-4311 ${row.before.leg} px (${row.before.where})` : ''}` : ''}`);
   if (process.env.SEATED_FIT_DEBUG) console.log('    hips by phase', label, Object.entries(row.hipsBy).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
   if (process.env.SEATED_FIT_DEBUG) console.log('    by phase', label, Object.entries(row.by).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
   if (process.env.SEATED_FIT_DEBUG) console.log('    feet by phase', Object.entries(row.footBy).map(([k, a]) => `${k} ${mm(Math.min(...a))}..${mm(Math.max(...a))}`).join(', '));
-  riderStats.seat.push(...row.seat); riderStats.foot.push(...F); riderStats.offTread += row.off; riderStats.seatMissing += row.missing;
+  riderStats.seat.push(...row.seat); (riderStats.seatDrawn ??= []).push(...row.seatDrawn); riderStats.spread = Math.max(riderStats.spread ?? 0, row.spread); riderStats.foot.push(...F); riderStats.offTread += row.off; riderStats.seatMissing += row.missing;
   riderStats.frames += row.seat.length + row.missing;
   riderStats.seatMove = Math.max(riderStats.seatMove ?? 0, seatMove); riderStats.footMove = Math.max(riderStats.footMove ?? 0, footMove);
   if (s.side) riderStats.drawn = Math.max(riderStats.drawn ?? 0, row.drawn.leg);
   if (!process.env.SEATED_FIT_REPORT_ONLY) {
     ok(row.missing === 0, `${label}: the seat is over the saddle's leather every frame (${row.missing} frames not)`);
     ok(seatMove <= SEAT_MM * MM, `${label}: the hips stay within ${SEAT_MM} mm of where they sit on the leather at a stand through walk, trot (less the rise), canter and gallop (${mm(seatMove)} mm)`);
-    // Guards, not the ticket's line (see the header): the static sink and the sole through the
-    // tread may not get worse than measured on 2026-12-22.
-    ok(Math.min(...row.seat) >= -SINK_GUARD_MM * MM, `${label}: the seat no deeper in the leather than ${SINK_GUARD_MM} mm (${mm(Math.min(...row.seat))})`);
+    // T-4311: the seat as drawn sits on the leather, not in it, every frame, and touches it at a stand.
+    ok(drawnLow >= -SINK_MM * MM, `${label}: the drawn seat no deeper in the leather than ${SINK_MM} mm at any pace (${mm(drawnLow)})`);
+    ok(drawn0 <= CONTACT_MM * MM, `${label}: the drawn seat on the leather at a stand, within ${CONTACT_MM} mm (${mm(drawn0)})`);
     ok(row.off === 0, `${label}: each foot in an iron is over its tread every frame (${row.off} not)`);
     ok(footMove <= FOOT_MM * MM, `${label}: each foot's ball stays within ${FOOT_MM} mm of where it stands on its tread at a stand (${mm(footMove)} mm)`);
-    ok(Math.min(...F) >= -SOLE_GUARD_MM * MM && Math.max(...F) <= SOLE_GUARD_MM * MM, `${label}: the lowest sole point within ${SOLE_GUARD_MM} mm of its tread's top (${mm(Math.min(...F))} to ${mm(Math.max(...F))})`);
+    // T-4311: each foot rests on its tread: its lowest sole point over it no deeper than a cushion's give, never off it.
+    ok(Math.min(...F) >= -SINK_MM * MM && Math.max(...F) <= CONTACT_MM * MM, `${label}: the lowest sole point on its tread's top, ${SINK_MM} mm under to ${CONTACT_MM} mm over (${mm(Math.min(...F))} to ${mm(Math.max(...F))})`);
+    ok(row.arch === undefined || row.arch <= ARCH_MM * MM, `${label}: the iron's arch over the foot, no more than ${ARCH_MM} mm into it (${mm(row.arch ?? 0)})`);
     if (s.side) {
       ok(row.drawnFigure > 20000 && row.drawn.leg <= DRAWN_LEG_PX, `${label}: aside, drawn from five sides twice a stride at each pace, her bare legs do not show through the habit (${row.drawn.leg} px at most, ${row.drawn.where})`);
       // The ticket's own find: Mary Flynn's 1835 habit at the far level showed 52 px of leg at
@@ -380,6 +428,9 @@ for (const s of todo) for (const lod of lods) {
   gait.dispose(); root.remove(actorRoot); tack.dispose();
 }
 for (const line of report) console.log(line);
-console.log(`riders: ${riderStats.frames} frames; the seat moves ${mm(riderStats.seatMove)} mm at most against the leather, sits ${mm(-Math.max(...riderStats.seat))} to ${mm(-Math.min(...riderStats.seat))} mm into it; `
+// The fault T-4311 was opened for is still there in the skinned body: the drawn seat is the fix.
+if (riderStats.seat.length) ok(Math.min(...riderStats.seat) < -SINK_MM / 1000, `as skinned the seat still sinks ${mm(-Math.min(...riderStats.seat))} mm into the leather somewhere: the check sees the fault`);
+console.log(`riders: ${riderStats.frames} frames; the seat moves ${mm(riderStats.seatMove)} mm at most against the leather; as skinned it sits ${mm(-Math.max(...riderStats.seat))} to ${mm(-Math.min(...riderStats.seat))} mm into it, `
+  + `as drawn ${mm(Math.min(...riderStats.seatDrawn))} to ${mm(Math.max(...riderStats.seatDrawn))} mm on it (spread ${mm(riderStats.spread)} mm at most); `
   + `soles move ${mm(riderStats.footMove)} mm at most, lowest sole ${mm(Math.min(...riderStats.foot))} to ${mm(Math.max(...riderStats.foot))} mm on the tread, off it ${riderStats.offTread} frames; habit ${riderStats.drawn ?? '-'} px of leg at most`);
 console.log(`seated fit (T-4311): ${checks} checks PASS`);
