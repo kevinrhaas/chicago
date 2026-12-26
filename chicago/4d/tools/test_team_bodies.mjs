@@ -119,6 +119,25 @@ for (const [label, speed] of [['walk', 1.6], ['trot', 3.2], ['gallop (a fire eng
   report.push('a walker round a standing team, none pushed into it');
 }
 
+// ── T-4320: just into a standing team's front corner, they step out by its nearest side ──
+{
+  const team = { id: 'carriage', e: 0, n: 0, yaw: NORTH, env: ENV };    // facing north, its horses' heads at n 4.4
+  const tb = createTeamBodies({ sources: () => [team] });
+  tb.update(DT);
+  assert.equal(tb.outOf(3, 0, BODY_R_M), null, 'clear of it, there is nothing to step out of');
+  const [q] = tb.outOf(-1.2, 1, BODY_R_M);
+  assert(q.e < -1.05 - BODY_R_M && Math.abs(q.n - 1) < 1e-9, `out by the near side (${q.e.toFixed(2)},${q.n.toFixed(2)})`);
+  assert(!tb.blocks(q.e, q.n, BODY_R_M), 'and clear of it there');
+  // Their own way runs down the far side of it (e 2), and they are round its near front corner:
+  // drawn back toward that way, they went across the horses' heads.
+  const w = figure('w', 2, 4.5, { state: 'walking', heading: 180, spaceE: -3.25 });
+  const sp = createHumanSpacing({ humans: { actors: [w], shown: true }, teams: tb });
+  let worst = 0;
+  for (let f = 0; f < 30; f++) { tb.update(DT); sp.update(DT); if (tb.blocks(drawn(w).e, drawn(w).n, BODY_R_M - 0.06)) worst++; }
+  assert.equal(worst, 0, 'never taken into the horses');
+  report.push('out of a standing team by its nearest side');
+}
+
 // ── one who can step nowhere is listed for the team to wait for ──
 {
   const team = { id: 'cart', e: 0, n: -10, yaw: NORTH, env: ENV };
