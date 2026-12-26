@@ -3,6 +3,192 @@
   "readings": [
     {
       "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 144,
+      "takenAt": "2026-12-25T20:17:04.031Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "c1bb1e69e331",
+      "devCommit": "6c3fa2735e95",
+      "treeHash": "sha256:d92039229fe75f11",
+      "treeDirty": false,
+      "changelogHash": "sha256:088b8bffe868ce47",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.8,
+          3.5,
+          3.8
+        ]
+      },
+      "source": "/tmp/s5_mobile.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 346,
+      "takenAt": "2026-12-25T20:17:03.547Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "c1bb1e69e331",
+      "devCommit": "6c3fa2735e95",
+      "treeHash": "sha256:d92039229fe75f11",
+      "treeDirty": false,
+      "changelogHash": "sha256:088b8bffe868ce47",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.8,
+          3.5,
+          3.8
+        ]
+      },
+      "source": "/tmp/s5_desktop.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 160,
+      "takenAt": "2026-12-25T16:15:35.139Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "f548f005a325",
+      "devCommit": "0695bc6e5d2d",
+      "treeHash": "sha256:d9c12f0949a3e1a1",
+      "treeDirty": false,
+      "changelogHash": "sha256:088b8bffe868ce47",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.3,
+          1.4,
+          1.9
+        ]
+      },
+      "source": "/tmp/s3_m1.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 436,
+      "takenAt": "2026-12-25T16:15:34.746Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "f548f005a325",
+      "devCommit": "0695bc6e5d2d",
+      "treeHash": "sha256:d9c12f0949a3e1a1",
+      "treeDirty": false,
+      "changelogHash": "sha256:088b8bffe868ce47",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.3,
+          1.4,
+          1.9
+        ]
+      },
+      "source": "/tmp/s3_d1.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 111,
+      "takenAt": "2026-12-25T04:11:12.824Z",
+      "ref": "t4581-r2",
+      "commit": "924fbc723563",
+      "devCommit": "6bf49a482ca6",
+      "treeHash": "sha256:6b8ab9113e414a83",
+      "treeDirty": false,
+      "changelogHash": "sha256:159fb33e379a2111",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          0,
+          0.7,
+          1.5
+        ]
+      },
+      "source": "/tmp/s2_m1.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 302,
+      "takenAt": "2026-12-25T04:11:12.233Z",
+      "ref": "t4581-r2",
+      "commit": "924fbc723563",
+      "devCommit": "6bf49a482ca6",
+      "treeHash": "sha256:6b8ab9113e414a83",
+      "treeDirty": false,
+      "changelogHash": "sha256:159fb33e379a2111",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          0,
+          0.7,
+          1.5
+        ]
+      },
+      "source": "/tmp/s2_d1.log"
+    },
+    {
+      "viewport": "mobile",
       "stage": "14",
       "parts": [
         14
@@ -62,6 +248,130 @@
         ]
       },
       "source": "/tmp/t4534/smoke14d.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 90,
+      "takenAt": "2026-12-24T20:42:39.558Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "61395f36b6fb",
+      "devCommit": "87f6fa989835",
+      "treeHash": "sha256:fcac8299662204e9",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          0.5,
+          1.3,
+          1.9
+        ]
+      },
+      "source": "/tmp/smoke_m1.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 269,
+      "takenAt": "2026-12-24T20:42:39.117Z",
+      "ref": "claude/project-thread-x3tlfn",
+      "commit": "61395f36b6fb",
+      "devCommit": "87f6fa989835",
+      "treeHash": "sha256:fcac8299662204e9",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          0.5,
+          1.3,
+          1.9
+        ]
+      },
+      "source": "/tmp/smoke_d1.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "3",
+      "parts": [
+        3
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 107,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": null,
+      "takenAt": "2026-12-25T04:28:01.389Z",
+      "ref": "claude/project-thread-0jxspa",
+      "commit": "d6bfabcb10f2",
+      "devCommit": "8a8d672fc3d6",
+      "treeHash": "sha256:69dc8767b2e5853f",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.4,
+          2.2,
+          2.3
+        ]
+      },
+      "source": "/tmp/smoke-all.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 150,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": null,
+      "takenAt": "2026-12-25T04:28:01.389Z",
+      "ref": "claude/project-thread-0jxspa",
+      "commit": "d6bfabcb10f2",
+      "devCommit": "8a8d672fc3d6",
+      "treeHash": "sha256:69dc8767b2e5853f",
+      "treeDirty": false,
+      "changelogHash": "sha256:683b080410ad3880",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          2.4,
+          2.2,
+          2.3
+        ]
+      },
+      "source": "/tmp/smoke-all.log"
     },
     {
       "viewport": "desktop",
@@ -1421,254 +1731,6 @@
         ]
       },
       "source": "/tmp/smoke-m3.log"
-    },
-    {
-      "viewport": "desktop",
-      "stage": "2",
-      "parts": [
-        2
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 115,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 529,
-      "takenAt": "2026-11-21T23:15:16.941Z",
-      "ref": "claude/project-thread-mclxht",
-      "commit": "c527c111c7aa",
-      "devCommit": "bf06ed5b2f67",
-      "treeHash": "sha256:b36b78999c224b43",
-      "treeDirty": false,
-      "changelogHash": "sha256:5bb90eb0b59c17e3",
-      "host": {
-        "kind": "local",
-        "cpus": 4,
-        "memGB": 15.7,
-        "loadavg": [
-          3.5,
-          3.6,
-          3.4
-        ]
-      },
-      "source": "/tmp/claude-0/-home-user/7f716873-d6aa-547e-9367-9b036303b262/scratchpad/smoke-d2b.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "2",
-      "parts": [
-        2
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 115,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 193,
-      "takenAt": "2026-11-21T23:15:16.791Z",
-      "ref": "claude/project-thread-mclxht",
-      "commit": "c527c111c7aa",
-      "devCommit": "bf06ed5b2f67",
-      "treeHash": "sha256:b36b78999c224b43",
-      "treeDirty": false,
-      "changelogHash": "sha256:5bb90eb0b59c17e3",
-      "host": {
-        "kind": "local",
-        "cpus": 4,
-        "memGB": 15.7,
-        "loadavg": [
-          3.5,
-          3.6,
-          3.4
-        ]
-      },
-      "source": "/tmp/claude-0/-home-user/7f716873-d6aa-547e-9367-9b036303b262/scratchpad/smoke-m2b.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "15",
-      "parts": [
-        15
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 35,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 648,
-      "takenAt": "2026-11-21T13:12:00.618Z",
-      "ref": "claude/project-thread-4bd1gs",
-      "commit": "581eaed9e70e",
-      "devCommit": "cfef3570e1a1",
-      "treeHash": "sha256:b7427b22080e07e6",
-      "treeDirty": false,
-      "changelogHash": "sha256:0b93ffb0e7fe15d7",
-      "host": {
-        "kind": "local",
-        "cpus": 4,
-        "memGB": 15.7,
-        "loadavg": [
-          3.1,
-          3.3,
-          3.1
-        ]
-      },
-      "source": "/tmp/claude-0/-home-user/08a48ad3-676f-5f78-8903-e612dd08e8e5/scratchpad/smoke15m.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "15",
-      "parts": [
-        15
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 35,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 514,
-      "takenAt": "2026-11-21T00:28:37.524Z",
-      "ref": "claude/project-thread-4bd1gs",
-      "commit": "04cf2e5b91dd",
-      "devCommit": "9ca8931b87a8",
-      "treeHash": "sha256:714b784224b60cfd",
-      "treeDirty": true,
-      "changelogHash": "sha256:18e664efde8bac90",
-      "host": {
-        "kind": "local",
-        "cpus": 4,
-        "memGB": 15.7,
-        "loadavg": [
-          3.2,
-          3.3,
-          3.2
-        ]
-      },
-      "source": "/tmp/claude-0/-home-user/08a48ad3-676f-5f78-8903-e612dd08e8e5/scratchpad/smoke15m.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "15",
-      "parts": [
-        15
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 34,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 568,
-      "takenAt": "2026-11-18T20:24:17.471Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "7969031f049f",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          0.9,
-          2.7,
-          3.2
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-15.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "14",
-      "parts": [
-        14
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 145,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 311,
-      "takenAt": "2026-11-18T20:24:17.293Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "7969031f049f",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          0.9,
-          2.7,
-          3.2
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-14.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "12",
-      "parts": [
-        12
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 29,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 340,
-      "takenAt": "2026-11-18T19:47:49.809Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          4.3,
-          5.3,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-12.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "11",
-      "parts": [
-        11
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 21,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 199,
-      "takenAt": "2026-11-18T19:47:18.580Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.2,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-11.log"
     },
     {
       "viewport": "desktop",

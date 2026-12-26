@@ -299,12 +299,16 @@
     "washington_skating_park_hall_1871",
     "clarke_house_1871",
     "bellinger_cottage_1871",
-    "ogdens_grove_hall_1871"
+    "ogdens_grove_hall_1871",
+    "cathedral_ss_peter_paul_1871",
+    "mccormick_reaper_works_1871",
+    "north_chicago_rolling_mill_1871"
   ],
   "lighting": {
     "local_time": "16:00",
-    "note": "A reconstructed afternoon viewpoint before the fire: 16:00 local mean solar time. Sun position follows the date and datum; weather, visibility and surface colours are visual reconstructions, not an observation of that hour. The analytic sky uses a declared 6x presentation exposure, shared by its environment fill and sampled haze, to keep this afternoon legible at the renderer’s fixed camera exposure. This is a reconstruction grade, not measured 1871 sky radiance.",
-    "sky_exposure_multiplier": 6
+    "note": "A reconstructed afternoon viewpoint before the fire: 16:00 local mean solar time. Sun position follows the date and datum; weather, visibility and surface colours are visual reconstructions, not an observation of that hour. The analytic sky uses a declared 6x presentation exposure, shared by its environment fill and sampled haze, to keep this afternoon legible at the renderer’s fixed camera exposure. This is a reconstruction grade, not measured 1871 sky radiance. The sky's fill is drawn at the colour of 12,000 K daylight (lighting.skylight_cct_k, liberty L-skylight-colour-4611): a reconstruction bounded by the CIE daylight locus, not a record of that day's sky.",
+    "sky_exposure_multiplier": 6,
+    "skylight_cct_k": 12000
   },
   "spawn": {
     "local_e": 900,
@@ -530,9 +534,9 @@
       "label": "Dearborn and Madison, looking at the Tribune building on its corner",
       "short": "Tribune building",
       "glyph": "street",
-      "local_e": 683.0,
-      "local_n": -497.0,
-      "yaw_deg": 140.9
+      "local_e": 700.5,
+      "local_n": -523.5,
+      "yaw_deg": 133.1
     },
     {
       "id": "fire_field_leiter",
@@ -741,13 +745,13 @@
     },
     {
       "id": "start_great_central",
-      "label": "Michigan Avenue at Lake Street, the Great Central Depot",
+      "label": "The Illinois Central grounds, looking at the Great Central Depot's stone front and train shed",
       "short": "Great Central Depot",
       "glyph": "train",
-      "local_e": 1130,
-      "local_n": -125,
-      "yaw_deg": 84.6,
-      "pitch_deg": 3.7
+      "local_e": 1215,
+      "local_n": -200,
+      "yaw_deg": 56,
+      "pitch_deg": 6
     }
   ],
   "roam_starts": {

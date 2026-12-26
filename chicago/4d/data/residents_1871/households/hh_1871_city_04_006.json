@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_04_006",
  "scene": "1871",
- "name": "Frederick Schwartz's lodging at 150 Evans",
+ "name": "Peter Angel's lodging at 397 W. 16th",
  "head": "hh_1871_city_04_006_1",
  "division": "city_04",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0455_027_n_09",
+   "place_or_structure_id": "context1871_core_0667_009_n_33",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Schwartz at 150 Evans (p. 804); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Angel at 397 W. 16th (p. 82); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 804",
-   "claim": "The head of the household as the alphabetical directory prints them: Schwartz Frederick, laborer, r. 150 Evans. The rest of the household is reconstructed."
+   "locator": "p. 82",
+   "claim": "The head of the household as the alphabetical directory prints them: Angel Peter, laborer, r. 397 W. 16th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_04_006_1",
-   "name": "Frederick Schwartz",
+   "name": "Peter Angel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 804."
+    "note": "As Edwards' 1871 directory prints the calling, p. 82."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 804: printed 'Schwartz Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 82: printed 'Angel Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 804)",
+     "value": "As Edwards' 1871 directory prints it (p. 82)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "150 Evans",
+     "value": "397 W. 16th",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 804",
-     "claim": "Schwartz Frederick, laborer, r. 150 Evans"
+     "locator": "p. 82",
+     "claim": "Angel Peter, laborer, r. 397 W. 16th"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Schwartz, laborer, living at 150 Evans (p. 804). He was born about 1848 in Hesse and came to Chicago about 1861. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a lumber yard of the lumber district. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Peter Angel, laborer, living at 397 W. 16th (p. 82). He was born about 1848 in Hesse and came to Chicago about 1861. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a lumber yard of the lumber district. The family's church is St. Michael's."
     ]
    }
   }

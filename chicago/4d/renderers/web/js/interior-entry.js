@@ -60,6 +60,8 @@
  */
 
 import { createInteriorPeople } from './interior-people.js';   // T-4094, T-4095: the people indoors, and the door answered
+import { layFigure } from './figure-contact.js';
+import { createRoomFigures } from './room-figures.js';
 
 /** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
 export const DOOR_MARK_M = 0.02;
@@ -120,6 +122,8 @@ export const MASK_ORDER = -19;
 /** The mask stands this far proud of the wall's face: past the detailed shopfront's door, drawn
  *  6 cm out (city-fronts.js), short of its piers, cornice and boards (16 cm and more). */
 const MASK_PROUD_M = 0.1;
+/** The printed papers' picture on a phone or the light tier, against its full size. */
+const PRINT_SCALE_LIGHT = 0.7;
 
 /**
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
@@ -196,6 +200,8 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                texture residency); without it the street is drawn whole
  * @param {object|function} [o.fire]  T-4097: city-fire's page face (main.js api.fire: stateAt(e, n)),
  *                                or a getter for it; without it no fire reaches a room
+ * @param {()=>object[]} [o.figures] the town's own figures (humans.js `actors`): whoever stands in a
+ *                                prepared room is drawn in its light (room-figures.js)
  * @param {object[]} [o.landmarks] T-4086: the landmarks a visitor walks into, each { id, record
  *                                (landmark.mjs landmarkRecord), plan: a URL or the plan itself }; their
  *                                authored rooms are prepared and entered as a generated building's
@@ -213,10 +219,12 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                it is held. A door with none (a back door drawn on an uncut wall) takes a mask.
  * @param {object} [o.generated]  the period-furniture collection (2026-12-18): { base, load(url), on() }
  *                                (furniture-draw.mjs createModelKit); without it every piece is procedural
+ * @param {number} [o.clothSize]  T-4581: the cloth patterns' texture side (cloth-patterns.mjs CLOTH_SIZE; half on a
+ *                                phone); 0 draws the cloth in flat colours
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
   libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null,
-  drawsInside = null, contextRows = true, passages = null, vestibule = null, generated = null }) {
+  drawsInside = null, figures: townsfolk = null, contextRows = true, passages = null, vestibule = null, generated = null, clothSize = 256 }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -241,7 +249,22 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   let modelKit = null;
   // A4 (interiors/lib/finish.mjs): glass, metal and glaze answer the eye in 1871's rooms only
   const finishes = library?.year === 1871;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes }));
+  let letGo = null;   // a phone lets the painted papers go once the GPU has them
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes, year: library?.year ?? null,
+    // the notices', almanacs' and cards' words, set in type when a room first hangs one (interior-prints.js)
+    paintPrints: clothSize > 0 && FD.PRINTS ? async (year) => {
+      const page = await import('./interior-prints.js');
+      if (clothSize < 256) letGo = page.releaseAfterUpload;
+      return page.paintPrints(FD.PRINTS, year, clothSize < 256 ? PRINT_SCALE_LIGHT : 1);
+    } : null,
+    releasePrints: (texture) => letGo?.(texture) }));
+  // T-4581: the cloth's patterns, drawn once on the entry worker while the visitor is still in the street;
+  // a building installed before they arrive draws its cloth in flat colours, as before
+  const clothReady = FD && clothSize > 0 && libs.job?.clothOffThread
+    ? libs.job.clothOffThread(clothSize)
+      .then((p) => { if (!disposed) modelKitOf().setCloth?.(p); })
+      .catch((error) => { problems.push(`interiors: cloth patterns: ${error?.message ?? error}`); })
+    : Promise.resolve();
   // T-4094: the people of the building the visitor is in or at (usePeople, once main.js has the town's days)
   let people = null;
   const eyeAt = THREE?.Vector3 ? new THREE.Vector3() : null;
@@ -395,7 +418,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
       const lighting = lightOn && DL ? { lamps: libs.lamps, day: daylightNow() } : null;
-      const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, ...payload });
+      // T-4599: a visit that draws the period-furniture collection takes an authored fitting's drawn piece for its blocks
+      const drawn = !!(FD && generated && (typeof generated.on !== 'function' || generated.on()));
+      const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, drawn, ...payload });
       // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
       // procedural models on their own: this never fails the building)
       // and its drawn lamps (T-4569: lamp-draw.mjs lampBodyModels; without them the lamps keep their rods)
@@ -562,6 +587,20 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     entry.group.add(mask);
     return mask;
   }
+  /**
+   * Whether a doorway's mark could show its line to the eye now (the sphere `r` about world e, y, n).
+   * From the street, always. From within the door's own building (`within`: the eye for which its
+   * shut leaf is drawn, leaves()), never: the mark stands outside the wall, before the mask, and from
+   * the rooms the leaf and the wall cover it. From the rooms of another building, where their
+   * openings look out on it (the outlook, T-4070). The line is depth-tested, so a mark behind a wall
+   * showed nothing and was still a draw: from a stair hall that saw none of them, the nearest doors'
+   * lines were five of a phone's 60 draws inside (the interior-memory gate, 2026-12-25).
+   */
+  function markSeen(entry, within, e, y, n, r) {
+    if (within) return false;
+    if (!look.at || look.at === entry || !look.draw) return true;
+    return !!look.draw(e, y, -n, r);
+  }
   function hang(entry, d) {
     const leaf = D.leafOf(entry.res.plan, d);
     const h = leaf.head - leaf.foot;
@@ -602,7 +641,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
       id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 || side === 'front' ? 'Front door' : side === 1 || side === 'back' ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
-      outline: () => mark,   // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11
+      // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11. Only where the eye could see it (markSeen)
+      outline: () => (markSeen(entry, seenFrom, me, entry.frame.y + (leaf.foot + leaf.head) / 2, mn, Math.hypot(len, h) / 2) ? mark : null),
       actions: {
         closed: [{ id: 'open', label: 'Open door', to: 'open',
           steps: [{ label: 'Opening', seconds: D.SWING_S, run: (t) => setSwing(t) }] }],
@@ -739,7 +779,13 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         }
         continue;
       }
-      cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2, hd: fp.depth_m / 2, y0, y1 });
+      // T-4583: an authored landmark's parts give way together (the Glessner hall's bow seen from the
+      // hall); a 1904 Prairie house's do not, its rooms filling its walls to their outer face
+      const group = x.r.house1904 ? null : x.id;
+      // T-4583: rooms drawn inside a thick wall (the Glessner House's granite) leave the exterior's own
+      // sashes and panes standing between their windows and the street: the cut reaches out to its face
+      const out = x.r.landmark.cut_m > 0 ? x.r.landmark.cut_m : 0;
+      cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2 + out, hd: fp.depth_m / 2 + out, y0, y1, group });
       // T-4440: and each part standing out of the main body (a 1904 house's rear wings), by its bounds
       for (const q of fp.parts ?? []) {
         if (!Array.isArray(q.polygon) || q.polygon.length < 3) continue;
@@ -747,7 +793,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         const qx0 = Math.min(...xs), qx1 = Math.max(...xs), qz0 = Math.min(...zs), qz1 = Math.max(...zs);
         if (qx0 >= -fp.width_m / 2 - 1e-6 && qx1 <= fp.width_m / 2 + 1e-6 && qz0 >= -fp.depth_m / 2 - 1e-6 && qz1 <= fp.depth_m / 2 + 1e-6) continue;
         const [ce, cn] = D.toWorld(x.frame, (qx0 + qx1) / 2, (qz0 + qz1) / 2);
-        cuts.push({ id: `${x.id}:${q.id}`, e: ce, n: cn, axis: [e1 - e0, n1 - n0], hw: (qx1 - qx0) / 2, hd: (qz1 - qz0) / 2, y0, y1 });
+        cuts.push({ id: `${x.id}:${q.id}`, e: ce, n: cn, axis: [e1 - e0, n1 - n0], hw: (qx1 - qx0) / 2 + out, hd: (qz1 - qz0) / 2 + out, y0, y1, group });
       }
     }
     try { shellCut(cuts); } catch (error) { problems.push(`interiors: shell cut: ${error.message}`); }
@@ -765,6 +811,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     x.lampFix?.dispose();   // T-4075
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
+    if (x.light) figures.release(x.light.draw);
     x.light?.dispose();   // T-4072
     x.patterns?.dispose();
     people?.release(x);   // T-4094
@@ -773,11 +820,37 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
 
   const now = () => (globalThis.performance?.now ? performance.now() : Date.now());
 
+  // --- people who came in from the street (the owner, 2026-12-25: "he looks pretty white inside") ---
+  const figures = createRoomFigures({ lightAt(e, n, y) {
+    for (const x of live()) if (x.light?.draw?.lit && x.walk.near(e, n) && D.inRoom(x.res, x.frame, e, n, y)) return x.light.draw;
+    return null;
+  } });
+  function figuresNow() {
+    const lit = live().filter((x) => x.light?.draw?.lit);
+    if (lit.length && townsfolk) figures.update(townsfolk(), (e, n) => lit.some((x) => x.walk.near(e, n)));
+  }
+
   // --- T-4069: the rooms in view --------------------------------------------------------------
-  /** The eye where walker.js apply() puts the camera (its bob and step ease included). */
-  function eyeOf() {
+  // How far the view stands from the visitor's own eye (a Camera modes view behind them), as
+  // seenFrom() last had it; [0, 0, 0] in the ordinary walk.
+  const away = [0, 0, 0];
+  let culledAt = null;
+  /** The visitor's eye where walker.js apply() puts the camera (its bob and step ease included). */
+  function ownEye() {
     const s = visitor();
     return { e: s.e, n: s.n, y: (s.eyeY ?? s.groundY) + (s.bob ?? 0) + (s.flying ? 0 : (s.stepEase ?? 0)) };
+  }
+  /** The eye the frame is seen from. */
+  function eyeOf() {
+    const s = ownEye();
+    return { e: s.e + away[0], n: s.n + away[1], y: s.y + away[2] };
+  }
+  /** The room (plan.rooms index) the visitor's own eye is in, or undefined: the view may be in the next one. */
+  function standsIn(x) {
+    if (!Array.isArray(x.view?.start) || !x.view.start.length) return undefined;
+    if (!away[0] && !away[1] && !away[2]) return x.view.start[0];
+    const s = ownEye(), [px, pz] = D.toPlan(x.frame, s.e, s.n);
+    return C.roomsAt(x.graph, px, s.y - x.frame.y, pz)[0];
   }
   /**
    * The rooms that are one space with the eye's: the room it stands in and those joined to it by an
@@ -797,6 +870,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function cull() {
     if (!C) return;
     const t0 = now(), eye = eyeOf();
+    culledAt = eye;
     let drawn = 0;
     const inView = [];
     for (const x of live()) {
@@ -1024,7 +1098,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const v = x.light?.value;
       if (!v || s.flying || !D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
       const start = Array.isArray(x.view?.start) ? x.view.start : null;
-      const reading = start?.length ? LI.meterView(v.meter, start[0], x.view.rooms ?? [start[0]]) : null;
+      const own = start?.length ? standsIn(x) ?? start[0] : null;
+      const reading = own !== null ? LI.meterView(v.meter, own, x.view.rooms ?? [own]) : null;
       if (reading) { target = LI.meterStops(reading, d.exposure); hue = reading.hue ?? null; }
       break;
     }
@@ -1151,8 +1226,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!s.flying) for (const x of live()) {
       if (!x.light || !Array.isArray(x.view?.start) || !x.view.start.length) continue;
       if (!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
-      const room = x.res.plan.rooms[x.view.start[0]];
-      if (room) here = { x, room, ri: x.view.start[0] };
+      const ri = standsIn(x), room = x.res.plan.rooms[ri];
+      if (room) here = { x, room, ri };
       break;
     }
     const id = here ? `interior:${here.x.id}:lamps:${here.room.id}` : null;
@@ -1187,6 +1262,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     /** T-4115: the material a class is drawn in (the library's layer where the surfaces loaded). */
     materialFor,
     get pending() { return pending?.promise ?? null; },
+    /** T-4581: settles once the cloth's patterns are drawn (or will not be). */
+    clothReady,
+    /** The printed notices and almanacs being painted or done (a promise), or null while no room hangs one. */
+    get printsReady() { return modelKit?.printsAsked ?? null; },
     /** T-4069: draw the rooms in view now (update() does it every frame). */
     cull,
     /**
@@ -1200,7 +1279,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const O = libs.occupants;
       people = createInteriorPeople({ ...o, lib: O, D, parent: scene, interactions, problems,
         routines: o.routines ?? o.inside?.routines ?? {}, pool: o.pool ?? (o.inside ? O.dressPool(o.inside) : null),
-        entryOf: (id) => entries.get(id) ?? null });
+        entryOf: (id) => entries.get(id) ?? null, ground: layFigure });
       return people;
     },
     get people() { return people; },
@@ -1241,8 +1320,28 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       relight(dt);   // T-4072
       fireNow(dt);   // T-4097
       lampsNow();    // T-4096
+      figuresNow();
       return mix;
     },
+    /**
+     * The view this frame is drawn from, once every camera has had its say (three's axes), or null for
+     * the visitor's own eye. update() runs before a Camera modes view is placed, so it reads the rooms
+     * from where the view stood last; where the view has moved since, they are read again.
+     */
+    seenFrom(at) {
+      if (disposed || !entries.size) { away[0] = away[1] = away[2] = 0; return; }
+      const s = ownEye(), off = at ? [at.x - s.e, -at.z - s.n, at.y - s.y] : [0, 0, 0];
+      // the ordinary walk's camera is the visitor's eye, less than its bob away
+      const apart = Math.hypot(...off) > 0.1;
+      for (let i = 0; i < 3; i++) away[i] = apart ? off[i] : 0;
+      const eye = eyeOf();
+      if (!culledAt || Math.hypot(eye.e - culledAt.e, eye.n - culledAt.n, eye.y - culledAt.y) < 0.01) return;
+      cull();
+      leaves();
+      outlookNow(0);
+    },
+    /** The figures drawn in a room's light though they came in from the street (room-figures.js). */
+    figures,
     /**
      * T-4070: just before the frame is drawn, hide what of the street the eye cannot see through
      * the openings (and anything whose picture is on its way back); afterRender() shows it again.
@@ -1280,7 +1379,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       for (const x of live()) {
         if (!Array.isArray(x.view?.start) || !x.view.start.length) continue;
         if (!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
-        const r = x.res.plan.rooms[x.view.start[0]];
+        const r = x.res.plan.rooms[standsIn(x)];
         return r ? { building: x.id, id: r.id, kind: r.kind ?? null, fire: x.fire ?? null } : null;
       }
       return null;
@@ -1301,6 +1400,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
       people?.dispose(); people = null;   // T-4094
+      figures.dispose();
       walker.setSubsurface(prior);
       walker.setContextFootprints((e, n) => near(e, n));
       world?.setIndoor?.(0);

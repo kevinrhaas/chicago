@@ -24,6 +24,8 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+// T-4579: how far the 1835 visitor first moves before the town's rooms are read (the first-visit budget)
+const INTERIORS_WAKE_M = 2;
 /** T-4141: how far (m) past a train's body people keep when it goes by (trains-1871.js trainAt). */
 const TRAIN_KEEP_OFF_M = 0.6;
 /** T-4141: no day's place or job stands within this (m) of a running track's centre line: half a car's
@@ -147,10 +149,11 @@ import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget,
 import { photoFaceTextureStats } from './human-skin.js';
 import { loadSkinPores } from './skin-light.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
-import { createCrowd } from './crowd.js';
-import { createFireCrowd } from './fire-crowd.js';
+import { createCrowd, MID } from './crowd.js';
+import { createFireCrowd, alongChain } from './fire-crowd.js';
 import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
+import { createStreetDoors } from './street-doors-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
@@ -196,12 +199,13 @@ import { createFlags } from './flags.js';
 import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { applyCloudExpert, CLOUD_SETTING_KEYS } from './cloud-settings.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
-import { createHouseDoors, registerDoorPlans } from './house-doors.js';
+import { createHouseDoors, registerDoorPlans, doorAsPassage as houseDoorAsPassage } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
 import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
+import { createFigureContact, setContactSink, contactFade } from './figure-contact.js';
 import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
 import { jobsState, limitJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
@@ -3001,9 +3005,13 @@ async function boot() {
     : null;
   // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
   // T-4579: and 1835's town (interiors/lib/early-entry.mjs; written for 1812's too, which joins with its own stream)
-  const earlyInteriors = YEAR === '1835';
+  // T-4585: and the 1812 fort and settlement (its own stream): the fort's quarters, barracks and blockhouses,
+  // the Kinzie house and the cabins, entered through the doors the house-doors layer swings (doors_1812.json)
+  const earlyInteriors = YEAR === '1835' || YEAR === '1812';
   const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
-  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
+  // the owner, 2026-12-25: 1871's named buildings stood new among sooted fronts (structure-wear-1871.js)
+  const structureWear = YEAR === '1871' ? (await import('./structure-wear-1871.js')).wearStructure : null;
+  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
     shadowCasters,
     preserveMaterials: inspectionLod,
     // T-3012: every tier collects them now, Full too (refreshGlessnerOcclusion says
@@ -3294,7 +3302,13 @@ async function boot() {
   // T-4440: 1904's census indoors (data/humans/inside_1904.json), read once: its houses' plans give every
   // person a room to sleep in, and the town's days (below) take it from here rather than fetch it again
   let inside1904 = null;
-  if (landmarkInteriors) {
+  // T-4579 follow-up (2026-12-25): the town's rooms, libraries and surfaces are read when they are first
+  // wanted. 1871 and 1904 read them at boot as before; in 1835, the first-visit town (SITE-BUDGET.md §4),
+  // they wait until the visitor first moves 2 m or is put somewhere (Go to, a jaunt), since a door is
+  // prepared 40 m out and nobody steps indoors from where the page drops them. api.wakeInteriors()
+  // starts them at once (the shot tools).
+  let interiorsWake = null;
+  const startInteriors = async () => {
     // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
     // worker by interiors/lib/mansion.mjs), never the faded context town round them
     const houses1904 = YEAR === '1904';
@@ -3340,7 +3354,7 @@ async function boot() {
           else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
         }
       } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
-      else if (earlyInteriors) try {
+      if (earlyInteriors) try {
         const fetchJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(Error(`${r.status} ${r.url}`))));
         const [exteriors, EE] = await Promise.all([
           fetchJson(new URL(`../interiors/exteriors/${YEAR}.json`, bases.dataBase)),
@@ -3354,6 +3368,7 @@ async function boot() {
           else problems.push(`interiors: ${ex.id}: its building is not drawn upright, so its rooms are not placed`);
         }
       } catch (error) { problems.push(`interiors: ${YEAR} buildings: ${error.message}`); }
+      // T-4583: the authored landmarks of 1871 and of 1904 (the Glessner House, interiors/landmarks/1904.json)
       else try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
@@ -3365,14 +3380,17 @@ async function boot() {
         for (const L of reg.landmarks) {
           const rec = loaded.registry.get(L.id), m = buildings.matrixOf?.(L.id);
           if (!rec?.sidecar || !m) continue;
-          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m, box: L.box ?? null });
+          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m, box: L.box ?? null, cut_m: L.cut_m ?? 0 });
           if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !ownRows,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
-        passages: () => api.houseDoors?.passages ?? null, vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
+        // T-4583: and in 1904 its hung doors (the Glessner House's Prairie Avenue door), bound as passages are
+        passages: () => (!api.houseDoors ? null : houses1904
+          ? [...api.houseDoors.passages, ...(api.houseDoors.doors ?? []).map(houseDoorAsPassage).filter(Boolean)] : api.houseDoors.passages),
+        vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
@@ -3382,7 +3400,10 @@ async function boot() {
         generated: { hosted: true, base: new URL('../interiors/furniture/generated/', bases.dataBase).href,
           on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
           load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
+        // T-4581: the cloth patterns' texture array at half size on a phone or the light tier
+        clothSize: params.get('cloth') === '0' ? 0 : lowMem || detailLevel === 'light' ? 128 : 256,   // `?cloth=0`: plain cloth, as before T-4581
         fire: () => api.fire,   // T-4097: set further down; read each frame
+        figures: () => api.humans?.actors ?? [],   // whoever comes in off the street takes the room's light
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
@@ -3393,6 +3414,12 @@ async function boot() {
             z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
         } });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
+  };
+  if (landmarkInteriors && !earlyInteriors) await startInteriors();
+  else if (landmarkInteriors) {
+    let started = null;
+    api.wakeInteriors = () => (started ??= (interiorsWake = null, startInteriors()));
+    interiorsWake = {};   // where the visitor stands once the page is ready (frame loop)
   }
   walker.resettle();
   const streetTrees = await createStreetTrees({
@@ -3402,6 +3429,7 @@ async function boot() {
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
+    renderer,   // tree-cards.js: a far tree is a picture taken of its own mesh
   });
   scene3d.add(streetTrees.group);
   api.streetTrees = streetTrees;
@@ -3632,7 +3660,7 @@ async function boot() {
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
   // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
-  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('15:00', { transient: true });
   else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */
@@ -3688,6 +3716,7 @@ async function boot() {
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
+    if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
@@ -3734,6 +3763,8 @@ async function boot() {
     onFire(fn) { fireState.listeners.add(fn); try { fn(api.fire.time()); } catch { /* its own */ } return () => fireState.listeners.delete(fn); },
     /** When the fire reaches a place (local east/north metres): 'YYYY-MM-DDTHH:MM', or null where it never burned. */
     async catchAt(e, n) { return (await fireEngine())?.catchTime(e, n) ?? null; },
+    /** The river's burning hulls (fleet.js): fn(iso) lists them as fire records, or null. */
+    setHulls(fn) { fireState.hulls = fn; fireState.engine?.setHulls(fn); },
     /** What the fire is doing at a place at the fire time: { phase: 'none'|'before'|'burning'|'burnt', heat, minutesToFront, … }. */
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
@@ -3741,6 +3772,10 @@ async function boot() {
     // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
     heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
+    /** T-4631: the fire's hand in the night's look: the cool key left, the lamps it has put out, its night's ruins. */
+    look: () => ({ nightKey: fireState.engine?.nightKey ?? 1, worldKey: world.fireKey ?? 1,
+      lampsOut: api.streetFurniture?.stats?.lampsOut ?? 0, lamps: api.streetFurniture?.stats?.lamps ?? 0,
+      ruins: fireState.nightRuins?.snapshot() ?? null }),
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
     update(dt, cam) { fireState.engine?.update(dt, cam); },
@@ -4148,6 +4183,9 @@ async function boot() {
     lowMem, detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // T-4644 (Kevin, 2026-12-25: "the boats are not burning?"): the Great Fire's clock. Left out until
+    // now, so in the app no hull ever burned or was towed clear (set further down; read each frame).
+    fire: () => api.fire ?? null,
     // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
     // are taken out past its quays and through its swing bridges, her hands aboard with her.
     city: () => api.contextCity ?? null,
@@ -4228,6 +4266,12 @@ async function boot() {
   // No three.js light, +0 draws; by day nothing is baked and the frame is unchanged.
   api.figureLight = createFigureLight({ buildings: () => buildings, nightLights: () => api.nightLights,
     streetLamps: () => api.streetFurniture, tier: detailLevel });
+  // T-4323 (People H38) — every person drawn stands on the ground: a contact shade at the feet (in
+  // shade, at night, indoors) and, where their body casts nothing into the sun's map (past 30 m, the
+  // crowd), a shadow of their own on sunlit ground. One draw; the layers add each person they draw.
+  api.figureContact = createFigureContact({ fadeM: contactFade(MID[detailLevel]?.[1]) });
+  setContactSink(api.figureContact);
+  scene3d.add(api.figureContact.mesh);
   // T-3737 — each house's street number on its front door's transom (data/house_numbers/<scene>.json),
   // gilt figures from one canvas atlas, one draw for the district, through the buildings' own placements.
   // Imported only where the scene lists the layer (T-3732: a year that does not draw it never fetches it).
@@ -4795,13 +4839,23 @@ async function boot() {
         if (!lowMem && String(detailAssetUrl(record, level, bases)) !== record.assetUrl) {
           next.asset = await loaded.loadDetailAsset(record, level);
           if (next.asset.assetIsPlaceholder) throw new Error('the requested detail asset is a placeholder');
+        }
+        // T-4640: the full model did not arrive and the loader gave the lighter one,
+        // which is the one already standing: nothing to swap, and no town to rebuild.
+        // Everything else the level changes still applies.
+        if (next.asset && next.asset.assetUrl === record.assetUrl) {
+          console.warn(`4D Chicago: ${record.id} keeps its lighter model (${next.asset.lighterBecause})`);
+          disposeLoadedAsset(next.asset.gltf);
+          next.asset = null;
+        }
+        if (next.asset) {
           next.registry = new Map([...loaded.registry].map(([id, row]) => [id, { ...row }]));
           Object.assign(next.registry.get(record.id), next.asset,
             { node: null, instanceId: null, sourceReleased: false });
           await rereadReleased(next, record.id);
           // Reapply the requested glass when swapping the full/light asset.
           // T-2183 defaults both to dark; an explicit comparison stays selected.
-          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors,
+          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
             shadowCasters, colourTwins: level !== 'full', farColourTier,
             checkpoint: switchCheckpoint, preserveMaterials: true, lowSpec: lowMem,
             collectViewBackings: true,
@@ -4936,6 +4990,7 @@ async function boot() {
       void streetTrees.setDetail(level);
       streetFurniture.setDetail(level);
       api.figureLight?.setDetail(level);
+      api.figureContact?.setFade(...contactFade(MID[level]?.[1]));
       lots1871?.setDetail(level);
       townAnimals?.setDetail(level);
       frontYards.setDetail(level);
@@ -5030,6 +5085,7 @@ async function boot() {
     void streetTrees.setDetail(level);
     streetFurniture.setDetail(level);
     api.figureLight?.setDetail(level);
+    api.figureContact?.setFade(...contactFade(MID[level]?.[1]));
     lots1871?.setDetail(level);
     townAnimals?.setDetail(level);
     frontYards.setDetail(level);
@@ -5659,7 +5715,8 @@ async function boot() {
       };
       api.bridgeHeight1871 = bridgeHeight1871;
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
-      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n) ?? roadHeight(e, n);
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? bridgeHeight1871(e, n)
+        ?? api.contextCity?.apronHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       // T-3553 (owner, 2026-12-09: a person "standing in a cart"): and the parked vehicles and the
       // river front's goods, which nobody stands in or walks through (town-1871.js standingThings1871).
@@ -5677,6 +5734,7 @@ async function boot() {
       }
       doors = placed.doors;
       api.town1871 = placed.census;
+      if (lowMem && !uploadReleaseState().keptForHarness) api.contextCity?.packWalks?.();   // T-4009: the last reader of the walk records themselves
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
     }
     lodgeWalls = (doors?.structures ?? []).flatMap((row) => (row.walls ?? []).map((ring, i) => ({ id: `${row.structure}:walls${i + 1}`, pts: ring })));
@@ -5851,12 +5909,16 @@ async function boot() {
     // by the same layer within its tier's caps. The city before the fire has none.
     if (daysScene === '1871' && typeof contextCity?.streetRows === 'function') {
       let fireCrowd = null;
+      // T-3553 (Kevin, 2026-12-25: "people in my view generate spawn in front of my eyes"): the street
+      // crowds' people come out of and go in at the buildings' own doors (street-doors-1871.js).
+      const streetDoors = typeof contextCity.footprintsNear === 'function'
+        ? createStreetDoors({ near: (e, n) => contextCity.footprintsNear(e, n), placed: footprints, along: alongChain }) : null;
       api.crowd.addSource({
         outdoors: (v, within, limit) => {
           const engine = fireState.engine;
           if (!engine || engine.minute === null || engine.minute === undefined) return [];
           fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
-            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel, doors: streetDoors,
             // T-3863: in the days after, the burnt streets' sightseers and errands (after-fire.js).
             after: () => api.postFire?.crowd ?? null });
           return fireCrowd.outdoors(v, within, limit);
@@ -5905,7 +5967,7 @@ async function boot() {
               people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
               off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
               rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
-              posts: walkPosts(), windows: contextCity.shopWindows });
+              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors });
           }
           return townCrowd.outdoors(v, within, limit);
         },
@@ -5937,6 +5999,38 @@ async function boot() {
         // play on the field, an umpire and the cheering before the stand, staged on the people rigs
         // (ball-game-1871.js, played by jaunt-stage.js) while the visitor is near the grounds.
         if (ballDoc.players) api.ballGame = ballGameRunner(ballDoc);
+      }
+      // T-4625 (the owner's walkthrough audit, 2026-12-25: "the blocks west of the river near
+      // Jackson and Canal Streets are flat grey slabs"): the four blocks the Saturday night fire of
+      // 7 October burned, as the accounts leave them from that night: ash, chimneys, the works'
+      // broken walls, coal and lumber alight through the Sunday, and the Sunday's sightseers along
+      // the lots (saturday-fire-view.js; data/fire/1871_saturday.json). On the town's other days
+      // the ground is bare earth.
+      const saturdayDoc = await getOptional('fire/1871_saturday.json');
+      if (saturdayDoc?.zone?.local?.length >= 3) {
+        const engineMinute = () => { const m = fireState.engine?.minute; return m === null || m === undefined ? null : m; };
+        let saturday = null, saturdayLoading = null, saturdayClock = null;
+        let saturdayMod = null;
+        // the fire's own minute while a fire time is set; else the scene's day and hour
+        const sceneNow = () => engineMinute() ?? saturdayMod?.sceneMinute(world.sunDate ?? null, world.sunTime ?? null) ?? null;
+        const loadSaturday = () => saturdayLoading ??= import('./saturday-fire-view.js').then((mod) => {
+          saturdayMod = mod;
+          saturday = mod.createSaturdayFire({ doc: saturdayDoc, parent: scene3d, groundAt: (e, n) => terrain.surfaceHeight(e, n),
+            isWater: (e, n) => terrain.isWater(e, n), minute: sceneNow, engineOn: () => engineMinute() !== null,
+            tier: () => api.crowd?.tier ?? detailLevel, landmarks: () => contextCity?.landmarks ?? null, buildings: () => buildings,
+            trees: () => streetTrees, furniture: () => api.streetFurniture ?? null, people: inside?.people ?? [] });
+          saturdayClock = saturday.clock;
+          gateFrame.invalidate?.();
+          return saturday;
+        }).catch((err) => { console.warn('[saturday fire] not drawn:', err?.message ?? err); return null; });
+        api.crowd.addSource({ outdoors: (v, within, limit) => saturday?.outdoors(v, within, limit) ?? [] });
+        api.saturdayFire = {
+          get stats() { return saturday?.snapshot() ?? null; },
+          get clock() { return saturdayClock; },
+          ready: () => loadSaturday(),
+          warm: (seconds = 10) => saturday?.warm(seconds, camera),
+          update(dt, cam) { if (saturday) saturday.update(dt, cam); else void loadSaturday(); },
+        };
       }
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
@@ -6188,7 +6282,7 @@ async function boot() {
     sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit,
       contextCity.cityTraffic?.ride].filter((x) => typeof x?.boardable === 'function'), // T-4413 land: 1933's streetcars and cars
     say: (text) => hud.say(text),
-    standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    standable: standableAt, // Kevin, 2026-12-25: off anywhere, onto dry ground clear of every wall
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
     // The walk ends at the lift or ticket gate. Cut across the unmodelled
     // transfer instead of flying the visitor through the tower or track.
@@ -6316,6 +6410,21 @@ async function boot() {
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
   api.trainRide = null;
+  // T-4629 (the owner's audit, 2026-12-24: the works were "plain two-storey brick sheds with one or
+  // two stacks"): the smoke standing over the works' stacks, where the scene's structures mark one
+  // as smoking (data/landmarks/1871.json smoke_stacks). Not during the fire or after it.
+  api.stackSmoke1871 = null;
+  if (String(YEAR) === '1871') {
+    import('./stack-smoke-1871.js').then(({ createStackSmoke1871 }) => {
+      const smoke = createStackSmoke1871({
+        stacks: () => api.contextCity?.landmarks?.smokeStacks ?? [],
+        groundAt: (e, n) => terrain.surfaceHeight(e, n),
+        detail: () => detailLevel,
+        hidden: () => confidence.hidden.reconstructed || Boolean(api.fire?.active) || Boolean(api.postFire?.active),
+      });
+      api.stackSmoke1871 = smoke; scene3d.add(smoke.group);
+    }).catch((error) => { problems.push(`stack smoke: ${error.message}`); });
+  }
   if (String(YEAR) === '1871') {
     import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
@@ -6349,6 +6458,7 @@ async function boot() {
           standable: standableAt,
           groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
           walkEye: () => WALK.eyeHeight,
+          transfer: () => renderer.domElement.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }),
           say: (text) => hud.say(text),
           onBoard: (on) => {
             if (!on) return;
@@ -11633,6 +11743,10 @@ async function boot() {
     const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name,
       note: stop?.note ?? '', stop: stop?.button ?? t('hud.transit.getOff'),
       view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
+    if (transitRide.walkable) {
+      const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+      state.note = [state.note, t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys')].filter(Boolean).join(' · ');
+    }
     // T-4413 land: at the wheel, the controller or the handle: the speed, what holds it, the keys
     const dv = transitRide.drive;
     if (dv) {
@@ -11644,14 +11758,16 @@ async function boot() {
         view: driveViewKey({ cam: transitRide, seat: dv.seat ?? 'cab' }) });
     }
     // T-4413 land: the bar's own Take the wheel / Hand back the wheel, beside Get off
-    const offer = dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null;
-    const key = JSON.stringify([state, offer]);
+    // (and, between stops, Get off now: down onto the nearest ground there is, Kevin 2026-12-25)
+    const offers = [!dv && stop && transitRide.offNow ? { id: 'off-now', label: t('hud.transit.offNow') } : null,
+      dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null].filter((o) => o?.label);
+    const key = JSON.stringify([state, offers]);
     if (key === transitPainted) return;
     transitPainted = key;
-    state.rideActions = offer?.label ? [{ ...offer, press() { // T-4413 land
+    state.rideActions = offers.map((offer) => ({ ...offer, press() { // T-4413 land
       const result = interactions.act(transitRide.thing.id, offer.id);
       if (!result?.ok && result?.why) hud.say(result.why);
-    } }] : [];
+    } }));
     hud.travelBanner(state);
   }
   /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
@@ -11735,7 +11851,7 @@ async function boot() {
     const notes = [];
     const phase = helm.captainPhase; // T-4413 boats: riding while her captain sails her
     if (phase === 'alongside' || phase === 'moored') notes.push(t(`hud.pilot.${phase}`));
-    else if (helm.blocked && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked }));
+    else if ((helm.blocked || (helm.easing && Math.abs(helm.speed) < 0.3)) && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked || helm.easing }));
     else notes.push(t('hud.pilot.speed', { knots: (Math.abs(helm.speed) * 1.944).toFixed(1) }));
     notes.push(t(phase ? (touch ? 'hud.pilot.captain.touch' : 'hud.pilot.captain') : touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
     const verb = phase ? 'hud.pilot.riding' : c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
@@ -11768,9 +11884,18 @@ async function boot() {
     const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
       dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off'),
       view: driveViewKey(trainView(ride)) }; // T-4118: seated, with the throttle or without
+    // Kevin, 2026-12-25: walk about it, and between riding and driving, from the bar too
+    if (!ride.driving) notes.push(t(touch ? 'hud.ride.walkStick' : 'hud.ride.walkKeys'));
+    state.note = notes.join(' · ');
+    const offers = ride.seated ? ride.swaps : [];
+    state.offers = offers.map((o) => o.id + o.label);
     const key = JSON.stringify(state);
     if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
     trainPainted = key; trainPaintAt = 0;
+    state.rideActions = offers.map((offer) => ({ ...offer, press() {
+      const result = interactions.act('train:aboard', offer.id);
+      if (!result?.ok && result?.why) hud.say(result.why);
+    } }));
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -12690,14 +12815,18 @@ async function boot() {
       control.checked = true;
       control.disabled = true;
       try {
-        const { createCamera1835 } = await import('./camera1835.js');
+        const [{ createCamera1835 }, { createRoomArm }] = await Promise.all([import('./camera1835.js'), import('./camera1835-rooms.js')]);
         if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
         camera1835 = createCamera1835({
           initialMode, onMode,
           walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
           pick: () => hitUnderAim(null, { names: false, pad: false }),
           selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
+          // Indoors the body takes the room's light, and the arm keeps to the rooms (camera1835-rooms.js).
+          roomFigures: () => api.interiorEntry?.figures ?? null,
           obstacles: { terrain, footprints, decks, occluders: standOccluders,
+            around: (e, n) => api.contextCity?.footprintsNear?.(e, n),
+            rooms: createRoomArm(() => api.interiorEntry?.entries?.values(), (id) => api.interiorEntry?.people?.held.get(id)?.figs.values()),
             bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
         });
         for (let i = 0; i < extraPresses; i++) camera1835.cycle();
@@ -12821,6 +12950,9 @@ async function boot() {
     const visualDt = visualHeld || visualClockReset || !Number.isFinite(rawElapsed) || rawElapsed < 0
       ? 0 : rawElapsed;
     visualClockReset = visualHeld;
+    // T-4323: a fresh list of the ground under the people; every layer that draws a person adds theirs.
+    // A held frame (nothing moves) keeps the last list: crowd.js writes nothing when no time passed.
+    if (frameDt > 0) api.figureContact?.begin(); else api.figureContact?.hold();
 
     // T-3749: the controller is read first, in the town and on the arrival screen alike (there it
     // drives the menu), so the live backend's turn sees what it wrote.
@@ -12861,7 +12993,7 @@ async function boot() {
     if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving) && backends.name === 'touch' // T-4413 land
+    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving || transitRide.walkable || api.ferrisRide?.active) && backends.name === 'touch' // T-4413 land
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -12873,14 +13005,17 @@ async function boot() {
     // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
-    api.trainRide?.drive(intent);
+    api.trainRide?.drive(intent, visualDt, walker.bearingDeg);
     // T-4413 land: at the wheel or the controller of what the visitor rides, the keys drive it
-    transitRide.steer(intent, visualDt);
+    transitRide.steer(intent, visualDt, walker.bearingDeg);
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {
         api.ferrisRide.cancel({land:near && !intent.flying});
-      } else intent.forward = intent.strafe = 0;
+      } else {
+        api.ferrisRide.walk(intent, visualDt, walker.bearingDeg); // Kevin, 2026-12-25: about the car
+        intent.forward = intent.strafe = 0;
+      }
     }
     // Let inspection and the reins finish with their native inputs first.
     camera1835?.before({ dt: elapsed, intent, ride: rideViewNow(),
@@ -12927,6 +13062,11 @@ async function boot() {
     }
     // T-4147: the lagoon's ripple moves.
     api.lagoon1871?.update(visualDt);
+    // T-4579: 1835's rooms are read once the visitor first moves (startInteriors, above)
+    if (interiorsWake && api.ready) {
+      if (!Number.isFinite(interiorsWake.e)) Object.assign(interiorsWake, { e: walker.state.e, n: walker.state.n });
+      else if (Math.hypot(walker.state.e - interiorsWake.e, walker.state.n - interiorsWake.n) > INTERIORS_WAKE_M) api.wakeInteriors();
+    }
     // T-4068: the doors round the visitor prepared, and the crossing's ease (1871; off with ?interiors=0).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
@@ -12955,6 +13095,25 @@ async function boot() {
     // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
     // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
     if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
+    // T-4631: beside the fire its own light stands in for the night's cool key (world.js setFireKey).
+    if (fireState.engine) world.setFireKey?.(fireState.engine.nightKey ?? 1);
+    // T-4631: the fire night's own ruins behind the front (fire-ruins.js `night`): on in the Great
+    // Fire roam and its jaunt stops, off in the days after (the after-fire roam lays its own).
+    if (fireState.engine) {
+      const want = fireState.engine.active && !afterRoam.bar;
+      if (want && !fireState.nightRuins && !fireState.nightRuinsLoading) {
+        fireState.nightRuinsLoading = import('./fire-ruins.js').then(({ createFireRuins }) => {
+          fireState.nightRuins = createFireRuins({ parent: scene3d, engine: fireState.engine, doc: null, night: true,
+            rows: () => (typeof contextCity?.streetRows === 'function' ? contextCity.streetRows() : []),
+            groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
+        }).catch((err) => { console.warn('[fire] night ruins', err?.message ?? err); });
+      }
+      const nr = fireState.nightRuins;
+      if (nr) {
+        if (nr.on !== want) nr.setOn(want);
+        if (want) nr.update({ e: walker.state.e, n: walker.state.n });
+      }
+    }
     world.updateClouds(camera, frameDt);
     api.weather?.update(camera, frameDt, { light: scene3d.fog?.color });
     // After the camera has finished moving and before anything is submitted:
@@ -13022,6 +13181,8 @@ async function boot() {
     // after, the eye on its seat or on its way aboard or off.
     api.trainRide?.update(visualDt, { paused: animationHold || gateOpen || document.hidden });
     api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
+    // T-4629: the smoke over the works' stacks (its own clock; stack-smoke-1871.js).
+    api.stackSmoke1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
     if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
     // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
     if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }
@@ -13033,6 +13194,8 @@ async function boot() {
     // The final seat pose has now been applied. Never feed the displaced
     // view back to the walker, routing, follow or transport controllers.
     camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
+    // The rooms and the street through their openings, as seen from where the view ended up.
+    api.interiorEntry?.seenFrom(camera1835 ? camera.position : null);
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
@@ -13106,6 +13269,8 @@ async function boot() {
     api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
     api.fire?.update(frameDt, camera);
+    // T-4625: the Saturday night fire's burnt blocks, on the scene's day (after the fire's engine, which clears the ground it shares).
+    api.saturdayFire?.update(frameDt, camera);
     // T-3893: the town's own clock, when the visitor runs it.
     api.timeNav?.update(frameDt);
     // T-3524: the doors people hold open swing toward open, or shut behind them.
@@ -13127,6 +13292,11 @@ async function boot() {
 
     api.useOutline?.update(elapsed);
     api.doorGlow?.update(elapsed);
+    // T-4323: the people's contact shades and own shadows, uploaded, against the key light now.
+    if (api.figureContact) {
+      api.figureContact.end();
+      api.figureContact.setLight(world.light, scene3d.userData.chiSkyFill, renderer.shadowMap.enabled);
+    }
     // T-2113. Under the gate, draw only a frame that differs from the last one
     // drawn: the first, one a capture or a test asked for, or one in which
     // something the renderer reads has moved. Out in the town, every frame.
@@ -13278,6 +13448,8 @@ async function boot() {
       const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
       // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
       const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
+      // T-4631 added the lit smoke's light from the whole sky: one hemisphere light. It counts too.
+      fireLights.push(new THREE.HemisphereLight(0xff7a36, 0x4a1708, 0));
       void api.programWarm.prewarmLights?.(fireLights, { width: browser32 ? linkWidth : 0 });
     }, 8000);
   }

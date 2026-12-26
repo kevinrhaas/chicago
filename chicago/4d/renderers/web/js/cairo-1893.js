@@ -899,6 +899,15 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
       face(dark,[x,h,z],arc(i,r),arc(i+1,r));
       face(striped&&i%2?wood:trim,arc(i,r),arc(i,r*1.23),arc(i+1,r*1.23),arc(i+1,r));
     }
+    // T-4618: a doorway this size stood as one flat dark shape. Its two leaves now
+    // stand folded back against the jambs, panelled, with the opening dark between.
+    if (light||r<.75||h-y<2.4) return;
+    for (const s of [-1,1]) {
+      const a=x+s*r*.98,b=x+s*r*.5,[l,m]=s<0?[a,b]:[b,a];
+      panel(l,m,z-.02,y+.03,h-.04,wood);
+      for (const k of [.12,.52]) panel(l+.07,m-.07,z-.035,y+(h-y)*k,y+(h-y)*(k+.32),umber);
+      panel(l,m,z-.035,y+(h-y)*.47,y+(h-y)*.5,sand);
+    }
   }
   // Three balcony levels with a pierced lantern. The crown ring and beads
   // continue above the crop in Official Views 103 (see LOC 2014645371).

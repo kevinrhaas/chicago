@@ -201,7 +201,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     .map((r) => ({ name: r.name ?? null, w: r.width_m, pts: [r.a[0], r.a[1], r.b[0], r.b[1]],
       box: [Math.min(r.a[0], r.b[0]), Math.min(r.a[1], r.b[1]), Math.max(r.a[0], r.b[0]), Math.max(r.a[1], r.b[1])] }));
   // The 1871 Light map already carries the bounds and four corners in doubles.
-  const flatHouses = context?.footprints instanceof Float64Array ? context.footprints : null;
+  const flatHouses = context?.footprints instanceof Float32Array ? context.footprints : null;
   const contextHouses = flatHouses ?? (context?.footprints ?? []).filter((pts) => pts?.length >= 3).map((pts) => ({ pts, box: boxOf(pts) }));
   // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).

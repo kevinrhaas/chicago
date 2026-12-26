@@ -46,7 +46,7 @@
  * confidence.js requires of a hook it chains beneath (and as fabric.js does).
  */
 import * as THREE from 'three';
-import { PhotoFacePages, PHOTO_FACE_BUDGET } from './photo-face-pages.js';
+import { PhotoFacePages, PHOTO_FACE_BUDGET, faceBlend } from './photo-face-pages.js';
 import { dressLooks, EYE_COLOUR } from './human-looks.js';
 import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
@@ -224,9 +224,14 @@ export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.3906
 //   black     the paint's colour (linear), red the vermilion's; roughness, a greased surface
 //   kinds     the patterns: whole, streaked (finger-laid, skin between), above the mouth (mouth and
 //             chin bare), and whole with vermilion under the eyes or across the brow
+// T-4633: and vermilion alone, for the Lakota riders of the 1893 Wild West (Chicago Tribune, 8 May
+// 1893: a rider "in war paint"; no account of that season gives a colour or a pattern, so these
+// are ours, L-1893-wild-west-company-4633): bars across the cheeks, a band across the brow,
+// finger strokes down the cheeks, a band across the eyes.
 export const FACE_PAINT = Object.freeze({ chin: -11.2, brow_top: 6.2, ear: 6.6, back: -5.5, rough: 0.8, uneven: 0.16,
   black: Object.freeze([0.016, 0.015, 0.014]), red: Object.freeze([0.42, 0.035, 0.018]), roughness: 0.5,
-  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow']) });
+  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow',
+    'red_bars', 'red_brow', 'red_streaked', 'red_eyes']) });
 /** The code a paint is drawn by (0: none). */
 export function paintCode(kind) { const i = FACE_PAINT.kinds.indexOf(kind); return i < 0 ? 0 : i + 1; }
 const LIKE_VERTEX_DECLARE = `
@@ -347,6 +352,11 @@ uniform vec4 chiFaceLibGain;    // RGB gain; w: 0 waiting, 1 stock face, 2 photo
 uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for native exposed skin
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
+#ifdef CHI_FACE_BLEND
+uniform sampler2D chiFaceLibFrom; // T-4292: the picture the face is fading from (photo-face-pages.js faceBlend)
+uniform vec4 chiFaceLibFromAt;  // the face on it, as chiFaceLibAt
+uniform float chiFaceLibMix;    // how far the fade has come: 1 is chiFaceLib alone
+#endif
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
 uniform vec4 chiPaint;          // T-3553: face paint (FACE_PAINT): its code (0 none), -, a seed, -
 float chiSkinPaint = 0.0;       // how much paint lies here
@@ -424,6 +434,9 @@ const SKIN_COLOR = `
       float fd = length( max( fq, 0.0 ) ) + min( max( fq.x, fq.y ), 0.0 ) - chiFaceLibEdge.x;
       float fa = 1.0 - smoothstep( -chiFaceLibEdge.y, 0.0, fd );
       vec3 fc = texture2D( chiFaceLib, chiFaceLibAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibAt.zw ).rgb;
+      #ifdef CHI_FACE_BLEND
+      if ( chiFaceLibMix < 1.0 ) fc = mix( texture2D( chiFaceLibFrom, chiFaceLibFromAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibFromAt.zw ).rgb, fc, chiFaceLibMix );
+      #endif
       c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );
       photoCoverage = fa * step( 1.5, chiFaceLibGain.w );
     }
@@ -610,7 +623,17 @@ const SKIN_COLOR = `
       // Vermilion: a bar under each eye, or a band across the brow.
       float red = 0.0;
       if ( kind > 3.5 && kind < 4.5 ) red = smoothstep( -3.0, -2.5, y + wob * 0.3 ) * ( 1.0 - smoothstep( -1.6, -1.1, y + wob * 0.3 ) ) * smoothstep( 1.0, 1.6, ax ) * ( 1.0 - smoothstep( 5.2, 5.9, ax + wob * 0.3 ) );
-      if ( kind > 4.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      if ( kind > 4.5 && kind < 5.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      // T-4633: vermilion alone, laid where its pattern puts it and nowhere else.
+      if ( kind > 5.5 ) {
+        float yy = y + wob * 0.3, cheek = smoothstep( 1.3, 1.9, ax ) * ( 1.0 - smoothstep( 5.2, 5.8, ax + wob * 0.3 ) ), m = 0.0;
+        if ( kind < 6.5 ) m = cheek * ( smoothstep( -3.9, -3.6, yy ) * ( 1.0 - smoothstep( -3.0, -2.7, yy ) ) + smoothstep( -5.5, -5.2, yy ) * ( 1.0 - smoothstep( -4.6, -4.3, yy ) ) );
+        else if ( kind < 7.5 ) m = smoothstep( 2.2, 2.7, yy ) * ( 1.0 - smoothstep( 4.5, 5.0, yy ) );
+        else if ( kind < 8.5 ) m = cheek * smoothstep( -8.6, -7.6, yy ) * ( 1.0 - smoothstep( -2.8, -2.2, yy ) ) * smoothstep( 0.25, 0.6, abs( sin( q.x * 3.3 + chiSkinNoise( p * 14.0 + chiPaint.z ) * 1.2 ) ) );
+        else m = smoothstep( -1.7, -1.3, yy ) * ( 1.0 - smoothstep( 0.9, 1.3, yy ) );
+        a *= m;
+        red = 1.0;
+      }
       paint = mix( paint, vec3( ${FACE_PAINT.red.map(glsl).join(', ')} ), red * a );
       c = mix( c, paint, a );
       chiSkinPaint = a;
@@ -798,12 +821,17 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLibTone: { value: new THREE.Vector4() },
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
+    chiFaceLibFrom: { value: null },
+    chiFaceLibFromAt: { value: new THREE.Vector4() },
+    chiFaceLibMix: { value: 1 },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
     chiPaint: { value: new THREE.Vector4(look.paint ?? 0, 0, look.paintSeed ?? 0, 0) },
     ...skinLightUniforms(),
   };
   setLikeness(uniforms, look.like);
   setLibraryFace(uniforms, look.lib);
+  // T-4292: a capable computer's faces fade between their pictures (a second sampler, so not on phones).
+  if (look.lib?.detail && photoPages.limits.capable) material.defines = { ...(material.defines ?? {}), CHI_FACE_BLEND: '' };
   chain(material, KEY.skin, uniforms, shader => {
     shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
@@ -2038,6 +2066,7 @@ function setLibraryFace(uniforms, lib) {
   who.add(new WeakRef(uniforms));
 }
 
+const fades = new WeakMap();   // T-4292: each skin material's picture fade (faceBlend)
 function watchPhotoPage(mesh, root, lib) {
   if (!lib?.detail || mesh.userData.chiPhotoPageWatch) return;
   mesh.userData.chiPhotoPageWatch = true;
@@ -2051,11 +2080,19 @@ function watchPhotoPage(mesh, root, lib) {
     const uniforms = patched.get(this.material);
     if (!uniforms?.chiFaceLib) return;
     const distance = head.getWorldPosition(at).distanceTo(camera.getWorldPosition(eye));
-    photoPages.demand(lib.detail, distance);
+    // T-4292: a person saying something aloud (humans.js marks the figure) keeps their page first.
+    photoPages.demand(lib.detail, distance, { speaking: root.userData.chiSpeaking === true });
     const sharp = distance <= PHOTO_FACE_BUDGET.nearM ? photoPages.get(lib.detail.url) : null;
-    uniforms.chiFaceLib.value = sharp ?? crowd;
-    uniforms.chiFaceLibAt.value.set(...(sharp ? lib.detail.at : lib.at));
-    uniforms.chiFaceLibGain.value.w = (sharp ?? crowd)?.image ? 2 : 0;
+    // T-4292: the change of picture fades (faceBlend); the state is the material's, like its uniforms.
+    let fade = fades.get(uniforms);
+    if (!fade) fades.set(uniforms, fade = {});
+    const f = faceBlend(fade, sharp ?? crowd, sharp ? lib.detail.at : lib.at, renderer.info.render.frame, performance.now());
+    uniforms.chiFaceLib.value = f.picture;
+    uniforms.chiFaceLibAt.value.set(...f.at);
+    uniforms.chiFaceLibGain.value.w = f.picture?.image ? 2 : 0;
+    uniforms.chiFaceLibFrom.value = f.from;
+    if (f.from) uniforms.chiFaceLibFromAt.value.set(...f.fromAt);
+    uniforms.chiFaceLibMix.value = f.mix;
   };
 }
 

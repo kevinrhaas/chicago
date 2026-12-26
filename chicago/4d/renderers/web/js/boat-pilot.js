@@ -26,15 +26,38 @@
  * n), hulls() }) where its water is not the scene's vessels file (the 1933 lagoons); and `ride(craft,
  * plan)` takes her with her captain at the helm (boat-captain.js): he sails the plan, the visitor
  * stands at her `seat` (or beside the helm) and looks about, and `takeHelm()` hands the helm over.
+ *
+ * Kevin, 2026-12-25: "the boat max can go at 6 knots and i want to be able to go all the way to 30,
+ * dont change the throttle". A push ahead still brings her to the pace she had and she holds it; held
+ * on, she goes on gathering way as slowly as ever to five times that (drive-speed.js), and let go she
+ * holds what she has. Her captain keeps to her own pace.
+ *
+ * Kevin, 2026-12-25: "i got stuck at the bridge here is there something you can add to help avoid
+ * getting stuck like this". So: she takes way off by herself short of a swing bridge not yet open and
+ * gathers it again as it opens; making for one, she is drawn into line with the clear water beside its
+ * pier (`rules.passage`) while the helm is let be; where she touches something with open water beside
+ * it she is fended off round it; and held fast while the visitor keeps pushing, she is worked on
+ * through the bridge, or round to the nearest open water. What has come to lie on her (a span swung onto its pier, another
+ * hull) never holds her.
  */
 import { bearingToYaw } from './angles.js';
 import { createDriveView } from './drive-view.js';
 import { createBoardWay, hullKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
 import { createCaptain } from './boat-captain.js';
+import { TOP_SCALE, brakes } from './drive-speed.js';
+import { nearestStand } from './nearest-stand.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const turn = (a, b) => ((b - a + 540) % 360) - 180;
+/** The pace she is fended off at (m/s), how far to the side a way round is looked for past her beam (m). */
+const FEND_M_S = 1.2, FEND_SIDE_M = 14;
+/** Pushed this long and held fast (s), she is worked clear, at this pace (m/s), to open water within this (m). */
+const STUCK_S = 1.5, CLEAR_M_S = 4, CLEAR_REACH_M = 160;
+/** How fast she is drawn over into line with a bridge's clear water at most (m/s). */
+const DRAW_M_S = 2.5;
+/** A swing bridge not yet open is stood off by this much more than her stopping way (m). */
+const STAND_OFF_M = 6;
 const DEFAULT_KIND = { draft_m: 0.3, masted: false, max_speed_m_s: 1.6, turn_deg_s: 20, accel: 0.4 };
 
 function insidePoly(e, n, pts) {
@@ -76,9 +99,10 @@ export function hullLines(e, n, bearing, length, beam) {
 
 /**
  * Why a craft cannot lie at (e, n, bearing), or null when it can. `ground(e, n)` is the bed's
- * height (the water is 0); `hulls()` the other hulls on the water.
+ * height (the water is 0); `hulls()` the other hulls on the water. `skip` (a Set of obstacle and
+ * hull ids, or the obstacle itself where it has none) is let be; `by(o)` is told what stopped her.
  */
-export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [], depth = true, only = null } = {}) {
+export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [], depth = true, only = null, skip = null, by = null } = {}) {
   const k = nav?.kinds?.[craft.kind] ?? DEFAULT_KIND;
   const draft = craft.draft ?? k.draft_m;
   const masted = craft.masted ?? k.masted;
@@ -100,11 +124,12 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
   }
   if (only === 'depth') return null;
   for (const o of nav?.obstacles ?? []) {
-    if (o.stops === 'masted' && !masted) continue;
+    if ((o.stops === 'masted' && !masted) || skip?.has(o.id ?? o)) continue;
     const pts = o.pts;
     const hit = lines.points.some(([pe, pn]) => insidePoly(pe, pn, pts))
       || [lines.keel, ...lines.sides].some(([a, b]) => pts.some((p, i) => segsCross(a, b, p, pts[(i + 1) % pts.length])));
     if (hit) {
+      by?.(o);
       return { pier: 'the pier', wharf: 'a wharf', drawbridge: 'the draw is down', bridge: 'the bridge is too low for her masts', raft_bridge: 'the raft bridge',
         swing_bridge: 'the bridge is closed', swing_bridge_moving: 'the bridge is swinging',
         // T-4407: the 1893 fair's launches (launch-circuit-1893.js)
@@ -116,12 +141,75 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
     }
   }
   for (const h of hulls()) {
-    if (h.id === craft.id) continue;
+    if (h.id === craft.id || skip?.has(h.id)) continue;
     const other = hullLines(h.e, h.n, h.bearing, h.length, h.beam);
     if (Math.hypot(h.e - e, h.n - n) > (h.length + L) / 2 + 4) continue;
-    if (segSegDist(lines.keel[0], lines.keel[1], other.keel[0], other.keel[1]) < (h.beam + B) / 2 + 0.2) return 'another boat';
+    if (segSegDist(lines.keel[0], lines.keel[1], other.keel[0], other.keel[1]) < (h.beam + B) / 2 + 0.2) { by?.(h); return 'another boat'; }
   }
   return null;
+}
+
+/**
+ * The nearest swing bridge not open yet ahead of her bow (shut, or its swing's circle while it
+ * turns), out to `reach`: { m (metres of open water to it, Infinity for none), o (the obstacle) }.
+ */
+export function swingAhead(nav, craft, p, reach) {
+  const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b), h = craft.length / 2, w = craft.beam / 2;
+  const best = { m: Infinity, o: null };
+  for (const o of nav?.obstacles ?? []) {
+    if (o.kind !== 'swing_bridge' && o.kind !== 'swing_bridge_moving') continue;
+    for (const z of [0, w, -w]) {
+      const a = [p.e + fe * h + fn * z, p.n + fn * h - fe * z], c = [a[0] + fe * reach, a[1] + fn * reach];
+      o.pts.forEach((q, i) => {
+        const r = o.pts[(i + 1) % o.pts.length], de = r[0] - q[0], dn = r[1] - q[1];
+        const D = (c[0] - a[0]) * dn - (c[1] - a[1]) * de;
+        if (Math.abs(D) < 1e-9) return;
+        const t = ((q[0] - a[0]) * dn - (q[1] - a[1]) * de) / D, u = ((q[0] - a[0]) * (c[1] - a[1]) - (q[1] - a[1]) * (c[0] - a[0])) / D;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) { if (t * reach < best.m) { best.m = t * reach; best.o = o; } }
+      });
+    }
+  }
+  return best;
+}
+
+/** How far she would sooner be moved over (m) than turned by one degree. */
+const TURN_COST_M = 0.35;
+/**
+ * The nearest pose she can lie in with open water ahead of her, moved over and turned as little as
+ * may be (a short way over before a long way round, so she goes on the way she was going).
+ * `test(e, n, bearing)` is why she cannot lie there, or null; `fixed` the same with no other hull
+ * counted, for the way there. `from` metres off at the least; `ahead`, never back past where she is.
+ * Null where there is none within `reach` metres.
+ */
+export function openWater(craft, p, test, { fixed = test, reach = CLEAR_REACH_M, from = 0, ahead = false } = {}) {
+  const L = craft.length;
+  const turns = [0];
+  for (let k = 15; k <= 180; k += 15) { turns.push(k); if (k < 180) turns.push(-k); }
+  const lead = (e, n, brg) => {
+    const fe = Math.sin(brg * DEG), fn = Math.cos(brg * DEG);
+    for (const k of [0, 0.35, 0.7, 1.05, 1.4]) if (test(e + fe * L * k, n + fn * L * k, brg)) return false;
+    return true;
+  };
+  const pe0 = Math.sin(p.bearing * DEG), pn0 = Math.cos(p.bearing * DEG);
+  // Over the water and under no bridge, all the way there.
+  const wayTo = (e, n, brg) => [0.3, 0.55, 0.8].every((f) => !fixed(p.e + (e - p.e) * f, p.n + (n - p.n) * f, brg));
+  let best = null;
+  for (let r = from; r <= reach && !(best && r >= best.cost); r += r < 24 ? 3 : r < 60 ? 6 : 12) {
+    const spots = r === 0 ? 1 : Math.min(24, Math.max(8, Math.round((2 * Math.PI * r) / 8)));
+    for (let i = 0; i < spots; i++) {
+      const a = (p.bearing + (i / spots) * 360) * DEG, e = p.e + Math.sin(a) * r, n = p.n + Math.cos(a) * r;
+      const on = (e - p.e) * pe0 + (n - p.n) * pn0;
+      if (ahead && on < -2) continue;
+      for (const t of turns) {
+        if (ahead && Math.abs(t) > 75) break;
+        const cost = r + Math.abs(t) * TURN_COST_M + Math.max(0, -on) * 0.6;
+        if (best && cost >= best.cost) break;
+        const brg = (p.bearing + t + 360) % 360;
+        if (lead(e, n, brg) && (r < 9 || wayTo(e, n, brg))) { best = { e, n, bearing: brg, cost }; break; }
+      }
+    }
+  }
+  return best;
 }
 
 /**
@@ -140,20 +228,110 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
   const hulls = () => (craft?.rules?.hulls ? craft.rules.hulls() : sceneHulls());
   // T-4413: her captain while he sails her (boat-captain.js), and the walk to the helm when he hands it over.
   let captain = null, handOver = false;
+  // Kevin, 2026-12-25: the way she keeps above her old top (m/s) and whether the visitor holds her to it;
+  // the side she is fended off to; how long she has been pushed and held fast; and her way to open water.
+  let over = 0, pushing = false, fend = null, stuckFor = 0, asking = false, working = null, easing = null, workedTo = null, stuckAt = null;
+  /** Ids of what already lies on her where she is: it never holds her. */
+  const lyingOn = (rules, p, ask) => {
+    const skip = new Set();
+    for (let i = 0; i < 8; i++) {
+      let o = null;
+      if (!blockedAt(rules, craft, p.e, p.n, p.bearing, { ...ask, skip, by: (x) => { o = x; } }) || !o) break;
+      skip.add(o.id ?? o);
+    }
+    return skip;
+  };
   let landing = null;
   // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
   // flash jump and you are driving"): taking a boat, the eye walks to her side, over the rail and to
   // the helm; going ashore, back over the rail to the spot on the bank or the deck (board-way.js).
   const boardWay = createBoardWay({ ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
-  let stepOn = false, stepping = null, boardedFrom = null;
+  let stepOn = false, stepping = null, boardedFrom = null, cameFrom = null;
   // T-4118: from the helm, from behind and above, or from overhead (drive-view.js); V steps through them.
   const eye = createDriveView({ reducedMotion });
+  /** Moving again: held fast no longer once she is a few metres off, or has touched nothing for a while. */
+  function freed(p, dt) {
+    if (!stuckAt) { stuckFor = 0; return; }
+    stuckFor += asking ? dt : 0; stuckAt.hit += dt;
+    if (stuckAt.hit > 3 || Math.hypot(p.e - stuckAt.e, p.n - stuckAt.n) > 5) { stuckAt = null; stuckFor = 0; }
+  }
+  /** One step of the way to open water: over whatever held her, turning as she goes. */
+  function workOn(dt) {
+    const w = working, to = w.legs[0];
+    if (!w.from) {
+      const p = craft.pose;
+      w.from = { e: p.e, n: p.n, bearing: p.bearing }; w.t = 0;
+      w.T = Math.max(1.5, Math.hypot(to.e - p.e, to.n - p.n) / CLEAR_M_S, Math.abs(turn(p.bearing, to.bearing)) / 30);
+    }
+    w.t = Math.min(1, w.t + dt / w.T);
+    const f = w.t * w.t * (3 - 2 * w.t);
+    craft.move({ e: w.from.e + (to.e - w.from.e) * f, n: w.from.n + (to.n - w.from.n) * f,
+      bearing: (w.from.bearing + turn(w.from.bearing, to.bearing) * f + 360) % 360 }, { speed: 0.5, rudder: 0 });
+    speed = 0; blocked = null;
+    if (w.t >= 1) { w.legs.shift(); w.from = null; if (!w.legs.length) working = null; }
+  }
+  /** Where she is against a passage's line: `s` metres past its near end, `x` metres to the right of it. */
+  function alongLine(line, p) {
+    const fe = Math.sin(line.bearing * DEG), fn = Math.cos(line.bearing * DEG), de = p.e - line.a[0], dn = p.n - line.a[1];
+    return { s: de * fe + dn * fn, x: de * fn - dn * fe, L: Math.hypot(line.b[0] - line.a[0], line.b[1] - line.a[1]) };
+  }
+  /**
+   * Making for an open swing bridge (`rules.passage`: the line of clear water beside its pier), she is
+   * drawn over and round into that line, the less the harder the visitor has the helm over.
+   */
+  function drawIn(rules, p, k, dt) {
+    const line = rules.passage?.(craft, 150);
+    if (!line) return null;
+    const { s, x, L } = alongLine(line, p);
+    const off = turn(p.bearing, line.bearing);
+    if (s > L || Math.abs(off) > 70 || Math.abs(x) > 60) return null;
+    const let_ = 1 - 0.8 * Math.abs(rudder);
+    // Over to it before its near end; there, square with it.
+    const left = Math.max(1, -s), over_ = clamp(-x * Math.max(0.5, speed / left * 1.6), -DRAW_M_S, DRAW_M_S) * let_ * dt;
+    const step = Math.abs(over_) > Math.abs(x) ? -x : over_;
+    const rate = Math.max(k.turn_deg_s, 6) * 1.3 * let_ * dt;
+    return { turn: clamp(off, -rate, rate), e: Math.cos(line.bearing * DEG) * step, n: -Math.sin(line.bearing * DEG) * step };
+  }
+  /**
+   * She touches something ahead: is there open water to one side of it, near enough to be pushed off
+   * to? Then she is set over that way at a walk, keeping her heading, and goes on; true while she is.
+   */
+  function fendOff(rules, ask, p, dt) {
+    const fe = Math.sin(p.bearing * DEG), fn = Math.cos(p.bearing * DEG), L = craft.length;
+    const free = (x, z) => !blockedAt(rules, craft, p.e + fe * x + fn * z, p.n + fn * x - fe * z, p.bearing, ask);
+    if (!fend || (fend.t -= dt) <= 0) {
+      const was = fend?.side ?? 0;
+      fend = null;
+      for (let z = 1; z <= craft.beam / 2 + FEND_SIDE_M && !fend; z += 1) {
+        // the side she is already going to first, then the side of her helm, then either
+        for (const side of was < 0 || (!was && rudder < 0) ? [-1, 1] : [1, -1]) {
+          if (free(0, side * z) && free(L * 0.3, side * z) && free(L * 0.6, side * z)) { fend = { side, t: 0.6 }; break; }
+        }
+      }
+      if (!fend) return false;
+    }
+    // sliding along it she keeps the way of her old top speed; else at a walk
+    const d = FEND_M_S * dt, slide = Math.min(speed, 0.5 * (rules?.kinds?.[craft.kind] ?? DEFAULT_KIND).max_speed_m_s);
+    for (const x of [slide * dt, d * 0.6, 0, -d * 0.6]) {
+      if (!free(x, fend.side * d)) continue;
+      speed = Math.min(speed, Math.max(x / dt, FEND_M_S));
+      craft.move({ e: p.e + fe * x + fn * fend.side * d, n: p.n + fn * x - fe * fend.side * d, bearing: p.bearing }, { speed, rudder });
+      return true;
+    }
+    fend = null;
+    return false;
+  }
+  const still = () => { over = 0; pushing = false; fend = null; stuckFor = 0; asking = false; working = null; easing = null; workedTo = null; stuckAt = null; };
   const pilot = {
     get active() { return !!craft; },
     get craft() { return craft; },
     get speed() { return speed; },
     get blocked() { return blocked; },
     get cruise() { return cruise; },
+    /** Why she is taking way off, or lies waiting, by herself (a swing bridge not open yet), or null. */
+    get easing() { return easing; },
+    /** True while she is being worked round to open water. */
+    get working() { return !!working; },
     /** T-4118: the view at the helm: 'helm', 'chase' or 'overhead'. */
     get view() { return eye.view; },
     /** T-4118: the next view (V, the bar's view key); null when no boat is held. */
@@ -186,9 +364,9 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
     take(c) {
       if (craft || !c) return false;
       craft = c;
-      cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null;
+      cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null; still();
       eye.reset(); captain = null; handOver = false;
-      stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; boardWay.cancel();
+      stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; cameFrom = null; boardWay.cancel();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
       return true;
@@ -201,12 +379,15 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
     drive(intent) {
       if (!craft || !intent) return false;
       // T-4413: her captain has the helm: the keys move nobody; the visitor looks about.
-      if (captain) { intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; return true; }
+      if (captain) { pushing = false; asking = false; intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; return true; }
       const f = clamp(intent.forward ?? 0, -1, 1), s = clamp(intent.strafe ?? 0, -1, 1);
       const push = Math.hypot(f, s);
       const along = push > 0.15 && Math.abs(f) >= Math.abs(s) - 1e-9;
+      pushing = along && f > 0 && push > 0.9;
+      asking = push > 0.3;
       if (along && f > 0) { cruise = Math.max(cruise, Math.min(1, push)); astern = false; }
       else if (along && f < 0) {
+        over = 0;
         if (speed > 0.15) cruise = 0;
         else astern = true;
         cruise = 0;
@@ -233,27 +414,85 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
       const rules = nav();
       const k = rules?.kinds?.[craft.kind] ?? DEFAULT_KIND;
       const max = k.max_speed_m_s;
-      const target = astern ? -0.35 * max : cruise * max;
       const a = k.accel ?? 0.3;
-      speed += clamp(target - speed, -a * 1.6 * dt, a * dt);
-      if (Math.abs(speed) < 0.005 && target === 0) speed = 0;
+      const stop = brakes(a * 1.6, max);
       const p = craft.pose;
+      if (working) { workOn(dt); return; }
+      // Held on, she goes on past her old top; let go, she holds what way she has.
+      let target = astern ? -0.35 * max : pushing && !captain ? TOP_SCALE * max : Math.max(cruise * max, over);
+      easing = null;
+      if (!captain && target > 0) {
+        // Short of a swing bridge not open yet she takes way off by herself, and goes on once it is.
+        const by = swingAhead(rules, craft, p, stop.distance(Math.max(speed, 0)) * 1.25 + STAND_OFF_M + 20);
+        const lim = brakes(a * 1.6 * 0.85, max).speedFor(Math.max(0, by.m - STAND_OFF_M));
+        // Not lined up with the clear water beside its pier yet: no faster than leaves the time for it.
+        const line = rules.passage?.(craft, 150) ?? null;
+        if (line) {
+          const { s, x } = alongLine(line, p);
+          if (s < 0 && Math.abs(x) > 1.5 && Math.abs(x) < 60) target = Math.min(target, Math.max(0.6, (-s * DRAW_M_S) / Math.abs(x)));
+        }
+        if (target > lim) { target = lim; if (lim < speed + 0.3) easing = by.o.wait || 'the bridge is opening'; }
+      }
+      speed += clamp(target - speed, -stop.at(speed) * dt, a * dt);
+      if (Math.abs(speed) < 0.005 && target === 0) speed = 0;
+      if (pushing && !captain) over = speed > max ? speed : 0;
       // Steerage way: a big hull answers her helm only when moving; a small boat pivots on her oars.
       const way = craft.masted ? clamp(Math.abs(speed) / 1.4, 0.12, 1) : clamp(0.45 + Math.abs(speed) / max, 0.45, 1.2);
       const dB = rudder * k.turn_deg_s * way * dt * (speed < -0.05 ? -1 : 1);
-      const nb = (p.bearing + dB + 360) % 360;
-      const ne = p.e + Math.sin(nb * DEG) * speed * dt, nn = p.n + Math.cos(nb * DEG) * speed * dt;
+      const drawn = !captain && (speed > 0.3 || easing) ? drawIn(rules, p, k, dt) : null;
+      const nb = (p.bearing + dB + (drawn?.turn ?? 0) + 360) % 360;
+      const ne = p.e + Math.sin(nb * DEG) * speed * dt + (drawn?.e ?? 0), nn = p.n + Math.cos(nb * DEG) * speed * dt + (drawn?.n ?? 0);
       // A boat already touching (taken off a bank, left in the shallows) may work herself off:
       // only a crib, a deck, a bridge or another hull stops her until she floats free.
-      const ask = { ground, hulls, depth: !blockedAt(rules, craft, p.e, p.n, p.bearing, { ground, hulls, depth: true, only: 'depth' }) };
-      const why = (ne !== p.e || nn !== p.n || dB) ? blockedAt(rules, craft, ne, nn, nb, ask) : null;
-      if (!why) { craft.move({ e: ne, n: nn, bearing: nb }, { speed, rudder }); blocked = null; return; }
+      let ask = { ground, hulls, depth: !blockedAt(rules, craft, p.e, p.n, p.bearing, { ground, hulls, depth: true, only: 'depth' }) };
+      let why = (ne !== p.e || nn !== p.n || dB) ? blockedAt(rules, craft, ne, nn, nb, ask) : null;
+      if (why) {
+        // What lies on her where she is (a span swung over her, a hull come alongside) does not hold her.
+        const skip = lyingOn(rules, p, ask);
+        if (skip.size) { ask = { ...ask, skip }; why = blockedAt(rules, craft, ne, nn, nb, ask); }
+      }
+      if (!why) {
+        craft.move({ e: ne, n: nn, bearing: nb }, { speed, rudder });
+        blocked = null; fend = null; freed(p, dt);
+        return;
+      }
+      if (!captain) {
+        // Open water beside what she touches: she is fended off round it, at a walk.
+        if (speed > 0 && fendOff(rules, ask, p, dt)) { blocked = null; freed(p, dt); return; }
+        // Pushed and held fast: worked round to the nearest open water.
+        if (!stuckAt) stuckAt = { e: p.e, n: p.n, hit: 0 };
+        stuckAt.hit = 0;
+        stuckFor = asking || speed ? stuckFor + dt : 0;
+        if (stuckFor > STUCK_S) {
+          const test = (e, n, b) => blockedAt(rules, craft, e, n, b, { ground, hulls });
+          // At an open swing bridge, on through it; anywhere else, to open water.
+          const line = rules.passage?.(craft, 30, true) ?? null;
+          const fixed = (e, n, b) => blockedAt(rules, craft, e, n, b, { ground });
+          // Held again near where she was last worked to: further on this time.
+          const again = workedTo && Math.hypot(workedTo.e - p.e, workedTo.n - p.n) < craft.length + 25;
+          const from = again ? workedTo.r + 12 : 0;
+          const at = line ? { e: line.b[0], n: line.b[1], bearing: line.bearing } : p;
+          // On the way she was going if there is any, the hulls lying there let be if they leave none;
+          // back the way she came only from a blind end.
+          const to = openWater(craft, at, test, { fixed, ahead: true, from }) ?? openWater(craft, at, fixed, { ahead: true, from })
+            ?? (line ? null : openWater(craft, at, test, { fixed, from }) ?? openWater(craft, at, fixed, { from }));
+          workedTo = to || line ? { e: (to ?? at).e, n: (to ?? at).n, r: Math.max(from, to ? Math.hypot(to.e - at.e, to.n - at.n) : 0) } : null;
+          stuckFor = 0; stuckAt = null;
+          if (line || to) {
+            working = { legs: line ? [...(alongLine(line, p).s < 0 ? [{ e: line.a[0], n: line.a[1], bearing: line.bearing }] : []),
+              at, ...(to ? [to] : [])] : [to], from: null, t: 0, T: 1 };
+            speed = 0; cruise = 0; over = 0; astern = false; blocked = null; fend = null;
+            say(line ? 'Working her through the bridge' : 'Working her round to open water');
+            return;
+          }
+        }
+      }
       // Whatever stops her takes her way off; turning where she lies is still allowed if that is clear.
       const turnBlocked = dB ? blockedAt(rules, craft, p.e, p.n, nb, ask) : 'still';
       craft.move({ e: p.e, n: p.n, bearing: turnBlocked ? p.bearing : nb }, { speed: 0, rudder });
       if (why !== blocked && !captain) say(`Held: ${why}`);
       blocked = why;
-      speed = 0; cruise = 0; astern = false;
+      speed = 0; cruise = 0; over = 0; astern = false;
     },
 
     /** After the walk: the eye is at the helm. The view turns with the boat. */
@@ -304,6 +543,7 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
           const nodes = hullKeys({ side: Math.sign(lf.r) || 1, beam: craft.beam ?? 2, f: fAt, fromEye: far ? 0.9 : from.y - water, deckEye: h.y });
           // where they stepped aboard is where they step off again, while she still lies there
           boardedFrom = far ? null : { e: from.e, n: from.n };
+          cameFrom = { e: from.e, n: from.n };
           boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: [...nodes, 'seat'] });
         }
       }
@@ -360,7 +600,9 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
           if (Math.abs(lf.r) - c.beam / 2 <= 6 && Math.abs(lf.f) - c.length / 2 <= 2) to = { ...boardedFrom, d: Math.hypot(boardedFrom.e - p.e, boardedFrom.n - p.n) };
         }
         to ??= near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
-        if (!to) { to = near(reach + c.length / 2, 1600, 8, 48); far = !!to; }
+        // Kevin, 2026-12-25: "you should always be able to exit": the nearest walkable ground however
+        // far, else where they came aboard from.
+        if (!to) { to = nearestStand(p.e, p.n, standable, { from: reach + c.length / 2 }) ?? (cameFrom ? { ...cameFrom } : null); far = !!to; }
         if (!to) { say('No shore to put you on'); return null; }
         // Ashore from the view behind or overhead, the visitor looks level again (T-4118).
         landing = { e: to.e, n: to.n, level: eye.view !== 'helm' };
@@ -372,7 +614,7 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
         }
       }
       stepOn = false; boardWay.cancel(); captain = null; handOver = false;
-      craft = null; speed = 0; cruise = 0; rudder = 0; blocked = null; lastBearing = null;
+      craft = null; speed = 0; cruise = 0; rudder = 0; blocked = null; lastBearing = null; still();
       eye.reset();
       try { c.end(); } catch { /* the layer takes her back as she lies */ }
       onBoard(c, false);

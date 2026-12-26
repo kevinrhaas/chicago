@@ -203,6 +203,12 @@ export const YARD_EDGE_MAX_M = 64;
 export const YARD_GROUND = Object.freeze([
   { id: 'south_division', e: [100, 1108], n: [-1100, -14],
     basis: "the business blocks from the South Branch to Michigan Avenue, the river to Van Buren: the cupola view of about 1858 (from-court-house-cupola-c1858, a visual reference only) shows the backs of lots as bare yards and sheds" },
+  // T-4627: the owner's walk (2026-12-24, finding 71-07) stood inside a block on Wabash Avenue south
+  // of Van Buren and found mown lawn: the district's stores run on to about Harrison Street, and the
+  // box stopped at Van Buren. The same ground carried south to the district's edge, short of the
+  // avenue houses' gardens east of Wabash's east side.
+  { id: 'south_of_van_buren', e: [100, 1000], n: [-1300, -1100],
+    basis: "the business blocks from Van Buren Street south to the district's edge about Harrison Street, as south_division: the Sanborn sheets of 1868-9 (sanborn_1868_9_chicago_insurance_map, sheets 15 and 17 as traced in data/traces/sanborn_1868_9) draw 298 outbuildings under 40 m2 behind these blocks' fronts, and no garden ground" },
   { id: 'north_river_blocks', e: [370, 845], n: [120, 420], basis: 'the North Division river blocks, Kinzie Street and the warehouses: reconstructed from the South Division ground' },
   { id: 'north_east_of_state', e: [845, 1000], n: [250, 420], basis: 'as north_river_blocks, clear of the river bend' },
   { id: 'west_division', e: [-520, -80], n: [-2170, -1360],
@@ -342,7 +348,10 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     // the cells "filled and well rammed with Joliet gravel. No tar ... is used"): one
     // season's wear, square arrises, and the joints the pale buff of the limestone gravel.
     const fresh = kind === 'samuels';
-    const joint = fresh ? [136, 126, 104] : [66, 57, 47];
+    // The old blocks' cells: Andreas's gravel and tar, worn down with the street's dust and grit
+    // trodden into them. A near-black here (66, 57, 47) ruled Lake Street with even dark lines
+    // from kerb to kerb (Kevin's pictures of 2026-12-25).
+    const joint = fresh ? [136, 126, 104] : [92, 78, 61];
     c.fillStyle = rgb(...joint); c.fillRect(0, 0, px, px);
     h.fillStyle = grey(fresh ? 120 : 40); h.fillRect(0, 0, px, px);
     if (fresh) blotsWrapped(c, Math.round(7000 * area), 0.007 * s, () => R() < 0.5 ? rgb(170, 158, 130) : rgb(112, 102, 84), 0.5); // the rammed gravel
@@ -399,6 +408,21 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     if (fresh) {
       blotsWrapped(c, Math.round(1400 * area), 0.008 * s, rgb(176, 164, 136), 0.3); // gravel dust swept over the new blocks
     } else {
+      // the cells silted up with dust and grit in lengths, level with the worn tops, so no joint
+      // runs unbroken down the tile; each length is drawn twice, for the tile's edge
+      for (let k = 0; k < courses; k++) {
+        for (let y = R() * 0.3 * s; y < px;) {
+          const l = (0.12 + R() * 0.5) * s, a = 0.3 + R() * 0.45, tone = 0.88 + R() * 0.2;
+          for (const Y of [y, y - px]) {
+            c.fillStyle = rgb(140, 116, 86, tone); c.globalAlpha = a; c.fillRect(k * course - cell / 2, Y, cell, l);
+            if (k === 0) c.fillRect(px - cell / 2, Y, cell, l);
+            h.fillStyle = grey(120); h.globalAlpha = a; h.fillRect(k * course - cell / 2, Y, cell, l);
+            if (k === 0) h.fillRect(px - cell / 2, Y, cell, l);
+          }
+          y += l + R() * 0.35 * s;
+        }
+      }
+      c.globalAlpha = 1; h.globalAlpha = 1;
       blotsWrapped(c, Math.round(1800 * area), 0.008 * s, rgb(164, 150, 124), 0.28); // the fine gravel the worn tops hold
       blotsWrapped(c, Math.round(50 * area), 0.05 * s, rgb(34, 28, 22), 0.3);        // tar bled from the cells
       blotsWrapped(c, 20, 0.3 * s, rgb(96, 78, 58), 0.12, 2);                         // dried mud filmed over
@@ -822,24 +846,29 @@ function addYardPatches(material, lots = null) {
       '  float yGrassAmount = 0.32;',
       '  diffuseColor.rgb *= 0.8 + 0.4 * yBig;',
       ...(lots ? [
-        // T-3870: the lot map. Each lot its own tone and ground; a board fence line along its edges.
+        // T-3870: the lot map. Each lot its own tone and ground. The board fences it once painted flat along
+        // the edges are the standing ones of lots-1871.js now (T-4643).
         '  if ( vLotUv.x < 0.0 ) {',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.22, 0.135 ) * ( 0.9 + 0.2 * yBig ), 0.5 );', // graded made ground, sand and clay (linear)
         '    yGrassAmount = 0.12;',
         '  } else if ( yardLotOn > 0.5 ) {',
         '    vec2 lc = vLotUv * yardLotSize;',
         '    float lpx = max( fwidth( lc.x ), fwidth( lc.y ) );',
-        '    vec4 lot = texture2D( yardLots, ( floor( lc ) + 0.5 ) / yardLotSize );',
+        // T-4643: no lot ends on a ruled line underfoot. The place the map is read at is pushed about by
+        // up to a metre and a half, so one lot's ground runs raggedly into the next.
+        '    vec2 lw = lc + ( vec2( YN( yp * 0.55 ), YN( yp * 0.55 + 41.0 ) ) - 0.5 ) * 2.4 / yardLotCell + ( vec2( YN( yp * 2.6 + 9.0 ), YN( yp * 2.6 + 57.0 ) ) - 0.5 ) * 1.1 / yardLotCell;',
+        '    vec4 own = texture2D( yardLots, ( floor( lc ) + 0.5 ) / yardLotSize ), lot = texture2D( yardLots, ( floor( lw ) + 0.5 ) / yardLotSize );',
+        '    if ( lot.a < 0.5 ) lot = own;',
         '    float lfade = 1.0 - smoothstep( 0.4, 0.9, lpx );',
         '    if ( lot.a > 0.5 ) {',
         '      float ground = floor( lot.b * 3.0 + 0.5 ), tone = lot.r;',
-        '      vec3 lotTint = vec3( 0.86 + 0.26 * tone, 0.86 + 0.24 * tone, 0.86 + 0.2 * tone );',
-        '      if ( ground > 1.5 && ground < 2.5 ) lotTint *= vec3( 0.62, 0.6, 0.6 );', // cinders and ash
-        '      if ( ground > 2.5 ) lotTint *= vec3( 1.2, 1.12, 0.95 );', // sand and gravel
+        '      vec3 lotTint = vec3( 0.91 + 0.17 * tone, 0.91 + 0.16 * tone, 0.91 + 0.13 * tone );',
+        '      if ( ground > 1.5 && ground < 2.5 ) lotTint *= vec3( 0.76, 0.75, 0.75 );', // cinders and ash
+        '      if ( ground > 2.5 ) lotTint *= vec3( 1.12, 1.07, 0.96 );', // sand and gravel
         '      diffuseColor.rgb *= mix( vec3( 1.0 ), lotTint, lfade );',
         '      if ( tone > 0.82 && ground < 1.5 ) yGrassAmount = mix( yGrassAmount, 0.7, lfade );', // a weedy lot
-        '      float sides = floor( lot.g*255.0+.5 ), bits = floor( sides/16.0 );',
-        '      vec2 f = fract( lc ), w = vec2( 0.11 / yardLotCell );',
+        '      float sides = floor( own.g*255.0+.5 );',
+        '      vec2 f = fract( lc );',
         // A broken fringe of low leaves where feet seldom pass. The
         // footprint sample is coarse, so keep the boundary irregular.
         '      float walls = mod(sides,16.);',
@@ -850,13 +879,6 @@ function addYardPatches(material, lots = null) {
         '        float sprig = smoothstep(.41,.81,YN(yp*3.5))*smoothstep(.36,.67,yBig);',
         '        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.076,.113,.032),min(1.,edge)*sprig*lfade);',
         '      }',
-        '      float fence = max( max( mod( bits, 2.0 ) * step( 1.0 - w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, w.x ) ),',
-        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - w.y, f.y ), floor( bits / 8.0 ) * step( f.y, w.y ) ) );',
-        '      float shade = max( max( mod( bits, 2.0 ) * step( 1.0 - 4.0 * w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, 4.0 * w.x ) ),',
-        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - 4.0 * w.y, f.y ), floor( bits / 8.0 ) * step( f.y, 4.0 * w.y ) ) );',
-        '      float lineFade = 1.0 - smoothstep( 0.5, 1.2, lpx / ( 2.0 * w.x ) );',
-        '      diffuseColor.rgb *= mix( 1.0, 0.84, shade * lfade );', // the fence's foot: weeds, damp, its shadow
-        '      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.2, 0.15, 0.1 ), fence * lineFade * 0.85 );', // the boards, end on
         '    }',
         '  }',
       ] : []),
@@ -870,7 +892,7 @@ function addYardPatches(material, lots = null) {
       '#endif',
     ].join('\n'));
   };
-  material.customProgramCacheKey = () => `yard-3870-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
+  material.customProgramCacheKey = () => `yard-4643-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 
@@ -918,7 +940,8 @@ export const PHOTO_DETAIL = Object.freeze({
 });
 const DETAIL_M = { dirt: 1.3, wood: 2.0 };
 const detailTextures = new Map();
-function detailTexture(name) {
+/** The photographed grain by name, held once however many grounds wear it (the lots' worn ways too, T-4643). */
+export function detailTexture(name) {
   if (detailTextures.has(name)) return detailTextures.get(name);
   const on = { value: 0 };
   let texture = null;
@@ -1229,7 +1252,12 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   let decals = 0;
   const crossingMaterials = new Map();
   for (const mesh of meshes) {
-    const material = mesh.material, kind = String(material?.name ?? '').replace(/^1871_/, '');
+    const material = mesh.material;
+    let kind = String(material?.name ?? '').replace(/^1871_/, '');
+    // T-4625: the ground the Saturday night fire cleared (the emitter's flat `charred`) is the
+    // lots' own trodden earth, the yards' tile; what the fire left on it is fire-ground.js's
+    // (KIND.cleared), on the fire's own clock, so a summer's day there is earth and not ash.
+    if (kind === 'charred') kind = 'yard';
     if (!SURFACES[kind]) continue;
     const layers = mesh.userData?.layers ?? [];
     if (layers.length && layers.every(l => STREET_DECAL_ORDER[l] != null)) {

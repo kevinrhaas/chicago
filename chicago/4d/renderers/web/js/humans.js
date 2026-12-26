@@ -34,7 +34,7 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
-import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
+import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
@@ -53,6 +53,7 @@ import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forge
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { watchPhotoCloseups } from './photo-face-closeups.js';
 import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
@@ -65,12 +66,13 @@ import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-l
 import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
+import { dressRegalia } from './human-regalia-1893.js';
 import { dressSpectacles } from './human-spectacles.js';
 import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
-import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps } from './human-drape.js';
+import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps, bareSkin } from './human-drape.js';
 import { fairOuterSteps } from './human-fair.js';
 import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
@@ -79,6 +81,7 @@ import { createCheckpoint } from './boot-phases.js';
 import { createApproachPlanner } from './human-approach.js';
 import { createClothPool } from './human-cloth-pool.js';
 import { dressCollars } from './human-collar.js';
+import { closeupLevel, closeupSteps, closeupSourceReady, closeupSourceSteps } from './human-closeup.js'; // T-4294 (H08): the near levels' lids, hairline and collars
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
 import { tailor1835 } from './human-tailor-1835.js';
@@ -95,6 +98,7 @@ import { weatherGarments } from './garment-weather.js'; // T-4328: each person's
 import { lightFigure } from './figure-light.js';
 import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
+import { layFigure } from './figure-contact.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
@@ -547,6 +551,45 @@ const HAUL_TURN_K = 0.7, HAUL_TURN_MAX = 0.12;
 const LINE_FROM = Object.freeze({ l: { head: [-0.3, 0.16, 0.16], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.2, 0.2, 0.3], at: [0.08, -0.4, 0.1] } });
 // T-3553: in a full skirt the head is taken up from out past her hem on the right, not from beside her foot under it.
 const LINE_FROM_SKIRT = Object.freeze({ l: { head: [-0.72, 0.22, 0.3], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.66, 0.26, 0.42], at: [0.08, -0.4, 0.1] } });
+/**
+ * T-4317 (H32): a long tool is brought from its carry to the work, and put back, over this share
+ * of the ease (TASK_EASE_S), the hands going with it. It went in a twentieth of the ease: a broom
+ * carried over the shoulder in a full skirt (human-tasks.js SKIRT_CARRY_HOLDS) was there in one
+ * frame and on the ground in the next, and back the same way when she was called away; at a man's
+ * side it went round 40 to 50 degrees in the frame, a hand's reach from the fist.
+ */
+export const LINE_SWING = 0.85;
+/**
+ * T-4317 (H32): and that work is taken up and put by in LINE_EASE_S, not the TASK_EASE_S of work
+ * with a thing in the hand: a rake brought over off the shoulder in 0.6 s was thrown, not swung
+ * (20 degrees in a frame at 30 Hz).
+ */
+export const LINE_EASE_S = 1.1;
+// On that way the turn out of a skirt (keepToolOut) is taken only near the carry (`near` of the
+// swing), at `rate` radians a second, and so for `after_s` once it is put by.
+const SWING_TILT = Object.freeze({ near: 0.35, rate: 2.5, push: 0.5, after_s: 0.5 });
+// And a handle brought across the body upright leans out from it by up to `most` (of its length,
+// level), found in `step`s and taken at `rate` a second: out to the carrying side (`side`, `ahead`:
+// the way, in the figure's frame; leaned out ahead, a man's broom came back through his head as he
+// shouldered it), let go over the last `work` of the way to the work, and at `rest` a second once
+// it is carried.
+const SWING_LEAN = Object.freeze({ most: 0.72, step: 0.06, rate: 1.6, work: 0.45, side: 1, ahead: 0, rest: 0.7 });
+// What more of a handle is let through the fist, at most, to keep its end out of the figure (m).
+const SWING_SLIP = 0.09;
+// A tool brought across upright: how far the fist goes round out from the body mid-way (m), the
+// way out in the figure's frame (to the carrying side and ahead).
+const SWING_ROUND = Object.freeze({ m: 0.3, side: 0.7, ahead: 0.7 });
+const HEAD_CLEAR_M = 0.19;
+// How fast a carried long tool's head follows the level lie about its handle (radians a second, the
+// handle level; steadyRoll).
+const CARRY_ROLL = 4;
+const SWING_O = new THREE.Vector3(), SWING_A = new THREE.Vector3(), SWING_B = new THREE.Vector3(),
+  SWING_C = new THREE.Vector3(), SWING_D = new THREE.Vector3(), SWING_E = new THREE.Vector3(), SWING_F = new THREE.Vector3();
+export function taskEase(kind, dressed = false) {
+  const T = TASKS[kind], tool = (dressed && T?.skirt?.tool?.r) || T?.tool?.r;
+  return tool && LONG_TOOLS[tool] && !T.haul ? LINE_EASE_S : TASK_EASE_S;
+}
+const TASK_D1 = new THREE.Vector3(), TASK_D0 = new THREE.Vector3();
 const TASK_LC = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
 // their dresses"): what is in the hands is kept outside the hanging cloth (human-skirt.js `depth`)
@@ -1368,7 +1411,7 @@ export class HumanActor {
     // in the middle of its closing step, and the foot in the air went up with the stoop (30 cm).
     const on = this.atTask && s.kind === this.task && !(s.w <= 0 && this.gait?.stepping);
     dt = Math.max(0, dt);
-    s.w = Math.min(1, Math.max(0, s.w + (on ? 1 : -1) * dt / TASK_EASE_S));
+    s.w = Math.min(1, Math.max(0, s.w + (on ? 1 : -1) * dt / taskEase(s.kind, this.dressed)));
     if (on) s.t += dt;
     if (T?.haul) { this.stepHaul(dt, on); s.followDt = (s.followDt ?? 0) + dt; }
     if (!this.task && s.w <= 0) {
@@ -1620,8 +1663,14 @@ export class HumanActor {
       const tool = T.tool?.r ?? T.tool?.l;
       const tp = s.topPush, tk = tp?.m > 0 ? tp.m * e : 0;
       out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], girth: TOOL_GIRTH[tool] ?? null, frame: lineFrame,
-        headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()) };
-      out.w = Math.min(1, at * 5);
+        headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()),
+        // T-4317 (H32): and how the handle will lie at the work, taken up in full (placeTaskThings).
+        lie: { head: [keys.line.head[0] + (lp?.m > 0 ? lp.x * lp.m : 0), keys.line.head[1], keys.line.head[2] + (lp?.m > 0 ? lp.z * lp.m : 0)],
+          at: [keys.line.at[0] + (tp?.m > 0 ? tp.x * tp.m : 0), keys.line.at[1], keys.line.at[2] + (tp?.m > 0 ? tp.z * tp.m : 0)] } };
+      // T-4317 (H32): the hands go to the work with the tool, as it is brought there (placeTaskThings).
+      out.w = Math.min(1, at / LINE_SWING);
+      // (And keep the holds they have on the way: human-actions.js `pin`.)
+      out.line.pin = out.w < 1;
     } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at, girth });
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
@@ -1634,6 +1683,32 @@ export class HumanActor {
       carry = { ...carry, r: { ...carry.r, at: [x, y, z] } };
     }
     if (carry && !T.haul) { out.hold = { ...carry, girth }; out.holdW = 1 - (keys?.line ? out.w : at); }
+    // T-4317 (H32): the hand that carries a long tool much as it lies at the work (upright at a
+    // man's side, thumb to its end; its lies not opposite, as off a shoulder they are) keeps its
+    // thumb that way on it at the work (human-actions.js `thumb`).
+    if (out.line && out.hold) for (const side of ['r', 'l']) {
+      const key = out.hold[side], lie = out.line.lie;
+      if (!key?.axis || !LONG_TOOLS[kit[side]] || !this.body) continue;
+      const top = this.holdPoint(lie.at, out.line.top);
+      if (!top) continue;
+      const along = TASK_P.copy(top).sub(this.spotPoint(lie.head[0], lie.head[1], lie.head[2], CLOTH_V)).normalize();
+      const carried = TASK_A.set(...key.axis).applyQuaternion(this.body.scene.getWorldQuaternion(TASK_Q)).normalize();
+      if (carried.dot(along) > -0.25) out.line.thumb = side;
+    }
+    // (The carry's hold kept too while the tool is on its way: human-actions.js `pin`.)
+    if (out.line?.pin && out.hold && out.w > 0) out.hold = { ...out.hold, pin: true };
+    // T-4317 (H32): a long tool brought across the body upright (carried at a man's side, worked
+    // before him; placeTaskThings `swingRound`): the fist that carries it goes round out from the
+    // body on the way, the tool with it. (Straight across, its handle hung 29 cm inside a frock
+    // coat's skirts below the fist and went through his head above it.)
+    if (out.line && out.hold && out.w > 0 && out.w < 1) for (const side of ['r', 'l']) {
+      const by = (s.swingRound?.[side] ?? 0) * SWING_ROUND.m * Math.sin(Math.PI * out.w) ** 2, key = out.hold[side];
+      if (!(by > 0) || !key?.at) continue;
+      const dx = (side === 'r' ? -1 : 1) * SWING_ROUND.side * by, dz = SWING_ROUND.ahead * by;
+      out.hold = { ...out.hold, [side]: { ...key, at: [key.at[0] + dx, key.at[1], key.at[2] + dz] } };
+      // (The work's hold on it too, as that hand comes to it.)
+      (out.line.round ??= {})[side] = [dx, 0, dz];
+    }
     if (T.haul === 'pail') {
       out.hold = carry; out.holdW = 1;
       const ph = s.haul?.phase;
@@ -1731,10 +1806,11 @@ export class HumanActor {
   }
 
   /** T-3553: where a right-hand hold's fist (`at`, metres from the right shoulder in the figure's frame) is in the world. */
-  holdPoint(at) {
+  holdPoint(at, side = 'r') {
     const b = this.body?.scene;
     if (!b) return null;
-    const sh = (this.upperArmR?.scene === b ? this.upperArmR : (this.upperArmR = { scene: b, bone: b.getObjectByName('upperarm_r') })).bone;
+    const key = side === 'l' ? 'upperArmL' : 'upperArmR';
+    const sh = (this[key]?.scene === b ? this[key] : (this[key] = { scene: b, bone: b.getObjectByName(`upperarm_${side === 'l' ? 'l' : 'r'}`) })).bone;
     if (!sh) return null;
     sh.updateWorldMatrix(true, false);
     const k = this.scaleK ?? 1, o = this.spotPoint(0, 0, 0, CLOTH_V);
@@ -1788,16 +1864,85 @@ export class HumanActor {
     g.updateMatrixWorld(true);
   }
 
+  /** T-4317 (H32): a tool leaned out before the figure about the fist at `pivot`, by `lean` (SWING_LEAN). */
+  /**
+   * T-4317 (H32): a carried long tool's turn about its own handle, steadied. Its head lies level
+   * (lineFrame), and held all but upright any way round is level: as the handle went a few degrees
+   * about the upright (turned out of a coat, taken up, put by) its head went 30 to 80 degrees round
+   * in a frame. It follows the level lie no faster than CARRY_ROLL a second for a handle lying
+   * level, and by so much less as the handle stands up (not at all upright); kept in the figure's
+   * own frame, so it goes round with the figure.
+   */
+  steadyRoll(s, side, fr, dt) {
+    if (!this.body?.scene) return;
+    const keep = (s.carryX ??= {}), had = keep[side], q = this.body.scene.getWorldQuaternion(CLOTH_Q);
+    if (had) {
+      const x = SWING_E.copy(had).applyQuaternion(q);
+      x.addScaledVector(fr.y, -x.dot(fr.y));
+      if (x.lengthSq() > 1e-6) {
+        x.normalize();
+        const off = Math.atan2(SWING_F.crossVectors(x, fr.x).dot(fr.y), x.dot(fr.x));
+        const most = CARRY_ROLL * Math.sqrt(Math.max(0, 1 - fr.y.y * fr.y.y)) * Math.max(0, dt);
+        x.applyAxisAngle(fr.y, Math.abs(off) <= most ? off : Math.sign(off) * most);
+        fr.x.copy(x); fr.z.crossVectors(fr.x, fr.y).normalize();
+      }
+    }
+    (keep[side] ??= new THREE.Vector3()).copy(fr.x).applyQuaternion(q.invert());
+  }
+
+  leanWay(side, out) {
+    const o = this.spotPoint(0, 0, 0, CLOTH_V);
+    return out.copy(this.spotPoint(side === 'l' ? SWING_LEAN.side : -SWING_LEAN.side, 0, SWING_LEAN.ahead, CLOTH_AX)).sub(o).setY(0).normalize();
+  }
+
+  leanTool(g, pivot, lean, side) {
+    if (!(lean > 1e-4)) return;
+    g.updateWorldMatrix(true, false);
+    const up = TASK_V.set(0, 1, 0).applyQuaternion(g.getWorldQuaternion(TASK_Q2));
+    const ahead = this.leanWay(side, TASK_V3);
+    const to = TASK_D1.copy(up).addScaledVector(ahead, lean).normalize(), axis = TASK_V3.crossVectors(up, to);
+    if (axis.lengthSq() > 1e-10) this.turnAbout(g, pivot, axis.normalize(), up.angleTo(to));
+  }
+
+  /**
+   * T-4317 (H32): how much of a handle may stand past the fist at `from` along `dir` (`rear` metres
+   * of it) before it is in the figure: in the trunk (about the line of the back, pelvis to chest to
+   * head) or under the hanging skirt. At least a fist's half-breadth.
+   */
+  clearBehind(from, dir, rear, k = 1) {
+    const b = this.body?.scene;
+    if (!b) return rear;
+    const t = this.trunkLine?.scene === b ? this.trunkLine : (this.trunkLine = { scene: b, bones: ['pelvis', 'spine_03', 'head'].map((n) => b.getObjectByName(n)), at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
+    if (t.bones.some((o) => !o)) return rear;
+    t.bones.forEach((o, i) => t.at[i].setFromMatrixPosition(o.matrixWorld));
+    t.at[2].y += 0.08 * k;   // the head's middle, not its joint
+    const sk = this.skirt?.bound && this.skirt.mode === 'bell' && typeof this.skirt.depth === 'function' ? this.skirt : null;
+    const R = 0.125 * k, least = 0.05 * k, stepM = 0.03 * k;
+    for (let m = least + stepM; m <= rear + 1e-6; m += stepM) {
+      const p = CLOTH_P2.copy(from).addScaledVector(dir, m);
+      let near = Infinity;
+      for (let i = 0; i < 2; i++) {
+        const a = t.at[i], ab = CLOTH_BEST.copy(t.at[i + 1]).sub(a), u = Math.min(1, Math.max(0, CLOTH_DIR.copy(p).sub(a).dot(ab) / (ab.lengthSq() || 1)));
+        near = Math.min(near, CLOTH_DIR.copy(a).addScaledVector(ab, u).distanceTo(p));
+      }
+      const q = sk ? sk.depth(p, CLOTH_OUT) : null;
+      // (The head with its hat: a broader round than the back's line.)
+      if (near < R || p.distanceTo(t.at[2]) < HEAD_CLEAR_M * k || (q !== null && q + SKIRT_CLEAR_M * k > 0)) return Math.max(least, m - stepM);
+    }
+    return rear;
+  }
+
   /**
    * T-3553: a thing in one fist (a carried broom, a brush, a pestle) turned about the fist, its far
    * end out, as far as it has to be to clear the skirt: what the hand does with a stick it walks
    * with beside a skirt. The turn is kept (`taskState.tilt`) and let go as it is no longer needed.
+   * `rate`: the most it may grow, radians a second (0: only let go).
    */
-  keepToolOut(side, g, kind, pivot, dt) {
+  keepToolOut(side, g, kind, pivot, dt, rate = Infinity) {
     const s = this.taskState;
     const st = ((s.tilt ??= {})[side] ??= { a: 0, axis: new THREE.Vector3(1, 0, 0), push: { m: 0, x: 0, z: 0 } });
     if (!this.skirt?.bound) { st.a = 0; st.push.m = 0; return; }
-    if (this.skirt.mode !== 'bell') {
+    if (this.skirt.mode !== 'bell' || !(rate > 0)) {
       // Sat or knelt, the skirt on the legs and the hands at the work: what the walk needed is let go.
       const let_ = SKIRT_LET_GO * Math.max(0, dt);
       const held = st.held ? st.ha : 0;
@@ -1826,8 +1971,11 @@ export class HumanActor {
       CLOTH_AX.crossVectors(CLOTH_BEST, CLOTH_DIR);
       if (CLOTH_AX.lengthSq() > 1e-8) { CLOTH_AX.normalize(); st.axis.lerp(CLOTH_AX, st.a > 0 ? 0.25 : 1).normalize(); }
     }
-    const next = easePush(st.a, need, dt, SKIRT_MAX.turn);
-    // Contact is never late: what it needs now, it gets this frame.
+    // Contact is never late: what it needs now, it gets this frame (but for a tool on its way
+    // between the work and the carry, T-4317: `rate`, radians a second).
+    // (No rate given, none taken: an endless rate over a frame of no length is no number at all, and
+    // a turn that was no number was never taken again, the tool left in the cloth.)
+    const next = Math.min(easePush(st.a, need, dt, SKIRT_MAX.turn), Number.isFinite(rate) ? st.a + rate * Math.max(0, dt) : Infinity);
     if (next > st.a) this.turnAbout(g, pivot, st.axis, next - st.a);
     st.a = next;
   }
@@ -1944,35 +2092,160 @@ export class HumanActor {
         // Carried: up from the fist, held `slide` up the handle from the head.
         const c = this.taskGrip(f, side, { ...hands, w: 0, holdW: 1 });
         const carried = lineFrame(null, TASK_V.copy(c.pos).addScaledVector(c.a, -(hold?.slide ?? 0.6) * k), TASK_V2.copy(c.pos).addScaledVector(c.a, k), k, TASK_LC);
+        this.steadyRoll(s, side, carried, dt);
         // At work: from the head on the ground to the upper fist, as the hands were put on it.
-        const wk = Math.min(1, (hands?.w ?? 0) * 4);
+        const wk = hands?.w ?? 0;
         if (line && line.tool === kind && wk > 0.001) {
           const top = this.actions.gripFrame(line.top);
           const worked = top ? lineFrame(kind, line.head, top.pos, k, TASK_LW) : null;
           if (worked) {
             const e = wk * wk * (3 - 2 * wk);
             placeLine(g, worked);
-            if (e < 0.999 && this.dressed && hold !== CARRY_HOLDS[kind]) {
-              // T-3553: taken down off the shoulder to the work (or up to it): the head comes round
-              // out from the body on its way, never through her, both ends eased between the two.
-              const hc = TASK_V3.copy(carried.origin), tc = CLOTH_P.copy(carried.origin).addScaledVector(carried.y, k);
-              const head = hc.lerp(worked.origin, e), top = tc.lerp(TASK_V.copy(worked.origin).addScaledVector(worked.y, k), e);
-              const o = this.spotPoint(0, 0, 0, CLOTH_V);
-              CLOTH_AX.set(head.x - o.x, 0, head.z - o.z);
-              if (CLOTH_AX.lengthSq() < 1e-6) this.spotPoint(-1, 0, 0, CLOTH_AX).sub(o).setY(0);
-              head.addScaledVector(CLOTH_AX.normalize(), 0.45 * k * Math.sin(Math.PI * e));
-              placeLine(g, lineFrame(null, head, top, k, TASK_LT));
-              this.keepToolOut(side, g, kind, f.pos, dt);
-            } else if (e < 0.999) {
-              // Eased from the carry to the work: between the two placings.
-              const pw = TASK_V.copy(g.position), qw = TASK_Q2.copy(g.quaternion);
-              placeLine(g, carried);
+            if (e < 0.999) {
+              // T-4317 (H32): between the carry and the work the tool is in the fist that carries it,
+              // and its handle turns from the one lie to the other. Off a shoulder (T-3553) the two
+              // lies are all but opposite: there it is tipped forward over the top, its head up
+              // before her and down to the ground, never through her. (Both ends were eased straight
+              // across before: the handle went round in a frame or two in the middle of the way.)
+              // Toward the lie the work will give it, not the line to the upper fist as it is now:
+              // that fist is still on its way, and the line to it swung 50 degrees under the tool.
+              const lie = hands.line?.lie, t1 = lie ? this.holdPoint(lie.at, line.top) : null;
+              const reach = t1 ? TASK_D1.copy(t1).sub(this.spotPoint(lie.head[0], lie.head[1], lie.head[2], CLOTH_V)).length() : 0;
+              const d1 = t1 ? TASK_D1.normalize().lerp(worked.y, e ** 6).normalize() : worked.y;
+              // From the lie the carry is keyed to (taskHands `hold`, turned out of the cloth as far
+              // as the hand has followed), not the fist's own line as it is now (taskGrip, T-4307):
+              // with the work's hold asked of the same hand that line is read off the hand as the
+              // work's hold has it (its slant across the palm, its thumb toward the head where the
+              // carry has it away), 30 degrees off in the swing's first frame and the other way round
+              // after: the tool laid on it went round with it, 80 to 176 degrees in a frame. (At the
+              // carry the fist's line and the keyed one are within a degree.)
+              const key0 = hands.hold?.[side];
+              const d0 = key0?.axis ? TASK_D0.set(...key0.axis).applyQuaternion(this.body.scene.getWorldQuaternion(TASK_Q)).normalize() : carried.y;
+              const opp = Math.max(0, -d0.dot(d1));
+              const o = SWING_O.copy(this.spotPoint(0, 0, 0, CLOTH_V));
+              // (And a little out to the side of the hand that carries it, clear of her face.)
+              const via = TASK_V3.set(0, -1, 0).sub(this.spotPoint(0, 0, 1, CLOTH_AX).sub(o).setY(0).normalize())
+                .addScaledVector(this.spotPoint(side === 'l' ? -1 : 1, 0, 0, CLOTH_AX).sub(o).setY(0).normalize(), 0.4);
+              const chord = CLOTH_P.copy(d1).sub(d0);
+              if (chord.lengthSq() > 1e-6) via.addScaledVector(chord, -via.dot(chord) / chord.lengthSq());
+              // The handle's turn is spread over the whole swing (eased like the hands it bunched into
+              // the middle third of it: 60 degrees in a frame, on real hardware at 30 Hz), leaving
+              // and arriving gently (it went from still to 4 degrees a frame in one).
+              const ed = 0.5 * wk + 0.5 * e;
+              const viaN = SWING_A.copy(via).normalize();
+              const d = TASK_V.copy(d0).lerp(d1, ed).addScaledVector(viaN, opp * Math.sin(Math.PI * ed)).normalize();
+              // The fist slides along the handle from where it carries it to where it works it: to where
+              // it last held it there (or where the work's lie puts the upper fist), and only as it
+              // arrives to where the work's line has it now. (Toward a head drawn to its place on the
+              // ground early, 20 cm of handle went through the fist in the middle of the way and out
+              // behind her.)
+              const held = s.swingAt?.[side], sn = Math.max(0.25 * k, Math.min(1.6 * k, TASK_V2.copy(f.pos).sub(worked.origin).dot(worked.y)));
+              const late = Math.min(1, Math.max(0, (wk - 0.6) / 0.4)), gl = late * late * (3 - 2 * late);
+              const sc = (hold?.slide ?? 0.6) * k, st = held?.kind === kind ? held.v * k : line.top === side && reach > 0 ? Math.max(0.25 * k, Math.min(1.6 * k, reach)) : sn;
+              const sw = st + (sn - st) * gl ** 4, at = sc + (sw - sc) * e;
+              // And where the tool comes over the top it lets the handle through, so far as its end
+              // would be in her (the fist is at her waist as the handle comes level, its end toward
+              // her), SWING_SLIP at most: let through all the way, she held an upright rake by its
+              // very end.
+              const rear = (LONG_TOOLS[kind].end ?? 1.4) * k - at, step = 1.2 * k * Math.max(0, dt);
+              const free = Math.min(1, wk / 0.25), bow = Math.min(1, opp * 2) * free * free * (3 - 2 * free) * (1 - Math.min(1, gl * 1.6) ** 2);
+              const want = bow > 0 ? Math.min(SWING_SLIP * k, bow * Math.max(0, rear - this.clearBehind(f.pos, d, rear, k))) : 0;
+              const run = (s.swingRun ??= {}), ran = run[side] ?? 0, slid = run[side] = ran < want ? Math.min(want, ran + step) : Math.max(want, ran - step);
+              // Never so far that its head is under the ground it works on (a broom held upright at the
+              // side and let down through the fist went 13 cm into the floor before it leaned to the stroke).
+              const down = d.y > 0.05 ? Math.max(0.25 * k, (f.pos.y - worked.origin.y) / d.y) : Infinity;
+              const head = TASK_V2.copy(f.pos).addScaledVector(d, -Math.min(at + slid, down));
+              // The head's turn about the handle. Carried and at work its width lies level (lineFrame);
+              // level on the way too, it went half round in a frame or two as the handle passed upright
+              // (38 degrees in one, a rake's teeth; a broom held upright flickered flat and edge-on).
+              // It is carried round with the handle instead, untwisted, from the lie the carry gives
+              // it along the way the handle goes, and what turn about the handle is then left to the
+              // work's lie is taken evenly over the swing. (Held to the figure's breadth, it went
+              // round as fast again where the handle passed across her: 40 to 60 degrees in a frame.)
+              const N = 24, dn = SWING_D;
+              const way = (t, into) => into.copy(d0).lerp(d1, t).addScaledVector(viaN, opp * Math.sin(Math.PI * t)).normalize();
+              const lx = SWING_B.copy(carried.x).applyQuaternion(TASK_Q2.setFromUnitVectors(carried.y, d0));
+              const dp = SWING_C.copy(d0);
+              const go = (t0, t1) => {
+                const n = Math.max(1, Math.ceil(N * Math.abs(t1 - t0)));
+                for (let i = 1; i <= n; i++) { way(t0 + (t1 - t0) * i / n, dn); lx.applyQuaternion(TASK_Q2.setFromUnitVectors(dp, dn)); dp.copy(dn); }
+              };
+              go(0, ed);
+              const here = SWING_E.copy(lx);
+              go(ed, 1);
+              // (Level on the lie the swing ends on, as the work will draw it, lineFrame. Not the
+              // work's frame as it is now, brought round to that lie: the line to the upper fist is far
+              // from it on the way, and the turn left over, taken from it, grew to 210 degrees on the
+              // way up where 140 brought the same rake down.)
+              const x1 = SWING_F.crossVectors(d1, dn.set(0, 1, 0));
+              if (x1.lengthSq() < 1e-6) x1.copy(worked.x).applyQuaternion(TASK_Q2.setFromUnitVectors(worked.y, d1));
+              x1.normalize();
+              // (The shorter way round: the longer way, a broom went three quarters round on its
+              // handle as she lifted it, broad, edge-on, broad. And the way it set out, kept to the
+              // end of the swing, not whichever is a hair shorter this frame.)
+              let dr = Math.atan2(dn.crossVectors(lx, x1).dot(d1), lx.dot(x1));
+              const rolls = (s.swingRoll ??= {}), had = rolls[side];
+              if (had !== undefined) dr += 2 * Math.PI * Math.round((had - dr) / (2 * Math.PI));
+              rolls[side] = dr;
+              here.addScaledVector(d, -here.dot(d)).normalize().applyAxisAngle(d, dr * ed);
+              TASK_LT.origin.copy(head); TASK_LT.y.copy(d); TASK_LT.x.copy(here); TASK_LT.z.crossVectors(here, d).normalize(); TASK_LT.scale = k;
+              placeLine(g, TASK_LT);
+              // Turned out of the skirt (keepToolOut) only by the carry, the fist near where the carry
+              // has it, and taken no faster than a hand turns a stick; let go on the way to the work,
+              // where the line itself is kept out (keepLineOut). (Taken wherever it swung, the turn
+              // came at once in the middle of the way, 44 degrees in a frame, never cleared the end of
+              // the handle beside the fist, and was a second in going after the swing.)
+              // And the hand's push out from the cloth rises at SWING_TILT.push: taken at once as
+              // the fist came near the carry, the arm and the tool jumped 10 to 16 cm in a frame.
+              const pw = TASK_V.copy(g.position), qw = TASK_Q2.copy(g.quaternion), push0 = s.tilt?.[side]?.push?.m ?? 0;
+              this.keepToolOut(side, g, kind, f.pos, dt, wk < SWING_TILT.near ? SWING_TILT.rate : 0);
+              const tp = s.tilt?.[side]?.push;
+              if (tp) tp.m = Math.min(tp.m, push0 + SWING_TILT.push * Math.max(0, dt));
               g.position.lerp(pw, e);
               g.quaternion.slerp(qw, e);
-              this.keepToolOut(side, g, kind, c.pos, dt);
+              s.tiltEase = SWING_TILT.after_s;
+              // Brought across the body upright (a broom carried at the side to the stroke before
+              // him), the handle above the fist leans out before him as far as clears his chest and
+              // face: it went through both.
+              g.updateWorldMatrix(true, false);
+              const up = TASK_V.set(0, 1, 0).applyQuaternion(g.getWorldQuaternion(TASK_Q2));
+              // (Eased in and out at the swing's two ends on the swing's own time: held to a rate
+              // alone, 14 to 17 degrees of it were still on in the swing's last frame, and gone the next.)
+              // Toward the work it is let go over the last `SWING_LEAN.work` of the way (asked for to
+              // the end and then eased off in four frames, the handle went 10 degrees in each of them);
+              // by the carry it is kept, and let go there at its rate as the turn out of the cloth
+              // (keepToolOut) takes over from it (eased off before the carry, the handle stood 9 cm
+              // from the middle of his head until that turn came).
+              const ends = Math.min(1, (1 - wk) / SWING_LEAN.work), env = ends * ends * (3 - 2 * ends), lw = 1 - Math.min(1, opp * 2);
+              (s.swingRound ??= {})[side] = lw;
+              const leans = (s.swingLean ??= {}), ahead = lw > 0 || leans[side] > 0 ? this.leanWay(side, TASK_V3) : null;
+              let need = 0;
+              if (lw > 0 && rear > 0.2 * k && up.y > 0) {
+                for (; need < SWING_LEAN.most; need += SWING_LEAN.step) {
+                  if (this.clearBehind(f.pos, TASK_D1.copy(up).addScaledVector(ahead, need).normalize(), rear, k) >= rear - 1e-3) break;
+                }
+              }
+              const was = leans[side] ?? 0, by = SWING_LEAN.rate * Math.max(0, dt);
+              const ask = need * lw * env, last = Math.min(1, (1 - wk) / 0.1);
+              const lean = (leans[side] = was < ask ? Math.min(ask, was + by) : Math.max(ask, was - by)) * last * last * (3 - 2 * last);
+              this.leanTool(g, f.pos, lean, side);
+              // And after every turn its head is on the ground or over it: let up through the fist
+              // where a turn about the fist took it under (a rake's, 15 cm, as it was leaned out).
+              g.updateWorldMatrix(true, false);
+              const lowest = SWING_C.setFromMatrixPosition(g.matrixWorld), rise = worked.origin.y - lowest.y;
+              const gy = SWING_D.set(0, 1, 0).applyQuaternion(g.getWorldQuaternion(TASK_Q2)).y;
+              if (rise > 0 && gy > 0.2 && g.parent) {
+                lowest.addScaledVector(SWING_D.set(0, 1, 0).applyQuaternion(TASK_Q2), rise / gy);
+                g.position.copy(g.parent.worldToLocal(lowest));
+              }
             } else {
               // At the work: the head goes out along the ground until the handle clears the skirt.
               if (s.tilt?.[side]) s.tilt[side].a = 0;
+              if (s.swingRun) s.swingRun[side] = 0;
+              if (s.swingLean) s.swingLean[side] = 0;
+              if (s.swingRoll) delete s.swingRoll[side];
+              ((s.swingAt ??= {})[side] ??= {}).kind = kind;
+              s.swingAt[side].v = Math.max(0.25, Math.min(1.6, TASK_V2.copy(f.pos).sub(worked.origin).dot(worked.y) / k));
               this.keepLineOut(g, kind, line.head, top.pos, dt);
             }
             this.flexBroom(g, worked, dt);
@@ -1980,7 +2253,19 @@ export class HumanActor {
           }
         }
         placeLine(g, carried);
-        this.keepToolOut(side, g, kind, c.pos, dt);
+        if (s.swingRun) s.swingRun[side] = 0;
+        if (s.swingRoll) delete s.swingRoll[side];
+        // (What lean the swing brought it in with is let go gently, SWING_LEAN.rest, not in the one frame.)
+        if (s.swingLean?.[side] > 0) this.leanTool(g, c.pos, s.swingLean[side] = Math.max(0, s.swingLean[side] - SWING_LEAN.rest * Math.max(0, dt)), side);
+        // (Just put by, the arm still going to its side: the turn and the hand's push out are taken
+        // as in the swing.)
+        const push0 = s.tilt?.[side]?.push?.m ?? 0;
+        this.keepToolOut(side, g, kind, c.pos, dt, s.tiltEase > 0 ? SWING_TILT.rate : Infinity);
+        if (s.tiltEase > 0) {
+          const tp = s.tilt?.[side]?.push;
+          if (tp) tp.m = Math.min(tp.m, push0 + SWING_TILT.push * Math.max(0, dt));
+          s.tiltEase -= Math.max(0, dt);
+        }
         this.relaxLinePush(dt);
         this.flexBroom(g, null, dt);
         continue;
@@ -2240,6 +2525,8 @@ export class HumanActor {
       const e = this.e + (this.spaceE ?? 0), n = this.n + (this.spaceN ?? 0);
       enuToWorld(e, n, this.stepGround(e, n), this.root.position);
     }
+    // T-4323: where their feet stand, before a posture tips or lifts the body (figure-contact.js).
+    (this.foot ??= new THREE.Vector3()).copy(this.root.position);
     // T-3553: lying down tips the whole figure about its feet, face down along its heading
     // (+90) or face up with its head to its heading (-90), lifted by the body's depth.
     const f = this.posture?.frame ?? null;
@@ -2624,6 +2911,9 @@ export class HumanActor {
     // T-4455: the export's shared blink and cornea, once per parse, from the export itself, in a
     // step of its own (the first figure of each parse pays it), so no later step writes the source.
     if (!figureSourceReady(gltf.scene)) { this.buildPhase = 'source'; readyFigureSource(gltf.scene); yield; }
+    // T-4294 (People H08): and a near level's close-up pieces that lie on the parse's own geometry
+    // (human-closeup.js closeupSourceSteps), once per parse and from the parse alone, likewise.
+    if (closeupLevel(lod) && !closeupSourceReady(gltf.scene)) { this.buildPhase = 'closeup'; yield* closeupSourceSteps(gltf.scene); yield; }
     this.buildPhase = 'clone';
     const scene = cloneSkinned(gltf.scene);
     scene.traverse(joinJawSeams);
@@ -2652,6 +2942,7 @@ export class HumanActor {
       ? variation?.persons?.[this.instance.appearance.dress_of] : record)?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
     if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
+    if (dress?.hide?.length) bareSkin(scene, drawn, dress.hide); // T-4633: the skin under a shirt left off (human-drape.js)
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
     if (dress?.ridingHabit) looked.push(...fitRidingHabit(scene, dress.ridingHabit));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
@@ -2664,6 +2955,8 @@ export class HumanActor {
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
     dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
+    // T-4296: a photographed face shows its own close-up tile while the screen can tell (photo-face-closeups.js).
+    watchPhotoCloseups(scene, this.variation);
     if (this.variation?.photoFace || this.variation?.photoTemplate) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
@@ -2702,6 +2995,8 @@ export class HumanActor {
     if (dress?.hat) looked.push(...(dressHat(scene, dress.hat, { person: this.personId, lod })?.materials ?? []));
     // T-3440: spectacles, for a person whose portrait shows them (human-spectacles.js).
     this.spectacles = dressSpectacles(scene, { lod, person: this.personId ?? null });
+    // T-4633: the Wild West's Lakota performers' bonnets, breastplates and braids (human-regalia-1893.js).
+    if (dress?.regalia) looked.push(...(dressRegalia(scene, dress.regalia, { person: this.personId, lod })?.materials ?? []));
     // T-3523: a soldier of the 1812 garrison's rank marks, drum or fife case, and the musket
     // his duty puts in his hand (human-garrison.js); pieces on his own bones, not counted in
     // his height. The wearer's own fitted geometries go with the level.
@@ -2745,6 +3040,9 @@ export class HumanActor {
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
     // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
+    // T-4294 (People H08): a near level's lash line, socket, cap, hairline and collar edge
+    // (human-closeup.js), in steps of its own (`closeup`); `?closeup=today` leaves them off.
+    if (closeupLevel(lod)) { yield SLICE; this.buildPhase = 'closeup'; yield* closeupSteps(scene, { hair }); }
     yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
@@ -2764,6 +3062,7 @@ export class HumanActor {
     body.scene.removeFromParent();
     const skeletons = new Set(body.meshes.map((m) => m.skeleton).filter(Boolean));
     for (const s of skeletons) s.dispose();
+    body.scene.userData?.chiCloseupRelease?.(); // T-4294: back to the figure's own geometry and materials before they are freed (human-closeup.js)
     // T-3491: his own skin and iris clones (human-looks.js) go with the level.
     for (const m of new Set(body.looked ?? [])) m.dispose();
     for (const g of new Set(body.meshes.map(m => m.geometry).filter(g => g?.userData?.chiPhotoEyeOwned))) g.dispose();
@@ -2932,6 +3231,8 @@ export class HumanActor {
     const shadow = this.distance < shadowM && b.lod <= humanShadowLod(this.tier);
     const face = this.distance < FACE_M && b.faces.length > 0;
     const key = `${shadow}|${receive}|${face}`;
+    // T-4323: whether the body is in the sun's shadow map (its contact patch then lays no shadow of its own).
+    this.casting = shadow;
     if (key === this.costs) return;
     this.costs = key;
     // Every piece of them: the hair, hat and spectacles put on after the body too (figure-shade.js).
@@ -3414,6 +3715,9 @@ export class HumanActor {
       const f = P.face;
       f.near = this.distance < EXPRESSION_M && !stillFace && !humanHoldsEye(this.root, cameraPosition, expressionEye);
       f.distance = this.distance; f.mouth = this.actions?.mouth ?? b.scene.userData?.chiMouth ?? null;
+      // T-4292: a voice (street talk, a host, a jaunt's speaker) ranks this face's sharp page ahead of
+      // nearer silent ones (photo-face-pages.js); human-skin.js reads the mark as the head is drawn.
+      b.scene.userData.chiSpeaking = this.distance < EXPRESSION_M && (f.mouth?.state?.().said ?? null) !== null;
       this.emotion.apply(clipDt, f); f.mouth = null;
       if (T) t = T.lap('expression', t);
       if (this.actions?.bound && !b.oneShot) {
@@ -3823,6 +4127,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
         a.update(dt, eye, visualDt);
+        // T-4323: the ground under them, every figure drawn: a contact shade at the feet, and the
+        // sun's shadow of a body that is not casting into the shadow map (figure-contact.js).
+        layFigure(a);
         // T-4293: this figure against the camera's predicted path (its place in the build order),
         // and whether a nearer level should be prepared before the camera arrives.
         meet.actor(a);
@@ -3867,6 +4174,11 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     unguest(actor) { guests.delete(actor); if (actor) { actor.approach = null; actor.prefetchKeep = false; } },
     /** T-4293: the figures met so now (the street crowd's whole walkers), for the harness. */
     get guests() { return [...guests].filter((a) => !a.disposed); },
+    /**
+     * T-4323: lay the ground under a figure this layer made but another module drives (createActor:
+     * a jaunt stage's cast), as update() does for its own (figure-contact.js layFigure).
+     */
+    ground(actor) { return layFigure(actor); },
     /** T-4293: prepare levels ahead of the camera (true/false), or follow the tier (null). */
     setPrefetch(on) { meet.setPrefetch(on); },
     /** T-4293: levels prepared ahead, taken over while under way, and drawn, across the figures. */

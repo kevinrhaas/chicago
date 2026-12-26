@@ -92,14 +92,15 @@
   },
   {
    "landmark": "stomion",
-   "x": 417,
-   "y": 576,
-   "sigma_px": 22.3
+   "x": 456,
+   "y": 552,
+   "sigma_px": 22.3,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",
-   "x": 417,
-   "y": 675,
+   "x": 454,
+   "y": 662,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +142,23 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "stomion",
+   "menton"
+  ],
+  "was": {
+   "stomion": [
+    417,
+    576
+   ],
+   "menton": [
+    417,
+    675
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the head is turned about 30 degrees and the earlier stomion and menton both sat under the nasion, at the near end of the mouth and on the near jaw; the corrected points are on the face's midline, the top edge of the visible lower lip and the bottom of the chin, and are MediaPipe's, rounded, which the zoomed picture agrees with."
  }
 }

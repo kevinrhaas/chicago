@@ -382,7 +382,7 @@
         "belongs_to": null,
         "location": "Clark Street, at the kerb along the Court House Square's east fence, south of Randolph Street",
         "at_local_enu_m": [
-          573.71,
+          573.58,
           -276.06
         ],
         "bearing_deg": 359.47,
@@ -460,7 +460,7 @@
         "belongs_to": null,
         "location": "Clark Street, at the kerb along the Court House Square's east fence, south of Randolph Street",
         "at_local_enu_m": [
-          573.79,
+          573.68,
           -284.56
         ],
         "bearing_deg": 359.47,
@@ -538,7 +538,7 @@
         "belongs_to": null,
         "location": "Clark Street, at the kerb along the Court House Square's east fence, south of Randolph Street",
         "at_local_enu_m": [
-          573.87,
+          573.78,
           -293.06
         ],
         "bearing_deg": 359.47,
@@ -616,7 +616,7 @@
         "belongs_to": null,
         "location": "Clark Street, at the kerb along the Court House Square's east fence, south of Randolph Street",
         "at_local_enu_m": [
-          573.95,
+          573.88,
           -301.56
         ],
         "bearing_deg": 359.47,
@@ -694,7 +694,7 @@
         "belongs_to": null,
         "location": "Clark Street, at the kerb along the Court House Square's east fence, south of Randolph Street",
         "at_local_enu_m": [
-          574.02,
+          573.98,
           -310.06
         ],
         "bearing_deg": 359.47,
@@ -772,7 +772,7 @@
         "belongs_to": null,
         "location": "Canal Street, at the kerb before the Union Depot's long front",
         "at_local_enu_m": [
-          -142.29,
+          -141.7,
           -588.42
         ],
         "bearing_deg": 179.2,
@@ -789,7 +789,7 @@
         "belongs_to": null,
         "location": "Canal Street, at the kerb by the Union Depot's tower",
         "at_local_enu_m": [
-          -142.01,
+          -141.46,
           -606.92
         ],
         "bearing_deg": 359.2,
@@ -4090,21 +4090,6 @@
         "model": "farm_box_w01",
         "belongs_to": null,
         "id": "dray_stand_1871_13",
-        "name": "A dray at a door on North Water Street (stand-in)",
-        "location": "North Water Street, at the kerb before a commission house's door",
-        "at_local_enu_m": [
-          371.67,
-          189.0
-        ],
-        "bearing_deg": 93.3,
-        "source_ids": [],
-        "liberty": "L-1871-people-at-work-4023",
-        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
-      },
-      {
-        "model": "farm_box_w01",
-        "belongs_to": null,
-        "id": "dray_stand_1871_14",
         "name": "A dray at a door on North Water Street (stand-in)",
         "location": "North Water Street, at the kerb before a commission house's door",
         "at_local_enu_m": [

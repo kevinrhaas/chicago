@@ -517,9 +517,11 @@ async function run(opts) {
         await page.screenshot({ path: path.join(opts.out, `${vp.name}-context-card.png`), timeout: 90_000 });
         await page.evaluate(() => window.__chicago4d.popup.close());
 
-        row.streetWalk = await page.evaluate(() => {
+        row.streetWalk = await page.evaluate(async () => {
           const a = window.__chicago4d, q = window.__city1871Read, doc = a.contextCity.doc;
-          const surfaces = doc.walk_surfaces ?? [], heights = doc.surface_heights_m;
+          // T-4009: a phone lets the walk records go once its people have their doors; read from the file then
+          const file = performance.getEntriesByType('resource').find(r => /\/context\/1871\.json/.test(r.name))?.name;
+          const surfaces = doc.walk_surfaces?.length || !file ? doc.walk_surfaces ?? [] : (await (await fetch(file)).json()).walk_surfaces ?? [], heights = doc.surface_heights_m;
           if (!surfaces.length || !heights || typeof a.contextCity.floorHeight !== 'function') return { error: 'No declared street floors or context floor query' };
           const at = (r, t) => r.a.map((v, i) => v + (r.b[i] - v) * t);
           const covers = (r, p) => {

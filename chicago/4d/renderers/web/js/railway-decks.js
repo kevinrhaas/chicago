@@ -43,6 +43,12 @@ export const REACH = {
   light: { 'railway-deck-piles': 320, 'railway-deck-braces': 200, 'railway-deck-piers': 450,
     'railway-crib-headers': 160, 'railway-crib-piles': 240, 'railway-crib-riprap': 160 },
 };
+/** T-4630: what a crib's top multiplies its made-ground photograph by (linear): the yard's warm
+ *  earth, so the top meets the fill laid round the depots in its tone; a breakwater's top is left
+ *  the photograph's own grey stone. Read off the two side by side at the river mouth. The earth
+ *  tint is the stand-in for a caller with no `earth` material (see buildCribs). */
+const MADE_TOP_EARTH = Object.freeze([3.4, 2.3, 1.25]);
+const MADE_TOP_STONE = Object.freeze([1, 1, 1]);
 /**
  * The 1871 smooth sweep, second round (the owner, 2026-12-20: "anything that's supposed to be
  * rounded and is faceted blocky, please improve the fidelity of it"). A pile is a round log: the
@@ -295,8 +301,14 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
  * the cross-ties' ends standing out of the gaps; a cap timber on top; a fender pile at every
  * station before it; quarry stone dumped at its foot. Three merged meshes and three instanced
  * ones for the whole edge. RECONSTRUCTED (docs/LIBERTIES.md L-1871-railways-3944).
+ *
+ * `earth` (landmarks.js cribEarth) is the depot grounds' own fill, { material, color, layer }. The
+ * owner's outer pier, 2026-12-25: a crib's top is up to 24 m wide there, and one photograph
+ * repeated every 4 m over it read as a spotted pattern with the yard's plain fill left as a
+ * hard-edged patch in its middle. The made land's tops wear the fill itself, whose shader is laid
+ * in world metres, so top and yard are one ground; a breakwater keeps its stone.
  */
-export function buildCribs({ edge, maps, confidence = null }) {
+export function buildCribs({ edge, maps, confidence = null, earth = null }) {
   const group = new THREE.Group();
   group.name = 'railway-cribs';
   const runs = (edge?.runs ?? []).filter((r) => (r.face ?? []).length >= 2);
@@ -309,17 +321,32 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const timberLib = lib('cap_timber'); const stoneLib = lib('riprap_limestone');
   const madeLib = lib('made_ground'); const tieLib = lib('tie_timber'); const blockLib = lib('limestone_block');
   const span = (l, d) => l?.along ?? d;
-  const B = () => ({ pos: [], nrm: [], uv: [] });
+  const B = () => ({ pos: [], nrm: [], uv: [], col: [] });
   // T-4001: each segment's faces go to its cell's buffers (by the segment's first corner)
   const cellBufs = new Map();
-  let timber = null; let stone = null; let made = null;
+  let timber = null; let stone = null; let made = null; let land = null;
   const toCell = (e, n) => {
     const k = cellKey(e, n);
-    let c = cellBufs.get(k); if (!c) cellBufs.set(k, c = { timber: B(), stone: B(), made: B() });
-    ({ timber, stone, made } = c);
+    let c = cellBufs.get(k); if (!c) cellBufs.set(k, c = { timber: B(), stone: B(), made: B(), land: B() });
+    ({ timber, stone, made, land } = c);
   };
+  // T-4630 (the owner's walk, 2026-12-24: the river mouth's "dock wall has rows of black square
+  // holes"): a face is wound to look out over the water whichever way its run was traced. The runs
+  // round the slips and the made ground at the mouth, and the breakwater's west side, are traced
+  // with the water on their left, so their timbers, fill and tops were wound away from the eye and
+  // culled: only the cross-ties' ends and the fender piles drew, standing free before the raw bank.
+  let flip = false;
   const quad = (b, P, n, U) => {
-    for (const k of [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
+    for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
+  };
+  // The top's pieces cross where the wall turns a corner (the owner's outer pier, 2026-12-25: "not
+  // sure what those x shapes are"), and at the basin's head the face doubles back half a metre, so
+  // no one hand is right for a run: each of its triangles is wound to the sky by its own corners.
+  const lid = (b, P, U) => {
+    for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) {
+      const up = (P[j][2] - P[i][2]) * (P[k][0] - P[i][0]) - (P[j][0] - P[i][0]) * (P[k][2] - P[i][2]) >= 0;
+      for (const c of up ? [i, j, k] : [i, k, j]) { b.pos.push(...P[c]); b.nrm.push(0, 1, 0); b.uv.push(...U[c]); }
+    }
   };
   const headers = []; const piles = []; const rocks = [];
   let seed = 18710708;
@@ -337,6 +364,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
       const oa = O[i]; const ob = O[i + 1];
       const on = [(oa[0] + ob[0]) / 2, (oa[1] + ob[1]) / 2];
       const nOut = [on[0], 0, -on[1]];            // three's z is -n
+      flip = on[0] * (nb - na) - on[1] * (eb - ea) < 0;   // the face's own right hand is not the water's side
       const at = (e, n, back, o, y) => [e - o[0] * back, y, -(n - o[1] * back)];
       const u0 = run / span(timberLib, 3); const u1 = (run + seg) / span(timberLib, 3);
       // the stone fill, set back between the courses
@@ -357,8 +385,12 @@ export function buildCribs({ edge, maps, confidence = null }) {
       // the made ground on the crib's top, back to where the yard is at grade
       const [ia, ja] = I[i]; const [ib, jb] = I[i + 1];
       const mv = span(madeLib, 4);
-      quad(made, [at(ea, na, 0.36, oa, top - 0.01), at(eb, nb, 0.36, ob, top - 0.01), [ib, top - 0.01, -jb], [ia, top - 0.01, -ja]],
-        [0, 1, 0], [[ea / mv, na / mv], [eb / mv, nb / mv], [ib / mv, jb / mv], [ia / mv, ja / mv]]);
+      const asYard = !!earth && r.kind !== 'breakwater';
+      lid(asYard ? land : made, [at(ea, na, 0.36, oa, top - 0.01), at(eb, nb, 0.36, ob, top - 0.01), [ib, top - 0.01, -jb], [ia, top - 0.01, -ja]],
+        [[ea / mv, na / mv], [eb / mv, nb / mv], [ib / mv, jb / mv], [ia / mv, ja / mv]]);
+      // T-4630: the yard's made land is warm earth (landmarks.js draws the fill round the depots
+      // so); a breakwater's top is its stone. One tint a corner, so the top meets the yard in its tone.
+      if (!asYard) for (let k = 0; k < 6; k++) made.col.push(...(r.kind === 'breakwater' ? MADE_TOP_STONE : MADE_TOP_EARTH));
       piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length, top });
       for (let c = Math.round(seg * (edge.riprap_per_m ?? 0.8) * (0.6 + rand() * 0.8)); c > 0; c -= 1) {
         const f = rand(); const out = 0.5 + rand() * 2.6;
@@ -375,12 +407,19 @@ export function buildCribs({ edge, maps, confidence = null }) {
     if (l) { m.map = l.map; m.normalMap = l.normalMap ?? null; m.roughnessMap = l.orm ?? null; }
     m.name = name; confidence?.patch(m); mats.push(m); return m;
   };
-  const merged = (name, b, m) => {
+  const merged = (name, b, m, ground = null) => {
     if (!b.pos.length) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    if (!ground) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    else {   // the ground's shader reads a colour and a photograph's layer a corner, as the yard's cells carry them
+      const n = b.pos.length / 3; const col = new Uint8Array(n * 4); const lay = new Int8Array(n).fill(ground.layer);
+      for (let k = 0; k < n; k++) col.set(ground.color, k * 4);
+      g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+      g.setAttribute('aPhoto', new THREE.BufferAttribute(lay, 1));
+    }
+    if (b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(b.pos.length / 3).fill(1), 1));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, m);
@@ -391,17 +430,19 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const geos = [];
   const timberMat = mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 });
   const fillMat = mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 });
-  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: true });
+  if (earth) mats.push(earth.material);
   for (const [key, c] of cellBufs) {
     merged(`railway-crib-timber:${key}`, c.timber, timberMat);
     merged(`railway-crib-fill:${key}`, c.stone, fillMat);
     merged(`railway-crib-top:${key}`, c.made, topMat);
+    if (earth) merged(`railway-crib-earth:${key}`, c.land, earth.material, earth);
   }
   // T-4009: the cells' plain-number buffers are copied into the geometries above; `update`'s
   // closure shares this scope, so unless they are let go of here a phone keeps them all (about
   // 1.3 million numbers, 12 MB of its script heap) for as long as the railway stands.
   const cellCount = cellBufs.size;
-  cellBufs.clear(); timber = null; stone = null; made = null;
+  cellBufs.clear(); timber = null; stone = null; made = null; land = null;
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
   const e3 = new THREE.Euler(); const col = new THREE.Color();
   const inst = (name, geo, m, list, place, colour = null, fine = null) => {

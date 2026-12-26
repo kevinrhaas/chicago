@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// T-4637. A phone lets 1933's page arrays go once the graphics card has them (main.js, T-4609),
+// and still answers a tap, walks and draws its map.
+//
+// The real Light city is built, marked by the same call main.js makes and "uploaded" to a stand-in
+// context that keeps the bytes as WebGL2 does. Then every reader the walk uses is asked the same
+// questions as before. Also checked: that main.js makes that call on a phone, in that order.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const web = new URL('../renderers/web/', import.meta.url), vendor = new URL('vendor/three-0.185.1/', web).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+
+// --- main.js: the context is handed over before the city is marked, on a memory-saving device,
+// and the 1933 city's layer is the one named.
+const main = (await readFile(new URL('js/main.js', web), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
+const handed = main.search(/if \(lowMem && params\.get\('readback'\) !== '0'\) setReadBackContext\(renderer\.getContext\(\)\);/);
+const marked = main.search(/if \(lowMem && String\(YEAR\) === '1933'\) readBackAfterUpload\(scene3d, \['context'\]\);/);
+assert.ok(handed > 0, 'main.js hands a phone its context to read back from');
+assert.ok(marked > handed, "main.js lets the 1933 city's arrays go on a phone");
+
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+const { readBackAfterUpload, setReadBackContext, uploadReleaseState, heldArray } = await import('../renderers/web/js/upload-release.js');
+
+const data = new URL('../data/', import.meta.url);
+const scene = JSON.parse(await readFile(new URL('scenes/1933.json', data)));
+const field = await loadHeightfield(scene.terrain_epoch);
+const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
+const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
+const fetched = globalThis.fetch;
+globalThis.fetch = async (url) => new Response(await readFile(url));
+const city = await createContext({ sceneId: '1933', dataBase: data, terrain, detail: 'light' });
+globalThis.fetch = fetched;
+const scene3d = new THREE.Scene();
+scene3d.add(city.group);
+scene3d.updateMatrixWorld(true);
+assert.equal(scene3d.getObjectByName('context'), city.group, "the city's layer is still the one main.js names");
+
+const attributes = () => {
+  const all = new Map();
+  city.group.traverse((o) => {
+    if (!o.geometry || o.isInstancedMesh) return;
+    for (const a of Object.values(o.geometry.attributes)) if (!a.isInterleavedBufferAttribute && !a.isInstancedBufferAttribute) all.set(a, false);
+    if (o.geometry.index) all.set(o.geometry.index, true);
+  });
+  return all;
+};
+const heldBytes = () => { let n = 0; for (const a of attributes().keys()) n += heldArray(a)?.byteLength ?? 0; return n; };
+
+// --- What the walk asks of the city.
+const camera = new THREE.PerspectiveCamera(65, .5, .1, 5000);
+const walker = createWalker({ camera, terrain, spawn: scene.spawn, decks: city.decks ?? [] });
+walker.setContextFootprints((e, n) => city.footprintsNear(e, n));
+const sites = city.doc.fair_districts.flatMap((d) => d.buildings);
+function taps() {
+  const out = [];
+  // Straight down on a wall or roof of every building, and level from every stand of the tour.
+  for (const site of sites) {
+    const p = site.parts[0].pts;
+    camera.position.set(p.reduce((s, q) => s + q[0], 0) / p.length, 500, -p.reduce((s, q) => s + q[1], 0) / p.length);
+    camera.rotation.set(-Math.PI / 2, 0, 0); camera.updateMatrixWorld();
+    out.push(city.pickAt({ x: 0, y: 0 }, camera)?.id ?? null);
+  }
+  for (const stand of [scene.spawn, ...scene.anchors]) {
+    walker.teleport(stand); camera.updateMatrixWorld();
+    for (const [x, y] of [[0, .1], [-.5, .15], [.5, .15]]) {
+      const hit = city.pickAt({ x, y }, camera);
+      out.push(hit ? [hit.id, +hit.distance?.toFixed(3)] : null);
+    }
+  }
+  return out;
+}
+function walks() {
+  const out = [], go = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
+  for (const stand of [scene.spawn, ...scene.anchors]) {
+    walker.teleport(stand);
+    for (let i = 0; i < 160; i++) walker.update(.05, go);
+    camera.updateMatrixWorld();
+    city.update(.05, camera, 4);
+    out.push([walker.state.e, walker.state.n, walker.state.groundY]);
+  }
+  return out;
+}
+const map = () => JSON.stringify([city.mapFootprints(), city.streetLines(), city.transitMap(), city.treeStems().length,
+  city.routeFeatures({ e0: 1500, e1: 2800, n0: -6500, n1: -2000 })]);
+
+const before = { taps: taps(), walks: walks(), map: map() }, whole = heldBytes();
+assert.ok(whole > 100e6, `the city held ${whole} bytes`);
+assert.ok(before.taps.filter(Boolean).length > sites.length, 'the taps meet buildings');
+assert.ok(before.walks.some(([e], i) => Math.hypot(e - (scene.anchors[i - 1] ?? scene.spawn).local_e) > 5), 'and the walks go somewhere');
+
+// --- The upload, as three does it: the bytes copied to a buffer, which is left bound for the hook.
+const gl = {
+  ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, COPY_READ_BUFFER: 3, ARRAY_BUFFER_BINDING: 11, ELEMENT_ARRAY_BUFFER_BINDING: 12,
+  bound: {}, reads: 0,
+  isContextLost: () => false,
+  bindBuffer(target, buffer) { this.bound[target] = buffer; },
+  getParameter(name) { return this.bound[name - 10] ?? null; },
+  getBufferSubData(target, offset, out) {
+    this.reads++;
+    new Uint8Array(out.buffer, out.byteOffset, out.byteLength).set(this.bound[target].bytes.subarray(offset, offset + out.byteLength));
+  },
+};
+setReadBackContext(gl);
+readBackAfterUpload(scene3d, ['context']);
+for (const [a, isIndex] of attributes()) {
+  const from = a.array;
+  gl.bindBuffer(isIndex ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER, { bytes: new Uint8Array(from.buffer.slice(from.byteOffset, from.byteOffset + from.byteLength)) });
+  a.onUploadCallback();
+}
+const kept = heldBytes();
+assert.ok(kept < whole * .1, `a phone still holds ${(kept / 1048576).toFixed(1)} of ${(whole / 1048576).toFixed(1)} MB`);
+
+// Walking, the map and the city's own update read nothing back.
+assert.deepEqual(walks(), before.walks, 'the same walks');
+assert.equal(map(), before.map, 'the same map');
+assert.equal(gl.reads, 0, 'and nothing was read back for them');
+// A tap reads what it needs, names the same thing at the same distance, and lets it go again.
+assert.deepEqual(taps(), before.taps, 'the same taps');
+assert.ok(gl.reads > 0 && uploadReleaseState().readBack.dropped > 0, 'taps read from the card');
+const after = heldBytes();
+assert.ok(after <= kept * 1.05 + 1e6, `after the taps ${(after / 1048576).toFixed(1)} MB are held`);
+console.log(`1933 phone memory OK: ${(whole / 1048576).toFixed(0)} MB of page arrays fall to ${(kept / 1048576).toFixed(1)} MB; ${before.taps.length} taps, ${before.walks.length} walks and the map unchanged`);
+city.dispose();

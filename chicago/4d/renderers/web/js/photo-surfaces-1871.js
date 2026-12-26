@@ -16,8 +16,8 @@
  * plane of the ground. The face's colour stays its own (the record's paint, stone or brick);
  * the photograph only modulates it (a high-pass, mean grey), and its slope bends the light
  * as a bump does, so mortar joints, board laps and stone beds read in a raking sun.
- * Masonry also takes vertical soot streaks (soft-coal smoke, as the 1860s photographs show
- * the stone fronts darkened under their sills and cornices), procedural and free.
+ * Masonry also takes soft-coal smoke in uneven washes, with a run of it here and there (the 1860s
+ * photographs show the stone fronts darkened under their sills and cornices), procedural and free.
  *
  * Cost: one R8 array texture (eleven 512 px layers, about 3.8 MB of GPU memory with its
  * mipmaps, 0.8 MB to fetch) shared by every material it patches, one texture fetch and a few
@@ -39,9 +39,14 @@ const TILE_M = [1.4, 3.0, 0.8, 2.0, 3.0, 1.25, 1.0, 1.3, 4.0, 4.0, 4.0];
 /** How strongly each layer modulates the colour, and its relief (bump) scale. */
 const STRENGTH = [0.85, 0.7, 0.55, 0.75, 0.8, 0.7, 0.35, 0.75, 0.8, 0.36, 0.85];
 const RELIEF = [1.0, 0.8, 0.9, 0.8, 1.0, 0.8, 0.3, 0.7, 0.8, 0.7, 1.0];
-/** Masonry layers that take soot streaks. */
+/** Masonry layers that take soot. */
 const SOOTY = [1, 1, 0, 0.4, 0, 0, 0.5, 0, 0, 0, 0];
 const LAYERS = TILE_M.length;
+/** T-4630: a ground's triangle at the water's edge carries its shore on top of its own layer (the
+ *  layer plus one of these): tipped stone, or a beach's wet sand. The layer under it draws as ever;
+ *  the ground's own shader (landmarks.js) lays the stone or the wet over it by the fragment's height
+ *  over the water, read from `photoShore` (0 none, 1 stone, 2 beach). */
+export const PHOTO_SHORE = Object.freeze({ stone: 32, beach: 64 });
 const STRIP = 'textures/photo_1871_cc0/detail/surfaces_strip.jpg';
 
 let shared = null;           // { texture, uniforms, promise }
@@ -131,9 +136,13 @@ vec2 photoPlane(vec3 w, vec3 n) {
 }
 float photoHeight = 0.5;
 float photoLayerK = -1.0;
+float photoShore = 0.0;
 ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  // T-4630: a layer of ${PHOTO_SHORE.stone} or more is a ground's own layer with its shore on top (PHOTO_SHORE)
+  photoShore = vPhotoLayer > ${PHOTO_SHORE.stone}.0 - 0.5 ? floor((vPhotoLayer + 0.5) / ${PHOTO_SHORE.stone}.0) : 0.0;
+  float photoLayerV = vPhotoLayer - ${PHOTO_SHORE.stone}.0 * photoShore;
   // derivatives in uniform control flow, before any branch
-  int photoK = int(clamp(vPhotoLayer + 0.5, 0.0, ${LAYERS - 1}.0));
+  int photoK = int(clamp(photoLayerV + 0.5, 0.0, ${LAYERS - 1}.0));
   vec2 photoUv = photoPlane(vPhotoW, normalize(vPhotoN));
   vec2 photoTu = photoUv / PHOTO_TILE[photoK];
   vec2 photoGx = dFdx(photoTu), photoGy = dFdy(photoTu);
@@ -142,7 +151,7 @@ float photoLayerK = -1.0;
   vec2 photoTs = vPhotoW.xz / 0.85;
   vec2 photoTsx = dFdx(photoTs), photoTsy = dFdy(photoTs);
   // T-4136: a layer past the strip's is a heap's own surface (heap-surfaces-1871.js), not a photograph
-  if (uPhotoOn > 0.5 && vPhotoLayer > -0.5 && vPhotoLayer < ${LAYERS}.0 - 0.5) {
+  if (uPhotoOn > 0.5 && photoLayerV > -0.5 && photoLayerV < ${LAYERS}.0 - 0.5) {
     photoLayerK = float(photoK);
     photoHeight = textureGrad(uPhotoStrip, vec3(photoTu, float(photoK)), photoGx, photoGy).r;
     diffuseColor.rgb *= clamp(1.0 + (photoHeight - 0.5) * 2.0 * PHOTO_STRENGTH[photoK], 0.35, 1.6);
@@ -165,9 +174,20 @@ float photoLayerK = -1.0;
     }
     float photoSoot = PHOTO_SOOT[photoK];
     if (photoSoot > 0.0 && abs(vPhotoN.y) < 0.5) {
-      // runs of soot and wash down the wall: long in v, narrow in u, two octaves
-      float streak = photoNoise(vec2(photoUv.x * 1.7, photoUv.y * 0.09)) * 0.65 + photoNoise(vec2(photoUv.x * 5.3, photoUv.y * 0.31)) * 0.35;
-      diffuseColor.rgb *= 1.0 - photoSoot * 0.28 * smoothstep(0.35, 0.85, streak);
+      // the smoke in broad uneven washes, and a run of it only here and there (the owner,
+      // 2026-12-25: "the weathering is so regular in many places it makes the whole city look fake":
+      // runs a hand wide lay side by side over the whole of every wall)
+      float photoWash = photoNoise(photoUv * vec2(0.21, 0.16) + 3.7) * 0.6 + photoNoise(photoUv * vec2(0.83, 0.57)) * 0.4;
+      diffuseColor.rgb *= 1.0 - photoSoot * 0.13 * smoothstep(0.35, 0.8, photoWash);
+      float photoLane = floor(photoUv.x / 2.6), photoDrop = photoHash(vec2(photoLane, 5.0)) * 7.0;
+      vec2 photoCell = vec2(photoLane, floor((photoUv.y + photoDrop) / 7.0));
+      if (photoHash(photoCell + 0.5) < 0.26) {
+        float ra = photoHash(photoCell + 41.3), rb = photoHash(photoCell + 87.1);
+        vec2 q = vec2((fract(photoUv.x / 2.6) - 0.22 - 0.56 * ra) * 2.6, (1.0 - fract((photoUv.y + photoDrop) / 7.0)) * 7.0 - 1.4 * rb);
+        float len = 1.2 + 3.6 * photoHash(photoCell + 133.7), wide = mix(0.06, 0.26, rb * rb) * (1.0 + 0.5 * q.y / len);
+        q.x += 0.05 * sin(q.y * (1.3 + ra) + 9.0 * rb);
+        diffuseColor.rgb *= 1.0 - photoSoot * 0.18 * exp(-(q.x * q.x) / (wide * wide)) * smoothstep(0.0, 0.12, q.y) * (1.0 - smoothstep(0.25 * len, len, q.y));
+      }
     }
   }`);
     if (bump) {
@@ -185,7 +205,7 @@ float photoLayerK = -1.0;
   }`);
     }
   };
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-photo-3951:${scale}:${bump ? 1 : 0}:${soot ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-photo-3951-runs:${scale}:${bump ? 1 : 0}:${soot ? 1 : 0}`;
   material.needsUpdate = true;
   return material;
 }

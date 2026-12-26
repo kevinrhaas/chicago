@@ -38,7 +38,7 @@ RAILWAY = ROOT / "data/railway/1871.json"
 GRACE_M = 0.15      # a front may touch a walk's outer edge (tools/seat_1871_structures_off_streets.py)
 RAIL_CLEAR_M = 2.4  # generators/city_1871_emit.py RAIL_CLEAR_M
 # dev 52d16e9d5 (2026-12-18), the day the check was written
-BASELINE = {"surface": 0, "deck": 0, "rail": 13}   # the 13: river lots on the North Branch quays by its tracks
+BASELINE = {"surface": 0, "deck": 0, "rail": 0}
 
 
 def footprint(b):

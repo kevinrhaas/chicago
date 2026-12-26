@@ -180,7 +180,18 @@ export function drawCarter(record,datum,bottom,api) {
   const a=left.xy(left.w-bay),b=right.xy(bay);
   strip(p[2],p[1],bottom,datum+roof,'#bba17f');
   // T-4436: the back of the auditorium, toward the west walk: the stage door and vents.
-  { const g=frame(p[2],p[1]); dressBack(g,datum,api,roof,'#bba17f',{door:g.w*.62,vents:3}); }
+  // T-4624: painted as the Koss panorama prints the sheds beside the drive, with a
+  // dressing-room shed and packing cases against it, and the two long sides carried round.
+  {
+    const g=frame(p[2],p[1]),shed=[1.2,6.1],goods=g.w*.62+2.2;
+    dressBack(g,datum,api,roof,'#bba17f',{door:g.w*.62,vents:3,bottom,paint:'#e6dabd',leanTo:shed,goods});
+    api.walkEdges(record.parts[0],[g.xy(shed[0]),g.xy(shed[0],1.5),g.xy(shed[1],1.5),g.xy(shed[1])],
+      [g.xy(goods-.6),g.xy(goods-.6,1),g.xy(goods+2.9,1),g.xy(goods+2.9)]);
+    for(const [from,to] of [[right.xy(bay+.2),p[2]],[p[1],left.xy(left.w-bay-.2)]]) {
+      const s=frame(from,to);
+      dressBack(s,datum,api,roof,'#bba17f',{vents:3,bottom,paint:'#bfa679',windows:[.16,.24,.6,.68].map(t=>t*s.w)});
+    }
+  }
   strip(a,b,datum+low,datum+roof,ochre);
   slab([p[1],a,b,p[2]],datum+roof,'#665950');
   slab([a,p[0],p[3],b],datum+low,'#736456');

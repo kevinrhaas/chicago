@@ -141,5 +141,14 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": -0.1,
+   "cheekbones": 0.1,
+   "jaw": 0.15
+  },
+  "basis": "A young, lean, angular face: spare cheeks and a defined jaw. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

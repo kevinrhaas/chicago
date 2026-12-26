@@ -92,6 +92,9 @@ ITEM_FOOT = {
     "ash_box": (.9, .6), "hitching_post": (.25, .25), "barrels": (1.6, 1.2), "bench": (1.5, .5),
     "clothes_line": (.3, .3), "rear_cottage": (7.3, 5.5), "shanty": (4.9, 3.7), "summer_kitchen": (3.0, 3.2),
     "greenhouse": (3.8, 12.0), "conservatory": (3.4, 6.0),
+    # the goods behind the business blocks (T-4643); weeds are no obstacle
+    "crates": (2.0, 1.3), "cases": (2.2, 1.6), "hogsheads": (2.1, 1.2), "lumber": (3.8, 1.0), "heap": (2.4, 1.7),
+    "hatch": (1.5, 1.8), "platform": (3.2, 1.6), "clutter": (2.0, 1.0),
 }
 # Dogs and cats a lot keeps, by its class: modest numbers, reconstructed. A share of the dogs
 # trots the plank walk before the house instead of keeping the yard.
@@ -196,7 +199,7 @@ class Town:
                     add(LineString([a, c]).buffer(.08, 2), ("fence", li))
             for k in range(0, len(il) - 4, 5):
                 kind = ITEM_KINDS.get(il[k])
-                if not kind:
+                if not kind or kind == "weeds":
                     continue
                 w, d = ITEM_FOOT[kind]
                 if kind == "woodpile":
@@ -290,6 +293,8 @@ def lay():
     # ---- the lots ------------------------------------------------------------------------------
     for li, lot in enumerate(T.lots["lots"]):
         bid, e, n, bearing, cls_i = lot[0], lot[1], lot[2], lot[3], lot[4]
+        if bid.startswith("rear_"):
+            continue                  # the shared ground behind the business blocks is nobody's yard (T-4643)
         cls = T.lots["classes"][cls_i]
         fr = T.frames[li]
         fl, il, gl = lot[8], lot[9], lot[10]

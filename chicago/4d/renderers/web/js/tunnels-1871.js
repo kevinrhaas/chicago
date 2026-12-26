@@ -834,6 +834,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     meshes.push(mesh);
     out.stats.triangles += b.tris;
   }
+  bufs.clear();   // T-4009: the build lists (4.6 MB) are in the geometry now; the tunnels' own functions kept them
 
   // ---------------------------------------------------------------- the crib's light from the shore (T-4172 L15)
   // A lamp two miles out is a point of light, not a lit pane: by night a small glow of a few

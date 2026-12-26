@@ -139,7 +139,7 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
   }
   seat('strongbox', 'vault', 0, 'strongbox', [0.65, r3(RZ + 1.2)], 180, [0.6, 0.45], 0.4, ['box']);
   // the officers' rooms
-  seat('president_carpet', 'president', 0, 'carpet_square', [-4.6, 9.7], 0, [4.2, 3.4], 0.01, ['carpet']);
+  seat('president_carpet', 'president', 0, 'carpet_square', [-4.6, 9.7], 90, [4.2, 3.4], 0.01, ['carpet']);
   seat('president_desk', 'president', 0, 'office_desk', [-4.6, 10.6], 270, [1.6, 0.85], 0.76, ['desk']);
   seat('president_chair', 'president', 0, 'office_chair', [-4.6, 11.45], 270, [0.6, 0.6], 1.0, ['chair']);
   for (const [k, x] of [[0, -5.6], [1, -3.6]]) seat(`visitor_chair_${k}`, 'president', 0, 'leather_chair', [x, 9.0], 90, [0.7, 0.7], 1.0, ['chair']);
@@ -337,14 +337,14 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   // the cloak room: a carpet (its finish), long glasses on the walls, sofas and chairs, cases
   for (const [k, z] of [[0, 11], [1, 14], [2, 17]]) seat(`glass_${k}`, 'cloak_room', 0, 'looking_glass', [r3(X - 0.08), z], 180, [1.2, 0.06], 2.6, ['mirror'], [TRIB_FL]);
   seat('cloak_glass_back', 'cloak_room', 0, 'looking_glass', [8.4, r3(Z - 0.08)], 270, [1.2, 0.06], 2.6, ['mirror'], [TRIB_FL]);
-  seat('cloak_carpet', 'cloak_room', 0, 'carpet_square', [r3((CL + X) / 2), r3((CB + Z) / 2)], 0, [r3(X - CL - 0.5), r3(Z - CB - 0.5)], 0.01, ['carpet'], [TRIB_FL]);
+  seat('cloak_carpet', 'cloak_room', 0, 'carpet_square', [r3((CL + X) / 2), r3((CB + Z) / 2)], 90, [r3(X - CL - 0.5), r3(Z - CB - 0.5)], 0.01, ['carpet'], [TRIB_FL]);
   seat('cloak_sofa', 'cloak_room', 0, 'sofa', [6.0, r3(Z - 0.6)], 270, [1.9, 0.8], 0.95, ['sofa']);
   for (const [k, [x, z]] of [[7.2, 12.2], [9.6, 12.2]].entries()) seat(`cloak_chair_${k}`, 'cloak_room', 0, 'easy_chair', [x, z], 90, [0.75, 0.75], 0.95, ['chair']);
   seat('cloak_case_1', 'cloak_room', 0, 'show_case', [r3(X - 0.9), 9.6], 180, [1.8, 0.7], 1.0, ['show_case']);
-  seat('cloak_case_2', 'cloak_room', 0, 'wall_shelves', [r3(CL + 0.6), r3(Z - 0.22)], 270, [2.0, 0.42], 2.4, ['shelves']);
+  seat('cloak_case_2', 'cloak_room', 0, 'wall_shelves', [10.7, r3(Z - 0.25)], 270, [2.0, 0.42], 2.4, ['shelves']);
   // the railing's own sill under its rails (the walker keeps off it; the gate is left open)
   const gate = [7.6, 8.8];
-  for (const [k, [a, b]] of [[0, [CL + 0.1, gate[0]]], [1, [gate[1], X - 0.1]]].entries()) {
+  for (const [k, [a, b]] of [[CL + 0.1, gate[0]], [gate[1], X - 0.1]].entries()) {
     seat(`railing_x${k}`, 'cloak_room', 0, 'stair_rail', [r3((a + b) / 2), CB + 0.05], 90, [r3(b - a), 0.08], 0.02, ['railing']);
   }
   seat('railing_z', 'cloak_room', 0, 'stair_rail', [CL + 0.05, r3((CB + 0.1 + RZ) / 2)], 0, [r3(RZ - CB - 0.2), 0.08], 0.02, ['railing']);

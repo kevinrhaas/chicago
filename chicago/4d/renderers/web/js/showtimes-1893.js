@@ -3,9 +3,11 @@
 // See wild-west-audience-1893.js and fireworks-1893.js for the historical evidence.
 export const WILD_WEST_SHOWS = Object.freeze({
   season: Object.freeze(['1893-04-03', '1893-10-31']),
-  // [first seated, show begins, show ends, last gone] in minutes
-  afternoon: Object.freeze([13 * 60 + 45, 14 * 60 + 30, 16 * 60 + 45, 17 * 60 + 15]),
-  evening: Object.freeze([19 * 60 + 45, 20 * 60 + 30, 22 * 60 + 30, 23 * 60]),
+  // [first seated, show begins, show ends, last gone] in minutes. T-4633: the show's own 1893
+  // advertisement gives "two performances daily, 3 and 8 P.M., rain or shine"
+  // (wild_west_advertisement_1893); how long each ran is still an estimate.
+  afternoon: Object.freeze([14 * 60 + 15, 15 * 60, 17 * 60 + 15, 17 * 60 + 45]),
+  evening: Object.freeze([19 * 60 + 15, 20 * 60, 22 * 60, 22 * 60 + 30]),
 });
 export const FIREWORK_NIGHTS = Object.freeze({
   regular: Object.freeze({ from: '1893-07-01', to: '1893-10-30', weekdays: Object.freeze([2, 6]), start: '21:00', end: '22:00' }),
@@ -25,12 +27,12 @@ function clock(time) {
 const range = (start, end) => clock(start) + '–' + clock(end);
 const { season, afternoon, evening } = WILD_WEST_SHOWS;
 const wildWest = {
-  title: 'Wild West · reconstructed showtimes',
+  title: 'Wild West · advertised showtimes, reconstructed lengths',
   lines: [
     'Daily, ' + day(season[0]) + '–' + day(season[1]) + ', 1893',
     'Afternoon · ' + range(afternoon[1], afternoon[2]),
     'Evening · ' + range(evening[1], evening[2]),
-    'Set the clock to either show to watch the mounted review, race and salute.',
+    'Set the clock to either show to watch the Grand Review, the race and the Salute.',
   ],
 };
 const { regular, named } = FIREWORK_NIGHTS;

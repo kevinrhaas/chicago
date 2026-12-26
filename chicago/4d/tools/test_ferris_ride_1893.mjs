@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import { createFerrisRide } from '../renderers/web/js/ferris-ride-1893.js';
+import { nearestFloor } from '../renderers/web/js/ride-walk.js';
+import { floorsOf } from '../renderers/web/js/ride-floors.js';
 
 // The station tests check the actual wheel and stair geometry. Use a
 // recording drive here to isolate the interaction and the carried eye.
@@ -32,6 +34,34 @@ function visit() {
     eyeHeight:()=>1.65, reduce:()=>options.reduce});
   function go(p) {Object.assign(state,{e:p.e,n:p.n,groundY:p.y,eyeY:p.y+1.65});}
   return {api,options,go,state,get last(){return last;},get releases(){return releases;}};
+}
+
+// Kevin, 2026-12-25 ("walk around the vehicle like trains or the ferris wheel"): about the car as it goes round
+for(const i of [0,3]) {
+  const v=visit(), {api,go,state}=v;
+  Object.assign(state,booth); assert.ok(api.act('pay')); go(platforms[i]); api.update(6); assert.ok(api.act('board'));
+  assert.equal(api.walk({forward:1,strafe:0},.1,0),false,'not while stepping aboard');
+  for(let k=0;k<60;k++) api.update(.1);
+  assert.equal(api.phase,'riding');
+  const box={e0:9,e1:-9,n0:9,n1:-9}, y0=state.eyeY, floor={floors:floorsOf('ferris')};
+  let rose=0,jump=0,last=null,off=0;
+  // out to the aisle, down it, back up it, across to the other side's window
+  const legs=[[270,60],[180,60],[0,90],[180,45],[270,60]];
+  for(const [way,ticks] of legs) for(let k=0;k<ticks;k++) {
+    api.walk({forward:1,strafe:0,sprint:false},.1,way);
+    assert.ok(api.update(.1));
+    const de=state.e-platforms[i].e, dn=state.n-n;
+    if(last) off=Math.max(off,nearestFloor(floor,de,dn).d);
+    box.e0=Math.min(box.e0,de);box.e1=Math.max(box.e1,de);box.n0=Math.min(box.n0,dn);box.n1=Math.max(box.n1,dn);
+    if(last) jump=Math.max(jump,Math.hypot(state.e-last.e,state.n-last.n));
+    last={e:state.e,n:state.n}; rose=Math.max(rose,state.eyeY-y0);
+  }
+  assert.ok(api.walking && box.e0>-1.98 && box.e1<1.98 && box.n0>-4.11 && box.n1<4.11,'never through its glass '+JSON.stringify(box));
+  assert.ok(off<.25,'round its chairs, not over them '+off);
+  assert.ok(box.n1-box.n0>7 && box.e0<-1.5 && box.e1>1.5,'from end to end and to a window on either side '+JSON.stringify(box));
+  assert.ok(rose>20 && jump<.2,'while it went round');
+  assert.ok(api.act('finish')); for(let k=0;k<100;k++) api.update(.1);
+  assert.ok(!api.active && !api.walking,'and off at the platform');
 }
 
 for(let i=0;i<6;i++) {
