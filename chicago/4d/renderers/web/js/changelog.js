@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4288, ts: '2026-12-26T15:37:45.031Z', date: 'Dec 26, 2026, 9:37 AM CT', title: 'Terrace walks and lagoon lights at the 1933 fair', kind: 'improvement',
+    items: [
+      'Climb the Hall of Religion garden stairs or cross from General Exhibits to the Hall of Science above the avenue.',
+      'After dark, look across the lagoon for red and pale reflections beneath the Federal Building towers.',
+      'Follow four mosaic patterns from December toward September in the shallow pools outside Adler Planetarium.',
+    ] },
+  { v: 4287, ts: '2026-12-26T13:56:17.698Z', date: 'Dec 26, 2026, 7:56 AM CT', title: 'People no longer freeze when the sidewalk gets crowded', kind: 'fix',
+    items: [
+      'Someone held up beside you now finds a way past and walks on.',
+      'Nobody brushes through the horses of a waiting carriage.',
+    ] },
   { v: 4286, ts: '2026-12-26T09:22:44.804Z', date: 'Dec 26, 2026, 3:22 AM CT', title: 'Soldiers\' crossbelts no longer tear over their coats up close', kind: 'fix',
     items: [
       'At Fort Dearborn the white crossbelts of the soldiers nearest you stay whole: the moving coat underneath no longer swells out through them.',
