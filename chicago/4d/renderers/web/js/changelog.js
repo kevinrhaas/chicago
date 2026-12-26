@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4287, ts: '2026-12-26T13:56:17.698Z', date: 'Dec 26, 2026, 7:56 AM CT', title: 'People no longer freeze when the sidewalk gets crowded', kind: 'fix',
+    items: [
+      'Someone held up beside you now finds a way past and walks on.',
+      'Nobody brushes through the horses of a waiting carriage.',
+    ] },
   { v: 4286, ts: '2026-12-26T09:22:44.804Z', date: 'Dec 26, 2026, 3:22 AM CT', title: 'Soldiers\' crossbelts no longer tear over their coats up close', kind: 'fix',
     items: [
       'At Fort Dearborn the white crossbelts of the soldiers nearest you stay whole: the moving coat underneath no longer swells out through them.',
