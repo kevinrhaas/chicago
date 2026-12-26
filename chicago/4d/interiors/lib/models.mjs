@@ -1637,6 +1637,58 @@ export function modelFor(kit, kind, year, roomKind) {
   return null;
 }
 
+/** How far a generated piece may pass its slot's footprint, across and out from the wall (furniture-draw.mjs fitGenerated). */
+export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
+
+/**
+ * T-4586. How high over the floor a thing stands on `host` (a slot of the plan), and how far out from
+ * the host's middle its top is level: { y, back, out }, metres. A plan sets what stands on a piece at the
+ * piece's overall height, but a washstand's overall height is its splashback's, and a collection piece
+ * is drawn at its own size, so lamps, jugs and clocks hung 3 to 25 cm over the drawn top. The drawn top is
+ * the procedural case's own (its height less the splash), or a generated piece's measured one (models.json
+ * glb.rest_m, in its own metres) on a visit that draws the collection. A slant-topped desk is level only
+ * along its back, so `back` is where a lamp stands on it; elsewhere 0. `out` (glb.rest_out_m), where given, is
+ * how far out from the middle the clear part of the top lies: a cook stove's front hob, before its pots.
+ */
+export function restOf(kit, host, year, roomKind, drawn = false) {
+  const h = host.height_m, m = modelFor(kit, host.piece, year, roomKind), spec = m ? kit.models[m.id] : null;
+  const p = spec?.params ?? {}, d = host.footprint?.[1] ?? spec?.size?.[2] ?? 0, g = drawn ? spec?.glb : null;
+  if (!spec || !(h > 0)) return { y: h, back: 0 };
+  if (g) {
+    if (!(g.rest_m > 0) || !g.size) return { y: h, back: 0 };
+    const s = Math.min(1, FIT_OUT * d / g.size[2], FIT_ACROSS * host.footprint[0] / g.size[0]);   // as fitGenerated scales it
+    return { y: g.rest_m * s, back: (g.rest_back_m ?? 0) * s, out: g.rest_out_m > 0 ? g.rest_out_m * s : null };
+  }
+  if (spec.family !== 'carcase') return { y: h, back: 0 };
+  return { y: h * (1 - (p.upper ? 0 : p.splash ?? 0) / spec.size[1]), back: p.slant ? 0.275 * d : 0 };
+}
+
+/**
+ * T-4586. The plan with its lamps and dressing let down onto the drawn tops they stand on (restOf): one
+ * step after the rooms are dressed, so the light, the drawing and what a look picks agree. Only what was
+ * set at its host's overall height moves; a thing on a shelf, a bed or the floor stays (instancesOf).
+ */
+export function settleOn(plan, kit, { drawn = false } = {}) {
+  const slots = new Map((plan.slots ?? []).map((s) => [s.id, s])), rooms = new Map((plan.rooms ?? []).map((r) => [r.id, r]));
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  const rest = (id) => { const s = slots.get(id); return s && s.height_m > 0 ? { s, ...restOf(kit, s, plan.year, rooms.get(s.room)?.kind, drawn) } : null; };
+  const lamps = (plan.lamps ?? []).map((l) => {
+    const q = l.on ? rest(l.on) : null;
+    if (!q || (q.y === q.s.height_m && !q.back)) return l;
+    const a = (q.s.facing_deg ?? 0) * Math.PI / 180;
+    return { ...l, at: [r3(l.at[0] - Math.cos(a) * q.back), r3(l.at[1] - q.s.height_m + q.y), r3(l.at[2] - Math.sin(a) * q.back)] };
+  });
+  const fittings = (plan.fittings ?? []).map((f) => {
+    const q = f.on && (f.place === 'on' || f.place === 'cover') ? rest(f.on) : null;
+    if (!q || q.y === q.s.height_m || Math.abs((f.base_m ?? 0) - q.s.height_m) >= 0.002) return f;
+    if (!q.out || f.place !== 'on') return { ...f, base_m: r3(q.y) };
+    const a = (q.s.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)];
+    const t = q.out - ((f.at[0] - q.s.at[0]) * n[0] + (f.at[1] - q.s.at[1]) * n[1]);
+    return { ...f, base_m: r3(q.y), at: [r3(f.at[0] + n[0] * t), r3(f.at[1] + n[1] * t)] };
+  });
+  return { ...plan, lamps, fittings };
+}
+
 /**
  * The material of a model's part role: { cls, material, wants, tint, colour }. A library class
  * takes `tint`, a multiplier on the class's colour; a wanted material takes `colour`, the sRGB

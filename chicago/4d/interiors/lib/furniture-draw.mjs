@@ -18,7 +18,7 @@
 
 import { CLOTH_KEY, CLOTH_NAMES, PRINT_NAMES, clothBytes, clothPatch } from './cloth-patterns.mjs';
 import { PRINT_BASE, PRINT_MAX, printLayout } from './prints.mjs';
-import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf, FIT_ACROSS, FIT_OUT } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 /** The printed papers' words and setting, for the page that paints them (interior-prints.js). */
@@ -37,7 +37,7 @@ export * as PRINTS from './prints.mjs';
 /** A generated piece's region tint: its instance colour on the texels whose base-colour alpha is under 0.75. */
 /** How far a generated piece drawn at its own size may pass the plan's footprint: across (its
  * neighbours sit beside it) a little, out from the wall (the room is in front of it) more. */
-export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
+export { FIT_ACROSS, FIT_OUT };
 /** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
 export function fitOf(spec) {
   const g = spec?.glb?.size;

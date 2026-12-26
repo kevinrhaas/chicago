@@ -6429,7 +6429,8 @@
      0.866
     ],
     "media": "media/8eeef6ec11d73aeb25d21e8b64b747cb27b8b1749dbee372dc2f74a69bdc2269.glb",
-    "bytes": 1172936
+    "bytes": 1172936,
+    "rest_m": 0.747
    }
   },
   "leather_chair_gleather_chair_aic122135": {
@@ -6694,7 +6695,8 @@
      0.681
     ],
     "media": "media/f4d780b27bb07d99a6971fb273fc190c26f5e6a24a7fd065577092464a86a5a9.glb",
-    "bytes": 345544
+    "bytes": 345544,
+    "rest_m": 0.724
    }
   },
   "shelf_clock_gshelf_clock_aic49773": {
@@ -6783,7 +6785,8 @@
      0.569
     ],
     "media": "media/a603734997014d653a97feb37522a4ffca06e6a9b9f641454dec2fdf0b9ec3ce.glb",
-    "bytes": 734112
+    "bytes": 734112,
+    "rest_m": 0.99
    }
   },
   "stable_bucket_gstable_bucket_si_NMAH-AHB2014q063048-000001": {
@@ -7224,7 +7227,9 @@
     ],
     "with": "cook_stove_drawn_pipe",
     "media": "media/1d3f6c3ad1895618623f5a4bf30bfc155c7a476229320762fc9fbb67d6a890db.glb",
-    "bytes": 630800
+    "bytes": 630800,
+    "rest_m": 0.424,
+    "rest_out_m": 0.13
    }
   },
   "copper_gcopper_drawn": {
@@ -8034,7 +8039,9 @@
      0.55
     ],
     "media": "media/98c50aeca0b0a14bdaf6fa800b4e8c260dde01adfc0a28ddcfe1c23cf3c698f7.glb",
-    "bytes": 296976
+    "bytes": 296976,
+    "rest_m": 1.198,
+    "rest_back_m": 0.14
    }
   },
   "tavern_table_gtavern_table_drawn": {
@@ -17886,7 +17893,8 @@
      0.563
     ],
     "media": "media/bc06b30b1656033f231328d70858ef0c3acf5d12af70bfb09e90f24a78fd2c43.glb",
-    "bytes": 1137544
+    "bytes": 1137544,
+    "rest_m": 0.737
    }
   },
   "crib_gcrib_met20534": {

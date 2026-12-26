@@ -687,3 +687,63 @@ test('printed papers: a sheet\'s words stay on the sheet, and every word is set'
     for (const word of (c.print.body ?? []).join(' ').toLowerCase().split(' ')) assert.ok(got.includes(word), `${year} ${c.print.id}: "${word}" is set`);
   }
 });
+
+// T-4586: a plan sets what stands on a piece at the piece's overall height; the drawn top is lower on a
+// washstand (its splash) and on collection pieces of their own size, and lamps, jugs and clocks hung 3 to
+// 25 cm over it. restOf's height is held to the drawn geometry itself: the procedural model's, and the GLB's.
+/** The triangles of a GLB, in its own metres with its foot on 0 and its middle on 0, its glb.turn applied. */
+function trianglesOfGlb(spec) {
+  const b = fs.readFileSync(path.join(ROOT, 'interiors/furniture/generated', spec.glb.file));
+  const jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl).toString('utf8')), bin = 20 + jl + 8;
+  const read1 = (ix, n) => {
+    const a = j.accessors[ix], v = j.bufferViews[a.bufferView], T = { 5126: [4, 'readFloatLE'], 5123: [2, 'readUInt16LE'], 5125: [4, 'readUInt32LE'], 5122: [2, 'readInt16LE'], 5121: [1, 'readUInt8'] }[a.componentType];
+    const at = bin + (v.byteOffset ?? 0) + (a.byteOffset ?? 0), step = v.byteStride ?? T[0] * n;
+    return Array.from({ length: a.count }, (_, i) => Array.from({ length: n }, (_, k) => b[T[1]](at + i * step + k * T[0])));
+  };
+  const p = j.meshes[0].primitives[0], t = (spec.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  const V = read1(p.attributes.POSITION, 3).map(([x, y, z]) => [x * c + z * s, y, z * c - x * s]);
+  const lo = [0, 1, 2].map((k) => V.reduce((m, q) => Math.min(m, q[k]), Infinity)), hi = [0, 1, 2].map((k) => V.reduce((m, q) => Math.max(m, q[k]), -Infinity));
+  const k = spec.glb.size[1] / (hi[1] - lo[1]), P = V.map((q) => [(q[0] - (lo[0] + hi[0]) / 2) * k, (q[1] - lo[1]) * k, (q[2] - (lo[2] + hi[2]) / 2) * k]);
+  const I = p.indices === undefined ? P.map((_, i) => i) : read1(p.indices, 1).map((q) => q[0]);
+  return Array.from({ length: I.length / 3 }, (_, i) => [P[I[3 * i]], P[I[3 * i + 1]], P[I[3 * i + 2]]]);
+}
+/** The heights of the surfaces over (x, z), highest first. */
+function heightsAt(tris, x, z) {
+  const out = [];
+  for (const [a, b, c] of tris) {
+    const den = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(den) < 1e-10) continue;
+    const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / den, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / den;
+    if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) out.push(u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+  }
+  return out.sort((p, q) => q - p);
+}
+test('what stands on a piece stands on its drawn top, not at its overall height (T-4586)', () => {
+  const kit = read('interiors/furniture/models.json'), used = [];
+  for (const [kind, entries] of Object.entries(kit.kinds)) for (const e of entries) {
+    const spec = kit.models[e.model], year = e.years[0], host = { piece: kind, height_m: spec.size[1], footprint: [spec.size[0], spec.size[2]] };
+    if (M.modelFor(kit, kind, year)?.id !== e.model) continue;
+    if (spec.family === 'carcase' && spec.params?.splash > 0) {
+      const tris = M.buildModel(kit, e.model).parts.flatMap((q) => Array.from({ length: q.index.length / 3 }, (_, i) => [0, 1, 2].map((k) => Array.from(q.position.subarray(q.index[3 * i + k] * 3, q.index[3 * i + k] * 3 + 3)))));
+      const top = heightsAt(tris, 0, 0)[0], r = M.restOf(kit, host, year, null, false);
+      assert.ok(Math.abs(top - r.y) < 0.006, `${e.model}: stands at ${r.y}, its top is drawn at ${top}`);
+      used.push(e.model);
+    }
+    if (spec.glb?.rest_m > 0) {
+      const tris = trianglesOfGlb(spec), z = spec.glb.rest_out_m ?? -(spec.glb.rest_back_m ?? 0), at = heightsAt(tris, 0, z);
+      assert.ok(at.some((y) => Math.abs(y - spec.glb.rest_m) < 0.01), `${e.model}: rest_m ${spec.glb.rest_m}, but its surfaces there are at ${at.slice(0, 4).map((y) => y.toFixed(3))}`);
+      used.push(e.model);
+    }
+  }
+  assert.ok(used.includes('washstand_1871') && used.some((m) => m.startsWith('sideboard_1871_g')) && used.length >= 7, used.join(', '));
+  const slot = (id, piece, h, w, d) => ({ id, piece, room: 'r', at: [2, 3], facing_deg: 90, height_m: h, footprint: [w, d], floor_m: 0, tags: ['surface'] });
+  const plan = { year: 1871, rooms: [{ id: 'r', kind: 'chamber', level: 0 }], levels: [{ floor_m: 0 }],
+    slots: [slot('w', 'washstand', 0.8, 0.8, 0.45), slot('b', 'bureau', 1.1, 1, 0.5), slot('k', 'cook_stove', 0.85, 1.1, 0.7)],
+    lamps: [{ id: 'a', room: 'r', on: 'w', at: [2, 0.8, 3] }, { id: 'c', room: 'r', on: 'b', at: [2, 1.1, 3] }, { id: 'h', room: 'r', at: [0, 2, 0] }],
+    fittings: [{ id: 'j', piece: 'pitcher_basin', place: 'on', on: 'w', base_m: 0.8, at: [2, 3] }, { id: 't', piece: 'kettle', place: 'on', on: 'k', base_m: 0.85, at: [2, 2.9] }, { id: 'g', piece: 'looking_glass', place: 'over', on: 'w', base_m: 1.2, at: [2, 2.7] }] };
+  const got = M.settleOn(plan, kit, { drawn: true });
+  assert.deepEqual(got.lamps.map((l) => l.at), [[2, 0.62, 3], [2, 1.1, 3], [0, 2, 0]], 'the washstand lamp comes down to the marble; the bureau\'s and the hanging lamp stay');
+  assert.deepEqual(got.fittings.map((f) => f.base_m), [0.62, 0.424, 1.2], 'the jug and the kettle come down; the glass on the wall stays');
+  assert.deepEqual(got.fittings[1].at, [2, 3.13], 'the kettle stands on the front hob, clear of the stove\'s pots');
+  assert.deepEqual(M.settleOn(plan, kit).fittings[1].at, [2, 2.9], 'a phone draws the procedural stove, whose top is its height');
+});
