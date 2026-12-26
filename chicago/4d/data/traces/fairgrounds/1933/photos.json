@@ -1143,7 +1143,16 @@
     "reference_copy": true,
     "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
     "display_sha256": "9a3d7ddc6479b0fbd0e6d9d54e94ec44856eda4079caa57159df7e987f078d9c",
-    "thumb_sha256": "7020ad83ca980604fccca6dd2bcfa1836e072bf1440c1293e5ae3a66c41adb56"
+    "thumb_sha256": "7020ad83ca980604fccca6dd2bcfa1836e072bf1440c1293e5ae3a66c41adb56",
+    "view_note": "The camera looked down from behind the rocks. The visitor path gives a lower view of the dinosaurs and garden.",
+    "walk_views": {
+      "sinclair_exhibit": {
+        "e": 1976.57,
+        "n": -3614.51,
+        "yaw": 242.3,
+        "pitch": 7
+      }
+    }
   },
   {
     "id": "nby-417708",
@@ -1268,7 +1277,28 @@
       1933
     ],
     "display_sha256": "aae6d5b66911f6d1d738ee13c834cf2f21da3ca5fdf5978ba175b0436712f9f5",
-    "thumb_sha256": "bd18bebb85262d2d18f0f4c6bb567dd1527e27da4325860a49a68c4a4f96c22d"
+    "thumb_sha256": "bd18bebb85262d2d18f0f4c6bb567dd1527e27da4325860a49a68c4a4f96c22d",
+    "view_note": "This elevated panorama looks north across the tracks. Compare the stadium rim, museum roof or Sky Ride tower from the grounds.",
+    "walk_views": {
+      "soldier_field": {
+        "e": 1903.0,
+        "n": -2592.0,
+        "yaw": 249.0,
+        "pitch": 7.0
+      },
+      "field_museum_natural_history": {
+        "e": 1718.0,
+        "n": -2162.0,
+        "yaw": 179.0,
+        "pitch": 9.0
+      },
+      "sky_ride_1933": {
+        "e": 2083.0,
+        "n": -3020.0,
+        "yaw": 69.0,
+        "pitch": 21.0
+      }
+    }
   },
   {
     "id": "loc-kaufmann-23rd-1933",
@@ -1342,7 +1372,34 @@
     "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
     "creator": "Chicago Aerial Survey Co.",
     "display_sha256": "ea04d3d4e4123ca6d21050f1562e3b7feb7cfc2c298b10d0c7bea88839b5688b",
-    "thumb_sha256": "41850208a4171f635deb8bc447bc409f798073b1831c6cf3228154ea1fde8f43"
+    "thumb_sha256": "41850208a4171f635deb8bc447bc409f798073b1831c6cf3228154ea1fde8f43",
+    "view_note": "This aerial view looks north over the platforms. At ground level, use the platform roofs and the round Travel building as landmarks.",
+    "walk_views": {
+      "travel_rail_exhibit_1933": {
+        "e": 2522.0,
+        "n": -5935.0,
+        "yaw": 45.0,
+        "pitch": 5.0
+      },
+      "travel_and_transport": {
+        "e": 2595.01,
+        "n": -5686.69,
+        "yaw": 240.8,
+        "pitch": 11
+      },
+      "south_entrance": {
+        "e": 2888.31,
+        "n": -6434.02,
+        "yaw": 330.4,
+        "pitch": 8
+      },
+      "general_motors": {
+        "e": 2464.0,
+        "n": -5414.0,
+        "yaw": 55.0,
+        "pitch": 10.0
+      }
+    }
   },
   {
     "id": "nby-2768",
@@ -1478,7 +1535,16 @@
       1933
     ],
     "display_sha256": "5c3afa8d1ea97a0c359cab701ede2fd1459da2bcbb3dbf40ecb68a9c2d1c0547",
-    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5"
+    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5",
+    "view_note": "A September flight shows the skylights behind the dome. From the July approach, compare the portico and steps. The roof is largely hidden here.",
+    "walk_views": {
+      "john_g_shedd_aquarium": {
+        "e": 1880.0,
+        "n": -2142.0,
+        "yaw": 85.0,
+        "pitch": 9.0
+      }
+    }
   },
   {
     "id": "adler-construction-1930",
