@@ -78,8 +78,11 @@ function daysOf(month) {
   const out = [];
   for (let d = 1; d <= 31; d++) {
     const iso = `1893-${month}-${String(d).padStart(2, '0')}`;
+    // A day past the month's end (31 June). Chrome rolls it into the next month; Safari, so every
+    // iPhone and iPad, reads no date at all, and toISOString() on no date throws. That throw stopped
+    // 1893 loading on Safari ("Jump stalled"), so the time is asked for first.
     const t = new Date(`${iso}T12:00:00Z`);
-    if (t.toISOString().slice(0, 10) !== iso) break;
+    if (!Number.isFinite(t.getTime()) || t.toISOString().slice(0, 10) !== iso) break;
     if (iso > '1893-10-30') break;
     out.push(iso);
   }

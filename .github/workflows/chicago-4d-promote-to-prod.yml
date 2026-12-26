@@ -28,6 +28,10 @@ on:
         description: Promote without the 32-bit browser check (owner's override, T-4151)
         type: boolean
         default: false
+      hotfix:
+        description: Publish main as it stands, WITHOUT dev (a hotfix already merged into main)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -63,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: ${{ inputs.hotfix && 'main' || 'dev' }}
           filter: blob:none
           sparse-checkout: |
             .github
@@ -97,7 +101,7 @@ jobs:
           npm install -g playwright@1.56.1
           node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
 
-      - name: Publish dev's mirror
+      - name: Publish the mirror of what would ship
         working-directory: chicago/4d
         run: bash tools/publish.sh
 
@@ -187,8 +191,24 @@ jobs:
 
       - name: What is on dev
         id: survey
+        env:
+          HOTFIX: ${{ inputs.hotfix }}
         run: |
           set -e
+          # A HOTFIX PUBLISHES MAIN ALONE (owner, 2026-12-25: 1893 did not load in Safari, and
+          # dev carried a batch he was not ready to ship). The fix is already on main by a
+          # reviewed PR, so what would ship is what main gained since the last promotion.
+          if [ "$HOTFIX" = "true" ]; then
+            LAST="$(git log --first-parent -1 --format=%H --grep='^Promote chicago/4d dev' main)"
+            [ -n "$LAST" ] || { echo "::error::no earlier promotion found on main"; exit 1; }
+            COUNT="$(git rev-list --count --first-parent "$LAST..main")"
+            echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+            echo "hotfix: $COUNT change(s) on main since the last promotion ${LAST::9}; dev is not merged:"
+            git log --first-parent --oneline "$LAST..main"
+            git diff --stat "$LAST..main"
+            [ "$COUNT" != "0" ] || { echo "::error::main has nothing new to publish"; exit 1; }
+            exit 0
+          fi
           if ! git fetch origin dev 2>/dev/null; then
             echo "::error::dev branch missing — dispatch chicago-4d-pipeline-setup.yml first."
             exit 1
@@ -231,8 +251,17 @@ jobs:
           # back-merge, warning rather than failing — so the token is what keeps
           # the warning from becoming the normal case.
           GH_TOKEN: ${{ github.token }}
+          HOTFIX: ${{ inputs.hotfix }}
         run: |
           set -e
+          # A hotfix merges nothing: main ships as it stands. The next normal promotion's
+          # back-merge (step 1 below) carries it into dev, so it is never reverted.
+          if [ "$HOTFIX" = "true" ]; then
+            git checkout main
+            (cd chicago/4d && node tools/check-changelog.mjs)
+            echo "::notice::hotfix: publishing main $(git rev-parse --short=9 HEAD) without dev"
+            exit 0
+          fi
           git config user.name  "polecat-ci"
           git config user.email "ci@polecat.live"
 

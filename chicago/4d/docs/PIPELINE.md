@@ -195,7 +195,10 @@ source can never enter it.
 one — a hard test gate on deploy once froze a fleet site for about 21 hours. The gate lives on
 the *promotion*. The **hotfix exception** stands: a production emergency PRs straight into
 `main`, and the next promotion's back-merge folds it into `dev` (which is why the promotion
-back-merges main into dev *first* — otherwise it would silently revert the hotfix).
+back-merges main into dev *first* — otherwise it would silently revert the hotfix). Merging
+into `main` publishes nothing by itself: the owner then has `chicago-4d-promote-to-prod.yml`
+dispatched with `hotfix: true`, which checks and publishes `main` as it stands and merges
+nothing from `dev`.
 
 ---
 
