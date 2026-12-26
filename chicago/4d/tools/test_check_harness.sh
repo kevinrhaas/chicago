@@ -370,6 +370,53 @@ else
   bad "the pool printed in completion order, not declaration order"
 fi
 
+# A STOPPED GATE SAYS WHAT IT WAS DOING (2026-12-25). `timeout`'s TERM used to end a pool
+# with nothing printed about it, so a part that was already red read as a slow runner.
+# The fixture is stopped exactly as CI stops it: one step red, one still running, one
+# waiting behind them, and one that passed and must not be named.
+_stop_run() { # <seconds before the TERM> <fixture> -> transcript, then "EXIT <code>"
+  timeout --kill-after=5s "$1" bash -c '
+    set -uo pipefail
+    source tools/check_harness.sh
+    '"$2"'
+    check_summary
+  ' 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
+  printf 'EXIT %s\n' "${PIPESTATUS[0]}"
+}
+_stop_a="$(mktemp)"; _stop_b="$(mktemp)"
+CHECK_PART=1/1 CHECK_JOBS=2 _stop_run 2 '
+  step "red early" sh -c "echo THE STALE INPUT; exit 1"
+  step "green early" true
+  step "still going" sleep 30
+  step "going too" sleep 31
+  step "never started" true' > "$_stop_a" &
+# Red, and stopped inside the second, quiet run a pooled failure is given (T-1336).
+_stop_mark="$(mktemp -u)"
+CHECK_JOBS=2 _stop_run 2 '
+  step "slow and red" sh -c "echo WHY IT IS RED; if [ -e '"$_stop_mark"' ]; then sleep 30; fi; touch '"$_stop_mark"'; exit 1"
+  step "green beside it" true' > "$_stop_b" &
+wait
+stopped="$(cat "$_stop_a")"; again="$(cat "$_stop_b")"; rm -f "$_stop_a" "$_stop_b" "$_stop_mark"
+_says() { case "$1" in *"$2"*) ok "$3" ;; *) bad "$3 — got: $(printf '%s' "$1" | tail -c 600)" ;; esac; }
+_says "$stopped" "CHECK STOPPED" "a gate stopped by its time limit says it was stopped"
+_says "$stopped" "EXIT 124" "…and is still a failure to whoever ran it"
+_says "$stopped" "ALREADY RED" "…and says a step had already failed"
+_says "$stopped" "* red early" "…and names it"
+_says "$stopped" "THE STALE INPUT" "…with the end of what it printed"
+_says "$stopped" "~ still going" "…and names a step it was still running"
+_says "$stopped" "1 more step(s) of this pool had not started" "…and counts the steps it never reached"
+_says "$again" "WHY IT IS RED" "stopped in the second run of a failure, it still says what failed"
+_says "$again" "s into its second run, alone" "…and that the time went on running it again"
+case "$stopped" in
+  *"green early"*|*"CHECK PASS"*) bad "…and names no step that passed, and never says PASS" ;;
+  *) ok "…and names no step that passed, and never says PASS" ;;
+esac
+
+slowest="$(CHECK_JOBS=2 CHECK_SLOW_S=1 harness_run '
+  step "quick one" true; step "slow one" sleep 1.2; step "slower one" sleep 2.2; check_summary')"
+want "$(printf '%s\n' "$slowest" | sed -n 's/^ *[0-9]* s  //p' | tr '\n' ',')" "slower one,slow one," \
+     "a pass names its slowest steps, slowest first, and leaves the quick ones out"
+
 # T-1336: A STEP THAT FAILS BESIDE A NEIGHBOUR AND PASSES ALONE.
 #
 # The race this answers is real and it is in this repo's own gate:

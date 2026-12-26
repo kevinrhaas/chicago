@@ -239,6 +239,7 @@ _check_worker() {
   local i="$1" dir="$2"
   local kind="${_CHECK_Q_KIND[$i]}" cmd="${_CHECK_Q_CMD[$i]}"
   local t0; t0=$(_check_now)
+  printf '%s' "$t0" > "$dir/$i.start"
   if [ "$kind" = selftest ]; then
     eval "$cmd" > "$dir/$i.raw" 2>&1
     local rc=$?
@@ -248,8 +249,10 @@ _check_worker() {
     eval "$cmd" > "$dir/$i.out" 2>&1
     local rc=$?
   fi
+  local t1; t1=$(_check_now)
+  printf '%s\n' "$(( (t1 - t0) / 1000000000 ))" > "$dir/$i.sec"
   printf '%s' "$rc" > "$dir/$i.rc"
-  _check_time "$t0" "$(_check_now)" "$kind" "${_CHECK_Q_LABEL[$i]}" "$cmd"
+  _check_time "$t0" "$t1" "$kind" "${_CHECK_Q_LABEL[$i]}" "$cmd"
 }
 
 # Run everything queued, then print it in declaration order. Called at a barrier and
@@ -259,6 +262,7 @@ check_flush() {
   local n="${#_CHECK_Q_LABEL[@]}"
   [ "$n" -eq 0 ] && return 0
   local dir; dir="$(mktemp -d)"
+  _CHECK_LIVE_DIR="$dir"
   local i running=0 order=()
   # `starts_first` steps are launched ahead of the rest; the print loop below still
   # walks 0..n-1, so the transcript is in declared order whatever the launch order.
@@ -279,7 +283,11 @@ check_flush() {
     else
       printf '\n\033[1m== %s\033[0m\n' "$label"
     fi
+    local sec=0; read -r sec 2>/dev/null < "$dir/$i.sec" || sec=0
+    [ "$sec" -ge "$CHECK_SLOW_S" ] && CHECK_SLOW+=("$sec	$label")
+    _CHECK_LIVE_PRINTED=$((i + 1))
     if [ "$(cat "$dir/$i.rc" 2>/dev/null || echo 1)" -ne 0 ]; then
+      _CHECK_LIVE_PRINTED=$i   # not settled until the quiet re-run below has answered
       # A POOLED FAILURE IS NOT YET A FAILURE. T-1336: some steps mutate the working
       # tree and put it back — a self-test that breaks a live file to prove a check
       # fires is the whole pattern, and read_census_1830.py's is the one that caught
@@ -297,15 +305,18 @@ check_flush() {
       # into folklore about a flaky gate; this makes it a line of output with the
       # step's name in it, so the offender can be found and marked.
       local _rr_out _rr_rc
+      # Run as the pool runs it, in a process of its own that this shell waits on: a
+      # TERM is then answered at once, and into the log rather than this step's file.
       _rr_out="$dir/$i.retry"
+      _check_now > "$dir/$i.again"
       if [ "$kind" = selftest ]; then
-        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out.raw" 2>&1
-        _rr_rc=$?
+        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out.raw" 2>&1 &
+        wait $!; _rr_rc=$?
         sed "s@^@${CHECK_SELFTEST_TAG}@" < "$_rr_out.raw" > "$_rr_out"
         rm -f "$_rr_out.raw"
       else
-        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out" 2>&1
-        _rr_rc=$?
+        eval "${_CHECK_Q_CMD[$i]}" > "$_rr_out" 2>&1 &
+        wait $!; _rr_rc=$?
       fi
       if [ "$_rr_rc" -eq 0 ]; then
         CHECK_RACED_LABELS+=("$label")
@@ -316,14 +327,74 @@ check_flush() {
         _check_record_failure "$label"
       fi
       rm -f "$_rr_out"
+      _CHECK_LIVE_PRINTED=$((i + 1))
     else
       [ -s "$dir/$i.out" ] && cat "$dir/$i.out"
     fi
   done
+  _CHECK_LIVE_DIR=""; _CHECK_LIVE_PRINTED=0
   rm -rf "$dir"
   _CHECK_Q_KIND=(); _CHECK_Q_LABEL=(); _CHECK_Q_CMD=(); _CHECK_Q_FIRST=()
   return 0
 }
+
+# ---------------------------------------------------------------------------
+# A STOPPED GATE SAYS WHAT IT WAS DOING. The pool prints in declared order, after every
+# step in it has finished, so a gate stopped by its time limit printed nothing at all
+# about the pool it was stopped in: on 2026-12-25 two batches' parts ended on exit 124
+# after fifteen silent minutes. One of them was a stale 1871 input, already red, whose
+# slow check was being run a second time alone (T-1336, above) when the limit came. It
+# read as a slow runner and cost hours.
+#
+# So `timeout`'s TERM (and a Ctrl-C) prints, from the files the workers leave behind:
+# what had already failed, with the end of what it said; what was still running and for
+# how long; and how many steps had not started. It is never a pass: the exit is 143, and
+# `timeout` reports its own 124 as before. It must be quick, because a KILL follows five
+# seconds after the TERM in CI, so it only reads those files.
+_CHECK_LIVE_DIR=""
+_CHECK_LIVE_PRINTED=0
+
+_check_stopped() {
+  trap - TERM INT
+  local dir="$_CHECK_LIVE_DIR" now; now=$(_check_now)
+  local part=""; [ "$_CHECK_PART_N" -gt 1 ] && part="part $_CHECK_PART_K/$_CHECK_PART_N: "
+  local label i rc waiting=0 red=() running=()
+  if [ -n "$dir" ]; then
+    for ((i = _CHECK_LIVE_PRINTED; i < ${#_CHECK_Q_LABEL[@]}; i++)); do
+      if [ ! -e "$dir/$i.start" ]; then waiting=$((waiting + 1)); continue; fi
+      rc="$(cat "$dir/$i.rc" 2>/dev/null)"
+      # A step the same signal killed is one that was running, not one that failed.
+      case "$rc" in ''|130|143) running+=("$i") ;; 0) ;; *) red+=("$i") ;; esac
+    done
+  fi
+  printf '\n\033[31mCHECK STOPPED\033[0m — %sstopped before its verdict, by a time limit or by hand.\n' "$part"
+  if [ "$((${#CHECK_FAILED_LABELS[@]} + ${#red[@]}))" -gt 0 ]; then
+    printf '  ALREADY RED, so this is a failure to fix and not only a slow run:\n'
+    for label in "${CHECK_FAILED_LABELS[@]}"; do printf '  \033[31m*\033[0m %s\n' "$label"; done
+    for i in "${red[@]}"; do
+      if [ -e "$dir/$i.again" ]; then
+        printf '  \033[31m*\033[0m %s\n      (failed in the pool; %d s into its second run, alone)\n' \
+          "${_CHECK_Q_LABEL[$i]}" "$(( (now - $(cat "$dir/$i.again")) / 1000000000 ))"
+      else
+        printf '  \033[31m*\033[0m %s\n      (failed in the pool; not yet run again alone)\n' "${_CHECK_Q_LABEL[$i]}"
+      fi
+      tail -n 12 "$dir/$i.out" 2>/dev/null | cut -c1-400 | sed 's@^@        @'
+    done
+  fi
+  if [ "${#running[@]}" -gt 0 ]; then
+    printf '  STILL RUNNING:\n'
+    for i in "${running[@]}"; do
+      printf '  \033[33m~\033[0m %s\n      (for %d s: %s)\n' "${_CHECK_Q_LABEL[$i]}" \
+        "$(( (now - $(cat "$dir/$i.start")) / 1000000000 ))" "${_CHECK_Q_CMD[$i]}"
+    done
+  elif [ -z "$dir" ]; then
+    printf '  The step named last above was running.\n'
+  fi
+  printf '  %d more step(s) of this pool had not started. Nothing here is a pass.\n' "$waiting"
+  [ -n "$dir" ] && rm -rf "$dir"
+  exit 143
+}
+trap _check_stopped TERM INT
 
 CHECK_FAILED=0
 CHECK_STEPS=0
@@ -332,6 +403,20 @@ CHECK_FAILED_LABELS=()
 # Steps that went red in the pool and green alone (T-1336). Not failures, and not
 # nothing: each one is a step that shares state with a neighbour.
 CHECK_RACED_LABELS=()
+
+# The pooled steps that took CHECK_SLOW_S seconds or more, as "<seconds><tab><label>". A
+# part's wall time is set by its few longest steps far more than by how many it has, so
+# the summary names them, on a pass too: the next one to outgrow the limit is then read
+# off any log instead of measured again.
+CHECK_SLOW_S="${CHECK_SLOW_S:-60}"
+CHECK_SLOW=()
+
+_check_report_slow() {
+  [ "${#CHECK_SLOW[@]}" -eq 0 ] && return 0
+  printf 'Slowest steps (%s s or more, run beside others):\n' "$CHECK_SLOW_S"
+  printf '%s\n' "${CHECK_SLOW[@]}" | sort -rn | sed -n '1,10p' | awk -F'\t' '{ printf "  %5d s  %s\n", $1, $2 }'
+  printf '\n'
+}
 
 step() {
   local label="$1"; shift
@@ -408,6 +493,7 @@ check_summary() {
   check_flush
   printf '\n'
   _check_report_races
+  _check_report_slow
   if [ "$CHECK_FAILED" -eq 0 ]; then
     if [ "$_CHECK_PART_N" -gt 1 ]; then
       printf '\033[32mCHECK PASS\033[0m — part %d/%d: %d steps, none red.\n' \

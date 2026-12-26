@@ -73,6 +73,14 @@
 # its eight parts and T-3656's 900 s (1200 s since 2026-12-19, PR 3074: the 1871 town
 # re-derive alone is 8-10 minutes on a CI runner, beside a 4-5 minute publish).
 #
+# 2026-12-25: every step timed on dev (1,979 steps, 12,250 s of work, publish 105 s a
+# part). What sets a part's length is its longest one or two steps, not its share of the
+# steps, so more parts would have bought little and cost a runner each. Instead the two
+# longest wasteful ones were cut (the K12 coach-house check 290 s to 15, the 1933 walkers
+# 239 s to 33 on Light), and every step of 100 s or more is marked `starts_first`. A
+# part's summary now lists its steps of a minute or more, and a part stopped by its time
+# limit says what had failed and what was running: read those before raising the limit.
+#
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
 #   tools/check.sh --strict       warnings are errors (used before a release)
@@ -951,7 +959,7 @@ step "Interior materials meet their calibrated albedo ranges and the KTX2 sheets
   python3 tools/interior_materials.py --check
 step "The interior albedo gate refuses an out-of-range base colour, unphysical texels and a weakened library (T-4063)" \
   python3 tools/test_interior_materials.py
-step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
+starts_first step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
   node tools/test_fleet_1871.mjs
@@ -969,7 +977,7 @@ step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket he
   node tools/test_human_fight.mjs
 step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
   node tools/test_human_tasks.mjs
-step "Work interrupted mid-action ten times (a talk, a call away, indoors, out to the crowd, another level, other work) on the real figures: no instant reset, no slide or foot left up at the work, no shuffle at every stroke, the tool in the hand, no basket or armful doubled or lost, and nothing of the work left drawn once it is over (T-4317)" \
+starts_first step "Work interrupted mid-action ten times (a talk, a call away, indoors, out to the crowd, another level, other work) on the real figures: no instant reset, no slide or foot left up at the work, no shuffle at every stroke, the tool in the hand, no basket or armful doubled or lost, and nothing of the work left drawn once it is over (T-4317)" \
   node tools/test_human_task_interrupts.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
@@ -1107,15 +1115,15 @@ step "The motion classifier catches one injected shoe slip, body contact, pose s
   node tools/test_people_motion_regression.mjs
 step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
   node tools/qa_people_motion_cpu.mjs --check
-step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
+starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
   node tools/test_human_waist.mjs
 step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to cheek, standing and striding, at every level; nothing else on them moves (T-3553)" \
   node tools/test_human_seat.mjs
-step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
+starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
-step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
+starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
   node tools/test_human_coat.mjs
 step "Sleeve hems and cuffs bend with the wrist as one band, no ragged edge; the soldiers' cuffs never through or parted; a gloved hand shows no skin in the sleeve's mouth, walking, bending, carrying, at every level (T-3553)" \
   node tools/test_human_sleeve.mjs
@@ -1205,7 +1213,7 @@ step "Every person gets their own face, height and build: no two of 400 alike, a
   node tools/test_human_variation.mjs
 step "A year with its own persons table fetches it alone: it carries every row the main table files under that year, so 1835's first visit never downloads 1812's and 1904's people (T-3873)" \
   node tools/test_scene_persons_table.mjs
-step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
+starts_first step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
   python3 tools/fit_portrait_face.py --check
 step "A pictured stand-in's skin, hair and eyes sheet is the bytes its record names, laid out as the app reads it, under a liberty and a source cleared for use as a texture (T-3553)" \
   python3 tools/bake_likeness_skin.py --check
@@ -1368,7 +1376,7 @@ selftest "…a model rebaked without its atlas, an atlas holding another key and
   python3 tools/check_stone_occlusion_atlas.py --self-test
 step "Glessner's canonical UV caches are complete and reject stale or corrupt layouts (T-2494)" \
   python3 tools/test_stone_occlusion_uv.py
-step "the K01 assemblies are the bytes their records build (T-2266)" \
+starts_first step "the K01 assemblies are the bytes their records build (T-2266)" \
   python3 generators/k01_emit.py --check
 step "the K01 structure versions are the bytes their version records build (T-3721)" \
   python3 generators/k01_versions_emit.py --check
@@ -1946,7 +1954,7 @@ step "the Architecture site builds from the kit records: sixteen kits, their spe
 # built surface: watertight, one shell, no doubled face, no face through another (no
 # plane across a gable, parapet or cheek), parapets clear of their roofs, the roof graph
 # as declared, the budget, and the specimen GLB the generator's bytes.
-step "the K05 roof kit builds every roof as one closed, uncrossed solid with its declared ridges, hips and valleys (T-2301)" \
+starts_first step "the K05 roof kit builds every roof as one closed, uncrossed solid with its declared ridges, hips and valleys (T-2301)" \
   python3 tools/check_roof_kit.py --check
 
 selftest "…and a hole, an inward face, a doubled face, a roof through its gable, a floating return or a low parapet still fails it" \
@@ -2575,7 +2583,7 @@ selftest "…and a dropped bracket, a lifted finial, a doubled dentil, a short c
 # depth, the draught clearance, cricket or back flashing as the width asks, stepped
 # flashing on every side, a light tier on the same centre and top, the budget, and the
 # specimen GLB the generator's bytes.
-step "the K15 chimney kit seats every stack in its roof as one closed solid, flues recessed and flashed on every side (T-2312)" \
+starts_first step "the K15 chimney kit seats every stack in its roof as one closed solid, flues recessed and flashed on every side (T-2312)" \
   python3 tools/check_chimney_kit.py --check
 
 selftest "…and a hole, a floating or sunken shaft, an uncut or grey flue, a short stack, a missing cricket or flashing, or a light tier off its stack still fails it" \
@@ -3348,7 +3356,7 @@ step "…and the strip still reads the same off the sheet" \
 # extra step: they author no coordinates at all. Every metre comes from the committed
 # lot polygons, so a hand-nudged building would show up here as drift rather than as a
 # plausible-looking number sitting beside a derived grid.
-step "platted block parcels match their recipe and the committed lots" \
+starts_first step "platted block parcels match their recipe and the committed lots" \
   python3 tools/generate_block_infill.py --check
 
 # T-2133 (of T-1684). The cross-street term — a roof fronting its corner lot's SIDE
@@ -5464,7 +5472,7 @@ step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
   node tools/test_fair_boats_helm_1893.mjs
 step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms, work the wheel and oar under way (T-4425) and leave when the visitor steers (T-4420)" \
   node tools/test_boat_crew.mjs
-step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
+starts_first step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
   node tools/test_land_drive_1933.mjs
 step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no streetcar, coach, car or truck overlaps another or stands jammed (T-4421, T-4425)" \
   node tools/test_city_traffic_1933.mjs
@@ -10215,7 +10223,7 @@ step "Every 1871 shop block gets a plan that is reachable, stair-safe and answer
 
 # T-4081: every 1871 house and cottage is planned by the house generator, centre-hall or
 # front-parlour, and checked against the contract and its own outside.
-step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
+starts_first step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
   node --test tools/test_interiors_house.mjs
 
 # T-4078: the rooms of a house, each sourced and rendered standalone (planned, furnished,
@@ -10281,7 +10289,7 @@ step "Every window of the slice reads alike from the street and the room, its dr
 # T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
 # kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
 # the anachronism gate, every route walked as the furnished plan walked it.
-step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
+starts_first step "Every room is dressed with textiles, wall pieces, small objects and wear, none bare (T-4074)" \
   node --test tools/test_interiors_dress.mjs
 # T-4116: every furniture and dressing piece kind placed has a model dated to its years, of the
 # library's materials, checked against a recorded period reference; drawn instanced from the
@@ -10654,7 +10662,7 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 # three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
 # seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
 # mapping. Added at the end to keep earlier steps in their --part k/N slots.
-step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
 # T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
 # bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
@@ -10730,7 +10738,7 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
 # 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
 # nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
 # in their --part k/N slots.
-step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
 # T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
