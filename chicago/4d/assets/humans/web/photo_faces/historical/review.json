@@ -9831,8 +9831,8 @@
   "data/humans/variation/portraits/glessner_frances_m.json": "3657b3c37fbee13f3db263047cfc3a26f6299e88c3699760d822bf01270540a0",
   "tools/historical_photo_state.mjs": "963ce07a93e86e89bf467d6dfde16394bbf0d4984d9b507a5ef21d0690ba576b",
   "renderers/web/js/human-variation.js": "959eab5a21b337e70e5717a402f5ed07cbfe2941ea1e8fd3f5e286b0514f9e13",
-  "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49",
-  "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
+  "renderers/web/js/human-looks.js": "599fc852491d552a73f6b9146a8c84280e4f6090db49731449de8cc14799fdf8",
+  "renderers/web/js/human-hair-styles.js": "3583f85582cf7c43bea5d5a9307a44c52e37d493ce5c43c5c9ded5a573a21101",
   "assets/humans/web/hm08_variation_persons.json": "7f67ab64be65607080beb640334cae396ce429af1bced270191b49057c7201aa",
   "data/humans/variation/fits/glessner_john_j.json": "d38517d499d93a8bc63a060e59205a95d6b0d5e6b5d5acec7b5a7f875ab53285",
   "data/humans/variation/portraits/glessner_john_j.json": "ce8ac3b4fefa6e7c2156b940f9fda0345bb0265897fc64ac58ab20d57915ff54",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "5fc4879a421d4c3f35cf8d263a563f0d5faf3497498caf7b384e13475fe978f6"
+ "recipe_sha256": "6744c156dca00bf30d1b53d30347b073473ff79331599fff93090a9ec52b851b"
 }
