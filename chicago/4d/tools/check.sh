@@ -1189,6 +1189,8 @@ step "A driver's plain garments read as cloth: weave, heather and sheen by shade
   node tools/test_fabric.mjs
 step "Every person's skin has pores, blood and a glow, hair a strand sheen and eyes a wet glint: shader patch, no texture (T-3400)" \
   node tools/test_human_skin.mjs
+step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, sky reflection at gain 1, roughness in band, red light through thin ears only (T-4297)" \
+  node tools/test_skin_calibration.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \

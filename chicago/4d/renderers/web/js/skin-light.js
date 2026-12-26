@@ -40,13 +40,58 @@ export const DIFFUSION = Object.freeze({
   blend: Object.freeze([0.78, 0.6474, 0.4836]), spread: Object.freeze([3, 3, 3]),
 });
 
+/**
+ * H11 (T-4297) calibration: how skin's surface and its thin parts answer the scenes' lights.
+ *
+ *  - SURFACE. Skin's specular is one dielectric lobe of index about 1.4, so F0 = 0.028 (the
+ *    Fresnel GPU Gems 3 ch. 14 uses), not three's 0.04 for every standard material; and its
+ *    sky reflection is the sky's own (gain 1), while human-skin.js's SKIN.environment (T-3762)
+ *    keeps filling the DIFFUSE under hats. Before H11 the skin mirrored the sky 2.1 times over
+ *    and its oiliest blotches went to roughness 0.41: a waxy sheen at grazing angles.
+ *    `roughness` is the band any skin (not a lip, tooth or paint) may take: the same chapter's
+ *    Beckmann m of about 0.3 is a GGX alpha of 0.3, roughness 0.55, the base; oil may take it
+ *    down to the floor and pores up to the ceiling.
+ *  - BOUNDED (the diffusion table): the profile is integrated around a circle of the given
+ *    curvature, which spreads light evenly in ANGLE; over the hemisphere (cosine-weighted
+ *    solid angle) that ADDED energy, up to 13% in red where a surface curves tightly, so ears
+ *    and noses glowed. Each row is now scaled so that a surface under light from every side
+ *    returns exactly what Lambert would: the light moves past the terminator, no more of it.
+ *  - TRANSMISSION: light through thin skin lit from behind (an ear's rim, a nostril's wing, a
+ *    finger's edge), after Jimenez et al. 2010 ("Real-Time Realistic Skin Translucency"):
+ *    T(s) = sum of w exp(-s^2 / v) over the same six Gaussians (v = sigma^2, mm^2), so it is
+ *    red, as the diffusion is. Its thickness s is not a map (no texture, no new attribute):
+ *    a surface curving at k per mm is read as `radius_mm / k` thick (a cylinder's radius), k
+ *    the same spread curvature the diffusion reads. A cheek or a jaw (k under 0.1) passes
+ *    nothing; an ear's rim does. It rides the light's shadowed colour, so it never shines
+ *    through a head the shadow map darkens. `wrap` is Jimenez's 0.3 past the terminator.
+ *  All three extend liberty L-skin-pass-3553: reconstructed rendering choices, no likeness claimed.
+ */
+export const SURFACE = Object.freeze({ f0: 0.028, sky_gloss: 1, roughness: Object.freeze([0.45, 0.55, 0.7]) });
+export const TRANSMISSION = Object.freeze({ radius_mm: 1, wrap: 0.3, max_mm: 100 });
+
+/** Light through `s` mm of skin, per channel (Jimenez et al. 2010 over DIFFUSION.profile). */
+export function transmittance(s) {
+  const out = [0, 0, 0];
+  for (const [sigma, ...w] of DIFFUSION.profile) for (let c = 0; c < 3; c++) out[c] += w[c] * Math.exp(-(s * s) / (sigma * sigma));
+  return out;
+}
+/** The thickness a surface curving at `k` per mm (unspread, as the shader's chiSkinK) is read as, per channel. */
+export function thicknessAt(k) {
+  return DIFFUSION.spread.map(spread => Math.min(TRANSMISSION.max_mm, TRANSMISSION.radius_mm / Math.max(k * spread, 1e-6)));
+}
+
 /** The tile tools/skin_pores.mjs writes (its PORES), and where the shader fades it. */
 export const PORE_TILE = Object.freeze({ file: 'humans/web/skin/pores.bin', texels: 512, tile_m: 0.0256, um_per_byte: 0.5, zero: 168,
   fade_m: Object.freeze([0.0005, 0.0016]), furrow_um: 20, });
 
 let table = null;
-/** The integrated profile, as signed change from Lambert, RGBA half floats (row = curvature). */
-export function integrateDiffusion() {
+/**
+ * The integrated profile, as signed change from Lambert, RGBA half floats (row = curvature).
+ * `bounded` (the default, H11): each row and channel scaled so that its response summed over
+ * the sphere of light directions (cosine-weighted, which is uniform in the table's cosine
+ * axis) equals Lambert's; `bounded: false` is the table as it was before, for comparison.
+ */
+export function integrateDiffusion({ bounded = true } = {}) {
   const { width, height, profile, max_curvature } = DIFFUSION;
   const data = new Uint16Array(width * height * 4);
   for (let j = 0; j < height; j++) {
@@ -59,6 +104,7 @@ export function integrateDiffusion() {
         samples.push([Math.cos(angle), Math.sin(angle), Math.exp(-0.5 * t * t), r, g, b]);
       }
     }
+    const row = new Float64Array(width * 3);
     for (let i = 0; i < width; i++) {
       const cosine = i * 2 / (width - 1) - 1, sine = Math.sqrt(1 - cosine * cosine);
       let r = 0, g = 0, b = 0, rw = 0, gw = 0, bw = 0;
@@ -67,12 +113,23 @@ export function integrateDiffusion() {
         r += irradiance * a; g += irradiance * c; b += irradiance * d;
         rw += w * a; gw += w * c; bw += w * d;
       }
-      const k = (j * width + i) * 4;
-      data[k] = THREE.DataUtils.toHalfFloat(r / rw);
-      data[k + 1] = THREE.DataUtils.toHalfFloat(g / gw);
-      data[k + 2] = THREE.DataUtils.toHalfFloat(b / bw);
-      data[k + 3] = THREE.DataUtils.toHalfFloat(1);
+      row[i * 3] = r / rw; row[i * 3 + 1] = g / gw; row[i * 3 + 2] = b / bw;
     }
+    for (let c = 0; c < 3; c++) {
+      // Trapezoid sums over the cosine axis: the filtered response (as the shader clamps it) and Lambert's.
+      let filtered = 0, lambert = 0;
+      for (let i = 0; i < width; i++) {
+        const cosine = i * 2 / (width - 1) - 1, end = i === 0 || i === width - 1 ? 0.5 : 1;
+        filtered += end * Math.max(0, Math.max(0, cosine) + row[i * 3 + c]);
+        lambert += end * Math.max(0, cosine);
+      }
+      const scale = bounded && filtered > 0 ? lambert / filtered : 1;
+      for (let i = 0; i < width; i++) {
+        const cosine = Math.max(0, i * 2 / (width - 1) - 1);
+        data[(j * width + i) * 4 + c] = THREE.DataUtils.toHalfFloat(bounded ? scale * Math.max(0, cosine + row[i * 3 + c]) - cosine : row[i * 3 + c]);
+      }
+    }
+    for (let i = 0; i < width; i++) data[(j * width + i) * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
   }
   return data;
 }
@@ -161,6 +218,16 @@ vec2 chiSkinPoreTile( vec3 p, vec3 dx, vec3 dy ) {
   vec2 c = textureGrad( chiSkinPores, u.xy, dx.xy, dy.xy ).rg;
   vec2 r = a * w.x + b * w.y + c * w.z;
   return vec2( ( r.x * 255.0 - ${g(PORE_TILE.zero)} ) * ${g(PORE_TILE.um_per_byte)} * 1e-6, r.y );
+}
+`;
+
+/** H11: light through thin skin for a curvature k (per mm, unspread): TRANSMISSION, per channel. */
+export const SKIN_TRANSMIT_DECLARE = `
+vec3 chiSkinThrough( float k ) {
+  vec3 s = min( vec3( ${g(TRANSMISSION.max_mm)} ), ${g(TRANSMISSION.radius_mm)} / max( k * vec3( ${DIFFUSION.spread.map(g).join(', ')} ), vec3( 1e-6 ) ) );
+  vec3 s2 = s * s, t = vec3( 0.0 );
+${DIFFUSION.profile.map(([sigma, r, gr, b]) => `  t += vec3( ${g(r)}, ${g(gr)}, ${g(b)} ) * exp( - s2 / ${g(+(sigma * sigma).toFixed(6))} );`).join('\n')}
+  return t;
 }
 `;
 
