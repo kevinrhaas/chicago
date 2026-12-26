@@ -35,7 +35,7 @@ import { properlyCross } from './geometry.mjs';
 // T-4116: the rooms furnished (T-4073), dressed (T-4074) and drawn from the model kit
 import { furnishPlan } from './furnish.mjs';
 import { dressPlan, holdDressing } from './dress.mjs';
-import { instancesOf, modelFor } from './models.mjs';
+import { instancesOf, modelFor, settleOn } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
 import { STAND_FLAME_M } from './lamp-draw.mjs';   // T-4586
@@ -205,6 +205,8 @@ export function prepareEntry({ building, template, library, kits = null, busines
     const fitted = authored && drawn ? drawnFittings(g.plan, kits.models) : { plan: g.plan, seats: g.plan.seats };
     g.plan = fitted.plan;
     if (authored && Array.isArray(fitted.seats) && fitted.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...fitted.seats] };
+    // T-4586: the lamps and the small things stand on the tops as drawn, not at each piece's overall height
+    d.plan = settleOn(d.plan, kits.models, { drawn });
     // T-4586: the page lights and draws the lamps where the furniture puts them (a table lamp on its table,
     // one pendant over the room's table), not spread again without it (light.mjs lampsOf), which hung every
     // table lamp beside a wall. A lamp on a surface (`on`) burns its flame's height over it.
