@@ -17,6 +17,11 @@
  * Opt-in, as all of the town's sound is: it plays only when Sound is on with Music above zero, or
  * when the visitor had the launch page's music playing as they left it (that page's own switch).
  * Nothing is fetched otherwise. A browser that will not play before a tap starts it on the first.
+ *
+ * Silence is a pause, not a volume of 0: an iPhone ignores a page's volume, so the speaker "did not
+ * work when i tried to mute on my phone or on screen" (Kevin, 2026-12-26). And while the trip's cues
+ * play, the page asks for the `ambient` audio session where there is one, which the phone's own
+ * silent switch quiets; a plain audio element otherwise plays on past that switch.
  */
 
 /** Each era's cue. Every destination's trip passes through the same cues, so a trip to 1835 and
@@ -69,10 +74,12 @@ export function createTransitMusic({
   cancelEvery = id => clearInterval(id),
   wait = (fn, ms) => setTimeout(fn, ms),
   doc = globalThis.document ?? null,
+  session = globalThis.navigator?.audioSession ?? null,
 } = {}) {
   let catalog = null, loading = null, wanted = null, playing = null, lastSwitch = -Infinity, pending = null;
   let landed = false, stopped = false, swellUntil = 0, ticker = null, armed = false;
-  const voices = []; // { id, el, gain, target }
+  const voices = []; // { id, el, gain, target, held }
+  let sessionWas = null;
   const opus = (() => { try { return !!makeAudio().canPlayType?.('audio/ogg; codecs="opus"'); } catch { return false; } })();
 
   async function urlFor(id) {
@@ -85,10 +92,35 @@ export function createTransitMusic({
     try { return file ? new URL(file, audioBase || catalogUrl).href : null; } catch { return null; }
   }
 
+  function askSession() {
+    if (sessionWas != null || !session || session.type !== 'auto') return;
+    try { session.type = 'ambient'; sessionWas = 'auto'; } catch { /* the browser keeps its own */ }
+  }
+  function giveBackSession() {
+    if (sessionWas == null) return;
+    try { if (session.type === 'ambient') session.type = sessionWas; } catch { /* the browser's */ }
+    sessionWas = null;
+  }
+
+  /** At level 0 every voice stops where it is; above it, the ones still wanted go on from there. */
+  function hold(base) {
+    for (const v of voices) {
+      if (base <= 0 && !v.held) {
+        v.held = true; v.gain = 0;
+        try { v.el.muted = true; v.el.pause(); } catch { /* gone */ }
+      } else if (base > 0 && v.held) {
+        v.held = false;
+        if (v.target <= 0) continue;
+        try { v.el.muted = false; v.el.play()?.catch?.(() => { if (!v.held) armOnGesture(); }); } catch { /* gone */ }
+      }
+    }
+  }
+
   // One gentle loop moves every voice towards its target, so fades need no audio graph and work on
   // any browser; a swell multiplies the playing voice for a moment.
   function step() {
     const base = level();
+    hold(base);
     const t = now();
     const swell = t < swellUntil ? 1 + (SWELL - 1) * Math.sin(Math.PI * (1 - (swellUntil - t) / SWELL_MS)) : 1;
     let busy = false;
@@ -102,7 +134,7 @@ export function createTransitMusic({
         voices.splice(voices.indexOf(v), 1);
       } else busy = true;
     }
-    if (!busy && (landed || stopped) && ticker != null) { cancelEvery(ticker); ticker = null; }
+    if (!busy && (landed || stopped) && ticker != null) { cancelEvery(ticker); ticker = null; giveBackSession(); }
   }
   const run = () => { ticker ??= every(step, 50); };
 
@@ -117,9 +149,10 @@ export function createTransitMusic({
       if (!src || playing !== id || stopped || landed) return;
       const el = makeAudio();
       el.preload = 'auto'; el.loop = true; el.volume = 0; el.src = src;
-      v = { id, el, gain: 0, target: 1 };
+      v = { id, el, gain: 0, target: 1, held: level() <= 0 };
       voices.push(v);
-      try { await el.play(); } catch { armOnGesture(); }
+      askSession();
+      if (!v.held) { try { await el.play(); } catch { if (!v.held) armOnGesture(); } }
     }
     v.target = 1;
     run();
@@ -132,7 +165,7 @@ export function createTransitMusic({
     const go = () => {
       doc.removeEventListener('pointerdown', go, true); doc.removeEventListener('keydown', go, true);
       armed = false;
-      for (const v of voices) if (v.target > 0) v.el.play?.().catch?.(() => {});
+      for (const v of voices) if (v.target > 0 && !v.held) v.el.play?.().catch?.(() => {});
     };
     doc.addEventListener('pointerdown', go, true); doc.addEventListener('keydown', go, true);
   }
@@ -151,12 +184,13 @@ export function createTransitMusic({
     era,
     /** Sound was just turned on (or off) mid-trip: start on the era the ticker is in, or let go. */
     sync() {
+      hold(level()); // inside the press itself: a phone lets a tap start sound, not a timer
       if (level() > 0) { if (wanted && !playing) era(wanted); run(); }
       else run();
     },
     swell() { if (playing && !landed) { swellUntil = now() + SWELL_MS; run(); } },
     land() { if (landed) return; landed = true; for (const v of voices) v.target = 0; run(); },
     stop() { stopped = true; for (const v of voices) v.target = 0; run(); },
-    get state() { return { playing, wanted, landed, voices: voices.map(v => ({ id: v.id, target: v.target, gain: +v.gain.toFixed(3) })) }; },
+    get state() { return { playing, wanted, landed, voices: voices.map(v => ({ id: v.id, target: v.target, gain: +v.gain.toFixed(3), held: v.held })) }; },
   };
 }
