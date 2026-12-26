@@ -127,6 +127,39 @@ assert.equal(launchCarries({ settings: { soundMaster: 0 }, launchMusic: 'off' })
   assert.equal(music.state.playing, 'score-portal-1871', 'nothing starts after landing');
 }
 
+// Kevin, 2026-12-26 (iPhone): the speaker must silence the trip where a page's volume is ignored, so
+// silence is a pause; unmuting goes on inside the press; a late refusal never restarts a held voice.
+// The trip asks for the ambient session (the phone's silent switch) and gives it back on landing.
+{
+  let clock = 0, level = 0.5, tick = null;
+  const made = [], gestures = {}, session = { type: 'auto' };
+  const music = createTransitMusic({ targetYear: 1871, catalogUrl: 'https://x.test/walk/audio/catalog.json', level: () => level, session,
+    fetcher: async () => ({ ok: true, json: async () => ({ assets: [{ id: 'score-portal-now', kind: 'music', aac: 'now.m4a' }] }) }),
+    makeAudio: () => { const a = { paused: true, muted: false, canPlayType: () => '', play: async () => { a.paused = false; }, pause() { a.paused = true; },
+      removeAttribute() {}, get volume() { return 1; }, set volume(v) { /* an iPhone keeps 1 */ } }; made.push(a); return a; },
+    doc: { addEventListener: (k, fn) => { gestures[k] = fn; }, removeEventListener: (k) => { delete gestures[k]; } },
+    now: () => clock, every: (fn) => { tick = fn; return 1; }, cancelEvery: () => { tick = null; }, wait: () => 1 });
+  music.era('now');
+  await new Promise(r => setTimeout(r, 0));
+  const el = made.at(-1);
+  assert.equal(el.paused, false); assert.equal(session.type, 'ambient', 'the silent switch quiets the trip');
+  level = 0; music.sync();
+  assert.equal(el.paused, true, 'mute pauses at once, no volume needed'); assert.equal(el.muted, true);
+  gestures.pointerdown?.();
+  for (let i = 0; i < 80; i++) { clock += 50; tick(); }
+  assert.equal(el.paused, true, 'and it stays silent'); assert.equal(music.state.voices.length, 1, 'kept, to go on from there');
+  level = 0.5; music.sync();
+  assert.equal(el.paused, false, 'unmute plays inside the press'); assert.equal(el.muted, false);
+  level = 0; tick();
+  assert.equal(el.paused, true, 'a hidden page is silent too');
+  music.land(); for (let i = 0; i < 80 && tick; i++) { clock += 50; tick(); }
+  assert.equal(session.type, 'auto', 'the town gets the session back'); assert.equal(music.state.voices.length, 0);
+}
+{
+  const main = readFileSync(path.join(web, 'js/main.js'), 'utf8');
+  assert.match(main, /if \(key === MUTE_KEYS\.all && \(launchPlaying \|\| current\.soundMaster > 0\)\) tripMuted = true;/, 'muting Sound never hands the trip to the launch page\'s music');
+}
+
 // One stream: a caption whose time is up moves onto the tape; the tape keeps the newest few.
 {
   const mk = (tag) => {

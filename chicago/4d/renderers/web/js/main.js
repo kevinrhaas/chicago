@@ -133,6 +133,7 @@ import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
   closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
+import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -2172,8 +2173,11 @@ function flipSoundKey(key) {
   // Resume synchronously inside the trusted click, before the dynamic import.
   gesture.unlockAudio();
   const { saved, current } = soundNow();
-  if (key === MUTE_KEYS.all && launchHeard(current)) {
-    tripMuted = true;
+  // Muting mutes the trip whichever music it is: with Sound on over the launch page's music, turning
+  // Sound off alone handed the trip back to that music (Kevin, 2026-12-26).
+  const launchPlaying = launchHeard(current);
+  if (key === MUTE_KEYS.all && (launchPlaying || current.soundMaster > 0)) tripMuted = true;
+  if (key === MUTE_KEYS.all && launchPlaying) {
     paintSoundToggle();
     transitLevelAt = -Infinity; api.transitMusic?.sync();
     return;
@@ -2525,6 +2529,9 @@ async function boot() {
     stencil: false,
   });
   installDisposalSafeCompilation(renderer);
+  // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
+  // which it got, so a phone's own log tells whether the browser could be asked.
+  blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
@@ -2685,7 +2692,10 @@ async function boot() {
     onReload: ({ detail, quality }) => blackbox.log('context-reload', { to: `${detail}@${quality}` }),
   });
   renderer.domElement.addEventListener('webglcontextlost', () => { blackbox.log('lost'); bugs.contextLost(blackbox.box); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => blackbox.log('restored'));
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    useFirstVertex(renderer.getContext()); // a restored context starts from the defaults
+    blackbox.log('restored');
+  });
   setPickLog((kind, data) => blackbox.log(kind, data));
   api.pickResources = pickResources;
   const blackboxSize = new THREE.Vector2();
