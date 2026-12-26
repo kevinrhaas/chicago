@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --terraces, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --terraces, --waterfront, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -211,7 +211,25 @@ const blocks = {
   ]
 };
 
-async function capture({pose, save}) {
+// T-4655–4657. The first upper gallery, the two garden flights, the
+// view from the opposite bank and the four legible monthly pool designs.
+const waterfront = {
+  '1933': [
+    terraces['1933'][1],
+    terraces['1933'][9],
+    ['adler_planetarium',2345.55,-2285.65,49,-13,'november',52],
+    ['adler_planetarium',2358.5,-2285.4,42,-13,'october',52],
+    ['adler_planetarium',2379,-2285.18,39,-14,'september',52],
+    ['hall_of_religion',2030.73,-3503.57,315.43,10,'terrace'],
+    ['hall_of_religion',2039.14,-3509.72,202.14,6,'steps'],
+    ['general_exhibits',1927,-3181.7,268,8,'north-stair'],
+    ['general_exhibits',1943,-3193,270,-9,'north-terrace',null,'general_exhibits:terrace:1'],
+    ['general_exhibits',1906.55,-3159,5,-8,'viaduct',null,'general_exhibits:north-apron'],
+    ['general_exhibits',1916,-3139,282,18,'underpass']
+  ]
+};
+
+async function capture({pose, save, night}) {
   if (typeof pose[1] === 'string') {
     const stop = window.__chicago4d.scene.anchors.find(s => s.id === pose[1]);
     if (!stop) throw Error('Missing arrival ' + pose[1]);
@@ -256,10 +274,33 @@ async function capture({pose, save}) {
   const before = draw();
   const png = save && renderer.domElement.toDataURL('image/png').split(',')[1];
 
+  // Isolate the inward faces of the Federal pylons. A red tower above
+  // white glints must not pass. WebGL row zero is the bottom of the view.
+  if (night && id==='federal_building' && pose[5]==='across') {
+    const lights=scene3d.getObjectByName('context:fair:lagoon_shore_1933:lights');
+    const face=lights.geometry.attributes.aRedFace;
+    const original=face.array.slice();
+    let pale;
+    try {
+      face.array.fill(0);
+      face.needsUpdate=true;
+      pale=draw();
+    } finally {
+      face.array.set(original);
+      face.needsUpdate=true;
+    }
+    let red=0;
+    for (let i=0;i<4*w*Math.floor(.4*h);i+=4) {
+      const excess=before[i]-before[i+1];
+      if (excess>18 && excess-(pale[i]-pale[i+1])>18) red++;
+    }
+    if (red<w*h*.0001) throw Error('Missing red Federal reflections at night, changed pixels '+red);
+  }
+
   // Several buildings share each mesh. Only compare samples that the
   // actual visitor picker assigns to the requested building.
   const furnishing=pose[5]==='pool' && id==='electrical_court' ? 'hedge:court'
-    : pose[5]==='mosaic' && id==='adler_planetarium' ? 'pool'
+    : ['mosaic','november','october','september'].includes(pose[5]) && id==='adler_planetarium' ? 'pool'
     : pose[5]==='esplanade' && id==='adler_planetarium' ? 'hedge' : null;
   const samples = [];
   if (!furnishing) for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
@@ -312,7 +353,7 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks,'--terraces':terraces};
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks,'--terraces':terraces,'--waterfront':waterfront};
   const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
   const group = args.find(arg=>Object.hasOwn(groups,arg));
   const sites = group ? groups[group] : Object.fromEntries(['1893','1933','1893_downtown'].map(year=>{
@@ -362,7 +403,7 @@ async function run() {
       }), '21:30');
       for (const pose of poses) {
         const name = [year,profile,pose[0],pose[5],night && 'night'].filter(Boolean).join('-');
-        const {png, hits, visible, pixels} = await page.evaluate(capture, {pose, save:!!out});
+        const {png, hits, visible, pixels} = await page.evaluate(capture, {pose, save:!!out, night});
         if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
         if (pixels) console.log(name, pixels, 'visible furnishing pixels');
         else console.log(name, hits, 'picked and', visible, 'visible of 9');

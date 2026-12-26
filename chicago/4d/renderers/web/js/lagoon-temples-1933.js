@@ -517,12 +517,130 @@ function japan(record,datum,bottom,api) {
 
 // The two faces of the hall come from different views. The drive entrance
 // has a red screen. The lagoon side has a shallow court and high windows.
+// T-4655. The 1933 boardwalk view (Newberry 415152) shows two flights. Keep
+// their openings independent of the low return at the carillon. The
+// Sanborn TERRACE follows the long diagonal wall up to the chapel.
+function gardenTerrace(record,datum,bottom,api,top) {
+  const [hall,,rotunda,tower]=record.parts;
+  const {frame,wall,post,quad}=joinery(datum,api);
+  const {walkEdges,slab,strip,decks,light}=api;
+  const wing=frame(hall.pts[3],hall.pts[2]);
+  // u runs south-east from the bend, v towards the lagoon.
+  const p=(u,v)=>wing.xy(wing.w-u,v);
+  const iron='#343d3b',shell='#f6eddf',paving='#c6bba9',riser='#938976';
+  const width=2.55,turn=2.45,centreDoor=wing.w*.38;
+  const left=centreDoor-1.9,right=centreDoor+1.9;
+  const a=p(wing.w-2,0),b=p(wing.w-2,width),c=p(turn,width);
+  const d=p(turn,11.65),t=tower.pts,r=rotunda.pts;
+  const floor=[hall.pts[2],a,b,c,d,t[11],t[10],t[9],t[8],t[7],
+    r[3],r[2],r[1],r[0],r[11]];
+  function deck(name,pts,h,kind='step') {
+    slab(pts,datum+h,paving);
+    decks.push({id:record.id+':garden:'+name,kind,pts,y:datum+h,noFall:true});
+  }
+  deck('terrace',floor,top,'terrace');
+  // walkEdges replaces the solid footprint with walls. Retain the
+  // complete building perimeter, including the back and the drive.
+  walkEdges(hall,[...hall.pts,hall.pts[0]]);
+
+  function guard(from,to) {
+    const {w,xy}=frame(from,to);
+    const {ledge}=frame(xy(0,-.075),xy(w,-.075));
+    walkEdges(hall,[from,to]);
+    strip(from,to,bottom,datum+top,shell);
+    const count=Math.ceil(w/1.8);
+    for(let j=0;j<=count;j++)
+      post(xy(.035+(w-.07)*j/count,-.056),.034,top,top+.91,iron,4);
+    for(const h of light?[.36,.88]:[.22,.44,.66,.88])
+      ledge(0,w,top+h,top+h+.037,iron,.037);
+  }
+  guard(a,b);
+  guard(b,p(right,width));
+  guard(p(left,width),c);
+  guard(c,p(turn,4.95));
+  guard(p(turn,9.25),d);
+  guard(d,t[11]);
+  // Both lagoon photographs put a continuous pale return behind
+  // the doors. Close the plan gap behind the landing, keeping the
+  // center of the tower used by the night lights and the photo pose.
+  const h=datum+hall.height_m;
+  strip(t[7],r[3],bottom,h,shell);
+  strip(r[4],t[6],bottom,h,shell);
+  slab([t[7],r[3],r[4],t[6]],h,hall.roof);
+  walkEdges(hall,[t[7],r[3]],[r[4],t[6]]);
+
+  // Paired dark tufts above the capped posts in Newberry 415152.
+  for(const v of [4.56,9.64]) {
+    const pt=p(turn-.19,v);
+    post(pt,.18,top,top+.94,shell);
+    post(pt,.22,top+.94,top+1,ivory);
+    post(pt,.14,top+1,top+1.09,'#996348');
+    post(pt,.204,top+1.09,top+1.18,'#b5805f');
+    for(const j of [-1,0,1]) {
+      post(p(turn-.19+j*.04,v+j*.115),.146,top+1.14,
+        top+(j===0?1.43:1.34),j===0?'#3b5b2d':'#486635');
+    }
+    walkEdges(hall,[p(turn-.32,v-.14),p(turn-.32,v+.14)]);
+  }
+
+  // The two pale cheek walls step down at the intermediate landing.
+  // Nine treads plus the terrace give ten rises. The rendering and
+  // collision planes share the same edges at each riser.
+  function stairs(from,to,name) {
+    const {w,xy}=frame(from,to);
+    const mid=w/2, step=.29,landing=.76,run=8*step+landing;
+    const back=i=>i*step+(i>4?landing-step:0);
+    const y=i=>top*(10-i)/10;
+    for(let i=0;i<10;i++) {
+      const u=back(i);
+      strip(xy(0,u),xy(w,u),i===9?bottom:datum+y(i+1),datum+y(i),riser);
+      if(i===9)break;
+      const v=back(i+1);
+      deck(name+':'+i,[xy(0,u),xy(0,v),xy(w,v),xy(w,u)],y(i+1));
+    }
+    for(const [x,outer] of [[0,-.21],[w,w+.21]]) {
+      for(const [lo,hi,h] of [[0,run/2,top],[run/2,run,y(5)]]) {
+        wall([xy(x,lo),xy(x,hi),xy(outer,hi),xy(outer,lo)],
+          bottom-datum,h+.06,shell,ivory);
+      }
+      // The guard turns down over the upper cheek at the landing.
+      const from=xy((x+outer)/2),to=xy((x+outer)/2,run/2-.1);
+      const rail=frame(from,to);
+      const z=top+.06;
+      for(const dh of light?[.38,.82]:[.2,.41,.62,.83]) {
+        rail.ledge(0,rail.w,z+dh,z+dh+.035,iron,.033);
+      }
+      post(rail.xy(.02,.016),.031,z,top+.94,iron,4);
+      post(rail.xy(rail.w-.015,.016),.031,z,top+.94,iron,4);
+      walkEdges(hall,[xy(x),xy(x,run)]);
+    }
+    walkEdges(hall,[xy(mid),xy(mid,run)]);
+    // The center handrail levels off where the two flights meet.
+    const z=i=>y(i)+.85;
+    for(const i of [0,4,5,9])
+      post(xy(mid,back(i)),.033,y(i+1),z(i),iron);
+    const sides=light?4:8;
+    const section=i=>Array.from({length:sides},(_,j)=>{
+      const a=(j+.5)*Math.PI*2/sides;
+      return [xy(mid+.033*Math.cos(a),back(i)),z(i)+.033*Math.sin(a)];
+    });
+    for(const [i,j] of [[0,4],[4,5],[5,9]]) {
+      const s=section(i),e=section(j);
+      for(let k=0;k<sides;k++)quad(s[k],s[(k+1)%sides],e[(k+1)%sides],e[k],iron);
+    }
+  }
+  stairs(p(turn,4.95),p(turn,9.25),'tower');
+  stairs(p(right,width),p(left,width),'wing');
+}
+
 function religion(record,datum,bottom,api) {
   const {frame,wall}=joinery(datum,api);
   const {light,vertex}=api;
   const [hall,chapel,rotunda,tower]=record.parts;
   const white='#fff7e7', glass='#42616d';
   const base=bottom-datum, low=hall.height_m;
+  const floor=1.55;
+  gardenTerrace(record,datum,bottom,api,floor);
   function lancet(f,x,w,lo,hi) {
     const y=hi-w;
     f.panel(x-w*.5,x+w*.5,lo,y,glass,.059);
@@ -675,17 +793,18 @@ function religion(record,datum,bottom,api) {
         const x=first+j*length/n;
         ribbon(f,x,x+length/n-.22,i===2 ? low-1.55:4);
       }
-      // Plain service doors, set in a frame under the red shade.
+      // The east doors open onto the raised garden walk.
+      const sill=i===2?floor:0;
       const x=i===2 ? w*.62:Math.max(w*.4,22.4);
-      panel(x-1.5,x+1.5,0,2.95,shadow,.03);
+      panel(x-1.5,x+1.5,sill,sill+2.95,shadow,.03);
       for (const side of [-1,1]) {
         const u=x+side*.72;
-        panel(u-.66,u+.66,.06,2.82,blue,.05);
-        panel(u-.44,u+.44,1.1,2.55,glass,.07);
-        if (!light) panel(u-side*.52-.04,u-side*.52+.04,.95,1.25,honey,.1);
-        ledge(x+side*1.6-.12,x+side*1.6+.12,0,3.07,ivory,.16);
+        panel(u-.66,u+.66,sill+.06,sill+2.82,blue,.05);
+        panel(u-.44,u+.44,sill+1.1,sill+2.55,glass,.07);
+        if (!light) panel(u-side*.52-.04,u-side*.52+.04,sill+.95,sill+1.25,honey,.1);
+        ledge(x+side*1.6-.12,x+side*1.6+.12,sill,sill+3.07,ivory,.16);
       }
-      ledge(x-2,x+2,2.95,3.19,red,.85,oxblood);
+      ledge(x-2,x+2,sill+2.95,sill+3.19,i===2?shadow:red,.85,i===2?'#453a31':oxblood);
     }
   });
   wall(chapel.pts,base,chapel.height_m,white,'#b9ad94');
@@ -711,11 +830,11 @@ function religion(record,datum,bottom,api) {
     panel(0,.26,base,cap,white,0);
     panel(w-.26,w,base,cap,white,0);
     panel(.26,w-.26,5.02,cap,white,0);
-    panel(.26,w-.26,base,5.02,shadow,-.38);
-    api.strip(xy(.26),xy(.26,-.38),datum+base,datum+5.02,'#917f6a');
-    api.strip(xy(w-.26,-.38),xy(w-.26),datum+base,datum+5.02,'#917f6a');
+    panel(.26,w-.26,floor,5.02,shadow,-.38);
+    api.strip(xy(.26),xy(.26,-.38),datum+floor,datum+5.02,'#917f6a');
+    api.strip(xy(w-.26,-.38),xy(w-.26),datum+floor,datum+5.02,'#917f6a');
     api.strip(xy(.26,-.38),xy(w-.26,-.38),datum+5.02,datum+5.02,shadow,xy(w-.26),xy(.26));
-    api.slab([xy(.26),xy(w-.26),xy(w-.26,-.38),xy(.26,-.38)],datum,ivory);
+    api.slab([xy(.26),xy(w-.26),xy(w-.26,-.38),xy(.26,-.38)],datum+floor,ivory);
     for (const x of [.13,w-.13]) {
       ledge(x-.11,x+.11,4.72,6.58,'#51433a',.14);
       for (const j of [-1,0,1])
@@ -724,10 +843,10 @@ function religion(record,datum,bottom,api) {
     }
     if (light) return;
     for (const x of [w*.32,w*.68]) {
-      panel(x-.42,x+.42,.14,2.49,'#32424b',-.35);
-      panel(x-.42,x+.42,2.56,4.93,'#394d57',-.35);
+      panel(x-.42,x+.42,floor+.14,floor+2.49,'#32424b',-.35);
+      panel(x-.42,x+.42,floor+2.56,4.93,'#394d57',-.35);
       const pull=x<w/2?w/2-.09:w/2+.09;
-      panel(pull-.023,pull+.023,.89,1.29,honey,-.31);
+      panel(pull-.023,pull+.023,floor+.89,floor+1.29,honey,-.31);
     }
   });
   const [x,n]=centre(tower.pts);
