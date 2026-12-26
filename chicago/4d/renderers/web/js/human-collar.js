@@ -61,6 +61,11 @@ export const LAYERS = Object.freeze([
   // collar and not a sliver at the stand's top edge)
   Object.freeze({ over: /^(white_collar|standing_collar)$/, under: /^(maid_bodice|plain_closed_bodice)$/, cover: true, follow: true, poke: 0.015, max: 0.015, gap: 0.006 }),
   Object.freeze({ over: /^(apron_bib|apron_straps)$/, under: /^(maid_bodice|plain_closed_bodice)$/, near: true }),
+  // People H22 (T-4308, round 8): the maid's bib is sewn at its foot to the apron's waistband
+  // (the top of the apron skirt), but was skinned to neither, so on a turn or a deep breath its
+  // foot slid off the waistband's edge and stood off (a quarter of its seated edge at LOD2). It
+  // takes the apron skirt's weights where it lies on it, at every level; nothing moves.
+  Object.freeze({ over: /^apron_bib$/, under: /^maid_apron_skirt$/, follow: true, tuck: false }),
   // the broad frills lie on the shoulder seam, where the dress's shoulder rises through them
   // (and are skinned as the dress beneath them, so they move with it on the walk)
   Object.freeze({ over: /^apron_strap_frills$/, under: /^maid_bodice$/, poke: 0.012, max: 0.012, gap: 0.008, follow: true, near: true }),

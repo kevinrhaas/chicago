@@ -70,7 +70,10 @@ const { createHumanDays } = await import('../renderers/web/js/human-days.js');
 const { createJauntStage } = await import('../renderers/web/js/jaunt-stage.js');
 const { HumanActor } = await import('../renderers/web/js/humans.js');
 const { createInteractions } = await import('../renderers/web/js/interact.js');
-const { createCrowd } = await import('../renderers/web/js/crowd.js');
+const CR = await import('../renderers/web/js/crowd.js');
+const { createCrowd } = CR;
+const { createHouseBarriers } = await import('../renderers/web/js/house-barriers.js');
+const { stoopPlan, backDoorWay, frameAt: backFrameAt } = await import('../renderers/web/js/back-yards.js');
 
 const ARGS = new Set(process.argv.slice(2));
 const REPORT = ARGS.has('--report') || ARGS.has('--json');
@@ -500,7 +503,13 @@ function bareLayer(file, year, ids) {
   layer.bareDoors?.(sub);
   return { layer, sub };
 }
-function bareDoor(row, layer) { return { ...plainDoor(row, layer), kind: 'bare wall' }; }
+function bareDoor(row, layer) {
+  // Its leaf where its doorway stands (house-doors.js moves a 1904 front out of its house's barrier cells).
+  const d = { ...plainDoor(row, layer), kind: 'bare wall' };
+  const w = layer?.doorway?.(row)?.way?.();
+  if (w?.leaf) d.leaf = { e: w.leaf.e, n: w.leaf.n };
+  return d;
+}
 const out = (d, k) => ({ local_e: d.leaf.e + k * d.out.e, local_n: d.leaf.n + k * d.out.n, heading_deg: 0 });
 {
   const { layer, sub } = bareLayer(doors1835, '1835', BARE_1835);
@@ -558,10 +567,31 @@ const out = (d, k) => ({ local_e: d.leaf.e + k * d.out.e, local_n: d.leaf.n + k 
 //    a plain door, a bare wall's and a hung 1812 leaf on level ground, the visitor 14 m off: drawn through the doorway, never
 //    dissolved on the doorstep (T-3553's "gone in its doorway") or walked through its shut leaf; one
 //    turned back on the threshold by their hour; and no doorway left open after.
-function crowdRun({ name, layer, doors, visitor, rounds = 3, kind }) {
+/** T-4321 (1904 steps): the height a way stands one at (e, n), as HumanActor's standY does (between two
+ *  points with heights, eased between them; else the ground), or null off the way (more than 0.3 m
+ *  aside of it, or past its ends): { y, i } with i the leg. Where the way folds back on itself (a
+ *  stair turning on its landing) two legs can be near: the one next to `hint` (the leg last stood on)
+ *  is taken, as one walking it goes from leg to leg. */
+function wayHeightAt(pts, e, n, heightAt, hint = null) {
+  let best = null;
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1], b = pts[i], de = b.e - a.e, dn = b.n - a.n, L2 = de * de + dn * dn;
+    const t = L2 < 1e-12 ? 0 : ((e - a.e) * de + (n - a.n) * dn) / L2;
+    if (t < -1e-6 || t > 1 + 1e-6) continue;
+    const off = Math.hypot(a.e + de * t - e, a.n + dn * t - n);
+    if (off > 0.3) continue;
+    const rank = (hint != null && Math.abs(i - hint) <= 1 ? 0 : 1) + off;
+    if (best && rank >= best.rank) continue;
+    best = { rank, i, y: a.y != null && b.y != null ? a.y + (b.y - a.y) * Math.min(1, Math.max(0, t)) : heightAt(e, n) };
+  }
+  return best;
+}
+/** Feet on the way, per crowd scene: [{ scene, door, kind, samples, err_m (most), rise_m }]. */
+const feet = [];
+function crowdRun({ name, layer, doors, visitor, rounds = 3, kind, heightAt = () => 0, placeOf = null }) {
   const store = { acquire() { return new Promise(() => {}); }, release() {} };
   const humans = { actors: [], assets: store, shown: true };
-  const who = doors.map((d, i) => ({ person: `${name}:${i}`, door: d, at: { e: d.leaf.e + 6 * d.out.e + (i ? 1.5 : -1.5), n: d.leaf.n + 6 * d.out.n, heading_deg: 0 } }));
+  const who = doors.map((d, i) => ({ person: `${name}:${i}`, door: d, at: placeOf?.(d, i) ?? { e: d.leaf.e + 6 * d.out.e + (i ? 1.5 : -1.5), n: d.leaf.n + 6 * d.out.n, heading_deg: 0 } }));
   let listed = new Set();
   const days = {
     outdoors: () => who.filter((w) => listed.has(w.person)).map((w) => ({ person: w.person, at: w.at, asset_id: 'woman_x', d: Math.hypot(w.at.e - visitor.e, w.at.n - visitor.n), activity: 'stand', to: null })),
@@ -572,16 +602,29 @@ function crowdRun({ name, layer, doors, visitor, rounds = 3, kind }) {
         opens: w.door.pass ?? layer.doorway(r) }; },
     lastOut: () => null,
   };
-  const crowd = createCrowd({ humans, days, tier: 'full' });
+  const crowd = createCrowd({ humans, days, tier: 'full', heightAt });
+  const ways = new Map(doors.map((d) => [d.id, (d.pass ?? layer.doorway(d.row))?.way?.() ?? null]));
+  const foot = new Map(doors.map((d) => [d.id, { scene: name, door: d.id, kind, samples: 0, err_m: 0,
+    rise_m: Math.max(0, ...(ways.get(d.id) ?? []).map((q) => (q.y == null ? 0 : q.y - heightAt(q.e, q.n)))) }]));
   const camera = { position: new THREE.Vector3(visitor.e, 1.6, -visitor.n), getWorldPosition(v) { return v.copy(this.position); } };
   let clock = 0;
   const state = new Map();
   const frame = (label) => {
     crowd.update(DT, camera, visitor); layer.update(DT); clock += DT;
-    const got = new Map(crowd.sample(50).map((q) => [q.key, q]));
+    const got = new Map(crowd.sample(50, { exact: true }).map((q) => [q.key, q]));
     for (const w of who) {
       const q = got.get(w.person), wgt = q ? q.wm + q.wf : 0;
       const was = state.get(w.person) ?? { w: 0, through: false };
+      // Feet on the way, drawn and not yet past the leaf: where the way stands them (its treads), not the ground.
+      const pts = ways.get(w.door.id);
+      // (Drawn at `yd`; with no body to draw here, at their logical height `y`, or where none is set, the
+      // ground's, as the layer reads it for one drawn: dev's crowd stood everyone on the ground.)
+      if (q && pts && q.door && wgt > 0.01 && frameOf(w.door, q.e, q.n).s > -R) {
+        const got = wayHeightAt(pts, q.e, q.n, heightAt, was.leg ?? null);
+        const at = Number.isFinite(q.yd) ? q.yd : Number.isFinite(q.y) ? q.y : heightAt(q.e, q.n);
+        was.leg = got?.i ?? null;
+        if (got) { const f = foot.get(w.door.id); f.samples += 1; f.err_m = Math.max(f.err_m, Math.abs(at - got.y)); }
+      } else was.leg = null;
       const f = q ? frameOf(w.door, q.e, q.n) : was.f;
       const at = (what) => allDefects.push({ cycle: label, who: w.person, what, door: w.door.id, kind, t: +clock.toFixed(2), s: f ? +f.s.toFixed(2) : null, w: +wgt.toFixed(2) });
       if (f) {
@@ -623,10 +666,11 @@ function crowdRun({ name, layer, doors, visitor, rounds = 3, kind }) {
   for (let t = 0; t < 20; t += DT) frame(`${name} turned back`);
   listed = new Set();
   let turned = false;
-  for (let t = 0; t < 20; t += DT) {
+  // (20 s to turn, then 20 s to walk back home: a long stair's way back is walked whole, T-4321.)
+  for (let t = 0, until = 20; t < until; t += DT) {
     const got = frame(`${name} turned back`);
     const q = got.get(first.person);
-    if (!turned && q && frameOf(first.door, q.e, q.n).s < 0.1) { listed = new Set([first.person]); turned = true; }
+    if (!turned && q && frameOf(first.door, q.e, q.n).s < 0.1) { listed = new Set([first.person]); turned = true; until = t + 20; }
   }
   const back = crowd.sample(50).find((q) => q.key === first.person);
   const home = !!back && Math.hypot(back.e - first.at.e, back.n - first.at.n) < 0.3 && back.wm + back.wf > 0.99;
@@ -635,8 +679,15 @@ function crowdRun({ name, layer, doors, visitor, rounds = 3, kind }) {
   listed = new Set();
   for (let t = 0; t < 20; t += DT) frame(`${name} after`);
   for (const d of doors) if ((d.pass ?? layer.doorway(d.row))?.swing > 0 || (d.pass ?? layer.doorway(d.row))?.holders.size) allDefects.push({ cycle: name, what: 'a doorway left open', door: d.id, kind });
+  for (const f of foot.values()) {
+    f.err_m = +f.err_m.toFixed(3); f.rise_m = +f.rise_m.toFixed(2);
+    feet.push(f);
+    if (f.samples && f.err_m > FOOT_TOL_M) allDefects.push({ cycle: name, what: `feet off the steps (${f.err_m} m)`, door: f.door, kind });
+  }
   crowd.dispose();
 }
+/** How far a crowd person's drawn feet may stand off the height their door's way gives (m). */
+const FOOT_TOL_M = 0.05;
 crowdRun({ name: 'crowd 1835 Bates (plain)', layer: scenes.bates.layer, doors: [scenes.bates.front, scenes.bates.side], kind: 'crowd, plain',
   visitor: { e: (scenes.bates.front.leaf.e + scenes.bates.side.leaf.e) / 2 + 10, n: scenes.bates.side.leaf.n - 10 } });
 {
@@ -648,10 +699,125 @@ crowdRun({ name: 'crowd 1835 Bates (plain)', layer: scenes.bates.layer, doors: [
 crowdRun({ name: 'crowd 1835 Hogan store (bare wall)', layer: scenes.bare.layer, doors: [scenes.bare.hogan], kind: 'crowd, bare wall',
   visitor: { e: scenes.bare.hogan.leaf.e + 14 * scenes.bare.hogan.out.e, n: scenes.bare.hogan.leaf.n + 14 * scenes.bare.hogan.out.n } });
 
+// I. #3214's leftovers in 1904. The crowd at Glessner's hung doors up their stairs (the court service
+//    stair, ten treads to a 1.9 m landing, and the Eighteenth Street side door, three steps and eight
+//    treads): up every tread and through the leaf, its feet at the way's heights, not dissolved on the
+//    landing at the ground's height (crowd.js `doorWayFor`, which took hung leaves on level ground only).
+{
+  const g = scenes.glessner;
+  const rows = doors1904.structures.find((x) => x.structure === 'glessner_house').doors;
+  const court = { ...g.court, row: rows.find((d) => d.id === g.court.id) }, side = { ...g.side, row: rows.find((d) => d.id === g.side.id) };
+  // (Each one's place 3 m on past the foot of their door's steps, the way the steps point down: out of
+  //  the steps' line, so the walk to the foot is on the ground and every foot on a tread is on the way.)
+  const beyondFoot = (d, i) => { const w = (d.pass ?? g.layer.doorway(d.row)).way(), a = w[0], b = w[1], L = Math.hypot(a.e - b.e, a.n - b.n) || 1;
+    const ue = (a.e - b.e) / L, un = (a.n - b.n) / L;
+    return { e: a.e + 3 * ue + (i ? 1 : -1) * un, n: a.n + 3 * un - (i ? 1 : -1) * ue, heading_deg: 0 }; };
+  crowdRun({ name: 'crowd 1904 Glessner (up steps)', layer: g.layer, doors: [court, side], kind: 'crowd, up steps', heightAt: () => BASE, placeOf: beyondFoot,
+    visitor: { e: (court.leaf.e + side.leaf.e) / 2 + 4, n: (court.leaf.n + side.leaf.n) / 2 - 12 } });
+}
+
+// J. 1904's two reconstructed entrances on bare walls (no leaf modelled: 2126 Prairie's draft front
+//    and the Shortall-Gregory house's bay), walked as main.js wires them (`bareDoors`). Shortall's front
+//    stands in its own bay's barrier cells (the bay's trim, 5 to 15 cm out of the leaf's line): the
+//    doorway's front is moved out of them (house-doors.js), and its stop and its foot stand clear.
+const mainSrc = fs.readFileSync(new URL('renderers/web/js/main.js', ROOT), 'utf8');
+const BARE_1904_WIRED = /houseDoors\.bareDoors\(\[[^\]]*doorsFile1904/.test(mainSrc);
+const BARE_1904 = ['robbins_house_2126_prairie', 'shortall_gregory_house_1638_prairie_front'];
+const fronts1904 = [];
+{
+  const registry = new Map(BARE_1904.map((id) => [id, { id, sidecar: read(`data/sidecars/1904/${id}.json`) }]));
+  const layer = createHouseDoors({ registry, buildings: { matrixOf: () => null, doorLeaves: new Map() }, groundAt: () => 0, problems });
+  const sub = { ...doors1904, structures: doors1904.structures.filter((x) => BARE_1904.includes(x.structure)) };
+  if (BARE_1904_WIRED) layer.bareDoors?.(sub);
+  for (const [i, id] of BARE_1904.entries()) {
+    const srow = sub.structures.find((x) => x.structure === id);
+    const row = srow.doors.find((d) => d.reconstructed && !d.passage);
+    const door = bareDoor(row, layer);
+    // Where it stands against its house's barrier cells (house-barriers.js, the model's own build outside its walls).
+    const fence = createHouseBarriers([srow]);
+    const way = layer.doorway?.(row) ?? null;
+    const w = way?.way?.() ?? null;
+    const clearAt = (q, r) => !fence.near(q.e, q.n, r);
+    const across = (c, half) => [-1, -0.5, 0, 0.5, 1].map((k) => ({ e: c.e - door.out.n * half * k, n: c.n + door.out.e * half * k }));
+    const leafRow = { e: row.leaf.local_e, n: row.leaf.local_n };
+    fronts1904.push({ id: row.id, doorway: !!way, moved_m: w ? +Math.hypot(w.leaf.e - leafRow.e, w.leaf.n - leafRow.n).toFixed(2) : null,
+      row_leaf_in_cells: !across({ e: leafRow.e + door.out.e * HD.DOORWAY.bare_proud_m, n: leafRow.n + door.out.n * HD.DOORWAY.bare_proud_m },
+        Math.max(0.3, (row.width_m ?? 0.9) / 2 - HD.DOORWAY.inset_m)).every((q) => clearAt(q, 0.02)),
+      // (its dark, drawn bare_proud_m out of the front and as wide as its jambs, clear of every cell)
+      front_clear: w ? across({ e: w.leaf.e + door.out.e * HD.DOORWAY.bare_proud_m, n: w.leaf.n + door.out.n * HD.DOORWAY.bare_proud_m },
+        Math.max(0.3, (row.width_m ?? 0.9) / 2 - HD.DOORWAY.inset_m)).every((q) => clearAt(q, 0.02)) : null,
+      stop_clear: w ? clearAt(w[w.door], 0.3) : null, foot_clear: w ? clearAt(w[0], 0.3) : null });
+    const f = fronts1904.at(-1);
+    if (!f.doorway) allDefects.push({ cycle: '1904 bare fronts', what: 'no doorway to walk through', door: row.id, kind: 'bare wall (1904)' });
+    else if (!f.front_clear || !f.stop_clear || !f.foot_clear) allDefects.push({ cycle: '1904 bare fronts', what: `front inside its house's barrier cells (${JSON.stringify(f)})`, door: row.id, kind: 'bare wall (1904)' });
+    const AT = out(door, 5);
+    const keeper = figure(`bare1904_${i}`, { e: AT.local_e, n: AT.local_n, build_s: i ? 2.5 : 0.3, cold: !!i });
+    keeper.instance.behaviour = alternating(id, AT, { from: 11, to: 15, first: i ? 'in' : 'out' });
+    runDays({ name: `1904 ${id} (bare wall)`, date: '1904-07-01', layer, doorsFile: { ...sub, structures: [srow] }, doors: [{ ...door, kind: 'bare wall (1904)' }],
+      // (2126 Prairie's keeper to 13h: at 14h their day's round has them at a break indoors, human-days.js
+      //  T-3505, so they stay in by design, which is no doorway's doing.)
+      people: [{ actor: keeper, door: { ...door, kind: 'bare wall (1904)' } }], visitor: { e: door.leaf.e + 8 * door.out.e, n: door.leaf.n + 8 * door.out.n }, hours: i ? [10, 11, 12, 13, 14] : [10, 11, 12, 13] });
+  }
+  const shortall = sub.structures.find((x) => x.structure === BARE_1904[1]).doors.find((d) => d.reconstructed);
+  crowdRun({ name: 'crowd 1904 Shortall-Gregory (bare wall)', layer, doors: [{ ...bareDoor(shortall, layer), kind: 'crowd, bare wall (1904)' }], kind: 'crowd, bare wall (1904)',
+    visitor: (() => { const d = bareDoor(shortall, layer); return { e: d.leaf.e + 14 * d.out.e, n: d.leaf.n + 14 * d.out.n }; })() });
+}
+
+// K. Every 1904 doorway, counted (doors_1904.json): which a drawn person (human-days.js passageOf: a
+//    passage with a way, or a doorway) and the crowd (crowd.js doorWayFor) walk through, and which
+//    still fade. The fronts' ways are their own plans' (passagePlan), the back doors' their stoops'
+//    (back-yards.js backDoorWay over data/back_yards/1904.json), Glessner's hung pair the real layer's,
+//    the stable's and the two bare walls' the doorways main.js makes.
+const census = { doors: 0, figures_fade: [], crowd_fade: [], kinds: {} };
+{
+  const backYards = read('data/back_yards/1904.json');
+  const backBy = new Map();
+  for (const lot of backYards.lots ?? []) for (const d of lot.doors ?? []) if (d.structure && d.stoop && d.leaf !== false) backBy.set(d.structure, d);
+  const stand = (pts) => ({ way: () => pts, hold() { return this; }, release() { return this; }, isOpen: () => false });
+  const g = scenes.glessner;
+  const registry = new Map(doors1904.structures.map((x) => [x.structure, { id: x.structure, sidecar: { attributes: {} } }]));
+  const layer = createHouseDoors({ registry, buildings: { matrixOf: () => null, doorLeaves: new Map() }, groundAt: () => 0, problems: [] });
+  layer.plainDoors(doors1904);
+  if (BARE_1904_WIRED) layer.bareDoors(doors1904);
+  for (const srow of doors1904.structures) {
+    for (const d of srow.doors) {
+      census.doors += 1;
+      let kind, opens = null;
+      if (d.plan) {
+        kind = 'front, hung up its stoop';
+        const pts = HD.passagePlan({ treads: [], ...d.plan, id: d.id, structureId: srow.structure, passage: true });
+        opens = Object.assign(stand(pts.map((q) => ({ e: q.u, n: q.v, y: q.y }))), {});
+        opens.way = () => Object.assign(pts.map((q) => ({ e: q.u, n: q.v, y: q.y })), { door: pts.door });
+      } else if (d.back) {
+        kind = 'back, hung up its stoop';
+        const b = backBy.get(srow.structure);
+        if (b) {
+          const depth = (b.stoop.depth_m ?? 1.2) >= 0.05 ? b.stoop.depth_m ?? 1.2 : 0.28;
+          const plan = stoopPlan(b.sill_m ?? 0, 0, depth, b.stoop.risers);
+          const raw = backDoorWay(b.sill_m ?? 0, plan, depth), f = backFrameAt(b.e, b.n, b.facing_deg ?? 0);
+          opens = stand(null);
+          opens.way = () => Object.assign(raw.map(({ s, y }) => { const [e, n] = f.plan(s, 0); return { e, n, y }; }), { door: raw.door });
+        }
+      } else if (d.passage) {
+        kind = 'Glessner, hung up its stair';
+        opens = g.layer.passage(d.id);
+      } else {
+        kind = d.reconstructed ? 'bare wall' : 'plain (drawn leaf)';
+        opens = layer.doorway(d);
+      }
+      census.kinds[kind] = (census.kinds[kind] ?? 0) + 1;
+      if (!(opens && opens.way()?.length >= 2)) census.figures_fade.push(d.id);
+      if (!CR.doorWayFor?.(opens)) census.crowd_fade.push(d.id);
+    }
+  }
+  if (census.figures_fade.length) allDefects.push({ cycle: '1904 census', what: `${census.figures_fade.length} doorway(s) a drawn person still fades at (${census.figures_fade.join(', ')})`, kind: '1904 census' });
+  if (census.crowd_fade.length) allDefects.push({ cycle: '1904 census', what: `${census.crowd_fade.length} doorway(s) the crowd still fades at (${census.crowd_fade.slice(0, 6).join(', ')}${census.crowd_fade.length > 6 ? ', …' : ''})`, kind: '1904 census' });
+}
+
 // ---------------------------------------------------------------- the verdict
 const entries = cycles.filter((c) => c.dir === 'in').length, exits = cycles.filter((c) => c.dir === 'out').length;
 const kinds = [...new Set(cycles.map((c) => c.kind))];
-if (ARGS.has('--json')) console.log(JSON.stringify({ cycles, defects: allDefects, problems }, null, 1));
+if (ARGS.has('--json')) console.log(JSON.stringify({ cycles, defects: allDefects, problems, feet, fronts1904, census }, null, 1));
 else if (REPORT || allDefects.some((d) => d.what !== 'appear at mark (H07)')) {
   console.log('scene | who | door | kind | dir | done | t (s) | late (s)');
   for (const c of cycles) console.log([c.scene, c.who, c.door, c.kind, c.dir, c.done, c.t ?? '', c.late_s ?? ''].join(' | '));
@@ -661,12 +827,24 @@ else if (REPORT || allDefects.some((d) => d.what !== 'appear at mark (H07)')) {
   for (const [k, n] of Object.entries(by)) console.log(`  ${n} × ${k}`);
   for (const d of allDefects.slice(0, 40)) console.log('  ', JSON.stringify(d));
 }
+if (REPORT && !ARGS.has('--json')) {
+  console.log('\nfeet on the way (crowd): scene | door | samples | most off (m) | rise (m)');
+  for (const f of feet) console.log([f.scene, f.door, f.samples, f.err_m, f.rise_m].join(' | '));
+  console.log('\n1904 bare fronts:', JSON.stringify(fronts1904));
+  console.log(`1904 census: ${census.doors} doorways ${JSON.stringify(census.kinds)}; a drawn person fades at ${census.figures_fade.length}, the crowd at ${census.crowd_fade.length}`);
+}
 if (REPORT) process.exit(0);
 const noted = allDefects.filter((d) => d.what === 'appear at mark (H07)');
 const gated = allDefects.filter((d) => !noted.includes(d));
 assert.equal(problems.length, 0, `the doors hang: ${problems.join('; ')}`);
 assert.ok(Math.min(entries, exits) >= 20, `twenty entries and twenty exits (${entries} in, ${exits} out)`);
-for (const k of ['opening', 'opening (mouth)', 'plain', 'bare wall', 'blocked (way busy)', 'blocked (stuck shut)', 'stage, shown at door', 'crowd, plain', 'crowd, bare wall', 'crowd, opening (mouth)']) assert.ok(kinds.includes(k), `cycles at ${k} doors`);
+for (const k of ['opening', 'opening (mouth)', 'plain', 'bare wall', 'blocked (way busy)', 'blocked (stuck shut)', 'stage, shown at door', 'crowd, plain', 'crowd, bare wall', 'crowd, opening (mouth)',
+  'crowd, up steps', 'bare wall (1904)', 'crowd, bare wall (1904)']) assert.ok(kinds.includes(k), `cycles at ${k} doors`);
+// The crowd's feet were measured on the 1904 stairs, and over a real rise (not a level way read twice).
+assert.ok(feet.some((f) => f.kind === 'crowd, up steps' && f.samples > 30 && f.rise_m > 1), `feet measured on the 1904 steps (${JSON.stringify(feet.filter((f) => f.kind === 'crowd, up steps'))})`);
+assert.ok(census.doors >= 130, `every 1904 doorway counted (${census.doors})`);
 assert.deepEqual(gated, [], 'no figure vanishes or appears in sight, walks through a shut door, arrives late, is drawn twice or changes');
-console.log(`PASS T-4321 (H36): ${entries} entries and ${exits} exits at ${kinds.length} kinds of door, none vanishing, appearing, late, doubled or through a shut leaf`
+const feetMost = Math.max(0, ...feet.filter((f) => f.kind === 'crowd, up steps').map((f) => f.err_m));
+console.log(`PASS T-4321 (H36): ${entries} entries and ${exits} exits at ${kinds.length} kinds of door, none vanishing, appearing, late, doubled or through a shut leaf;`
+  + ` 1904: ${census.doors} doorways, none fading (figures or crowd), crowd feet within ${feetMost} m of the stair's heights`
   + (noted.length ? ` (noted, not a door's: ${noted.length} castmate(s) first built at their mark in sight, H07)` : ''));

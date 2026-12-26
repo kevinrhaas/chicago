@@ -313,6 +313,11 @@ const GLESSNER = {
   // The cab (brougham-near.glb, measured: tools/test_glessner_ride.mjs). Vehicle-root metres.
   cab_seat_local_m: [-0.27, 1.086, -0.62],
   cab_eye_m: 0.74,
+  // T-4311: the cushion a passenger sits on, not in (renderers/web/js/cab-passenger.js cushionPoint).
+  cab_cushion: {
+    top_m: 1.086, x_m: [-0.46, 0.46], z_m: [-0.918, -0.545], depth_m: 0.24,
+    basis: "T-4311: the cab seat's cushion in the coach's frame (brougham-v20-near.glb, read by ray): its top 1.086 m, from the squab (z -0.918) to its rounded front edge (z -0.545), 0.46 m either side of the middle, short of the seat's side boards; the seat box's bottom is 0.246 m under its top. A passenger's points over it and under its top are lifted onto it (cab-passenger.js cushionPoint). Reconstructed: how far it gave is not recorded.",
+  },
   // The eye's way in (vehicle-root [x, y, z], y over the road): from the kerb's edge (the walk is
   // 0.15 m up) forward of the open leaf, onto the step, stooping through the doorway, to the seat.
   cab_via_local_m: [[-1.4, 1.75, 0.3], [-0.95, 1.75, 0.08], [-0.62, 1.7, -0.05], [-0.35, 1.8, -0.4]],
@@ -393,6 +398,7 @@ function glessnerRow(base, grid, placements) {
       review_required: false,
     },
     cab_seat_local_m: spec.cab_seat_local_m, cab_eye_m: spec.cab_eye_m,
+    cab_cushion: { ...spec.cab_cushion, liberty: GLESSNER_LIBERTY },
     cab_via_local_m: spec.cab_via_local_m, cab_stand_local_xz_m: spec.cab_stand_local_xz_m,
     cab_basis: "Inside the brougham, on the kerbside half of its seat, sitting upright against the squab (brougham-v20-near.glb: cushion top 1.086 m, roof lining about 0.95 m over it, the cab lowered for T-3553), the eye 0.74 m over the cushion, a grown man's seated eye height less the cushion's give (tools/test_glessner_ride.mjs measures its clearance to the roof, walls and door).",
     cab_door: cab,

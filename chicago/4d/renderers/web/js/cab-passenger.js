@@ -175,3 +175,91 @@ export function passengerRoot({ seat_local_m, clip_seat_local_m, sink_m = 0 }) {
   }
   return [0, 1, 2].map(k => seat_local_m[k] - clip_seat_local_m[k] - (k === 1 ? sink_m : 0));
 }
+
+// ---- T-4311 (People H26): the passenger on the cushion, not in it -----------------------------
+//
+// Kevin, 2026-12-26: "Yes riders should not sink into saddles". Bent to the cab's low seat and set
+// down into its cushion's give (`sink_m`, so his head clears the roof lining), Mr. Glessner's
+// underside and the skirts of his frock coat went through the cushion into the closed seat box,
+// up to 17.4 cm under its top (tools/test_glessner_ride.mjs). A seated body's flesh and the cloth
+// under it spread on the cushion. So a point of the passenger over the cushion (`cushion`, the
+// vehicle row's `cab_cushion`: its top, and its extent across and fore and aft in the vehicle's
+// frame), under its top and no deeper than `depth_m`, goes straight up to CUSHION_MARGIN_M over
+// it, through a smooth maximum CUSHION_BLEND_M wide; nothing else of him moves (his seat, hands
+// and feet keep their places). `cushionPoint` is the rule on the CPU; `pressOnCushion` puts it in
+// the vertex shader of his own copies of his materials. Reconstructed: how far a cushion gave
+// under a given passenger is not recorded (liberty L-glessner-ride-3557).
+export const CUSHION_MARGIN_M = 0.004, CUSHION_BLEND_M = 0.01;
+/** The press on the CPU: `q` a point in the vehicle's frame; moved in place. Returns whether it moved. */
+export function cushionPoint(q, cushion) {
+  const [x0, x1] = cushion.x_m, [z0, z1] = cushion.z_m, top = cushion.top_m;
+  if (!(q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && q.y > top - cushion.depth_m)) return false;
+  const m = top + CUSHION_MARGIN_M, k = CUSHION_BLEND_M, h = Math.min(1, Math.max(0, .5 + .5 * (q.y - m) / k));
+  const y = m * (1 - h) + q.y * h + k * h * (1 - h);
+  if (!(y - q.y > 1e-7)) return false;
+  q.y = y;
+  return true;
+}
+const GLSL_CUSHION_HEAD = /* glsl */`
+uniform mat4 cushionIn;
+uniform mat4 cushionOut;
+uniform vec4 cushionA; // top, its depth, x0, x1
+uniform vec2 cushionB; // z0, z1
+`;
+const GLSL_CUSHION = /* glsl */`
+{
+  vec3 cq = (cushionIn * vec4(transformed, 1.0)).xyz;
+  if (cq.x > cushionA.z && cq.x < cushionA.w && cq.z > cushionB.x && cq.z < cushionB.y && cq.y > cushionA.x - cushionA.y) {
+    float m = cushionA.x + ${CUSHION_MARGIN_M.toFixed(4)}, k = ${CUSHION_BLEND_M.toFixed(4)};
+    float h = clamp(0.5 + 0.5 * (cq.y - m) / k, 0.0, 1.0);
+    float y = mix(m, cq.y, h) + k * h * (1.0 - h);
+    if (y - cq.y > 1e-7) { cq.y = y; transformed = (cushionOut * vec4(cq, 1.0)).xyz; }
+  }
+}
+`;
+/**
+ * Press a passenger onto the cab's cushion on the GPU. `meshes`: their skinned meshes; `frame()`:
+ * the vehicle (whose local frame `cushion` is in). Returns { update(), dispose() }: call update()
+ * each frame after the figure is posed (its meshes' and the vehicle's matrices current).
+ */
+export function pressOnCushion({ meshes, frame, cushion }) {
+  if (!cushion || !Array.isArray(cushion.x_m) || !Array.isArray(cushion.z_m)) return null;
+  const A = new THREE.Vector4(cushion.top_m, cushion.depth_m, cushion.x_m[0], cushion.x_m[1]), B = new THREE.Vector2(cushion.z_m[0], cushion.z_m[1]);
+  const items = [];
+  for (const mesh of meshes) {
+    if (!mesh?.isSkinnedMesh) continue;
+    const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
+    const was = mesh.material;
+    const list = (Array.isArray(was) ? was : [was]).map((m) => {
+      const c = m.clone();
+      c.onBeforeCompile = (shader, renderer) => {
+        m.onBeforeCompile?.call(c, shader, renderer);
+        Object.assign(shader.uniforms, { cushionIn: uIn, cushionOut: uOut, cushionA: { value: A }, cushionB: { value: B } });
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>\n${GLSL_CUSHION_HEAD}`)
+          .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${GLSL_CUSHION}`);
+      };
+      const key = m.customProgramCacheKey?.bind(m);
+      c.customProgramCacheKey = () => `${key ? key() : ''}|cab-cushion`;
+      return c;
+    });
+    mesh.material = Array.isArray(was) ? list : list[0];
+    items.push({ mesh, was, list, uIn, uOut });
+  }
+  if (!items.length) return null;
+  const inv = new THREE.Matrix4();
+  return {
+    update() {
+      const f = frame();
+      if (!f) return;
+      inv.copy(f.matrixWorld).invert();
+      for (const it of items) { it.uIn.value.multiplyMatrices(inv, it.mesh.matrixWorld); it.uOut.value.copy(it.uIn.value).invert(); }
+    },
+    dispose() {
+      for (const it of items) {
+        if (it.mesh.material === (Array.isArray(it.was) ? it.list : it.list[0])) it.mesh.material = it.was;
+        for (const c of it.list) c.dispose();
+      }
+    },
+  };
+}
