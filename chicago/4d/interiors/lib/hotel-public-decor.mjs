@@ -508,6 +508,25 @@ const DRAW = { counter_front: counterFront, barber_glass: barberGlass, barber_re
   service_ware: serviceWare, hat_shelves: hatShelves };
 export const FIXTURE_KINDS = Object.keys(DRAW);
 
+/**
+ * T-4529: the settings for the dining rooms the furnishing laid out in rows (furnish.mjs
+ * diningSets): a laid cloth on every table and the service on each sideboard, as the Sherman's
+ * great dining room is authored. A room put to a business's use, or with settings of its own, is
+ * left as it is. `plan` is the furnished plan. All of it is reconstructed.
+ */
+export function laidTables(plan) {
+  const kinds = new Map((plan.rooms ?? []).map((r) => [r.id, r])), own = new Set((plan.fixtures ?? []).map((f) => f.room));
+  const out = [];
+  for (const s of plan.slots ?? []) {
+    const r = kinds.get(s.room);
+    if (r?.kind !== 'hotel_dining' || r.use || own.has(r.id)) continue;
+    const kind = s.piece === 'dining_table' ? 'table_setting' : s.piece === 'sideboard' ? 'service_ware' : null;
+    if (kind) out.push({ room: r.id, kind, at: [...s.at], facing_deg: s.facing_deg, y: s.height_m, k: out.length,
+      grade: 'reconstructed', sources: [], basis: 'reconstructed' });
+  }
+  return out;
+}
+
 /** Draws a hotel room's fixtures (plan.fixtures: { room, kind, at, facing_deg, y, ... }) into its batches. */
 export function drawHotelPublicDecor(B, plan, room, tags) {
   const mine = plan.fixtures?.filter((f) => f.room === room.id);

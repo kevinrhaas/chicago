@@ -6,13 +6,15 @@
 // its pixely"; three boilers written with the wrong facing stood inside each other). Checked here:
 //   1. no piece an authored landmark plan seats stands in another or through its room's wall;
 //   2. nothing drawn in a landmark's rooms, or in a sample of the town's, shares a plane with
-//      something else drawn differently (the walls, the trim and every piece of furniture).
+//      something else drawn differently (the walls, the trim and every piece of furniture);
+//   3. no generated piece, drawn at its own size, stands through its room's wall.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
 import { landmarkRecord } from '../interiors/lib/landmark.mjs';
 import { buildModel } from '../interiors/lib/models.mjs';
+import { fitBays, fitGenerated, fitOf } from '../interiors/lib/furniture-draw.mjs';
 import { overlapping } from '../interiors/lib/planes.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
@@ -141,6 +143,28 @@ test('no seat of a landmark\'s plan stands through its wall or in another', () =
   console.log(`  # ${n} seats of ${plans.length} landmarks`);
 });
 
+/**
+ * T-4529: how far a generated piece stands through its room's wall as it is drawn (m, the worst, and
+ * which). Its GLB is drawn at its own size about its slot's middle, and a bookcase deeper than its
+ * slot put its back through the wall: 688 of 4,156 of these rooms' pieces, up to 12 cm, before it was moved in.
+ */
+function throughWalls({ furniture: f, plan }) {
+  const I = f.instances, out = new Float32Array(16 * 40);
+  let worst = { m: 0, at: '' };
+  I.model.forEach((m, i) => {
+    const fit = fitOf(kits.models.models[f.models[m]]), room = plan.rooms[I.room[i]];
+    if (!fit || !room) return;
+    const n = fit.bay ? fitBays(I.matrix, i * 16, out, 0, fit) : (fitGenerated(I.matrix, i * 16, out, 0, fit), 1);
+    for (let b = 0; b < n; b++) for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const o = b * 16, p = [0, 2].map((k) => out[o + k] * x * fit.W / 2 + out[o + 8 + k] * z * fit.D / 2 + out[o + 12 + k] + I.drawn[i * 2 + k / 2]);
+      if (inside(p, room.polygon)) continue;
+      const d = fromWall(p, room.polygon);
+      if (d > worst.m) worst = { m: d, at: `${f.models[m]} in ${room.id}` };
+    }
+  });
+  return worst;
+}
+
 // what is left, each hidden or a joint: the bank's counter seats are the wooden carcase behind the iron
 // front commerce-decor.mjs draws; the churches' `stair_rail` boards lie in the floor under the altars
 const HELD = {
@@ -150,6 +174,8 @@ for (const { l, plan } of plans) test(`${l.id}: nothing in its rooms shares a pl
   const building = landmarkRecord({ ...l, sidecar: read(`data/sidecars/1871/${l.id}.json`), inset_m: l.wall_m, baseY: 0 });
   const res = prepareEntry({ building, authored: plan, library, kits });
   assert.ok(res.ok, res.errors?.join());
+  const through = throughWalls(res);
+  assert.ok(through.m <= 0.01, `${through.at}: ${through.m.toFixed(3)} m through the wall as drawn`);
   const bad = [...fights(facesOf(res))].filter(([k]) => !(HELD[l.id] ?? []).some((r) => r.test(k)));
   const worst = bad.sort((a, b) => b[1].m2 - a[1].m2).slice(0, 8).map(([k, o]) => `${k}: ${o.m2.toFixed(2)} m² near ${o.at}`);
   const area = bad.reduce((s, [, o]) => s + o.m2, 0);
@@ -165,6 +191,8 @@ test('nor in the town\'s rooms: two buildings of every kit', () => {
     const res = prepareEntry({ building: b, template: kit.templates.find((t) => t.id === id), library, kits });
     if (!res.ok) continue;
     n++;
+    const through = throughWalls(res);
+    assert.ok(through.m <= 0.01, `${b.id} ${through.at}: ${through.m.toFixed(3)} m through the wall as drawn`);
     const bad = [...fights(facesOf(res))].filter(([, o]) => o.big > 0.1);
     assert.deepEqual(bad.map(([k, o]) => `${k}: ${o.big.toFixed(2)} m² near ${o.at}`), [], b.id);
   }

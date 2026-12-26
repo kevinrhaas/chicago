@@ -51,10 +51,16 @@ const STEP = 0.2;
 /** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
 export const SHELF_ROWS_M = [1.25, 0.8, 1.7, 0.35];
 const SHELF_TAGS = new Set(['shelving', 'rack', 'bins', 'cupboard', 'dresser', 'bookcase', 'pigeonholes', 'whatnot', 'shelf']);
+// T-4529: a church's body, where nobody hangs a coat, a towel or a blanket on the wall.
+const WORSHIP = new Set(['church_nave', 'church_gallery', 'sanctuary']), CLOTHES = new Set(['coat_on_peg', 'towel_rail', 'blanket']);
 // T-4088: set each dining table separately. Leave the dining family's
 // service pieces on the sideboard. A specific business can replace these.
+// T-4529: every table is laid with its cloth (hotel-public-decor.mjs laidTables), so what a
+// household spreads on its one table is left out: one green cover and one square of carpet
+// lay among two dozen tables.
+const HOTEL_DINING_WITHOUT = new Set(['table_cover', 'carpet_square', 'candlestick']);
 const HOTEL_DISPLAYS = {
-  hotel_dining: [{ piece: 'crockery', each: 'dining_table' }],
+  hotel_dining: [{ piece: 'crockery', each: 'dining_table', along_m: -0.42 }],   // between two covers, clear of the castor
   hotel_hall: [{ piece: 'ledger', on: 'counter' }, { piece: 'shelf_clock', on: 'table' }],
   hotel_lobby: [{ piece: 'potted_plant', on: 'table' }],
 };
@@ -558,6 +564,8 @@ export function dressPlan(plan, opts) {
     // and cuts across the public rooms' marble, carpet and parquet.
     if (hotel && piece.layer === 'wear' && piece.place !== 'over') return false;
     if (r.kind.startsWith('hotel_') && piece.id === 'floorcloth') return false;
+    if (WORSHIP.has(r.kind) && CLOTHES.has(piece.id)) return false;
+    if (r.kind === 'hotel_dining' && HOTEL_DINING_WITHOUT.has(piece.id)) return false;
     // Leave the round marble tops visible instead of draping a square cloth.
     if (r.kind === 'hotel_parlor' && piece.id === 'table_cover') return false;
     const floor = finishOf(r);
@@ -587,6 +595,7 @@ export function dressPlan(plan, opts) {
       for (let i = 0; i < n; i++) {
         const got = place(r, li, piece, hosts?.[i]);
         if (!got && hosts) continue;
+        if (got && hosts && e.along_m) { const { u } = frame(hosts[i]); got.at = [hosts[i].at[0] + u[0] * e.along_m, hosts[i].at[1] + u[1] * e.along_m]; }
         if (!got) break;
         for (const c of Array.isArray(got) ? got : [got]) add(r, li, piece, c, own.get(r.id).filter((x) => x.piece === piece.id).length);
       }

@@ -56,6 +56,12 @@ export const CONTACT_SHAPE = { chair: 0, solid: 1, table: 2, stair: 3 };
  *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
  *  crate and table float"). */
 export const CONTACT = { grow_m: 0.12, lift_m: 0.012, strength: 0.55 };   // wear + 2 steps stays under textile
+/** T-4529: a room's own three masks (a hotel's are CONTACT_SHAPE): the patch under a piece, a floor
+ *  worn or stained, the soot over a stove. The worn floor was a mat of new boards, their edges ruled
+ *  and their grain across the floor's, laid over carpet as well; soot was a grey board on the wall.
+ *  How dark each is at its middle, and how far over its slot the soot lies: round the pipe's collar. */
+export const CONTACT_MASK = { solid: 0, wear: 1, soot: 2 };
+export const WEAR = { strength: 0.14, soot: 0.42, soot_up_m: 0.7 };
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -884,7 +890,17 @@ export const FAMILIES = {
           if (style === 'furnace') for (let k = 0; k < 3; k++) B.rod([-w * 0.3 + k * w * 0.3, h, -d * 0.2], [-w * 0.3 + k * w * 0.3, h + 0.25, -d * 0.45], 0.1, 6);
         }
       }
-      if (pipe > 0) B.cyl(0, -d / 2 + pr + 0.05, h - 0.02, h + pipe, pr, pr, 8);
+      if (pipe > 0) {
+        const z = -d / 2 + pr + 0.05, top = h + pipe;
+        B.cyl(0, z, h - 0.02, top, pr, pr, 8);
+        // T-4529: "its pipe to the wall" (period-kit.json): from its top the pipe turns back to
+        // the chimney, a collar round it at the plaster, where it stopped short in the air.
+        // `elbow` is how far the wall stands behind the stove's middle (half its depth and offset_m)
+        if (p.elbow > 0) {
+          B.rod([0, top - pr, z], [0, top - pr, -p.elbow], pr, 8);
+          B.rod([0, top - pr, 0.025 - p.elbow], [0, top - pr, -p.elbow], pr * 1.7, 10);
+        }
+      }
     });
     if (p.hearth_plate) B.as('plate', () => B.box(-w / 2 - 0.15, 0, -d / 2 - 0.05, w / 2 + 0.15, 0.012, d / 2 + 0.35, '-y'));
   },
@@ -1639,6 +1655,9 @@ export function modelFor(kit, kind, year, roomKind) {
 
 /** How far a generated piece may pass its slot's footprint, across and out from the wall (furniture-draw.mjs fitGenerated). */
 export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
+/** How short a run's plain middle may be drawn, as a part of its own length, before the piece
+ * is scaled down whole instead (furniture-draw.mjs runOf). */
+export const RUN_MIN = 0.35;
 
 /**
  * T-4586. How high over the floor a thing stands on `host` (a slot of the plan), and how far out from
@@ -1860,6 +1879,9 @@ export function classesOf(kit, id) {
   return CLASSES.get(key);
 }
 
+/** The dressing's worn and stained patches, drawn as soft dark patches (furniture-draw.mjs contactOf), never as boards. */
+export const PATCH_OF = { flat_wear: 'wear', soot_stain: 'soot' };
+
 /** The bounds of a model as it is drawn, [x0, z0, x1, z1] at its nominal size (cached). */
 const BOUNDS = new Map();
 function boundsOf(kit, id) {
@@ -1875,13 +1897,32 @@ function boundsOf(kit, id) {
 }
 
 /** A piece's flat back stays this far inside its room's outline; one reaching up to `reach_m` past it is drawn in. */
-export const WALL_CLEAR = { gap_m: 0.004, reach_m: 0.13 };
+export const WALL_CLEAR = { gap_m: 0.004, reach_m: 0.13, drawn_reach_m: 0.4 };
+/**
+ * T-4529: the bounds of a generated piece as it is drawn, in the model's own nominal box (the
+ * plan's matrix scales them): it is drawn at its own size about its slot's middle, so a bookcase
+ * deeper than its slot stands out both ways, its back through the wall. The sizes are furniture-draw.mjs
+ * fitGenerated's and fitBays' (tools/test_interiors_overlaps.mjs holds the two to each other).
+ */
+function drawnBoundsOf(spec, w, d) {
+  const g = spec.glb.size, flat = spec.size[2] < 0.1;
+  const deep = Math.min(1, flat ? (spec.glb.bay ? 1 : Infinity) : FIT_OUT * d / g[2]);
+  const filled = spec.glb.bay || (spec.glb.run && fillsRun(spec, w, deep));
+  const s = filled ? deep : Math.min(deep, FIT_ACROSS * w / g[0]);
+  const x = (filled ? w : g[0] * s) / 2 * spec.size[0] / w, z = g[2] * s / 2 * spec.size[2] / d;
+  return [-x, -z, x, z];
+}
+/** Whether a run's middle is stretched to its slot (furniture-draw.mjs RUN_MIN, runOf). */
+function fillsRun(spec, w, s) {
+  const W = spec.glb.size[0], end = Math.min(spec.glb.run.ends_m, 0.45 * W);
+  return W / 2 * w / (s * W) - end >= RUN_MIN * (W / 2 - end);
+}
 /**
  * How far to move a piece so no side of it lies in the plane of its room's wall. A partition has
  * no thickness, so a bureau whose back moulding reached the line showed through the wallpaper of
  * the room behind in flickering patches. `m` is the piece's matrix (scaled u, n and place).
  */
-function clearOfWalls(poly, m, b) {
+function clearOfWalls(poly, m, b, reach = WALL_CLEAR.reach_m) {
   let mx = 0, mz = 0;
   const c = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(([x, z]) => [m[0] * x + m[8] * z + m[12], m[2] * x + m[10] * z + m[14]]);
   let turn = 0;
@@ -1895,7 +1936,7 @@ function clearOfWalls(poly, m, b) {
     const along = c.map(([x, z]) => (x + mx - p[0]) * d[0] + (z + mz - p[1]) * d[1]);
     if (Math.max(...along) < 1e-3 || Math.min(...along) > len - 1e-3) continue;
     const gap = Math.min(...c.map(([x, z]) => (x + mx - p[0]) * n[0] + (z + mz - p[1]) * n[1]));
-    if (gap >= WALL_CLEAR.gap_m || gap < -WALL_CLEAR.reach_m) continue;
+    if (gap >= WALL_CLEAR.gap_m || gap < -reach) continue;
     mx += n[0] * (WALL_CLEAR.gap_m - gap); mz += n[1] * (WALL_CLEAR.gap_m - gap);
   }
   return [mx, mz];
@@ -1935,6 +1976,7 @@ export function regionTintOf(kit, model, entry) {
  * draws: [{ model, cls, stand_in, instances: Uint32Array, tints: Float32Array (rgb, one an
  * instance) }], instances: { model: Uint16Array, room: Uint16Array (plan.rooms index, 0xffff for
  * none), matrix: Float32Array (16 a piece: three's column-major Matrix4 in the plan's frame),
+ * drawn: Float32Array (x, z a piece: how much further its generated model stands off the wall),
  * centre: Float32Array (xyz), radius: Float32Array, small: Uint8Array (a dressing piece of the
  * small or wall layers), kind: [piece ids] }, missing: [kinds with no model] }.
  * A draw is one model's part in one class: one instanced draw on the page.
@@ -2005,21 +2047,30 @@ export function instancesOf(plan, kit, flights = []) {
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
     const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
-    if (!flat && r?.polygon) { const [mx, mz] = clearOfWalls(r.polygon, M, boundsOf(kit, m.id)); M[12] += mx; M[14] += mz; }
+    const patch = PATCH_OF[m.id];
+    if (patch === 'wear') contacts.push({ room: rooms.get(thing.room), owner: -1, mask: CONTACT_MASK.wear, shape: CONTACT_SHAPE.solid,
+      matrix: [u[0] * w * 1.3, 0, u[1] * w * 1.3, 0, 0, 1, 0, 0, n[0] * d * 1.3, 0, n[1] * d * 1.3, 0, thing.at[0], y, thing.at[1], 1] });
+    else if (patch === 'soot') contacts.push({ room: rooms.get(thing.room), owner: -1, mask: CONTACT_MASK.soot, shape: CONTACT_SHAPE.solid,
+      matrix: [u[0] * w, 0, u[1] * w, 0, n[0], 0, n[1], 0, 0, -h, 0, 0, thing.at[0], y + h / 2 + WEAR.soot_up_m, thing.at[1], 1] });
+    let drawn = [0, 0];   // how much further the generated piece is moved than the procedural one
+    if (!flat && r?.polygon) {
+      const [mx, mz] = clearOfWalls(r.polygon, M, boundsOf(kit, m.id)); M[12] += mx; M[14] += mz;
+      if (spec.glb?.size) drawn = clearOfWalls(r.polygon, M, drawnBoundsOf(spec, w, d), WALL_CLEAR.drawn_reach_m);
+    }
     // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
-    if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
+    if (!flat && !patch && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
       const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
       const shape = spec.family === 'chair' ? CONTACT_SHAPE.chair
         : spec.family === 'table' && !spec.params?.round && !['trestle', 'pedestal'].includes(spec.params?.legs)
           ? CONTACT_SHAPE.table : CONTACT_SHAPE.solid;
-      contacts.push({ room: rooms.get(thing.room), owner: list.length, shape,
+      contacts.push({ room: rooms.get(thing.room), owner: list.length, mask: CONTACT_MASK.solid, shape,
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
     // T-4581: a kind whose entry names a pattern is drawn with it, in its room's colour scheme
     const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at, year, nth: hung.get(thing.piece) ?? 0 }) : null;
     if (cloth) hung.set(thing.piece, (hung.get(thing.piece) ?? 0) + 1);
-    list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry, cloth,
+    list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, drawn, kind: thing.piece, entry: m.entry, cloth,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });
   };
@@ -2029,6 +2080,7 @@ export function instancesOf(plan, kit, flights = []) {
     model: Uint16Array.from(list, (x) => x.model),
     room: Uint16Array.from(list, (x) => x.room ?? 0xffff),
     matrix: new Float32Array(list.length * 16),
+    drawn: Float32Array.from(list.flatMap((x) => x.drawn)),
     centre: new Float32Array(list.length * 3),
     radius: Float32Array.from(list, (x) => x.radius),
     small: Uint8Array.from(list, (x) => x.small),
@@ -2055,10 +2107,11 @@ export function instancesOf(plan, kit, flights = []) {
   if (hotel) {
     contact.shape = Uint8Array.from(contacts, x => x.shape);
     contact.owner = Int32Array.from(contacts, x => x.owner);
-  }
+  } else contact.mask = Uint8Array.from(contacts, x => x.mask);
   contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {
+    if (PATCH_OF[id]) return;
     for (const [cls, roles] of classesOf(kit, id)) {
       const ix = [], tints = [];
       list.forEach((x, i) => {

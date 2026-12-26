@@ -2511,6 +2511,28 @@ apart (`FACE_STEP_M`) and moves a piece whose side reaches its room's outline 4 
 a partition has no thickness, so its back showed through the next room's wallpaper), and
 `assemble.mjs` does the same for trim (`TRIM_STEP_M`, `BACK_SET_M`).
 
+**Round four (T-4529, 2026-12-26).** What a sweep of every room of the 14 landmarks showed, and what draws it now:
+
+- *Pieces through the wall.* A generated piece is drawn at its own size about its slot's middle, up to
+  half as deep again as the slot (`FIT_OUT`), so a bookcase's back and cornice stood in the next room.
+  `instancesOf` now measures the piece as drawn (`drawnBoundsOf`) and gives each instance `drawn`, the
+  x and z that set it clear; `furniture-draw.mjs` adds it only where the GLB is drawn. The overlaps test holds it.
+- *Worn floors and soot.* The dressing's `wear` pieces were flat boxes of pine and plaster: mats of new
+  boards with ruled edges, on carpets too, and a grey board behind each stove. They are now soft dark
+  patches in the same one draw as the pieces' floor shadows (`PATCH_OF`, `CONTACT_MASK`, `maskAlpha`), so a room
+  has one or two draws fewer.
+- *Stovepipes.* A pipe turns back into the wall at its top with a collar (`elbow` in `models.json`: half
+  the stove's depth plus the period kit's `offset_m`), and a stove never stands with a window behind its pipe.
+- *Hotel dining rooms.* A room `diningSets` lays out in rows is laid for a meal: cloths, covers and the
+  castor on every table, the service on the sideboards (`laidTables`), three chairs to a side.
+- *Doors.* A street door's leaf is stiles, rails and panels (`leafMesh`), and a guest chamber's likewise. The
+  leaf carries white tints: it shares its material with the woodwork, and where a building tints that
+  (St. Michael's) a leaf without any drew solid black.
+- *Grain.* Casings, sashes, jambs and the decor painter's narrow uprights run their grain up the member.
+- *Boarded buildings.* Under a flight and round its well a boarded building is boarded, not plastered.
+- *Churches.* No coat, towel or blanket hangs in a church's body, and the yard tree that stood in
+  St. Michael's nave is gone (`lay_1871_street_furniture.py` keeps yard trees off the named structures).
+
 Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
 travel, light and draw counts. After publishing, run
 `node tools/shoot_landmark_interior_1871.mjs /tmp/crosby mobile` or replace

@@ -62,12 +62,17 @@ function leaf(P, plan, room, portal, y) {
   const span = leafSpan(portal.edge, room.polygon);
   if (!span) return;
   const [u0, u1] = span, low = u1 <= w.a;
-  L.block('grained_wood', WALNUT, u0, u1, y, y + H, o0, o1);
-  // four sunk panels between stiles and rails, the upper pair the taller
-  const st = 0.13, mid = (u0 + u1) / 2, lock = y + 0.95;
-  for (const [pa, pb] of [[u0 + st, mid - st / 2], [mid + st / 2, u1 - st]]) {
-    for (const [ya, yb] of [[y + 0.22, lock - 0.08], [lock + 0.12, y + H - 0.16]]) {
-      L.block('grained_wood', PANEL, pa, pb, ya, yb, o1, o1 + 0.012);
+  // T-4529: stiles, rails and a muntin round four sunk panels, the upper pair the taller, each member's
+  // grain along it; it was one slab with its grain across the door
+  const st = 0.13, mid = (u0 + u1) / 2, lock = y + 0.95, back = o1 - 0.014, wood = 'grained_wood';
+  for (const [a, b] of [[u0, u0 + st], [u1 - st, u1]]) L.block(wood, WALNUT, a, b, y, y + H, o0, o1);
+  const rails = [[y, y + 0.22], [lock - 0.08, lock + 0.12], [y + H - 0.16, y + H]];
+  for (const [ya, yb] of rails) L.block(wood, WALNUT, u0 + st, u1 - st, ya, yb, o0, o1);
+  for (const [ya, yb] of [[rails[0][1], rails[1][0]], [rails[1][1], rails[2][0]]]) {
+    L.block(wood, WALNUT, mid - st / 2, mid + st / 2, ya, yb, o0, o1);
+    for (const [pa, pb] of [[u0 + st, mid - st / 2], [mid + st / 2, u1 - st]]) {
+      L.block(wood, PANEL, pa, pb, ya, yb, o0, back);
+      L.block(wood, WALNUT, pa + 0.045, pb - 0.045, ya + 0.045, yb - 0.045, back, back + 0.008);
     }
   }
   // the knob, on the free edge
