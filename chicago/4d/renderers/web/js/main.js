@@ -6133,7 +6133,7 @@ async function boot() {
       const group = new THREE.Group(); group.name = 'boat crews';
       api.boatCrew = crew.createBoatCrew({ humans: api.humans, scene: daysScene, tier: detailLevel, group, problems: layerProblems('context'),
         stations: api.lagoonHelm ? crew.lagoonStations1933(api.lagoonHelm) : crew.fairStations1893(api.fairBoatsHelm, () => api.pilot,
-          () => (contextCity?.lakeCraft ?? []).flatMap((s) => s.captains?.() ?? [])) }); // T-4407: and the Columbus's captain
+          () => (contextCity?.lakeCraft ?? []).flatMap((service) => service.captains?.() ?? [])) }); // T-4407: and the Columbus's captain
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
   }
