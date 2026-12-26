@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4284, ts: '2026-12-26T06:06:13.659Z', date: 'Dec 26, 2026, 12:06 AM CT', title: 'Lamps, jugs and kettles stand on the furniture', kind: 'fix',
+    items: [
+      '1871 rooms: table lamps on washstands, sideboards and desks stand on the top itself; one in five hung 3 to 25 cm above it.',
+      'Washstand jugs and basins, sideboard glasses and clocks come down onto their tops too, and the kettle sits on the stove\'s front hob.',
+    ] },
   { v: 4283, ts: '2026-12-26T05:10:46.189Z', date: 'Dec 25, 2026, 11:10 PM CT', title: '1893: front doors by Stony Island are clear again', kind: 'fix',
     items: [
       'Snack stands and billboards no longer stand in front of house doors near Stony Island Avenue.',
