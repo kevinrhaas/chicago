@@ -34,8 +34,14 @@
 // care of rooms "shades of linen or cotton, on rollers". Every repeat, motif and colour below is
 // reconstructed (L-T-4581-cloth-patterns in docs/LIBERTIES.md): the guide names the goods, not
 // their figures.
+//
+// THE PRINTED PAPERS (notice, almanac, text) are not layers here: they carry words, and a layer is
+// too coarse to read. prints.mjs sets them in type on one 8-bit picture a year; clothPatch draws
+// a print from it (`print: true` below; its aCloth number is PRINT_BASE plus its cell).
 
-export const CLOTH_KEY = 't4581-cloth-1';
+import { PRINT_BASE, PRINT_MAX, printCell } from './prints.mjs';
+
+export const CLOTH_KEY = 't4581-cloth-2';
 /** The texture array's side at Full and Balanced; a phone or the light tier draws half. */
 export const CLOTH_SIZE = 256;
 /** How many room schemes there are: green, crimson, blue, brown. */
@@ -70,13 +76,19 @@ function leaf(x, y, a, L, W, aa = 0.012) {
   return fill(Math.abs(q) - half, aa);
 }
 const disc = (x, y, r, aa = 0.01) => fill(Math.hypot(x, y) - r, aa);
-/** A five-by-seven letter of the pseudo-alphabet (seed k) at cell (cx, cy) of its grid: 1 where inked. */
-function glyph(k, cx, cy) {
-  if (cx < 0 || cx > 4 || cy < 0 || cy > 6) return 0;
-  // a letter keeps a spine (a full column or row) and some symmetric strokes, so it reads as type
-  const spine = hash(k, 7) < 0.5 ? cx === 0 : cy === 6 || cy === 0;
-  const mid = hash(k, 9) < 0.5 ? cy === 3 : cx === 4;
-  return spine || (mid && hash(k, 11) < 0.7) || hash(k, cx < 3 ? cx : 4 - cx, cy) < 0.28 ? 1 : 0;
+// a sampler's cross-stitch capitals and figures, five squares by seven: a base-32 digit a row, from the top
+const STITCH = {
+  A: 'ehhvhhh', B: 'uhhuhhu', C: 'ehggghe', D: 'uhhhhhu', E: 'vgguggv', F: 'vgguggg', G: 'ehgnhhf', H: 'hhhvhhh', I: 'e44444e',
+  J: '72222ic', K: 'hikokih', L: 'ggggggv', M: 'hrllhhh', N: 'hpljhhh', O: 'ehhhhhe', P: 'uhhuggg', Q: 'ehhhlid', R: 'uhhukih',
+  S: 'fgge11u', T: 'v444444', U: 'hhhhhhe', V: 'hhhhha4', W: 'hhhllrh', X: 'hha4ahh', Y: 'hha4444', Z: 'v1248gv',
+  1: '4c4444e', 2: 'eh1248v', 3: 'v2421he', 4: '26aiv22', 5: 'vgu11he', 6: '68guhhe', 7: 'v124888', 8: 'ehhehhe', 9: 'ehhf12c',
+};
+/** What a sampler works, line by line, twelve letters a line. */
+export const SAMPLER_LINES = ['ABCDEFGHIJKL', 'MNOPQRSTUVWX', 'YZ 123456789', 'ANN HER WORK'];
+/** Whether the stitch in column cx (0..4), row cy (0..6 from the top) of `ch` is worked. */
+export function stitch(ch, cx, cy) {
+  const rows = STITCH[ch];
+  return rows && cx >= 0 && cx < 5 && cy >= 0 && cy < 7 ? (parseInt(rows[cy], 32) >> (4 - cx)) & 1 : 0;
 }
 
 const hex = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
@@ -282,11 +294,18 @@ export const CLOTH = {
     },
   },
   // -- covers ----------------------------------------------------------------------------------
+  grape_border: {
+    what: 'the table cover\'s own border of grape leaves, in the cover\'s colours (the vine border\'s drawing)',
+    tile: [0.46, 0], border_only: true,
+    schemes: P([0x56693b, 0x23301d, 0x8c2f24, 0xc6ad74], [0x8a2b24, 0x2c3620, 0xc89a3e, 0x4c1612],
+      [0x3a5277, 0x1c283d, 0xb98a3c, 0xd9c9a2], [0x3c5a40, 0x18241a, 0x9b3b23, 0xc9a962]),
+    draw: (u, v) => CLOTH.vine_border.draw(u, v),
+  },
   broadcloth: {
     what: 'a centre table\'s broadcloth cover figured with small sprigs, the vine border round it (the 1869 guide\'s green cloth "figured with black")',
-    tile: [0.16, 0.16], border: 'vine_border', border_m: 0.16,
+    tile: [0.16, 0.16], border: 'grape_border', border_m: 0.16,
     schemes: P([0x3f5a32, 0x161c12, 0x6a7a4a, 0x000000], [0x7a2422, 0x241414, 0xa04434, 0],
-      [0x2e4466, 0x141a26, 0x55709a, 0], [0x5a3e26, 0x1e1610, 0x7a5a3a, 0]),
+      [0x2e4466, 0x141a26, 0x55709a, 0], [0x33503a, 0x141c14, 0x5c7c54, 0]),
     draw(u, v) {
       let sprig = 0;
       for (const [cx, cy, a] of [[0.25, 0.25, 0.4], [0.75, 0.75, 2.2]]) {
@@ -490,13 +509,9 @@ export const CLOTH = {
       if (m >= 3 && m <= 5) ink = (gx + gy) % 4 < 2 ? 1 : 0;   // the border's twisted vine
       const rows = [[10, 1], [20, 2], [30, 1], [40, 2]];
       let letters = 0;
-      for (const [top, which] of rows) {
-        const ry = gy - top;
-        if (ry >= 0 && ry < 7 && gx >= 9 && gx < g - 9) {
-          const cx = (gx - 9) % 6, k = Math.floor((gx - 9) / 6) + top * 3;
-          if (cx < 5 && glyph(k, cx, 6 - ry)) letters = which;
-        }
-      }
+      rows.forEach(([top, which], r) => {
+        if (gx >= 9 && gx < g - 9 && stitch(SAMPLER_LINES[r][Math.floor((gx - 9) / 6)], (gx - 9) % 6, gy - top)) letters = which;
+      });
       // the house and its trees at the foot
       const hx = gx - 45, hy = gy - 58;
       const house = (Math.abs(hx) <= 10 && hy >= 8 && hy <= 22) || (hy >= 0 && hy < 8 && Math.abs(hx) <= 12 - (8 - hy) * 1.5) ? 1 : 0;
@@ -507,77 +522,25 @@ export const CLOTH = {
         stitched ? 0.8 + 0.2 * xmark : 0.95 + 0.05 * Math.sin(TAU * g * u)];
     },
   },
+  // the printed papers: words, set in type by prints.mjs. Their schemes are [paper, black, the
+  // heading's second colour, unused]
   notice: {
-    what: 'a printed notice or bill: a heading in large type, ruled, and lines of small type',
-    tile: [0, 0], pick: 'piece',
-    schemes: P([0xe8dfc6, 0x1e1c1a, 0x8a2a22, 0x6a6458], [0xe4d8b8, 0x1e1c1a, 0x1e1c1a, 0x6a6458],
-      [0xece6d4, 0x1e1c1a, 0x2a3a6a, 0x6a6458], [0xdcd0ae, 0x2a2018, 0x2a2018, 0x6a6458]),
-    draw(u, v) {
-      const m = Math.min(u, 1 - u, v, 1 - v);
-      if (m < 0.06) return [0, 0, 0, 0.97];
-      const rule = Math.max(band(v - 0.27, 0.005), band(v - 0.8, 0.004));
-      // the heading: two lines of capitals
-      let head = 0;
-      for (const [top, h] of [[0.09, 0.08], [0.19, 0.045]]) {
-        if (v > top && v < top + h) {
-          const cols = Math.round(0.8 / (h * 0.7)), x = (u - 0.1) / 0.8 * cols, cx = Math.floor(x), fx = frac(x);
-          if (u > 0.1 && u < 0.9) head = glyph(cx + Math.round(top * 100), Math.floor(fx * 6), Math.floor((v - top) / h * 7)) && fx < 0.8 ? 1 : 0;
-        }
-      }
-      // the body: lines of words
-      let body = 0;
-      if (v > 0.31 && v < 0.77) {
-        const line = Math.floor((v - 0.31) / 0.022), within = frac((v - 0.31) / 0.022);
-        const x = (u - 0.08) / 0.84 * 14, word = Math.floor(x + hash(line, 41) * 3);
-        const last = line % 6 === 5 && u > 0.55;
-        body = within > 0.25 && within < 0.75 && frac(x + hash(line, 41) * 3) < 0.82 - 0.4 * hash(word, line) && !last ? 0.8 : 0;
-      }
-      const foot = v > 0.83 && v < 0.88 && Math.abs(u - 0.5) < 0.25 ? 0.9 : 0;
-      return [body, head, Math.max(rule, foot), 0.96 + 0.05 * fbm(u, v, 6, 42)];
-    },
+    what: 'a printed notice: a rule in force in its year, quoted from the record, its heading in large type (prints.mjs)',
+    tile: [0, 0], pick: 'piece', print: true,
+    schemes: P([0xe8dfc6, 0x1e1c1a, 0x8a2a22, 0], [0xe4d8b8, 0x1e1c1a, 0x1e1c1a, 0],
+      [0xece6d4, 0x1e1c1a, 0x2a3a6a, 0], [0xdcd0ae, 0x2a2018, 0x2a2018, 0]),
   },
   almanac: {
-    what: 'an almanac hung by its string: a title, a woodcut and the months\' columns',
-    tile: [0, 0], pick: 'piece',
-    schemes: P([0xe0d4b2, 0x1e1c1a, 0x8a2a22, 0x6a6458], [0xd8cca8, 0x1e1c1a, 0x2a4a2a, 0x6a6458],
-      [0xe4dac0, 0x1e1c1a, 0x2a3a6a, 0x6a6458], [0xd4c49a, 0x2a2018, 0x8a2a22, 0x6a6458]),
-    draw(u, v) {
-      const m = Math.min(u, 1 - u, v, 1 - v);
-      if (m < 0.05) return [0, 0, 0, 0.95];
-      let title = 0;
-      if (v > 0.07 && v < 0.15 && u > 0.12 && u < 0.88) {
-        const x = (u - 0.12) / 0.76 * 10, fx = frac(x);
-        title = glyph(Math.floor(x) + 7, Math.floor(fx * 6), Math.floor((v - 0.07) / 0.08 * 7)) && fx < 0.8 ? 1 : 0;
-      }
-      const cut = v > 0.18 && v < 0.42 && Math.abs(u - 0.5) < 0.22;
-      const wood = cut ? band(seam(40 * (u + 0.3 * v)), 0.25 + 0.2 * fbm(u, v, 6, 51)) : 0;
-      const frame = cut ? 0 : Math.max(band(Math.abs(u - 0.5) - 0.22, 0.004) * (v > 0.18 && v < 0.42 ? 1 : 0), band(v - 0.18, 0.004) * (Math.abs(u - 0.5) < 0.22 ? 1 : 0), band(v - 0.42, 0.004) * (Math.abs(u - 0.5) < 0.22 ? 1 : 0));
-      let grid = 0, figs = 0;
-      if (v > 0.46 && v < 0.92 && u > 0.08 && u < 0.92) {
-        grid = Math.max(band(seam((u - 0.08) / 0.84 * 4) / 4 * 0.84, 0.003), band(v - 0.46, 0.003), band(v - 0.5, 0.003));
-        const line = Math.floor((v - 0.5) / 0.03), within = frac((v - 0.5) / 0.03);
-        const col = frac((u - 0.08) / 0.84 * 4);
-        figs = v > 0.5 && within > 0.3 && within < 0.7 && (col < 0.12 || (col > 0.25 && col < 0.25 + 0.6 * hash(line, Math.floor((u - 0.08) / 0.84 * 4)))) ? 0.85 : 0;
-      }
-      return [Math.max(wood, frame, grid, figs), title, 0, 0.94 + 0.06 * fbm(u, v, 6, 52)];
-    },
+    what: 'a sheet almanac hung by its string: the year and its twelve months, each day under its true weekday (prints.mjs)',
+    tile: [0, 0], pick: 'piece', print: true,
+    schemes: P([0xe0d4b2, 0x1e1c1a, 0x8a2a22, 0], [0xd8cca8, 0x1e1c1a, 0x2a4a2a, 0],
+      [0xe4dac0, 0x1e1c1a, 0x2a3a6a, 0], [0xd4c49a, 0x2a2018, 0x8a2a22, 0]),
   },
   text: {
-    what: 'a scripture text: a line of large letters within a printed border',
-    tile: [0, 0], pick: 'piece',
-    schemes: P([0xe8dfc6, 0x1e1c1a, 0x8a2a22, 0x3e5a34], [0xe4d8b8, 0x2a3a6a, 0x8a2a22, 0x1e1c1a],
-      [0xece6d4, 0x1e1c1a, 0x2a3a6a, 0x8a2a22], [0xdcd0ae, 0x6a2a22, 0x1e1c1a, 0x3e5a34]),
-    draw(u, v) {
-      const m = Math.min(u, 1 - u, v, 1 - v);
-      const border = m > 0.04 && m < 0.09 ? (frac((u + v) * 20) < 0.5 ? 1 : 0.5) : 0;
-      let letters = 0;
-      if (v > 0.35 && v < 0.65 && u > 0.14 && u < 0.86) {
-        const x = (u - 0.14) / 0.72 * 9, fx = frac(x), cx = Math.floor(x);
-        if (cx !== 3 && cx !== 6) letters = glyph(cx + 101, Math.floor(fx * 6), Math.floor((v - 0.35) / 0.3 * 7)) && fx < 0.8 ? 1 : 0;
-      }
-      const flourish = band(v - 0.75 - 0.02 * Math.sin(TAU * 3 * u), 0.008) * (Math.abs(u - 0.5) < 0.3 ? 1 : 0);
-      return [letters, border, flourish, 0.96 + 0.04 * fbm(u, v, 6, 61)];
-    },
+    what: 'a scripture card: a verse of the Authorized Version in large letters within a ruled border (prints.mjs)',
+    tile: [0, 0], pick: 'piece', print: true,
+    schemes: P([0xe8dfc6, 0x1e1c1a, 0x8a2a22, 0], [0xe4d8b8, 0x2a3a6a, 0x8a2a22, 0],
+      [0xece6d4, 0x1e1c1a, 0x2a3a6a, 0], [0xdcd0ae, 0x6a2a22, 0x1e1c1a, 0]),
   },
   map: {
     what: 'a wall or school map: coloured states, rivers and a graticule within a ruled border',
@@ -601,7 +564,9 @@ export const CLOTH = {
 };
 
 /** The patterns in layer order; the palette is the layer after them. */
-export const CLOTH_NAMES = Object.keys(CLOTH);
+export const CLOTH_NAMES = Object.keys(CLOTH).filter((k) => !CLOTH[k].print);
+/** The printed papers, which have no layer (prints.mjs): their palette rows follow the patterns'. */
+export const PRINT_NAMES = Object.keys(CLOTH).filter((k) => CLOTH[k].print);
 export const CLOTH_LAYER = Object.fromEntries(CLOTH_NAMES.map((k, i) => [k, i]));
 export const PALETTE_LAYER = CLOTH_NAMES.length;
 
@@ -637,9 +602,9 @@ export function clothPatterns(size = CLOTH_SIZE) {
       }
     }
   });
-  // the palette: row = pattern layer, texel scheme * 4 + k
+  // the palette: row = pattern layer (the prints' after them), texel scheme * 4 + k
   const base = PALETTE_LAYER * size * size * 4;
-  CLOTH_NAMES.forEach((name, layer) => {
+  [...CLOTH_NAMES, ...PRINT_NAMES].forEach((name, layer) => {
     CLOTH[name].schemes.forEach((cols, s) => cols.forEach((rgb, k) => {
       const o = base + (layer * size + s * 4 + k) * 4;
       data[o] = rgb[0]; data[o + 1] = rgb[1]; data[o + 2] = rgb[2]; data[o + 3] = 255;
@@ -653,9 +618,11 @@ export const clothBytes = (size = CLOTH_SIZE) => (CLOTH_NAMES.length + 1) * 4 * 
 
 /**
  * A piece's pattern: { layer, scheme } or null. `pattern` is a kind entry's (a name or a list);
- * `building` and `room` pick the room's scheme; `at` ([x, z]) picks a picture by piece.
+ * `building` and `room` pick the room's scheme; `at` ([x, z]) picks a picture by piece; `year`
+ * the printed papers' words (a print's layer is PRINT_BASE plus its cell; null in a year with none),
+ * and `nth` how many of the kind the building has hung already, so its sheets take turns.
  */
-export function clothOf(pattern, { building = '', room = '', at = [0, 0] } = {}) {
+export function clothOf(pattern, { building = '', room = '', at = [0, 0], year = 1871, nth = 0 } = {}) {
   if (!pattern) return null;
   const strHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
   const piece = strHash(`${building}|${room}|${Math.round(at[0] * 100)}|${Math.round(at[1] * 100)}`);
@@ -665,6 +632,10 @@ export function clothOf(pattern, { building = '', room = '', at = [0, 0] } = {})
   if (!c) return null;
   const roomScheme = strHash(`${building}|${room}`) % SCHEMES;
   const scheme = (c.pick === 'piece' ? (piece >>> 3) : roomScheme) % c.schemes.length;
+  if (c.print) {
+    const cell = printCell(name, year, (strHash(building) >>> 5) + nth);
+    return cell < 0 ? null : { name, layer: PRINT_BASE + cell, scheme };
+  }
   return { name, layer: CLOTH_LAYER[name], scheme };
 }
 
@@ -674,14 +645,20 @@ export function clothOf(pattern, { building = '', room = '', at = [0, 0] } = {})
  * (uClothMin, uClothExt) and plane (uClothPlane 1: x and y, a wall piece; 0: x and z, on the
  * floor or over a table), and dyes the diffuse colour with the pattern's inks. The instance tint
  * of a patterned piece is set (models.mjs) so the linen scan comes through at its own mean.
+ * `prints` (furniture-draw.mjs) is the year's printed papers: their picture and where each lies,
+ * uniforms shared by every material, filled in when the picture is painted (blank paper before).
  */
-export function clothPatch(shader, { texture, min, ext, plane }) {
+export function clothPatch(shader, { texture, min, ext, plane, prints }) {
   const n = CLOTH_NAMES.length;
   shader.uniforms.uCloth = { value: texture };
   shader.uniforms.uClothSpec = { value: clothSpecs().flat() };
   shader.uniforms.uClothMin = { value: min };
   shader.uniforms.uClothExt = { value: ext };
   shader.uniforms.uClothPlane = { value: plane };
+  shader.uniforms.uPrint = prints.uPrint;             // one byte a texel: how much ink
+  shader.uniforms.uPrintTexels = prints.uPrintTexels; // its size
+  shader.uniforms.uPrintCell = prints.uPrintCell;     // each sheet's corner and size, as fractions
+  shader.uniforms.uPrintInk = prints.uPrintInk;       // each sheet's [heading's foot 0..1, palette row]
   shader.vertexShader = `attribute vec2 aCloth;
 uniform vec3 uClothMin, uClothExt; uniform float uClothPlane;
 varying vec2 vClothRel, vClothSize, vClothId;
@@ -698,12 +675,25 @@ varying vec2 vClothRel, vClothSize, vClothId;
   }`);
   shader.fragmentShader = `uniform highp sampler2DArray uCloth; uniform vec4 uClothSpec[${n}];
 varying vec2 vClothRel, vClothSize, vClothId;
+uniform highp sampler2D uPrint; uniform vec2 uPrintTexels; uniform vec4 uPrintCell[${PRINT_MAX}]; uniform vec2 uPrintInk[${PRINT_MAX}];
 vec3 clothInk(int layer, int scheme, int k) {
   vec3 c = texelFetch(uCloth, ivec3(scheme * 4 + k, layer, ${PALETTE_LAYER}), 0).rgb;
   return pow(c, vec3(2.2));
 }
 ` + shader.fragmentShader.replace('#include <alphamap_fragment>', `
-  if (vClothId.x > -0.5) {
+  if (vClothId.x > ${PRINT_BASE}.0 - 0.5) {
+    // a printed paper: its sheet of the year's picture, inked black, the heading in its second colour
+    int c = int(vClothId.x - ${PRINT_BASE}.0 + 0.5), S = int(vClothId.y + 0.5);
+    vec2 p = clamp(vClothRel, 0.0, 1.0);
+    vec2 gx = dFdx(vClothRel) * uPrintCell[c].zw, gy = dFdy(vClothRel) * uPrintCell[c].zw;
+    float ink = textureGrad(uPrint, uPrintCell[c].xy + p * uPrintCell[c].zw, gx, gy).r;
+    // nearer than a texel a pixel, the letter's edge is drawn at the pixel's own sharpness
+    float px = max(length(gx * uPrintTexels), length(gy * uPrintTexels));
+    float w = clamp(0.6 * px, 0.08, 0.5);
+    ink = mix(smoothstep(0.42 - w, 0.42 + w, ink), ink, smoothstep(0.6, 1.2, px));
+    int row = int(uPrintInk[c].y + 0.5);
+    diffuseColor.rgb *= mix(clothInk(row, S, 0), clothInk(row, S, p.y < uPrintInk[c].x ? 2 : 1), ink * 0.94);
+  } else if (vClothId.x > -0.5) {
     int L = int(vClothId.x + 0.5), S = int(vClothId.y + 0.5);
     vec4 sp = uClothSpec[L];
     vec2 m = clamp(vClothRel, 0.0, 1.0) * vClothSize;          // metres from the piece's corner
@@ -747,11 +737,33 @@ vec3 clothInk(int layer, int scheme, int k) {
 // brown) from its id. Papers stay at or under the library's paper ground, so they deepen and dye
 // it: the 1869 guide's buff parlour paper as the light ground, a small sprig in the chambers, a
 // stone-block paper in the hall, a damask in the dining and sitting rooms (reconstructed: the
-// guide names only the parlour's buff paper and its "dark, narrow border", which is not drawn).
-export const DWELLING_PATTERN = { plain: 0, carpet: 1, paper_parlor: 2, paper_chamber: 3, paper_hall: 4, paper_dining: 5 };
+// guide names only the parlour's buff paper and its "dark, narrow border"). The parlour's border
+// runs under its cornice (BORDER_M), and the curtains a room's windows hang (window.mjs) are the
+// guide's white muslin, dotted, with a strip of the house's colour in a hem at the inner edge and
+// the foot (HEM_M, the guide's inch).
+//
+// T-4583: the 1904 room library (rooms-1904.json) names an oak parquet, papered and silk-papered
+// plaster, a panelled dado under paper and oak panelling, and none of them was drawn: every 1904
+// room stood in bare boards and white plaster. They take two more layers, dyed to oak over a lighter scan
+// (a multiplier can only darken): a basket-weave parquet of four-strip squares, a foot a square,
+// over the pine boards, and a framed oak panel two to the repeat over the plaster (the board
+// scan's knots and plank joints would show through a panel), which stands as a four-foot dado
+// under a paper or stacked to the ceiling as panelling.
+// The papers are the dwelling's own by the room's use. Reconstructed: the library names the
+// finishes, not their figures (L-1904-room-finishes-4583).
+export const DWELLING_PATTERN = { plain: 0, carpet: 1, paper_parlor: 2, paper_chamber: 3, paper_hall: 4, paper_dining: 5,
+  muslin: 6, hem: 7, border: 8, parquet: 9, oak_panel: 10 };
+/** The parlour border's height under the cornice, and a curtain's coloured hem (m). */
+export const BORDER_M = 0.09;
+export const HEM_M = 0.025;
 const D = DWELLING_PATTERN;
 const PAPER_OF = { parlor: D.paper_parlor, chamber: D.paper_chamber, attic_chamber: D.paper_chamber, servants_room: D.paper_chamber,
-  house_hall: D.paper_hall, stair_hall: D.paper_hall, dining_room: D.paper_dining, sitting_room: D.paper_dining };
+  house_hall: D.paper_hall, stair_hall: D.paper_hall, dining_room: D.paper_dining, sitting_room: D.paper_dining,
+  // T-4583: the 1904 houses' rooms
+  bedroom: D.paper_chamber, nursery: D.paper_chamber, vestibule: D.paper_hall, reception_hall: D.paper_hall, library: D.paper_dining };
+const PARQUET_FLOORS = new Set(['oak_parquet', 'oak_parquet_rugs', 'parquet_rugs']);
+const PAPERED_WALLS = new Set(['papered_plaster', 'silk_paper_plaster']);
+const DADO_WALLS = new Set(['panelled_dado_paper', 'oak_bookcases']);   // an oak dado under paper (a library's cases stand before it)
 /** The house's scheme: one of SCHEMES, from its id. */
 export function dwellingScheme(building = '') {
   let h = 2166136261;
@@ -765,8 +777,17 @@ export function dwellingFinish(room, finishes) {
   const out = {};
   if (f.floor === 'carpet_on_pine') Object.assign(out, { floor: D.carpet, floorClass: 'textile' });
   if (f.walls === 'wallpaper') Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_parlor, dado: false });
+  if (f.walls === 'wallpaper' && room.kind === 'parlor') out.border = D.border;
+  // the curtains its windows hang: muslin with the coloured hem (assemble.mjs hands this to window.mjs)
+  if (Object.keys(out).length && f.windows?.curtains) out.curtain = { cloth: D.muslin, hem: D.hem, hem_m: HEM_M };
+  // T-4583: the 1904 finishes. `wallClass` and `panelClass` are the scans they are laid over.
+  if (PARQUET_FLOORS.has(f.floor)) Object.assign(out, { floor: D.parquet, floorClass: 'pine_boards' });
+  if (PAPERED_WALLS.has(f.walls)) Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_parlor, dado: false, wallClass: 'wallpaper_ground' });
+  if (DADO_WALLS.has(f.walls)) Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_dining, wallClass: 'wallpaper_ground', panel: D.oak_panel, panelClass: 'lime_plaster' });
+  if (f.walls === 'oak_panelling') Object.assign(out, { wall: D.oak_panel, dado: false, wallClass: 'lime_plaster' });
   return Object.keys(out).length ? out : null;
 }
+const REPEAT_TILE_M = 1.2192;   // crosby-patterns.mjs REPEAT_M: a layer's side on a wall or floor
 // the textile scan's own mean (sRGB, models.json stand_in_colour): the carpet's inks are dyes over it
 const LINEN = [0.784, 0.729, 0.604];
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -783,6 +804,13 @@ const PAPERS = {
     [[0.5, 0.58, 0.7], [0.34, 0.4, 0.52], [0.84, 0.76, 0.56]], [[0.66, 0.52, 0.38], [0.46, 0.34, 0.24], [0.86, 0.74, 0.5]]],
 };
 const mixc = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+// a curtain hem's chambray, by scheme (sRGB, dyed over the linen), and the parlour border's maroon
+// and gilt over the paper ground (linear multipliers)
+const HEMS = [[0x2e, 0x58, 0x2a], [0x86, 0x1c, 0x22], [0x24, 0x44, 0x80], [0x5a, 0x34, 0x1c]];
+const BORDER = { ground: [0.3, 0.05, 0.08], line: [0.12, 0.03, 0.04], gilt: [0.95, 0.72, 0.32] };
+// T-4583: oak as a multiplier over a scan: the floor's over the pine boards (mean 0xaa7c54), the
+// panelling's over the plaster (0xd8d3d0), both to a warm mid brown
+const OAK_FLOOR = [0.8, 0.66, 0.46], OAK_WALL = [0.5, 0.27, 0.1];
 
 /** A dwelling's pattern array ({ size, depth, data }, RGBA layers of linear multipliers), made on the entry worker. */
 const DWELLING_MADE = new Map();   // scheme/size -> layers: four schemes, each drawn once per worker
@@ -845,6 +873,55 @@ function drawDwelling(s, size) {
       const inner = band(r - 0.12, 0.015) + disc(x, y * 0.7, 0.04);
       const corner = disc(seam(2 * u), seam(v) * 0.7, 0.08);
       put(D.paper_dining, i, j, mixc(mixc(g, f1, Math.max(med * (1 - clamp(inner)), corner)), f2, clamp(inner) * 0.7));
+    }
+    // the window curtains' muslin: white, with a woven dot set out in staggered rows
+    {
+      const row = Math.floor(16 * v), x = frac(16 * u + (row % 2) * 0.5) - 0.5, y = frac(16 * v) - 0.5;
+      const dot = disc(x, y, 0.2, 0.12);
+      put(D.muslin, i, j, mixc([1, 1, 1], [0.74, 0.74, 0.72], dot));
+    }
+    // their hem: a chambray of the house's colour, a coloured warp on a white weft
+    {
+      const c = over(HEMS[s], LINEN);
+      put(D.hem, i, j, c.map((x) => x * (0.82 + 0.18 * ((i + j) % 2))));
+    }
+    // the parlour paper's border, drawn in the foot of the tile (BORDER_M high): maroon between
+    // dark lines, a gilt lozenge every three inches
+    {
+      const t = v * REPEAT_TILE_M / BORDER_M;   // 0 at its foot, 1 at its head
+      const x = frac(16 * u) - 0.5, loz = fill(Math.abs(x) * 1.2 + Math.abs(t - 0.5) * 0.9 - 0.22, 0.06);
+      const edge = t < 0.16 || t > 0.84 ? 1 : 0;
+      put(D.border, i, j, mixc(mixc(BORDER.ground, BORDER.gilt, t <= 1 ? loz : 0), BORDER.line, edge));
+    }
+    // T-4583: an oak parquet, basket weave: squares a foot a side (four to the repeat), each of four
+    // strips, turned square about (a turned square takes the light differently, so reads a shade
+    // darker); each strip its own tone, a dark joint between strips and between squares
+    {
+      const cu = Math.floor(4 * u), cv = Math.floor(4 * v), turned = (cu + cv) % 2 === 1;
+      const a = turned ? frac(4 * v) : frac(4 * u), b = turned ? frac(4 * u) : frac(4 * v);   // a across the strips, b along them
+      const strip = Math.floor(4 * a);
+      const tone = (turned ? 0.8 : 1) * (0.84 + 0.16 * hash(cu * 4 + (turned ? 0 : strip), cv * 4 + (turned ? strip : 0), 4583));
+      const joint = Math.max(band(seam(4 * a), 0.1), band(seam(b), 0.03));
+      put(D.parquet, i, j, OAK_FLOOR.map((x2) => x2 * tone * (1 - 0.5 * joint)));
+    }
+    // T-4583: an oak panel in its frame, two to the repeat, over the plaster scan (smooth: the grain
+    // is drawn here): stiles and rails round a fielded panel, a shadow at the moulding's foot and a
+    // light on its head; the grain runs up the stiles and panels and along the rails, with the
+    // short pale flecks of quartered oak
+    {
+      const x = frac(2 * u), y = v;
+      const ex = Math.min(x, 1 - x) / 2, ey = Math.min(y, 1 - y);          // distance in from the frame's edge, in repeats
+      const stile = ex < 0.045, rail = !stile && ey < 0.075, edge = Math.min(ex - 0.045, ey - 0.075);
+      // grain: fine streaks across the piece's width, wandering a little along its length
+      const along = rail ? u : v, across = rail ? v : u;
+      const wob = 0.012 * Math.sin(TAU * (2 * along + 3 * noise(across, 0, 8, 95)));
+      const streak = 0.6 * noise(across + wob, 0, 64, 96) + 0.4 * noise(across + wob, 0, 128, 97);
+      const fleck = fill(0.82 - noise(across, along, 32, 98) * noise(along, across, 8, 99) * 1.6, 0.05);
+      const grain = 0.8 + 0.26 * streak + 0.07 * fleck;
+      const mould = stile || rail ? 1 : 1 - 0.45 * band(edge - 0.008, 0.01) + 0.15 * band(edge - 0.028, 0.01);
+      const joint = 1 - 0.35 * Math.max(band(seam(2 * u), 0.008), band(seam(v), 0.008), stile ? 0 : band(ex - 0.045, 0.006));
+      const field = stile || rail ? 1 : 0.9;
+      put(D.oak_panel, i, j, OAK_WALL.map((x2) => x2 * grain * mould * joint * field));
     }
   }
   return { size, depth, data };

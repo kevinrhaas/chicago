@@ -1,0 +1,9 @@
+{
+  "title": "Notices inside the buildings can be read",
+  "kind": "fix",
+  "items": [
+    "Wall notices in 1871's shops now print real city rules of the day, such as cab fares and carrying fire.",
+    "Notices in 1812, 1835 and 1904 quote their own years' rules, and every almanac shows its year's true calendar.",
+    "Samplers show the alphabet."
+  ]
+}

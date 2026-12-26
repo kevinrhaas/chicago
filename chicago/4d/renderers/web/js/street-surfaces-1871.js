@@ -348,7 +348,10 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     // the cells "filled and well rammed with Joliet gravel. No tar ... is used"): one
     // season's wear, square arrises, and the joints the pale buff of the limestone gravel.
     const fresh = kind === 'samuels';
-    const joint = fresh ? [136, 126, 104] : [66, 57, 47];
+    // The old blocks' cells: Andreas's gravel and tar, worn down with the street's dust and grit
+    // trodden into them. A near-black here (66, 57, 47) ruled Lake Street with even dark lines
+    // from kerb to kerb (Kevin's pictures of 2026-12-25).
+    const joint = fresh ? [136, 126, 104] : [92, 78, 61];
     c.fillStyle = rgb(...joint); c.fillRect(0, 0, px, px);
     h.fillStyle = grey(fresh ? 120 : 40); h.fillRect(0, 0, px, px);
     if (fresh) blotsWrapped(c, Math.round(7000 * area), 0.007 * s, () => R() < 0.5 ? rgb(170, 158, 130) : rgb(112, 102, 84), 0.5); // the rammed gravel
@@ -405,6 +408,21 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     if (fresh) {
       blotsWrapped(c, Math.round(1400 * area), 0.008 * s, rgb(176, 164, 136), 0.3); // gravel dust swept over the new blocks
     } else {
+      // the cells silted up with dust and grit in lengths, level with the worn tops, so no joint
+      // runs unbroken down the tile; each length is drawn twice, for the tile's edge
+      for (let k = 0; k < courses; k++) {
+        for (let y = R() * 0.3 * s; y < px;) {
+          const l = (0.12 + R() * 0.5) * s, a = 0.3 + R() * 0.45, tone = 0.88 + R() * 0.2;
+          for (const Y of [y, y - px]) {
+            c.fillStyle = rgb(140, 116, 86, tone); c.globalAlpha = a; c.fillRect(k * course - cell / 2, Y, cell, l);
+            if (k === 0) c.fillRect(px - cell / 2, Y, cell, l);
+            h.fillStyle = grey(120); h.globalAlpha = a; h.fillRect(k * course - cell / 2, Y, cell, l);
+            if (k === 0) h.fillRect(px - cell / 2, Y, cell, l);
+          }
+          y += l + R() * 0.35 * s;
+        }
+      }
+      c.globalAlpha = 1; h.globalAlpha = 1;
       blotsWrapped(c, Math.round(1800 * area), 0.008 * s, rgb(164, 150, 124), 0.28); // the fine gravel the worn tops hold
       blotsWrapped(c, Math.round(50 * area), 0.05 * s, rgb(34, 28, 22), 0.3);        // tar bled from the cells
       blotsWrapped(c, 20, 0.3 * s, rgb(96, 78, 58), 0.12, 2);                         // dried mud filmed over

@@ -208,24 +208,27 @@ export function pumpingStation({ sidecarOf, library, WALL_M, SCHEMA }) {
     const m = engineMeasures(e, centre);
     seat(`${e.id}_bed`, 'engine_room', 0, 'grease_stain', [r3((m.x0 + m.x1) / 2), r3((m.z0 + m.z1) / 2)], 0, [r3(m.z1 - m.z0), r3(m.x1 - m.x0)], 0.01, ['wear', 'engine']);
   }
-  // a workbench, the engineers' tool rack and oil cans on the aisles; the boilers and their coal
-  seat('bench_w', 'aisle_n', 0, 'workbench', [12, MB - 0.45], 180, [2.4, 0.75], 0.9, ['bench']);
-  seat('tools_w', 'aisle_n', 0, 'tool_rack', [8.6, MB - 0.2], 180, [1.6, 0.25], 1.6, ['rack']);
-  seat('bench_e', 'aisle_n', 0, 'workbench', [-16, MB - 0.45], 180, [2.4, 0.75], 0.9, ['bench']);
+  // a workbench, the engineers' tool rack and oil cans on the aisles; the boilers and their coal.
+  // (`facing_deg` turns from +x toward +z, and a footprint is [across the front, front to back]: what
+  // stands against a room's far wall faces 270, what looks up the room 90. Written as 0 and 180 the
+  // three boilers of a room stood sideways through each other and the walls.)
+  seat('bench_w', 'aisle_n', 0, 'workbench', [16.4, MB - 0.45], 270, [2.4, 0.75], 0.9, ['bench']);
+  seat('tools_w', 'aisle_n', 0, 'tool_rack', [8.6, MB - 0.2], 270, [1.6, 0.25], 1.6, ['rack']);
+  seat('bench_e', 'aisle_n', 0, 'workbench', [-16.8, MB - 0.45], 270, [2.4, 0.75], 0.9, ['bench']);
   seat('oil', 'aisle_n', 0, 'barrel', [-13.6, MB - 0.45], 0, [0.6, 0.6], 0.9, ['barrel']);
   for (const [rid, b] of [['boilers_north', bN], ['boilers_south', bS]]) {
     const x0 = Math.min(b[0], b[2]) + W, x1 = Math.max(b[0], b[2]) - W, n = 3, step = (x1 - x0) / n;
-    for (let i = 0; i < n; i++) seat(`${rid}_boiler_${i}`, rid, 0, 'boiler', [x0 + step * (i + 0.5), r3((MB + Z) / 2 - 0.6)], 0, [r3(step - 0.7), 6.4], 2.6, ['boiler'], [ANDREAS_WW]);
-    seat(`${rid}_coal`, rid, 0, 'coal_bin', [r3((x0 + x1) / 2), Z - 0.7], 180, [r3(x1 - x0 - 1.0), 1.2], 1.0, ['coal']);
+    for (let i = 0; i < n; i++) seat(`${rid}_boiler_${i}`, rid, 0, 'brick_boiler', [r3(x0 + step * (i + 0.5)), r3((MB + Z) / 2 - 0.6)], 90, [r3(step - 0.7), 6.4], 8.3, ['boiler'], [ANDREAS_WW]);
+    seat(`${rid}_coal`, rid, 0, 'coal_bin', [r3((x0 + x1) / 2), Z - 0.7], 270, [r3(x1 - x0 - 1.0), 1.2], 1.0, ['coal']);
     seat(`${rid}_barrow`, rid, 0, 'hand_truck', [x0 + 1.0, MB + 1.4], 90, [0.6, 1.2], 1.0, ['truck']);
   }
   // the drafting room's tables under its windows and the engineers' sleeping room
   for (const [k, x] of [[0, -7.2], [1, -4.4]]) {
-    seat(`drafting_table_${k}`, 'drafting', 1, 'work_table', [x, FM + 1.1], 0, [1.8, 1.0], 0.92, ['table']);
-    seat(`drafting_stool_${k}`, 'drafting', 1, 'high_stool', [x, FM + 2.0], 180, [0.4, 0.4], 0.72, ['stool']);
+    seat(`drafting_table_${k}`, 'drafting', 1, 'work_table', [x, FM + 1.1], 90, [1.8, 1.0], 0.92, ['table']);
+    seat(`drafting_stool_${k}`, 'drafting', 1, 'high_stool', [x, FM + 2.0], 270, [0.4, 0.4], 0.72, ['stool']);
   }
-  seat('plan_press', 'drafting', 1, 'cabinet', [-5.8, FB - 0.3], 180, [1.6, 0.55], 1.0, ['cabinet']);
-  seat('plan_case', 'drafting', 1, 'bookcase', [-8.6, FB - 1.6], 270, [1.4, 0.45], 2.0, ['bookcase']);
+  seat('plan_press', 'drafting', 1, 'cabinet', [-5.8, FB - 0.33], 270, [1.6, 0.55], 1.0, ['cabinet']);
+  seat('plan_case', 'drafting', 1, 'bookcase', [-8.74, FB - 2.6], 0, [1.4, 0.45], 2.0, ['bookcase']);
 
   // windows and the door: the engine house's long faces at both heights; the centre's front at
   // its ground and top storeys (its middle storey's windows stand against the upper floor's slab)
@@ -328,14 +331,14 @@ export function galenaElevator({ sidecarOf, library, WALL_M, SCHEMA }) {
   const legs = carDoors.map((x, i) => ({ id: `leg_${i + 1}`, x: r3(x), z: r3(F + 2.6), head: x > CX0 + 1 && x < CX1 - 1 }));
   // tally desks at the doors, a platform scale for bagged grain, hand trucks and brooms
   for (const [i, x] of carDoors.entries()) seat(`car_scale_${i}`, 'working_floor', 0, 'platform_scale', [r3(x + 2.2), r3(F + 1.0)], 0, [0.9, 1.2], 0.6, ['scale']);
-  seat('tally_desk', 'working_floor', 0, 'standing_desk', [r3(carDoors[1] - 2.4), r3(F + 0.6)], 0, [1.2, 0.6], 1.1, ['desk']);
-  seat('tally_stool', 'working_floor', 0, 'high_stool', [r3(carDoors[1] - 2.4), r3(F + 1.2)], 180, [0.4, 0.4], 0.75, ['stool']);
+  seat('tally_desk', 'working_floor', 0, 'standing_desk', [r3(carDoors[1] - 2.4), r3(F + 0.6)], 90, [1.2, 0.6], 1.1, ['desk']);
+  seat('tally_stool', 'working_floor', 0, 'high_stool', [r3(carDoors[1] - 2.4), r3(F + 1.2)], 270, [0.4, 0.4], 0.75, ['stool']);
   for (const [i, x] of riverDoors.entries()) if (i % 2 === 0) seat(`truck_${i}`, 'working_floor', 0, 'hand_truck', [r3(x + 1.6), r3(B - 1.2)], 0, [0.6, 1.2], 1.1, ['truck']);
   // Trollope's measures: under each garner a hopper scale, its beam before the porter's eye and
   // the teller's desk beside it
   for (const [i, L] of legs.filter((l) => l.head).entries()) {
-    seat(`teller_desk_${i}`, 'scale_floor', 3, 'standing_desk', [r3(L.x - 2.6), r3(L.z + 3.2)], 90, [1.2, 0.6], 1.1, ['desk'], [TROLLOPE]);
-    seat(`teller_stool_${i}`, 'scale_floor', 3, 'high_stool', [r3(L.x - 3.2), r3(L.z + 3.2)], 90, [0.4, 0.4], 0.75, ['stool']);
+    seat(`teller_desk_${i}`, 'scale_floor', 3, 'standing_desk', [r3(L.x - 2.6), r3(L.z + 3.2)], 180, [1.2, 0.6], 1.1, ['desk'], [TROLLOPE]);
+    seat(`teller_stool_${i}`, 'scale_floor', 3, 'high_stool', [r3(L.x - 3.2), r3(L.z + 3.2)], 0, [0.4, 0.4], 0.75, ['stool']);
   }
   // T-4093 follow-up: the machinery's floor held off the walk (a visitor walked through the legs,
   // the posts, the measures and the garners): the boards round each worn and grimed with grain dust
@@ -347,10 +350,15 @@ export function galenaElevator({ sidecarOf, library, WALL_M, SCHEMA }) {
     seat(`${L.id}_scale_wear`, 'scale_floor', 3, 'floor_wear', [r3((m.x0 + m.x1) / 2), r3((m.z0 + m.z1) / 2)], 0, [r3(m.z1 - m.z0), r3(m.x1 - m.x0)], 0.01, ['wear']);
     seat(`${L.id}_garner_wear`, 'garner_floor', 4, 'floor_wear', [r3(L.x + 0.05), r3((L.z - 0.5 + gz + 1.05) / 2)], 0, [r3(gz + 1.05 - L.z + 0.5), 2.2], 0.01, ['wear']);
   }
-  seat('drive_shaft', 'garner_floor', 4, 'line_shafting', [r3((CX0 + CX1) / 2), r3(CZ0 + 0.6)], 0, [r3(CX1 - CX0 - 1.0), 0.4], 0.5, ['shafting']);
-  seat('engine', 'engine_house', 0, 'steam_engine', [r3((X1 + EX1) / 2 + 0.8), r3(EZ0 + 2.0)], 0, [3.4, 1.6], 1.8, ['engine']);
-  seat('boiler', 'engine_house', 0, 'boiler', [r3((X1 + EX1) / 2 + 0.8), r3(EZ1 - 1.5)], 0, [4.6, 1.9], 2.3, ['boiler']);
-  seat('coal', 'engine_house', 0, 'coal_bin', [r3(EX1 - 0.7), r3((EZ0 + EZ1) / 2)], 270, [2.2, 1.1], 1.0, ['coal']);
+  // the drive shaft along the front wall over the windows, in lengths, at the height the legs' belts climb to
+  const lengths = 7, run = (CX1 - CX0 - 1.0) / lengths;
+  for (let k = 0; k < lengths; k++) {
+    seat(`drive_shaft_${k + 1}`, 'garner_floor', 4, 'line_shafting', [r3(CX0 + 0.5 + run * (k + 0.5)), r3(CZ0 + 0.52)], 90, [r3(run), 1.0], 0.5, ['shafting']);
+    Object.assign(P.seats.at(-1), { base_m: 2.18, blocks: false });
+  }
+  seat('engine', 'engine_house', 0, 'steam_engine', [r3((X1 + EX1) / 2 - 0.5), r3(EZ1 - 3.2)], 90, [3.4, 1.6], 1.8, ['engine']);
+  seat('boiler', 'engine_house', 0, 'boiler', [r3((X1 + EX1) / 2 + 0.3), r3(EZ0 + 1.25)], 0, [1.9, 4.6], 2.3, ['boiler']);
+  seat('coal', 'engine_house', 0, 'coal_bin', [r3(EX1 - 0.7), r3(EZ0 + 1.3)], 180, [2.2, 1.1], 1.0, ['coal']);
 
   openings(P, {
     blocks, toPlan, levels, name: 'Galena elevator', sources: [CARBUTT],

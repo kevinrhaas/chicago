@@ -30,10 +30,11 @@ export class CityPlacement {
   releaseBuildOutline() { this.#outline = null; }
 }
 
-// Each consecutive group holds [eMin,nMin,eMax,nMax] and four [e,n] vertices.
+// Each consecutive group holds [eMin,nMin,eMax,nMax] and four [e,n] vertices, in single floats
+// (T-4009: within a millimetre anywhere in the city, for a map drawn at metres to the pixel).
 const STRIDE = 12;
 export function mapFootprints(tiles, compact, count) {
-  const result = compact ? new Float64Array(count * STRIDE) : [];
+  const result = compact ? new Float32Array(count * STRIDE) : [];
   let p = 0;
   for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const row of rows) {
     if (row.isTree) continue;

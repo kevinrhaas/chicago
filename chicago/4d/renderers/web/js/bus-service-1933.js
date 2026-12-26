@@ -169,12 +169,13 @@ export function busService(ground){
       // T-4413 land: the visitor at the wheel, in the driver's own place in the tractor's cab
       // (fair-buses-1933.js driver(): 5.1 m ahead, 0.4 m left), the eye just before his face.
       car.e=e+5.3*u+.405*v;car.n=n-5.3*v+.405*u;
-      car.y=base+.58;car.heading=heading;
+      car.y=base+.58;car.heading=heading;car.floor=null;
       return;
     }
     // The rider sits facing the open side, not the tractor.
     car.e=e+.49*u-.36*v;car.n=n-.49*v-.36*u;
     car.y=base+.6;car.heading=(heading+90)%360;
+    car.floor={plan:'greyhound',e,n,y:car.y,heading};
   }
   function step(dt){
     for(const bus of fleet){
@@ -267,7 +268,7 @@ export function busService(ground){
         car.stop=at??standHere(car.id,p.e+.49*p.u+lat*p.v,p.n-.49*p.v+lat*p.u);
       }
       move(bus);
-      return {speed:st.speed,held};
+      return {speed:st.speed,held,over:st.over};
     },
     give(id){
       const bus=find(id);

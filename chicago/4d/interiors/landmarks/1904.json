@@ -1,12 +1,13 @@
 {
  "schema": "interior-landmarks/1",
  "year": 1904,
- "note": "The 1904 landmarks a visitor can walk into, as interiors/landmarks/1871.json: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, the rectangle of its footprint they fill (box, [u0, v0, u1, v1] in its own metres), and its plan (interiors/landmarks/<file>). The Prairie Avenue houses are planned from interiors/shells/1904.json instead. Written by tools/build_landmark_interiors_1904.mjs.",
+ "note": "The 1904 landmarks a visitor can walk into, as interiors/landmarks/1871.json: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, the rectangle of its footprint they fill (box, [u0, v0, u1, v1] in its own metres), how far past its rooms the shell is cut round a visitor inside (cut_m, to the outer face of the exterior), and its plan (interiors/landmarks/<file>). The Prairie Avenue houses are planned from interiors/shells/1904.json instead. Written by tools/build_landmark_interiors_1904.mjs.",
  "landmarks": [
   {
    "id": "glessner_house",
    "front": "E",
    "wall_m": 0,
+   "cut_m": 0.381,
    "box": [
     24.917,
     14.758,

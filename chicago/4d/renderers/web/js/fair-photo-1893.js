@@ -360,7 +360,7 @@ function patch(material, uniforms, bump) {
     if (bump) frag = frag.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + relief);
     shader.fragmentShader = frag;
   };
-  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-2:${bump ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-3:${bump ? 1 : 0}`;
   material.needsUpdate = true;
 }
 
@@ -391,8 +391,9 @@ export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full
       geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n).fill(family), 1));
     }
     // T-4621: the flat windows of the pieces outside the halls' own coat (which draws its sash
-    // from the atlas) become windows. Full detail only: eight bytes a vertex where there is one.
-    if (bump && !mesh.isBatchedMesh && material?.userData?.fairPhoto1893 && !hallCoat(material)) {
+    // from the atlas) become windows, at every detail level, phones too: eight bytes a vertex
+    // where there is one (fair-openings-1893.js gives the measured cost).
+    if (!mesh.isBatchedMesh && material?.userData?.fairPhoto1893 && !hallCoat(material)) {
       panes += paneQuads(geometry, material.color);
     }
   });

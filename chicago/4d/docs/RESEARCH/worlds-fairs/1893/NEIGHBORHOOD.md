@@ -150,3 +150,28 @@ On the fairgrounds each bandstand has 17 treads and an octagonal stage. The surv
 Run the commands in the [handover](../HANDOVER.md). The fair district test walks through the 63rd Street underpass, checks both decks overhead and switches between distant and close house models before selecting them. It also checks all 13 Gibbs doorways and the Vendome at both viewing distances. The dedicated walking tests cover the Court of Honor and North Pond. A frontage can be shortened or removed as surveyed buildings arrive. Keep the period numbers and survey references when replacing the Oglesby proxies.
 
 The next comparisons to make are the 57th Street corner towers, the University approaches and the upper landings at the elevated stations. The 61st Street branch is based on the tour plan. The simulation does not claim regular service on July 1.
+
+## The whole 1895 plan, the missing streets and the trees (T-4620)
+
+The audit of 25 December 2026 found the fair standing in a mown plain (finding 93-05). Three things were wrong. The scene drew only the larger streets, so Jackson, Drexel, Ingleside, Greenwood, Lexington, Minerva and Jefferson Avenues were missing. The sheets had been read along single avenue faces only. And there were no trees but those on the measured lots.
+
+`tools/read_sanborn_fair_1895.py` now reads sheets 4 to 10, 19 to 22, 27 to 32, 39 to 46 and 53 to 60 of the [1895 Sanborn volume 16](https://www.loc.gov/resource/g4104cm.g01790189516/) by tint: yellow is frame and pink is brick. Each sheet is tied to the scene by the centrelines of streets both carry (the table `SHEETS` in the tool), and its 1,608 outlines and 34 new streets are written to `data/traces/fairgrounds/1893/sanborn-1895-plan.json`. Where a face was already measured by hand the read outlines fall on the measured lots: over the 501 hand-measured lots the nearest read outline lies a median 4.3 m away centre to centre, three in four within 6.7 m (the hand reading splits rows that the tint reads as one building). That is the check on the fit. `tools/fair_sanborn_1893.py` places about 1,090 of them: everything outside the measured faces, the fair, the hotels built from the Tribune and the railway. The reader needs the network and is not run by the gate; the gate checks what its committed output feeds.
+
+What the reading found, sheet by sheet, is that the 1895 plan itself is thin west of Woodlawn Avenue: a few dozen buildings a sheet, in clusters, with whole blocks unsubdivided. It is dense along 63rd Street, along Cottage Grove south of 63rd, on Rosalie Court and round 63rd and Stony Island. So part of the emptiness the audit saw is what the map shows, two years after the fair. The plan's own lettering marks three things as later than 1893 and they are left out: the Coliseum and its fireworks amphitheatre on the Wild West's block, and the Shooting the Chutes at 62nd and Drexel.
+
+Scales and lines worth knowing for the next reader. North of the Midway the avenues between Cottage Grove and Ellis are Jackson (101 m east of Cottage Grove), Drexel (200 m) and Ingleside (301 m). South of it Drexel and Ingleside cut the same distance into thirds as far as 63rd, and the lettering gives Ingleside's older name, Wharton. South of 63rd the plan puts Ellis about 447 m east of Cottage Grove where the scene's street layer has 456 m; south of 65th the plan has it at 402 m. The sheets fit the scene's streets as drawn, so a building keeps its place beside its own street. The plan's blocks between 60th and 61st are about 203 m deep and the scene's are 222 m; positions there are stretched to match.
+
+`tools/fair_woods_1893.py` lays the trees (L-1893-neighbourhood-woods-4620) and the same streets, houses and trees are carried past the terrain box in pattern only (L-1893-outskirts-4620), from the Rand McNally bird's-eye view of July 1893. Not read: volume 14, north of 57th Street, and sheets 18 and 23, west of Cottage Grove (the Forty-Niners' mining camp, the Great Eastern Hotel and the Washington Park race track).
+
+What it costs, read in a 390 by 780 window at Light and a 1280 by 800 window at Full on the software renderer (triangles in the frame, before and after):
+
+| Stand | Light before | Light after | Full before | Full after |
+|---|---|---|---|---|
+| 160 m over the Midway gate, looking west | 1,430,601 | 1,459,557 | 5,872,220 | 6,828,274 |
+| 140 m over the 57th Street gate, looking north | 1,559,808 | 1,578,682 | 4,246,681 | 4,799,766 |
+| From the Ferris Wheel, looking south-west | 1,362,405 | 1,406,292 | 3,654,669 | 4,396,642 |
+| 200 m over the Midway, looking south | 1,280,716 | 1,313,647 | 3,421,694 | 4,132,783 |
+| On Woodlawn Avenue at 62nd Street | 1,100,391 | 1,183,192 | 2,764,330 | 3,607,495 |
+| On Drexel Avenue at 64th Street | 1,235,661 | 1,329,273 | 4,067,372 | 5,299,940 |
+
+Light first read 16 to 31 per cent over and was brought to 1 to 8 per cent by four things that apply to Light alone: a street building more than 380 m off is drawn as its walls and roof without openings and one more than 1,500 m off is not drawn (`streets-1893.js`), a lot fence is drawn within 320 m (`woodlawn-fences-1893.js`), and the neighbourhood's trees keep a full crown to 90 m and become a two-face mass from 260 m (`outer_trees.light` in `data/street_trees/1893.json`). Drexel Avenue at 64th Street, a street that did not exist before, reads 1.33 million against Light's shared ceiling of 1.305 million; the scene apart from the neighbourhood's houses, fences and trees is about 1.15 million of that. Full is 10 to 31 per cent heavier.

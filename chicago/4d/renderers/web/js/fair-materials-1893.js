@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
 import { tagStaffRuns } from './staff-halls-1893.js';
+import { hallBehindGlsl } from './fair-openings-1893.js';
 
 // The custom elevations build the skylights, metalwork and joinery from
 // solid faces, outside the sash atlas. Use the builders' own swatches so
@@ -531,6 +532,15 @@ if(vFairFace.w>=0.) {
           float glint=1.-smoothstep(.02,.21,abs(angle-.48));
           tint+=glint*vec3(.21,.20,.17);
         }
+      } else if(abs(dot(n,viewMatrix[1].xyz))<.3) {
+        // T-4621: the hall behind its wall glass (fair-openings-1893.js HALL_BEHIND).
+${hallBehindGlsl}
+      }
+    #endif
+    #ifdef FAIR_ADMIN
+      // T-4621: and behind the Administration Building's lights above the basement.
+      if(h>2.8 && glass>.8 && abs(dot(n,viewMatrix[1].xyz))<.3) {
+${hallBehindGlsl}
       }
     #endif
     diffuseColor.rgb=mix(diffuseColor.rgb,tint,glass*.86);
@@ -596,7 +606,7 @@ function coat(material,mode,tile) {
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+bump);
   };
-  material.customProgramCacheKey=()=>key+'|fair-finish-1893-3:'+mode;
+  material.customProgramCacheKey=()=>key+'|fair-finish-1893-4:'+mode;
   material.needsUpdate=true;
 }
 

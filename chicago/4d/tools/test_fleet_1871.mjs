@@ -13,9 +13,11 @@
  *   - on a summer afternoon every hull is drawn, the tugs and the offing schooners move, the
  *     schooners under way carry canvas, the tow keeps its distance behind its tug;
  *   - at night nothing moves and no canvas is set; in winter only the moored hulls are drawn;
- *   - on the fire clock the named losses char and burn down to the deck, the other hulls on
- *     quays the fire reached are gone before it comes, and those beyond it stay;
+ *   - on the fire clock the named losses burn with their own flames, on them, their masts burning
+ *     away to the deck; the other hulls on quays the fire reached fade out before it comes, and
+ *     those beyond it stay; and main.js hands the boats the fire (T-4644);
  *   - a pick on a hull answers with its own card, naming her if a source does;
+ *   - every hull under way trails a wake, and none at rest does (Kevin, 2026-12-25);
  *   - nothing pops (T-3553): the lines are the same at both details and carry their thickness and
  *     a line down each spar; walking up the river at Full, Balanced and Light no hull's share of
  *     the near template or of being drawn jumps in a step, and every drawn rigged hull has lines.
@@ -110,6 +112,8 @@ const fireApi = {
   onFire(fn) { listeners.add(fn); fn(this.iso); return () => listeners.delete(fn); },
   // The test's fire: everything south of n = 2000 and east of e = -500 catches at 23:00 on the 8th.
   async catchAt(e, n) { return (n < 2000 && e > -500) ? '1871-10-08T23:00' : null; },
+  hulls: null,
+  setHulls(fn) { this.hulls = fn; },
   set(iso) { this.iso = iso; for (const fn of listeners) fn(iso); },
 };
 let h = 16, sea = 'summer';
@@ -199,22 +203,77 @@ tick();
 const moored = doc.vessels.filter((v) => v.state === 'moored').length;
 ok(layer.census.drawn === moored, `winter: ${layer.census.drawn} drawn, ${moored} moored`);
 sea = 'summer';
-// the fire
+// the fire (T-4644: the hours below are the test's own fire, 23:00 at every quay it reaches)
+const { hullBurn, hullCatch, hullFlames, hullHeights, hullRecord, poseHullRecord, catchPlaces, RAIN_FROM, WHOLE_M, CROSS_MIN } = await import('../renderers/web/js/fleet-fire.js');
 fireApi.set('1871-10-08T21:30');
 await new Promise((r) => setTimeout(r, 50));
 tick();
 const nav = at('v1871_navarino');
-ok(nav.catchMin != null && nav.char === 0, 'the Navarino burns before the fire reaches her');
-fireApi.set('1871-10-08T23:40');
+ok(nav.catchMin != null && nav.char === 0 && !nav.burn?.heat, 'the Navarino burns before the fire reaches her');
+ok(typeof fireApi.hulls === 'function' && fireApi.hulls('1871-10-08T21:30').length === 0, 'hulls are handed to the fire before it reaches them');
+const lineCount = () => layer.census.lines;
+const linesWhole = lineCount();
+fireApi.set('1871-10-08T23:20');
 tick();
-ok(nav.present && nav.char > 0.9, `the Navarino is not a hulk after the fire (${nav.char})`);
+ok(nav.present && nav.burn.heat > 0.9 && nav.char > 0.5, `twenty minutes on the Navarino is not well alight (${JSON.stringify(nav.burn)})`);
+const alight = fireApi.hulls('1871-10-08T23:20');
+ok(alight.length === NAMED.length && alight.every((r) => r.st.heat > 0.9 && r.goodsEmit.list.length >= 6), `${alight.length} hulls alight, of the nine lost`);
+ok(alight.every((r) => doc.vessels.find((v) => v.id === r.hull).fate === 'burned'), 'a hull no source lists as lost is alight');
+fireApi.set('1871-10-09T00:10');
+tick();
+ok(nav.present && nav.char > 0.9 && nav.burn.cut < 4, `the Navarino's masts still stand (${nav.burn.cut})`);
+ok(lineCount() < linesWhole, 'the burnt hulls kept their rigging');
 const towed = layer.vessels.filter((v) => v.rec.fate === 'towed' && v.catchMin != null);
 ok(towed.length > 10 && towed.every((v) => !v.present), 'hulls on burnt quays are still there after the fire');
 const spared = layer.vessels.filter((v) => v.rec.fate === 'spared' && v.rec.bank[1] >= 2000);
 ok(spared.every((v) => v.present), 'hulls the fire never reached are gone');
+// Run on a minute at a time, a towed hull fades out; she never goes at a stroke.
+fireApi.set('1871-10-08T22:14'); tick();
+ok(towed.every((v) => v.present && v.there === 1), 'towed clear too soon');
+fireApi.set('1871-10-08T22:16'); tick(4);
+ok(towed.every((v) => v.present && v.there > 0.5 && v.there < 1), `a towed hull went at a stroke (${towed[0].there})`);
+tick(24);
+ok(towed.every((v) => !v.present), 'a towed hull never went');
 fireApi.set(null);
 tick();
-ok(nav.char === 0 && towed.every((v) => v.present), 'the city before the fire did not come back');
+ok(nav.char === 0 && nav.burn === null && towed.every((v) => v.present && v.there === 1), 'the city before the fire did not come back');
+// the hulls' own fire, by its parts
+ok(hullCatch({ own: 300, upwind: [100, null, 5], from: 50 }).at === 100 + CROSS_MIN, 'the bank up the gale does not set her alight');
+ok(hullCatch({ own: 100, upwind: [100], from: 50 }).at === 100, 'her own quay does not set her alight');
+ok(hullCatch({ own: null, upwind: [100], from: 50 }) === null, 'a hull at a quay that never burned is in the fire');
+ok(hullCatch({ own: 20, upwind: [], from: 50 }) === null, 'the Saturday fire\'s cold ground set a hull alight');
+ok(catchPlaces({ e: 0, n: 0, bank: [0, 9] }, 225).upwind.every(([e, n]) => e < 0 && n < 0), 'up a south-west gale is not to the south-west');
+{
+  let was = hullBurn(0, { top: 38, deck: 2 });
+  for (let m = 1; m <= 900; m++) {
+    const b = hullBurn(m, { top: 38, deck: 2, quayAfter: 120 });
+    ok(b.cut <= was.cut && b.char >= was.char && b.cut >= 2.5, `her burning runs back at ${m} min`);
+    ok(Math.abs(b.heat - was.heat) < 0.2, `her flames jump at ${m} min`);
+    was = b;
+  }
+  ok(was.heat === 0 && was.embers === 0 && was.char === 1, 'she still burns after fifteen hours');
+  ok(hullBurn(100, { quayAfter: 120 }).heat > 0.4, 'she is out before her quay has burnt');
+}
+for (const v of layer.vessels.filter((x) => x.rec.fate === 'burned')) {
+  // every flame stands on her: within her length and beam, from her deck to her mastheads
+  const k = FLEET_KINDS[v.kind].hull, { deck, top } = hullHeights(v.kind), b = v.rec.bearing * DEG;
+  for (const f of hullFlames(v.kind, v.rec, v.seed)) {
+    const de = f.x - v.rec.e, dn = -f.z - v.rec.n;
+    const along = de * Math.sin(b) + dn * Math.cos(b), across = de * Math.cos(b) - dn * Math.sin(b);
+    ok(Math.abs(along) <= k.L / 2 && Math.abs(across) <= k.B / 2 && f.y >= deck - 0.5 && f.y <= top, `${v.id}: a flame stands off her (${along.toFixed(1)}, ${across.toFixed(1)}, ${f.y.toFixed(1)})`);
+  }
+  const rec = hullRecord(v), whole = poseHullRecord(rec, { ...hullBurn(11, { top, deck }), cut: WHOLE_M }).goodsEmit.list.length;
+  ok(poseHullRecord(rec, hullBurn(60, { top, deck })).goodsEmit.list.length < whole, `${v.id}: flames hang where her masts were`);
+}
+// The app hands the boats the fire's clock, and the fire the boats (T-4644: main.js never did, so
+// in the app no hull ever burned while this test's own fire burned them all).
+{
+  const main = fs.readFileSync(new URL('renderers/web/js/main.js', ROOT), 'utf8');
+  const call = main.slice(main.indexOf('await createVessels({'));
+  ok(/^\s*fire: \(\) => api\.fire/m.test(call.slice(0, call.indexOf('\n  });'))), 'main.js does not give the boats the fire (createVessels fire)');
+  ok(/setHulls\(fn\)/.test(main) && /engine\.setHulls\(fireState\.hulls\)/.test(main), 'main.js does not give the fire the burning hulls');
+  ok(read('data/fire/1871.json').rain.t === RAIN_FROM, 'fleet-fire.js holds another hour for the rain than data/fire/1871.json');
+}
 // a pick
 cam.position.set(nav.pose.e + 60, 25, -(nav.pose.n + 30)); cam.lookAt(nav.pose.e, 4, -nav.pose.n); cam.updateMatrixWorld();
 tick(1);
@@ -287,6 +346,42 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
   cam.position.set(-3000, 1.6, 3000); cam.updateMatrixWorld();
   step(3);
   ok(moored.pose.e === moored.rec.e && moored.pose.n === moored.rec.n && helm.census.home === 1, 'she did not go home');
+  // Kevin, 2026-12-25 ("there are time when piloting something like i got stuck at the bridge here"): a tug held at
+  // full ahead and steered roughly up the river's middle gets through every main stem bridge, both ways, however
+  // it is aimed at the pier, and at far more than her old top speed.
+  let peak = 0, swept = 0;
+  // (this test's water is open all round, so the river's middle is the line through the bridge)
+  const line = (r, b) => Array.from({ length: 41 }, (_, k) => [r.c[0] + Math.sin(b * DEG) * (k - 20) * 10, r.c[1] + Math.cos(b * DEG) * (k - 20) * 10]);
+  const stem = helm.bridges.rows.filter((r) => !r.rail && Math.abs(r.un) > 0.7 && r.c[0] > -900 && r.c[0] < 900 && r.c[1] > -80);
+  for (const r of stem) for (const dir of [1, -1]) for (const aim of [0, 0.27]) {
+    const bearing = Math.atan2(r.ue, r.un) / DEG + 90 * dir;
+    const way = line(r, bearing), pier = 20;
+    if (pilot.active) pilot.leave({ land: false });
+    for (const x of helm.bridges.rows) { x.angle = 0; x.target = 0; x.waiting = false; }
+    pilot.take(craft); moored.speed = 0;
+    let i = -1;
+    for (let k = Math.max(0, pier - 16); k < pier - 5 && i < 0; k++) {
+      const b = Math.atan2(way[k + 1][0] - way[k][0], way[k + 1][1] - way[k][1]) / DEG;
+      if (!blockedAt(fleet.nav, craft, ...way[k], b, { ground: fleet.bed, hulls: () => fleet.hulls() })) { i = k; Object.assign(moored.pose, { e: way[k][0], n: way[k][1], bearing: b }); }
+    }
+    if (i < 0) continue;
+    let through = false, t = 0;
+    for (; t < 180 && !through; t += 0.1) {
+      const p2 = moored.pose;
+      while (i < way.length - 1 && Math.hypot(way[i][0] - p2.e, way[i][1] - p2.n) < 35) i++;
+      const to = [way[i][0] + (Math.abs(i - pier) < 6 ? r.ue * r.span * aim : 0), way[i][1] + (Math.abs(i - pier) < 6 ? r.un * r.span * aim : 0)];
+      const err = ((Math.atan2(to[0] - p2.e, to[1] - p2.n) / DEG - p2.bearing + 540) % 360 + 360) % 360 - 180;
+      pilot.drive({ forward: 1, strafe: Math.abs(err) > 10 ? Math.sign(err) * 0.95 : 0 });
+      step(1);
+      peak = Math.max(peak, pilot.speed);
+      through = (p2.e - r.c[0]) * Math.sin(bearing * DEG) + (p2.n - r.c[1]) * Math.cos(bearing * DEG) > r.W / 2 + craft.length / 2 + 12;
+    }
+    ok(through, `the tug stuck at ${r.id} (${dir > 0 ? 'one' : 'other'} way, aimed ${aim}, held by ${pilot.blocked})`);
+    swept++;
+  }
+  ok(swept >= 12, `only ${swept} passages of the main stem's bridges tried`);
+  ok(peak > 9, `the tug made no more than ${peak.toFixed(1)} m/s between the bridges`);
+  if (pilot.active) pilot.leave({ land: false });
   ok(helmProblems.length === 0, `helm problems: ${helmProblems.join('; ')}`);
   fleet.dispose();
 }
@@ -308,7 +403,11 @@ layer.dispose();
   ties.position.set(-80, 3.3, -202); railGroup.add(ties);
   let trainAt = null;   // a train's body at (e, n), or none
   let gates = null;   // T-4170: what the swing bridges tell the trains (the spans not shut)
-  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []),
+  // its way: toward the Kinzie crossing at `speed`; and a car standing in a yard beside it, which no bridge waits for
+  let trainSpeed = 5;
+  const trains = { runningNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r
+    ? [{ e: trainAt[0], n: trainAt[1], de: Math.sign(e - trainAt[0]), dn: Math.sign(n - trainAt[1]), speed: trainSpeed, length: 16 }] : []),
+    bodiesNear: (e, n) => [{ e: e + 60, n: n + 60, r: 1.4 }],
     setGates: (fn) => { gates = fn; } };
   const probs = [];
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
@@ -345,13 +444,13 @@ layer.dispose();
   const step = (k, dt = 0.1) => { for (let i = 0; i < k; i++) { pilot.update(dt); fleet.update(dt, cam); } };
   const put = (d) => { v.pose.e = across.e - Math.sin(across.bearing * DEG) * d; v.pose.n = across.n - Math.cos(across.bearing * DEG) * d; v.pose.bearing = across.bearing; };
   put(65);
-  trainAt = [kinzie.c[0] + kinzie.ue * 40, kinzie.c[1] + kinzie.un * 40];
+  trainAt = [kinzie.c[0] + kinzie.ue * 20, kinzie.c[1] + kinzie.un * 20];
   pilot.drive({ forward: 1, strafe: 0 });
   step(400);
   const reach = Math.hypot(v.pose.e - across.e, v.pose.n - across.n);
   ok(kinzie.target === 0 && kinzie.angle === 0 && helm.bridges.waiting(kinzie.id) === 'a train',
     `the railway bridge swung with a train on it (target ${kinzie.target}, angle ${kinzie.angle})`);
-  ok(reach > craft.beam / 2 && reach < 30 && heard.includes('Held: the bridge is closed'), `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
+  ok(reach > craft.beam / 2 && reach < 45 && pilot.easing === 'a train is on the bridge' && pilot.speed < 0.1, `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
   // The train gone, the bridge opens for her; she passes beside the pivot pier.
   trainAt = null;
   put(65);
@@ -476,6 +575,83 @@ layer.dispose();
   ok(hers, 'her own wear seed is not drawn with her');
   ok(take.pose.y === take.heave, 'the helm eye does not ride her heave');
   ok(probs.length === 0, `schooner helm problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
+// --- 4c. the wakes (wakes-1871.js, Kevin 2026-12-25: "i think the boats are missing their wakes in 1871") ---
+// Every hull under way trails one from the first frame, astern of her and inside Kelvin's wedge, with
+// nothing left of it at its end; none lies behind a hull at rest; it goes with the evening, comes with a
+// hull taken out, bends where she turns, holds at the helm's fastest, and is gone after she stops.
+{
+  const { WEDGE, MAX_WAKES, wakeStrength } = await import('../renderers/web/js/wakes-1871.js');
+  ok(Math.abs(Math.atan(WEDGE) / DEG - 19.47) < 0.01, 'the wedge is not Kelvin\'s');
+  ok(wakeStrength(0, 22) === 0 && wakeStrength(3.2, 22) > 0.7 && wakeStrength(16, 22) > wakeStrength(3.2, 22) && wakeStrength(16, 22) <= 1.5, 'a wake does not grow with her way');
+  let hr = 16;
+  const probs = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => hr, season: () => 'summer', fire: () => null });
+  const { wakes } = fleet.fleet, geo = wakes.mesh.geometry;
+  const eye = new THREE.PerspectiveCamera(50, 16 / 9, 1, 8000);
+  eye.position.set(1900, 150, -150); eye.updateMatrixWorld();
+  const run = (n, dt = 0.1) => { for (let i = 0; i < n; i++) fleet.update(dt, eye); };
+  const RINGS = geo.getAttribute('position').count / MAX_WAKES / 5;
+  // Ribbon k's points: where, how far astern and abeam, age, and how much is left of it there.
+  const ribbon = (k) => Array.from({ length: RINGS * 5 }, (_, i) => {
+    const j = k * RINGS * 5 + i, g = (name, c) => geo.getAttribute(name).array[j * geo.getAttribute(name).itemSize + c];
+    return { e: g('position', 0), n: -g('position', 2), y: g('position', 1), x: g('aWake', 0), side: g('aWake', 1), age: g('aWake', 3), left: g('aTrack', 3), made: g('aHull', 2) };
+  });
+  const sound = (what) => {
+    for (const a of ['position', 'aWake', 'aHull', 'aTrack', 'aRun']) {
+      const { array, itemSize } = geo.getAttribute(a), n = wakes.census.wakes * RINGS * 5 * itemSize;
+      for (let i = 0; i < n; i++) if (!Number.isFinite(array[i])) ok(false, `${what}: ${a}[${i}] is ${array[i]}`);
+    }
+    for (let k = 0; k < wakes.census.wakes; k++) {
+      const r = ribbon(k);
+      ok(r.slice(-5).every((p) => p.left === 0), `${what}: ribbon ${k} ends at a stroke`);
+      ok(r.every((p) => p.y > 0 && p.y < 0.1), `${what}: ribbon ${k} does not lie on the water`);
+    }
+  };
+  run(1);
+  const goers = fleet.vessels.filter((v) => v.rec.route);
+  ok(wakes.mesh.visible && wakes.census.wakes === goers.length, `${wakes.census.wakes} wakes for ${goers.length} hulls under way`);
+  sound('at the opening');
+  goers.forEach((v, k) => {
+    const r = ribbon(k), f = [Math.sin(v.pose.bearing * DEG), Math.cos(v.pose.bearing * DEG)];
+    ok(Math.hypot(r[2].e - v.pose.e, r[2].n - v.pose.n) < v.L * 0.51, `${v.id}: her wake does not start at her bow`);
+    ok(r.some((p) => p.left > 0.9 && p.x > v.L * 2), `${v.id}: no wake laid astern of her at the opening`);
+    ok(r.filter((p) => p.x > v.L * 0.6 && p.x < v.L * 1.4).every((p) => (p.e - v.pose.e) * f[0] + (p.n - v.pose.n) * f[1] < 6), `${v.id}: her wake runs ahead of her`);
+  });
+  run(300);
+  ok(wakes.census.wakes === goers.length, 'a wake was lost as she went');
+  sound('under way');
+  // the evening: they lie still, and what they left fades within its life
+  hr = 21; run(1);
+  ok(wakes.census.wakes === goers.length, 'the wakes went at a stroke with the evening');
+  run(500, 0.25);
+  ok(wakes.census.wakes === 0 && !wakes.mesh.visible, `${wakes.census.wakes} wakes behind hulls at rest`);
+  // a moored tug taken out by the visitor and driven fast, turning hard
+  const v = fleet.vessels.find((x) => x.kind === 'tug' && x.rec.state === 'moored'), craft = fleet.craftOf(v.id);
+  craft.begin();
+  const p = { e: 2200, n: -300, bearing: 90 };
+  craft.move(p); run(1);
+  ok(wakes.census.wakes === 0, 'a hull set down elsewhere trailed a wake across the town');
+  for (const [u, turn] of [[3, 0], [16, 0], [16, 13], [5, -13]]) {
+    for (let i = 0; i < 120; i++) {
+      p.bearing = (p.bearing + turn * 0.1 + 360) % 360;
+      p.e += Math.sin(p.bearing * DEG) * u * 0.1; p.n += Math.cos(p.bearing * DEG) * u * 0.1;
+      craft.move(p, { speed: u }); run(1);
+    }
+    ok(wakes.census.wakes === 1, `at ${u} m/s, turning ${turn} a second, ${wakes.census.wakes} wakes`);
+    sound(`at ${u} m/s, turning ${turn}`);
+    ok(ribbon(0)[0].made > 0.7, `at ${u} m/s her wake is made at ${ribbon(0)[0].made}`);
+  }
+  // she stops: it fades where it lies, and is let go
+  run(400, 0.25);
+  ok(wakes.census.wakes === 0, 'her wake outlived her stopping');
+  // far off, none
+  hr = 16; eye.position.set(-9000, 150, -150); eye.updateMatrixWorld(); run(2);
+  ok(wakes.census.wakes === 0, 'wakes drawn from 10 km off');
+  ok(probs.length === 0, `wake problems: ${probs.join('; ')}`);
   fleet.dispose();
 }
 

@@ -2873,6 +2873,13 @@
       "measured": "2026-12-25",
       "finding": "Reproduces: a bare run rewrote renderers/web/js/town-animals-cow-model.js byte for byte (same md5, 3220d21a) and changed no other file (git status --porcelain identical before and after). A perturbed output (the neck pivot's height changed from 0.891 to 0.892) failed --check, and the bare write repaired it byte-exact. The --check gate wrote nothing.",
       "placed": "Reads only assets/authored/animals/cow_milch/cow-josueboisvert-original.glb, an authored input no other writer produces, and nothing reads its output but the web renderer and tools/test_town_animals_1871.mjs. It depends on no other writer, so any slot would do; its slot in the manifest order is not yet measured (T-4628)."
+    },
+    "fair_woods_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-25",
+      "finding": "Reproduces: a bare run rewrote data/street_trees/1893.json with the same md5 (8742cd7e) and changed no other file; a perturbed output (y_m set to 1.73) failed --check, and the bare write repaired it byte for byte (T-4620).",
+      "placed": "Reads data/context/1893.json (the neighbourhood, its outskirts, the fair's walks, furnishings and districts), renderers/web/js/edges-1893-data.js and the existing data/street_trees/1893.json head, so it must follow build_fair_context_1893.py and edges_1893.py; its slot in the manifest order is not yet measured."
     }
   }
 }

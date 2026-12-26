@@ -2172,7 +2172,7 @@
     -11.27
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.2,
     0.6
@@ -2197,7 +2197,7 @@
     -10.67
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     0.4,
     0.4
@@ -2297,7 +2297,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 180,
    "footprint": [
     1.2,
     0.6
@@ -2324,7 +2324,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 0,
    "footprint": [
     0.4,
     0.4
@@ -2349,7 +2349,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 180,
    "footprint": [
     1.2,
     0.6
@@ -2376,7 +2376,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 0,
    "footprint": [
     0.4,
     0.4
@@ -2401,7 +2401,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 180,
    "footprint": [
     1.2,
     0.6
@@ -2428,7 +2428,7 @@
     -6.07
    ],
    "floor_m": 21,
-   "facing_deg": 90,
+   "facing_deg": 0,
    "footprint": [
     0.4,
     0.4
@@ -4143,29 +4143,186 @@
    "basis": "reconstructed"
   },
   {
-   "id": "drive_shaft",
+   "id": "drive_shaft_1",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    -12.004,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_2",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    -7.536,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_3",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    -3.067,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_4",
    "room": "garner_floor",
    "group": "authored",
    "piece": "line_shafting",
    "anchor": "centre",
    "at": [
     1.401,
-    -10.07
+    -10.15
    ],
    "floor_m": 25.2,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
-    31.278,
-    0.4
+    4.468,
+    1
    ],
    "height_m": 0.5,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "shafting"
    ],
    "grade": "reconstructed",
    "sources": [],
-   "basis": "reconstructed"
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_5",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    5.869,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_6",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    10.338,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
+  },
+  {
+   "id": "drive_shaft_7",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    14.806,
+    -10.15
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 90,
+   "footprint": [
+    4.468,
+    1
+   ],
+   "height_m": 0.5,
+   "blocks": false,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "base_m": 2.18
   },
   {
    "id": "engine",
@@ -4174,11 +4331,11 @@
    "piece": "steam_engine",
    "anchor": "centre",
    "at": [
-    23.34,
-    -9.87
+    22.04,
+    -7.71
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.4,
     1.6
@@ -4199,14 +4356,14 @@
    "piece": "boiler",
    "anchor": "centre",
    "at": [
-    23.34,
-    -6.01
+    22.84,
+    -10.62
    ],
    "floor_m": 0,
    "facing_deg": 0,
    "footprint": [
-    4.6,
-    1.9
+    1.9,
+    4.6
    ],
    "height_m": 2.3,
    "blocks": true,
@@ -4225,10 +4382,10 @@
    "anchor": "centre",
    "at": [
     26.84,
-    -8.19
+    -10.57
    ],
    "floor_m": 0,
-   "facing_deg": 270,
+   "facing_deg": 180,
    "footprint": [
     2.2,
     1.1

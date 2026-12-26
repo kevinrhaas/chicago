@@ -148,12 +148,12 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
     const nose = worldOf(f.engine, 0, 0, 0), tail = worldOf(last, 0, 0, L / 2);
     const way = t.dir < 0 ? deg(tail.e - nose.e, tail.n - nose.n) : deg(nose.e - tail.e, nose.n - tail.n);
     const mid = worldOf(f.coaches[0], 0, 0, 0);
-    const at = t.at && t.v === 0 && !t.gone ? stop : null;
+    const at = t.at && t.v === 0 && !t.gone ? stop : null, floor = driven ? null : { plan: 'alley', length: L, ...worldOf(last, 0, 0.82, 0), heading };
     return {
       id: ids[i], name: 'Alley L', word: 'Alley L train', speed: t.v, stop: at,
       nextStop: t.dir > 0 && !t.gone ? stop : null, halfWidth: 1.32, seated: false,
       e: s.e, n: s.n, y: s.y, heading, travel: way, end: t.gone,
-      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 3.9,
+      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 3.9, floor,
     };
   }
   // ---- riders stepping off and on at the terminal (fair-boarding-1893.js) ----
@@ -257,7 +257,7 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
     throttle(id, f) { lines[index(id)]?.line.throttle(0, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchanges; // the riders stepping off and on, one exchange a track
 
   // ---- the people aboard: riders on the cross seats, the engineer and fireman in the cab ----

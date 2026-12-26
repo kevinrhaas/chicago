@@ -5982,7 +5982,7 @@
     14.43
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     7.5,
     11.5
@@ -6105,8 +6105,8 @@
    "piece": "wall_shelves",
    "anchor": "centre",
    "at": [
-    5.03,
-    20.21
+    10.7,
+    20.18
    ],
    "floor_m": 0,
    "facing_deg": 270,
@@ -6130,13 +6130,13 @@
    "piece": "stair_rail",
    "anchor": "centre",
    "at": [
-    null,
+    6.065,
     8.48
    ],
    "floor_m": 0,
    "facing_deg": 90,
    "footprint": [
-    null,
+    3.07,
     0.08
    ],
    "height_m": 0.02,
@@ -6155,13 +6155,13 @@
    "piece": "stair_rail",
    "anchor": "centre",
    "at": [
-    null,
+    10.565,
     8.48
    ],
    "floor_m": 0,
    "facing_deg": 90,
    "footprint": [
-    null,
+    3.53,
     0.08
    ],
    "height_m": 0.02,

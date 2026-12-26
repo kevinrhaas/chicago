@@ -922,6 +922,8 @@ step "1871 locomotive smoke follows the town wind and stays in place on pause at
   node docs/RESEARCH/T-4486/plume.mjs --check
 step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
   node tools/test_train_ride_1871.mjs
+step "An 1871 horse car or omnibus in the visitor's hands: five times its crew's pace, never into the car ahead, round at the line's end, handed back onto its time-table; its floor inside walked end to end" \
+  node tools/test_horse_car_hand_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -5350,6 +5352,10 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+# T-4620: the trees of the neighbourhoods round the fair are laid from the context above.
+step "1893 neighbourhood trees re-lay from the fair context (T-4620)" \
+  python3 tools/fair_woods_1893.py --check
+
 step "The cross-year inventory separates building histories, sightings and Great Fire outcomes (T-4270)" \
   python3 tools/test_structure_timeline.py
 step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
@@ -8043,6 +8049,10 @@ step "the lake front's piles wear the finer pile only in the two nearest cells w
   node tools/test_pile_close_level_1871.mjs
 selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
   node tools/test_pile_close_level_1871.mjs --self-test
+step "the 1871 lake front's crib tops face the sky and wear the depot yard's own fill, one ground with it" \
+  node tools/test_crib_earth_1871.mjs
+selftest "the crib-top check fires on tops wound away from the eye and on tops left in the repeated photograph" \
+  node tools/test_crib_earth_1871.mjs --self-test
 step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
   node tools/test_fronts_round_shading_1871.mjs
 selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
@@ -10306,6 +10316,11 @@ step "From the street up the stoop, through the door and into the room, every fr
 # slice's front door brings one of them to it on a working day, nobody on the Sunday.
 step "People indoors stand clear of walls and furniture; a knock brings one to the door (T-4094, T-4095)" \
   node --test tools/test_interiors_people.mjs
+# The owner, 2026-12-25 ("he looks pretty white inside" / "i can also pivot outside a building"): a
+# Camera modes view turned right round indoors ends in a room and behind no wall, floor or ceiling,
+# and a figure that walks in off the street is drawn in the room's light (T-3553).
+step "The Camera views stay inside the rooms, and the visitor's own figure takes their light (T-3553)" \
+  node --test tools/test_camera1835_rooms.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
@@ -10343,6 +10358,11 @@ step "Interior surfaces from the materials library at every tier, period glass, 
 # kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
 step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
   node --test tools/test_interiors_ceilings.mjs
+# T-4529 (Kevin, 2026-12-25, "i like this brick but when i look over it its pixely"): two faces drawn
+# in one plane flicker through each other. No authored seat stands in another or through a wall, and no
+# wall, trim or piece in the 14 landmarks and two buildings of every kit shares a plane with another.
+step "Nothing in an 1871 room flickers: no seat stands in another, no two surfaces share a plane (T-4529)" \
+  node --test tools/test_interiors_overlaps.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \
@@ -10855,12 +10875,13 @@ step "Every person drawn stands on the ground: one draw lays a contact shade at 
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
 
-# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
-# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
-# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
-# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
-# end to keep earlier steps in their --part k/N slots.
-step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+# T-4294 (People H08): the close-up look (human-closeup.js) is what everyone's near levels wear by
+# the owner's ruling of 25 December 2026, with ?closeup=today for the look before. It lays each
+# piece once on the geometry figures share (lids, hair edge, a collar's ease as an offset of its
+# own), never writes a shared position, takes its work in build steps of its own and is wired
+# after the hair and cloth, before the eyes are fitted. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Close-up look: on for everyone's near levels (?closeup=today for the look before), each piece laid once on shared geometry with no position written, the next figure of a body finding it done, collars eased to their gap, covered scalp told from bare skin, wired in steps of its own after hair and cloth and before the eyes (T-4294)" \
   node tools/test_human_closeup.mjs
 
 # T-4292 (People H06), Mac check 2026-12-24: face pages in a dense crowd. Four cases, one per cause
@@ -10925,6 +10946,31 @@ step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-
 # past the draw's cap (CPU, under a second). Added at the end to keep earlier steps in their --part k/N slots.
 step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
   node tools/test_stack_smoke_1871.mjs
+
+# Kevin, 2026-12-25 (A. L. Katz, 255 Lake: "this building here looks pretty bogus"; J. Kennedy, 29 North
+# State: "another transparent building"): a level look from the street meets every kit shop's front, a
+# one-storey shop's glass and door run up to its signboard and its name hangs whole on it, a frame store
+# wears boards, and a shop in a detail ring stands in its own form's body (Node, under a second).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "No 1871 shop can be seen through from the street, and a one-storey shop is a whole shop: its glass, door, signboard, boards and body are its own" \
+  node tools/test_one_storey_shops_1871.mjs
+# Kevin, 2026-12-25, on the Clark Street bridge in 1871: "the railway fades as you walk over it here".
+# The horse-car rails began at the street's height where a recorded point fell a hair short of the deck
+# and ran under its planks, and the ground showed in a strip between the paving and the deck. The rails
+# are cut where the ground's height turns (horse-railway-1871.js piecesOnGround) and every street
+# bridge has sloped planks at both ends (bridge-aprons-1871.js). CPU, about two seconds; at the end to
+# keep earlier steps in their --part k/N slots.
+step "1871's horse-car rails lie on the street, the sloped planks and the deck at every bridge they cross, and all 22 bridges meet their streets" \
+  node tools/test_bridge_rails_1871.mjs
+selftest "the bridge-rail check fires on the rails as they were laid, under the planks, and on straight rails hung over the sloped ones" \
+  node tools/test_bridge_rails_1871.mjs --self-test
+# The owner's walk of 1871, 2026-12-25 ("the weathering is so regular in many places it makes the
+# whole city look fake ... I walk up to many of these and they are fake blurry"): the kit's walls
+# and stone fronts wear the shared photographed strip close to and add no texture, a phone skips the
+# relief's extra reads, a front's own map never comes round in step, and a pane's chances are drawn
+# from a snapped number. Under a second. At the end to keep earlier steps in their --part k/N slots.
+step "1871's walls close to wear the shared strip at its real size, no map in step, no pane broken into static" \
+  node tools/test_wall_close_1871.mjs
 
 check_summary
 exit $CHECK_FAILED

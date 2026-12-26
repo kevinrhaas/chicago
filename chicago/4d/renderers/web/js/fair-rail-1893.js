@@ -565,7 +565,7 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icR
   const alley=alleyRun({el,railAt:s=>elBed(s)+H,spacing,material:solids,light});
   for (const mesh of alley.meshes) addMesh(mesh);
   // T-4414: and the Illinois Central's trains into the Terminal Station, from 3 July.
-  const terminal=icTerminalRun({lines:doc.fair_rail.lines,path,ground,H,light,running:icRunning});
+  const terminal=icTerminalRun({lines:doc.fair_rail.lines,path,ground,H,light,running:icRunning,confidence});
   for (const mesh of terminal.meshes) addMesh(mesh);
   const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
   for (const fp of footprints) {

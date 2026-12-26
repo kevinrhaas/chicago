@@ -1,5 +1,6 @@
 // July 1933. Stops have fixed public access points. The passenger eye and
 // the vehicle mesh use the same moving frame supplied by each renderer.
+import { roomOf } from './ride-floors.js';
 import { reducedMotion } from './motion.js';
 
 const parked = (car,stop) => car.stop?.id === stop.id && Math.abs(car.speed) < .01;
@@ -77,6 +78,12 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     return {...car,stop,y:car.y+(active.driven?0:active.rise),transfer:!active.driven && stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
   }
+  // Kevin, 2026-12-25: the floor of the car the passenger rides, to walk about (ride-walk.js)
+  function room(id) {
+    if (id !== active?.id || active.driven) return null;
+    const floor = roomOf(active.line.cars().find((c) => c.id === id));
+    return floor && active.rise ? { ...floor, y: floor.y + active.rise } : floor;
+  }
   // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
   function seatAboard(car) {
     const line = services.find(l => l.owns ? l.owns(car.id) : l.cars().some(c => c.id === car.id));
@@ -118,7 +125,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,seatAboard,release,update,movers,controls,take,give,
+  return {services,places,boardable,prepare,seat,room,seatAboard,release,update,movers,controls,take,give,
     drive(id,ctl,dt) { return driverOf(id)?.drive?.(id,ctl,dt) ?? null; },
     get map() { return map ??= transitMap(services,stations,typeof base==='function' ? base() : base); },
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};

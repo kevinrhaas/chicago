@@ -15,7 +15,8 @@
   "verified": true,
   "what_it_supplies": [
     "Block-by-block contrast between clustered development and open lots, including the differences between 62nd and 63rd streets.",
-    "Hotel footprints on 59th and 60th, and numbered house footprints, storeys and materials on both sides of the Midway. See the lot readings in docs/RESEARCH/worlds-fairs/1893."
+    "Hotel footprints on 59th and 60th, and numbered house footprints, storeys and materials on both sides of the Midway. See the lot readings in docs/RESEARCH/worlds-fairs/1893.",
+    "The outline, place and wall material (frame or brick, by tint) of every building on sheets 4-10, 19-22, 27-32, 39-46 and 53-60, and the lines of the streets between them, read by tools/read_sanborn_fair_1895.py into data/traces/fairgrounds/1893/sanborn-1895-plan.json (T-4620)."
   ],
   "what_it_does_not_supply": [
     "Proof that individual walls or tenants shown in 1895 were present in July 1893.",

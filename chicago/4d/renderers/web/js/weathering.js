@@ -122,6 +122,9 @@ export const PRESETS = Object.freeze({
   heap: { big: 0.22, fine: 1.2, fade: 0.12, chip: 2.0, rust: 0.0, grime: 0.2, streak: 0.0, soot: 0.12, low: null },
   // depots, freight houses, elevators, sheds drawn as flat colour, laid in world coordinates
   structure: { big: 0.07, fine: 0.45, fade: 0.3, chip: 0.9, rust: 0.5, grime: 0.22, streak: 0.38, soot: 0.28, low: null },
+  // the same in 1871, whose massings wear their own runs one by one (photo-surfaces-1871.js): the
+  // owner, 2026-12-25, found the tile's regular streaks on wall after wall what made the city look fake
+  structure1871: { big: 0.07, fine: 0.45, fade: 0.25, chip: 0.9, rust: 0.5, grime: 0.16, streak: 0.08, soot: 0.28, low: null },
 });
 
 const f = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));

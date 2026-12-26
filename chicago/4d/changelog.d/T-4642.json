@@ -1,0 +1,9 @@
+{
+  "title": "Horse-car rails stay on the 1871 bridges",
+  "kind": "fix",
+  "items": [
+    "The rails no longer sink under the planks on the Clark, Randolph and Madison Street bridges.",
+    "Sloped planks close the green strip where each street meets its bridge.",
+    "On the Light setting the rails are solid iron, not see-through."
+  ]
+}

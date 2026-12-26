@@ -229,4 +229,33 @@ check('a train faster than a crawl is not boarded, nor left; a horse car or an o
   assert.ok(BOARD_REACH_M >= 4, 'reach from the flank is forgiving');
 });
 
+check('Get off now, between the stops and over water: the visitor lands on the nearest ground that can be walked on', () => {
+  // Kevin, 2026-12-25: "i wanted to leave a train and i could not at all because there was no shore so you should always
+  // be able to exit driving or riding and if you cant have normal dismebark animation, then land someone on the nearest
+  // walkable shore area". A fair ride over water; the only shore lies 60 m east.
+  let clock = 0;
+  const line = fakeLine({ kind: 'fair', speed: 6 });
+  const seat0 = line.seat;
+  let at = { name: 'A landing' };
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, stop: at, nextStop: { name: 'Another landing' } }; };
+  line.car.y = 9; line.hold = () => {};
+  const shore = (e) => e > 60;
+  const ride = createTransitRide({ sources: [line], now: () => clock, standable: shore, groundAt: () => 0 });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  const tick = (dt) => { clock += dt; line.step(dt); ride.aim(walker.state.e, walker.state.n); const h = ride.hold(walker, W); interactions.update(dt); return h; };
+  line.car.speed = 0;
+  ride.aim(2.5, 0); assert.equal(interactions.act(ride.thing, 'board').ok, true);
+  for (let k = 0; k < 60; k++) tick(0.1);
+  assert.ok(ride.aboard, 'aboard');
+  assert.equal(ride.offNow, false, 'standing at a stop, Get off is the way');
+  at = null; line.car.speed = 6;
+  for (let k = 0; k < 20; k++) tick(0.1);
+  assert.equal(ride.offNow, true, 'between stops, off now is offered');
+  assert.equal(interactions.act(ride.thing, 'off-now').ok, true, 'and never refused');
+  for (let k = 0; k < 80; k++) tick(0.1);
+  assert.equal(ride.aboard, null, 'off');
+  assert.ok(shore(walker.state.e) && walker.state.e < 75, `on the shore, not in the water (e ${walker.state.e.toFixed(1)})`);
+});
+
 console.log(`test_transit_ride: ${checks.length} checks — ${checks.join('; ')}`);

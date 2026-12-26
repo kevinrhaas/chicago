@@ -1323,14 +1323,14 @@
       "how": "tools/test_interiors_ceilings.mjs: each enterable 1871 kit's largest building (by width x depth x eave) and the slice, installed by interior-entry.js with the light libraries on three in Node and stepped until lit; its typed arrays counted once each (plan, walk grid, mesh, light bake), three's geometry arrays, the batched meshes' data textures and the light's textures (lit.mjs bytes). Node bytes, not a browser's heap.",
       "slice": {
         "id": "context1871_core_0108_006_n_r03",
-        "bytes": 4245368,
+        "bytes": 4441976,
         "walk_grid_bytes": 1956672,
         "triangles": 7445
       },
       "largest": {
         "id": "context1871_core_0100_001_n_r03",
         "kit": "commercial_6",
-        "bytes": 15677296,
+        "bytes": 15873904,
         "walk_grid_bytes": 10093968,
         "triangles": 24576
       },
