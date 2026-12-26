@@ -640,13 +640,15 @@ let faceCensus = '';
   // a freckled face only a fair, light or ruddy person; and a person drawn on two bodies wears
   // one face on both.
   { const docs = new Map(), read = async (file) => { if (!docs.has(file)) docs.set(file, JSON.parse(await fs.readFile(new URL(file, here)))); return docs.get(file); };
-    const bodyOf = (doc, row) => row == null ? doc.appearance?.asset_id : doc.people?.find(p => p.person === row)?.asset_id ?? doc.rows?.find(r => r.id === row && r.driver_asset)?.driver_asset;
+    // T-1407: a vessel's or a pier's named hands stand on their own bodies, so their record reads by person.
+    const handOf = (doc, row, id) => [...doc.vessels ?? [], ...doc.works ?? []].find(v => v.id === row)?.hands?.find(h => h.person === id)?.asset_id;
+    const bodyOf = (doc, row, id) => handOf(doc, row, id) ?? (row == null ? doc.appearance?.asset_id : doc.people?.find(p => p.person === row)?.asset_id ?? doc.rows?.find(r => r.id === row && r.driver_asset)?.driver_asset);
     let seen = 0, wear = 0, twice = 0, apart = 0, own = 0, plain = 0;
     const drawnOn = new Map(), wornBy = new Map();
     for (const [key, record] of Object.entries(persons)) {
       const worn = [], on = [];
       for (const at of record.drawn_as ?? []) {
-        const [file, row] = at.split('#'), assetId = bodyOf(await read(file), row);
+        const [file, row] = at.split('#'), assetId = bodyOf(await read(file), row, key);
         assert(assetId && F.bodies[assetId], `${key}: ${at} names a body the library knows`);
         if (file.endsWith('loops.json')) assert.equal((await read(file)).rows.find(r => r.id === row).person_id, key, `${at} is driven by ${key}`);
         const v = V.personVariation({ kit: based, key, record, assetId, sceneYear: Number(record.scene) || null });
