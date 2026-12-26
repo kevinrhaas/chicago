@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 522.438,
-    "local_n": 2812.047,
-    "rotation_deg": 266.52,
+    "local_e": 495.515,
+    "local_n": 2766.998,
+    "rotation_deg": 245.78,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'La Salle Street Primary School - Bet. LaSalle and Clark, north of North av.' (the directory); Andreas: 'located on Clark Street, near North Avenue, and opened in November, 1869 ... destroyed by the great fire' ($32,650), 'on North Clark Street, opposite Lincoln Park'. Set on the west side of Clark (the LaSalle side, facing the park) 70 m up the street from North Avenue. Its middle stands at local E 522.4 N 2812.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'La Salle Street Primary School - Bet. LaSalle and Clark, north of North av.' (the directory); Andreas: 'located on Clark Street, near North Avenue, and opened in November, 1869 ... destroyed by the great fire' ($32,650), 'on North Clark Street, opposite Lincoln Park'. Set on the west side of Clark (the LaSalle side, facing the park) 70 m up the street from North Avenue. Its middle stands at local E 495.5 N 2767.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "North Clark Street north of North Avenue, opposite Lincoln Park.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_07_002",
  "scene": "1871",
- "name": "The Schmidt household at N. Clark",
+ "name": "The Schlick household at 523 N. Dearborn",
  "head": "hh_1871_city_07_002_1",
  "division": "city_07",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0326_001_s_17",
+   "place_or_structure_id": "context1871_core_0328_000_s_21",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Schmidt at N. Clark (p. 794); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ernest Schlick at 523 N. Dearborn (p. 792); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 794",
-   "claim": "The head of the household as the alphabetical directory prints them: Schmidt Charles, printer, r. N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 792",
+   "claim": "The head of the household as the alphabetical directory prints them: Schlick Ernest, (E. Schlick Jb Bro.), r. 523 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_07_002_1",
-   "name": "Charles Schmidt",
+   "name": "Ernest Schlick",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 57,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "printer",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 794."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 794: printed 'Schmidt Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 792: printed 'Schlick Ernest', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 794)",
+     "value": "As Edwards' 1871 directory prints it (p. 792)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "N. Clark",
+     "value": "523 N. Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Printer",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A builder's shop at 242 N. Clark",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 794",
-     "claim": "Schmidt Charles, printer, r. N. Clark"
+     "locator": "p. 792",
+     "claim": "Schlick Ernest, (E. Schlick Jb Bro.), r. 523 N. Dearborn"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Schmidt, printer, living at N. Clark (p. 794). He was born about 1814 in Württemberg and came to Chicago about 1851. He works as a printer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a builder's shop at 242 N. Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Ernest Schlick living at 523 N. Dearborn (p. 792). He was born about 1814 in Württemberg and came to Chicago about 1851. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_002_2",
-   "name": "Wilhelmina Schmidt",
+   "name": "Wilhelmina Schlick",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in Württemberg and came to Chicago about 1851. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1815 in Württemberg and came to Chicago about 1851. She keeps house for her husband Ernest and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_002_3",
-   "name": "Magdalena Schmidt",
+   "name": "Magdalena Schlick",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_city_07_002_4",
-   "name": "Christina Schmidt",
+   "name": "Christina Schlick",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +345,7 @@
   },
   {
    "id": "hh_1871_city_07_002_5",
-   "name": "Philipp Schmidt",
+   "name": "Philipp Schlick",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

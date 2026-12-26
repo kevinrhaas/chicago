@@ -97,8 +97,8 @@ ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the
 HORSE_NOSE_M = 1.4         # a leader's nose ahead of its middle (the renderer's car envelope)
 HOLD_CLEAR_M = 1.5         # kept between a waiting car's leaders and the crossover
 LIBERTY_3868 = "L-1871-horse-railways-3868"
-# T-4168, 2026-12-25: North Clark Street past the old City Cemetery is the plan's own overlay street
-# (plan.json north_clark_street_1870_cemetery), and the single track runs in it as in any other
+# T-4168, 2026-12-26: North Clark Street past the old City Cemetery is the platted street on its own line
+# (the plan's cemetery stops at its east walk), and the single track runs in it as in any other
 LIBERTY_4168 = "L-1871-north-clark-cemetery-front-4168"
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
@@ -278,7 +278,7 @@ HORSE_PATH = {
 ROADBED = {
     "width_m": 7.0, "tone": [0.70, 0.56, 0.40], "grade": "reconstructed", "liberty": LIBERTY_4168,
     "basis": ("A horse railway is laid in a street; where the plan the city is drawn on has no street under a track "
-              "(the turn from North Clark Street to North Avenue at the old City Cemetery's corner) the track gets a roadway of packed "
+              "(a short join round a corner) the track gets a roadway of packed "
               "earth about the width of a country road, so it never runs over grass or graves. Its width and tone are "
               "reconstructed (L-1871-north-clark-cemetery-front-4168)."),
 }
@@ -319,7 +319,8 @@ FIRE_WARP = {
 # The 1871 leftovers (rounds 2-4, 2026-12-20) re-laid lots and households again, so one driver and two
 # conductors take the nearest card on their street still cut for the same body.
 # North Clark Street past the cemetery (2026-12-25) moved households once more, so some drivers and conductors do too
-# (one takes the next section's, where no conductor's dress is left in his).
+# (one takes the next section's, where no conductor's dress is left in his), and again when the street went
+# back to its own line (2026-12-26).
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
                "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_001_1",
@@ -327,9 +328,9 @@ CREW = {
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
                             "hh_1871_water_works_015_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_04_003_1", "hh_1871_archer_road_009_1", "hh_1871_south_wabash_041_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_106_1",
-                               "hh_1871_west_madison_048_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_089_1",
+                  "dress_of": ["hh_1871_city_04_003_1", "hh_1871_archer_road_011_1", "hh_1871_south_wabash_041_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_105_1",
+                               "hh_1871_west_madison_048_1", "hh_1871_north_clark_082_1", "hh_1871_west_madison_089_1",
                                "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "

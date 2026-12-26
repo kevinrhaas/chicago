@@ -103,7 +103,8 @@ for r in pav["stretches"]:
         reviewed.add(text)
         print(r.get("warrant", r["locator"]), text, endpoint(street, start), endpoint(street, end))
 assert reviewed == outstanding
-assert len(reviewed) == 30
+# 2026-12-26: "N. La Salle st: Division st to N. Clark st" is drawn, now that LaSalle Street runs on to Clark
+assert len(reviewed) == 29
 assert not any(text.startswith(("W. Adams st:", "W. Washington st:", "W. Randolph st:")) for text in reviewed)
 for s in ctx["streets"]:
     if s["name"] in ("West Adams Street", "West Washington Street", "West Randolph Street"):

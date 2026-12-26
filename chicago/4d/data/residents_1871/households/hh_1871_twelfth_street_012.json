@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_012",
  "scene": "1871",
- "name": "The Wood household at 171 W. 12th",
+ "name": "The Gibson household at 92 14th",
  "head": "hh_1871_twelfth_street_012_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0202_007_n_04",
+   "place_or_structure_id": "context1871_core_0076_020_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John H. Wood at 171 W. 12th (p. 965); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James H. Gibson at 92 14th (p. 354); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 965",
-   "claim": "The head of the household as the alphabetical directory prints them: Wood John H., (Wood Bros.), r. 171 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 354",
+   "claim": "The head of the household as the alphabetical directory prints them: Gibson James H., laborer, r. 92 14th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_012_1",
-   "name": "John H. Wood",
+   "name": "James H. Gibson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 41,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 354."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 965: printed 'Wood John H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 354: printed 'Gibson James H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 965)",
+     "value": "As Edwards' 1871 directory prints it (p. 354)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "171 W. 12th",
+     "value": "92 14th",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 721 S. Halsted",
+     "value": "A yard at 27 N. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 965",
-     "claim": "Wood John H., (Wood Bros.), r. 171 W. 12th"
+     "locator": "p. 354",
+     "claim": "Gibson James H., laborer, r. 92 14th"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John H. Wood living at 171 W. 12th (p. 965). He was born about 1830 in New York. On a working day he leaves home in the morning for work at an office at 721 S. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James H. Gibson, laborer, living at 92 14th (p. 354). He was born about 1830 in New York. He works as a laborer, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a yard at 27 N. Canal. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_012_2",
-   "name": "Emma Wood",
+   "name": "Emma Gibson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in New York. She keeps house for her husband John and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "She was born about 1831 in New York. She keeps house for her husband James and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_012_3",
-   "name": "Emma Wood",
+   "name": "Emma Gibson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +282,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_012_4",
-   "name": "Thomas Wood",
+   "name": "Thomas Gibson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_012_5",
-   "name": "Charles Wood",
+   "name": "Charles Gibson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -424,6 +435,159 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1858 in New York."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_twelfth_street_012_6",
+   "name": "John Gibson",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 12",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "New York",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1859 in New York."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_twelfth_street_012_10",
+   "name": "Joseph Rice",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "26-26",
+    "low": 26,
+    "high": 26,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 26",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Indiana",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1845 in Indiana. He boards with the Gibson household and works as a sailor."
     ]
    }
   }

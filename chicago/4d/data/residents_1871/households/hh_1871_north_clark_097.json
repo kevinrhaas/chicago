@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_097",
  "scene": "1871",
- "name": "The Fry household at 227 Ohio",
+ "name": "The Ingalls household at Oak",
  "head": "hh_1871_north_clark_097_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0135_005_s_09",
+   "place_or_structure_id": "context1871_core_0153_001_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry T. Fry at 227 Ohio (p. 339); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George A. Ingalls at Oak (p. 461); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 339",
-   "claim": "The head of the household as the alphabetical directory prints them: Fry Henry T., bookkeeper J. T. Rawleigh & ?o, r. 227 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 461",
+   "claim": "The head of the household as the alphabetical directory prints them: Ingalls George A., attorney, 82 Randolph, r. Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_097_1",
-   "name": "Henry T. Fry",
+   "name": "George A. Ingalls",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,12 +52,6 @@
     "high": 53,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "bookkeeper",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 339."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 339: printed 'Fry Henry T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 461: printed 'Ingalls George A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 339)",
+     "value": "As Edwards' 1871 directory prints it (p. 461)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "227 Ohio",
+     "value": "Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Bookkeeper",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "J. T. Rawleigh & ?o, 15 Franklin",
-     "grade": "reconstructed"
+     "value": "82 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 339",
-     "claim": "Fry Henry T., bookkeeper J. T. Rawleigh & ?o, r. 227 Ohio"
+     "locator": "p. 461",
+     "claim": "Ingalls George A., attorney, 82 Randolph, r. Oak"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry T. Fry, bookkeeper, living at 227 Ohio (p. 339). He was born about 1818 in Indiana. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at J. T. Rawleigh & ?o, 15 Franklin (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George A. Ingalls living at Oak (p. 461). He was born about 1818 in Indiana. On a working day he leaves home in the morning for work at 82 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_2",
-   "name": "Jane Fry",
+   "name": "Jane Ingalls",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Indiana. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1822 in Indiana. She keeps house for her husband George and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_097_3",
-   "name": "Anna Fry",
+   "name": "Anna Ingalls",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

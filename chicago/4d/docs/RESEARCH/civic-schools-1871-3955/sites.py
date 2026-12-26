@@ -494,7 +494,9 @@ SITES = [
            burning_by=("1871-10-10T01:00", "Andreas lists the LaSalle-street Primary, 'Clark Street near North Avenue', among the school-houses the fire destroyed; the fire reached North Avenue and the park's edge late on the Monday night. One o'clock on the Tuesday morning is inferred."),
            address="Clark Street near North Avenue, opposite Lincoln Park",
            where="North Clark Street north of North Avenue, opposite Lincoln Park.",
-           spot=lambda w, d: on_diagonal("North Clark Street", corner("Clark", "North", "n"), 70.0, (corner("Clark", "North", "n")[0] - 300, corner("Clark", "North", "n")[1] + 300), -1, d),
+           # On the bend's far side, where Clark Street runs north-west along the old City Cemetery: between LaSalle and Clark, as the
+           # directory has it. (Until 2026-12-26 the plan had no Clark Street here and it stood across the street, in the cemetery.)
+           spot=lambda w, d: on_diagonal("North Clark Street", (523.6, 2757.7), 20.0, (400.0, 3032.0), -1, d),
            pos_note="'La Salle Street Primary School - Bet. LaSalle and Clark, north of North av.' (the directory); Andreas: 'located on Clark Street, near North Avenue, and opened in November, 1869 ... destroyed by the great fire' ($32,650), 'on North Clark Street, opposite Lincoln Park'. Set on the west side of Clark (the LaSalle side, facing the park) 70 m up the street from North Avenue.",
            sources=[AN, ED], loc=[AN_SCH, ED_SCH]),
     school(id="lincoln_street_primary_1871", kind=("frame_school", {"w": 12.0, "d": 16.0}), division="w",

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_060",
  "scene": "1871",
- "name": "Frederick Lange's lodging at 212 Erie",
+ "name": "Theodore Schroeder's lodging at 237 Chicago av.",
  "head": "hh_1871_north_clark_060_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_015_n_05",
+   "place_or_structure_id": "context1871_core_0051_013_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Lange at 212 Erie (p. 532); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Theodore Schroeder at 237 Chicago av. (p. 801); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 532",
-   "claim": "The head of the household as the alphabetical directory prints them: Lange Frederick, (Bosse & Lange), r. 212 Erie. The rest of the household is reconstructed."
+   "locator": "p. 801",
+   "claim": "The head of the household as the alphabetical directory prints them: Schroeder Theodore, jeweller, r. 237 Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_060_1",
-   "name": "Frederick Lange",
+   "name": "Theodore Schroeder",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 532: printed 'Lange Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 801: printed 'Schroeder Theodore', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 532)",
+     "value": "As Edwards' 1871 directory prints it (p. 801)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "212 Erie",
+     "value": "237 Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A jeweller's at 58 N. Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 532",
-     "claim": "Lange Frederick, (Bosse & Lange), r. 212 Erie"
+     "locator": "p. 801",
+     "claim": "Schroeder Theodore, jeweller, r. 237 Chicago av."
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Lange living at 212 Erie (p. 532). He was born about 1850 in Saxony and came to Chicago about 1851. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Theodore Schroeder living at 237 Chicago av. (p. 801). He was born about 1850 in Saxony and came to Chicago about 1851. On a working day he leaves home in the morning for work at a jeweller's at 58 N. Clark. The family's church is St. Michael's."
     ]
    }
   }

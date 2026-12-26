@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_003",
  "scene": "1871",
- "name": "The Butler household at State, nr. 13th",
+ "name": "The Shafer household at 460 Clark",
  "head": "hh_1871_twelfth_street_003_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s16_t0104",
+   "place_or_structure_id": "context1871_core_0052_018_s_r12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Butler at State, nr. 13th (p. 172); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints August Shafer at 460 Clark (p. 813); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 172",
-   "claim": "The head of the household as the alphabetical directory prints them: Butler John, safenikr, r. State, nr. 13th. The rest of the household is reconstructed."
+   "locator": "p. 813",
+   "claim": "The head of the household as the alphabetical directory prints them: Shafer August, (Dolder A Shafer), r. 460 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_003_1",
-   "name": "John Butler",
+   "name": "August Shafer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 172: printed 'Butler John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 813: printed 'Shafer August', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 172)",
+     "value": "As Edwards' 1871 directory prints it (p. 813)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "State, nr. 13th",
+     "value": "460 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank at 162 LaSalle",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 172",
-     "claim": "Butler John, safenikr, r. State, nr. 13th"
+     "locator": "p. 813",
+     "claim": "Shafer August, (Dolder A Shafer), r. 460 Clark"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Butler living at State, nr. 13th (p. 172). He was born about 1826 in Westphalia and came to Chicago about 1863. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints August Shafer living at 460 Clark (p. 813). He was born about 1826 in Westphalia and came to Chicago about 1863. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_003_2",
-   "name": "Maria Butler",
+   "name": "Maria Shafer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Westphalia and came to Chicago about 1863. She keeps house for her husband John and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1832 in Westphalia and came to Chicago about 1863. She keeps house for her husband August and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   }

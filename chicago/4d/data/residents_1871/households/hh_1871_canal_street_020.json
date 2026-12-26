@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_020",
  "scene": "1871",
- "name": "The Warner household at 151 Market",
+ "name": "The Wunderlich household at 26 W. Madison",
  "head": "hh_1871_canal_street_020_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0119_005_s_r06",
+   "place_or_structure_id": "context1871_sanborn_s7_t0336",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Warner at 151 Market (p. 925); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Wunderlich at 26 W. Madison (p. 970); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 925",
-   "claim": "The head of the household as the alphabetical directory prints them: Warner George, special policeman. Am. Emigrant Co, r. 151 Market. The rest of the household is reconstructed."
+   "locator": "p. 970",
+   "claim": "The head of the household as the alphabetical directory prints them: Wunderlich Charles, (Wuuderlich & Siebert), r. 26 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_020_1",
-   "name": "George Warner",
+   "name": "Charles Wunderlich",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 970: printed 'Wunderlich Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 925)",
+     "value": "As Edwards' 1871 directory prints it (p. 970)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "151 Market",
+     "value": "26 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A beat by the North Branch near Kinzie Street",
+     "value": "An office at 344 W. Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 925",
-     "claim": "Warner George, special policeman. Am. Emigrant Co, r. 151 Market"
+     "locator": "p. 970",
+     "claim": "Wunderlich Charles, (Wuuderlich & Siebert), r. 26 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Warner living at 151 Market (p. 925). He was born about 1813 in Mecklenburg and came to Chicago about 1853. On a working day he walks his beat, a beat by the North Branch near Kinzie Street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Wunderlich living at 26 W. Madison (p. 970). He was born about 1813 in Mecklenburg and came to Chicago about 1853. On a working day he leaves home in the morning for work at an office at 344 W. Harrison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_020_2",
-   "name": "Bertha Warner",
+   "name": "Bertha Wunderlich",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in Mecklenburg and came to Chicago about 1853. She keeps house for her husband George and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "She was born about 1815 in Mecklenburg and came to Chicago about 1853. She keeps house for her husband Charles and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a dry goods store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_020_3",
-   "name": "Heinrich Warner",
+   "name": "Heinrich Wunderlich",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_canal_street_020_4",
-   "name": "Elisabeth Warner",
+   "name": "Elisabeth Wunderlich",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +360,7 @@
   },
   {
    "id": "hh_1871_canal_street_020_5",
-   "name": "Anna Warner",
+   "name": "Anna Wunderlich",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_09_006",
  "scene": "1871",
- "name": "The Mars household at 7 Cedar",
+ "name": "The Dougall household at 45 Cedar",
  "head": "hh_1871_city_09_006_1",
  "division": "city_09",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0049_000_n_03",
+   "place_or_structure_id": "context1871_core_0049_000_n_23",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Agnes Mars at 7 Cedar (p. 611); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jane Dougall at 45 Cedar (p. 271); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 611",
-   "claim": "The head of the household as the alphabetical directory prints them: Mars Agnes, widow of Nicholaus, seamstress, r. 7 Cedar. The rest of the household is reconstructed."
+   "locator": "p. 271",
+   "claim": "The head of the household as the alphabetical directory prints them: Dougall Jane Miss, teacher, Ogden School, r. 45 Cedar. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_09_006_1",
-   "name": "Agnes Mars",
+   "name": "Jane Dougall",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "widow",
+    "value": "teacher",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 611."
+    "note": "As Edwards' 1871 directory prints the calling, p. 271."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 611: printed 'Mars Agnes', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 271: printed 'Dougall Jane Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 611)",
+     "value": "As Edwards' 1871 directory prints it (p. 271)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "7 Cedar",
+     "value": "45 Cedar",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Widow",
+     "value": "Teacher",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 611",
-     "claim": "Mars Agnes, widow of Nicholaus, seamstress, r. 7 Cedar"
+     "locator": "p. 271",
+     "claim": "Dougall Jane Miss, teacher, Ogden School, r. 45 Cedar"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Agnes Mars, widow, living at 7 Cedar (p. 611). She was born about 1832 in Scotland and came to Chicago about 1865. The family's church is St. James's."
+     "Edwards' 1871 directory prints Jane Dougall, teacher, living at 45 Cedar (p. 271). She was born about 1832 in Scotland and came to Chicago about 1865. She works as a teacher, and the household lives in the city's outer streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_09_006_3",
-   "name": "Elizabeth Mars",
+   "name": "Elizabeth Dougall",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -208,7 +208,7 @@
   },
   {
    "id": "hh_1871_city_09_006_4",
-   "name": "Mary Mars",
+   "name": "Mary Dougall",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

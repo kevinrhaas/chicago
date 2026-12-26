@@ -192,13 +192,8 @@
    "modern": "N LaSalle Dr",
    "name": null,
    "basis": "later",
-   "note": "T-3896: north of North Avenue the 1870 map shows the city cemetery here; LaSalle's run on to Clark Street came later.",
-   "where": {
-    "n": [
-     2725,
-     9999
-    ]
-   }
+   "note": "The slip from Eugenie Street across to Clark Street came later. The 1870 map prints LaSalle Street itself running on north of North Avenue until it meets North Clark Street, the Board of Public Works' 1871 report has it paved with wooden block 'from Division st to N. Clark st' (warrant 1124, paving_1871.json), and Edwards' 1871 directory puts the LaSalle Street Primary School 'Bet. LaSalle and Clark, north of North av.' (T-3896 had taken the ground for the city cemetery).",
+   "where": {"n": [2905, 9999], "e": [425, 9999]}
   },
   {
    "modern": "N Wieland St",
