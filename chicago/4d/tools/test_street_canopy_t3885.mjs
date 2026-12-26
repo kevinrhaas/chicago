@@ -2,7 +2,7 @@
 // T-3885: the 1871 outer street trees' canopy (street-canopy.js) and the grown wood's pool
 // (tree-instances.js place/park). The canopy draws every outer tree in a few instanced draws;
 // the trees nearest the eye are handed to the wood's pool and put away in the canopy; a tree
-// the canopy draws is the very crown the wood kept; the fire's bare is a flag per tree; and the
+// the canopy draws is a picture of the very tree the wood grows (tree-cards.js); the fire's bare is a flag per tree; and the
 // packed rows in data/street_trees/1871.json decode to trees on the walks' height.
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -14,8 +14,9 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { TreeInstances, stemOf } = await import('../renderers/web/js/tree-instances.js');
-const { createStreetCanopy, decodeOuter, FAR_CELL_M } = await import('../renderers/web/js/street-canopy.js');
+const { TreeInstances, stemOf, spreadVariants } = await import('../renderers/web/js/tree-instances.js');
+const { createStreetCanopy, decodeOuter } = await import('../renderers/web/js/street-canopy.js');
+const { CARD_FLOATS, sheetLayout, TILE, VIEWS, MAX_LOD } = await import('../renderers/web/js/tree-cards.js');
 const { SPECIES } = await import('../renderers/web/js/trees.js');
 
 // The committed file's packed rows.
@@ -43,11 +44,28 @@ const wood = new TreeInstances({ level: 'full', shadowM: 44, name: 'street-trees
 for (let i = 0; i < 6; i++) wood.add(spec, i * 9, 3.38, 0, 0.8, { variant: i });
 for (let i = 0; i < 4; i++) wood.add(spec, 1e5 + i * 7, 0, 1e5, 1, { pool: true });
 const woodMat = new THREE.MeshStandardMaterial(), leafMat = woodMat.clone();
-const forest = await wood.build({ woodMat, leafMat, keep: ['far', 'distant'], checkpoint: () => null, season: {} });
+const forest = await wood.build({ woodMat, leafMat, keep: [], cards: { renderer: null }, checkpoint: () => null, season: {} });
 assert.equal(forest.pool, 4, 'the pool holds its slots');
 const kept = forest.templatesFor(spec);
-assert.equal(kept.length, 3, 'the wood keeps its three variants\' far and distant crowns');
-assert.ok(kept.every((v) => v.levels.far && v.levels.distant && !v.levels.mid), 'only the levels asked are kept');
+assert.equal(kept.length, 3, 'the wood hands over its three variants');
+assert.deepEqual(kept.map((v) => v.row), [0, 1, 2], 'each with its own row of pictures');
+assert.ok(kept.every((v) => !Object.keys(v.levels).length) && !forest.batches.far, 'no far or distant crown is modelled beside them');
+assert.equal(forest.cards.count, 3);
+// What each picture is framed to: the tree's own reach, its foot and its top.
+for (const [v, shape] of forest.cards.shapes.entries()) {
+  assert.ok(shape.H >= kept[v].H * 0.98 && shape.R > 3 && shape.R < shape.H, 'the frame is the tree\'s own size');
+  for (const [w, lo, hi] of shape.seen) assert.ok(w >= shape.R * 0.99 && lo < 0 && hi > shape.H * 0.3, 'and holds it whole from both heights');
+  assert.ok(shape.crown[3] > 0.02 && shape.crown[0] > shape.H * 0.3, 'a leafed crown shades itself');
+}
+assert.equal(forest.cards.shapes[0].fromM, 44, 'the picture is taken from where the mesh takes over');
+// A mip never mixes two pictures: every tile, its half-height row and its half-size depth divide by the last mip's texel.
+for (const [tw, th] of Object.values(TILE)) assert.ok([tw, th / 2].every((t) => Number.isInteger(t / 2 ** (MAX_LOD - 1))), `${tw}x${th} mips cleanly`);
+// Twelve trees of a city and their burnt outlines, by detail, against the sheet's own reading.
+for (const [detail, mb] of [['full', 50], ['balanced', 36], ['light', 6]]) {
+  const l = sheetLayout(12, detail);
+  assert.ok(l.fits && l.W === l.cols * VIEWS * l.tw && l.cols * l.rows >= 12, `${detail}: twelve trees fit a 4096 px sheet`);
+  assert.ok(l.bytes + l.woodBytes < mb * 1048576, `${detail}: ${((l.bytes + l.woodBytes) / 1048576).toFixed(1)} MB`);
+}
 const eye = new THREE.Vector3(0, 1.7, 0);
 forest.update(eye); forest.settle();
 const drawn = () => forest.stats.near + forest.stats.mid + forest.stats.far + (forest.stats.distant ?? 0) + (forest.stats.close ?? 0);
@@ -55,40 +73,68 @@ assert.equal(drawn(), 6, 'a parked slot is drawn at no level');
 
 // A canopy of a small street: 40 trees along x, the eye at one end.
 const small = Array.from({ length: 40 }, (_, i) => ({ e: i * 9.1, n: -2, y: 3.38, variant: i % 12, scale: 0.8 + (i % 5) * 0.04, young: i % 4 === 0 }));
-const canopy = createStreetCanopy({ rows: small, spec, templates: kept, materials: { woodMat, leafMat }, rings: { far: 120 } });
+const canopy = createStreetCanopy({ rows: small, spec, templates: kept, cards: forest.cards, rings: { far: 120 }, reach: 250 });
 assert.equal(canopy.stats.trees, 40);
-assert.equal(canopy.group.children.length, 9, 'per variant: far wood, far leaves, distant leaves');
-assert.ok(canopy.group.children.every((m) => !m.visible), 'nothing is drawn before the eye is known');
+const [near, far] = ['near', 'far'].map((l) => canopy.group.children.find((x) => x.name === `street-canopy-${l}`));
+assert.equal(canopy.group.children.length, 2, 'two draws a kind, whatever its variants');
+assert.ok(near.castShadow && !far.castShadow, 'the near trees cast, the far do not');
+assert.ok([near, far].every((m) => !m.visible), 'nothing is drawn before the eye is known');
 canopy.update(eye);
-const farCount = () => canopy.group.children.filter((x) => x.name.startsWith('street-canopy-far-')).reduce((a, x) => a + x.count, 0);
-assert.ok(farCount() > 0 && canopy.stats.built >= small.filter((r) => Math.hypot(r.e, r.n) < 120).length,
-  'the trees within the far ring are drawn as far crowns');
-assert.ok(canopy.stats.built < small.length, 'and only those');
-assert.ok(canopy.group.children.every((m) => m.isInstancedMesh && m.geometry.getAttribute('aCanopy')), 'every draw carries the state flag');
-// A canopy tree's matrix is the stem the wood would stand there.
+const drawnBy = (m) => m.geometry.instanceCount;
+const card = (m, n) => Array.from(m.geometry.attributes.aCardA.data.array.subarray(n * CARD_FLOATS, (n + 1) * CARD_FLOATS));
+assert.ok(canopy.stats.built === drawnBy(near) && drawnBy(near) >= small.filter((r) => Math.hypot(r.e, r.n) < 120).length,
+  'the trees within the near ring are drawn casting');
+assert.ok(drawnBy(near) < small.length, 'and only those');
+assert.equal(canopy.stats.triangles, 2 * (drawnBy(near) + drawnBy(far)), 'two triangles a tree');
+// THE TREE DOES NOT CHANGE when the wood takes it: a canopy tree's card is the card, and the mesh
+// matrix, the wood gives the same tree in a pool slot.
 const r0 = canopy.row(canopy.nearest(0, 2, 5, 1)[0]);
 const s0 = stemOf(spec, r0.x, r0.z, r0.scale);
-const m = new THREE.Matrix4();
-const mesh = canopy.group.children.find((x) => x.name === `street-canopy-distant-leaves` && x.count > 0);
-assert.ok(mesh, 'a distant draw');
-mesh.getMatrixAt(0, m);
-const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-m.decompose(p, q, sc);
-assert.ok(sc.y > 0.3 && sc.y < 1.5, 'a crown at its own height');
 assert.ok(s0.h > 13 && s0.h < 24);
+const mine = Array.from({ length: drawnBy(near) }, (_, n) => card(near, n)).find((c) => Math.abs(c[0] - r0.x) < 1e-3 && Math.abs(c[2] - r0.z) < 1e-3);
+assert.ok(forest.place(3, r0.x, r0.y, r0.z, r0.scale, { variant: r0.variant }));
+const woodCards = forest.group.getObjectByName('street-trees-cards');
+const theirs = Array.from({ length: drawnBy(woodCards) }, (_, n) => card(woodCards, n)).find((c) => Math.abs(c[0] - r0.x) < 1e-3 && Math.abs(c[2] - r0.z) < 1e-3);
+for (const k of [0, 1, 2, 3, 5, 6]) assert.ok(Math.abs(mine[k] - theirs[k]) < 1e-4, `card field ${k}: ${mine[k]} and ${theirs[k]}`);
+assert.ok(forest.stats.stems === 10 && mine[4] > 0 && theirs[4] === 0, 'close to, the wood draws its mesh and hides its picture');
+const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+let found = null;
+for (let i = 0; i < forest.batches.shade.wood.instanceCount && !found; i++) {
+  if (!forest.batches.shade.wood.getVisibleAt(i)) continue;
+  forest.batches.shade.wood.getMatrixAt(i, m); m.decompose(p, q, sc);
+  if (Math.abs(p.x - r0.x) < 1e-3 && Math.abs(p.z - r0.z) < 1e-3) found = { p: p.clone(), sc: sc.clone(), yaw: 2 * Math.atan2(q.y, q.w) };
+}
+assert.ok(found, 'the wood stands the mesh there');
+assert.ok(Math.abs(found.p.y - mine[1]) < 1e-3 && Math.abs(found.sc.x - mine[4]) < 1e-3 && Math.abs(found.sc.y - mine[5]) < 1e-3
+  && Math.abs(Math.sin((found.yaw - mine[3]) / 2)) < 1e-3, 'mesh and picture share foot, height, width and turn');
+forest.park(3);
+// Walking off, the mesh gives way to its picture over the dissolve, one share of the screen each.
+assert.ok(forest.place(3, 0, 3.38, 0, 1, { variant: 0 }));
+const cardAt = (x, z) => Array.from({ length: drawnBy(woodCards) }, (_, n) => card(woodCards, n)).find((c) => Math.abs(c[0] - x) < 1e-3 && Math.abs(c[2] - z) < 1e-3);
+forest.update(new THREE.Vector3(0, 1.7, 30)); forest.settle();
+forest.update(new THREE.Vector3(0, 1.7, 46), 0.016);
+assert.equal(cardAt(0, 0)[4], 0, 'a mesh is held a few metres past its ring');
+forest.update(new THREE.Vector3(0, 1.7, 52), 0.016);
+assert.ok(forest.stats.fading > 0, 'past it they dissolve');
+forest.update(new THREE.Vector3(0, 1.7, 52), 0.2);
+const half = cardAt(0, 0);
+assert.ok(half[4] > 0 && half[7] > 0.1 && half[7] < 0.9, `the picture comes in as the mesh goes out (${half[7]})`);
+forest.settle(); forest.park(3);
+forest.update(eye); forest.settle();
 
 // The pool: the nearest trees go to the wood; the canopy puts them away.
-const near = canopy.nearest(0, 2, 60, 4);
-assert.equal(near.length, 4);
-const dists = near.map((k) => Math.hypot(canopy.row(k).x, canopy.row(k).z - 2));
+const close = canopy.nearest(0, 2, 60, 4);
+assert.equal(close.length, 4);
+const dists = close.map((k) => Math.hypot(canopy.row(k).x, canopy.row(k).z - 2));
 assert.deepEqual(dists, [...dists].sort((a, b) => a - b), 'nearest first');
-near.forEach((k, slot) => { const r = canopy.row(k); assert.ok(forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant })); canopy.setPooled(k, true); });
+close.forEach((k, slot) => { const r = canopy.row(k); assert.ok(forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant })); canopy.setPooled(k, true); });
 canopy.flush();
 assert.equal(canopy.stats.pooled, 4);
+assert.equal(Array.from({ length: drawnBy(near) }, (_, n) => card(near, n)).filter((c) => c[4] === 0).length, 4, 'the canopy draws them no more');
 forest.update(new THREE.Vector3(0.5, 1.7, 0.5)); forest.update(new THREE.Vector3(9, 1.7, 0)); forest.settle();
 assert.equal(drawn(), 10, 'a placed slot is drawn by the wood');
 assert.ok(forest.park(0) && !forest.park(0), 'a slot parks once');
-canopy.setPooled(near[0], false); canopy.flush();
+canopy.setPooled(close[0], false); canopy.flush();
 assert.equal(canopy.stats.pooled, 3);
 forest.update(new THREE.Vector3(20, 1.7, 0)); forest.settle();
 assert.equal(drawn(), 9, 'a parked slot is drawn no more');
@@ -96,87 +142,68 @@ assert.equal(drawn(), 9, 'a parked slot is drawn no more');
 // The fire: a tree it has been through is bare, and back when the fire is unset.
 canopy.setBare((e) => e < 100);
 assert.equal(canopy.stats.bare, small.filter((r) => r.e < 100).length);
+assert.ok(Array.from({ length: drawnBy(near) }, (_, n) => card(near, n)).every((c) => (c[6] % 2 === 1) === (c[0] < 100)), 'a burnt tree draws its bare wood');
 canopy.setBare(null);
 assert.equal(canopy.stats.bare, 0);
 
 // The eye far off: no far crowns are drawn.
 canopy.update(new THREE.Vector3(5000, 2, 5000));
-assert.equal(farCount(), 0, 'far from the street, no far crowns');
-assert.equal(canopy.stats.triangles, canopy.group.children.filter((x) => x.visible).reduce((a, x) => a + x.userData.triangles, 0));
+assert.ok(!drawnBy(near) && !drawnBy(far) && !near.visible, 'far from the street, no trees');
+assert.equal(canopy.stats.triangles, 0);
 canopy.dispose();
 assert.equal(canopy.group.children.length, 0);
 
-// The reach: past `blobM` a tree is a multi-view silhouette on two triangles; past `reach` it is not drawn.
-const wide = Array.from({ length: 300 }, (_, i) => ({ e: (i % 30) * 100, n: -Math.floor(i / 30) * 100, y: 3.38, variant: i % 12, scale: 0.9, young: false }));
-const reach = createStreetCanopy({ rows: wide, spec, templates: kept, materials: { woodMat, leafMat }, rings: { far: 120 }, reach: 1200, blobM: 500 });
-const blob = reach.group.children.find((x) => x.name === 'street-canopy-blob');
-assert.ok(blob, 'a mass draw past blobM');
-assert.equal(blob.geometry.index.count/3,2,'one quad per skyline crown');
-const image = blob.material.map.image;
-assert.equal(image.width,17*32);
-assert.equal(image.height,kept.length*32);
-// T-4391. Between the two rings, the skyline plane carries just the
-// projected wood. Read the actual endpoints given to the vertex shader.
-const shader = {uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,
-  fragmentShader:THREE.ShaderLib.standard.fragmentShader};
-blob.material.onBeforeCompile(shader);
-assert.equal(shader.uniforms.uCanopyBand.value.x,120);
-assert.equal(shader.uniforms.uCanopyWoodEnd.value,500);
-const limbs=shader.uniforms.uCanopyLimbs.value;
-assert.equal(limbs.length,12*kept.length,'six spans per variant independent of tree count');
-for(let v=0;v<kept.length;v++) {
-  const p=kept[v].levels.distant.wood.attributes.position;
-  const xyz=i=>new THREE.Vector3().fromBufferAttribute(p,i);
-  const row=limbs.slice(12*v,12*(v+1));
-  for(let i=0;i<row.length;i+=2) {
-    const start=row[i], end=row[i+1];
-    if (!start.w) continue;
-    // Each endpoint stays on a true three-sided ring at its own radius.
-    const ring=(e,j)=>{
-      const c=new THREE.Vector3(e.x,e.y,e.z);
-      return [0,1,2].every(k=>Math.abs(xyz(j+k).distanceTo(c)-e.w)<1e-5);
-    };
-    let found=false;
-    for(let j=0;j+7<p.count;j+=8) if (ring(start,j) && ring(end,j+4)) found=true;
-    assert(found,'projected limb must match the retained wood');
-  }
-  assert(row[0].w>.1 && Math.abs(row[0].y)<1e-4,'the lower trunk reaches grade');
-  const shades=new Set();
-  for(let y=v*32;y<(v+1)*32;y++) for(let x=0;x<32;x++) {
-    const j=(y*image.width+x)*4;
-    if (image.data[j+3]===255) shades.add(image.data[j+1]);
-  }
-  assert(shades.size>5,'each sky silhouette has lit and shaded foliage');
-}
-const tile = (v,i) => {
-  const out=[];
-  for(let y=0;y<32;y++) for(let x=0;x<32;x++)
-    out.push(image.data[((v*32+y)*image.width+i*32+x)*4+3]);
-  return out;
-};
-for(let v=0;v<kept.length;v++) {
-  for(let i=0;i<17;i++) {
-    const count=tile(v,i).filter(alpha=>alpha>100).length;
-    assert(count>25 && count<600,'a distinct crown surrounded by sky');
-  }
-  assert.notDeepEqual(tile(v,0),tile(v,2),'quarter turn shows another side of this tree');
-  assert.notDeepEqual(tile(v,0),tile((v+1)%kept.length,0),'each variant has its own skyline');
-}
-assert.ok(blob.material.color.g > blob.material.color.b, 'the mass is a leaf colour');
+// The reach: past `reach` a tree is not drawn, and a walk refills the cells about the eye.
+const wide = Array.from({ length: 600 }, (_, i) => ({ e: (i % 60) * 100, n: -Math.floor(i / 60) * 100, y: 3.38, variant: i % 12, scale: 0.9, young: false }));
+const reach = createStreetCanopy({ rows: wide, spec, templates: kept, cards: forest.cards, rings: { far: 120 }, reach: 1200 });
+const out = reach.group.children.find((x) => x.name === 'street-canopy-far');
 reach.update(new THREE.Vector3(0, 2, 0));
 const within = (r) => wide.filter((w) => Math.hypot(w.e, w.n) <= r).length;
-assert.ok(blob.count >= within(1200) && blob.count < wide.length, `the mass draws the cells within reach (${blob.count})`);
-const lv = reach.group.children.filter((x) => x.name === 'street-canopy-distant-leaves');
-const crowns = lv.reduce((a, x) => a + x.count, 0);
-assert.ok(crowns >= within(500) && crowns < blob.count, `the crowns draw the cells within blobM (${crowns})`);
-assert.ok(reach.stats.triangles < (24 * within(1200) + 8 * wide.length) * 2, 'the reading counts what is drawn');
-reach.update(new THREE.Vector3(2900, 2, 900));
-assert.ok(blob.count > 0 && blob.count < wide.length, 'the eye moved: the cells in reach are refilled');
-const variants = () => Array.from(blob.geometry.attributes.aCanopy.array.slice(0,blob.count),a=>Math.floor(a/4));
+assert.ok(drawnBy(out) >= within(1200) && drawnBy(out) < wide.length, `the far draw holds the cells within reach (${drawnBy(out)})`);
+assert.ok(out.geometry.attributes.aCardA.data.array.length < wide.length * CARD_FLOATS, 'and room for no more than a fill can take');
+reach.update(new THREE.Vector3(5900, 2, 900));
+assert.ok(drawnBy(out) > 0 && drawnBy(out) < wide.length, 'the eye moved: the cells in reach are refilled');
+const variants = () => Array.from({ length: drawnBy(out) }, (_, n) => Math.floor(card(out, n)[6] / 2));
 const before = variants();
-assert.equal(new Set(before).size,kept.length);
+assert.equal(new Set(before).size, kept.length);
 reach.setPooled(0, true); reach.flush();
-reach.setBare(()=>true);
-assert.deepEqual(before,variants(),'the pool and fire leave the atlas row alone');
+reach.setBare(() => true);
+assert.deepEqual(before, variants(), 'the pool and fire leave each tree its own picture');
 reach.dispose(); forest.dispose();
-console.log(`STREET CANOPY T-3885 PASS — ${rows.length} outer trees decoded; pool, kept crowns, reach and bare hold`);
+const silent = [];
+createStreetCanopy({ rows: small, spec, templates: kept, cards: null, rings: { far: 120 }, problems: silent });
+assert.equal(silent.length, 1, 'a wood with no pictures is said, not drawn as nothing');
+
+// T-4533: the committed rows' neighbours do not twin a crown. Per kind, a tree's nearest neighbour
+// within 12 m sharing its drawn variant (of three, or two) is the stamp the owner saw on the house
+// streets; dealt at random it is about one in three, dealt by spreadVariants it is rare.
+const twins = (rs, vs, nv) => {
+  const cell = new Map(), key = (x, z) => `${Math.floor(x / 12)},${Math.floor(z / 12)}`;
+  rs.forEach((r, i) => { const k = key(r.e, r.n); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(i); });
+  let same = 0, pairs = 0;
+  rs.forEach((r, i) => {
+    let best = -1, bd = 144;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const j of cell.get(key(r.e + dx * 12, r.n + dz * 12)) ?? []) {
+      const d = (rs[j].e - r.e) ** 2 + (rs[j].n - r.n) ** 2;
+      if (j !== i && d < bd) { bd = d; best = j; }
+    }
+    if (best >= 0) { pairs++; if (vs[best] % nv === vs[i] % nv) same++; }
+  });
+  return same / Math.max(1, pairs);
+};
+for (const nv of [3, 2]) {
+  for (let s = 0; s < kinds.length; s++) {
+    const rs = rows.filter((r) => r.species === s);
+    const t0 = performance.now();
+    const dealt = spreadVariants(rs.length, (i) => rs[i].e, (i) => rs[i].n, (i) => rs[i].variant, nv);
+    const ms = performance.now() - t0;
+    const was = twins(rs, rs.map((r) => r.variant), nv), now = twins(rs, dealt, nv);
+    assert.ok(was > 0.2 && now < 0.05, `${kinds[s]} (${nv} crowns): nearest neighbours twin ${(now * 100).toFixed(1)} % (dealt at random ${(was * 100).toFixed(1)} %)`);
+    assert.ok(dealt.every((v) => v < nv) && ms < 400, `${kinds[s]}: dealt in range, in ${ms.toFixed(0)} ms`);
+    // A tree whose authored crown no near neighbour has keeps it.
+    const kept = dealt.filter((v, i) => v === rs[i].variant % nv).length / rs.length;
+    assert.ok(kept > 0.5, `${kinds[s]}: most trees keep their authored crown (${(kept * 100).toFixed(0)} %)`);
+  }
+}
+assert.deepEqual([...spreadVariants(3, () => 0, () => 0, (i) => i + 5, 1)], [0, 0, 0], 'one crown: every tree has it');
+console.log(`STREET CANOPY T-3885 PASS — ${rows.length} outer trees decoded; pool, pictures, reach and bare hold`);

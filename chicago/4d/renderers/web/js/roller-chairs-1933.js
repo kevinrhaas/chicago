@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
+import { saturdayChairTours1933 } from './fair-crowd-1933.js';
+import { loop1933, CHAIR_TOUR_1933 } from './fair-circuits-1933.js';
 
 const pi=Math.PI, steel=0xb6b5a8, enamel=0x223142, rubber=0x201e20, brass=0xb77d39;
 const rearAxle=.27;
@@ -346,7 +348,7 @@ function hire(ride,{body,wheels},ground) {
         if(driven.s>distance-.02&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){place(distance,0);park(1-end);driven.s=0;}
         driven.s+=speedStep(driven,ctl,rickshaw?PACES.pulled:PACES.walked,dt,distance-driven.s,driven.s);
         place(driven.s,driven.speed);
-        return {speed:driven.speed,held:null};
+        return {speed:driven.speed,held:null,over:driven.over};
       },
       give(key) {
         if(key!==id||!driven)return;
@@ -369,10 +371,96 @@ function hire(ride,{body,wheels},ground) {
   };
 }
 
+/**
+ * T-4597: chairs in use. The Official Guide's chairs were hired with a college student to push
+ * them (pp. 144, 195), and until now the model's only chair stood parked until the visitor took
+ * it. One chair now tours each loop tools/fair_crowd_1933.mjs keeps for it on the main walks
+ * (fair-crowd-1933.js saturdayChairTours1933), pushed at the hire's own pace: one instanced draw
+ * for all of them (the chair's Light geometry, wheels merged in), its student on the attendants'
+ * baked layer (`attendant`, as the hire's) and a seated rider on the fair's rider figures
+ * (`riders`, fair-figures-1893.js). They carry a rider already, so they are not boarded: the
+ * hire at the Avenue of Flags stays the chair a visitor takes. Where each tours, who rides and
+ * how many are out are reconstructed (L-1933-roller-chairs-in-use-4597).
+ */
+export const TOUR=Object.freeze({speed:1.08,lift:.082,seat:Object.freeze({y:.5575,z:.092}),
+  reach:Object.freeze({light:160,balanced:240,full:320})});
+function tours(result,ground,material,detail) {
+  const rows=saturdayChairTours1933;
+  if(!rows.length)return null;
+  const {body,wheels}=carriage(false,true,material);
+  const geometry=mergeGeometries([body.geometry,...wheels.map(w=>w.piece.geometry.clone().translate(w.x,w.y,w.z))]);
+  for(const w of wheels)w.piece.geometry.dispose();
+  body.geometry.dispose();
+  const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
+  mesh.name='daggett_chair_tours_1933';
+  mesh.frustumCulled=false; mesh.castShadow=mesh.receiveShadow=true;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const seat=new THREE.Matrix4().makeRotationY(pi).setPosition(0,TOUR.seat.y,TOUR.seat.z);
+  const chairs=rows.map(([site,e,n,x,y],i)=>{
+    const path=loop1933(e,n,x,y,CHAIR_TOUR_1933.radius), cum=[0];
+    for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
+    const length=cum.at(-1);
+    return {site,path,cum,length,s:((i*.618034+.21)%1)*length,rolled:(i*.37%1)*CREW.stride,e:0,n:0,
+      m:new THREE.Matrix4(),rider:{m:new THREE.Matrix4(),i:i*3+1,kind:'seated'},
+      crew:{m:new THREE.Matrix4(),step:-1,bar:true,kind:'chair',e:0,n:0}};
+  });
+  function point(c,s) {
+    s=((s%c.length)+c.length)%c.length;
+    let k=1;
+    while(k<c.cum.length-1&&c.cum[k]<s)k++;
+    const f=(s-c.cum[k-1])/((c.cum[k]-c.cum[k-1])||1), a=c.path[k-1], b=c.path[k];
+    return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  }
+  function place(c) {
+    const [e,n]=point(c,c.s), [ae,an]=point(c,c.s-.45), [be,bn]=point(c,c.s+.45);
+    // heading across the chair's own length, so the six chords of a bend read as one turn
+    const yaw=Math.atan2(be-ae,bn-an), fe=Math.sin(yaw), fn=Math.cos(yaw);
+    c.e=e; c.n=n;
+    c.m.makeRotationY(-yaw).setPosition(e,ground(e,n)+TOUR.lift,-n);
+    c.rider.m.multiplyMatrices(c.m,seat);
+    const ce=e+fe*CREW.chair.at, cn=n+fn*CREW.chair.at;
+    c.crew.e=ce; c.crew.n=cn;
+    c.crew.m.makeRotationY(Math.atan2(fe,-fn)).setPosition(ce,ground(ce,cn)+TOUR.lift,-cn);
+    c.crew.step=Math.floor((((c.rolled/CREW.stride)%1)+1)%1*CREW.steps)%CREW.steps;
+  }
+  const reach=TOUR.reach[detail]??TOUR.reach.full;
+  let eye=null;
+  function draw() {
+    let count=0;
+    for(const c of chairs){
+      if(eye&&Math.hypot(c.e-eye.e,c.n-eye.n)>reach)continue;
+      mesh.setMatrixAt(count++,c.m);
+    }
+    mesh.count=count;
+    mesh.instanceMatrix.needsUpdate=true;
+  }
+  for(const c of chairs)place(c);
+  draw();
+  const record={id:'daggett_chair_tours_1933',label:'Roller chair in use',confidence:'reconstructed',
+    source_ids:['century_of_progress_1933_official_guide'],
+    note:'The Official Guide offers roller chairs with a college student to push them and explain the exhibits (pp. 144, 195), and names the Daggett Roller Chair Company (p. 185). This chair, its rider, its student and the walk it tours are reconstructed.'};
+  const service={stops:[],routes:[],cars:()=>[],hold(){},chairs,
+    update(dt) {
+      if(!(dt>0))return;
+      for(const c of chairs){c.s=(c.s+TOUR.speed*dt)%c.length;c.rolled+=TOUR.speed*dt;place(c);}
+      draw();
+    },
+    /** The seated riders within `reach` of the eye, for fair-figures-1893.js (context.js placeRideFigures). */
+    riders(at,within=reach) {
+      eye=at;
+      return chairs.filter(c=>Math.hypot(c.e-at.e,c.n-at.n)<=within).map(c=>c.rider);
+    }};
+  mesh.fairService=service;
+  result.pieces.push({piece:mesh,pick:()=>record});
+  for(const c of chairs)(result.chairHires??=[]).push({tour:c,
+    attendant:(at=null,within=Infinity)=>at&&Math.hypot(c.crew.e-at.e,c.crew.n-at.n)>within?null:c.crew});
+  return service;
+}
+
 export function addChairService(result,ground,confidence,detail) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.59,side:THREE.DoubleSide});
   confidence?.patch(material);
-  return rides.map(ride=>{
+  const records=rides.map(ride=>{
     const model=carriage(ride.word==='rickshaw',detail==='light',material);
     const record={id:ride.id,label:ride.name,confidence:'reconstructed',
       source_ids:['century_of_progress_1933_official_guide'],
@@ -385,4 +473,6 @@ export function addChairService(result,ground,confidence,detail) {
     }
     return record;
   });
+  tours(result,ground,material,detail);
+  return records;
 }

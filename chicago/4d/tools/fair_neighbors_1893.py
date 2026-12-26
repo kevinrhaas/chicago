@@ -11,6 +11,7 @@ from fair_planting import outline
 from woodlawn_addresses_1893 import address_checks
 from woodlawn_yards_1893 import rear_lots, service_lanes
 from woodlawn_lots_1893 import StreetSurvey, survey_rows
+from fair_sanborn_1893 import outskirts, plan_rows
 
 TRACES = ROOT / 'data/traces/fairgrounds/1893'
 # Reuse the earlier city's dimensions, never its positions or residents.
@@ -107,7 +108,14 @@ def lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied):
                      [l.buffer(.2) for l in lanes] +
                      [Point(t[1], t[2]).buffer(.7) for t in trees])
     shapes = blocks.geometries
-    fences, dooryards, drawn = [], [], []
+    fences, dooryards = [], []
+    # Fence runs already drawn, by 40 m cell: a run can only repeat one beside it.
+    drawn = {}
+
+    def cells(part):
+        e0, n0, e1, n1 = part.bounds
+        return [(i, j) for i in range(int((e0-.5)//40), int((e1+.5)//40)+1)
+                for j in range(int((n0-.5)//40), int((n1+.5)//40)+1)]
 
     def run(line, style):
         cut = line
@@ -119,11 +127,14 @@ def lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied):
         for part in getattr(cut, 'geoms', [cut]):
             if part.geom_type != 'LineString' or part.length < 1.2:
                 continue
-            if any(part.buffer(.45).intersection(other).length > .5*part.length for other in drawn):
+            near = part.buffer(.45)
+            if any(near.intersection(other).length > .5*part.length
+                   for cell in cells(part) for other in drawn.get(cell, ())):
                 continue
             (e0, n0), (e1, n1) = part.coords[0], part.coords[-1]
             fences.append([round(e0, 2), round(n0, 2), round(e1, 2), round(n1, 2), style])
-            drawn.append(part)
+            for cell in cells(part):
+                drawn.setdefault(cell, []).append(part)
 
     for key, e, n, bearing, w, d, setback, kind in homes:
         rng = Random(sha256(('lot/'+key).encode()).digest())
@@ -151,7 +162,7 @@ def lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied):
             te, tn = pt(rng.uniform(-.4, .4)*w, -d/2-rng.uniform(5.5, 8.5))
             patch = Point(te, tn).buffer(1.35)
             if free(patch) and not blocks.query(patch, predicate='intersects').size and \
-                    all(f.distance(Point(te, tn)) > .9 for f in drawn):
+                    all(f.distance(Point(te, tn)) > .9 for cell in cells(patch) for f in drawn.get(cell, ())):
                 trees.append(['deciduous', round(te, 2), round(tn, 2), round(rng.uniform(6.5, 11.5), 2), 0, None, 0, 0])
                 occupied.setdefault((int(te//40), int(tn//40)), []).append(patch)
         if setback >= 2.6:
@@ -244,6 +255,10 @@ def compile_neighbors(doc, water, field):
     # Vendome Club at the southwest corner of 62nd and Oglesby, including
     # its projecting north stair. See vendome-hotel-1893.js.
     reserve.append(box(3592, -11654, 3645, -11621))
+    # T-4408's two named sights outside the fence keep their ground: the Chattanooga
+    # panorama north of 57th Street and the observation tower at 64th Street (edges_1893.py).
+    reserve.append(Point(4150, -10514).buffer(19.5+9))
+    reserve.append(box(4170-8, -12016-8, 4170+8, -12016+8))
     fixed = STRtree(reserve)
     sidewalks, walls, trees, rows, faces = [], [], [], [], []
     # T-4417: every dwelling's own lot (centre, bearing, size, front yard depth).
@@ -363,6 +378,10 @@ def compile_neighbors(doc, water, field):
     if conflicts:
         raise ValueError(f'Rear lots need review: {conflicts}')
 
+    # T-4620: every other building the 1895 plan draws, before the
+    # representative lots take what is left of each block face.
+    plan_rows(streets, half, grid, frontage, free, occupied, lanes, rows, faces, walls, homes, sidewalks)
+
     for span in survey['frontages']:
         density = span['density']
         if not 0 < density <= 1 or span['side'] not in ('N','S','E','W'):
@@ -435,5 +454,6 @@ def compile_neighbors(doc, water, field):
         directory=dict(source_ids=sorted({r[13][0] for r in rows if len(r)>13})),
         yard_columns=['e','n','bearing','width','depth','levels','kind','sheet','street'],
         faces=faces, rows=rows, trees=len(trees), yards=yards,
-        fence_columns=['e0','n0','e1','n1','style'], fences=fences)
+        fence_columns=['e0','n0','e1','n1','style'], fences=fences,
+        outskirts=outskirts(streets, half))
     return walls+hotel_walls, sidewalks, lanes+dooryards

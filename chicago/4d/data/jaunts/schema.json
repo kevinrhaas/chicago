@@ -1295,7 +1295,11 @@
                       "black_streaked",
                       "black_above_mouth",
                       "black_red_eyes",
-                      "black_red_brow"
+                      "black_red_brow",
+                      "red_bars",
+                      "red_brow",
+                      "red_streaked",
+                      "red_eyes"
                     ]
                   },
                   "hands": {

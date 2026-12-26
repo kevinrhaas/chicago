@@ -36,6 +36,31 @@ for (const [month, receipts] of Object.entries(A.GATE_RECEIPTS)) {
 }
 ok(A.presenceAt(5) === 0 && A.presenceAt(14) > A.presenceAt(9) && A.presenceAt(23.5) === 0, 'nobody at dawn or after closing; most in the early afternoon');
 
+// 1b. The same table in Safari. Its engine reads no date in a day past the month's end
+// ("1893-06-31"), where Chrome and node roll it into the next month, and toISOString() on no date
+// throws: 1893 stalled on every iPhone until the table asked first (the owner, 2026-12-25). A
+// Date that reads such strings as Safari does stands in for it, and the module is loaded afresh.
+{
+  const Real = globalThis.Date;
+  const overflows = (s) => {
+    const m = typeof s === 'string' && /^(\d{4})-(\d\d)-(\d\d)(?:T|$)/.exec(s);
+    return !!m && Number(m[3]) > new Real(Real.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+  };
+  class SafariDate extends Real {
+    constructor(...args) { if (args.length === 1 && overflows(args[0])) super(NaN); else super(...args); }
+    static parse(s) { return overflows(s) ? NaN : Real.parse(s); }
+  }
+  ok(Number.isNaN(new SafariDate('1893-06-31T12:00:00Z').getTime()) && new SafariDate('1893-06-30T12:00:00Z').getUTCDate() === 30,
+    'the stand-in reads 31 June as no date and 30 June as itself');
+  globalThis.Date = SafariDate;
+  let S = null, thrown = null;
+  try { S = await import('../renderers/web/js/fair-attendance-1893.js?safari-dates'); } catch (err) { thrown = err; } finally { globalThis.Date = Real; }
+  ok(!thrown, `the attendance table loads where a day past the month's end is no date: ${thrown}`);
+  const there = S.season().sort((x, y) => x.day.localeCompare(y.day));
+  ok(there.length === days.length && there.every((d, i) => d.day === days[i].day && d.paid === days[i].paid),
+    `the same ${days.length} days and admissions either way: ${there.length}`);
+}
+
 // 2. The crowd.
 const doc = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url), 'utf8'));
 const paving = T.pavingOf(doc.fair_walks), solids = T.solidsOf(doc.fair_furnishings);
@@ -94,6 +119,40 @@ ok(ra.filter(o => o.path && byId.has(o.person)).every(o => o.path === byId.get(o
 const kept = ra.filter((o) => o.d < 15);
 ok(kept.length > 5 && kept.every((o) => byId.has(o.person) && JSON.stringify(byId.get(o.person).path ?? byId.get(o.person).at) === JSON.stringify(o.path ?? o.at)),
   `everyone within 15 m is still listed, at the same place, 9 m on (${kept.length})`);
+
+// T-4614 (the owner's walkthrough audit, 2026-12-24: "crowd clones stand side by side: identical
+// men in bowlers, near-identical women in white blouses and boaters"): nobody is dealt alike at a
+// glance to someone already dealt within ALIKE_M of their place in their cell, nor to their own
+// companion; and every visitor's row says what a glance takes in of them (crowd.js makes one of
+// those alike a whole figure at a time).
+{
+  ok(T.glance('nelson_christine_1904_errand', 'x', 'k1') !== T.glance('glessner_frances_m_1904', 'x', 'k1'), 'a glance tells a shirtwaist from a jacket');
+  ok(T.glance('glessner_john_j_1904', 'corwith_charles_r', 'k1') !== T.glance('glessner_john_j_1904', 'jones_fernando', 'k1'), 'and one man\'s face from another\'s');
+  ok(T.glance('glessner_john_j_1904', 'meyer_carl', 'k7') === T.glance('glessner_john_j_1904', 'meyer_carl', 'k7'), 'the same every time');
+  let people = 0, alike = 0, again = 0, parties = 0;
+  for (const stand of Object.values(STANDS)) {
+    const dealt = a.dealt(stand, 120);
+    const cells = new Map();
+    for (const p of dealt) (cells.get(p.cell) ?? cells.set(p.cell, []).get(p.cell)).push(p);
+    for (const list of cells.values()) for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      people++;
+      if (/\.\d+\.\d+$/.test(p.id.replace(/^fair1893-crowd--?\d+\.-?\d+/, ''))) again++;
+      if (p.looks.length > 1) { parties++; ok(p.looks[0] !== p.looks[1], `${p.id} and their companion are not alike`); }
+      for (let j = 0; j < i; j++) {
+        const q = list[j];
+        if (Math.hypot(p.e - q.e, p.n - q.n) < T.ALIKE_M && q.looks.some((x) => p.looks.includes(x))) alike++;
+      }
+    }
+  }
+  ok(people > 800 && parties > 100, `people dealt about the three stands (${people}, ${parties} with a companion)`);
+  ok(alike <= people * 0.002, `nobody alike at a glance within ${T.ALIKE_M} m of another's place (${alike} pairs of ${people} people; ${again} dealt again for it)`);
+  ok(again > 0 && again < people * 0.35, `some are dealt again for it, most are not (${again} of ${people})`);
+  const rows = ra.filter((o) => o.role === 'visitor');
+  ok(rows.length > 100 && rows.every((o) => typeof o.alike === 'string' && o.alike.length > 0), 'every visitor\'s row says what a glance takes in');
+  ok(guards0().every((o) => o.alike === undefined), 'a Columbian Guard is alike to every other, and says nothing');
+  function guards0() { return ra.filter((o) => o.role === 'guard'); }
+}
 
 // 3. The Guard and the dress.
 const guards = ra.filter((o) => o.role === 'guard');

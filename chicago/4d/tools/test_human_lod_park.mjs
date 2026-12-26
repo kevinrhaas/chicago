@@ -39,11 +39,14 @@ const stubGarrisonCarry = () => null;
 // T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
 const stubReleaseSeatedEyes = () => {};
 // T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
+// T-4325: the kept world matrices (human-world-matrices.js); the stand-in bodies keep none.
+const stubKeepWorld = () => 0;
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
 const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  'rememberWorldMatrices', 'rememberWorldMatrix',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure, stubJoints);
+  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
@@ -183,9 +186,10 @@ class LayerActor {
 }
 // T-4293: the layer reads the camera's track (human-approach.js) and may prepare levels ahead.
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
+  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight', /* T-4323 */ 'layFigure',
   `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye,
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
+  // T-4323: no contact layer here (figure-contact.js); laying a figure on the ground does nothing.
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {}, () => false);
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);

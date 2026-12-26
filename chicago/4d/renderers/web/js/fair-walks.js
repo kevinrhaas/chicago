@@ -4,6 +4,7 @@ import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
+import {nearRange} from './reach-1933.js';
 import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-materials-1933.js';
 
 const palette = {
@@ -120,6 +121,8 @@ export function fairWalks(doc, ground, confidence, detail) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     mesh.name = 'context:fair:walk:' + finish;
+    // T-4609: the brick edging, 30 cm wide, in 60,000 triangles from Adler to 39th Street.
+    if (year === '1933' && finish === 'edging') nearRange(mesh, detail === 'light' ? 300 : 520, { perAltitude: 6 });
     return mesh;
   });
 }

@@ -125,15 +125,21 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
   seat('cheque_desk', 'banking_room', 0, 'writing_desk', [2.4, -8.6], 90, [1.0, 0.6], 1.0, ['desk']);
   seat('umbrella_stand', 'banking_room', 0, 'umbrella_stand', [-3.2, -11.7], 270, [0.4, 0.4], 0.7, ['stand']);
   seat('spittoon', 'banking_room', 0, 'spittoon', [1.2, -5.4], 0, [0.3, 0.3], 0.2, ['spittoon']);
-  // the vault: the twelve-ton safe, the strong boxes, the shelves of securities
-  seat('great_safe', 'vault', 0, 'safe', [-0.1, r3(Z - 0.7)], 270, [1.6, 1.1], 1.9, ['safe'], [TRIB_BANK]);
+  // the vault: the twelve-ton safe, the strong boxes, the shelves of securities. T-4091 review
+  // (2026-12-24): the safe is drawn by commerce-decor.mjs (body, doors, hinges, dial) at the size
+  // a twelve-ton safe asks; its seat only keeps the walker off it (a column's base does the same)
+  const safe = { x: -0.1, w: 1.5, h: 2.1, zb: r3(Z - 0.1), zf: r3(Z - 1.25) };
+  seat('great_safe', 'vault', 0, 'stair_rail', [safe.x, r3((safe.zf + safe.zb) / 2)], 0, [r3(safe.zb - safe.zf + 0.1), r3(safe.w + 0.1)], 0.02, ['safe'], [TRIB_BANK]);
+  // the vault's own iron door, stood open square to the banking room's wall beside its doorway
+  const vaultDoor = { x: 0.52, z: RZ, w: 1.0, h: 2.15 };
+  seat('vault_door', 'banking_room', 0, 'stair_rail', [0.62, r3(RZ - 0.55)], 0, [1.1, 0.26], 0.02, ['door']);
   for (const [k, z] of [[0, RZ + 1.6], [1, RZ + 3.4]]) {
     seat(`vault_shelves_w${k}`, 'vault', 0, 'stock_shelves', [-1.35, r3(z)], 0, [1.6, 0.45], 2.1, ['shelves']);
     seat(`vault_shelves_e${k}`, 'vault', 0, 'stock_shelves', [1.15, r3(z)], 180, [1.6, 0.45], 2.1, ['shelves']);
   }
-  seat('strongbox', 'vault', 0, 'strongbox', [0, r3(RZ + 2.4)], 90, [0.6, 0.45], 0.4, ['box']);
+  seat('strongbox', 'vault', 0, 'strongbox', [0.65, r3(RZ + 1.2)], 180, [0.6, 0.45], 0.4, ['box']);
   // the officers' rooms
-  seat('president_carpet', 'president', 0, 'carpet_square', [-4.6, 9.7], 0, [4.2, 3.4], 0.01, ['carpet']);
+  seat('president_carpet', 'president', 0, 'carpet_square', [-4.6, 9.7], 90, [4.2, 3.4], 0.01, ['carpet']);
   seat('president_desk', 'president', 0, 'office_desk', [-4.6, 10.6], 270, [1.6, 0.85], 0.76, ['desk']);
   seat('president_chair', 'president', 0, 'office_chair', [-4.6, 11.45], 270, [0.6, 0.6], 1.0, ['chair']);
   for (const [k, x] of [[0, -5.6], [1, -3.6]]) seat(`visitor_chair_${k}`, 'president', 0, 'leather_chair', [x, 9.0], 90, [0.7, 0.7], 1.0, ['chair']);
@@ -142,6 +148,9 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
   seat('cashier_chair', 'cashier', 0, 'office_chair', [4.6, 11.3], 270, [0.6, 0.6], 1.0, ['chair']);
   seat('cashier_safe', 'cashier', 0, 'safe', [r3(X - 0.5), 8.4], 180, [0.8, 0.8], 1.3, ['safe']);
   seat('cashier_letter_case', 'cashier', 0, 'letter_case', [r3(X - 0.22), 10.6], 180, [1.0, 0.4], 1.8, ['case']);
+  // T-4091 review: a clerk's standing desk and stool by the cashier's door, his ledger open on it
+  seat('cashier_clerk_desk', 'cashier', 0, 'standing_desk', [2.2, 11.75], 270, [1.2, 0.7], 1.2, ['desk']);
+  seat('cashier_clerk_stool', 'cashier', 0, 'high_stool', [2.2, 11.0], 270, [0.4, 0.4], 0.75, ['stool']);
 
   // things hung on the walls or standing on shelves: raised over the floor, walked under
   const hung = (sid, rid, piece, at, facing, y, fp, h) => P.seats.push({ id: sid, room: rid, group: 'authored', piece, anchor: 'centre',
@@ -155,8 +164,15 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
     hung(`vault_ledgers_w${k}_${j}`, 'vault', 'ledger', [-1.4, r3(z)], 0, y + 0.02, [1.2, 0.3], 0.35);
     hung(`vault_ledgers_e${k}_${j}`, 'vault', 'ledger', [1.2, r3(z)], 180, y + 0.02, [1.2, 0.3], 0.35);
   }
+  hung('cashier_clerk_ledger', 'cashier', 'ledger', [2.2, 11.75], 270, 1.2, [0.45, 0.35], 0.08);
   for (const [k, x] of [[0, -4.75], [1, 0.65], [2, 6.05]].map(([k, x]) => [k, x])) hung(`teller_ledger_${k}`, 'banking_room', 'ledger', [x, CZL + 1.7], 270, 1.2, [0.45, 0.35], 0.08);
   for (const s of P.seats) if (s.piece === 'carpet_square') s.blocks = false;
+  // the account books open on the officers' desks (commerce-decor.mjs), toward the doorways
+  const desks = [
+    { room: 'president', at: [-4.6, 10.65], top: 0.76, facing: 270 },
+    { room: 'cashier', at: [4.6, 10.55], top: 0.76, facing: 270 },
+    ...[0, 1, 2].map((k) => ({ room: 'banking_room', at: [[-3.4, -0.4, 2.6][k], 2.55], top: 0.76, facing: 90, bare: k === 1 })),
+  ];
   const stoop = towerStoop(step, tower, toPlan, W);
   const side = sc.steps.find((s) => s.block === 0 && s.face === 'E');
   // The State Street flight rises to the top of the basement at 2.2 m.
@@ -179,7 +195,7 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
     footprint: { width_m: r3(2 * X), depth_m: r3(2 * Z), eave_m: r3(state.storeys.reduce((a, h) => a + h, 0)),
       parts: [{ id: 'bank', polygon: [[CX, F], [X, F], [X, Z], [-X, Z], [-X, CZ]].map((p) => p.map(r3)) }] },
     walk_cell_m: 0.1, levels, rooms: drawOrder(P, ['banking_room']), portals: P.portals, stairs: P.stairs, lamps: P.lamps,
-    slots: [], fittings: [], seats: P.seats, stoop, counter,
+    slots: [], fittings: [], seats: P.seats, stoop, counter, safe, vault_door: vaultDoor, desks,
   };
   return { id, front: 'E', wall_m: WALL_M, box: BOX, plan };
 }
@@ -208,13 +224,26 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   const CL = 4.43, CB = 8.43;       // the cloak room's railing lines, x = CL and z = CB
   const SX = -4;                    // the stair hall's west side
   const gas = { lampsEvery: 5, lamp: ['gas_pendant', 'gas'] };
-  // goods standing on a shelf or a table: a piece raised to `y` over its level's floor, walked under
-  // dress goods in the plain dark wools and silks of the 1868 trade, with bleached cotton among them (colours reconstructed)
-  const BOLTS = ['dress_goods_navy', 'cloth_bolts', 'dress_goods_claret', 'dress_goods_brown', 'dress_goods_grey'];
-  let bolt = 0;
-  const goods = (sid, rid, level, at, facing, y, fp = [0.6, 0.34], h = 0.3) => P.seats.push({ id: sid, room: rid, group: 'authored',
-    piece: BOLTS[bolt++ % BOLTS.length], anchor: 'centre', at: at.map(r3), floor_m: r3(levels[level].floor_m + y), facing_deg: facing,
-    footprint: fp, height_m: h, blocks: false, tags: ['goods'], grade: 'reconstructed', sources: [], basis: 'reconstructed' });
+  // T-4091 review (2026-12-24): the goods are drawn as cloth by commerce-decor.mjs into the rooms'
+  // own textile batch (the bolt pieces read as hollow chevrons and stood off the tables): flat
+  // bolts stacked with their folded edges to the aisle, folded piles, muslins on rolls, and a
+  // length unrolled over a counter. Departments from the Tribune (1868); colours reconstructed.
+  const SILKS = [[118, 64, 120], [150, 36, 80], [40, 56, 116], [36, 84, 58], [108, 68, 40], [34, 32, 36], [146, 142, 136], [190, 164, 112], [116, 32, 44], [78, 50, 108], [88, 98, 110]];
+  const LINENS = [[242, 238, 228], [232, 224, 204], [220, 212, 192], [246, 242, 234], [208, 198, 176]];
+  const PRINTS = [[204, 160, 172], [168, 180, 204], [204, 192, 150], [180, 160, 204], [224, 204, 172], [164, 118, 88]];
+  const SHAWLS = [[148, 40, 40], [58, 80, 58], [122, 90, 60], [204, 182, 140], [72, 60, 92], [40, 40, 60]];
+  const goods = [];
+  const good = (room, level, x, z, y, along, len, depth, kind, pal, extra = {}) => goods.push({ room, level, x: r3(x), z: r3(z), y: r3(y), along,
+    len: r3(len), depth: r3(depth), kind, pal, seed: goods.length * 7, ...extra });
+  // a shelving unit's shelf tops, as models.mjs `shelving` draws them scaled to the seat's height
+  const shelfTops = (model, shelves, h, foot = 0.08) => Array.from({ length: shelves }, (_, k) => (foot + k * (model - foot - 0.03) / (shelves - 1) + 0.022) * h / model);
+  const TALL = shelfTops(2.4, 6, 2.6), LOW = shelfTops(2.1, 5, 1.1);
+  /** One run of shelving's compartments filled: two to each 2 m unit, every shelf from `from`. */
+  const fillShelves = (room, level, x, out, zs, tops, from, kinds) => zs.forEach((z, u) => [-0.5, 0.5].forEach((dz, c) =>
+    tops.slice(from, -1).forEach((t, k) => {
+      const [kind, pal] = kinds[(u * 2 + c + k) % kinds.length];
+      good(room, level, x, z + dz, t, 'z', 0.9, kind === 'rolls' ? 0.36 : 0.34, kind, pal, { out, room_h: r3(tops[from + k + 1] - t - 0.06) });
+    })));
 
   // the first floor, "purely retail"
   room('sales_floor', 0, 'sales_floor', 'First floor salesroom', [[-X, F], [X, F], [X, CB], [CL, CB], [CL, RZ], [-X, RZ]].map((p) => p.map(r3)),
@@ -281,14 +310,22 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   const run = (prefix, rid, level, x, facing, zs, piece = 'walnut_counter', fp = [3.0, 0.75], h = 0.95) => zs.forEach((z, k) =>
     seat(`${prefix}_${k}`, rid, level, piece, [x, z], facing, fp, h, [piece], [TRIB_FL]));
   run('north_shelves', 'sales_floor', 0, r3(X - 0.22), 180, [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7], 'walnut_shelves', [2.0, 0.42], 2.6);
-  // the silks and dress goods on the north wall's shelves, bolts on the low shelving's top
-  for (const z of [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7]) for (const [k, y] of [0.55, 1.07, 1.59].entries()) for (const dz of [-0.5, 0.5]) {
-    goods(`north_goods_${z}_${k}_${dz > 0 ? 1 : 0}`, 'sales_floor', 0, [X - 0.26, z + dz], 180, y + 0.02);
-  }
-  for (const z of [-16, -12, -8, -4, 4, 8, 12]) goods(`south_goods_${z}`, 'sales_floor', 0, [-X + 0.25, z], 0, 1.1);
+  // the silks and dress goods on the north wall's shelves in bolts, a shawl shelf among them
+  fillShelves('sales_floor', 0, r3(X - 0.23), -1, [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7], TALL, 1,
+    [['bolts', SILKS], ['bolts', SILKS], ['bolts', SILKS], ['folded', SHAWLS], ['bolts', SILKS]]);
   run('north_counter', 'sales_floor', 0, r3(X - 1.75), 180, [-15.4, -12.3, -7.6, -4.5, 0.2, 3.3]);
   run('south_shelves', 'sales_floor', 0, r3(-X + 0.25), 0, [-16, -14, -12, -10, -8, -6, -4, -2, 4, 6, 8, 10, 12, 14], 'walnut_low_shelves', [2.0, 0.45], 1.1);
   run('south_counter', 'sales_floor', 0, r3(-X + 1.75), 0, [-15.4, -12.3, -7.6, -4.5, 5.8, 8.9, 13.0]);
+  // the linens, gloves and hosiery folded in the low shelving under the Washington Street windows,
+  // a bolt or two on its top (kept low, the light kept)
+  const southZ = [-16, -14, -12, -10, -8, -6, -4, -2, 4, 6, 8, 10, 12, 14];
+  fillShelves('sales_floor', 0, r3(-X + 0.25), 1, southZ, LOW, 0, [['folded', LINENS], ['folded', PRINTS], ['folded', LINENS], ['folded', SHAWLS]]);
+  for (const [k, z] of southZ.entries()) if (k % 2 === 0) good('sales_floor', 0, -X + 0.25, z, LOW.at(-1), 'z', 0.9, 0.34, k % 4 ? 'folded' : 'bolts', k % 4 ? LINENS : SILKS, { out: 1, n: 3 });
+  // goods out on the counters: a length unrolled over the edge to the customer, piles beside it
+  for (const [k, z] of [-15.4, -7.6, 0.2].entries()) good('sales_floor', 0, X - 1.75, z - 0.6, 0.95, 'z', 1.4, 0.84, 'draped', SILKS, { out: -1, seed: k * 3 + 1 });
+  for (const [k, z] of [-12.3, -4.5, 3.3].entries()) good('sales_floor', 0, X - 1.75, z + 0.7, 0.95, 'z', 0.9, 0.5, 'bolts', SILKS, { out: -1, n: 2, room_h: 0.2, seed: k * 5 });
+  for (const [k, z] of [-12.3, 5.8, 13.0].entries()) good('sales_floor', 0, -X + 1.75, z - 0.5, 0.95, 'z', 1.4, 0.84, 'draped', PRINTS, { out: 1, seed: k * 2 });
+  for (const [k, z] of [-15.4, -4.5, 8.9].entries()) good('sales_floor', 0, -X + 1.75, z + 0.6, 0.95, 'z', 0.85, 0.5, 'folded', LINENS, { out: 1, n: 4, seed: k });
   run('island_s', 'sales_floor', 0, -1.55, 180, [-11.9, -8.8, 2.0, 5.1, 8.2]);
   run('island_n', 'sales_floor', 0, 1.55, 0, [-11.9, -8.8, 2.0, 5.1, 8.2]);
   for (const [k, [x, z]] of [[-1.55, -14.3], [1.55, -14.3], [-1.55, -6.4], [1.55, -6.4], [-1.55, -0.4], [1.55, -0.4]].entries()) {
@@ -300,14 +337,14 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   // the cloak room: a carpet (its finish), long glasses on the walls, sofas and chairs, cases
   for (const [k, z] of [[0, 11], [1, 14], [2, 17]]) seat(`glass_${k}`, 'cloak_room', 0, 'looking_glass', [r3(X - 0.08), z], 180, [1.2, 0.06], 2.6, ['mirror'], [TRIB_FL]);
   seat('cloak_glass_back', 'cloak_room', 0, 'looking_glass', [8.4, r3(Z - 0.08)], 270, [1.2, 0.06], 2.6, ['mirror'], [TRIB_FL]);
-  seat('cloak_carpet', 'cloak_room', 0, 'carpet_square', [r3((CL + X) / 2), r3((CB + Z) / 2)], 0, [r3(X - CL - 0.5), r3(Z - CB - 0.5)], 0.01, ['carpet'], [TRIB_FL]);
+  seat('cloak_carpet', 'cloak_room', 0, 'carpet_square', [r3((CL + X) / 2), r3((CB + Z) / 2)], 90, [r3(X - CL - 0.5), r3(Z - CB - 0.5)], 0.01, ['carpet'], [TRIB_FL]);
   seat('cloak_sofa', 'cloak_room', 0, 'sofa', [6.0, r3(Z - 0.6)], 270, [1.9, 0.8], 0.95, ['sofa']);
   for (const [k, [x, z]] of [[7.2, 12.2], [9.6, 12.2]].entries()) seat(`cloak_chair_${k}`, 'cloak_room', 0, 'easy_chair', [x, z], 90, [0.75, 0.75], 0.95, ['chair']);
   seat('cloak_case_1', 'cloak_room', 0, 'show_case', [r3(X - 0.9), 9.6], 180, [1.8, 0.7], 1.0, ['show_case']);
-  seat('cloak_case_2', 'cloak_room', 0, 'wall_shelves', [r3(CL + 0.6), r3(Z - 0.22)], 270, [2.0, 0.42], 2.4, ['shelves']);
+  seat('cloak_case_2', 'cloak_room', 0, 'wall_shelves', [10.7, r3(Z - 0.25)], 270, [2.0, 0.42], 2.4, ['shelves']);
   // the railing's own sill under its rails (the walker keeps off it; the gate is left open)
   const gate = [7.6, 8.8];
-  for (const [k, [a, b]] of [[0, [CL + 0.1, gate[0]]], [1, [gate[1], X - 0.1]]].entries()) {
+  for (const [k, [a, b]] of [[CL + 0.1, gate[0]], [gate[1], X - 0.1]].entries()) {
     seat(`railing_x${k}`, 'cloak_room', 0, 'stair_rail', [r3((a + b) / 2), CB + 0.05], 90, [r3(b - a), 0.08], 0.02, ['railing']);
   }
   seat('railing_z', 'cloak_room', 0, 'stair_rail', [CL + 0.05, r3((CB + 0.1 + RZ) / 2)], 0, [r3(RZ - CB - 0.2), 0.08], 0.02, ['railing']);
@@ -320,12 +357,19 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   // the second floor: shelving round the walls, the long tables the goods are shown on, the offices
   run('upper_shelves', 'second_floor', 1, r3(X - 0.22), 180, [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11, 13], 'walnut_shelves', [2.0, 0.42], 2.6);
   for (const [k, z] of [-16, -10, -4, 2, 8].entries()) for (const x of [-9.6, -4.2, 3.6]) {
-    seat(`goods_table_${k}_${x < 0 ? (x < -5 ? 'w' : 'm') : 'e'}`, 'second_floor', 1, 'long_table', [x, z], 90, [3.2, 1.1], 0.86, ['table'], [TRIB_FL]);
+    seat(`goods_table_${k}_${x < 0 ? (x < -5 ? 'w' : 'm') : 'e'}`, 'second_floor', 1, 'walnut_table', [x, z], 90, [3.2, 1.1], 0.86, ['table'], [TRIB_FL]);
   }
-  for (const [k, z] of [-16, -10, -4, 2, 8].entries()) for (const x of [-9.6, -4.2, 3.6]) for (const dz of [-0.9, 0, 0.9]) {
-    goods(`table_goods_${k}_${x}_${dz}`, 'second_floor', 1, [x + (dz ? 0.15 : -0.2), z + dz], 90, 0.86);
+  // the staple cottons, dress goods, silks and muslins: rolls and bolts on the north shelves,
+  // piles and bolts laid along each table and a length unrolled over its edge
+  fillShelves('second_floor', 1, r3(X - 0.23), -1, [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11, 13], TALL, 1,
+    [['bolts', PRINTS], ['rolls', LINENS], ['bolts', SILKS], ['bolts', LINENS], ['folded', PRINTS]]);
+  for (const [k, z] of [-16, -10, -4, 2, 8].entries()) for (const [j, x] of [-9.6, -4.2, 3.6].entries()) {
+    const i = k * 3 + j;
+    good('second_floor', 1, x - 0.85, z, 0.86, 'x', 1.2, 1.12, 'draped', [SILKS, PRINTS, LINENS][i % 3], { out: -1, hang: 0.28, seed: i });
+    good('second_floor', 1, x + 0.8, z, 0.86, 'x', 1.3, 0.5, i % 2 ? 'folded' : 'bolts', [PRINTS, SILKS, LINENS][i % 3], { out: -1, n: 3, room_h: 0.18, seed: i * 2 });
   }
   for (const [k, z] of [-14, -8, -2, 4, 10].entries()) seat(`bolts_${k}`, 'second_floor', 1, 'stock_shelves', [r3(-X + 0.25), z], 0, [2.0, 0.45], 1.1, ['shelves']);
+  fillShelves('second_floor', 1, r3(-X + 0.25), 1, [-14, -8, -2, 4, 10], shelfTops(2.1, 5, 1.1), 0, [['folded', LINENS], ['bolts', PRINTS], ['folded', PRINTS]]);
   seat('wholesale_desk_1', 'wholesale_office', 1, 'standing_desk', [-10.4, 19.6], 270, [1.2, 0.7], 1.2, ['desk']);
   seat('wholesale_desk_2', 'wholesale_office', 1, 'standing_desk', [-8.6, 19.6], 270, [1.2, 0.7], 1.2, ['desk']);
   seat('wholesale_stool_1', 'wholesale_office', 1, 'high_stool', [-10.4, 18.8], 270, [0.4, 0.4], 0.75, ['stool']);
@@ -346,7 +390,7 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
     grade: 'reconstructed', sources: [TRIB_FL, POST_FL, CLARK_FL],
     footprint: { width_m: r3(2 * X), depth_m: r3(2 * Z), eave_m: r3(st.reduce((a, h) => a + h, 0)) },
     walk_cell_m: 0.1, levels, rooms: drawOrder(P, ['sales_floor']), portals: P.portals, stairs: P.stairs, lamps: P.lamps,
-    slots: [], fittings: [], seats: P.seats, columns,
+    slots: [], fittings: [], seats: P.seats, columns, goods,
     railing: { gate, lines: [[[CL, CB], [X, CB]], [[CL, CB], [CL, RZ]]] }, lift: [-12.2, 18.2, -10.2, 20.2],
   };
   return { id, front: 'W', wall_m: WALL_M, box: BOX, plan };

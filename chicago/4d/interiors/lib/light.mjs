@@ -90,6 +90,8 @@ export const HOTEL_SCATTER = 0.15;
 export const GLASS_OPACITY = 0.22;
 /** A lamp nearer a probe than this is taken at this distance (a flame is not a point). */
 const NEAR_LAMP_M = 0.35;
+/** A probe this near a burning lamp is in its glare, and is not metered as the room's darkest (m). */
+export const LAMP_GLARE_M = 0.9;
 /** Each pane is read as this many sub-panes a side. */
 const PANE_SPLIT = 2;
 /** A pane further than this many of its own widths from a probe is taken whole. */
@@ -246,7 +248,7 @@ export function lampsOf(plan, kit) {
     const basis = inYears ? basisId : 'reconstructed';
     const at = lampPoint(plan, r, l, k.mount);
     out.push({ id: l.id, room: l.room, kind: l.kind, fuel: k.fuel, at, candela: cd, kelvin: K, rgb: kelvinRGB(K),
-      grade: kit.grade ?? 'reconstructed', basis, sources: [...(kit.bases[basis]?.sources ?? [])], tags: [...(l.tags ?? [])] });
+      grade: kit.grade ?? 'reconstructed', basis, sources: [...(kit.bases[basis]?.sources ?? [])], tags: [...(l.tags ?? [])], ...(l.on ? { on: l.on } : {}) });
   }
   return out;
 }
@@ -505,6 +507,13 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const Y = new Float64Array(9);
   let next = prepared ? N : 0, msSpent = prepared?.ms ?? 0, slices = prepared?.slices ?? 0;
 
+  /** Whether probe k stands within LAMP_GLARE_M of a lamp of its room (meterAll). */
+  function inGlare(k, ri) {
+    const x = layout.pos[k * 3], y = layout.pos[k * 3 + 1], z = layout.pos[k * 3 + 2];
+    for (const l of lampsIn[ri]) if (Math.hypot(l.at[0] - x, l.at[1] - y, l.at[2] - z) < LAMP_GLARE_M) return true;
+    return false;
+  }
+
   function transfer(k) {
     const ri = layout.room[k];
     if (ri < 0) return;
@@ -746,6 +755,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         // (0.886227 c0): the odd terms cancel and the second-order ones sum to nought; the
         // darkest is the least of the six, on the room's darkest finish
         const sum = new Float64Array(rooms.length), cnt = new Uint32Array(rooms.length);
+        const rgb = new Float64Array(rooms.length * 3);
         const low = new Float64Array(rooms.length).fill(Infinity);
         const y0s = rooms.map((r) => floorY(plan, r));
         const lum = new Float64Array(9);
@@ -757,12 +767,18 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
           if (y < 0.2 || y > 2.8) continue;
           for (let j = 0; j < 9; j++) lum[j] = 0.2126 * sh[k * 27 + j * 3] + 0.7152 * sh[k * 27 + j * 3 + 1] + 0.0722 * sh[k * 27 + j * 3 + 2];
           sum[i] += Math.max(0, lum[0]) * 0.886227; cnt[i]++;
+          for (let c = 0; c < 3; c++) rgb[i * 3 + c] += Math.max(0, sh[k * 27 + c]);
+          // T-4586: a probe in a burning lamp's glare is all direct light, and its nine coefficients ring to
+          // nothing on its far side: it is not the room's darkest corner (a lamp set on a table beside a
+          // probe opened the eye three stops and a half, and bleached every room that saw its room)
+          if (lit[i] && inGlare(k, i)) continue;
           low[i] = Math.min(low[i], leastAxisLight(lum));
         }
         return rooms.map((_, i) => ({
           key: cnt[i] ? (sum[i] / cnt[i]) * luminance(surface[i].rho) / Math.PI : 0,
           dark: cnt[i] ? (low[i] * surface[i].darkest) / Math.PI : 0,
           window: paneArea[i] > 0 ? outsideMax(daylight, paneNormals[i]) : 0,
+          hue: hueOf([rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]),
         }));
       }
     },
@@ -1248,6 +1264,27 @@ export function meterStops({ key, dark = 0, window = 0 }, exposure) {
   else s = (toDark + toWindow) / 2;
   return Math.min(STOPS_MAX, Math.max(STOPS_MIN, s));
 }
+/**
+ * The eye's white balance indoors (T-4529, the photographic review: sky-lit plaster read lavender
+ * and gas-lit plaster orange, as no eye in the room sees them). `share` of the way from the room's
+ * light to white is taken off every surface the room lights, each channel's gain held between
+ * `min` and `max`; the rest of the cast is left, so a north room still reads cool and a lamp-lit
+ * one warm. The street through the glass is not moved: from a gas-lit room the day outside looks
+ * blue, as it does. Our number: no source measures an 1871 visitor's eye.
+ */
+export const BALANCE = { share: 0.2, min: 0.75, max: 1.35 };
+/** A light's colour at luminance 1 ([1, 1, 1] for none). */
+export function hueOf(rgb) {
+  const L = luminance(rgb);
+  return L > 1e-9 ? rgb.map((v) => v / L) : [1, 1, 1];
+}
+/** The gains that take BALANCE.share of a room's cast off (a meter row's `hue`), keeping its luminance. */
+export function balanceOf(hue, share = BALANCE.share) {
+  if (!hue) return [1, 1, 1];
+  const g = hue.map((h) => Math.min(BALANCE.max, Math.max(BALANCE.min, Math.pow(Math.max(h, 1e-3), -share))));
+  const L = luminance(hue.map((h, c) => h * g[c]));
+  return L > 1e-9 ? g.map((v) => v / L) : [1, 1, 1];
+}
 /** The reading for an eye in room `at` seeing rooms `inView` (indices): its own room's key, and the darkest surface and brightest window in view. */
 export function meterView(meter, at, inView = [at]) {
   let window = 0, dark = meter[at].dark;
@@ -1256,7 +1293,7 @@ export function meterView(meter, at, inView = [at]) {
     window = Math.max(window, meter[i].window);
     if (meter[i].dark > 0) dark = dark > 0 ? Math.min(dark, meter[i].dark) : meter[i].dark;
   }
-  return { key: meter[at].key, dark, window };
+  return { key: meter[at].key, dark, window, hue: meter[at].hue ?? null };
 }
 
 /**

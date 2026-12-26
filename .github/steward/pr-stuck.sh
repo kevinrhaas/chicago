@@ -306,9 +306,16 @@ owning_run_alive() {
 # nothing at all when the head carries none. NEWEST BY `started_at` AND NOT BY
 # ARRAY ORDER: a head that was re-gated carries several, and the first one the API
 # hands back is not reliably the one that decided the PR.
+#
+# A SKIPPED `gate` IS PASSED OVER (2026-12-25). The gate workflow now starts a run
+# with no jobs for a draft, a held PR, and any label taken off that changes nothing,
+# and each leaves a `gate` check that says `skipped`. That is not a verdict: read as
+# the newest one it would hide the red gate under it, and this reporter would take
+# its own `stuck` label back off a PR that is still stuck — which is itself a label
+# coming off. The newest gate that was actually ASKED is the one that decided.
 gate_verdict() {
   gh api "repos/$REPO/commits/$1/check-runs?per_page=100" \
-    --jq '[.check_runs[]? | select(.name=="gate")]
+    --jq '[.check_runs[]? | select(.name=="gate" and .conclusion != "skipped")]
           | sort_by(.started_at // "") | last
           | if . == null then empty
             else "\(.status):\(.conclusion // "none")\t\(.details_url // "")" end' \

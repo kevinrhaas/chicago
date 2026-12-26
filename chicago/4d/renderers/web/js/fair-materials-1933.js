@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
-import {fairLight,fairGain,fountainPhase,illuminations} from './fair-lighting-1933.js';
+import {fairLight,fairGain,fountainPhase,illuminations,lampUniforms,lampField} from './fair-lighting-1933.js';
 
 const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
 // T-4451. Painted board, canvas, brick, board-formed concrete and porcelain
@@ -321,6 +321,8 @@ async function scannedFinish(original) {
 }
 
 // Passenger benches and the two floor coverings take a dull grain.
+// T-4605. The Sky Ride's landing slabs and leg piers: as bare metal they mirrored the blue sky.
+const skySlab=pigments([0xbcb3a0,0xc5bdae,0xb9b3a4]);
 const skyCabin=pigments([0x64382a,0x975038,0x84452d,0x655f56,0xb57656]);
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
@@ -332,7 +334,8 @@ const panes=pigments([
 const turnsWood=pigments([0xbfa589,0xd6bd99,0xf2dfbc,0xfff0d3,0x97755c,0x795037,0x704930,0x573b30]);
 const wilsonPoles=pigments([0xa58456,0xcaa365,0xb48953,0xc69b63,0x98754c]);
 const stack=pigments([0x9e896e,0xbda88c,0xcbb9a4]);
-const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d]);
+const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d,
+  0x573a2e,0x6a4636,0x7f5642,0x94674d,0xa5775a,0xb58869,0xc39a7b,0xcfaa8c]); // the eight tones, T-4604
 const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
   0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59,
   0x4c5657,0xc6c6bf,0xb48046,0x373e40,0xd2a65a,0x764432,0xd2d5ce,0x959f9d,0xa8a99a,0xd9c59d]);
@@ -340,7 +343,7 @@ const planks=pigments([0xba966b,0xb59065]); // Dance Ship
 // Painted Owens-Illinois glass bricks scatter reflections. Keep their
 // mortar and clear doorway glazing separate. Role 15 preserves their
 // unlit night surface without taking a new texture layer or attribute.
-const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
+const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50,0xe2a13f]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
@@ -354,7 +357,13 @@ const boarded=new Set(['midway_games','ride_booths','carlsons_kiosk','carlsons_a
   'domestic_animals','edwards_rancho','seminole_grounds_1933','fort_pageant','pageant_toilets_north',
   'pageant_toilets_south','sky_ride_office','radiator_booths','firestone_arcade','chair']);
 const brick=new Set(['common_brick_house']);
-const concrete=new Set(['soldier_field','urn','drinking']);
+const concrete=new Set(['soldier_field','urn','drinking','south_access_1933']);
+// T-4598. The lagoon's bank wall and its coping (shore-1933.js) are cast concrete.
+concrete.add('lagoon_shore_1933');
+// T-4605. Jantzen's Beach (lake-shore-1933.js): canvas umbrellas, timber decks, painted board.
+boarded.add('jantzen_beach_1933');
+const beachDeck=pigments([0xa98d66,0xb59a72,0x9c825d,0xae9169,0x6f5b44]);
+const beachCanvas=pigments([0xcf3b2c,0xf3ead2,0x1f6f8c,0xe0a526,0xf6efdc,0x2f7d4c,0xd8632a,0xf2dfae]);
 const enamel=new Set(['armco_ferro_house','general_houses']);
 const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
 // T-4462. The reflective water, concrete coping and granular sand within
@@ -363,12 +372,37 @@ const floridaWater=pigments([0x4f6f6a]), floridaCurb=pigments([0xb7ad98]), flori
 // The cypress poles and palmetto thatch of the Seminole camp: grain runs
 // down each pole and down the slope of each roof.
 const thatched=new Set(['seminole_village_1933','seminole_grounds_1933']);
+// T-4571. The railways' own kit (rail-kit-1933.js: the Illinois Central
+// electrics, the elevated's viaducts, stations and cars, the Cermak motor
+// coach) and the south approach bridge fell to painted wallboard, sheet
+// joints and all. Their builders name the paints: steel and enamelled steel,
+// with timber decks, seats and sashes; concrete and cut stone on the bridge.
+const steelwork=/^(elevated_|crt_motor_|ic_electric_)/;
+const railTimber=pigments([0x634639,0xd49145,0x8e6846,0x84735c,0x655749,0x4c372c]);
+const railRubber=pigments([0x18171b]);
+const accessStone=pigments([0xe0dacf]);
+// T-4571. The village's front screens are palmetto thatch hung on a frame:
+// narrow fronds running down the screen, not one board along it.
+const thatchScreen=pigments([0xa98a55]);
+// Its painted banners are scenic paint on cloth, not a plank.
+const villageBanner=pigments([0x7a3a24,0x2f5a3a]);
 // Fair furniture: the bench ends, kiosk bands and planter hoops are steel;
 // the kiosk counters are painted board under a canvas top.
 const furnitureSteel=pigments([0x313938]);
 const walnutPaint=pigments([0x75513a]);
 const kioskCanvas=pigments([0xfaedcf]);
 const kioskBoard=pigments([0xddd3ba]);
+// T-4600. The Belgian and Moroccan villages: brick, coursed stone, limewash,
+// tiles, setts and carpentry, each named by its paint.
+const villages=new Set(['belgian_village_1933','moroccan_village_1933']);
+const villageFinish=[
+  [BRICK,pigments([0x96634b,0x8a6552,0x7d5b4b,0x8f5f4a,0x9a5d47,0x74584a,0x98664c,0xa5563f,0xa5917c])],
+  [STONE,pigments([0xa89a80,0xcbb893,0xc3b18e,0xbfae8d,0xcfc2a4,0xb0a184,0xb99b78,0x8f8571,0xd2c5a8,0xb9a88a])],
+  [SHINGLE,pigments([0x5d5a5c,0x6d5f58,0x6b5a50,0x5b636d,0x8a4534,0x6b4a40,0x4f4643,0x7c3f33,0x4f5a68,0x7c4a3b,0x8c8069])],
+  [WOOD,pigments([0x4d3a2b,0x54402f,0x3f5b46,0x7a3a2c,0x39506b,0x5d4634,0x6b4d35,0x8a6a4a,0x6d4a31,0x7b5638,0x3b2c22])],
+  [CANVAS,pigments([0x9c3b2e,0xc08a35,0x38566f,0x6f7f4a,0x7a2f3b,0xd9c9a0,0xeadfc4,0x262225,0xd8a92f,0xa5332b])],
+];
+const villageLayer=paint=>villageFinish.find(([,set])=>set.has(paint))?.[0] ?? PLASTER;
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
@@ -387,7 +421,29 @@ const villageStone=pigments([0xb49d86,0xcbbb9f,0xd0c0a6,0xbaa586,0xc3b393,0xbda7
 // pale platform and stair treads keep the fine aggregate finish.
 const railBed=pigments([0x746f62]), ties=pigments([0x655442]);
 const platform=pigments([0xa49781,0xbdb5a6,0xd7d0b9,0xbcb8ab]);
+// T-4603. The rooms seen through the exhibited cars' windows: wood lining, seat
+// plush and blinds, a painted ceiling; and the coal in the tenders.
+const carWood=pigments([0xa87850,0x8e7a68,0x8a7a5e]), carCloth=pigments([0x86a07b,0xb0615a,0xd9c79b,0xece2c8]);
+const carCeiling=pigments([0xf6eed8]), tenderCoal=pigments([0x2b2e30,0x474c4e]);
 const bridgeIron=pigments([0x20232b]);
+// T-4592. Enchanted Island's miniature railroad (island-railway-1933.js):
+// stone ballast, timber sleepers, the coaches' wooden seats and painted steel.
+const islandBallast=pigments([0x8c8171,0x8a8072]);
+const islandTimber=pigments([0x573c2a,0x6b4c34,0x644630,0x984c2f,0xb26634]);
+const islandSteel=pigments([0x463b38,0x524541,0xa6a4a0,0x292d32,0xd5a04d,0xa72d21,0x145449,
+  0xa6a9a7,0x3b4344,0xadaba1,0xffefb6,0x214358,0xbd4030,0x17485b]);
+// T-4592. Hollywood (island-three-1933.js): the Sound Stage's glazed base and
+// doors are glass; the outdoor sets' backs are canvas flats on timber frames.
+const hollywoodGlass=pigments([0x26323f,0x2d3a48,0x1d2731]);
+const hollywoodTimber=pigments([0xa98558,0x8a6c47]), hollywoodCanvas=pigments([0xcfbf9c]);
+// T-4604. The history group's log walls (log-walls-1933.js): lime chinking and
+// earth, rubble stone, and the shakes. Only a named shake paint is shingled
+// there, or the round tops of the upper logs would be.
+const logBuilt=new Set(['fort_dearborn_1933','lincoln_group_cabins','rutledge_tavern_1933']);
+const logChink=pigments([0xe2d8c3,0xd8caae,0xc9b48f,0x4b4a30]);
+const logStone=pigments([0xefe6d4,0xe2d7c2,0xf4ecdc,0xd6c9b2,0xd9cfbb,0xcdc1aa,0xe2d9c6,0xc3b69f,0xa99d87,0xb7ab95]);
+const logShakes=pigments([0x6d5a48,0x62503f,0x776250,0x5a4a3b,0x6b5540,0x955d34,0x865d40,0xa37a54,0x816047,0x98714d,
+  0xa36236,0xac6a39,0x88532e,0x945734,0x8a6a4c,0x7b5d42,0x99775a,0x725640]);
 const lampGlass=pigments([0xf7edd2,0xfaedcf]);
 const readingRoom=pigments([0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8]);
 const hallRibs=pigments([0xfff8ec,0x356185,0x719197]);
@@ -398,6 +454,8 @@ const neonNumbers=pigments([0x253439]);
 const letter=pigments([0xfff1cb]),board=pigments([0xe7d5b2]);
 const gmNeon=pigments([0x43494a,0x292628]);
 const ripleySign=pigments([0xfff2d6]);
+// T-4593: ODDITORIUM, under the row of ten hooded fittings in the street photograph.
+const odditorium=pigments([0xfff3d7]);
 const posters=pigments([0xfff9ea]);
 const slots=pigments([0xfff3c9]), flutes=pigments([0x6c5b76,0x584b66]);
 const electricJet=pigments([0xcbebeb,0x87b6be,0x365762,0x679597]);
@@ -411,7 +469,14 @@ const gateWall=pigments([0xaf4034,0x558177]);
 const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_stand','midway_morocco_stand','heidelberg_1933',
   'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
-  'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933']);
+  'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933',
+  'belgian_village_1933','moroccan_village_1933']);
+// T-4635. The Walgreen store and the restaurant by the diorama, their letters as lamps.
+for(const id of ['walgreen_luncheonette','lagoon_lunch_room'])midway.add(id);
+// T-4624. Egypt's temple, the Edison Memorial and the Cactus Pergola take the same evening wash.
+const smallLit=['egyptian_temple_1933','edison_memorial','leif_eriksen_concession'];
+// Both museums are faced in smooth white marble: veins and fine sawn joints, no rough courses.
+const marble=new Set(['field_museum_natural_history','john_g_shedd_aquarium']);
 const pabstGlass=pigments([0x3d4a57]);
 // The shop windows on Time–Fortune's two ends open on the lit reading room.
 const fortuneEnds=pigments([0x263739,0x2d4245]);
@@ -422,14 +487,40 @@ const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'field_museum_natural_history','john_g_shedd_aquarium','chinese_lama_temple',
   'administration_1933','italian_pavilion','swedish_pavilion','foods_agriculture',
   'dairy_exhibit','carters_mystery_show','midway_show_fronts','streets_paris',
-  'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway]);
+  'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway,...smallLit]);
 // T-4446. The motor showrooms behind their glass: the ceiling lamps light as
 // lamps; what faces them (the floor, the daises, roofs and bonnets) takes the
 // strong even light (4) and the walls and the cars' sides the softer wash (10),
 // so the cars keep their form. Depth, finish and lamps are reconstructed.
 const showroomLamp=pigments([0xfff4dc]), showroomFloor=pigments([0x6e5f4f]);
 const carMetal=pigments([0xbdb8ad,0x6b665c]);
+// T-4638. Places lit by their own lanterns after dark (L-1933-villages-lamplight-4638 and
+// its fellows): the villages, the log-built history group, the exhibited trains and the
+// Air Show. Their floors and walls take the lamps near them (role 12 below 50 m), their
+// windows and open shops are lamplit rooms (11), and what is inside a car's windows is
+// lit as a room (4).
+const lanternLit=new Set(['belgian_village_1933','moroccan_village_1933','fort_dearborn_1933','lincoln_group_cabins',
+  'rutledge_tavern_1933','wigwam_1933','travel_rail_exhibit_1933','air_show']);
+const lamplitRoom=pigments([0x5a3214,0x3a2010]);
+const airLetters=pigments([0xfff8e6]);
+// The Brown Derby and its shops take the fair's clear exterior wash (Guide pp. 28-29), its name and
+// its windows light; they stood as black boxes in Hollywood's lit street.
+const derby=new Set(['hollywood_1933','hollywood_beach_1933','hollywood_shops_1933']);
+const derbyLetters=pigments([0xf3e4bd]), derbyGlass=pigments([0x2f3a40]);
+function lanterns(id,paint,layer,up,low) {
+  if(lampGlass.has(paint))return 7;
+  if(id==='travel_rail_exhibit_1933'&&(carWood.has(paint)||carCloth.has(paint)||carCeiling.has(paint)))return 4;
+  if(id==='air_show'&&airLetters.has(paint)&&low>4.6)return Math.abs(up)>.65&&low<4.8?12:11;
+  if(lamplitRoom.has(paint)||(layer===GLASS&&Math.abs(up)<.65))return 11;
+  return up>.3&&low>2.6?0:12; // no light on the roofs
+}
 function lighting(id,paint,layer,up,low,lit,edge) {
+  if(lanternLit.has(id))return lanterns(id,paint,layer,up,low);
+  if(derby.has(id)) {
+    if(id==='hollywood_beach_1933'&&derbyLetters.has(paint)&&Math.abs(up)<.65&&low>2.6)return 11;
+    if(derbyGlass.has(paint)&&Math.abs(up)<.65)return 9;
+    lit=true;
+  }
   if(id==='motor_showroom_1933')return showroomLamp.has(paint)?11:up>.5?4:10;
   if(midway.has(id) && midwayBulb.has(paint))return 7;
   if(id==='pabst_casino_1933' && pabstGlass.has(paint) && Math.abs(up)<.65)return 9;
@@ -467,6 +558,7 @@ function lighting(id,paint,layer,up,low,lit,edge) {
   if(id==='midway_show_fronts'||id==='carters_mystery_show'){
     if(lampGlass.has(paint))return 7;
     if(id==='midway_show_fronts' && low>10.9 && ripleySign.has(paint))return 11;
+    if(id==='midway_show_fronts' && odditorium.has(paint))return 4;
     if(id==='carters_mystery_show' && posters.has(paint))return 4;
   }
   if(id==='general_motors' && low>=14.46-.01 && gmNeon.has(paint))return 11;
@@ -519,10 +611,37 @@ function twoSided(p) {
   return sheet;
 }
 
+// The facing and tilt of one triangle, from its corners. Level faces (and
+// slivers with no area) take the plan; every other face takes the compass
+// step nearest its facing. Faces within a sixteenth of a step of one already
+// seen take that one's step, so the triangles of one wall never fall either
+// side of a rounding edge and their grain meets across the diagonal.
+function faceFrame(p,k,seen) {
+  const ux=p[k+3]-p[k], uy=p[k+4]-p[k+1], uz=p[k+5]-p[k+2];
+  const vx=p[k+6]-p[k], vy=p[k+7]-p[k+1], vz=p[k+8]-p[k+2];
+  const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+  const length=Math.hypot(nx,ny,nz);
+  if (!(length>0)) return [0,126];
+  const s=ny/length;
+  if (Math.abs(s)>.98) return [0,s>0 ? 126 : 0];
+  const turn=(Math.atan2(nx,nz)/(2*Math.PI)+1)%1*256;
+  const slot=Math.floor(turn*16)%4096;
+  let step=seen[slot];
+  if (step<0) step=seen[(slot+1)%4096];
+  if (step<0) step=seen[(slot+4095)%4096];
+  if (step<0) step=seen[slot]=Math.round(turn)%256;
+  return [step,Math.min(125,Math.max(1,Math.round(63+63*s)))];
+}
+
 function assign(geometry,records) {
   const {position,color,normal,uv}=geometry.attributes;
   const rgb=color.array, p=position.array;
   const finish=new Uint8Array(position.count*2);
+  // T-4571. Each face's own flat frame for the grain: the facing (256 steps
+  // round the compass) and the tilt of its true normal, not the smoothed
+  // vertex normal. A rounded wall's corners carry different normals, and a
+  // frame built from them at each corner stretched the grain into streaks.
+  const frame=new Uint8Array(position.count*2), facings=new Int16Array(4096).fill(-1);
   const sheets=twoSided(p);
   let first=0;
   for (const {record,datum,end,region} of records) {
@@ -530,6 +649,7 @@ function assign(geometry,records) {
     const bridge=lagoonBridges.has(id);
     const wall=bridge || timber.has(id) ? WOOD : masonry.has(id) ? STONE :
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL :
+      id==='crt_motor_turnaround' ? CONCRETE : steelwork.test(id) ? METAL :
       boarded.has(id) ? BOARD : brick.has(id) ? BRICK : concrete.has(id) ? CONCRETE :
       enamel.has(id) ? ENAMEL : canvasIds.has(id) ? CANVAS : PANEL;
     // Painted sheet, plaster and board walls stand on a concrete base, and
@@ -543,25 +663,59 @@ function assign(geometry,records) {
       const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
       const top=Math.max(p[k+1],p[k+4],p[k+7])-datum;
       const atlas=uv && uv.array[i*2]<.88;
-      let layer=wall;
+      let layer=wall, screen=false;
       if (region) layer=showroomFloor.has(paint) && up>.9 ? STONE : carMetal.has(paint) ? METAL : PANEL;
       else if (id==='time_fortune_1933' && uv && uv.array[i*2]>1.69) layer=MURAL;
       // The matte bristle layer also gives the painted parasols their
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
       else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
+      else if (id==='sky_ride_1933' && skySlab.has(paint)) layer=CONCRETE;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
+      // T-4571. The Casino's windows and Time-Fortune's end shop windows were
+      // lit as glass by night and painted board by day.
+      else if ((id==='pabst_casino_1933' && pabstGlass.has(paint)) ||
+               (id==='time_fortune_1933' && fortuneEnds.has(paint))) layer=GLASS;
       else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
       else if (id==='seminole_village_1933' && floridaWater.has(paint)) layer=GLASS;
       else if (id==='seminole_village_1933' && floridaCurb.has(paint)) layer=CONCRETE;
       else if (id==='seminole_village_1933' && floridaSand.has(paint)) layer=PLASTER;
       else if (id==='dance_ship_1933' && planks.has(paint)) layer=WOOD;
+      else if (id==='jantzen_beach_1933' && beachDeck.has(paint)) layer=WOOD;
+      else if (id==='jantzen_beach_1933' && beachCanvas.has(paint)) layer=CANVAS;
       else if (id==='travel_rail_exhibit_1933') {
         if (railBed.has(paint)) layer=ROCK;
         else if (ties.has(paint)) layer=WOOD;
-        else if (platform.has(paint)) layer=PLASTER;
+        else if (platform.has(paint) || carCeiling.has(paint)) layer=PLASTER;
+        else if (carWood.has(paint)) layer=WOOD;
+        else if (carCloth.has(paint)) layer=CANVAS;
+        else if (tenderCoal.has(paint)) layer=ROCK;
         else layer=METAL;
+      }
+      else if (wall===METAL && steelwork.test(id) && railTimber.has(paint)) {
+        // Planks and sashes take the grain along their longer side.
+        const h=top-low;
+        const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
+        const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
+        layer=h*h>2*(dx*dx+dz*dz) ? WOOD+16 : WOOD;
+      }
+      else if (wall===METAL && steelwork.test(id) && railRubber.has(paint)) layer=PLASTER;
+      else if (id==='south_access_1933' && accessStone.has(paint)) layer=STONE;
+      else if (id==='enchanted_island' && islandBallast.has(paint)) layer=ROCK;
+      else if (id==='enchanted_island' && islandTimber.has(paint)) layer=WOOD;
+      else if (id==='enchanted_island' && islandSteel.has(paint)) layer=METAL;
+      else if (id==='hollywood_1933' && hollywoodGlass.has(paint)) layer=GLASS;
+      else if (id==='hollywood_1933' && hollywoodTimber.has(paint)) layer=top-low>1 && Math.abs(up)<.5 ? WOOD+16 : WOOD;
+      else if (id==='hollywood_1933' && hollywoodCanvas.has(paint)) layer=CANVAS;
+      else if (villages.has(id)) {
+        // Boards stand upright on posts, doors and framing; tiles only slope.
+        const named=villageLayer(paint), h=top-low;
+        const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
+        const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
+        if (metal.has(paint)) layer=METAL;
+        else if (named===WOOD) layer=h*h>dx*dx+dz*dz ? WOOD+16 : WOOD;
+        else layer=named===SHINGLE && Math.abs(up)<.2 ? PLASTER : named;
       }
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
       else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
@@ -570,6 +724,8 @@ function assign(geometry,records) {
       else if (id==='midway_miniature_village' && villageStone.has(paint)) layer=STONE;
       else if (id==='midway_show_fronts' && wilsonPoles.has(paint)) layer=WOOD+16;
       else if (id==='sinclair_exhibit' && clay.has(paint)) layer=ROCK;
+      // T-4604. The animals' backs above 2.1 m were taking roofing felt.
+      else if (id==='sinclair_exhibit' && low>.5) layer=PLASTER;
       else if (id==='fort_dearborn_1933' && grass.has(paint)) layer=PLASTER;
       else if (furnitureSteel.has(paint)) layer=METAL;
       else if (id==='umbrella' || id==='parasol') layer=low>.5 ? CANVAS : id==='parasol' ? WOOD+16 : METAL;
@@ -583,9 +739,12 @@ function assign(geometry,records) {
       else if (footed && up>.9 && top<.7) layer=CONCRETE;
       else if (wall===WOOD || (id==='flying_turns_entrance' && turnsWood.has(paint))) {
         if (thatch && up>.2 && up<.99 && low>1.2) layer=WOOD+16;
-        else if (stack.has(paint)) layer=STONE;
+        else if (thatch && Math.abs(up)<.3 && thatchScreen.has(paint)) { layer=BOARD; screen=true; }
+        else if (thatch && Math.abs(up)<.3 && villageBanner.has(paint)) layer=MURAL;
+        else if (stack.has(paint) || (logBuilt.has(id) && logStone.has(paint))) layer=STONE;
+        else if (logBuilt.has(id) && logChink.has(paint)) layer=PLASTER;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
-        else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
+        else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9 && (!logBuilt.has(id) || logShakes.has(paint))) layer=SHINGLE;
         else {
           // A tall board or porch post takes grain along the post. The
           // flag rotates the tangent frame, including the two normal slopes.
@@ -598,6 +757,7 @@ function assign(geometry,records) {
         }
       }
       else if (wall!==METAL && wall!==STONE && wall!==CONCRETE && wall!==CANVAS && up>.62 && low>2.1) layer=ROOF;
+      else if (marble.has(id) && r>.3 && r>=b) layer=GRANITE;
       else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
       // Stone sills, white trim and frames on the brick house.
       else if (wall===BRICK && r>.4 && g>r*.7) layer=PLASTER;
@@ -614,18 +774,28 @@ function assign(geometry,records) {
         }
         layer+=16*lighting(id,paint,layer,up,low,lit,edge);
       }
+      const [facing,tilt]=faceFrame(p,k,facings);
+      // The turned grain of a post, a pale or a hanging frond rides in the
+      // frame, so the lighting half of the finish byte stays free.
+      const turned=layer===WOOD+16 || screen;
+      // T-4638. The turned grain rides in the frame, so lantern-lit posts and doors can take light.
+      if(turned && !screen && lanternLit.has(id))layer=WOOD+16*lanterns(id,paint,WOOD,up,low);
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
+        frame[2*j]=facing;
+        frame[2*j+1]=tilt+(turned ? 128 : 0);
       }
     }
     first=end*3;
   }
   geometry.setAttribute('aFairFinish',new THREE.BufferAttribute(finish,2));
+  geometry.setAttribute('aFairFrame',new THREE.BufferAttribute(frame,2));
 }
 
 const vertex=/* glsl */`
 attribute vec2 aFairFinish;
+attribute vec2 aFairFrame;
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
@@ -640,18 +810,28 @@ const project=/* glsl */`
     // Work in original openingAtlas pixels before its repeat transform.
     vFairOpening=uv*256.;
   #endif
-  vec3 fairN=normal;
-  vec3 fairT=abs(fairN.y)>.98 || dot(fairN,fairN)<.5 ? vec3(1.,0.,0.) : normalize(vec3(fairN.z,0.,-fairN.x));
+  // T-4571. The grain's frame is the face's own (aFairFrame), the same at
+  // all three corners, whatever the smoothed normal does. A level face
+  // takes the plan; a wall's second axis is exactly plumb.
+  float fairTilt=aFairFrame.y, fairTurned=step(127.5,fairTilt);
+  fairTilt-=128.*fairTurned;
+  float fairRise=(fairTilt-63.)/63., fairRun=sqrt(max(0.,1.-fairRise*fairRise));
+  float fairFacing=aFairFrame.x*${(Math.PI/128).toFixed(8)};
+  vec2 fairDir=vec2(sin(fairFacing),cos(fairFacing));
+  bool fairLevel=fairTilt<.5 || fairTilt>125.5;
+  vec3 fairT=fairLevel ? vec3(1.,0.,0.) : vec3(fairDir.y,0.,-fairDir.x);
+  vec3 fairB=fairLevel ? vec3(0.,0.,fairTilt<.5 ? 1. : -1.) : vec3(-fairRise*fairDir.x,fairRun,-fairRise*fairDir.y);
   float fairRole=floor(aFairFinish.x/16.);
   if (fairRole==8.) {
     // Anchor each dome at pool level. Preserve the 20-foot maximum.
     transformed.y-=max(aFairFinish.y*.25-.25,0.)*.086*(1.-cos(5.*uFountain));
   }
-  if (aFairFinish.x==${WOOD+16}.) {
-    fairT=cross(fairN,fairT);
-    fairRole=0.; // This byte rotates the grain only on wood.
+  if (aFairFinish.x==${WOOD+16}.) fairRole=0.; // On wood this byte only turns the grain.
+  if (fairTurned>.5) {
+    vec3 fairWas=fairT;
+    fairT=fairB;
+    fairB=-fairWas;
   }
-  vec3 fairB=cross(fairN,fairT);
   vec3 fairPos=position;
   #ifdef USE_INSTANCING
     // Furnishings use a scaled local model. Resolve it in metres first.
@@ -663,7 +843,9 @@ const project=/* glsl */`
   #ifdef USE_INSTANCING
     fairT=normalize(mat3(instanceMatrix)*fairT);
   #endif
-  vFairT=vec4(normalMatrix*fairT,fairRole);
+  // T-4571. Lit glass (role 9) is drawn by this module's own glazing step
+  // below; 25 is a role the shared lighting chain does not answer.
+  vFairT=vec4(normalMatrix*fairT,fairRole==9. ? 25. : fairRole);
 `;
 const fragment=/* glsl */`
 precision highp sampler2DArray;
@@ -672,6 +854,7 @@ uniform sampler2DArray uFairSurfaces;
 uniform float uFairLight;
 uniform float uFairGain;
 uniform float uFountain;
+${lampField}
 varying vec4 vFairUv;
 varying vec4 vFairT;
 #ifdef USE_MAP
@@ -827,10 +1010,48 @@ const finish=/* glsl */`
     fairGlass*=1.-.75*smoothstep(.32,.46,vColor.g);
   #endif
   diffuseColor.rgb*=mix(vec3(1.),fairGlint,fairGlass);
+  // T-4571. The sky in the glass by day: pale toward the horizon, bluer
+  // overhead, the ground's tone where the pane looks down, and more of it
+  // the flatter the view. A slow field stands for the clouds and the fronts
+  // across the way. It goes with the daylight, and after dark an unlit pane
+  // is dark, not moonlit blue. The strengths are estimates.
+  float fairDay=1.-uFairLight;
+  vec3 fairMirror=fairAngle>0. ? mix(vec3(.60,.68,.76),vec3(.27,.43,.70),smoothstep(0.,.75,fairAngle))
+                               : mix(vec3(.60,.68,.76),vec3(.36,.36,.33),smoothstep(0.,.3,-fairAngle));
+  fairMirror*=1.+.8*fairWash;
+  float fairSheen=fairGlass*fairDay*(.22+.6*fairGrazing*fairGrazing*fairGrazing);
+  // Half of it rides on the pane's own lighting; the other half is added
+  // below as the sky's own light, so a window in shade still holds the sky.
+  diffuseColor.rgb=mix(diffuseColor.rgb,fairMirror,.5*fairSheen);
+  diffuseColor.rgb*=1.-.55*uFairLight*fairGlass;
   // Narrow metal returns catch a cool highlight above the horizon.
   // Modulate reflected daylight, keeping the night scene unlit here.
   diffuseColor.rgb*=1.+fairMetal*(1.-uFairLight)*(vec3(.17,.21,.24)*fairSky+.16*fairGrazing-.105);
 
+`;
+// T-4571. Lit rooms behind the glass (Guide pp. 28-29; NIGHT.md). The glow
+// follows the wall's own metres: it eases from bay to bay along the front,
+// gathers under each storey's ceiling and round the lamps hung there, and
+// takes a little of each pane's own tint, so the glazing bars and panes the
+// builders drew read through it. No pane is switched on or off by a square
+// of the plan. Storey height, lamp spacing and strengths are estimates.
+const glazing=/* glsl */`
+totalEmissiveRadiance+=.5*fairSheen*fairMirror;
+if(uFairLight>0. && abs(vFairT.w-25.)<.5) {
+  float fairStorey=floor(vFairUv.w/3.6), fairUp=vFairUv.w-3.6*fairStorey;
+  float fairAlong=fairMetresAt.x/5.2+7.31*fairStorey;
+  float fairBay=floor(fairAlong), fairEase=fract(fairAlong);
+  fairEase*=fairEase*(3.-2.*fairEase);
+  vec2 fairRoll=fract(sin(vec2(fairBay,fairBay+1.)*12.9898)*43758.5453);
+  float fairRoom=.5+.5*mix(fairRoll.x,fairRoll.y,fairEase);
+  float fairCeiling=.74+.26*smoothstep(.2,3.,fairUp)*(1.-smoothstep(2.9,3.6,fairUp));
+  vec2 fairHung=vec2(fract(fairMetresAt.x/2.6)-.5,fairUp-2.9);
+  float fairLamp=exp(-9.*fairHung.x*fairHung.x-.8*fairHung.y*fairHung.y);
+  float fairPane=clamp(.72+1.5*dot(diffuseColor.rgb,vec3(.3,.5,.2)),.72,1.25);
+  vec3 fairWarm=mix(vec3(1.,.76,.5),vec3(1.,.88,.7),fairRoom);
+  totalEmissiveRadiance+=uFairLight*uFairGain*(fairWarm*fairPane*fairRoom*(.006+.066*fairCeiling+.085*fairLamp)
+    +diffuseColor.rgb*(.03+.05*fairRoom));
+}
 `;
 const surface=/* glsl */`
   vec2 fairSlope=fairTexel.gb*2.-1.;
@@ -870,19 +1091,20 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-7';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-9';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;
     shader.uniforms.uFairLight=fairLight;
     shader.uniforms.uFairGain=fairGain;
     shader.uniforms.uFountain=fountainPhase;
+    Object.assign(shader.uniforms,lampUniforms);
     shader.vertexShader=vertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     // Finish before colour and confidence tint. Keep the original window and
     // door atlas, depth pass, discard paths and ghost alpha untouched.
     shader.fragmentShader=fragment+shader.fragmentShader
       .replace('#include <color_fragment>',finish+'#include <color_fragment>')
-      .replace('#include <emissivemap_fragment>',illuminations)
+      .replace('#include <emissivemap_fragment>',illuminations+glazing)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+surface);
   };
 }

@@ -355,7 +355,7 @@ def door_walks(year, context, survey, buildings, wet, slope=None):
     return out
 
 
-def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=()):
+def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(), courts=None):
     sources = ROOT / 'data/traces/fairgrounds' / year
     epoch = ROOT / 'data/terrain/epochs' / context['terrain_epoch']
     field = read(epoch / 'heightfield.json')
@@ -390,6 +390,10 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     banks = []
     fine_banks = []
     curved_bands = []
+    # T-4592: a walk marked "door_walks": false is no goal for a door footway, so a walk laid
+    # close by a building later (Hollywood's, beside the Pabst Casino) does not turn that
+    # building's door away from the walk it already served.
+    aloof = []
     for district in DIRECTORIES[year]:
         survey = read(sources / (district + '-walks.json'))
         if not survey['features'] or not survey['notes']:
@@ -416,6 +420,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
             if year == '1893':
                 kind = (surface(district) or SURFACES_1893)[kind]
             layers[kind].append(band)
+            if f.get('door_walks') is False:
+                aloof.append(band)
             if 'bend_radius_m' in f:
                 curved_bands.append(band)
     # A pair of rounded paths can still leave a spike of turf at the fork.
@@ -438,7 +444,7 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     apron = [w for w in walls if not any(w.equals(t) for t in tents)]
     on_slope = []
     if year == '1933':
-        survey = unary_union([piece for pieces in layers.values() for piece in pieces]).intersection(open_ground)
+        survey = unary_union([piece for pieces in layers.values() for piece in pieces if not any(piece is a for a in aloof)]).intersection(open_ground)
         layers[path].extend(door_walks(year, context, survey, buildings, wet, on_slope))
         layers[path].extend(on_slope)
     layers[path].append(unary_union(apron).buffer(1.8, join_style='mitre', mitre_limit=2))
@@ -447,6 +453,9 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     slopes = unary_union([*banks, sloped]).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)
+    if courts is not None:
+        # T-4600: a village court has its own floor, so no walk or wall apron is laid over it.
+        available = set_precision(available.difference(courts), .01)
     slopes = set_precision(slopes.buffer(.5), .01)
     tolerance = .018 if curved_bands else .06
     plans = {}
@@ -465,7 +474,11 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
         ew = set_precision(plank.intersection(unary_union(across)), .01) if across else Polygon()
         planks = {'plank_ns': set_precision(plank.difference(ew), .01), 'plank_ew': ew}
     whole = unary_union(list(plans.values()))
-    inner = whole.buffer(-.42, join_style='mitre', mitre_limit=2)
+    # T-4634: no brick border round Chrysler's pool; the prints show pale paving up to its coping.
+    pool = unary_union([Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings']
+                        if b['id'] == 'chrysler_pool_1933' for p in b['parts']])
+    # A fair with no such pool keeps its walks exactly as they were compiled before.
+    inner = (whole if pool.is_empty else whole.union(pool)).buffer(-.42, join_style='mitre', mitre_limit=2)
     finishes = {'edging': whole.difference(inner)}
     finishes.update({k: v.intersection(inner) for k, v in plans.items()})
     finishes.update(planks)

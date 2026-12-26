@@ -1,10 +1,12 @@
 // Lincoln Group on the 1933 grounds. Sanborn image 3, Newberry 416716,
 // 415272, 417475 and 417580. See LINCOLN.md for the roof and screen interpretations.
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { logWork, tone } from './log-walls-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const mix = (a,b,t=.5) => a.map((x,i)=>x+(b[i]-x)*t);
 const cream='#f1dfb9', shade='#46372c', dark='#282d2d', eaves='#755538';
-const buff='#c7986a', board='#cfa67a';
+const buff='#e0b88a', board='#e8c599';
 
 function perimeter(pts,visit) {
   // The two outlines in the trace run clockwise.
@@ -38,28 +40,54 @@ function openings(ctx,f,x,y,door,upper,scale=1) {
   const r=(door ? .54 : .4)*scale, lo=door ? .05 : y-(upper ? 1.53 : 1.76);
   const {panel,ledge}=f;
   const curved=door||upper;
-  panel(x-r-.07,x+r+.07,lo-.045,y,cream,.075);
-  panel(x-r,x+r,lo,y,door?'#d8bf95':dark,.09);
-  if(curved) {
-    arch(ctx,f,x,r+.07,y,.23,cream,.075);
-    arch(ctx,f,x,r,y,.164,dark,.09);
-  } else panel(x-r-.065,x+r+.065,y,y+.067,cream,.075);
-  if(door) {
-    panel(x-r,x+r,y-.09,y,dark,.11);
-    const step=(y-lo-.09)/4;
-    for(let j=0;j<4;j++) {
-      const h=lo+j*step;
-      panel(x-r+.065,x+r-.065,h+.07,h+step-.02,eaves,.11);
-      panel(x-r+.085,x+r-.085,h+.071,h+step-.042,cream,.127);
-    }
+  // The sash sits back behind a casing that stands off the boards.
+  const {box,quad}=ctx.logs, sash=.05, proud=.13, trim=.085, back='#6b4f38';
+  const head=u=>curved?y+.21*(1-((u-x)/r)**2):y;
+  panel(x-r,x+r,lo,y,door?'#c9ae84':'#39474b',sash);
+  if(curved)arch(ctx,f,x,r,y,.21,'#39474b',sash);
+  box(f,x-r-trim,x-r,lo-.03,y,.01,proud,cream,back);
+  box(f,x+r,x+r+trim,lo-.03,y,.01,proud,cream,back);
+  quad(f,[x-r,lo,proud],[x-r,lo,sash],[x-r,y,sash],[x-r,y,proud],back);
+  quad(f,[x+r,lo,sash],[x+r,lo,proud],[x+r,y,proud],[x+r,y,sash],back);
+  if(!curved) {
+    box(f,x-r-trim-.03,x+r+trim+.03,y,y+.11,.01,proud+.03,cream,back);
+    quad(f,[x-r,y,sash],[x+r,y,sash],[x+r,y,proud],[x-r,y,proud],back);
   } else {
-    for(const t of [1/2,...(ctx.light?[]:[.25,.75])]) {
-      const h=lo+(y-lo)*t;
-      panel(x-r,x+r,h-.023,h+.023,cream,.118);
+    // Segmental head: the casing follows the curve and its underside shades.
+    const n=ctx.light?6:12, R=r+trim, rim=t=>[x+R*t,y+.02+.29*(1-t*t)], eye=t=>[x+r*t,head(x+r*t)];
+    for(let i=0;i<n;i++) {
+      const s=2*i/n-1,t=2*(i+1)/n-1,a=eye(s),b=eye(t),c=rim(t),d=rim(s);
+      quad(f,[...a,proud],[...b,proud],[...c,proud],[...d,proud],cream);
+      quad(f,[...a,sash],[...b,sash],[...b,proud],[...a,proud],back);
+      quad(f,[...d,proud],[...c,proud],[...c,.01],[...d,.01],cream);
     }
-    panel(x-.018,x+.018,lo,curved?y+.155:y,cream,.132);
   }
-  if (!ctx.light) ledge(x-r-.088,x+r+.088,lo-.06,lo+.012,eaves,.155);
+  if(door) {
+    // Pair of panelled leaves under a glazed head.
+    panel(x-r,x+r,y-.05,y+.03,cream,sash+.05);
+    for(const s of [-1,1]) {
+      const u=x+s*r/2, w=r/2-.012;
+      box(f,u-w,u+w,lo,y-.05,sash,sash+.03,'#c9ae84',back);
+      for(let j=0;j<3;j++) {
+        const h0=lo+.1+j*(y-lo-.2)/3, h1=lo+(j+1)*(y-lo-.2)/3;
+        panel(u-w+.07,u+w-.07,h0,h1,eaves,sash+.032);
+        panel(u-w+.09,u+w-.09,h0+.02,h1-.02,'#dcc49c',sash+.034);
+      }
+    }
+    panel(x-.012,x+.012,lo,y-.05,'#3b2c20',sash+.036);
+    // T-4638: a lantern on a bracket beside the doors (L-1933-history-lamplight-4638).
+    const u=x+r+trim+.2, h=y-.12;
+    box(f,u-.075,u+.075,h-.25,h,.17,.32,'#f7edd2');
+    box(f,u-.1,u+.1,h,h+.05,.01,.345,'#2c2a28');
+    ctx.lit?.(...f.xy(u,.25),{y:ctx.at(h-.12),halo:.62,s:.85});
+  } else {
+    for(const t of ctx.light?[.5]:[.25,.5,.75]) {
+      const h=lo+(y-lo)*t, k=t===.5?.026:.013;
+      panel(x-r,x+r,h-k,h+k,cream,t===.5?.09:.075);
+    }
+    panel(x-.016,x+.016,lo,curved?y+.18:y,cream,.078);
+  }
+  if(!door)box(f,x-r-trim-.04,x+r+trim+.04,lo-.1,lo-.03,.01,.18,cream,back);
 }
 
 // At the rear the siding continues through two arched frames on
@@ -80,12 +108,16 @@ function blindArch(ctx,f,x,y,scale=1) {
   }
 }
 
+// Lapped siding: each board leans out over the one below and shades it.
+const siding=['#efcea3','#e6c297','#f4d7ae','#e2bc90'];
 function clapboard(ctx,f,lo,high,step) {
-  if (!ctx.light) {
-    for(let y=lo;y<high-.1;y+=step) {
-      f.panel(0,f.w,y,y+.025,'#9c7350',.015);
-      f.panel(0,f.w,y+.025,y+.043,'#e0bd90',.016);
-    }
+  const {quad,hash}=ctx.logs, k=ctx.light?1.7:1;
+  const n=Math.round((high-lo)/(step*k)), dy=(high-lo)/n;
+  for(let j=0;j<n;j++) {
+    const y=lo+j*dy, tint=siding[Math.floor(hash(j+f.w)*4)];
+    quad(f,[0,y,.036],[f.w,y,.036],[f.w,y+dy,.012],[0,y+dy,.012],tint,tone(tint,.95));
+    quad(f,[0,y,.004],[f.w,y,.004],[f.w,y,.036],[0,y,.036],'#6d4d33');
+    f.panel(0,f.w,y,y+(ctx.light?.024:.016),'#8d6644',.0365);
   }
 }
 
@@ -246,13 +278,16 @@ function hearth(ctx,f,x) {
   for(let i=1;i<courses.length;i++) {
     const [y,w,d]=courses[i-1], [z,u,v]=courses[i];
     const base=rect(w,d), end=rect(u,v);
-    perimeter(base,(a,b,j)=>strip(a,b,at(y),at(z),i===5?'#9f8a6d':'#d6c4a4',end[j],end[(j+1)%4]));
-    if(!light&&i<4) for(let h=y+.18;h<z-.05;h+=.23) {
-      const r=w+(u-w)*(h-y)/(z-y);
-      f.panel(x-r,x+r,h,h+.022,'#ab9876',.19);
-      for (let j=-r+.23+.19*Math.sin(h*18);j<r-.09;j+=.47) {
-        f.panel(x+j-.014,x+j+.014,h-.21,h,'#b8a382',.19);
-      }
+    perimeter(base,(a,b,j)=>strip(a,b,at(y),at(z),'#a99d87',end[j],end[(j+1)%4]));
+    if(i>3)continue;
+    // Field stones laid over the bed, on the face toward the court and up
+    // the part that clears the roof.
+    const face=ctx.frame(f.xy(x-w,.18),f.xy(x+w,.18));
+    ctx.logs.rubble({...face,panel:face.panel},w,h=>w+(u-w)*Math.min(1,Math.max(0,(h-y)/(z-y)))-.01,y+.01,z-.01,
+      {tints:['#d9cfbb','#cdc1aa','#e2d9c6','#c3b69f'],bed:'#a99d87',course:.2,length:.4,seed:i,d:.035});
+    if(i===3)for(const s of [-1,1]) {
+      const p=f.xy(x+s*u,s<0?v:.18),q=f.xy(x+s*u,s<0?.18:v),g=ctx.frame(p,q);
+      ctx.logs.rubble(g,g.w/2,()=>g.w/2-.01,y+.01,z-.01,{tints:['#cdc1aa','#c3b69f','#d9cfbb'],bed:'#a99d87',course:.2,length:.4,seed:i+s,d:.03});
     }
   }
   slab(rect(.68,-1),at(6.05),shade);
@@ -264,42 +299,22 @@ function tavern(part,ctx) {
   const [a,b,c,d,e,f]=p;
   const ridge=5.16;
   const l=mix(f,a), r=mix(d,c);
-  const stone='#7e684c', wall='#9e754b', roof='#a36236';
+  const stone='#7e684c', wall='#a07f5b', roof='#8a6a4c';
   perimeter(p,(u,v,i)=>{
     const face=frame(u,v), {w,panel,ledge}=face;
-    strip(u,v,bottom,at(eave),stone);
-    const rows=light?7:11;
-    for(let j=0;j<rows;j++) {
-      const y=j*eave/rows;
-      const edge=j%2?.028:.1;
-      panel(-edge,w+edge,y,y+eave/rows-.021,j%3===1?'#b08551':wall,.036);
-      panel(0,w,y+eave/rows-.02,y+eave/rows,'#d2bc94',.035);
-    }
-    const entry=i===3;
-    const bays=Math.max(1,Math.floor(w/3.25));
+    const kit=ctx.logs, spec={pitch:light?.29:.27,half:i%2===1};
+    const entry=i===3, bays=Math.max(1,Math.floor(w/3.25)), holes=[];
     for(let j=0;j<bays;j++) {
-      const x=(j+.5)*w/bays;
-      const door=entry&&j===bays-1;
+      const x=(j+.5)*w/bays, door=entry&&j===bays-1;
       if (entry&&j===1) continue;
-      const y=door ? .05 : .88;
-      panel(x-.8,x+.8,y-.06,2.13,'#543825',.075);
-      panel(x-.71,x+.71,y,2.04,dark,.088);
-      ledge(x-.85,x+.85,2.07,2.19,'#8a5f38',.14);
-      if(door) {
-        for(let k=0;k<7;k++) {
-          const x0=x-.69+.2*k;
-          panel(x0,x0+.187,.06,2.04,k%2 ? '#6c4125' : '#794d29',.109);
-        }
-        panel(x+.43,x+.54,1.01,1.08,cream,.122);
-        continue;
-      }
-      const count=light?2:4;
-      for(let k=1;k<count;k++) {
-        const atX=x-.71+k*1.42/count, atY=y+k*(2.04-y)/count;
-        panel(atX-.019,atX+.019,y,2.04,'#c29b6e',.1);
-        panel(x-.71,x+.71,atY-.018,atY+.018,'#c29b6e',.105);
-      }
+      const r=door?.52:.6;
+      holes.push({x0:x-r,x1:x+r,y0:door?.03:kit.fit(.85,spec),y1:kit.fit(1.95,spec),kind:door?'door':'sash',
+        shutter:door?0:j<bays/2?-1:1,leaf:.55});
     }
+    // Hewn logs in lime, with the ends left long at the turns of the plan.
+    kit.wall(face,{...spec,to:eave,foot:bottom-at(0),holes,kind:'hewn',tones:['#a07f5b','#8f7050','#b08c65','#957653'],
+      chink:'#d8caae',ext:.12,seed:i*11,set:.03,cut:'#7d5c3e'});
+    for(const h of holes)kit.opening(face,h,{lights:[4,4],bar:'#d9c8a6',jamb:'#a98a63',proud:.15});
     if(entry) {
       const x=1.5*w/bays;
       hearth(ctx,face,x);
@@ -320,22 +335,24 @@ function tavern(part,ctx) {
   const slope=(a,b,c,d,tint)=>{
     const row=(t,q,color)=>strip(mix(a,c,t),mix(b,d,t),at(eave+(ridge-eave)*t),
       at(eave+(ridge-eave)*q),color,mix(b,d,q),mix(a,c,q));
-    if (light) return row(0,1,tint);
-    for(let k=0;k<15;k++) {
-      const joint=(k+.91)/15;
-      row(k/15,joint,tint);
-      row(joint,(k+1)/15,'#804a2b');
+    // The low eave is at eye level from the court, so each course laps.
+    const n=light?10:17, {hash}=ctx.logs;
+    for(let k=0;k<n;k++) {
+      const joint=(k+.86)/n;
+      row(k/n,joint,[tint,'#8a6a4c','#7b5d42','#99775a'][Math.floor(hash(k*3+a[0])*4)]);
+      row(joint,(k+1)/n,'#4a3524');
     }
   };
   const hinge=mix(l,r,.21), corner=mix(r,l,.22);
   slope(f,e,l,hinge,roof);
-  slope(e,d,hinge,r,'#ac6a39');
-  slope(c,b,r,corner,'#88532e');
-  slope(b,a,corner,l,'#945734');
+  slope(e,d,hinge,r,'#99775a');
+  slope(c,b,r,corner,'#7b5d42');
+  slope(b,a,corner,l,'#725640');
 }
 
 export function drawLincoln(record,datum,bottom,api) {
-  const ctx={...api,bottom,at:y=>datum+y,frame:facadeFrame(datum,api)};
+  const ctx={...api,bottom,at:y=>datum+y,frame:facadeFrame(datum,api),lit:lampRow(record.id)};
+  ctx.logs=logWork(datum,api,ctx.lit);
   if(record.id==='wigwam_1933') wigwam(record.parts[0],ctx);
   else if(record.id==='rutledge_tavern_1933') tavern(record.parts[0],ctx);
 }

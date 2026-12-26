@@ -28,8 +28,9 @@ import {
   gradeAt, resolveTime, minutesOf, isHorizonReference, publishDaylight, NIGHT_KEY, NIGHT_KEY_COLOR,
   NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, LOW_SUN_COLOR, NIGHT_SKY_ZENITH,
   NIGHT_SKY_HORIZON, TWILIGHT_GLOW, DUSK_SKY_ZENITH, DUSK_SKY_HORIZON,
-  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
+  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade, setYearLight, setYearClock, clockAheadHours,
 } from './time-of-day.js';
+import { fairLook, fairClockAheadMin, FAIR_HAZE } from './fair-air-1933.js';
 import { createNightSky } from './night-sky.js';
 import { skyDirection as skyDirectionOf } from './sky-ephemeris.js';
 import { installRainWet } from './rain-wet.js';
@@ -114,6 +115,8 @@ export const VEIL_LIFT = 1.15;
  * exposure it did plus the fill, which is only ever brighter in shade.
  */
 const BASE_EXPOSURE = 0.95;
+/** T-4631: the share of the night sky's fill a city alight takes, beside the fire (setFireKey). Reconstructed. */
+export const FIRE_FILL_TAKE = 0.6;
 const MAX_BRIGHTNESS_STOPS = 2;
 /** T-3428: the share of the aid's stops each of the three takes. */
 const BRIGHT_EXPOSURE_SHARE = 0.5;
@@ -344,7 +347,53 @@ const CALIBRATED_FILL_UP = [1.0440, 1.4565, 1.9535];
 /** The environment is installed as measured. Named, rather than left implicit,
  *  because "1" here is a decision and not a default. */
 const ENV_INTENSITY = 1.0;
-const FILL_UP = SKY_FILL_UP.map((v) => v * ENV_INTENSITY);
+
+/**
+ * T-4611 — THE COLOUR OF THE FILL, where a scene declares it.
+ *
+ * The fill above is the analytic sky's own, and its colour is single-scatter
+ * Rayleigh: blue over red 4.23 on an upward white card. No daylight is that
+ * blue. The CIE daylight locus, which is where measured skylight sits, reaches
+ * blue over red 2.0 at 12,000 K and only 2.8 at 25,000 K, its far end; the air
+ * scatters light many times and carries haze, and the model's one bounce leaves
+ * both out. On dun prairie the surplus hides. On the pale paving of the two
+ * fairs every shadow drew teal, and in the 1871 streets, where the declared 6x
+ * sky makes the fill most of the light, shaded brick drew navy (walkthrough
+ * audit, 2026-12-24).
+ *
+ * So a scene may name the colour temperature its skylight is drawn at,
+ * `lighting.skylight_cct_k`, and the environment is baked with the sky scaled
+ * channel by channel to that point on the locus AT THE SAME LUMINANCE. The
+ * amount of fill does not move, the backdrop sky is not touched, and a scene
+ * that names nothing is lit exactly as before, which is how 1812, 1835 and 1904
+ * keep the fill their walls, sward and photograph matches were measured under.
+ * The figure is a reconstruction, bounded by the locus, and is recorded as a
+ * liberty: no record of any scene's sky colour exists.
+ */
+const LUMA = [0.2126, 0.7152, 0.0722];
+/** Linear sRGB of CIE daylight at `kelvin` (4,000 to 25,000 K), luminance 1. */
+export function daylightRgb(kelvin) {
+  const t = Math.min(25000, Math.max(4000, kelvin));
+  const x = t > 7000
+    ? -2.0064e9 / t ** 3 + 1.9018e6 / t ** 2 + 0.24748e3 / t + 0.237040
+    : -4.6070e9 / t ** 3 + 2.9678e6 / t ** 2 + 0.09911e3 / t + 0.244063;
+  const y = -3 * x * x + 2.87 * x - 0.275;
+  const X = x / y, Z = (1 - x - y) / y;
+  const rgb = [
+    3.2406 * X - 1.5372 - 0.4986 * Z,
+    -0.9689 * X + 1.8758 + 0.0415 * Z,
+    0.0557 * X - 0.2040 + 1.0570 * Z,
+  ];
+  const l = rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2];
+  return rgb.map((v) => v / l);
+}
+/** What each channel of the baked sky is multiplied by so its fill on an upward
+ *  card has the colour of daylight at `kelvin` and the luminance it had. */
+export function skylightTint(kelvin) {
+  if (!(kelvin > 0)) return [1, 1, 1];
+  const l = SKY_FILL_UP[0] * LUMA[0] + SKY_FILL_UP[1] * LUMA[1] + SKY_FILL_UP[2] * LUMA[2];
+  return daylightRgb(kelvin).map((v, i) => (v * l) / SKY_FILL_UP[i]);
+}
 
 /**
  * Exponential-squared haze, and since T-1635 the density is DERIVED rather than
@@ -614,7 +663,8 @@ export function solarPosition({ lat, lon, date, localMeanTime = '12:00' }) {
   const localHours = hh + (mm || 0) / 60;
 
   // Local mean time -> UTC. Longitude west is negative, so this adds.
-  const utcHours = localHours - lon / 15;
+  // T-4595: 1933 only keeps a clock ahead of the sun (time-of-day.js setYearClock); 0 for every other year.
+  const utcHours = localHours - lon / 15 - clockAheadHours(date);
 
   // Julian day (Fliegel & Van Flandern), then centuries from J2000.0.
   const a = Math.floor((14 - mo) / 12);
@@ -727,6 +777,14 @@ export function createWorld({
   // the established 1812/1835/1904 exposure. Dome, PMREM and sampled haze share
   // this value, including after a time change or the visitor's brightness aid.
   const sceneSkyExposure = SKY_EXPOSURE * (sceneJson.lighting?.sky_exposure_multiplier ?? 1);
+  // T-4611: the colour the scene's skylight is drawn at (see skylightTint). Omitted
+  // is the sky's own colour, to the bit.
+  const fillTint = skylightTint(sceneJson.lighting?.skylight_cct_k);
+  const FILL_UP = SKY_FILL_UP.map((v, i) => v * ENV_INTENSITY * fillTint[i]);
+  // T-4595: the 1933 fair's own evening, night, clock and air (fair-air-1933.js); null for every other year.
+  const fair1933 = sceneJson.id === '1933';
+  setYearLight(fair1933 ? fairLook : null);
+  setYearClock(fair1933 ? fairClockAheadMin : null);
   let sunDate = sceneJson.target_date;
   // T-3331: the hour the sun is computed for. The scene's own unless the visitor's
   // Time of day (or a jaunt stop) moved it.
@@ -791,6 +849,9 @@ export function createWorld({
   // T-3921: the sky's many-times-scattered light, opposite a low sun (gradeAt skyFloor).
   sky.material.uniforms.floorHorizon = { value: new THREE.Vector3() };
   sky.material.uniforms.floorZenith = { value: new THREE.Vector3() };
+  // T-4611: 1 in every frame a visitor sees; the scene's skylight tint for the
+  // environment bake alone.
+  sky.material.uniforms.bakeTint = { value: new THREE.Vector3(1, 1, 1) };
   // Clouds (sky-clouds.js): off until their first picture is marched.
   Object.assign(sky.material.uniforms, cloudSkyUniforms());
 
@@ -808,6 +869,7 @@ export function createWorld({
 		uniform float lowSunSky;
 		uniform vec3 floorHorizon;
 		uniform vec3 floorZenith;
+		uniform vec3 bakeTint;
 		${SKY_UNIFORMS_GLSL}`);
   // `direction` is the vendored shader's own view ray, already normalised, so
   // direction.y IS sin(elevation) and no trig is needed. Clamped at 0 because
@@ -838,7 +900,9 @@ export function createWorld({
 			vec2 chiFade = exp( -pow( max( direction.y, 0.0 ) / horizonScale, vec2( horizonPower ) ) );
 			texColor.rg *= max( vec2( 0.0 ), vec2( 1.0 ) - horizonAmount * chiFade );
 
-			vec3 chiOut = texColor * skyExposure;
+			// T-4611: bakeTint is 1 in every drawn frame; in the environment bake it sets the
+			// daylight sky's colour (skylightTint). The night and twilight terms below keep theirs.
+			vec3 chiOut = texColor * skyExposure * bakeTint;
 			// T-3331 — the night sky and the twilight glow (see nightAmount above).
 			float chiUp = max( direction.y, 0.0 );
 			vec2 chiSunH = vSunDirection.xz;
@@ -1073,11 +1137,13 @@ ${SKY_COMPOSITE_GLSL}
     const floorZ = sky.material.uniforms.floorZenith.value.clone();
     sky.material.uniforms.floorHorizon.value.set(0, 0, 0);
     sky.material.uniforms.floorZenith.value.set(0, 0, 0);
+    sky.material.uniforms.bakeTint.value.set(...fillTint);
     envScene.add(groundDome);
     envScene.add(sky);
     const rt = pmrem.fromScene(envScene);
     skyParent.add(sky);
     sky.material.uniforms.showSunDisc.value = true;
+    sky.material.uniforms.bakeTint.value.set(1, 1, 1);
     sky.material.uniforms.uCloudOn.value = cloudsOn;
     sky.material.uniforms.floorHorizon.value.copy(floorH);
     sky.material.uniforms.floorZenith.value.copy(floorZ);
@@ -1144,7 +1210,7 @@ ${SKY_COMPOSITE_GLSL}
   // green survives in the mix because the fog only reaches 95 % at the far edge
   // of what is drawn, not because the fog itself is green. See the constant for
   // what the green-tinted haze it replaces did to the horizon.
-  scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : HAZE_DENSITY);
+  scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : fair1933 ? FAIR_HAZE.density : HAZE_DENSITY);
   // The density as installed; `setEyeAltitude` only ever thickens it from here.
   const hazeBaseDensity = scene.fog.density;
   let hazeAltStep = 0;
@@ -1156,7 +1222,7 @@ ${SKY_COMPOSITE_GLSL}
   // T-4180: the air's density (installed, from the air, in the weather) and the 1871 coal smoke's
   // over it: two exp2 media are one of density sqrt(a^2 + b^2) (coal-smoke-1871.js).
   const hazeDensityNow = () => {
-    const air = hazeBaseDensity * (1 + 0.6 * hazeAltStep) * weatherHaze.density;
+    const air = hazeBaseDensity * (1 + (fair1933 ? FAIR_HAZE.altitudeGain : 0.6) * hazeAltStep) * weatherHaze.density;
     return coal.density > 0 ? Math.hypot(air, coal.density) : air;
   };
 
@@ -1261,6 +1327,56 @@ ${SKY_COMPOSITE_GLSL}
   // far and not once per frame.
   let hazeSlot = -1;
 
+  // T-4613 — THE HAZE FROM THE AIR TAKES THE SKY AS SHOWN. (The walkthrough audit, 2026-12-24,
+  // 1871 at 220 m: "the haze is heavy and the clouds vanish"; the far city ended in a slate wall.)
+  // The ring above is the CLEAR sky's horizon, and that is right on the ground, where the far end
+  // of a street meets little sky. From the air the fogged plain meets the horizon as it is shown,
+  // clouds and all, and at a low sun the two part company: on 8 October 1871 at 16:00 the clear
+  // horizon due north reads sRGB (107,116,133) and the horizon shown above it (174,187,206), a
+  // band of clouds seen edge on. The altitude band (setEyeAltitude) then laid that darker colour
+  // over the only strip of sky a downward view shows.
+  // So with the eye up, the haze leans toward a second ring: the same 36 readings at the same
+  // elevation with the clouds ON, each bearing averaged with its three neighbours either side
+  // (a cloud and the gap beside it must not make the far plain flicker as the view turns). The
+  // share is the altitude step's own (nothing below 30 m, all of it by 300 m), by day only: at
+  // night the ring and the sky are both dark, and the fire nights keep their own haze
+  // (city-fire.js). It is read when the eye first goes up and again every ALOFT_RESAMPLE_MS
+  // while it stays up, half way toward the new reading each time, since the clouds drift. On
+  // the ground no number moves.
+  const ALOFT_RESAMPLE_MS = 45000;
+  /** The first readings come close together: at boot the cloud picture may not be marched yet. */
+  const ALOFT_SETTLE_MS = 6000;
+  const ALOFT_BLUR = [1, 2, 3, 4, 3, 2, 1];
+  let aloftRing = null;
+  let aloftReadAt = -Infinity;
+  let aloftReads = 0;
+  const _aloft = new THREE.Color();
+  // Not in 1933: that fair's air from the air is its own work (the ticket leaves it out), so its
+  // day share is 0 and nothing here reads or moves.
+  const aloftYear = sceneJson.id !== '1933';
+  const aloftDay = () => (aloftYear ? Math.min(1, Math.max(0, (sun.elevationDeg + 2) / 8)) : 0);
+  const aloftShare = () => (aloftRing ? hazeAltStep * aloftDay() : 0);
+  function readAloftRing() {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - aloftReadAt < (aloftReads < 3 ? ALOFT_SETTLE_MS : ALOFT_RESAMPLE_MS)) return;
+    aloftReadAt = now;
+    aloftReads++;
+    const read = atCalibratedSky(() => sampleHorizonRing(renderer, sky, [], false));
+    if (!read || !ring || read.length !== ring.length) return;
+    const n = read.length, half = (ALOFT_BLUR.length - 1) / 2;
+    const next = read.map((_, i) => {
+      const c = new THREE.Color(0, 0, 0);
+      let w = 0;
+      ALOFT_BLUR.forEach((k, j) => {
+        const r = read[(i + j - half + n) % n];
+        c.r += r.r * k; c.g += r.g * k; c.b += r.b * k; w += k;
+      });
+      return c.multiplyScalar(1 / w);
+    });
+    aloftRing = aloftRing ? aloftRing.map((c, i) => c.lerp(next[i], 0.5)) : next;
+    hazeSlot = -1;   // the next aim() writes it
+  }
+
   // T-3331 — THE RELIGHT. One function takes the sun (date and hour) to every
   // number the frame is lit by: the sky's sun and its night and twilight terms, the
   // key light (the sun, or by night the night key), the fill's share, the ground
@@ -1283,7 +1399,17 @@ ${SKY_COMPOSITE_GLSL}
   // T-4161: a lightning flash lights the town from the whole sky for a moment; by night it is
   // most of the light there is, by day a lift a storm's gloom makes plain.
   const flashLift = () => (flash > 0 ? 1 + flash * (2.5 + 14 * (grade?.night ?? 0)) : 1);
-  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * flashLift() * coal.fill;
+  // T-4631: what a city alight leaves of the night key (1: all of it; setFireKey), and of the
+  // night sky's blue fill with it (FIRE_FILL_TAKE of what the key gives up: a wall turned from
+  // the fire stood lavender in it; city-fire.js lights it from the lit smoke instead).
+  let fireKey = 1;
+  const fireFill = () => 1 - FIRE_FILL_TAKE * (1 - fireKey);
+  // The key as it stands: the scene's own, less the coal smoke's share (T-4180), then the fire's.
+  const setKey = () => {
+    light.intensity = keyIntensity * coal.sun;
+    light.intensity *= fireKey;
+  };
+  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * fireFill() * flashLift() * coal.fill;
   const skyNow = () => sceneSkyExposure * skyHold() * (flash > 0 ? 1 + flash * (1.5 + 8 * (grade?.night ?? 0)) : 1);
   const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
@@ -1353,8 +1479,8 @@ ${SKY_COMPOSITE_GLSL}
       light.color.copy(nightColor);
       keyIntensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
-    // T-4180: what of the key the 1871 coal smoke leaves (1 elsewhere)
-    light.intensity = keyIntensity * coal.sun;
+    // T-4180: what of the key the 1871 coal smoke leaves (1 elsewhere); T-4631: and the Great Fire
+    setKey();
     // T-4162: the clouds take the Moon's light while it is up (sky-clouds.js lightNow), as
     // strong against the noon sun as the night key is: a moonlit cloud is as bright as a
     // moonlit wall.
@@ -1375,7 +1501,7 @@ ${SKY_COMPOSITE_GLSL}
     // value. Exactly 1 whenever the sun is fully up and the fill whole.
     let display = 1;
     if (grade.sunK < 1 || grade.fillK < 1) {
-      const flat = light.intensity * Math.max(0, Math.sin(keyElevation * DEG)) + 0.9 * grade.fillK;
+      const flat = keyIntensity * coal.sun * Math.max(0, Math.sin(keyElevation * DEG)) + 0.9 * grade.fillK;   // T-4631: the hour's key, whatever a fire leaves of it
       const ref = SUN_INTENSITY * 0.5 + 0.9;
       display = Math.min(1, Math.pow(Math.max(0, flat / ref) * grade.adapt, 1 / 2.2));
     }
@@ -1403,6 +1529,9 @@ ${SKY_COMPOSITE_GLSL}
     get direction() { return dir.clone(); },
     /** The sampled horizon sky, or null where the sampler could not read it. */
     get horizonRing() { return ring; },
+    /** T-4613: the horizon as shown (clouds on, each bearing averaged with its neighbours), read
+     *  while the eye is up, and the share of it the haze takes now (0 on the ground and by night). */
+    get aloftHaze() { return { ring: aloftRing, share: aloftShare(), reads: aloftReads }; },
     /**
      * The eye's height over the ground (m), each frame: from 30 m up the haze thickens (to 1.6
      * times its density by 300 m) and lays its band over the horizon sky (to about six degrees),
@@ -1416,8 +1545,10 @@ ${SKY_COMPOSITE_GLSL}
       // in steps of 1/400 and from nothing, so it grows in as the eye rises and never snaps.
       const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
       const a = Math.round(t * t * (3 - 2 * t) * 400) / 400;
+      if (a > 0 && aloftDay() > 0) readAloftRing();   // T-4613: the horizon as shown, while the eye is up
       if (a === hazeAltStep) return;
       hazeAltStep = a;
+      if (aloftRing) hazeSlot = -1;   // T-4613: the haze's colour moves with the height too
       scene.fog.density = hazeDensityNow();
       hazeBand = a > 0 ? 0.102 * Math.min(1, a * 8) * (0.12 + 0.88 * a) : 0;
     },
@@ -1454,7 +1585,7 @@ ${SKY_COMPOSITE_GLSL}
         && n.tint.every((v, i) => v === coal.tint[i])) return false;
       Object.assign(coal, n);
       if (scene.fog) scene.fog.density = hazeDensityNow();
-      light.intensity = keyIntensity * coal.sun;
+      setKey();
       light.shadow.intensity = coal.shadow;
       scene.environmentIntensity = envNow();
       groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
@@ -1462,6 +1593,23 @@ ${SKY_COMPOSITE_GLSL}
       return true;
     },
     get coalSmoke() { return { ...coal, tint: coal.tint.slice() }; },
+    /**
+     * T-4631: the share of the key light a city alight leaves, 0..1 (1: all of it). By night the
+     * key is the Moon's or the walkable night's cool light from the south-east; beside the Great
+     * Fire the eye is full of the fire and sees none of it, and the walls it lit stood cold
+     * blue-grey between orange neighbours (the walkthrough of 2026-12-24, the Court House wing).
+     * city-fire.js says how much is left, each frame, and puts its own light in its place.
+     * Stepped (1/50), so a steady fire writes nothing; the hour's own key is untouched.
+     */
+    setFireKey(k) {
+      const v = Math.round(Math.min(1, Math.max(0, Number.isFinite(Number(k)) ? Number(k) : 1)) * 50) / 50;
+      if (v === fireKey) return false;
+      fireKey = v;
+      setKey();
+      scene.environmentIntensity = envNow();
+      return true;
+    },
+    get fireKey() { return fireKey; },
     /**
      * T-4161: a lightning flash, 0 (none) to 1 (a near strike): the sky's fill and the sky itself
      * lifted for its moment (lightning.js drives the envelope). Two uniforms; cheap each frame.
@@ -1500,6 +1648,9 @@ ${SKY_COMPOSITE_GLSL}
       if (slot === hazeSlot) return false;
       hazeSlot = slot;
       scene.fog.color.copy(ring[slot]).multiplyScalar(skyHold());
+      // T-4613: from the air, toward the horizon as shown (clouds and all); nothing on the ground.
+      const aloft = aloftShare();
+      if (aloft > 0) scene.fog.color.lerp(_aloft.copy(aloftRing[slot]).multiplyScalar(skyHold()), aloft);
       if (weatherHaze.grey > 0) {
         // T-4161: rain or snow takes the colour out of the distance (a touch darker, too).
         const l = 0.2126 * scene.fog.color.r + 0.7152 * scene.fog.color.g + 0.0722 * scene.fog.color.b;
@@ -1752,6 +1903,8 @@ ${SKY_COMPOSITE_GLSL}
       // A scene's own hour is not necessarily the measured July 1835 timestamp.
       // Keep its guard exactly there; every other sky supplies its own haze.
       ring = atCalibratedSky(() => withoutClouds(() => sampleHorizonRing(renderer, sky, [], isHorizonReference(sunDate, sunTime)))) ?? ring;
+      // T-4613: another hour's sky; the ring from the air is read afresh the next time the eye is up.
+      aloftRing = null; aloftReadAt = -Infinity; aloftReads = 0;
       hazeSlot = -1;
       snapBasis();
       this.follow(lastFollow);

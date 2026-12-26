@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { roofFlag } from './roof-cloth-1893.js';
+import { featherWing, limbForm, smoothProfile, turnedForm } from './round-profile-1893.js';
 // US Government Building. Werner's Columbian Gallery shows the west
 // portal from the lagoon. The shorter fronts have paired square turrets.
 export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair }) {
@@ -200,7 +201,10 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     const square=(rx,rz)=>[[x-rx,z-rz],[x+rx,z-rz],[x+rx,z+rz],[x-rx,z+rz]];
     const r=w-Math.abs(x)-.4, t=l-Math.abs(z)-.4;
     walls(square(r-.6,t-.6),deck-.2,y,stone,shade);
-    const profile=[[0,1],[1.8,.91],[3.21,.68],[3.85,.41]];
+    // T-4576: the coved corner roofs broke twice on the way up; curve them through the
+    // same four points (in metres on the pavilion's 6 m half-width), ribs and all.
+    const profile=smoothProfile([[0,1],[1.8,.91],[3.21,.68],[3.85,.41]].map(([a,k])=>[a,k*6]),
+      light?2:3).map(([a,q])=>[a,q/6]);
     for(let i=1;i<profile.length;i++) {
       const [a,k]=profile[i-1], [b,m]=profile[i];
       band(square(k*r,k*t),square(m*r,m*t),y+a,y+b,roof);
@@ -240,21 +244,41 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       {colors:['#a43d36',ivory],bands:13,canton:'#354766',split:.433});
   }
   function eagle(f,x,y,scale=1) {
-    const pt=(u,h,d)=>f.p(x+scale*u,y+scale*h,1.16+d);
-    // Raised wings read against the sky on the lagoon side.
+    const pt=(u,h,d)=>f.p(x+scale*u,y+scale*h,1.16+d*scale);
+    // T-4576. The bird was a seven-sided post with a six-sided post for a head and two flat
+    // boards for wings. Turn the body, neck and head as one form, hook a beak on it, stand it
+    // on two feathered legs with a tail behind, and build each raised wing from an arm bone
+    // and overlapping flight feathers. The pose and the wings' outline are the earlier ones
+    // (raised wings that read against the sky on the lagoon side); the modelling is a liberty.
+    const n=light?6:12;
+    const carve=(tint,...ps)=>face(tint,...ps.map(q=>pt(...q)));
+    const turned=(rows,sides,color)=>turnedForm(carve,rows,sides,color);
+    turned(light?[[0,.6,0,0,0],[0,.8,0,.3,.28],[0,1.4,-.06,.44,.42],[0,1.92,-.02,.26,.26],
+      [0,2.25,-.06,.21,.26],[0,2.5,-.05,0,0]]:
+      [[0,.6,0,0,0],[0,.68,0,.2,.18],[0,.82,0,.31,.29],[0,1.08,-.03,.41,.39],[0,1.4,-.06,.44,.42],
+        [0,1.68,-.05,.39,.36],[0,1.9,-.02,.27,.27],[0,2.06,-.02,.2,.22],[0,2.16,-.05,.2,.25],
+        [0,2.28,-.07,.21,.27],[0,2.4,-.06,.16,.21],[0,2.48,-.05,.08,.1],[0,2.5,-.05,0,0]],n,rim);
+    // The hooked beak, forward of the head.
+    const tip=pt(0,2.1,-.62);
+    const jaw=[pt(-.08,2.3,-.3),pt(.08,2.3,-.3),pt(.06,2.17,-.3),pt(-.06,2.17,-.3)];
+    for(let i=0;i<4;i++) face(warm,jaw[i],tip,jaw[(i+1)%4]);
     for(const s of signs) {
-      const a=pt(s*.1,.82,.1),b=pt(s*1.88,2.08,0),c=pt(s*2.58,3.98,.47),d=pt(s*.32,2.34,.11);
-      face(rim,a,b,c,d);face(warm,d,c,b,a);
-      if(!light) for (let i=0;i<4;i++) {
-        const p=pt(s*(1.6+i*.26),2.31+i*.35,.21);
-        const q=pt(s*(1.11+i*.39),2.68+i*.36,.32);
-        const r=pt(s*(2.37+i*.21),2.84+i*.5,.41);
-        face(stone,p,q,r);face(stone,r,q,p);
+      // Feathered legs down to the ledge.
+      turned([[s*.22,0,-.04,.11,.15],[s*.22,.3,0,.13,.13],[s*.2,.9,.02,.17,.17]],light?4:8,stone);
+      if(light) {
+        const a=pt(s*.1,.82,.1),b=pt(s*1.88,2.08,0),c=pt(s*2.58,3.98,.47),d=pt(s*.32,2.34,.11);
+        face(rim,a,b,c,d);face(warm,d,c,b,a);
+        continue;
       }
+      // The arm of the wing (shoulder, wrist, tip), and the flight feathers hung from it to
+      // the old trailing edge.
+      const bone=[[s*.3,1.9,.1],[s*1.25,2.6,.12],[s*2.05,3.3,.3],[s*2.58,3.98,.47]];
+      limbForm(carve,bone,[.2,.15,.1,.03],6,rim);
+      featherWing(carve,bone,[[s*.1,.82,.1],[s*1.88,2.08,0],[s*2.58,3.98,.47]],9,[rim,warm],stone,s<0);
     }
-    const [a,b]=f.uv(x,1.13);
-    mast(a,b,.45*scale,y,y+1.99*scale,rim,7);
-    mast(a+.18,b,.29*scale,y+1.91*scale,y+2.52*scale,stone,6);
+    // The tail fans down behind the legs.
+    const fan=[pt(-.2,.95,.3),pt(.2,.95,.3),pt(.42,.08,.52),pt(-.42,.08,.52)];
+    face(stone,...fan);face(rim,...fan.slice().reverse());
   }
 
   function lagoonEntrance(f) {
@@ -439,7 +463,11 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     }
     walls(scaled(1.042),29.966,31.0,rim,ivory);
     const cap=50.8;
-    const profile=[[30.972,1],[33.054,.995],[40.701,.909],[44.639,.812],[47.864,.622],[50.341,.402],[cap,.235]];
+    // T-4576. Six straight courses broke the outline at every measured point (23 degrees at
+    // two of them). Curve the shell through the same points, three courses (Light two) to a span,
+    // above the upright copper band; the ribs follow. (Curved in metres on the 18.4 m radius.)
+    const profile=[[30.972,1],...smoothProfile([[33.054,.995],[40.701,.909],[44.639,.812],[47.864,.622],
+      [50.341,.402],[cap,.235]].map(([y,k])=>[y,k*18.4]),light?2:3).map(([y,r])=>[y,r/18.4])];
     for(let j=1;j<profile.length;j++) {
       const [y,r]=profile[j-1], [h,t]=profile[j];
       band(scaled(r),scaled(t),y,h,j===1?copper:drum.roof);

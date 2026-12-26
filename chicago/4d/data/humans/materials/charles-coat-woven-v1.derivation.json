@@ -1,7 +1,7 @@
 {
   "schema": "charles_near_coat_registration_v1",
   "recipe_sha256": "2b604e409564a0340c497bd158307a22620aad3efaa542aecff55a2e0d8dc4d3",
-  "admission_sha256": "802c31365a22854e2c0b3677d947dfcefd63de3d25af51692d71f6db4a3321a9",
+  "admission_sha256": "1c3862d2c1555db092c688d1bc29a14eb2d67525f04f9fc65849c57fc99b94eb",
   "parent_revision": "fc5a52b6cab3eed78e2db5864aa811dff5df2795",
   "implementation_sha256": {
     "tools/human_charles_coat.py": "6c0c83d1f78cebe8023fadd3878bc85998ec7bc4b72751cbf5fc5e1cdecac607",
@@ -78,8 +78,8 @@
     }
   ],
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "ba5cec9d77aab9e4c8e47cdbc3f6ff26ed8c1064a8d0eee586faf6a4ceb75395",
-    "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49"
+    "renderers/web/js/fabric.js": "63ea9907c945214e0064ceeae718a3797657736bf43fd8c9a53c24dfd1db2768",
+    "renderers/web/js/human-looks.js": "599fc852491d552a73f6b9146a8c84280e4f6090db49731449de8cc14799fdf8"
   },
   "strict_selected_published_release": false,
   "full_APP_gate": false,

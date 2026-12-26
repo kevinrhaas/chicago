@@ -3,10 +3,16 @@
 // abreast, then the same six cars discharge to the south. See FERRIS-WHEEL.md.
 import { createBoardWay, eyeOf, eyeTo } from './board-way.js';
 import { reducedMotion } from './motion.js';
+import { createRideWalk } from './ride-walk.js';
+import { floorsOf } from './ride-floors.js';
+import { CABIN } from './ferris-cabin-1893.js';
 
 const dockSeconds = 6, tourSeconds = 100;
-// Stand by the last east window, facing between the rim and the corner post.
-const seat = car => ({ e:car.e+1.5, n:car.n-3.1, y:car.y+1.55 });
+// T-4619: stand at the sill of the fourth east window, in front of a chair of one's own, so
+// that no window post crosses the view; the first look is between the rim and the next car.
+const seat = car => ({ e:car.e+CABIN.stand.x, n:car.n-CABIN.stand.z, y:car.y+1.55 });
+// Down the aisle between the chairs, then across to the window (and back the same way).
+const aisle = car => ({ e:car.e, n:car.n-CABIN.stand.z, y:car.y+1.55 });
 const hint = label => ({label, action:null});
 
 function platform(w, s) {
@@ -28,6 +34,15 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
   const s = walker.state;
   let phase='idle', held=null, index=-1, clock=0, dock=0, elapsed=0;
   const way = createBoardWay({now:()=>clock, reducedMotion:reduce});
+  // Kevin, 2026-12-25: on their feet about the car as it goes round (ride-walk.js). Its floor hangs level.
+  const afoot = createRideWalk({instant:reduce});
+  let car = null;
+  const room = c => ({e:c.e,n:c.n,y:c.y,heading:0,floors:floorsOf('ferris')});
+  const stand = c => ({...seat(c),y:c.y,seated:false});
+  function walk(intent,dt,bearing) {
+    if (!car || (phase!=='riding' && phase!=='top' && phase!=='arrived')) return false;
+    return afoot.step(intent,dt,{room:room(car),seat:stand(car),bearing});
+  }
   const active = () => phase!=='idle' && phase!=='ticket';
   const near = w => Math.abs(s.e-w.e)<24 && s.n-w.n>=5 && s.n-w.n<30;
 
@@ -89,18 +104,23 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
     if (phase==='idle') return false;
     if (active() && land && !s.flying) eyeTo(walker,landing(),eyeHeight());
     way.cancel();
+    afoot.stop(); car=null;
     release();
     phase='idle';
     return true;
   }
 
-  function inCar(car, face=false) {
-    eyeTo(walker,{ ...seat(car), bearing:face ? 129 : -s.yaw*180/Math.PI, pitch:face ? -Math.PI/15 : s.pitch },1.55);
+  function inCar(at, face=false) {
+    car=at;
+    if (face) afoot.stop();
+    const q=afoot.seatOf(stand(car),room(car),1.55);
+    eyeTo(walker,{ e:q.e, n:q.n, y:q.y+1.55, bearing:face ? CABIN.face_deg : -s.yaw*180/Math.PI, pitch:face ? -Math.PI/15 : s.pitch },1.55);
   }
 
   // A motion-reduced visitor can look freely from one still view.
   function top() {
     way.cancel();
+    afoot.stop();
     phase='top';
     elapsed=held.topTime(index);
     inCar(held.ride(index,elapsed,null),true);
@@ -123,14 +143,15 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
       const car=held.ride(index,0,'north');
       phase='boarding';
       const line={e:car.e,n:car.n+6.45,y:car.y+eyeHeight()};
-      if (!way.begin({from:eyeOf(walker),nodes:[line,{...line,n:car.n+3.7},seat(car)],endBearing:129})) top();
+      if (!way.begin({from:eyeOf(walker),nodes:[line,{...line,n:car.n+3.7},{...aisle(car),y:line.y},seat(car)],endBearing:CABIN.face_deg})) top();
     } else {
       // Finish skips the remaining turns, never the safe landing.
       const car=held.ride(index,held.duration,'south');
       if (phase!=='arrived') inCar(car);
+      afoot.stop();
       phase='leaving';
       const end=landing();
-      if (!way.begin({dir:'off',from:eyeOf(walker),nodes:[{...end,n:car.n-3.65},end]})) cancel();
+      if (!way.begin({dir:'off',from:eyeOf(walker),nodes:[{...aisle(car),y:end.y},{...end,n:car.n-3.65},end]})) cancel();
     }
     return true;
   }
@@ -179,7 +200,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
   }
 
   const nearWheel = () => held && Math.hypot(s.e-held.e,s.n-held.n)<50;
-  return { nearWheel, waypoint, get active() {return active();}, get phase() {return phase;}, prompt, act, update, cancel };
+  return { nearWheel, waypoint, walk, get walking() {return afoot.walking;}, get active() {return active();}, get phase() {return phase;}, prompt, act, update, cancel };
 }
 // A nearby action in the same quick column as Interact. The ticket is
 // simulated and stays with this visit. No account or payment service.
@@ -206,7 +227,7 @@ export function mountFerris({ ride, canUse, hud, column, menuOpen }) {
     if (action === 'booth') hud.say('North entrance. Choose Pay 50¢ to buy a ticket for two turns.');
     if (action === 'pay') hud.say('Climb any north staircase or choose Go to boarding gate.');
     if (action === 'gate') hud.say('Choose Board when the car stops.');
-    if (action === 'board') hud.say('Look around as you ride. Step off on the south side.');
+    if (action === 'board') hud.say('Walk about the car as you ride. Step off on the south side.');
     paint();
     return 'close';
   }

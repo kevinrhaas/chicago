@@ -10,6 +10,7 @@ import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 import { garmentCut, freedom } from './human-garment-cuts.js';
 import { createFabricSolver } from './human-fabric-solver.js';
+import { overRank } from './human-layover.js';
 
 const ARM = /^(upperarm|lowerarm|hand|clavicle)/;
 const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -60,21 +61,49 @@ function surface(mesh) {
   return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose };
 }
 
+// T-4308 (People H22). A strap worn over the cloth (crossbelts, a belt, a
+// sling: human-layover.js riders) stays on the skeleton and lies only
+// GAP_M over the cloth it rides. Free cloth under it rose through it. The
+// coat's back bellied 3.7 mm under the crossing of the 1812 crossbelts at
+// idle, and the belts' edges tore in a ragged line. Hold cloth within
+// RIDER_HOLD_M of a strap to its skinned place, easing to full freedom over
+// RIDER_EASE_M. Reference metres, like the cut's spacing and travel.
+export const RIDER_HOLD_M = .012, RIDER_EASE_M = .03;
+function riders(scene) {
+  const points = [];
+  scene.traverse(o => {
+    if (!o.isSkinnedMesh || !o.visible || overRank(o) !== 5 || garmentCut(o)) return;
+    const position = o.geometry.attributes.position;
+    for (let i = 0; i < position?.count; i++) v.fromBufferAttribute(position, i).applyMatrix4(o.bindMatrix).toArray(points, points.length);
+  });
+  if (!points.length) return null;
+  const P = Float64Array.from(points), near = kit.pointGrid(P, RIDER_EASE_M / 2);
+  // Pass the bind position and the frame's scale; 1 well clear of every strap.
+  return (p, scale) => {
+    const j = 3 * near(p.x, p.y, p.z, 3);
+    if (j < 0) return 1;
+    const d = Math.hypot(P[j] - p.x, P[j + 1] - p.y, P[j + 2] - p.z) / scale;
+    return THREE.MathUtils.smoothstep(d, RIDER_HOLD_M, RIDER_HOLD_M + RIDER_EASE_M);
+  };
+}
+
 // Group by piece, not draw call. Border strips and the two sides of a UV
 // seam find the same particles. Do not weld across legs or under an arm.
-function* sample(s, cut, cells, nodes) {
+function* sample(s, cut, cells, nodes, held) {
   const { mesh, source } = s, sk = mesh.skeleton, f = frameOf(sk);
   const { skinIndex, skinWeight, position } = source.attributes;
   const armBones = sk.bones.map(o => ARM.test(o.name));
   const xyz = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
     if ((i & 255) === 255) yield;
-    v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).sub(f.O).divideScalar(f.scale);
+    v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix);
+    const hold = held ? held(v, f.scale) : 1;
+    v.sub(f.O).divideScalar(f.scale);
     const x = v.dot(f.L), y = v.dot(f.U), z = v.dot(f.F);
     v.set(x, y, z).toArray(xyz, i * 3);
     let arm = 0;
     for (let j = 0; j < 4; j++) if (armBones[skinIndex.getComponent(i, j)]) arm += skinWeight.getComponent(i, j);
-    const free = freedom(cut, x, y, z, arm);
+    const free = freedom(cut, x, y, z, arm) * hold;
     s.blend[4 * i] = free;
     const h = cut.spacing, X = Math.round(x / h), Y = Math.round(y / h), Z = Math.round(z / h);
     const side = cut.kind === 'trousers' || arm > .5 ? (x < 0 ? -1 : 1) : 0;
@@ -364,13 +393,13 @@ function* kneeBreaks(s, xyz, axes, align) {
   }
 }
 
-function* sheet(cut, meshes, inner) {
+function* sheet(cut, meshes, inner, held) {
   const nodes = [], cells = new Map(), surfaces = [], coords = [];
   for (const mesh of meshes) {
     const s = surface(mesh);
     surfaces.push(s);
     yield;
-    coords.push(yield* sample(s, cut, cells, nodes));
+    coords.push(yield* sample(s, cut, cells, nodes, held));
   }
   const { edges, bends } = yield* network(surfaces, nodes);
   for (let i = 0; i < surfaces.length; i++) yield* interpolate(surfaces[i], coords[i], nodes, cut.spacing);
@@ -561,8 +590,10 @@ export function createHumanGarments(scene) {
   // No private geometry is attached or uploaded while this iterator is live.
   function* prepare() {
     const ordered = [...groups.values()].sort((a, b) => a.cut.layer - b.cut.layer);
+    const held = ordered.length ? riders(scene) : null;
+    yield;
     for (const { cut, meshes } of ordered) {
-      sheets.push(yield* sheet(cut, meshes, sheets));
+      sheets.push(yield* sheet(cut, meshes, sheets, held));
       yield;
     }
   }

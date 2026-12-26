@@ -73,6 +73,14 @@ function displayBay(api,datum,face,left,right,low,high,depth,paint) {
   return {front,back};
 }
 
+// Where the gallery meets the main hall's south side, along that side.
+function joint(hall,wing) {
+  const [a,b]=hall, w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const at=wing.map(p=>[((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/w,
+    Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/w]);
+  return Math.max(0,...at.filter(([,d])=>d<4).map(([x])=>x));
+}
+
 // The leaf frames, transom and latch line share the outer wall plane.
 // Keeping the middle lights clear gives the displays real parallax.
 function displayDoors(f,low,high,edge,light) {
@@ -313,18 +321,33 @@ function glassBlock(record,datum,bottom,api) {
         panel(x,x+margin,band,y1-.08,'#b9cfb9',.025);
       }
     }
+    // T-4624. The guide calls the blocks colourless glass painted on the inside, each about
+    // a paving brick. No two took the paint alike: a scatter of blocks a tone lighter or
+    // deeper breaks up what read on a phone as one flat tinted sheet.
+    const cw=light ? .58 : .29, ch=light ? .292 : .146, across=Math.max(1,Math.round(w/cw));
+    const tones=color===cool ? ['#608885','#b9cfb9','#608885','#467477'] :
+      color==='#467477' ? ['#608885','#6c9896','#608885','#b9cfb9'] : ['#467477','#6c9896','#6c9896','#b9cfb9'];
+    const lifts=upper===gold ? ['#c2cc8d','#e2a13f'] : upper===pale ? ['#b9cfb9','#f5ba50'] : ['#c2cc8d','#6c9896'];
+    const [ox,on]=f.xy(0);
+    for(let row=0;y0+(row+1)*ch<y1-.08;row++) for(let j=0;j<across;j++) {
+      const q=Math.sin((ox+j*7.13+row*31.7)*12.9898+on*78.233)*43758.5453, chance=q-Math.floor(q);
+      if(chance>(light ? .36 : .30)) continue;
+      const y=y0+row*ch, set=y>=band ? lifts : tones;
+      if(y<band && y+ch>band) continue;
+      panel(j*w/across,(j+1)*w/across,y,y+ch,set[Math.floor(chance*997)%set.length],y>=band ? .027 : .016);
+    }
     // Retain the glass courses across each wall, even when the
     // hairline joints are grouped for the more distant view.
-    const pitch=light ? .87 : .29;
+    const pitch=light ? .58 : .29;
     const n=Math.max(1,Math.round(w/pitch));
     for (let j=0;j<n;j++) {
       const x=j*w/n;
-      panel(x,x+(light ? .045 : .017),y0,y1-.08,sill,.032);
+      panel(x,x+(light ? .028 : .017),y0,y1-.08,sill,.032);
       if (!light && j%4===0) panel(x+.02,x+.047,y0,y1-.08,'#b8d5cd',.033);
     }
-    const course=light ? .438 : .146;
+    const course=light ? .292 : .146;
     for(let y=y0+course;y<y1-.09;y+=course) {
-      panel(0,w,y,y+(light ? .026 : .012),sill,.037);
+      panel(0,w,y,y+(light ? .02 : .012),sill,.037);
       if(!light && y>band)panel(0,w,y+.012,y+.023,'#e3e4c6',.039);
     }
   }
@@ -433,6 +456,46 @@ function glassBlock(record,datum,bottom,api) {
 
 // East entrance facing the model houses. On p. 67 the canopy occupies
 // roughly 31% of the width of the end wall and the stair occupies 55%.
+// T-4603. The hall's plain sides and rear, which no picture on file shows, in
+// the entrance's own terms: the guide's white and orange (p. 224), pilasters
+// like its shoulders, and shallow orange slots between slim white fins. `from`
+// and `to` limit the work to the length of wall a visitor can stand before.
+function hallSide(f,frame,datum,foot,h,light,{from=0,to=f.w,doors=null}={}) {
+  const {ledge,panel,xy}=f, orange='#cf6a30', wide=to-from;
+  ledge(from,to,Math.max(foot,.001),.46,orange,.09,'#a9542a');
+  ledge(from,to,h-.62,h-.3,orange,.07,'#a9542a');
+  if (wide<5) return;
+  const n=Math.max(1,Math.round(wide/6.2)), pitch=wide/n;
+  const mid=doors==null ? -1 : Math.min(n-1,Math.max(0,Math.floor((doors-from)/pitch)));
+  for (let i=0;i<=n;i++) {
+    const x=Math.min(to-.34,Math.max(from+.34,from+i*pitch));
+    ledge(x-.34,x+.34,.46,h-.02,white,.26,stone);
+  }
+  for (let i=0;i<n;i++) {
+    const c=from+(i+.5)*pitch, half=pitch/2-.34, low=i===mid ? 3.35 : 1.5;
+    // Slots of shadow between the fins, as over the entrance.
+    panel(c-1.32,c+1.32,low,h-1.15,'#b9622c',.02);
+    for (const u of [-1.32,-.44,.44,1.32]) ledge(c+u-.13,c+u+.13,low-.12,h-1.03,white,.24,stone);
+    if (!light) for (const y of [2.6,4.9,7.2]) if (y<h-1.3) {
+      for (const [a,b] of [[c-half,c-1.5],[c+1.5,c+half]]) panel(a,b,y,y+.035,stone,.012);
+    }
+    if (i===mid) {
+      pairedDoors(f,c-1.9,c-.05,.03,2.72,light);
+      pairedDoors(f,c+.05,c+1.9,.03,2.72,light);
+      // A marquee with the bowed lip of the main one, over an exit.
+      const steps=light?6:12, bow=u=>.95+.45*(1-(u/2.35)**2);
+      for (let k=0;k<steps;k++) {
+        const u=-2.35+4.7*k/steps, v=-2.35+4.7*(k+1)/steps;
+        const lip=frame(xy(c+u,bow(u)),xy(c+v,bow(v)));
+        lip.panel(0,lip.w,2.86,3.2,'#271f22',0);
+        lip.panel(0,lip.w,2.82,2.87,orange,.004);
+        f.canopy(c+u,c+v,bow(u),bow(v),2.86,3.2);
+      }
+      for (const e of [-1,1]) f.cheek(c+e*2.35,bow(2.35),2.86,3.2,e);
+    } else if (!light) ledge(c-1.5,c+1.5,1.3,1.4,stone,.3,shadow);
+  }
+}
+
 function planningHall(record,datum,bottom,api) {
   const {light,slab,strip,decks}=api, frame=facadeFrame(datum,api);
   const word=signWriter(datum,api);
@@ -442,7 +505,22 @@ function planningHall(record,datum,bottom,api) {
       const {panel,ledge,xy,w}=f;
       panel(0,w,h-.115,h,'#916b4c',.035);
       if (j!==0 || i!==1) {
-        panel(0,w,bottom-datum,h,cream);
+        panel(0,w,bottom-datum,h,white);
+        const wall={...f,
+          canopy(a,b,d,e,lo,hi) {
+            const [p,q,r,s]=[xy(a),xy(b),xy(b,e),xy(a,d)];
+            slab([p,q,r,s],datum+hi,stone);
+            for (const v of [p,r,s,p,q,r].reverse()) api.vertex(v,datum+lo,'#f0e2c4');
+          },
+          cheek(x,d,lo,hi,e) {
+            if (e>0) strip(xy(x,d),xy(x),datum+lo,datum+hi,'#271f22');
+            else strip(xy(x),xy(x,d),datum+lo,datum+hi,'#271f22');
+          }};
+        const foot=bottom-datum;
+        // The west gallery covers the first half of the main hall's south side.
+        if (j===0 && i===0) hallSide(wall,frame,datum,foot,h,light,{from:joint(pts,record.parts[1].pts),doors:w-9});
+        else if (j===1 && i===0) hallSide(wall,frame,datum,foot,h,light,{to:w,doors:w*.42});
+        else if (!(j===1 && i===1)) hallSide(wall,frame,datum,foot,h,light,{});
         // The south face belongs to the Gas Industry wing. Keep both
         // galleries plain and place service doors only on their outer walls.
         if ((j===1 && i===3) || (j===0 && i===7)) {
@@ -608,10 +686,29 @@ function johnsManville(record,datum,bottom,api) {
     return u.map((e,k)=>(e+v[k])/2);
   });
   sides(frame,curve,(f,i)=>{
-    const {panel,w}=f;
+    const {panel,ledge,w}=f;
     panel(0,w,bottom-datum,h,white);
     panel(0,w,h-.17,h,red,.034);
-    if (i===15) return;
+    if (i===15) {
+      // T-4603. The flat back over the low gallery, which no picture shows:
+      // the entrance's gridded lights and red frames, between white piers.
+      const low=wings[2].height_m;
+      ledge(0,w,h-.62,h-.4,red,.08,shadow);
+      for (const x of [.3,w-.3]) ledge(x-.3,x+.3,0,h,cream,.22,stone);
+      const n=3, span=(w-1.4)/n;
+      for (let k=0;k<n;k++) {
+        const l=.7+k*span+.42, r=.7+(k+1)*span-.42;
+        glazing(f,l,r,low+.75,h-1.35,4,light);
+        for (const x of [l-.08,r]) ledge(x,x+.08,low+.7,h-1.3,'#823b2b',.16,stone);
+        for (const y of [low+.66,h-1.35]) ledge(l-.08,r+.08,y,y+.12,'#823b2b',.18,stone);
+        for (let q=1;q<4;q++) {
+          const y=low+.75+(h-2.1-low)*q/4;
+          ledge(l,r,y-.03,y+.03,cream,.13,stone);
+        }
+        if (k) ledge(.7+k*span-.2,.7+k*span+.2,low,h-.62,white,.2,stone);
+      }
+      return;
+    }
     if ((i>=1 && i<=5) || (i>=9 && i<=13)) {
       const a=curve[i], b=curve[i+1], c=rim[i], d=rim[i+1];
       const lo=datum+2.67, hi=datum+2.88;
@@ -689,7 +786,21 @@ function johnsManville(record,datum,bottom,api) {
       const {panel,w}=f;
       panel(0,w,bottom-datum,top,white);
       if (i===2) {
-        if (w>6) glazing(f,.4*w,.6*w,0,2.68,2,light);
+        const {ledge}=f;
+        ledge(0,w,top-.42,top-.2,red,.09,shadow);
+        ledge(0,w,.001,.4,'#26415d',.07,shadow);
+        if (w<6) return;
+        // The blue doors of the front, under a thin red hood, and the
+        // checkerboard of the side wings at either end of the wall.
+        pairedDoors(f,w/2-1.9,w/2-.05,.02,2.6,light);
+        pairedDoors(f,w/2+.05,w/2+1.9,.02,2.6,light);
+        for (const x of [w/2-2.12,w/2+1.9]) ledge(x,x+.22,.02,2.7,'#26415d',.14,'#1c3047');
+        ledge(w/2-2.3,w/2+2.3,2.7,2.86,red,.95,cream);
+        for (const e of [0,1]) for (let row=0;row<3;row++) for (let col=0;col<3;col++) {
+          if ((row+col)%2) continue;
+          const x=e ? w-.12-3*1.15+col*1.15 : .12+col*1.15;
+          panel(x,x+1.15,.45+row*1.17,.45+(row+1)*1.17,red,.012);
+        }
         return;
       }
       const n=Math.max(1,Math.round(4*w/top));

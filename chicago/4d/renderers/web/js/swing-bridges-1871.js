@@ -14,8 +14,8 @@
  * cannot be lifted out of them. Instead, while a bridge swings, the infrastructure materials leave
  * out (discard) what lies in its swing span's box above the rest piers, and a span built here from
  * the same numbers (deck, stringers, floor beams, railings, trusses, lamps: bridge_dress's forms,
- * simplified) is drawn in its place, turned about the pivot. Two bridges at most at once (the one
- * ahead and the one closing astern); otherwise nothing is drawn and the discard test is one uniform
+ * simplified) is drawn in its place, turned about the pivot. MAX_SWINGING bridges at most at once
+ * (those ahead and the one closing astern; four since 2026-12-25, for a vessel at thirty knots); otherwise nothing is drawn and the discard test is one uniform
  * compare. Built when first swung, one draw, weathered like the city's structures.
  *
  * THE RAILWAYS' BRIDGES SWING TOO (T-4117). Kevin, 2026-12-09, at the helm of the bark Fontenelle by
@@ -37,6 +37,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weather } from './weathering.js';
+import { bridgeCurves, bowstring } from './bridge-curves-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -44,7 +45,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const SWING_S = 16;
 /** A bridge is asked to open when the vessel is this near it (m) and coming on; it closes once she is this far off. */
 const ASK_M = 110, CLEAR_M = 95;
-const MAX_SWINGING = 2;
+const MAX_SWINGING = 4;
+/** Kevin, 2026-12-25 (thirty knots): the tender sees a faster vessel further off, by this many seconds
+ * of her way past SLOW_M_S, out to ASK_MOST_M, and swings his span up to QUICKEST times as fast for her. */
+const SLOW_M_S = 4, ASK_AHEAD_S = 14, ASK_MOST_M = 340, QUICKEST = 2.5;
 /** The city's merged meshes that run across a span: cut where a span is turned. */
 const BRIDGE_LAYERS = new Set(['bridges', 'bridge_trusses', 'bridge_rails', 'bridge_lamps']);
 /** How far under the deck the cut reaches (m). The emitter hangs the deck's edge stringers 0.6 m
@@ -90,8 +94,10 @@ export const RAIL_SPAN_MAX_M = 70;
 const RAIL_WATER_MIN_M = 12;
 /** Water: the bed this far under the datum (m). */
 const RAIL_WATER_BELOW_M = -0.5;
-/** No railway span opens while a train is this near its pivot (m), and an open one closes for it. */
+/** No railway span opens while a train on its way to it is this near its pivot (m), and an open one closes for it. */
 export const TRAIN_NEAR_M = 220;
+/** A vessel waits this long (s) for trains on their way; then the span opens and they wait for her (`setGates`). */
+export const TRAIN_WAIT_S = 20;
 /** The deck's timber under the rails (railway-decks.js): a tie's seat and depth, the girders' depth. */
 const RAIL_SEAT_M = 0.049, RAIL_TIE_M = 0.12, RAIL_GIRDER_M = 1.1;
 
@@ -247,7 +253,7 @@ export function bridgeObstacles(r) {
   const out = [];
   const half = r.span / 2;
   if (r.angle <= 0.001 && r.target === 0) {
-    out.push({ id: r.id, kind: 'swing_bridge', pts: r.pts });
+    out.push({ id: r.id, kind: 'swing_bridge', pts: r.pts, wait: r.waiting ? (r.rail ? 'a train is on the bridge' : 'a horse car is on the bridge') : null });
     return out;
   }
   // The fixed approaches either side of the swing span.
@@ -291,6 +297,20 @@ function painted(g, color) {
   return g.index ? g.toNonIndexed() : g;
 }
 
+/** The span's round and bowed members as one painted part, a face on its own corners as the others' are. */
+function curvedParts(r, half) {
+  const p = [], n = [], c = [];
+  bridgeCurves(r, (kind, P, N) => {
+    const at = P.map(([t, o, y]) => [t, y, o]), nr = N.map(([t, o, y]) => [t, y, o]);
+    const [u, v] = [1, 2].map((k) => at[k].map((x, j) => x - at[0][j]));
+    const out = (u[1] * v[2] - u[2] * v[1]) * nr[0][0] + (u[2] * v[0] - u[0] * v[2]) * nr[0][1] + (u[0] * v[1] - u[1] * v[0]) * nr[0][2] > 0;
+    for (const k of out ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { p.push(...at[k]); n.push(...nr[k]); c.push(...C[kind]); }
+  }, { sub: 4, rod: 10, post: 14, caps: true, half });
+  const g = new THREE.BufferGeometry();
+  for (const [name, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
+  return g;
+}
+
 /**
  * The swing span in its own frame: x along the deck from the pivot, z across, y up from the water
  * (three's axes, so the group turns about y at the pivot). Mirrors bridge_dress's forms.
@@ -299,53 +319,56 @@ export function buildSpanGeometry(r) {
   const parts = [];
   const half = r.span / 2 - 0.1, W = r.W, Y = r.y, road = r.road;
   const P = (t, off, y) => [t, y, off];
+  // The emitter's beams are sized by their half thickness (bridge_dress), so the turned span's are too: at
+  // half that, a bridge thinned as it began to swing (the 1871 smooth sweep, 2026-12-24).
+  const bar = (a, b, t, color, h = t) => beam(parts, a, b, 2 * t, color, 2 * h);
   // The deck and its edge stringers, the floor beams under it.
   box(parts, [0, Y - 0.06, 0], [2 * half, 0.12, W], C.plank);
-  for (const s of [-1, 1]) beam(parts, P(-half, s * (W / 2 - 0.15), Y - 0.3), P(half, s * (W / 2 - 0.15), Y - 0.3), 0.3, C.timber);
+  for (const s of [-1, 1]) bar(P(-half, s * (W / 2 - 0.15), Y - 0.303), P(half, s * (W / 2 - 0.15), Y - 0.303), 0.3, C.timber);
   const panels = Math.max(6, 2 * Math.round(r.span / 9));
-  for (let k = 0; k <= panels; k++) { const t = -half + (2 * half * k) / panels; beam(parts, P(t, -W / 2, Y - 0.35), P(t, W / 2, Y - 0.35), 0.16, C.timber); }
+  for (let k = 0; k <= panels; k++) { const t = -half + (2 * half * k) / panels; bar(P(t, -W / 2, Y - 0.35), P(t, W / 2, Y - 0.35), 0.16, C.timber); }
   // The footway railings, a post every 2.2 m.
   for (const s of [-1, 1]) {
     const off = s * (W / 2 - 0.1);
-    beam(parts, P(-half, off, Y + 1.1), P(half, off, Y + 1.1), 0.07, C.timber);
-    beam(parts, P(-half, off, Y + 0.58), P(half, off, Y + 0.58), 0.045, C.timber);
+    bar(P(-half, off, Y + 1.1), P(half, off, Y + 1.1), 0.07, C.timber);
+    bar(P(-half, off, Y + 0.58), P(half, off, Y + 0.58), 0.045, C.timber);
     const posts = Math.max(2, Math.round((2 * half) / 2.2));
-    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; beam(parts, P(t, off, Y), P(t, off, Y + 1.18), 0.07, C.timber); }
+    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; bar(P(t, off, Y), P(t, off, Y + 1.18), 0.07, C.timber); }
   }
   // The trusses: an iron lattice girder, or two timber bowstrings deepest over the pivot.
   if (r.iron) {
     const depth = 2.7, n = Math.max(8, 2 * Math.round(r.span / 3.2));
     for (const s of [-1, 1]) {
       const off = s * road / 2, a0 = -half + 2.2, a1 = half - 2.2;
-      beam(parts, P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.12, C.iron);
-      beam(parts, P(a0, off, Y + depth), P(a1, off, Y + depth), 0.13, C.iron);
-      beam(parts, P(-half, off, Y + 0.2), P(a0, off, Y + depth), 0.13, C.iron);
-      beam(parts, P(half, off, Y + 0.2), P(a1, off, Y + depth), 0.13, C.iron);
+      bar(P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.12, C.iron);
+      bar(P(a0, off, Y + depth), P(a1, off, Y + depth), 0.13, C.iron);
+      bar(P(-half, off, Y + 0.2), P(a0, off, Y + depth), 0.13, C.iron);
+      bar(P(half, off, Y + 0.2), P(a1, off, Y + depth), 0.13, C.iron);
       for (let k = 0; k < n; k++) {
         const t0 = a0 + ((a1 - a0) * k) / n, t1 = a0 + ((a1 - a0) * (k + 1)) / n;
-        beam(parts, P(t0, off, Y + 0.2), P(t1, off, Y + depth), 0.035, C.iron);
-        beam(parts, P(t1, off, Y + 0.2), P(t0, off, Y + depth), 0.035, C.iron);
+        bar(P(t0, off, Y + 0.2), P(t1, off, Y + depth), 0.035, C.iron);
+        bar(P(t1, off, Y + 0.2), P(t0, off, Y + depth), 0.035, C.iron);
       }
     }
   } else {
-    const rise = Math.min(7.6, Math.max(5, r.span * 0.125)), foot = 1.25, n = Math.max(12, 2 * Math.round(r.span / 4.6));
-    const arch = (t) => Y + foot + (rise - foot) * Math.max(0, 1 - (t / half) ** 2);
+    const { rise, panels: n, at } = bowstring(r.span, half), arch = (t) => Y + at(t);
     for (const s of [-1, 1]) {
       const off = s * road / 2;
-      beam(parts, P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.2, C.timber);
+      bar(P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.2, C.timber);
       for (let k = 0; k <= n; k++) {
         const t = -half + (2 * half * k) / n;
         if (k < n) {
           const t1 = -half + (2 * half * (k + 1)) / n;
-          beam(parts, P(t, off, arch(t)), P(t1, off, arch(t1)), 0.2, C.timber);
-          beam(parts, P(t, off, Y + 0.3), P(t1, off, arch(t1) - 0.15), 0.07, C.timber);
-          beam(parts, P(t1, off, Y + 0.3), P(t, off, arch(t) - 0.15), 0.07, C.timber);
+          bar(P(t, off, Y + 0.3), P(t1, off, arch(t1) - 0.15), 0.07, C.timber);
+          bar(P(t1, off, Y + 0.3), P(t, off, arch(t) - 0.15), 0.07, C.timber);
         }
-        beam(parts, P(t, off, Y + 0.2), P(t, off, arch(t)), k === 0 || k === n ? 0.12 : 0.05, k === 0 || k === n ? C.timber : C.iron);
+        if (k === 0 || k === n) bar(P(t, off, Y + 0.2), P(t, off, arch(t)), 0.12, C.timber);
       }
     }
-    beam(parts, P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
+    bar(P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
   }
+  // The bowed chords, the round iron rods under them and the lamps' posts, as the shut bridge has them (bridge-curves-1871.js).
+  parts.push(curvedParts(r, half));
   // T-4170: the horse railways' strap rails on the deck, as horse-railway-1871.js lays them on the street
   // (a dark iron band, its bright head), each track's two rails half its gauge and head either side
   if (r.horse?.offsets?.length) {
@@ -358,7 +381,6 @@ export function buildSpanGeometry(r) {
   // The gas lamps at the span's ends.
   for (const t of [-half + 0.6, half - 0.6]) for (const s of [-1, 1]) {
     const off = s * (W / 2 - 0.35);
-    beam(parts, P(t, off, Y), P(t, off, Y + 3.1), 0.05, C.iron);
     box(parts, [t, Y + 3.38, off], [0.3, 0.5, 0.3], C.iron);
   }
   for (const g of parts) { g.deleteAttribute('uv'); }
@@ -471,7 +493,7 @@ function patchCut(material, uniforms) {
     shader.fragmentShader = CUT_FRAG_DECL + shader.fragmentShader.replace('void main() {', `void main() {${CUT_FRAG}`);
   };
   material.customProgramCacheKey = function customProgramCacheKey() {
-    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v2`;
+    return `${priorKey ? priorKey.call(this) : ''}|swing-cut-v3`;
   };
   material.needsUpdate = true;
 }
@@ -499,7 +521,7 @@ function cutShadow(o, uniforms) {
  * @param {object} o  city () => the 1871 context city (doc, group) · rail () => { doc (data/railway/1871.json),
  *   group (railway.js's), trains (trains-1871.js's) } once they are up · bed (e, n) => the bed under (e, n) ·
  *   confidence · problems
- * @returns {{ rows, group, ask(craft, speed), update(dt), obstaclesNear(e, n, r), dispose() }}
+ * @returns {{ rows, group, ask(craft, speed, dt), update(dt), obstaclesNear(e, n, r), dispose() }}
  */
 export function createSwingBridges({ city = () => null, rail = () => null, horse = () => null, bed = null, confidence = null, problems = [] } = {}) {
   const group = new THREE.Group();
@@ -508,6 +530,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
     uSwA: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
     uSwB: { value: Array.from({ length: MAX_SWINGING }, () => new THREE.Vector4()) },
   };
+  let haste = 1;   // how much quicker than SWING_S the spans turn for her now
   let rows = null, patchedFor = null, material = null, railDone = false, railPatched = new WeakSet(), pierMesh = null, gatesFor = null, horseFor = null;
   const census = { bridges: 0, rail: 0, swinging: 0, opened: 0, waitedForTrain: 0 };
 
@@ -562,11 +585,29 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
       });
     } catch { return false; }
   }
-  /** A train on a railway span or coming to it. */
+  /**
+   * A train on a railway span ('on'), or running toward it ('coming'); null for neither. A car standing in a
+   * yard close by is neither: read as one, it kept the span shut for good (Kevin, 2026-12-25: "i got stuck
+   * at the bridge").
+   */
   function trainNear(r) {
     const trains = rail?.()?.trains;
-    if (!r.rail || !trains?.bodiesNear) return false;
-    try { return trains.bodiesNear(r.c[0], r.c[1], TRAIN_NEAR_M).length > 0; } catch { return false; }
+    if (!r.rail || !trains?.runningNear) return null;
+    let near = null;
+    try {
+      for (const c of trains.runningNear(r.c[0], r.c[1], 4 * TRAIN_NEAR_M)) {
+        const de = c.e - r.c[0], dn = c.n - r.c[1];
+        const along = Math.abs(de * r.ue + dn * r.un) - c.length / 2, across = Math.abs(-de * r.un + dn * r.ue);
+        if (along < r.span / 2 + 3 && across < r.W / 2 + 2) return 'on';
+        if (!(c.speed > 0.3 && c.de * de + c.dn * dn < 0)) continue;
+        // a train under the visitor's hand may come five times as fast (drive-speed.js): inside what it
+        // takes to stop, it has the span
+        const far = Math.hypot(de, dn);
+        if (c.speed > 13 && far < c.speed * 10) return 'on';
+        if (far < TRAIN_NEAR_M) near = 'coming';
+      }
+    } catch { return null; }
+    return near;
   }
 
   function ensure() {
@@ -634,17 +675,30 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
      * The vessel the visitor steers asks the bridges ahead of her to open: any within ASK_M whose deck
      * her course (or her own hull) meets, or whose pivot she is closing on. Those she is clear of close.
      */
-    ask(craft) {
-      const list = ensure();
+    ask(craft, speed = 0, dt = 0) {
+      const v = Math.abs(speed) || 0;
+      haste = clamp(v / SLOW_M_S, 1, QUICKEST);
+      const seen = clamp(ASK_M + (v - SLOW_M_S) * ASK_AHEAD_S, ASK_M, ASK_MOST_M);
+      let list = ensure();
       if (!craft?.pose) { for (const r of list) r.target = 0; return; }
       const p = craft.pose, b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
+      // The nearest first: no more are opened than can be drawn open at once.
+      const away = (r) => Math.hypot(r.c[0] - p.e, r.c[1] - p.n);
+      list = [...list].sort((x, y) => away(x) - away(y));
+      let open = list.reduce((k, r) => k + (r.target > 0 || r.angle > 0.001 ? 1 : 0), 0);
       for (const r of list) {
         const de = r.c[0] - p.e, dn = r.c[1] - p.n, d = Math.hypot(de, dn);
         const ahead = de * fe + dn * fn;
         const across = Math.abs(-de * fn + dn * fe);
-        const want = d < ASK_M + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30;
+        // Close to it she need not head for it: a vessel lying at a shut bridge, however she has swung, is let through.
+        const by = d < r.span / 2 + craft.length / 2 + 18;
+        const want = by || (d < seen + craft.length / 2 && ahead > -craft.length / 2 - r.W / 2 && across < r.span / 2 + 30);
         // A railway span waits for a train on it or coming, and closes for one once she is clear of its sweep.
-        const train = (r.rail && (want || r.target === 90) && trainNear(r)) || (!r.rail && want && r.target === 0 && r.angle === 0 && carOn(r));
+        let train = r.rail && (want || r.target === 90) ? trainNear(r) : null;
+        if (!r.rail && want && r.target === 0 && r.angle === 0 && carOn(r)) train = 'on';
+        // One only on its way is waited for a while; then it waits for her, and the span stays open till she is by.
+        r.waited = !want ? 0 : r.waiting ? (r.waited ?? 0) + dt : (r.waited ?? 0);
+        if (train === 'coming' && want && r.waited >= TRAIN_WAIT_S) train = null;
         if (train) {
           if (r.target === 0) { if (!r.waiting) census.waitedForTrain++; r.waiting = true; continue; }
           if (d > r.span / 2 + craft.length / 2 + 2) { r.target = 0; r.waiting = true; }
@@ -652,7 +706,10 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
         }
         r.waiting = false;
         if (want) {
-          if (r.target === 0) { census.opened++; if (r.rail) patchRail(); }
+          if (r.target === 0) {
+            if (r.angle <= 0.001 && open >= MAX_SWINGING) continue;
+            census.opened++; open++; if (r.rail) patchRail();
+          }
           r.target = 90;
         } else if (d > CLEAR_M + craft.length / 2) r.target = 0;
       }
@@ -667,7 +724,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
       for (const r of list) {
         if (r.angle !== r.target) {
           // Never back across a hull: a span closing waits while anything stands in its sweep (the caller's check).
-          const step = (90 / SWING_S) * clamp(dt, 0, 0.25);
+          const step = (90 / SWING_S) * haste * clamp(dt, 0, 0.25);
           r.angle = r.target > r.angle ? Math.min(r.target, r.angle + step) : Math.max(r.target, r.angle - step);
         }
         const on = r.angle > 0.001;

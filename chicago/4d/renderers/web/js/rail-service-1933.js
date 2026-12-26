@@ -1,7 +1,7 @@
 /** Illinois Central suburban cars and station faces, July 1933.
  * Local X looks lakeward and Z south along the rails. See RAIL-SERVICE.md. */
 import {identity,shop,trip} from './rail-kit-1933.js';
-import {PACES,speedStep,controlWords} from './land-drive-1933.js';
+import {PACES,speedStep,runTo,controlWords} from './land-drive-1933.js';
 
 const length=872*.0254, half=126*.0254/2, roof=156*.0254;
 const floor=1.21, doorZ=9.68, collectorZ=6.31, sides=[-1,1];
@@ -339,6 +339,7 @@ export function electricService(main,spec,ground,confidence,detail) {
     const [ex,,ez]=p.at(0,0,-1.24*open*open*(3-2*open));
     place(leaf,{...p,e:ex,n:-ez});
     let [e,y,mz]=p.at(1.066,floor,doorZ+.166);
+    const middle=p.at(0,floor,0);
     const heading=(180-p.theta*180/Math.PI+360)%360,travel=dir>0?heading:(heading+180)%360;
     if(driven){
       // the motorman's place at the leading end's cab: the motor car's front going one way,
@@ -349,6 +350,7 @@ export function electricService(main,spec,ground,confidence,detail) {
     current={id,name:'Illinois Central local',word:'electric train',e,n:-mz,y,
       heading:driven?travel:heading,travel,speed,halfWidth:half,seated:false,
       body:{e:(p.e+rear.e)/2,n:(p.n+rear.n)/2,y:p.y,length:2*length},height:roof-floor,
+      floor:driven?null:{plan:'electric',e:middle[0],n:-middle[2],y:middle[1],heading},
       stop:driven?at??null:open===1?stops[index]:null,nextStop:stops[index+dir]};
   }
   // T-4413 land: the controller. Notched up she runs on the way she is headed, to the end of the
@@ -375,11 +377,15 @@ export function electricService(main,spec,ground,confidence,detail) {
     },
     drive(key,ctl,dt){
       if(key!==id||!driven)return null;
-      const room=Math.max(0,dir>0?ends[1]-driven.s:driven.s-ends[0]);
+      // the controller held open, on through the stations to the end of the line; let go, she stops
+      // at the next platform she can (the brake stops her anywhere)
+      const calls=stops.map(x=>(x.chainage-driven.s)*dir).filter(d=>d>.05).sort((a,b)=>a-b);
+      const end=Math.max(0,dir>0?ends[1]-driven.s:driven.s-ends[0]);
+      const room=calls.length?runTo(calls,ctl,driven,PACES.electric):end;
       const ds=speedStep(driven,ctl,PACES.electric,dt,room,0);
       driven.s+=ds*dir;
       update();
-      return {speed:driven.speed,held:ctl?.throttle>.12&&room<1?'the end of the line':null};
+      return {speed:driven.speed,over:driven.over,held:ctl?.throttle>.12&&room<1?'the end of the line':null};
     },
     give(key){
       if(key!==id||!driven)return;

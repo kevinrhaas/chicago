@@ -7,6 +7,7 @@
 // liveries, the hump's height and the visitor's ride and drive are
 // reconstructed play: docs/LIBERTIES.md L-1933-chrysler-track-4411.
 import * as THREE from 'three';
+import { TOP_SCALE, brakes } from './drive-speed.js';
 import { smoothRuns } from './smooth-normals.js';
 import { parkedCar } from './approaches-1933.js';
 import { controlWords } from './land-drive-1933.js';
@@ -25,10 +26,18 @@ const hump={from:62.9,to:98.4,rise:1.5};
 const inner=-1.8, outer=1.8, pit=half+1.9;
 const stopAxis=18, stopS=run-stopAxis;
 const MPH=2.23694;
-export const TEST_TRACK=Object.freeze({lap_m:lap,crew_m_s:16,turn_m_s:9.5,hump_m_s:7,drive_max_m_s:22,
+export const TEST_TRACK=Object.freeze({lap_m:lap,crew_m_s:16,turn_m_s:9.5,hump_m_s:7,drive_max_m_s:22*TOP_SCALE,
   accel_m_s2:2.6,brake_m_s2:4,laps:2,dwell_s:14,rest_s:4});
 
+// Kevin, 2026-12-25: under the visitor's hand it goes five times as fast as it did, the turns too, and
+// gathers no quicker; above the old top the brake bites harder (drive-speed.js).
+const hand=brakes(4,22), driveTurn=9.5*1.25*TOP_SCALE;
 const mod=s=>((s%lap)+lap)%lap;
+/** The visitor's top speed at s: the turn's, or on a straight what still slows to it by the turn's start. */
+const driveCap=s=>{
+  const into=mod(s)%(run+arc);
+  return into>=run ? driveTurn : Math.min(TEST_TRACK.drive_max_m_s,hand.speedFor((run-into)*.9+hand.distance(driveTurn)));
+};
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 
 /** The centreline at s, counter-clockwise from the north end of the east
@@ -199,22 +208,31 @@ function sedanGlass() {
     for(const v of [pos(-w,y,1.22),pos(w,y,1.22),pos(w,y,1.73),pos(w,y,1.73),pos(-w,y,1.73),pos(-w,y,1.22)]){p.push(...v);c.push(color.r,color.g,color.b);}
   return geometry(p,c);
 }
+// T-4572: a road wheel turned about its axle (along x), both faces: a hub cap, the wire-spoked
+// centre in alternate bands (they make the turning plain), and the tyre's section, a leaning
+// wall, the shoulder and the crowned tread; 14 sides on Light and 24 on Full (were 10 and 16).
 function wheel(light) {
-  const p=[],c=[],color=new THREE.Color(), n=light?10:16, r=.37, w=.19;
-  const put=(tint,...vs)=>{color.set(tint);for(const v of vs){p.push(...v);c.push(color.r,color.g,color.b);}};
-  for(let i=0;i<n;i++){
-    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
-    const at=(x,k,rr)=>[x,rr*Math.sin(k),rr*Math.cos(k)];
-    put(0x282625,at(-w/2,a,r),at(w/2,a,r),at(w/2,b,r),at(-w/2,a,r),at(w/2,b,r),at(-w/2,b,r));
-    // Wire-spoked faces: alternate bands make the turning plain.
-    const face=i%2?0x8c8576:0x3a3733;
-    for(const x of [-w/2,w/2]){
-      const out=x>0;
-      const tri=[[x,0,0],at(x,a,r*.62),at(x,b,r*.62)];
-      put(face,...(out?[tri[0],tri[2],tri[1]]:tri));
-      const ring=[at(x,a,r*.62),at(x,a,r),at(x,b,r),at(x,b,r*.62)];
-      const [q0,q1,q2,q3]=out?[ring[0],ring[3],ring[2],ring[1]]:ring;
-      put(0x282625,q0,q1,q2,q0,q2,q3);
+  const p=[],c=[],color=new THREE.Color(), n=light?14:24, r=.37, o=.095, tyre=0x282625;
+  const put=(tint,vs)=>{
+    // Turn each face away from the axle.
+    const [a,b,d]=vs,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+    const m=vs.reduce((q,t)=>[q[0]+t[0]/vs.length,q[1]+t[1]/vs.length,q[2]+t[2]/vs.length],[0,0,0]);
+    const out=nx*m[0]*.7+ny*m[1]+nz*m[2]>=0,w=out?vs:[...vs].reverse();
+    color.set(tint);
+    for(const t of w.length===4?[w[0],w[1],w[2],w[0],w[2],w[3]]:w){p.push(...t);c.push(color.r,color.g,color.b);}
+  };
+  // [radius, offset from the wheel's middle, tint of the band that ends here]
+  const prof=light?[[.62*r,o-.004],[.85*r,o-.03,tyre],[.975*r,o-.08,tyre],[r,0,tyre]]
+    :[[.26*r,o+.014],[.62*r,o-.004],[.68*r,o+.012,0x8c8576],[.84*r,o-.004,tyre],[.94*r,o-.03,tyre],[.99*r,o-.068,tyre],[r,0,tyre]];
+  const at=(x,k,rr)=>[x,rr*Math.sin(k),rr*Math.cos(k)];
+  for(const side of [-1,1]) for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,spoke=i%2?0x8c8576:0x3a3733;
+    const [r0,o0]=prof[0];
+    put(light?spoke:0x8c8576,[[side*(o0+.03),0,0],at(side*o0,a,r0),at(side*o0,b,r0)]);
+    for(let k=1;k<prof.length;k++){
+      const [ra,oa]=prof[k-1],[rb,ob,tint]=prof[k];
+      put(tint??spoke,[at(side*oa,a,ra),at(side*oa,b,ra),at(side*ob,b,rb),at(side*ob,a,rb)]);
     }
   }
   return geometry(p,c);
@@ -397,7 +415,7 @@ function testCars(record,base,light) {
   }
   function advance(k,dt,target) {
     const dv=target-k.v;
-    k.v=Math.max(0,k.v+Math.max(-TEST_TRACK.brake_m_s2*dt,Math.min(TEST_TRACK.accel_m_s2*dt,dv)));
+    k.v=Math.max(0,k.v+Math.max(-hand.at(k.v)*dt,Math.min(TEST_TRACK.accel_m_s2*dt,dv)));
     const go=k.v*dt;
     k.s=mod(k.s+go);
     k.spin=(k.spin+go/.37)%(2*Math.PI);
@@ -408,10 +426,10 @@ function testCars(record,base,light) {
       if(k!==rider){advance(k,dt,limitAt(k.s));continue;}
       if(held)continue;
       if(driven){
-        wanted=Math.max(0,Math.min(TEST_TRACK.drive_max_m_s,wanted+input*5*dt));
+        // (never far ahead of the car: let go or braked, it answers at once however fast it was asked to go)
+        wanted=Math.max(0,Math.min(TEST_TRACK.drive_max_m_s,k.v+11,(input<0 ? Math.min(wanted,k.v) : wanted)+input*5*dt));
         // The car keeps its lane; above the turn's speed it slows itself.
-        const cap=trackAt(k.s,at).turn ? TEST_TRACK.turn_m_s*1.25 : TEST_TRACK.drive_max_m_s;
-        advance(k,dt,Math.min(wanted,cap));
+        advance(k,dt,input<0 ? 0 : Math.min(wanted,driveCap(k.s)));
         continue;
       }
       if(phase==='dwell'){
@@ -439,8 +457,11 @@ function testCars(record,base,light) {
     stops:[stop],cars:()=>[ride],
     /** Each car's driver at the wheel (context.js draws them on the people rigs): beside the
      *  visitor, in the other front seat while the visitor has the wheel. */
-    crews(){
-      return bodies.map((body,i)=>{
+    crews(eye,reach=Infinity){
+      // T-4609: two drivers were drawn from every stand of the fair, two miles off (18 draws).
+      const near=({matrix:{elements:m}})=>!eye||Math.hypot(m[12]-eye.e,m[14]+eye.n)<reach;
+      return bodies.filter(near).map(body=>{
+        const i=bodies.indexOf(body);
         const other=i===0 && driven, x=other ? -SEDAN.driverX : SEDAN.driverX;
         const m=new THREE.Matrix4().makeTranslation(x,SEDAN.cushion,-SEDAN.frontBack).premultiply(body.matrix).multiply(TURN);
         // At the wheel, his hands on it as it is turned; in the other seat, in his lap.
@@ -480,7 +501,7 @@ function testCars(record,base,light) {
       drive(id,ctl){
         if(id!==ride.id || !driven)return null;
         input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
-        return {speed:rider.v,held:null,mph:Math.round(rider.v*MPH)};
+        return {speed:rider.v,held:null,over:rider.v>22,mph:Math.round(rider.v*MPH)};
       },
     },
     update(dt){

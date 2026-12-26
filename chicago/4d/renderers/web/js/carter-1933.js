@@ -138,6 +138,7 @@ export function drawCarter(record,datum,bottom,api) {
     }
   }
   const tri=(a,b,c,color,d)=>{for(const [x,h] of [a,b,c])vertex(xy(x,d),datum+h,color);};
+  const rounded=(fn,crease=50)=>api.round ? api.round(fn,crease) : fn();
   // The plan marks an 18 ft front and 24 ft rear. The abutment of the
   // two roofs and the depth behind the front display are inferred.
   const left=frame(p[1],p[0]),right=frame(p[3],p[2]),bay=6.2,low=5.486;
@@ -179,7 +180,18 @@ export function drawCarter(record,datum,bottom,api) {
   const a=left.xy(left.w-bay),b=right.xy(bay);
   strip(p[2],p[1],bottom,datum+roof,'#bba17f');
   // T-4436: the back of the auditorium, toward the west walk: the stage door and vents.
-  { const g=frame(p[2],p[1]); dressBack(g,datum,api,roof,'#bba17f',{door:g.w*.62,vents:3}); }
+  // T-4624: painted as the Koss panorama prints the sheds beside the drive, with a
+  // dressing-room shed and packing cases against it, and the two long sides carried round.
+  {
+    const g=frame(p[2],p[1]),shed=[1.2,6.1],goods=g.w*.62+2.2;
+    dressBack(g,datum,api,roof,'#bba17f',{door:g.w*.62,vents:3,bottom,paint:'#e6dabd',leanTo:shed,goods});
+    api.walkEdges(record.parts[0],[g.xy(shed[0]),g.xy(shed[0],1.5),g.xy(shed[1],1.5),g.xy(shed[1])],
+      [g.xy(goods-.6),g.xy(goods-.6,1),g.xy(goods+2.9,1),g.xy(goods+2.9)]);
+    for(const [from,to] of [[right.xy(bay+.2),p[2]],[p[1],left.xy(left.w-bay-.2)]]) {
+      const s=frame(from,to);
+      dressBack(s,datum,api,roof,'#bba17f',{vents:3,bottom,paint:'#bfa679',windows:[.16,.24,.6,.68].map(t=>t*s.w)});
+    }
+  }
   strip(a,b,datum+low,datum+roof,ochre);
   slab([p[1],a,b,p[2]],datum+roof,'#665950');
   slab([a,p[0],p[3],b],datum+low,'#736456');
@@ -305,12 +317,14 @@ export function drawCarter(record,datum,bottom,api) {
       [3.644,.098,.098,.478],[3.685,.145,.145,.478],[3.720,.145,.145,.478]],
       ['#81969e',bronze,gold,'#bfc8c5'],12);
   }
-  const steps=light?6:10;
+  // T-4593: enough sides for a round outline on a phone, shaded as one
+  // curved surface (the owner: round things must not look blocky).
+  const steps=light?8:12;
   const globe=Array.from({length:steps+1},(_,i)=>{
     const t=2.82*(i/steps-.5),r=.256*Math.cos(t);
     return [3.892+.256*Math.sin(t),r,r,.478];
   });
-  relief(post,globe,globe.map(()=> '#faedcf'),light?8:16);
+  rounded(()=>relief(post,globe,globe.map(()=> '#faedcf'),light?14:20));
   for(const dir of [-1,1]) {
     const x=mid+dir*4.08;
     panel(x-.59,x+.59,1.53,4.19,blue,.067);
@@ -330,29 +344,57 @@ export function drawCarter(record,datum,bottom,api) {
       panel(t-.044,t+.044,.14,1.05,green,.055);
       tri([t-.099,1.02],[t+.099,1.02],[t,1.38],bronze,.067);
     }
-    // The smaller masks have high foreheads and much narrower eyes.
+    // T-4593. The street photograph shows no relief above the poster cases:
+    // a dark winged emblem is painted flat on the pale wall just over each
+    // case, and a loose line drawing fills the panel under the lettering.
+    // The wings, the upright body and the disc follow the print; the line
+    // drawing is too soft to read, so its strokes keep the places of the
+    // dark curves without claiming a subject. Colours are estimates.
     ledge(x-.59,x+.59,4.19,4.27,bronze,.19);
-    relief(x,[[4.257,.12,.114,.195],[4.369,.248,.165,.204],[4.555,.393,.208,.215],
-      [4.808,.497,.245,.227],[5.071,.576,.269,.224],[5.34,.575,.248,.209],
-      [5.573,.482,.205,.189],[5.741,.331,.164,.177],[5.82,.135,.092,.168]],
-      [ochre,gold,ivory,ivory,ivory,ivory,gold,ochre],light?10:18);
+    const fill=(pts,tint,d=.018)=>{
+      // Fan from the first point; wind every piece to face the street.
+      let area=0;
+      pts.forEach(([u,h],k)=>{const [v,g]=pts[(k+1)%pts.length]; area+=u*g-v*h;});
+      const q=area>0?pts:pts.slice().reverse();
+      for(let k=1;k<q.length-1;k++) tri(q[0],q[k],q[k+1],tint,d);
+    };
+    const at=(u,h)=>[x+dir*u,h];
+    const line=(path,tint,radius,d=.02)=>word(f,'P',0,0,1,tint,
+      {glyphs:{P:[path.map(([u,h])=>at(u,h))]},radius,depth:d,inlay:true});
     for(const side of [-1,1]) {
-      const mark=(a,b,c,tint)=>{
-        for(const [u,h,d] of side<0?[a,c,b]:[a,b,c]) vertex(xy(x+side*u,d),datum+h,tint);
-      };
-      const inner=[.047,4.914,.501],outer=[.465,5.073,.407],low=[.192,4.853,.496];
-      mark(inner,low,outer,ink);
-      mark(inner,outer,[.233,5.004,.51],bronze);
-      mark([.04,4.717,.49],[.159,4.638,.466],[.31,4.697,.437],bronze);
+      const wing=pts=>pts.map(([u,h])=>at(side*u,h));
+      // Long upper wing, swept up a little at the tip; shorter lower wing.
+      const upper=wing([[.07,4.93],[.3,5.01],[.52,5.08],[.67,5.1],[.6,4.98],[.42,4.9],[.2,4.84],[.07,4.83]]);
+      const lower=wing([[.07,4.8],[.26,4.8],[.47,4.72],[.36,4.7],[.16,4.71],[.07,4.73]]);
+      fill(upper,blue);
+      fill(lower,'#3d5266');
       if(!light) {
-        mark([.065,5.21,.503],[.293,5.427,.469],[.328,5.502,.451],ochre);
-        mark([.293,5.427,.469],[.499,5.481,.336],[.328,5.502,.451],ochre);
+        line([[side*.12,4.9],[side*.34,4.95],[side*.56,5.03]],'#8fa3ac',.008,.024);
+        line([[side*.12,4.76],[side*.3,4.75],[side*.42,4.73]],'#8fa3ac',.007,.024);
       }
       const j=x+.529*side;
       ledge(j-.029,j+.029,1.591,4.082,ochre,.128,bronze);
     }
-    relief(x,[[4.696,.052,.038,.491],[4.788,.089,.079,.499],
-      [4.948,.047,.047,.487],[5.105,.016,.039,.452]],[bronze,ochre,gold],light?6:10);
+    // Upright body between the wings, the disc over it and the short tail.
+    fill([at(-.07,4.72),at(.07,4.72),at(.085,4.92),at(.05,5.02),at(-.05,5.02),at(-.085,4.92)],ink,.022);
+    const sides=light?8:12;
+    fill(Array.from({length:sides},(_,k)=>{
+      const t=k*2*Math.PI/sides; return [x+.085*Math.cos(t),5.13+.085*Math.sin(t)];
+    }),red,.022);
+    line([[0,4.72],[0,4.52]],ink,.022);
+    line([[-.12,4.6],[0,4.66],[.12,4.6]],ink,.014);
+    // The line drawing: an upright with two short bars, a ring and two
+    // long curls, in the positions of the dark strokes on the print.
+    const pen='#4b3a31';
+    line([[-.34,5.36],[-.34,5.9]],pen,.016);
+    for(const h of [5.72,5.84]) line([[-.45,h],[-.23,h]],pen,.013);
+    const turns=light?6:12;
+    const ring=Array.from({length:turns+1},(_,k)=>{
+      const t=k*2*Math.PI/turns; return [-.27+.13*Math.cos(t),5.5+.13*Math.sin(t)];
+    });
+    line(ring,pen,.014);
+    line([[-.12,5.74],[.08,5.82],[.3,5.78],[.44,5.64],[.46,5.48],[.36,5.38],[.2,5.4],[.14,5.5],[.22,5.57]],pen,.015);
+    line([[-.3,5.3],[-.1,5.25],[.12,5.3],[.34,5.27]],pen,.013);
     const s=mid+dir*5.97;
     ledge(s-.84,s+.84,1.05,1.36,bronze,.22);
     // Paired Egyptian Revival figures stand on low plinths.
@@ -456,4 +498,77 @@ export function drawCarter(record,datum,bottom,api) {
   relief(mid,[[8.89,.112,.041,1.381],[8.97,.146,.061,1.371],[9.07,.063,.076,1.351],
     [9.23,.079,.075,1.295],[9.32,.119,.086,1.248],[9.435,.061,.046,1.225]],
     [bronze,ochre,bronze,ochre,gold],light?6:12);
+  // T-4593. Two framed boards stand out on the drive, toward visitors
+  // coming down from the north, at the right of the street photograph
+  // (934 x 557: x 817-859 and 905-934, y 335-417). Their feet fall about
+  // 41 px under the foot of the wall, which at the fitted camera puts
+  // them some 11 m out from the building line and 3 to 4.5 m beyond its
+  // north end. The nearer one is a head-and-shoulders portrait of a bald
+  // man in dark clothes; the other is cut by the edge of the print and
+  // keeps only its pale ground and dark masses. Sizes follow the print;
+  // the trestle behind, the lean and every colour are estimates.
+  function placard(along,out,width,height,art) {
+    // Face the photographer: local s runs to his right, b away from him.
+    const nx=.458,no=.889, lean=.17, foot=.1;
+    const P=(s,h,b=0)=>[xy(along+no*s-nx*(h*lean+b),out-nx*s-no*(h*lean+b)),datum+foot+h];
+    const quad=(a,b,c,d,tint)=>{for(const q of [a,b,c,a,c,d])vertex(...q,tint);};
+    const half=width/2, rim=.045, wood='#2c2622';
+    // Frame, sheet, back and the two edges a walker passes.
+    quad(P(-half,0,-.03),P(half,0,-.03),P(half,height,-.03),P(-half,height,-.03),wood);
+    quad(P(half,0,.03),P(-half,0,.03),P(-half,height,.03),P(half,height,.03),'#5b4a3a');
+    for(const e of [-half,half]) {
+      const [a,b]=e<0?[.03,-.03]:[-.03,.03];
+      quad(P(e,0,a),P(e,0,b),P(e,height,b),P(e,height,a),wood);
+    }
+    quad(P(-half,height,-.03),P(half,height,-.03),P(half,height,.03),P(-half,height,.03),wood);
+    const inner=(u,v,b=-.04)=>P(u*(half-rim)*2,rim+v*(height-2*rim),b);
+    const shape=(pts,tint,b=-.04)=>{
+      let area=0;
+      pts.forEach(([u,v],k)=>{const [g,h]=pts[(k+1)%pts.length]; area+=u*h-g*v;});
+      const q=area>0?pts:pts.slice().reverse();
+      for(let k=1;k<q.length-1;k++) for(const [u,v] of [q[0],q[k],q[k+1]]) vertex(...inner(u,v,b),tint);
+    };
+    const oval=(cu,cv,ru,rv,n=light?10:16)=>Array.from({length:n},(_,k)=>{
+      const t=k*2*Math.PI/n; return [cu+ru*Math.cos(t),cv+rv*Math.sin(t)];
+    });
+    art(shape,oval);
+    // Trestle legs: the two front feet and one prop behind.
+    const leg=(s,h0,h1,b0,b1)=>{
+      const a=P(s-.02,h0,b0),b=P(s+.02,h0,b0),c=P(s+.02,h1,b1),d=P(s-.02,h1,b1);
+      quad(a,b,c,d,wood); quad(b,a,d,c,wood);
+    };
+    for(const e of [-half+.05,half-.05]) leg(e,-foot,0,0,0);
+    const prop=height*.82;
+    leg(0,-foot,prop,.6,.03);
+  }
+  placard(17.29,11.42,.76,1.44,(shape,oval)=>{
+    // A studio portrait: grey ground darker at the top corners, black
+    // coat, white collar, a bald head lit from the right, a moustache.
+    shape([[-.5,0],[.5,0],[.5,1],[-.5,1]],'#756d61');
+    for(const e of [-1,1]) shape([[e*.5,1],[e*.5,.62],[e*.14,1]],'#4d473f',-.042);
+    shape([[-.5,0],[.5,0],[.5,.33],[.3,.43],[.1,.47],[-.1,.47],[-.3,.43],[-.5,.33]],'#1b1a1f',-.043);
+    for(const e of [-1,1]) shape([[e*.1,.47],[e*.2,.45],[e*.07,.2],[e*.03,.2]],'#2c2a31',-.045);
+    shape([[-.1,.47],[.1,.47],[0,.29]],'#ebe2ce',-.046);
+    shape([[-.025,.44],[.025,.44],[.02,.31],[0,.29],[-.02,.31]],'#2a2328',-.049);
+    shape(oval(0,.5,.1,.06),'#c9a985',-.046);
+    for(const e of [-1,1]) shape(oval(e*.212,.655,.032,.058,8),'#c7a37f',-.046);
+    shape(oval(0,.68,.208,.235),'#c5a17c',-.049);
+    shape(oval(.035,.69,.165,.215),'#d9ba96',-.052);
+    shape(oval(.07,.76,.1,.1),'#e2c6a3',-.054);
+    shape([[-.02,.69],[.012,.69],[.03,.61],[-.03,.61]],'#bd9872',-.055);
+    shape([[-.1,.585],[-.03,.6],[.03,.6],[.1,.585],[.085,.553],[0,.572],[-.085,.553]],'#4a3f3a',-.056);
+    for(const e of [-1,1]) {
+      shape(oval(e*.078,.682,.024,.01,6),'#3a302c',-.056);
+      shape([[e*.04,.712],[e*.12,.72],[e*.12,.71],[e*.04,.703]],'#6b594b',-.056);
+    }
+  });
+  placard(18.65,11.17,.76,1.44,(shape,oval)=>{
+    // Cut by the edge of the print: a pale ground, a dark standing
+    // figure and a dark low mass beside it. No subject is claimed.
+    shape([[-.5,0],[.5,0],[.5,1],[-.5,1]],'#ddd3bc');
+    shape(oval(-.2,.74,.07,.058,8),'#4a4340',-.046);
+    shape([[-.3,.16],[-.1,.16],[-.12,.64],[-.2,.69],[-.28,.64]],'#4a4340',-.046);
+    shape([[-.02,.4],[.44,.4],[.44,.5],[-.02,.5]],'#5a524d',-.046);
+    for(const u of [.03,.37]) shape([[u,.16],[u+.04,.16],[u+.04,.4],[u,.4]],'#5a524d',-.046);
+  });
 }

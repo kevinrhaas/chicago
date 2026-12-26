@@ -21,6 +21,27 @@ In the [Library of Congress Midway photograph](https://www.loc.gov/pictures/item
 
 Two [additional views of the Midway](https://chicagology.com/centuryprogress/1933fair13/) help explain the contrast between the open walk and busy counters. At Carter's Temple of Mystery, groups cluster around the box office. In the southward view near Flying Turns, light shirts, skirts and trousers stand out against the dark entrance. Neither exposure is securely dated. The summer colors, fabric patterns, shoes and differing cuts are interpretations. These pictures cannot supply an attendance count or the makeup of the crowd on July 1.
 
+### Why the crowd read as 1900, and what changed (T-4607)
+
+The round-9 audit found the crowd nearer 1900 than 1933. A count over the fair's 9,100 people, and a drawing of the shared bodies the crowd uses past a few metres, showed why. The clothing study gave the right outfits, but the shared body can only change a garment's colour, never its shape:
+
+- All 4,346 women visitors had a wide 1904 hat at a distance, though the study gives 42 per cent no hat and 33 per cent a close one. The picture hat of the 1904 lady's body was drawn in hair colour where she had none, and the errand girl's body always kept its boater.
+- 1,782 of those women wore that errand girl's white blouse over a coloured skirt, the look of 1900.
+- All 2,659 visitors in suits wore a derby in hair brown, whether their own hat was a boater, a felt or none.
+- Everyone's shoes were black, and six of the nine suit cloths were dark.
+
+The [Midway street photograph](https://chicagology.com/centuryprogress/1933fair13/) ([copy](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg)), enlarged, is the closest view of the crowd on file. It shows women in dark one-piece dresses to the calf, two of them walking arm in arm at the lower right, one in a white close hat; two bare-headed young women with short hair in white short-sleeved tops, wide white trousers and white shoes; men in dark suits with a white-banded straw boater, felts, caps and pale hats; one man in a dark jacket over white trousers; and, by Carter's booth, a bare-headed man in a white shirt and dark trousers. No wide picture hat and no white blouse over a long skirt can be made out.
+
+So each visitor now walks on a body whose shape is right for them:
+
+- A woman with a close hat or none walks on the 1904 cook's body with the apron set aside. Its print dress makes a one-piece frock with sleeves rolled to the elbow, and its head cloth takes the hat's colour, or her hair's.
+- A woman in a straw walks on the body with the straw, in a frock of one cloth, or a white blouse on some of the plain ones.
+- A man's hat keeps its own colour on the shared body. Bare heads go with shirtsleeves; every man in a jacket has a hat, one in seven of them a Panama.
+- Suits keep four dark cloths of nine and gain light grey and linen. One jacket in seven is worn over white trousers. The dresses gain the photograph's white and black.
+- Shoes are white, tan, oxblood or black. The boys wear a shirt, short trousers and white socks.
+
+The women in white trousers are not modelled: no woman's body on the rigs has trousers. The photograph, whose day is unknown, is mostly dark cloth; the light suits, the Panamas and the share of each garment are a reading of a hot July Saturday and are reconstructed (L-1933-crowd-dress-4607).
+
 ## Who worked where
 
 | Where to look | What the evidence supports |
@@ -81,3 +102,81 @@ On a phone the crowd almost vanished. The cause was not a cap: the Light tier ha
 The guide's 22nd Street car line "deposits passengers at the Twenty-third Street entrance" (p. 142), and the round-4 gate had nobody using it. `gate-arrivals-1933.js` now sends a small stream through it on the shared people layer (L-1933-gate-arrivals-4442). Arrivals start at the Cermak transfer bus's stop at the end of East 23rd Street. They climb the viaduct stair, cross the viaduct, come down its ramp, cross the forecourt and the Inner Drive, and pass through three of the turnstile lanes. Then they walk up the entrance court's diagonal walk into the Walgreen luncheonette. Leavers come out of the luncheonette and leave through the north exit gate. One person sets out on each lane every 33 seconds and one leaves every 17, so 65 people use the gate over the day. They fade in and out only over 6 m at the bus stop and inside the luncheonette's door, never on the open walk. `tools/test_gate_arrivals_1933.mjs` keeps every stretch 0.3 m off walls, booths, lamps and rails, dry and on made ground, apart from the model's grass between the bus stop and the stair foot. It also checks that each stretch crosses the fence once, in a turnstile lane or the exit gate.
 
 On a phone the crowd's first seconds at the fair were half empty: until a body of each sex had loaded, everyone of the other sex waited unseen. Two changes fill them sooner. The nearest dress of each sex and age now loads ahead of the rest (`rankOf` in crowd.js). A grown visitor drawn only as a far card, past the middle tier, also stands in on the other sex's body until their own loads. Nearer people and children still wait for their own. The fair's people source states each dress's sex and age (`bands`), so this works before the variation kit arrives. In a 390 by 780 run at the spawn, 513 people were drawn 10 seconds after arrival, against 164 before, and 527 with none waiting at 20 seconds, against 163 with 388 waiting.
+
+### A busier Saturday: the drive, standing parties and the gate (T-4575)
+
+The round-7 audit stood on the Midway's east walk and saw "a broad empty concrete street". The street it looked across is Leif Eriksen Drive, 12 m wide, where the crowd rules allowed nobody: only walk paving counted. No source found says how visitors used the drive; that they walked along its edges, clear of the service vehicles, is an assumption. Four things change (`tools/fair_crowd_1933.mjs`, `fair-circuits-1933.js`, `gate-arrivals-1933.js`).
+
+- **People on the drive.** Ninety short there-and-back walks follow both edges of Leif Eriksen Drive from the Hall of Science to the south end of the Midway, 3.95 to 6.05 m from its centre line. The official cars and trucks keep to lanes 2.4 m either side of the centre, so the walkers and the vehicles never share ground. On the Midway the walks are closer together than elsewhere.
+- **Standing parties.** 194 knots of two to four people (503 in all) stand talking, facing one another, on the walks, on the drive's edges and on four lawns: before the Midway shows, in the Hall of Science and Electrical courts, at the North Entrance, on the Avenue of Flags, inside the 23rd Street gate, by General Motors and Chrysler, and on the lawns north, east and west of the Field Museum, where the audit saw the crowd in single file on one walk.
+- **Four more zones** of walking circuits: the Hall of Science court, the Midway street before the shows, the North Entrance plaza and the Electrical Group court. The circuits grow from 428 to 496.
+- **The 23rd Street entrance.** Two files wait at the ticket windows (seven and five people) and four parties stand in the forecourt, 24 people in all. The stream through the gate is quicker: one arrival on each of four lanes every 20 seconds and one leaver every 10 (132 people at the gate, against 65). The fence's 3 m panels there were framed on both faces until T-4624 (see [EDGES](EDGES.md#the-fence-from-the-full-scan-t-4624)) (a top and a bottom rail, and on Full detail a stiffener up the middle), and the two ticket booths gain a plinth, a slate band, a hood over the window, a back door and side panes (`edges-1933.js`; L-1933-fence-frames-4575). None of this framing is recorded: the panoramas show only a wall of alternating light and dark panels ([EDGES.md](EDGES.md)).
+
+The fair's people source grows from 5,959 to 7,327. Within 30 m of the audit's Midway stand there are 82 where there were 46; within 60 m, 212 against 134. The Hall of Science court has 131 within 30 m against 44, the Field Museum's north lawn 81 within 60 m against 15, and the spawn 191 within 60 m against 155. A device draws the nearest of them first up to its own cap (560 on Light, 1,560 on Full), so the caps and the cost on a phone do not change: the people near the visitor are simply more.
+
+What was sold where is unchanged and still as [FAIR-VENDORS.md](FAIR-VENDORS.md) and [STALLS.md](STALLS.md) record. No roving hawkers, balloon men or barkers are added: no source found describes them at this fair. The roller chairs stay parked until hired ([ROLLER-CHAIRS.md](ROLLER-CHAIRS.md)). The walks' and knots' places, sizes and number are illustrative (L-1933-drive-strollers-4575, L-1933-standing-knots-4575, L-1933-gate-queues-4575). `tools/test_fair_strollers_1933.mjs` keeps every walker on the drive off the vehicle lanes and on the drive's surface, every knot's members 0.8 m apart and facing its centre, and everyone clear of walls, kiosks, lamps, benches and the string-light poles.
+
+### What a phone sees: parties where a visitor lands, the Midway as photographed, chairs in use (T-4597)
+
+The owner walks the fair on a phone, and round 7's phone pictures still read thin. A phone on Light detail draws at most 60 people as bodies, the nearest in view first, and its upright screen sees only about 28 degrees either side of straight ahead. A person has to be within about 30 m and inside that narrow cone to read as a person. The crowd lay evenly all round each stand, so most of those 60 were beside or behind the visitor.
+
+**Measured before** (390 by 780, Light, 10 s and 30 s after load; "in view" is the cone ahead):
+
+| Stand | People within 40 m / 100 m | In view within 40 m / 100 m | Bodies drawn in view |
+| --- | --- | --- | --- |
+| The arrival at the North Entrance | 82 / 371 at 10 s, 83 / 370 at 30 s | 25 / 178, 25 / 178 | 13, then 29 |
+| The Midway's east walk (2238, -4480, facing 214°) | 158 / 459, 151 / 454 | 24 / 29, 25 / 29 | 20, 20 |
+| The Hall of Science court | 201 / 517, 197 / 513 | 37 / 150, 38 / 153 | 24, 23 |
+| The 23rd Street entrance | 131 / 220, 132 / 219 | 15 / 34, 12 / 31 | 15, 15 |
+
+Of the 241 places a visitor can be set down inside the fair's ground, 190 had four people or fewer in view within 40 m.
+
+**What changed** (`tools/fair_crowd_1933.mjs`, which now also reads `data/goto/1933.json`):
+
+- **Parties in the view ahead.** At the arrival, at each tour anchor and at each Go to stand inside the fair (205 places) parties are laid in the cone ahead, 3.6 to 30 m out, on paving and in sight of the stand, until it holds 50 people at the arrival, 42 at an anchor or 26 at a Go to stand: knots of two to four, one or two onlookers turned to what the stand looks at, and short walks across the view. Where the cone is mostly lawn, water or wall, the walks up to 62 degrees either side take a smaller number. The first 10 m straight ahead stay open and each stand keeps 3.4 m clear (L-1933-landing-parties-4597). Only 34 of the 205 cones can be filled: most Go to stands face a wall 8 to 12 m off.
+- **The Midway as photographed.** The [Midway street photograph](https://chicagology.com/centuryprogress/1933fair13/) ([copy](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg)) was counted by zone, right to left: about 10 people before Carter's posters, about 42 packed at Carter's entrance and ticket booth, about 25 before the two-headed-baby front, about 28 before the sea-monster front and the Odditorium, and 22 to 25 walking or standing in the street. That is about 130 people in some 75 m of street. The count is a reading of a 934 by 557 scan in which heads overlap. The model now stands 105 single visitors against those fronts in staggered rows a metre apart: 52 at Carter's (42 of them at its entrance), then 25, 10 and 18 at the three fronts north of it. The people in the street are the drive's edge walkers and knots of round 7 (L-1933-midway-photo-crowd-4597).
+- **Roller chairs in use.** Eleven chairs tour the courts, each pushed by a student with a rider seated ([ROLLER-CHAIRS.md](ROLLER-CHAIRS.md#chairs-in-use-t-4597)).
+- **Walks withdrawn where the ground changed.** This round lawn panels were laid in the Hall of Science court and a ticket booth was rebuilt at the North Entrance. Nineteen hand-laid parties whose paths now cross them are withdrawn on the Saturday, and the generator lists them itself each time it runs (`saturdayWithdrawn1933`, L-1933-surveyed-walks-withdrawn-4597). Nobody is laid on grass.
+
+**Measured after**, same stands and seconds:
+
+| Stand | People within 40 m / 100 m | In view within 40 m / 100 m | Bodies drawn in view |
+| --- | --- | --- | --- |
+| The arrival at the North Entrance | 107 / 431, 112 / 429 | 51 / 217, 53 / 216 | 25, 21 |
+| The Midway's east walk | 206 / 533, 205 / 531 | 104 / 114, 103 / 113 | 24, 25 |
+| The Hall of Science court | 147 / 323 | 7 / 46, 8 / 47 | 10, 10 |
+| The 23rd Street entrance | 129 / 243 at 30 s | 24 / 43 | 24 |
+
+The arrival has twice the people in view within 40 m and the Midway stand four times. The Hall of Science court has fewer: its tour anchor (2047.66, -3003.34, facing 234°) now looks straight across the north lawn panel, and the people are on the walks either side. Moving that anchor is left to whoever owns the scene file. The bodies a phone draws in view did not rise at the Midway stand, where 136 people stand within 28 m all round and those close beside the visitor still take body places; the rest of the crowd in view is drawn as flat figures, which at 15 to 30 m reads as a crowd (compare the round's phone pictures). In the first seconds after load some bodies wait for their dress to arrive; that is the people layer's loading order and is not changed here.
+
+The fair's people source grows from 7,348 to 9,123. The caps (560 on Light, 1,560 on Full) are unchanged. The sellers were searched for once more and none is added on foot ([FAIR-VENDORS.md](FAIR-VENDORS.md#sellers-on-foot-what-the-sources-name-t-4597)).
+
+### Courts, beach, bridges and landmark doors (T-4636)
+
+The round-10 audit found the village courts, the beach, the North Bridge and the doors of the South Side's landmarks with nobody at them. All the people below are on the shared people layer; none was moved from elsewhere.
+
+| Stand | People within 40 m, before and after | In a phone's view within 40 m, before and after |
+| --- | --- | --- |
+| North Bridge | 33, 50 | 0, 17 |
+| Science Bridge, on the deck | 20, 54 | 9, 33 |
+| Venetian Bridge | 40, 33 | 8, 10 |
+| Jantzen's Beach | 0, 57 | 0, 20 |
+| Belgian Village square | 14, 82 | 0, 27 |
+| Moroccan Village court | 57, 127 | 0, 26 |
+| Quinn Chapel | 14, 40 | 3, 10 |
+| Coliseum | 10, 48 | 1, 16 |
+| Eighth Regiment Armory | 4, 27 | 0, 12 |
+| Lakeside Press | 5, 24 | 1, 18 |
+| Mercy Hospital | 9, 36 | 0, 14 |
+| Olivet Baptist | 16, 42 | 3, 20 |
+| Michael Reese, before the porch | 2, 18 | 0, 11 |
+| St. Joseph's Home | 9, 32 | 0, 15 |
+| Victory Monument | 17, 30 | 0, 13 |
+
+These count everyone placed, at their starting points, before a device's cap or the hour thins them. A device still draws the nearest first up to its cap (560 on Light, 1,560 on Full). At the Venetian Bridge's stand the bridge gained 52 people, but the generator laid fewer standing parties there.
+
+- **How it is laid.** `tools/fair_crowd_1933.mjs` reads what is drawn between knee and head height in each place and keeps everyone half a metre clear of it. The village floors are now decks of their own, so nobody stands ankle-deep in the setts or sand. The café chairs are seats in `fair-sitters-1933.js`; the landmark doors are the table `LANDMARK_DOORS` in `city-people-1933.js`.
+- **The Science Bridge.** Keystone's [stereograph from the Sky Ride tower](https://calisphere.org/item/ark:/13030/kt3g5012xd/) shows it packed from rail to rail. The model has 133 people on it, which is still far fewer.
+- **Not shown.** Bathers and lifeguards (the wardrobe has no bathing dress), nurses in uniform, and anyone on the Moroccan court's low poufs, which are too low for the seated pose.
+- **Checks.** `tools/test_fair_strollers_1933.mjs` (courts, beach, bridges) and `tools/test_city_doors_1933.mjs` (doors and café chairs) measure the people against the drawn meshes.
+

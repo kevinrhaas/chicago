@@ -121,3 +121,53 @@ test('a wide gate has two leaves and both turn into the yard', async () => {
   const tied = await scene(lot);
   assert.equal(tied.get('fence-iron').count, 2, 'no leaf through a hitching post');
 });
+
+// T-4627. The owner's walk found the working streets' fences all freshly painted, and lawn
+// behind the downtown stores.
+test('a labourer\'s fence has gone greyer than a tradesman\'s, and a genteel lot keeps its paint', async () => {
+  const { fenceWear } = await import('../renderers/web/js/lots-1871.js');
+  let worst = 0;
+  for (let i = 0; i < 400; i++) {
+    const e = -3000 + i * 13.7, n = -2500 + i * 9.1;
+    const g = fenceWear(0, e, n), t = fenceWear(1, e, n), l = fenceWear(2, e, n);
+    assert.ok(g >= 0 && g <= .15, 'kept up');
+    assert.ok(t >= .4 && t <= .85, 'dingy');
+    assert.ok(l >= .6 && l <= 1, 'grey');
+    worst = Math.max(worst, g);
+  }
+  assert.ok(worst > 0, 'lot by lot, not one tone');
+  // a painted picket on a labourer's lot draws greyer than the same fence on a genteel lot
+  const lot = entry(picket);
+  const tone = async (cls) => {
+    const row = [...lot]; row[4] = cls;
+    const { get } = await scene(row);
+    const mesh = get('fence-picket'), c = new T.Color();
+    mesh.getColorAt(0, c);
+    return c.r + c.g + c.b;
+  };
+  assert.ok(await tone(2) < .75 * await tone(0));
+});
+
+test('behind the business district\'s stores: fenced back lots with a privy, no garden, wash or animals', () => {
+  const n = doc.statistics.store_lots;
+  assert.ok(n > 900, `${n} store lots`);
+  const kinds = Object.fromEntries(Object.entries(doc.item_kinds).map(([k, v]) => [v, k]));
+  const grounds = Object.fromEntries(Object.entries(doc.ground_kinds).map(([k, v]) => [v, k]));
+  // the open ground behind the blocks comes last, a tile a row (T-4643, tools/rear_yards_1871.py)
+  const lots = doc.lots.filter(row => !row[0].startsWith('rear_')), rows = lots.slice(-n);
+  const tally = {};
+  for (const row of rows) {
+    assert.equal(doc.classes[row[4]], 'trade', row[0]);
+    for (let k = 0; k < row[9].length; k += 5) {
+      const kind = kinds[row[9][k]];
+      tally[kind] = (tally[kind] ?? 0) + 1;
+      assert.ok(!['coop', 'cowshed', 'pigpen', 'clothes_line', 'bench', 'pump', 'rear_cottage', 'shanty', 'summer_kitchen'].includes(kind), `${row[0]}: ${kind}`);
+    }
+    for (let k = 0; k < row[10].length; k += 5) assert.ok(!['garden', 'flower_bed', 'run'].includes(grounds[row[10][k]]), row[0]);
+  }
+  assert.ok(tally.privy > .8 * n && tally.coalshed > .25 * n && tally.ash_box > .25 * n && tally.barrels > .25 * n, JSON.stringify(tally));
+  // every store row follows the house lots, and no building has two rows
+  const before = new Set(lots.slice(0, lots.length - n).map(row => row[0]));
+  for (const row of rows) assert.ok(!before.has(row[0]), row[0]);
+  assert.equal(new Set(rows.map(row => row[0])).size, n, 'one row a store');
+});

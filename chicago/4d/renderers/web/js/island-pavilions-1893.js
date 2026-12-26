@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The foreign department on the lake. Official Views 75, 79 and 81.
 import { lettering } from './fair-signs-1893.js';
+import { sprung } from './american-pavilions-1893.js';
 
 export const islandPavilions = new Map([
   ['foreign_haiti', drawHaiti],
@@ -65,7 +66,10 @@ function kit(record,datum,bottom,{vertex,strip,slab,stair}) {
 function drawHaiti(record,datum,bottom,api) {
   const {p,W,base,edge,face,panel,box,pane,ring,steps,point}=kit(record,datum,bottom,api);
   const {light,vertex}=api;
-  const wall='#e4b894', roof='#975a41', rail='#b67850', brass='#ab783e';
+  // Official Views plate 75 shows a boarded house: lapped siding on the walls and pale panelled
+  // pedestals under the columns. The warmer wall and the red-brown pedestals took the stone and
+  // brick surfaces from their colour alone, so both are paled until they wear clapboard (T-4617).
+  const wall='#e7d6c2', plinth='#dccdb9', roof='#975a41', rail='#b67850', brass='#ab783e';
   const w=W/2,d=Math.hypot(p[1][0]-p[2][0],p[1][1]-p[2][1]);
   const y=1.08;
   box(-w,w,3.19,d,base,y,wall);
@@ -74,7 +78,7 @@ function drawHaiti(record,datum,bottom,api) {
   box(-14,14,3.2,d-3,y,5.54,wall);
   steps(2.08,-2.04,3.19,7,y,wall);
   function post(x,z,high,r) {
-    box(x-r*1.6,x+r*1.6,z-r*1.6,z+r*1.6,y,2,rail);
+    box(x-r*1.6,x+r*1.6,z-r*1.6,z+r*1.6,y,2,plinth);
     const rows=[[1.73*r,1.99],[1.73*r,2.12,pale],[r,2.17,shade],
       [.83*r,high-.45,pale],[1.4*r,high-.23,wall],[1.5*r,high,pale]];
     ring(x,z,light?5:9,rows);
@@ -193,9 +197,12 @@ function drawHaiti(record,datum,bottom,api) {
     }
   }
   const n=light?10:18;
+  // T-4576: the gilded dome was three flat cones. Full springs nine
+  // courses through the same three heights and the crown.
+  const gilt=[[2.33,10.77],[1.94,11.69],[1.19,12.42],[0,13]];
   ring(0,d/2,n,[[2.31,6.5],[2.31,8.53,wall],[2.46,8.71,pale],
     [2.31,8.85,rail],[2.31,10.12,dark],[2.49,10.28,pale],[2.33,10.77,brass],
-    [1.94,11.69,gold],[1.19,12.42,gold],[0,13,gold]]);
+    ...sprung(gilt,light?1:3,()=>gold)]);
   for(let i=0;i<n;i++) {
     const a=i*2*pi/n;
     ring(2.29*Math.sin(a),d/2-2.29*Math.cos(a),4,[[.087,8.7],[.087,10.21,pale]]);

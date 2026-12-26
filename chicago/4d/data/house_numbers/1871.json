@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 291
+  "skipped": 294
  },
  "numbers": [
   {
@@ -47,7 +47,7 @@
    "at": [
     1.5,
     2.43,
-    -0.288
+    -0.033
    ],
    "normal": [
     0.0,
@@ -71,7 +71,7 @@
    "at": [
     1.5,
     2.43,
-    -0.288
+    -0.033
    ],
    "normal": [
     0.0,
@@ -95,7 +95,7 @@
    "at": [
     1.5,
     3.05,
-    -0.288
+    -0.033
    ],
    "normal": [
     0.0,
@@ -117,9 +117,9 @@
    "street": "DeKoven Street",
    "number": "137",
    "at": [
-    1.6,
-    2.43,
-    -0.288
+    4.5,
+    2.98,
+    -0.033
    ],
    "normal": [
     0.0,
@@ -255,6 +255,10 @@
   },
   {
    "structure": "carpenter_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "cathedral_ss_peter_paul_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -762,6 +766,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "mccormick_reaper_works_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "mcvickers_theatre_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -839,6 +847,10 @@
   },
   {
    "structure": "north_branch_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "north_chicago_rolling_mill_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

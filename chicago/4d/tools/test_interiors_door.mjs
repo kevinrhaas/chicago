@@ -328,8 +328,16 @@ for (const id of [SLICE, MANSARD]) {
     assert.ok(scene.children.length === 1, 'one building in the scene');
     // Kevin 2026-12-11, a glow on the doors you can open: the leaf is not drawn from the street while
     // shut (T-4156), so the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
+    // From within the building the leaf and the wall stand between the eye and the mark, and a line
+    // nobody can see is still a draw of the phone's 60 inside (the interior-memory gate, 2026-12-25):
+    // the door names its mark from the street only.
+    assert.equal(leaf.thing.outline(), null, 'in the rooms, the door names no mark: the leaf covers it');
+    leaf.within(false);
     const mark = leaf.thing.outline(), box = new THREE.Box3().setFromBufferAttribute(mark.geometry.attributes.position);
+    leaf.within(true);
     assert.ok(mark.isMesh && mark.visible === false && mark.userData.outlineOnly, 'the door outlines its own hidden doorway mark');
+    const hinge = leaf.pivot.position;
+    assert.ok((mark.position.x - hinge.x) * d.normal[0] + (mark.position.z - hinge.z) * d.normal[1] > 0, 'the mark is on the street side of the leaf');
     const mc = [0, 1, 2, 3, 4, 5].reduce((c, i) => c.add(v(i)), new THREE.Vector3()).multiplyScalar(1 / 6);
     const ahead = (mark.position.x - mc.x) * d.normal[0] + (mark.position.z - mc.z) * d.normal[1];
     assert.ok(ahead > 0.005 && ahead < 0.05, `the mark stands ${ahead.toFixed(3)} m in front of the mask`);
@@ -618,6 +626,68 @@ test('the town\'s stone base under a held ground floor is cut out with the field
   assert.ok(proud > PARTY_INSET_M, `the plinth stands ${proud.toFixed(3)} m proud, inside the party face: the case this cuts`);
   assert.ok(proud * b.width_m / t.width_m > in_m || b.width_m === undefined, 'and on the slice\'s own lot');
   assert.match(shader.fragmentShader, /dot\(normalize\(cwN\.xz[^)]*\), cwInward\) > 0\.7\) discard/);
+});
+
+// T-4632 (the walkthrough audit, 2026-12-24: a Michigan Avenue house with the rowhouse's stone steps
+// through its wall as a white "table top", and the sky in its kitchen's corner where the stable
+// behind stood a centimetre inside the back wall; a hall near Twelfth Street with a works' yard
+// ground over its boards, "blown out to pure white").
+test('another building\'s pieces, and the grounds, are cut out of a held building up to its eave; its own shell is cut as before (T-4632)', async () => {
+  const W = await import('../renderers/web/js/city-weather-1871.js');
+  const { GROUND_CUT_INSET_M } = await import('../renderers/web/js/interior-entry.js');
+  // a cut carries its building's top; one without reaches no higher than the walls' band
+  const pts = [[0, 0], [4, 0], [4, 9], [0, 9]];
+  assert.equal(W.setHoldCut([{ id: 'a', pts, floor_y: 3.2, top_y: 9.1 }, { id: 'b', pts, floor_y: 3.2 }]), 2);
+  assert.equal(W.holdCutState.tops.value[0], 9.1);
+  assert.equal(W.holdCutState.tops.value[1], 3.2 + W.HOLD_WALL.band_m[1]);
+  W.setHoldCut([]);
+  const src = fs.readFileSync(new URL('../renderers/web/js/interior-entry.js', import.meta.url), 'utf8');
+  assert.match(src, /top_y: x\.frame\.y \+ eave,/, 'the page hands each held building\'s eave');
+  const T3 = await import('three');
+  const m = W.weatherCity(new T3.MeshStandardMaterial());
+  const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>' };
+  m.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.uCwHoldTop, W.holdCutState.tops);
+  // a face knows where its building is anchored: an instance's origin, far off for what is none
+  assert.match(shader.vertexShader, /vCwO = vec2\(1\.0e9\);\s*#ifdef USE_INSTANCING[\s\S]*?vCwO = \(modelMatrix \* instanceMatrix \* vec4\(0\.0, 0\.0, 0\.0, 1\.0\)\)\.xz;/);
+  // another building's: anchored away from the cut's middle, between the band's foot and the top
+  const { in_m, grow_m, own_m } = W.HOLD_OTHER;
+  assert.match(shader.fragmentShader, new RegExp(`bool cwOther = vCwO\\.x < 1\\.0e8 && distance\\(vCwO, 0\\.25 \\* \\(uCwHoldCut\\[2 \\* i\\]\\.xy \\+ uCwHoldCut\\[2 \\* i\\]\\.zw \\+ uCwHoldCut\\[2 \\* i \\+ 1\\]\\.xy \\+ uCwHoldCut\\[2 \\* i \\+ 1\\]\\.zw\\)\\) > ${own_m.toFixed(2)}\\s*&& cwHh > ${W.HOLD_WALL.band_m[0].toFixed(2)} && vCwP\\.y < uCwHoldTop\\[i\\];`));
+  // it goes whichever way it faces, from the outline in (and a hair outside it)
+  assert.match(shader.fragmentShader, new RegExp(`if \\(cwOther && cwIn >= ${(-grow_m).toFixed(3)}\\) discard;`));
+  assert.ok(Math.abs(GROUND_CUT_INSET_M - grow_m - in_m) < 1e-9 && in_m <= 0 && in_m > -0.01, `another building's faces go from ${-in_m} m outside the outline: on it, where a windowed wall is drawn, and no further`);
+  // the held building's own shell, and what is no instance, keep the bands they had
+  assert.match(shader.fragmentShader, /if \(!cwOther && cwFlat && \(cwHh < -0\.02 \|\| cwHh > 0\.50\)\) continue;/);
+  // a raised house's own slab lies at its ground floor's height: the band takes it (it drew over the boards)
+  assert.ok(W.HOLD_CUT_BAND_M[0] < 0 && W.HOLD_CUT_BAND_M[0] > -0.05, `flat faces go from ${-W.HOLD_CUT_BAND_M[0]} m under a held floor`);
+  assert.match(shader.fragmentShader, /if \(!cwOther && !cwFlat && \(cwHh < -0\.10 \|\| cwHh > 1\.20\)\) continue;/);
+  // Every kit building is an instance set down at its plan's middle, the cut's middle: the kit's
+  // meshes are centred on their own outlines (so `own_m` tells the held building from any other).
+  const glb = fs.readFileSync(new URL('../data/context/1871/kit.glb', import.meta.url));
+  const jl = glb.readUInt32LE(12), g = JSON.parse(glb.subarray(20, 20 + jl).toString('utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('../data/context/1871/kit.json', import.meta.url), 'utf8'));
+  let nodes = 0;
+  for (const node of g.nodes) {
+    // (a node is a template, or one of its variants: `brick_rowhouse.four__near`)
+    const [id, variant] = node.name.split('__')[0].split('.'), base = node.mesh === undefined ? null : kit.templates.find((x) => x.id === id);
+    const t = base && variant ? (base.variants ?? []).find((x) => x.variant === variant) : base;
+    if (!t?.eave_m || !node.name.endsWith('__near')) continue;
+    nodes++;
+    let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (const p of g.meshes[node.mesh].primitives) {
+      const a = g.accessors[p.attributes.POSITION];
+      lo = [Math.min(lo[0], a.min[0]), Math.min(lo[1], a.min[2])]; hi = [Math.max(hi[0], a.max[0]), Math.max(hi[1], a.max[2])];
+    }
+    // its walls stand either side of its origin in width; in depth its steps, porch or awning may reach out one way
+    assert.ok(Math.abs((lo[0] + hi[0]) / 2) < own_m / 2, `${node.name}: its middle in width is ${((lo[0] + hi[0]) / 2).toFixed(2)} m off its origin`);
+    assert.ok(-lo[1] >= t.depth_m / 2 - 0.01 && hi[1] >= t.depth_m / 2 - 0.01, `${node.name}: its outline lies about its origin in depth (${lo[1].toFixed(2)} to ${hi[1].toFixed(2)} m of ${t.depth_m} m)`);
+  }
+  assert.ok(nodes >= 30, `${nodes} kit buildings read`);
+  // the grounds and the ways under a held building go with the yards (landmarks.js)
+  const lm = fs.readFileSync(new URL('../renderers/web/js/landmarks.js', import.meta.url), 'utf8');
+  assert.match(lm, /import \{ holdCutState, HOLD_CUT_MAX \} from '\.\/city-weather-1871\.js'/);
+  assert.match(lm, /shader\.uniforms\.uChiHold = holdCutState\.quads; shader\.uniforms\.uChiHoldY = holdCutState\.floors; shader\.uniforms\.uChiHoldN = holdCutState\.count;/);
+  assert.match(lm, /if \(chiHeld\(\)\) discard;/);
 });
 
 // T-4075 (Kevin, 2026-12-11: "when I open a door from the outside it does not appear to be open
