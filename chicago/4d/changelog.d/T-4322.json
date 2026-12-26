@@ -1,7 +1,0 @@
-{
-  "title": "People near you no longer vanish while you watch",
-  "kind": "fix",
-  "items": [
-    "Someone walking past you in open ground now leaves the scene only once you look away, never while you are watching them."
-  ]
-}

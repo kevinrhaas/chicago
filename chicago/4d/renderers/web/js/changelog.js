@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4301, ts: '2026-12-26T22:17:40.611Z', date: 'Dec 26, 2026, 4:17 PM CT', title: 'People near you no longer vanish while you watch', kind: 'fix',
+    items: [
+      'Someone walking past you in open ground now leaves the scene only once you look away, never while you are watching them.',
+    ] },
   { v: 4300, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'A maid\'s little finger stays on her brush', kind: 'fix',
     items: [
       'A maid\'s fingers no longer jump round a held brush, broom or pail as she comes nearer or moves away.',
