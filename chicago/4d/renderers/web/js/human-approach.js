@@ -179,33 +179,41 @@ export function createApproach({ horizon = APPROACH_HORIZON_S, smooth = APPROACH
      * predicted path comes within the horizon and `when` (s), `inView` whether it is in front
      * of the camera (or within APPROACH_NEAR_M), `closing` whether the camera is coming nearer,
      * `rank` its place in the build order (metres, smaller first). `out` is reused when given.
+     * T-4293 (the 1871 street walkers): `vx`, `vz`, the figure's own ground velocity (m/s), when
+     * it walks: the path is then the camera's against the figure's, so one walking up to a camera
+     * standing still is met as one the camera walks up to is, and `closing` is either coming nearer.
      */
-    read(px, pz, { host = false, distance = null } = {}, out = {}) {
+    read(px, pz, { host = false, distance = null, vx: fvx = 0, vz: fvz = 0 } = {}, out = {}) {
       const P = scratch;
       const dx = px - x, dz = pz - z;
       const now = finite(distance) ? distance : Math.hypot(dx, dz);
       let closest = now, when = 0;
       const s = Math.hypot(vx, vz);
+      const walks = finite(fvx) && finite(fvz) && Math.hypot(fvx, fvz) >= APPROACH_STILL_M_S;
+      const fx_ = walks ? fvx : 0, fz_ = walks ? fvz : 0;
       const rise2 = Math.max(0, now * now - dx * dx - dz * dz);
-      if (finite(x) && s >= APPROACH_STILL_M_S) {
-        // The path sampled every tenth of the horizon (a route turns; a straight line needs two).
-        const steps = route ? 10 : 1;
-        let ax = x, az = z;
+      if (finite(x) && (s >= APPROACH_STILL_M_S || walks)) {
+        // The path sampled every tenth of the horizon (a route turns; a straight line needs two),
+        // as where the camera will be against where the figure will be.
+        const steps = route && s >= APPROACH_STILL_M_S ? 10 : 1;
+        let ax = x - px, az = z - pz;
         for (let k = 1; k <= steps; k++) {
           const t = (horizon * k) / steps;
           this.at(t, P);
-          const ex = P.x - ax, ez = P.z - az, L2 = ex * ex + ez * ez;
-          const u = L2 > 1e-12 ? Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / L2)) : 0;
-          const g = Math.hypot(ax + ex * u - px, az + ez * u - pz);
+          const bx = P.x - (px + fx_ * t), bz = P.z - (pz + fz_ * t);
+          const ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez;
+          const u = L2 > 1e-12 ? Math.max(0, Math.min(1, -(ax * ex + az * ez) / L2)) : 0;
+          const g = Math.hypot(ax + ex * u, az + ez * u);
           // On the ground; the eye's height above the figure, which `now` includes, is kept.
           const d = Math.sqrt(g * g + rise2);
           if (d < closest - 1e-9) { closest = d; when = (horizon * (k - 1 + u)) / steps; }
-          ax = P.x; az = P.z;
+          ax = bx; az = bz;
         }
       }
       const g = Math.hypot(dx, dz);
       const inView = now < APPROACH_NEAR_M || g < 1e-6 || (dx * fx + dz * fz) / g >= cosHalf;
-      const closing = s >= APPROACH_STILL_M_S && (dx * vx + dz * vz) > 0;
+      const rvx = vx - fx_, rvz = vz - fz_;
+      const closing = Math.hypot(rvx, rvz) >= APPROACH_STILL_M_S && (dx * rvx + dz * rvz) > 0;
       let rank = Math.min(now, closest + APPROACH_ARRIVE_M_S * when);
       if (!inView) rank += APPROACH_BEHIND_M;
       if (host) rank = Math.max(0, rank - APPROACH_HOST_M);
@@ -229,7 +237,7 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
   const approach = createApproach();
   const facing = { x: 0, z: -1 };
   const ahead = [];
-  let prefetchOn = null, prepare = false, preparing = 0;
+  let prefetchOn = null, prepare = false, preparing = 0, frameDt = 0;
   return {
     approach,
     /** Prepare levels ahead (true/false), or as the tier says (null). */
@@ -242,15 +250,25 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
       if (m) { facing.x = -m[8]; facing.z = -m[10]; look = facing; }
       if (camera?.isPerspectiveCamera && Number.isFinite(camera.fov)) halfFov = (Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (camera.aspect || 1)) * 180) / Math.PI;
       approach.sample(dt, eye?.x, eye?.z, look, halfFov);
+      frameDt = dt > 0 ? dt : 0;
       prepare = prefetchOn ?? tiers.includes(tier);
       preparing = 0;
       ahead.length = 0;
     },
     actor(a) {
-      if (!a.inRange || a.indoors || a.disposed || !a.root?.position) { a.approach = null; a.prefetchKeep = false; return; }
+      if (!a.inRange || a.indoors || a.disposed || !a.root?.position) { a.approach = null; a.prefetchKeep = false; a.approachTrack = null; return; }
       const host = !!a.jauntHost || approach.hosts.has(a.id) || (!!a.personId && approach.hosts.has(a.personId));
       const px = a.root.position.x, pz = a.root.position.z;
-      const r = a.approach = approach.read(px, pz, { host, distance: a.distance }, a.approach ?? {});
+      // T-4293 (the 1871 street walkers): the figure's own pace, smoothed as the camera's is, so
+      // a walker coming up the walk to a camera standing still is met before it arrives.
+      const tr = a.approachTrack ??= { x: px, z: pz, vx: 0, vz: 0 };
+      if (frameDt > 0) {
+        const mx = px - tr.x, mz = pz - tr.z;
+        if (Math.hypot(mx, mz) > APPROACH_JUMP_M) { tr.vx = 0; tr.vz = 0; }
+        else { const k = 1 - Math.exp(-frameDt / APPROACH_SMOOTH_S); tr.vx += (mx / frameDt - tr.vx) * k; tr.vz += (mz / frameDt - tr.vz) * k; }
+        tr.x = px; tr.z = pz;
+      }
+      const r = a.approach = approach.read(px, pz, { host, distance: a.distance, vx: tr.vx, vz: tr.vz }, a.approach ?? {});
       r.host = host;
       // T-4293: the tour's speaker, about to speak: first in the order, and prepared at the
       // nearest level whatever their distance, so they are themselves when their words start.

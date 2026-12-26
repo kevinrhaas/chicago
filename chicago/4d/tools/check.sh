@@ -11024,6 +11024,15 @@ step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train ru
 selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
   python3 tools/check_1871_lines_clear.py --self-test
 
+# T-4293 (People H07, the 1871 half): the street crowd's walkers made whole figures near the eye
+# (crowd-walkers.js) are ranked and prepared ahead by the people layer's approach planner like its
+# own figures, their own walk counted in the meeting. The fire's corner at Clark and Washington,
+# after the fire and on the fire night, on a modelled 60 Hz clock with build and source costs
+# slower than Prairie's walk (about 55 s). Not a device reading; the Mac check is the acceptance.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "1871 street walkers near the eye at Clark and Washington: after the fire at least 80% of walker-seconds inside 20 m at the requested detail and at most 1 s of stand-in inside 10 m in view; on the fire night at least 30% in view and at most 2.5 s of stand-in (T-4293)" \
+  node tools/test_walkers_ready_1871.mjs --quick
+
 # T-4308 (People H22, the Mac check of 2026-12-24): the near soldiers' crossbelts torn at the
 # shoulder at Full. The live coat (human-garments.js) under a strap laid on the skeleton
 # (human-layover.js riders) is held to its skinned place, easing free over 3 cm, on the real 1812
