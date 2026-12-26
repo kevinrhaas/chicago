@@ -184,6 +184,17 @@ export function createPierGang({ works, scene, tier, humans, people, problems = 
       }
       for (const pier of piers) for (const man of pier.men) man.actor.update(dt, camera.position);
     },
+    /** T-1407: where a man of the gang is, or will be when he is drawn: { e, n, actor|null }; null off work. */
+    placeOf(id, hour, season) {
+      for (const pier of piers) {
+        const k = pier.rec.hands.findIndex((h) => h.person === id);
+        if (k < 0) continue;
+        const man = pier.men.find((m) => m.k === k);
+        if (man) return man.leaving ? null : { e: man.actor.e ?? man.row.at[0], n: man.actor.n ?? man.row.at[1], actor: man.actor };
+        return k < cap && gangHour(pier.rec, hour, season) !== 'off' ? { e: pier.rec.hands[k].at[0], n: pier.rec.hands[k].at[1], actor: null } : null;
+      }
+      return null;
+    },
     /** The man under a ray, nearest first: { personId, actor, name, distance }. */
     pick(ray) {
       let best = null;

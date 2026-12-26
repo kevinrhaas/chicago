@@ -8720,9 +8720,11 @@ async function boot() {
     // The teen playtest: out in town but not yet a whole figure (the crowd draws them down the
     // street): set down a few metres from where they are, facing them; the crowd hands them over
     // as a whole figure as the visitor arrives (crowd.js, human-days.js `materialize`).
-    const drawn = findInTown && !figure ? api.crowd?.placeOf?.(target.id) : null;
+    // T-1407: a ship's hand is looked at from the nearest ground to his vessel, a pier's man from beside him.
+    const hand = findInTown && !figure ? api.vessels?.placeOf?.(target.id) : null;
+    const drawn = findInTown && !figure ? hand ?? api.crowd?.placeOf?.(target.id) : null;
     if (drawn && Number.isFinite(drawn.e) && Number.isFinite(drawn.n)) {
-      for (const r of [3, 4.5, 6, 9]) for (let k = 0; k < 8; k++) {
+      for (const r of hand?.aboard ? [12, 18, 24, 32, 40, 50, 60, 75] : [3, 4.5, 6, 9]) for (let k = 0; k < 8; k++) {
         const e = drawn.e + Math.sin(k * Math.PI / 4) * r, n = drawn.n + Math.cos(k * Math.PI / 4) * r;
         if (router.blockedAt(e, n) || api.houseBarriers?.near?.(e, n, BODY_R_M)) continue;
         const face = (Math.atan2(drawn.e - e, drawn.n - n) * 180 / Math.PI + 360) % 360;
@@ -8730,6 +8732,7 @@ async function boot() {
         return travel.go({ kind: 'intersection', local_e: e, local_n: n, yaw_deg: face, label: target.label ?? 'Person' },
           { onArrive: () => target.then?.() });
       }
+      if (hand?.aboard) { hud.say(`Aboard ${hand.aboard}, out of reach of the shore`); return false; }
     }
     // T-3521: someone not out in town now (indoors, or not drawn at this detail) is found at
     // their door: the card's Find goes to the house they are in, and says so plainly, set down
@@ -10555,7 +10558,7 @@ async function boot() {
     // T-3404: a driver on their round, or a figure standing or walking in town; T-3521: else
     // (and wherever no clear stand beside them is found) at the house they live or work in.
     // T-3573: or at home: Find goes to their door, and they come out of it on a walk.
-    if (api.townTransport?.driverAnchorForPerson(id) || personInTown(id) || atHome(id)) {
+    if (placedInTown(id)) {
       return goToTarget({ kind: 'person', id, label: row.name, home: at }, { keepJaunt: true });
     }
     // T-3531: nobody in town to find (the card greys Find and says why); Go to house is the
@@ -10606,7 +10609,7 @@ async function boot() {
       const [e, n] = driver.at;
       return { e, n, heading_deg: driver.heading_deg, head_y: headOf(body), name: body?.person?.name ?? driver.name ?? null, driver, actor: body };
     }
-    const a = api.humans?.get?.(id);
+    const a = api.humans?.get?.(id) ?? api.vessels?.placeOf?.(id)?.actor;   // T-1407: or a hand aboard or on a pier
     // T-3573: indoors is at home, not out in town (atHome below): Find and Follow bring them out.
     if (!a || a.disposed || !a.root?.parent || a.indoors) return null;
     const at = a.position;
@@ -10622,7 +10625,7 @@ async function boot() {
   const atHome = (id) => (personInTown(id) ? null : api.days?.homeNow?.(id) ?? null);
   /** Placed in town at all, loaded or not yet (a driver's round is known before its model),
    *  or at home in it (T-3573). */
-  const placedInTown = (id) => !!(personInTown(id) || api.townTransport?.driverAnchorForPerson?.(id) || atHome(id));
+  const placedInTown = (id) => !!(personInTown(id) || api.townTransport?.driverAnchorForPerson?.(id) || atHome(id) || api.vessels?.placeOf?.(id));
   /** Walk alongside them (follow.js): at once when they are near, else Find them first. */
   function followPerson(id) {
     if (!placedInTown(id)) { hud.say('Not in town now'); return false; }
@@ -10893,7 +10896,7 @@ async function boot() {
     interactions: {}, // main.js extends the Interact engine itself, below
     scene: YEAR, base: new URL('tales/', resolveBases().dataBase).href,
     date: () => world.sunDate ?? loaded.scene.target_date ?? null, say: (text) => hud.say(text),
-    canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
+    canFind: (id) => (placedInTown(id) ? true : 'Not out in town now'),
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
     record: (id) => personRecordModel(id),

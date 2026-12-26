@@ -391,6 +391,8 @@ pilotRef = pilot;
   ok([...actors].some((a) => a.trips > 0) && [...actors].some((a) => a.state === 'working' && a.task), 'some carry, some work');
   { const a = [...actors][0]; const ray = new THREE.Ray(new THREE.Vector3(a.e, 1, -a.n + 4), new THREE.Vector3(0, 0, -1));
     ok(rayMeets(ray, a) > 0 && all.includes(gang.pick(ray)?.personId), 'a click meets a man'); }
+  { const id = doc.works[0].hands[0].person; const at = gang.placeOf(id, 9, 'summer');
+    ok(at?.actor && gang.placeOf(id, 9, 'summer').e === at.e && gang.placeOf('nobody', 9, 'summer') === null, 'Find leads to a man at his post'); }
   // The end of the day in sight: they walk off, rather than go out like a lamp.
   for (let h = 17.7; h < 18.2; h += 0.1) run(gang, h, 'summer', 3);
   run(gang, 18.2, 'summer', 20);

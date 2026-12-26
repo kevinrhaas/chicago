@@ -454,6 +454,8 @@ export async function createVessels({
   /** Her own hands, while she is here under her own name; null for a vessel with none drawn. */
   const handsOf = (v) => (v.rec.hands?.length && (!v.rec.named_on || season() === 'summer') ? v.rec.hands : null);
 
+  const isDay = (h = hour()) => h == null || (h >= sailFrom && h < sailTo);
+
   /** The jobs aboard by what the vessel is doing: [station id | 'walk', state]. */
   function jobsFor(v, day) {
     const piloted = v.state === 'piloted';
@@ -646,7 +648,7 @@ export async function createVessels({
     clock += dt;
     const sea = season() ?? 'summer';
     const h = hour();
-    const day = h == null || (h >= sailFrom && h < sailTo);
+    const day = isDay(h);
     // The light through the canvas: full by day, none at night, eased through dawn and dusk.
     vesselLight.value = h == null ? 1 : clamp(Math.min(h - 4.5, 20.5 - h) / 1.5, 0, 1);
     const pilotNow = pilot()?.active ? pilot().craft : null;
@@ -740,6 +742,22 @@ export async function createVessels({
       if (distance !== null && (!best || distance < best.distance)) best = { personId: c.person, actor: c.actor, name: c.name, distance };
     }
     return best && best.distance <= raycaster.far ? best : null;
+  };
+
+  /**
+   * T-1407: where a named hand is now, for his card's Find: { e, n, actor|null, name, aboard }, or
+   * null when he is not drawn at this hour, season or detail. Aboard, the place is his vessel's.
+   */
+  out.placeOf = (id) => {
+    if (!id) return null;
+    for (const v of out.vessels) {
+      const k = v.present ? handsOf(v)?.findIndex((h) => h.person === id) ?? -1 : -1;
+      if (k < 0) continue;
+      const c = v.crew.find((x) => x.person === id);
+      if (!c && (v.crew.length || k >= jobsFor(v, isDay()).length)) return null;
+      return { e: v.pose.e, n: v.pose.n, actor: c?.actor ?? null, name: c?.name ?? null, aboard: displayName(v, season()) };
+    }
+    return gang?.placeOf(id, hour(), season()) ?? null;
   };
 
   /** For the smoke and the Inspector: whether crews can be made here, and how many stand aboard. */

@@ -945,7 +945,7 @@ export async function mountPeople({
         · <span class="person-mark mark-${escapeHtml(known)}" title="${escapeHtml(knownTitle)}">${
           escapeHtml(KNOWN_LABEL[known] ?? known)}</span>${
         r.occupation ? ` · ${escapeHtml(words(r.occupation))}` : ''}
-        <br><span class="people-card-hh">${escapeHtml(words(r.relationship))} of <b>${escapeHtml(r.household_name)}</b>${
+        <br><span class="people-card-hh">${r.transient?.belongs_to ? `${escapeHtml(r.transient.post)} ${r.transient.lodged_at_kind === 'vessel' ? 'aboard' : 'at'} <b>${escapeHtml(r.transient.belongs_to_name)}</b>` : `${escapeHtml(words(r.relationship))} of <b>${escapeHtml(r.household_name)}</b>`}${
           r.division && r.division !== 'unplaced'
             ? `, ${escapeHtml(words(r.division))} division${r.division_tier === 'reconstructed'
               ? ' <span class="person-mark mark-reconstructed" title="No source places this household anywhere. The division is dealt from the reconstruction order book\u2019s own household target by division, seeded on the household\u2019s id \u2014 not read from a source.">dealt</span>'

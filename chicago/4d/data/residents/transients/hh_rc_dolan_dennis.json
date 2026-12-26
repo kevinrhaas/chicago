@@ -20,7 +20,7 @@
   "point_reading": null,
   "class_quota": 5,
   "ordinal_in_class": 2,
-  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1). Seated beside T-1353's adopted point and not out of it.",
+  "stands_on": "The number is a count for others like them: 6 men to a schooner, her master among them (mansfield_1899_great_lakes_v1).",
   "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
  },
  "presence_kind": {
@@ -68,7 +68,7 @@
   "value": null,
   "confidence": "reconstructed",
   "tier": "unknown",
-  "note": "A VISITOR OF THE SEASON KEPT NO RESIDENCE. Where he slept is in `lodged_at`, at the rung the sources reach."
+  "note": "He kept no house in the town. He slept aboard the schooner Hiram."
  },
  "no_workplace": {
   "value": null,

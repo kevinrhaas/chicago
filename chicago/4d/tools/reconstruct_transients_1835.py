@@ -853,9 +853,8 @@ def hand_household(slot: str, hid: str, person: dict, berth: dict) -> dict:
         "point_reading": None,
         "class_quota": berth["of"],
         "ordinal_in_class": berth["ordinal"],
-        "stands_on": f"data/reconstruction/1835_vessels_in_port.json: {berth['number']} "
-                     f"({', '.join(berth['sources'])}). Seated beside T-1353's adopted "
-                     f"point and not out of it.",
+        "stands_on": f"The number is a count for others like them: {berth['number']} "
+                     f"({', '.join(berth['sources'])}).",
         "withdrawn_if": "a source that counts these men otherwise, or names one of them; "
                         "the retirement runs through --build, never by hand",
     }
@@ -911,8 +910,9 @@ def hand_household(slot: str, hid: str, person: dict, berth: dict) -> dict:
         + ("He came in with his vessel, on the day the Marine Journal enters her."
            if aboard else "When this man was taken on at the piers is not recorded."))
     card["no_home"]["note"] = (
-        "A VISITOR OF THE SEASON KEPT NO RESIDENCE. Where he slept is in `lodged_at`, at "
-        "the rung the sources reach.")
+        "He kept no house in the town. "
+        + (f"He slept aboard {called}." if aboard
+           else "No source says where the men of the harbour works slept."))
     card["no_workplace"]["note"] = (
         "Not a house of trade. He works "
         + (f"aboard {called}." if aboard else f"at {called}, on the two piers."))

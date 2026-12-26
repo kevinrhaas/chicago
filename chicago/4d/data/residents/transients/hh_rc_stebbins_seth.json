@@ -20,7 +20,7 @@
   "point_reading": null,
   "class_quota": 19,
   "ordinal_in_class": 2,
-  "stands_on": "data/reconstruction/1835_vessels_in_port.json: 20 men to a steamboat, her master among them (blois_1839_gazetteer_michigan). Seated beside T-1353's adopted point and not out of it.",
+  "stands_on": "The number is a count for others like them: 20 men to a steamboat, her master among them (blois_1839_gazetteer_michigan).",
   "withdrawn_if": "a source that counts these men otherwise, or names one of them; the retirement runs through --build, never by hand"
  },
  "presence_kind": {
@@ -68,7 +68,7 @@
   "value": null,
   "confidence": "reconstructed",
   "tier": "unknown",
-  "note": "A VISITOR OF THE SEASON KEPT NO RESIDENCE. Where he slept is in `lodged_at`, at the rung the sources reach."
+  "note": "He kept no house in the town. He slept aboard the steamboat in port, whose name the column leaves out."
  },
  "no_workplace": {
   "value": null,
