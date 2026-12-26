@@ -115,3 +115,19 @@ jobs:
           name: people-review
           path: ${{ runner.temp }}/people-review
           retention-days: 14
+
+      # A sandboxed reviewer may read this run's log but not fetch its artifact, so the
+      # log carries shots.json and a 960-pixel JPEG of every PNG, as
+      # chicago-4d-interior-signoff.yml carries its frames. The artifact holds the
+      # full-size pictures.
+      - name: Print shots.json and small copies of the pictures to the log
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/people-review"
+          echo "SHEET-BEGIN shots.json"; cat shots.json; echo "SHEET-END"
+          command -v convert >/dev/null || { echo "no ImageMagick on this runner; pictures not printed"; exit 0; }
+          find . -name '*.png' | sort | while read -r f; do
+            echo "FRAME-BEGIN ${f#./}"
+            convert "$f" -resize 960x -quality 72 jpg:- | base64 -w 0; echo
+            echo "FRAME-END ${f#./}"
+          done

@@ -321,6 +321,20 @@ async function bootTown(year, date, time) {
   return page;
 }
 const step = (page, n) => page.evaluate((n) => window.__rv.step(n), n);
+/** Step the app 2 frames (0.1 s of scene time) every quarter second of wall time, so the page's
+ *  loads (which take wall time, not scene time) come in, until test() is true or maxS of wall
+ *  time has gone. test is a page function of `arg`. Returns its last value and the frames spent. */
+async function settle(page, maxS, test = null, arg = null) {
+  const end = Date.now() + maxS * 1000;
+  let v = null, frames = 0;
+  while (Date.now() < end) {
+    await step(page, 2); frames += 2;
+    if (test) { v = await page.evaluate(test, arg); if (v) break; }
+    await page.waitForTimeout(250);
+  }
+  return { v, frames };
+}
+const note = (s) => { record.notes.push(s); log(`note: ${s.slice(0, 1500)}`); };
 const draw = (page, c) => page.evaluate((c) => window.__rv.draw(c), c);
 const setSun = (page, date, time) => page.evaluate(({ date, time }) => window.__chicago4d.world.setSun({ date, time }), { date, time });
 const toRad = (d) => d * Math.PI / 180;
@@ -607,7 +621,7 @@ async function personStills(page, group, idBase, who, list, meta) {
     if (!at?.head) throw Error(`${who.id}: no head bone to aim at`);
     const c = around(at.head, (at.heading + bearing) % 360, dist);
     await page.evaluate(({ c, h }) => window.__rv.stand(c.e, c.n, h.e, h.n), { c, h: at.head });
-    await step(page, 3);
+    await settle(page, 3);
     const at2 = await page.evaluate((id) => window.__rv.at(id), who.id);
     const h = at2?.head ?? at.head;
     const c2 = around(h, ((at2?.heading ?? at.heading) + bearing) % 360, dist);
@@ -622,14 +636,14 @@ async function leg1812() {
   try {
     await attempt('collars', 'soldier-crossbelts-1812', async () => {
       await page.evaluate(() => window.__chicago4d.goTo('first_fort_parade'));
-      await step(page, 200);
+      await settle(page, 30);
       const sol = await page.evaluate(() => {
         const a = window.__chicago4d, p = a.player ?? {};
         const e = a.walker.state.e, n = a.walker.state.n;
         const all = window.__rv.near(e, n, 120);
         return { all: all.slice(0, 40).map((x) => `${x.id}:${x.asset}:${x.state}:${x.d.toFixed(1)}`), pick: all.find((x) => /private|infantry|corporal|sergeant|musician|soldier/i.test(`${x.asset} ${x.id}`)) ?? null };
       });
-      record.notes.push(`1812 people near first_fort_parade after 10 s: ${sol.all.join(', ')}`);
+      note(`1812 people near first_fort_parade after 10 s: ${sol.all.join(', ')}`);
       if (!sol.pick) throw Error('no soldier figure drawn within 120 m of the parade');
       await personStills(page, 'collars', 'soldier-crossbelts-1812', sol.pick, [
         ['front', 0, 1.6, 0.35, -0.05, 38, 'in front, 1.6 m, aimed at the chest where the crossbelts cross'],
@@ -665,16 +679,18 @@ async function riderShots(page, year, label, hourWords) {
     return { now, pick: now.find((x) => x.out) ?? null };
   });
   if (r.error) throw Error(r.error);
-  record.notes.push(`${year} riders now: ${JSON.stringify(r.now)}`);
+  note(`${year} riders now: ${JSON.stringify(r.now)}`);
   if (!r.pick) throw Error(`no rider of ${year} is out at ${hourWords}`);
   const id = r.pick.id;
   // Stand 14 m off his line, ahead of him, until he is built.
   let pose = r.pick;
-  for (let k = 0; k < 12; k++) {
+  const riderNow = (id) => ({ ...window.__chicago4d.riding.ridersNow().find((x) => x.id === id), seated: !!window.__chicago4d.riding.riders.find((x) => x.row.id === id)?.built?.rider });
+  for (let k = 0; k < 40; k++) {
+    // Stand 14 m off his line, ahead of him, and give the horse and rider wall time to load.
     const c = around(pose, (pose.bearing + 70) % 360, 14);
     await page.evaluate(({ c, p }) => window.__rv.stand(c.e, c.n, p.e, p.n), { c, p: pose });
-    await step(page, 40);
-    pose = await page.evaluate((id) => ({ ...window.__chicago4d.riding.ridersNow().find((x) => x.id === id), seated: !!window.__chicago4d.riding.riders.find((x) => x.row.id === id)?.built?.rider }), id);
+    await settle(page, 3);
+    pose = await page.evaluate(riderNow, id);
     if (pose?.built && pose.seated) break;
   }
   if (!pose?.built || !pose.seated) throw Error(`rider ${id} was not built near the camera (last ${JSON.stringify(pose)})`);
@@ -699,23 +715,32 @@ async function riderShots(page, year, label, hourWords) {
   return out;
 }
 
+/** The walking person of the town's human layer nearest the walker, the walker taken to 6 m off
+ *  them and left there until their body is drawn. */
+async function walkerToWalking(page, year, where) {
+  const all = await page.evaluate(() => {
+    const s = window.__chicago4d.walker.state;
+    return (window.__chicago4d.humans?.actors ?? []).filter((x) => !x.disposed && !x.indoors && x.state === 'walking')
+      .map((x) => ({ id: x.id, e: x.e, n: x.n, body: !!x.body, asset: x.instance?.appearance?.asset_id ?? null, name: x.person?.name ?? null, d: Math.hypot(x.e - s.e, x.n - s.n) }))
+      .sort((p, q) => p.d - q.d);
+  });
+  note(`${year} walking people (nearest ${where} first, ${all.length} in all): ${all.slice(0, 15).map((x) => `${x.id}:${x.body ? 'drawn' : 'not drawn'}:${x.d.toFixed(0)}m`).join(', ')}`);
+  for (const w of all.slice(0, 6)) {
+    await page.evaluate((w) => window.__rv.stand(w.e + 6, w.n, w.e, w.n), w);
+    const r = await settle(page, 30, (id) => !!window.__rv.at(id)?.body && !!window.__rv.at(id)?.head, w.id);
+    if (r.v) return { ...w, state: 'walking' };
+  }
+  throw Error(`no walking person of ${year} could be drawn near the camera (${all.length} walking in the layer)`);
+}
+
 async function leg1835() {
   const page = await bootTown(1835, '1835-07-01', '10:00');
   try {
     await attempt('feet', 'plank-walk-1835', async () => {
       // Lake Street at the Green Tree: the town's plank walks are along its business street.
       await page.evaluate(() => window.__chicago4d.goTo('green_tree'));
-      await step(page, 240);
-      const list = await page.evaluate(() => { const s = window.__chicago4d.walker.state; return window.__rv.near(s.e, s.n, 90); });
-      record.notes.push(`1835 people near green_tree after 12 s: ${list.slice(0, 30).map((x) => `${x.id}:${x.state}:${x.d.toFixed(1)}`).join(', ')}`);
-      let pick = list.find((x) => x.state === 'walking');
-      if (!pick) {
-        // Nobody walking yet: wait a little longer.
-        await step(page, 200);
-        const again = await page.evaluate(() => { const s = window.__chicago4d.walker.state; return window.__rv.near(s.e, s.n, 120); });
-        pick = again.find((x) => x.state === 'walking');
-      }
-      if (!pick) throw Error('no walking person built within 120 m of the Green Tree');
+      await settle(page, 20);
+      const pick = await walkerToWalking(page, 1835, 'green_tree');
       await followStrip(page, 'feet', 'plank-walk-1835', pick.id, { frames: 8, step: 5, bearing: 90, dist: 2.1, eye: 0.32, aim: 0.12, lead: 0.35, fov: 48,
         note: 'from his right side, 2.1 m off, the camera 0.32 m above the ground, aimed 0.12 m above the ground at his feet, 0.35 m ahead of his centre; 48 degree lens; 8 frames 0.25 s apart (5 app frames of 0.05 s)' },
       { year: 1835, place: 'Lake Street by the Green Tree tavern (scene anchor green_tree), where the walker found was walking; the surface under the feet is whatever the town has there (see the picture)',
@@ -732,7 +757,7 @@ async function leg1871() {
       await page.evaluate(() => window.__chicago4d.goTo('sunday_state_street'));
       await step(page, 400);
       const view = await page.evaluate(() => { const s = window.__chicago4d.walker.state; return { e: s.e, n: s.n, ground: window.__rv.ground(s.e, s.n), crowd: window.__chicago4d.crowd?.census?.() ?? null }; });
-      record.notes.push(`1871 crowd census at State and Madison after 20 s: ${JSON.stringify(view.crowd)?.slice(0, 400)}`);
+      note(`1871 crowd census at State and Madison after 20 s: ${JSON.stringify(view.crowd)?.slice(0, 400)}`);
       const frames = [];
       const look = around(view, 4, 40);
       for (let i = 0; i < 8; i++) {
@@ -761,10 +786,21 @@ async function leg1904() {
     // ---- riders: the afternoon coachman's round, and the Glessner brougham's passenger -------------
     await attempt('riders', 'rider-1904', () => riderShots(page, 1904, 'on the afternoon coachman\'s round south of Prairie Avenue (lay_town_riders.mjs)', '1904-06-15 15:00 (sun clock)'));
     await attempt('riders', 'glessner-brougham-passenger', async () => {
-      await page.evaluate(() => window.__rv.stand(1393.5, -3244, 1398, -3244));
+      await page.evaluate(() => window.__rv.stand(1393.5, -3232, 1399, -3215));
+      // The brougham is on call (it waits at its stand as a parked carriage until a person card
+      // summons it): summon it as town-transport-scene.js does, and wait for its team to build.
+      const summoned = await page.evaluate(() => {
+        const tt = window.__chicago4d.townTransport;
+        if (!tt?.summon) return 'no townTransport.summon';
+        window.__rvSummon = { done: false, error: null };
+        tt.summon('prairie_driven_brougham_glessner_1904').then((a) => { window.__rvSummon.done = !!a; }, (e) => { window.__rvSummon.error = String(e?.message ?? e); });
+        return 'asked';
+      });
+      await settle(page, 120, () => !!window.__chicago4d.townTransport?.actorById?.('prairie_driven_brougham_glessner_1904') || !!window.__rvSummon?.error);
+      note(`Glessner brougham summon: ${summoned}; ${JSON.stringify(await page.evaluate(() => ({ s: window.__rvSummon, st: window.__chicago4d.townTransport?.stageState?.('prairie_driven_brougham_glessner_1904') })))}`);
       let got = null;
       for (let k = 0; k < 10 && !got?.head; k++) {
-        await step(page, 40);
+        await settle(page, 2);
         got = await page.evaluate(() => {
           const tt = window.__chicago4d.townTransport;
           const act = tt?.actorById?.('prairie_driven_brougham_glessner_1904');
@@ -784,7 +820,7 @@ async function leg1904() {
           return { built: true, keys, passengers: asm?.passengers?.length ?? 0, head, heads: heads.slice(0, 8), at, yaw };
         });
       }
-      record.notes.push(`Glessner brougham: ${JSON.stringify(got)?.slice(0, 700)}`);
+      note(`Glessner brougham: ${JSON.stringify(got)?.slice(0, 700)}`);
       if (!got?.head) throw Error(`the Glessner brougham's passenger was not found (${JSON.stringify(got)?.slice(0, 300)})`);
       const yawDeg = got.yaw != null ? ((Math.atan2(Math.sin(got.yaw), -Math.cos(got.yaw)) * 180 / Math.PI) + 360) % 360 : 180;   // the team's compass heading (town-transport.js)
       for (const [v, off] of [['kerbside', -90], ['streetside', 90]]) {
@@ -806,32 +842,38 @@ async function leg1904() {
     await attempt('doorways', 'prairie-door-1904', async () => {
       await setSun(page, '1904-06-15', '15:30');
       await page.evaluate(() => window.__chicago4d.goTo('kimball_house'));
-      await step(page, 300);
-      const pick = await page.evaluate(() => {
-        const a = window.__chicago4d, D = a.days, s = a.walker.state;
+      await settle(page, 25);
+      // Everyone the 1904 days hold who is outdoors now, nearest Prairie Avenue first: someone a
+      // few metres to a minute's walk from their own front door (not a back or service door).
+      const finder = () => {
+        const a = window.__chicago4d, D = a.days;
         if (!D) return { error: 'no human-days (api.days)' };
-        const near = window.__rv.near(s.e, s.n, 90);
+        const P = { e: 1398, n: -3230 };
+        const out = (D.people ?? []).filter((p) => p.actor && !p.actor.disposed && !p.actor.indoors)
+          .map((p) => ({ p, d: Math.hypot(p.actor.e - P.e, p.actor.n - P.n) })).sort((x, y) => x.d - y.d).slice(0, 40);
         const tried = [];
-        for (const x of near) {
-          const p = D.people.find((q) => q.actor.id === x.id);
-          const person = p?.entry?.person ?? x.person;
+        for (const { p, d: dP } of out) {
+          const x = p.actor, person = p.entry?.person ?? x.personId;
           if (!person) continue;
           const door = D.doorFor(person, { e: x.e, n: x.n });
-          tried.push(`${x.id}:${door ? `${door.id}@${Math.hypot(door.step.e - x.e, door.step.n - x.n).toFixed(0)}m` : 'no door'}`);
-          if (!door || /:back$|back/i.test(door.id ?? '') || !door.step) continue;
-          const d = Math.hypot(door.step.e - x.e, door.step.n - x.n);
-          if (d < 6 || d > 60) continue;
+          const d = door?.step ? Math.hypot(door.step.e - x.e, door.step.n - x.n) : null;
+          tried.push(`${x.id}@${dP.toFixed(0)}m:${door ? `${door.id}@${d?.toFixed(0)}m` : 'no door'}`);
+          if (!door?.step || /back|service|rear|kitchen|area|basement/i.test(door.id ?? '') || d < 3 || d > 70) continue;
           const asked = D.request(person, null, { inside: 'home' });
           if (!asked?.ok) { tried.push(`  refused: ${asked?.why}`); continue; }
-          return { x, person, door, asked, tried };
+          return { x: { id: x.id, person, name: x.person?.name ?? null, asset: x.instance?.appearance?.asset_id ?? null, e: x.e, n: x.n }, person,
+            door: { id: door.id, step: { e: door.step.e, n: door.step.n }, leaf: door.leaf ? { e: door.leaf.e, n: door.leaf.n } : null, outward_deg: door.outward_deg }, asked: { ok: !!asked.ok }, tried };
         }
-        return { error: 'nobody near the Kimball house could be sent in at a front door', tried, near: near.slice(0, 20).map((x) => `${x.id}:${x.state}`) };
-      });
-      record.notes.push(`1904 doorway pick: ${JSON.stringify(pick)?.slice(0, 900)}`);
+        return { error: 'nobody outdoors in 1904 could be sent in at a front door', tried };
+      };
+      let pick = await page.evaluate(finder);
+      if (pick.error) { await settle(page, 20); pick = await page.evaluate(finder); }
+      note(`1904 doorway pick: ${JSON.stringify(pick)?.slice(0, 900)}`);
       if (pick.error) throw Error(`${pick.error}: ${JSON.stringify(pick.tried ?? pick.near ?? '').slice(0, 300)}`);
       const door = pick.door, out = door.outward_deg ?? 0;
       // A camera on the walk, out from the door and off to one side, sees the steps and the doorway.
       const cDoor = around(around(door.step, out, 6.5), (out + 90) % 360, 3.2);
+      await settle(page, 2);
       const cFeet = around(around(door.step, out, 2.6), (out - 90 + 360) % 360, 1.7);
       await page.evaluate(({ c, s }) => window.__rv.stand(c.e, c.n, s.e, s.n), { c: cDoor, s: door.step });
       // Wait for them to come within 7 m of the door's step.
@@ -871,14 +913,14 @@ async function leg1904() {
     await attempt('encounter', 'prairie-encounter-1904', async () => {
       await setSun(page, '1904-06-15', '19:10');
       await page.evaluate(() => window.__chicago4d.goTo('glessner_tour_door'));
-      await step(page, 300);
+      await settle(page, 25);
       const who = await page.evaluate(() => {
         const s = window.__chicago4d.walker.state;
         const near = window.__rv.near(s.e, s.n, 70);
         const john = near.find((x) => x.person === 'glessner_john_j' || x.id === 'hi_glessner_john_j_1904');
         return { john, other: near.find((x) => x.state !== 'walking') ?? near[0] ?? null, near: near.slice(0, 20).map((x) => `${x.id}:${x.person}:${x.state}:${x.d.toFixed(0)}`) };
       });
-      record.notes.push(`1904 encounter candidates at 19:10: ${who.near.join(', ')}`);
+      note(`1904 encounter candidates at 19:10: ${who.near.join(', ')}`);
       const subject = who.john ?? who.other;
       if (!subject) throw Error('nobody outdoors near the Glessner front door at 19:10');
       const at0 = await page.evaluate((id) => window.__rv.at(id), subject.id);
