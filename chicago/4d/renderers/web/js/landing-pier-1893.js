@@ -186,7 +186,8 @@ function shelter(s,x,z,light,block,gate=null) {
     const a=z+side*1.77;
     s.quad([l,2.69,a],[r,2.69,a],[r,3.1,z],[l,3.1,z],pale);
     s.quad([l,2.69,a],[r,2.69,a],[r,2.55,a],[l,2.55,a],wood);
-    for(const u of light || z*side<0 ? [-4.76,4.76] : [-4.76,0,4.76]) {
+    // T-4407: no middle post where a gangway comes through; the gate's own posts carry the roof there.
+    for(const u of light || z*side<0 || gate ? [-4.76,4.76] : [-4.76,0,4.76]) {
       s.rod([x+u,0,z+side*1.41],[x+u,2.79,z+side*1.41],.068,.068,posts,4,false);
     }
     // Keep a sheltered entrance on the pier side. The bar across the
@@ -202,7 +203,7 @@ function shelter(s,x,z,light,block,gate=null) {
       // stays barred: her passengers go through with Board, and nobody else to the edge.
       for(const k of signs) {
         square(s,x+3.05*k,railZ,3.45,.076,.83,.92,wood);
-        square(s,x+1.33*k,railZ,.091,.091,0,1.02,posts);
+        square(s,x+1.33*k,railZ,.091,.091,0,light ? 1.02 : 2.79,posts);
       }
       square(gate,x,railZ+.09*side,2.64,.05,.84,.91,wood);
       square(gate,x,railZ+.09*side,2.64,.05,.42,.48,wood);

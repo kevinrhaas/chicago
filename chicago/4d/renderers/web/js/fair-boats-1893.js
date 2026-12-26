@@ -132,7 +132,9 @@ function columbus({light,attach,en,flag,text,axis,water}) {
     broadside(s,side,-39.93,6.03,15.88,4.71,5.73,white);
     for(const h of [4.76,5.65]) broadside(s,side,-39.93,6.05,15.88,h,h+.074,block);
     text(s,'WORLDS FAIR STEAMSHIP CO.',-39.91,5.052,side*6.08,12.96,.383,side,black);
-    for(let x=-45;x<=45;x+=3.6) {
+    for(let k=-45;k<=45;k+=3.6) {
+      // T-4407: a post that would stand in a gangway's way is set just beside it.
+      const near=COLUMBUS_GANGWAY.x.find(g=>Math.abs(g-k)<1.45), x=near===undefined?k:near+(k<near?-1.45:1.45);
       const z=5.81*side;
       s.rod([x,1.25,z-.19*side],[x,4.49,z],.119,.111,white,light?4:6,false);
       if(!light) s.rod([x,3.38,z-.09*side],[x+1.24,4.43,z],.05,.054,salt,4,false);

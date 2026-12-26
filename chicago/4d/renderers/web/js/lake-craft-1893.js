@@ -45,7 +45,7 @@ export const COLUMBUS_KIND = Object.freeze({ draft_m: 2.4, masted: false, max_sp
 /** About ten miles an hour on her loop, a minute and a half at the pier. */
 export const COLUMBUS = Object.freeze({ speed_m_s: 4.5, accel: 0.15, dwell_s: 90, gap_m: 150, rejoin_m_s: 3 });
 /** Her gangways run in or out in this long, and she lies this long at least once a visitor has come up one (s). */
-const GANGWAY_S = 4, LEAVE_S = 9;
+const GANGWAY_S = 4, LEAVE_S = 9, CLEAR_S = 1.2;
 /** The gangway a visitor takes, and where they come out on deck (her frame: x ahead, z to starboard). */
 const BOARD_AT = -13.18, DECK_AT = -22.6;
 /** Her helm, out on the bridge wing beside the wheelhouse forward on the upper deck, so the view clears its solid sides (her frame: x ahead, y up from the water, z across). */
@@ -145,6 +145,8 @@ export const columbusProfile = Object.freeze({
   firstDwell: { christopher_columbus: 45 },
   // T-4407: on foot aboard, over two decks; her record's own place is where her stair comes out
   plan: 'columbus', seated: false, roams: true, seatX: DECK_AT, leaveS: LEAVE_S, rejoinTurn: 4,
+  // handing her back the visitor walks out of the captain's way, to where they can watch him steer
+  handTo: Object.freeze({ r: 3, f: 28.6 }),
   takeLabel: 'Steer the Columbus', takeSaid: 'At the wheel of the Christopher Columbus, on her port bridge wing',
   takeOverSaid: 'At the wheel on her bridge wing: the captain stands aside', handLabel: 'Hand her back to the captain',
   handSaid: 'The captain takes her back to her course', none: 'No steamer here',
@@ -194,6 +196,7 @@ export const COLUMBUS_PASSENGERS = Object.freeze((() => {
   }
   return out;
 })());
+const FEWER = Object.freeze(COLUMBUS_PASSENGERS.filter((q, j) => j % 2 === 0)), SEEN_M = 320;
 
 /**
  * What of her moves: the gangways and the shelters' gates run out while she lies alongside, the wheel
@@ -213,7 +216,7 @@ function steamerFittings(at, pieces, lake) {
     wheel.position.set(W.x, W.y, W.z); wheel.rotation.set(0, 0, 0);
   }
   if (gates) gateHome = gates.position.clone();
-  let out = 1, aside = 0, last = null;
+  let out = 1, aside = 0, last = null, clear = 0;
   // in along their own slope: toward her middle line and up
   const inward = new THREE.Vector3(z1 - z0 + 0.1, 0, 0), slope = (y0 - y1) / (z1 - z0);
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -234,7 +237,10 @@ function steamerFittings(at, pieces, lake) {
       }
       if (gates) { const k = smooth(out) * 2.75, a = gates.rotation.y; gates.position.set(gateHome.x + Math.cos(a) * k, gateHome.y, gateHome.z - Math.sin(a) * k); }
       const off = b.mode === 'held' ? 1 : 0;
-      aside += Math.sign(off - aside) * Math.min(Math.abs(off - aside), dt / 1.2);
+      // back to the wheel only once the visitor has had the time to step away from it
+      clear = off ? CLEAR_S : Math.max(0, clear - dt);
+      const to = clear > 0 && aside > 0 ? 1 : off;
+      aside += Math.sign(to - aside) * Math.min(Math.abs(to - aside), dt / 1.2);
       return out > 0.98;
     },
     /** The visitor's gangway, wharf to her doorway: the feet's places in the world. */
@@ -249,8 +255,10 @@ function steamerFittings(at, pieces, lake) {
         gear: { spec: { wheel: W } }, hold: true, wheel, oar: null }];
     },
     passengers(b, eye, reach = Infinity) {
-      if (eye && Math.hypot(b.pose.e - eye.e, b.pose.n - eye.n) > reach + 60) return [];
-      return COLUMBUS_PASSENGERS.map((q, j) => {
+      // Seen as far off on a phone as on a computer, so nobody comes into sight on an open deck;
+      // a phone (its figures' reach is the shortest) draws every other one of them.
+      if (eye && Math.hypot(b.pose.e - eye.e, b.pose.n - eye.n) > Math.max(reach, SEEN_M) + 60) return [];
+      return (reach < 200 ? FEWER : COLUMBUS_PASSENGERS).map((q, j) => {
         const p = world(b.pose, q.f, q.r), item = pool[j] ?? (pool[j] = { m: new THREE.Matrix4(), i: q.i, kind: 'standing' });
         const h = (b.pose.bearing + q.face) * DEG;
         // +z the way they face: compass h is (sin h, -cos h) in x and z

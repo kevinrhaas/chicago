@@ -460,7 +460,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       pilot()?.leave({ land: false });
       // and the visitor rides on with her, a passenger
       const r = ride();
-      if (r?.seatAboard && source()) r.seatAboard(source(), b.car, P.roams ? { r: P.helm.z, f: P.helm.x, h: P.floorY } : null);
+      if (r?.seatAboard && source()) r.seatAboard(source(), b.car, P.roams ? { r: P.helm.z, f: P.helm.x, h: P.floorY, to: P.handTo } : null);
       if (b.mode === 'left') say(P.leftSaid ?? 'Her pilot will bring her round once you are ashore');
     } }] };
   const ashore = { id: 'ashore', label: 'Go ashore', iconName: 'back', said: () => 'Ashore',

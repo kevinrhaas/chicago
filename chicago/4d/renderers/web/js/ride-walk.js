@@ -106,9 +106,10 @@ export function createRideWalk({ instant = () => false } = {}) {
     get walking() { return !!at; },
     get place() { return at ? { ...at } : null; },
     stop() { at = shown = null; },
-    /** T-4407: on their feet at (r, f, h) of the room with no step from a seat: handed a ship's wheel back, they stand beside it. */
-    stand(room, { r, f, h = 0 }) {
-      const on = nearestFloor(room, r, f, h);
+    /** T-4407: on their feet at (r, f, h) of the room with no step from a seat: handed a ship's wheel back, they stand
+     *  beside it. With `to` { r, f } the eye walks from there to it, out of the way of the hand coming back to the wheel. */
+    stand(room, { r, f, h = 0, to = null }) {
+      const on = nearestFloor(room, to?.r ?? r, to?.f ?? f, h);
       at = { r: on.r, f: on.f, h: on.h }; shown = { r, f, h, up: 1 }; wasSeated = false;
       return true;
     },
