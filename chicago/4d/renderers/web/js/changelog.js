@@ -1,4 +1,44 @@
 export const CHANGELOG = [ // newest first
+  { v: 4300, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'A maid\'s little finger stays on her brush', kind: 'fix',
+    items: [
+      'A maid\'s fingers no longer jump round a held brush, broom or pail as she comes nearer or moves away.',
+    ] },
+  { v: 4299, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: '1871 passers-by now walk in parties of two to four', kind: 'feature',
+    items: [
+      'Downtown on a Sunday, families and friends walk together: side by side where the walk is wide, a rank behind where it is narrow.',
+      'Each party keeps one pace, goes through doors one at a time, and never walks inside one another.',
+    ] },
+  { v: 4298, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Prairie Avenue crowds climb steps and walk through doors', kind: 'fix',
+    items: [
+      'People in the 1904 street crowd walk up and down Glessner House\'s stairs and through the door, instead of fading on the step.',
+      'Two Prairie Avenue houses with no modelled front door now have a doorway people walk through.',
+    ] },
+  { v: 4297, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Riders sit on their saddles and cab seats', kind: 'fix',
+    items: [
+      'Riders now sit on the saddle instead of sinking into it, with their feet resting on the stirrup treads.',
+      'Stirrup irons now hang the right way up, the arch over the foot.',
+      'Mr. Glessner sits on his brougham cushion, and the cab\'s back corners no longer show the street through them.',
+    ] },
+  { v: 4296, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Glessner\'s collar clears his chin; maid\'s bib stays sewn', kind: 'fix',
+    items: [
+      'John Glessner\'s high collar sits a little lower at the front, so his chin no longer touches it on a deep breath.',
+      'The maid\'s apron bib stays on her apron\'s waistband when she turns or breathes.',
+    ] },
+  { v: 4295, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Nothing you can see yet: hosts\' lip timing from recordings', kind: 'chore',
+    items: [
+      'A new tool finds when each sound of a tour host\'s recorded line is said, so their lips can close on p, b and m.',
+      'The town changes once three voiced stops are timed this way and checked by ear.',
+    ] },
+  { v: 4294, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Eyes no longer show through the lids when looking aside', kind: 'fix',
+    items: [
+      'An eye turned to the side, up or down now stays behind its lid instead of being drawn over the lid\'s edge, through every blink.',
+    ] },
+  { v: 4293, ts: '2026-12-26T19:52:19.898Z', date: 'Dec 26, 2026, 1:52 PM CT', title: 'Skin no longer shines like wax in the sky\'s light', kind: 'improvement',
+    items: [
+      'Faces reflect the sky as skin does, with a softer, less oily sheen.',
+      'Ears and noses no longer glow brighter than the light falling on them.',
+      'A backlit ear\'s thin rim now shows a little red light through it.',
+    ] },
   { v: 4292, ts: '2026-12-26T16:44:17.438Z', date: 'Dec 26, 2026, 10:44 AM CT', title: 'See the 1933 fair beneath the aerial photographs', kind: 'feature',
     items: [
       'Compare Soldier Field, the Field Museum and the Sky Ride with a panorama.',
