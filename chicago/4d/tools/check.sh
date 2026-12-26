@@ -11073,5 +11073,10 @@ step "Live coats stay under the straps worn over them: no coat point under the 1
 step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
   node tools/test_crowd_parties.mjs
 
+# T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
+# second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
+  node tools/build_lip_timings.mjs --check
+
 check_summary
 exit $CHECK_FAILED
