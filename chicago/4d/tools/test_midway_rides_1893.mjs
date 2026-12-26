@@ -138,7 +138,10 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   const d=s.driver, offer=d.controls(car.id);
   assert.ok(offer && /winch/.test(offer.label) && /aeronaut/.test(offer.gave),'the winch is offered: '+JSON.stringify(offer));
   assert.ok(d.take(car.id)!==false,'the visitor takes the winch');
-  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);}
+  // Kevin, 2026-12-25: five times the crew's pace at the top of the lever, coming to it no quicker
+  let quick=0, was=car.body.y;
+  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);const v=(car.body.y-was)/.1;was=car.body.y;quick=Math.max(quick,v);if(i===9)assert.ok(v<3,'no snatch at the start: '+v.toFixed(1));}
+  assert.ok(quick>4*CAPTIVE_BALLOON.up_m_s,'the winch runs far faster than the crew work it: '+quick.toFixed(1)+' m/s');
   assert.ok(car.body.y>150,'forward winds it up: '+car.body.y.toFixed(0));
   for(let i=0;i<200;i++){d.drive(car.id,{throttle:-1},.1);s.update(.1);}
   const part=car.body.y;
@@ -171,8 +174,11 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
 {
   const s=rides.balloon.ride, car=s.cars()[0];
   s.waitFor('captive_balloon'); s.update(.1);
-  const crews=s.crews(null,0), riders=s.riders(null,0);
+  // T-4619: the same list carries the diners at the park restaurant's tables, seated
+  // (tools/test_rides_4619.mjs has them); in the car everyone stands.
+  const crews=s.crews(null,0), riders=s.riders(null,0).filter(r=>r.kind!=='seated');
   assert.equal(crews.length,1,'the aeronaut');
+  assert.equal(riders.length,4,'four passengers at the rail');
   assert.ok(crews[0].kind==='standing' && riders.every(r=>r.kind==='standing'));
   for(const f of [...crews,...riders]){
     const e=f.m.elements, x=e[12], y=e[13], n=-e[14];

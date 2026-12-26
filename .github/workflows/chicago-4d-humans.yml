@@ -30,6 +30,7 @@ on:
   # derivatives are made with, and the vendored three.js and scene-loader.js are
   # what the browser proof decodes them with.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
     paths:
       - 'chicago/4d/tools/human_*'
       - 'chicago/4d/assets/humans/**'
@@ -99,8 +100,16 @@ on:
         type: string
         default: ''
 
+# 2026-12-25 (owner: "check batches, not every PR"). Skipped on a DRAFT and on a pull
+# request parked on `hold`, exactly as the dev gate's nine jobs are and for the same
+# reason (chicago-4d-check.yml, WHICH PULL REQUESTS GET THE FULL GATE): the build
+# below is a 45-minute job, and it ran on every push to every draft that touched the
+# people's code. It starts when the draft is marked ready or `hold` comes off, runs on
+# every push to a ready PR and to a batch, and a label event that changes nothing
+# starts no job and cancels none. Pushes to dev and every dispatch are untouched. The
+# condition is the gate's own, held to it by tools/test_pr_stuck.mjs.
 concurrency:
-  group: chicago-4d-humans-${{ github.ref }}
+  group: chicago-4d-humans-${{ github.ref }}${{ (github.event_name == 'pull_request' && github.event.action == 'unlabeled' && (github.event.label.name != 'hold' || github.event.pull_request.draft || startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -108,7 +117,7 @@ permissions:
 
 jobs:
   humans:
-    if: github.event_name != 'workflow_dispatch' || !inputs.render_library_stills || inputs.build_clothing_capture_v2 || inputs.clothing_source_ref || inputs.clothing_manifest_sha256
+    if: (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) && (github.event_name != 'workflow_dispatch' || !inputs.render_library_stills || inputs.build_clothing_capture_v2 || inputs.clothing_source_ref || inputs.clothing_manifest_sha256)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:

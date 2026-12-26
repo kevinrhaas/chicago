@@ -6,6 +6,7 @@
 // names follow data/traces/fairgrounds/1933/midway-villages.json in order.
 import { signWriter } from './exhibition-signs-1933.js';
 import { villageKit, oak } from './village-kit-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const names=['church','apse','cloister','inn','north_jamb_a','north_jamb_b','north_arch','bastion',
   'north_house_a','north_house_b','east_house_a','east_house_b','white_house','tall_house','square_house',
@@ -20,7 +21,7 @@ const stone='#d9cfb8', dressed='#e6dcc4', lead='#4f5a68', dark='#2c2a29', shutte
 const beam='#54402f', setts='#a5917c', green='#4b6b3f', clay='#a0603f';
 
 export function drawBelgian(record,datum,bottom,api) {
-  const k=villageKit(datum,bottom,api), {light}=k, word=signWriter(datum,api);
+  const k=villageKit(datum,bottom,api), {light}=k, word=signWriter(datum,api), lit=lampRow(record.id);
   if (record.parts.length!==names.length) throw new Error('The Belgian Village trace and its drawing disagree');
   const at=Object.fromEntries(names.map((n,i)=>[n,record.parts[i]]));
   // Every plan shares one frame, so a point anywhere in the village can be named in it.
@@ -30,6 +31,8 @@ export function drawBelgian(record,datum,bottom,api) {
 
   // The square and the lanes: small setts over the whole precinct.
   api.slab(k.ccw(record.floor),datum+.1,setts);
+  // T-4636: the setts are a floor of their own, so nobody stands ankle-deep in them.
+  api.decks?.push({id:record.id+':floor',kind:'court',y:datum+.1,pts:record.floor.map(p=>[...p])});
 
   // The common house: walls, roof, gables, rows of casements and a door.
   function house(name,{axis,eave,gable='plain',back=gable,trim=stone,fronts={},over=.28,rows=1,door={},bands=true,timber,tall=1.25}) {
@@ -468,6 +471,7 @@ export function drawBelgian(record,datum,bottom,api) {
     for (let i=0;i<4;i++) f.ledge(3.4,7.4,0,h-(i+1)*h/5,'#c9bda0',.36*(i+1));
   }
   function lamp(c,y) {
+    lit(...c,{y:datum+y+.26,halo:.95,s:.95});
     k.post(c,.05,y-.5,y,dark,5);
     k.turned(c,8,[[.1,y,dark],[.2,y+.08,'#faedcf'],[.24,y+.42,'#faedcf'],[.3,y+.45,dark],[0,y+.72,dark]]);
   }
@@ -488,17 +492,18 @@ export function drawBelgian(record,datum,bottom,api) {
       k.turned(q,light ? 6 : 10,[[.23,y+.15,'#6b4d35'],[.28,y+.5,'#6b4d35'],[.24,y+.88,'#6b4d35'],[0,y+.88,oak]]);
     }
   }
+  // T-4636: measured from the setts (datum + .1), so a chair is a chair's height to sit on.
   const table=(s,t,turn)=>{
     const c=S(s,t), n=light ? 10 : 18;
-    k.turned(c,n,[[.52,.7,beam],[.52,.76,beam],[0,.761,'#8a6a4a']]);
-    k.turned(c,8,[[.26,k.low,beam],[.07,.2,beam],[.07,.71,beam]]);
+    k.turned(c,n,[[.52,.8,beam],[.52,.86,beam],[0,.861,'#8a6a4a']]);
+    k.turned(c,8,[[.26,k.low,beam],[.07,.3,beam],[.07,.81,beam]]);
     for (let i=0;i<(light ? 3 : 4);i++) {
       const a=turn+2*Math.PI*i/(light ? 3 : 4), d=[Math.cos(a),Math.sin(a)], q=[c[0]+.92*d[0],c[1]+.92*d[1]], e=[-d[1],d[0]];
       const b=(u,v)=>[q[0]+u*d[0]+v*e[0],q[1]+u*d[1]+v*e[1]];
       const sq=(u0,u1,v0,v1)=>[b(u0,v0),b(u1,v0),b(u1,v1),b(u0,v1)];
-      k.box(sq(-.2,.2,-.2,.2),.43,.47,'#8a6a4a');
-      for (const v of [-.18,.18]) { k.box(sq(.16,.2,v-.02,v+.02),k.low,.92,beam); k.box(sq(-.2,-.16,v-.02,v+.02),k.low,.43,beam); }
-      k.box(sq(.165,.195,-.18,.18),.66,.9,'#8a6a4a');
+      k.box(sq(-.2,.2,-.2,.2),.53,.57,'#8a6a4a');
+      for (const v of [-.18,.18]) { k.box(sq(.16,.2,v-.02,v+.02),k.low,1.02,beam); k.box(sq(-.2,-.16,v-.02,v+.02),k.low,.53,beam); }
+      k.box(sq(.165,.195,-.18,.18),.76,1,'#8a6a4a');
     }
   };
   [[68.6,38.6,0],[71.8,38.9,.6],[79,39,.3],[83,38.6,1],[68,29.4,.2],[81,18.8,.8],[83.4,19.4,.1]].forEach(q=>table(...q));
@@ -529,5 +534,16 @@ export function drawBelgian(record,datum,bottom,api) {
     word({xy:(x,d)=>g.xy(x,.16+d)},text,g.w/2-span/2,y+.02,size,'#f0dca8',{depth:.04});
     for (const x of [1,g.w-1]) lamp(g.xy(x,.5),3.4);
     for (const x of [1.4,g.w-1.4]) lamp(k.face(R(60,65,30.8,41.2),'S').xy(x,.5),3.2);
+  }
+  // T-4638. Lanterns on iron arms by the doors round the square and in the lanes, so the
+  // setts are lit after dark. No picture on file shows the village's lamps
+  // (L-1933-villages-lamplight-4638).
+  for (const [name,side,u,y] of [['tall_house','E',.5,3.15],['square_house','S',.5,3.05],['white_house','E',.62,3.05],
+    ['gothic_house','N',.13,3.6],['gothic_house','E',.24,3.1],['town_hall','W',.12,3.3],['guild_house_a','W',.24,3.3],
+    ['inn','E',.5,3.05],['north_house_a','W',.5,3],['east_house_a','W',.5,3.05],['drive_house_b','W',.5,3.1],
+    ['drive_house_d','W',.5,3.05],['fence_house_c','E',.7,3.05]]) {
+    const f=k.face(at[name].pts,side), x=f.w*u;
+    f.ledge(x-.022,x+.022,y+.76,y+.8,dark,.52);
+    lamp(f.xy(x,.5),y);
   }
 }

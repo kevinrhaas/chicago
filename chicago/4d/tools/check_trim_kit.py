@@ -74,23 +74,40 @@ def key(p, nd=5):
 
 
 class Index:
-    """Triangles in a uniform grid, for point and segment queries."""
+    """Triangles in a uniform grid, for point and segment queries.
+
+    A triangle whose box covers more than WIDE cells is kept beside the grid with its cell
+    range instead of being written into every one of them: a coach house's one sloped roof
+    face fills cells by the hundred thousand, and filing it took nearly all of the K12
+    check's five minutes. `near` yields the same triangles either way, each of them once."""
+
+    WIDE = 64
 
     def __init__(self, items):
         self.cells = defaultdict(list)
-        for owner, t in items:
+        self.wide = []
+        for it in items:
+            t = it[1]
             lo = [math.floor((min(q[k] for q in t) - TOL) / CELL) for k in range(3)]
             hi = [math.floor((max(q[k] for q in t) + TOL) / CELL) for k in range(3)]
+            if math.prod(hi[k] - lo[k] + 1 for k in range(3)) > self.WIDE:
+                self.wide.append((lo, hi, it))
+                continue
             for i in range(lo[0], hi[0] + 1):
                 for j in range(lo[1], hi[1] + 1):
                     for k in range(lo[2], hi[2] + 1):
-                        self.cells[(i, j, k)].append((owner, t))
+                        self.cells[(i, j, k)].append(it)
 
     def near(self, lo, hi):
+        lo = [math.floor(c / CELL) for c in lo]
+        hi = [math.floor(c / CELL) for c in hi]
+        for wlo, whi, it in self.wide:
+            if all(wlo[k] <= hi[k] and whi[k] >= lo[k] for k in range(3)):
+                yield it
         seen = set()
-        for i in range(math.floor(lo[0] / CELL), math.floor(hi[0] / CELL) + 1):
-            for j in range(math.floor(lo[1] / CELL), math.floor(hi[1] / CELL) + 1):
-                for k in range(math.floor(lo[2] / CELL), math.floor(hi[2] / CELL) + 1):
+        for i in range(lo[0], hi[0] + 1):
+            for j in range(lo[1], hi[1] + 1):
+                for k in range(lo[2], hi[2] + 1):
                     for it in self.cells.get((i, j, k), ()):
                         if id(it) not in seen:
                             seen.add(id(it))

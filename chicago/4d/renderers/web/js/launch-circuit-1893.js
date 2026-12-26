@@ -205,6 +205,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     c.body.e = p.e; c.body.n = p.n;
     c.e = p.e + Math.sin(p.bearing * DEG) * ahead; c.n = p.n + Math.cos(p.bearing * DEG) * ahead;
     c.heading = p.bearing; c.speed = Math.abs(b.v);
+    c.floor = P.carPrefix === 'launch:' ? { plan: 'launch', e: p.e, n: p.n, y: c.y, heading: p.bearing } : null;
     c.stop = moored ? b.stop : null;
     c.nextStop = b.mode === 'circuit' ? nextStop(b.s).stop : null;
   }

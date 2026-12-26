@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_006",
  "scene": "1871",
- "name": "The Francis household at 189 Clark",
+ "name": "The Beckett household at 60 Monroe",
  "head": "hh_1871_state_madison_006_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_030_n_r00",
+   "place_or_structure_id": "context1871_core_0130_001_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John R. Francis at 189 Clark (p. 331); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Benjamin Beckett at 60 Monroe (p. 110); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 331",
-   "claim": "The head of the household as the alphabetical directory prints them: Francis John R., assistant editor, ReUgio-Philosophical Journal, r. 189 Clark. The rest of the household is reconstructed."
+   "locator": "p. 110",
+   "claim": "The head of the household as the alphabetical directory prints them: Beckett Benjamin, carpenter, r. 60 Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_006_1",
-   "name": "John R. Francis",
+   "name": "Benjamin Beckett",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 28,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "carpenter",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 110."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 331: printed 'Francis John R.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 110: printed 'Beckett Benjamin', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 331)",
+     "value": "As Edwards' 1871 directory prints it (p. 110)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "189 Clark",
+     "value": "60 Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Carpenter",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 46 N. Halsted",
+     "value": "A frame building going up in the blocks about State and Madison streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 331",
-     "claim": "Francis John R., assistant editor, ReUgio-Philosophical Journal, r. 189 Clark"
+     "locator": "p. 110",
+     "claim": "Beckett Benjamin, carpenter, r. 60 Monroe"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John R. Francis living at 189 Clark (p. 331). He was born about 1843 in New Hampshire and came to Chicago about 1863. On a working day he leaves home in the morning for work at an office at 46 N. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Benjamin Beckett, carpenter, living at 60 Monroe (p. 110). He was born about 1843 in New Hampshire and came to Chicago about 1863. He works as a carpenter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a frame building going up in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_006_2",
-   "name": "Hattie Francis",
+   "name": "Hattie Beckett",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in New Hampshire and came to Chicago about 1863. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1845 in New Hampshire and came to Chicago about 1863. She keeps house for her husband Benjamin and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

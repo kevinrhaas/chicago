@@ -58,6 +58,7 @@ export function skyService(west,east,span,ground,place) {
       car.travel=(Math.atan2(fe,fn)*180/Math.PI+360)%360;
       car.heading=(car.travel+90)%360;
       car.speed=speed;
+      Object.assign(car.floor??={plan:'rocket'},{e,n,y:car.y,heading:car.travel});
       car.stop=t===0 ? stops[eastbound?0:1] : null;
       car.nextStop=stops[eastbound?1:0];
     }

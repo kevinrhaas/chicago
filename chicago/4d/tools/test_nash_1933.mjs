@@ -17,7 +17,6 @@ const plan=JSON.parse(await readFile(new URL('context/1933.json',dataBase)));
 const field=await loadHeightfield(plan.terrain_epoch);
 const E=2600.359,N=-5901.308,base=field.sample(E,N);
 const paths=JSON.parse(await readFile(new URL('traces/fairgrounds/1933/south-walks.json',dataBase)));
-const center=new THREE.Vector2(E,N);
 const segment=(a,b)=>new THREE.Line3(new THREE.Vector3(...a,0),new THREE.Vector3(...b,0));
 function clearance(a,b){
  const c=new THREE.Vector3(E,N,0);
@@ -30,9 +29,27 @@ for(const d of plan.fair_districts)for(const b of d.buildings)for(const p of b.p
   for(const [i,pt] of p.pts.entries()) clear=Math.min(clear,clearance(pt,p.pts.at(i-1)));
 for(const b of plan.batches)for(const r of b.rows)
   clear=Math.min(clear,clearance(r.slice(0,2),r.slice(2,4))-b.width_m/2);
-for(const [,e,n] of plan.fair_furnishings)
-  clear=Math.min(clear,center.distanceTo(new THREE.Vector2(e,n))-3);
 assert(clear>11);
+// T-4637: T-4403 set a giant umbrella and its ring of eight benches on the lawn south-east of the
+// tower. Furniture is measured to the tower's own wall now, by its own size, and never at its doors.
+// The umbrella's cover (8.5 m across) hangs 3 m and more overhead, so a visitor walks under its rim.
+function furnitureClear(pts){
+ const reach={bench:.95,umbrella:4.25,can:.4,kiosk:1.6,awning:3};
+ const walls=pts.map((p,i)=>new THREE.Line3(new THREE.Vector3(...p,0),new THREE.Vector3(...pts.at(i-1),0)));
+ let near=1e3;
+ const free={bench:1.5,can:1.5,kiosk:1.5,awning:1.5,umbrella:1};
+ for(const [kind,e,n] of plan.fair_furnishings){
+  if(Math.hypot(e-E,n-N)>40)continue;
+  const p=new THREE.Vector3(e,n,0),x=(e-E)*.9592877+(n-N)*.28243073,y=(n-N)*.9592877-(e-E)*.28243073;
+  const wall=Math.min(...walls.map(l=>l.closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p)));
+  assert(Math.hypot(e-E,n-N)>9,kind+' stands inside the tower');
+  const gap=wall-(reach[kind]??3);
+  near=Math.min(near,gap);
+  assert(gap>=(free[kind]??1.5),`${kind} leaves ${gap.toFixed(2)} m to walk past the tower`);
+  assert(!(x>7&&x<16&&Math.abs(y)<1.6+(reach[kind]??3)),kind+' stands before the doors');
+ }
+ return near;
+}
 let outline;
 for(const detail of ['full','light']){
  const result={pieces:[],footprints:[],buildings:0}, flags=[];
@@ -44,6 +61,7 @@ for(const detail of ['full','light']){
  assert.equal(fp.top,base+24.384);
  if(outline)assert.deepEqual(outline,fp.pts);
  outline=fp.pts;
+ const free=furnitureClear(fp.pts);
  const [body,glass]=result.pieces.map(p=>p.piece);
  for(const {piece,pick} of result.pieces){
    assert.equal(pick(),record);
@@ -79,6 +97,6 @@ for(const detail of ['full','light']){
    const rows=ray.intersectObject(body).map(hit=>hit.distance-15);
    assert(rows.some(d=>d<-1&&d>-2.45)&&rows.some(d=>d>1&&d<2.45));
  }
- console.log('Whiting–Nash',detail,body.geometry.attributes.position.count/3,glass.geometry.attributes.position.count/3,'triangles',clear.toFixed(2),'m clear from center');
+ console.log('Whiting–Nash',detail,body.geometry.attributes.position.count/3,glass.geometry.attributes.position.count/3,'triangles',clear.toFixed(2),'m clear from center,',free.toFixed(2),'m to the nearest furniture');
  for(const p of [body,glass]){p.geometry.dispose();p.material.dispose()}
 }

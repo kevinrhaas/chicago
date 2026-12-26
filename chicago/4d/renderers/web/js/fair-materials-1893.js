@@ -5,6 +5,8 @@
 // deep reveals, horizontal rustication, sash and bandstand panels.
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
+import { tagStaffRuns } from './staff-halls-1893.js';
+import { hallBehindGlsl } from './fair-openings-1893.js';
 
 // The custom elevations build the skylights, metalwork and joinery from
 // solid faces, outside the sash atlas. Use the builders' own swatches so
@@ -61,6 +63,8 @@ function hallFinishes(geometry) {
     }
     faces[i]=faces[i+1]=faces[i+2]=kind;
   }
+  // T-4615: the walls of the staff halls, so no masonry photograph is laid on their plaster.
+  tagStaffRuns(faces,geometry.userData.staffRuns1893);
   geometry.setAttribute('aFairObject',new THREE.BufferAttribute(faces,1));
 }
 
@@ -122,12 +126,14 @@ function surfaceTile() {
 const varyings=/* glsl */`
 varying vec4 vFairFace; // planar metres, local height, subtype (-1 for cloth)
 varying vec4 vFairFinish; // staff, glazing, wood, gilt
+varying float vFairStaffHall; // 1 on a hall faced in staff (staff-halls-1893.js)
 `;
 const project=/* glsl */`
 {
   vec3 p=position;
   float kind=0.0, glass=0.0, wood=0.0, gold=0.0;
   float pale=smoothstep(.31,.65,color.r)*smoothstep(.34,.64,color.b/max(.01,color.r));
+  vFairStaffHall=0.0;
   #ifdef FAIR_FURNITURE
     kind=aFairObject;
     p*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -159,6 +165,7 @@ const project=/* glsl */`
     wood=step(.4375,uv.x)*(1.0-step(.875,uv.x));
     pale*=step(.875,uv.x);
     kind=mod(aFairObject,8.);
+    vFairStaffHall=step(63.5,aFairObject);
     if(kind>.5) {
       pale=0.;
       if(kind<1.5 || kind>4.5) glass=1.;
@@ -388,6 +395,27 @@ if(vFairFace.w>=0.) {
       fairBump-=.32*sign(cell)*rebate*step(panel,panel.yx);
       st=mix(st,st.yx,step(21.,abs(cell.x)));
       glass=.52*smoothstep(62.,65.,atlas.y);
+      // T-4621: hardware. A pull on a plate on each meeting stile at hand height, and the
+      // knuckles of three hinges on each hanging stile, sized in metres whatever the
+      // opening's size (the atlas stretches with the door; the wall's own metres do not).
+      vec2 perM=footprint/max(px,vec2(1e-5));
+      if(pxDoor<1.2 && perM.x>4. && perM.y>4.) {
+        float leaf=mod(atlas.x,112.);
+        vec2 hand=vec2(abs(leaf-56.)/perM.x,atlas.y/perM.y);
+        float stile=7./perM.x;
+        float blurM=pxDoor/perM.y;
+        vec2 plate=vec2(min(.045,stile*.36),.17)-abs(hand-vec2(stile*.5,1.08));
+        float onPlate=smoothstep(-blurM,blurM,min(plate.x,plate.y));
+        vec2 pull=vec2(min(.014,stile*.12),.11)-abs(hand-vec2(stile*.5,1.08));
+        float onPull=smoothstep(-blurM,blurM,min(pull.x,pull.y));
+        float hang=min(leaf,112.-leaf)/perM.x;
+        float knuckle=min(min(abs(hand.y-.24),abs(hand.y-1.12)),abs(hand.y-2.0));
+        float onHinge=smoothstep(-blurM,blurM,min(.016-abs(hang-.016),.06-knuckle));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.085,.06),max(onPlate,onHinge)*.9);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.36,.15),onPull);
+        glass*=1.-max(onPlate,onHinge);
+        wood*=1.-onPull;
+      }
     }
   #endif
   if(wood>.0) {
@@ -504,6 +532,15 @@ if(vFairFace.w>=0.) {
           float glint=1.-smoothstep(.02,.21,abs(angle-.48));
           tint+=glint*vec3(.21,.20,.17);
         }
+      } else if(abs(dot(n,viewMatrix[1].xyz))<.3) {
+        // T-4621: the hall behind its wall glass (fair-openings-1893.js HALL_BEHIND).
+${hallBehindGlsl}
+      }
+    #endif
+    #ifdef FAIR_ADMIN
+      // T-4621: and behind the Administration Building's lights above the basement.
+      if(h>2.8 && glass>.8 && abs(dot(n,viewMatrix[1].xyz))<.3) {
+${hallBehindGlsl}
       }
     #endif
     diffuseColor.rgb=mix(diffuseColor.rgb,tint,glass*.86);
@@ -569,7 +606,7 @@ function coat(material,mode,tile) {
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+bump);
   };
-  material.customProgramCacheKey=()=>key+'|fair-finish-1893-2:'+mode;
+  material.customProgramCacheKey=()=>key+'|fair-finish-1893-4:'+mode;
   material.needsUpdate=true;
 }
 

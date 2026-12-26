@@ -113,6 +113,31 @@ each band plays a programme of the day drawn from its own numbers, the other ban
 marches (`dayProgramme` in fair-audio-1893.js; L-1893-band-days-4431). The bands that played the
 season are in Guion (guion_1984_music_wce).
 
+## The audit's night findings — T-4622
+
+The walkthrough audit of 2026-12-24 found three faults in the layer above, none of them a matter of
+sources:
+
+- **The Basin's lamp line was laid across its balustrades.** A furnishing's length lies across its
+  recorded bearing; the line took the bearing for the run, so each six-metre length of lamps crossed
+  its balustrade and the line read as a row of short dashes. It now runs along them, continuous.
+- **The arc lamps threw no pools.** The pools were there, 0.22 m over the ground, but the walks are
+  drawn pulled toward the eye and hid every one. They are now drawn on top of the walk, and reach
+  about twice a post's height, so along a walk with posts 75 ft apart (Barrett pp. 29-31) they
+  nearly meet.
+- **The glass roofs glowed as even cream slabs.** A roof is now dark glass with a spot of light over
+  each lamp, one to every 11 m (Barrett's 951 to 1,964 sq ft a light), and its glazing bars. The
+  levels and the bars are ours (L-1893-night-glass-4622).
+
+Where the Basin has its masonry quay (T-4612, GRAND-BASIN.md) the balustrades stand on the wall's
+line and on its terrace, and the lamp line and the arc posts stand there with them: the lamps at
+the foot of the balustrade on the coping, over the water. Left on the old bank they lay under the
+terrace's paving.
+
+Left as it is: the pale staff fronts and the ground between the lamps are lit by the night's own
+key light, which every year shares (world.js, time-of-day.js); a moonless night there is kept
+bright enough to walk by, and that is not this layer's to change.
+
 ## Checking it
 
 Pick Night (22:00) on a fair day in July and stand in the Court of Honor: the dome's ribs, the

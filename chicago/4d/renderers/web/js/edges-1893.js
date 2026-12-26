@@ -365,7 +365,10 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
     const a=on,b=-oe,W=(x,y)=>[ge+x*a-y*b,gn+x*b+y*a];
     const h=ground(ge,gn), K=kit();
     K.frame(ge,gn,h,a,b); SS.frame(ge,gn,h,a,b);
-    const span=gate.span, D=3.2, eave=3.0, cream=0xe7dcc2, glaze=0x46525a, roof=0x4c5249, wood=0x6b5844;
+    // The slide shows the sheds and booths painted light throughout, roofs
+    // included: broad low hips with wide eaves and a small monitor, a base
+    // of sunk panels, and a glazed band cut into lights by slim posts.
+    const span=gate.span, D=3.2, eave=3.0, cream=0xe7dcc2, glaze=0x56646a, roof=0xd3ccb9, wood=0x6b5844, sunk=0xcbbfa3;
     const box=(x,y,w,d)=>[W(x-w/2,y-d/2),W(x+w/2,y-d/2),W(x+w/2,y+d/2),W(x-w/2,y+d/2)];
     // Paneled end walls with a glazed band.
     for(const s of [-1,1]) {
@@ -373,6 +376,9 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       K.block(x,0,0,.3,D,1.1,cream);
       K.block(x,0,1.1,.26,D-.1,1.6,glaze);
       K.block(x,0,2.7,.3,D,.3,cream);
+      // The band is lights between posts, as the booths' are.
+      for(const t of light?[-1.52,0,1.52]:[-1.52,-.76,0,.76,1.52]) K.block(x,t,1.1,.32,Math.abs(t)>1?.16:.07,1.6,cream);
+      if(!light) K.block(x,0,2.12,.32,D,.06,cream);
       footprints.push({id:gate.id+':end:'+s,pts:box(x,0,.4,D),top:h+eave});
     }
     // Roof, fascia and lantern.
@@ -416,11 +422,21 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       K.block(bx,by,0,2.4,2.4,1.1,cream);
       K.block(bx,by,1.1,2.3,2.3,1.2,glaze);
       K.block(bx,by,2.3,2.5,2.5,.25,cream);
-      K.hip(bx,by,2.55,2.5,2.5,.85,roof,.2);
+      K.hip(bx,by,2.55,3.5,3.5,.7,roof,.2);
+      // Corner posts, and the posts between the four lights of each side.
+      for(const sx of [-1,1]) for(const sy of [-1,1]) K.block(bx+sx*1.13,by+sy*1.13,1.1,.16,.16,1.2,cream);
+      for(const s of [-1,1]) for(const t of light?[0]:[-.53,0,.53]) {
+        K.block(bx+t,by+s*1.16,1.1,.07,.05,1.2,cream);
+        K.block(bx+s*1.16,by+t,1.1,.05,.07,1.2,cream);
+      }
       if(!light) {
+        for(const s of [-1,1]) for(const t of [-.78,0,.78]) {
+          K.block(bx+t,by+s*1.205,.22,.62,.012,.7,sunk);
+          K.block(bx+s*1.205,by+t,.22,.012,.62,.7,sunk);
+        }
         K.block(bx,by+1.21,1.15,1.1,.02,.6,0x1f2428);   // the window
         K.block(bx,by+1.3,1.0,1.3,.25,.06,cream);        // the sill
-        K.block(bx,by,3.35,.32,.32,.32,cream); K.block(bx,by,3.67,.05,.05,.4,0x3a3a36);
+        K.block(bx,by,3.2,.8,.8,.26,cream); K.hip(bx,by,3.46,1.1,1.1,.22,roof,.1);
       }
       sign(SS,'TICKETS',bx,by+1.27,2.3-.02,1.6,.22);
       footprints.push({id:gate.id+':booth:'+b,pts:box(bx,by,2.5,2.5),top:h+3.4});

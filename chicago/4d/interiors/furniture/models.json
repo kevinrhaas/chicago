@@ -6429,7 +6429,8 @@
      0.866
     ],
     "media": "media/8eeef6ec11d73aeb25d21e8b64b747cb27b8b1749dbee372dc2f74a69bdc2269.glb",
-    "bytes": 1172936
+    "bytes": 1172936,
+    "rest_m": 0.747
    }
   },
   "leather_chair_gleather_chair_aic122135": {
@@ -6694,7 +6695,8 @@
      0.681
     ],
     "media": "media/f4d780b27bb07d99a6971fb273fc190c26f5e6a24a7fd065577092464a86a5a9.glb",
-    "bytes": 345544
+    "bytes": 345544,
+    "rest_m": 0.724
    }
   },
   "shelf_clock_gshelf_clock_aic49773": {
@@ -6783,7 +6785,8 @@
      0.569
     ],
     "media": "media/a603734997014d653a97feb37522a4ffca06e6a9b9f641454dec2fdf0b9ec3ce.glb",
-    "bytes": 734112
+    "bytes": 734112,
+    "rest_m": 0.99
    }
   },
   "stable_bucket_gstable_bucket_si_NMAH-AHB2014q063048-000001": {
@@ -7224,7 +7227,9 @@
     ],
     "with": "cook_stove_drawn_pipe",
     "media": "media/1d3f6c3ad1895618623f5a4bf30bfc155c7a476229320762fc9fbb67d6a890db.glb",
-    "bytes": 630800
+    "bytes": 630800,
+    "rest_m": 0.424,
+    "rest_out_m": 0.13
    }
   },
   "copper_gcopper_drawn": {
@@ -8034,7 +8039,9 @@
      0.55
     ],
     "media": "media/98c50aeca0b0a14bdaf6fa800b4e8c260dde01adfc0a28ddcfe1c23cf3c698f7.glb",
-    "bytes": 296976
+    "bytes": 296976,
+    "rest_m": 1.198,
+    "rest_back_m": 0.14
    }
   },
   "tavern_table_gtavern_table_drawn": {
@@ -14632,6 +14639,101 @@
     "bytes": 295880
    }
   },
+  "office_desk_gglessner_partners_desk_d1904": {
+   "family": "carcase",
+   "size": [
+    1.48,
+    0.78,
+    0.96
+   ],
+   "params": {
+    "plinth": 0.05,
+    "rows": 3,
+    "cols": 2,
+    "top_t": 0.03,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "pattern_books",
+   "note": "T-4583: a partners' desk, drawers both sides (procedural fallback: one case, the knee holes not cut)",
+   "glb": {
+    "file": "1904/glessner_partners_desk_d1904.glb",
+    "source": "reconstructed:ai-drawn reference partners_desk",
+    "credit": "AI-drawn reference picture of a quartersawn oak partners' desk by A. H. Davenport, after Glessner's description of the library desk (The Story of a House, 1923) (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Partners' desk",
+    "size": [
+     1.479,
+     0.78,
+     0.962
+    ],
+    "media": "media/f5825f43f810df00be3f07799c204452e2d3192c62111dc3224e61f120289a11.glb",
+    "bytes": 299796
+   }
+  },
+  "leather_chair_gglessner_wing_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.68,
+    1.1,
+    0.77
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather",
+     "colour": [
+      0.16,
+      0.26,
+      0.17
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "note": "T-4583: an oak wing chair in green leather (procedural fallback: a club chair)",
+   "glb": {
+    "file": "1904/glessner_wing_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference wing_chair",
+    "credit": "AI-drawn reference picture of an oak wing chair in dark green leather by A. H. Davenport, after the description of the chair at Glessner House (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Wing chair",
+    "size": [
+     0.68,
+     1.097,
+     0.77
+    ],
+    "media": "media/804cd157425ec7c48becafa7c62a463164faaa695927d5c2654f6beea6202b3e.glb",
+    "bytes": 351604
+   }
+  },
   "gasolier_drawn": {
    "family": "vessel",
    "size": [
@@ -14723,6 +14825,232 @@
     ],
     "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
     "bytes": 579012
+   }
+  },
+  "pew_gwalnut_pew_drawn": {
+   "family": "seat",
+   "size": [
+    2.4,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "pew"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/walnut_pew_drawn.glb",
+    "source": "reconstructed:ai-drawn reference walnut_pew",
+    "credit": "AI-drawn reference picture of a walnut church pew of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.379,
+     1.0,
+     0.538
+    ],
+    "run": {
+     "ends_m": 0.1
+    },
+    "media": "media/1f16475a0b61de5ec1ff5f474acc4cb1e40049743a8404fda59a86691a441781.glb",
+    "bytes": 273776
+   }
+  },
+  "pew_goak_pew_drawn": {
+   "family": "seat",
+   "size": [
+    2.4,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "pew"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/oak_pew_drawn.glb",
+    "source": "reconstructed:ai-drawn reference oak_pew",
+    "credit": "AI-drawn reference picture of a Gothic Revival oak church pew of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.335,
+     1.1,
+     0.459
+    ],
+    "turn": 90,
+    "run": {
+     "ends_m": 0.08
+    },
+    "media": "media/5437c4d0e2cdc003b19f7f1728ba906c7f6a30aa802037fb1f2924fd413532da.glb",
+    "bytes": 309820
+   }
+  },
+  "pulpit_gpulpit_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/pulpit_drawn.glb",
+    "source": "reconstructed:ai-drawn reference pulpit",
+    "credit": "AI-drawn reference picture of a walnut church pulpit of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.621,
+     1.15,
+     0.67
+    ],
+    "media": "media/9343d69986cb0fdcd2038f7098dafd4bb414908e2c65566bef92991b39afdbd4.glb",
+    "bytes": 278164
+   }
+  },
+  "school_bench_gschool_bench_drawn": {
+   "family": "seat",
+   "size": [
+    2.0,
+    0.45,
+    0.4
+   ],
+   "params": {
+    "style": "school"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell",
+   "glb": {
+    "file": "1871/school_bench_drawn.glb",
+    "source": "reconstructed:ai-drawn reference school_bench",
+    "credit": "AI-drawn reference picture of a lecture-room bench of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.432,
+     0.8,
+     0.415
+    ],
+    "run": {
+     "ends_m": 0.08
+    },
+    "media": "media/c707f177d785a41a17dd9b341b692f283c4b6d00a15bc91c8c2c26e6903acf2a.glb",
+    "bytes": 264260
+   }
+  },
+  "master_desk_gmaster_desk_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "legs": 0.55,
+    "rows": 0,
+    "cols": 0,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell",
+   "glb": {
+    "file": "1871/master_desk_drawn.glb",
+    "source": "reconstructed:ai-drawn reference master_desk",
+    "credit": "AI-drawn reference picture of a walnut judge's bench of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     2.053,
+     1.15,
+     0.552
+    ],
+    "run": {
+     "ends_m": 0.2
+    },
+    "media": "media/45a7899c8980cec9d1bca941cd6530dbe0c472ac564ecf54f33e4b83806a8d0c.glb",
+    "bytes": 296960
+   }
+  },
+  "long_table_glong_table_drawn": {
+   "family": "table",
+   "size": [
+    3.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/long_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference long_table",
+    "credit": "AI-drawn reference picture of a long walnut board table of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.641,
+     0.78,
+     0.992
+    ],
+    "run": {
+     "ends_m": 0.12
+    },
+    "media": "media/02db783ab192589a3194704e2d4489c4ae8360de7d2f57e34e2ddcbd8f88e459.glb",
+    "bytes": 271408
    }
   },
   "chair_windsor_gchair_aic78379": {
@@ -15167,6 +15495,2847 @@
     "media": "media/c43faa120416febc3c590e5520994b0e39e8febdc1dec9551e92063fd84e6bca.glb",
     "bytes": 608768
    }
+  },
+  "center_table_gcenter_table_d1904": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "legs": "pedestal",
+    "round": true,
+    "feet": 4
+   },
+   "materials": {
+    "top": {
+     "wants": "marble"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/center_table_d1904.glb",
+    "source": "reconstructed:ai-drawn reference center_table",
+    "credit": "AI-drawn reference picture of a c.1900 round oak parlour centre table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.744,
+     0.75,
+     0.745
+    ],
+    "media": "media/83d0a94ab951a8375408b86e3b0e172fb792eb670a1b9030f6b4746da47f96ac.glb",
+    "bytes": 445348
+   }
+  },
+  "footstool_gfootstool_d1904": {
+   "family": "stool",
+   "size": [
+    0.4,
+    0.35,
+    0.35
+   ],
+   "params": {},
+   "materials": {
+    "seat": {
+     "wants": "upholstery"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1904/footstool_d1904.glb",
+    "source": "reconstructed:ai-drawn reference footstool",
+    "credit": "AI-drawn reference picture of a c.1900 upholstered footstool (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.458,
+     0.35,
+     0.457
+    ],
+    "media": "media/d1b5d7044ae32ccb2f1bb4bbe3b9937680f95f892bd65338a80ab0a0a7690bf8.glb",
+    "bytes": 903040
+   }
+  },
+  "hat_stand_ghat_stand_d1904": {
+   "family": "stand",
+   "size": [
+    0.5,
+    1.9,
+    0.5
+   ],
+   "params": {
+    "style": "hat"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/hat_stand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference hat_stand",
+    "credit": "AI-drawn reference picture of a c.1900 bentwood hall hat and coat stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.565,
+     1.9,
+     0.563
+    ],
+    "media": "media/5e32480ddbc8bcb83cf56fb284c10b653b89e4921fff50334a6881f6b98789ea.glb",
+    "bytes": 342968
+   }
+  },
+  "high_chair_ghigh_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.42,
+    1.0,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.58
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1904/high_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference high_chair",
+    "credit": "AI-drawn reference picture of a c.1900 child's oak high chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.582,
+     1.0,
+     0.571
+    ],
+    "media": "media/0eaf534342c9fbd941c509e24e8230971257b6e29f6821bf71ab0b8d67c00722.glb",
+    "bytes": 393604
+   }
+  },
+  "rocking_chair_grocking_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.6,
+    1.0,
+    0.9
+   ],
+   "params": {
+    "style": "rocker",
+    "seat_h": 0.42,
+    "arms": true,
+    "spindles": 7
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    }
+   },
+   "reference": "boston_rocker",
+   "glb": {
+    "file": "1904/rocking_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference rocking_chair",
+    "credit": "AI-drawn reference picture of a c.1900 oak rocking chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.623,
+     1.05,
+     0.737
+    ],
+    "media": "media/68149e2ff12c3c746f15e050f5c4eede474e37c276e948e96bdb040749c5015d.glb",
+    "bytes": 432632
+   }
+  },
+  "settee_gsettee_d1904": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.95,
+    0.7
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/settee_d1904.glb",
+    "source": "reconstructed:ai-drawn reference settee",
+    "credit": "AI-drawn reference picture of a c.1900 library settee (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.265,
+     0.98,
+     0.635
+    ],
+    "media": "media/3f966d5bdd87f1b73e9f2421c9473f38f989518fb759213351cd3d70e9d539a7.glb",
+    "bytes": 669284
+   }
+  },
+  "umbrella_stand_gumbrella_stand_d1904": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.7,
+    0.35
+   ],
+   "params": {
+    "profile": "umbrella",
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/umbrella_stand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference umbrella_stand",
+    "credit": "AI-drawn reference picture of a c.1900 oak umbrella stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.308,
+     0.85,
+     0.282
+    ],
+    "media": "media/dd115355668180cf0e78ff8c5905f254854daf3ad864b0b0b56808bf04e09bd3.glb",
+    "bytes": 740000
+   }
+  },
+  "washstand_1900_gwashstand_d1904": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 2,
+    "splash": 0.2
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/washstand_d1904.glb",
+    "source": "reconstructed:ai-drawn reference washstand",
+    "credit": "AI-drawn reference picture of a c.1900 oak commode washstand, the pitcher and bowl of the drawing trimmed off the model (the room sets its own) (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.871,
+     0.8,
+     0.514
+    ],
+    "media": "media/cfaaf024f5eea972e42d69a83cee68d0b2b23fa3f174cc4c38f901502b933902.glb",
+    "bytes": 361640
+   }
+  },
+  "water_closet_gwater_closet_d1904": {
+   "family": "fixture",
+   "size": [
+    0.5,
+    0.8,
+    0.7
+   ],
+   "params": {
+    "style": "closet"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "tank": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/water_closet_d1904.glb",
+    "source": "reconstructed:ai-drawn reference water_closet",
+    "credit": "AI-drawn reference picture of a c.1900 pedestal water closet (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.371,
+     0.43,
+     0.569
+    ],
+    "media": "media/7b54b3aad9eb60a7ad02ad31a68e5eafbce47bebc73778ed11dab9098cdb2877.glb",
+    "bytes": 664428
+   }
+  },
+  "shop_counter_gshop_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    3.0,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 1,
+    "cols": 4,
+    "top_t": 0.04,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/shop_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shop_counter",
+    "credit": "AI-drawn reference picture of an 1870s pine shop counter (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.667,
+     0.95,
+     0.629
+    ],
+    "bay": {
+     "overlap": 0.07
+    },
+    "media": "media/05312751e46f743304695bfc38cf4299d01e45cead2deb9ee3273899bdfe4699.glb",
+    "bytes": 328188
+   }
+  },
+  "trade_counter_gshop_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    2.4,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 3,
+    "top_t": 0.05,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/shop_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shop_counter",
+    "credit": "AI-drawn reference picture of an 1870s pine shop counter (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.667,
+     0.95,
+     0.629
+    ],
+    "bay": {
+     "overlap": 0.07
+    },
+    "media": "media/05312751e46f743304695bfc38cf4299d01e45cead2deb9ee3273899bdfe4699.glb",
+    "bytes": 328188
+   }
+  },
+  "bar_counter_gbar_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    3.6,
+    1.1,
+    0.7
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 6,
+    "top_t": 0.06,
+    "overhang": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.55,
+      0.4,
+      0.32
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/bar_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bar_counter",
+    "credit": "AI-drawn reference picture of an 1870s walnut saloon bar (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.584,
+     1.1,
+     0.703
+    ],
+    "bay": {
+     "overlap": 0.12
+    },
+    "media": "media/f79476e889586d73b43012eaf11e994499e226f0ba4daf7e8bea090a6e9c2e89.glb",
+    "bytes": 403604
+   }
+  },
+  "back_bar_gback_bar_drawn": {
+   "family": "shelving",
+   "size": [
+    2.4,
+    2.4,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "back": true,
+    "top": true,
+    "foot": 0.9
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/back_bar_drawn.glb",
+    "source": "reconstructed:ai-drawn reference back_bar",
+    "credit": "AI-drawn reference picture of an 1870s walnut saloon back bar (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.798,
+     2.4,
+     0.82
+    ],
+    "bay": {
+     "overlap": 0.03
+    },
+    "media": "media/c35acb14e8368a17e4bb6290b581df05d65e2074c1f0d20f6fe950439965c267.glb",
+    "bytes": 319288
+   }
+  },
+  "stock_shelves_gstock_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.1,
+    0.45
+   ],
+   "params": {
+    "shelves": 5,
+    "back": false
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/stock_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference stock_shelves",
+    "credit": "AI-drawn reference picture of an 1870s open pine store shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.649,
+     2.1,
+     0.322
+    ],
+    "bay": {
+     "overlap": 0.06
+    },
+    "media": "media/31dfa85eaf5de4cbb43653ed78afabbe28454cee13da2164d6afd58866137aaa.glb",
+    "bytes": 345164
+   }
+  },
+  "wall_shelves_gwall_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/wall_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference wall_shelves",
+    "credit": "AI-drawn reference picture of an 1870s pine store wall shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.86,
+     2.4,
+     0.435
+    ],
+    "bay": {
+     "overlap": 0.045
+    },
+    "media": "media/77e9fed8ed7c0a4e30e4df5a890fcea75c58965c7db746f251084a5f272f191e.glb",
+    "bytes": 317196
+   }
+  },
+  "wall_shelves_gwalnut_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/walnut_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference walnut_shelves",
+    "credit": "AI-drawn reference picture of an 1870s walnut store wall shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.938,
+     2.4,
+     0.513
+    ],
+    "bay": {
+     "overlap": 0.05
+    },
+    "media": "media/c7d1de11d9ba04bad94d14b7e598d00e05bc60e7e2326fa593a0a46cb8d117b2.glb",
+    "bytes": 320920
+   }
+  },
+  "letter_case_gshoe_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    1.0,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 8,
+    "uprights": 5,
+    "back": true,
+    "top": true,
+    "foot": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/shoe_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shoe_shelves",
+    "credit": "AI-drawn reference picture of an 1870s shoe-store pigeonhole shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.455,
+     1.8,
+     0.261
+    ],
+    "bay": {
+     "overlap": 0.05
+    },
+    "media": "media/8e93fa016693747b74a36be04c53164576c06187b7b33f9697066e92981c8724.glb",
+    "bytes": 376364
+   }
+  },
+  "leather_chair_gbarber_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/barber_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference barber_chair",
+    "credit": "AI-drawn reference picture of an 1870s barber's chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.611,
+     1.25,
+     0.993
+    ],
+    "media": "media/2b80635d3951e6cade9897348080c1bd173152f3de54d854a805072448e49260.glb",
+    "bytes": 405080
+   }
+  },
+  "scales_gscales_drawn": {
+   "family": "machine",
+   "size": [
+    0.5,
+    0.9,
+    0.4
+   ],
+   "params": {
+    "style": "scales"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/scales_drawn.glb",
+    "source": "reconstructed:ai-drawn reference scales",
+    "credit": "AI-drawn reference picture of an 1870s grocer's balance on its stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.037,
+     0.9,
+     0.553
+    ],
+    "media": "media/c864a4cd82ee46ec1046c90a338d8977cfea8d959da8b97b498687da4cb5b78d.glb",
+    "bytes": 679388
+   }
+  },
+  "weights_gweights_drawn": {
+   "family": "stack",
+   "size": [
+    0.25,
+    0.1,
+    0.15
+   ],
+   "params": {
+    "n": 5,
+    "round": true
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "fairbanks_1831",
+   "note": "brass counterpoise weights for the scale",
+   "glb": {
+    "file": "1871/weights_drawn.glb",
+    "source": "reconstructed:ai-drawn reference weights",
+    "credit": "AI-drawn reference picture of an 1870s set of brass weights (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.174,
+     0.12,
+     0.049
+    ],
+    "media": "media/f73ebb37022a4878c43cc50d1297eebb523fc8fa953c81a43a61437d84dac22f.glb",
+    "bytes": 297952
+   }
+  },
+  "table_lamp_drawn": {
+   "family": "vessel",
+   "size": [
+    0.152,
+    0.5,
+    0.152
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/table_lamp_drawn.glb",
+    "source": "reconstructed:ai-drawn reference table_lamp",
+    "credit": "AI-drawn reference picture of an 1870s kerosene table lamp with a milk-glass font, brass burner and glass chimney on a black iron foot (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence); its glass came back in shards, so the piece is re-turned about its upright axis from the model's own outline, its glass in the model's colours and its metal in the picture's (tools/ai3d_pilot/polish_lathe.py)",
+    "size": [
+     0.152,
+     0.5,
+     0.152
+    ],
+    "media": "media/165f4462d9167ade91d102c0a33fe09f3aa032d5bec0b799bcf28ccc57cfbc01.glb",
+    "bytes": 149088
+   }
+  },
+  "gas_bracket_drawn": {
+   "family": "vessel",
+   "size": [
+    0.141,
+    0.3,
+    0.303
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/gas_bracket_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gas_bracket",
+    "credit": "AI-drawn reference picture of an 1870s brass gas wall bracket with a scrolled arm and a frosted glass shade (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot); its wall plate came back tilted and ragged, so a round plate of the same width is turned in its place, and its dull metal is lifted to the picture's brass (tools/ai3d_pilot/polish_turn.py, polish_backplate.py)",
+    "size": [
+     0.141,
+     0.3,
+     0.303
+    ],
+    "media": "media/362cd2e0b7e321ade0d3ae50e41595a2388840f69545b56547c9cd266a4fbbc5.glb",
+    "bytes": 485088
+   }
+  },
+  "settle_gsettle_d1812": {
+   "family": "seat",
+   "size": [
+    1.5,
+    1.2,
+    0.5
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856",
+   "glb": {
+    "file": "1812/settle_d1812.glb",
+    "source": "reconstructed:ai-drawn reference settle",
+    "credit": "Settle, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Settle",
+    "size": [
+     1.06,
+     1.5,
+     0.54
+    ],
+    "turn": 270,
+    "media": "media/5de95157da76f8d55c75fcbcd2421bd9d454381cb86ad976aa875a4814e1bf0b.glb",
+    "bytes": 290692
+   }
+  },
+  "dresser_gdresser_d1812": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.0,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.55,
+     "depth": 0.45,
+     "shelves": 3
+    },
+    "cornice": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1812/dresser_d1812.glb",
+    "source": "reconstructed:ai-drawn reference dresser",
+    "credit": "Open dresser, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Open dresser",
+    "size": [
+     1.244,
+     2.1,
+     0.622
+    ],
+    "media": "media/ab8a676b94247fc20c81cc6bdf585cda06472bc416ac878c04fa34cc44377528.glb",
+    "bytes": 419976
+   }
+  },
+  "double_bunk_gdouble_bunk_d1812": {
+   "family": "bed",
+   "size": [
+    1.0,
+    1.6,
+    1.9
+   ],
+   "params": {
+    "style": "double_bunk",
+    "rail_h": 0.35,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/double_bunk_d1812.glb",
+    "source": "reconstructed:ai-drawn reference double_bunk",
+    "credit": "Soldiers' double bunk, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Soldiers' double bunk",
+    "size": [
+     1.013,
+     1.7,
+     1.754
+    ],
+    "turn": 90,
+    "media": "media/cf9b010eb4640319ea77a0588321da56f2c2affebba6da56b32cecb6c525a756.glb",
+    "bytes": 1270404
+   }
+  },
+  "mess_table_gmess_table_d1812": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/mess_table_d1812.glb",
+    "source": "reconstructed:ai-drawn reference mess_table",
+    "credit": "Trestle mess table, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Trestle mess table",
+    "size": [
+     2.072,
+     0.74,
+     1.375
+    ],
+    "media": "media/5b50fa697d888ec12353c388d59f0aa3bcaa0b565b627ae6b45f8d4fc74e68c1.glb",
+    "bytes": 322076
+   }
+  },
+  "arms_rack_garms_rack_d1812": {
+   "family": "shelving",
+   "size": [
+    1.5,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 2,
+    "uprights": 6,
+    "back": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/arms_rack_d1812.glb",
+    "source": "reconstructed:ai-drawn reference arms_rack",
+    "credit": "Arms rack, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Arms rack",
+    "size": [
+     1.115,
+     1.6,
+     0.558
+    ],
+    "media": "media/93271562957717adca4598a6bb6fd4cd09bf83076f29f80fc2433c7d48af6edb.glb",
+    "bytes": 461504
+   }
+  },
+  "powder_keg_gpowder_keg_d1812": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.5,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "tousard_1809",
+   "note": "a powder keg is hooped in wood, not iron, against the spark",
+   "glb": {
+    "file": "1812/powder_keg_d1812.glb",
+    "source": "reconstructed:ai-drawn reference powder_keg",
+    "credit": "Powder keg, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Powder keg",
+    "size": [
+     0.354,
+     0.45,
+     0.354
+    ],
+    "media": "media/56a4c29dc5066f56f138b982c09c1857c6231b1ff692b284118a1d58282e258d.glb",
+    "bytes": 362828
+   }
+  },
+  "workbench_gworkbench_d1812": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.09,
+    "top_t": 0.07,
+    "overhang": 0.08,
+    "apron": 0.0,
+    "stretcher": true,
+    "vise": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/workbench_d1812.glb",
+    "source": "reconstructed:ai-drawn reference workbench",
+    "credit": "Joiner's workbench, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Joiner's workbench",
+    "size": [
+     2.281,
+     0.85,
+     0.706
+    ],
+    "media": "media/f0989e7961eaba746fb814411da489461a8c80e1557889ae86932d7dd3a9b7c4.glb",
+    "bytes": 428260
+   }
+  },
+  "tool_rack_gtool_rack_d1812": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/tool_rack_d1812.glb",
+    "source": "reconstructed:ai-drawn reference tool_rack",
+    "credit": "Tool rack, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Tool rack",
+    "size": [
+     0.955,
+     0.95,
+     0.155
+    ],
+    "media": "media/d17f4439cb898f8efd14b1d876eaafdeeeb3233c879ac26ca1ac6533f95237d4.glb",
+    "bytes": 322808
+   }
+  },
+  "forge_gforge_d1812": {
+   "family": "fireplace",
+   "size": [
+    1.2,
+    0.9,
+    1.0
+   ],
+   "params": {
+    "style": "forge"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/forge_d1812.glb",
+    "source": "reconstructed:ai-drawn reference forge",
+    "credit": "Blacksmith's forge, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Blacksmith's forge",
+    "size": [
+     1.371,
+     1.9,
+     0.759
+    ],
+    "media": "media/5ce1346abda8d28eb8f8d9fda73dc9d77aa7b77eec0606df690f06d49303368b.glb",
+    "bytes": 421776
+   }
+  },
+  "manger_gmanger_d1812": {
+   "family": "stable",
+   "size": [
+    1.2,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "manger"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1812/manger_d1812.glb",
+    "source": "reconstructed:ai-drawn reference manger",
+    "credit": "Manger, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Manger",
+    "size": [
+     0.906,
+     0.95,
+     0.606
+    ],
+    "media": "media/a28b8e44ac5978f91a66911d84e631d3266d153eed3657eed3e325383c1e3114.glb",
+    "bytes": 385148
+   }
+  },
+  "scales_gscales_d1812": {
+   "family": "machine",
+   "size": [
+    0.5,
+    0.9,
+    0.4
+   ],
+   "params": {
+    "style": "scales"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/scales_d1812.glb",
+    "source": "reconstructed:ai-drawn reference scales",
+    "credit": "Beam scales, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Beam scales",
+    "size": [
+     0.694,
+     0.9,
+     0.254
+    ],
+    "media": "media/c31f425c8327ed1623106b5973763f078860e6f6b7eb090e241a6ffc9a963ebe.glb",
+    "bytes": 737956
+   }
+  },
+  "bale_gbale_d1812": {
+   "family": "bale",
+   "size": [
+    1.0,
+    0.6,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "cloth": {
+     "wants": "canvas"
+    },
+    "band": {
+     "wants": "rope"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/bale_d1812.glb",
+    "source": "reconstructed:ai-drawn reference bale",
+    "credit": "Fur bale, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Fur bale",
+    "size": [
+     0.833,
+     0.5,
+     0.621
+    ],
+    "media": "media/4f13a5102fae0683347c8b21b0363dc7fb2ff3f0a742aed22051c3c016460b17.glb",
+    "bytes": 565944
+   }
+  },
+  "barrel_gbarrel_d1812": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "profile": "barrel",
+    "hoops": [
+     0.08,
+     0.28,
+     0.72,
+     0.92
+    ],
+    "seg": 10
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "carbutt_lake",
+   "note": "a dry barrel (flour, crackers, nails) bound with split wooden hoops, as most were; the keg and tub are iron-hooped",
+   "glb": {
+    "file": "1812/barrel_d1812.glb",
+    "source": "reconstructed:ai-drawn reference barrel",
+    "credit": "Barrel, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Barrel",
+    "size": [
+     0.669,
+     0.85,
+     0.663
+    ],
+    "media": "media/0061fbf4dbc8d4f4adf84c126bff34958c796544de3f9a5c8763f69079403ead.glb",
+    "bytes": 482456
+   }
+  },
+  "keg_gkeg_d1812": {
+   "family": "vessel",
+   "size": [
+    0.45,
+    0.6,
+    0.45
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "carbutt_lake",
+   "glb": {
+    "file": "1812/keg_d1812.glb",
+    "source": "reconstructed:ai-drawn reference keg",
+    "credit": "Keg, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Keg",
+    "size": [
+     0.352,
+     0.5,
+     0.363
+    ],
+    "media": "media/9d800adbe8ad335bbaa58ba5b5f8e54425ae014794ed9a34cafacb44c47b628d.glb",
+    "bytes": 551480
+   }
+  },
+  "washstand_plain_gwashstand_met354": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "legs": 0.5,
+    "rows": 1,
+    "cols": 1,
+    "splash": 0.12,
+    "top_t": 0.025
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1812/washstand_met354.glb",
+    "source": "met:354",
+    "credit": "Basin stand, William Hook, 1810–15 (The Metropolitan Museum of Art 10.125.342, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "label": "Basin stand",
+    "size": [
+     0.561,
+     1.054,
+     0.484
+    ],
+    "media": "media/727b923f95caf787465dadd2bad44b3cd347c37f112314d1151b93dc5cbb2265.glb",
+    "bytes": 403584
+   }
+  },
+  "carriage_gcarriage_drawn": {
+   "family": "wheeled",
+   "size": [
+    1.7,
+    1.8,
+    3.6
+   ],
+   "params": {
+    "style": "carriage"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.45,
+      0.42,
+      0.42
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "note": "a top buggy of the kind the 1902 catalogue sells, standing without its horse",
+   "glb": {
+    "file": "1871/carriage_drawn.glb",
+    "source": "reconstructed:ai-drawn reference carriage",
+    "credit": "AI-drawn reference picture of an 1870s closed rockaway carriage (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.731,
+     2.0,
+     2.511
+    ],
+    "media": "media/975e547514110b9546a2a8bf735672c248e28f37696386e766b4a555d4b229ae.glb",
+    "bytes": 910364
+   }
+  },
+  "feed_box_gfeed_box_drawn": {
+   "family": "chest",
+   "size": [
+    0.8,
+    0.6,
+    0.5
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/feed_box_drawn.glb",
+    "source": "reconstructed:ai-drawn reference feed_box",
+    "credit": "AI-drawn reference picture of an 1870s feed box (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.929,
+     0.6,
+     0.479
+    ],
+    "media": "media/e49f0b847877c8140cf9f1439109701fb999757ed28df92ce977fad51f2b1723.glb",
+    "bytes": 351292
+   }
+  },
+  "furnace_brick_gfurnace_drawn": {
+   "family": "stove",
+   "size": [
+    1.2,
+    1.5,
+    1.2
+   ],
+   "params": {
+    "style": "furnace",
+    "pipe": 0
+   },
+   "materials": {
+    "iron": {
+     "material": "brick"
+    }
+   },
+   "reference": "beecher_1869",
+   "note": "a brick-set hot-air furnace: its casing drawn in brick, its ducts in the same class",
+   "glb": {
+    "file": "1871/furnace_drawn.glb",
+    "source": "reconstructed:ai-drawn reference furnace",
+    "credit": "AI-drawn reference picture of an 1870s brick-set hot-air furnace (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.148,
+     1.5,
+     0.891
+    ],
+    "media": "media/f8e6d5f8f0a474c780ba49b735c5ee68c7d30292c6819d8bf7935b02f6ecdc9b.glb",
+    "bytes": 1382452
+   }
+  },
+  "harness_pegs_gharness_pegs_drawn": {
+   "family": "hung",
+   "size": [
+    1.2,
+    0.6,
+    0.1
+   ],
+   "params": {
+    "style": "pegs"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/harness_pegs_drawn.glb",
+    "source": "reconstructed:ai-drawn reference harness_pegs",
+    "credit": "AI-drawn reference picture of an 1870s harness pegs with harness (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.75,
+     0.9,
+     0.186
+    ],
+    "media": "media/51d161ff1cc1bea15227d9e3c57fb213c1c61a000d9a8445aa9679f321acbbe4.glb",
+    "bytes": 850528
+   }
+  },
+  "hay_rack_ghay_rack_drawn": {
+   "family": "hung",
+   "size": [
+    1.0,
+    0.6,
+    0.2
+   ],
+   "params": {
+    "style": "hay_rack"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/hay_rack_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hay_rack",
+    "credit": "AI-drawn reference picture of an 1870s iron hay rack (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.872,
+     0.6,
+     0.533
+    ],
+    "media": "media/c02b023cc6046761601b4661f915b01da3d77d58a37c1484ce057ba747486b17.glb",
+    "bytes": 449256
+   }
+  },
+  "hoist_tackle_ghoist_tackle_drawn": {
+   "family": "hung",
+   "size": [
+    0.6,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tackle"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    },
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/hoist_tackle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hoist_tackle",
+    "credit": "AI-drawn reference picture of an 1870s block and tackle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.214,
+     0.8,
+     0.17
+    ],
+    "media": "media/af7c1e5bf8e75f7966af698c1b92ff09ba1881ba680a9becf7a3a33395b20cd9.glb",
+    "bytes": 545132
+   }
+  },
+  "saddle_peg_gsaddle_peg_drawn": {
+   "family": "hung",
+   "size": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "params": {
+    "style": "peg"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/saddle_peg_drawn.glb",
+    "source": "reconstructed:ai-drawn reference saddle_peg",
+    "credit": "AI-drawn reference picture of an 1870s saddle bracket with saddle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.644,
+     0.5,
+     0.157
+    ],
+    "media": "media/fe00adf59bb3c28a335701fb02809f8b51135526797bafc9fa02f6126fb5334d.glb",
+    "bytes": 617184
+   }
+  },
+  "tool_rack_gtool_rack_drawn": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/tool_rack_drawn.glb",
+    "source": "reconstructed:ai-drawn reference tool_rack",
+    "credit": "AI-drawn reference picture of an 1870s tool rack (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.965,
+     0.9,
+     0.085
+    ],
+    "media": "media/57e94fa56cd2c2056d022df3df6b2f2bda1ebe283c64238c77a5522f15cb4895.glb",
+    "bytes": 548504
+   }
+  },
+  "work_table_gwork_table_drawn": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.76,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "shelf": true,
+    "leg_t": 0.07
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/work_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference work_table",
+    "credit": "AI-drawn reference picture of an 1870s work table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.474,
+     0.76,
+     0.895
+    ],
+    "turn": 90,
+    "media": "media/baa3a69d9959717a271239c97a0494881c863dfc56bd126cd963b402d34497f6.glb",
+    "bytes": 400068
+   }
+  },
+  "bath_gbath_drawn": {
+   "family": "fixture",
+   "size": [
+    1.7,
+    0.6,
+    0.75
+   ],
+   "params": {
+    "style": "bath"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "well": {
+     "wants": "porcelain",
+     "colour": [
+      0.97,
+      0.97,
+      0.95
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/bath_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bath",
+    "credit": "AI-drawn reference picture of an 1870s cased bath (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.549,
+     0.68,
+     0.536
+    ],
+    "media": "media/309e3ebfcaeddd0b30f4300253b51f130ec0886c6091faf3668bcd7a82dbe19e.glb",
+    "bytes": 337932
+   }
+  },
+  "bed_high_headboard_gbedstead_drawn": {
+   "family": "bed",
+   "size": [
+    1.4,
+    1.9,
+    1.95
+   ],
+   "params": {
+    "style": "headboard",
+    "rail_h": 0.4
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/bedstead_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bedstead",
+    "credit": "AI-drawn reference picture of an 1870s bedstead (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.324,
+     1.895,
+     1.9
+    ],
+    "turn": 270,
+    "with": "bed_high_headboard_gbedstead_drawn_mattress",
+    "media": "media/6141a8da54c084e064436a98a67b6db94c55bbc4dcaee7e6c243d41dac7797d8.glb",
+    "bytes": 346068
+   }
+  },
+  "cabinet_gcabinet_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.6,
+    0.45
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 2,
+    "cornice": 0.06
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "eastlake_1872",
+   "glb": {
+    "file": "1871/cabinet_drawn.glb",
+    "source": "reconstructed:ai-drawn reference cabinet",
+    "credit": "AI-drawn reference picture of an 1870s cabinet (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.16,
+     1.8,
+     0.674
+    ],
+    "media": "media/b4ccc60e6c1287aa51a14cf843b4d58f3ebd1d2a61d450e4e86bac5c5b63d5c5.glb",
+    "bytes": 481696
+   }
+  },
+  "chest_of_drawers_1900_gchest_of_drawers_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 4,
+    "cols": 1,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/chest_of_drawers_drawn.glb",
+    "source": "reconstructed:ai-drawn reference chest_of_drawers",
+    "credit": "AI-drawn reference picture of an 1870s chest of drawers (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.055,
+     1.1,
+     0.718
+    ],
+    "media": "media/d60c2868c8f8882723af68607b4ecd977063eb34ee6d8d07bf108a0b10b1e4fa.glb",
+    "bytes": 286132
+   }
+  },
+  "coal_range_gcoal_range_drawn": {
+   "family": "stove",
+   "size": [
+    1.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "range",
+    "pipe": 0.9
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/coal_range_drawn.glb",
+    "source": "reconstructed:ai-drawn reference coal_range",
+    "credit": "AI-drawn reference picture of an 1870s coal range (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.015,
+     1.3,
+     0.667
+    ],
+    "turn": 270,
+    "media": "media/421f036d21edc077d431c9848e0e11293e6ea3500eaceb978fde0942e9500c39.glb",
+    "bytes": 495592
+   }
+  },
+  "deal_table_gdeal_table_drawn": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/deal_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference deal_table",
+    "credit": "AI-drawn reference picture of an 1870s deal table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.512,
+     0.76,
+     0.743
+    ],
+    "media": "media/e6ecdc1276e037116c9f594d7efb8f0da6f629c172d79a5856e4604643afcf6d.glb",
+    "bytes": 320532
+   }
+  },
+  "kitchen_sink_gkitchen_sink_drawn": {
+   "family": "fixture",
+   "size": [
+    1.0,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "sink"
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron"
+    },
+    "body": {
+     "material": "cast_iron"
+    },
+    "well": {
+     "material": "cast_iron",
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/kitchen_sink_drawn.glb",
+    "source": "reconstructed:ai-drawn reference kitchen_sink",
+    "credit": "AI-drawn reference picture of an 1870s kitchen sink (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.979,
+     0.9,
+     0.516
+    ],
+    "media": "media/9669cdbbac29f715219cb9e8268bc2cca764e0b67da66359e5e117a7c3a69c1a.glb",
+    "bytes": 347588
+   }
+  },
+  "leather_chair_gleather_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/leather_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference leather_chair",
+    "credit": "AI-drawn reference picture of an 1870s leather armchair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.811,
+     1.0,
+     0.856
+    ],
+    "media": "media/7b0f01c7c364e2803627ca37872130fe63e248daaa6db964ddcea084c54de45e.glb",
+    "bytes": 646896
+   }
+  },
+  "nurse_chair_gnurse_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "seat_h": 0.38,
+    "upholstered": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery",
+     "colour": [
+      0.55,
+      0.45,
+      0.35
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/nurse_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference nurse_chair",
+    "credit": "AI-drawn reference picture of an 1870s nursing chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.438,
+     0.9,
+     0.564
+    ],
+    "media": "media/6a8ac6e74619f99c993e3109942aecec46313deb4bfa5d8964ff9cfaa50916cd.glb",
+    "bytes": 442668
+   }
+  },
+  "pitcher_basin_gpitcher_basin_drawn": {
+   "family": "vessel",
+   "size": [
+    0.4,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pitcher",
+    "n": 1,
+    "lip": true
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware"
+    },
+    "band": {
+     "wants": "earthenware"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/pitcher_basin_drawn.glb",
+    "source": "reconstructed:ai-drawn reference pitcher_basin",
+    "credit": "AI-drawn reference picture of an 1870s pitcher and basin (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.322,
+     0.32,
+     0.323
+    ],
+    "media": "media/bd199230ef5235c7a5e5ad425e4263e14b10ab7624208f2fb8e7fff88084a4cf.glb",
+    "bytes": 274332
+   }
+  },
+  "settle_gsettle_drawn": {
+   "family": "seat",
+   "size": [
+    1.5,
+    1.2,
+    0.5
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856",
+   "glb": {
+    "file": "1871/settle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference settle",
+    "credit": "AI-drawn reference picture of an 1870s settle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.686,
+     1.1,
+     0.644
+    ],
+    "media": "media/f5185716d059455e7ae43b0a7cc1a9de9e89709f43b38ef5835504d3250854aa.glb",
+    "bytes": 288396
+   }
+  },
+  "shelf_clock_gshelf_clock_drawn": {
+   "family": "clock",
+   "size": [
+    0.3,
+    0.45,
+    0.12
+   ],
+   "params": {
+    "shelf": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock",
+   "glb": {
+    "file": "1871/shelf_clock_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shelf_clock",
+    "credit": "AI-drawn reference picture of an 1870s shelf clock (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.26,
+     0.5,
+     0.118
+    ],
+    "media": "media/065f773f8d64bc1297365eea9e066967af712212338db154acdfb0d47043d959.glb",
+    "bytes": 330528
+   }
+  },
+  "strongbox_gstrongbox_drawn": {
+   "family": "chest",
+   "size": [
+    0.6,
+    0.4,
+    0.45
+   ],
+   "params": {
+    "straps": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/strongbox_drawn.glb",
+    "source": "reconstructed:ai-drawn reference strongbox",
+    "credit": "AI-drawn reference picture of an 1870s strongbox (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.718,
+     0.45,
+     0.513
+    ],
+    "media": "media/3464811d9d66e8ad1f80471b24bc64f9bdc6c7f8cf444a6b1e2086488031cfb4.glb",
+    "bytes": 390780
+   }
+  },
+  "wardrobe_gwardrobe_drawn": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "cornice": 0.08
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/wardrobe_drawn.glb",
+    "source": "reconstructed:ai-drawn reference wardrobe",
+    "credit": "AI-drawn reference picture of an 1870s wardrobe (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.361,
+     2.1,
+     0.812
+    ],
+    "media": "media/8c131e4b39ccb0528ecb6fe94cd80ae51b5d69f00a786a8cff1cfb05e517b223.glb",
+    "bytes": 304440
+   }
+  },
+  "whatnot_gwhatnot_drawn": {
+   "family": "stand",
+   "size": [
+    0.6,
+    1.5,
+    0.4
+   ],
+   "params": {
+    "style": "whatnot",
+    "shelves": 4
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/whatnot_drawn.glb",
+    "source": "reconstructed:ai-drawn reference whatnot",
+    "credit": "AI-drawn reference picture of an 1870s whatnot (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.708,
+     1.05,
+     0.541
+    ],
+    "turn": 90,
+    "media": "media/93977fa6c0f9a74bab8203df13114e80bb29b54bead21e7bc15cb9c05844dfa4.glb",
+    "bytes": 337220
+   }
+  },
+  "console_table_gconsole_table_met2249": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.4
+   ],
+   "params": {
+    "legs": "turned",
+    "shelf": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/console_table_met2249.glb",
+    "source": "met:2249",
+    "credit": "Console Table, John Henry Belter (American, born Germany), 1850–60 (Metropolitan Museum of Art 1999.303, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.253,
+     0.737,
+     0.563
+    ],
+    "media": "media/bc06b30b1656033f231328d70858ef0c3acf5d12af70bfb09e90f24a78fd2c43.glb",
+    "bytes": 1137544,
+    "rest_m": 0.737
+   }
+  },
+  "crib_gcrib_met20534": {
+   "family": "bed",
+   "size": [
+    0.7,
+    1.0,
+    1.3
+   ],
+   "params": {
+    "style": "crib",
+    "rail_h": 0.45,
+    "mattress": 0.1
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron",
+     "tint": [
+      1.15,
+      1.15,
+      1.12
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/crib_met20534.glb",
+    "source": "met:20534",
+    "credit": "Crib, D. Phyfe & Son (American), 1840–47 (Metropolitan Museum of Art 2010.219, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.517,
+     1.118,
+     1.182
+    ],
+    "turn": 90,
+    "with": "crib_gcrib_met20534_mattress",
+    "media": "media/27810fc4b570dada38a045d9388cd378269efb4b7d7822ce4f931c3ced00bd92.glb",
+    "bytes": 1491996
+   }
+  },
+  "cot_gcot_met442": {
+   "family": "bed",
+   "size": [
+    0.8,
+    0.45,
+    1.9
+   ],
+   "params": {
+    "style": "cot",
+    "rail_h": 0.35,
+    "mattress": 0.08,
+    "pillow": false
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "canvas"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/cot_met442.glb",
+    "source": "met:442",
+    "credit": "Bedstead, United Society of Believers in Christ's Second Appearing (Shakers), 1830–60 (Metropolitan Museum of Art 1981.226, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.751,
+     0.787,
+     1.793
+    ],
+    "with": "cot_gcot_met442_mattress",
+    "media": "media/c24795379a71b44bfaa90d91d304913c98ce3f0c50b1b39fc46de2715259251c.glb",
+    "bytes": 575532
+   }
+  },
+  "bed_high_headboard_gbedstead_drawn_mattress": {
+   "family": "bed",
+   "size": [
+    1.124,
+    1.895,
+    1.74
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.44,
+    "mattress": 0.2
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "cot_gcot_met442_mattress": {
+   "family": "bed",
+   "size": [
+    0.621,
+    0.787,
+    1.633
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.46,
+    "mattress": 0.08,
+    "pillow": false
+   },
+   "materials": {
+    "cloth": {
+     "wants": "canvas"
+    }
+   },
+   "reference": "trades_type"
+  },
+  "crib_gcrib_met20534_mattress": {
+   "family": "bed",
+   "size": [
+    0.397,
+    1.118,
+    1.002
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.55,
+    "mattress": 0.06
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "loveseat_gloveseat_d1904": {
+   "family": "seat",
+   "size": [
+    1.3,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1904/loveseat_d1904.glb",
+    "source": "reconstructed:ai-drawn reference loveseat",
+    "credit": "AI-drawn reference picture of a c.1900 tufted velvet parlour love seat (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.152,
+     0.95,
+     0.767
+    ],
+    "media": "media/48c3fc26099f3d52e16564a28787371b11b6c444310955fac56d52524539fef9.glb",
+    "bytes": 436288
+   }
+  },
+  "pulpit_ghigh_altar_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/high_altar_drawn.glb",
+    "source": "reconstructed:ai-drawn reference high_altar",
+    "credit": "AI-drawn reference picture of a Gothic Revival high altar and reredos of white and gilt carved wood, its niches empty, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     4.313,
+     8.4,
+     1.915
+    ],
+    "media": "media/bd8efb5b1a6ee007d7bf2d43eb2bdbdd99307e7f8cf008ba3723bdf5e298eaa8.glb",
+    "bytes": 764372
+   }
+  },
+  "pulpit_gside_altar_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/side_altar_drawn.glb",
+    "source": "reconstructed:ai-drawn reference side_altar",
+    "credit": "AI-drawn reference picture of a small Gothic Revival side altar of white and gilt carved wood, its niche empty, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     2.089,
+     4.26,
+     1.031
+    ],
+    "media": "media/e611e954f3735f7602ef8dfeb4ba11b80ee7d6c949782db666751b13d1f32d33.glb",
+    "bytes": 376916
+   }
+  },
+  "pulpit_ggothic_pulpit_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/gothic_pulpit_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gothic_pulpit",
+    "credit": "AI-drawn reference picture of a Gothic Revival oak pulpit on a column, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.399,
+     2.7,
+     1.278
+    ],
+    "media": "media/fa2d656713da58ac87e69387c2c865b1326589f3aacdb96d8171e117fed9d008.glb",
+    "bytes": 567340
+   }
+  },
+  "washbasin_gfont_drawn": {
+   "family": "fixture",
+   "size": [
+    0.6,
+    0.85,
+    0.45
+   ],
+   "params": {
+    "style": "basin"
+   },
+   "materials": {
+    "body": {
+     "wants": "marble"
+    },
+    "well": {
+     "wants": "porcelain"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/font_drawn.glb",
+    "source": "reconstructed:ai-drawn reference font",
+    "credit": "AI-drawn reference picture of an octagonal white marble baptismal font with a walnut lid, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.909,
+     1.5,
+     0.902
+    ],
+    "media": "media/0d56dc0929f6f4e50cf4cf8eb5526e4f7a8ffc94db333e8b4026ef71a8680c91.glb",
+    "bytes": 313776
+   }
+  },
+  "stair_rail_galtar_rail_drawn": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.9,
+    0.08
+   ],
+   "params": {
+    "style": "rail"
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "clarke_house",
+   "glb": {
+    "file": "1871/altar_rail_drawn.glb",
+    "source": "reconstructed:ai-drawn reference altar_rail",
+    "credit": "AI-drawn reference picture of a section of a white marble communion rail on turned balusters, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.427,
+     0.84,
+     0.498
+    ],
+    "media": "media/61dea79000758a36c674ee6478e867085eb283d34c47dad3879ef666e6e0a423.glb",
+    "bytes": 307404
+   }
+  },
+  "wardrobe_gorgan_case_drawn": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "cornice": 0.08
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/organ_case_drawn.glb",
+    "source": "reconstructed:ai-drawn reference organ_case",
+    "credit": "AI-drawn reference picture of a walnut pipe organ case tower with gilded front pipes, of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     2.565,
+     6.48,
+     2.126
+    ],
+    "media": "media/a312c452f525ef7a0dbb4f8e99fc0380fe80110491dbc09deb57973fae5921db.glb",
+    "bytes": 892260
+   }
+  },
+  "long_boiler": {
+   "family": "plant",
+   "size": [
+    3.2,
+    8.3,
+    6.4
+   ],
+   "params": {
+    "style": "long_boiler",
+    "brick": 4
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "A works' long boiler in its brick setting, its iron front and doors to the firing floor, its shell and steam dome over the coping and its uptake to the roof (the Water Works' boiler rooms; the form is reconstructed)"
   }
  },
  "authored_kinds": {
@@ -15175,7 +18344,16 @@
   "walnut_low_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s low walnut shelving (Chicago Tribune, 1868).",
   "walnut_table": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, the tables Field, Leiter & Co.'s second-floor goods are shown on, in walnut (reconstructed).",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
-  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
+  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed).",
+  "partners_desk": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's partners' desk (Glessner 1923), drawn after descriptions.",
+  "wing_chair": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's wing chair, drawn after descriptions.",
+  "high_altar": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's high altar and its reredos; form reconstructed, without figures.",
+  "side_altar": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's side altars; form reconstructed, without figures.",
+  "gothic_pulpit": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's pulpit on its column; form reconstructed.",
+  "font": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's font; form reconstructed.",
+  "altar_rail": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's altar rail, in sections; form reconstructed.",
+  "organ_case": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, the Second Presbyterian Church's organ case, a tower either side of the great window (Andreas, vol. 1); form reconstructed.",
+  "brick_boiler": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: the Water Works' boilers (T-4093, Andreas, vol. 2, p. 69), long shells set in brick (their form is reconstructed)."
  },
  "kinds": {
   "almanac": [
@@ -15184,13 +18362,28 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "almanac"
    }
   ],
   "arms_rack": [
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "arms_rack"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "arms_rack_garms_rack_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "arms_rack"
@@ -15200,6 +18393,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "bale"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "bale_gbale_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "bale"
@@ -15218,6 +18425,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "barrel"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "barrel_gbarrel_d1812"
+   },
+   {
+    "years": [
+     1813,
      1834
     ],
     "model": "barrel"
@@ -15255,6 +18476,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "bath"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "bath_gbath_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "bath"
@@ -15278,13 +18513,40 @@
      "body": {
       "wants": "cotton_rag"
      }
-    }
+    },
+    "pattern": "rag"
    }
   ],
   "bedside_rug": [
    {
     "years": [
      1800,
+     1839
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "rag"
+   },
+   {
+    "years": [
+     1840,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "brussels"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -15292,7 +18554,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "bedstead": [
@@ -15334,6 +18597,26 @@
    {
     "years": [
      1846,
+     1870
+    ],
+    "model": "bed_high_headboard",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "bed_high_headboard_gbedstead_drawn",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
+   },
+   {
+    "years": [
+     1872,
      1885
     ],
     "model": "bed_high_headboard",
@@ -15476,7 +18759,8 @@
      "body": {
       "wants": "wool_blanket"
      }
-    }
+    },
+    "pattern": "blanket"
    }
   ],
   "bookcase": [
@@ -15709,6 +18993,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "cabinet"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "cabinet_gcabinet_drawn"
+   },
+   {
+    "years": [
+     1872,
      1874
     ],
     "model": "cabinet"
@@ -15776,6 +19074,19 @@
    {
     "years": [
      1840,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "ingrain"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -15783,13 +19094,28 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "carriage": [
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "carriage"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "carriage_gcarriage_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "carriage"
@@ -15857,9 +19183,16 @@
    {
     "years": [
      1894,
-     1904
+     1894
     ],
     "model": "center_table"
+   },
+   {
+    "years": [
+     1895,
+     1904
+    ],
+    "model": "center_table_gcenter_table_d1904"
    },
    {
     "years": [
@@ -16024,6 +19357,20 @@
    {
     "years": [
      1851,
+     1870
+    ],
+    "model": "chest_of_drawers_1900"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "chest_of_drawers_1900_gchest_of_drawers_drawn"
+   },
+   {
+    "years": [
+     1872,
      1878
     ],
     "model": "chest_of_drawers_1900"
@@ -16072,6 +19419,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "coal_range"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "coal_range_gcoal_range_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "coal_range"
@@ -16127,13 +19488,28 @@
      "body": {
       "wants": "coir"
      }
-    }
+    },
+    "pattern": "coir"
    }
   ],
   "console_table": [
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "console_table"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "console_table_gconsole_table_met2249"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "console_table"
@@ -16203,6 +19579,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "cot"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "cot_gcot_met442"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "cot"
@@ -16212,6 +19602,24 @@
    {
     "years": [
      1800,
+     1879
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain",
+      "colour": [
+       0.75,
+       0.7,
+       0.58
+      ]
+     }
+    },
+    "pattern": "coverlet"
+   },
+   {
+    "years": [
+     1880,
      1904
     ],
     "model": "drape",
@@ -16224,7 +19632,8 @@
        0.58
       ]
      }
-    }
+    },
+    "pattern": "counterpane"
    }
   ],
   "crate": [
@@ -16254,6 +19663,20 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "crib"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "crib_gcrib_met20534"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "crib"
@@ -16282,9 +19705,18 @@
    {
     "years": [
      1820,
+     1879
+    ],
+    "model": "curtains",
+    "pattern": "muslin"
+   },
+   {
+    "years": [
+     1880,
      1904
     ],
-    "model": "curtains"
+    "model": "curtains",
+    "pattern": "lace"
    }
   ],
   "deal_table": [
@@ -16305,6 +19737,20 @@
    {
     "years": [
      1813,
+     1870
+    ],
+    "model": "deal_table"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "deal_table_gdeal_table_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "deal_table"
@@ -16460,13 +19906,28 @@
      "body": {
       "wants": "coir"
      }
-    }
+    },
+    "pattern": "coir"
    }
   ],
   "double_bunk": [
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "double_bunk"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "double_bunk_gdouble_bunk_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "double_bunk"
@@ -16476,6 +19937,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "dresser"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "dresser_gdresser_d1812"
+   },
+   {
+    "years": [
+     1813,
      1834
     ],
     "model": "dresser"
@@ -16703,13 +20178,20 @@
    {
     "years": [
      1800,
-     1894
+     1859
     ],
     "model": "feed_box"
    },
    {
     "years": [
-     1895,
+     1860,
+     1895
+    ],
+    "model": "feed_box_gfeed_box_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "feed_box_gfeed_box_d1904"
@@ -16788,13 +20270,28 @@
      "body": {
       "wants": "painted_canvas"
      }
-    }
+    },
+    "pattern": "floorcloth"
    }
   ],
   "forge": [
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "forge"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "forge_gforge_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "forge"
@@ -16942,15 +20439,41 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "framed",
+    "pattern": "engraving"
+   },
+   {
+    "years": [
+     1860,
      1904
     ],
-    "model": "framed"
+    "model": "framed",
+    "pattern": [
+     "chromo",
+     "engraving"
+    ]
    }
   ],
   "furnace": [
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "furnace_brick"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "furnace_brick_gfurnace_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "furnace_brick"
@@ -17050,7 +20573,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "venetian"
    }
   ],
   "hall_settle": [
@@ -17121,6 +20645,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "harness_pegs"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "harness_pegs_gharness_pegs_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "harness_pegs"
@@ -17146,7 +20684,7 @@
      1896,
      1904
     ],
-    "model": "hat_stand"
+    "model": "hat_stand_ghat_stand_d1904"
    }
   ],
   "hay": [
@@ -17171,13 +20709,20 @@
    {
     "years": [
      1800,
-     1894
+     1859
     ],
     "model": "hay_rack"
    },
    {
     "years": [
-     1895,
+     1860,
+     1895
+    ],
+    "model": "hay_rack_ghay_rack_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hay_rack_ghay_rack_d1904"
@@ -17196,6 +20741,19 @@
    {
     "years": [
      1800,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "brussels"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -17203,7 +20761,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "high_stool": [
@@ -17268,6 +20827,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "hoist_tackle"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "hoist_tackle_ghoist_tackle_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hoist_tackle"
@@ -17289,7 +20862,8 @@
        0.2
       ]
      }
-    }
+    },
+    "pattern": "blanket"
    }
   ],
   "horse_stall": [
@@ -17372,6 +20946,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "keg"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "keg_gkeg_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "keg"
@@ -17432,6 +21020,20 @@
    {
     "years": [
      1860,
+     1870
+    ],
+    "model": "kitchen_sink"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "kitchen_sink_gkitchen_sink_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "kitchen_sink"
@@ -17494,6 +21096,26 @@
    {
     "years": [
      1870,
+     1870
+    ],
+    "model": "leather_chair",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "leather_chair_gleather_chair_drawn",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
+   },
+   {
+    "years": [
+     1872,
      1879
     ],
     "model": "leather_chair",
@@ -17591,6 +21213,20 @@
    {
     "years": [
      1836,
+     1859
+    ],
+    "model": "long_table"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "long_table_glong_table_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "long_table"
@@ -17647,6 +21283,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "manger"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "manger_gmanger_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "manger"
@@ -17702,6 +21352,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "master_desk"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "master_desk_gmaster_desk_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "master_desk"
@@ -17711,6 +21375,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "mess_table"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "mess_table_gmess_table_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "mess_table"
@@ -17740,13 +21418,28 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "notice"
    }
   ],
   "nurse_chair": [
    {
     "years": [
      1860,
+     1870
+    ],
+    "model": "nurse_chair"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "nurse_chair_gnurse_chair_drawn"
+   },
+   {
+    "years": [
+     1872,
      1897
     ],
     "model": "nurse_chair"
@@ -18037,6 +21730,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "pew"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_goak_pew_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew"
@@ -18069,6 +21776,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "pitcher_basin"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "pitcher_basin_gpitcher_basin_drawn"
+   },
+   {
+    "years": [
+     1872,
      1894
     ],
     "model": "pitcher_basin"
@@ -18151,6 +21872,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "powder_keg"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "powder_keg_gpowder_keg_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "powder_keg"
@@ -18160,6 +21895,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "pulpit"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pulpit_gpulpit_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pulpit"
@@ -18185,7 +21934,8 @@
      "body": {
       "wants": "cotton_rag"
      }
-    }
+    },
+    "pattern": "rag"
    }
   ],
   "rocking_chair": [
@@ -18236,7 +21986,7 @@
      1896,
      1904
     ],
-    "model": "rocking_chair"
+    "model": "rocking_chair_grocking_chair_d1904"
    }
   ],
   "rush_mat": [
@@ -18250,7 +22000,8 @@
      "body": {
       "wants": "rush"
      }
-    }
+    },
+    "pattern": "rush"
    }
   ],
   "sacking": [
@@ -18264,13 +22015,28 @@
      "body": {
       "wants": "hemp_sacking"
      }
-    }
+    },
+    "pattern": "sacking"
    }
   ],
   "saddle_peg": [
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "saddle_peg"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "saddle_peg_gsaddle_peg_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "saddle_peg"
@@ -18333,13 +22099,42 @@
      "face": {
       "wants": "linen"
      }
-    }
+    },
+    "pattern": "sampler"
    }
   ],
   "scales": [
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "scales"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "scales_gscales_d1812"
+   },
+   {
+    "years": [
+     1813,
+     1859
+    ],
+    "model": "scales"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "scales_gscales_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "scales"
@@ -18349,6 +22144,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "school_bench"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "school_bench_gschool_bench_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "school_bench"
@@ -18360,7 +22169,8 @@
      1800,
      1904
     ],
-    "model": "map_rollers"
+    "model": "map_rollers",
+    "pattern": "map"
    }
   ],
   "scripture_text": [
@@ -18369,7 +22179,8 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "text"
    }
   ],
   "set_tubs": [
@@ -18575,7 +22386,7 @@
      1901,
      1904
     ],
-    "model": "settee",
+    "model": "settee_gsettee_d1904",
     "hotel": {
      "model": "hotel_sofa",
      "materials": {
@@ -18603,6 +22414,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "settle"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "settle_gsettle_d1812"
+   },
+   {
+    "years": [
+     1813,
      1834
     ],
     "model": "settle"
@@ -18617,6 +22442,20 @@
    {
     "years": [
      1836,
+     1870
+    ],
+    "model": "settle"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "settle_gsettle_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "settle"
@@ -18693,6 +22532,20 @@
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "shelf_clock"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "shelf_clock_gshelf_clock_drawn"
+   },
+   {
+    "years": [
+     1872,
      1874
     ],
     "model": "shelf_clock"
@@ -18732,6 +22585,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "shop_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "shop_counter_gshop_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "shop_counter"
@@ -19070,6 +22937,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "stock_shelves"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "stock_shelves_gstock_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "stock_shelves"
@@ -19129,6 +23010,20 @@
    {
     "years": [
      1800,
+     1870
+    ],
+    "model": "strongbox"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "strongbox_gstrongbox_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "strongbox"
@@ -19205,7 +23100,8 @@
      1830,
      1904
     ],
-    "model": "drape"
+    "model": "drape",
+    "pattern": "broadcloth"
    }
   ],
   "tavern_table": [
@@ -19277,6 +23173,34 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "tool_rack"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "tool_rack_gtool_rack_d1812"
+   },
+   {
+    "years": [
+     1813,
+     1859
+    ],
+    "model": "tool_rack"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "tool_rack_gtool_rack_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "tool_rack"
@@ -19293,7 +23217,8 @@
      "body": {
       "wants": "linen"
      }
-    }
+    },
+    "pattern": "towel"
    }
   ],
   "towel_rail": [
@@ -19302,7 +23227,8 @@
      1800,
      1904
     ],
-    "model": "towel_rail"
+    "model": "towel_rail",
+    "pattern": "towel"
    }
   ],
   "toy_cupboard": [
@@ -19334,6 +23260,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "trade_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "trade_counter_gshop_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "trade_counter"
@@ -19433,7 +23373,7 @@
      1896,
      1904
     ],
-    "model": "umbrella_stand"
+    "model": "umbrella_stand_gumbrella_stand_d1904"
    }
   ],
   "wall_clock": [
@@ -19465,13 +23405,28 @@
      1800,
      1904
     ],
-    "model": "map_rollers"
+    "model": "map_rollers",
+    "pattern": "map"
    }
   ],
   "wall_shelves": [
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "wall_shelves"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "wall_shelves_gwall_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "wall_shelves"
@@ -19481,6 +23436,20 @@
    {
     "years": [
      1850,
+     1870
+    ],
+    "model": "wardrobe"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "wardrobe_gwardrobe_drawn"
+   },
+   {
+    "years": [
+     1872,
      1892
     ],
     "model": "wardrobe"
@@ -19533,13 +23502,6 @@
   "washstand": [
    {
     "years": [
-     1800,
-     1834
-    ],
-    "model": "washstand_plain"
-   },
-   {
-    "years": [
      1835,
      1835
     ],
@@ -19562,9 +23524,37 @@
    {
     "years": [
      1886,
-     1904
+     1894
     ],
     "model": "washstand_1900"
+   },
+   {
+    "years": [
+     1895,
+     1904
+    ],
+    "model": "washstand_1900_gwashstand_d1904"
+   },
+   {
+    "years": [
+     1800,
+     1811
+    ],
+    "model": "washstand_plain"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "washstand_plain_gwashstand_met354"
+   },
+   {
+    "years": [
+     1813,
+     1834
+    ],
+    "model": "washstand_plain"
    }
   ],
   "water_closet": [
@@ -19580,7 +23570,7 @@
      1896,
      1904
     ],
-    "model": "water_closet"
+    "model": "water_closet_gwater_closet_d1904"
    }
   ],
   "water_pail": [
@@ -19659,6 +23649,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "weights"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "weights_gweights_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "weights"
@@ -19668,6 +23672,20 @@
    {
     "years": [
      1840,
+     1870
+    ],
+    "model": "whatnot"
+   },
+   {
+    "years": [
+     1871,
+     1871
+    ],
+    "model": "whatnot_gwhatnot_drawn"
+   },
+   {
+    "years": [
+     1872,
      1904
     ],
     "model": "whatnot"
@@ -19679,7 +23697,8 @@
      1850,
      1904
     ],
-    "model": "window_shade"
+    "model": "window_shade",
+    "pattern": "holland"
    }
   ],
   "wine_bin": [
@@ -19792,6 +23811,20 @@
    {
     "years": [
      1836,
+     1859
+    ],
+    "model": "work_table"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "work_table_gwork_table_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "work_table"
@@ -19801,6 +23834,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "workbench"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "workbench_gworkbench_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "workbench"
@@ -19877,6 +23924,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "bar_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "bar_counter_gbar_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "bar_counter"
@@ -19886,6 +23947,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "back_bar"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "back_bar_gback_bar_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "back_bar"
@@ -19895,6 +23970,13 @@
    {
     "years": [
      1860,
+     1895
+    ],
+    "model": "leather_chair_gbarber_chair_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "leather_chair"
@@ -19936,6 +24018,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "letter_case"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "letter_case_gshoe_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "letter_case"
@@ -19972,6 +24068,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "wall_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "wall_shelves_gwalnut_shelves_drawn",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "wall_shelves",
@@ -20037,6 +24167,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_gwalnut_pew_drawn",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew_scroll",
@@ -20056,6 +24220,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_goak_pew_drawn",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew_shoulder",
@@ -20091,7 +24289,7 @@
      1901,
      1904
     ],
-    "model": "loveseat"
+    "model": "loveseat_gloveseat_d1904"
    }
   ],
   "footstool": [
@@ -20156,7 +24354,7 @@
      1901,
      1904
     ],
-    "model": "footstool"
+    "model": "footstool_gfootstool_d1904"
    }
   ],
   "parlor_organ": [
@@ -20202,7 +24400,7 @@
      1901,
      1904
     ],
-    "model": "high_chair"
+    "model": "high_chair_ghigh_chair_d1904"
    }
   ],
   "cradle": [
@@ -20287,6 +24485,171 @@
     ],
     "model": "washboard"
    }
+  ],
+  "partners_desk": [
+   {
+    "years": [
+     1887,
+     1904
+    ],
+    "model": "office_desk_gglessner_partners_desk_d1904"
+   }
+  ],
+  "wing_chair": [
+   {
+    "years": [
+     1887,
+     1904
+    ],
+    "model": "leather_chair_gglessner_wing_chair_d1904"
+   }
+  ],
+  "high_altar": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "pulpit"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pulpit_ghigh_altar_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "side_altar": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "pulpit"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pulpit_gside_altar_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "gothic_pulpit": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "pulpit"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pulpit_ggothic_pulpit_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "font": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "washbasin"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "washbasin_gfont_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "washbasin"
+   }
+  ],
+  "altar_rail": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "stair_rail"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "stair_rail_galtar_rail_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "stair_rail"
+   }
+  ],
+  "organ_case": [
+   {
+    "years": [
+     1840,
+     1859
+    ],
+    "model": "wardrobe"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "wardrobe_gorgan_case_drawn"
+   },
+   {
+    "years": [
+     1896,
+     1904
+    ],
+    "model": "wardrobe"
+   }
+  ],
+  "brick_boiler": [
+   {
+    "years": [
+     1854,
+     1904
+    ],
+    "model": "long_boiler"
+   }
   ]
  },
  "hosting": {
@@ -20294,7 +24657,7 @@
   "note": "The generated pieces (glb) are fetched from here as glb.media (content-addressed); tools/stamp_furniture_media.py, chicago-4d-furniture-host.yml."
  },
  "lamp_bodies": {
-  "note": "T-4569: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims.",
+  "note": "T-4569, T-4586: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims. hang stand (T-4586): a table lamp, its foot on the surface the furnishing set its lamp on; only a lamp that carries `on` takes it.",
   "gas_pendant": [
    {
     "model": "gasolier_drawn",
@@ -20315,7 +24678,12 @@
     ],
     "globes": 4,
     "glass_alpha": 1.0,
-    "glass_r": 0.116
+    "glass_r": 0.116,
+    "metal": [
+     0.5,
+     0.4,
+     0.2
+    ]
    }
   ],
   "oil_lamp_bracket": [
@@ -20351,7 +24719,48 @@
      0
     ],
     "glass_alpha": 0.5,
-    "glass_r": 0.055
+    "glass_r": 0.055,
+    "metal": [
+     0.09,
+     0.065,
+     0.05
+    ]
+   }
+  ],
+  "oil_lamp": [
+   {
+    "model": "table_lamp_drawn",
+    "years": [
+     1860,
+     1900
+    ],
+    "hang": "stand",
+    "anchor": [
+     0,
+     0.58,
+     0
+    ],
+    "glass_alpha": 0.5,
+    "glass_r": 0.03,
+    "glow_falloff_m": 0.3
+   }
+  ],
+  "gas_bracket": [
+   {
+    "model": "gas_bracket_drawn",
+    "years": [
+     1850,
+     1900
+    ],
+    "hang": "wall",
+    "anchor": [
+     0,
+     0.735,
+     0.292
+    ],
+    "back": -0.5,
+    "glass_alpha": 0.5,
+    "glass_r": 0.064
    }
   ]
  }

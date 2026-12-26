@@ -804,9 +804,7 @@
    "id": "cathedral_ss_peter_paul_1871",
    "name": "Cathedral of SS. Peter and Paul (Episcopal)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "w",
     "ns": "Peoria",
@@ -827,7 +825,8 @@
    ],
    "grade": "inferred",
    "position_grade": "reconstructed",
-   "form_grade": "reconstructed"
+   "form_grade": "reconstructed",
+   "note": "Withdrawn from 1871 by T-4629 (2026-12-25): the cathedral is built as its own structure, data/structures/cathedral_ss_peter_paul_1871.json, from The Land Owner's engraving of September 1873, which shows it had no tower but a stone bell-cote on the front gable; this generic towered massing is kept as the record of the first reading."
   },
   {
    "id": "jefferson_park_presbyterian_1871",
@@ -1798,9 +1797,7 @@
    "id": "mccormick_reaper_works_1871",
    "name": "McCormick's Reaper Works",
    "kind": "works",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1846,15 +1843,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-4629 (2026-12-25): the works are built as their own structure, data/structures/mccormick_reaper_works_1871.json, building by building from sheet 13 of Sanborn's 1868-9 atlas, about 100 m east of this massing's place; this massing is kept as the record of the first reading."
   },
   {
    "id": "north_chicago_rolling_mill_1871",
    "name": "North Chicago Rolling Mill",
    "kind": "works",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "north_branch_canal",
     "near": [
@@ -1912,7 +1908,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "Andreas puts the mill on the North Branch; its spot by the canal's island is this project's choice."
+   "note": "Andreas puts the mill on the North Branch; its spot by the canal's island is this project's choice. Withdrawn from 1871 by T-4629 (2026-12-25): the mill is built as its own structure, data/structures/north_chicago_rolling_mill_1871.json, on the west bank of the North Branch at Wabansia Avenue, where Andreas ('opposite the North Chicago Rolling Mills', of Clybourn's slaughter-house south of the Bloomingdale Road) and the 1871 directory's Rolling Mill Primary School (Ashland and Wabansia avenues) put it; this massing on the canal's island is kept as the record of the first reading."
   },
   {
    "id": "lumber_yard_1_1871",
@@ -2669,16 +2665,16 @@
    ],
    "at": {
     "local": [
-     374.8,
-     -1230.0
+     375.4,
+     -1205.0
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block from Harrison Street to Van Buren Street, where the freight houses ended across the street from the passenger depot"
    },
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
-    "w": 18,
-    "d": 240.0,
+    "w": 9.2,
+    "d": 190.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2687,7 +2683,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson. 2026-12-25: narrowed and its end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2707,16 +2703,16 @@
    ],
    "at": {
     "local": [
-     413.0,
-     -1490.5
+     413.4,
+     -1468.5
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block"
    },
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
-    "w": 18,
-    "d": 236.2,
+    "w": 9.2,
+    "d": 192.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2725,7 +2721,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. 2026-12-25: narrowed and its end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2746,7 +2742,7 @@
    "at": {
     "local": [
      415.0,
-     -1746.2
+     -1778.5
     ],
     "bearing": 0.0,
     "basis": "on the west side of Sherman Street, filling the block"
@@ -2754,7 +2750,7 @@
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
     "w": 18,
-    "d": 231.3,
+    "d": 166.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2763,7 +2759,7 @@
      "end_platform": false
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. 2026-12-25: its north end drawn back so the railway's tracks run beside its track-side platform, not through its walls (the owner: \"no lines should be blocked by buildings\").",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -3926,11 +3922,11 @@
    ],
    "at": {
     "local": [
-     -189.5,
-     226.5
+     -198.5,
+     240.5
     ],
-    "bearing": 152.6,
-    "basis": "at the south-west corner of Kinzie and Canal Streets, beside the North-Western's line as the 1870 plan draws it"
+    "bearing": 90.0,
+    "basis": "at the south-west corner of Kinzie and Canal Streets, along Kinzie Street's south walk, clear of the North-Western's Wells Street tracks, which ran through its south end until 2026-12-25"
    },
    "where": "Kinzie Street at Canal, the West Side",
    "form": {
@@ -9462,8 +9458,8 @@
    "liberty": "L-1871-birdseye-edges-3888",
    "at": {
     "local": [
-     1235.76,
-     -210.04
+     1234.86,
+     -209.78
     ],
     "bearing": 16.31,
     "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
@@ -41242,7 +41238,7 @@
    ],
    "at": {
     "local": [
-     -108.6,
+     -106.3,
      -2066.05
     ],
     "bearing": 0.0,
@@ -41256,9 +41252,9 @@
       0.0,
       -4.0,
       0,
-      10,
       7,
-      18,
+      7,
+      24,
       "timber_grey"
      ],
      [
@@ -41266,9 +41262,9 @@
       0.0,
       -4.0,
       7,
-      10,
+      7,
       2.2,
-      18,
+      24,
       "roof_dark"
      ],
      [
@@ -41276,7 +41272,7 @@
       0.0,
       9.0,
       0,
-      8,
+      6,
       4.5,
       8,
       "timber_grey"
@@ -41286,7 +41282,7 @@
       0.0,
       9.0,
       4.5,
-      8,
+      6,
       1.76,
       8,
       "roof_dark"
@@ -47911,6 +47907,45 @@
    "position_grade": "inferred",
    "form_grade": "reconstructed",
    "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "mccormick_reaper_works_lumber_1871",
+   "name": "The McCormick reaper works' lumber piles",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "at": {
+    "local": [
+     1229.37,
+     264.19
+    ],
+    "bearing": 0.0,
+    "basis": "in the long open court between the frame store and the wood shops, as sheet 13 of the 1868-9 atlas leaves it open; the piles are this project's"
+   },
+   "where": "the long court of the reaper works, between North Water Street and the dock",
+   "form": {
+    "w": 9,
+    "d": 52,
+    "rows": 1,
+    "cols": 5
+   },
+   "sources": [
+    {
+     "id": "sanborn_1868_9_chicago_insurance_map",
+     "locator": "sheet 13, the inset of the reaper works: the open court between the frame store and the wood shops"
+    },
+    {
+     "id": "chicago_tribune_1859_04_06_mccormick_reaper_works",
+     "locator": "the wood shops of the works"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A reaper works seasoned its own lumber; that it was piled in this court, and the piles' number and size, are reconstructed."
   }
  ],
  "ground_ticket": "T-3871",
@@ -48020,10 +48055,20 @@
    "what": "a ball ground's grass, worn"
   },
   "infield": {
-   "hex": "#8f7556",
+   "hex": "#7b5c40",
    "jitter": 0.1,
    "what": "a ball ground's diamond, bare trodden earth",
    "layer": 1
+  },
+  "base_path": {
+   "hex": "#59432f",
+   "jitter": 0.06,
+   "what": "a ball ground's base path, and the pitcher's and striker's ground: earth trodden hard and dark (a line, drawn over the ground in order)"
+  },
+  "base_bag": {
+   "hex": "#f2eee3",
+   "jitter": 0.02,
+   "what": "a base, a foot square: a canvas bag or a plate, painted white (a line, drawn over the ground in order)"
   },
   "walk": {
    "hex": "#a39783",
@@ -48042,6 +48087,12 @@
    "jitter": 0.14,
    "layer": 1,
    "what": "weeds and rank grass against a fence"
+  },
+  "rank_grass": {
+   "hex": "#8d8857",
+   "jitter": 0.18,
+   "layer": 1,
+   "what": "a burial ground's grass gone rank and dried by the summer's drought"
   },
   "cinder_lane": {
    "hex": "#6c6457",
@@ -50439,9 +50490,9 @@
      "locator": "the 1868 view draws a broad sand beach along the North Side's shore"
     }
    ],
-   "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground.",
+   "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground. T-4630 (the owner's walk, 2026-12-24: 'a plank walk ends in a hard black edge on the beach'): the streets that run out onto the sand are no longer laid here as worn lanes; their dark trodden frontage showed as a ruled dark band beside each plank walk and ended square on the beach. The town draws those streets itself, and beside them the beach is sand.",
    "feather_m": 25,
-   "lanes": true
+   "lanes": false
   },
   {
    "id": "northwestern_wells_depot_1871",
@@ -52579,10 +52630,136 @@
       ]
      ],
      "feather": 1.6
+    },
+    {
+     "kind": "infield",
+     "pts": [
+      [
+       1221.79,
+       -317.9
+      ],
+      [
+       1221.46,
+       -316.75
+      ],
+      [
+       1220.23,
+       -315.71
+      ],
+      [
+       1218.49,
+       -316.16
+      ],
+      [
+       1217.51,
+       -317.25
+      ],
+      [
+       1217.76,
+       -318.48
+      ],
+      [
+       1218.71,
+       -319.33
+      ],
+      [
+       1220.12,
+       -319.6
+      ],
+      [
+       1221.69,
+       -319.2
+      ]
+     ],
+     "feather": 1.4
+    },
+    {
+     "kind": "infield",
+     "pts": [
+      [
+       1211.96,
+       -346.19
+      ],
+      [
+       1211.09,
+       -344.41
+      ],
+      [
+       1208.83,
+       -344.42
+      ],
+      [
+       1207.11,
+       -344.34
+      ],
+      [
+       1205.32,
+       -345.28
+      ],
+      [
+       1205.99,
+       -346.9
+      ],
+      [
+       1207.1,
+       -348.05
+      ],
+      [
+       1208.91,
+       -348.33
+      ],
+      [
+       1210.9,
+       -347.84
+      ]
+     ],
+     "feather": 1.4
+    },
+    {
+     "kind": "infield",
+     "pts": [
+      [
+       1183.2,
+       -358.88
+      ],
+      [
+       1182.71,
+       -357.56
+      ],
+      [
+       1181.18,
+       -356.91
+      ],
+      [
+       1179.77,
+       -357.52
+      ],
+      [
+       1178.03,
+       -358.08
+      ],
+      [
+       1178.53,
+       -359.52
+      ],
+      [
+       1179.34,
+       -360.83
+      ],
+      [
+       1181.22,
+       -361.04
+      ],
+      [
+       1182.94,
+       -360.35
+      ]
+     ],
+     "feather": 1.4
     }
    ],
    "where": "inside the ball grounds' fence, east of Michigan Avenue between Randolph and Washington Streets",
-   "surface": "grass worn by play, the diamond bare, chalk lines from home to the foul-ball posts",
+   "surface": "grass worn by play, the diamond bare, its base paths trodden dark between white bases, chalk lines from home to the foul-ball posts",
    "says": "The field inside the White Stockings' fence: grass, and the infield of bare earth at its north-west end, home plate before the grandstand.",
    "grade": "documented",
    "position_grade": "inferred",
@@ -52606,7 +52783,7 @@
      "locator": "Rule I, sections 4-6 and the note to section 5: the bases, the pitcher's lines and plates, the chalk lines from home to the foul-ball posts"
     }
    ],
-   "note": "Ninety feet between the bases (the 1871 rules), home in the north-west by the grandstand; the infield's bare earth and the grass's wear are this project's. Round 5 (Kevin 2026-12-01): the grass is the terrain's own sward, the diamond's earth frays into it over 1.6 m, and the chalk lines and pitcher's lines are the 1871 rules'.",
+   "note": "Ninety feet between the bases (the 1871 rules), home in the north-west by the grandstand; the infield's bare earth and the grass's wear are this project's. Round 5 (Kevin 2026-12-01): the grass is the terrain's own sward, the diamond's earth frays into it over 1.6 m, and the chalk lines and pitcher's lines are the 1871 rules'. T-4630 (the owner's walk, 2026-12-24: 'no diamond, base paths'): the base paths and the pitcher's and striker's ground are trodden darker than the rest of the diamond, the diamond's earth is darker against the autumn grass, and the three bags and the home plate lie a foot square and white as Rule I section 4 has them; the paths' width and all the wear, the three outfielders' trodden ground among it, are this project's.",
    "lines": [
     {
      "a": [
@@ -52628,6 +52805,102 @@
      "b": [
       1239.19,
       -295.41
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1157.22,
+      -297.44
+     ],
+     "b": [
+      1157.9,
+      -324.86
+     ],
+     "w": 1.0,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1157.9,
+      -324.86
+     ],
+     "b": [
+      1185.32,
+      -324.18
+     ],
+     "w": 1.0,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1185.32,
+      -324.18
+     ],
+     "b": [
+      1184.64,
+      -296.76
+     ],
+     "w": 1.0,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1184.64,
+      -296.76
+     ],
+     "b": [
+      1157.22,
+      -297.44
+     ],
+     "w": 1.0,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1170.74,
+      -310.31
+     ],
+     "b": [
+      1173.71,
+      -313.14
+     ],
+     "w": 2.4,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1153.53,
+      -293.93
+     ],
+     "b": [
+      1158.65,
+      -298.8
+     ],
+     "w": 3.2,
+     "kind": "base_path"
+    },
+    {
+     "a": [
+      1157.22,
+      -297.44
+     ],
+     "b": [
+      1157.95,
+      -326.86
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1157.22,
+      -297.44
+     ],
+     "b": [
+      1186.64,
+      -296.71
      ],
      "w": 0.075,
      "kind": "chalk"
@@ -52667,6 +52940,54 @@
      ],
      "w": 0.075,
      "kind": "chalk"
+    },
+    {
+     "a": [
+      1157.22,
+      -297.29
+     ],
+     "b": [
+      1157.22,
+      -297.59
+     ],
+     "w": 0.305,
+     "kind": "base_bag"
+    },
+    {
+     "a": [
+      1157.89,
+      -324.71
+     ],
+     "b": [
+      1157.9,
+      -325.01
+     ],
+     "w": 0.305,
+     "kind": "base_bag"
+    },
+    {
+     "a": [
+      1185.32,
+      -324.03
+     ],
+     "b": [
+      1185.32,
+      -324.33
+     ],
+     "w": 0.305,
+     "kind": "base_bag"
+    },
+    {
+     "a": [
+      1184.64,
+      -296.61
+     ],
+     "b": [
+      1184.65,
+      -296.91
+     ],
+     "w": 0.305,
+     "kind": "base_bag"
     }
    ]
   },
@@ -62042,6 +62363,286 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-4194",
    "liberty": "L-1871-ogdens-grove-4194"
+  },
+  {
+   "id": "north_chicago_rolling_mill_yard_1871",
+   "name": "The North Chicago Rolling Mill's yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "ragged": {
+    "amp_m": 4.0,
+    "step_m": 7.0
+   },
+   "polys": [
+    {
+     "kind": "cinders",
+     "feather": 10.0,
+     "pts": [
+      [
+       -1796.0,
+       2776.0
+      ],
+      [
+       -1635.0,
+       2776.0
+      ],
+      [
+       -1635.0,
+       2988.0
+      ],
+      [
+       -1796.0,
+       2988.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1672.0,
+       2894.0
+      ],
+      [
+       -1657.0,
+       2894.0
+      ],
+      [
+       -1657.0,
+       2928.0
+      ],
+      [
+       -1672.0,
+       2928.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1644.0,
+       2934.0
+      ],
+      [
+       -1636.0,
+       2934.0
+      ],
+      [
+       -1636.0,
+       2980.0
+      ],
+      [
+       -1644.0,
+       2980.0
+      ]
+     ]
+    },
+    {
+     "kind": "coal",
+     "pts": [
+      [
+       -1758.0,
+       2785.0
+      ],
+      [
+       -1730.0,
+       2785.0
+      ],
+      [
+       -1730.0,
+       2798.0
+      ],
+      [
+       -1758.0,
+       2798.0
+      ]
+     ]
+    }
+   ],
+   "where": "the west bank of the North Branch at Wabansia Avenue, round the mills, the puddling department and the two blast furnaces",
+   "surface": "cinders, slag and ash trodden black, with heaps of coal beside the boiler house, between the furnaces and the river, and south of the mills",
+   "says": "A rolling mill's ground was cinders and slag. Coal came to the mill by the river and lay in heaps beside the boilers and the blast furnaces until it was burned.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "the mill's own footprint (data/structures/north_chicago_rolling_mill_1871.json) grown by about 8 m, its edge made ragged; the three coal heaps on the open ground the buildings leave",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, pp. 674-675: the mill of 1857 on the North Branch, the second mill of 1864, the puddling department, the works rebuilt larger after the fire of 1866 and 'In 1870, two blast furnaces were added, at a cost of $250,000'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal'"
+    }
+   ],
+   "note": "T-4629 (the owner's audit of 2026-12-24: 'The rolling mill stands among leafy house lots'). The mill is now a structure on its own site, so the derived works yard (works_yards_1871) no longer reaches it; this ground takes its place. No plan or view of the mill before the fire was found: the yard's reach and the heaps' places and sizes are reconstructed."
+  },
+  {
+   "id": "mccormick_reaper_works_yard_1871",
+   "name": "The McCormick reaper works' courts and dock",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "polys": [
+    {
+     "kind": "cinders",
+     "feather": 2.5,
+     "pts": [
+      [
+       1198.81,
+       230.64
+      ],
+      [
+       1287.9,
+       232.21
+      ],
+      [
+       1286.6,
+       305.8
+      ],
+      [
+       1197.51,
+       304.23
+      ]
+     ]
+    },
+    {
+     "kind": "lumber",
+     "pts": [
+      [
+       1224.62,
+       236.1
+      ],
+      [
+       1235.12,
+       236.29
+      ],
+      [
+       1234.13,
+       292.28
+      ],
+      [
+       1223.63,
+       292.09
+      ]
+     ]
+    }
+   ],
+   "where": "between North Water Street and the river's north bank, east of Pine Street: the open courts between the works' buildings and the dock before them",
+   "surface": "cinders and trodden earth in the courts and on the dock; bark, sawdust and trodden earth in the long court where the works' lumber was piled",
+   "says": "The reaper works filled their ground from the street to the river. What the buildings left open was worked ground: cinders from the foundry and the forges, and lumber seasoning in piles for the wood shops.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the works' outline on sheet 13 of the 1868-9 insurance atlas, as the structure record lays it (data/structures/mccormick_reaper_works_1871.json); the long court between the frame store and the wood shops",
+   "sources": [
+    {
+     "id": "sanborn_1868_9_chicago_insurance_map",
+     "locator": "sheet 13, the inset of C. H. McCormick & Bros.' reaper works: the buildings round open courts, the dock on the river"
+    },
+    {
+     "id": "chicago_tribune_1859_04_06_mccormick_reaper_works",
+     "locator": "the works 'on the north side of the river, below Rush street bridge', with a dock of about 300 feet"
+    }
+   ],
+   "note": "T-4629. The atlas draws which ground was open; what lay on it is reconstructed, and the lumber piles in the long court are this project's (mccormick_reaper_works_lumber_1871)."
+  },
+  {
+   "id": "old_city_cemetery_ground_1871",
+   "name": "The old City Cemetery's rank grass",
+   "years": [
+    "1871"
+   ],
+   "kind": "rank_grass",
+   "ticket": "T-4629",
+   "liberty": "L-1871-landmarks-4629",
+   "ragged": {
+    "step_m": 9.0,
+    "amp_m": 2.5
+   },
+   "polys": [
+    {
+     "kind": "rank_grass",
+     "feather": 2.5,
+     "pts": [
+      [
+       485.5,
+       2776.0
+      ],
+      [
+       560.0,
+       2771.0
+      ],
+      [
+       626.0,
+       2786.0
+      ],
+      [
+       648.0,
+       2846.0
+      ],
+      [
+       636.0,
+       2922.0
+      ],
+      [
+       650.0,
+       2974.0
+      ],
+      [
+       604.0,
+       2999.0
+      ],
+      [
+       522.0,
+       2990.0
+      ],
+      [
+       468.0,
+       2997.0
+      ],
+      [
+       465.5,
+       2930.0
+      ],
+      [
+       465.5,
+       2872.0
+      ],
+      [
+       474.0,
+       2830.0
+      ]
+     ]
+    }
+   ],
+   "where": "the old City Cemetery north of North Avenue, east of the North Clark Street track: about the remaining graves, the dead-house, the Couch tomb and the small oaks",
+   "surface": "thick grass and weeds gone rank among the graves, fading into the bare ground about it",
+   "says": "By 1871 the city had been moving its dead out of the old cemetery for years, and the ground was being made over into Lincoln Park. What was left of it was mounds and headstones in thick grass, among small oaks.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "inferred",
+   "placed_by": "about the grave patch (data/structures/old_city_cemetery_1871.json), the Couch tomb and the oak clumps (L-1871-city-cemetery-oaks-4477), kept 5 m clear of the North Clark Street track",
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "pp. 265-266: the fugitives in the old cemetery on 9 October, among mounds and headstones in a thick undergrowth of grass and small oak trees"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the cemetery ground north of North Avenue"
+    }
+   ],
+   "note": "T-4629 (the owner's audit of 2026-12-24: 'a bare field with a few dark slabs'). The account gives thick grass among the graves; how far it reached and its edge are reconstructed."
   }
  ]
 }

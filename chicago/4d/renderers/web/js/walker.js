@@ -95,10 +95,10 @@ function inside(e, n, pts) {
 
 /** Nearest point on a polygon's boundary. */
 function nearestOnBoundary(e, n, pts) {
-  let best = null;
+  // T-4009: read by index, one object made at the end: the walker asks this of every wall near, every frame
+  let be = 0, bn = 0, bd = Infinity;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [ax, ay] = pts[j];
-    const [bx, by] = pts[i];
+    const ax = pts[j][0], ay = pts[j][1], bx = pts[i][0], by = pts[i][1];
     const dx = bx - ax;
     const dy = by - ay;
     const len2 = dx * dx + dy * dy || 1e-9;
@@ -106,9 +106,9 @@ function nearestOnBoundary(e, n, pts) {
     const px = ax + dx * t;
     const py = ay + dy * t;
     const d = Math.hypot(e - px, n - py);
-    if (!best || d < best.d) best = { e: px, n: py, d };
+    if (d < bd) { be = px; bn = py; bd = d; }
   }
-  return best;
+  return pts.length ? { e: be, n: bn, d: bd } : null;
 }
 
 /**

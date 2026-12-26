@@ -461,6 +461,43 @@ def weather(cell, family, kind, rand, rect=None):
     return Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), "RGB")
 
 
+def door_leaf(d, h, rect):
+    """T-4627: a four-panel door leaf drawn into `rect` (x0, y0, x1, y1) of the 128 px drawing
+    cell: `d` the colour layer, `h` the relief. Stiles and rails stand proud; the panels are sunk,
+    lit along their lower and right mouldings and shaded along the upper and left; the knob and
+    its keyhole plate sit on the right-hand stile at the lock rail."""
+    x0, y0, x1, y1 = rect
+    w, t = x1 - x0, y1 - y0
+    stile = max(4, round(w * .12))
+    mid = (x0 + x1) // 2
+    lock = y0 + round(t * .52)                  # the lock rail's middle, about a metre up a 2.1 m leaf
+    rail = max(4, round(t * .07))
+    wood, sunk = (86, 72, 54), (64, 53, 40)
+    lit, shade = (122, 103, 76), (44, 37, 29)
+    d.rectangle((x0, y0, x1, y1), fill=wood)
+    h.rectangle((x0, y0, x1, y1), fill=118)
+    panels = []
+    for xa, xb in ((x0 + stile, mid - 2), (mid + 3, x1 - stile)):
+        panels.append((xa, y0 + rail, xb, lock - rail // 2 - 1))
+        panels.append((xa, lock + rail // 2 + 2, xb, y1 - rail - 2))
+    for xa, ya, xb, yb in panels:
+        d.rectangle((xa, ya, xb, yb), fill=sunk)
+        h.rectangle((xa, ya, xb, yb), fill=84)
+        d.line((xa, ya, xb, ya), fill=shade, width=1); d.line((xa, ya, xa, yb), fill=shade, width=1)
+        d.line((xa, yb, xb, yb), fill=lit, width=1); d.line((xb, ya, xb, yb), fill=lit, width=1)
+        # the panel's raised field inside its moulding
+        if xb - xa > 8 and yb - ya > 8:
+            d.rectangle((xa + 3, ya + 3, xb - 3, yb - 3), fill=(72, 60, 45))
+            h.rectangle((xa + 3, ya + 3, xb - 3, yb - 3), fill=98)
+    kx = x1 - stile // 2 - 1
+    d.rectangle((kx - 1, lock - 1, kx + 1, lock + 6), fill=(92, 78, 50))     # the keyhole plate
+    d.ellipse((kx - 2, lock - 5, kx + 2, lock - 1), fill=(188, 160, 92))     # the knob, brass
+    d.point((kx, lock + 3), fill=(30, 26, 22))
+    h.ellipse((kx - 2, lock - 5, kx + 2, lock - 1), fill=170)
+    # the sill's worn kick at the foot
+    d.line((x0, y1 - 1, x1, y1 - 1), fill=shade, width=2)
+
+
 def make_atlas(recipe):
     """8x8 cells: material rows; wall, window, door, shop, loading and trim cells.
 
@@ -527,8 +564,17 @@ def make_atlas(recipe):
                 if kind in ("door", "loading"):
                     # T-4102: the leaf under a fanlight an eighth of the cell high (DOOR_CELL)
                     d.rectangle((a + 2, b + dt // 8, c - 2, e), fill=(78, 66, 50))
-                    for q in (a + 6, (a + c) // 2, c - 6):
-                        d.line((q, b + dt // 8, q, e), fill=(110, 91, 66), width=2)
+                    if kind == "door":
+                        # T-4627: the owner's walk (2026-12-24, finding 71-10) found the doors "flat
+                        # panels": the leaf was one brown slab under three pale lines. A four-panel
+                        # door as the 1835 library's K07 leaf is (stiles, a lock rail, two tall
+                        # panels over two short, each sunk in its moulding), with a brass knob and
+                        # a keyhole plate on the lock stile. The pattern is the period's stock door;
+                        # no one door is its source (L-1871-working-streets-4627).
+                        door_leaf(d, h, (a + 2, b + dt // 8, c - 2, e))
+                    else:
+                        for q in (a + 6, (a + c) // 2, c - 6):
+                            d.line((q, b + dt // 8, q, e), fill=(110, 91, 66), width=2)
                     p.rectangle((a, b + dt // 8, c, e), fill=(232, 223, 0))
                     if kind == "loading":
                         # T-3947-fronts: the commission house's name board over its loading door.
@@ -538,7 +584,11 @@ def make_atlas(recipe):
                 elif kind == "window" and family in ("brick", "stone"):
                     italianate_window(d, h, p, dt, family, (a, b, c, e))
                 else:
-                    d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
+                    if kind != "shop":
+                        # A shop's upper lights stay as dark as its lower: the walk's glass
+                        # (city-weather-1871.js) furnishes and polishes only a dark pane, and this
+                        # paler sash stood over a frame shop's window as a flat blue board.
+                        d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
                     d.line(((a + c) // 2, b, (a + c) // 2, e), fill=frame, width=2)
                     d.line((a, (b + e) // 2, c, (b + e) // 2), fill=frame, width=2)
                     if kind == "shop":
@@ -939,6 +989,12 @@ def hoist_beam(m, side, x, w, d, h, fam, top):
 GABLE_WINDOW = {"half_w": .65, "y": (.35, 2.05), "out_m": .03}
 
 
+#: The signboard fascia at the head of a one-storey shop's storefront: its foot and head below the
+#: eave, template metres (renderers/web/js/city-signs-1871.js ONE_STOREY_FASCIA_M hangs the shop's
+#: board on it).
+ONE_STOREY_FASCIA = {"foot_m": .8, "head_m": .2}
+
+
 # T-4388. Whitefield's Rush Street sheet, especially the masonry block at
 # lower right, and Carbutt 188, behind the ships. The pilaster strips and
 # raised ends belong to a type, not an identification of any of these lots.
@@ -1107,13 +1163,28 @@ def build_mesh(t, slots, far=False, ring=False):
         elif t.get("shop"):
             # T-3947-fronts: the storefront. Cast-iron (or, on a frame store, boarded) pilasters
             # at the bays, its own cornice over the glass, and the door in a recessed entry.
-            yg = levels[1] if len(levels) > 2 else min(h * .5, 4.2)
+            yg = levels[1]
+            one = t["storeys"] == 1
+            foot = yg - ONE_STOREY_FASCIA["foot_m"] if one else yg - .4
             bw = w / t["front_bays"]
             for i in range(t["front_bays"] + 1):
                 x = -w/2 + bw * i
-                m.box(max(-w/2, x-.17), min(w/2, x+.17), .3, yg-.4, -d/2-.02, -d/2+.15, trim, trim, back=False, cap=False)
-            m.box(-w/2-.04, w/2+.04, yg-.42, yg-.1, -d/2-.24, -d/2+.15, trim, "dark", bottom=True, back=False)
-            m.box(-w/2-.06, w/2+.06, yg-.1, yg, -d/2-.28, -d/2, trim, "dark", bottom=True, back=False)
+                m.box(max(-w/2, x-.17), min(w/2, x+.17), .3, foot, -d/2-.02, -d/2+.15, trim, trim, back=False, cap=False)
+            if one:
+                # Kevin, 2026-12-25 (A. L. Katz, 255 Lake: "this building here looks pretty bogus"):
+                # a shop of one storey is its storefront, so its glass and door run up to the eave.
+                # It was cut off at half the wall, which left a rail across the glass, a door a
+                # metre high and, over it, the door bay open to the street behind. The storefront's
+                # head is a flat signboard fascia under the front's own cornice.
+                head = yg - ONE_STOREY_FASCIA["head_m"]
+                m.box(-w/2, w/2, foot, head, -d/2-.04, -d/2+.15, trim, "dark", bottom=True, back=False)
+                m.box(-w/2-.02, w/2+.02, foot-.06, foot, -d/2-.12, -d/2+.15, trim, trim, bottom=True, back=False)
+                if roof != "flat":
+                    # under a gable, which has no cornice of its own, the fascia keeps a small one
+                    m.box(-w/2-.04, w/2+.04, head, yg, -d/2-.22, -d/2+.15, trim, "dark", bottom=True, back=False)
+            else:
+                m.box(-w/2-.04, w/2+.04, yg-.42, yg-.1, -d/2-.24, -d/2+.15, trim, "dark", bottom=True, back=False)
+                m.box(-w/2-.06, w/2+.06, yg-.1, yg, -d/2-.28, -d/2, trim, "dark", bottom=True, back=False)
             if shopdoor:
                 xa, xb = sorted(shopdoor)
                 xa, xb = xa + .17, xb - .17
@@ -1157,25 +1228,30 @@ def entrance(m, t, w, d, h, fam):
     risers = max(2, round(floor/.17)); rise = floor/risers
     stair_w = 1.5 if t["id"] in ("brick_rowhouse", "brick_mansard", "villa_hip") else 1.3
     trim = "stone_trim" if fam in ("brick", "stone") else f"{fam}_trim"
+    # T-4627: the owner's walk (2026-12-24, finding 71-09) found a frame house's steps "untextured
+    # grey": they wore the wall's own painted trim. A frame house's steps and porch floor are
+    # plank, left bare to the weather and trodden grey (the kit's weathered boards); the posts
+    # and the porch's cornice keep their paint.
+    plank = "weathered_trim" if fam == "timber" else trim
     porch = t["id"] in ("timber_house", "timber_hip", "timber_cottage")
     land = 1.9 if porch else 1.1
     if porch:
         pw = min(w*.62, 5.2)
-        m.box(-pw/2,pw/2,0,floor,-d/2-land,-d/2,f"{fam}_trim")
+        m.box(-pw/2,pw/2,0,floor,-d/2-land,-d/2,plank)
         for x in (-pw/2+.2, pw/2-.2):
             m.box(x-.08,x+.08,floor,floor+2.5,-d/2-land+.12,-d/2-land+.28,f"{fam}_trim")
         m.box(-pw/2-.18,pw/2+.18,floor+2.5,floor+2.66,-d/2-land-.18,-d/2,"dark")
     else:
-        m.box(-stair_w/2-.3,stair_w/2+.3,0,floor,-d/2-land,-d/2,trim)
+        m.box(-stair_w/2-.3,stair_w/2+.3,0,floor,-d/2-land,-d/2,plank)
     # Equal risers down to grade, each a tread wider than the one above.
     for i in range(1, risers):
         top = floor - i*rise
-        m.box(-stair_w/2,stair_w/2,0,top,-d/2-land-.3*i,-d/2-land-.3*(i-1),trim)
+        m.box(-stair_w/2,stair_w/2,0,top,-d/2-land-.3*i,-d/2-land-.3*(i-1),plank)
     # T-4102: the back door opens off the principal floor too, onto plain steps to the yard:
     # a landing 0.9 m deep and the same risers, 1.1 m wide, on the back wall's middle bay.
     bw = w / t["front_bays"]
     x = -(-w/2 + (t["front_bays"] // 2 + .5) * bw)
-    steps = "stone_trim" if fam in ("brick", "stone") else f"{fam}_trim"
+    steps = plank
     m.box(x-.55,x+.55,0,floor,d/2,d/2+.9,steps)
     for i in range(1, risers):
         top = floor - i*rise

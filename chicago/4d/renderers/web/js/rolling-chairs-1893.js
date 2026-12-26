@@ -270,10 +270,10 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
   };
   // The hand on the push bar, in the shape transit-ride.js drives (fair-line-1893.js handOver):
   // the visitor pushes, and hands the chair back to the attendant.
-  const hand = handOver(service, { verb: 'Pushing', seat: 'handles' });
+  const hand = handOver(service, { verb: 'Pushing', seat: 'handles', pace: CRUISE_M_S });
   service.driver = { ...hand, controls: (id) => {
     const c = hand.controls(id);
-    return c && { ...c, label: 'Push it yourself', back: 'Let the attendant take it', nextStop: 'The attendant takes it on: off at the next station' };
+    return c && { ...c, label: 'Push it yourself', back: 'Let the attendant take it' };
   } };
 
   // ---- people: the seated (fair-figures-1893.js) and the attendants (attendantFigures) ----

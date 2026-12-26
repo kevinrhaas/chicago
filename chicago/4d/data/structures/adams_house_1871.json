@@ -245,7 +245,7 @@
                 "sources": [
                   "andreas_1885_v2_adams_house_plate"
                 ],
-                "note": "The corner section in pale brick: four bays to Lake Street and seven to Michigan Avenue, five storeys under the bracketed cornice, shop fronts in the ground storey and segment-headed windows over them, as Andreas's engraving draws it: built in a pale painted or stone face, as the engraving draws it light and the rest of the front dark; the material is reconstructed."
+                "note": "The corner section in pale brick: four bays to Lake Street and seven to Michigan Avenue, five storeys under the bracketed cornice, shop fronts in the ground storey and segment-headed windows over them, as Andreas's engraving draws it: built in a pale painted or stone face, as the engraving draws it light and the rest of the front a shade darker; the material is reconstructed, its tone warmed toward the cream brick beside it (T-4626)."
               },
               {
                 "name": "the hotel's Lake Street front",
@@ -262,7 +262,7 @@
                   3.5,
                   3.4
                 ],
-                "wall": "brick_red",
+                "wall": "brick_cream",
                 "belts": [
                   1
                 ],
@@ -401,7 +401,7 @@
                 "sources": [
                   "andreas_1885_v2_adams_house_plate"
                 ],
-                "note": "The longer section east along Lake Street, ten bays in darker brick, round-arched windows and the hotel's doors in its ground storey behind the columned porch, as the engraving draws it; the colour is reconstructed."
+                "note": "The longer section east along Lake Street, ten bays drawn a shade darker than the corner, round-arched windows and the hotel's doors in its ground storey behind the columned porch, as the engraving draws it; the colour is reconstructed: the city's cream common brick (T-4626), so that the house reads as the one building the engraving draws under one cornice, where a red front read as a second building."
               }
             ],
             "porches": [
@@ -450,15 +450,15 @@
                 "s0": 3.3,
                 "s1": 13.0,
                 "z": [
-                  8.0,
-                  9.0
+                  8.15,
+                  9.3
                 ],
                 "d": 0.04,
                 "confidence": "attested",
                 "sources": [
                   "andreas_1885_v2_adams_house_plate"
                 ],
-                "note": "'ADA', the first of 'ADAMS' (one letter over each bay), lettered on the wall between the second and third storeys of the Lake Street front, as Andreas's engraving draws it; the letters' face and colours are reconstructed (L-1871-missing-buildings-4166)."
+                "note": "'ADA', the first of 'ADAMS' (one letter over each bay), lettered on the wall between the second and third storeys of the Lake Street front, as Andreas's engraving draws it; the letters' face and colour are reconstructed, dark on both sections as the engraving draws them (L-1871-missing-buildings-4166)."
               },
               {
                 "board": "house_s",
@@ -467,15 +467,15 @@
                 "s0": 0.0,
                 "s1": 23.2,
                 "z": [
-                  8.0,
-                  9.0
+                  8.15,
+                  9.3
                 ],
                 "d": 0.04,
                 "confidence": "attested",
                 "sources": [
                   "andreas_1885_v2_adams_house_plate"
                 ],
-                "note": "'MS' and 'HOUSE' on, one letter over each bay along the same front, as the engraving draws it; face and colours reconstructed (L-1871-missing-buildings-4166)."
+                "note": "'MS' and 'HOUSE' on, one letter over each bay along the same front, as the engraving draws it; face and colour reconstructed, dark as the engraving draws them (L-1871-missing-buildings-4166)."
               },
               {
                 "board": "adams_house_w",
@@ -484,15 +484,15 @@
                 "s0": 1.0,
                 "s1": 15.0,
                 "z": [
-                  8.0,
-                  9.0
+                  8.15,
+                  9.3
                 ],
                 "d": 0.04,
                 "confidence": "attested",
                 "sources": [
                   "andreas_1885_v2_adams_house_plate"
                 ],
-                "note": "'ADAMS HOUSE' across the Michigan Avenue front between the same storeys, as the engraving draws it; face and colours reconstructed (L-1871-missing-buildings-4166)."
+                "note": "'ADAMS HOUSE' across the Michigan Avenue front between the same storeys, as the engraving draws it; face and colour reconstructed, dark as the engraving draws them (L-1871-missing-buildings-4166)."
               },
               {
                 "board": "ticket_office",
@@ -517,7 +517,14 @@
               "andreas_1885_v2_adams_house_plate",
               "andreas_1885_v2",
               "edwards_chicago_directory_1871"
-            ]
+            ],
+            "tint": {
+              "marble_wall": [
+                1.0,
+                0.92,
+                0.78
+              ]
+            }
           },
           "confidence": "inferred",
           "sources": [

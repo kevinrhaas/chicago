@@ -42,11 +42,12 @@ function bucket(x,y){
 }
 function index(pts,r,id){
   const xx=pts.map(p=>p[0]), yy=pts.map(p=>p[1]);
-  const x0=Math.floor((Math.min(...xx)-r)/12),x1=Math.floor((Math.max(...xx)+r)/12);
-  const y0=Math.floor((Math.min(...yy)-r)/12),y1=Math.floor((Math.max(...yy)+r)/12);
+  const entry={pts,r,id,e0:Math.min(...xx)-r,e1:Math.max(...xx)+r,n0:Math.min(...yy)-r,n1:Math.max(...yy)+r};
+  const x0=Math.floor(entry.e0/12),x1=Math.floor(entry.e1/12);
+  const y0=Math.floor(entry.n0/12),y1=Math.floor(entry.n1/12);
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const tile=bucket(x,y);
-    if(id)tile.avoid.push({pts,r,id});
+    if(id)tile.avoid.push(entry);
     else tile.paving.push(pts);
   }
 }
@@ -67,6 +68,11 @@ function near(e,n,pts,r){
   }
   return false;
 }
+// Half a million positions are checked against everything near them, and nearly all of it
+// is clear. So a point outside an obstacle's own box (grown by its reach) is clear of it
+// without measuring, and a failure's words are only put together for a failure.
+const boxed=(a,e,n)=>e>=a.e0&&e<=a.e1&&n>=a.n0&&n<=a.n1;
+const must=(held,say)=>{if(!held)assert.fail(say());};
 city.group.traverse(mesh=>{
   if(!mesh.name.startsWith('context:fair:walk:')||mesh.name.endsWith(':edging'))return;
   const g=mesh.geometry,p=g.attributes.position;
@@ -77,8 +83,9 @@ city.group.traverse(mesh=>{
   }
 });
 const box={e0:1400,e1:3400,n0:-7000,n1:-1900};
+// T-4636: a village court's floor (kind 'court') is ground to stand on, not an obstacle.
 for(const r of [...city.routeFeatures(box).footprints,...city.decks])
-  if(!r.moving&&r.pts?.length>=3)index(r.pts,1.8,r.id);
+  if(!r.moving&&r.kind!=='court'&&r.pts?.length>=3)index(r.pts,1.8,r.id);
 for(const [t,x,y,h,yaw,,w,d] of doc.fair_furnishings){
   if(w){
     const a=yaw*Math.PI/180, c=Math.cos(a),s=Math.sin(a);
@@ -135,10 +142,10 @@ for(const [i,[site,e0,n0,e1,n1]] of saturdayChairTours1933.entries()){
   const path=loop1933(e0,n0,e1,n1,CHAIR_TOUR_1933.radius);
   assert.ok(Math.hypot(e1-e0,n1-n0)>=24,site+' tour length');
   const check=(e,n)=>{
-    const tile=bucket(Math.floor(e/12),Math.floor(n/12)), at=site+' chair tour '+i+' at '+e.toFixed(2)+', '+n.toFixed(2);
-    assert.ok(!terrain.isWater(e,n)&&Math.abs(field.sample(e,n)-field.meta.max_m)<.01,at);
-    assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
-    for(const {pts,r,id} of tile.avoid)assert.ok(!near(e,n,pts,r-1),at+' near '+id);
+    const tile=bucket(Math.floor(e/12),Math.floor(n/12)), at=()=>site+' chair tour '+i+' at '+e.toFixed(2)+', '+n.toFixed(2);
+    must(!terrain.isWater(e,n)&&Math.abs(field.sample(e,n)-field.meta.max_m)<.01,at);
+    must(tile.paving.some(tri=>inside(e,n,tri)),at);
+    for(const a of tile.avoid)must(!boxed(a,e,n)||!near(e,n,a.pts,a.r-1),()=>at()+' near '+a.id);
   };
   for(let k=1;k<path.length;k++){
     const [e,n]=path[k-1],[x,y]=path[k],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
@@ -163,23 +170,23 @@ for(const p of all){
   const check=(e,n)=>{
     count++;
     const tile=bucket(Math.floor(e/12),Math.floor(n/12));
-    const at=p.site+' '+p.id+' at '+e.toFixed(2)+', '+n.toFixed(2);
-    assert.ok(!terrain.isWater(e,n),at);
+    const at=()=>p.site+' '+p.id+' at '+e.toFixed(2)+', '+n.toFixed(2);
+    must(!terrain.isWater(e,n),at);
     if(p.drive){
       // T-4575: on Leif Eriksen Drive's asphalt, in its outer strip: outside the
       // service vehicles' lanes (2.4 m from the centreline, 1 m half-width) and on the road.
-      assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-drive.lift_m)<.01,at);
+      must(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-drive.lift_m)<.01,at);
       const off=rowDistance1933(drive.rows,e,n);
-      assert.ok(off>=3.9&&off<=drive.width_m/2+.06,at+' off the drive strip ('+off.toFixed(2)+' m)');
+      must(off>=3.9&&off<=drive.width_m/2+.06,()=>at()+' off the drive strip ('+off.toFixed(2)+' m)');
       onDrive++;
     }else{
-      assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)<.01,at);
-      assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
+      must(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)<.01,at);
+      must(tile.paving.some(tri=>inside(e,n,tri)),at);
     }
-    for(const {pts,r,id} of tile.avoid){
-      if(id===p.id)continue;
+    for(const a of tile.avoid){
+      if(a.id===p.id||!boxed(a,e,n))continue;
       const margin=p.action==='sweep'?0:1.2;
-      assert.ok(!near(e,n,pts,r-margin),at+' near '+id);
+      must(!near(e,n,a.pts,a.r-margin),()=>at()+' near '+a.id);
     }
   };
   // STROLLERS_LIST=1 names everyone who fails instead of stopping at the first (after a
@@ -281,7 +288,10 @@ console.log(stations.length,'stations and landings,',seats.length,'waiting passe
 // the playground and camp people stand clear of walls, water and furniture,
 // and every child there has a grown-up within 12 m.
 const extras=fairExtras1933(), ids=new Set(all.map(r=>r.id));
-const walls=city.routeFeatures(box).footprints.filter(r=>!r.moving&&r.pts?.length>=3);
+const walls=city.routeFeatures(box).footprints.filter(r=>!r.moving&&r.pts?.length>=3).map(w=>{
+  const xx=w.pts.map(p=>p[0]), yy=w.pts.map(p=>p[1]);   // grown by the widest reach below
+  return {id:w.id,pts:w.pts,e0:Math.min(...xx)-.5,e1:Math.max(...xx)+.5,n0:Math.min(...yy)-.5,n1:Math.max(...yy)+.5};
+});
 let onDecks=0;
 for(const r of extras){
   assert.ok(!ids.has(r.id),r.id+' twice');ids.add(r.id);
@@ -296,14 +306,27 @@ for(const r of extras){
     assert.ok(deck,r.id+' deck');
     for(const [e,n] of points){
       onDecks++;
-      for(let j=0;j<8;j++)assert.ok(inside(e+.5*Math.cos(j*Math.PI/4),n+.5*Math.sin(j*Math.PI/4),deck.pts),at([e,n])+' deck edge');
+      for(let j=0;j<8;j++)must(inside(e+.5*Math.cos(j*Math.PI/4),n+.5*Math.sin(j*Math.PI/4),deck.pts),()=>at([e,n])+' deck edge');
     }
+    continue;
+  }
+  // T-4636: in a village court, on its own floor or through a gate onto the fair's walk, and
+  // clear of every wall there (what is drawn in the court is checked below, from the meshes).
+  if(r.court){
+    const court=city.decks.find(d=>d.id===r.court+':floor'&&d.kind==='court');
+    assert.ok(court,r.id+' court');
+    for(const [e,n] of points){
+      must(!terrain.isWater(e,n),()=>at([e,n]));
+      assert.ok(inside(e,n,court.pts)||bucket(Math.floor(e/12),Math.floor(n/12)).paving.some(t=>inside(e,n,t)),at([e,n])+' off the court');
+      for(const w of walls)must(!boxed(w,e,n)||!near(e,n,w.pts,.5),()=>at([e,n])+' in '+w.id);
+    }
+    if(r.child)assert.ok(extras.some(a=>!a.child&&a.party===r.party&&Math.hypot(a.e-r.e,a.n-r.n)<2),r.id+' alone');
     continue;
   }
   assert.ok(r.lawn,r.id+' lawn');
   for(const [e,n] of points){
-    assert.ok(!terrain.isWater(e,n),at([e,n]));
-    for(const w of walls)assert.ok(!near(e,n,w.pts,.35),at([e,n])+' in '+w.id);
+    must(!terrain.isWater(e,n),()=>at([e,n]));
+    for(const w of walls)must(!boxed(w,e,n)||!near(e,n,w.pts,.35),()=>at([e,n])+' in '+w.id);
     for(const [t,x,y,,yaw,,w,d] of doc.fair_furnishings){
       if(Math.abs(x-e)>12||Math.abs(y-n)>12)continue;
       if(w){ // T-4608: a long hedge or border is its own strip, not a circle round it.
@@ -317,6 +340,55 @@ for(const r of extras){
     }
   }
   if(r.child)assert.ok(extras.some(a=>!a.child&&a.lawn===r.lawn&&Math.hypot(a.e-path[0][0],a.n-path[0][1])<12),r.id+' alone');
+}
+// T-4636: nobody in the courts, on the beach or on the North Bridge stands within 0.3 m of
+// anything drawn there between the knee and the crown (tables, poles, tubs, umbrellas, rails).
+{
+  const people=extras.filter(r=>r.id.startsWith('place_1933_')), by=new Map(), seen=new Set();
+  for(const [k,want] of Object.entries({belgian_village_1933:60,moroccan_village_1933:35,jantzen_beach:60,north_bridge_1933:70})){
+    const have=people.filter(r=>(r.court??r.lawn??r.deck)===k).length;
+    assert.ok(have>=want,k+' has '+have+' people');
+  }
+  for(const r of people){
+    if(r.path&&seen.has(r.path[0].join()))continue;
+    if(r.path)seen.add(r.path[0].join());
+    const path=r.path??[[r.e,r.n]];
+    for(let i=0;i<path.length;i++){
+      const [e,n]=path[Math.max(0,i-1)],[x,y]=path[i],steps=i?Math.ceil(Math.hypot(x-e,y-n)/.5):1;
+      for(let j=1;j<=steps;j++){
+        const p=[e+(x-e)*j/steps,n+(y-n)*j/steps,r.id],k=Math.floor(p[0]/4)*100000+Math.floor(p[1]/4);
+        if(!by.has(k))by.set(k,[]);by.get(k).push(p);
+      }
+    }
+  }
+  const v=[0,1,2].map(()=>new T.Vector3()),m=new T.Matrix4(),hits=new Set();
+  city.group.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.isSkinnedMesh||/:walk:|lake_shore_1933:sand|:lawn|ground|water|auto-liner/.test(mesh.name))return;
+    const g=mesh.geometry,p=g.attributes.position;
+    for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+      if(mesh.isInstancedMesh){mesh.getMatrixAt(i,m);m.premultiply(mesh.matrixWorld);}else m.copy(mesh.matrixWorld);
+      const box=g.boundingBox.clone().applyMatrix4(m);
+      if(box.max.x<2030||box.min.x>2630||-box.min.z<-4000||-box.max.z>-2270)continue;
+      for(let j=0;j<(g.index?.count??p.count);j+=3){
+        for(let k=0;k<3;k++)v[k].fromBufferAttribute(p,g.index?g.index.getX(j+k):j+k).applyMatrix4(m);
+        const lo=Math.min(v[0].y,v[1].y,v[2].y),hi=Math.max(v[0].y,v[1].y,v[2].y);
+        if(hi<.5||lo>4.4)continue;
+        const tri=v.map(q=>[q.x,-q.z]),xx=tri.map(q=>q[0]),yy=tri.map(q=>q[1]);
+        const x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy);
+        if(x1-x0>60||y1-y0>60)continue;
+        for(let x=Math.floor((x0-.3)/4);x<=Math.floor((x1+.3)/4);x++)for(let z=Math.floor((y0-.3)/4);z<=Math.floor((y1+.3)/4);z++)
+          for(const [e,n,id] of by.get(x*100000+z)??[]){
+            const y=(id.startsWith('place')?field.sample(e,n):0)+.1;
+            // The bridge's deck is over the water: its people are measured from the planks.
+            const foot=n>-2295&&n<-2270?2.5:y;
+            if(hi<foot+.35||lo>foot+1.85||!near(e,n,tri,.3))continue;
+            hits.add(id+' at '+e.toFixed(1)+', '+n.toFixed(1)+' in '+mesh.name);
+          }
+      }
+    }
+  });
+  assert.equal(hits.size,0,[...hits].slice(0,12).join('\n'));
+  console.log(people.length,'people in the village courts, on the beach and on the North Bridge');
 }
 assert.ok(extras.filter(r=>r.deck).length>=20&&extras.filter(r=>r.lawn).length>=20);
 console.log(extras.length,'bridge, playground and camp people,',onDecks,'deck positions checked');

@@ -50,7 +50,7 @@ const doc={kit_definition:'kit.json',kit_glb:'kit.glb',infrastructure_glbs:['inf
   trees:[{id:'tree',e:90,n:20,height_m:6,crown_m:2,base_m:0}]};
 const confidence=createConfidenceView();
 const originalFetch=globalThis.fetch, originalLoad=GLTFLoader.prototype.loadAsync;
-let city;
+let city, phone, phoneDoc;
 try {
   globalThis.fetch=async url=>{
     assert.equal(new URL(url).pathname,'/kit.json');
@@ -63,8 +63,40 @@ try {
   };
   city=await createCityContext({doc,dataBase:new URL('https://fixture.invalid/'),
     terrain:{surfaceHeight:()=>0},confidence,detail:'full'});
+  phoneDoc={...doc};
+  phone=await createCityContext({doc:phoneDoc,
+    dataBase:new URL('https://fixture.invalid/'),terrain:{surfaceHeight:()=>0},confidence:null,detail:'light'});
 } finally {
   globalThis.fetch=originalFetch; GLTFLoader.prototype.loadAsync=originalLoad;
+}
+// T-4009: a phone makes a tile's near houses when it first comes near, the first of each kit form at
+// boot; the counts, the picture near the eye and what the fire binds are the whole city's still.
+{
+  const near=()=>{const l=[];phone.group.traverse(o=>{if(o.userData.contextTier==='near')l.push(o);});return l;};
+  const ids=()=>near().flatMap(o=>o.userData.rows.map(r=>r.id)).sort();
+  assert.equal(phone.nearGroupsWaiting(),1,'the second tile\'s house waits');
+  assert.deepEqual(ids(),['a','c','d'],'one group of each kit form stands from boot');
+  assert.equal(phone.census.meshes,city.census.meshes);
+  assert.equal(phone.census.triangles,city.census.triangles);
+  const eye=new THREE.PerspectiveCamera(62,1,.1,28000);
+  eye.position.set(-150,2,-20);eye.lookAt(0,2,-20);phone.update(0,eye);
+  assert.equal(phone.nearGroupsWaiting(),1,'a tile out of reach is not made');
+  eye.position.set(740,2,-20);eye.lookAt(520,2,-20);phone.update(0,eye);
+  assert.equal(phone.nearGroupsWaiting(),0,'its tile near, the house is made');
+  const b=near().find(o=>o.userData.rows.some(r=>r.id==='b'));
+  assert(b.visible && b.castShadow===false,'and shown in the same frame');
+  const full=[];city.group.traverse(o=>{if(o.userData.contextTier==='near'&&o.userData.rows.some(r=>r.id==='b'))full.push(o);});
+  const at=(o,id)=>{const m=new THREE.Matrix4();o.getMatrixAt(o.userData.rows.findIndex(r=>r.id===id),m);return m.elements;};
+  assert.deepEqual(at(b,'b'),at(full[0],'b'),'standing where the whole city stands it');
+  phone.makeNearGroups();assert.equal(near().length,4);
+  // the walks a planned route keeps to, the same once the records are packed
+  phoneDoc.walk_surfaces=[
+    {id:'w0',kind:'walk',a:[-5,2],b:[5,2],width_m:1.5,y:.2},{id:'c0',kind:'crossing',a:[5,2],b:[5,9],width_m:2,y:.1},
+    {id:'r0',kind:'road',a:[-5,8],b:[5,8],width_m:9,y:0},{id:'w1',kind:'walk',a:[900,2],b:[950,2],width_m:1.5,y:.2}];
+  const box={e0:-50,e1:50,n0:-50,n1:50},before=phone.routeFeatures(box);
+  assert.equal(before.walks.length,2);
+  phone.packWalks();assert.deepEqual(phone.routeFeatures(box),before,'packed walks route as the records did');
+  phone.dispose();
 }
 const camera=new THREE.PerspectiveCamera(62,1,.1,28000);
 camera.position.set(300,20,0);camera.lookAt(300,0,-100);city.update(0,camera);

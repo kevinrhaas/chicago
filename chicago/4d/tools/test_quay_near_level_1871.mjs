@@ -82,6 +82,9 @@ if (process.argv.includes('--self-test')) {
   }
   const light = buildRiverFront({ decks, props, detail: 'light' });
   assert.equal(light.near, null);
-  assert.equal(light.census.triangles, 145255, 'Light draws what it drew');
-  console.log('light: 145255 triangles, no near level');
+  // 145,255 when this was written; T-4629 stood the reaper works and the rolling mill on the bank,
+  // three more bank buildings for the river front to dress (521 of 518), which makes it 145,771.
+  // The goods on railway tracks taken off, and the yards re-laid round the tracks (2026-12-25): 146,505.
+  assert.equal(light.census.triangles, 146505, 'Light draws what it drew');
+  console.log(`light: ${light.census.triangles} triangles, no near level`);
 }

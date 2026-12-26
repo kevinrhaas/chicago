@@ -308,7 +308,7 @@ function crosbys() {
       put(rid, 'chair_b', 'chair', [sx(19.8), -22.75], 270, [0.45, 0.45], 0.9, ['chair']);
       put(rid, 'hats', 'hat_stand', [sx(21.9), -12.6], 270, [0.5, 0.5], 1.9, ['stand']);
       put(rid, 'standing_desk', 'standing_desk', [sx(17.5), -19.0], 270, [1.4, 0.7], 1.3, ['desk']);
-      put(rid, 'safe', 'safe', [sx(22.2), -13.0], side > 0 ? 180 : 0, [0.9, 0.8], 1.5, ['safe']);
+      put(rid, 'safe', 'safe', [sx(22.2), -13.5], side > 0 ? 180 : 0, [0.9, 0.8], 1.5, ['safe']);
       put(rid, 'press', 'letter_press', [sx(13.0), -13.0], 270, [0.6, 0.5], 1.1, ['press']);
       put(rid, 'bookcase', 'bookcase', [sx(15.5), -12.35], 270, [1.6, 0.45], 2.1, ['bookcase']);
       put(rid, 'settee', 'settee', [sx(20.6), -12.5], 270, [1.8, 0.7], 0.9, ['settee']);
@@ -323,7 +323,7 @@ function crosbys() {
     }
     put(rid, 'safe', 'safe', [x0 + 0.65, -15.0], 0, [0.9, 0.8], 1.5, ['safe']);
     put(rid, 'bookcase', 'bookcase', [x1 - 1.2, -14.65], 270, [1.6, 0.45], 2.1, ['bookcase']);
-    put(rid, 'press', 'letter_press', [xm + 1.6, -14.8], 270, [0.6, 0.5], 1.1, ['press']);
+    put(rid, 'press', 'letter_press', [xm + 1.2, -14.8], 270, [0.6, 0.5], 1.1, ['press']);
     put(rid, 'table', 'center_table', [xm, -19.5], 0, [1.6, 1.0], 0.76, ['table']);
   }
 

@@ -47,6 +47,9 @@ const STANDS = [
   ['quay-row', [925, 150, 7], [960, 95, 1.5]],
   ['schooners-up-river', [1262, 192, 3.5], [1240, 214, 2.0]],
   ['navarino', [1522, 176, 3.0], [1505, 196, 2.2]],
+  // Kevin 2026-12-25: the river's brown water off its mouth, and the north shore's clean water
+  ['harbour-plume', [1555, 560, 150], [2010, -20, 0]],
+  ['north-shore', [1500, 900, 260], [1050, 1900, 0]],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
@@ -62,7 +65,7 @@ try {
     page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.url()}:${r.status()}`); });
     if (process.env.QA_BEFORE_REF) {
       const old = (rel) => execFileSync('git', ['show', `${process.env.QA_BEFORE_REF}:chicago/4d/${rel}`], { maxBuffer: 1 << 28 });
-      for (const f of ['vessel-model.js', 'fleet-model.js', 'fleet.js', 'boat-pilot.js', 'main.js', 'context.js']) {
+      for (const f of ['vessel-model.js', 'fleet-model.js', 'fleet.js', 'river-water-1871.js', 'boat-pilot.js', 'main.js', 'context.js']) {
         await page.route(`**/js/${f}`, (r) => r.fulfill({ body: old(`renderers/web/js/${f}`), contentType: 'text/javascript' }));
       }
     }

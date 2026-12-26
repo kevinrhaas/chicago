@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_061",
  "scene": "1871",
- "name": "The Holden household at 286 W. Adams",
+ "name": "The Hickman household at 224 W. Randolph",
  "head": "hh_1871_west_madison_061_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0651_022_s_07",
+   "place_or_structure_id": "context1871_core_0666_000_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Isaac H. Holden at 286 W. Adams (p. 439); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel Hickman at 224 W. Randolph (p. 428); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 439",
-   "claim": "The head of the household as the alphabetical directory prints them: Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams. The rest of the household is reconstructed."
+   "locator": "p. 428",
+   "claim": "The head of the household as the alphabetical directory prints them: Hickman Samuel, (Babbot & Hickman), r. 224 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_061_1",
-   "name": "Isaac H. Holden",
+   "name": "Samuel Hickman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 439: printed 'Holden Isaac H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 428: printed 'Hickman Samuel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 439)",
+     "value": "As Edwards' 1871 directory prints it (p. 428)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "286 W. Adams",
+     "value": "224 W. Randolph",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 439",
-     "claim": "Holden Isaac H., (Holden & Pendleton), r. 286 W. Adams"
+     "locator": "p. 428",
+     "claim": "Hickman Samuel, (Babbot & Hickman), r. 224 W. Randolph"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Isaac H. Holden living at 286 W. Adams (p. 439). He was born about 1832 in the North of Ireland and came to Chicago about 1867. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
+     "Edwards' 1871 directory prints Samuel Hickman living at 224 W. Randolph (p. 428). He was born about 1832 in the North of Ireland and came to Chicago about 1867. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_061_2",
-   "name": "Ann Holden",
+   "name": "Ann Hickman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in the North of Ireland and came to Chicago about 1867. She keeps house for her husband Isaac and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
+     "She was born about 1839 in the North of Ireland and came to Chicago about 1867. She keeps house for her husband Samuel and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_061_3",
-   "name": "Alexander Holden",
+   "name": "Alexander Hickman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -354,7 +354,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Sligo, Ireland. She is the hired girl of the Holden household, living in, and has Sunday afternoons to herself."
+     "She was born about 1855 in County Sligo, Ireland. She is the hired girl of the Hickman household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -328,8 +328,16 @@ for (const id of [SLICE, MANSARD]) {
     assert.ok(scene.children.length === 1, 'one building in the scene');
     // Kevin 2026-12-11, a glow on the doors you can open: the leaf is not drawn from the street while
     // shut (T-4156), so the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
+    // From within the building the leaf and the wall stand between the eye and the mark, and a line
+    // nobody can see is still a draw of the phone's 60 inside (the interior-memory gate, 2026-12-25):
+    // the door names its mark from the street only.
+    assert.equal(leaf.thing.outline(), null, 'in the rooms, the door names no mark: the leaf covers it');
+    leaf.within(false);
     const mark = leaf.thing.outline(), box = new THREE.Box3().setFromBufferAttribute(mark.geometry.attributes.position);
+    leaf.within(true);
     assert.ok(mark.isMesh && mark.visible === false && mark.userData.outlineOnly, 'the door outlines its own hidden doorway mark');
+    const hinge = leaf.pivot.position;
+    assert.ok((mark.position.x - hinge.x) * d.normal[0] + (mark.position.z - hinge.z) * d.normal[1] > 0, 'the mark is on the street side of the leaf');
     const mc = [0, 1, 2, 3, 4, 5].reduce((c, i) => c.add(v(i)), new THREE.Vector3()).multiplyScalar(1 / 6);
     const ahead = (mark.position.x - mc.x) * d.normal[0] + (mark.position.z - mc.z) * d.normal[1];
     assert.ok(ahead > 0.005 && ahead < 0.05, `the mark stands ${ahead.toFixed(3)} m in front of the mask`);

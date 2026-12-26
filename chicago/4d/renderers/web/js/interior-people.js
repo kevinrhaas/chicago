@@ -76,7 +76,7 @@ const headingOf = (frame, D, x, z, facingDeg) => {
  * @param {(id) => object} o.entryOf  the prepared building of id (interior-entry.js's entries)
  */
 export function createInteriorPeople({ humans, parent = null, lib, D, routines, pool = null, hour, date = () => null,
-  tier = () => 'full', interactions = null, entryOf, problems = [] }) {
+  tier = () => 'full', interactions = null, entryOf, problems = [], ground = null }) {
   const held = new Map();      // building id -> { x, figs: Map(person -> fig), now, since }
   const census = { built: 0, let: 0, shownMax: 0, drawsMax: 0, knocks: 0, answered: 0, unanswered: 0, walked: 0, put: 0 };
   let sinceRead = Infinity;
@@ -342,6 +342,9 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
         const n = want ? drawsOf(f) : 0;
         if (!want || used + n > budget) { root.visible = false; f.shownLast = false; continue; }
         used += n; shown++; f.shownLast = true;
+        // T-4323: the floor under them (`ground`: figure-contact.js layFigure, from interior-entry.js): a
+        // contact shade at the feet; under a roof the sun's map leaves it no shadow, by a sunlit window it has one.
+        ground?.(f.actor);
       }
       census.shownMax = Math.max(census.shownMax, shown);
       census.drawsMax = Math.max(census.drawsMax, used);

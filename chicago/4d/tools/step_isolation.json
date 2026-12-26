@@ -2616,6 +2616,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/bake_cow_model.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/bake_likeness_skin.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2693,6 +2697,10 @@
       "wrote_ignored": []
     },
     "tools/build_landmark_interiors_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_landmark_interiors_1904.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -2813,6 +2821,10 @@
       "wrote_ignored": []
     },
     "tools/check_1871_filler_overlaps.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_1871_lines_clear.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4243,6 +4255,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/fair_woods_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/fergus_1839_street_faces.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4472,6 +4488,14 @@
       "wrote_ignored": []
     },
     "tools/horse_walk_v2.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_assets.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_models.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5186,6 +5210,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/photo_face_brows.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/photo_face_library.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5375,6 +5403,10 @@
       ]
     },
     "tools/qa_city_fire_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/qa_fire_look_t4631.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6098,6 +6130,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_air_view_4613.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_americas_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6202,6 +6238,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bridge_rails_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6270,6 +6310,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_pool_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6279,6 +6323,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_doors_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6374,7 +6422,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_court_4615.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crash_guard.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_crib_earth_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6530,6 +6586,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_districts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_grounds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6578,6 +6638,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_water_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fallback_summary.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6595,6 +6659,10 @@
       "wrote_ignored": []
     },
     "tools/test_field_notebook.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_figure_contact_h38.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6627,6 +6695,10 @@
       "wrote_ignored": []
     },
     "tools/test_fire_ground.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_look_t4631.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6858,6 +6930,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_ground_edges_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_ground_layers_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6942,6 +7018,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_horse_car_hand_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_horse_railway_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6951,6 +7031,10 @@
       "wrote_ignored": []
     },
     "tools/test_horticulture_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hosted_assets.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7031,6 +7115,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_child_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_closeup.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7854,6 +7942,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lantern_light_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7926,6 +8018,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lunch_rooms_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_machinery_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7955,6 +8051,10 @@
       "wrote_ignored": []
     },
     "tools/test_midcity_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_4618.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8003,6 +8103,10 @@
       "wrote_ignored": []
     },
     "tools/test_narration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_nash_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8070,11 +8174,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_north_4617.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_north_inlet_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_north_walk_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_one_storey_shops_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8131,6 +8243,10 @@
       "wrote_ignored": []
     },
     "tools/test_parked_transport_empty_scene.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_paving_data_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8202,11 +8318,27 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_phone_memory_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_appearance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_photo_bridge_houses_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_brows.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_closeups.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8474,6 +8606,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_rides_4619.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_riding.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8519,6 +8655,10 @@
       "wrote_ignored": []
     },
     "tools/test_rush_passage_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_saturday_fire.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8630,6 +8770,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_small_pavilions_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_soot_mud_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8646,7 +8790,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_4616.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_additions_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_churches_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8666,6 +8818,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_halls_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_hospitals_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_landmarks_1933.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8679,6 +8839,10 @@
       "wrote_ignored": []
     },
     "tools/test_south_walks_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_stack_smoke_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8803,6 +8967,10 @@
       "wrote_ignored": []
     },
     "tools/test_sub_pixel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_surfaces_4621.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9102,6 +9270,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_wall_close_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_wardrobe_hem.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9115,6 +9287,10 @@
       "wrote_ignored": []
     },
     "tools/test_west_fork_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wild_west_lakota_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9303,6 +9479,10 @@
       "wrote_ignored": []
     },
     "{}": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rear_yards_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }

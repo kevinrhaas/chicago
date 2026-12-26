@@ -18,7 +18,7 @@ globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContex
 const THREE = await import('three');
 const M = await import('../renderers/web/js/town-animals-1871.js');
 const { SPECIES, KINDS, SHAPES, CAPS, REACH, MODE, animalGeometry, triangles, rigOf, expandAnimals, inRoom, bodiesClash,
-  stepAnimal, outAt, budget, createTownAnimals1871 } = M;
+  stepAnimal, outAt, budget, createTownAnimals1871, eyeGap, EYE_CLEAR_M } = M;
 
 const root = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
@@ -153,7 +153,10 @@ for (const kind of KINDS) {
     for (const p of [0, 1, 7, ...legs]) assert.ok(parts.has(p), `${kind} ${level}: part ${p} (body, head, tail, legs) is rigged`);
     // a shaped body: many rings, not a box (a box is 12 triangles; a box-built animal a few dozen)
     assert.ok(t > (level === 'near' ? 400 : 250), `${kind} ${level}: ${t} triangles is too few for a shaped body`);
-    assert.ok(t < (level === 'near' ? 1200 : 700), `${kind} ${level}: ${t} triangles is too many`);
+    // the cow is a modelled animal (T-4628): her sculpted surface near, the same surface clustered far
+    const most = SHAPES[kind].model ? (level === 'near' ? 5200 : 1100) : (level === 'near' ? 1200 : 700);
+    assert.ok(t < most, `${kind} ${level}: ${t} triangles is too many`);
+    if (SHAPES[kind].model && level === 'near') assert.ok(t > 4000, `${kind}: ${t} triangles is too few for a modelled animal`);
     assert.ok(g.attributes.normal && g.attributes.aTone, `${kind} ${level}: normals and tones`);
     // its feet are on the ground and nothing is below it
     g.computeBoundingBox();
@@ -206,6 +209,47 @@ const walker = sim.find((A) => A.line && A.species === 'dog');
 const off = Math.abs((walker.e - walker.line.e) * Math.cos(walker.line.h) - (walker.n - walker.line.n) * Math.sin(walker.line.h));
 assert.ok(off < .02, 'a dog on the walk keeps to its line');
 
+// ---- the eye (T-4628: a cow in the O'Learys' yard "walked through the camera") -----------------
+// A visitor stands twenty minutes at the walk's own camera in the yard, and another walks onto the
+// spot where a cow stands: no body ever steps nearer the eye inside its clearance, none that was
+// clear of it comes inside, and the cow walked up to (she has the room) moves off.
+for (const walkedInto of [false, true]) {
+  const herdRows = expandAnimals({ species: doc.species, rows: [doc.rows[0], doc.rows[1]] });
+  const byGroup = new Map();
+  for (const A of herdRows) (byGroup.get(A.group) ?? byGroup.set(A.group, []).get(A.group)).push(A);
+  const stand = (eye, seconds) => {
+    let nearest = Infinity;
+    // where each stood when it last stood still: on a walk it comes no nearer than that, or the clearance
+    const floor = herdRows.map((A) => Math.min(eyeGap(A, eye), EYE_CLEAR_M));
+    for (let t = 0; t < seconds; t += .05) {
+      for (const [i, A] of herdRows.entries()) {
+        if (!A.moving) floor[i] = Math.min(eyeGap(A, eye), EYE_CLEAR_M);
+        stepAnimal(A, .05, byGroup.get(A.group), false, eye);
+        const g = eyeGap(A, eye);
+        assert.ok(g >= floor[i] - .035, `a ${A.species} stepped toward the eye (${floor[i].toFixed(2)} to ${g.toFixed(2)} m)`);
+        assert.ok(inRoom(A), `${A.species} left its room to get out of the way`);
+        for (const B of byGroup.get(A.group)) if (B !== A) assert.ok(!bodiesClash(A, B, 0), `${A.species}s walked into one another making way`);
+        nearest = Math.min(nearest, g);
+      }
+    }
+    return { nearest, gaps: herdRows.map((A) => eyeGap(A, eye)) };
+  };
+  if (!walkedInto) {
+    const from = herdRows.map((A) => [A.e, A.n]);
+    // the walk's camera stood half a metre from a cow hemmed in by two others: she sidles off
+    const { gaps } = stand({ e: -319, n: -1937 }, 30);
+    assert.ok(Math.min(...gaps) >= EYE_CLEAR_M * .8, `a cow still stands ${Math.min(...gaps).toFixed(2)} m from the eye after half a minute`);
+    stand({ e: -319, n: -1937 }, 1170);
+    assert.ok(herdRows.some((A, i) => Math.hypot(A.e - from[i][0], A.n - from[i][1]) > 1), 'the herd still goes about its yard with a visitor in it');
+  } else {
+    const cow = herdRows.find((A) => A.species === 'cow');
+    const onHer = { e: cow.e, n: cow.n };
+    assert.ok(eyeGap(cow, onHer) < 0);
+    stand(onHer, 60);
+    assert.ok(eyeGap(cow, onHer) >= EYE_CLEAR_M, `the cow a visitor walked into is still ${eyeGap(cow, onHer).toFixed(2)} m from the eye`);
+  }
+}
+
 // ---- the layer ----------------------------------------------------------------------------------
 const compile = (mesh) => {
   const shader = { uniforms: {}, vertexShader: '#include <beginnormal_vertex>\n#include <begin_vertex>\n',
@@ -220,7 +264,7 @@ for (const kind of KINDS) for (const lv of ['near', 'far']) {
   const mesh = layer.group.getObjectByName(`town-animals-${kind}-${lv}`);
   assert.ok(mesh instanceof THREE.InstancedMesh && !mesh.castShadow, `${kind} ${lv}: instanced, casting no shadow map`);
   const s = compile(mesh);
-  assert.match(s.vertexShader, /attribute vec2 aRig/);
+  assert.match(s.vertexShader, /attribute vec3 aRig/);
   assert.match(s.vertexShader, /vec3 transformed = taP;/);
   assert.match(s.vertexShader, /vec3 objectNormal = taN;/);
   assert.match(s.fragmentShader, /taDither\(gl_FragCoord\.xy\)/, `${kind} ${lv}: dithered fade`);

@@ -46,25 +46,32 @@ export function ringSpan(ring, n) {
 /**
  * The lagoon's knots: at each north, where the bank's surface first goes under the water walking
  * east from the plan's west edge, and the plan's east edge. Pure (no three.js): `heightAt(e, n)`
- * is the terrain's surface. A north with no water (the basin's filled head) is [0, 0].
+ * is the terrain's surface. A north with no water is [0, 0]; north of `filledNorthOf` the ring is
+ * made land, and the knots begin at the first north there that holds water (the basin's head).
  * @returns {{ n0: number, step: number, knots: [number, number][] }}
  */
 export function lagoonKnots(ring, heightAt, waterY = 0, { step = LAGOON_STEP_M, filledNorthOf = null } = {}) {
   const ns = ring.map((p) => p[1]);
-  const top = Math.min(Math.max(...ns), filledNorthOf ?? Infinity); const bottom = Math.min(...ns);
+  const bottom = Math.min(...ns);
+  // the west waterline and the plan's east edge at north n, or null where the ring holds no water
+  const edges = (n) => {
+    const span = ringSpan(ring, n);
+    if (!span) return null;
+    for (let e = span[0] - 30; e < span[1] - 1; e += 0.25) {
+      if (heightAt(e, n) < waterY) return [+e.toFixed(2), +span[1].toFixed(2)];
+    }
+    return null;
+  };
+  // T-4630 (the owner's walk, 2026-12-24, the basin from the air): the plan's ring north of its fill
+  // line is made land, all but the basin's rounded head, which is the same enclosed water. The knots
+  // stopped at the fill line, so the lagoon's murk ended there in a ruled line across the basin with
+  // the lake's blue north of it. They start now where the water does, at the head's own top.
+  let top = Math.min(Math.max(...ns), filledNorthOf ?? Infinity);
+  for (let n = Math.max(...ns); n > top; n -= 1) if (edges(n)) { top = n; break; }
   const count = Math.min(MAX_KNOTS, Math.floor((top - bottom) / step) + 1);
   const n0 = top;
   const knots = [];
-  for (let k = 0; k < count; k++) {
-    const n = n0 - k * step;
-    const span = ringSpan(ring, n);
-    if (!span) { knots.push([0, 0]); continue; }
-    let west = null;
-    for (let e = span[0] - 30; e < span[1]; e += 0.25) {
-      if (heightAt(e, n) < waterY) { west = e; break; }
-    }
-    knots.push(west === null || west >= span[1] - 1 ? [0, 0] : [+west.toFixed(2), +span[1].toFixed(2)]);
-  }
+  for (let k = 0; k < count; k++) knots.push(edges(n0 - k * step) ?? [0, 0]);
   return { n0, step, knots };
 }
 
