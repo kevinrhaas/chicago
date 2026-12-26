@@ -1718,6 +1718,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // with a seated frame sits on it (seatedAt); `y` stays theirs where it has none.
         p.seatY = Number.isFinite(o.seat) ? o.seat : null;
         p.task = o.task ?? null;
+        p.taskSite = o.taskSite ?? null;   // T-4390: the counter or window they work at
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
         // T-4172 (L9): a haul to and fro is carried one way (from its place to the pile) and walked back empty.

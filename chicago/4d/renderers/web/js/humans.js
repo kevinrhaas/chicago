@@ -34,7 +34,7 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
-import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold } from './human-tasks.js';
+import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, toolShown } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
@@ -1426,6 +1426,13 @@ export class HumanActor {
     if (this.indoors) return;
     const h = s.haul;
     const opts = T?.haul ? { u: h?.phase ? h.phase.t / h.phase.len : 0, low: h?.phase?.low ?? 0.6 } : {};
+    // T-4390: the place worked at (`taskSite`: a counter's height, a window), and, where two are at one
+    // thing (`pair`, a sale), both on the one beat (`taskBeat`, seconds, given by who stood them there).
+    const site = this.taskSite ?? null;
+    if (site) {
+      opts.site = site;
+      if (T && !T.haul && site.pair && Number.isFinite(this.taskBeat)) opts.u = (this.taskBeat / T.cycle + taskOwn(site.pair).off) % 1;
+    }
     const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined, { ...opts, skirt: !!this.dressed }) : null;
     s.pose = pose;
     if (pose?.body && s.w > 0 && (!this.posture || this.posture.task)) {
@@ -1634,6 +1641,13 @@ export class HumanActor {
     const o = this.spotPoint(0, 0, 0, new THREE.Vector3());
     const ax = this.spotPoint(...(h.axis ?? [0, 0, 1]), new THREE.Vector3()).sub(o).normalize();
     const left = this.spotPoint(1, 0, 0, new THREE.Vector3()).sub(o).setY(0).normalize();
+    // T-4390: a grip of its own for each hand (`grips` { r, l: { axis (the way its thumb lies), palm } }):
+    // the fists closed round it as round any handle (a coach's steering wheel, fair-riders-1933.js).
+    if (h.grips) {
+      const dir = (v) => this.spotPoint(v[0], 0, v[2], new THREE.Vector3()).setY(o.y + v[1]).sub(o).normalize();
+      const fist = (side) => ({ pos: this.spotPoint(h[side][0], 0, h[side][2], new THREE.Vector3()).setY(o.y + h[side][1]), axis: dir(h.grips[side].axis), palm: dir(h.grips[side].palm), bail: true });
+      return { w: 0, worldW: 1, world: { r: fist('r'), l: fist('l') } };
+    }
     return { w: 0, worldW: 1, world: {
       r: { pos: this.spotPoint(...h.r, new THREE.Vector3()), axis: ax.clone(), palm: left.clone() },
       l: { pos: this.spotPoint(...h.l, new THREE.Vector3()), axis: ax.clone(), palm: left.clone().negate() } } };
@@ -1672,7 +1686,18 @@ export class HumanActor {
       out.w = Math.min(1, at / LINE_SWING);
       // (And keep the holds they have on the way: human-actions.js `pin`.)
       out.line.pin = out.w < 1;
-    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at, girth });
+    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at * (keys.weight ?? 1), girth });
+    // T-4390: hands put on a thing in the world (a cloth on a counter, a ticket held over it): each its
+    // place from the spot worked at, in real metres whatever the figure's own height.
+    else if (keys?.place) {
+      const o = this.spotPoint(0, 0, 0, new THREE.Vector3());
+      const dir = (v) => this.spotPoint(v[0], 0, v[2], new THREE.Vector3()).setY(o.y + v[1]).sub(o).normalize();
+      out.world = {}; out.worldW = at * (keys.weight ?? 1);
+      for (const side of ['r', 'l']) {
+        const k = keys.place[side];
+        if (k) out.world[side] = { pos: this.spotPoint(k.at[0], 0, k.at[2], new THREE.Vector3()).setY(o.y + k.at[1]), axis: dir(k.axis), palm: dir(k.palm), pole: dir(k.pole), open: !!k.open };
+      }
+    }
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
     // A pail held out from the skirt as far as it has to be (placeTaskThings).
@@ -2083,8 +2108,9 @@ export class HumanActor {
       let g = s.tools[side];
       if (!g && shown) { g = s.tools[side] = createTaskThing(kind, { light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) continue;
-      g.visible = shown;
-      if (!shown) continue;
+      // T-4390: a ticket is gone from the seller's hand once the buyer has it (human-tasks.js `shows`).
+      g.visible = shown && toolShown(s.kind, side, s.pose?.u);
+      if (!g.visible) continue;
       const f = this.actions?.gripFrame?.(side);
       if (!f) continue;   // the body between levels: the tool stays where it was, and is not hidden
       const k = f.scale || 1;

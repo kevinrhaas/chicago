@@ -5,6 +5,7 @@ import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
 import {nearRange} from './reach-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { BUS_HITCH, BUS_WHEEL, busRim, busSteer } from './bus-wheel-1933.js';
 import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
@@ -18,10 +19,11 @@ const BUS_SURFACES=new Map([[navy,ENAMEL],[blue,ENAMEL],[ivory,ENAMEL],[iron,ENA
 function coachMesh(geometry,material) {
   const mesh=new THREE.SkinnedMesh(geometry,material);
   const parts=Array.from({length:5},()=>new THREE.Bone());
+  const wheel=new THREE.Bone();
   const [saloon,tractor,rear,near,far]=parts;
   mesh.add(saloon);
   saloon.add(tractor,rear);
-  tractor.position.x=4.18;
+  tractor.position.x=BUS_HITCH;
   rear.position.set(-5.51,.383,0);
   tractor.add(near,far);
   near.position.set(2.20,.475,-1.118);
@@ -30,6 +32,11 @@ function coachMesh(geometry,material) {
   parts.push(axle);
   saloon.add(axle);
   axle.position.set(3.44,.383,0);
+  // T-4390: the driver's wheel, turning on its column in the tractor's cab.
+  const [wx,wy,wz]=BUS_WHEEL.hub, column=new THREE.Vector3(BUS_WHEEL.axis[0],BUS_WHEEL.axis[2],-BUS_WHEEL.axis[1]);
+  parts.push(wheel);
+  tractor.add(wheel);
+  wheel.position.set(wx-BUS_HITCH,wz,-wy);
   mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(parts));
   geometry.addEventListener('dispose',()=>mesh.skeleton.dispose());
@@ -38,6 +45,7 @@ function coachMesh(geometry,material) {
   mesh.roll=(metres,turn)=>{
     rear.rotation.z=axle.rotation.z=-metres/.383;
     tractor.rotation.y=turn;
+    wheel.quaternion.setFromAxisAngle(column,busSteer(turn));
     for(const hub of [near,far])hub.rotation.set(0,turn*.72,-metres/.475,'YXZ');
   };
   return mesh;
@@ -115,50 +123,25 @@ function builder(light) {
       quad(mark(.235,.03*k),mark(.325,.03*k),mark(.325,-.03*k),mark(.235,-.03*k),silver);
     }
   }
-  // A seated operator travels with the tractor bone. Uniform, controls
-  // and driving position are interpretations at the scale of the cab.
-  function driver() {
-    const skin='#b77855', shirt='#b4c5d2', y=.405;
-    const section=(x,z,l,w,n=light?6:8)=>Array.from({length:n},(_,i)=>{
-      const a=i*2*Math.PI/n;
-      return [x+l*Math.cos(a),y+w*Math.sin(a),z];
-    });
-    hull([section(5.058,1.48,.135,.22),section(5.085,1.60,.128,.218),
-      section(5.09,1.669,.085,.089)],shirt);
-    hull([section(5.138,1.654,.069,.071),section(5.117,1.744,.113,.094),
-      section(5.117,1.837,.097,.089)],skin,(i,j)=>j>1&&j<(light?4:6)?'#49362b':skin);
-    hull([section(5.11,1.81,.115,.105),section(5.117,1.851,.124,.117),
-      section(5.127,1.905,.145,.125)],navy,i=>i?navy:iron);
-    hull([section(5.219,1.806,.076,.086),section(5.219,1.82,.076,.086)],iron);
-    for(const k of [-1,1]){
-      const detail=(x,d,z)=>[x,y+k*d,z];
-      const brow=[detail(5.222,.016,1.756),detail(light?5.196:5.205,.052,1.756),
-        detail(light?5.196:5.205,.052,1.765),detail(5.222,.016,1.768)];
-      quad(...(k>0?brow:brow.reverse()),'#42281f');
-      const nose=[detail(5.224,0,1.77),detail(5.246,0,1.72),detail(5.212,.017,1.719)];
-      tri(...(k>0?nose:nose.reverse()),skin);
-      const mouth=[detail(5.22,0,1.691),detail(5.209,.023,1.697),detail(5.221,0,1.698)];
-      tri(...(k>0?mouth:mouth.reverse()),'#753e34');
-      const collar=[detail(5.215,0,1.603),detail(5.202,.063,1.611),detail(5.17,.056,1.659)];
-      tri(...(k>0?collar:collar.reverse()),ivory);
-      hull([[5.065,.191,1.56,.061],[5.258,.235,1.51,.053],[5.454,.166,1.571,.039]]
-        .map(([x,d,h,r])=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>
-          [x,y+k*d+u*r,h+v*r])),shirt,i=>i?skin:shirt,skin);
-    }
-    box(5.255,y,1.864,.018,.036,.042,'#cb9d55');
-    box(5.485,y,1.562,.027,.37,.024,silver);
-    box(5.485,y,1.52,.038,.04,.119,iron);
+  // T-4390: the driver is a person of the shared layer (fair-riders-1933.js), seated at BUS_WHEEL.seat
+  // with both hands on this rim. The wheel turns on its own bone about its column; the controls and
+  // the driving position are interpretations at the scale of the cab.
+  function helm() {
+    const [x,y,z]=BUS_WHEEL.hub;
+    box(x,y,z-.047,.038,.04,.119,iron);
+    bone=6;
+    box(x,y,z-.005,.027,.37,.024,silver);
     // Closed rim tilted up from the steering column.
-    const steps=light?10:16;
+    const steps=light?14:24;
     const rim=Array.from({length:steps},(_,i)=>{
       const a=i*2*Math.PI/steps;
-      return [[.17,0],[.198,-.014],[.198,.014]].map(([r,d])=>
-        [5.485+r*.72*Math.sin(a)+d*.69,y+r*Math.cos(a),1.567+r*.69*Math.sin(a)-d*.72]);
+      return [[-.014,0],[.012,-.012],[.012,.012]].map(([r,d])=>busRim(a,BUS_WHEEL.r+r).map((v,k)=>v+d*BUS_WHEEL.axis[k]));
     });
     for(let i=0;i<steps;i++)for(let j=0;j<3;j++){
       const a=rim[i],b=rim[(i+1)%steps],k=(j+1)%3;
       quad(a[j],b[j],b[k],a[k],iron);
     }
+    bone=1;
   }
   function coach() {
     rigged=true;
@@ -297,8 +280,8 @@ function builder(light) {
       hull([[5.385,.882,2.021],[6.13,.855,1.455]].map(([x,w,h])=>
         [[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>[x,w*j+u*.036,h+v*.051])),j?ivory:silver);
     }
-    box(5.3,0,1.475,1.17,1.81,.02,iron);
-    driver();
+    box(5.3,0,1.425,1.17,1.81,.02,iron);
+    helm();
     box(4.38,0,.48,.72,1.06,.25,iron);
     box(7.43,0,.79,.071,.72,.83,silver);
     box(7.475,0,.79,.04,.65,.77,tyre);

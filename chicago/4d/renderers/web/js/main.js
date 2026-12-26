@@ -6155,6 +6155,16 @@ async function boot() {
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
   }
+  // T-4390: the Sky Ride's passengers and the Greyhound drivers, people seated in the vehicles as they go.
+  if (daysScene === '1933' && api.humans?.createActor && contextCity?.fairTransit) {
+    try {
+      const { createFairRiders } = await import('./fair-riders-1933.js');
+      const group = new THREE.Group(); group.name = 'fair riders';
+      api.fairRiders = createFairRiders({ humans: api.humans, tier: () => detailLevel, group, problems: layerProblems('context'),
+        seats: () => (contextCity?.fairTransit?.services ?? []).flatMap((s) => s.seated?.() ?? []) });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`fair riders: ${error.message}`); }
+  }
   // T-4568. Load once, before the first walk. Detail swaps replace the
   // city and its fallbacks but preserve the seating plan and party clock.
   if (api.humans && (api.ballCrowd || contextCity?.wildWestAudience || daysScene === '1933')) {
@@ -13128,6 +13138,7 @@ async function boot() {
     contextCity.update?.(dt, camera, fairWindMps);
     api.floridaShow?.update(visualDt, camera);
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
+    api.fairRiders?.update(visualDt, camera); // T-4390: seated where their cars and coaches are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
