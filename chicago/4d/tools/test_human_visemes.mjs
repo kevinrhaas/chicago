@@ -18,8 +18,9 @@
  *
  * What it does not: the lines are SYNTHETIC (tools/fixtures/timed-lines-h15-synthetic.json): no
  * recorded host line has aligned or reviewed timings yet, so this measures the driver and the jaw
- * on the frame clock, not an aligner against real audio, and nothing here is seen: the lips,
- * teeth and tongue poses are offered (`mouth.articulate`) but today's faces draw only the jaw.
+ * on the frame clock, not an aligner against real audio (that is tools/test_lip_alignment.mjs),
+ * and nothing here is seen: the lips go on to Full's articulated faces through `mouth.articulate`
+ * (test_human_face_articulation.mjs); teeth show with the jaw, and no face draws a tongue.
  * Display latency after the frame is drawn is a device measurement.
  */
 import assert from 'node:assert/strict';

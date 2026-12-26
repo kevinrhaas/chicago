@@ -1,0 +1,8 @@
+{
+  "title": "Nothing you can see yet: hosts' lip timing from recordings",
+  "kind": "chore",
+  "items": [
+    "A new tool finds when each sound of a tour host's recorded line is said, so their lips can close on p, b and m.",
+    "The town changes once three voiced stops are timed this way and checked by ear."
+  ]
+}
