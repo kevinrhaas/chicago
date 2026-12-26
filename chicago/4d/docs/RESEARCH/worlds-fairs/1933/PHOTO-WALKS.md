@@ -58,3 +58,15 @@ The foreground rail is high above the west promenade. The four towers sit to the
 | `electrical_radio` | 2083.0 | -3020.0 | 94.0° | 1.0° |
 
 The first positions in the court and beside the radio hall faced window bays. The lagoon shore lets the four green towers and paired red uprights rise above the low halls again. From this height the towers overlap more closely, and the Sky Ride cuts into the view on the left. The foreground railing of the guide view is overhead. Check the pylon spacing against a level view from the opposite shore.
+
+## Enchanted Island · T-4649
+
+[The Enchanted Island](https://archive.org/details/officialguideboo00centu/page/n133/mode/1up) · [full image](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-enchanted-island.jpg) · 1933 guide, exposures undated.
+
+The upper panel shows Jumbo and Magic Mountain. The lower panel faces a crowd beside the theater. A single lens and camera position cannot describe this page.
+
+| Inspect card | East | North | Bearing | Pitch |
+|---|---:|---:|---:|---:|
+| `enchanted_island` | 2374.0 | -3344.0 | 125.0° | 13.0° |
+
+The visitor faces the chute on the mountain’s west slope with the arcades behind it. The scene gives the slope a regular faceted profile. The upper photograph’s elephant is not established at this spot. It does not locate the crowd at the theater either. Locate the theater doors in a wider ground view before matching the second panel.

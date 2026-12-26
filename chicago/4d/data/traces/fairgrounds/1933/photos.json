@@ -590,7 +590,16 @@
       1933
     ],
     "display_sha256": "df189faeb06cd9968ec481827d30975c3756df9211c403f2f617af279541028a",
-    "thumb_sha256": "df96a92da7d00d1ce4cb61b2ec33ee1e5eb359296abedf43e58bf3ae959702f0"
+    "thumb_sha256": "df96a92da7d00d1ce4cb61b2ec33ee1e5eb359296abedf43e58bf3ae959702f0",
+    "view_note": "The guide pairs two different scenes. Compare the slope of Magic Mountain in the upper picture. The children’s theater in the lower picture is a separate view.",
+    "walk_views": {
+      "enchanted_island": {
+        "e": 2374.0,
+        "n": -3344.0,
+        "yaw": 125.0,
+        "pitch": 13.0
+      }
+    }
   },
   {
     "id": "guide-fort-dearborn-1933",
