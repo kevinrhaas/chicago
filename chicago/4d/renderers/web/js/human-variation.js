@@ -1030,11 +1030,17 @@ function remember(src, key, g) {
 }
 
 /** Bind-space positions held by an attribute, through a mesh's quantisation map. */
-function bindOf(attr, q) {
+function bindOf(attr, q, seat = null) {
   const n = attr.count, out = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[i * 3 + c] = attr.getComponent(i, c) * q.s + q.t[c];
+  // T-4298: a cached face whose open lids a figure has since seated on its globes (human-skin.js
+  // seatOpenLids) is read as it was made, so the next figure to wear it is fitted as the first was.
+  if (seat) for (let k = 0; k < seat.ids.length; k++) for (let c = 0; c < 3; c++) out[seat.ids[k] * 3 + c] = seat.was[k * 3 + c] * q.s + q.t[c];
   return out;
 }
+
+/** T-4298: the rest positions a varied geometry had before its lids were seated: { ids, was }. */
+export const seatedRest = new WeakMap();
 
 const CLEAR_MIN_M = 0.0015, CLEAR_MAX_M = 0.03, CARRY_M = 0.025;
 
@@ -1205,7 +1211,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     if (g) g.userData.chiVariedSkin = true;
     nameSmile(mesh, g);
     const idx = src.index?.array ?? null;
-    const after = g ? bindOf(g.attributes.position, at.q) : at.bind;
+    const after = g ? bindOf(g.attributes.position, at.q, seatedRest.get(g)) : at.bind;
     const na = g ? vertexNormals(after, idx, at.n) : fit.nb;
     for (let i = 0; i < at.n * 3; i++) { post.pts.push(after[i]); post.nrm.push(na[i]); }
     bodyFits.push(fit);

@@ -10779,11 +10779,12 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
   node tools/test_garment_weather_h43.mjs
 
 # T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
-# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
-# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
-# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
-# in their --part k/N slots.
-starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+# no WebGL, about 3-7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, the open margin outside its globe and no iris or globe
+# in front of the skin at LOD0/LOD1 across nine gaze targets and every lid (the varied lids seated
+# on their globes, the globes drawing back through a blink), poke-through ratchet, lash, spectacles
+# and hat clearance. Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, open and shut margins outside the globe, no iris or globe in front of the lids across nine gaze targets and every lid, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
 # T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
