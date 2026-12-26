@@ -114,6 +114,11 @@
       "title": "Libbey Glass Factory, Field Museum GN90799d_CON_198w",
       "url": "https://www.flickr.com/photos/field_museum_library/3572762887/",
       "reading": "Striped stands flank the approach to the front arch. Leave a clear lane between them."
+    },
+    {
+      "title": "Nursery exhibit, Union News plan, 1893, and the April Raymond and Whitcomb plan",
+      "url": "https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg",
+      "reading": "Both mark the two plots west of the concessions. The divided planting rows between the surveyed trees are reconstructed. Keep the grass toward the street in the balloon photograph."
     }
   ],
   "notes": [
@@ -124,7 +129,8 @@
     "The 60th Street booths inform both sides of the east railway approach. The Stock Pavilion and Libbey planting groups are lower-confidence readings of period drawings. South of the exhibition fronts the stock aisles, railway works and service yards remain largely open. The southern lamp spacing is extrapolated from the Anthropology photograph.",
     "The low post and wire borders use short rope segments. The paired peaks at Cottage Grove and low hipped booths at the east end follow references 11 and 12. Their exact positions are estimates. The generic booths at 67th Street are inferred from the 60th Street gate.",
     "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances.",
-    "The boarding courts use the six platform positions on each side reported by the Chicago Tribune on June 18. The surrounding booths and flagpoles move clear of these stair runs. Their placements, heights, colours, and a second arched canopy are inferred."
+    "The boarding courts use the six platform positions on each side reported by the Chicago Tribune on June 18. The surrounding booths and flagpoles move clear of these stair runs. Their placements, heights, colours, and a second arched canopy are inferred.",
+    "MIDWAY-LOTS.md records the yard finishes. The little stands by the western plots and the awnings near Dahomey interpret the photographs. Their exact positions, number, colors and the nursery stock are estimates."
   ],
   "sites": [
     {
@@ -4997,6 +5003,245 @@
       "yaw": 180,
       "ref": 22,
       "color": "#8f5a3c"
+    },
+    {
+      "kind": "hedge",
+      "e": 2651,
+      "n": -11046,
+      "height": 0.77,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2660,
+      "n": -11046,
+      "height": 1.18,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#496334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2669,
+      "n": -11046,
+      "height": 0.94,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#829040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2686,
+      "n": -11072,
+      "height": 1.36,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2686,
+      "n": -11046,
+      "height": 1.36,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2695,
+      "n": -11072,
+      "height": 0.77,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#496334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2715,
+      "n": -11072,
+      "height": 1.18,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#829040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2715,
+      "n": -11046,
+      "height": 1.18,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#829040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2725,
+      "n": -11072,
+      "height": 0.94,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2725,
+      "n": -11046,
+      "height": 0.94,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2735,
+      "n": -11072,
+      "height": 1.36,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#496334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2650,
+      "n": -11173,
+      "height": 0.77,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2659,
+      "n": -11173,
+      "height": 1.18,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#496334"
+    },
+    {
+      "kind": "hedge",
+      "e": 2668,
+      "n": -11173,
+      "height": 0.94,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#829040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2715,
+      "n": -11173,
+      "height": 1.18,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#829040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2725,
+      "n": -11173,
+      "height": 0.94,
+      "yaw": 90,
+      "ref": 23,
+      "width": 16,
+      "depth": 2.6,
+      "color": "#617334"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2793,
+      "n": -11090,
+      "height": 3.35,
+      "yaw": 180,
+      "ref": 10,
+      "color": "#946549"
+    },
+    {
+      "kind": "awning",
+      "e": 2888,
+      "n": -11166,
+      "height": 3.1,
+      "yaw": 0,
+      "ref": 8,
+      "color": "#b77853"
+    },
+    {
+      "kind": "awning",
+      "e": 2897,
+      "n": -11166,
+      "height": 3.3,
+      "yaw": 0,
+      "ref": 8,
+      "color": "#a58256"
+    },
+    {
+      "kind": "awning",
+      "e": 2914,
+      "n": -11172,
+      "height": 3.1,
+      "yaw": 0,
+      "ref": 8,
+      "color": "#996c58"
+    },
+    {
+      "kind": "kiosk",
+      "e": 3011,
+      "n": -11087,
+      "height": 3.5,
+      "yaw": 180,
+      "ref": 10,
+      "color": "#8f7355"
+    },
+    {
+      "kind": "awning",
+      "e": 3020,
+      "n": -11084,
+      "height": 3.25,
+      "yaw": 180,
+      "ref": 8,
+      "color": "#a1654d"
+    },
+    {
+      "kind": "awning",
+      "e": 3036,
+      "n": -11084,
+      "height": 3.15,
+      "yaw": 180,
+      "ref": 8,
+      "color": "#ad9060"
     }
   ],
   "views": [
