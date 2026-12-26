@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_009",
  "scene": "1871",
- "name": "The Cox household at rear 409 Erie",
+ "name": "The Lill household at Pine, se. cor. Chicago av.",
  "head": "hh_1871_water_works_009_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_008_n_12",
+   "place_or_structure_id": "context1871_core_0161_016_n_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Cox at rear 409 Erie (p. 230); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Lill at Pine, se. cor. Chicago av. (p. 552); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 230",
-   "claim": "The head of the household as the alphabetical directory prints them: Cox Henry, polieeman, 3d prect, r. rear 409 Erie. The rest of the household is reconstructed."
+   "locator": "p. 552",
+   "claim": "The head of the household as the alphabetical directory prints them: Lill John, no calling printed, r. Pine, se. cor. Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_009_1",
-   "name": "Henry Cox",
+   "name": "John Lill",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 230: printed 'Cox Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 552: printed 'Lill John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 230)",
+     "value": "As Edwards' 1871 directory prints it (p. 552)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 409 Erie",
+     "value": "Pine, se. cor. Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 230",
-     "claim": "Cox Henry, polieeman, 3d prect, r. rear 409 Erie"
+     "locator": "p. 552",
+     "claim": "Lill John, no calling printed, r. Pine, se. cor. Chicago av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Cox living at rear 409 Erie (p. 230). He was born about 1844 in Baden and came to Chicago about 1849. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Lill living at Pine, se. cor. Chicago av. (p. 552). He was born about 1844 in Baden and came to Chicago about 1849. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_009_2",
-   "name": "Sophia Cox",
+   "name": "Sophia Lill",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Baden and came to Chicago about 1849. She keeps house for her husband Henry and their family on the North Side near the Water Works. The family's church is St. Michael's."
+     "She was born about 1844 in Baden and came to Chicago about 1849. She keeps house for her husband John and their family on the North Side near the Water Works. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_009_3",
-   "name": "Johann Cox",
+   "name": "Johann Lill",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_water_works_009_4",
-   "name": "Wilhelmina Cox",
+   "name": "Wilhelmina Lill",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

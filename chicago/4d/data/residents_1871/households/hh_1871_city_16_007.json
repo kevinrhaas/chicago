@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_007",
  "scene": "1871",
- "name": "The Abel household at Wentworth av.",
+ "name": "The Mergenthaler household at Wentworth av.",
  "head": "hh_1871_city_16_007_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0794_004_s_07",
+   "place_or_structure_id": "context1871_core_0738_000_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Abel at Wentworth av. (p. 66); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Mergenthaler at Wentworth av. (p. 621); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 66",
-   "claim": "The head of the household as the alphabetical directory prints them: Abel Louis, encineer, r. Wentworth av.. The rest of the household is reconstructed."
+   "locator": "p. 621",
+   "claim": "The head of the household as the alphabetical directory prints them: Mergenthaler John, driver, fire department, r. Wentworth av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_007_1",
-   "name": "Louis Abel",
+   "name": "John Mergenthaler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 53,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "driver",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 621."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,12 +81,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 66: printed 'Abel Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 621: printed 'Mergenthaler John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 66)",
+     "value": "As Edwards' 1871 directory prints it (p. 621)",
      "grade": "attested"
     },
     {
@@ -92,6 +98,11 @@
      "label": "Which house",
      "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Driver",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 66",
-     "claim": "Abel Louis, encineer, r. Wentworth av."
+     "locator": "p. 621",
+     "claim": "Mergenthaler John, driver, fire department, r. Wentworth av."
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Abel living at Wentworth av. (p. 66). He was born about 1818 in Saxony and came to Chicago about 1867. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Mergenthaler, driver, living at Wentworth av. (p. 621). He was born about 1818 in Saxony and came to Chicago about 1867. He works as a driver, and the household lives in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_007_2",
-   "name": "Catharina Abel",
+   "name": "Catharina Mergenthaler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in Saxony and came to Chicago about 1867. She keeps house for her husband Louis and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1824 in Saxony and came to Chicago about 1867. She keeps house for her husband John and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_007_3",
-   "name": "Nicholas Abel",
+   "name": "Nicholas Mergenthaler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +297,7 @@
   },
   {
    "id": "hh_1871_city_16_007_4",
-   "name": "Sophia Abel",
+   "name": "Sophia Mergenthaler",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

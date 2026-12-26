@@ -10995,6 +10995,15 @@ step "The ground behind the 1871 business blocks is worn and stood on, clear of 
 # the end to keep earlier steps in their --part k/N slots.
 step "The Wild West's seven Lakota riders wear the regalia of the 1893 Chicago photograph, fitted to their own bodies (T-4633)" \
   node tools/test_wild_west_lakota_1893.mjs
+# The owner, 2026-12-25, riding the North Clark Street horse car through house after house: "no lines
+# should be blocked by buildings", "breaking through porches too". Every horse-car track, omnibus and
+# hack round and railway track of 1871, as wide as what runs on it, is swept over every building with
+# its porch and steps, every landmark, fence, lamp, post and tree (about 25 s). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train runs: buildings with their porches and steps, landmarks, fences, lamps, posts and trees" \
+  python3 tools/check_1871_lines_clear.py
+selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
+  python3 tools/check_1871_lines_clear.py --self-test
 
 check_summary
 exit $CHECK_FAILED

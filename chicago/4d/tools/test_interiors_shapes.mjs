@@ -320,9 +320,10 @@ test('the houses of 1871 have closets, chimney breasts with their stoves, coves 
       if (x.chimney) n.breast++;
     }
     for (const o of r.plan.portals) if (o.kind in n) n[o.kind]++;
-    if (i % 200 === 0) {
-      // walked, furnished, and the stove stands before the breast. Every 200th (was 400th until the
-      // 1871 leftovers re-laid the town, 2026-12-20: three samples then held no stove before a breast)
+    if (i % 100 === 0) {
+      // walked, furnished, and the stove stands before the breast. Every 100th (was 400th, then
+      // 200th: each time the town is re-laid, 2026-12-20 and 2026-12-25, so few samples may hold no
+      // stove before a breast)
       const form = formOf(t, b), bake = bakeWalk(r.plan, { template: form });
       const rc = reach(bake);
       // every room shaped here (a few garrets of the town are stranded before it: test_interiors_walk.mjs)
