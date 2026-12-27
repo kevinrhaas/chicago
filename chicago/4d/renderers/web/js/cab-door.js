@@ -191,6 +191,49 @@ export function doorSwing({ duration_s = 1.6 } = {}) {
 }
 const ease = f => f * f * (3 - 2 * f);
 
+/** A mesh's triangles in the vehicle's frame, as splitMesh reads them (positions, every other
+ * non-interleaved stream with normals turned into that frame, the index), and the matrices back
+ * to the mesh's own frame; null for a mesh with no plain position stream. */
+function meshArrays(mesh, toVehicle) {
+  const g = mesh.geometry, pos = g.getAttribute('position');
+  if (!pos || pos.isInterleavedBufferAttribute) return null;
+  const toLocal = new THREE.Matrix4().multiplyMatrices(toVehicle, mesh.matrixWorld);
+  const back = toLocal.clone().invert(), normalBack = new THREE.Matrix3().getNormalMatrix(back);
+  const normalTo = new THREE.Matrix3().getNormalMatrix(toLocal);
+  const v = new THREE.Vector3();
+  const position = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(toLocal); position.set([v.x, v.y, v.z], i * 3); }
+  const attributes = {};
+  for (const [name, attr] of Object.entries(g.attributes)) {
+    if (name === 'position' || attr.isInterleavedBufferAttribute) continue;
+    const array = new Float32Array(attr.count * attr.itemSize);
+    for (let i = 0; i < attr.count; i++) for (let k = 0; k < attr.itemSize; k++) array[i * attr.itemSize + k] = attr.getComponent(i, k);
+    if (name === 'normal') for (let i = 0; i < attr.count; i++) {
+      v.fromArray(array, i * 3).applyMatrix3(normalTo).normalize(); v.toArray(array, i * 3);
+    }
+    attributes[name] = { array, itemSize: attr.itemSize, normalized: attr.normalized };
+  }
+  return { position, attributes, index: g.index ? Uint32Array.from(g.index.array) : null, back, normalBack };
+}
+
+/** A BufferGeometry from splitMesh's { position, attributes, index }, its positions and normals
+ * turned back into a mesh's own frame when `frame` (meshArrays' answer) is given. */
+function partGeometry(part, frame) {
+  const v = new THREE.Vector3();
+  const out = new THREE.BufferGeometry();
+  const p = part.position.slice();
+  if (frame) for (let i = 0; i < p.length; i += 3) { v.fromArray(p, i).applyMatrix4(frame.back); v.toArray(p, i); }
+  out.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  for (const [name, a] of Object.entries(part.attributes)) {
+    const arr = Float32Array.from(a.array);
+    if (frame && name === 'normal') for (let i = 0; i < arr.length; i += 3) { v.fromArray(arr, i).applyMatrix3(frame.normalBack).normalize(); v.toArray(arr, i); }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
+  }
+  out.setIndex(new THREE.BufferAttribute(part.index instanceof Uint32Array ? part.index : Uint32Array.from(part.index), 1));
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
 /**
  * Cut the door out of a loaded brougham (`vehicle`, its GLB scene, before anything else
  * patches or batches it) per the row's `cab_door`, and hang it. Returns the door:
@@ -216,41 +259,12 @@ export function createCabDoor(vehicle, spec) {
   bodyNode.traverse(node => { if (node.isMesh && !node.isSkinnedMesh) meshes.push(node); });
   for (const mesh of meshes) {
     if (Array.isArray(mesh.material) || skip.test(mesh.material?.name ?? '')) continue;
-    const g = mesh.geometry, pos = g.getAttribute('position');
-    if (!pos || pos.isInterleavedBufferAttribute) continue;
-    const toLocal = new THREE.Matrix4().multiplyMatrices(toVehicle, mesh.matrixWorld);
-    const back = toLocal.clone().invert(), normalBack = new THREE.Matrix3().getNormalMatrix(back);
-    const normalTo = new THREE.Matrix3().getNormalMatrix(toLocal);
-    const v = new THREE.Vector3();
-    const position = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(toLocal); position.set([v.x, v.y, v.z], i * 3); }
-    const attributes = {};
-    for (const [name, attr] of Object.entries(g.attributes)) {
-      if (name === 'position' || attr.isInterleavedBufferAttribute) continue;
-      const array = new Float32Array(attr.count * attr.itemSize);
-      for (let i = 0; i < attr.count; i++) for (let k = 0; k < attr.itemSize; k++) array[i * attr.itemSize + k] = attr.getComponent(i, k);
-      if (name === 'normal') for (let i = 0; i < attr.count; i++) {
-        v.fromArray(array, i * 3).applyMatrix3(normalTo).normalize(); v.toArray(array, i * 3);
-      }
-      attributes[name] = { array, itemSize: attr.itemSize, normalized: attr.normalized };
-    }
-    const index = g.index ? Uint32Array.from(g.index.array) : null;
+    const read = meshArrays(mesh, toVehicle);
+    if (!read) continue;
+    const { position, attributes, index } = read;
     const split = splitMesh({ position, attributes, index }, regions);
     if (!split.leaf.index.length) continue;
-    const make = (part, local) => {
-      const out = new THREE.BufferGeometry();
-      const p = part.position.slice();
-      if (local) for (let i = 0; i < p.length; i += 3) { v.fromArray(p, i).applyMatrix4(back); v.toArray(p, i); }
-      out.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      for (const [name, a] of Object.entries(part.attributes)) {
-        const arr = Float32Array.from(a.array);
-        if (local && name === 'normal') for (let i = 0; i < arr.length; i += 3) { v.fromArray(arr, i).applyMatrix3(normalBack).normalize(); v.toArray(arr, i); }
-        out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
-      }
-      out.setIndex(new THREE.BufferAttribute(part.index, 1));
-      out.computeBoundingBox(); out.computeBoundingSphere();
-      return out;
-    };
+    const make = (part, local) => partGeometry(part, local ? read : null);
     const old = mesh.geometry;
     mesh.geometry = make(split.body, true);
     old.dispose();
@@ -302,23 +316,173 @@ export function createCabDoor(vehicle, spec) {
  * shell and is culled: the street shows through. Each opaque body material (the door leaf's
  * too) is drawn from both sides, so the inside of the shell is seen from the seat. The
  * materials are this assembly's own (its own parse, and coachwork.js's own copies), so they are
- * changed in place, keeping any shader patch on them; glass is left as it is. Returns
- * { materials, dispose }, and dispose puts each material's side back.
+ * changed in place, keeping any shader patch on them; glass is left as it is.
+ *
+ * T-4311 round 9 (the independent review of dev, riders/glessner-brougham-passenger-*: "the
+ * door window is solid black so the passenger can't be seen, and a bright seam line crosses the
+ * cab body"; round 8 left "the Brougham interior shows the outside paint colour"). With the
+ * row's `cab_inside` (data/transport/driven/loops.json) three more things are done:
+ *
+ *  - the glazing: the dark panel in each rear quarter, beside the seat (brougham-v20's
+ *    `unidentified_dark_quarter_surface_reconstruction`, an opaque appearance study that left
+ *    glass, curtain or lining undecided: tools/transport/brougham/rear-quarter.json), is glazed
+ *    with the coach's own cabin glass (the door and front lights' material, thin and blended
+ *    after glass.js plainTransmissiveGlass), and the cab's inner wall behind it is cut away
+ *    within the quarter's own outline above the waist, so the quarter is a window: the seated
+ *    passenger is seen through it from the walk, and the street from the seat;
+ *  - the lining: the lacquered shell's faces that look into the cab (inside the glazing line,
+ *    facing the cab's middle) are drawn in the row's lining cloth instead of the outside paint,
+ *    and the shell's outside faces are drawn in the same cloth from behind (a back-face copy
+ *    in place of round 8's both-sides paint), so from the seat no panel shows the paint;
+ *  - the waist: the body's waist rail is a flat, upward-facing cap the full thickness of the
+ *    wall (26 mm, at sill_y_m), running under every window. Seen from the walk at a glancing
+ *    angle its clearcoat mirrors the bright sky by the horizon (Schlick ~0.4 at 79 degrees), so
+ *    it drew as a hard white hairline across the body. Its part inside the glazing line is the
+ *    inner sill (lining cloth, matte); its outer edge, outside the glass, takes a moulding's
+ *    rounded shading (normals turned outward by bevel_deg) instead of a knife-edge mirror.
+ *
+ * Positions are read in the vehicle's frame (as createCabDoor reads them), so it works on the
+ * door leaf too, shut. Returns { materials, linings, glazed, opened_m2, dispose }; dispose puts
+ * every geometry, material and side back and frees what it made.
  */
-export function showCabInside(scene, match = /^surface_vehicle_body/) {
-  const restore = new Map();
+export function showCabInside(scene, inside = null, match = /^surface_vehicle_body/) {
+  if (inside instanceof RegExp) { match = inside; inside = null; }
+  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [];
+  const done = new Set();
+  let glazed = 0, opened = 0;
+  const meshes = [];
   scene?.traverse?.(node => {
+    if (node.isMesh && !node.isSkinnedMesh && !Array.isArray(node.material) && node.material && match.test(node.name)) meshes.push(node);
+  });
+  const lacquer = inside ? new RegExp(inside.lining_of ?? 'lacquer') : null;
+  if (inside) {
+    const S = cabInsideSpec(inside);
+    scene.updateMatrixWorld(true);
+    const toVehicle = new THREE.Matrix4().copy(scene.matrixWorld).invert();
+    const glass = meshes.find(m => /cabin_glass/.test(m.material.name))?.material ?? null;
+    const quarters = meshes.filter(m => new RegExp(S.quarter_of).test(m.material.name));
+    // The quarter's own outline, each side's, in the side view (y, z), and the wall behind it.
+    const holes = [];
+    for (const q of quarters) {
+      const read = meshArrays(q, toVehicle);
+      if (!read) continue;
+      for (const sign of [1, -1]) {
+        const pts = [];
+        for (let i = 0; i < read.position.length; i += 3) if (read.position[i] * sign > 0) pts.push([read.position[i + 1], read.position[i + 2]]);
+        if (pts.length < 3) continue;
+        const [w0, w1] = S.wall_x_m;
+        holes.push(...doorRegions({ profile_yz_m: convexHull2(pts), regions: [{ x_m: sign > 0 ? [w0, w1] : [-w1, -w0], y_m: [S.sill_y_m + S.sill_clear_m, 9] }] }));
+      }
+      if (glass) { materialsBack.push([q, q.material]); q.material = glass; glazed++; }
+    }
+    const G = S.glazing_x_m, box = { min: [-9, -9, -9], max: [9, 9, 9] };
+    const outside = [{ planes: [{ n: [1, 0, 0], d: -G }], box }, { planes: [{ n: [-1, 0, 0], d: -G }], box }];
+    const front = new THREE.MeshStandardMaterial({ name: S.name, roughness: S.roughness, metalness: 0 });
+    front.color.setRGB(...S.lining_rgb, THREE.LinearSRGBColorSpace);
+    const behind = front.clone(); behind.side = THREE.BackSide;
+    made.push(front, behind);
+    const bevel = S.bevel_deg * Math.PI / 180;
+    for (const mesh of meshes) {
+      if (!lacquer.test(mesh.material.name)) continue;
+      const read = meshArrays(mesh, toVehicle);
+      if (!read) continue;
+      // The window: the inner wall within each quarter's outline, above the waist, cut away.
+      const cut = holes.length ? splitMesh(read, holes) : { body: read, cut: { area_leaf_m2: 0 } };
+      opened += cut.cut.area_leaf_m2 ?? 0;
+      // Faces through the glazing line (the waist cap, the reveals) split along it.
+      const at = splitMesh(cut.body, outside);
+      const inner = at.body, outer = at.leaf;
+      const nIn = inner.position.length / 3;
+      const names = Object.keys(inner.attributes);
+      const merged = { position: new Float32Array(inner.position.length + outer.position.length), attributes: {}, index: null };
+      merged.position.set(inner.position); merged.position.set(outer.position, inner.position.length);
+      for (const name of names) {
+        const a = inner.attributes[name], b = outer.attributes[name];
+        const arr = new Float32Array(a.array.length + (b?.array.length ?? 0));
+        arr.set(a.array); if (b) arr.set(b.array, a.array.length);
+        merged.attributes[name] = { array: arr, itemSize: a.itemSize };
+      }
+      const P = merged.position, N = merged.attributes.normal?.array ?? null;
+      const tri = [...inner.index, ...Array.from(outer.index, i => i + nIn)];
+      const facing = [], interiorIdx = [], exteriorIdx = [];
+      const c = [0, 0, 0], e1 = [0, 0, 0], e2 = [0, 0, 0];
+      for (let t = 0; t < tri.length; t += 3) {
+        const a = tri[t] * 3, b = tri[t + 1] * 3, d = tri[t + 2] * 3;
+        for (let k = 0; k < 3; k++) { c[k] = (P[a + k] + P[b + k] + P[d + k]) / 3; e1[k] = P[b + k] - P[a + k]; e2[k] = P[d + k] - P[a + k]; }
+        const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+        const len = Math.hypot(...n) || 1; n[0] /= len; n[1] /= len; n[2] /= len;
+        const outerFace = tri[t] >= nIn;
+        if (!outerFace && cabInterior(S, c, n)) interiorIdx.push(tri[t], tri[t + 1], tri[t + 2]);
+        else {
+          exteriorIdx.push(tri[t], tri[t + 1], tri[t + 2]);
+          // The waist cap's outer edge: a moulding's shading, turned outward, not a flat mirror.
+          if (outerFace && N && n[1] > .9 && Math.abs(c[1] - S.sill_y_m) < S.sill_band_m) facing.push(a, b, d);
+        }
+      }
+      if (N) for (const a of facing) {
+        const sign = Math.sign(P[a]) || 1;
+        N[a] = sign * Math.sin(bevel); N[a + 1] = Math.cos(bevel); N[a + 2] = 0;
+      }
+      const exterior = partGeometry({ ...merged, index: Uint32Array.from(exteriorIdx) }, read);
+      const lining = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(exterior.attributes)) lining.setAttribute(name, attr);
+      lining.setIndex(new THREE.BufferAttribute(Uint32Array.from([...interiorIdx, ...exteriorIdx]), 1));
+      lining.addGroup(0, interiorIdx.length, 0); lining.addGroup(interiorIdx.length, exteriorIdx.length, 1);
+      lining.computeBoundingBox(); lining.computeBoundingSphere();
+      geometries.push([mesh, mesh.geometry, exterior, lining]);
+      mesh.geometry = exterior;
+      const liner = new THREE.Mesh(lining, [front, behind]);
+      liner.name = `${mesh.name}:lining`;
+      liner.castShadow = false; liner.receiveShadow = mesh.receiveShadow;
+      liner.userData.cabLining = { interior_triangles: interiorIdx.length / 3, exterior_triangles: exteriorIdx.length / 3, sill_faces: facing.length / 3 };
+      mesh.add(liner); linings.push(liner);
+      done.add(mesh.material);
+    }
+  }
+  for (const node of meshes) {
     const m = node.material;
-    if (!node.isMesh || node.isSkinnedMesh || Array.isArray(m) || !m || !match.test(node.name)) return;
-    if (restore.has(m) || m.transparent || m.visible === false || m.side === THREE.DoubleSide) return;
+    if (done.has(m) || restore.has(m) || m.transparent || m.visible === false || m.side === THREE.DoubleSide) continue;
+    if (lacquer?.test(m.name)) continue;
     restore.set(m, m.side);
     m.side = THREE.DoubleSide; m.needsUpdate = true;
-  });
+  }
   return {
-    materials: restore.size,
+    materials: restore.size + done.size, linings: linings.length, glazed, opened_m2: opened,
     dispose() {
       for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
       restore.clear();
+      for (const liner of linings.splice(0)) liner.removeFromParent();
+      for (const [mesh, original, exterior, lining] of geometries.splice(0)) {
+        if (mesh.geometry === exterior) mesh.geometry = original;
+        exterior.dispose(); lining.dispose();
+      }
+      for (const [mesh, material] of materialsBack.splice(0)) mesh.material = material;
+      for (const m of made.splice(0)) m.dispose();
+      done.clear();
     },
   };
+}
+
+/** The row's `cab_inside`, checked, with its defaults. */
+export function cabInsideSpec(spec) {
+  const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
+    quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 45, ...spec };
+  const finite = (...v) => v.every(Number.isFinite);
+  if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
+    || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
+    || !Array.isArray(S.axis_z_m) || !finite(...S.axis_z_m, S.axis_y_m) || !Array.isArray(S.box_y_m) || !Array.isArray(S.box_z_m)
+    || !(S.wall_x_m[1] < S.glazing_x_m)) throw Error('cab inside: glazing_x_m, sill_y_m, axis and box, a lining colour and a wall band inside the glazing are required');
+  return S;
+}
+
+/** Whether a lacquered face (centroid c, unit normal n, vehicle frame) looks into the cab: inside
+ * the glazing line and the cab's box, and facing the cab's middle line (the axis at axis_y_m from
+ * axis_z_m[0] to [1]) by more than `facing` of its distance (the inner sill, flat under the
+ * windows, faces it by 0.16). */
+export function cabInterior(S, c, n) {
+  if (Math.abs(c[0]) >= S.glazing_x_m - 1e-5) return false;
+  if (c[1] < S.box_y_m[0] || c[1] > S.box_y_m[1] || c[2] < S.box_z_m[0] || c[2] > S.box_z_m[1]) return false;
+  const qz = Math.min(Math.max(c[2], S.axis_z_m[0]), S.axis_z_m[1]);
+  const v = [-c[0], S.axis_y_m - c[1], qz - c[2]], len = Math.hypot(...v) || 1;
+  return (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / len > (S.facing ?? 0.05);
 }
