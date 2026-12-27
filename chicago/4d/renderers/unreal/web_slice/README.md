@@ -31,7 +31,8 @@ draws a layer is the code that exports it.
    **`slice_rules.py`**. **`check_materials.py`** checks every node, pin and parameter
    of those graphs in a `-nullrhi` commandlet that makes no material.
    **`dress_slice.py`** sets the sun and exposure from the sun's height at the scene's
-   hour and hides the paving strips **`seams.py`** finds doubled at crossings.
+   hour, hides the paving strips **`seams.py`** finds doubled at crossings, and hides the
+   bare sheet left of the web's shader-drawn litter at a tree's foot.
 4. **`make_shot.py`** builds a one-frame level sequence and Movie Render Queue config
    for each camera; `run_slice.py` renders them in `-game` mode to `unreal.png`
    (MRQ waits for shaders and texture streaming; the editor window is never opened).
@@ -75,7 +76,9 @@ python3 run_slice.py --engine '/Users/Shared/Epic Games/UE_5.8' \
 python3 compose_pair.py ~/Chicago4D/web-slices/1904-spawn
 ```
 
-The Glessner comparison (T-3907), from the tour's own anchors, with the full-detail masters:
+The Glessner comparison (T-3907), from the tour's own anchors, with the full-detail masters.
+Export its slice with `--tree-near 150`: the page draws an elm in full only within 10 m of the
+visitor, so otherwise the elms at the great arch are missing.
 
 ```sh
 python3 ../../../tools/recover_glessner_v4.py --materialize   # its master is stored in parts
