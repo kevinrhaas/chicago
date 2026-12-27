@@ -939,6 +939,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     const furnishings = furnishFair(quayRows, quayGround, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth, vergeFeet, out.doc.picnic_lunches);
+    if (historic) {
+      // T-4672. Plate 111 shows the seating on the public walk outside the lot.
+      const gate=out.doc.fair_districts?.flatMap(d=>d.buildings).find(b=>b.id==='midway_11');
+      if (gate) {
+        const {laplandChairs}=await import('./lapland-chairs-1893.js');
+        const seats=laplandChairs(gate.parts[0],ground,confidence,detail);
+        furnishings.meshes.push(seats.mesh);
+        furnishings.footprints.push(...seats.footprints);
+      }
+    }
     if (fairYear==='1933') {
       const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
       const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);

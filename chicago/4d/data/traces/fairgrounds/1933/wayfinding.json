@@ -44,6 +44,10 @@
         "sears_roebuck","czechoslovak_pavilion","japanese_pavilion","hall_of_science_1933","oriental_village_1933","midway_miniature_village","dance_ship_1933","foods_agriculture","electrical_court","enchanted_island","horticultural_1933","hollywood_beach_1933"]
     },
     {"terms":"cafeteria rooftop lunchroom","sites":["sears_roebuck"]},
+    {"terms":"emergency hospital medical care","sites":["hall_of_science_1933","sears_roebuck"]},
+    {"terms":"first aid ambulance receiving hospital","sites":["hall_of_science_1933"]},
+    {"terms":"telephone telegraph parcel check wraps lodging","sites":["sears_roebuck"]},
+    {"terms":"lost and found lost property","sites":["general_exhibits"]},
     {"terms":"Crown Grill Walgreen Triangle","sites":["hall_of_science_1933"]},
     {"terms":"Schlitz Oasis","sites":["electrical_court"]},
     {"terms":"Oasis","sites":["oriental_village_1933"]},

@@ -6334,6 +6334,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_childrens_building_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_choral_hall_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6871,6 +6875,10 @@
       "wrote_ignored": []
     },
     "tools/test_gate_frame.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_gate_tickets_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7622,6 +7630,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_incubator_gallery_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_inert_layers.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8042,6 +8054,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lapland_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8139,6 +8155,10 @@
       "wrote_ignored": []
     },
     "tools/test_marine_cafe_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_marine_service_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9383,6 +9403,10 @@
       "wrote_ignored": []
     },
     "tools/test_viaduct_walk_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_vienna_garden_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

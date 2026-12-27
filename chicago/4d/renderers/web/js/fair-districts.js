@@ -44,6 +44,7 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
+import { drawViennaGarden } from './vienna-garden-1933.js';
 import { drawHollywoodStudios, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
@@ -149,6 +150,7 @@ const facades = new Map([
   ['chrysler_pool_1933', drawChryslerPool],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
+  ['vienna_garden_cafe', drawViennaGarden],
   ['hollywood_1933', drawHollywoodStudios],
   ['hollywood_beach_1933', drawHollywoodBeach],
   ['hollywood_shops_1933', drawHollywoodShops],

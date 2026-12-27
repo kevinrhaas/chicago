@@ -4,6 +4,7 @@
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { drawIncubatorCanopy } from './incubator-canopy-1933.js';
+import { incubatorGallery } from './incubator-gallery-1933.js';
 import { drawIncubatorFlags } from './incubator-flags-1933.js';
 import { incubatorSigns } from './incubator-signs-1933.js';
 import { drawIncubatorDirections } from './fair-directions-1933.js';
@@ -25,7 +26,7 @@ export function drawIncubators(record,datum,bottom,api) {
   for(const [part,skip,h] of [[portal,1,.92*roof],[wing,3,low]]) {
     part.pts.forEach((p,i)=>{
       if(i===skip && part===wing) return;
-      api.strip(p,part.pts[(i+1)%part.pts.length],i===skip ? datum+low : bottom,
+      api.strip(p,part.pts[(i+1)%part.pts.length],i===skip ? datum+low : i===0 && part===portal ? datum+2.86 : bottom,
         datum+h,i===0 && part===portal ? dark : part.wall);
     });
     api.slab(part.pts,datum+h,part.roof);
@@ -57,17 +58,11 @@ export function drawIncubators(record,datum,bottom,api) {
   panel(.76*w,.86*w,.82*w,.92*w,blue,.05);
   signs.front(face,.15*w,.76*w,.82*w,.92*w,.05);
   signs.words(face,.305*w,.643*w,.555*w,.79*w,.045);
-  // The shaded doors, poster board and two small glazed booths beneath
-  // the awning are visible above the crowd. The fine print is illegible.
-  for(const x of [.16*w,.57*w]) {
-    ledge(x,x+.27*w,.025,2.82,'#211e21',.04);
-    for(const dx of [0,.135*w,.27*w]) ledge(x+dx,x+dx+.044,0,2.82,shadow,.078);
-    ledge(x,x+.27*w,2.26,2.32,shadow,.08);
-  }
+  incubatorGallery(record,datum,api,face,write,priceGlyphs);
   // Set the guide's company name and price on the board in the shadow.
   // This is a reconstruction of the content, not a transcript.
-  ledge(.29*w,.57*w,.44,2.94,'#674c3b',.095);
-  panel(.30*w,.56*w,.51,2.87,'#c4a98b',.107);
+  ledge(2.2,4.18,.44,2.94,'#674c3b',.095);
+  panel(2.25,4.12,.51,2.87,'#c4a98b',.107);
   if(!api.light) {
     for(const [label,y,width] of [['INFANT',2.55,1.12],['INCUBATOR',2.25,1.69],
         ['COMPANY',1.95,1.32],['CHICAGO',1.65,1.22],['ADMISSION',1.13,1.64],['25 CENTS',.83,1.34]]) {
@@ -75,19 +70,6 @@ export function drawIncubators(record,datum,bottom,api) {
         glyphs:priceGlyphs});
     }
     panel(.325*w,.535*w,1.475,1.49,dark,.121);
-  }
-  for(const x of [.09*w,.56*w]) {
-    ledge(x,x+1.12,0,1.04,blue,.76,dark);
-    ledge(x+.015,x+1.105,1.06,2.01,glass,.71);
-    panel(x+.06,x+1.06,1.12,1.72,'#292631',.724);
-    ledge(x+.06,x+1.06,1.72,1.75,shadow,.728);
-    ledge(x+.045,x+1.075,.10,.145,gold,.775);
-    ledge(x-.04,x+1.16,1.04,1.06,gold,.84);
-    ledge(x-.05,x+1.17,2.01,2.145,cream,.82,shadow);
-    for(const offset of [0,1.075]) ledge(x+.008+offset,x+offset+.037,.04,2.01,gold,.77);
-    panel(x+.08,x+1.04,.18,.88,rose,.78);
-    if(!api.light) write(face,'25¢',x+.225,.405,.25,blue,{width:.67,gap:.047,depth:.8,inlay:true,
-      glyphs:priceGlyphs});
   }
   drawIncubatorCanopy(datum,api,face,w,.42*w);
   // Roof bases land on different levels, one behind the stepped parapet.

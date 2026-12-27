@@ -11246,5 +11246,23 @@ step "Operators at all 24 Midway counters face the visitor and work clear of she
 step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
   node tools/test_midway_games_1933.mjs
 
+step "1893 Marine Café pass, return and service aisle" \
+  node tools/test_marine_service_1893.mjs
+
+step "1893 Lapland public seats, gate and aisle" \
+  node tools/test_lapland_chairs_1893.mjs
+
+step "1893 Children’s Building reception and roof" \
+  node tools/test_childrens_building_1893.mjs
+
+step "Victor Vienna Garden café bar, parasols, tables and walkways" \
+  node tools/test_vienna_garden_1933.mjs
+
+step "Ten staffed 1933 ticket windows, stock and handoff space" \
+  node tools/test_gate_tickets_1933.mjs
+
+step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
+  node tools/test_incubator_gallery_1933.mjs
+
 check_summary
 exit $CHECK_FAILED
