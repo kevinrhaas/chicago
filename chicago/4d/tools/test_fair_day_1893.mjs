@@ -40,6 +40,9 @@ assert.equal(scene.target_date, cal.FAIR_1893.checked, 'the evidence day stays 1
 assert.ok(cal.onView('cold_storage_house', '1893-07-08') && cal.onView('cold_storage_house', '1893-07-10'));
 assert.ok(!cal.onView('cold_storage_house', '1893-07-11'));
 assert.ok(!cal.onView('ic_express_terminal', '1893-07-01') && cal.onView('ic_express_terminal', '1893-07-08'));
+// T-4407: the Moving Sidewalk "was not operated until July" (Report, p. 313): from its first weekday.
+assert.ok(!cal.onView('moving_sidewalk_runs', '1893-07-02') && cal.onView('moving_sidewalk_runs', '1893-07-03') && cal.onView('moving_sidewalk_runs', cal.FAIR_1893.visit));
+assert.ok(cal.dayNotes('1893-07-01').some((x) => /Moving Sidewalk is not running/.test(x)) && !cal.dayNotes('1893-07-08').some((x) => /Moving Sidewalk/.test(x)));
 assert.ok(cal.onView('ferris_wheel', '1893-05-01'), 'an undated record is always drawn');
 const context = await read('context/1893.json');
 const count = (ds) => ds.flatMap((d) => d.buildings).filter((b) => b.id === 'cold_storage_house').length;

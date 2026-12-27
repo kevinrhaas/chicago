@@ -39,6 +39,11 @@ export const ON_VIEW = Object.freeze({
   // the Viking ship on July 8 as a liberty", so it is drawn from 8 July, four days early.
   viking_ship: Object.freeze({ from: '1893-07-08', arrived: '1893-07-12', liberty: true, cite: 'Official Views, plate 70; Chicago Tribune via Chicagology for 12 July', url: 'https://chicagology.com/columbiaexpo/fair005/' }),
   ic_express_terminal: Object.freeze({ from: '1893-07-03', source_id: REPORT, cite: 'Report of the President, printed p. 140', url: REPORT_URL }),
+  // T-4407: the Report, printed p. 313: "Owing to numerous delays in construction, it was not operated
+  // until July, after which time it carried 997,785 people." No day is printed: the first weekday of
+  // July after the 1st is our reading, as for the express trains (L-1893-moving-sidewalk-4407). Its
+  // pier, shed and platforms stand all season; only its running is dated.
+  moving_sidewalk_runs: Object.freeze({ from: '1893-07-03', liberty: true, source_id: REPORT, cite: 'Report of the President, printed p. 313', url: REPORT_URL }),
   // T-4433: the Iroquois party's arrival was reported on 29 June ("Famous Indians Arrive", Chicago Inter
   // Ocean, cited by Beck); their bark house beside the Penobscot wigwams is drawn from that day.
   // T-4439: the Santa Maria dropped anchor before the fair on 7 July, 147 days out of Cadiz (her
@@ -170,6 +175,7 @@ export function dayNotes(day, lang = 'en') {
   for (const h of HAPPENINGS) if (h.day === day) out.push(es ? h.es : h.en);
   if (day < '1893-06-21') out.push(es ? 'La noria Ferris aún no lleva pasajeros (desde el 21 de junio).' : 'The Ferris Wheel takes no riders yet (from 21 June).');
   if (day < ON_VIEW.ic_express_terminal.from) out.push(es ? 'Los expresos del Illinois Central aún no entran en la Terminal.' : 'No Illinois Central express trains at the Terminal yet.');
+  if (day < ON_VIEW.moving_sidewalk_runs.from) out.push(es ? 'La acera móvil aún no funciona.' : 'The Moving Sidewalk is not running yet.');
   const viking = ON_VIEW.viking_ship;
   if (day >= viking.from && day < viking.arrived) out.push(es ? 'El Viking aparece antes de su llegada del 12 de julio, como licencia.' : 'The Viking is shown before it arrived on 12 July, as a liberty.');
   if (day > ON_VIEW.cold_storage_house.to) out.push(es ? 'El almacén frigorífico ardió el 10 de julio.' : 'Cold Storage burned on 10 July.');

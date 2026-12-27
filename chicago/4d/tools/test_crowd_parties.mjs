@@ -234,7 +234,14 @@ function walk(keep) {
     if (f % EVERY || f < FPS * 5) continue;              // (the first read and fades)
     const step = dt * EVERY;
     const groups = new Map();
-    for (const p of layer.sample(100000)) {
+    // Those the crowd draws, where it draws them, and every whole figure where the figure stands
+    // (the layer lists one only until its next look round, after which nothing here measured it).
+    const people = layer.sample(100000).filter((p) => p.walker !== 'shown');
+    for (const a of made) if (!a.disposed && a.body) {
+      const e = a.e + (a.spaceE ?? 0), n = a.n + (a.spaceN ?? 0);
+      people.push({ key: a.id.replace(/^walker:/, ''), e, n, d: Math.hypot(e - visitor.e, n - visitor.n), walker: 'shown' });
+    }
+    for (const p of people) {
       const r = rowOf.get(p.key);
       if (!r || p.gone || p.d > 40) continue;
       const drawn = p.walker === 'shown' || (p.wm + p.wf > 0.99 && (p.fade ?? 0) >= 1);

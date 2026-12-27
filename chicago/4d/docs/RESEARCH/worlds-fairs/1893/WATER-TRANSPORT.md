@@ -39,6 +39,8 @@ Plate 70 shows the Viking at anchor off the paved shore. Here she lies beside a 
 
 A visitor boards the Columbus from the pier deck beside her, or the Viking from her stage, and rides the loop with the captain or the crew. Either can be steered from the wheelhouse or the steering oar and handed back. Both keep to the open lake: off the pier, out of the lagoons' inlets and inside the map. The loops, the pace, the berths and the stage are reconstructed (L-1893-lake-craft).
 
+The Columbus's visitor walks aboard. Four gangways a side (Scientific American, May 13, 1893) run out to four pier shelters while she lies alongside, and are drawn in before she leaves. The visitor goes up the one nearest her stern, passes the saloon and comes out on the upper promenade, which plate 82 shows crowded with passengers and carrying the pilot house at its forward end. Both promenades can be walked, with the stern stairs between them. At the pilot house the visitor can take the wheel from the captain, who steps aside, and hand it back. The gangways' places, the stairs' line, the wheel's stand, the captain and the 32 passengers on deck are reconstructed (L-1893-columbus-decks-4407). The way through the saloon is passed in a fade, because its inside is not drawn.
+
 ## Checks
 
 Run from the 4D directory.

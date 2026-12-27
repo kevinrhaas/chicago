@@ -133,6 +133,7 @@ import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
   closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
+import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -2172,8 +2173,11 @@ function flipSoundKey(key) {
   // Resume synchronously inside the trusted click, before the dynamic import.
   gesture.unlockAudio();
   const { saved, current } = soundNow();
-  if (key === MUTE_KEYS.all && launchHeard(current)) {
-    tripMuted = true;
+  // Muting mutes the trip whichever music it is: with Sound on over the launch page's music, turning
+  // Sound off alone handed the trip back to that music (Kevin, 2026-12-26).
+  const launchPlaying = launchHeard(current);
+  if (key === MUTE_KEYS.all && (launchPlaying || current.soundMaster > 0)) tripMuted = true;
+  if (key === MUTE_KEYS.all && launchPlaying) {
     paintSoundToggle();
     transitLevelAt = -Infinity; api.transitMusic?.sync();
     return;
@@ -2525,6 +2529,9 @@ async function boot() {
     stencil: false,
   });
   installDisposalSafeCompilation(renderer);
+  // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
+  // which it got, so a phone's own log tells whether the browser could be asked.
+  blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
@@ -2685,7 +2692,10 @@ async function boot() {
     onReload: ({ detail, quality }) => blackbox.log('context-reload', { to: `${detail}@${quality}` }),
   });
   renderer.domElement.addEventListener('webglcontextlost', () => { blackbox.log('lost'); bugs.contextLost(blackbox.box); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => blackbox.log('restored'));
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    useFirstVertex(renderer.getContext()); // a restored context starts from the defaults
+    blackbox.log('restored');
+  });
   setPickLog((kind, data) => blackbox.log(kind, data));
   api.pickResources = pickResources;
   const blackboxSize = new THREE.Vector2();
@@ -4152,7 +4162,7 @@ async function boot() {
   // Built after the buildings, whose log walls' hewn-wood sheets the hulls wear.
   /** T-3627: what a boat asks before the helm is loaded: nobody at it, and taking her loads it. */
   const helmUnloaded = Object.freeze({ active: false, craft: null,
-    take: (craft) => { api.loadPilot().then((helm) => helm.take(craft), () => hud.say('The helm could not be loaded just now')); return true; },
+    take: (craft, o) => { api.loadPilot().then((helm) => helm.take(craft, o), () => hud.say('The helm could not be loaded just now')); return true; },
     // T-4413 boats: riding with her captain loads the helm the same way
     ride: (craft, plan) => { api.loadPilot().then((helm) => helm.ride(craft, plan), () => hud.say('The helm could not be loaded just now')); return true; },
     leave: () => false });
@@ -4219,6 +4229,7 @@ async function boot() {
       if (api.follow?.active) api.follow.stop('boat');
     },
     say: (text) => hud.say(text),
+    transfer: () => renderer.domElement.animate?.([{opacity:0},{opacity:1}], {duration:420,easing:'ease-out'}), // T-4407
   };
   // T-3627: the helm (boat-pilot.js) loads the first time a visitor takes a boat; until then a
   // boat's Take her finds nobody at the helm (`helmUnloaded`, above) and taking one loads it.
@@ -6131,7 +6142,8 @@ async function boot() {
       const crew = await import('./boat-crew.js');
       const group = new THREE.Group(); group.name = 'boat crews';
       api.boatCrew = crew.createBoatCrew({ humans: api.humans, scene: daysScene, tier: detailLevel, group, problems: layerProblems('context'),
-        stations: api.lagoonHelm ? crew.lagoonStations1933(api.lagoonHelm) : crew.fairStations1893(api.fairBoatsHelm, () => api.pilot) });
+        stations: api.lagoonHelm ? crew.lagoonStations1933(api.lagoonHelm) : crew.fairStations1893(api.fairBoatsHelm, () => api.pilot,
+          () => (contextCity?.lakeCraft ?? []).flatMap((service) => service.captains?.() ?? [])) }); // T-4407: and the Columbus's captain
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
   }
@@ -6297,6 +6309,11 @@ async function boot() {
       // fare; an omnibus fare is in no record read, so it is not taken from the Pack)
       if (ride?.kind === 'horsecar' && packItems.has('fare-1871') && packItems.drop('fare-1871')) {
         setTimeout(() => hud.say(t('pack.spent')), 2200);
+      }
+      // T-4407: and five go for the 1893 Moving Sidewalk, once a boarding: crossing between its slow
+      // and fast platforms is the same ride (transit-ride.js calls this only on stepping aboard)
+      if (ride?.word === 'moving sidewalk' && packItems.has('fare-1893') && packItems.drop('fare-1893')) {
+        setTimeout(() => hud.say(t('pack.spent.sidewalk')), 2200);
       }
     },
   });
@@ -11844,7 +11861,12 @@ async function boot() {
   function paintPilot(elapsed) {
     const helm = api.pilot;
     if (!helm?.active) {
-      if (pilotPainted) { pilotPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      if (pilotPainted) {
+        pilotPainted = '';
+        // T-4407: handed back and riding on, the bar is the ride's already (paintTransit, this same frame): draw it afresh, not clear it
+        if (transitRide.aboard) { transitPainted = ''; paintTransit(); }
+        else if (travel?.state?.phase === 'idle') hud.travelBanner(null);
+      }
       return;
     }
     const c = helm.craft;

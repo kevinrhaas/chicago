@@ -24,6 +24,36 @@ function carriage({ aisle, cabin, rows = [], reach = 0, door = 0, end = 0, wide 
   }
   return out;
 }
+/** The Christopher Columbus's deck heights over the water (fair-boats-1893.js draws them): the promenade round
+ *  her saloon and the one above it, and the two flights at her stern that join them. */
+export const COLUMBUS_DECKS = Object.freeze({ lower: 4.74, upper: 7.89, stairAt: -37.1, foot: 0.6, head: 4.15 });
+/**
+ * T-4407: where a visitor may walk aboard her, r to starboard and f ahead of her middle, h over the water. The
+ * upper promenade: a lane each side between the skylight and the lifeboats, out to the rail between the boats,
+ * round abaft the skylight to the stair heads, and forward past both sides of the wheelhouse, inside the bridge
+ * wings, to meet before it. The lower one: round the saloon outside its windows, and the open bow and stern.
+ */
+function columbusDecks() {
+  const { lower, upper, stairAt, foot, head } = COLUMBUS_DECKS, up = [], low = [];
+  const both = (out, r0, f0, r1, f1, h) => { out.push([r0, f0, r1, f1, h], [-r1, f0, -r0, f1, h]); };
+  both(up, 2.54, -22.4, 3.2, 22.6, upper);                        // beside the skylight (its half width 2.29)
+  for (const [f0, f1] of [[-13, 3], [11, 14]]) both(up, 2.54, f0, 4.85, f1, upper);   // toward the rail between the boats
+  up.push([-4.85, 21.3, 4.85, 23.3, upper], [-3.2, -31.2, 3.2, -21.3, upper], [-4.5, -36.2, 4.5, -30.7, upper]);
+  both(up, 2.95, 23, 3.4, 34.4, upper);                           // past the wheelhouse, inside the wheel on her wing
+  both(up, 2.95, 23, 4.7, 29.2, upper);
+  both(up, 2.95, 33.7, 4.6, 36.3, upper);
+  up.push([-4, 36.1, 4, 36.9, upper], [-2.9, 36.1, 2.9, 37.4, upper]);   // and across before its windows
+  both(up, 4.1, stairAt - 0.25, 4.4, stairAt + 0.25, upper);      // the stair heads, and out past the end of their rails
+  both(up, 4.25, stairAt - 0.1, 4.5, -36, upper);
+  const stairs = [[foot, stairAt - 0.25, head, stairAt + 0.25, [lower, upper]], [-head, stairAt - 0.25, -foot, stairAt + 0.25, [upper, lower]]];
+  both(low, 4.9, -35.2, 5.4, 35.2, lower);                        // round her saloon, inside the posts
+  low.push([-5.4, 34.6, 5.4, 39.4, lower], [-0.62, stairAt - 0.25, 0.62, stairAt + 0.25, lower], [-0.46, stairAt - 0.25, 0.46, -34.6, lower], [-5.4, -36.2, 5.4, -34.6, lower]);
+  both(low, 0.45, 39.2, 4.3, 47.6, lower);                        // her bow, either side of the mast and to the winch
+  both(low, 4.6, -40, 5.3, -36, lower);                           // aft past the stairs to the open stern
+  low.push([-4.9, -40.4, 4.9, -38.3, lower]);
+  both(low, 0.45, -47.5, 4.2, -38.3, lower);
+  return [...up, ...stairs, ...low];
+}
 const span = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 1e-6) + 1 }, (_, i) => from + i * step);
 
 /** The coach's rows of benches: their z, for a coach `length` long. */
@@ -85,7 +115,11 @@ const plans = {
   /** The Illinois Central's (ic-terminal-run-1893.js): the same coach as 1871's. */
   ic: (L) => trainFloors('coach', L),
   /** The Moving Sidewalk: the boards before one of its linked benches, side to side (moving-sidewalk-1893.js). */
-  sidewalk: () => [[0.05, 0.55, 1.3, 1.0]],
+  sidewalk: () => [[-0.55, 0.55, 1.3, 1.0]],
+  /** T-4407: the whaleback Christopher Columbus's two promenades and the stairs between them (columbusDecks). */
+  columbus: () => columbusDecks(),
+  /** T-4407: its slow outer platform, inside the hand posts; its floor comes along under whoever walks it. */
+  'sidewalk-slow': () => [[-1.35, -2.5, 0.05, 2.5]],
   /** The Intramural's open car: a bay between two cross benches, side to side. */
   intramural: (f = 0) => [[-1.05, f - 0.1, 1.05, f + 0.14]],
   /** A cable train's grip car: the floor round the grip, and the running board along either side. */
