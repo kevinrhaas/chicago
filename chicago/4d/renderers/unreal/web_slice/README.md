@@ -49,7 +49,10 @@ draws a layer is the code that exports it.
    meshes and stands a looping SkeletalMeshActor where the web stands each figure.
 6. **`run_slice.py`** runs 2 to 5 against a blueprint-only project (no Xcode build);
    **`build_slice_app.py`** packages the slice as a walkable Mac app with the native
-   walker; **`compose_pair.py`** puts the web still and the Unreal frame side by side.
+   walker, and **`build_latest_app.py`** does the whole run from the newest green dev commit
+   ([how](../../../docs/unreal/BUILD-AND-RELEASE.md)); **`check_walk_route.py`** and
+   **`walk_slice_app.py`** check and then walk, time and film the named routes in `routes/`;
+   **`compose_pair.py`** puts the web still and the Unreal frame side by side.
 
 **Nanite** draws the building masters (`import_masters.py`). Two things each made it draw
 coarse, torn meshes, and both are put right:
@@ -64,6 +67,12 @@ coarse, torn meshes, and both are put right:
   shows the same house.
 
 `--nanite off` renders without it, `--nanite all` gives it the web's own layers too.
+
+A master's own triangles are what a walker stands on and is stopped by, except its plants
+(`slice_rules.is_soft`: blades of grass, wall vines, glasshouse leaves). The Glessner lawn is
+20,000 blades 2 mm wide; solid, they held a walker fast at 120 frames a second and slowed him at 60.
+`build_slice_app.py` has the packaged app trace lines through every kind of plant, and walks
+`routes/lawn_crossing.1904.txt` at a fixed 120 frames a second.
 
 Rendering needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`,
 about 840 MB; Xcode 27.2 no longer ships it).
