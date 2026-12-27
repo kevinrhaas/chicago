@@ -3813,7 +3813,7 @@ export class HumanActor {
         life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false, basket: false },
         face: { near: false, distance: 0, mouth: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
-        skirt: { state: '', root: null, gait: null } };
+        skirt: { state: '', root: null, gait: null, seat: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-4325 (H40): its matrices made again only where a bone, or the figure, moved (human-world-matrices.js).
@@ -3876,7 +3876,9 @@ export class HumanActor {
       if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) {
+        // T-3553 round 10: sat on a seat by a posture, the cloth drapes on the seat (human-skirt.js SEAT_REACH).
         const k = P.skirt; k.state = this.state; k.root = this.root; k.gait = gait;
+        k.seat = this.posture && !this.posture.task && !this.posture.motion && this.posture.w > 0 ? this.posture.kind : null;
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }
