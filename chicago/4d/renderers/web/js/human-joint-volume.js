@@ -50,19 +50,24 @@ const GLSL = `
     // T-4306: a bent joint keeps its thickness (human-joint-volume.js).
     int chiS = textureSize( boneTexture, 0 ).x;
     if ( chiS >= ${TEXELS} && texelFetch( boneTexture, ivec2( chiS - ${TEXELS}, chiS - 1 ), 0 ).x == ${f(MARK)} ) {
-      ${HINGES.map((h, i) => `{
-        float wc = dot( vec4( equal( skinIndex, vec4( ${f(h.id)} ) ) ), skinWeight );
-        float wp = dot( vec4( equal( skinIndex, vec4( ${f(h.overIds[0])} ) ) )${h.overIds[1] !== h.overIds[0] ? ` + vec4( equal( skinIndex, vec4( ${f(h.overIds[1])} ) ) )` : ''}, skinWeight );
+      // Each joint: its bone, the two across it, and how far out it ends (HINGES); one loop, not a
+      // copy for each, because every kind of cloth builds this again (twice the build time before).
+      const vec4 chiH[ ${HINGES.length} ] = vec4[ ${HINGES.length} ]( ${HINGES.map((h) => `vec4( ${[h.id, ...h.overIds, h.far].map(f).join(', ')} )`).join(', ')} );
+      const float chiN[ ${HINGES.length} ] = float[ ${HINGES.length} ]( ${HINGES.map((h) => f(+(h.far - h.near).toFixed(6))).join(', ')} );
+      for ( int i = 0; i < ${HINGES.length}; i ++ ) {
+        vec4 h = chiH[ i ];
+        float wc = dot( vec4( equal( skinIndex, vec4( h.x ) ) ), skinWeight );
+        if ( wc == 0.0 ) continue;
+        float wp = dot( min( vec4( equal( skinIndex, vec4( h.y ) ) ) + vec4( equal( skinIndex, vec4( h.z ) ) ), 1.0 ), skinWeight );
         float a = clamp( ( wc + wp - ${f(SHARE.from)} ) / ${f(+(SHARE.whole - SHARE.from).toFixed(6))}, 0.0, 1.0 );
-        if ( wc > 0.0 && wp > 0.0 && a > 0.0 ) {
-          vec3 c0 = texelFetch( boneTexture, ivec2( chiS - ${TEXELS - 1 - i}, chiS - 1 ), 0 ).xyz;
-          mat4 bm = getBoneMatrix( ${f(h.id)} );
-          vec3 c1 = ( bm * vec4( c0, 1.0 ) ).xyz, off = skinned.xyz - c1;
-          float r0 = distance( skinVertex.xyz, c0 ) * length( bm[ 0 ].xyz );
-          a *= ${f(GIVE)} * clamp( ( ${f(h.far)} - r0 ) / ${f(+(h.far - h.near).toFixed(6))}, 0.0, 1.0 );
-          skinned.xyz = c1 + off * mix( 1.0, clamp( r0 / max( length( off ), 1e-6 ), 1.0, ${f(MOST)} ), a );
-        }
-      }`).join('\n      ')}
+        if ( wp == 0.0 || a == 0.0 ) continue;
+        vec3 c0 = texelFetch( boneTexture, ivec2( chiS - ${TEXELS - 1} + i, chiS - 1 ), 0 ).xyz;
+        mat4 bm = getBoneMatrix( h.x );
+        vec3 c1 = ( bm * vec4( c0, 1.0 ) ).xyz, off = skinned.xyz - c1;
+        float r0 = distance( skinVertex.xyz, c0 ) * length( bm[ 0 ].xyz );
+        a *= ${f(GIVE)} * clamp( ( h.w - r0 ) / chiN[ i ], 0.0, 1.0 );
+        skinned.xyz = c1 + off * mix( 1.0, clamp( r0 / max( length( off ), 1e-6 ), 1.0, ${f(MOST)} ), a );
+      }
     }
   }
 #endif
