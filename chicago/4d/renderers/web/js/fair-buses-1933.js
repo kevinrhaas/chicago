@@ -307,8 +307,7 @@ function builder(light) {
       }
     }
   }
-  function loading(label,side) {
-    const y=side*3.46;
+  function loading(label,y) {
     // The destination boards are interpretive. Both faces are readable.
     const x=-5.8;
     box(x,y,1.75,.105,.105,1.23,navy);
@@ -316,24 +315,44 @@ function builder(light) {
     box(x,y,2.54,.154,2.34,.71,navy);
     for(const k of [-1,1]) for(const [line,z,h,w] of [[label,2.56,.24,2.08],['BUS 10C',2.29,.17,1.14]])
       word({xy:(u,d)=>[x+k*(.078+d),y+k*u]},line,-w/2,z,h,ivory,{inlay:true,depth:.012,width:w,gap:.038});
-    // Dime turnstile and rope queue. Leave both ends of the queue open.
-    box(x,y,.57,.31,.27,1.14,blue);
-    box(x,y,1.14,.33,.31,.08,silver);
-    box(x,y,1.25,.16,.18,.18,iron);
+    // T-4685. A dime turnstile (Bartley, June p. 9). Estimated coin
+    // receiver on the approach side, above the sweep of the four arms.
+    box(x,y,.075,.41,.38,.15,iron);
+    box(x,y,.59,.31,.27,1.00,blue);
+    box(x,y,.94,.37,.33,.16,navy);
     for(const k of [-1,1]) {
-      box(x+.56*k,y,.94,1.12,.047,.052,silver);
-      box(x,y+.56*k,.94,.053,1.12,.048,silver);
+      box(x+.35*k,y,.94,.70,.047,.052,silver);
+      box(x,y+.35*k,.94,.053,.70,.048,silver);
     }
+    box(x,y,1.095,.35,.31,.066,silver);
+    box(x,y-.145,1.234,.30,.25,.25,navy);
+    box(x,y-.145,1.364,.32,.27,.03,silver);
+    box(x,y-.203,1.38,.048,.009,.003,tyre);
+    box(x,y-.276,1.246,.23,.018,.144,ivory);
+    word({xy:(u,d)=>[x+u,y-.285-d]},'10C',-.094,1.204,.081,navy,
+      {inlay:true,depth:.003,width:.188,gap:.012});
+    if(!light) {
+      box(x,y-.145,.51,.236,.028,.53,navy);
+      box(x+.073,y-.171,.646,.043,.027,.07,silver);
+      box(x+.073,y-.186,.647,.009,.005,.034,iron);
+    }
+    // The guide p. 143 shows slim dark posts, broad feet and a
+    // shallow droop between rope attachments beside the open coach.
     for(let i=0;i<=4;i++) {
       const t=-3.2+i*2;
-      box(t,y,.035,.3,.3,.07,iron);
-      box(t,y,.54,.058,.058,1.04,navy);
-      box(t,y,1.09,.084,.084,.082,silver);
-      if(i) for(const s of [-1,1]) {
-        const a=t-1,b=a+s;
-        hull([[a,.86],[b,1.04]].sort(([p],[q])=>p-q).map(([u,v])=>
-          [[u,y-.021,v+.019],[u,y-.021,v-.019],[u,y+.021,v-.019],[u,y+.021,v+.019]]),iron);
+      box(t,y,.022,.3,.3,.044,iron);
+      box(t,y,.543,.046,.046,1.01,iron);
+      box(t,y,1.048,.072,.072,.066,iron);
+      if(!light) {
+        box(t,y,.069,.105,.105,.05,iron);
+        box(t,y,1.008,.065,.065,.028,silver);
       }
+      if(!i)continue;
+      const steps=light?2:6;
+      hull(Array.from({length:steps+1},(_,j)=>{
+        const d=2*j/steps-1,u=t-1+d,v=.905+.102*d*d;
+        return [[u,y-.013,v+.013],[u,y-.013,v-.013],[u,y+.013,v-.013],[u,y+.013,v+.013]];
+      }),iron);
     }
   }
   function fence(length) {
@@ -395,10 +414,12 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   }
   const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. The driver’s uniform, controls, paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
   const gate='In June the fair told visitors to use dime turnstiles. Southbound buses loaded to the right of the North Entrance. The island line departed to the east and ran by Adler Planetarium to the island end of Venetian Bridge. Signs, turnstile design and queue layout are interpretations.';
-  for(const [id,route,side] of [
-    ['terminal','SOUTH GATE',1],['loop','SOUTH GATE'],['bridge','ISLAND',-1],
-    ['adler','ISLAND'],['venetian','NORTH GATE',-1],['stadium','SOUTH GATE'],
-    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1],
+  // Stops face the boarding opening on the right (local −y). At the
+  // North mainland bend the approaching tractor needs another 46 cm.
+  for(const [id,route,queueY] of [
+    ['terminal','SOUTH GATE',-3.92],['loop','SOUTH GATE'],['bridge','ISLAND',-3.46],
+    ['adler','ISLAND'],['venetian','NORTH GATE',-3.46],['stadium','SOUTH GATE'],
+    ['transfer','SOUTH GATE',-3.46],['south','NORTH GATE',-3.46],
     // T-4575 (round-7 audit: "no Greyhound trailer buses"): six more of the guide's 60
     // coaches, starting at stops between the first eight (BUS-SERVICE.md).
     ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
@@ -406,8 +427,8 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   ]) {
     const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);
-    if(side) place(id+'_stop','Greyhound boarding · '+route,gate,e,n,b,'loading',[route,side],
-      [[-5.8,side*3.46,2.24,2.42,2.94],[.8,side*3.46,8.3,.3,1.14]]);
+    if(queueY) place(id+'_stop','Greyhound boarding · '+route,gate,e,n,b,'loading',[route,queueY],
+      [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
   }
   // Breaks at cross paths and beside existing lamps and benches.
   for(const [n,length] of [[-2552,19],[-2614,27],[-2676,31],[-2738,38]]) {
