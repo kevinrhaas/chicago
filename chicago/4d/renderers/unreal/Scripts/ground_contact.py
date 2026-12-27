@@ -65,6 +65,8 @@ KNOWN_DRAWN = {
 
 _FLOAT, _U32, _U16 = 5126, 5125, 5123
 _CODE = {_FLOAT: ('f', 4), _U32: ('I', 4), _U16: ('H', 2)}
+_ITEM = {5120: 1, 5121: 1, 5122: 2, _U16: 2, _U32: 4, _FLOAT: 4}
+_WIDTH = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
 
 def _read_glb(path):
@@ -122,28 +124,41 @@ def floors_up(path):
     Bridges, piers, the fort's parade and many a porch are wound face down. Their materials draw
     both sides, and two-sided collision makes them solid, but the engine's walker reads the
     direction of the face it stands on: on one that faces down it slides, falling, and never
-    lands. Turning a face swaps two of its corners and negates its normals. Parts share index
-    lists, so a changed part gets lists of its own at the end of the file; the shape is as it was.
+    lands. Turning a face swaps two of its corners and turns its normals up. A corner it shares
+    with a face that stays keeps its normal for that face, and the turned face gets a copy of the
+    corner with the normal turned: without it the floor is drawn black. Parts share their lists,
+    so a changed part gets lists of its own at the end of the file; the shape is as it was.
     A face under a one-sided material is a true underside, as below a plank walk, and is left.
     """
     doc, raw, base = _read_glb(path)
     data, turned = bytearray(raw[base:base + struct.unpack_from('<I', raw, base - 8)[0]]), 0
 
-    def append(like, values):
+    def append(like, chunk, **own):
         data.extend(b'\0' * (-len(data) % 4))
-        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(values) * values.itemsize})
-        data.extend(values.tobytes())
+        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(chunk)})
+        data.extend(chunk)
         old = doc['accessors'][like]
-        doc['accessors'].append(dict(((k, old[k]) for k in ('componentType', 'count', 'type')),
-                                     bufferView=len(doc['bufferViews']) - 1))
+        doc['accessors'].append({**{k: old[k] for k in ('componentType', 'count', 'type')},
+                                 'bufferView': len(doc['bufferViews']) - 1, **own})
         return len(doc['accessors']) - 1
+
+    def with_copies(index, corners):
+        """The accessor with a copy of each of these corners after its own."""
+        old = doc['accessors'][index]
+        view = doc['bufferViews'][old['bufferView']]
+        size = _ITEM[old['componentType']] * _WIDTH[old['type']]
+        start = base + view.get('byteOffset', 0) + old.get('byteOffset', 0)
+        step = view.get('byteStride') or size
+        chunk = b''.join(raw[start + step * i:start + step * i + size] for i in (*range(old['count']), *corners))
+        kept = {k: old[k] for k in ('normalized', 'min', 'max') if k in old}
+        return append(index, chunk, count=old['count'] + len(corners), **kept)
 
     for prim in (p for mesh in doc['meshes'] for p in mesh['primitives']):
         if not doc['materials'][prim['material']].get('doubleSided'):
             continue
         pos = _accessor(doc, raw, base, prim['attributes']['POSITION'], 3)
         idx = _accessor(doc, raw, base, prim['indices'], 1)
-        down, up = set(), set()
+        down, up, flipped = set(), set(), []
         for t in range(0, len(idx) - 2, 3):
             a, b, c = (pos[3 * i:3 * i + 3] for i in idx[t:t + 3])
             u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
@@ -152,6 +167,7 @@ def floors_up(path):
             if n[1] < -FLOOR_COS * size:
                 down.update(idx[t:t + 3])
                 idx[t + 1], idx[t + 2] = idx[t + 2], idx[t + 1]
+                flipped.append(t)
                 turned += 1
             elif size > 1e-9:  # a face of no area shows nothing, and must not keep a corner's normal
                 up.update(idx[t:t + 3])
@@ -160,10 +176,22 @@ def floors_up(path):
         if 'NORMAL' in prim['attributes']:
             nrm = _accessor(doc, raw, base, prim['attributes']['NORMAL'], 3)
             for i in down - up:
-                for k in range(3 * i, 3 * i + 3):
-                    nrm[k] = -nrm[k]
-            prim['attributes']['NORMAL'] = append(prim['attributes']['NORMAL'], nrm)
-        prim['indices'] = append(prim['indices'], idx)
+                if nrm[3 * i + 1] <= 0:  # one that points up already lights the turned face
+                    for k in range(3 * i, 3 * i + 3):
+                        nrm[k] = -nrm[k]
+            count = len(nrm) // 3
+            copies = {i: count + n for n, i in enumerate(sorted(i for i in down & up if nrm[3 * i + 1] < 0))}
+            if copies:
+                if count + len(copies) > 0xffff and idx.typecode == 'H':
+                    idx = array.array('I', idx)
+                for t in flipped:
+                    for k in range(t, t + 3):
+                        idx[k] = copies.get(idx[k], idx[k])
+                nrm.extend([-v for i in copies for v in nrm[3 * i:3 * i + 3]])
+                for name in [n for n in prim['attributes'] if n != 'NORMAL']:
+                    prim['attributes'][name] = with_copies(prim['attributes'][name], copies)
+            prim['attributes']['NORMAL'] = append(prim['attributes']['NORMAL'], nrm.tobytes(), count=len(nrm) // 3)
+        prim['indices'] = append(prim['indices'], idx.tobytes(), componentType=_U32 if idx.typecode == 'I' else _U16)
     if not turned:
         return raw, 0
     data.extend(b'\0' * (-len(data) % 4))

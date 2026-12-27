@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4330, ts: '2026-12-27T12:17:16.523Z', date: 'Dec 27, 2026, 6:17 AM CT', title: 'Mac preview app: safer first launch, passable lawn', kind: 'fix',
+    items: [
+      'About one first launch in nine closed the app before its window opened, in our tests.',
+      'The app now waits a moment for the engine to finish starting.',
+      'Grass at the Glessner House no longer stops a walker. Both come with the next Mac build.',
+    ] },
   { v: 4329, ts: '2026-12-27T10:27:13.017Z', date: 'Dec 27, 2026, 4:27 AM CT', title: 'Mac preview: walk over the 1835 bridges', kind: 'fix',
     items: [
       'You can walk from the Sauganash over the South Branch bridge to the Green Tree tavern.',

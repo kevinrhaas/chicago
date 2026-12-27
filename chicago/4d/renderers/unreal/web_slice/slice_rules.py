@@ -78,6 +78,14 @@ def pale_share(colour):
     return min(1.0, 0.35 / max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1e-3))
 
 
+def is_soft(name):
+    """Growing things a person walks through: the Glessner lawn's 20,000 modelled blades of grass, its
+    wall vines, a glasshouse's leaves. A master's every triangle is solid otherwise, and a walker stops
+    dead against a blade 2 mm wide and 2 cm tall (T-3908). A `door_leaf` is a door."""
+    n = name.lower()
+    return 'turf_blade' in n or 'vines' in n or 'foliage' in n
+
+
 def is_glass_name(name):
     n = name.lower()
     return 'glass' in n and 'house' not in n

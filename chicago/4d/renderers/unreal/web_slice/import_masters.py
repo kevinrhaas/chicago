@@ -35,6 +35,8 @@ import unreal
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gltf_import  # noqa: E402
 import slice_rules as rules  # noqa: E402
+sys.path.insert(0, str(Path(os.environ['CHICAGO_SOURCE']).resolve() / 'renderers/unreal/Scripts'))
+import ground_contact  # noqa: E402
 
 
 def slot_parents(mesh):
@@ -66,6 +68,25 @@ def set_nanite(mesh, on):
     return on
 
 
+def let_through(mesh):
+    """Take the plants in a master out of its collision. Returns how many sections are not solid."""
+    unreal.load_module('StaticMeshEditor')       # a commandlet has not loaded it, and has no such subsystem yet
+    meshes, soft = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem), 0
+    slots, changed = mesh.get_editor_property('static_materials'), False
+    for section in range(mesh.get_num_sections(0)):
+        mi = slots[meshes.get_lod_material_slot(mesh, 0, section)].get_editor_property('material_interface')
+        if mi and rules.is_soft(mi.get_name()):
+            soft += 1
+            if meshes.is_section_collision_enabled(mesh, 0, section):
+                meshes.enable_section_collision(mesh, False, 0, section)
+                changed = True
+                if meshes.is_section_collision_enabled(mesh, 0, section):
+                    raise RuntimeError(f'{mesh.get_name()}: {mi.get_name()} is still solid')
+    if changed:
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False)
+    return soft
+
+
 def main():
     SLICE = Path(os.environ['SLICE_DIR']).resolve()
     LEVEL = os.environ['SLICE_MAP']
@@ -77,7 +98,9 @@ def main():
 
     levels.load_level(LEVEL)
     entries = json.loads((SLICE / 'structures.json').read_text())['structures']
-    report = {'placed': [], 'missing': [], 'nanite_meshes': 0, 'ordinary_meshes': []}
+    report = {'placed': [], 'missing': [], 'nanite_meshes': 0, 'ordinary_meshes': [], 'floors_turned_up': 0,
+              'soft_sections': {}}
+    (SLICE / 'turned').mkdir(exist_ok=True)
 
     # Hide the web's batched copies; keep them in the level for comparison.
     for a in actors.get_all_level_actors():
@@ -96,7 +119,13 @@ def main():
         paths = lib.list_assets(dest, recursive=True, include_folder=False) if lib.does_directory_exist(dest) else []
         if not paths:
             task = unreal.AssetImportTask()
-            task.filename = str(src)
+            # Bridge decks and porches are wound face down, and the walker slides over a face that points
+            # down: a copy with those faces turned up is imported. The checks below read the master.
+            data, turned = ground_contact.floors_up(src)
+            copy = SLICE / 'turned' / src.name
+            copy.write_bytes(data)
+            report['floors_turned_up'] += turned
+            task.filename = str(copy)
             task.destination_path = dest
             task.automated = True
             task.save = True
@@ -112,7 +141,7 @@ def main():
                     body = o.get_editor_property('body_setup')
                     if body:
                         body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-                        body.set_editor_property('double_sided_geometry', True)  # bridge decks face down (T-1360)
+                        body.set_editor_property('double_sided_geometry', True)
                     lib.save_loaded_asset(o, only_if_is_dirty=False)
         meshes = [m for m in (unreal.load_asset(p) for p in paths) if isinstance(m, unreal.StaticMesh)]
         for mesh in meshes:
@@ -120,6 +149,9 @@ def main():
                 report['nanite_meshes'] += 1
             else:
                 report['ordinary_meshes'].append(mesh.get_name())
+            soft = let_through(mesh)       # after Nanite, whose settings rebuild the mesh
+            if soft:
+                report['soft_sections'][mesh.get_name()] = soft
         m = e['matrix']                      # column-major, renderer world (x east, y up, z south)
         theta = math.atan2(m[8], m[0])       # three yaw about +Y
         loc = unreal.Vector(m[12] * 100, m[14] * 100, m[13] * 100)
@@ -136,7 +168,8 @@ def main():
     (SLICE / 'unreal_masters.json').write_text(json.dumps(report, indent=2))
     unreal.log_warning('CHICAGO_SLICE_MASTERS ' + json.dumps({
         'placed': len(report['placed']), 'missing': len(report['missing']), 'nanite_meshes': report['nanite_meshes'],
-        'ordinary_meshes': len(report['ordinary_meshes'])}))
+        'ordinary_meshes': len(report['ordinary_meshes']), 'floors_turned_up': report['floors_turned_up'],
+        'soft_sections': report['soft_sections']}))
 
 
 if __name__ == '__main__':

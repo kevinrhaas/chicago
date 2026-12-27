@@ -67,13 +67,20 @@ def tiny_glb(positions, normals, indices):
     head = json.dumps({
         "buffers": [{"byteLength": len(data)}], "materials": [{"doubleSided": True}],
         "bufferViews": [{"buffer": 0, "byteOffset": a, "byteLength": b - a} for a, b in zip(cut, cut[1:])],
-        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(positions) // 3, "type": "VEC3"},
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(positions) // 3, "type": "VEC3",
+                       "min": [min(positions[k::3]) for k in range(3)], "max": [max(positions[k::3]) for k in range(3)]},
                       {"bufferView": 1, "componentType": 5126, "count": len(normals) // 3, "type": "VEC3"},
                       {"bufferView": 2, "componentType": 5125, "count": len(indices), "type": "SCALAR"}],
+        "nodes": [{"mesh": 0}],
         "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "material": 0}]}]}).encode()
     head += b" " * (-len(head) % 4)
     return (struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(data)) + struct.pack("<I4s", len(head), b"JSON")
             + head + struct.pack("<I4s", len(data), b"BIN\0") + data)
+
+
+def corners(pos, idx):
+    """Each face as its three places, in no order: turning a face, or giving it corners of its own, changes none."""
+    return [sorted(tuple(pos[3 * i:3 * i + 3]) for i in idx[t:t + 3]) for t in range(0, len(idx) - 2, 3)]
 
 
 def floors(town):
@@ -92,8 +99,7 @@ def floors(town):
                 out.append(f"{side['id']}: {again} floors still face down")
             if gc.dark_floors(copy):
                 out.append(f"{side['id']}: {gc.dark_floors(copy)} turned floors keep normals that point down")
-            if a[1] != b[1] or [p for p, _ in a[0]] != [p for p, _ in b[0]] \
-                    or any(sorted(i) != sorted(j) for (_, i), (_, j) in zip(a[0], b[0])):
+            if a[1] != b[1] or [corners(*p) for p in a[0]] != [corners(*p) for p in b[0]]:
                 out.append(f"{side['id']}: turning its floors changed its shape")
     return out, total
 
@@ -140,6 +146,21 @@ def main() -> int:
             lit = gc.floors_up(street)[1] == 0 and gc.dark_floors(street) == 0
         bad += not lit
         print(f"   self-test | {'ok  ' if lit else 'FAIL'} a turned street is lit though a face of no area shares its corner")
+        # A deck wound face down, and a wall that shares two of its corners and keeps their normals.
+        with tempfile.TemporaryDirectory() as d:
+            deck, copy = Path(d) / "deck.glb", Path(d) / "turned.glb"
+            deck.write_bytes(tiny_glb([0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1, 0], [0, -1, 0] * 4, [0, 1, 2, 0, 3, 1]))
+            data, turned = gc.floors_up(deck)
+            copy.write_bytes(data)
+            (was, wall), (now, both) = (gc.read_mesh(f)[0][0] for f in (deck, copy))
+            ok = (turned == 1 and gc.dark_floors(copy) == 0 and gc.floors_up(copy)[1] == 0
+                  and corners(was, wall) == corners(now, both) and list(both[3:]) == [0, 3, 1] and len(now) == 3 * 6)
+            deck.write_bytes(tiny_glb([0, 0, 0, 1, 0, 0, 0, 0, 1], [0, 1, 0] * 3, [0, 1, 2]))
+            data, turned = gc.floors_up(deck)
+            copy.write_bytes(data)
+            ok = ok and turned == 1 and gc.dark_floors(copy) == 0  # normals that point up already stay
+        bad += not ok
+        print(f"   self-test | {'ok  ' if ok else 'FAIL'} a turned deck is lit though a wall shares its corners, and the wall stays")
         print(f"check_unreal_ground_contact self-test: {'PASS' if not bad else f'{bad} FAILED'}")
         return 1 if bad else 0
 

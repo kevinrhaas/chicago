@@ -47,6 +47,9 @@ def main():
     environment = dict(os.environ, CHICAGO_SOURCE=str(source), CHICAGO_PROJECT=str(project), CHICAGO_COMMIT=commit)
     uproject = project/'Chicago4D.uproject'
 
+    # A crashed unattended editor otherwise starts a reporter that sends logs to Epic and holds a core.
+    no_crash_reports = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
+
     def run(label, command):
         log = project/'Scripts'/f'{label}.log'
         print(f'{label}: {log}', flush=True)
@@ -54,16 +57,18 @@ def main():
             subprocess.run([str(x) for x in command], env=environment, stdout=output, stderr=subprocess.STDOUT, check=True)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', '-unattended', '-nullrhi', '-nosplash'])
+    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', '-unattended', '-nullrhi', '-nosplash', no_crash_reports])
     report = json.loads((project/'Scripts/import_report.json').read_text())
     if report['errors'] or not report.get('level'):
         raise RuntimeError('Import did not complete; no app will be packaged.')
-    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', '-unattended', '-nullrhi', '-nosplash'])
+    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', '-unattended', '-nullrhi', '-nosplash', no_crash_reports])
     if not (project/'Scripts/verification.json').exists():
         raise RuntimeError('Scene verification did not finish.')
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
-                    f'-archivedirectory={archive}', '-unattended', '-utf8output'])
+                    f'-archivedirectory={archive}', '-unattended', '-utf8output',
+                    '-WaitForUATMutex',    # another packaging run on this Mac: wait for it, do not fail
+                    f'-AdditionalCookerOptions={no_crash_reports}'])
     apps = list(archive.rglob('Chicago4D.app'))
     if len(apps) != 1:
         raise RuntimeError(f'Expected one packaged app, found {len(apps)}')
