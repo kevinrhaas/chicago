@@ -3871,7 +3871,12 @@ export class HumanActor {
         h.plant = this.planted(); h.task = this.taskHands();
         h.cloth = this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null; h.grasp = this.distance < CLOTH_HANDS_M * pixelScale;
         this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
-        if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
+        if (this.actions.takeNod()) {
+          this.life?.nod(); this.emotion.greet();
+          // T-4322 (H37): a greeting given to the visitor is given looking at them.
+          const aim = this.actions.takeGreetAim?.();
+          if (aim) this.life?.attend?.(aim, 1.7);
+        }
       }
       if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.

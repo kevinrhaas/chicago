@@ -11127,6 +11127,16 @@ step "John Glessner's standing collar keeps its cut top edge, smooth round the n
 step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
   node tools/build_lip_timings.mjs --check
 
+# T-4322 (People H37), round 10: the people review's 1904 encounter (walking up to John Glessner as
+# he talks with Frances on their evening walk). Real human-days.js, group-talk.js and
+# person-attention.js with real HumanActor figures, 13 starts, then real human-actions.js on their
+# own LOD1 rigs (about 5 s): the visitor's look keeps their chat (no turning to the camera, nobody
+# walking off), every greeting aimed at the one greeted, no hat to the camera while they talk,
+# parting one at a time with a nod. Not a visual review. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Walked up to mid-conversation, John and Frances Glessner keep turned to each other (widest 3 degrees, was 127, and she walked off), greet each other face to face, never tip a hat to the camera, and part one at a time with a nod once the visitor looks away (T-4322)" \
+  node tools/test_group_encounter.mjs
+
 # T-4309 (People H24 round 10, the independent review of dev, 2026-12-27: moiré over a wool
 # pinstripe and a silk bodice). Every wave fabric.js draws (a twill's wale and harmonic, a plain
 # weave's diagonals, a woven stripe) read against the pixel footprint from 0.25 to 20 mm a pixel,

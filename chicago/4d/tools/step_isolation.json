@@ -6970,6 +6970,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_encounter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_group_pace_knots.mjs": {
       "wrote": [],
       "wrote_ignored": []
