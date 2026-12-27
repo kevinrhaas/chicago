@@ -310,11 +310,12 @@ const PAUSE_P = { space: .04, comma: .5, stop: .85 };
 const PRIOR_FRAMES = 30;
 
 /** The states of a line: the sounds in order, stops as closure + release, optional pauses. */
-function statesOf(words, lang) {
+function statesOf(words, lang, anchors = null) {
   const states = [{ kind: 'sil', optional: true, skip: .5, phone: null, start: true }];
   const all = words.flatMap(w => w.phones);
   let at = 0;
   words.forEach((w, wi) => {
+    const own = states.length;
     for (const p of w.phones) {
       const k = kindOf(p, lang), next = all[++at] ? kindOf(all[at], lang) : null;
       // a stop before another stop is often not released (an "and played", a "keep bees"): its
@@ -323,12 +324,15 @@ function statesOf(words, lang) {
       else if (k === 'affricate') { states.push({ kind: 'C', phone: p, first: true }, { kind: 'S', phone: p, dur: .06 }); }
       else states.push({ kind: k, phone: p, first: true, ...(k === 'V' && /0$/.test(p) ? { dur: UNSTRESSED_S } : {}) });
     }
+    if (anchors?.[wi] && states[own]) states[own].anchor = anchors[wi];
     const last = wi === words.length - 1;
     states.push({ kind: 'sil', optional: true, skip: last ? .5 : 1 - PAUSE_P[w.pause], phone: null, dur: last ? .3 : w.pause === 'space' ? .08 : .25, min: last ? 1 : undefined });
   });
   return states;
 }
 
+/** The time of a line's first frame edge (s): frame t begins at T0_S + t * HOP_S. */
+const T0_S = (WIN / 2 - HOP / 2) / RATE;
 const LOG2PI = Math.log(2 * Math.PI);
 function emission(model, x) {
   let s = 0;
@@ -383,6 +387,9 @@ function viterbi(states, feats, models, pace) {
     const k = states[si].kind, c = cum[k], { min, max, lp } = span[si], own = enter(si);
     const prevAt = new Float64Array(T + 1), prevFrom = new Int32Array(T + 1);
     for (let t = 0; t <= T; t++) { const [v, w] = before(si, t); prevAt[t] = v + own; prevFrom[t] = w; }
+    // a word heard elsewhere (align `anchors`) begins there, or near it
+    const held = states[si].anchor;
+    if (held) for (let t = 0; t <= T; t++) if (Math.abs(T0_S + t * HOP_S - held.at) > held.give) prevAt[t] = -Infinity;
     for (let t = min; t <= T; t++) {
       let bv = -Infinity, bd = 0;
       const dMax = Math.min(max, t);
@@ -440,12 +447,14 @@ function reestimate(states, path, feats, init) {
 
 /**
  * The timed sounds of a line: { timing: { lang, reviewed: false, source, phones }, score,
- * words, closures } or { error }. `pcm` is mono Float32 at `rate`.
+ * words, closures } or { error }. `pcm` is mono Float32 at `rate`. `anchors`, where another
+ * listener has heard the words (tools/lips/word_times.py): one a word, { at, give } to have it
+ * begin within `give` seconds of `at`, or null to leave it to the sounds.
  */
-export function align(pcm, rate, text, { lang = 'en', iterations = 3 } = {}) {
+export function align(pcm, rate, text, { lang = 'en', iterations = 3, anchors = null } = {}) {
   const words = phonesOf(text, lang);
   if (!words.length) return { error: 'no words' };
-  const feats = features(pcm, rate), states = statesOf(words, lang);
+  const feats = features(pcm, rate), states = statesOf(words, lang, anchors);
   // the speaking rate: the line's sounds share its voiced length
   const speech = feats.filter(f => f[0] > -35).length * HOP_S;
   const usual = states.reduce((s, st) => s + (st.optional ? 0 : (st.dur ?? KINDS[st.kind].dur)), 0);
@@ -460,7 +469,7 @@ export function align(pcm, rate, text, { lang = 'en', iterations = 3 } = {}) {
     if (it < iterations) models = reestimate(states, r.path, feats, guess);
   }
   // the states' frames as sounds: a stop's closure and release are one sound, starting at the closure
-  const phones = [], t0 = (WIN / 2 - HOP / 2) / RATE;
+  const phones = [], t0 = T0_S;
   let open = null;
   for (let t = 0; t <= feats.length; t++) {
     const si = t < feats.length ? best.path[t] : -1, st = states[si];
