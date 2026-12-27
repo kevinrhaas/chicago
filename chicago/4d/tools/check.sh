@@ -11250,6 +11250,15 @@ step "Operators at all 24 Midway counters face the visitor and work clear of she
 step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
   node tools/test_midway_games_1933.mjs
 
+# T-4311 (People H26 round 12): the brougham's cab glass is clear (no diffuse white of its own laid
+# over what is seen through it), so the lining's buttoning and Mr. Glessner show through it, and the
+# use outline no longer draws on the cab's lining (its sill drew a lamp-white line along every
+# window's lower edge). Node evidence only (materials, ray casts, an idealised light on the CPU).
+# About 8 minutes on a shared machine, hence starts_first. Added at the end to keep earlier steps in
+# their --part k/N slots.
+starts_first step "The brougham's cab glass is clear: no white of its own over the lining and Mr. Glessner, so the buttoning shows through it, from either side; the use outline leaves the cab's lining alone (T-4311)" \
+  node tools/test_brougham_cab_clear_glass.mjs
+
 # T-4308 (People H22 round 12, the round 11 review's pictures): the 1812 private's white breast lace
 # met his white crossbelts with no edge between them, his belts ended in mid-air over his cartridge
 # box, and John Glessner's coat seams stood off the cloth as strips along his shoulder's outline.
