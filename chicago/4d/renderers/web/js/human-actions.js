@@ -272,6 +272,18 @@ const ELBOW_MEAN = tableMean(ARM_SWING.elbow);
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 const X_AXIS = new THREE.Vector3(1, 0, 0);
 
+/**
+ * Whether a standing person greets a visitor unasked: the visitor at (x, z) in the figure's frame
+ * (metres, +Z its front) is near and in front. T-4322 (H37, round 10): never while in company
+ * (talking with someone): a man mid-conversation does not turn from it to touch his hat to a
+ * passer-by; the one he talks with has the greeting.
+ */
+export function greetsVisitor(x, z, company = false) {
+  if (company) return false;
+  const flat = Math.hypot(x, z), yaw = Math.atan2(x, z);
+  return flat < 4.2 && flat > 0.9 && Math.abs(yaw) < 55 * DEG;
+}
+
 export function createHumanActions({ id = 'human', scene = null, greeting = 'brow', skirt = false, carry = null, fightMotions = null } = {}) {
   // The adults jaunts' motions (human-fight.js), handed in by humans.js so this module stays
   // free of imports beyond three; with none, nothing here ever holds a weapon.
@@ -1581,6 +1593,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const basket = !!(skirt && ownHold);
   let pose = skirt && !basket ? 'clasp' : 'rest', poseW = 1, prevPose = pose, poseHold = between(6, 14);
   let greet = -1, greetCool = 0, nodRequest = 0;
+  // T-4322 (H37, round 10): in a conversation (the day engine's setCompany), a visitor coming up is
+  // not greeted with a hand to the hat: the one talked to has the greeting (human-days.js CHAT_MEET).
+  // `greetAim`: where a greeting given to the visitor is aimed (humans.js turns the eyes there).
+  let inCompany = false, greetAim = null;
   // The adults-only jaunts (owner, 2026-11-15): what the right hand holds, the motion under way
   // and how far into it, the fight's share of the arms, and shots gone off and not yet taken.
   const fight = { arm: 'none', act: null, t: 0, w: 0, from: null, last: null, shots: 0 };
@@ -1661,6 +1677,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // A woman in a dress (T-3423) greets with the nod alone: the touch of the brim or
     // forelock is a man's.
     greet() { if (greeting === 'nod') { nodRequest = 1; return api; } if (greet < 0) { greet = 0; nodRequest = 1; } return api; },
+    /** T-4322 (H37): talking with someone now (true) or not; while true no visitor is greeted unasked. */
+    setCompany(on) { inCompany = !!on; return api; },
+    get company() { return inCompany; },
+    /** One-shot: where the greeting just given to the visitor is aimed (a world point), else null. */
+    takeGreetAim() { const v = greetAim; greetAim = null; return v; },
     /**
      * T-3814: carry something in one hand (a jaunt stage's goods, stage-props.js GOODS): `spec` is
      * a hold as a dress's `carry` names it (side, wrist_from_shoulder, elbow_pole, fingers, palm,
@@ -1891,8 +1912,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         greetCool -= dt;
         if (viewer && root && greet < 0 && greetCool <= 0) {
           const v = viewer.clone().sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
-          const flat = Math.hypot(v.x, v.z), yaw = Math.atan2(v.x, v.z);
-          if (flat < 4.2 && flat > 0.9 && Math.abs(yaw) < 55 * DEG) { api.greet(); greetCool = between(40, 70); }
+          if (greetsVisitor(v.x, v.z, inCompany)) { api.greet(); greetAim = viewer.clone(); greetCool = between(40, 70); }
         }
       }
 
