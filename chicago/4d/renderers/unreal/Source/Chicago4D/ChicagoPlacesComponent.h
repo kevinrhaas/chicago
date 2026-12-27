@@ -30,6 +30,7 @@ public:
 	void Pause();
 	void Resume();
 	bool IsPaused() const { return PauseScreen.IsValid(); }
+	bool TookMouse() const { return bMouseTaken; }
 	/** The building under the middle of the view, or none. */
 	int32 LookedAt() const;
 	/** Stand the player on open ground beside a place, facing it. Moves nothing when there is none.
@@ -51,6 +52,7 @@ private:
 	/** Give the keyboard and pointer to a screen, or back to walking. */
 	void HandOver(const TSharedPtr<SWidget>& Focus);
 	void HandBack();
+	void LeaveMouse();
 	APlayerController* Player() const;
 	FChicagoVisitor Where() const;
 	/** Ground open to the sky at a point, with room for the capsule; the capsule's centre there. */
@@ -71,8 +73,9 @@ private:
 	bool bLoaded = false;
 	// -ChicagoPlacesTest="words": one search, card, jump and return, played through the real keys.
 	mutable int32 Refusals = 0;	// why a jump found nowhere to stand, for the log
+	bool bMouseTaken = false;	// an unattended run took the pointer of whoever is at this Mac
 	FString JourneyQuery;
 	float JourneyClock = 0.f;
-	int32 JourneyStep = 0, JourneyFailed = 0;
+	int32 JourneyStep = 0;
 	FVector JourneyFrom = FVector::ZeroVector;
 };

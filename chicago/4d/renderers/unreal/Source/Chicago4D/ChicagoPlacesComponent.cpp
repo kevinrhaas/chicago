@@ -97,6 +97,31 @@ void UChicagoPlacesComponent::HandBack() {
 	PC->FlushPressedKeys();
 	PC->SetInputMode(FInputModeGameOnly());
 	PC->SetShowMouseCursor(false);
+	LeaveMouse();
+}
+
+/**
+ * An unattended run must leave the mouse to whoever is at the Mac. -RenderOffScreen does not see to that:
+ * macOS still has the real mouse, and a game that captures it freezes the owner's pointer and turns with
+ * their hand. So such a run never captures it and never looks around with it.
+ */
+void UChicagoPlacesComponent::LeaveMouse() {
+	APlayerController* PC = Player();
+	UGameViewportClient* View = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	if (!FApp::IsUnattended() || !PC || !View || !View->GetGameViewportWidget()) return;
+	if (!PC->IsLookInputIgnored()) PC->SetIgnoreLookInput(true);
+	const TSharedPtr<GenericApplication> Mac = FSlateApplication::Get().GetPlatformApplication();
+	const bool bTaken = Mac && Mac->IsUsingHighPrecisionMouseMode();
+	if (bTaken && !bMouseTaken) UE_LOG(LogTemp, Warning, TEXT("CHICAGO_MOUSE_TAKEN an unattended run held this Mac's mouse; it is being let go"));
+	bMouseTaken |= bTaken;
+	if (bTaken || View->GetMouseCaptureMode() != EMouseCaptureMode::NoCapture) {
+		View->SetMouseCaptureMode(EMouseCaptureMode::NoCapture);
+		View->SetMouseLockMode(EMouseLockMode::DoNotLock);
+		// What the input mode asked of Slate is still waiting here: ask for the keyboard alone instead.
+		FReply& Asked = PC->GetLocalPlayer()->GetSlateOperations();
+		Asked = FReply::Handled().ReleaseMouseCapture().ReleaseMouseLock();
+		if (!IsOpen() && !IsPaused()) Asked.SetUserFocus(View->GetGameViewportWidget().ToSharedRef());
+	}
 }
 
 void UChicagoPlacesComponent::Close() {
@@ -245,6 +270,7 @@ bool UChicagoPlacesComponent::JumpTo(int32 Place) {
 
 void UChicagoPlacesComponent::TickComponent(float Delta, ELevelTick Type, FActorComponentTickFunction* Function) {
 	Super::TickComponent(Delta, Type, Function);
+	LeaveMouse();
 	if (IsOpen()) Model->Visitor = Where();
 	else if ((AimHold -= Delta) <= 0.f && (AimClock -= Delta) <= 0.f) {
 		AimClock = 0.2f;
@@ -286,6 +312,10 @@ void UChicagoPlacesComponent::SendKey(const FKey& Key, EInputEvent Event, TCHAR 
 
 /** The played check (words parted by _): real key events into Slate, one step a second and a half, a picture of each. */
 void UChicagoPlacesComponent::Journey(float Delta) {
+	// Restart loads the level again and this component with it: these three outlive that.
+	static bool bRestarted = false;
+	static int32 Failed = 0;
+	static FVector Start;
 	JourneyClock += Delta;
 	if (JourneyClock < (JourneyStep ? 1.5f : 4.f)) return;
 	JourneyClock = 0.f;
@@ -295,14 +325,15 @@ void UChicagoPlacesComponent::Journey(float Delta) {
 	if (!PC || !Walker) return;
 	auto Key = [](const FKey& K, TCHAR Letter = 0) { SendKey(K, IE_Pressed, Letter); SendKey(K, IE_Released); };
 	auto Say = [&](const TCHAR* What, bool bPassed) {
-		JourneyFailed += !bPassed;
+		Failed += !bPassed;
 		UE_LOG(LogTemp, Display, TEXT("CHICAGO_PLACES_TEST %s %s at %s"), bPassed ? TEXT("PASS") : TEXT("FAIL"), What, *Walker->GetActorLocation().ToString());
 	};
 	auto Picture = [](const TCHAR* Name) { FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("ChicagoPlaces") / Name, true, false); };
+	if (bRestarted) JourneyStep = FMath::Max(JourneyStep, 15);
 	switch (JourneyStep++) {
 	case 0:
 		Slate.SetAllUserFocusToGameViewport();
-		JourneyFrom = Walker->GetActorLocation(); Key(EKeys::M, TEXT('m'));
+		Start = JourneyFrom = Walker->GetActorLocation(); Key(EKeys::M, TEXT('m'));
 		break;
 	case 1:
 		Say(TEXT("M opens the panel with an empty search box"), IsOpen() && Model->Query().IsEmpty() && Widget->SearchField()->HasKeyboardFocus());
@@ -354,10 +385,18 @@ void UChicagoPlacesComponent::Journey(float Delta) {
 		break;
 	case 13:
 		Say(TEXT("Esc with nothing open pauses, and does not quit"), IsPaused() && !IsEngineExitRequested());
+		Say(TEXT("the owner's mouse was never taken"), !bMouseTaken);
 		Picture(TEXT("5-pause.png"));
 		break;
-	default:
-		UE_LOG(LogTemp, Display, TEXT("CHICAGO_PLACES_TEST_RESULT %s"), JourneyFailed ? TEXT("FAIL") : TEXT("PASS"));
+	case 14:
+		// By keyboard: past Back to walking and Map and places, to Restart.
+		bRestarted = true;
+		Key(EKeys::Tab); Key(EKeys::Tab); Key(EKeys::Enter);
+		break;
+	case 15:
+		Say(TEXT("Restart puts the walker back at the start, walking"), !IsPaused() && !IsOpen() && !UGameplayStatics::IsGamePaused(this)
+			&& FVector::Dist2D(Start, Walker->GetActorLocation()) < 20. && Walker->GetCharacterMovement()->IsMovingOnGround());
+		UE_LOG(LogTemp, Display, TEXT("CHICAGO_PLACES_TEST_RESULT %s"), Failed ? TEXT("FAIL") : TEXT("PASS"));
 		JourneyQuery.Reset();
 		UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false);
 	}

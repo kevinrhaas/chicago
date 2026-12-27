@@ -364,6 +364,7 @@ bool FChicagoInputSteps::Update() {
 		return false;
 	case 15:
 		R.Test->TestTrue(TEXT("and the next one pauses"), P.IsPaused());
+		R.Test->TestFalse(TEXT("an unattended run never takes the owner's mouse"), P.TookMouse());
 		P.Resume();
 		return true;
 	}

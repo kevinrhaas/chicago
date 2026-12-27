@@ -142,4 +142,12 @@ UnrealEditor-Cmd Chicago4D.uproject /Engine/Maps/Entry -game -nullrhi -RenderOff
 ```
 
 `-ChicagoPlacesTest=sauganash_hotel` on a real map, packaged or not, plays the whole path with real
-key events: open, search, card, jump, walk, Escape. It logs `CHICAGO_PLACES_TEST_RESULT`.
+key events: open, search, card, jump, walk, Escape, pause, restart. It logs `CHICAGO_PLACES_TEST_RESULT`.
+
+On a Mac `-RenderOffScreen` still has the real mouse: a run that captures it freezes the pointer of
+whoever is there and turns with their hand. `-unattended` keeps the walker and the map off it once the
+level is up. The engine takes it at launch before that, so every off-screen run of the app also needs:
+
+```
+"-ini:Input:[/Script/Engine.InputSettings]:DefaultViewportMouseCaptureMode=NoCapture,[/Script/Engine.InputSettings]:DefaultViewportMouseLockMode=DoNotLock,[/Script/Engine.InputSettings]:bCaptureMouseOnLaunch=False"
+```
