@@ -62,6 +62,10 @@ const u = new URL(URL_BASE);
 u.searchParams.set('year', YEAR);
 u.searchParams.set('keep-geometry', '1'); // upload-release.js keeps CPU arrays for the harness
 u.searchParams.set('residency', '0');
+// The page leaves a mesh out of a draw while its program is built for a new kind of target
+// (program-warm.js `switching`, since f2935ccff4baf0). A bake draws the ground once into a float
+// target, so with that on the picture of the ground comes out empty.
+u.searchParams.set('warm', '0');
 console.log('open', u.href);
 await page.goto(u.href);
 await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
@@ -442,7 +446,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
   // into one texture over the slice: colour divided by the light a flat white
   // surface receives (so the sun is not baked in), alpha 0 where the shader
   // discards (the 1904 roadway sits below the ground it cuts away).
-  let groundLight = null;
+  let groundLight = null, groundColor = null;
   /** Render the meshes of `top` whose source material is in `srcs` (all, if null)
    *  from straight above, divide by the light, and return a material whose map is
    *  that picture over the slice, with planar UVs set on `chunks`. */
@@ -485,7 +489,25 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setRenderTarget(prevRT); pageRenderer.setClearColor(prevClear, prevAlpha); rt.dispose();
     top.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
     { let cs = 0, ls = 0, as = 0; for (let i = 0; i < N * N; i += 97) { cs += color[i * 4 + 1]; ls += light[i * 4 + 1]; as += color[i * 4 + 3]; }
-      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m }; }
+      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m };
+      // Only the coarse base may be cut away everywhere (the near tiles stand on it). Anything else
+      // empty was not drawn, and a layer over the ground that shows the ground itself was not either.
+      if (label !== 'terrain_base' && !(as > 0 && cs > 0)) throw new Error(`the picture of ${label} came out empty`);
+      if (label === 'terrain') groundColor = { color, N };
+      else if (label !== 'terrain_base' && groundColor) {
+        // One pixel here covers k x k of the ground's finer picture: compare with their mean.
+        const G = groundColor.color, W = groundColor.N, k = Math.max(1, Math.round(W / N)); let drawn = 0, same = 0;
+        for (let y = 0; y < N; y += 3) for (let x = 0; x < N; x += 3) {
+          const i = (y * N + x) * 4;
+          if (color[i + 3] <= 0.5) continue;
+          drawn++;
+          const g = [0, 0, 0];
+          for (let v = 0; v < k; v++) for (let w = 0; w < k; w++) for (let c = 0; c < 3; c++) g[c] += G[((y * k + v) * W + x * k + w) * 4 + c] / (k * k);
+          if (g.every((q, c) => Math.abs(q - color[i + c]) <= 0.002 + 0.05 * q)) same++;
+        }
+        notes.bakeStats[label].same_as_ground = drawn ? same / drawn : null;
+        if (drawn && same > 0.95 * drawn) throw new Error(`the picture of ${label} is the bare ground's`);
+      } }
     const enc = (v) => 255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
     const ctx = cv.getContext('2d'); const id = ctx.createImageData(N, N);
