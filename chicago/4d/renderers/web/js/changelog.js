@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4329, ts: '2026-12-27T10:27:13.017Z', date: 'Dec 27, 2026, 4:27 AM CT', title: 'Mac preview: walk over the 1835 bridges', kind: 'fix',
+    items: [
+      'You can walk from the Sauganash over the South Branch bridge to the Green Tree tavern.',
+      'Before this, bridges and piers were solid, but the walker slid across them.',
+    ] },
   { v: 4328, ts: '2026-12-27T09:32:30.970Z', date: 'Dec 27, 2026, 3:32 AM CT', title: 'Mac preview: a map, search and place cards', kind: 'feature',
     items: [
       'The Unreal preview gains a map with your position, search by name, and cards with every fact\'s grade and sources.',
