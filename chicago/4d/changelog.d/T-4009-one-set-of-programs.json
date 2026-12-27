@@ -1,0 +1,8 @@
+{
+  "title": "1871 on phones: lighter once you arrive",
+  "kind": "fix",
+  "items": [
+    "A phone no longer prepares the Great Fire's light a second time just after arrival. That work nearly doubled what its graphics held.",
+    "The raw street, bridge and dock files are let go once the city is built."
+  ]
+}
