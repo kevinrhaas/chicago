@@ -195,3 +195,8 @@ These count everyone placed, at their starting points, before a device's cap or 
 - **Not shown.** Bathers and lifeguards (the wardrobe has no bathing dress), nurses in uniform, and anyone on the Moroccan court's low poufs, which are too low for the seated pose.
 - **Checks.** `tools/test_fair_strollers_1933.mjs` (courts, beach, bridges) and `tools/test_city_doors_1933.mjs` (doors and café chairs) measure the people against the drawn meshes.
 
+## Returning lost articles
+
+The [1933 guide, p. 145](https://archive.org/details/officialguideboo00centu/page/145/mode/1up) tells a visitor to report a loss or hand in a find at any information booth. [Lenox Lohr, *Fair Management*, p. 191](https://archive.org/details/fairmanagement00lohrrich/page/191/mode/1up) identifies the office in General Exhibits. Booth staff wrote three copies of a ticket. The finder kept one and a grounds messenger took the other two with the article to the office. Visitors could also take a find there directly. Inspect records the building. Neither source locates a particular door or wing.
+
+The guide says that a finder could receive an unclaimed article after a reasonable time. Lohr says articles remaining at the close of the exposition went to the Salvation Army. Neither gives a waiting period for July 1.

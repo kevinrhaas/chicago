@@ -1,9 +1,9 @@
 {
-  "title": "Suits, silk bodices, felt hats and boots look smoother",
+  "title": "Coats and gowns read as fine cloth, without wavy bands",
   "kind": "fix",
   "items": [
-    "Pinstripes and fine weaves no longer shimmer into wavy stripes.",
-    "Felt and silk hats lose their banded crowns and flat faces up close.",
-    "Shoe and boot toes are rounder up close."
+    "Wool, cotton and silk weaves are finer and softer, so no bands ripple across them.",
+    "Pinstripes run down sleeves and along lapels instead of round or zigzagging.",
+    "Jet beads on a silk yoke catch the light on top like raised beads."
   ]
 }

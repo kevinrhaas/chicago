@@ -1,0 +1,19 @@
+# Glessner front door to the stable, summer 1904 (T-3908).
+# name, east_m, north_m[, pause_s[, face_deg]]   metres in the project datum, degrees from north; read by ChicagoWalker (-ChicagoWalkRoute=)
+# and by check_walk_route.py. A name that is an anchor id in data/scenes/1904.json (anything after ':' is
+# only a label) must stand, and face if it says so, as the anchor does; the checker holds it to that.
+# measure: glessner_tour_door > glessner_tour_stable
+# pace: 1.4
+#
+# The app starts at the web camera across Prairie Avenue, so the walker crosses to the door on foot first.
+# The courtyard gates to the alley are modelled shut, so the way out of the court is the way in.
+glessner_tour_door, 1393.4, -3227.3, 3, 271.5
+glessner_tour_porte, 1393.4, -3237.4
+glessner_tour_hall_bow, 1366.66, -3237.59
+glessner_household_service_stair, 1355.4, -3236.0, 3, 325.0
+glessner_tour_hall_bow:back, 1366.66, -3237.59
+glessner_tour_porte:back, 1393.4, -3237.4
+corner_of_the_walk, 1393.4, -3209.2
+glessner_tour_north_wall, 1380.5, -3208.3
+glessner_tour_arch, 1366, -3207.7
+glessner_tour_stable, 1333, -3209.5, 4, 127.5

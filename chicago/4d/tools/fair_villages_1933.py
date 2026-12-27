@@ -7,6 +7,8 @@ renderer names each part by its place in the list, so the order is kept.
 
 T-4658. The same steps set down the two round panorama buildings of
 midway-rotundas.json, which the plan leaves out. Each has a frame of its own.
+midway-south.json holds the Oriental Village and its neighbours in the same form,
+measured from the 1933 pictures instead of the plan.
 """
 from math import cos, hypot, pi, radians, sin
 
@@ -17,6 +19,7 @@ from fair_districts import ROOT, read
 
 TRACE = ROOT / 'data/traces/fairgrounds/1933/midway-villages.json'
 ROTUNDAS = ROOT / 'data/traces/fairgrounds/1933/midway-rotundas.json'
+SOUTH = ROOT / 'data/traces/fairgrounds/1933/midway-south.json'
 ROUND_SIDES = 16
 
 
@@ -41,12 +44,12 @@ def part_plan(raw, at):
 
 
 def add_villages(runtime, water):
-    """Append the villages and the rotundas to the lagoon district and clear their ground."""
-    villages, rotundas = read(TRACE), read(ROTUNDAS)
-    plots = {p['id']: Polygon(p['pts']) for p in villages['plots'] + rotundas['plots']}
+    """Append the villages and their neighbours to the lagoon district and clear their ground."""
+    villages, rotundas, south = read(TRACE), read(ROTUNDAS), read(SOUTH)
+    plots = {p['id']: Polygon(p['pts']) for p in villages['plots'] + rotundas['plots'] + south['plots']}
     # The two villages share one frame and stand on their plots in the order listed.
     sited = list(zip(villages['buildings'], ('belgium', 'morocco'), [villages]*2))
-    sited += [(b, b['plot'], b) for b in rotundas['buildings']]
+    sited += [(b, b['plot'], b) for b in rotundas['buildings'] + south['buildings']]
     lagoon = next(d for d in runtime['fair_districts'] if d['district'] == 'lagoon')
     taken = unary_union([Polygon(p['pts']) for d in runtime['fair_districts'] for b in d['buildings']
                          for p in b['parts'] if not p.get('base_m')])
@@ -86,6 +89,11 @@ def add_villages(runtime, water):
             record['floor'] = [at(s, t) for s, t in item['floor']]
         lagoon['buildings'].append({**record, 'parts': parts, 'source_ids': item['source_ids'], 'confidence': 'reconstructed'})
     return unary_union(ground)
+
+
+def bare_ground():
+    """The busy middle of the Midway, which the Koss panorama shows without large trees."""
+    return Polygon(read(SOUTH)['bare']['pts'])
 
 
 def village_trees():

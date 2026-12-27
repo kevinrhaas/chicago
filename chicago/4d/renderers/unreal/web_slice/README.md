@@ -25,10 +25,19 @@ draws a layer is the code that exports it.
 3. **`materials.py`** (a second commandlet pass) re-parents every imported glTF
    material instance onto `M_WebSlice_*` masters that keep Interchange's parameter
    names but multiply in the vertex colour, which Interchange's own glTF materials
-   ignore and the web town is largely coloured by.
-4. **`make_shot.py`** builds a one-frame level sequence on that camera and a Movie
-   Render Queue config; `run_slice.py` renders it in `-game` mode to `unreal.png`
+   ignore and the web town is largely coloured by. Streets, walks, curbs and flat
+   brick, stone and slate also take a committed PBR set as detail, by ratio, so each
+   keeps the web's colour; leaves are lit through; which name is which surface is in
+   **`slice_rules.py`**. **`check_materials.py`** checks every node, pin and parameter
+   of those graphs in a `-nullrhi` commandlet that makes no material.
+   **`dress_slice.py`** sets the sun and exposure from the sun's height at the scene's
+   hour, hides the paving strips **`seams.py`** finds doubled at crossings, and hides the
+   bare sheet left of the web's shader-drawn litter at a tree's foot.
+4. **`make_shot.py`** builds a one-frame level sequence and Movie Render Queue config
+   for each camera; `run_slice.py` renders them in `-game` mode to `unreal.png`
    (MRQ waits for shaders and texture streaming; the editor window is never opened).
+   **`capture_views.mjs`** takes the web's stills at named scene anchors and records
+   each camera in `views.json`, which `--views` hands to the shots.
 5. **Figures (T-3909).** The exporter also writes each near figure the web draws as
    its own skinned GLB (`figures/`, listed in `figures.json` with its world
    placement). The web layers procedural gait, hands and arms over its clips, so
@@ -40,7 +49,30 @@ draws a layer is the code that exports it.
    meshes and stands a looping SkeletalMeshActor where the web stands each figure.
 6. **`run_slice.py`** runs 2 to 5 against a blueprint-only project (no Xcode build);
    **`build_slice_app.py`** packages the slice as a walkable Mac app with the native
-   walker; **`compose_pair.py`** puts the web still and the Unreal frame side by side.
+   walker, and **`build_latest_app.py`** does the whole run from the newest green dev commit
+   ([how](../../../docs/unreal/BUILD-AND-RELEASE.md)); **`check_walk_route.py`** and
+   **`walk_slice_app.py`** check and then walk, time and film the named routes in `routes/`;
+   **`compose_pair.py`** puts the web still and the Unreal frame side by side.
+
+**Nanite** draws the building masters (`import_masters.py`). Two things each made it draw
+coarse, torn meshes, and both are put right:
+- *The still was taken before Nanite had loaded any detail.* It takes in its pages once per
+  engine frame, and the render queue's 90 render warm-ups all fall in one; the 90 engine
+  warm-ups are not drawn unless `render_warm_up_frames` is on (`make_shot.py`). An app draws
+  every frame and does not have this trouble.
+- *The materials were not marked for Nanite.* One unmarked or see-through slot sends the
+  whole mesh to its fallback, and in `-game` the engine does not mark them itself. By default
+  the fallback is cut to 1% error: 5,266 triangles of the Glessner House's 1,461,164. The
+  masters are now marked, and each mesh's fallback is kept whole, so either way of drawing
+  shows the same house.
+
+`--nanite off` renders without it, `--nanite all` gives it the web's own layers too.
+
+A master's own triangles are what a walker stands on and is stopped by, except its plants
+(`slice_rules.is_soft`: blades of grass, wall vines, glasshouse leaves). The Glessner lawn is
+20,000 blades 2 mm wide; solid, they held a walker fast at 120 frames a second and slowed him at 60.
+`build_slice_app.py` has the packaged app trace lines through every kind of plant, and walks
+`routes/lawn_crossing.1904.txt` at a fixed 120 frames a second.
 
 Rendering needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`,
 about 840 MB; Xcode 27.2 no longer ships it).
@@ -52,6 +84,22 @@ python3 run_slice.py --engine '/Users/Shared/Epic Games/UE_5.8' \
   --project-dir ~/Chicago4D/unreal-web-slice --slice-dir ~/Chicago4D/web-slices/1904-spawn
 python3 compose_pair.py ~/Chicago4D/web-slices/1904-spawn
 ```
+
+The Glessner comparison (T-3907), from the tour's own anchors, with the full-detail masters.
+Export its slice with `--tree-near 150`: the page draws an elm in full only within 10 m of the
+visitor, so otherwise the elms at the great arch are missing.
+
+```sh
+python3 ../../../tools/recover_glessner_v4.py --materialize   # its master is stored in parts
+node capture_views.mjs --year 1904 --out ~/Chicago4D/web-slices/1904-views \
+  --url https://dev.chicago.polecat.live/4d/dev/
+python3 run_slice.py --engine '/Users/Shared/Epic Games/UE_5.8' --masters \
+  --project-dir ~/Chicago4D/unreal-web-slice --slice-dir ~/Chicago4D/web-slices/1904-spawn \
+  --views ~/Chicago4D/web-slices/1904-views/views.json
+```
+
+Without the Metal toolchain, `--steps import,masters,figures,dress,shot` does all that can be
+done, and `--steps materials,render,pairs` finishes it later.
 
 `--url` can be the dev preview or a local `publish.sh` site; the stamp records
 the renderer version either way. `?keep-geometry=1&residency=0` are added so the

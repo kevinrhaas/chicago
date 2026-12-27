@@ -270,4 +270,43 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   assert.equal(census.shaders, 2);
 }
 
+// T-4009: on a phone an idle worker is ended and the next job starts it again; one with a job in
+// hand, or holding ground, is kept. Three pools: the jobs', the doors', the pictures'.
+{
+  const made = [];
+  globalThis.Worker = class { constructor(url, o) { this.name = o?.name; this.live = true; made.push(this); }
+    postMessage(m) { this.sent = m; } terminate() { this.live = false; }
+    answer() { this.onmessage({ data: { id: this.sent.id, result: { ok: this.name } } }); } };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const live = () => made.filter((w) => w.live).length;
+  const pool = await import('../renderers/web/js/jobs/pool.js');
+  pool.limitJobWorkers(2); pool.restJobWorkers(20);
+  const a = pool.runJob('any', {}), b = pool.runJob('any', {});
+  assert.equal(live(), 2);
+  made[0].answer(); await a; await wait(60);
+  assert.deepEqual(made.map((w) => w.live), [false, true], 'the idle one ends, the busy one stays');
+  made[1].answer(); await b; await wait(60);
+  assert.equal(live(), 0); assert.equal(pool.jobsState.rested, 2);
+  const c = pool.runJob('any', {}); assert.equal(live(), 1, 'one job starts one worker again');
+  made.at(-1).answer(); assert.ok((await c).ok);
+  const at = pool.holdOnWorker('holdGround', { key: 'g' }); made.at(-1).answer(); await wait(60);
+  assert.equal(live(), 1, 'the one holding ground is kept');
+  const d = pool.runJob('dropGround', { key: 'g' }, { worker: at }); made.at(-1).answer(); await d; await wait(60);
+  assert.equal(live(), 0, 'until its ground is dropped');
+
+  const doors = await import('../interiors/lib/entry-job.mjs');
+  doors.restEntryWorker(20);
+  const e = doors.prepareOffThread({}); made.at(-1).answer(); await e; await wait(60);
+  assert.equal(live(), 0); assert.equal(doors.entryJobState.rested, 1);
+  const f = doors.prepareOffThread({}); assert.equal(live(), 1); made.at(-1).answer(); await f; await wait(60);
+  assert.equal(live(), 0);
+  delete globalThis.Worker;
+
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.match(main, /const workerRest = lowMemWorkers && params\.get\('rest'\) !== '0' \? WORKER_REST_MS : null;/, 'phones only');
+  assert.match(main, /restJobWorkers\(workerRest\)/); assert.match(main, /restAfter: workerRest/);
+  assert.match(main, /restEntryWorker\?\.\(workerRest\);\s+api\.interiorEntry = /);
+}
+
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');

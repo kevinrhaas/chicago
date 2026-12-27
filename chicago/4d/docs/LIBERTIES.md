@@ -54669,3 +54669,120 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933.
 **Ticket:** T-4658.
 **Recorded:** 2026-12-27.
+
+### L-1933-south-midway-4661 — The south Midway laid from its photographs instead of the April plan
+
+**Decision:** Amends L-1933-fair-fence-and-inner-drive-4399 and L-1933-boundary-fence-4624 between the Belgian and Oriental Villages, and L-1933-midway-rotundas-4658. The striped fence and the Inner Drive stand 5 to 24 m nearer the lake than the April 1933 plan draws them, with a wider drive, a second road and its fork to the west, white guard posts and open grass. The coaster's hills are set on the lines of sight to the photographed ones. The Oriental Village, its gates, courts, two large domes and tent move about 35 m to the south-east. A row of shops and stands, a swing ride, eight gabled sheds, a round building without a roof and a low dark-roofed building are added. The lamps, signposts, stands, trees, bus line and walks that stood on the moved ground move with it, and large trees leave the middle of the Midway.
+**Evidence:** koss_century_progress_panorama_1933 and loc_midway_amusement_1933, each read through a camera solved on landmarks (docs/RESEARCH/worlds-fairs/1933/SOUTH-MIDWAY.md). The fence's panels come out 5.9 m long all the way along the photographed stretch. century_of_progress_1933_official_guide describes the village's bazaar, camels and tent. sanborn_1933_century_progress is marked "From Plans".
+**What is reconstructed:** Every colour; the village's north courts and every wall neither camera sees; the last bend of the second road; the inner ovals of the coaster, which follow the plan; the goods, awnings, flags and signs of the stands, whose words cannot be read; the number of swing cars; the use of the sheds and of the round building; the places of the people on the new paving; the lamps at night.
+**How to resolve:** A plan of the concessions as built, an air photograph from above the Midway in 1933, or street photographs of the village and the stands.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
+
+### L-1933-travel-dome-4661 — Travel and Transport's tall folded wall inside its wide low base
+
+**Decision:** Replaces L-1933-travel-folds-4634 and the Travel and Transport part of L-1933-round-forms-4572. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of T-4634 are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed.
+**Evidence:** sanborn_1933_century_progress, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. century_of_progress_1933_official_guide gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. popular_mechanics_1934_06_travel_transport, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own.
+**What is reconstructed:** The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933.
+**How to resolve:** Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
+
+### L-1893-orange-cider-4659 — Orange cider and lemonade by the North Lagoon
+
+**Decision:** Place one faceted drinks kiosk beside the Government Building's western approach. Keep the popcorn and lemonade stand at the Terminal.
+**Evidence:** The owner’s photograph attributed to Atlas Obscura shows adjoining orange cider and lemonade signs, a projecting ledge, open bays, a glazed band and a flared roof. The dome and eagles suggest the Government Building shown on plate 54 of Official Views (official_views_columbian_1893). Higinbotham’s concession accounts on pp. 489–90 confirm sales of these drinks (higinbotham_1898_fair_report).
+**What is reconstructed:** The location and presence on July 1 are conjectural. The model places the hall too close for the photographed skyline. The octagonal plan, dimensions, rear opening, case and colors are estimates.
+**How to resolve:** Find a dated second view or concession plan tying the serving faces and lawn boundary to fixed landmarks.
+**Ticket:** T-4659.
+**Recorded:** 2026-12-27.
+
+### L-1933-venetian-counters-4660 — Taffy and flowers on the Venetian Bridge
+
+**Decision:** Open two display bays to serve visitors from the bridge promenade.
+**Evidence:** The 1933 Official Guide on p. 188 lists Simpson Flower Shop and Harvey P. Spencer’s manufacture, display and sale of taffy on the Twenty-third Street Bridge (century_of_progress_1933_official_guide).
+**What is reconstructed:** The two bays, their order, the arrangement of the worktops, equipment, candy wrappers, flower varieties and colors are inferred. The listing does not establish the stock or operating hours on July 1.
+**How to resolve:** Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages.
+**Ticket:** T-4660.
+**Recorded:** 2026-12-27.
+
+### L-1893-counter-fronts-4662 — Old Vienna, Terminal Station and the Turkish Bazaar
+
+**Decision:** Fit the sausage window to the court end of the Old Vienna gateway. Show the open popcorn hatch, lowered middle blind and closed lemonade shutter near Terminal Station. Dress the Turkish Bazaar opening with hanging textiles and merchandise.
+**Evidence:** Official Views plates 106–109 distinguish the sausage seller from the other Vienna concessions. Plate 38 shows the Terminal stand, and plate 102 shows a shop in the Turkish Bazaar (official_views_columbian_1893). The Official Directory on pp. 193 and 204 identifies the Administration telegraph office and eight branch locations by host building, including the Ferris Wheel (official_directory_columbian_1893).
+**What is reconstructed:** The exact courtyard wall, shop assignments, dimensions, colors and work areas are estimates. Part of the German lettering in Old Vienna is uncertain. The views show fair-season window states and merchandise. They do not establish July 1 service. The telegraph directions identify hosts only.
+**How to resolve:** Compare another view showing the Vienna arch and sales opening together, a dated Terminal frontage, a Turkish Village shop plan and ground-floor telegraph layouts.
+**Ticket:** T-4662.
+**Recorded:** 2026-12-27.
+
+### L-1933-mainland-shops-4663 — Coffee at the landing and photographs on the bridge
+
+**Decision:** Set a coffee and doughnut counter to the right of a visitor arriving on the mainland from the Venetian Bridge. Fit out two existing bridge shops with photographic equipment.
+**Evidence:** The Official Guide on pp. 123–124, 186 and 217 describes the shop windows, Gordon’s two Movie-of-U stores and the walk past Maxwell House coffee and Mayflower doughnuts (century_of_progress_1933_official_guide). A label and leader on the Koss panorama locate the coffee shop relative to the bridge and Havoline tower (koss_century_progress_panorama_1933).
+**What is reconstructed:** The coffee shop plan, return counter, signs, colors, kitchen fittings and service door are estimates. The photographic bays, seat and lens arrangements, curtains, equipment casings and sample mounts are conjectural. The machinery and July 1 hours remain unknown.
+**How to resolve:** A bridge lease plan and a photograph of the mainland frontage would settle the bays and dimensions. A supplier drawing could identify the photographic equipment.
+**Ticket:** T-4663.
+**Recorded:** 2026-12-27.
+
+### L-1933-carnival-4663 — The free A&P concert garden
+
+**Decision:** Place an open-air stage facing Belgian Village with a fan of seats, a sheltered boardwalk and a demonstration kitchen to the north.
+**Evidence:** The Official Guide marks the stage and curve at number 70 between Streets of Paris and Heidelberg. Pages 103 and 218 describe the free entertainment, canopy and kitchen (century_of_progress_1933_official_guide). The Koss panorama identifies the carnival behind the Belgian frontage (koss_century_progress_panorama_1933).
+**What is reconstructed:** The schematic plan guides the orientation. Scale, exact position, stage scenery and lettering, seating, striped canvas, lanterns, paint and kitchen layout are estimates. Only part of the advertised seating is represented. No specific performance is assumed on July 1.
+**How to resolve:** Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side.
+**Ticket:** T-4663.
+**Recorded:** 2026-12-27.
+
+### L-1893-parcels-4664 — Public Comfort checkroom and register
+
+**Decision:** Fit the station north of the Woman’s Building with a wall of 18-inch pigeonholes, numbered checks, a parcel counter and a visitor register beside the lunch tables.
+**Evidence:** A Week at the Fair, p. 177, places the umbrella and parcel service here (week_at_fair_1893). The Official Directory, pp. 183–184, describes staffed checkrooms, three-part tags, the collection fee, reception desks and free registration (official_directory_columbian_1893).
+**What is reconstructed:** The five-by-five sample, arrangement, tickets, signs, luggage, ink and ruling are illustrative. The sources give neither the total capacity here nor the assignment of individual windows on July 1.
+**How to resolve:** Find a station interior photograph, furnishing schedule or Bureau of Public Comfort floor plan.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-lifeboat-4664 — The watch at Woman’s Landing
+
+**Decision:** Moor a pulling boat beside the passenger float while keeping the steps and launch berth clear.
+**Evidence:** Higinbotham, pp. 233–234, records continuous lifeboat duty here (higinbotham_1898_fair_report). Official Views, plate 45, establishes the stepped landing (official_views_columbian_1893).
+**What is reconstructed:** The boat cannot be identified on that plate. Its berth, hull, paint, oars, lines and gear are estimates. The report distinguishes evening and fireworks patrols elsewhere and gives no July 1 log.
+**How to resolve:** Locate a harbor patrol inventory and dated photograph showing a rescue boat at this float.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-pier-4664 — Admission on both sides of Casino Pier
+
+**Decision:** Use the directory’s nominal capacity of ten offices with twenty sales windows, a hundred entry wickets and a hundred exits. Keep passenger approaches separate from the idle gates.
+**Evidence:** Official Views plates 82 and 83 show the sheds, wire fronts and ticket office (official_views_columbian_1893). The Official Directory table on p. 171 (official_directory_columbian_1893) conflicts with Flinn’s twenty turnstiles on p. 172 (flinn_1893_official_guide). The admissions report records both sides in use (higinbotham_1898_fair_report, p. 358).
+**What is reconstructed:** Dividing the gates between the shores and assigning offices to individual shelters are estimates. So are colors and unseen hardware. The table gives no count of operating lanes on July 1.
+**How to resolve:** Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1933-information-4665 — Asking for help at the North Entrance
+
+**Decision:** Use one plaza-facing counter for information and lost property. Give it a reference book and three ticket slips. Identify the receiving office under General Exhibits in Inspect.
+**Evidence:** Bartley, June p. 8 (century_progress_visitor_guide_june_1933), places information booths at each entrance. The entrance illustration shows the booth range (century_of_progress_1933_official_view_book). The Official Guide p. 145 describes the service (century_of_progress_1933_official_guide). Lohr p. 191 records the reference book, triplicate ticket and receiving office (lohr_fair_management_sky_ride).
+**What is reconstructed:** The window, colors, sign text and desk arrangement are estimates. The sources give neither an office door nor a July 1 count of indoor booths.
+**How to resolve:** Seek an assignment sheet and interior view showing the staff side of the entrance and the receiving office.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-sears-4665 — The service desks at Sears
+
+**Decision:** Show parcel and wrap checking, room listings, telephone and telegraph service through the three pairs of doors.
+**Evidence:** Official Guide pp. 101 and 141 identifies these services at Sears (century_of_progress_1933_official_guide). The Incubators photograph shows a direction to public telephones but gives no identifiable destination.
+**What is reconstructed:** The views through the closed doors illustrate the services. Their positions, signs, instrument type, packages and materials are estimates. Sears is not identified as the destination of the arrow.
+**How to resolve:** Compare an internal service plan and photographs of the rooms with telephone-company location records.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-games-4665 — Serving players on the Midway
+
+**Decision:** Recess the counters along both games lanes, leave room behind the shelves, hang the displays and add change trays and striped canvas hems.
+**Evidence:** The southward Midway photograph shows striped and scalloped canvas at nearby stands (chicagology_midway_views). The guide lists game operators on pp. 184–186 and 188 (century_of_progress_1933_official_guide). Sanborn sheet 3 marks the games buildings (sanborn_1933_century_progress).
+**What is reconstructed:** The photograph does not identify a particular games counter. Using its shade type here, the working depths, fastenings, trays, coins and prize boxes are estimates. No fee or operator is assigned to a specific bay.
+**How to resolve:** Find dated front and side views with readable game names and a measured stall plan.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.

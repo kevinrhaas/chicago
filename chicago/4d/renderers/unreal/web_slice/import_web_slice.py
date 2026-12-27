@@ -8,6 +8,7 @@ Run inside the editor as a commandlet:
 Environment:
     SLICE_DIR   directory holding <layer>.glb files and export.json
     SLICE_MAP   level to create, e.g. /Game/WebSlice/Maps/Slice1835
+    CHICAGO_SOURCE   chicago/4d of a checkout, for Scripts/ground_contact.py
 
 Every GLB is in renderer world space (x east, y up, z = -north, metres), so each
 imported static mesh is placed at the origin. Interchange converts glTF to Unreal
@@ -20,9 +21,15 @@ level frames the same view as the web still (`web.jpg`).
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gltf_import  # noqa: E402
+sys.path.insert(0, str(Path(os.environ['CHICAGO_SOURCE']).resolve() / 'renderers/unreal/Scripts'))
+import ground_contact  # noqa: E402
 
 SLICE = Path(os.environ['SLICE_DIR']).resolve()
 LEVEL = os.environ.get('SLICE_MAP', '/Game/WebSlice/Maps/Slice')
@@ -63,11 +70,20 @@ for glb in sorted(SLICE.glob('*.glb')):
     if unreal.EditorAssetLibrary.does_directory_exist(dest):
         unreal.EditorAssetLibrary.delete_directory(dest)
     task = unreal.AssetImportTask()
-    task.filename = str(glb)
+    source, turned = glb, 0
+    if layer in WALKABLE:
+        # The streets are wound face down, and the walker slides over a face that points down: a copy
+        # with those faces turned up is imported. The check below still reads the exported layer.
+        data, turned = ground_contact.floors_up(glb)
+        source = SLICE / 'turned' / glb.name
+        source.parent.mkdir(exist_ok=True)
+        source.write_bytes(data)
+    task.filename = str(source)
     task.destination_path = dest
     task.automated = True
     task.save = True
     task.replace_existing = True
+    task.options = gltf_import.options()
     try:
         tools.import_asset_tasks([task])
         objects = [unreal.load_asset(p) for p in task.get_editor_property('imported_object_paths')]
@@ -77,6 +93,7 @@ for glb in sorted(SLICE.glob('*.glb')):
         continue
     # The task reports top-level results only; the layer's folder holds every asset.
     objects = [unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(dest, recursive=True, include_folder=False)]
+    gltf_import.require_complete(glb, objects)
     meshes = [o for o in objects if isinstance(o, unreal.StaticMesh)]
     if not meshes:
         report['errors'].append({'layer': layer, 'error': 'no static mesh imported'})
@@ -105,9 +122,10 @@ for glb in sorted(SLICE.glob('*.glb')):
             body = mesh.get_editor_property('body_setup')
             if body:
                 body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+                body.set_editor_property('double_sided_geometry', True)   # the layers' materials draw both sides too
                 unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False)
         actor.set_editor_property('tags', [unreal.Name('Chicago4D'), unreal.Name('WebSlice'), unreal.Name(layer)])
-    report['layers'].append({'layer': layer, 'static_meshes': len(meshes),
+    report['layers'].append({'layer': layer, 'static_meshes': len(meshes), 'floors_turned_up': turned,
                              'materials': len([o for o in objects if isinstance(o, unreal.MaterialInterface)]),
                              'textures': len([o for o in objects if isinstance(o, unreal.Texture)])})
     unreal.log(f'CHICAGO_SLICE imported {layer}: {len(meshes)} meshes')

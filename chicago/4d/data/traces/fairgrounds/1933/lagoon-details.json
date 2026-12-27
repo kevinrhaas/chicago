@@ -144,6 +144,11 @@
       "title": "Official View Book, 1933, PDF page 40, Hollywood",
       "reading": "The drawing looks along a broad walk to the Sound Stage's blue canopy. Low borders of orange-red flowers edge the walk on both sides, with small conical clipped evergreens standing in them a few paces apart. A round basin with tall jets lies on the lawn, and round-headed young trees stand before the long studio and at the lawn's edge.",
       "url": "https://archive.org/details/officialviewbook00cent"
+    },
+    {
+      "title": "A Century of Progress panorama, Koss, 1933: the planting beside the Inner Drive",
+      "reading": "Dark low shrubs stand in long clumps, with a few thin young trees, on the strip between the wide drive outside the painted fence and the grass by the railway. The clumps are read off the scan at about 15,600, 16,000, 16,400 and 16,550 px. Their exact plants and count are reconstructed.",
+      "url": "https://www.loc.gov/pictures/item/2007663371/"
     }
   ],
   "notes": [
@@ -5175,7 +5180,7 @@
     },
     {
       "kind": "awning",
-      "e": 2097,
+      "e": 2100.6,
       "n": -4072,
       "height": 3.25,
       "yaw": 295,
@@ -5184,8 +5189,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 2122,
-      "n": -4239,
+      "e": 2111,
+      "n": -4261,
       "height": 3.65,
       "yaw": 90,
       "ref": 9,
@@ -5318,14 +5323,6 @@
       "e": 2150,
       "n": -4145,
       "height": 9.4,
-      "yaw": 135,
-      "ref": 12
-    },
-    {
-      "kind": "deciduous",
-      "e": 2179,
-      "n": -4189,
-      "height": 8.4,
       "yaw": 135,
       "ref": 12
     },
@@ -5474,8 +5471,8 @@
     },
     {
       "kind": "standard",
-      "e": 2097.3,
-      "n": -4116.49,
+      "e": 2100.4,
+      "n": -4116.5,
       "height": 5.1,
       "yaw": 270,
       "ref": 5,
@@ -5492,8 +5489,8 @@
     },
     {
       "kind": "standard",
-      "e": 2117.38,
-      "n": -4179.37,
+      "e": 2110.3,
+      "n": -4180.2,
       "height": 5.1,
       "yaw": 247,
       "ref": 5,
@@ -5501,8 +5498,8 @@
     },
     {
       "kind": "standard",
-      "e": 2113.99,
-      "n": -4218.86,
+      "e": 2121.6,
+      "n": -4218.9,
       "height": 5.1,
       "yaw": 67,
       "ref": 5,
@@ -5510,8 +5507,8 @@
     },
     {
       "kind": "standard",
-      "e": 2144.78,
-      "n": -4243.82,
+      "e": 2138.6,
+      "n": -4267.3,
       "height": 5.1,
       "yaw": 247,
       "ref": 5,
@@ -5528,8 +5525,8 @@
     },
     {
       "kind": "standard",
-      "e": 2171.5,
-      "n": -4309.05,
+      "e": 2157.0,
+      "n": -4302.8,
       "height": 5.1,
       "yaw": 250,
       "ref": 5,
@@ -7164,6 +7161,414 @@
       "height": 6.9,
       "yaw": 111,
       "ref": 28
+    },
+    {
+      "kind": "shrub",
+      "e": 2004.44,
+      "n": -3990.5,
+      "height": 1.69,
+      "yaw": 116,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2002.7,
+      "n": -3991.01,
+      "height": 1.92,
+      "yaw": 272,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2003.95,
+      "n": -3993.73,
+      "height": 1.89,
+      "yaw": 183,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2003.58,
+      "n": -3993.84,
+      "height": 1.73,
+      "yaw": 20,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2004.96,
+      "n": -3996.6,
+      "height": 1.99,
+      "yaw": 38,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2003.91,
+      "n": -3996.9,
+      "height": 1.81,
+      "yaw": 238,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2004.91,
+      "n": -3999.73,
+      "height": 1.89,
+      "yaw": 109,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2005.97,
+      "n": -4002.51,
+      "height": 1.78,
+      "yaw": 150,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2005.65,
+      "n": -4002.6,
+      "height": 1.93,
+      "yaw": 223,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2021.89,
+      "n": -4034.16,
+      "height": 1.36,
+      "yaw": 172,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2023.74,
+      "n": -4036.56,
+      "height": 1.98,
+      "yaw": 124,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2024.71,
+      "n": -4035.94,
+      "height": 1.67,
+      "yaw": 357,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2024.72,
+      "n": -4039.47,
+      "height": 1.92,
+      "yaw": 312,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2026.5,
+      "n": -4038.33,
+      "height": 1.46,
+      "yaw": 0,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2026.56,
+      "n": -4041.84,
+      "height": 1.31,
+      "yaw": 207,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2029.63,
+      "n": -4043.47,
+      "height": 1.8,
+      "yaw": 258,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2029.86,
+      "n": -4043.32,
+      "height": 1.34,
+      "yaw": 33,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2029.56,
+      "n": -4047.08,
+      "height": 1.72,
+      "yaw": 224,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2031.2,
+      "n": -4046.03,
+      "height": 2.07,
+      "yaw": 231,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2031.64,
+      "n": -4049.28,
+      "height": 1.67,
+      "yaw": 340,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.62,
+      "n": -4050.94,
+      "height": 1.97,
+      "yaw": 276,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.0,
+      "n": -4051.34,
+      "height": 1.59,
+      "yaw": 316,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2053.61,
+      "n": -4081.19,
+      "height": 1.86,
+      "yaw": 310,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2055.06,
+      "n": -4080.46,
+      "height": 1.64,
+      "yaw": 125,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2055.71,
+      "n": -4083.51,
+      "height": 1.57,
+      "yaw": 339,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2056.75,
+      "n": -4086.45,
+      "height": 1.38,
+      "yaw": 320,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.21,
+      "n": -4089.42,
+      "height": 1.95,
+      "yaw": 235,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.56,
+      "n": -4092.33,
+      "height": 1.61,
+      "yaw": 106,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.55,
+      "n": -4092.33,
+      "height": 1.56,
+      "yaw": 125,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.16,
+      "n": -4095.36,
+      "height": 1.62,
+      "yaw": 163,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.5,
+      "n": -4098.42,
+      "height": 2.04,
+      "yaw": 329,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2059.26,
+      "n": -4101.29,
+      "height": 1.74,
+      "yaw": 147,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2058.65,
+      "n": -4104.34,
+      "height": 1.78,
+      "yaw": 305,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.87,
+      "n": -4107.41,
+      "height": 1.7,
+      "yaw": 217,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2059.7,
+      "n": -4107.27,
+      "height": 1.79,
+      "yaw": 135,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.46,
+      "n": -4110.44,
+      "height": 1.49,
+      "yaw": 56,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 2060.11,
+      "n": -4113.26,
+      "height": 1.37,
+      "yaw": 12,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 1989.12,
+      "n": -3937.07,
+      "height": 1.56,
+      "yaw": 342,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 1988.33,
+      "n": -3940.33,
+      "height": 1.71,
+      "yaw": 207,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 1990.24,
+      "n": -3939.89,
+      "height": 1.58,
+      "yaw": 114,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 1989.81,
+      "n": -3943.06,
+      "height": 1.77,
+      "yaw": 161,
+      "ref": 29
+    },
+    {
+      "kind": "shrub",
+      "e": 1990.5,
+      "n": -3942.9,
+      "height": 1.69,
+      "yaw": 97,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 1994.18,
+      "n": -3959.13,
+      "height": 3.6,
+      "yaw": 73,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 1998.49,
+      "n": -3973.46,
+      "height": 3.4,
+      "yaw": 341,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2003.83,
+      "n": -3993.77,
+      "height": 4.2,
+      "yaw": 222,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2007.34,
+      "n": -4005.24,
+      "height": 4.6,
+      "yaw": 348,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2029.0,
+      "n": -4043.88,
+      "height": 3.6,
+      "yaw": 160,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2034.23,
+      "n": -4051.19,
+      "height": 4.2,
+      "yaw": 51,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2038.94,
+      "n": -4059.92,
+      "height": 4,
+      "yaw": 90,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2053.8,
+      "n": -4077.57,
+      "height": 4,
+      "yaw": 318,
+      "ref": 29
+    },
+    {
+      "kind": "deciduous",
+      "e": 2059.23,
+      "n": -4116.34,
+      "height": 4.4,
+      "yaw": 242,
+      "ref": 29
     }
   ],
   "views": [

@@ -64,6 +64,23 @@ for(const tier of ['full','light']) {
       const mid=f.w*(k+.5)/6;
       check(mid,1.6,-.21); // shelf
       check(mid+.208,1.724,-.24,.015); // a boxed prize
+      // T-4665. Change on the right. A parcel 29 cm wide can pass
+      // between the game and left post. Probe the sill and the gap above.
+      const step=f.w/6, tray=mid+.37*step+.22;
+      check(tray,1.009,.158);
+      check(tray,1.10,-1.68);
+      for(const x of [mid-step/2+.13,mid-step/2+.42]) {
+        check(x,.96,.22);
+        check(x,1.08,-1.68);
+      }
+      check(mid-.414*step+.05,2.22,-.334); // hanger
+      check(mid-.414*step+.21,1.415,-1.475); // reserve stock
+      if(tier==='full') {
+        const u=mid-step/2;
+        check(u+step/24,2.37,.68); // low point of scallop
+        check(u+step/12,2.37,-1.68); // gap at the seam
+      }
+      if((i+j+k)%3!==2)check(mid,2.31,-.36); // ring strap
       switch((i+j+k)%3) {
         case 0: check(mid,1.23,-.166); break; // peg
         case 1: check(mid,1.14,-.036); break; // slope
@@ -76,6 +93,22 @@ for(const tier of ['full','light']) {
   const walker=createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks,spawn:scene.spawn});
   walker.setContextFootprints(()=>footprints);
   const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
+  // Approach each playing position from the lane, step across to
+  // the payment tray and back out without crossing the counter wall.
+  for(const [i,j] of [[0,0],[1,2],[1,0],[2,2]]) {
+    const p=games.parts[i].pts, f=frame(p[j+1],p[j]), step=f.w/6;
+    for(let k=0;k<6;k++) {
+      const mid=step*(k+.5), tray=mid+.37*step+.22;
+      const [e,n]=f.xy(mid,2.35), [a,b]=f.xy(mid);
+      walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(a-e,b-n)*180/Math.PI});
+      for(const [x,d,forward,strafe] of [[mid,.62,1,0],[tray,.62,0,1],[tray,2.35,-1,0]]) {
+        const [u,v]=f.xy(x,d);
+        const distance=()=>Math.hypot(u-walker.state.e,v-walker.state.n);
+        for(let t=0;t<100 && distance()>.073;t++)walker.update(.012,{...move,forward,strafe});
+        assert(distance()<.073,'blocked game handoff '+[i,j,k,x,d,distance()]);
+      }
+    }
+  }
   const middle=games.parts[1].pts;
   for(const j of [0,2]) {
     const f=frame(middle[j+1],middle[j]);

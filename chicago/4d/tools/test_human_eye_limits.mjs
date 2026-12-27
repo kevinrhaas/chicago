@@ -13,7 +13,8 @@
 // attends in turn to points 10 m off, far left, far right, up, down and straight ahead (each look
 // a jump the head follows late, so the eyes reach their limits), and every frame each eye's
 // fitted iris axis is read in the head:
-//   - within its own fitted limits (and the old 18 deg up and down), less the head's own tilt;
+//   - within its own fitted limits (and the old 18 deg up, 32 deg down since round 11), less the
+//     head's own tilt; a look 35 deg down carries the eyes most of it (EYE_DOWN);
 //   - the two eyes together: their yaws differ by no more than a far look's convergence allows
 //     (an eye stopped alone while the other went on would cross or splay the gaze);
 //   - and the eyes still turn: each reaches most of its range.
@@ -57,7 +58,10 @@ const LOOKS = [[0, 0], [75, 0], [-75, 0], [0, 35], [0, -35], [60, 25], [-60, -25
 const LOOK_S = 2.5;
 export const LIMITS = Object.freeze({
   over_deg: 1,         // past an eye's own fitted limit (the head's roll and the posed parents)
-  pitch_deg: 19,       // up and down: the old ±18 deg, unchanged
+  pitch_deg: 19,       // up: the old 18 deg, unchanged
+  // T-4298, round 11: down to human-life.js EYE_DOWN.most_deg (32 deg), and a look 35 deg down
+  // carries the eyes at least `down_reach_deg` down in the head (was 6 deg: the head took the rest).
+  down_deg: 33, down_reach_deg: 24,
   apart_deg: 1.5,      // the two eyes' yaws apart, at 10 m (convergence 0.35 deg)
   reach: .8,           // each eye reaches at least this share of its range towards each side
 });
@@ -115,7 +119,7 @@ for (const asset of BODIES) for (const lod of LODS) {
   for (const l of lim) assert(-l[0] >= GAZE_FIT.floor_deg - 1e-6 && l[1] >= GAZE_FIT.floor_deg - 1e-6 && -l[0] <= GAZE_FIT.max_deg + 1e-6 && l[1] <= GAZE_FIT.max_deg + 1e-6,
     `${asset}/lod${lod}: limits ${JSON.stringify(lim)} within the floor and the old 28 deg`);
   const seen = lim.map(() => [Infinity, -Infinity]);
-  let over = 0, overAt = '', apart = 0, apartAt = '', pitch = 0;
+  let over = 0, overAt = '', apart = 0, apartAt = '', pitch = 0, down = 0, downAt35 = 0;
   for (const [k, [yaw, up]] of LOOKS.entries()) {
     const c = Math.cos(up * DEG), at = new THREE.Vector3(10 * c * Math.sin(yaw * DEG), 1.6 + 10 * Math.sin(up * DEG), 10 * c * Math.cos(yaw * DEG));
     p.life.attend(at, LOOK_S + 1);
@@ -128,7 +132,8 @@ for (const asset of BODIES) for (const lod of LODS) {
         seen[j][0] = Math.min(seen[j][0], y); seen[j][1] = Math.max(seen[j][1], y);
         const past = Math.max(lim[j][0] - y, y - lim[j][1]);
         if (past > over) { over = past; overAt = `${j ? 'eye_r' : 'eye_l'} look ${k} (${yaw}, ${up}) ${(f / HZ).toFixed(2)} s: ${y.toFixed(1)} deg, limits ${lim[j].map(v => v.toFixed(1)).join('..')}`; }
-        pitch = Math.max(pitch, Math.abs(q));
+        pitch = Math.max(pitch, q); down = Math.max(down, -q);
+        if (yaw === 0 && up === -35) downAt35 = Math.max(downAt35, -q);
       });
       const d = Math.abs(e[0][0] - e[1][0]);
       if (d > apart) { apart = d; apartAt = `look ${k} (${yaw}, ${up}) ${(f / HZ).toFixed(2)} s: ${e[0][0].toFixed(1)} / ${e[1][0].toFixed(1)} deg`; }
@@ -139,10 +144,12 @@ for (const asset of BODIES) for (const lod of LODS) {
   const reach = Math.min(...seen.map(([lo, hi]) => Math.min(lo / range[0], hi / range[1])));
   const tag = `${asset}/lod${lod}`;
   rows.push({ who: tag, limits_deg: lim.map(l => l.map(v => +v.toFixed(1))), seen_deg: seen.map(s => s.map(v => +v.toFixed(1))),
-    over_deg: +over.toFixed(2), apart_deg: +apart.toFixed(2), pitch_deg: +pitch.toFixed(1), reach: +reach.toFixed(2) });
+    over_deg: +over.toFixed(2), apart_deg: +apart.toFixed(2), pitch_deg: +pitch.toFixed(1), down_deg: +down.toFixed(1), down_at_35_deg: +downAt35.toFixed(1), reach: +reach.toFixed(2) });
   if (over > LIMITS.over_deg) fail.push(`${tag}: an eye ${over.toFixed(2)} deg past its limit (${overAt})`);
   if (apart > LIMITS.apart_deg) fail.push(`${tag}: the eyes ${apart.toFixed(2)} deg apart (${apartAt})`);
-  if (pitch > LIMITS.pitch_deg) fail.push(`${tag}: an eye ${pitch.toFixed(1)} deg up or down`);
+  if (pitch > LIMITS.pitch_deg) fail.push(`${tag}: an eye ${pitch.toFixed(1)} deg up`);
+  if (down > LIMITS.down_deg) fail.push(`${tag}: an eye ${down.toFixed(1)} deg down`);
+  if (!(downAt35 >= LIMITS.down_reach_deg)) fail.push(`${tag}: looking 35 deg down the eyes went only ${downAt35.toFixed(1)} deg down in the head`);
   if (!(reach >= LIMITS.reach)) fail.push(`${tag}: the eyes reach only ${(reach * 100).toFixed(0)}% of their range`);
 }
 for (const r of rows) console.log(JSON.stringify(r));

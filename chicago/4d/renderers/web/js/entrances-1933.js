@@ -398,6 +398,44 @@ function stand({pts,height_m:h},datum,bottom,api) {
   });
 }
 
+// T-4665. Bartley, June p. 8, puts an information booth at every entrance.
+// Lohr p. 191 describes the reference book and three-part lost-property
+// receipt. The bay facing the plaza and its fittings are inferred (INFORMATION.md).
+function informationDesk(f,x,api,datum) {
+  const {xy,ledge}=f, write=signWriter(datum,api);
+  ledge(x-1.42,x+1.42,2.39,2.84,blue,.41,ivory);
+  write(f,'INFORMATION',x-1.31,2.49,.246,cream,{width:2.62,gap:.055,depth:.418,inlay:true});
+  ledge(x-.84,x+.84,.49,.79,blue,.052,ivory);
+  write(f,'LOST AND FOUND',x-.765,.568,.136,cream,{width:1.53,gap:.023,depth:.06,inlay:true});
+
+  // The front sill runs from the wall to .24 m into the plaza. A return
+  // inside the hatch leaves the rear .82 m clear for the attendant.
+  const frame=facadeFrame(datum,api);
+  const block=(a,b,back,front,low,high,tint,top=tint)=>{
+    frame(xy(x+a,back),xy(x+b,back)).ledge(0,b-a,low,high,tint,front-back,top);
+  };
+  block(-.52,.52,-.33,0,.9,.97,shade,ivory);
+  // Open reference book on the left, with two page blocks and a spine.
+  block(-.46,-.058,-.255,.034,.97,.986,'#563326');
+  for(const a of [-.449,-.253]){
+    block(a,a+.184,-.245,.024,.986,1.012,'#d2b57e',cream);
+    if(!api.light) for(let j=0;j<7;j++){
+      const d=-.21+j*.032;
+      block(a+.016,a+.157,d,d+.006,1.012,1.014,shade);
+    }
+  }
+  // A triplicate ticket set, with the copies fanned out on the writing pad.
+  block(.098,.428,-.21,.125,.97,.982,'#273836');
+  for(let j=0;j<3;j++){
+    const a=.124+j*.038, y=.982+j*.005;
+    block(a,a+.14,-.154,.072,y,y+.005,[gold,'#e2ad98',cream][j]);
+  }
+  if(!api.light){
+    block(.367,.379,-.156,.051,.982,.994,gold);
+    for(const d of [-.132,-.043,.013]) block(.22,.32,d,d+.007,.997,.999,blue);
+  }
+}
+
 // Sashes, pay trays, and the dark opening beneath the transom.
 function counter(f,tint,light,door,office=null) {
   const {open,api,datum,h,bottom}=office??{};
@@ -408,6 +446,7 @@ function counter(f,tint,light,door,office=null) {
   const staffed=open ? Math.max(0,Math.floor(bays/2)-1) : -1;
   if (open) {
     const x=.28+(staffed+.5)*step, a=x-.52, b=x+.52;
+    if (office.information) informationDesk(f,x,api,datum);
     const p=xy(a), q=xy(b), r=xy(b,-1.15), s=xy(a,-1.15);
     panel(0,a,bottom-datum,h,tint,0);
     panel(b,w,bottom-datum,h,tint,0);
@@ -492,8 +531,9 @@ function ticket(id,part,k,datum,bottom,api) {
     }
     const atEnd=viaduct && i===2;
     const lane=viaduct && (id==='entrance_31st_north' ? i===3 : i===1);
-    const open=(north && i===1) || (ring && k<3 && i===2) || lane;
-    counter(f,tint,api.light,!ring && i===1 && !lane,{open,api,datum,h,bottom});
+    const information=north && k===1 && i===2;
+    const open=information || (north && i===1) || (ring && k<3 && i===2) || lane;
+    counter(f,tint,api.light,!ring && i===1 && !lane,{open,information,api,datum,h,bottom});
     if (ring) {
       ledge(0,w,h-.55,h-.28,cream,.69,ivory);
       panel(0,w,h-.77,h-.58,blue,.045);

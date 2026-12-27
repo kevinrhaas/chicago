@@ -1,3 +1,5 @@
+import { photoStore } from './photo-stores-1933.js';
+import { venetianCounter } from './venetian-counters-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** Lagoon bridges. Local x follows the walk from the mainland, z runs to the right. */
 import * as THREE from 'three';
@@ -290,7 +292,12 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       const part=(dx,h,z,w,t,d,tint)=>timber(x+dx,h,side*(front+z),w,t,d,tint);
       // Keep the shop behind its surveyed line. Leave a half-metre-deep
       // bay between the display backing and the street-side mullions.
-      part(0,1.65,1.75,width-.01,3.3,2.38,cream);
+      // Complete frontages on straight reaches. The guide specifies
+      // the trades but leaves the order along the bridge uncertain.
+      const right=spec.id==='venetian_bridge_1933' && side===1;
+      const photo=right && ((start===6 && i===10)||(start===169 && i===1));
+      const service=photo || (right && start===6 && (i===4||i===5));
+      if(!service) part(0,1.65,1.75,width-.01,3.3,2.38,cream);
       part(0,3.48,1.45,width,.36,3.52,paint);
       part(0,3.7,1.45,width,.09,3.62,cream);
       part(0,2.83,-.27,width,.14,.77,cream);
@@ -312,15 +319,14 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       part(door,1.11,.404,1.02,2.10,.32,glass);
       part(door,.036,.263,1.02,.072,.51,metal);
       part(door,.293,.218,1.02,.442,.060,paint);
-      part(center,1.412,.525,caseWidth,1.50,.08,glass);
+
       part(0,2.455,.336,width-.32,.497,.46,0x86adbc);
-      part(center,.311,.31,caseWidth,.622,.52,paint);
-      part(center,.646,.26,caseWidth,.068,.59,cream);
+
       for (const dx of [left+.08,left+1.26,-left-.08]) {
         part(dx,1.43,.284,.16,2.86,.562,cream);
         part(dx,1.37,-.012,.071,2.74,.042,metal);
       }
-      part(center,1.673,.044,.063,2.00,.087,metal);
+
       part(0,2.188,.242,width-.30,.075,.59,cream);
       part(0,2.69,.266,width-.29,.145,.59,paint);
       if (full) {
@@ -328,6 +334,17 @@ export function lagoonBridge(spec, ground, confidence, detail) {
         part(door+.39,1.04,.134,.038,.34,.042,0xbf9952);
         for (const h of [.91,1.17]) part(door+.39,h,.188,.062,.047,.128,0x89674b);
       }
+      if(service) {
+        const face=(a,b,c,d,tint)=>quad(...[a,b,c,d].map(([u,h,z])=>[x+u,h,front+z]),tint);
+        const bay={part,face,full,center,width:caseWidth,paint,cream,metal};
+        if(photo) photoStore(bay,start===169);
+        else venetianCounter({...bay,flowers:i===5});
+        continue;
+      }
+      part(center,1.412,.525,caseWidth,1.50,.08,glass);
+      part(center,.311,.31,caseWidth,.622,.52,paint);
+      part(center,.646,.26,caseWidth,.068,.59,cream);
+      part(center,1.673,.044,.063,2.00,.087,metal);
       // Official Guide, pp. 123–124: drug store, gifts, candy and men's
       // furnishings on the concourse. Individual tenants are unknown.
       const display=(start+i)%4, shelf=i%2 ? 1.38 : 1.49;

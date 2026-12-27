@@ -24,7 +24,8 @@ function site(id,label,note,x,z) {
   return {id,label,note,e,n,confidence:'reconstructed',source_ids:sources};
 }
 const pier=site('great_landing_pier','Great Landing Pier',
-  'Steamers brought visitors from downtown to this broad timber pier beside the Casino. The official directory gives a width of 250 feet. The shelters, ticket offices, wire barriers and chairs follow plates 82 and 83 of Official Views. Their spacing, colors and the pile layout are estimates.',65,0);
+  'Steamers brought visitors from downtown to this broad timber pier beside the Casino. The official directory gives a width of 250 feet. The shelters, ticket offices, wire barriers and chairs follow plates 82 and 83 of Official Views. The directory lists 100 turnstiles, 10 booths, 20 windows and 100 exits here. Flinn counts only 20 turnstiles. Both sides took passengers, but few entrances normally operated together. The layout uses the directory’s capacity. Spacing, machinery, colors and pile layout are estimates.',65,0);
+pier.source_ids=[...sources,'official_directory_columbian_1893','official_views_columbian_1893','higinbotham_1898_fair_report'];
 const walk=site('moving_sidewalk','Moving Sidewalk',
   'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fare was five cents. The fair president reported construction delays until July, after which it carried 997,785 people. The day it first ran is not given; here it runs from July 3, the first weekday of the month, and stands still before.',0,0);
 
@@ -180,7 +181,46 @@ function lamp(s,x,z,light) {
   s.lathe([x,0,z],[[5.4,.157],[5.77,.22]],pale,light?4:7);
   s.lathe([x,0,z],[[5.77,.29],[6.02,0]],iron,light?4:7);
 }
-function shelter(s,x,z,light,block,gate=null) {
+// T-4664. Plates 82–83: a tight rhythm of pale, round-ended frames across
+// the idle lanes, with an opening at the steamer. Directory p. 171 counts
+// turnstiles separately from exits. The mechanism behind the wire is inferred.
+function wickets(s,screen,x,z,k,side,count,light) {
+  const pitch=3.5/count;
+  for(let i=0;i<count;i++) {
+    const mid=x+k*(1.26+(i+.5)*pitch),w=pitch/2-.035;
+    const a=mid-w,b=mid+w;
+    for(const d of signs) {
+      const u=mid+d*w;
+      square(s,u,z,.047,.065,.14,1.42,pale);
+      // Bent ends return into the lower and upper rails.
+      if(!light) for(const h of [0,1.42]) {
+        const y=h===0?.14:h,t=h===0?.065:1.495;
+        s.rod([u,y,z],[u-d*.075,t,z],.031,.031,pale,5,false);
+      }
+    }
+    const inset=light?0:.075;
+    for(const h of light?[.14,1.42]:[.065,1.495])
+      square(s,mid,z,2*(w-inset),.055,h-.027,h+.027,pale);
+    screen.panel([a,.12,z],[b,.12,z],[b,1.43,z],[a,1.43,z],2*w/.117,1.31/.15);
+    // Separate inbound register and slot on opposite sides. Outbound
+    // wickets have a plain swinging leaf instead. No ticket is taken here.
+    const rear=z-side*.115;
+    if(k<0) {
+      square(s,a+.065,rear,.12,.15,0,1.065,iron);
+      square(s,b-.078,rear,.145,.16,0,1.16,posts);
+      square(s,b-.078,rear,.16,.172,1.16,1.188,gold);
+      if(!light) {
+        square(s,b-.078,rear,.021,.112,1.188,1.192,charcoal);
+        square(s,a+.065,rear,.155,.164,1.013,1.076,edge);
+      }
+      square(s,mid-.054,rear,2*w-.224,.05,.92,.97,edge);
+    } else {
+      square(s,mid,rear,2*w,.055,.87,.935,wood);
+      if(!light) square(s,a+.063,rear,.065,.077,.06,1.17,posts);
+    }
+  }
+}
+function shelter(s,x,z,light,block,screen,count,gate=null) {
   const l=x-5.24,r=x+5.24;
   for(const side of signs) {
     const a=z+side*1.77;
@@ -212,12 +252,17 @@ function shelter(s,x,z,light,block,gate=null) {
     }
     else if(z*side>0) rail(x,9.55);
     else for(const k of signs) {
-      rail(x+3.02*k,3.54);
+      wickets(s,screen,x,railZ,k,side,count,light);
+      block(x+3.02*k,railZ-side*.075,3.54,.25,1.52,'rail');
       square(s,x+1.25*k,railZ,.091,.091,0,2.79,posts);
     }
     if(!light) {
       const h=x+5.24*side;
-      s.tri([h,2.69,z-1.77],[h,2.69,z+1.77],[h,3.1,z],edge);
+      // Open gable truss in the first shelter on the left of plate 83.
+      square(s,h,z,.09,3.54,2.56,2.69,posts);
+      square(s,h,z,.08,.08,2.69,3.09,posts);
+      for(const end of signs)
+        s.rod([h,2.65,z+end*1.77],[h,3.075,z],.058,.058,posts,4,false);
     }
   }
 }
@@ -339,16 +384,34 @@ export function sidewalkPost(s) {
 }
 export const SIDEWALK = Object.freeze({ e0, n0, axis, level, site: walk });
 
-function ticket(s,x,z,light) {
+function ticket(s,x,z,light,front=0) {
   square(s,x,z,2.02,2.17,0,1.17,wood);
   square(s,x,z,2.12,2.24,1.17,1.28,pale);
-  square(s,x,z,1.914,2.061,1.28,2.21,charcoal);
+  if(front) {
+    // Two recessed sales openings face the public deck. Keep the center
+    // mullion and projecting sill visible against the interior on Light.
+    square(s,x,z-front*.225,1.914,1.611,1.28,2.21,charcoal);
+    square(s,x,z+front*1.064,.061,.08,1.28,2.21,pale);
+    square(s,x,z+front*1.15,2.1,.265,1.252,1.302,edge);
+    square(s,x,z+front*1.064,1.914,.064,1.94,2.21,wood);
+    for(const k of signs) {
+      square(s,x+k*.934,z+front*.91,.064,.44,1.28,2.21,wood);
+      const u=x+k*.48;
+      square(s,u,z+front*1.088,.41,.265,1.302,1.327,iron);
+      if(!light) {
+        square(s,u,z+front*1.211,.41,.021,1.327,1.351,gold);
+        square(s,u+k*.307,z+front*.914,.133,.185,1.28,1.351,pale);
+        for(const d of [-1,0,1])
+          square(s,u+d*.216,z+front*1.075,.033,.048,1.946,2.21,edge);
+      }
+    }
+  } else square(s,x,z,1.914,2.061,1.28,2.21,charcoal);
   square(s,x,z,2.09,2.24,2.21,2.5,edge);
   for(const a of signs) for(const b of signs) square(s,x+a*.98,z+b*1.06,.1,.1,1.24,2.28,pale);
   if(!light) for(const side of signs) {
-    s.box([x,1.745,z+side*1.064],[.061,.93,.08],wood);
+    if(side!==front) s.box([x,1.745,z+side*1.064],[.061,.93,.08],wood);
     s.box([x+side*.993,1.745,z],[.082,.93,.061],wood);
-    s.box([x,1.26,z+side*1.15],[2.1,.055,.23],edge);
+    if(side!==front) s.box([x,1.26,z+side*1.15],[2.1,.055,.23],edge);
     for(let k=0;k<6;k++) {
       s.box([x,.13+k*.17,z+side*1.095],[2.02,.034,.022],caps);
       s.box([x+side*1.014,.13+k*.17,z],[.021,.034,2.14],caps);
@@ -410,8 +473,8 @@ function waitingSeats(s,x,light,block) {
   block(x+14.4,z,11,.54,.98,'seats');
 }
 
-function waitingRail(s,x,side,light,screen,block) {
-  const a=x+5.24,b=x+21.12,z=side*34.1;
+function waitingRail(s,x,side,light,screen,block,office) {
+  const a=x+(office?7.85:5.24),b=x+21.12,z=side*34.1;
   const n=light?5:8;
   for(let k=0;k<=n;k++) {
     const u=a+(b-a)*k/n;
@@ -429,18 +492,27 @@ function passengers(s,light,block,screen,gates) {
     fence(s,side<0?-52:-148,73,side*37.8,light);
     for(let j=0;j<18;j++) {
       const x=84+j*26.36;
-      shelter(s,x,z,light,block,side<0 && j>=3 && j<=6 ? gates : null);
+      // Nominal capacity per shore: 14 sheds of three + four of two.
+      // The latter flank the broader passage at the four gangways.
+      const wide=j>=3 && j<=6,office=[0,5,8,12,16].includes(j);
+      shelter(s,x,z,light,block,screen,wide?2:3,side<0 && wide ? gates : null);
       fence(s,x+5.1,x+21.26,37.24*side,light);
-      waitingRail(s,x,side,light,screen,block);
+      waitingRail(s,x,side,light,screen,block,office);
       if(side<0 && j===3) waitingSeats(s,x,light,block);
       // Plate 83 places the ticket offices along the inner queue
-      // boundary. The closed stands leave the wide avenues open.
-      if(j===0 || j===5 || j===12) {
-        const u=x+6.84;
-        ticket(s,u,z,light);
-        block(u,z,2.02,2.17,2.5);
-        square(s,u,z-side*1.536,3.03,.08,2.115,2.55,pale);
-        text(s,'TICKET OFFICE',u,2.19,z-side*1.592,2.81,.283,-side,charcoal);
+      // boundary. End the screen at the jamb, clear of both windows.
+      if(office) {
+        const u=x+6.84,v=side*35.25;
+        // Return the wire to the near jamb. Leaving this metre open
+        // would allow a visitor around the end of the closed wickets.
+        const a=x+4.76,b=u-1.01,line=side*34.1;
+        for(const h of [.12,1.38]) square(s,(a+b)/2,line,b-a,.067,h-.035,h+.035,wood);
+        screen.panel([a,.12,line],[b,.12,line],[b,1.38,line],[a,1.38,line],(b-a)/.117,1.26/.15);
+        block((a+b)/2,line,b-a,.1,1.415,'rail');
+        ticket(s,u,v,light,-side);
+        block(u,v,2.02,2.17,2.5);
+        square(s,u,v-side*1.536,3.03,.08,2.115,2.55,pale);
+        text(s,'TICKET OFFICE',u,2.19,v-side*1.592,2.81,.283,-side,charcoal);
       }
       if(!light || j%2===0) {
         const u=x+13.2;

@@ -93,7 +93,7 @@ const koss={at:[1654.8,-3725.9],x0:1393,scale:6542.4};
 const seen=([e,n])=>koss.x0+koss.scale*Math.atan2(e-koss.at[0],n-koss.at[1]);
 for (const [id,draw,names,left,right,most,top] of [
   ['pantheon_guerre_1933',drawPantheon,pantheonParts,16016,16428,[7000,12500],27.3],
-  ['battle_gettysburg_1933',drawGettysburg,gettysburgParts,17407,17735,[12000,20000],23.7]]) {
+  ['battle_gettysburg_1933',drawGettysburg,gettysburgParts,17407,17735,[12000,20000],22.7]]) {
   const raw=rounds.buildings.find(r=>r.id===id), record=records.get(id), plot=rounds.plots.find(p=>p.id===raw.plot).pts;
   assert.ok(record,id+' is compiled into the context');
   assert.deepEqual(raw.parts.map(p=>p.name),names,id+' part names keep their order');
