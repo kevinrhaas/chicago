@@ -160,6 +160,8 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(b.sha.stringValue.length === 40 && b.withdrawn.booleanValue === false && b.signed.booleanValue === false, 'the row records the commit, unsigned until signed');
   ok(pub.buildId('pc', '0.2.0') === 'pc-0.2.0' && plan.pickBuild([{ ...Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Object.values(v)[0]])), id: 'mac-0.1.0', at: '2026-12-01' }], { build: 'mac-0.1.0' }), 'and the function finds it by its id');
   ok(!pub.parseArgs(['--platform', 'mac', '--version', '1', '--app', 'x.app']).ok && !pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'x.zip']).ok && pub.parseArgs(['--platform', 'pc', '--version', '0.1.0', '--app', 'Win64']).ok, 'the arguments are checked: a version, and a Mac build is a .app');
+  const tested = ['--platform', 'mac', '--version', '0.2.0', '--zip', 'a.zip'], sum = 'a'.repeat(64);
+  ok(pub.parseArgs([...tested, '--zip-sha256', sum]).ok && !pub.parseArgs(tested).ok && !pub.parseArgs([...tested, '--zip-sha256', sum, '--app', 'a.app']).ok, 'a tested ZIP goes as it is, only with its checksum, and never beside --app');
   ok(pub.parseArgs(['--withdraw', 'mac-0.1.0']).ok && !pub.parseArgs(['--withdraw', '../x']).ok && pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'a.app']).a.apply === false, 'withdrawing names a build id, and nothing changes without --apply');
 }
 
