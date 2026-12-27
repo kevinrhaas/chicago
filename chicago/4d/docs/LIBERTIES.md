@@ -54618,3 +54618,21 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena.
 **Ticket:** T-4633.
 **Recorded:** 2026-12-25.
+
+### L-1933-staff-at-work-4390 — What the fair's staff do with their hands in 1933
+
+**Decision:** A counter cleaner draws a folded cloth along his counter or bends to a low café table. A ticket man tears a ticket at his window and holds it out. A food seller passes a packet over the counter and the buyer in front of him takes it, in step. The Flying Turns man looks along his platform and raises an arm to send the cars off. Guides and ushers point the way, police walk their beat, and the grounds sweepers keep the broom on the ground. All of them wear the uniform or cap of their work, where most had worn a black derby.
+**Evidence:** Bartley's June visitor instructions, p. 8, and Lohr, pp. 193-197, describe the guides', the police and the maintenance crews' dress and hours (docs/RESEARCH/worlds-fairs/1933/VISITORS.md); the Official Guide, p. 96, records women serving coffee at the Costa Rica exhibit. The posts themselves are those of FAIR-USHERS.md and FAIR-VENDORS.md.
+**What is reconstructed:** Every motion, its order and its timing; the cloth, the tickets and the packets; which man stands where; the caps and jackets of the operators, ticket men, waiters and counter hands. No money changes hands, and nobody is a named person.
+**How to resolve:** A dated film or photograph of a counter, a ticket window or a ride platform at the fair, or an operating manual of the concessions.
+**Ticket:** T-4390.
+**Recorded:** 2026-12-26.
+
+### L-1933-vehicle-people-4390 — The people who ride the Sky Ride and drive the Greyhound coaches
+
+**Decision:** The Sky Ride's passengers and the Greyhound drivers are figures of the same kind as the visitors on the walks, with faces, summer dress and hats of 1933, seated, breathing and looking about. Three men and three women ride on the two decks. A driver sits on a bench in an open cab with both hands on a wheel that turns with the coach.
+**Evidence:** The Official Guide, pp. 120-121 and 143-144, describes both services; its plate on p. 143 shows the low tractor and swept windscreen from outside. The Sky Ride's two decks and benches follow docs/RESEARCH/worlds-fairs/1933/SKY-SERVICE.md.
+**What is reconstructed:** Who rides, how many, where they sit and what they wear; the drivers' uniform and complexions; the inside of the cab, its bench, dash and steering column; the angle of the wheel and the place of the hands on it. Farther off the same people are drawn in one still pose.
+**How to resolve:** A photograph taken inside a Sky Ride car in 1933, or one of an auto-liner's cab from the driver's side.
+**Ticket:** T-4390.
+**Recorded:** 2026-12-26.

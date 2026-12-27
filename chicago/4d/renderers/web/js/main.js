@@ -6098,7 +6098,7 @@ async function boot() {
     const fair = await import('./fair-people-1893.js');
     fairFooting = fair.fairFooting;
     const fairPeople = daysScene === '1933'
-      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour) : fair.createFairPeople(sunHour);
+      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour, undefined, (e, n) => terrain.surfaceHeight(e, n)) : fair.createFairPeople(sunHour);
     // T-4415 (the owner, 2026-12-18: "Almost nobody is there ... The fair drew more than 100,000
     // visits a day"): the 1893 day's own crowd, sized from the paid admissions of the fair day
     // and the hour, densest at the Court of Honor, the Midway and Wooded Island, with the
@@ -6170,6 +6170,16 @@ async function boot() {
       api.crowd?.addSource?.(api.fairSitters);
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
+  }
+  // T-4390: the Sky Ride's passengers and the Greyhound drivers, people seated in the vehicles as they go.
+  if (daysScene === '1933' && api.humans?.createActor && contextCity?.fairTransit) {
+    try {
+      const { createFairRiders } = await import('./fair-riders-1933.js');
+      const group = new THREE.Group(); group.name = 'fair riders';
+      api.fairRiders = createFairRiders({ humans: api.humans, tier: () => detailLevel, group, problems: layerProblems('context'),
+        seats: () => (contextCity?.fairTransit?.services ?? []).flatMap((service) => service.seated?.() ?? []) });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`fair riders: ${error.message}`); }
   }
   // T-4568. Load once, before the first walk. Detail swaps replace the
   // city and its fallbacks but preserve the seating plan and party clock.
@@ -13214,6 +13224,9 @@ async function boot() {
     if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
     // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
     if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // T-4390: seated where their cars and coaches are now, and after the ride has the visitor's eye in
+    // its seat: until then the eye is on the ground under a Sky Ride car, 60 m from the people beside it.
+    api.fairRiders?.update(visualDt, camera);
     paintTransit(elapsed);
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });

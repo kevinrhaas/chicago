@@ -123,3 +123,7 @@ The camera is airborne west of the museum. The portico, dome, skylights and oute
 | `john_g_shedd_aquarium` | 1880.0 | -2142.0 | 85.0° | 9.0° |
 
 From the west, the columned front and both stair returns are visible. The upper part of the portico masks the roof, so this view can check the stairs but cannot certify the three glazed ridges. Keep those on the aerial comparison and see the [Shedd study](SHEDD.md). Use a July ground view to check the stair edges independently of the September roof evidence.
+
+## Where these lead
+
+The differences above are ranked with the matched views and the city in [RANKED-COMPARISONS.md](RANKED-COMPARISONS.md) (T-4654).
