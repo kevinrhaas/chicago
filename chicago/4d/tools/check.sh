@@ -11107,6 +11107,17 @@ step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and 
 step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
   node tools/test_human_bib_collar_turn.mjs
 
+# T-4308 (People H22 round 10, the review of round 9 on dev): John's collar edge wavy under the
+# jaw as he turns, specks of Kate's dress through her bib straps, Mary's strap frills standing off
+# like wings, the 1812 private's crossbelt ends standing off at the waist. On the real exports
+# dressed by dress()'s own passes (CPU, about 15 s): John's collar not drawn down by the cuffs cut
+# in its mesh and its top edge within 1 mm rms of its own line, nothing of Kate's dress through her
+# straps at rest, on a turn and a breath, Mary's frills' outer edge near the cloth; the crossbelts
+# are recorded (still open). Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "John Glessner's standing collar keeps its cut top edge, smooth round the neck (1 mm rms off its own line), Kate the cook's dress never shows through her bib's straps through a turn and a breath, and Mary the maid's strap frills lie within 6.5 mm of her bodice (T-4308)" \
+  node tools/test_human_h22_edges.mjs
+
 # T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
 # second. Added at the end to keep earlier steps in their --part k/N slots.
 step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
