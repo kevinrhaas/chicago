@@ -397,9 +397,17 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
  * own mesh and colour, so the light breaks along it as along a real seam. Found by rays from
  * the bind skeleton (shoulder joints, neck) onto the coat; a seam stops where the coat ends.
  * Near level only. Armholes are found from the coat's own skin, not by rays (the sleeve head is
- * too uneven drawn for a ray from the arm to find one clean line round it). */
+ * too uneven drawn for a ray from the arm to find one clean line round it).
+ * People H22 round 12 (the round 11 review: John Glessner's shoulder outline "ragged and looks torn"):
+ * the groove's outer edges stood `lift` (1.3 mm) off the cloth, so seen edge-on, as on the outline
+ * of a shoulder, each seam was a strip with daylight under it, and where the posed cloth rose or fell
+ * under it the strip came and went. Its outer edges now go `edge` (0.5 mm) into the cloth and only
+ * its middle stands over it (`lift` less `sink`, 0.5 mm): seen edge-on it is a low ridge on the
+ * cloth, not a strip off it (tools/test_human_h22_round12.mjs: John's outer edge points more than
+ * 0.5 mm off his posed coat, 437 of 568 before, 103 after). Its two faces turn no more sharply than
+ * a walk's armpit allows (tools/test_human_drape.mjs, the coachman's folds). */
 export const SEAMED = /(frock_coat_body|coat_body|tailcoat_body)_lod0$/;
-export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0013, sink: 0.0004, tilt: 0.75, step: 0.008, gap: 0.03 });
+export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.75, step: 0.008, gap: 0.03, edge: -0.0005 });
 /** Front buttons of a frock coat, silk-covered like its facings: down the closing from the
  * lapels' break to the waist seam. */
 export const FRONT_BUTTONS = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, lapels: /frock_coat_lapels(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
@@ -482,7 +490,7 @@ function groove(S, pts, A, closed = false) {
     const nl = unit([n[0] - C.tilt * sv[0], n[1] - C.tilt * sv[1], n[2] - C.tilt * sv[2]]), nr = unit([n[0] + C.tilt * sv[0], n[1] + C.tilt * sv[1], n[2] + C.tilt * sv[2]]);
     // Four points a row: outer left, inner left, inner right, outer right (inner pair shares a place).
     const lift = (k) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k];
-    const ol = lift(C.lift), mid = lift(C.lift - C.sink), or = lift(C.lift);
+    const ol = lift(C.edge), mid = lift(C.lift - C.sink), or = lift(C.edge);
     const sk = [], sw = []; S.skinAt(p, sk, sw);
     for (const [q, nn, off] of [[ol, nl, C.half], [mid, nl, 0], [mid, nr, 0], [or, nr, -C.half]]) {
       P.push(q[0] + sv[0] * off, q[1] + sv[1] * off, q[2] + sv[2] * off); N.push(...nn);
@@ -550,6 +558,7 @@ function buildSeams(coat, body) {
     if (run.length > 3) runs.push(run);
     for (const r of runs) { const pts = evenStep(r, C.step); if (pts.length < 3) continue; groove(S, pts, A); seams++; }
   }
+  const ray = A.P.length / 3;
   for (const { pts, closed } of armholes(S, coat)) if (pts.length >= 8) { groove(S, pts, A, closed); seams++; }
   const { P, N, UV, SI, SW, index } = A;
   if (!index.length) return null;
@@ -558,7 +567,7 @@ function buildSeams(coat, body) {
   let agree = 0; for (let t = 0; t < index.length; t += 3) { const i0 = index[t] * 3, i1 = index[t + 1] * 3, i2 = index[t + 2] * 3; const f = cross([Pa[i1] - Pa[i0], Pa[i1 + 1] - Pa[i0 + 1], Pa[i1 + 2] - Pa[i0 + 2]], [Pa[i2] - Pa[i0], Pa[i2 + 1] - Pa[i0 + 1], Pa[i2 + 2] - Pa[i0 + 2]]); agree += Math.sign(f[0] * N[i0] + f[1] * N[i0 + 1] + f[2] * N[i0 + 2]); }
   if (agree < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
   appendGeometry(coat, { P: Pa, N: Float64Array.from(N), UV, SI, SW, index });
-  return { seams, points: Pa.length / 3 };
+  return { seams, points: Pa.length / 3, armholes: Pa.length / 3 - ray };
 }
 
 function buildFrontButtons(coat, lapels, silk, lod, brk0 = null, C = FRONT_BUTTONS) {
@@ -785,7 +794,7 @@ function offShoulders(mesh, J) {
  * edge, faced in silk all over (in the silk's mesh); the drawn lapels and their facings are
  * left out. Every level, at its own fineness. */
 export const LAPEL = Object.freeze({ piece: /frock_coat_lapels(_lod\d+)?$/, coat: /frock_coat_body(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
-  width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.6, flat: 0.85,
+  width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.75, flat: 0.85,
   across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2],
   // People H22 round 11: the facing's shading normals evened over its grid, `pressNormals` passes
   // at the nearest level (fewer at a coarser level, by its rows), and the collar leaf kept
@@ -1000,7 +1009,12 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
     appendGeometry(lapels, F);
   }
   // Faced in a faille's soft sheen, not a glaze: at the tie's drawn 0.45 each lapel shone as one
-  // broad highlight, a blob on the chest (round 8).
+  // broad highlight, a blob on the chest (round 8). People H22 round 12: at 0.6 the facing, turned up
+  // to the sky (human-frockcoat.js FACING.tilt), still showed a pale cloudy patch where the cloth's
+  // procedural wear (fabric.js, a few centimetres across) takes 0.12 off its roughness and the silk's
+  // lustre multiplies the sharper highlight it makes; at 0.75 the facing still reads apart from the
+  // coat (tools/test_fabric_swatches.mjs: 96% of the sweep rolled, was 99%), its brightest tenth
+  // 16 L* over the coat where it was 26.
   for (const m of [silk.material].flat()) if (m && 'roughness' in m) m.roughness = Math.max(m.roughness, C.silkRoughness);
   // The coat under both set back beneath them.
   let Pall = L.P, Iall = L.index;
@@ -1165,8 +1179,16 @@ function bibUnderBand(bib, band) {
  * is set `gap` behind the belts' lowest face within `fade` of it (its edges fall off to the
  * coat; beside a belt, within `fade`, eased toward that),
  * and a tape triangle whose three corners all lie under a belt is left out (it is never seen). The belts themselves do not move; their ends stay
- * as they are. */
-export const TAPE_UNDER = Object.freeze({ belts: /crossbelts(_lod\d+)?$/, gap: 0.0025, depth: 0.008, fade: 0.016, step: 0.002 });
+ * as they are.
+ * People H22 round 12: the round 11 review still saw "lace through the crossbelts" where they cross
+ * the front, though no tape lies in front of a belt in the page's own figure (the review run's
+ * read-back: 525 samples, 96 under a belt, none in front). What it saw is a white loop running
+ * up to the white belt's edge and on under it: the two whites meet with no edge between them (no
+ * contact shadow at the review's range), so the loop reads as going on across the belt. Each loop
+ * now stops `clear` short of every belt, seen from in front, its end drawn to a point there as its
+ * own ends are; a loop the belts cut in two keeps its longer piece, and one with fewer than `keep`
+ * of its segments left clear is not drawn. */
+export const TAPE_UNDER = Object.freeze({ belts: /crossbelts(_lod\d+)?$/, gap: 0.0025, depth: 0.008, fade: 0.016, step: 0.002, clear: 0.006, keep: 2 });
 function tapeUnderBelts(belts) {
   const C = TAPE_UNDER, geo = belts.geometry, tape = geo.userData?.chicagoTape, idx = geo.index?.array;
   if (!tape || !idx) return null;
@@ -1175,7 +1197,7 @@ function tapeUnderBelts(belts) {
   if (!own.length) return null;
   const cast = triangleGrid(P, Int32Array.from(own), 0.03), reach = 0.05;
   const pos = geo.attributes.position, Binv = belts.bindMatrix.clone().invert(), v = new THREE.Vector3();
-  const covered = new Uint8Array(P.length / 3);
+  const covered = new Uint8Array(P.length / 3), off = new Float32Array(P.length / 3).fill(Infinity);
   let moved = 0, most = 0;
   for (let i = first; i < Math.min(P.length / 3, first + tape.count); i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
@@ -1189,20 +1211,51 @@ function tapeUnderBelts(belts) {
       if (f !== null) { low = Math.min(low, f); best = Math.min(best, r); }
     }
     if (!Number.isFinite(best)) continue;
+    off[i] = best;
     if (face !== null) covered[i] = 1;
     const k = face !== null ? 1 : 1 - smooth01(best / C.fade), want = z - Math.max(0, z - (low - C.gap)) * k;
     if (z <= want) continue;
     most = Math.max(most, z - want);
     v.set(x, y, want).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
   }
-  if (moved) pos.needsUpdate = true;
+  // Round 12: each loop (two rows of `len` points along it) kept only where it lies `clear` or
+  // more off every belt; its cut end, between the last clear point and the first that is not,
+  // where the clearance crosses `clear`, drawn to a point on its middle line.
+  const len = tape.len ?? 7, gone = new Uint8Array(P.length / 3);
+  let cut = 0, hidden = 0;
+  const pt = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  const put = (i, p) => { v.set(p[0], p[1], p[2]).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); };
+  for (let s0 = first; s0 + 2 * len <= Math.min(P.length / 3, first + tape.count); s0 += 2 * len) {
+    const gapAt = (j) => Math.min(off[s0 + j], off[s0 + len + j]);
+    let a = -1, b = -1;
+    for (let j = 0; j < len;) {
+      if (!(gapAt(j) > C.clear)) { j++; continue; }
+      let k = j; while (k + 1 < len && gapAt(k + 1) > C.clear) k++;
+      if (k - j > b - a) { a = j; b = k; }
+      j = k + 1;
+    }
+    if (a === 0 && b === len - 1) continue;
+    if (a < 0 || b - a < C.keep) { for (let j = 0; j < 2 * len; j++) gone[s0 + j] = 1; hidden++; continue; }
+    for (const [last, next, dir] of [[b, b + 1, 1], [a, a - 1, -1]]) {
+      if (next < 0 || next >= len) continue;
+      const g0 = Math.min(gapAt(last), C.fade + C.step), g1 = gapAt(next), t = Math.min(1, Math.max(0, (g0 - C.clear) / Math.max(1e-6, g0 - Math.min(g1, C.clear))));
+      const mid = [0, 1, 2].map((c) => {
+        const r0 = pt(s0 + last)[c] + (pt(s0 + next)[c] - pt(s0 + last)[c]) * t, r1 = pt(s0 + len + last)[c] + (pt(s0 + len + next)[c] - pt(s0 + len + last)[c]) * t;
+        return (r0 + r1) / 2;
+      });
+      put(s0 + next, mid); put(s0 + len + next, mid);
+      for (let j = next + dir; j >= 0 && j < len; j += dir) { gone[s0 + j] = 1; gone[s0 + len + j] = 1; }
+      cut++;
+    }
+  }
+  if (moved || cut) pos.needsUpdate = true;
   const keep = []; let dropped = 0;
   for (let t = 0; t < idx.length; t += 3) {
-    if (idx[t] >= first && covered[idx[t]] && covered[idx[t + 1]] && covered[idx[t + 2]]) { dropped++; continue; }
+    if (idx[t] >= first && ((covered[idx[t]] && covered[idx[t + 1]] && covered[idx[t + 2]]) || gone[idx[t]] || gone[idx[t + 1]] || gone[idx[t + 2]])) { dropped++; continue; }
     keep.push(idx[t], idx[t + 1], idx[t + 2]);
   }
   if (dropped) geo.setIndex(new THREE.BufferAttribute(new (idx.constructor)(keep), 1));
-  return moved || dropped ? { moved, dropped, max_m: +most.toFixed(4) } : null;
+  return moved || dropped ? { moved, dropped, cut, hidden, max_m: +most.toFixed(4) } : null;
 }
 
 /** Points of `piece` (its first `own`, on the front) that `cover` lies over seen from in front go
