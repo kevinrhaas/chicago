@@ -2626,6 +2626,7 @@ async function boot() {
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
   // Per-visit Ultra trials. Never persist a capture treatment as a user setting.
   const streetLook = {
+    contacts: device.ultraEligible && params.get('contacts') === '1',
     indirect: device.ultraEligible && params.get('indirectAO') === '1',
   };
   // T-4292: nearby photo-face pages (photo-face-pages.js). Four at once on a computer Ultra is
@@ -13412,7 +13413,11 @@ async function boot() {
         }
       } finally {
         indirectMask.value = false;
-        if (ultraFrame) ultra.end(camera, undefined, confidence.enabled ? null : streetLook);
+        if (ultraFrame) {
+          streetLook.sun = streetLook.contacts ? world.light : null;
+          streetLook.daylight = world.grade.sunK;
+          ultra.end(camera, undefined, confidence.enabled ? null : streetLook);
+        }
       }
       if (!ultraFrame && ultra.target) ultra.release();
       api.interiorEntry?.afterRender?.();
