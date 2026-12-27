@@ -29,6 +29,7 @@ env:
 
 jobs:
   build:
+    # 16 processors: the project may run 32 in all, and the streaming service's players need theirs.
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -58,15 +59,23 @@ jobs:
           credentials_json: ${{ secrets.GCP_STREAM_KEY }}
       - if: steps.ask.outputs.action != 'none'
         uses: google-github-actions/setup-gcloud@v2
+      - name: The private bucket, with the script the owner copies engine files by
+        if: steps.ask.outputs.action != 'none'
+        run: |
+          gcloud config set project "$PROJECT"
+          gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || \
+            gcloud storage buckets create "$BUCKET" --location="$REGION" --uniform-bucket-level-access --public-access-prevention
+          gcloud storage cp "$CLOUD/copy_from_link.sh" "$BUCKET/copy.sh"
       - name: Limits and what is running (free)
         if: steps.ask.outputs.action == 'check'
         run: |
           gcloud config set project "$PROJECT"
           echo "== all regions"; gcloud compute project-info describe --format=json | jq -r '.quotas[] | select(.metric|test("CPU")) | "\(.metric) \(.usage) of \(.limit)"'
           echo "== $REGION"; gcloud compute regions describe "$REGION" --format=json | jq -r '.quotas[] | select(.metric|test("CPU|SSD_TOTAL|INSTANCES|ADDRESSES")) | "\(.metric) \(.usage) of \(.limit)"'
-          echo "== by machine family"; gcloud beta quotas info describe CPUS-PER-VM-FAMILY-per-project-region --service=compute.googleapis.com --project="$PROJECT" --format=json 2>&1 | jq -c '.dimensionsInfos[]? | select((.dimensions.region // "us-central1") == "us-central1")' 2>/dev/null | head -40 || true
+          echo "== by machine family"; gcloud beta quotas info describe CPUS-PER-VM-FAMILY-per-project-region --service=compute.googleapis.com --project="$PROJECT" --format=json 2>&1 | head -60 || true
           echo "== machines"; gcloud compute instances list --format='table(name,zone.basename(),machineType.basename(),status)'
-          echo "== engine files"; gcloud storage ls -l "$BUCKET/engine/" 2>&1 | tail -5
+          echo "== engine files"; gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" 2>&1 | tail -5
+          gcloud storage buckets describe "$BUCKET" --format='value(public_access_prevention,uniform_bucket_level_access,location)'
       - name: Build on a rented machine
         id: vm
         if: steps.ask.outputs.action == 'linux'
@@ -74,8 +83,6 @@ jobs:
           MODEL: ${{ steps.ask.outputs.model }}
         run: |
           gcloud config set project "$PROJECT"
-          gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || \
-            gcloud storage buckets create "$BUCKET" --location="$REGION" --uniform-bucket-level-access --public-access-prevention
           engine=$(gcloud storage ls "$BUCKET/engine/*.zip" 2>/dev/null | grep -i linux | sort -V | tail -1 || true)
           [ -n "$engine" ] || { echo "::error::Epic's Linux engine zip is not in $BUCKET/engine/ yet."; exit 1; }
           python3 "$CLOUD/pack_source.py" --list | git sparse-checkout add --stdin
@@ -89,7 +96,7 @@ jobs:
           { echo "out=$out"; echo "name=$name"; echo "began=$(date +%s)"; } >> "$GITHUB_OUTPUT"
           zone=''
           for z in us-central1-a us-central1-b us-central1-c; do
-            if gcloud compute instances create "$name" --zone "$z" --machine-type c3d-standard-30 \
+            if gcloud compute instances create "$name" --zone "$z" --machine-type c3d-standard-16 \
                  --provisioning-model "$MODEL" --instance-termination-action DELETE --max-run-duration 5h30m \
                  --maintenance-policy TERMINATE --image-family ubuntu-2204-lts --image-project ubuntu-os-cloud \
                  --boot-disk-size 300GB --boot-disk-type pd-balanced --network-tier STANDARD --scopes cloud-platform \

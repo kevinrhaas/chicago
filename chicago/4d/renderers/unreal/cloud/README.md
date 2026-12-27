@@ -4,8 +4,9 @@
 `chicago-4d-unreal-build.yml` runs it for Linux on a Google machine that exists only for the build.
 No Linux build has run yet.
 
-1. The owner downloads Epic's ready-made Linux engine 5.8.2 from unrealengine.com/linux with his own
-   Epic sign-in. The zip goes to `gs://chicago-stream-unreal/engine/`, a private bucket. Never
+1. The owner starts Epic's ready-made Linux engine 5.8.2 download at unrealengine.com/linux with his
+   own Epic sign-in, copies the download's link, and gives it to `copy_from_link.sh` in Google Cloud
+   Shell. The zip goes straight to `gs://chicago-stream-unreal/engine/`, a private bucket. Never
    publish it: Epic's licence does not allow that.
 2. On a branch, commit `request.json` here with `{"action": "linux"}` and push. `{"action": "check"}`
    costs nothing and prints the project's processor limits and any machine still running.

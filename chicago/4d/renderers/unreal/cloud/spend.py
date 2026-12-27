@@ -18,8 +18,8 @@ LIMITS = {'Linux': 10.0, 'Win64': 25.0}
 MAX_HOURS = 5.5
 # Dollars an hour in us-central1, read 2026-12-27: machine, Windows licence, disk and address.
 RATES = {
-    ('Linux', 'SPOT'): 0.32622 + 300*0.000136986 + 0.0025,
-    ('Linux', 'STANDARD'): 1.36197 + 300*0.000136986 + 0.005,
+    ('Linux', 'SPOT'): 0.173984 + 300*0.000136986 + 0.0025,
+    ('Linux', 'STANDARD'): 0.726384 + 300*0.000136986 + 0.005,
     ('Win64', 'SPOT'): 0.173984 + 16*0.046 + 400*0.000136986 + 0.0025,
     ('Win64', 'STANDARD'): 0.726384 + 16*0.046 + 400*0.000136986 + 0.005,
 }
