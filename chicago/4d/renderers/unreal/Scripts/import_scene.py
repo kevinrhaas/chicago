@@ -16,6 +16,10 @@ field=Heightfield.load(epoch)
 def height(e,n):
     if not field.covers(e,n): raise ValueError('Placement outside heightfield')
     return field.height(e,n)
+# Build each mesh as it comes in: queued builds made each building wait behind the last ones,
+# up to 50 s apiece on this Mac, against under a second.
+for name in ('AsyncAssetCompilation','AsyncStaticMeshCompilation'):
+    unreal.SystemLibrary.execute_console_command(None,f'Editor.{name} 0')
 levels=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 meshes=unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
