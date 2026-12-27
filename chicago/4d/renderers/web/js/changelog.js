@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4314, ts: '2026-12-27T02:25:05.191Z', date: 'Dec 26, 2026, 8:25 PM CT', title: 'The 1871 rooms look more lived in', kind: 'improvement',
+    items: [
+      'Hotel dining rooms are laid with white cloths, plates and glasses.',
+      'Doors have panels, stovepipes reach the wall, and lamps and blinds hang where they should.',
+      'Furniture no longer pokes through walls, and a street tree has left St. Michael\'s nave.',
+    ] },
   { v: 4313, ts: '2026-12-27T02:10:01.597Z', date: 'Dec 26, 2026, 8:10 PM CT', title: 'People\'s lips follow their words, and they move better', kind: 'improvement',
     items: [
       'People with recorded voices shape their lips to the words they say.',
