@@ -65,6 +65,7 @@
  * pictures named (liberty L-tailor-1835-3553).
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** The bodies tailored, by asset id, and their pieces (mesh names without asset and level). */
 export const TAILOR = Object.freeze({
@@ -92,7 +93,7 @@ export const FAR_CLEAR_M = Object.freeze([0, 0, 0.003, 0.006]);
  * PLEAT_HALF_M (plus PLEAT_SPREAD_M at its foot) either side of its crest. Across a pleat the
  * cloth rises gently from the fly side to the crest (PLEAT_ACROSS, PLEAT_PROFILE) and drops
  * steeply on the side-seam side, a fold laid toward the hip, so it throws a shadow line. */
-export const PLEATS = 3, PLEAT_M = 0.012, PLEAT_DOWN_M = 0.3, PLEAT_LIFT_M = 0.0015, PLEAT_HALF_M = 0.016, PLEAT_SPREAD_M = 0.008;
+export const PLEATS = 3, PLEAT_M = 0.0135, PLEAT_DOWN_M = 0.3, PLEAT_LIFT_M = 0.0015, PLEAT_HALF_M = 0.016, PLEAT_SPREAD_M = 0.008;
 export const PLEAT_ACROSS = Object.freeze([-1, -0.4, 0.2, 0.6, 1]), PLEAT_PROFILE = Object.freeze([0, 0.33, 0.84, 1, 0]);
 /** Straps: this wide along the foot, this thick, this far in front of the ankle joint (round
  * 4: 1.9 cm by 2 mm read as thin bands, hardly seen from the front). Of the trousers' cloth;
@@ -589,11 +590,13 @@ function tailorTrousers(root, assetId, spec, report) {
       for (const p of survey(m, false).P) { const d = p.clone().sub(frame.O); if (d.dot(frame.F) > 0 && Math.abs(Math.atan2(d.dot(frame.L), d.dot(frame.F))) < 0.7) wcLow = Math.min(wcLow, p.dot(frame.U)); }
     }
     if (!Number.isFinite(wcLow)) wcLow = frame.O.dot(frame.U) + 0.07 * frame.scale;
-    const full = fullFront(mesh, S, Q, frame, over, wcLow);
-    const taper = taperLegs(S, Q, frame, [survey(e.body, false).P, survey(e.shoes, false).P], lod);
+    // A pair cut to a pattern carries its own fullness and taper (T-3553): only pleated and strapped here.
+    const cut = patternCut(mesh), none = () => new Uint8Array(Q.length);
+    const full = cut ? none() : fullFront(mesh, S, Q, frame, over, wcLow);
+    const taper = cut ? none() : taperLegs(S, Q, frame, [survey(e.body, false).P, survey(e.shoes, false).P], lod);
     const moved = full.map((x, g) => x | taper[g]);
     const Q0 = S.first.map((i) => S.P[i]);
-    commit(mesh, S, Q, moved);
+    if (!cut) commit(mesh, S, Q, moved);
     let far = 0, nf = 0, nt = 0;
     for (let g = 0; g < Q.length; g++) if (moved[g]) { far = Math.max(far, Q[g].distanceTo(Q0[g])); nf += full[g]; nt += taper[g]; }
     // The pleats and the straps in the trousers' own mesh (a strap of their cloth, in the

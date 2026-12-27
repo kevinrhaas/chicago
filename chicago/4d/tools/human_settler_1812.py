@@ -42,6 +42,7 @@ from pathlib import Path
 from human_dress_components import need, digest
 from human_linen_seat import linen_seat_ease
 import human_labourer_1835 as L
+import human_shell_legwear as LEGS
 import human_coachman_1904 as C
 
 BODY_SHA256 = 'ef5eb3ca282b29c482a67af4e3e50d1ed29a8055eed0230ee2a58ec36dddbba9'
@@ -91,14 +92,15 @@ def construct(body):
     bones = {b['name']: b for b in body['skeleton']}
     height = max(p[1] for m in body['meshes'] for p in m['positions_m'])
     t = TAILORING
-    with C._lent(L, shirt=t['shirt'], neckerchief=t['neckerchief'], waistcoat=t['waistcoat'], trousers=t['trousers']):
+    with C._lent(L, shirt=t['shirt'], neckerchief=t['neckerchief'], waistcoat=t['waistcoat']), \
+            C._lent(LEGS, trousers=t['trousers']):
         shirt = _renamed(L.shirt(body, bones), 'shirt_full_sleeves', 'garment_upper__shirt_tow_linen_1810',
                          'coarse unbleached linen shirt, full sleeves, open throat')
         kerchief = _renamed(L.neckerchief(body, bones), 'neckerchief_blue', 'accessory__neckerchief_blue_1810',
                             'blue cotton neckerchief')
         vest = _renamed(L.waistcoat(body, bones), 'waistcoat_brown', 'garment_outer__waistcoat_brown_1810',
                         'brown waistcoat, buttoned to the chest')
-        legs = _renamed(L.trousers(body, bones, height), 'loose_trousers', 'garment_lower__trousers_linen_1810',
+        legs = _renamed(LEGS.trousers(body, bones, height), 'loose_trousers', 'garment_lower__trousers_linen_1810',
                         'loose natural linen trousers to the instep')
         legs = linen_seat_ease(legs, bones, height, t['trousers']['waist_height_fraction'],
                                t['trousers']['seat_ease'])

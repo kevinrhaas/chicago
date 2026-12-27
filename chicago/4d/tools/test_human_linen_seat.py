@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 from human_linen_seat import linen_seat_ease
 import human_settler_1812 as S
 import human_labourer_1835 as L
+import human_shell_legwear as LEGS
 import human_coachman_1904 as C
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,8 +52,8 @@ class LinenSeat(unittest.TestCase):
         cls.bones = {b['name']: b for b in cls.body['skeleton']}
         cls.height = max(p[1] for m in cls.body['meshes'] for p in m['positions_m'])
         cls.spec = S.TAILORING['trousers']['seat_ease']
-        with C._lent(L, trousers=S.TAILORING['trousers']):
-            cls.previous = L.trousers(cls.body, cls.bones, cls.height)
+        with C._lent(LEGS, trousers=S.TAILORING['trousers']):
+            cls.previous = LEGS.trousers(cls.body, cls.bones, cls.height)
         cls.bundle = S.construct(cls.body)
         cls.current = next(m for m in cls.bundle['meshes'] if m['name'] == 'loose_trousers')
 
@@ -115,7 +116,7 @@ class LinenSeat(unittest.TestCase):
         self.assertEqual(mesh, self.previous)
         self.assertEqual(bones, self.bones)
         self.assertEqual(spec, self.spec)
-        self.assertNotIn('seat_ease', L.TAILORING['trousers'])
+        self.assertNotIn('seat_ease', LEGS.TAILORING['trousers'])
         recipe = json.loads((ROOT/S.RECIPE).read_text())
         self.assertEqual(recipe['settler_components']['tailoring']['trousers']['seat_ease'], spec)
 

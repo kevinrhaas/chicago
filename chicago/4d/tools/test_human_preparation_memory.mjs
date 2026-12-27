@@ -9,7 +9,7 @@ const { coverGlovedHandsSteps } = await import('../renderers/web/js/human-hands.
 const here = new URL('../', import.meta.url);
 const three = new URL('renderers/web/vendor/three-0.185.1/three.core.js', here).href;
 const source = (await fs.readFile(new URL('renderers/web/js/human-drape.js', here), 'utf8'))
-  .replace("from 'three'", `from '${three}'`);
+  .replace("from 'three'", `from '${three}'`).replace("from './human-pattern.js'", `from '${new URL('renderers/web/js/human-pattern.js', here).href}'`);
 const { kit } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 // Independent oracle: examine every point inside the allowed cell cube. Equal

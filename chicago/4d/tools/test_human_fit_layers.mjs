@@ -45,6 +45,7 @@ const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.mod
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
 
+const ASSETS_OF = process.env.ASSETS_OF || null;   // figures from another git ref (before this round's: must FAIL)
 const REF = process.env.REF || null, QUICK = process.env.QUICK === '1';
 /** A renderer module's source, from the tree or (REF) from another git ref, its own imports resolved the same way. */
 const sourceOf = (rel) => REF
@@ -89,7 +90,7 @@ function geometryOnly(bytes) {
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
 }
 async function load(asset, lod) {
-  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(await fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here))), '');
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(ASSETS_OF ? execFileSync('git', ['-C', new URL('.', here).pathname, 'show', `${ASSETS_OF}:./assets/humans/web/${asset}.lod${lod}.glb`], { maxBuffer: 1 << 26 }) : await fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here))), '');
   g.scene.updateMatrixWorld(true);
   return g;
 }
@@ -201,9 +202,45 @@ async function throughArea(asset, lod, outerName, innerNames, dressed) {
   }
   return rows;
 }
+/** What the eye sees of a fault: an island of shirt with nothing but blanket all round it. The
+ * measure above asks which shirt points the blanket covers at the bind pose, arms out; a blanket
+ * shaped as worn (mesh.userData.pattern cut_worn_*) is folded under the arms there, so its hidden
+ * points say nothing and the islands are the measure (T-3553; the earlier export's blanket shows
+ * them at the front of both armpits, under the arm and at the hip: ASSETS_OF=<git ref>). */
+const ISLAND_MM2 = 60;
+async function islands(asset, lod, outerName, innerNames) {
+  const g = dress(await load(asset, lod), asset), ms = meshesOf(g.scene), body = ms.find((m) => matName(m) === 'skin'), px = 0.002, rows = [];
+  for (const ps of POSES) {
+    pose(g, ps);
+    const fr = frameOf(body), M = fr.M, nm = new THREE.Matrix3().setFromMatrix4(M);
+    const O = fr.O.clone().applyMatrix4(M), L = fr.L.clone().applyMatrix3(nm).normalize(), U = fr.U.clone().applyMatrix3(nm).normalize(), F = fr.F.clone().applyMatrix3(nm).normalize();
+    let n = 0;
+    for (const deg of [0, 40, -40, 90, -90, 140, -140, 180]) {
+      const a = deg * Math.PI / 180, dir = F.clone().multiplyScalar(-Math.cos(a)).addScaledVector(L, -Math.sin(a)).normalize();
+      const { who } = raster(ms, { dir, up: U, centre: O.clone().addScaledVector(U, 0.32 * fr.scale), half: 0.36 * fr.scale, px }), N = Math.sqrt(who.length);
+      const kind = Uint8Array.from(who, (w) => (w < 0 ? 0 : pieceOf(ms[w], asset) === outerName ? 2 : innerNames.includes(pieceOf(ms[w], asset)) ? 1 : 0)), seen = new Uint8Array(who.length);
+      for (let s = 0; s < who.length; s++) {
+        if (kind[s] !== 1 || seen[s]) continue;
+        const stack = [s]; let size = 0, enclosed = true; seen[s] = 1;
+        while (stack.length) {
+          const k = stack.pop(), x = k % N, y = (k - x) / N; size++;
+          if (x === 0 || y === 0 || x === N - 1 || y === N - 1) { enclosed = false; continue; }
+          for (const q of [k - 1, k + 1, k - N, k + N]) { if (kind[q] === 0) enclosed = false; else if (kind[q] === 1 && !seen[q]) { seen[q] = 1; stack.push(q); } }
+        }
+        if (enclosed) n += size;
+      }
+    }
+    rows.push({ pose: ps.label, mm2: Math.round(n * px * px * 1e6) });
+  }
+  return rows;
+}
 {
   const asset = 'potawatomi_woman_1812';
   for (const lod of LODS) {
+    const seen = await islands(asset, lod, 'trade_blanket', ['calico_shirt_body', 'calico_shirt_skirt']);
+    seen.forEach((r) => check(r.mm2 <= ISLAND_MM2, `${asset} LOD${lod} ${r.pose}: islands of the calico shirt show through the blanket over ${r.mm2} mm^2 (at most ${ISLAND_MM2})`));
+    lines.push(`${asset} LOD${lod} islands of shirt in the blanket, mm^2: ${seen.map((r) => `${r.pose} ${r.mm2}`).join(', ')}`);
+    if (meshesOf((await load(asset, lod)).scene).some((m) => pieceOf(m, asset) === 'trade_blanket' && /^cut_worn/.test(m.userData.pattern ?? ''))) continue;
     const raw = await throughArea(asset, lod, 'trade_blanket', ['calico_shirt_body', 'calico_shirt_skirt'], false);
     const now = await throughArea(asset, lod, 'trade_blanket', ['calico_shirt_body', 'calico_shirt_skirt'], true);
     now.forEach((r, k) => check(r.mm2 <= raw[k].mm2 * THROUGH.share + THROUGH.plus, `${asset} LOD${lod} ${r.pose}: the calico shirt shows through the blanket over ${r.mm2} mm^2 (the export's own ${raw[k].mm2})`));
