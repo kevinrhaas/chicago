@@ -173,21 +173,61 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
       for (let i=0;i<40;i+=2) quad(outer[i],inner[i],inner[i+1],outer[i+1],nickel);
       pole(0,0,.663,.012,.046,satin,1,12);
     }
+    // T-4685. The 1928 Taylor No. 704 is a comparison for the fittings only.
+    // Carry the exposed supply around Lohr's round form. Set each valve
+    // below the apron and leave the rim clear. See DRINKING-FITTINGS.md.
+    const pipeRadius=.765, supplyY=.605, valveY=.567;
+    const metal=light?4:6;
+    const section=Array.from({length:metal},(_,j)=>{
+      const a=j*TAU/metal;
+      return [pipeRadius+.012*Math.cos(a),supplyY+.012*Math.sin(a)];
+    });
     for (let i=0;i<count;i++) {
       const t=i*TAU/count, c=Math.cos(t), s=Math.sin(t);
-      // Run the spout inward over the bowl, with a thumb button on
-      // the visitor's side and two raised cheeks guarding the mouth.
-      const n=light?4:7;
-      if (!light) pole(.80*c,.80*s,.846,.018,.052,trim,.81,8);
-      taper(.80*c,.80*s,.846,.079,.032,.032,.75,satin,n,-.03*c,-.03*s,false);
-      taper(.77*c,.77*s,.925,.038,.024,.024,1.35,nickel,n,-.043*c,-.043*s);
-      if (!light) {
-        pole(.727*c,.727*s,.963,.003,.013,steel,1,6);
-        pole(.838*c,.838*s,.846,.035,.019,nickel,.9,6);
-        pole(.838*c,.838*s,.881,.011,.023,trim,.85,6);
-        for (const side of [-.025,.025]) {
-          taper(.764*c-side*s,.764*s+side*c,.931,.06,.011,.011,.8,
-            nickel,5,-.042*c,-.042*s);
+      const at=(r,h,side=0)=>[r*c-side*s,h,r*s+side*c];
+      // Supply pipe and valve body. Each joint seats in the riser.
+      const turn=t+TAU/count;
+      const joint=(x,y)=>[x*Math.cos(turn),y,x*Math.sin(turn)];
+      for(let k=0;k<metal;k++) {
+        const a=section[k],b=section[(k+1)%metal];
+        quad(at(...a),at(...b),joint(...b),joint(...a),k<metal/2?nickel:satin);
+      }
+      pole(pipeRadius*c,pipeRadius*s,valveY-.021,.15,.021,satin,1,metal);
+      // A radial stem with a four-arm handle at the visitor's fingertips.
+      const disk=(r,size)=>Array.from({length:metal},(_,k)=>
+        at(r,valveY+size*Math.cos(k*TAU/metal),size*Math.sin(k*TAU/metal)));
+      const stem=disk(pipeRadius,.016),hub=disk(.857,.019);
+      for(let k=0;k<metal;k++) {
+        const j=(k+1)%metal;
+        quad(stem[k],stem[j],hub[j],hub[k],nickel);
+        tri(hub[k],hub[j],at(.865,valveY),satin);
+      }
+      for(let k=0;k<4;k++) {
+        const a=(k+.5)*PI/2;
+        const grip=(d,w,r)=>at(r,valveY+d*Math.cos(a)-w*Math.sin(a),d*Math.sin(a)+w*Math.cos(a));
+        if(!light) {
+          const tip=grip(.053,0,.845);
+          const edge=ring(tip[0],tip[1],tip[2],.012,.012,5,0);
+          for(let j=0;j<5;j++) {
+            const p=edge[j],q=edge[(j+1)%5];
+            tri(p,[tip[0],tip[1]+.013,tip[2]],q,nickel);
+            tri(q,[tip[0],tip[1]-.013,tip[2]],p,satin);
+          }
+        }
+        for(const sign of [-1,1]) {
+          quad(grip(.01,0,.853),grip(.01,sign*.007,.845),
+            grip(.053,sign*.01,.845),grip(.053,0,.855),sign===1?white:satin);
+        }
+      }
+      // Paired projectors on a common saddle. Both mouths point toward
+      // one drinking position. Closed valves have no continuous stream.
+      taper(.77*c,.77*s,.804,.085,.065,.065,.82,white,metal);
+      for(const dir of [-1,1]) {
+        const r=.77+dir*.045, end=r-dir*.008;
+        taper(r*c,r*s,.866,.071,.022,.022,.8,nickel,metal,(end-r)*c,(end-r)*s);
+        if (!light) {
+          pole(end*c,end*s,.937,.01,.019,satin,.81,6);
+          pole(end*c,end*s,.947,.002,.009,steel,1,6);
         }
       }
     }
