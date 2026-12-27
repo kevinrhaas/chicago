@@ -221,7 +221,7 @@ def main():
     write_ground_pbr(slice_dir, year)
     write_surface_pbr(slice_dir)
     if 'import' in steps:
-        baked = json.loads((slice_dir / 'export.json').read_text()).get('bake_stats', {}).get('terrain')
+        baked = (json.loads((slice_dir / 'export.json').read_text()).get('bake_stats') or {}).get('terrain')
         if baked and not baked['alpha']:
             raise SystemExit(f'{slice_dir}: the ground was baked empty (terrain alpha 0), so water would '
                              'show in its place; export the slice again')

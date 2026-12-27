@@ -20,8 +20,9 @@ is then hidden in the level, so the two never draw over each other.
 Nanite: Unreal checks every material slot, and one it cannot draw sends the whole mesh to
 its fallback, by default a mesh cut to 1% error. November's materials did not say they were
 for Nanite, and materials.py now does; the other half of "Nanite draws coarse meshes" was the
-still itself (make_shot.py). Here a master is given Nanite only if every slot can take it, and its fallback keeps every triangle, so that the ray-traced distance field, a
-walker's collision and any draw outside Nanite see the same house.
+still itself (make_shot.py). Here a master is given Nanite only if every slot can take it, and
+its fallback keeps every triangle, so that the ray-traced distance field, a walker's collision
+and any draw outside Nanite see the same house.
 """
 import json
 import math
