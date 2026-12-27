@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4328, ts: '2026-12-27T09:32:30.970Z', date: 'Dec 27, 2026, 3:32 AM CT', title: 'Mac preview: a map, search and place cards', kind: 'feature',
+    items: [
+      'The Unreal preview gains a map with your position, search by name, and cards with every fact\'s grade and sources.',
+      'Esc now closes what is open or pauses; quit and restart are on the pause screen.',
+    ] },
   { v: 4327, ts: '2026-12-27T07:41:09.409Z', date: 'Dec 27, 2026, 1:41 AM CT', title: '1933\'s south Midway and Travel Building match the photographs', kind: 'improvement',
     items: [
       'The striped fence, drive, coaster and Oriental Village\'s onion domes stand where 1933 pictures show them.',
