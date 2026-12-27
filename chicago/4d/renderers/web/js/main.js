@@ -6664,7 +6664,7 @@ async function boot() {
     // grid is 18.4 million cells at about 25 bytes each, 460 MB built by the first jaunt and kept,
     // against the year's 550 MB for everything; 1835's 335 MB. A window of 4 million cells is
     // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
-    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
+    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY, scratchRestMs: 4000 } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
     extra: (box) => {
       const got = contextCity?.routeFeatures?.(box) ?? null;
