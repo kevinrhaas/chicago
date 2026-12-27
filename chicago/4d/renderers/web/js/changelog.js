@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4317, ts: '2026-12-27T04:30:16.108Z', date: 'Dec 26, 2026, 10:30 PM CT', title: '1871 on phones: lighter once you arrive', kind: 'fix',
+    items: [
+      'A phone no longer prepares the Great Fire\'s light a second time just after arrival. That work nearly doubled what its graphics held.',
+      'The raw street, bridge and dock files are let go once the city is built.',
+    ] },
   { v: 4316, ts: '2026-12-27T04:27:23.475Z', date: 'Dec 26, 2026, 10:27 PM CT', title: 'Two great round panorama buildings join the 1933 Midway', kind: 'feature',
     items: [
       'Walk up to the Panthéon de la Guerre, a banded sixteen-sided hall with its name on a tall street pylon.',
