@@ -171,9 +171,9 @@ export function lagoonStations1933(helm) {
 /** Feet below the eye at a helm (the walker's standing eye height, m). */
 const EYE_M = 1.62;
 /** The 1893 boats' crews, at the helm fair-boats-helm-1893.js gives the visitor's eye. */
-export function fairStations1893(helm, pilot = () => null) {
+export function fairStations1893(helm, pilot = () => null, more = () => []) {
   return () => {
-    const out = [];
+    const out = [...more()];   // T-4407: the lake steamer's captain (lake-craft-1893.js)
     const held = helm?.held ?? null, captained = !!pilot()?.captained;
     for (const b of helm?.boats ?? []) {
       // T-4434: where her gear (fair-boats-1893.js GEAR_1893) puts him, else at the visitor's helm.

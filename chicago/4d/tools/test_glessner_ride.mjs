@@ -343,9 +343,9 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     return { n, by };
   };
   door.set(0);
-  const before = seeThrough(), inside = showCabInside(vehicle), after = seeThrough();
+  const before = seeThrough(), inside = showCabInside(vehicle, row.cab_inside), after = seeThrough();
   ok(before.n > 100, `as loaded, ${before.n} of 4000 rays from the two seat eyes see out through the back of the body shell (${Object.entries(before.by).map(([k, v]) => `${k} ${v}`).join(', ')}): the check sees the fault`);
-  ok(inside.materials >= 1 && after.n === 0, `with the cab's inside shown (${inside.materials} body materials drawn both sides), ${after.n} rays see through the shell`);
+  ok(inside.materials >= 1 && after.n === 0, `with the cab's inside shown and lined (${inside.materials} body materials, ${inside.linings} linings, ${inside.glazed} quarter lights glazed: tools/test_brougham_cab_glass.mjs), ${after.n} rays see through the shell`);
   inside.dispose();
   ok(seeThrough().n === before.n, 'and dispose puts the materials back');
   const cornersLine = `corners PASS: ${before.n} of 4000 seat-eye rays saw through the shell as loaded, ${after.n} with its inside shown (${inside.materials} materials)`;

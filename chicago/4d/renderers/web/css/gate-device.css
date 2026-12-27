@@ -103,7 +103,27 @@ html[data-theme="light"] .gate-rail, html[data-skin="worlds-fair"]:not([data-the
   .gate-tip-text strong { font-size: 14px; }
   .gate-tip-text p { font-size: 12.5px; }
   .gate-tips-n { display: none; }
-  .gate-tips-dots { margin-right: 70px; }
+  .gate-tips-dots { margin-right: 92px; gap: 3px; }
+  .gate-tips-dots i { width: 8px; }
+  /* Kevin, 2026-12-26: "the volume button on the loading screen overlaps the jaunt buttons". The
+     speaker (and Home's close key, when it shows) stands in the row's own right end, a full-height
+     key past a divider; the icons stop before it. */
+  .gate-rail { padding-right: 48px; overflow: hidden; }
+  .gate-card.has-rail .arrival-sound, .gate-card.has-rail .welcome-x {
+    top: 0; right: 0; width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 0; }
+  .gate-card.has-rail .arrival-sound::before { inset: 0; }
+  .gate-card.has-rail .arrival-sound { box-shadow: inset 1px 0 0 var(--edge); }
+  .gate-card.has-rail:has(#welcome-x:not([hidden])) .arrival-sound { right: 46px; }
+  .gate-card.has-rail:has(#welcome-x:not([hidden])) .gate-rail { padding-right: 94px; }
+}
+/* On a narrow phone the lit lamp says it; the word gives its room to the speaker. */
+@media (max-width: 430px) {
+  .gate-rail-state { display: none; }
+  .gate-rail-app { width: 32px; }
+}
+@media (max-width: 350px) { .gate-rail-apps:not(.gate-rail-foot) .gate-rail-app:nth-child(n+5) { display: none; } }
+@media (max-width: 430px) {
+  .gate-card.has-rail:has(#welcome-x:not([hidden])) .gate-rail-apps:not(.gate-rail-foot) .gate-rail-app:nth-child(n+5) { display: none; }
 }
 @media (max-height: 560px) and (min-width: 621px) { .gate-tips { display: none; } .gate-card.has-tips .gate-keys { display: block; } }
 

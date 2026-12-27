@@ -30,6 +30,7 @@ import { LAUNCH_CIRCUIT_1893 } from './launch-circuit-1893-route.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (t) => t * t * (3 - 2 * t);
 /** The service: pace on the circuit (m/s, about five miles an hour), way on and off, time at a landing, room kept to the launch ahead. */
 export const LAUNCH = Object.freeze({ speed_m_s: 2.2, accel: 0.22, dwell_s: 30, gap_m: 45, rejoin_m_s: 1.6 });
 /** How she answers the visitor's hand (boat-pilot.js reads it as her kind). */
@@ -121,10 +122,12 @@ function insidePoly(e, n, pts) {
  * @param {object} o
  *   pieces: water-transport-1893.js inlandBoats().pieces (the launches are taken from them)
  *   level: the lagoons' water (m) · decks: the landing floats' decks · craft: the other inland
- *   craft ({ id, e, n, bearing, length, beam }) · ground (e, n) => the bed's height (m)
+ *   craft ({ id, e, n, bearing, length, beam }) · ground (e, n) => the bed's height (m) ·
+ *   placed (b, clock): called as she is put where she lies; false while nobody can yet step on or
+ *   off (her gangways are not out) · aboard (b) => the ways on and off she gives her record (`gangway`)
  */
 export function launchCircuit1893({ pieces, level, decks = [], craft = [], ground = () => -3, circuit = LAUNCH_CIRCUIT_1893,
-  profile = LAUNCH_PROFILE, only = null, stops: given = null, obstacles = [], bounds = null } = {}) {
+  profile = LAUNCH_PROFILE, only = null, stops: given = null, obstacles = [], bounds = null, placed = null, aboard = null } = {}) {
   const P = profile;
   // the other craft: a list that stands still, or a function for those that move too
   const others = () => (typeof craft === 'function' ? craft() : craft);
@@ -168,7 +171,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       bob: boats.length * 1.7,
     };
     b.car = {
-      id: P.carPrefix + site.id, name: P.name, word: P.word, seated: true, halfWidth: b.B / 2,
+      id: P.carPrefix + site.id, name: P.name, word: P.word, seated: P.seated ?? true, roams: !!P.roams, halfWidth: b.B / 2,
       y: level + P.floorY, height: P.height, e: site.e, n: site.n, heading: site.heading, travel: null, speed: b.v,
       stop: docked, nextStop: null, body: { e: site.e, n: site.n, y: level + 0.16, length: b.L },
     };
@@ -205,8 +208,10 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     c.body.e = p.e; c.body.n = p.n;
     c.e = p.e + Math.sin(p.bearing * DEG) * ahead; c.n = p.n + Math.cos(p.bearing * DEG) * ahead;
     c.heading = p.bearing; c.speed = Math.abs(b.v);
-    c.floor = P.carPrefix === 'launch:' ? { plan: 'launch', e: p.e, n: p.n, y: c.y, heading: p.bearing } : null;
-    c.stop = moored ? b.stop : null;
+    const plan = P.plan ?? (P.carPrefix === 'launch:' ? 'launch' : null);
+    c.floor = plan ? { plan, e: p.e, n: p.n, y: P.plan ? level : c.y, heading: p.bearing } : null;
+    c.stop = placed?.(b, t) !== false && moored ? b.stop : null;
+    if (aboard) Object.assign(c, aboard(b));
     c.nextStop = b.mode === 'circuit' ? nextStop(b.s).stop : null;
   }
 
@@ -280,6 +285,16 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       if (b.v > 0) b.stop = null;
     }
     Object.assign(b.pose, path.pose(b.s, b.L));
+    slipIn(b, dt);
+  }
+  /** T-4407: back on the circuit a little off its line and its heading, she is eased onto both, never set there. */
+  function slipIn(b, dt) {
+    const k = b.slip;
+    if (!k) return;
+    k.t += dt;
+    if (k.t >= k.over) { b.slip = null; return; }
+    const w = 1 - smooth(k.t / k.over);
+    b.pose.e += k.e * w; b.pose.n += k.n * w; b.pose.bearing = (b.pose.bearing + k.bearing * w + 360) % 360;
   }
 
   /** Her pilot takes her back to the circuit: a clear run of water to a free stretch of it. */
@@ -328,15 +343,22 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     const goal = r.pts[b.leg];
     const want = ((Math.atan2(goal.e - p.e, goal.n - p.n) / DEG) + 360) % 360;
     const turn = ((want - p.bearing + 540) % 360) - 180;
-    p.bearing = (p.bearing + clamp(turn, -18 * dt, 18 * dt) + 360) % 360;
+    // (T-4407: a long hull swings no faster than she answers her helm: eighteen degrees a second is a
+    // launch's, and swept the steamer's bridge along at ten metres a second)
+    const swing = P.rejoinTurn ?? 18;
+    p.bearing = (p.bearing + clamp(turn, -swing * dt, swing * dt) + 360) % 360;
     // way on only once she faces near enough where she is going
-    const pace = Math.abs(turn) > 60 ? 0.4 : P.pace.rejoin_m_s;
+    const pace = Math.abs(turn) > (P.rejoinTurn ? 8 : 60) ? 0.4 : P.pace.rejoin_m_s;
     b.v += clamp(pace - b.v, -P.pace.accel * 2 * dt, P.pace.accel * dt);
     p.e += Math.sin(p.bearing * DEG) * b.v * dt;
     p.n += Math.cos(p.bearing * DEG) * b.v * dt;
     if (Math.hypot(goal.e - p.e, goal.n - p.n) < 3) {
       b.leg++;
-      if (b.leg >= r.pts.length) { b.mode = 'circuit'; b.s = path.wrap(r.s); b.route = null; b.stop = null; }
+      if (b.leg >= r.pts.length) {
+        b.mode = 'circuit'; b.s = path.wrap(r.s); b.route = null; b.stop = null;
+        const q = path.pose(b.s, b.L), off = { e: p.e - q.e, n: p.n - q.n, bearing: ((p.bearing - q.bearing + 540) % 360) - 180 };
+        b.slip = { ...off, t: 0, over: Math.max(3, Math.hypot(off.e, off.n), Math.abs(off.bearing) / (swing * 0.4)) };
+      }
     }
   }
 
@@ -360,7 +382,13 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     word: P.word,
     cars: () => boats.filter((b) => b.mode === 'circuit' || b.rider).map((b) => b.car),
     update,
-    hold(id, on) { const b = byCar.get(id); if (b && (!on || b.stop)) b.held = on; },
+    hold(id, on) {
+      const b = byCar.get(id);
+      if (!b || (on && !b.stop)) return;
+      // (T-4407: time to draw in the gangways behind whoever has just come up one)
+      if (!on && b.held && b.stop) b.dwell = Math.max(b.dwell, P.leaveS ?? 0);
+      b.held = on;
+    },
     riding(id, on) { const b = byCar.get(id); if (b) b.rider = on; },
     owns: (id) => byCar.has(id),
     routes: [{ name: P.routeName, word: P.word, pts: [...circuit.route] }],
@@ -381,7 +409,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       name: P.craftName,
       get pose() { return b.pose; },
       nav: () => nav, bed, hulls: () => hullsFor(b),
-      begin() { b.mode = 'held'; b.held = false; b.v = 0; b.stop = null; b.route = null; b.handback = false; place(b, clock); },
+      begin() { b.slip = null; b.mode = 'held'; b.held = false; b.v = 0; b.stop = null; b.route = null; b.handback = false; place(b, clock); },
       move(p, { speed = 0 } = {}) {
         b.pose.e = p.e; b.pose.n = p.n; b.pose.bearing = p.bearing; b.v = speed;
         place(b, clock);
@@ -414,7 +442,8 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       const b = ridingLaunch();
       if (!b) return;
       ride()?.leave('travel', { land: false });
-      pilot()?.take(craftOf(b));
+      // T-4407: from the far end of a long deck the eye is not flown to the wheel through her funnel
+      pilot()?.take(craftOf(b), { aboard: true });
     }, until: () => !pilot()?.stepping, timeout: 8 }] };
   const handBack = { id: 'handback', label: P.handLabel, iconName: 'back',
     said: () => P.handSaid,
@@ -431,7 +460,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       pilot()?.leave({ land: false });
       // and the visitor rides on with her, a passenger
       const r = ride();
-      if (r?.seatAboard && source()) r.seatAboard(source(), b.car);
+      if (r?.seatAboard && source()) r.seatAboard(source(), b.car, P.roams ? { r: P.helm.z, f: P.helm.x, h: P.floorY, to: P.handTo } : null);
       if (b.mode === 'left') say(P.leftSaid ?? 'Her pilot will bring her round once you are ashore');
     } }] };
   const ashore = { id: 'ashore', label: 'Go ashore', iconName: 'back', said: () => 'Ashore',

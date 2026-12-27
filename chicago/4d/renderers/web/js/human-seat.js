@@ -39,6 +39,23 @@ export const TOP_M = 0.11, FADE_TOP_M = 0.035, FADE_FORK_M = 0.03;
 /** A vertex moves at most this far back (metres, per 0.85 m of leg): the hollow the bodies
  * draw is 4 to 5 cm deep at its foot. */
 export const MAX_M = 0.06;
+/** The seat's bridge, behind (the cleft). */
+export const SEAT_SIDE = Object.freeze({ facing: -1, top: TOP_M, fadeTop: FADE_TOP_M, fadeFork: FADE_FORK_M, max: MAX_M });
+/**
+ * T-3553 round 9 (an independent review of dev, the six roles from the front: "tight trousers
+ * trace the crotch on the soldier, labourer and merchant"): the front of the fork is bridged the
+ * same way, seen from in front. The exports lay the front of every pair into the groin: from the
+ * hips down to the fork each row's front dipped into the creases between the thighs and the
+ * body, a V of shadow meeting at the fork. Cloth from a waistband or a fall front spans from
+ * thigh to thigh instead. In level rows from the fork up to `top` above the hip joints, and
+ * within `span` of the middle, the front of the section is taken towards its upper convex hull
+ * seen from in front, by at most `max`, short of it by `keep` over the fork (a soft U, not a
+ * flat board) shallowing to `keep_min` by `keep_span` above it, faded in over `fadeFork` and out
+ * under the waistband (`fadeTop`). Points are relaxed in depth only, never across (`across`),
+ * so the legs never part at the fork. Held inside anything worn over it, as the seat is. It runs
+ * late (bridgeFronts, from hemSkirts), after the 1835 tailoring and the work trousers' panels.
+ */
+export const FRONT_SIDE = Object.freeze({ facing: 1, top: 0.06, fadeTop: 0.04, fadeFork: 0.015, max: 0.035, keep: 0.012, keep_min: 0.003, keep_span: 0.05, across: false, span: 0.09, spanFade: 0.03 });
 /** The fork is never sought lower than this under the hip joints (per 0.85 m of leg): a boy's
  * inner thighs meet at the middle further down. */
 export const FORK_M = 0.17;
@@ -111,10 +128,11 @@ function hullAt(hull, x) {
  * Bridge one garment's seat in place. Returns { moved, max_m } (vertices moved and the
  * farthest), or null when the mesh is not a seat or has no fork.
  */
-export function bridgeSeat(mesh, covers = []) {
-  const fr = frameOf(mesh);
-  if (!fr) return null;
-  const { O, U, L, F, scale } = fr;
+export function bridgeSeat(mesh, covers = [], side = SEAT_SIDE) {
+  const fr0 = frameOf(mesh);
+  if (!fr0) return null;
+  // The front is the seat seen the other way round: "behind" is forward (F flipped).
+  const { O, U, L, scale } = fr0, F = side.facing > 0 ? fr0.F.clone().negate() : fr0.F;
   const geo = mesh.geometry, pos = geo.attributes.position, n = pos.count;
   const B = mesh.bindMatrix, Binv = B.clone().invert();
   // Each vertex in the frame: x left, y up from the hips, r = how far behind (rear is +).
@@ -124,7 +142,7 @@ export function bridgeSeat(mesh, covers = []) {
     X[i] = v.dot(L); Y[i] = v.dot(U); R[i] = -v.dot(F);
   }
   const rowM = ROW_M * scale, half = ROW_HALF * scale, mid = MID_M * scale;
-  const top = TOP_M * scale;
+  const top = side.top * scale;
   // The fork: the lowest row that still has cloth behind at the middle.
   let fork = Infinity, lowest = Infinity;
   const floor = -FORK_M * scale;
@@ -143,7 +161,7 @@ export function bridgeSeat(mesh, covers = []) {
     if (seam && pts.length >= 3) hulls[k] = upperHull(pts);
   }
   const cap = coverCap(covers, { O, U, L, F }, fork - 0.02, top + 0.02);
-  const fadeTop = FADE_TOP_M * scale, fadeFork = FADE_FORK_M * scale, maxM = MAX_M * scale;
+  const fadeTop = side.fadeTop * scale, fadeFork = side.fadeFork * scale, maxM = side.max * scale;
   // Every vertex at one place (a UV seam's copies) is one point: it moves, relaxes and is lit
   // as one, so the seam never opens.
   const keyOf = (i) => `${Math.round(X[i] * 2e4)},${Math.round(Y[i] * 2e4)},${Math.round(R[i] * 2e4)}`;
@@ -168,9 +186,13 @@ export function bridgeSeat(mesh, covers = []) {
     const h0 = hullAt(hulls[k0], gx[g]), h1 = hullAt(hulls[k1], gx[g]);
     const h = h0 !== null && h1 !== null ? h0 * (1 - a) + h1 * a : (h0 ?? h1);
     if (h === null) continue;
-    const want = h - gr[g];
+    // The front keeps a soft U over the fork (side.keep deep there, shallowing to side.keep_min by side.keep_span above it).
+    const keep = side.keep ? (side.keep_min + (side.keep - side.keep_min) * (1 - smooth((gy[g] - fork) / (side.keep_span * scale)))) * scale : 0;
+    const want = h - keep - gr[g];
     if (!(want > 5e-4)) continue;
-    const w = smooth((gy[g] - fork) / fadeFork) * smooth((top - gy[g]) / fadeTop);
+    // The front reaches only the fork between the thighs (side.span): the hips' sides are left alone.
+    const across = side.span ? smooth((side.span * scale - Math.abs(gx[g])) / (side.spanFade * scale)) : 1;
+    const w = smooth((gy[g] - fork) / fadeFork) * smooth((top - gy[g]) / fadeTop) * across;
     const d = Math.min(maxM, want, most[g] - gr[g]) * w;
     if (!(d > 2e-4)) continue;
     gr[g] += d; moved[g] = 1;
@@ -201,7 +223,7 @@ export function bridgeSeat(mesh, covers = []) {
       let sx = 0, sy = 0, sr = 0;
       for (const o of nbr[g]) { sx += gx[o]; sy += gy[o]; sr += gr[o]; }
       const m = nbr[g].size;
-      tx[g] = gx[g] + RELAX * (sx / m - gx[g]); ty[g] = gy[g]; tr[g] = gr[g] + RELAX * (sr / m - gr[g]);
+      tx[g] = side.across === false ? gx[g] : gx[g] + RELAX * (sx / m - gx[g]); ty[g] = gy[g]; tr[g] = gr[g] + RELAX * (sr / m - gr[g]);
     }
     for (let g = 0; g < G; g++) if (moved[g] && nbr[g]?.size) { gx[g] = tx[g]; gy[g] = ty[g]; gr[g] = Math.max(r0[g], Math.min(most[g], tr[g])); }
   }
@@ -338,4 +360,31 @@ export function easeSeats(root) {
   }
   root.userData.chicagoSeatEase = report;
   return report;
+}
+
+/**
+ * T-3553 round 9: bridge the front of every pair of trousers (FRONT_SIDE) but the work trousers cut
+ * in panels, once per mesh. This runs
+ * late, from hemSkirts after the trouser panels, because the 1835 tailoring, easeCloth and the
+ * regulars' fittings all run after easeSeats and draw the front back into the groin.
+ */
+export function bridgeFronts(root) {
+  if (!root?.traverse) return null;
+  const assetId = root.userData?.chicago4d_human?.asset_id ?? null;
+  const meshes = [], cloth = [];
+  root.traverse((o) => {
+    if (isSeat(o, assetId)) meshes.push(o);
+    else if (o.isSkinnedMesh && /^garment/.test(materialName(o))) cloth.push(o);
+  });
+  const lodOf = (o) => (o.name ?? '').match(/_lod(\d*)$/)?.[1] ?? '';
+  const report = [];
+  for (const m of meshes) {
+    // The work trousers cut in panels (human-trouser-panels.js, T-4553) have their own fork, let
+    // down level, and their own fly: left to them.
+    if (m.geometry.userData.seatFront || m.geometry.userData.trouserPanels) continue;
+    const f = bridgeSeat(m, cloth.filter((c) => lodOf(c) === lodOf(m)), FRONT_SIDE);
+    m.geometry.userData.seatFront = f ?? { moved: 0 };
+    if (f) report.push({ mesh: m.name, ...f });
+  }
+  return report.length ? report : null;
 }

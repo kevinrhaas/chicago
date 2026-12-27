@@ -51,4 +51,4 @@ The 23 entries below expand the grouped holds in the [Court](../../../../data/tr
 
 **Cold Storage remains intact.** Flinn p. 164 records the ice plant, roof promenade and tower. Andrews dates the destructive fire to July 10. The tower and its four corners belong in the July 1 view. Flinn gives a width of 130 ft and Handy p. 197 gives 150 ft. The mapped footprint controls the scene.
 
-**The Great Landing Pier and its moving sidewalk need separate dates.** Plates 82 and 83 establish the pier, a vessel and the installation. A whaleback alongside the pier does not date the moving sidewalk's first paying trip. Do not derive a July 1 departure or operating cycle from those pictures.
+**The Great Landing Pier and its moving sidewalk need separate dates.** Plates 82 and 83 establish the pier, a vessel and the installation. A whaleback alongside the pier does not date the moving sidewalk's first paying trip. Do not derive a July 1 departure or operating cycle from those pictures. The Report of the President, printed p. 313, says it "was not operated until July" and names no day; the scene starts it on July 3 as a recorded assumption (L-1893-moving-sidewalk-4407).

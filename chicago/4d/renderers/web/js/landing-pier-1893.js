@@ -26,7 +26,7 @@ function site(id,label,note,x,z) {
 const pier=site('great_landing_pier','Great Landing Pier',
   'Steamers brought visitors from downtown to this broad timber pier beside the Casino. The official directory gives a width of 250 feet. The shelters, ticket offices, wire barriers and chairs follow plates 82 and 83 of Official Views. Their spacing, colors and the pile layout are estimates.',65,0);
 const walk=site('moving_sidewalk','Moving Sidewalk',
-  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fair president reported construction delays until July. The day it first ran is uncertain; here it runs, its benches carrying riders round the loop.',0,0);
+  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fare was five cents. The fair president reported construction delays until July, after which it carried 997,785 people. The day it first ran is not given; here it runs from July 3, the first weekday of the month, and stands still before.',0,0);
 
 // Timber is aligned across the pier. Stagger the board ends and keep the
 // weathering, nails and kerfs in mipmaps instead of drawing thousands of seams.
@@ -180,13 +180,14 @@ function lamp(s,x,z,light) {
   s.lathe([x,0,z],[[5.4,.157],[5.77,.22]],pale,light?4:7);
   s.lathe([x,0,z],[[5.77,.29],[6.02,0]],iron,light?4:7);
 }
-function shelter(s,x,z,light,block) {
+function shelter(s,x,z,light,block,gate=null) {
   const l=x-5.24,r=x+5.24;
   for(const side of signs) {
     const a=z+side*1.77;
     s.quad([l,2.69,a],[r,2.69,a],[r,3.1,z],[l,3.1,z],pale);
     s.quad([l,2.69,a],[r,2.69,a],[r,2.55,a],[l,2.55,a],wood);
-    for(const u of light || z*side<0 ? [-4.76,4.76] : [-4.76,0,4.76]) {
+    // T-4407: no middle post where a gangway comes through; the gate's own posts carry the roof there.
+    for(const u of light || z*side<0 || gate ? [-4.76,4.76] : [-4.76,0,4.76]) {
       s.rod([x+u,0,z+side*1.41],[x+u,2.79,z+side*1.41],.068,.068,posts,4,false);
     }
     // Keep a sheltered entrance on the pier side. The bar across the
@@ -196,7 +197,20 @@ function shelter(s,x,z,light,block) {
       square(s,u,railZ,w,.076,.83,.92,wood);
       block(u,railZ,w,.11,.92,'rail');
     };
-    if(z*side>0) rail(x,9.55);
+    if(z*side>0 && gate) {
+      // T-4407: the four shelters at the Columbus's gangways have a gate in the lakeside
+      // bar, slid open behind it while she lies alongside (lake-craft-1893.js). The walk
+      // stays barred: her passengers go through with Board, and nobody else to the edge.
+      for(const k of signs) {
+        square(s,x+3.05*k,railZ,3.45,.076,.83,.92,wood);
+        square(s,x+1.33*k,railZ,.091,.091,0,light ? 1.02 : 2.79,posts);
+      }
+      square(gate,x,railZ+.09*side,2.64,.05,.84,.91,wood);
+      square(gate,x,railZ+.09*side,2.64,.05,.42,.48,wood);
+      for(const k of [-1,0,1]) square(gate,x+1.27*k,railZ+.09*side,.06,.05,.42,.91,caps);
+      block(x,railZ,9.55,.11,.92,'rail');
+    }
+    else if(z*side>0) rail(x,9.55);
     else for(const k of signs) {
       rail(x+3.02*k,3.54);
       square(s,x+1.25*k,railZ,.091,.091,0,2.79,posts);
@@ -236,7 +250,10 @@ function movingSidewalk(s,light,footprints,shed) {
     return en(x,z);
   });
   footprints.push({id:walk.id,pts,top:level+3.69});
-  let beam=0;
+  // T-4407: plate 83 shows the queue rail broken by the ways through to the platform. Openings
+  // stand midway between two posts of the shed, on the two long runs only.
+  const openings=[],post=light?8.2:4.1;
+  let beam=0,past=0;
   for(let i=0;i<q.length;i++) {
     const j=(i+1)%q.length;
     const [x,z]=q[i],dx=q[j][0]-x,dz=q[j][1]-z,length=Math.hypot(dx,dz);
@@ -255,12 +272,26 @@ function movingSidewalk(s,light,footprints,shed) {
     run(2.02,3.17,2.02,3.03,caps);
     run(-2.17,3.02,-2.17,2.88,caps);
     run(-.08,3.55,.08,3.55,edge);
-    // The queue rail leaves a clear, level pedestrian lane around each loop.
-    run(1.85,.98,1.85,1.06,wood);
-    if(!light) run(1.85,.53,1.85,.578,wood);
     const u=dx/length,v=dz/length;
     const p=(a,b,h)=>[x+a*u+b*v,h,z+a*v-b*u];
-    for(;beam<length;beam+=light?6.56:4.1) {
+    // The queue rail leaves a clear, level pedestrian lane around each loop.
+    const gaps=[];
+    if(length>100) for(let k=Math.ceil((past+8)/OPENING_EVERY);;k++) {
+      const a=k*OPENING_EVERY+2.05-past;
+      if(a>length-8) break;
+      gaps.push(a);
+      openings.push(past+a);
+    }
+    const bars=[0,...gaps.flatMap(a=>[a-OPENING/2,a+OPENING/2]),length];
+    const queueRail=(y,h)=>{
+      if(!gaps.length) { run(1.85,y,1.85,h,wood); return; }
+      for(let k=0;k<bars.length;k+=2)
+        s.quad(p(bars[k],1.85,y),p(bars[k+1],1.85,y),p(bars[k+1],1.85,h),p(bars[k],1.85,h),wood);
+    };
+    queueRail(.98,1.06);
+    if(!light) queueRail(.53,.578);
+    for(const a of bars.slice(1,-1)) s.rod(p(a,1.85,0),p(a,1.85,1.12),.052,.045,posts,4,false);
+    for(;beam<length;beam+=post) {
       for(const d of [-1.72,1.74]) s.rod(p(beam,d,0),p(beam,d,3.25),.074,.068,posts,4,false);
       if(!light) {
         s.rod(p(beam,1.73,2.91),p(beam,-1.73,2.91),.085,.084,wood,4,false);
@@ -269,13 +300,16 @@ function movingSidewalk(s,light,footprints,shed) {
     }
     beam-=length;
     if(!light) {
-      for(let a=1.4;a<length;a+=3.81)
+      for(let a=1.4;a<length;a+=3.81) if(!gaps.some(b=>Math.abs(a-b)<OPENING/2+.3))
         s.quad(p(a,1.85,0),p(a+.09,1.85,0),p(a+.09,1.85,1.09),p(a,1.85,1.09),posts);
     }
+    past+=length;
   }
   // T-4414: the linked benches run round the loop on the inner platform (moving-sidewalk-1893.js).
-  return {q,turn};
+  return {q,turn,openings};
 }
+/** T-4407: how far apart the ways through the queue rail stand, and how wide each is (m). */
+const OPENING_EVERY=16.4,OPENING=3.5;
 
 /** T-4414: one of the linked benches photographed beneath the iron shed in plate 83, in its own
  * frame: x along the run (it faces +x, the way it goes), z across it (the loop's `turn`), y up. */
@@ -294,6 +328,14 @@ export function sidewalkBench(s,light) {
 /** T-4414: one transverse joint of the slow outer platform, its own frame as sidewalkBench's. */
 export function sidewalkSlat(s) {
   s.quad([0,.152,.29],[.035,.152,.29],[.035,.152,1.69],[0,.152,1.69],posts);
+}
+/** T-4407: a hand post of the slow platform (plate 83), standing on its outer edge; its own frame likewise. */
+export function sidewalkPost(s) {
+  const z=1.6,w=.032;
+  for(const [a,b] of [[[-w,-w],[w,-w]],[[w,-w],[w,w]],[[w,w],[-w,w]],[[-w,w],[-w,-w]]]) {
+    s.quad([a[0],.15,z+a[1]],[b[0],.15,z+b[1]],[b[0],1.08,z+b[1]],[a[0],1.08,z+a[1]],posts);
+    s.quad([a[0]*1.7,1.08,z+a[1]*1.7],[b[0]*1.7,1.08,z+b[1]*1.7],[b[0]*1.7,1.17,z+b[1]*1.7],[a[0]*1.7,1.17,z+a[1]*1.7],gold);
+  }
 }
 export const SIDEWALK = Object.freeze({ e0, n0, axis, level, site: walk });
 
@@ -381,13 +423,13 @@ function waitingRail(s,x,side,light,screen,block) {
   block((a+b)/2,z,b-a,.1,1.46,'rail');
 }
 
-function passengers(s,light,block,screen) {
+function passengers(s,light,block,screen,gates) {
   for(const side of signs) {
     const z=side*35.57;
     fence(s,side<0?-52:-148,73,side*37.8,light);
     for(let j=0;j<18;j++) {
       const x=84+j*26.36;
-      shelter(s,x,z,light,block);
+      shelter(s,x,z,light,block,side<0 && j>=3 && j<=6 ? gates : null);
       fence(s,x+5.1,x+21.26,37.24*side,light);
       waitingRail(s,x,side,light,screen,block);
       if(side<0 && j===3) waitingSeats(s,x,light,block);
@@ -498,7 +540,8 @@ export function createLandingPier(detail,confidence) {
   }
   piles(dock,light);
   const screen=sheet(true),shed=sheet(false);
-  passengers(dock,light,block,screen);
+  const gates=sculpture();
+  passengers(dock,light,block,screen,gates);
   const loop=movingSidewalk(track,light,footprints,shed);
   track.rod([-4,2.82,0],[-4,8.94,0],.063,.039,wood,6);
   flag(track,cloth,-4,0,8.8,3.82,['#772f34']);
@@ -509,6 +552,7 @@ export function createLandingPier(detail,confidence) {
   }
   attach(tagFairCloth(dock.geometry(),ends),pier,level);
   attach(tagFairCloth(track.geometry(),cloth),walk,level);
+  attach(gates.geometry(),pier,level).userData.part='steamer-gates';
   for(const [surface,owner] of [[screen,pier],[shed,walk]]) {
     confidence?.patch(surface.material);
     const m=attach(surface.geometry(),owner,level,axis,[e0,n0],surface.material);

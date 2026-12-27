@@ -1150,6 +1150,53 @@ export function lidEdges(face, f) {
 }
 
 /**
+ * T-4298, round 9: how far each eye may turn sideways in its head. The life layer turned every
+ * eye to 28 deg; on many faces that drove the iris under the inner corner's skin (the caruncle
+ * and canthus showed red beside it, and the iris, turned fully into the corner and under the
+ * lid's shadow, went flat black at 1 m). Each eye's yaw is limited, per face, to where
+ * `corner_m` of white still shows between the iris and the corner, read straight on at the
+ * globe's own height, never less than `floor_deg` (an eye that cannot turn at all looks dead)
+ * nor more than `max_deg` (the life layer's old limit). Yaw is the life layer's: radians, +
+ * towards the body's left.
+ */
+export const GAZE_FIT = Object.freeze({ corner_m: .0005, floor_deg: 8, max_deg: 28 });
+
+/**
+ * T-4298: the white left between the iris and each end of the opening, straight on (metres;
+ * negative = the iris under the skin). `iris`: [x, y] of the iris's vertices, `rim`: the lid
+ * margin's edges as [[x, y], [x, y]], both in the face's frame with x to the body's left; `split`:
+ * the x between the two ends (the globe's centre); `row`: the height read at (the globe's centre,
+ * fixed in the head, so an eye looking up or down is not read against its lid's middle). Each iris
+ * vertex near its own middle row is carried out along its circle, so a coarse iris ring reads as a
+ * fine one, and the circle (an ellipse once turned) is cut at `row`. { plus, minus } (towards +x,
+ * towards -x), each null where the margin does not cross that row or the iris does not reach it.
+ */
+export function openingGaps(iris, rim, split = 0, row = null) {
+  if (iris.length < 6) return null;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of iris) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rv = (y1 - y0) / 2;
+  if (!(rv > 1e-4)) return null;
+  let hi = -Infinity, lo = Infinity;
+  for (const [x, y] of iris) {
+    const t = (y - cy) / rv;
+    if (Math.abs(t) > .7) continue;
+    const out = (x - cx) / Math.sqrt(1 - t * t);
+    hi = Math.max(hi, out); lo = Math.min(lo, out);
+  }
+  const y = row ?? cy, t = (y - cy) / rv;
+  if (!(hi > -Infinity) || Math.abs(t) >= 1) return { plus: null, minus: null };
+  const cut = Math.sqrt(1 - t * t);
+  let plus = Infinity, minus = -Infinity;
+  for (const [a, b] of rim) {
+    if ((a[1] - y) * (b[1] - y) > 0 || a[1] === b[1]) continue;
+    const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+    if (x > split) plus = Math.min(plus, x); else minus = Math.max(minus, x);
+  }
+  return { plus: plus < Infinity ? plus - (cx + hi * cut) : null, minus: minus > -Infinity ? (cx + lo * cut) - minus : null };
+}
+
+/**
  * How a blink shuts the eye (T-3493). The exported eyeBlink targets squash a box round each
  * eye flat to its centre's height, brow and cheek with it (tools/human_teamster_blend.py); a
  * face that blinked pinched its forehead down into its nose. Here the lids are turned about
@@ -1458,7 +1505,7 @@ function seatEyeGlobes(root, meshes) {
   const seat = seatedRest.get(skin.geometry);
   if (seat) for (let k=0;k<seat.ids.length;k++) v.fromArray(seat.was,3*k).applyMatrix4(R).toArray(P,3*seat.ids[k]);
   const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
-  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map(), lidLines = [];
+  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map(), lidLines = [], yawFit = { skin, f, eyes: {} };
   for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
     const bone = root.getObjectByName(name);
     if (!bone?.parent) continue;
@@ -1480,6 +1527,7 @@ function seatEyeGlobes(root, meshes) {
       const r=root.userData.chiEyeGlobe?.[name]??.012, cy=c.dot(f.y)+dy, span=(v,[a,b])=>Math.max(a,Math.min(b,v));
       lidLines.push([span((up/100-cy)/r,EYES.lid_upper_span),span((down/100-cy)/r,EYES.lid_lower_span)]);
     }
+    yawFit.eyes[name] = { side, c: c.clone(), dy, rim: edges.filter(e => e.side === side).map(e => [e.a, e.b]) };   // fitEyeYaw
     if(Math.abs(dy)<1e-5) continue;
     const carrier=eyeCarrier(bone), delta=f.y.clone().multiplyScalar(dy), parent=rootInv.clone().multiply(carrier.parent.matrixWorld);
     const B=rootInv.clone().multiply(bone.matrixWorld);
@@ -1503,7 +1551,79 @@ function seatEyeGlobes(root, meshes) {
   for(const [mesh,moves] of seats) mesh.geometry=seatedEyes(mesh.geometry,moves);
   if(lidLines.length) root.userData.chiEyeLidLines={upper:lidLines.reduce((t,l)=>t+l[0],0)/lidLines.length,lower:lidLines.reduce((t,l)=>t+l[1],0)/lidLines.length};
   if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
+  eyeYawFits.set(root, yawFit);
   root.updateMatrixWorld(true);
+}
+
+/** T-4298, round 9: what seatEyeGlobes read for each eye's sideways limits (fitEyeYaw). */
+const eyeYawFits = new WeakMap();
+
+/**
+ * T-4298, round 9: each eye's sideways limits (GAZE_FIT), `root.userData.chiEyeYawLimits`:
+ * { eye_l: [lo, hi], eye_r: [lo, hi] } in the life layer's radians (+ towards the body's left).
+ * After fitBlinkTargets, with the person's resting lid (`rest`, humans.js: restingLid or the
+ * photographed face's) as the street sets it: an older face's lowered lids shorten the opening.
+ * The iris's own vertices (as made, about the globe's fitted centre) are turned about the face's
+ * up from their home (the fitted iris axis) to each yaw, and the white left to the ends of the lid
+ * margin (as seatEyeGlobes found it, posed by the rest lid) read with openingGaps at the seated
+ * globe's height. Both eyes turn together (human-life.js), so each limit is that eye's own.
+ */
+export function fitEyeYaw(root, rest = 0) {
+  const fit = eyeYawFits.get(root);
+  if (!fit) return null;
+  const meshes = [];
+  root.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+  const iris = meshes.find(m => m.material?.name === 'eyes__iris'), irisAt = iris?.geometry.attributes.position;
+  if (!irisAt) return null;
+  const { skin, f } = fit, g = skin.geometry, pos = g.attributes.position, dict = skin.morphTargetDictionary ?? {};
+  const blinks = ['eyeBlinkLeft', 'eyeBlinkRight'].map(n => g.morphAttributes?.position?.[dict[n]]).filter(Boolean);
+  const R = restMatrix(skin, root), irisRest = restMatrix(iris, root), rootInv = root.matrixWorld.clone().invert();
+  const v = new THREE.Vector3(), w = Number.isFinite(rest) ? rest : 0;
+  const at = i => {   // a skin vertex at the rest lid, in the face's frame less its origin (metres)
+    v.fromBufferAttribute(pos, i);
+    if (w && g.morphTargetsRelative) for (const d of blinks) { v.x += w * d.getX(i); v.y += w * d.getY(i); v.z += w * d.getZ(i); }
+    return v.applyMatrix4(R).sub(f.o);
+  };
+  const DEG = Math.PI / 180, floor = GAZE_FIT.floor_deg * DEG, max = GAZE_FIT.max_deg * DEG, limits = {};
+  for (const [name, eye] of Object.entries(fit.eyes)) {
+    const bone = root.getObjectByName(name), fw = root.userData.chiEyeForward?.[name];
+    if (!bone || !fw) continue;
+    const centre = bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv), q = [];
+    for (let i = 0; i < irisAt.count; i++) {
+      v.fromBufferAttribute(irisAt, i).applyMatrix4(irisRest);
+      if (Math.sign(v.x) !== eye.side) continue;
+      v.sub(centre);
+      q.push([v.dot(f.x), v.dot(f.y), v.dot(f.z)]);
+    }
+    if (q.length < 6) continue;
+    // The life layer turns the iris off its home (the fitted axis) to the yaw asked for at
+    // pitch 0: home yaw undone about the face's up, then home pitch about its x.
+    const axis = new THREE.Vector3(...fw), ax = axis.dot(f.x), ay = axis.dot(f.y), az = axis.dot(f.z);
+    const hy = Math.atan2(ax, az), hp = Math.atan2(ay, Math.hypot(ax, az));
+    const level = q.map(([x, y, z]) => {
+      const x1 = x * Math.cos(-hy) + z * Math.sin(-hy), z1 = -x * Math.sin(-hy) + z * Math.cos(-hy);
+      return [x1, y * Math.cos(hp) - z1 * Math.sin(hp), y * Math.sin(hp) + z1 * Math.cos(hp)];
+    });
+    const cx = eye.c.dot(f.x), cy = eye.c.dot(f.y) + eye.dy;
+    const flat = i => { const p = at(i); return [p.dot(f.x) - cx, p.dot(f.y) - cy]; };
+    const rim = eye.rim.map(([a, b]) => [flat(a), flat(b)]);
+    const gaps = yaw => {
+      const cs = Math.cos(yaw), sn = Math.sin(yaw);
+      return openingGaps(level.map(([x, y, z]) => [x * cs + z * sn, y]), rim, 0, 0);
+    };
+    if (!gaps(0)) continue;
+    const reach = dir => {   // the furthest turn towards +x (dir 1) or -x (-1) that keeps the white
+      const ok = t => { const white = gaps(dir * t)?.[dir > 0 ? 'plus' : 'minus']; return white == null || white >= GAZE_FIT.corner_m; };
+      if (ok(max)) return max;
+      if (!ok(floor)) return floor;
+      let a = floor, b = max;
+      for (let k = 0; k < 16; k++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
+      return a;
+    };
+    limits[name] = [-reach(-1), reach(1)];
+  }
+  if (Object.keys(limits).length) root.userData.chiEyeYawLimits = limits;
+  return limits;
 }
 
 /**
