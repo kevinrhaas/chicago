@@ -1,0 +1,25 @@
+{
+  "id": "popular_mechanics_1934_06_travel_transport",
+  "type": "illustration",
+  "citation": "Travel and Transport Building, color plate in Popular Mechanics, June 1934, reproduced by Chicagology.",
+  "author": "Popular Mechanics (photographer not given)",
+  "date": "1934-06",
+  "describes_date": "1934",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair20/",
+  "locator": "The color view across a pool to the building's entrance, credited there to Popular Mechanics, June 1934. Examined at 679 × 413 pixels.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Consulted for the architecture. Rights in the reproduction have not been established. No image is distributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Supplied by the owner on 2026-12-26 and found on the page above. SHA-256 of the copy examined 68da6526d9ad7ec32ae612200c637b71bed43fa0651c1309f20d1058f7845071. The plate belongs to the fair's second season.",
+  "what_it_supplies": [
+    "The heights of the wall, roof edge and masts, the uneven spacing of the twelve towers, the folds between them and the entrance's fan, measured through a camera solved on the entrance's axis (T-4661).",
+    "The colors of 1934: a green folded wall, dark blue masts and frame, an orange and red front with a striped fin, and a gold base."
+  ],
+  "what_it_does_not_supply": [
+    "The colors of July 1933. Much of the fair was repainted for 1934. The 1933 guide names green for the dome and gold for the base.",
+    "Proof that the pool, hedges and umbrella tables before the entrance stood there in 1933."
+  ]
+}

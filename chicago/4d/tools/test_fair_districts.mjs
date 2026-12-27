@@ -931,7 +931,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         // The two cover boards are overhead. Only the clubhouse and its
         // spine have a footprint at grade, as the Panthéon's drum and hall do
         // under its marquee and pylon (T-4658).
-        const solids=['time_fortune_1933','pantheon_guerre_1933'].includes(id) ? building.parts.slice(0,2) : building.parts;
+        const solids=['time_fortune_1933','pantheon_guerre_1933'].includes(id) ? building.parts.slice(0,2)
+          // T-4661: the village's gate heads and the stands' sign boards are overhead, and the ground under them stays open.
+          : ['oriental_village_1933','midway_drive_stands_1933'].includes(id) ? building.parts.filter(p=>!p.base_m) : building.parts;
         assert.deepEqual(layer.footprints.map(f=>f.pts),solids.map(p=>p.pts),id);
         const [{piece,pick}]=layer.pieces;
         const geometry=piece.geometry;

@@ -290,7 +290,11 @@ export function drawOrientalVillage(record,datum,bottom,api) {
     const rows=light ? [0,.5,1] : [0,.3,.65,1];
     strips.forEach(([a,b,h0,h1],i)=>{
       const P=(e,h,u)=>[...k.lerp(e,h,u),eave+(ridge(h)-eave)*u**1.18];
-      for (let r=1;r<rows.length;r++) k.quad(P(a,h0,rows[r-1]),P(b,h1,rows[r-1]),P(b,h1,rows[r]),P(a,h0,rows[r]),tentCanvas[i%2]);
+      for (let r=1;r<rows.length;r++) {
+        const round=r===rows.length-1 && k.len(h0,h1)<1e-6;   // the canvas comes to one point at each end pole
+        if (round) k.tri(P(a,h0,rows[r-1]),P(b,h1,rows[r-1]),P(a,h0,1),tentCanvas[i%2]);
+        else k.quad(P(a,h0,rows[r-1]),P(b,h1,rows[r-1]),P(b,h1,rows[r]),P(a,h0,rows[r]),tentCanvas[i%2]);
+      }
       k.quad([...a,eave-.55],[...b,eave-.55],[...b,eave],[...a,eave],tentCanvas[1-i%2]);
     });
     for (let i=0;i<6;i++) {

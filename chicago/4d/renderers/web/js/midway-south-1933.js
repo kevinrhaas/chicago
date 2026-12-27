@@ -178,7 +178,9 @@ export function drawMidwayStands(record,datum,bottom,api) {
         q(P(a,1.03,sheer(a)-.25),P(b,1.03,sheer(b)-.25),P(b,1.03,sheer(b)),P(a,1.03,sheer(a)),white);
         q(P(b,1.03,sheer(b)),P(a,1.03,sheer(a)),P(a,.96,1.4),P(b,.96,1.4),wood);
       }
-      k.quad(at(a*L,W/2-half(a)*.96,1.42),at(b*L,W/2-half(b)*.96,1.42),at(b*L,W/2+half(b)*.96,1.42),at(a*L,W/2+half(a)*.96,1.42),p.roof);
+      const deck=(u,s)=>at(u*L,W/2+s*half(u)*.96,1.42);
+      if (i===n-1) k.tri(deck(a,-1),deck(b,0),deck(a,1),p.roof);   // the deck comes to a point at the bow
+      else k.quad(deck(a,-1),deck(b,-1),deck(b,1),deck(a,1),p.roof);
     }
     const cabin=[f.xy(L*.3,-W+.55),f.xy(L*.3,-.55),f.xy(L*.72,-.55),f.xy(L*.72,-W+.55)];
     k.box(cabin,1.4,4.3,white,white); const g=k.frame(cabin[1],cabin[2]); g.panel(.3,g.w-.3,2.1,3.3,dark,.03); g.panel(.2,g.w-.2,3.5,4.1,blue,.03);

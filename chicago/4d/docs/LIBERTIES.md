@@ -54669,3 +54669,21 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933.
 **Ticket:** T-4658.
 **Recorded:** 2026-12-27.
+
+### L-1933-south-midway-4661 — The south Midway laid from its photographs instead of the April plan
+
+**Decision:** Amends L-1933-fair-fence-and-inner-drive-4399 and L-1933-boundary-fence-4624 between the Belgian and Oriental Villages, and L-1933-midway-rotundas-4658. The striped fence and the Inner Drive stand 5 to 24 m nearer the lake than the April 1933 plan draws them, with a wider drive, a second road and its fork to the west, white guard posts and open grass. The coaster's hills are set on the lines of sight to the photographed ones. The Oriental Village, its gates, courts, two large domes and tent move about 35 m to the south-east. A row of shops and stands, a swing ride, eight gabled sheds, a round building without a roof and a low dark-roofed building are added. The lamps, signposts, stands, trees, bus line and walks that stood on the moved ground move with it, and large trees leave the middle of the Midway.
+**Evidence:** koss_century_progress_panorama_1933 and loc_midway_amusement_1933, each read through a camera solved on landmarks (docs/RESEARCH/worlds-fairs/1933/SOUTH-MIDWAY.md). The fence's panels come out 5.9 m long all the way along the photographed stretch. century_of_progress_1933_official_guide describes the village's bazaar, camels and tent. sanborn_1933_century_progress is marked "From Plans".
+**What is reconstructed:** Every colour; the village's north courts and every wall neither camera sees; the last bend of the second road; the inner ovals of the coaster, which follow the plan; the goods, awnings, flags and signs of the stands, whose words cannot be read; the number of swing cars; the use of the sheds and of the round building; the places of the people on the new paving; the lamps at night.
+**How to resolve:** A plan of the concessions as built, an air photograph from above the Midway in 1933, or street photographs of the village and the stands.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
+
+### L-1933-travel-dome-4661 — Travel and Transport's tall folded wall inside its wide low base
+
+**Decision:** Replaces L-1933-travel-folds-4634 and the Travel and Transport part of L-1933-round-forms-4572. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of T-4634 are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed.
+**Evidence:** sanborn_1933_century_progress, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. century_of_progress_1933_official_guide gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. popular_mechanics_1934_06_travel_transport, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own.
+**What is reconstructed:** The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933.
+**How to resolve:** Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
