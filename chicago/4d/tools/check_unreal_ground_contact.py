@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -60,8 +61,23 @@ def measure(field, town, height_of):
     return rows
 
 
+def tiny_glb(positions, normals, indices):
+    data = struct.pack(f"<{len(positions)}f{len(normals)}f{len(indices)}I", *positions, *normals, *indices)
+    cut = [0, 4 * len(positions), 4 * (len(positions) + len(normals)), len(data)]
+    head = json.dumps({
+        "buffers": [{"byteLength": len(data)}], "materials": [{"doubleSided": True}],
+        "bufferViews": [{"buffer": 0, "byteOffset": a, "byteLength": b - a} for a, b in zip(cut, cut[1:])],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(positions) // 3, "type": "VEC3"},
+                      {"bufferView": 1, "componentType": 5126, "count": len(normals) // 3, "type": "VEC3"},
+                      {"bufferView": 2, "componentType": 5125, "count": len(indices), "type": "SCALAR"}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "material": 0}]}]}).encode()
+    head += b" " * (-len(head) % 4)
+    return (struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(data)) + struct.pack("<I4s", len(head), b"JSON")
+            + head + struct.pack("<I4s", len(data), b"BIN\0") + data)
+
+
 def floors(town):
-    """Every master the importer turns (T-1360): a floor still facing down, a moved corner."""
+    """Every master the importer turns (T-1360): a floor still facing down or unlit, a moved corner."""
     out, total = [], 0
     with tempfile.TemporaryDirectory() as d:
         copy = Path(d) / "turned.glb"
@@ -74,6 +90,8 @@ def floors(town):
             total += turned
             if again:
                 out.append(f"{side['id']}: {again} floors still face down")
+            if gc.dark_floors(copy):
+                out.append(f"{side['id']}: {gc.dark_floors(copy)} turned floors keep normals that point down")
             if a[1] != b[1] or [p for p, _ in a[0]] != [p for p, _ in b[0]] \
                     or any(sorted(i) != sorted(j) for (_, i), (_, j) in zip(a[0], b[0])):
                 out.append(f"{side['id']}: turning its floors changed its shape")
@@ -114,6 +132,14 @@ def main() -> int:
         turned = gc.floors_up(ROOT / "assets" / raft[0]["asset"])[1]
         bad += not turned
         print(f"   self-test | {'ok  ' if turned else 'FAIL'} the raft bridge is wound face down ({turned} faces)")
+        # A street: one face down, and a face of no area on one of its corners.
+        with tempfile.TemporaryDirectory() as d:
+            street = Path(d) / "street.glb"
+            street.write_bytes(tiny_glb([0, 0, 0, 1, 0, 0, 0, 0, 1], [0, -1, 0] * 3, [0, 1, 2, 0, 0, 1]))
+            street.write_bytes(gc.floors_up(street)[0])
+            lit = gc.floors_up(street)[1] == 0 and gc.dark_floors(street) == 0
+        bad += not lit
+        print(f"   self-test | {'ok  ' if lit else 'FAIL'} a turned street is lit though a face of no area shares its corner")
         print(f"check_unreal_ground_contact self-test: {'PASS' if not bad else f'{bad} FAILED'}")
         return 1 if bad else 0
 

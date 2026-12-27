@@ -127,8 +127,7 @@ def floors_up(path):
     A face under a one-sided material is a true underside, as below a plank walk, and is left.
     """
     doc, raw, base = _read_glb(path)
-    size = struct.unpack_from('<I', raw, base - 8)[0]
-    data, turned = bytearray(raw[base:base + size]), 0
+    data, turned = bytearray(raw[base:base + struct.unpack_from('<I', raw, base - 8)[0]]), 0
 
     def append(like, values):
         data.extend(b'\0' * (-len(data) % 4))
@@ -149,11 +148,12 @@ def floors_up(path):
             a, b, c = (pos[3 * i:3 * i + 3] for i in idx[t:t + 3])
             u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
             n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
-            if n[1] < -FLOOR_COS * math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2):
+            size = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+            if n[1] < -FLOOR_COS * size:
                 down.update(idx[t:t + 3])
                 idx[t + 1], idx[t + 2] = idx[t + 2], idx[t + 1]
                 turned += 1
-            else:
+            elif size > 1e-9:  # a face of no area shows nothing, and must not keep a corner's normal
                 up.update(idx[t:t + 3])
         if not down:
             continue
@@ -173,6 +173,22 @@ def floors_up(path):
     return (struct.pack('<4sII', b'glTF', 2, 28 + len(head) + len(data))
             + struct.pack('<I4s', len(head), b'JSON') + head
             + struct.pack('<I4s', len(data), b'BIN\0') + bytes(data)), turned
+
+
+def dark_floors(path):
+    """Faces that point up whose stored normals point down: they would be drawn black."""
+    doc, raw, base = _read_glb(path)
+    dark = 0
+    for prim in (p for mesh in doc['meshes'] for p in mesh['primitives'] if 'NORMAL' in p['attributes']):
+        pos, nrm = (_accessor(doc, raw, base, prim['attributes'][k], 3) for k in ('POSITION', 'NORMAL'))
+        idx = _accessor(doc, raw, base, prim['indices'], 1)
+        for t in range(0, len(idx) - 2, 3):
+            a, b, c = (pos[3 * i:3 * i + 3] for i in idx[t:t + 3])
+            u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+            n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            size = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+            dark += size > 1e-9 and n[1] > FLOOR_COS * size and min(nrm[3 * i + 1] for i in idx[t:t + 3]) < 0
+    return dark
 
 
 def feet_of(prims):
