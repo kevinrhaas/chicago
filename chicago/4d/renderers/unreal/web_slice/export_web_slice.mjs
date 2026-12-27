@@ -6,6 +6,7 @@
  *   node export_web_slice.mjs --url <renderer url> --year 1835 \
  *        --center-e 107 --center-n -103 --half 220 --out <dir> \
  *        [--pose e,n,alt,yaw,pitch] [--layers a,b] [--skip a,b] [--settle 25]
+ *        [--tree-near 150]   the near elm for every street tree this close, not only within 10 m
  *
  * It opens the renderer in Playwright Chromium, enters the town the way a
  * visitor does, waits for the town to settle, then walks the live THREE scene:
@@ -66,9 +67,22 @@ u.searchParams.set('residency', '0');
 // (program-warm.js `switching`, since f2935ccff4baf0). A bake draws the ground once into a float
 // target, so with that on the picture of the ground comes out empty.
 u.searchParams.set('warm', '0');
+// The page draws a street tree at its near detail only within 10 m of the visitor, whom a slice
+// does not follow: elsewhere in it a visitor would stand under the coarse tree. Widen the page's
+// own ring; the trees are still the ones its code grows.
+const TREE_NEAR = Number(args['tree-near'] ?? 0);
+let widened = 0;
+if (TREE_NEAR > 0) {
+  await page.route(/\/street-trees\.js(\?|$)/, async (route) => {
+    const got = await route.fetch(), text = await got.text();
+    const body = text.replace(/(const (?:STREET|WINTER)_LEVELS = \{\s*full: \{ near: )[\d.]+(, mid: )[\d.]+/g, (_, a, b) => { widened++; return a + TREE_NEAR + b + TREE_NEAR; });
+    await route.fulfill({ response: got, body });
+  });
+}
 console.log('open', u.href);
 await page.goto(u.href);
 await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
+if (TREE_NEAR > 0 && widened !== 2) throw new Error(`--tree-near: ${widened} of 2 tree rings found in the page's street-trees.js`);
 await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
 await page.evaluate(() => {
   const a = window.__chicago4d;
@@ -779,7 +793,7 @@ const stamp = {
     skipped: report.notes.skippedTypes,
     animation: 'figures and instances baked at the pose they held at export',
   },
-  bake_stats: report.notes.bakeStats ?? null, figures: (report.figures ?? []).length, baked: { figure_errors: report.notes.figureErrors ?? 0, figure_parts_rebound: report.notes.figureRebound ?? 0, box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
+  tree_near_m: TREE_NEAR || null, bake_stats: report.notes.bakeStats ?? null, figures: (report.figures ?? []).length, baked: { figure_errors: report.notes.figureErrors ?? 0, figure_parts_rebound: report.notes.figureRebound ?? 0, box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
   exported_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(OUT, 'export.json'), JSON.stringify(stamp, null, 2));
