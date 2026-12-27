@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4332, ts: '2026-12-27T14:36:41.380Z', date: 'Dec 27, 2026, 8:36 AM CT', title: 'Parcel checks, pier gates and Midway prizes', kind: 'feature',
+    items: [
+      'In 1893, see the parcel shelves and register near the Woman’s Building, the lifeboat at the landing and the ticket windows on Casino Pier.',
+      'In 1933, report losses at the North Entrance or call from Sears.',
+      'Midway game counters now have change trays, prize shelves and striped awnings.',
+    ] },
   { v: 4331, ts: '2026-12-27T12:38:08.612Z', date: 'Dec 27, 2026, 6:38 AM CT', title: 'Midway shops and a free concert garden', kind: 'feature',
     items: [
       'In 1893, visit Old Vienna’s sausage window, the Turkish Bazaar textile counter and the Terminal popcorn stand.',
