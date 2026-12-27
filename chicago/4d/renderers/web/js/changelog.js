@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4325, ts: '2026-12-27T06:19:02.817Z', date: 'Dec 27, 2026, 12:19 AM CT', title: 'Orange cider, taffy and flowers at Chicago’s fairs', kind: 'feature',
+    items: [
+      'Look for the orange cider and lemonade kiosk near the 1893 Government Building. Its location is approximate.',
+      'Visit the taffy and flower counters on the 1933 Venetian Bridge.',
+      'Walk onto the Chrysler and Travel and Transport terraces without a sudden step sideways.',
+    ] },
   { v: 4324, ts: '2026-12-27T06:10:42.100Z', date: 'Dec 27, 2026, 12:10 AM CT', title: 'Mac preview: 1835 buildings no longer sink into the ground', kind: 'fix',
     items: [
       'The Unreal preview keeps the full 1835 ground surface and stands each building where the web town does.',
