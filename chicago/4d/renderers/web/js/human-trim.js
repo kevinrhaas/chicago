@@ -785,7 +785,7 @@ function offShoulders(mesh, J) {
  * edge, faced in silk all over (in the silk's mesh); the drawn lapels and their facings are
  * left out. Every level, at its own fineness. */
 export const LAPEL = Object.freeze({ piece: /frock_coat_lapels(_lod\d+)?$/, coat: /frock_coat_body(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
-  width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.6, flat: 0.85,
+  width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.75, flat: 0.85,
   across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2],
   // People H22 round 11: the facing's shading normals evened over its grid, `pressNormals` passes
   // at the nearest level (fewer at a coarser level, by its rows), and the collar leaf kept
@@ -1000,7 +1000,12 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
     appendGeometry(lapels, F);
   }
   // Faced in a faille's soft sheen, not a glaze: at the tie's drawn 0.45 each lapel shone as one
-  // broad highlight, a blob on the chest (round 8).
+  // broad highlight, a blob on the chest (round 8). People H22 round 12: at 0.6 the facing, turned up
+  // to the sky (human-frockcoat.js FACING.tilt), still showed a pale cloudy patch where the cloth's
+  // procedural wear (fabric.js, a few centimetres across) takes 0.12 off its roughness and the silk's
+  // lustre multiplies the sharper highlight it makes; at 0.75 the facing still reads apart from the
+  // coat (tools/test_fabric_swatches.mjs: 96% of the sweep rolled, was 99%), its brightest tenth
+  // 16 L* over the coat where it was 26.
   for (const m of [silk.material].flat()) if (m && 'roughness' in m) m.roughness = Math.max(m.roughness, C.silkRoughness);
   // The coat under both set back beneath them.
   let Pall = L.P, Iall = L.index;
@@ -1165,8 +1170,16 @@ function bibUnderBand(bib, band) {
  * is set `gap` behind the belts' lowest face within `fade` of it (its edges fall off to the
  * coat; beside a belt, within `fade`, eased toward that),
  * and a tape triangle whose three corners all lie under a belt is left out (it is never seen). The belts themselves do not move; their ends stay
- * as they are. */
-export const TAPE_UNDER = Object.freeze({ belts: /crossbelts(_lod\d+)?$/, gap: 0.0025, depth: 0.008, fade: 0.016, step: 0.002 });
+ * as they are.
+ * People H22 round 12: the round 11 review still saw "lace through the crossbelts" where they cross
+ * the front, though no tape lies in front of a belt in the page's own figure (the review run's
+ * read-back: 525 samples, 96 under a belt, none in front). What it saw is a white loop running
+ * up to the white belt's edge and on under it: the two whites meet with no edge between them (no
+ * contact shadow at the review's range), so the loop reads as going on across the belt. Each loop
+ * now stops `clear` short of every belt, seen from in front, its end drawn to a point there as its
+ * own ends are; a loop the belts cut in two keeps its longer piece, and one with fewer than `keep`
+ * of its segments left clear is not drawn. */
+export const TAPE_UNDER = Object.freeze({ belts: /crossbelts(_lod\d+)?$/, gap: 0.0025, depth: 0.008, fade: 0.016, step: 0.002, clear: 0.006, keep: 2 });
 function tapeUnderBelts(belts) {
   const C = TAPE_UNDER, geo = belts.geometry, tape = geo.userData?.chicagoTape, idx = geo.index?.array;
   if (!tape || !idx) return null;
@@ -1175,7 +1188,7 @@ function tapeUnderBelts(belts) {
   if (!own.length) return null;
   const cast = triangleGrid(P, Int32Array.from(own), 0.03), reach = 0.05;
   const pos = geo.attributes.position, Binv = belts.bindMatrix.clone().invert(), v = new THREE.Vector3();
-  const covered = new Uint8Array(P.length / 3);
+  const covered = new Uint8Array(P.length / 3), off = new Float32Array(P.length / 3).fill(Infinity);
   let moved = 0, most = 0;
   for (let i = first; i < Math.min(P.length / 3, first + tape.count); i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
@@ -1189,20 +1202,51 @@ function tapeUnderBelts(belts) {
       if (f !== null) { low = Math.min(low, f); best = Math.min(best, r); }
     }
     if (!Number.isFinite(best)) continue;
+    off[i] = best;
     if (face !== null) covered[i] = 1;
     const k = face !== null ? 1 : 1 - smooth01(best / C.fade), want = z - Math.max(0, z - (low - C.gap)) * k;
     if (z <= want) continue;
     most = Math.max(most, z - want);
     v.set(x, y, want).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
   }
-  if (moved) pos.needsUpdate = true;
+  // Round 12: each loop (two rows of `len` points along it) kept only where it lies `clear` or
+  // more off every belt; its cut end, between the last clear point and the first that is not,
+  // where the clearance crosses `clear`, drawn to a point on its middle line.
+  const len = tape.len ?? 7, gone = new Uint8Array(P.length / 3);
+  let cut = 0, hidden = 0;
+  const pt = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  const put = (i, p) => { v.set(p[0], p[1], p[2]).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); };
+  for (let s0 = first; s0 + 2 * len <= Math.min(P.length / 3, first + tape.count); s0 += 2 * len) {
+    const gapAt = (j) => Math.min(off[s0 + j], off[s0 + len + j]);
+    let a = -1, b = -1;
+    for (let j = 0; j < len;) {
+      if (!(gapAt(j) > C.clear)) { j++; continue; }
+      let k = j; while (k + 1 < len && gapAt(k + 1) > C.clear) k++;
+      if (k - j > b - a) { a = j; b = k; }
+      j = k + 1;
+    }
+    if (a === 0 && b === len - 1) continue;
+    if (a < 0 || b - a < C.keep) { for (let j = 0; j < 2 * len; j++) gone[s0 + j] = 1; hidden++; continue; }
+    for (const [last, next, dir] of [[b, b + 1, 1], [a, a - 1, -1]]) {
+      if (next < 0 || next >= len) continue;
+      const g0 = Math.min(gapAt(last), C.fade + C.step), g1 = gapAt(next), t = Math.min(1, Math.max(0, (g0 - C.clear) / Math.max(1e-6, g0 - Math.min(g1, C.clear))));
+      const mid = [0, 1, 2].map((c) => {
+        const r0 = pt(s0 + last)[c] + (pt(s0 + next)[c] - pt(s0 + last)[c]) * t, r1 = pt(s0 + len + last)[c] + (pt(s0 + len + next)[c] - pt(s0 + len + last)[c]) * t;
+        return (r0 + r1) / 2;
+      });
+      put(s0 + next, mid); put(s0 + len + next, mid);
+      for (let j = next + dir; j >= 0 && j < len; j += dir) { gone[s0 + j] = 1; gone[s0 + len + j] = 1; }
+      cut++;
+    }
+  }
+  if (moved || cut) pos.needsUpdate = true;
   const keep = []; let dropped = 0;
   for (let t = 0; t < idx.length; t += 3) {
-    if (idx[t] >= first && covered[idx[t]] && covered[idx[t + 1]] && covered[idx[t + 2]]) { dropped++; continue; }
+    if (idx[t] >= first && ((covered[idx[t]] && covered[idx[t + 1]] && covered[idx[t + 2]]) || gone[idx[t]] || gone[idx[t + 1]] || gone[idx[t + 2]])) { dropped++; continue; }
     keep.push(idx[t], idx[t + 1], idx[t + 2]);
   }
   if (dropped) geo.setIndex(new THREE.BufferAttribute(new (idx.constructor)(keep), 1));
-  return moved || dropped ? { moved, dropped, max_m: +most.toFixed(4) } : null;
+  return moved || dropped ? { moved, dropped, cut, hidden, max_m: +most.toFixed(4) } : null;
 }
 
 /** Points of `piece` (its first `own`, on the front) that `cover` lies over seen from in front go
@@ -1516,10 +1560,17 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * `shoulder` of that where the bodice faces up, between the `flat` bounds of its normal's height: People H22
  * round 11, the MacBook check found the frills still flaring out past Mary Reynolds's shoulders), its outer edge
  * standing a little off (`stand`), gathered in folds `fold` long and `depth` deep (by level: none at the
- * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
+ * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point.
+ * People H22 round 12 (the round 11 review: "Mary's shoulder frill stands slightly off the shoulder"):
+ * over the shoulder the frill's outer edge stood 4 to 7 mm off the bodice at rest (10 at the second
+ * level), lifted by its own stand and gap and by the strip's evened weights, which at its outer edge
+ * were the strap's, not the bodice's under it, so the arm's lift swung it out. It now stands
+ * `stand` 1.5 mm (was 4), sits on a smaller `gap`, gathers shallower (`depth`), narrows more where the
+ * bodice faces up (`shoulder` 0.3, was 0.5), and its outer edge takes back `outer` of its own
+ * bodice weights (blendRows), eased in from the strap side. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
-  width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90], even: 0.025, shoulder: 0.5, flat: [0.3, 0.8, 0.03] });
+  width: 0.04, stand: 0.0015, gap: [0.002, 0.0025, 0.005, 0.007], fold: 0.03, depth: [0.0018, 0.0015, 0.001, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
+  span: [-135, 90], even: 0.025, shoulder: 0.3, flat: [0.3, 0.8, 0.03], outer: 0.7 });
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
 function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
@@ -1546,6 +1597,21 @@ function evenGrid(SI, SW, base, K, cols, along, across, step, sigma) {
     let w = q.map((e) => e[1] * (bytes ? 255 : 1));
     if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
     for (let j = 0; j < 4; j++) { SI[i + j] = q[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
+  }
+}
+
+/** Each point of a strip (base.., K + 1 columns of `cols` rows) takes `share(row)` of the weights
+ * it had in `own` (arrays from base) back over its evened ones; the top four kept, summed whole. */
+function blendRows(SI, SW, own, base, K, cols, share) {
+  const full = SW[base * 4] + SW[base * 4 + 1] + SW[base * 4 + 2] + SW[base * 4 + 3], bytes = full > 1.5;
+  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
+    const f = share(r); if (!(f > 0)) continue;
+    const i = (base + c * cols + r) * 4, o = (c * cols + r) * 4, acc = new Map();
+    for (let j = 0; j < 4; j++) { if (SW[i + j] > 0) acc.set(SI[i + j], (acc.get(SI[i + j]) ?? 0) + (1 - f) * SW[i + j]); if (own.SW[o + j] > 0) acc.set(own.SI[o + j], (acc.get(own.SI[o + j]) ?? 0) + f * own.SW[o + j]); }
+    const top = [...acc].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((a, e) => a + e[1], 0) || 1;
+    let w = top.map((e) => e[1] / sum * (bytes ? 255 : 1));
+    if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
+    for (let j = 0; j < 4; j++) { SI[i + j] = top[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
   }
 }
 
@@ -1627,7 +1693,14 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
     // at the near level, tools/test_human_neckwear_motion.mjs); a frill is one gathered strip and
     // bends round the shoulder as one, so each point takes its neighbours' weights along it
     // (Gaussian, RUFFLE.even metres), its own row only.
+    const own = { SI: SI.slice(base * 4), SW: SW.slice(base * 4) };
     evenWeights(SI, SW, base, K, cols, total / K, C.even);
+    // People H22 round 12: its outer edge takes back the bodice's own weights (`outer` of them at
+    // the edge, none at the seam). Evened along the strip, the edge over the point of the shoulder
+    // carried the front's and the back's share of the arm, not the shoulder's, and as the arm came
+    // down from the bind pose the bodice under it dropped and the edge did not: it stood 6 to 7 mm
+    // off the cloth there (12 mm at LOD1), the review's frill "slightly off the shoulder".
+    blendRows(SI, SW, own, base, K, cols, (r) => C.outer * smooth01(r / Math.max(1, cols - 1)));
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
     for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }
