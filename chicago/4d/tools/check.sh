@@ -1291,6 +1291,8 @@ step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the bl
   node tools/test_glessner_ride.mjs
 step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
   node tools/test_brougham_cab_glass.mjs
+step "The Glessner brougham stays while the visitor looks in at Mr. Glessner, seen from both sides; its quarters one pane from outside (T-4311)" \
+  node tools/test_brougham_passenger_sides.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \
   node tools/test_board_climb.mjs
 step "Every person placed in town is named by the look tag, found, and followed beside them (T-3404)" \
