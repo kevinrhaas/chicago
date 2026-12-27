@@ -40,6 +40,8 @@ def main():
         shutil.copytree(template/name, project/name)
     shutil.copy2(template/'Chicago4D.uproject', project/'Chicago4D.uproject')
     (project/'Content').mkdir()
+    # The map and place cards read this year file; Chicago4D.Build.cs stages it.
+    subprocess.run(['node', str(template/'places/build_places.mjs'), '--year', '1835', '--out', str(project/'Content/ChicagoData')], check=True)
     game_config = project/'Config/DefaultGame.ini'
     game_config.write_text(game_config.read_text().replace('0.1.0-dev.253f02657', f'0.1.0-dev.{commit[:9]}'))
     environment = dict(os.environ, CHICAGO_SOURCE=str(source), CHICAGO_PROJECT=str(project), CHICAGO_COMMIT=commit)
