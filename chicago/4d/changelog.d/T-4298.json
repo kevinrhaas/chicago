@@ -1,7 +1,0 @@
-{
-  "title": "Eyes no longer roll under the lids' inner corner",
-  "kind": "fix",
-  "items": [
-    "Each face's eyes turn sideways only as far as its lids leave white at the corner; the head turns sooner for the rest."
-  ]
-}

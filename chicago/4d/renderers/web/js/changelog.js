@@ -1,4 +1,42 @@
 export const CHANGELOG = [ // newest first
+  { v: 4311, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'The maid\'s hands close round her broom as she sweeps', kind: 'fix',
+    items: [
+      'Her fingers now wrap over the broom handle instead of lying open beside it.',
+      'Hands on other tools at work close the same way; carried tools are unchanged.',
+    ] },
+  { v: 4310, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'Walkers keep their stride and hold on to their parcels', kind: 'fix',
+    items: [
+      'A walker nudged aside in a crowd keeps walking instead of breaking into a running stride.',
+      'Papers, baskets and tools stay in people\'s hands when they step aside or turn.',
+      'People walking off from their work no longer float above the pavement.',
+    ] },
+  { v: 4309, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'Mr. Glessner can be seen through his brougham\'s window', kind: 'fix',
+    items: [
+      'The Glessner brougham\'s quarter windows beside the seat are glass now, not solid black.',
+      'Its cab is lined in cloth inside instead of the outside paint.',
+      'The bright line across the cab body under the windows is gone.',
+    ] },
+  { v: 4308, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'The cook\'s apron has straps; collars and ties sit closer', kind: 'fix',
+    items: [
+      'Kate the cook\'s apron bib is strapped over her shoulders to the waistband at the back.',
+      'Her dress\'s neckband lies on the neckline instead of standing out as a ring.',
+      'John Glessner\'s tie knot sits under his collar\'s front edge and stays there as he turns.',
+    ] },
+  { v: 4307, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'Eyes no longer roll under the lids\' inner corner', kind: 'fix',
+    items: [
+      'Each face\'s eyes turn sideways only as far as its lids leave white at the corner; the head turns sooner for the rest.',
+    ] },
+  { v: 4306, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'Jet beading on 1904 dresses drawn at bead size', kind: 'fix',
+    items: [
+      'Jet trims on Prairie Avenue gowns show millimetre beads, not large black discs.',
+      'The people review stages no longer stripe faces, hats and coats under lamplight or a low sun.',
+    ] },
+  { v: 4305, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'Trousers, blanket layers and the soldier\'s cartridge box sit right', kind: 'fix',
+    items: [
+      'Trouser fronts bridge between the legs instead of dipping into the crotch.',
+      'The Potawatomi woman\'s calico shirt no longer shows through her trade blanket.',
+      'The 1812 private\'s cartridge box hangs from his belt, rounded and laid against his back.',
+    ] },
   { v: 4304, ts: '2026-12-27T00:21:20.679Z', date: 'Dec 26, 2026, 6:21 PM CT', title: 'Step onto the Moving Sidewalk and walk the Columbus\'s decks', kind: 'feature',
     items: [
       '1893: step onto the Moving Sidewalk\'s slow strip, cross to the benches and ride. Five cents a ride, from July 3.',
