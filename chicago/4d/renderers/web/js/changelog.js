@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4304, ts: '2026-12-27T00:21:20.679Z', date: 'Dec 26, 2026, 6:21 PM CT', title: 'Step onto the Moving Sidewalk and walk the Columbus\'s decks', kind: 'feature',
+    items: [
+      '1893: step onto the Moving Sidewalk\'s slow strip, cross to the benches and ride. Five cents a ride, from July 3.',
+      'Board the steamer Christopher Columbus by gangway, stroll both decks, take the wheel and hand it back.',
+    ] },
   { v: 4303, ts: '2026-12-26T22:58:57.776Z', date: 'Dec 26, 2026, 4:58 PM CT', title: 'Less graphics work on iPhones and Macs', kind: 'fix',
     items: [
       'Trees, brick walls and lit windows no longer make Apple devices rebuild their geometry every frame, a known cause of lost graphics on iPhones.',
