@@ -454,11 +454,12 @@ function raster(E, S, name, cam, open) {
     const ch = ' .#sip';
     for (let y = H - 1; y >= 0; y -= 2) { let line = ''; for (let x = 0; x < W; x++) line += inside(x + x0 + .5, y + y0 + .5) && !kind[y * W + x] ? '?' : ch[kind[y * W + x]]; console.log(line); }
   }
-  const tally = { eye: 0, back: 0, empty: 0, pupil: 0, opening: 0, over: 0 };
+  const tally = { eye: 0, back: 0, empty: 0, pupil: 0, iris: 0, opening: 0, over: 0 };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = kind[y * W + x];
     if (k >= 3) tally.eye++;
     if (k === 5) tally.pupil++;
+    if (k === 4) tally.iris++;
     // Poke-through: the eye drawn in front of the lid's own outer skin, within 3 mm of it (the
     // socket's skin behind an open eye lies further back than that).
     if (k >= 3 && skinKind[y * W + x] === 1 && skinDepth[y * W + x] - depth[y * W + x] < .003) tally.over++;
@@ -519,7 +520,7 @@ function cornerSweep(E, actor, lo, hi, fig) {
 const report = { ticket: 'T-4298', gates: GATE, eye_limits: EYE, view: VIEW, figures: [] };
 const fresh = () => ({ retract_m: 0, seat_m: 0, iris_clip_m: 0, globe_clip_m: 0, leak_open: 0, leak_shut: 0, shut_eye: 0, poke_samples: 0, shut_gap_m: 0, lash_in_globe_m: 0, lash_root_m: 0,
   glasses_m: Infinity, hat_globe_m: Infinity, contact_open_m: [Infinity, -Infinity], contact_shut_m: [Infinity, -Infinity], iris_proud_m: -Infinity,
-  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_down_m: Infinity, corner_floor_m: Infinity });
+  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_down_m: Infinity, corner_floor_m: Infinity, down_iris_share: Infinity, down_pupil_share: Infinity });
 // The levels a face is read closely at (LOD0, LOD1) and the far ones, each its own worst; the
 // CI fixture body (c4d_fixture: no shipped person wears it) is read and reported, never gated.
 const WORST = { near: fresh(), far: fresh(), fixture: fresh() }, WHERE = { near: {}, far: {}, fixture: {} };
@@ -649,6 +650,9 @@ for (const who of people) {
             leaks.kinds.back += t.back; leaks.kinds.empty += t.empty; leaks.over = Math.max(leaks.over, t.over);
             if (n > leaks.worstN) { leaks.worstN = n; leaks.worstView = `${dist} m, view ${vy}/${vp}`; }
             if (look.lid === 'open' && vy === 0 && vp === 0 && look.yaw === 0 && look.pitch === 0) leaks.pupil_min = Math.min(leaks.pupil_min, t.pupil);
+            // T-4298, round 12: straight on from the nearest distance, how much of the iris and pupil
+            // the open lids leave in sight, level and looking down (read against each other below).
+            if (look.lid === 'open' && vy === 0 && vp === 0 && look.yaw === 0 && dist === VIEW.distances[lod][0]) r.front = { iris: t.iris, pupil: t.pupil };
           }
           r.leak_samples = look.lid === 'shut' ? leaks.shut : leaks.open;
           r.poke_samples = leaks.over;   // the most in any one view
@@ -701,6 +705,21 @@ for (const who of people) {
       }
       fig.looks.push(row);
       if (process.env.EYE_SEAT_DEBUG) console.log(tag, (performance.now() - t0).toFixed(0), 'ms', JSON.stringify(row));
+    }
+    // T-4298, round 12: looking down to EYE.down with the lids following (lidFollow), the share of
+    // the level look's iris and pupil still in sight straight on (LOD0, 1 m). Round 11's lid
+    // follow (.4 of the eyes' pitch, to .36 of a blink) left about half of each iris and no pupil.
+    if (lod === 0) {
+      const at = pitch => fig.looks.find(l => l.lid === 'open' && l.yaw === 0 && l.pitch === pitch);
+      const level = at(0), down = at(-EYE.down);
+      if (level && down) for (const name of Object.keys(level.eyes)) {
+        const a = level.eyes[name]?.front, b = down.eyes[name]?.front;
+        if (!a?.iris || !b) continue;
+        const iris = b.iris / a.iris, pupil = a.pupil ? b.pupil / a.pupil : 1;
+        (fig.down_share ??= {})[name] = { iris: +iris.toFixed(3), pupil: +pupil.toFixed(3) };
+        note('down_iris_share', iris, `${label} ${name}`, Math.min);
+        note('down_pupil_share', pupil, `${label} ${name}`, Math.min);
+      }
     }
     actor.dispose();
     console.log(`${label}: ${fig.looks.length} looks, lashes ${E.lashes.length}, spectacles ${fig.spectacles}, hats ${E.hats.length}, blinks ${E.blinks}`);

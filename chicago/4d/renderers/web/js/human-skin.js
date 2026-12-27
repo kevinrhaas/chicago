@@ -175,11 +175,16 @@ export const MOUTH_SHADE = Object.freeze({ u0: 0.7545, u1: 0.93, v0: 0.86, hand_
 // (the MacBook check on Metal 1x and 2x, and in software: eyes/1m-gaze-left). On the map each
 // island is an ellipse, centre `centres` and half-axes `half` (map units), every vertex within
 // `grow` of it on all 35 bodies at every level (and nothing else of the map: no vertex within
-// `grow` lies more than 2.5 cm from an eye). There the skin is turned to a moist pink, the skin's
-// own hue (as the lips' are, SKIN_COLOR) pinker by `hue`, at `value` of the paint's own
-// lightness, and like the mouth's inside it takes no pores, no blood's glow and no light through.
+// `grow` lies more than 2.5 cm from an eye). Like the mouth's inside it takes no pores, no blood's
+// glow and no light through.
+// Round 12: round 11 turned it to the skin's own hue pinker, at the red paint's own lightness, and
+// the round-11 pictures still showed "a pink-red patch at the near eye's inner corner" (Metal):
+// paint as dark as the mouth's inside, lit as skin, reads as a sore. The conjunctiva and the
+// caruncle are a pale, wet pink next to the white, whatever the skin's colour: `lining`, linear
+// albedo, about three quarters of the white's lightness (the eyes' whites, about 0.5), its green
+// over red 0.72 (the skin's 0.42-0.53, the old paint's 0.12-0.16).
 export const EYE_SOCKET = Object.freeze({ centres: Object.freeze([Object.freeze([0.0443, 0.4093]), Object.freeze([0.1187, 0.4093])]),
-  half: Object.freeze([0.0326, 0.0423]), grow: 1.1, hue: Object.freeze([1, 0.42, 0.32]), value: 1 });
+  half: Object.freeze([0.0326, 0.0423]), grow: 1.1, lining: Object.freeze([0.5, 0.36, 0.34]) });
 // Drawn teeth (T-3553), for everyone with no picture of their own: human-mouth.js stands two
 // short rows of points behind a person's lips, and their place on the body's map lies outside
 // it and says which row, how far across it and from gum to biting edge, and which set and
@@ -641,13 +646,12 @@ const SKIN_COLOR = `
       float bag = step( ${MOUTH_SHADE.u0}, vMapUv.x ) * step( vMapUv.x, ${MOUTH_SHADE.u1} ) * step( ${MOUTH_SHADE.v0}, vMapUv.y )
         * max( step( ${MOUTH_SHADE.hand_u}, vMapUv.x ), step( ${MOUTH_SHADE.hand_v}, vMapUv.y ) );
       c *= 1.0 - ${MOUTH_SHADE.dark} * bag;
-      // T-4298, round 11: the socket's lining (EYE_SOCKET), a moist pink and not a painted red.
+      // T-4298, round 11: the socket's lining (EYE_SOCKET); round 12: a pale wet pink beside the white.
       vec2 sa = ( vMapUv - vec2( ${EYE_SOCKET.centres[0].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
       vec2 sb = ( vMapUv - vec2( ${EYE_SOCKET.centres[1].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
       float sock = step( min( dot( sa, sa ), dot( sb, sb ) ), ${glsl(EYE_SOCKET.grow * EYE_SOCKET.grow)} );
       {
-        vec3 lw = vec3( 0.3, 0.59, 0.11 ), hue = vec3( ${EYE_SOCKET.hue.map(glsl).join(', ')} ) * diffuse;
-        c = mix( c, hue * ( ${glsl(EYE_SOCKET.value)} * dot( c, lw ) / max( dot( hue, lw ), 1e-4 ) ), sock );
+        c = mix( c, vec3( ${EYE_SOCKET.lining.map(glsl).join(', ')} ), sock );
         chiSkinLip *= 1.0 - sock; chiSkinCrease *= 1.0 - sock;
       }
       bag = max( bag, sock );
@@ -1071,6 +1075,24 @@ function shadeEyeLids(material, mesh, root, cornea) {
   return uniforms;
 }
 
+// T-4298, round 12: "the iris a dark slot with no pupil or catchlight" (eyes/1m-gaze-left). The eye's
+// catchlight is the sky mirrored in it (cornea_sky, sclera_sky, photo_sky), and three mirrors only
+// an environment map: in the town that is the sky's (world.js), but a scene lit by a hemisphere
+// light alone (the review stage, a viewer) gave the eye nothing to mirror but the sun, which a
+// turned eye does not catch. There the eye mirrors the sky and ground that light stands for (its
+// colours are irradiance: the radiance is a pi-th of them), at the material's own sky gain, the
+// horizon softened over EYE_HEMI_EDGE of the reflected ray's height. With an environment, unchanged.
+export const EYE_HEMI_EDGE = Object.freeze([-0.05, 0.3]);
+const EYE_HEMI_DECLARE = 'uniform float chiEyeHemi;\n';
+const EYE_HEMI_SKY = `
+#if defined( RE_IndirectSpecular ) && ! defined( USE_ENVMAP ) && ( NUM_HEMI_LIGHTS > 0 )
+  {
+    vec3 chiR = reflect( - geometryViewDir, geometryNormal );
+    float chiUp = smoothstep( ${glsl(EYE_HEMI_EDGE[0])}, ${glsl(EYE_HEMI_EDGE[1])}, dot( chiR, hemisphereLights[ 0 ].direction ) );
+    radiance += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, chiUp ) * ( RECIPROCAL_PI * chiEyeHemi );
+  }
+#endif`;
+
 function patchEyes(material, mesh, root) {
   const cornea = /__(iris|pupil)$/.test(material.name);
   material.roughness = Math.min(material.roughness, cornea ? EYES.cornea_roughness : EYES.roughness);
@@ -1078,10 +1100,11 @@ function patchEyes(material, mesh, root) {
   material.envMapIntensity = material.userData?.chiPhotoOwned ? EYES.photo_sky : cornea ? EYES.cornea_sky : EYES.sclera_sky;
   if (material.userData?.chiPhotoOwned) material.roughness = cornea ? EYES.photo_cornea_roughness : EYES.photo_sclera_roughness;
   if (!/sclera/.test(material.name)) {
-    const uniforms = { chiEnvironmentScale: { value: 1 } };
+    const uniforms = { chiEnvironmentScale: { value: 1 }, chiEyeHemi: { value: material.envMapIntensity } };
     chain(material, KEY.eyeEnvironment, uniforms, shader => {
-      shader.fragmentShader = ENVIRONMENT_DECLARE + shader.fragmentShader
-        .replace('#include <envmap_physical_pars_fragment>', environmentLighting);
+      shader.fragmentShader = ENVIRONMENT_DECLARE + EYE_HEMI_DECLARE + shader.fragmentShader
+        .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${EYE_HEMI_SKY}`);
     });
     patchIrisDetail(material);
     return { ...uniforms, ...shadeEyeLids(material, mesh, root, true) };
@@ -1091,14 +1114,16 @@ function patchEyes(material, mesh, root) {
   if (!material.userData?.chiPhotoOwned) material.color.multiplyScalar(EYES.sclera_value);
   const uniforms = {
     chiEnvironmentScale: { value: 1 },
+    chiEyeHemi: { value: material.envMapIntensity },
     chiSkinRest: { value: restMatrix(mesh, root) },
     chiSclera: { value: new THREE.Vector4(...forwardOf(mesh, root).toArray(), material.userData?.chiPhotoOwned ? EYES.photo_corner_shade : EYES.corner_shade) },
   };
   chain(material, KEY.sclera, uniforms, shader => {
     shader.vertexShader = VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}`);
-    shader.fragmentShader = ENVIRONMENT_DECLARE + SCLERA_DECLARE + shader.fragmentShader
+    shader.fragmentShader = ENVIRONMENT_DECLARE + EYE_HEMI_DECLARE + SCLERA_DECLARE + shader.fragmentShader
       .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
-      .replace('#include <color_fragment>', `#include <color_fragment>${SCLERA_COLOR}`);
+      .replace('#include <color_fragment>', `#include <color_fragment>${SCLERA_COLOR}`)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${EYE_HEMI_SKY}`);
   });
   // T-4298: the corner shade moved into the lids' (head-fixed) shade; the old one turned with the eye.
   uniforms.chiSclera.value.w = 0;
