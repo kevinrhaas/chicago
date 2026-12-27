@@ -11248,6 +11248,16 @@ step "Operators at all 24 Midway counters face the visitor and work clear of she
 step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
   node tools/test_midway_games_1933.mjs
 
+# T-4309 (People H24 round 12, the independent look at round 11's pictures, 2026-12-27: on the
+# black-lapel test the wool lapels had a pale mottled wash and the pinstripes kinked across them;
+# silk looked like plastic or latex). On the real exports dressed by dress()'s own passes and
+# fabric.js's own statements (CPU, about 20 s), before and after: a sack coat's lapel facing drawn
+# in its coat's wool rather than a tie's glossy silk, the facing and the lapel piece laid alike at
+# the notch, a silk's highlight taking its colour and drawn out across its thread. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "A sack coat's lapel facing is its coat's wool (no tie-silk highlight, 19x before), its stripes run on from the lapel piece with no turn or phase jump at the notch, and silk's highlight takes its colour and is drawn out across its thread, not round as a plastic's (T-4309)" \
+  node tools/test_fabric_r12_facing_silk.mjs
+
 step "1893 Marine Café pass, return and service aisle" \
   node tools/test_marine_service_1893.mjs
 
