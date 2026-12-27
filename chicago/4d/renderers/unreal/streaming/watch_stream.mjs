@@ -1,11 +1,12 @@
 // Watch a local Pixel Streaming page in a separate Chrome and measure what arrives (T-1359).
 //
-//   node watch_stream.mjs --url http://127.0.0.1:8931 --out <dir> --seconds 30 [--drive walk|turn|still|full]
+//   node watch_stream.mjs --url http://127.0.0.1:8931 --out <dir> --seconds 30 [--drive walk|turn|still|resize|reconnect|focus|full]
 //
 // Every decoded frame is read on a worker, before it is drawn, and checked by
 // frame_faults.js. Faulty frames are saved as pictures; WebRTC counters are sampled
 // each second. `--console "a;b"` sends console commands to a game that allows them.
-// `--drive full` walks, turns fast, resizes the page and reconnects.
+// `--drive full` walks, turns fast, resizes the page and reconnects. still, resize, reconnect
+// and focus (another tab in front and back) never touch the camera.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,34 +68,35 @@ const browser = await chromium.launch({
   channel: opt('channel', 'chrome'), headless: !has('headed'),
   args: ['--ignore-gpu-blocklist', '--use-angle=metal', '--autoplay-policy=no-user-gesture-required'],
 });
-const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+const page = await context.newPage();
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.exposeFunction('__savePicture', (name, b64) => fs.writeFileSync(path.join(out, name), Buffer.from(b64, 'base64')));
-await page.addInitScript((workerSource) => {
+await page.addInitScript(({ workerSource, maxSaved }) => {
   window.__pcs = []; window.__log = []; window.__werr = []; window.__stats = [];
   const Real = window.RTCPeerConnection;
-  window.RTCPeerConnection = class extends Real { constructor(...a) { super(...a); window.__pcs.push(this); } };
+  window.RTCPeerConnection = class extends Real { constructor(...a) {
+    super(...a); window.__pcs.push(this);
+    // Check from the first frame of every connection.
+    this.addEventListener('track', (e) => { if (e.track.kind === 'video') window.__tap(this, e.track); });
+  } };
   const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-  window.__tap = (maxSaved) => {
-    const track = window.__pcs.at(-1).getReceivers().find((r) => r.track?.kind === 'video').track;
-    if (track === window.__tapped) return false;
-    window.__tapped = track;
+  window.__tap = (pc, track) => {
     const readable = new MediaStreamTrackProcessor({ track: track.clone(), maxBufferSize: 30 }).readable;
     const w = window.__worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
-    const session = (window.__session = (window.__session ?? -1) + 1);
+    const session = pc.__session = window.__session = (window.__session ?? -1) + 1;
     w.onmessage = (e) => {
       if (e.data.log) window.__log.push(...e.data.log.map((r) => [session, ...r]));
       else if (e.data.error) window.__werr.push(e.data.error);
       else window.__savePicture(`${e.data.kind}-s${session}-${String(e.data.id).padStart(6, '0')}.png`, b64(e.data.picture));
     };
     w.postMessage({ readable, maxSaved }, [readable]);
-    return true;
   };
   window.__sample = async () => {
     window.__worker?.postMessage({ flush: 1 });
-    const pc = window.__pcs.at(-1); if (!pc) return;
-    const row = { at: Math.round(performance.now()), session: window.__session, state: pc.connectionState };
+    const pc = window.__pcs.at(-1); if (pc?.__session == null) return;
+    const row = { at: Math.round(performance.now()), session: pc.__session, state: pc.connectionState };
     const all = await pc.getStats();
     for (const s of all.values()) {
       if (s.type === 'inbound-rtp' && s.kind === 'video') {
@@ -109,7 +111,7 @@ await page.addInitScript((workerSource) => {
     }
     window.__stats.push(row);
   };
-}, worker);
+}, { workerSource: worker, maxSaved });
 
 const events = [];
 const t0 = Date.now();
@@ -120,7 +122,6 @@ async function connected(patience = 25000) {
     const v = document.querySelector('video');
     return v && v.videoWidth > 0 && window.__pcs.at(-1)?.connectionState === 'connected';
   }, null, { timeout: patience });
-  await page.evaluate((m) => window.__tap(m), maxSaved);
 }
 // The page gives up looking for a game after a few tries, so load it again until one is there.
 for (let tries = 0; ; tries++) {
@@ -132,7 +133,8 @@ const wait = (ms) => page.waitForTimeout(ms);
 const box = async () => (await page.locator('video').boundingBox()) ?? { x: 0, y: 0, width: 1600, height: 900 };
 let b = await box(), mx = 0, my = 0, dir = 1;
 for (const cmd of opt('console', '').split(';').filter(Boolean)) { await page.evaluate((c) => window.pixelStreaming.emitConsoleCommand(c), cmd); note(`console: ${cmd}`); }
-await level();
+const handsOff = ['still', 'resize', 'reconnect', 'focus'].includes(drive); // the camera stays put
+if (!handsOff) await level();
 let stop = false;
 const sampler = (async () => { while (!stop) { await page.evaluate(() => window.__sample()).catch(() => {}); await page.waitForTimeout(1000); } })();
 
@@ -156,6 +158,21 @@ async function walk(ms, keys = ['w'], stepPx = 4) {
   await turn(ms, stepPx);
   for (const k of keys) await page.keyboard.up(k);
 }
+async function reconnect() {
+  note('reconnect'); await page.evaluate(() => window.__sample());
+  await page.evaluate(() => window.pixelStreaming.reconnect()); await wait(2500); await connected(60000); note('reconnected');
+}
+// Another tab of this browser comes to the front and leaves again; the desktop is not touched.
+let other = null;
+async function loseFocus() {
+  if (!other) {
+    other = await context.newPage();
+    await (await context.newCDPSession(page)).send('Emulation.setFocusEmulationEnabled', { enabled: false });
+  }
+  const say = async (what) => note(`${what}: ${await page.evaluate(() => `${document.visibilityState}, ${document.hasFocus() ? 'focused' : 'not focused'}`)}`);
+  await other.bringToFront(); await wait(300); await say('other tab'); await wait(2700);
+  await page.bringToFront(); await wait(300); await say('back'); await wait(1700);
+}
 const deadline = Date.now() + seconds * 1000;
 let burstAsked = !burst;
 const maybeBurst = () => { if (!burstAsked && Date.now() - t0 > burstAt * 1000) { burstAsked = true; return page.evaluate((k) => window.__worker.postMessage({ burst: k }), burst); } };
@@ -164,6 +181,9 @@ while (Date.now() < deadline) {
   await maybeBurst();
   const left = Math.max(200, deadline - Date.now());
   if (drive === 'still') await wait(Math.min(1000, left));
+  else if (drive === 'resize') { const [w, h] = [[1024, 700], [1900, 1000], [820, 1100], [1600, 900]][lap % 4]; note(`page ${w}x${h}`); await page.setViewportSize({ width: w, height: h }); await wait(1000); }
+  else if (drive === 'reconnect') { await wait(3000); await reconnect(); }
+  else if (drive === 'focus') await loseFocus();
   else if (drive === 'turn') await turn(Math.min(2000, left), 40);
   else if (drive === 'walk') await walk(Math.min(2000, left), [['w'], ['w', 'd'], ['s'], ['a', 's']][lap % 4], 6);
   else {
@@ -175,8 +195,7 @@ while (Date.now() < deadline) {
       for (const [w, h] of [[1024, 700], [1900, 1000], [820, 1100], [1600, 900]]) { note(`page ${w}x${h}`); await page.setViewportSize({ width: w, height: h }); await wait(400); await level(); await turn(1200, 30); }
     } else if (step === 4) { note('run and turn'); await walk(8000, ['Shift', 'w'], 40); }
     else {
-      note('reconnect');
-      await page.evaluate(() => window.pixelStreaming.reconnect()); await wait(2500); await connected(60000); note('reconnected');
+      await reconnect();
       await level();
     }
   }

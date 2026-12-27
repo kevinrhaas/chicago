@@ -23,6 +23,12 @@ ENGINE = Path('/Users/Shared/Epic Games/UE_5.8')
 # An unattended crash otherwise uploads its log to Epic, and the reporter can hold a core for half an hour.
 NO_CRASH_UPLOAD = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
 
+# A Mac game takes the real pointer of whoever sits there, off screen too. This stops it. A game that
+# only turns the view while it holds the mouse then ignores the browser's mouse too (see --take-mouse).
+_INPUT = '[/Script/Engine.InputSettings]:'
+LEAVE_MOUSE = (f'-ini:Input:{_INPUT}DefaultViewportMouseCaptureMode=NoCapture,'
+               f'{_INPUT}DefaultViewportMouseLockMode=DoNotLock,{_INPUT}bCaptureMouseOnLaunch=False')
+
 
 def parse():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -41,6 +47,8 @@ def parse():
     p.add_argument('--fps', type=int, default=60, help='engine frame cap and WebRTC target; 0 = uncapped')
     p.add_argument('--max-bitrate', type=int, default=0, help='bits per second; 0 = plugin default')
     p.add_argument('--window', action='store_true', help='draw in a window instead of off screen')
+    p.add_argument('--take-mouse', action='store_true',
+                   help="let an off-screen game take this Mac's mouse; only for apps that cannot look around from the page without it")
     p.add_argument('--player-port', type=int, default=8931)
     p.add_argument('--streamer-port', type=int, default=8932)
     p.add_argument('--sfu-port', type=int, default=8933)
@@ -79,6 +87,8 @@ def game_command(a):
             f'-ResX={w}', f'-ResY={h}', '-ForceRes', '-unattended', '-nosplash', '-nosound', NO_CRASH_UPLOAD,
             f'-abslog={a.log_dir / "unreal.log"}'] + switches
     cmd += ['-windowed'] if a.window else ['-RenderOffScreen']
+    if not (a.window or a.take_mouse):
+        cmd.append(LEAVE_MOUSE)
     if a.exec:
         cmd.append(f'-ExecCmds={a.exec}')
     if a.allow_console:
@@ -124,6 +134,8 @@ def main():
         with open(a.log_dir / 'unreal.out', 'w') as out:
             procs.append(subprocess.Popen(game_cmd, stdout=out, stderr=subprocess.STDOUT))
         print(f'open http://127.0.0.1:{a.player_port}/ once the game has started (Ctrl-C stops both)', flush=True)
+        if a.window or a.take_mouse:
+            print("this game can take this Mac's mouse while it runs", flush=True)
         end = time.time() + a.seconds if a.seconds else None
         while procs[1].poll() is None and (end is None or time.time() < end):
             time.sleep(0.5)
