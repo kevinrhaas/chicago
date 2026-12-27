@@ -108,6 +108,8 @@ for sid, group in by_id.items():
                 world, unreal.Vector(e*100, -n*100, 5000), unreal.Vector(e*100, -n*100, -3000),
                 CHANNEL, True, others, unreal.DrawDebugTrace.NONE, True)
             assert hit is not None and abs(hit.to_tuple()[4].z/100 - top) < 0.01, ('Deck does not hold', sid, x, z, top)
+            # The engine's walker stands only on a face that points up; over any other it slides.
+            assert hit.to_tuple()[7].z > 0.5, ('Deck faces down', sid, x, z)
             held += 1
         assert held, ('No deck found', sid)
         decks[sid] = held

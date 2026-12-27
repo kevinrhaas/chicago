@@ -43,7 +43,9 @@ limit, in the browser as well, is listed with its reason in `KNOWN`.
 The importer turns Nanite off: Interchange turns it on, and collision then used a
 fallback that kept 251 of the ground's 1,303,760 triangles, so the town stood on one
 surface and the walker on another, metres apart in places. Collision is two-sided,
-because the bridges, piers and fort parade are modelled with their faces down.
+as the masters' materials are. The bridges, piers, fort parade and many a porch are wound
+face down, and the engine's walker slides over a face that points down as if falling, so
+the importer turns such floors up in its own copy of the GLB (`floors_up`).
 Structure bearings use explicitly named Unreal yaw; the garden fence stays upright
 at its 53-degree ground bearing. The verifier checks every structure for zero pitch
 and roll, and checks the garden fence world height remains below 1.5 metres.

@@ -7,6 +7,7 @@ sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'renderers/unreal/Scripts')]
 from heightfield import Heightfield
 import ground_contact
 OUT.mkdir(parents=True, exist_ok=True)
+TURNED=OUT.parent/'Turned';TURNED.mkdir(exist_ok=True)
 report={'source_commit':os.environ['CHICAGO_COMMIT'],'imported':[], 'skipped':[], 'errors':[], 'limitations':['Preview imports generated glTF terrain and structures. Web-renderer procedural streets, flora, props, and research UI are not ported.','Custom per-vertex confidence visualization is not implemented; source sidecars remain the provenance record.']}
 def read(p): return json.loads(p.read_text())
 scene=read(ROOT/'data/scenes/1835.json')
@@ -16,6 +17,10 @@ field=Heightfield.load(epoch)
 def height(e,n):
     if not field.covers(e,n): raise ValueError('Placement outside heightfield')
     return field.height(e,n)
+# Build each mesh as it comes in: queued builds made each building wait behind the last ones,
+# up to 50 s apiece on this Mac, against under a second.
+for name in ('AsyncAssetCompilation','AsyncStaticMeshCompilation'):
+    unreal.SystemLibrary.execute_console_command(None,f'Editor.{name} 0')
 levels=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 meshes=unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
@@ -27,7 +32,11 @@ def place(asset,id,loc,rotation=0,collision=True):
     existing=unreal.EditorAssetLibrary.list_assets(dest,recursive=True,include_folder=False)
     objects=[unreal.load_asset(p) for p in existing] if existing else []
     if not objects:
-        t=unreal.AssetImportTask();t.filename=str(ROOT/'assets'/asset);t.destination_path=dest;t.automated=True;t.save=True
+        # Floors that face down are turned up in a copy, or a walker slides over a bridge and never
+        # lands on it (ground_contact.floors_up). The committed master is not touched.
+        data,turned=ground_contact.floors_up(ROOT/'assets'/asset);source=TURNED/Path(asset).name
+        source.write_bytes(data);report['floors_turned_up']=report.get('floors_turned_up',0)+turned
+        t=unreal.AssetImportTask();t.filename=str(source);t.destination_path=dest;t.automated=True;t.save=True
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t]);objects=list(t.get_objects())
     imported=[o for o in objects if isinstance(o,unreal.StaticMesh)]
     if not imported: raise RuntimeError('No static mesh imported: '+asset)
@@ -41,8 +50,7 @@ def place(asset,id,loc,rotation=0,collision=True):
         if collision:
             body=mesh.get_editor_property('body_setup')
             body.set_editor_property('collision_trace_flag',unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-            # The bridges, piers and fort parade are modelled with their faces pointing down. Their
-            # materials draw both sides; collision must hold both too, or a walker falls through.
+            # The masters' materials draw both sides of a face; collision holds both too.
             body.set_editor_property('double_sided_geometry',True)
         unreal.EditorAssetLibrary.save_loaded_asset(mesh,only_if_is_dirty=False)
         # Python Rotator positional order differs from C++; name each axis.
