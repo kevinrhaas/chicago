@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4326, ts: '2026-12-27T06:44:13.461Z', date: 'Dec 27, 2026, 12:44 AM CT', title: 'Phones: finished helpers give their memory back', kind: 'fix',
+    items: [
+      'On a phone, the background helpers that unpack buildings and pictures now stop when idle and restart when needed.',
+      'The walking planner\'s working memory, about 64 MB in 1871, is also let go between routes.',
+    ] },
   { v: 4325, ts: '2026-12-27T06:19:02.817Z', date: 'Dec 27, 2026, 12:19 AM CT', title: 'Orange cider, taffy and flowers at Chicago’s fairs', kind: 'feature',
     items: [
       'Look for the orange cider and lemonade kiosk near the 1893 Government Building. Its location is approximate.',
