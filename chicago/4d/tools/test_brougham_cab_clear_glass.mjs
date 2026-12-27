@@ -55,10 +55,11 @@ const row = JSON.parse(fs.readFileSync(new URL('data/transport/driven/loops.json
   .find(r => r.id === 'prairie_driven_brougham_glessner_1904');
 let failures = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); if (!cond) failures++; };
-const S = cabInsideSpec(row.cab_inside);
+// clear glass is off by default (cab-door.js clear_glass); this check turns it on to test the drawing
+const S = cabInsideSpec({ ...row.cab_inside, clear_glass: true });
 const out = [];
 
-async function coach(file) {
+async function coach(file, opts = {}) {
   const b = fs.readFileSync(new URL(`renderers/web/${file}`, ROOT));
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), '');
   plainTransmissiveGlass(g.scene);
@@ -69,7 +70,7 @@ async function coach(file) {
   // dev's glass, as plainTransmissiveGlass leaves it (the quarter takes a copy of the cabin glass).
   const dev = new Map([...glasses].map(m => [m.name, { colour: m.color.clone(), opacity: m.opacity }]));
   dev.set(`thin_physical_cabin_glass_reconstruction:quarter`, dev.get('thin_physical_cabin_glass_reconstruction'));
-  const inside = showCabInside(g.scene, row.cab_inside);
+  const inside = showCabInside(g.scene, { ...row.cab_inside, clear_glass: !opts.plain });
   g.scene.updateMatrixWorld(true);
   const solids = []; g.scene.traverse(o => { if (o.isMesh && o.visible) solids.push(o); });
   return { scene: g.scene, inside, solids, before: glasses, dev };
@@ -144,6 +145,16 @@ for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
     `${tag}: dispose puts the ${mats.length} glass materials back as they were (colour, opacity, normal blending)`);
 }
 console.log(out.join('\n'));
+// and as the coach is drawn today: clear glass off by default (cab-door.js clear_glass, set back after
+// the round's batch pictures), so the glass is dev's
+for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
+  const tag = file.split('/').pop();
+  const c = await coach(file, { plain: true });
+  ok(cabInsideSpec(row.cab_inside).clear_glass === false && c.inside.clear_glass === 0
+    && [...c.before].every(m => m.blending === THREE.NormalBlending && m.color.equals(c.dev.get(m.name)?.colour ?? m.color)),
+    `${tag}: by default the cab glass is left as dev draws it (clear glass off)`);
+  c.inside.dispose();
+}
 
 // ---- the use outline and the cab's lining -------------------------------------------------------
 for (const file of [row.vehicle_file, row.vehicle_file_light].filter(Boolean)) {
