@@ -22,6 +22,7 @@
 //             the same figure stood the whole time: the life layer breathes and shifts meanwhile)
 //
 //   node tools/qa_human_seated_skirts.mjs --check        the gate (tools/check.sh)
+//   node tools/qa_human_seated_skirts.mjs --check --lap  the lap alone (round 11, its own step)
 //   node tools/qa_human_seated_skirts.mjs [--json FILE] [--ppm DIR] [asset ...]
 //   SKIRT_JS=<another human-skirt.js> measures another copy of the driver (the before).
 //
@@ -33,7 +34,7 @@ import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 
 const args = process.argv.slice(2);
-const CHECK = args.includes('--check');
+const CHECK = args.includes('--check'), LAP_ONLY = args.includes('--lap');
 const valueOf = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : null; };
 const PPM = valueOf('--ppm'), JSON_OUT = valueOf('--json');
 const picked = args.filter((a, i) => !a.startsWith('--') && !['--ppm', '--json'].includes(args[i - 1]));
@@ -70,6 +71,15 @@ export const COAT_IN_SEAT = 0, SKIRT_IN_SEAT = 0.015, IN_SEAT_TOL_M = 0.005;
 // Seated, seen from behind: what a coat shows over and down the back of the seat (dev: 568-928 cm2).
 export const COAT_BACK_CM2 = Object.freeze({ glessner_john_j_1904: 1150, peck_philip_1835: 1150, private_first_infantry_1812: 700 });
 export const SLACK_MS = 3, REST_EXACT_M = 0.001;
+// T-3553 round 11, the lap (--lap, its own step): where the cloth lies over the thighs it lies on them,
+// at most LAP_LIFT_MM over the leg (dev: John 49 mm, Frances 36, Mary 111) and reaching LAP_REACH of the
+// way to the knee at least (or as far as it reached standing); no more than LAP_INSIDE of its points in
+// the legs (all at the hip's fold, before and after: dev 66 / 61 / 80, the fold is not fixed here) nor
+// LAP_SHELF standing out level past the thighs (dev: Mary 88); a long skirt hides the seat box from the
+// front down to LAP_BOX_FRONT_CM2 (dev: Frances 253, Mary 111).
+export const LAP_LIFT_MM = 20, LAP_REACH = 0.9, LAP_SHELF = 40;
+export const LAP_INSIDE = Object.freeze({ glessner_john_j_1904: 75, glessner_frances_m_1904: 75, reynolds_mary_1904_maid: 100 });
+export const LAP_BOX_FRONT_CM2 = Object.freeze({ glessner_frances_m_1904: 200, reynolds_mary_1904_maid: 90 });
 
 const PX = 0.004, W = 300, H = 450; // 1.2 x 1.8 m at 4 mm
 function raster() { return { depth: new Float32Array(W * H).fill(Infinity), id: new Uint8Array(W * H), shade: new Float32Array(W * H) }; }
@@ -93,6 +103,10 @@ function tri(R, a, b, c, tag) {
 }
 // Views in the figure's frame (X left, Y up, Z front, about the hips): screen (u, v) and depth.
 const VIEWS = { front: (p) => [-p.x, p.y, -p.z], back: (p) => [p.x, p.y, p.z], left: (p) => [p.z, p.y, -p.x], right: (p) => [-p.z, p.y, p.x] };
+// T-3553 round 11: also from the front and 30 degrees above, three quarters to the left (a visitor
+// standing before a sitter), for the lap: the debug pictures only (--ppm), not counted.
+const C30 = Math.cos(Math.PI / 6), S30 = Math.sin(Math.PI / 6), C35 = Math.cos(0.6), S35 = Math.sin(0.6);
+const LOOKS = { ...VIEWS, above: (p) => { const x = p.x * C35 - p.z * S35, z = p.x * S35 + p.z * C35; return [-x, p.y * C30 - z * S30 + 0.2, -(z * C30 + p.y * S30)]; } };
 function boxTris(min, max) {
   const c = (i) => ({ x: i & 1 ? max.x : min.x, y: i & 2 ? max.y : min.y, z: i & 4 ? max.z : min.z });
   return [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]].flatMap(([a, b, cc, d]) => [[c(a), c(b), c(cc)], [c(a), c(cc), c(d)]]);
@@ -150,7 +164,7 @@ async function visible(F, box, label) {
   const hang = new Map(F.found.hanging.map((m, i) => [m, i + 2]));
   const pts = new Map(meshes.map((m) => [m, points(m, O)]));
   const out = Object.fromEntries(F.found.hanging.map((m) => [pieceOf(F, m), {}]));
-  for (const [view, f] of Object.entries(VIEWS)) {
+  for (const [view, f] of Object.entries(PPM ? LOOKS : VIEWS)) {
     const R = raster(), s = (p) => { const q = f(p); return [q[0] / PX + W / 2, H - q[1] / PX, q[2]]; };
     for (const m of meshes) {
       const tag = hang.get(m) ?? 1, P = pts.get(m), idx = m.geometry.index.array;
@@ -158,12 +172,97 @@ async function visible(F, box, label) {
       for (let k = 0; k < idx.length; k += 3) tri(R, at(idx[k]), at(idx[k + 1]), at(idx[k + 2]), tag);
     }
     if (box) for (const [a, b, c] of boxTris(box.min, box.max)) tri(R, s(a), s(b), s(c), 255);
+    if (!VIEWS[view]) { await picture(R, F, label, view); continue; }
     for (const [m, tag] of hang) { let c = 0; for (let o = 0; o < W * H; o++) if (R.id[o] === tag) c++; out[pieceOf(F, m)][view] = Math.round(c * PX * PX * 1e4); }
+    if (box) { let c = 0; for (let o = 0; o < W * H; o++) if (R.id[o] === 255) c++; (out[BOX] ??= {})[view] = Math.round(c * PX * PX * 1e4); }
+    await picture(R, F, label, view);
+  }
+  return out;
+}
+async function picture(R, F, label, view) {
     if (PPM) {
       const img = Buffer.alloc(W * H * 3), col = { 0: [200, 210, 220], 1: [150, 150, 150], 255: [120, 90, 60] };
       for (let o = 0; o < W * H; o++) { const t = R.id[o], c = col[t] ?? [[210, 60, 60], [60, 160, 60], [60, 90, 210]][(t - 2) % 3], k = t === 0 ? 1 : 0.35 + 0.65 * R.shade[o]; img[o * 3] = c[0] * k; img[o * 3 + 1] = c[1] * k; img[o * 3 + 2] = c[2] * k; }
       await fs.mkdir(PPM, { recursive: true });
       await fs.writeFile(`${PPM}/${F.asset}-${label}-${view}.ppm`, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), img]));
+    }
+}
+
+const BOX = '(seat box)';
+/**
+ * T-3553 round 11 (LAP): the lap, seated, on the real legs. Per thigh, hip to knee in 10 steps: whether
+ * hanging cloth lies over its top there (above it, within half its girth of its top line), how far the
+ * cloth over the top stands off the leg (lift: the least over each covered step, the median of those),
+ * the cover (covered steps past the first two / 8) and the reach (the end of the furthest covered step,
+ * as a share of the thigh, 1 at the knee). A step whose cloth over the top is more than 1 cm into the leg is
+ * not covered (the hip's fold, below).
+ * The legs' girth is the outermost of the body's and the trousers' points about each bone, per step and
+ * per 30 degrees round it; the hip's first 15% is left out of the
+ * inside count, and the first two steps out of the cover (the coat's waist and the pelvis are there, whatever the lap does). Also: hanging cloth points inside the legs (more than 5 mm under that girth,
+ * thigh or shin), and the shelf: points more than 3 cm out past the thighs' outer sides and 4 cm or more
+ * over the seat's top, from 0.6 of a thigh behind the hips to 0.8 of it before them (the coat's sides standing out level at the hip).
+ */
+const STEPS = 10, ROUND = 12, FROM = 2;
+function lap(F, box, O) {
+  const at = (n) => bone(F, n).sub(O);
+  // The legs' points: the body's and the trousers', each about the bone that carries most of it (half or more).
+  const legMeshes = [F.found.body, ...F.found.tubes].filter(Boolean);
+  const legs = legMeshes.map((m) => points(m, O));
+  const owner = legMeshes.map((m) => {
+    const names = m.skeleton.bones.map((b) => b.name), si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, o = [];
+    for (let i = 0; i < si.count; i++) { let best = null, bw = 0; for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c), n = names[si.getComponent(i, c)]; if (w > bw && /^(thigh|calf)_[lr]$/.test(n)) { bw = w; best = n; } } o.push(bw >= 0.5 ? best : null); }
+    return o;
+  });
+  const cloth = F.found.hanging.map((m) => points(m, O));
+  const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), out = { sides: {}, insideLegs: 0, shelf: 0, points: cloth.reduce((a, P) => a + P.length / 3, 0) };
+  const segs = [];
+  for (const s of ['l', 'r']) {
+    for (const [a, b, part] of [[`thigh_${s}`, `calf_${s}`, 'thigh'], [`calf_${s}`, `foot_${s}`, 'calf']]) {
+      const A = at(a), B = at(b), ax = B.clone().sub(A), len = ax.length(); ax.normalize();
+      const Y = up.clone().addScaledVector(ax, -up.dot(ax)).normalize(), S = new THREE.Vector3().crossVectors(ax, Y);
+      const r = new Float64Array(STEPS * ROUND);
+      segs.push({ s, part, A, ax, len, Y, S, r });
+    }
+  }
+  const local = (g, x, y, z) => { v.set(x - g.A.x, y - g.A.y, z - g.A.z); const t = v.dot(g.ax) / g.len, u = v.dot(g.Y), w = v.dot(g.S); return { t, u, w, d: Math.hypot(u, w) }; };
+  const cell = (t, u, w) => Math.min(STEPS - 1, Math.floor(t * STEPS)) * ROUND + ((Math.floor((Math.atan2(w, u) + Math.PI) / (2 * Math.PI) * ROUND) % ROUND) + ROUND) % ROUND;
+  legs.forEach((P, m) => { for (let i = 0; i < P.length; i += 3) {
+    const n = owner[m][i / 3]; if (!n) continue;
+    const g = segs.find((x) => `${x.part}_${x.s}` === n), q = local(g, P[i], P[i + 1], P[i + 2]);
+    if (q.t >= 0 && q.t <= 1 && q.d < 0.2) { const c = cell(q.t, q.u, q.w); g.r[c] = Math.max(g.r[c], q.d); }
+  } });
+  // Fill empty cells round each step from its neighbours (a thin mesh leaves some).
+  for (const g of segs) for (let k = 0; k < STEPS; k++) { const row = g.r.subarray(k * ROUND, (k + 1) * ROUND), most = Math.max(...row); for (let j = 0; j < ROUND; j++) if (!(row[j] > 0.02)) row[j] = most; }
+  const girth = (g, t) => { const k = Math.min(STEPS - 1, Math.max(0, Math.floor(t * STEPS))); return Math.max(...g.r.subarray(k * ROUND, (k + 1) * ROUND)); };
+  for (const g of segs.filter((x) => x.part === 'thigh')) {
+    const over = new Array(STEPS).fill(Infinity);
+    for (const P of cloth) for (let i = 0; i < P.length; i += 3) {
+      const q = local(g, P[i], P[i + 1], P[i + 2]);
+      if (q.t < 0 || q.t >= 1 || q.u <= 0) continue;
+      if (Math.abs(q.w) > 0.5 * girth(g, q.t)) continue;
+      const k = Math.floor(q.t * STEPS);
+      over[k] = Math.min(over[k], q.u - g.r[cell(q.t, q.u, q.w)]);
+    }
+    // From FROM (the hip's first steps are under the coat's waist and the pelvis, whatever the lap does).
+    const covered = over.map((x) => Number.isFinite(x) && x > -0.01);
+    let reach = 0; for (let k = FROM; k < STEPS; k++) if (covered[k]) reach = k + 1;
+    const lifts = over.filter((x, k) => k >= FROM && covered[k]).sort((a, b) => a - b);
+    out.sides[g.s] = { cover: +(covered.slice(FROM).filter(Boolean).length / (STEPS - FROM)).toFixed(2), reach: +(reach / STEPS).toFixed(2), liftMm: lifts.length ? Math.round(lifts[lifts.length >> 1] * 1000) : null };
+  }
+  const thighs = segs.filter((x) => x.part === 'thigh');
+  for (const P of cloth) for (let i = 0; i < P.length; i += 3) {
+    for (const g of segs) {
+      const q = local(g, P[i], P[i + 1], P[i + 2]);
+      if (q.t < (g.part === 'thigh' ? 0.15 : 0.05) || q.t > 0.95) continue;
+      if (q.d < g.r[cell(q.t, q.u, q.w)] - 0.005) { out.insideLegs++; break; }
+    }
+    // The shelf: out past the thigh's outer side (its lateral axis S points out on its own side or in).
+    const x = P[i], y = P[i + 1];
+    if (y < box.max.y + 0.04) continue;
+    for (const g of thighs) {
+      const q = local(g, x, y, P[i + 2]); if (q.t < -0.6 || q.t > 0.8) continue;
+      const outward = Math.sign(g.A.x) * (x - (g.A.x + g.ax.x * q.t * g.len));
+      if (outward > girth(g, q.t) + 0.03) { out.shelf++; break; }
     }
   }
   return out;
@@ -211,14 +310,30 @@ for (const asset of (picked.length ? picked : ROLES)) {
   if (!F.found) { report.roles[asset] = { hanging: [] }; console.log(`${asset}: no hanging garment (trousers and a shirt): nothing to drape`); continue; }
   for (let i = 0; i < 5; i++) frame(F, 0);
   const stand = await visible(F, null, 'stand');
+  // Standing, how far down the thigh the longest hanging garment reaches (hip to knee, 1 at the knee).
+  const standReach = (() => { const hip = (bone(F, 'thigh_l').y + bone(F, 'thigh_r').y) / 2, knee = (bone(F, 'calf_l').y + bone(F, 'calf_r').y) / 2; const P = points(F.found.skirt, new THREE.Vector3()); let lo = Infinity; for (let i = 1; i < P.length; i += 3) lo = Math.min(lo, P[i]); return +((hip - lo) / (hip - knee)).toFixed(2); })();
   for (let i = 0; i < 60; i++) frame(F, 1);
   const O = hips(F), box = seatBox(F, O);
   const seated = await visible(F, box, 'seat');
-  const r = { mode: F.sk.mode, seatTop: +box.max.y.toFixed(3), garments: {} };
+  const r = { mode: F.sk.mode, seatTop: +box.max.y.toFixed(3), garments: {}, boxSeen: seated[BOX], lap: lap(F, box, O) };
+  delete seated[BOX];
+  r.lap.standingReach = standReach;
   for (const m of F.found.hanging) {
     const piece = pieceOf(F, m);
     r.garments[piece] = { points: m.geometry.attributes.position.count, standing: stand[piece], seated: seated[piece], inSeat: { 0: inSeat(points(m, O), box) } };
   }
+  const L = r.lap;
+  console.log(`${asset} seated lap (standing, the cloth reaches ${Math.round(L.standingReach * 100)}% of the way to the knee): thigh covered from the top ${['l', 'r'].map((s) => `${s} ${Math.round(L.sides[s].cover * 100)}% (reach ${Math.round(L.sides[s].reach * 100)}%, ${L.sides[s].liftMm} mm over it)`).join(', ')}; ${L.insideLegs} of ${L.points} cloth points inside the legs; ${L.shelf} standing out level past the thighs; seat box seen ${JSON.stringify(r.boxSeen)} cm2`);
+  for (const sd of ['l', 'r']) {
+    const x = L.sides[sd];
+    if (!(x.cover > 0)) continue; // tails and an open coat's back: nothing over the thighs
+    if (x.liftMm > LAP_LIFT_MM) fails.push(`${asset}: the cloth stands ${x.liftMm} mm over the ${sd} thigh (at most ${LAP_LIFT_MM})`);
+    if (x.reach < Math.min(LAP_REACH, L.standingReach - 0.1)) fails.push(`${asset}: the lap reaches ${Math.round(x.reach * 100)}% of the ${sd} thigh (standing ${Math.round(L.standingReach * 100)}%)`);
+  }
+  if (LAP_INSIDE[asset] !== undefined && L.insideLegs > LAP_INSIDE[asset]) fails.push(`${asset}: ${L.insideLegs} cloth points inside the legs seated (at most ${LAP_INSIDE[asset]})`);
+  if (L.shelf > LAP_SHELF) fails.push(`${asset}: ${L.shelf} cloth points standing out level past the thighs (at most ${LAP_SHELF})`);
+  if (LAP_BOX_FRONT_CM2[asset] && r.boxSeen.front > LAP_BOX_FRONT_CM2[asset]) fails.push(`${asset}: ${r.boxSeen.front} cm2 of the seat box seen from the front beside the skirt (at most ${LAP_BOX_FRONT_CM2[asset]})`);
+  if (LAP_ONLY) { report.roles[asset] = r; continue; }
   // The other levels: in the seat or not.
   for (const lod of [1, 2, 3]) {
     const G = await figure(asset, lod);
@@ -248,5 +363,6 @@ for (const asset of (picked.length ? picked : ROLES)) {
 if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(report, null, 1) + '\n');
 if (CHECK) {
   assert.deepEqual(fails, [], fails.join('\n'));
-  console.log('OK: seated, coat skirts and tails lie on the seat and hang behind it, nothing in the seat; skirts all but clear of it; sitting and standing without a pop, back as drawn');
+  console.log(LAP_ONLY ? 'OK: seated, the cloth over the thighs lies on them to near the knee, no shelf past them, no more of it in the legs than at the hip\'s fold; long skirts hide the seat box from the front'
+    : 'OK: seated, coat skirts and tails lie on the seat and hang behind it, nothing in the seat; skirts all but clear of it; sitting and standing without a pop, back as drawn; and the lap as --lap');
 } else if (fails.length) console.log(`would fail:\n  ${fails.join('\n  ')}`);
