@@ -1,4 +1,6 @@
-// The Midway group on Sanborn image 3. Numbers index the 24 traced parts.
+// The Midway group on Sanborn image 3. Numbers index the 17 traced parts. T-4658: the
+// plan's west row south of the gate is left out, because the 1933 pictures show the
+// Battle of Gettysburg and its forecourt on that ground.
 // View Book leaf 34 shows the paired domes, arched screen and galleries.
 // The 1933 panorama confirms the domes but does not resolve the ornament.
 import { facadeFrame } from './exhibition-facades-1933.js';
@@ -94,8 +96,8 @@ export function drawVillage(record,datum,bottom,api) {
   const q=parts[12].pts;
   const eastFront=frame(q[5],q[4]), xy=eastFront.xy;
   const east=[q[5],xy(9.1),xy(9.1,-9.1),frame(q[5],q[0]).xy(9.1)];
-  const west=parts[16].pts;
-  const cap=parts[16].height_m;
+  const west=parts[13].pts;
+  const cap=parts[13].height_m;
   function portal(p,h,lo,isNorth) {
     const c=centre(p);
     solid(p,lo,h,ochre,bronze);
@@ -247,7 +249,7 @@ export function drawVillage(record,datum,bottom,api) {
       for(const edge of [left,right-.033]) panel(edge,edge+.033,hem,rail,bronze,out+.016);
     }
   }
-  function gallery(f,h,featured,portals,towerEnd=false) {
+  function gallery(f,h,featured,portals) {
     const {w,panel,ledge}=f;
     const n=Math.max(1,Math.round(w/(featured?3.35:4.27))), step=w/n;
     const spring=Math.min(2.81,h*.54);
@@ -257,11 +259,6 @@ export function drawVillage(record,datum,bottom,api) {
       if(portals.includes(j)) {
         panel(x-step/2,x+step/2,bottom-datum,h,sky);
         surround(f,x,step*.49,h);
-      } else if(towerEnd && j===0) {
-        // Part 17 overlaps the southernmost bay. Keep a blind arch
-        // against the tower instead of cutting through its masonry.
-        panel(0,step,bottom-datum,h,sky);
-        lancet(f,x,r,spring,rise,.2,.14,.067,ochre,blue);
       } else if(featured) {
         stall(f,x,r,step,spring,rise,h,j);
       } else {
@@ -289,8 +286,8 @@ export function drawVillage(record,datum,bottom,api) {
   }
 
   for (const [i,p] of parts.entries()) {
-    if(i===16 || i===17 || i===9) {
-      portal(p.pts,p.height_m, bottom-datum, i===16);
+    if(i===13 || i===9) {
+      portal(p.pts,p.height_m, bottom-datum, i===13);
       continue;
     }
     const {pts,height_m:h}=p;
@@ -304,12 +301,11 @@ export function drawVillage(record,datum,bottom,api) {
       });
       continue;
     }
-    const pitched=pts.length===4 && i!==15;
+    const pitched=pts.length===4;
     const eave=pitched?h-.26*Math.min(h,7):h;
-    const arcade=i===15 ? 0 : i===10 ? 2 : i===11 ? 4 : -1;
+    const arcade=i===10 ? 2 : i===11 ? 4 : -1;
     solid(pts,bottom-datum,eave,i<3||i===8?lime:sky,pitched?tile:p.roof,arcade);
     if(pitched) redRoof(pts,eave,h);
-    else if(i===15) redRoof(pts,eave,h+.78);
     else if(i===11 || i===12) redRoof([pts[0],pts[1],pts[4],pts[5]],eave,h+.92);
     edges(pts,(a,b,j)=>{
       const f=frame(a,b), {w,panel,ledge}=f;
@@ -325,10 +321,10 @@ export function drawVillage(record,datum,bottom,api) {
       panel(0,w,.01,.31,bronze,.035);
       if(front) ledge(0,w,eave-.29,eave,blue,.14,bronze);
       else panel(0,w,eave-.31,eave-.1,blue,.045);
-      if (i>=19 || i===8 || w<3.2) return;
-      if (light && !front && (i<3 || i===7 || i>=13)) return;
-      const portals=front ? (i===15 ? [1,9,14] : i===10 ? [1,8] : [1]) : [];
-      gallery(f,eave,front,portals,front && i===15);
+      if (i>=15 || i===8 || w<3.2) return;
+      if (light && !front && (i<3 || i===7 || i>=14)) return;
+      const portals=front ? (i===10 ? [1,8] : [1]) : [];
+      gallery(f,eave,front,portals);
       if(front && (!light || api.flags)) {
         const count=Math.ceil(w/12);
         for(let k=0;k<count;k++) {

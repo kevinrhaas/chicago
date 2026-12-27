@@ -411,7 +411,7 @@ const plaster=new Set(['florida_tropical_house','streets_paris','infant_incubato
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
   'design_for_living','home_planning_residence',
   'midway_miniature_village','heidelberg_1933','sinclair_exhibit',
-  'edwards_rancho','fishers_restaurant','glessner_walk_1933']);
+  'edwards_rancho','fishers_restaurant','glessner_walk_1933','pantheon_guerre_1933','battle_gettysburg_1933']);
 
 // Use the existing paint assignments so the lamp covers, illuminated
 // letters and translucent inserts light independently of the structure.
@@ -470,7 +470,7 @@ const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_s
   'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
   'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933',
-  'belgian_village_1933','moroccan_village_1933']);
+  'belgian_village_1933','moroccan_village_1933','pantheon_guerre_1933','battle_gettysburg_1933']);
 // T-4635. The Walgreen store and the restaurant by the diorama, their letters as lamps.
 for(const id of ['walgreen_luncheonette','lagoon_lunch_room'])midway.add(id);
 // T-4624. Egypt's temple, the Edison Memorial and the Cactus Pergola take the same evening wash.
