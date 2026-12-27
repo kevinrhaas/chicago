@@ -11110,5 +11110,13 @@ step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron b
 step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
   node tools/build_lip_timings.mjs --check
 
+# T-1473: the native Unreal importer bedded every building at the lowest ground under its bounding
+# box, which put the Green Tree 1.6 m in the ground. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "no 1835 building stands in the ground or over it in the Unreal preview (T-1473)" \
+  python3 tools/check_unreal_ground_contact.py
+selftest "…and the old bounding-box rule, an origin anchor, and a town lowered or raised are each refused" \
+  python3 tools/check_unreal_ground_contact.py --self-test
+
 check_summary
 exit $CHECK_FAILED

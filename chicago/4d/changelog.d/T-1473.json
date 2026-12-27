@@ -1,0 +1,8 @@
+{
+  "title": "Mac preview: 1835 buildings no longer sink into the ground",
+  "kind": "fix",
+  "items": [
+    "The Unreal preview keeps the full 1835 ground surface and stands each building where the web town does.",
+    "Bridges, piers and the fort's parade ground now hold up a walker."
+  ]
+}
