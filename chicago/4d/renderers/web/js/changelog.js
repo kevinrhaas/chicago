@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4339, ts: '2026-12-27T16:24:22.631Z', date: 'Dec 27, 2026, 10:24 AM CT', title: 'Play three games on the 1933 Midway', kind: 'feature',
+    items: [
+      'Face a counter and choose Play to join the operator for Hoop-la, Rollaball or Fish Pond.',
+      'Aim with the slider or arrow keys. A win earns a wrapped prize on the counter.',
+      'Play again or leave to resume your walk.',
+    ] },
   { v: 4338, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Couples keep their distance and the fair queue moves', kind: 'fix',
     items: [
       'On Prairie Avenue in 1904, a household walking out together keeps a step apart instead of passing through each other.',
