@@ -6,6 +6,21 @@
 const SIZE = 32, STEP = 2, PAD = 16, SIDE = SIZE + 2 * PAD;
 const directions = [[1,0], [1,1], [0,1], [-1,1], [-1,0], [-1,-1], [0,-1], [1,-1]];
 
+// T-4703. Trace backwards from the first occupied sample to the face the ray
+// entered. Compare travel times to the two entry planes in placement-local
+// coordinates by cross multiplication, including rays parallel to a wall.
+// North in the plan is -Z in the renderer.
+function wallLight(b, e, n, dx, dy, sun) {
+  const { cos, sin } = b;
+  const de = e - b.e, dn = n - b.n;
+  const vx = cos * dx + sin * dy, vz = sin * dx - cos * dy;
+  const tx = b.w / 2 + Math.sign(vx) * (cos * de + sin * dn);
+  const tz = b.d / 2 + Math.sign(vz) * (sin * de - cos * dn);
+  return tx * Math.abs(vz) < tz * Math.abs(vx)
+    ? -Math.sign(vx) * (cos * sun.x - sin * sun.z)
+    : -Math.sign(vz) * (sin * sun.x + cos * sun.z);
+}
+
 export function probeField(city, e0, n0, sun, data = new Uint8Array(SIZE * SIZE * 4)) {
   // Grid axes are east, north. Query the 64 m collision index at most nine times.
   const west = e0 - SIDE, south = n0 - SIDE;
@@ -13,11 +28,12 @@ export function probeField(city, e0, n0, sun, data = new Uint8Array(SIZE * SIZE 
   for (let e = west; e <= west + SIDE * STEP; e += 64)
     for (let n = south; n <= south + SIDE * STEP; n += 64)
       for (const b of city.footprintsNear(e, n)) buildings.add(b);
-  const roofs = new Float32Array(SIDE * SIDE), brick = new Uint8Array(SIDE * SIDE);
+  const cells = new Array(SIDE * SIDE);
   for (const b of buildings) {
     if (b.isTree || !(b.h > 0)) continue;
     const face = city.rowValue?.(b.row, 'facade') || b.t?.material;
     const red = face === 'brick' && b.t?.material !== 'timber';
+    const wall = { b, red };
     const x0 = Math.max(0, Math.floor((b.e - b.radius - west) / STEP));
     const y0 = Math.max(0, Math.floor((b.n - b.radius - south) / STEP));
     const x1 = Math.min(SIDE, Math.ceil((b.e + b.radius - west) / STEP));
@@ -27,7 +43,7 @@ export function probeField(city, e0, n0, sun, data = new Uint8Array(SIZE * SIZE 
       if (Math.abs(b.cos * de + b.sin * dn) >= b.w / 2 ||
           Math.abs(b.sin * de - b.cos * dn) >= b.d / 2) continue;
       const i = y * SIDE + x;
-      if (b.h > roofs[i]) { roofs[i] = b.h; brick[i] = +red; }
+      if (!cells[i] || b.h > cells[i].b.h) cells[i] = wall;
     }
   }
   // At the first visible wall along each ray, estimate the portion facing the sun.
@@ -35,19 +51,24 @@ export function probeField(city, e0, n0, sun, data = new Uint8Array(SIZE * SIZE 
   data.fill(0);
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
     const offset = (y * SIZE + x) * 4, i = (y + PAD) * SIDE + x + PAD;
-    if (roofs[i]) continue;
+    if (cells[i]) continue;
+    const e = west + STEP * (x + PAD + 0.5), n = south + STEP * (y + PAD + 0.5);
     let warm = 0, total = 0;
     for (const [dx, dy] of directions) {
       const len = dx && dy ? Math.SQRT2 : 1;
       const direct = (dy * sun.z - dx * sun.x) / len;
       if (direct <= 0) continue;
       for (let k = 1; k * len <= PAD; k++) {
-        const hit = i + k * (dx + dy * SIDE);
-        if (!roofs[hit]) continue;
+        const wall = cells[i + k * (dx + dy * SIDE)];
+        if (!wall) continue;
+        // Cap the directional lobe by actual facade incidence. Even a
+        // backlit facade blocks farther sources along the same ray.
+        const light = wallLight(wall.b, e + k * STEP * dx, n + k * STEP * dy, dx, dy, sun);
+        if (light <= 0) break;
         const d = k * len * STEP;
-        const weight = direct * Math.min(1, roofs[hit] / d) * (1 - d / 36);
+        const weight = Math.min(direct, light) * Math.min(1, wall.b.h / d) * (1 - d / 36);
         total += weight;
-        warm += weight * brick[hit];
+        if (wall.red) warm += weight;
         break;
       }
     }
@@ -60,7 +81,10 @@ export function probeField(city, e0, n0, sun, data = new Uint8Array(SIZE * SIZE 
 // Both studies modify the existing Ultra composite, after reflections but before
 // the display grade. lin is display-linear, already tone mapped.
 const BOUNCE = /* glsl */ `
-  if (uProbeOn && src.a > 0.95 && distM < 24.0) {
+  // The clamped outer texels have no two-sided depth derivative. A zero
+  // tangent there can produce a NaN normal and sample an unrelated wall.
+  if (uProbeOn && src.a > 0.95 && distM < 24.0 &&
+      all(greaterThan(p, ivec2(0))) && all(lessThan(p, ivec2(uFull) - 1))) {
     vec3 here = (uViewInv * vec4(pointView, 1.0)).xyz;
     vec3 normalWorld = mat3(uViewInv) * normalAtPx(p, pointView);
     vec3 outside = here + normalWorld * 1.25;

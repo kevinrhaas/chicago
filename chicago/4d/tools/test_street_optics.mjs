@@ -18,6 +18,20 @@ assert.equal(centre(city(brick,front('stone',-8)))[0],0,'intervening masonry blo
 assert.equal(centre(city(front('brick',-18,'timber')))[0],0,'frame buildings never acquire brick from a row override');
 assert.equal(centre(city(brick),new T.Vector3(0,0.4,1))[0],0,'sun behind the wall');
 assert.equal(centre(city(front('brick',0)))[1],0,'no light at an interior sample');
+// T-4703. A diagonal sample can point toward the sun even when the wall
+// it reaches is backlit. A dark wall still screens a sunlit one behind it.
+const east = new T.Vector3(1, 0.25, 0).normalize();
+const oblique = new T.Vector3(1, 0.25, 0.1).normalize();
+const backlit = front('brick', -12);
+assert.equal(centre(city(backlit),east)[1],0,'sun along the wall');
+assert.equal(centre(city(backlit),oblique)[0],0,'oblique sun behind a broad wall');
+const rotated = front('brick', -12, 'brick', 30);
+assert.ok(centre(city(rotated),oblique)[0] > 0,'turning the facade into the light');
+const behind = front('brick', -24, 'brick', 30);
+assert.ok(centre(city(behind),oblique)[0] > 0,'rear facade receives sun');
+assert.equal(centre(city(backlit,behind),oblique)[1],0,'dark wall blocks a sunlit facade');
+const side = new CityPlacement({}, {material:'brick'}, -13,-8,8,22,12,0,0);
+assert.ok(centre(city(side),oblique)[0] > 0,'sunlit side of a short building');
 const block = city(brick,front('stone',8,'stone',21));
 const cur = probeField(block,0,0,sun), shifted = probeField(block,8,0,sun);
 for (let y=0; y<32; y++) for (let x=0; x<28; x++) {
@@ -57,7 +71,7 @@ for (const [brickBounce,sunHaze] of [[true,false],[false,true],[true,true]]) {
   assert.equal(u.uDay.value,0,'night');
   study.release();
 }
-console.log('street optics: orientation, visibility, map stability, variants, night, release and reset passed');
+console.log('street optics: face incidence, orientation, visibility, map stability, variants, night, release and reset passed');
 
 // Plan-only check on the reconstructed block of Lake Street west of Clark.
 // No runtime detail overrides, historic tint, or single-parcel claims here.

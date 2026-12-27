@@ -34,6 +34,9 @@ const box = new T.Box3().setFromObject(row);
 row.position.set(-(box.min.x + box.max.x)/2, -box.min.y, -box.max.z);
 scene.add(row);
 const across = { footprintsNear: () => [new CityPlacement({}, {material:'brick'}, 0, -19, 58, 8, 18, 0, 0)] };
+// T-4703. This extra-wide wall hides both ends outside the sample range.
+// At x=3.99 and x=4.01, each on/off pair must match across a probe recenter.
+const broad = { footprintsNear: () => [new CityPlacement({}, {material:'brick'}, 0, -19, 100, 8, 18, 0, 0)] };
 const copies = new T.Group();
 for (const [x, z] of [[-28,-95],[31,-176],[-65,-210],[88,-280],[5,-400],[-98,-540],[32,-600]]) {
   const copy = row.clone();
@@ -42,18 +45,21 @@ for (const [x, z] of [[-28,-95],[31,-176],[-65,-210],[88,-280],[5,-400],[-98,-54
   copies.add(copy);
 }
 scene.add(copies);
-window.draw = (trial, on) => {
+window.draw = (trial, on, x = 3) => {
   const air = trial === 'sunHaze';
+  const dark = trial === 'backlit';
+  if (dark) sun.position.set(1, 0.25, 0.1);
+  else sun.position.set(0, 0.25, -1);
   copies.visible = air;
   if (air) { eye.position.set(19, 38, 42); eye.lookAt(0, 2, -80); }
-  else { eye.position.set(3, 2.1, 7); eye.lookAt(0, 4.2, 0); }
-  const look = on ? { streetSun:sun, daylight:1, block:air ? null : across, air:air ? scene.fog : null } : null;
+  else { eye.position.set(x, 2.1, 7); eye.lookAt(0, 4.2, 0); }
+  const look = on ? { streetSun:sun, daylight:1, block:air ? null : dark ? broad : across, air:air ? scene.fog : null } : null;
   ultra.begin();
   renderer.render(scene, eye);
   ultra.end(eye, 0, look);
   return { bytes:ultra.stats.bytes, calls:renderer.info.render.calls, triangles:renderer.info.render.triangles };
 };
-for (const effect of ['brickBounce','sunHaze']) for (const on of [false,true]) {
+for (const effect of ['brickBounce','sunHaze','backlit']) for (const on of [false,true]) {
   const button = document.createElement('button');
   button.textContent = effect + (on ? ' on' : ' off');
   button.onclick = () => window.draw(effect, on);
