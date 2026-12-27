@@ -154,7 +154,11 @@ export const FINERY_LUSTRE = 2.2;
  * first two picture runs and drawn as wet worms over the bodice; they are not drawn.) Values, not a
  * program.
  */
-export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, heather: .75, along: .5, athwart: 2 });
+// Batch review (round 12, people review run 52173947603): the tinted, drawn-out highlight drew Mrs.
+// Armour's silk with stronger streaks and Mr. Glessner's black silk lapel as a broad pale wash, so
+// both are set back to a plastic's (tint 0, along and athwart 1: three's own round lobe). The lobe's
+// code stays, so a later round can try smaller values against a picture.
+export const SILK_LOOK = Object.freeze({ tint: 0, finery: 1.6, heather: .75, along: 1, athwart: 1 });
 /**
  * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
  * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half

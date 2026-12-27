@@ -182,7 +182,8 @@ const chroma = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return Math.hypot(c[
 const blackT = hueOf([0.012, 0.012, 0.014]).map((h) => 1 + (h - 1) * SL.tint);
 out.silk.highlight = { colour_chroma: +chroma(ARMOUR_FALL).toFixed(3), before_chroma: +chroma(tintB).toFixed(3), after_chroma: +chroma(tintA).toFixed(3), black_silk_tint: blackT.map((x) => +x.toFixed(3)) };
 console.log(`3. Mrs. Armour's silk: its highlight's chroma ${out.silk.highlight.before_chroma} (white) -> ${out.silk.highlight.after_chroma} (her colour's ${out.silk.highlight.colour_chroma}); a black silk's tint ${out.silk.highlight.black_silk_tint.join(', ')} (white kept)`);
-assert(out.silk.highlight.after_chroma > 0.5 * out.silk.highlight.colour_chroma, 'a coloured silk\'s highlight carries its colour');
+// set back after the batch's picture review (fabric.js SILK_LOOK): the highlight stays white
+assert(out.silk.highlight.after_chroma < 1e-6, 'a silk\'s highlight stays white (tint set back)');
 assert(blackT.every((x) => Math.abs(x - 1) < 0.15), 'a black silk keeps a near-white highlight (the lapel test)');
 // the sun's lobe on her silk (roughness .74 x (1 - .6 x .6), fabric.js's finery step): its width
 // across the warp over its width along it, where the distribution falls to half its peak, by
@@ -196,7 +197,7 @@ assert(blackT.every((x) => Math.abs(x - 1) < 0.15), 'a black silk keeps a near-w
   const across = halfAt(1), along = halfAt(0), peakRatio = D(0, 0, 1) / (1 / (Math.PI * a2));
   out.silk.lobe = { before_across_over_along: 1, after_across_over_along: +(across / along).toFixed(2), half_width_deg: [+(along * 180 / Math.PI).toFixed(1), +(across * 180 / Math.PI).toFixed(1)], peak_over_plastic: +peakRatio.toFixed(3) };
   console.log(`   its sun highlight's width across the thread over along it: 1 (round, a plastic's) -> ${out.silk.lobe.after_across_over_along} (half widths ${out.silk.lobe.half_width_deg.join(' / ')} deg along / across), its peak ${out.silk.lobe.peak_over_plastic}x the round one's`);
-  assert(out.silk.lobe.after_across_over_along > 2.5 && peakRatio <= 1 && peakRatio > 0.95, 'a silk\'s highlight is drawn out across its thread, no brighter at its peak');
+  assert(Math.abs(out.silk.lobe.after_across_over_along - 1) < 1e-3 && Math.abs(peakRatio - 1) < 1e-3, 'a silk\'s highlight is round again (lobe set back), no brighter at its peak');
 }
 // nothing else moved: felt, wool, cotton and leather draw no crease and no tint
 // no noise crease is drawn on any cloth (round 12's first two picture runs drew them as wet worms)
