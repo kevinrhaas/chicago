@@ -7,7 +7,10 @@ set -uo pipefail
 BUCKET=${BUCKET:-gs://chicago-stream-unreal}
 read -rsp 'Paste the download link, then press Return (it stays hidden): ' link; echo
 case "$link" in
-  https://codeload.github.com/EpicGames/UnrealEngine/*|https://github.com/EpicGames/UnrealEngine/*)
+  https://github.com/EpicGames/UnrealEngine/*)
+    # GitHub's own page address only works in a signed-in browser.
+    echo 'That link needs your GitHub sign-in. Start the download in Chrome, then copy its address from chrome://downloads.'; exit 1;;
+  https://codeload.github.com/EpicGames/UnrealEngine/*)
     to="$BUCKET/source/UnrealEngine-5.8.2.zip"; what='the 5.8.2 source code';;
   https://*[Ll]inux*5.8.2*.zip*) to="$BUCKET/engine/Linux_Unreal_Engine_5.8.2.zip"; what='the Linux engine 5.8.2';;
   https://*)
