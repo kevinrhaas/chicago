@@ -9,6 +9,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 AChicagoWalker::AChicagoWalker() {
@@ -24,6 +25,8 @@ void AChicagoWalker::BeginPlay() {
  Super::BeginPlay();
  bWalkTest = FParse::Param(FCommandLine::Get(), TEXT("ChicagoWalkTest"));
  TestStart = GetActorLocation();
+ // An unattended run leaves the pointer to whoever is at the Mac; game-only input would freeze it.
+ if(FApp::IsUnattended()) return;
  if(APlayerController* PC=Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor=false; }
 }
 void AChicagoWalker::Tick(float DeltaSeconds) {
