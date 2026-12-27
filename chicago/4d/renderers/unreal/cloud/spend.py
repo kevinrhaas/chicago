@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 LIMITS = {'Linux': 10.0, 'Win64': 25.0}
-MAX_HOURS = 5.5
+MAX_HOURS = {'Linux': 5.5, 'Win64': 8.0}
 # Dollars an hour in us-central1, read 2026-12-27: machine, Windows licence, disk and address.
 RATES = {
     ('Linux', 'SPOT'): 0.173984 + 300*0.000136986 + 0.0025,
@@ -31,7 +31,7 @@ def spent(rows, platform):
 
 def reserve(rows, platform, model, name):
     """The rows with this machine entered at its most, or None when that could pass the limit."""
-    most = RATES[platform, model]*MAX_HOURS
+    most = RATES[platform, model]*MAX_HOURS[platform]
     if spent(rows, platform) + most > LIMITS[platform]:
         return None
     return rows + [{'name': name, 'platform': platform, 'model': model, 'cost': round(most, 2), 'open': True}]
@@ -41,7 +41,7 @@ def close(rows, name, hours):
     out = []
     for r in rows:
         if r['name'] == name and r.get('open'):
-            hours = min(max(hours, 0), MAX_HOURS)
+            hours = min(max(hours, 0), MAX_HOURS[r['platform']])
             r = {**r, 'hours': round(hours, 2), 'cost': round(RATES[r['platform'], r['model']]*hours, 2), 'open': False}
         out.append(r)
     return out

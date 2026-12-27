@@ -34,11 +34,12 @@ assert spend.spent(rows, 'Win64') == 0
 closed = spend.close(rows, 'a', 1)
 assert closed[0]['cost'] == round(spend.RATES['Linux', 'SPOT'], 2) and not closed[0]['open']
 assert spend.close(closed, 'a', 3) == closed, 'a closed machine is not charged again'
-assert spend.close(rows, 'a', 99)[0]['hours'] == spend.MAX_HOURS
+assert spend.close(rows, 'a', 99)[0]['hours'] == spend.MAX_HOURS['Linux']
 
 # A machine Google does not delete by itself is not covered by the ledger or the $100 budget stop.
-hours, minutes = map(int, re.search(r'--max-run-duration (\d+)h(\d+)m', WORKFLOW).groups())
-assert hours + minutes/60 == spend.MAX_HOURS
+limits = dict(re.findall(r'platform=(\w+);.* hours=(\w+)', WORKFLOW))
+assert limits == {'Linux': '5h30m', 'Win64': '8h'} and spend.MAX_HOURS == {'Linux': 5.5, 'Win64': 8.0}
+assert '--max-run-duration "$hours"' in WORKFLOW
 assert '--instance-termination-action DELETE' in WORKFLOW and 'branches-ignore: [main, dev]' in WORKFLOW
 
 models, _ = pack.assets()

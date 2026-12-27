@@ -70,7 +70,11 @@ def main():
     engine, project, archive = args.engine.resolve(), args.project_dir.resolve(), args.archive_dir.resolve()
     if project.exists() or archive.exists():
         parser.error('Use new project and archive directories; existing work is never overwritten.')
+    # An engine from source has no editor until the first step compiles one.
+    from_source = not (engine/'Engine/Build/InstalledBuild.txt').exists()
     editor = next((engine/e for e in target['editors'] if (engine/e).exists()), None)
+    if editor is None and from_source:
+        editor = engine/target['editors'][0]
     build, uat = engine/target['build'], engine/target['uat']
     if editor is None:
         parser.error(f"No Unreal Editor for {args.platform} in {engine}")
@@ -113,6 +117,9 @@ def main():
         return log.read_text(errors='replace')
 
     headless = ['-unattended', '-nullrhi', '-nosplash', '-stdout']
+    if from_source:
+        for tool in ('ShaderCompileWorker', 'UnrealPak'):
+            run(tool, [build, tool, args.platform, 'Development', '-waitmutex'])
     run('editor-build', [build, 'Chicago4DEditor', args.platform, 'Development', f'-project={uproject}', '-waitmutex'])
     run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', *headless])
     report = json.loads((project/'Scripts/import_report.json').read_text())

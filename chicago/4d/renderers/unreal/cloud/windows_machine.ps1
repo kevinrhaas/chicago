@@ -1,0 +1,98 @@
+# T-3958: runs at each boot of the rented Windows machine (the workflow passes it as the startup
+# script). Compiles Unreal from the 5.8.2 source in our private bucket with Microsoft's build tools
+# (terms accepted by the owner, 2026-12-27), builds the app and copies the package, receipt and logs
+# back. The workflow then deletes the machine; Google deletes it at its time limit whatever happens.
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+function Meta($name) {
+  Invoke-RestMethod -Headers @{'Metadata-Flavor' = 'Google'} "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$name"
+}
+$out = Meta 'results'; $source = Meta 'engine'; $commit = Meta 'commit'
+$work = 'C:\w'; $engine = 'C:\ue'; $log = "$work\machine.log"
+New-Item -ItemType Directory -Force $work | Out-Null
+function Note($text) { "$((Get-Date).ToUniversalTime().ToString('HH:mm')) $text" | Out-File -Append -Encoding ascii $log }
+function Say($text) {
+  Note $text
+  Set-Content -Encoding ascii "$work\STATUS" $text
+  gcloud storage cp "$work\STATUS" "$out/STATUS" 2>&1 | Out-Null
+}
+function Finish($text) {
+  gcloud storage cp $log "$out/logs/machine.log" 2>&1 | Out-Null
+  if (Test-Path "$work\project\Scripts") {
+    gcloud storage cp "$work\project\Scripts\*.log" "$work\project\Scripts\*.json" "$out/logs/" 2>&1 | Out-Null
+  }
+  Say $text
+  exit 0
+}
+function Must($what, $good = @(0)) {
+  if ($good -notcontains $LASTEXITCODE) { Note "$what ended with code $LASTEXITCODE"; Finish 'failed' }
+}
+if (Test-Path "$work\started") { Finish 'failed' }   # a restart never builds twice
+
+# Windows Server leaves out the media libraries the editor loads; adding them can need one restart.
+if (-not (Test-Path "$work\prepared")) {
+  Say 'preparing Windows'
+  Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 1
+  Set-MpPreference -DisableRealtimeMonitoring $true   # this machine lives a few hours and only compiles
+  $feature = Install-WindowsFeature Server-Media-Foundation
+  New-Item "$work\prepared" | Out-Null
+  if ("$($feature.RestartNeeded)" -eq 'Yes') { Restart-Computer -Force; exit 0 }
+}
+New-Item "$work\started" | Out-Null
+
+Say 'copying the engine source'
+gcloud storage cp $source "$work\engine.zip" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'copying the engine source'
+gcloud storage cp "$out/source.tgz" "$work\source.tgz" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'copying the project'
+New-Item -ItemType Directory -Force 'C:\x' | Out-Null
+tar -xf "$work\engine.zip" -C 'C:\x' 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the engine source'
+Move-Item (Get-ChildItem 'C:\x' -Directory | Select-Object -First 1).FullName $engine   # short paths
+tar -xzf "$work\source.tgz" -C $work 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the project'
+if (-not (Test-Path "$engine\Engine\Build\Build.version")) { Note 'no engine in the zip'; Finish 'failed' }
+
+Say 'installing the Microsoft build tools'
+# The engine lists the components it wants, in a file with comments that PowerShell cannot parse as JSON.
+$sdk = Get-Content -Raw "$engine\Engine\Config\Windows\Windows_SDK.json"
+$parts = @('Microsoft.VisualStudio.Workload.VCTools')
+foreach ($list in [regex]::Matches($sdk, '(?s)"(\w*SuggestedComponents)"\s*:\s*\[(.*?)\]')) {
+  if ($list.Groups[1].Value -match '2026') { continue }
+  $parts += [regex]::Matches($list.Groups[2].Value, '"(Microsoft\.[\w.]+)"') | ForEach-Object { $_.Groups[1].Value }
+}
+$parts = $parts | Select-Object -Unique
+Note "components: $($parts -join ' ')"
+Invoke-WebRequest -UseBasicParsing 'https://aka.ms/vs/17/release/vs_buildtools.exe' -OutFile "$work\vs.exe"
+$wanted = @('--quiet', '--wait', '--norestart', '--nocache') + ($parts | ForEach-Object { '--add'; $_ })
+$setup = Start-Process "$work\vs.exe" -ArgumentList $wanted -Wait -PassThru
+if (@(0, 3010) -notcontains $setup.ExitCode) { Note "build tools ended with code $($setup.ExitCode)"; Finish 'failed' }
+
+Say 'fetching the engine libraries'
+Set-Location $engine
+& "$engine\Engine\Binaries\DotNET\GitDependencies\win-x64\GitDependencies.exe" --force --threads=16 `
+  --exclude=Mac --exclude=Linux --exclude=LinuxArm64 --exclude=Android --exclude=IOS --exclude=TVOS `
+  2>&1 | Select-Object -Last 20 | Out-File -Append -Encoding ascii $log; Must 'fetching the engine libraries'
+$needs = "$engine\Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe"
+if (Test-Path $needs) { Start-Process $needs -ArgumentList '/quiet', '/norestart' -Wait }
+
+Say 'building'
+# Copies what is known so far each minute, so a machine Google takes back still leaves its logs.
+$beat = Start-Job -ArgumentList $work, $out {
+  param($work, $out)
+  while ($true) {
+    Start-Sleep 60
+    gcloud storage cp "$work\build.log" "$out/logs/build.log" 2>&1 | Out-Null
+    gcloud storage cp "$work\project\Scripts\*.log" "$out/logs/" 2>&1 | Out-Null
+  }
+}
+$python = "$engine\Engine\Binaries\ThirdParty\Python3\Win64\python.exe"
+cmd /c "`"$python`" -u $work\4d\renderers\unreal\cloud\build_native.py --platform Win64 --engine $engine --commit $commit --project-dir $work\project --archive-dir $work\package > $work\build.log 2>&1"
+$code = $LASTEXITCODE
+Stop-Job $beat
+Get-Content "$work\build.log" -Tail 120 | Out-File -Append -Encoding ascii $log
+if ($code -ne 0) { Finish 'failed' }
+
+Say 'saving the build'
+tar -a -cf "$work\Chicago1835-Windows.zip" -C "$work\package\Windows" . 2>&1 | Out-File -Append -Encoding ascii $log; Must 'packing the build'
+$sum = (Get-FileHash -Algorithm SHA256 "$work\Chicago1835-Windows.zip").Hash.ToLower()
+Set-Content -Encoding ascii "$work\SHA256SUMS.txt" "$sum  Chicago1835-Windows.zip"
+gcloud storage cp "$work\Chicago1835-Windows.zip" "$work\SHA256SUMS.txt" "$work\package\build-receipt.json" "$out/" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'saving the build'
+Finish 'done'
