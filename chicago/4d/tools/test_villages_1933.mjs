@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-4600. The Belgian and Moroccan villages: the trace, the drawing and the
-// lanes a visitor walks. Needs no browser.
+// lanes a visitor walks. T-4658: the two round panorama buildings laid down by the same
+// step, held to the 1933 pictures they were placed from. Needs no browser.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
@@ -13,6 +14,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 const THREE=await import('three');
 const {drawBelgian,belgianParts}=await import('../renderers/web/js/belgian-village-1933.js');
 const {drawMoroccan,moroccanParts}=await import('../renderers/web/js/moroccan-village-1933.js');
+const {drawPantheon,drawGettysburg,pantheonParts,gettysburgParts}=await import('../renderers/web/js/midway-rotundas-1933.js');
 const trace=JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1933/midway-villages.json',import.meta.url)));
 const file=process.argv.find(a=>a.endsWith('.json')) ?? new URL('../data/context/1933.json',import.meta.url);
 const doc=JSON.parse(await readFile(file));
@@ -83,3 +85,43 @@ for (const [kind,e,n] of doc.fair_furnishings) for (const plot of trace.plots) {
   for (const wall of walls) assert.ok(gap([e,n],wall.pts)>.3,`${kind} at ${e},${n} stands in ${wall.name}`);
 }
 console.log('PASS the 1933 Belgian and Moroccan villages');
+
+// T-4658. The rotundas. The Koss panorama was taken from 1654.8 E, 3725.9 S of the datum, and
+// its x runs evenly with the bearing (ROTUNDAS.md): each drum must fill the strip it fills there.
+const rounds=JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1933/midway-rotundas.json',import.meta.url)));
+const koss={at:[1654.8,-3725.9],x0:1393,scale:6542.4};
+const seen=([e,n])=>koss.x0+koss.scale*Math.atan2(e-koss.at[0],n-koss.at[1]);
+for (const [id,draw,names,left,right,most,top] of [
+  ['pantheon_guerre_1933',drawPantheon,pantheonParts,16016,16428,[7000,12500],27.3],
+  ['battle_gettysburg_1933',drawGettysburg,gettysburgParts,17407,17735,[12000,20000],23.7]]) {
+  const raw=rounds.buildings.find(r=>r.id===id), record=records.get(id), plot=rounds.plots.find(p=>p.id===raw.plot).pts;
+  assert.ok(record,id+' is compiled into the context');
+  assert.deepEqual(raw.parts.map(p=>p.name),names,id+' part names keep their order');
+  assert.equal(record.confidence,'reconstructed');
+  const xs=record.parts[0].pts.map(seen);
+  assert.ok(Math.abs(Math.min(...xs)-left)<12&&Math.abs(Math.max(...xs)-right)<12,`${id} spans ${Math.min(...xs).toFixed(0)}..${Math.max(...xs).toFixed(0)} in the panorama`);
+  for (const part of record.parts) for (const p of part.pts) assert.ok(inside(p,plot),`${id} stands on its plot`);
+  for (const [tier,light] of [true,false].entries()) {
+    let count=0, low=Infinity, high=-Infinity;
+    const vertex=([e,n],y,tint)=>{
+      assert.ok(Number.isFinite(e)&&Number.isFinite(n)&&Number.isFinite(y)&&/^#[\da-f]{6}$/i.test(tint),`${id} bad vertex ${[e,n,y,tint]}`);
+      assert.ok(inside([e,n],plot),`${id} draws off its plot at ${e},${n}`);
+      count++; low=Math.min(low,y); high=Math.max(high,y);
+    };
+    const strip=(p,q,lo,hi,t,c=q,d=p)=>{ for(const [v,y] of [[p,lo],[q,lo],[c,hi],[p,lo],[c,hi],[d,hi]]) vertex(v,y,t); };
+    const slab=(pts,y,t)=>{ for(const f of THREE.ShapeUtils.triangulateShape(pts.map(p=>new THREE.Vector2(...p)),[])) for(const i of f) vertex(pts[i],y,t); };
+    draw(record,0,-.15,{light,vertex,strip,slab,round:fn=>fn()});
+    console.log(id,light?'light':'full',count/3,'triangles, top',high.toFixed(1),'m');
+    assert.ok(count/3<most[tier],`${id} ${light?'light':'full'} takes ${count/3} triangles`);
+    assert.ok(low>=-.2&&Math.abs(high-top)<.5,`${id} stands ${high.toFixed(1)} m high`);
+  }
+  // Nothing else is built on the ground, and nothing planted there but the postcard's trees.
+  for (const other of records.values()) if (other.id!==id) for (const part of other.parts)
+    for (const p of part.pts) assert.ok(gap(p,record.parts[0].pts)>6,`${other.id} is ${gap(p,record.parts[0].pts).toFixed(1)} m from ${id}`);
+  for (const [kind,e,n] of doc.fair_furnishings) {
+    if (!inside([e,n],plot)||rounds.trees.at.some(([x,y])=>x===e&&y===n)) continue;
+    assert.ok(['standard','can','globe'].includes(kind),`${kind} at ${e},${n} stands before ${id}`);
+    for (const part of record.parts) if (!part.base_m) assert.ok(gap([e,n],part.pts)>.3,`${kind} at ${e},${n} stands in ${id}`);
+  }
+}
+console.log('PASS the Panthéon de la Guerre and the Battle of Gettysburg');

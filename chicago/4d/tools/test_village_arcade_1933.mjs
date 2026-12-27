@@ -19,9 +19,9 @@ for(const tier of ['light','full']) {
   assert.deepEqual(layer.footprints.map(f=>f.pts),site.parts.map(p=>p.pts));
   const [{piece,pick}]=layer.pieces;
   let stalls=0;
-  // Edges in these three parts run clockwise. Stand in front of every
+  // Edges in these two parts run clockwise. Stand in front of every
   // opening to check the counter, hanging cloth, arch and solid jamb.
-  for(const [part,edge,bays,doors] of [[10,2,10,[1,8]],[11,4,3,[1]],[15,0,17,[1,9,14]]]) {
+  for(const [part,edge,bays,doors] of [[10,2,10,[1,8]],[11,4,3,[1]]]) {
     const pts=site.parts[part].pts;
     const [e,n]=pts[edge+1], [x,z]=pts[edge];
     const across=new THREE.Vector3(x-e,0,n-z);
@@ -39,17 +39,14 @@ for(const tier of ['light','full']) {
     for(let j=0;j<bays;j++) {
       if(doors.includes(j)) continue;
       const centre=step*(j+.5);
-      if(part===15 && j===0) {
-        assert.ok(distance(centre,1.55)<1,'tower end must be closed');
-        continue;
-      }
       assert.ok(distance(centre,.81)<.9);
       assert.ok(distance(centre-.19,1.55)>1.4);
-      assert.ok(distance(centre,part===15?2.63:3.18)>1.9);
+      assert.ok(distance(centre,3.18)>1.9);
       assert.ok(distance(centre+step*.4,1.55)<1.01);
       stalls++;
     }
   }
-  assert.equal(stalls,23);
-  console.log(tier,stalls,'covered market stalls on three street fronts');
+  // T-4658 withdrew the plan's west arcade: the 1933 pictures show the Battle of Gettysburg there.
+  assert.equal(stalls,10);
+  console.log(tier,stalls,'covered market stalls on two street fronts');
 }

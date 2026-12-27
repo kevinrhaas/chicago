@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4316, ts: '2026-12-27T04:27:23.475Z', date: 'Dec 26, 2026, 10:27 PM CT', title: 'Two great round panorama buildings join the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk up to the Panthéon de la Guerre, a banded sixteen-sided hall with its name on a tall street pylon.',
+      'Find the Battle of Gettysburg across the way, a white drum lettered round its rim.',
+      'Both are in Go to, placed and measured from a 1933 panorama.',
+    ] },
   { v: 4315, ts: '2026-12-27T03:21:49.008Z', date: 'Dec 26, 2026, 9:21 PM CT', title: 'The 1835 ships and harbour piers have their crews', kind: 'feature',
     items: [
       'Five named schooners each carry five hands with faces, clothes and cards of their own.',
