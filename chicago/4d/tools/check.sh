@@ -11173,6 +11173,17 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
 
+# T-4308 (People H22 round 11, the MacBook check of round 10 on dev): John Glessner's blotchy lapel
+# facings, the collar leaf tearing off them as he turns and his tie ending square on top of his
+# waistcoat; Kate's bib doubled along her waistband; Mary's frills out past her shoulders; the 1812
+# private's breast tape through his crossbelts. On the real exports dressed by dress()'s own passes
+# (CPU, about 15 s): the facing's normals even row to row, the leaf over the facing at rest, on a
+# turn and a breath, the tie under the waistcoat, the bib under the band, the frills within 24 mm
+# of the strap over the shoulder, the tape under the belts. Not a visual review. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facings shade evenly (normals kink 0.8 degrees at most, p95), his collar leaf stays over them as he turns and his tie goes in under his waistcoat; Kate the cook's bib goes under her waistband, Mary the maid's frills lie along her straps over the shoulder, the 1812 private's breast tape stays under his crossbelts (T-4308)" \
+  node tools/test_human_h22_round11.mjs
+
 # T-4322 (People H37), round 11: people who talk keep room. A household's walks out of one door
 # were written on one line, so the Fields and their neighbours passed through each other; days now
 # lay each walk on its own lane (0.85 m from the others' standing places and walks). The 1933 gate
