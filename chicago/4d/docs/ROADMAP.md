@@ -1,3 +1,7 @@
+## Visitor services at the two fairs (T-4684, T-4685)
+
+Look for station returns to locate the rolling chair company’s 22 offices. Check the 1893 gate positions against a staffing plan and compare the Libbey displays with a floor plan. For 1933, compare the fountain count with plumbing schedules. Seek dated views of the Soldier Field stop and the canopy at Enchanted Island.
+
 ## Furnishing a Place
 
 The Places library starts with twelve floor-standing pieces from Interiors alongside the five original models. Check new additions against the gallery thumbnail, floor contact and walking clearance before expanding the selection. See [Furnish a Place](../README.md#furnish-a-place).

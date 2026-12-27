@@ -11264,5 +11264,14 @@ step "Ten staffed 1933 ticket windows, stock and handoff space" \
 step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
   node tools/test_incubator_gallery_1933.mjs
 
+step "1893 sale windows and collector equipment leave the exit passages clear" \
+  node tools/test_street_admissions_1893.mjs
+
+step "Rolling chair prices are visible from the approach at all five 1893 stations" \
+  node tools/test_chair_dispatch_1893.mjs
+
+step "1893 Libbey public aisle, display cases and furnace sightline" \
+  node tools/test_libbey_vestibule_1893.mjs
+
 check_summary
 exit $CHECK_FAILED

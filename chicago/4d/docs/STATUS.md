@@ -1,3 +1,9 @@
+## Visitor services at the two fairs (T-4684, T-4685)
+
+In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.
+
+In 1933, the [drinking fountains](RESEARCH/worlds-fairs/1933/DRINKING-FITTINGS.md) have paired outlets and cross handles based on a period catalogue. The [Greyhound queues](RESEARCH/worlds-fairs/1933/BUS-BOARDING.md) face the boarding openings at five stops. From a [lagoon shuttle](RESEARCH/worlds-fairs/1933/SHUTTLE-FLOATS.md), read the landing names and look for the illustrated canopy at Enchanted Island. Its presence on July 1 remains uncertain.
+
 ## Far street trees are the near ones, softer
 
 Past the mesh ring (44 m in Full, 32 m in Light) a street tree in 1871, 1893, 1904 and 1933 is a picture of its own mesh: `renderers/web/js/tree-cards.js` photographs each grown tree from sixteen bearings and from above with the tree's own materials when the wood is built, and draws every tree past the ring as two triangles reading the two nearest bearings. The old far crown, distant crown and blob are no longer built for these trees, so no trunk, limb or leaf mass changes place on the way in. The outer trees of 1871 (`street-canopy.js`) use the same pictures. The pictures are retaken when the season's look moves and hold bare wood too once a fire has reached a street. They are approximate from steeply above and halfway between two bearings. The 1812 and 1835 woods and the front yards keep their far meshes. Check with `tools/test_tree_cards_browser.mjs` and `tools/qa_tree_cards.mjs`, both by hand (they need a browser). Unverified: frame time on a real GPU and a physical phone.
