@@ -415,11 +415,11 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. The driver’s uniform, controls, paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
   const gate='In June the fair told visitors to use dime turnstiles. Southbound buses loaded to the right of the North Entrance. The island line departed to the east and ran by Adler Planetarium to the island end of Venetian Bridge. Signs, turnstile design and queue layout are interpretations.';
   // Stops face the boarding opening on the right (local −y). At the
-  // North mainland bend the approaching tractor needs another 46 cm.
-  for(const [id,route,queueY] of [
-    ['terminal','SOUTH GATE',-3.92],['loop','SOUTH GATE'],['bridge','ISLAND',-3.46],
+  // mainland termini keep the barrier outside the through promenade.
+  for(const [id,route,queueY,advance=0] of [
+    ['terminal','SOUTH GATE',-5.50,3],['loop','SOUTH GATE'],['bridge','ISLAND',-3.46],
     ['adler','ISLAND'],['venetian','NORTH GATE',-3.46],['stadium','SOUTH GATE'],
-    ['transfer','SOUTH GATE',-3.46],['south','NORTH GATE',-3.46],
+    ['transfer','SOUTH GATE',-3.46],['south','NORTH GATE',-5.35],
     // T-4575 (round-7 audit: "no Greyhound trailer buses"): six more of the guide's 60
     // coaches, starting at stops between the first eight (BUS-SERVICE.md).
     ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
@@ -427,8 +427,14 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   ]) {
     const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);
-    if(queueY) place(id+'_stop','Greyhound boarding · '+route,gate,e,n,b,'loading',[route,queueY],
-      [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
+    if(queueY) {
+      // Slide the North mainland queue along the coach to leave the
+      // plaza circuit clear of the fare stand. Keep the step in place.
+      const a=b*Math.PI/180;
+      place(id+'_stop','Greyhound boarding · '+route,gate,
+        e+advance*Math.sin(a),n+advance*Math.cos(a),b,'loading',[route,queueY],
+        [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
+    }
   }
   // Breaks at cross paths and beside existing lamps and benches.
   for(const [n,length] of [[-2552,19],[-2614,27],[-2676,31],[-2738,38]]) {

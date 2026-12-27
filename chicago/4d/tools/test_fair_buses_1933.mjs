@@ -99,6 +99,26 @@ for(const detail of ['full','light']) {
      .map(r=>new THREE.Box3().setFromPoints(r.pts.map(p=>local(...p))));
    assert.ok(rope.min.z>step.z+.34&&step.z>1.34+.34,gate.name+' boarding side');
    assert.ok(rope.min.x<step.x&&rope.max.x>step.x,gate.name+' roped length');
+   // A clear step alone can leave the adjacent through walk blocked.
+   // Sample the surveyed lines against both the fare stand and rope.
+   const route={
+     greyhound_terminal_stop:['burnham','Museum terminal loop'],
+     greyhound_south_stop:['south','Pageant to South Entrance, inland walk']
+   }[gate.name];
+   if(route){
+     const [area,name]=route;
+     const file=new URL('data/traces/fairgrounds/1933/'+area+'-walks.json',root);
+     const {line}=JSON.parse(readFileSync(file)).features.find(w=>w.name===name);
+     for(let i=1;i<line.length;i++){
+       const a=local(...line[i-1]),b=local(...line[i]);
+       const count=Math.ceil(a.distanceTo(b)/.1);
+       for(let j=0;j<=count;j++){
+         const point=a.clone().lerp(b,j/count);
+         assert.ok(Math.min(fare.distanceToPoint(point),rope.distanceToPoint(point))>.39,
+           name+' needs shoulder clearance at '+point.toArray());
+       }
+     }
+   }
    const opening=(fare.max.x+rope.min.x)/2;
    assert.ok(opening-fare.max.x>.6,gate.name+' queue entry');
    const down=new THREE.Raycaster();
