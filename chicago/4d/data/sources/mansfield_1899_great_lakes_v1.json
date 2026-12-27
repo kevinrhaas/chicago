@@ -1,0 +1,25 @@
+{
+  "id": "mansfield_1899_great_lakes_v1",
+  "type": "book",
+  "citation": "J. B. Mansfield, ed. History of the Great Lakes. Volume I. Chicago: J. H. Beers & Co., 1899.",
+  "author": "John Brandt Mansfield (editor)",
+  "date": "1899",
+  "describes_date": "1835-11-11",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/historyofgreatla01mans",
+  "locator": "Printed p. 619, right-hand column, under '1835: Terrific Storm of November, 1835'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1930; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Printed p. 619 read on the page image (Internet Archive leaf n656) on 2026-12-26, not only in the machine text.",
+  "what_it_supplies": [
+    "The complement of a Great Lakes schooner in 1835: 'The schooner Comet, of Buffalo, left Madison dock, below Fairport, with fifteen tons of iron and five tons of ashes. The crew consisted of six sailors, and there was one passenger.' She was lost off Dunkirk in the gale of 11 November 1835, and 'two topmasts were afterward seen in that locality'."
+  ],
+  "what_it_does_not_supply": [
+    "The Comet's tonnage, or whether the six include her master.",
+    "The crew of any vessel at Chicago: the Comet was a Lake Erie schooner of the same season and rig, and carrying her six to the Marine Journal's hulls is this project's step."
+  ],
+  "note": "A compiled history written sixty-four years after the gale; the sentence reads as taken from a newspaper of the day, which it does not name. Later losses the same volume prints agree in scale: a schooner with a crew of six, and a schooner and a sloop of the 1840s with crews of seven. Volume II is cited here as mcarthur_1899_great_lakes."
+}

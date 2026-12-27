@@ -115,6 +115,7 @@ WORK_STATED = {"no_employer_named",           # the trade kept no premises: stat
                # T-1994: an attested trade ruled on by name, and no house owed for it
                "serves_an_establishment_outside_the_register",
                "not_held_by_the_establishment_on_the_scene_date",
+               "a_hand_of_a_vessel_in_port", "at_the_federal_harbour_works",  # T-1407
                "a_civic_seat_and_not_a_house", "works_on_other_people_s_ground",
                "class_full_none_owed",         # the class's count is met (T-1995)
                "roofs_kept_none_owed",         # every boarding roof kept or owed (T-1997)

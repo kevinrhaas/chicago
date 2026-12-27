@@ -37,22 +37,15 @@ fit is a measurement of how far the STRUCTURE band has got rather than of anythi
 crowd did. Reading it the other way would let the reconstruction's own incompleteness
 choose a population, so it is written down here and refused.
 
-WHAT IT MINTS, AND THE FOUR THINGS IT REFUSES TO MINT. Of the 384, seventy-seven are set
-aside and 307 are drawn. Each refusal has a reason a reader can check:
+WHAT THE POINT BUYS, AND THE TWO THINGS IT REFUSES TO MINT. Of the 384, seventy-seven are
+set aside and 307 are drawn. Each refusal has a reason a reader can check:
 
   1. THE NAMED LAND-SALE PURCHASERS. The Public Domain register enters 232 purchases at
      Chicago on 26-27 June 1835 from 105 distinct purchasers, of whom the resident
      crosswalk can place only 28 in the town — a floor of 77 visitors the register NAMES.
      A drawn person may never stand in for a person a source names, so those 77 slots are
      reserved and left empty. They are owed a reading, not a draw.
-  2. THE CREWS ASHORE. T-1352 records 4 to 6 hulls lying at Chicago on the scene date from
-     the Marine Journal of 4 July 1835, and no committed source in this corpus gives a
-     crew complement for an 1830s lake schooner. Without one, a crew is a number this
-     project would be inventing whole, so the hulls carry nobody and T-1372 — which seats
-     the crews — is told what it is waiting for.
-  3. THE HARBOUR-WORKS GANG. The federal harbour improvement was at work through 1835 and
-     no committed source gives its strength in any month. Same refusal, same reason.
-  4. THE TRAVELLERS OF BUSINESS AND OF STATE. The papers name these one at a time — the
+  2. THE TRAVELLERS OF BUSINESS AND OF STATE. The papers name these one at a time — the
      Democrat of 1 July has Lewis Cass, Secretary of War, arrived on the 29th in the
      steamer Michigan. A man a newspaper names is a reading waiting to be made, and
      drawing an invented traveller beside him would bury him.
@@ -62,7 +55,18 @@ aside and 307 are drawn. Each refusal has a reason a reader can check:
   they could name. "Our wharves are covered with men, women and children just landed from
   the vessels."
 
-WHERE THEY SLEPT — and the one liberty this stage takes. T-1352 names six classes of
+THE MEN WHO CAME WITH A SHIP OR A PIER, SEATED BESIDE THE POINT AND NOT OUT OF IT (T-1407).
+Two rows of the same table were refused here until a committed source gave them a number.
+They have one now, in data/reconstruction/1835_vessels_in_port.json, and this stage spends
+it: every hull in port on the scene date carries her rig's cited complement less the place
+her master holds, and the harbour works carry the gang priced for one lake pier less the
+foreman's place. That is 44 hands aboard and 28 men at the works. They are NOT dealt from
+the 384, because the 384 is a rate for strangers wanting beds and these men had theirs with
+the vessel or the works; the two together stay well inside T-1352's bracket. Each man is a
+card of his own, since no source makes any two of them kin. A named master, the unnamed
+steamboat's master and the works' foreman are counted and never drawn.
+
+WHERE THE CROWD SLEPT — and the one liberty this stage takes with it. T-1352 names six classes of
 sleeping place, each a sentence in a committed source, and RANKS NONE OF THEM. No source
 in this corpus gives a share. An equal deal across the six is therefore the only
 apportionment that adds no ranking the record does not carry; it is stated as a liberty,
@@ -129,6 +133,7 @@ COHORT = DATA / "reconstruction" / "1835_transient_cohort.json"
 CAMPS = DATA / "reconstruction" / "1835_camp_grounds.json"
 LODGING = DATA / "reconstruction" / "1835_lodging_model.json"
 COMPOSITION = DATA / "research" / "census_1840" / "composition_1840.json"
+VESSELS = DATA / "reconstruction" / "1835_vessels_in_port.json"
 POOLS = DATA / "reconstruction" / "1835_invented_name_pools.json"
 PROGRAMME = DATA / "reconstruction" / "1835_resident_reconstruction_programme.json"
 LEDGER = DATA / "reconstruction" / "1835_transient_persons.json"
@@ -191,6 +196,19 @@ SHORE_GROUND = "the_lake_shore_south_of_the_fort"
 def camp_ground(index: int) -> str:
     """The candidate ground a tent household's `lodged_at` names, by its ordinal."""
     return CAMP_GROUND if index <= LANDING_TENTS else SHORE_GROUND
+
+# T-1407. The two household kinds that come from the vessels file rather than from the
+# point, the row of T-1352's composition each belongs to, and the ages a hand is drawn at.
+HANDS_TICKET = "T-1407"
+CREW = "crew"
+WORKS_GANG = "works_gang"
+HANDS_ROW = {CREW: "crews ashore", WORKS_GANG: "the harbour-works gang"}
+HAND_BANDS = ("20_29", "30_39", "40_49")
+# The posts of the works' gang, as the vessels file prints them, and the trade each is.
+# The foreman's post is absent on purpose: his place is counted and nobody is drawn in it.
+GANG_TRADES = {"carpenter": "carpenter", "assistant carpenter": "carpenter",
+               "labourer": "labourer"}
+WORKS_PLACE = "the_federal_harbour_works"
 
 # The keys this stage writes and --check re-derives. Everything else on a card belongs to
 # another stage of the same programme and is that stage's to prove.
@@ -335,6 +353,17 @@ def names_outside_this_stage() -> set:
                 if name:
                     out.add(name)
     return out
+
+
+def names_in_every_other_folder() -> set:
+    """What a hand must step past: every card of the layer but this stage's own.
+
+    The crowd's draw is older than the lodgers' and the institutions' stages, which step
+    past ITS names. The hands came after them (T-1407), so they step past theirs.
+    """
+    return {" ".join(str(person.get("name") or "").split()).lower()
+            for path in sorted(RESIDENTS.glob("*/hh_*.json")) if path.parent != TRANSIENTS
+            for person in load(path).get("persons") or []}
 
 
 def surname_for(seed: str, community: dict, people: list, taken: set,
@@ -678,8 +707,8 @@ def household_record(slot: str, hid: str, head_id: str, surname: str, persons: l
             "confidence": RECONSTRUCTED,
             "tier": "unknown",
             "note": "Not seated. No trade is drawn for a visitor, so there is no workplace "
-                    "to name; the harbour-works gang, which would have had one, is refused "
-                    "for want of a strength (see the ledger's refusals).",
+                    "to name. The harbour-works gang, which has one, is seated on "
+                    "cards of its own (T-1407).",
         },
         "present_on_scene_date": {
             "value": "present",
@@ -705,6 +734,225 @@ def household_record(slot: str, hid: str, head_id: str, surname: str, persons: l
                          "and nobody counted, minted so the town's own population can be "
                          "read without them and the crowd can be read at all.",
     }
+
+
+# -------------------------------------------------- the hands of the ships and piers --
+
+def berths() -> list:
+    """One row per man to be drawn: which hull or works he is a hand of, and his post.
+
+    Read from the vessels file and nowhere else, so a complement that is withdrawn there
+    empties its hulls here at the next --build.
+    """
+    doc = load(VESSELS)
+    out = []
+    for vessel in doc["vessels"]:
+        crew = vessel.get("crew")
+        if not crew:
+            continue
+        called = (f"the {vessel['rig']} {vessel['name']}" if vessel.get("name")
+                  else f"the {vessel['rig']} in port, whose name the column leaves out")
+        for n in range(crew["hands_drawn"]):
+            out.append({"kind": CREW, "place_id": vessel["id"], "called": called,
+                        "post": "hand", "trade": "seaman", "ordinal": n + 1,
+                        "of": crew["hands_drawn"], "sources": crew["sources"],
+                        "number": f"{crew['complement']} men to a {vessel['rig']}, her "
+                                  f"master among them"})
+    gang = doc.get("the_gang_on_the_harbour_works") or {}
+    drawn = [row for row in gang.get("composition", []) if row["post"] in GANG_TRADES]
+    total, n = sum(row["men"] for row in drawn), 0
+    for row in drawn:
+        for _ in range(row["men"]):
+            n += 1
+            out.append({"kind": WORKS_GANG, "place_id": WORKS_PLACE,
+                        "called": "the federal harbour works", "post": row["post"],
+                        "trade": GANG_TRADES[row["post"]], "ordinal": n, "of": total,
+                        "sources": gang["sources"],
+                        "number": f"{gang['strength']} men to one pier's gang, the foreman "
+                                  f"among them"})
+    return out
+
+
+def hand_person(pid: str, name: str, band: str, slot: str, community: dict,
+                berth: dict) -> dict:
+    """One hand. The crowd's own record, with the berth in place of the sleeping class."""
+    aboard = berth["kind"] == CREW
+    person = person_record(pid, name, "head", "male", band, slot, community, None, "",
+                           ROOFED, berth["ordinal"])
+    cited = ", ".join(berth["sources"])
+    person["age_band"]["basis"]["note"] = (
+        "Drawn from the men of 20 to 49 in the 1840 Chicago schedule's free-white age "
+        "columns. That a hand was of those ages is this project's reading of the work.")
+    person["occupation"] = {
+        "value": berth["trade"],
+        "confidence": RECONSTRUCTED,
+        "tier": RECONSTRUCTED,
+        "basis": {
+            "kind": "model",
+            "id": "1835_vessels_in_port",
+            "note": (f"He is a hand of {berth['called']}. The number is {berth['number']}, "
+                     f"from {cited}." if aboard else
+                     f"He is at {berth['called']} as {berth['post']}. The number and the "
+                     f"posts are {berth['number']}, from {cited}."),
+        },
+        "note": "A VISITOR'S TRADE, OUTSIDE THE TOWN'S OWN COUNT OF TRADES. It is not spent "
+                "out of the occupation model, which counts residents.",
+    }
+    person["name_basis"]["basis"]["note"] = (
+        f"Both parts are drawn from the {community['label']} pool, which is seeded from the "
+        f"attested residents of this town, on the pools' own default weighting. No source "
+        f"says where any of these men came from.")
+    person["name_basis"]["replaceable_by"]["match"] = (
+        "a shipping article, a crew list or a log naming her hands" if aboard else
+        "a payroll or a letter naming the men of the harbour works")
+    person["basis"] = {
+        "kind": "model",
+        "id": "1835_vessels_in_port",
+        "note": f"One of the {berth['of']} drawn hands of {berth['called']}: "
+                f"{berth['number']} ({cited}). No source counts these men at Chicago.",
+    }
+    person["replaceable_by"]["match"] = (
+        "a source that names or counts the hands of this vessel" if aboard else
+        "a source that names or counts the men of the harbour works in 1835")
+    person["reconstruction"] = {
+        "stage": STAGE,
+        "community": community["id"],
+        "cohort_row": HANDS_ROW[berth["kind"]],
+        "sleeping_class": None,
+    }
+    person["note"] = (
+        "A HAND OF A VISITING VESSEL, NOT A RESIDENT. He came in with her and left with her."
+        if aboard else
+        "A HAND AT THE FEDERAL PIERS, COUNTED WITH THE SEASON'S VISITORS. No source says he "
+        "stayed when the work stopped.")
+    return person
+
+
+def hand_household(slot: str, hid: str, person: dict, berth: dict) -> dict:
+    """The card a hand stands on: himself alone, and the vessel or works he belongs to."""
+    aboard = berth["kind"] == CREW
+    called = berth["called"]
+    card = household_record(slot, hid, person["id"], "", [person], ROOFED, None, "", "", "",
+                            berth["of"], berth["ordinal"])
+    card["name"] = (f"{person['name']} — a hand of {called}" if aboard
+                    else f"{person['name']} — {berth['post']} at {called}")
+    card["transient"] = {
+        "ticket": HANDS_TICKET,
+        "parent_ticket": PARENT,
+        "stage": STAGE,
+        "household_kind": berth["kind"],
+        "cohort_row": HANDS_ROW[berth["kind"]],
+        "sleeping_class": None,
+        "sleeping_place": (f"aboard {called}" if aboard
+                           else "boarded by the works; no source says where"),
+        "belongs_to": berth["place_id"],
+        "belongs_to_name": called,
+        "post": berth["post"],
+        "slot": slot,
+        "point_adopted": None,
+        "point_reading": None,
+        "class_quota": berth["of"],
+        "ordinal_in_class": berth["ordinal"],
+        "stands_on": f"The number is a count for others like them: {berth['number']} "
+                     f"({', '.join(berth['sources'])}).",
+        "withdrawn_if": "a source that counts these men otherwise, or names one of them; "
+                        "the retirement runs through --build, never by hand",
+    }
+    card["presence_kind"]["basis"]["note"] = (
+        "Argued, not drawn. A vessel's hands and a season's works gang are in the town on "
+        "the day and are not its residents, which is how T-1352 counts both.")
+    if aboard:
+        card["lodged_at"] = [{
+            "kind": "vessel",
+            "place_id": berth["place_id"],
+            "resolves_to": "vessel_in_port",
+            "sleeping_class": None,
+            "tier": RECONSTRUCTED,
+            "confidence": "conjectural",
+            "basis": {
+                "kind": "rule",
+                "id": "a_crew_sleeps_aboard",
+                "note": f"A crew slept aboard her own vessel. He is one of the hands of "
+                        f"{called}, which the Marine Journal has in port on 1 July 1835.",
+            },
+            "replaceable_by": {
+                "kind": "place",
+                "match": "a source that puts this vessel's hands ashore for the night",
+            },
+            "note": "THE VESSEL, NOT A BERTH IN HER. No source says how her people slept.",
+        }]
+    else:
+        card["lodged_at"] = [{
+            "kind": "works",
+            "place_id": berth["place_id"],
+            "resolves_to": "employer_and_not_a_house",
+            "sleeping_class": None,
+            "tier": RECONSTRUCTED,
+            "confidence": "conjectural",
+            "basis": {
+                "kind": "source",
+                "id": "asp_military_affairs_vi_dunkirk_estimate_1836",
+                "note": "The same department's estimate for a pier at Dunkirk in 1836 prices "
+                        "the gang's boarding beside its wages, so the works kept its men. "
+                        "No source says where the Chicago gang slept.",
+            },
+            "replaceable_by": {
+                "kind": "place",
+                "match": "a source that puts the harbour gang in a boarding house, a "
+                         "barrack or a camp in 1835",
+            },
+            "note": "NO HOUSE IS NAMED AND NONE IS BUILT. A works boarding house at the "
+                    "piers would be a building no source mentions.",
+        }]
+    card["arrival"]["note"] = (
+        "NOT DRAWN, AND NOT THE SAME QUESTION. The arrival model dates when a household "
+        "CAME TO STAY. "
+        + ("He came in with his vessel, on the day the Marine Journal enters her."
+           if aboard else "When this man was taken on at the piers is not recorded."))
+    card["no_home"]["note"] = (
+        "He kept no house in the town. "
+        + (f"He slept aboard {called}." if aboard
+           else "No source says where the men of the harbour works slept."))
+    card["no_workplace"]["note"] = (
+        "Not a house of trade. He works "
+        + (f"aboard {called}." if aboard else f"at {called}, on the two piers."))
+    card["present_on_scene_date"]["basis"] = {
+        "kind": "rule",
+        "id": "in_port_on_the_scene_date" if aboard else "at_work_through_1835",
+        "note": ("Ordered, not argued: his vessel is in port on 1 July 1835 by the Marine "
+                 "Journal, and her hands are with her." if aboard else
+                 "The Chief Engineer's annual report for 1835 has the works going forward "
+                 "through the season, so the gang is at the piers on 1 July."),
+    }
+    card["present_on_scene_date"]["replaceable_by"]["match"] = (
+        "a source that has this vessel out of port, or this gang laid off, on the day")
+    card["research_note"] = (
+        "A RECONSTRUCTED HAND, NOT A RESIDENT. No source names him. He is here because a "
+        "cited complement says how many men there were to be named.")
+    return card
+
+
+def hands_plan(taken: set, used_surnames: set, pool: dict) -> list:
+    """The men of the hulls and of the works, one card each, after the crowd is named."""
+    ages = [(band, count) for (sex, band), count in pyramid()
+            if sex == "male" and band in HAND_BANDS]
+    out = []
+    for berth in berths():
+        slot = f"{STAGE}:{berth['place_id']}:{berth['ordinal']:03d}"
+        community = pick(f"{slot}:name_pool_community", pool["weighted"])
+        band = pick(f"{slot}:age_band", ages)
+        surname = surname_for(f"{slot}:surname", community, [("male", band)], taken,
+                              used_surnames)
+        used_surnames.add(surname)
+        given = step_past(f"{slot}:forename", community["given_male"],
+                          lambda g, s=surname, t=taken: f"{g} {s}".lower() in t)
+        name = f"{given} {surname}"
+        taken.add(name.lower())
+        pid = f"{PREFIX}{slug(surname)}_{slug(given)}"
+        person = hand_person(pid, name, band, slot, community, berth)
+        out.append({"slot": slot, "class_key": None, "kind": berth["kind"], "berth": berth,
+                    "record": hand_household(slot, f"hh_{pid}", person, berth)})
+    return out
 
 
 # --------------------------------------------------------------------- the plan --
@@ -786,12 +1034,13 @@ def plan() -> dict:
                                else "sleeping_class"),
         })
 
-    ids = [h["record"]["id"] for h in households]
+    hands = hands_plan(taken | names_in_every_other_folder(), used_surnames, pool)
+    ids = [h["record"]["id"] for h in households + hands]
     if len(set(ids)) != len(ids):
         raise SystemExit("TRANSIENTS REFUSED\n  - the draw produced two households with the "
                          "same id; a surname pool has run short and the step-past rule "
                          "could not find a free name")
-    return {"households": households, "classes": classes,
+    return {"households": households, "classes": classes, "hands": hands,
             "minted": minted_total, "shares": shares}
 
 
@@ -799,6 +1048,16 @@ def ledger_document(p: dict) -> dict:
     built = {c["household_kind"]: 0 for c in p["classes"]}
     for c in p["classes"]:
         built[c["household_kind"]] += c["persons"]
+    everyone = p["households"] + p["hands"]
+    for h in p["hands"]:
+        built[h["kind"]] = built.get(h["kind"], 0) + 1
+    aboard: dict = {}
+    for h in p["hands"]:
+        b = h["berth"]
+        row = aboard.setdefault(b["place_id"], {
+            "place_id": b["place_id"], "called": b["called"], "household_kind": h["kind"],
+            "persons": 0, "the_number": b["number"], "sources": b["sources"]})
+        row["persons"] += 1
     lodging = load(LODGING)["classes"]
     built_surge = sum(int(c["built_beds_crowded"]) - int(c["built_beds_ordinary"])
                       for c in lodging)
@@ -817,6 +1076,7 @@ def ledger_document(p: dict) -> dict:
         "inputs": [
             "data/reconstruction/1835_transient_cohort.json",
             "data/reconstruction/1835_camp_grounds.json",
+            "data/reconstruction/1835_vessels_in_port.json",
             "data/reconstruction/1835_lodging_model.json",
             "data/reconstruction/1835_invented_name_pools.json",
             "data/research/census_1840/composition_1840.json",
@@ -865,23 +1125,6 @@ def ledger_document(p: dict) -> dict:
                     "register NAMES. A drawn person may never stand in for a person a "
                     "source names, so the slots are reserved and left empty.",
              "owed_to": "a reading of the tract-sales register against the resident layer"},
-            {"row": "crews ashore",
-             "slots_reserved": 0,
-             "why": "T-1352 records 4 to 6 hulls lying at Chicago on the scene date and no "
-                    "committed source in this corpus gives a crew complement for an 1830s "
-                    "lake schooner. Without one a crew is a number invented whole, so the "
-                    "hulls carry nobody. T-1372 has since SEATED those hulls — "
-                    "data/reconstruction/1835_vessels_in_port.json names each one, her "
-                    "master, her last port and her cargo, and moors her to the reach — and "
-                    "left every one of them empty.",
-             "owed_to": "a committed source that gives an 1830s Great Lakes schooner its "
-                        "complement. The hulls are seated and the `lodged_at` rung of kind "
-                        "`vessel` is gated and read; only the number is missing"},
-            {"row": "the harbour-works gang",
-             "slots_reserved": 0,
-             "why": "The federal harbour improvement was at work through 1835 and no "
-                    "committed source gives its strength in any month.",
-             "owed_to": "T-1372, and a reading that gives the works a strength"},
             {"row": "travellers of business and of state",
              "slots_reserved": 0,
              "why": "The papers name these one at a time - the Democrat of 1 July 1835 has "
@@ -890,6 +1133,20 @@ def ledger_document(p: dict) -> dict:
                     "an invented traveller drawn beside him would bury him.",
              "owed_to": "a reading of the 1835 papers' visitor notices"},
         ],
+        "the_hands_of_the_ships_and_the_piers": {
+            "ticket": HANDS_TICKET,
+            "persons": len(p["hands"]),
+            "read_from": "data/reconstruction/1835_vessels_in_port.json",
+            "why_beside_the_point": "The adopted point is a rate for strangers wanting beds. "
+                                    "A crew had its vessel and the gang had its employer, so "
+                                    "these men are added to the point and not taken from it. "
+                                    "The sum stays inside T-1352's bracket.",
+            "counted_and_not_drawn": "Each schooner's master, whom the Marine Journal names; "
+                                     "the unnamed steamboat's master; and the works' foreman. "
+                                     "A drawn man may not stand where a source names, or may "
+                                     "name, a real one.",
+            "rows": list(aboard.values()),
+        },
         "the_liberty_this_stage_takes": {
             "what": "An EQUAL deal of the minted cohort across the six sleeping-place "
                     "classes T-1352 names, remainder to the first class in its printed "
@@ -905,10 +1162,12 @@ def ledger_document(p: dict) -> dict:
             "reserved_not_minted": RESERVED_NAMED_PURCHASERS,
             "persons_minted": p["minted"],
             "households_minted": len(p["households"]),
+            "hands_of_the_ships_and_the_piers": len(p["hands"]),
+            "persons_in_all": p["minted"] + len(p["hands"]),
             "persons_by_household_kind": dict(sorted(built.items())),
             "households_by_household_kind": {
-                kind: sum(1 for h in p["households"] if h["kind"] == kind)
-                for kind in sorted({h["kind"] for h in p["households"]})},
+                kind: sum(1 for h in everyone if h["kind"] == kind)
+                for kind in sorted({h["kind"] for h in everyone})},
             "resident_counts_this_file_moves": 0,
         },
         "classes": p["classes"],
@@ -919,7 +1178,7 @@ def ledger_document(p: dict) -> dict:
             "sleeping_class": h["class_key"],
             "slot": h["slot"],
             "persons": len(h["record"]["persons"]),
-        } for h in p["households"]],
+        } for h in everyone],
     }
 
 
@@ -933,22 +1192,24 @@ def write_json(path: Path, doc: dict) -> None:
 def build() -> int:
     p = plan()
     TRANSIENTS.mkdir(parents=True, exist_ok=True)
-    keep = {h["record"]["id"] for h in p["households"]}
+    everyone = p["households"] + p["hands"]
+    keep = {h["record"]["id"] for h in everyone}
     for stale in sorted(TRANSIENTS.glob("hh_*.json")):
         if stale.stem not in keep:
             stale.unlink()
-    for h in p["households"]:
+    for h in everyone:
         write_json(TRANSIENTS / f"{h['record']['id']}.json", h["record"])
     write_json(LEDGER, ledger_document(p))
     print(f"  wrote {p['minted']} reconstructed visitor(s) into "
-          f"{len(p['households'])} household card(s), and the ledger")
+          f"{len(p['households'])} household card(s), {len(p['hands'])} hand(s) of the ships "
+          f"and the piers onto a card each, and the ledger")
     return 0
 
 
 def check() -> int:
     p = plan()
     problems: list = []
-    want = {h["record"]["id"]: h["record"] for h in p["households"]}
+    want = {h["record"]["id"]: h["record"] for h in p["households"] + p["hands"]}
     have = {path.stem: load(path) for path in sorted(TRANSIENTS.glob("hh_*.json"))} \
         if TRANSIENTS.exists() else {}
     for hid in sorted(set(want) | set(have)):
@@ -973,7 +1234,8 @@ def check() -> int:
             print(f"  FAIL {problem}")
         return 1
     print(f"  ok    {p['minted']} visitor(s) in {len(p['households'])} household(s) "
-          f"re-derive from T-1352's bracket, block for block")
+          f"re-derive from T-1352's bracket, and {len(p['hands'])} hand(s) from the "
+          f"complements, block for block")
     return 0
 
 
@@ -986,6 +1248,8 @@ def report() -> int:
     for c in p["classes"]:
         print(f"    {c['key']:<32} {c['persons']:>4} in {c['households']:>3} "
               f"{c['household_kind']} household(s)")
+    for row in ledger_document(p)["the_hands_of_the_ships_and_the_piers"]["rows"]:
+        print(f"    {row['place_id']:<32} {row['persons']:>4} {row['household_kind']}")
     return 0
 
 
@@ -1049,13 +1313,37 @@ def self_test() -> int:
          all(r["resolves_to"] == "sleeping_class"
              for h in p["households"] if h["kind"] == ROOFED
              for r in h["record"]["lodged_at"]))
+    hands = [h["record"] for h in p["hands"]]
+    vessels = {v["id"]: v for v in load(VESSELS)["vessels"]}
+    by_hull = {vid: sum(1 for h in hands if h["lodged_at"][0]["place_id"] == vid)
+               for vid in vessels}
+    case("every hull carries her cited hands and no other",
+         all(by_hull[vid] == ((v.get("crew") or {}).get("hands_drawn") or 0)
+             for vid, v in vessels.items()) and sum(by_hull.values()) > 0)
+    case("the works carry their gang less the foreman's place",
+         sum(1 for h in hands if h["transient"]["household_kind"] == WORKS_GANG)
+         == load(VESSELS)["the_gang_on_the_harbour_works"]["strength"] - 1)
+    case("no hand is given kin, and none is a woman or a child",
+         all(len(h["persons"]) == 1 and h["persons"][0]["sex"] == "male"
+             and h["persons"][0]["age_band"]["low"] >= 20 for h in hands))
+    case("every hand cites the source of the number he is one of",
+         all((DATA / "sources" / f"{sid}.json").exists()
+             for h in p["hands"] for sid in h["berth"]["sources"])
+         and all(h["berth"]["sources"] for h in p["hands"]))
+    case("no hand spends the adopted point or claims a residence",
+         all(h["transient"]["point_adopted"] is None and "lives_at" not in h for h in hands))
+    case("the crowd and the hands together sit inside T-1352's bracket",
+         192 <= p["minted"] + len(hands) <= 900)
     case("the draw is reproducible",
          [h["record"]["id"] for h in plan()["households"]]
          == [h["record"]["id"] for h in p["households"]])
     case("no invented name is a name the rest of the layer bears",
          not ({" ".join(str(person["name"]).split()).lower()
-               for h in p["households"] for person in h["record"]["persons"]}
+               for h in p["households"] + p["hands"] for person in h["record"]["persons"]}
               & names_outside_this_stage()))
+    case("no hand bears a name any other folder of the layer bears",
+         not ({" ".join(h["persons"][0]["name"].split()).lower() for h in hands}
+              & names_in_every_other_folder()))
     case("every party's head is an adult",
          all(h["record"]["persons"][0]["age_band"]["low"] >= 20 for h in p["households"]))
 

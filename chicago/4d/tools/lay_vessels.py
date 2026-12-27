@@ -36,12 +36,15 @@ import struct
 import sys
 from pathlib import Path
 
+import town_people_1835
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = {"1835": DATA / "boats" / "vessels_1835.json", "1812": DATA / "boats" / "vessels_1812.json"}
 EPOCH = {"1835": "e1834_harbor_cut", "1812": "e1830_natural"}
 DATE = {"1835": "1835-07-01", "1812": "1812-08-14"}
 LIBERTY = "L-vessels-3612"
+LIBERTY_HANDS = "L-crews-gang-1835-1407"
 TICKET = "T-3612"
 STEP_M = 4.0                 # the loop is resampled this often
 UNDER_KEEL_M = 0.15          # water a hull wants under its keel beyond its draft
@@ -250,7 +253,79 @@ HARBOUR_LOOP_MARKS = [
 ]
 
 
+# ---------------------------------------------------------------------------------------
+# the hands (T-1407)
+# ---------------------------------------------------------------------------------------
+def hand_rows(rows):
+    return [{"person": h["person"], "asset_id": h["dress"]["asset"]} for h in rows]
+
+
+# Where the harbour works' men stand and what each is at: (metres back from the pier's head,
+# metres across its deck, heading off the pier's own line, task). The tasks are the works' own as
+# the two estimates price them: crib timber sawn, hewn and spiked, planks and stone carried out
+# and laid. Which man was where, and how the 28 divided between two piers, no source says: ours
+# (L-crews-gang-1835-1407). A row with a second place is a man carrying between the two.
+PIER_POSTS = {
+    "north_pier": [
+        ("carpenter", 12.0, 1.9, 0.0, "saw", None), ("carpenter", 9.0, 5.7, 180.0, "hammer", None),
+        ("labourer", 34.0, 3.3, 0.0, "boards", 14.5), ("labourer", 19.0, 1.8, 0.0, "split", None),
+        ("labourer", 26.0, 4.6, 0.0, "stone", 5.0), ("labourer", 5.0, 1.8, 0.0, "stand", None),
+        ("labourer", 16.0, 6.0, 0.0, "hammer", None), ("labourer", 23.5, 1.7, 180.0, "saw", None),
+        ("labourer", 46.0, 3.3, 0.0, "boards", 37.0), ("labourer", 22.5, 6.1, 0.0, "split", None),
+        ("labourer", 52.0, 4.6, 0.0, "stone", 30.0), ("labourer", 29.0, 1.7, 0.0, "hammer", None),
+        ("labourer", 40.0, 6.1, 180.0, "saw", None), ("labourer", 36.0, 1.6, 0.0, "split", None),
+        ("labourer", 45.0, 1.7, 180.0, "hammer", None), ("labourer", 50.0, 1.7, 0.0, "stand", None),
+    ],
+    "south_pier": [
+        ("carpenter", 11.0, 5.7, 0.0, "saw", None), ("labourer", 8.0, 1.9, 180.0, "hammer", None),
+        ("labourer", 32.0, 3.3, 0.0, "boards", 13.5), ("labourer", 25.0, 4.6, 0.0, "stone", 5.0),
+        ("labourer", 18.0, 1.8, 0.0, "split", None), ("labourer", 17.0, 6.1, 180.0, "saw", None),
+        ("labourer", 4.5, 6.0, 0.0, "stand", None), ("labourer", 23.0, 1.7, 0.0, "hammer", None),
+        ("labourer", 44.0, 4.6, 0.0, "stone", 29.5), ("labourer", 30.0, 6.1, 0.0, "split", None),
+        ("labourer", 29.0, 1.7, 180.0, "saw", None), ("labourer", 37.0, 1.7, 0.0, "hammer", None),
+    ],
+}
+
+
+def works_1835():
+    gang = json.loads(IN_PORT.read_text())["the_gang_on_the_harbour_works"]
+    men = town_people_1835.hands()["the_federal_harbour_works"]
+    by_trade = {t: [h for h in men if h["trade"] == t] for t in ("carpenter", "labourer")}
+    out = []
+    for pier, posts in PIER_POSTS.items():
+        root, head, _, across = sidecar_poly("1835", pier)
+        length, width = math.dist(root, head), math.dist(root, across)
+        ux, uy = (head[0] - root[0]) / length, (head[1] - root[1]) / length
+        vx, vy = (across[0] - root[0]) / width, (across[1] - root[1]) / width
+        line = bearing_of(root, head)
+
+        def at(back, side):
+            return [r2(head[0] - ux * back + vx * side), r2(head[1] - uy * back + vy * side)]
+
+        rows = []
+        for trade, back, side, turn, task, to in posts:
+            if not (1.2 <= side <= width - 1.2 and back < length):
+                raise SystemExit(f"lay_vessels: a man on {pier} stands off its deck")
+            hand = by_trade[trade].pop(0)
+            rows.append({"person": hand["person"], "asset_id": hand["dress"]["asset"], "trade": trade,
+                         "task": task, "at": at(back, side), "heading": round((line + turn) % 360, 1),
+                         **({"to": at(to, side)} if to is not None else {})})
+        out.append({
+            "id": f"works_{pier}", "structure_id": pier, "ticket": "T-1407", "liberty": LIBERTY_HANDS,
+            "shore": at(length - 1.5, width / 2),
+            "hours": [[6.0, 12.0], [13.0, 18.0]], "idle_seasons": ["winter"],
+            "strength": gang["strength"], "sources": gang["sources"],
+            "doing": "At work on the federal pier: crib timber sawn, hewn and spiked, plank and stone carried out to its head.",
+            "hands": rows,
+        })
+    left = sum(len(v) for v in by_trade.values())
+    if left:
+        raise SystemExit(f"lay_vessels: {left} of the harbour works' men have no post on either pier")
+    return out
+
+
 def vessels_1835():
+    aboard = town_people_1835.hands()
     port = {v["id"]: v for v in json.loads(IN_PORT.read_text())["vessels"]}
 
     def named(pid, extra):
@@ -266,6 +341,11 @@ def vessels_1835():
             "hull": dict(SCHOONER_HULL),
         }
         row.update(extra)
+        # T-1407: her own hands, by the complement 1835_vessels_in_port.json carries for her rig;
+        # her master is counted among it and is not drawn.
+        row["hands"] = hand_rows(aboard[pid])
+        row["crew"] = {"day": len(row["hands"]), "night": 1, "complement": v["crew"]["complement"],
+                       "complement_sources": v["crew"]["sources"], "other_seasons": 3}
         return row
 
     rows = [
@@ -273,33 +353,32 @@ def vessels_1835():
             "look": {"seed": 11, "topsides": "black", "stripe": "white"},
             "hull": {**SCHOONER_HULL, "length_m": 22.0, "beam_m": 6.0},
             "mode": "moored", "berth": {"e": 760.0, "n": 58.0, "bearing": 85.0},
-            "winter": "laid_up", "crew": {"day": 3, "night": 1},
+            "winter": "laid_up",
             "doing": "Moored in the reach below the drawbridge, her hands at the hatches: she came in with lumber from Michigan.",
         }),
         named("schr_philips", {
             "look": {"seed": 23, "topsides": "green", "stripe": "yellow"},
             "hull": {**SCHOONER_HULL, "length_m": 20.0, "beam_m": 5.6},
             "mode": "moored", "berth": {"e": 852.0, "n": 68.0, "bearing": 80.0},
-            "winter": "absent", "crew": {"day": 3, "night": 1},
+            "winter": "absent",
             "doing": "Moored in the reach below the drawbridge. The register advertises a Chicago & St. Joseph packet, the Phillips, for freight and passengers.",
         }),
         named("schr_whig", {
             "look": {"seed": 37, "topsides": "black", "stripe": "red"},
             "mode": "moored", "berth": {"e": 470.0, "n": 76.0, "bearing": 95.0},
-            "winter": "absent", "crew": {"day": 3, "night": 1},
+            "winter": "absent",
             "doing": "Lying in the stream off the merchants' landings with merchandize, the Journal says; which landing took it is not recorded.",
         }),
         named("schr_jesse_smith", {
             "look": {"seed": 41, "topsides": "blue", "stripe": "white"},
             "mode": "circuit", "circuit": {"route": "harbour_loop", "rest": "offing"},
             "winter": "laid_up", "winter_berth": {"e": 806.0, "n": 63.0, "bearing": 98.0},
-            "crew": {"day": 3, "night": 1},
             "doing": "Cleared on 1 July: under sail between the river and the lake. At nightfall she lies at anchor in the offing.",
         }),
         named("schr_llewelling", {
             "look": {"seed": 53, "topsides": "white", "stripe": "green"},
             "mode": "circuit", "circuit": {"route": "harbour_loop", "rest": "basin"},
-            "winter": "absent", "crew": {"day": 3, "night": 1},
+            "winter": "absent",
             "doing": "The St. Joseph packet: under sail between the river and the lake, in and out again. At nightfall she lies in the basin below the bend.",
         }),
         {
@@ -559,6 +638,9 @@ def build(scene: str):
         # the open lake at its own edge depth.
         "ground_box": ground.box(),
     }
+    works = works_1835() if scene == "1835" else []
+    # T-1407: every named hand's body by person, the row a `drawn_as` pointer resolves to.
+    hands = [{"person": h["person"], "asset_id": h["asset_id"]} for p in rows + works for h in p.get("hands") or []]
     counts = {"vessels": len(rows)}
     for r in rows:
         counts[r["kind"]] = counts.get(r["kind"], 0) + 1
@@ -575,6 +657,7 @@ def build(scene: str):
         "sailing_hours": {"from": 6.0, "to": 19.5, "grade": "reconstructed"},
         "counts": counts,
         "vessels": rows,
+        **({"works": works, "people": hands} if works else {}),
         "routes": routes,
         "navigation": nav,
     }

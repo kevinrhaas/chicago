@@ -65,7 +65,9 @@
           "works_on_other_people_s_ground",
           "the_printed_count_is_held",
           "the_mechanics_shops_are_over_their_count",
-          "held_on_an_identity_question"
+          "held_on_an_identity_question",
+          "a_hand_of_a_vessel_in_port",
+          "at_the_federal_harbour_works"
         ],
         "places_them_at_work": false
       },
@@ -86,6 +88,8 @@
     },
     "reasons": {
       "a_civic_seat_and_not_a_house": "The premises ruling calls this trade a civic seat and not a house of trade. Where the seat sat is a place on the person (T-1405's associated_with), not a business, and the register's county offices are the clerk's room and do not hold it (T-1994).",
+      "a_hand_of_a_vessel_in_port": "He works aboard the vessel he came in with, which is named above. A vessel is not a house of trade in the town and he is not one of the town's own seamen, so no house is owed (T-1407).",
+      "at_the_federal_harbour_works": "He works on the two federal piers. The works are a public undertaking and not a house of trade, so no house is owed (T-1407).",
       "class_full_none_owed": "The staffing model names the class of house that employed this trade, the layer holds every house of it the model counts on 1 July 1835, and each is full to the band's high end. The trade keeps no house of its own, so none is owed: the town is not short a house, and the person follows the trade with no room in it to join (T-1995).",
       "class_held_no_house": "The staffing model names the class of house that employed this trade and the layer holds none of it trading on 1 July 1835, or every one is full to the band's high end. The town is owed more houses of the kind; the person is not put in one that is already full.",
       "drawn_onto_a_house_s_staff": "A record in the business register carries this person on its staff at the reconstructed tier: this project drew them there, and the record says by what rule.",
@@ -111,16 +115,18 @@
     "at_work_is_not_placed": "`at_a_trade_with_no_house_to_join` is in neither set and that is the point of it. Those people follow a trade; what is missing is a house in the business layer to join them to. Counting them as unemployed would be false and counting them as placed would be an invention."
   },
   "counts": {
-    "people": 3890,
+    "people": 3962,
     "by_status": {
       "at_a_named_house": 128,
       "at_a_seat_this_project_drew": 124,
-      "at_a_trade_with_no_house_to_join": 344,
+      "at_a_trade_with_no_house_to_join": 416,
       "no_trade_recorded": 3166,
       "on_their_own_account": 128
     },
     "by_reason": {
       "a_civic_seat_and_not_a_house": 5,
+      "a_hand_of_a_vessel_in_port": 44,
+      "at_the_federal_harbour_works": 28,
       "class_full_none_owed": 2,
       "held_on_an_identity_question": 1,
       "in_service_in_another_household": 61,
@@ -143,7 +149,7 @@
     "by_age_scope": {
       "age_is_not_settled": 575,
       "below_working_age": 856,
-      "working_age": 2459
+      "working_age": 2531
     },
     "by_age_scope_and_status": {
       "age_is_not_settled": {
@@ -158,14 +164,14 @@
       "working_age": {
         "at_a_named_house": 128,
         "at_a_seat_this_project_drew": 120,
-        "at_a_trade_with_no_house_to_join": 325,
+        "at_a_trade_with_no_house_to_join": 397,
         "no_trade_recorded": 1768,
         "on_their_own_account": 118
       }
     },
     "placed_at_work": 380,
-    "carry_a_trade": 673,
-    "working_age": 2459,
+    "carry_a_trade": 745,
+    "working_age": 2531,
     "working_age_placed_at_work": 366,
     "working_age_with_no_trade_recorded": 1768
   },
@@ -240,7 +246,7 @@
     "people_the_layer_gives_a_trade": {
       "model_low": 138,
       "model_high": 329,
-      "the_layer_gives_today": 673,
+      "the_layer_gives_today": 745,
       "note": "The model's figure was struck before the reconstruction bands ran. The layer gives more people a trade than it did; the model re-cuts from the layer and will carry it when it next does."
     }
   },
@@ -17872,6 +17878,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_barnes_lemuel",
+      "household_id": "hh_rc_barnes_lemuel",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_whig, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_barnes_luther",
       "household_id": "hh_lodging_recon_1835_north_h2_022",
       "record_folder": "lodgers",
@@ -20219,6 +20238,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_chapin_reuben",
+      "household_id": "hh_rc_chapin_reuben",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_jesse_smith, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_chapin_sarah",
       "household_id": "hh_rc_chapin_sarah",
       "record_folder": "transients",
@@ -20730,6 +20762,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_cobb_luther",
+      "household_id": "hh_rc_cobb_luther",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_cobb_maria",
       "household_id": "hh_rc_cobb_maria",
       "record_folder": "reconstructed_trades",
@@ -20982,6 +21027,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_cobb_willard",
+      "household_id": "hh_rc_cobb_willard",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_cohen_peter_child_1",
       "household_id": "hh_cohen_peter",
       "record_folder": "households",
@@ -21138,6 +21196,19 @@
       "houses": [
         "biz_eagle_tavern"
       ]
+    },
+    {
+      "person_id": "rc_connor_bryan",
+      "household_id": "hh_rc_connor_bryan",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_philips, seated by T-1407",
+      "houses": []
     },
     {
       "person_id": "rc_connor_ellen",
@@ -21896,6 +21967,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_crandall_david",
+      "household_id": "hh_rc_crandall_david",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_crandall_eli",
       "household_id": "hh_rc_crandall_phebe",
       "record_folder": "transients",
@@ -21932,6 +22016,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_crandall_levi",
+      "household_id": "hh_rc_crandall_levi",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_hiram, seated by T-1407",
       "houses": []
     },
     {
@@ -22685,6 +22782,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_dickinson_charles",
+      "household_id": "hh_rc_dickinson_charles",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_dickinson_emily",
       "household_id": "hh_rc_dickinson_james",
       "record_folder": "transients",
@@ -22726,6 +22836,45 @@
       ]
     },
     {
+      "person_id": "rc_dickinson_harvey",
+      "household_id": "hh_rc_dickinson_harvey",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
+      "person_id": "rc_dickinson_henry",
+      "household_id": "hh_rc_dickinson_henry",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
+      "person_id": "rc_dickinson_horace",
+      "household_id": "hh_rc_dickinson_horace",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_whig, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_dickinson_ira",
       "household_id": "hh_rc_dickinson_polly",
       "record_folder": "transients",
@@ -22749,6 +22898,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_dickinson_luther",
+      "household_id": "hh_rc_dickinson_luther",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "carpenter",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -22818,6 +22980,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_dickinson_willard",
+      "household_id": "hh_rc_dickinson_willard",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -22922,6 +23097,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_dolan_dennis",
+      "household_id": "hh_rc_dolan_dennis",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_hiram, seated by T-1407",
       "houses": []
     },
     {
@@ -23564,6 +23752,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_duffy_patrick",
+      "household_id": "hh_rc_duffy_patrick",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_dufresne_antoine",
       "household_id": "hh_rc_dufresne_antoine",
       "record_folder": "reconstructed_trades",
@@ -23897,6 +24098,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_eastman_george",
+      "household_id": "hh_rc_eastman_george",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -25561,6 +25775,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_flynn_edward",
+      "household_id": "hh_rc_flynn_edward",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_flynn_margaret",
       "household_id": "hh_choulet_michel_alexandre",
       "record_folder": "households",
@@ -26871,6 +27098,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_gilbert_levi",
+      "household_id": "hh_rc_gilbert_levi",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_gilbert_martha",
       "household_id": "hh_rc_gilbert_martha",
       "record_folder": "transients",
@@ -27055,6 +27295,19 @@
       "houses": [
         "biz_d_graves"
       ]
+    },
+    {
+      "person_id": "rc_gilbert_seth",
+      "household_id": "hh_rc_gilbert_seth",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
     },
     {
       "person_id": "rc_gilbert_silas",
@@ -27465,6 +27718,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_hale_benjamin",
+      "household_id": "hh_rc_hale_benjamin",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_llewelling, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_hale_clarissa",
       "household_id": "hh_burdick_morgan",
       "record_folder": "households",
@@ -27592,6 +27858,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_hale_jared",
+      "household_id": "hh_rc_hale_jared",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "carpenter",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -28221,6 +28500,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_hastings_reuben",
+      "household_id": "hh_rc_hastings_reuben",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_hiram, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_hastings_rufus",
       "household_id": "hh_lodging_recon_1835_blk_washington_clinton_h3_02",
       "record_folder": "lodgers",
@@ -28739,6 +29031,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_hubbard_calvin",
+      "household_id": "hh_rc_hubbard_calvin",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_hubbard_chauncey",
       "household_id": "hh_lodging_recon_1835_north_h1_007",
       "record_folder": "lodgers",
@@ -28762,6 +29067,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_hubbard_eli",
+      "household_id": "hh_rc_hubbard_eli",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_whig, seated by T-1407",
       "houses": []
     },
     {
@@ -28947,6 +29265,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_hubbard_horace",
+      "household_id": "hh_rc_hubbard_horace",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_hubbard_james",
       "household_id": "hh_rc_hubbard_james",
       "record_folder": "transients",
@@ -28957,6 +29288,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_hubbard_jared",
+      "household_id": "hh_rc_hubbard_jared",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -29063,6 +29407,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_hubbard_silas",
+      "household_id": "hh_rc_hubbard_silas",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_philips, seated by T-1407",
       "houses": []
     },
     {
@@ -29450,6 +29807,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_ingalls_otis",
+      "household_id": "hh_rc_ingalls_otis",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_whig, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_ingalls_reuben",
       "household_id": "hh_rc_garrison_company_2",
       "record_folder": "households",
@@ -29460,6 +29830,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "no_employer_named",
       "decided_by": "reconstructed_seating.json#no_employer_named, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_ingalls_rufus",
+      "household_id": "hh_rc_ingalls_rufus",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_jesse_smith, seated by T-1407",
       "houses": []
     },
     {
@@ -30120,6 +30503,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_kellogg_amos",
+      "household_id": "hh_rc_kellogg_amos",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_kellogg_anna",
       "household_id": "hh_rc_kellogg_horace",
       "record_folder": "transients",
@@ -30525,6 +30921,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_kellogg_samuel",
+      "household_id": "hh_rc_kellogg_samuel",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -32543,6 +32952,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_lyman_asa",
+      "household_id": "hh_rc_lyman_asa",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_lyman_calvin",
       "household_id": "hh_rc_lyman_calvin",
       "record_folder": "reconstructed_trades",
@@ -32553,6 +32975,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "the_printed_count_is_held",
       "decided_by": "premises_rulings.json#grocer = own_premises, census_class store; 1835_reconstruction_order_book.json#businesses/store: printed 44 establishments, target 44, held 65 known + 0 filled, so none is ordered — ruled by T-1996",
+      "houses": []
+    },
+    {
+      "person_id": "rc_lyman_charles",
+      "household_id": "hh_rc_lyman_charles",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "carpenter",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -32768,6 +33203,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_lyman_orrin",
+      "household_id": "hh_rc_lyman_orrin",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_llewelling, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_lyman_otis",
       "household_id": "hh_rc_lyman_otis",
       "record_folder": "transients",
@@ -32791,6 +33239,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_lyman_reuben",
+      "household_id": "hh_rc_lyman_reuben",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -33293,6 +33754,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_mahoney_james",
+      "household_id": "hh_rc_mahoney_james",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -35117,6 +35591,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_murphy_owen",
+      "household_id": "hh_rc_murphy_owen",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_jesse_smith, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_murphy_thomas",
       "household_id": "hh_murphy_john",
       "record_folder": "households",
@@ -35841,6 +36328,32 @@
       "houses": []
     },
     {
+      "person_id": "rc_newell_orrin",
+      "household_id": "hh_rc_newell_orrin",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_philips, seated by T-1407",
+      "houses": []
+    },
+    {
+      "person_id": "rc_newell_otis",
+      "household_id": "hh_rc_newell_otis",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_newell_polly",
       "household_id": "hh_foot_john",
       "record_folder": "households",
@@ -36055,6 +36568,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_newell_william",
+      "household_id": "hh_rc_newell_william",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_nichols_alanson",
       "household_id": "hh_rc_nichols_alanson",
       "record_folder": "transients",
@@ -36065,6 +36591,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_nichols_alvah",
+      "household_id": "hh_rc_nichols_alvah",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -36142,6 +36681,19 @@
       ]
     },
     {
+      "person_id": "rc_nichols_joseph",
+      "household_id": "hh_rc_nichols_joseph",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_hiram, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_nichols_lemuel",
       "household_id": "hh_rc_garrison_company_2",
       "record_folder": "households",
@@ -36204,6 +36756,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "no_employer_named",
       "decided_by": "reconstructed_seating.json#no_employer_named, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_nichols_orrin",
+      "household_id": "hh_rc_nichols_orrin",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_philips, seated by T-1407",
       "houses": []
     },
     {
@@ -36308,6 +36873,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_nichols_seth",
+      "household_id": "hh_rc_nichols_seth",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -36568,6 +37146,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_nolan_edward",
+      "household_id": "hh_rc_nolan_edward",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_llewelling, seated by T-1407",
       "houses": []
     },
     {
@@ -37252,6 +37843,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_parmelee_harvey",
+      "household_id": "hh_rc_parmelee_harvey",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_parmelee_jared",
       "household_id": "hh_lodging_recon_1835_blk_washington_market_h3_01",
       "record_folder": "lodgers",
@@ -37411,6 +38015,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "no_employer_named",
       "decided_by": "reconstructed_seating.json#no_employer_named, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_parmelee_willard",
+      "household_id": "hh_rc_parmelee_willard",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -38034,6 +38651,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_pratt_david",
+      "household_id": "hh_rc_pratt_david",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_pratt_eliza",
       "household_id": "hh_rc_pratt_horace",
       "record_folder": "transients",
@@ -38088,6 +38718,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "the_mechanics_shops_are_over_their_count",
       "decided_by": "premises_rulings.json#builder = own_premises, census_class other (no printed count); the Chicago American, 15 August 1835: \"twenty-five mechanics' shops of all kinds\"; the register prints 45 of them trading on 1 July 1835, so none is owed — ruled by T-2000",
+      "houses": []
+    },
+    {
+      "person_id": "rc_pratt_henry",
+      "household_id": "hh_rc_pratt_henry",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -38168,6 +38811,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_pratt_reuben",
+      "household_id": "hh_rc_pratt_reuben",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -38497,6 +39153,19 @@
       "status": "on_their_own_account",
       "reason": "roofs_kept_none_owed",
       "decided_by": "reconstructed_seating.json#roofs_kept_none_owed, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_quinn_thomas",
+      "household_id": "hh_rc_quinn_thomas",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -39002,6 +39671,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_rice_lemuel",
+      "household_id": "hh_rc_rice_lemuel",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_rice_levi",
       "household_id": "hh_rc_rice_levi",
       "record_folder": "reconstructed_trades",
@@ -39105,6 +39787,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_rice_rufus",
+      "household_id": "hh_rc_rice_rufus",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -39640,6 +40335,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_ryan_patrick",
+      "household_id": "hh_rc_ryan_patrick",
+      "record_folder": "transients",
+      "age_band": "40-49",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_salisbury_stephen_m_child_1",
       "household_id": "hh_salisbury_stephen_m",
       "record_folder": "households",
@@ -39772,6 +40480,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_sawyer_eli",
+      "household_id": "hh_rc_sawyer_eli",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_hiram, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_sawyer_elisha",
       "household_id": "hh_rc_sawyer_harriet",
       "record_folder": "transients",
@@ -39834,6 +40555,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_sawyer_jared",
+      "household_id": "hh_rc_sawyer_jared",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -39912,6 +40646,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_sawyer_reuben",
+      "household_id": "hh_rc_sawyer_reuben",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_llewelling, seated by T-1407",
       "houses": []
     },
     {
@@ -40179,6 +40926,19 @@
       ]
     },
     {
+      "person_id": "rc_shea_daniel",
+      "household_id": "hh_rc_shea_daniel",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_whig, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_shea_edward",
       "household_id": "hh_rc_garrison_company_1",
       "record_folder": "households",
@@ -40339,6 +41099,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_sheldon_henry",
+      "household_id": "hh_rc_sheldon_henry",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -41220,6 +41993,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_stebbins_erastus",
+      "household_id": "hh_rc_stebbins_erastus",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_stebbins_esther",
       "household_id": "hh_rc_stebbins_silas",
       "record_folder": "transients",
@@ -41243,6 +42029,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "no_employer_named",
       "decided_by": "reconstructed_seating.json#no_employer_named, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_stebbins_hiram",
+      "household_id": "hh_rc_stebbins_hiram",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -41458,6 +42257,19 @@
       "status": "on_their_own_account",
       "reason": "keeps_their_own_house",
       "decided_by": "reconstructed_seating.json#keeps_their_own_house, drawn by T-1433",
+      "houses": []
+    },
+    {
+      "person_id": "rc_stebbins_seth",
+      "household_id": "hh_rc_stebbins_seth",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
       "houses": []
     },
     {
@@ -41814,6 +42626,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_stiles_george",
+      "household_id": "hh_rc_stiles_george",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_stiles_hiram",
       "household_id": "hh_rc_stiles_nancy",
       "record_folder": "transients",
@@ -41850,6 +42675,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_stiles_levi",
+      "household_id": "hh_rc_stiles_levi",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_llewelling, seated by T-1407",
       "houses": []
     },
     {
@@ -42551,6 +43389,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_thayer_alvah",
+      "household_id": "hh_rc_thayer_alvah",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_thayer_amanda",
       "household_id": "hh_rc_thayer_amanda",
       "record_folder": "households",
@@ -42797,6 +43648,19 @@
       "status": "at_a_trade_with_no_house_to_join",
       "reason": "the_mechanics_shops_are_over_their_count",
       "decided_by": "premises_rulings.json#blacksmith = own_premises, census_class other (no printed count); the Chicago American, 15 August 1835: \"twenty-five mechanics' shops of all kinds\"; the register prints 45 of them trading on 1 July 1835, so none is owed — ruled by T-2000",
+      "houses": []
+    },
+    {
+      "person_id": "rc_thayer_horace",
+      "household_id": "hh_rc_thayer_horace",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
       "houses": []
     },
     {
@@ -43652,6 +44516,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_tuttle_harvey",
+      "household_id": "hh_rc_tuttle_harvey",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_tuttle_john",
       "household_id": "hh_rc_tuttle_john",
       "record_folder": "reconstructed_trades",
@@ -44492,6 +45369,19 @@
       ]
     },
     {
+      "person_id": "rc_walsh_hugh",
+      "household_id": "hh_rc_walsh_hugh",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "labourer",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "at_the_federal_harbour_works",
+      "decided_by": "1835_vessels_in_port.json#the_federal_harbour_works, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_walsh_johanna",
       "household_id": "hh_rc_walsh_johanna",
       "record_folder": "households",
@@ -45038,6 +45928,19 @@
       "houses": []
     },
     {
+      "person_id": "rc_whitcomb_chauncey",
+      "household_id": "hh_rc_whitcomb_chauncey",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#steamboat_unnamed_1835_06_29, seated by T-1407",
+      "houses": []
+    },
+    {
       "person_id": "rc_whitcomb_david",
       "household_id": "hh_lodging_recon_1835_north_h2_028",
       "record_folder": "lodgers",
@@ -45377,6 +46280,19 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_wilcox_erastus",
+      "household_id": "hh_rc_wilcox_erastus",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_philips, seated by T-1407",
       "houses": []
     },
     {
@@ -45845,6 +46761,32 @@
       "status": "no_trade_recorded",
       "reason": "no_trade_recorded",
       "decided_by": "the card's occupation, which records none",
+      "houses": []
+    },
+    {
+      "person_id": "rc_woodruff_alvah",
+      "household_id": "hh_rc_woodruff_alvah",
+      "record_folder": "transients",
+      "age_band": "20-29",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_jesse_smith, seated by T-1407",
+      "houses": []
+    },
+    {
+      "person_id": "rc_woodruff_asa",
+      "household_id": "hh_rc_woodruff_asa",
+      "record_folder": "transients",
+      "age_band": "30-39",
+      "age_scope": "working_age",
+      "trade": "seaman",
+      "trade_confidence": "reconstructed",
+      "status": "at_a_trade_with_no_house_to_join",
+      "reason": "a_hand_of_a_vessel_in_port",
+      "decided_by": "1835_vessels_in_port.json#schr_jesse_smith, seated by T-1407",
       "houses": []
     },
     {
