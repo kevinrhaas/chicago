@@ -2626,6 +2626,7 @@ async function boot() {
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
   // Per-visit Ultra trials. Never persist a capture treatment as a user setting.
   const streetLook = {
+    cinema: device.ultraEligible && params.get('grade') === 'cinema',
     contacts: device.ultraEligible && params.get('contacts') === '1',
     indirect: device.ultraEligible && params.get('indirectAO') === '1',
   };

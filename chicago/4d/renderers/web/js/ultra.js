@@ -203,7 +203,7 @@ void main() {
 const COMPOSITE_FRAGMENT = /* glsl */ `${COMMON}
 uniform sampler2D tFrame;
 uniform sampler2D tAO;
-uniform bool uIndirect;
+uniform bool uIndirect, uCinema;
 uniform float uGlass, uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
 uniform mat4 uProj, uViewInv;
 out vec4 outColor;
@@ -334,7 +334,16 @@ void main() {
       } else if (uShow > 2.5) { outColor = vec4(1.0, F, 0.0, 1.0); return; }
     }
   }
-  outColor = vec4(toSRGB(lin), 1.0);
+  vec3 display = toSRGB(lin);
+  // T-4682: a reversible display grade for captures. A shallow S-curve,
+  // slightly cooler shadows and warmer highlights. Black and white stay put.
+  if (uCinema && uShow == 0.0) {
+    vec3 c = clamp(display, 0.0, 1.0);
+    float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 tint = mix(vec3(-0.05, 0.01, 0.12), vec3(0.14, 0.04, -0.10), smoothstep(0.16, 0.78, y));
+    display = mix(c, smoothstep(vec3(0.0), vec3(1.0), c), 0.23) + c * (1.0 - c) * tint;
+  }
+  outColor = vec4(display, 1.0);
 }
 `;
 
@@ -374,7 +383,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   const blur = pass('ultra-ao-blur', BLUR_FRAGMENT, { uHalf: half, uDir: blurDir, tAO: blurAO });
   const composite = pass('ultra-composite', COMPOSITE_FRAGMENT, {
     tFrame: { value: null }, tAO: { value: null },
-    uIndirect: { value: false },
+    uIndirect: { value: false }, uCinema: { value: false },
     uGlass: { value: prairieLight ? 1 : 0 },
     uAO: { value: ULTRA.aoStrength }, uSSR: { value: ULTRA.ssrStrength }, uMaxDist: { value: ULTRA.ssrMaxM },
     uTime: { value: 0 }, uShow: { value: 0 }, uRipple: { value: 1 }, uJit: { value: 1 }, uProj: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
@@ -445,6 +454,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     common.uProjInv.value.copy(camera.projectionMatrixInverse);
     composite.material.uniforms.uProj.value.copy(camera.projectionMatrix);
     composite.material.uniforms.uViewInv.value.copy(camera.matrixWorld);
+    composite.material.uniforms.uCinema.value = !!look?.cinema;
     composite.material.uniforms.uIndirect.value = !!look?.indirect;
     composite.material.uniforms.uTime.value = seconds % 1000;
     // Pixels a metre spans at a metre's distance: the projection's vertical scale times half the height.
