@@ -43,7 +43,8 @@ export function carnival(ground,confidence,detail,furnishings) {
   }
   const axis=-3959.8;
   // T-shaped platform with a projecting apron and side stairs.
-  for(const [e,w,d] of [[2151,6,12],[2146,4,3.6]]) {
+  // A two-metre projection keeps the fountain viewpoint clear of the apron.
+  for(const [e,w,d] of [[2151,6,12],[2147,2,3.6]]) {
     box(e,axis,.545,w,d,1.11,teal);
     box(e,axis,1.14,w,d+.08,.08,pale);
     box(e,axis,.91,w+.01,d+.02,.09,cream);

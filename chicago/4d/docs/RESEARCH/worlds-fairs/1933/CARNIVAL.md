@@ -31,7 +31,8 @@ Neither passage establishes a particular performance on July 1.
 
 The stage stands at E 2151, N −3959.8 m on the level ground between the
 Midway frontage and the lakeside walk. A low canopy and side drapes
-frame the T. Steps at each side serve the performers. The kitchen has a
+frame the T. Its two-metre projection leaves at least 1.2 m clear at the
+Midway drinking fountain viewpoint. Steps at each side serve the performers. The kitchen has a
 public demonstration counter toward the garden and a separate north door.
 The neighboring display kiosks and drinking point retain their positions.
 The visitor can walk in along the middle aisle without passing a ticket booth.

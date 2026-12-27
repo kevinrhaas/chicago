@@ -25,6 +25,7 @@ const distance=([e,n],[x,y],[u,v])=>{
   const k=Math.max(0,Math.min(1,((e-x)*a+(n-y)*b)/(a*a+b*b)));
   return Math.hypot(e-x-a*k,n-y-b*k);
 };
+const fountain=(await read('goto/1933.json')).places.find(p=>p.id==='water_midway_1933');
 let first;
 for(const detail of ['full','light']){
   const {mesh,record,footprints}=carnival(field.sample,null,detail,doc.fair_furnishings);
@@ -32,6 +33,12 @@ for(const detail of ['full','light']){
   assert.equal(record.confidence,'reconstructed');
   if(first)assert.deepEqual(footprints,first);
   first=footprints;
+  // Keep the published Go To position and its path to the bubbler clear.
+  const stand=[fountain.e,fountain.n];
+  for(const {pts} of footprints)for(let i=0;i<pts.length;i++){
+    assert.ok(distance(stand,pts[i],pts[(i+1)%pts.length])>=1.2,'fountain arrival clearance');
+    assert.ok(distance(pts[i],stand,fountain.of)>=1.2,'fountain approach clearance');
+  }
   const g=mesh.geometry;
   for(const key of ['position','color','_confidence','aFairFinish']){
     const attr=g.getAttribute(key);
@@ -64,7 +71,7 @@ for(const detail of ['full','light']){
   const y=field.sample(2141,-3959.8);
   const cast=(x,n,h,dir)=>new THREE.Raycaster(new THREE.Vector3(x,y+h,-n),
     new THREE.Vector3(...dir)).intersectObject(mesh,false)[0]?.distance;
-  assert.ok(Math.abs(cast(2141,-3959.8,.7,[1,0,0])-3)<.01);
+  assert.ok(Math.abs(cast(2141,-3959.8,.7,[1,0,0])-5)<.01);
   assert.ok(cast(2141,-3959.8,1.65,[1,0,0])>10);
   assert.ok(cast(2165,-3973.45,0,[0,1,0])<.1);
   assert.ok(cast(2165,-3973.45,1.65,[0,1,0])>1);
