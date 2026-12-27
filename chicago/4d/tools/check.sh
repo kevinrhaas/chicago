@@ -1135,6 +1135,8 @@ step "A Potawatomi man's belt sits on his shirt or blanket at every level, stand
   node tools/test_human_waist.mjs
 step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to cheek, standing and striding, at every level; nothing else on them moves (T-3553)" \
   node tools/test_human_seat.mjs
+step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in the seat at any level, more of them seen than before; skirts all but clear of it; sitting down and up without a pop, the cloth back as drawn (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check
 starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
 starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
