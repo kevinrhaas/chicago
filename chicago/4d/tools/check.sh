@@ -1137,6 +1137,8 @@ step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to 
   node tools/test_human_seat.mjs
 step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in the seat at any level, more of them seen than before; skirts all but clear of it; sitting down and up without a pop, the cloth back as drawn (T-3553)" \
   node tools/qa_human_seated_skirts.mjs --check
+step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front; no more of it in the legs than at the hip's fold (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --lap
 starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
 starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
@@ -1206,6 +1208,8 @@ step "Figures do not stripe themselves in a stage's light: normal bias per shado
   node tools/test_figure_shadow_acne.mjs
 step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
   node tools/test_skin_light_edges.mjs
+step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry most of a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
+  node tools/test_skin_eye_hair_r11.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
@@ -11170,6 +11174,52 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 # earlier steps in their --part k/N slots.
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
+
+# T-4309 (People H24 round 11, the owner's MacBook check, 2026-12-27: wavy bands across wool, cotton
+# and silk at the same spacing on Metal 1x/2x and in software; a silk yoke's jet beads read as
+# holes; a wool pinstripe zigzagged on the lapels and ran as rings round the sleeves). On the
+# shipped GLBs and fabric.js's own statements (CPU, about 35 s), before and after: the weave's
+# period at the materials sheet's coat view and the false bands it leaves in the review's
+# 960-pixel previews and the Mac's montage cells, the flanks' crowded wale, the pattern's lay on
+# sleeves, coat bodies and lapels, and a jet bead's lit top. Node evidence only, not a visual
+# review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Cloth reads as fine cloth: the weave leaves under 0.5 % false bands in any smaller copy of the materials sheet, sleeves' and lapels' stripes run along the garment with no coordinate jump, and a jet bead is lit on top, not a pit (T-4309)" \
+  node tools/test_fabric_weave_lay.mjs
+
+# T-4308 (People H22 round 11, the MacBook check of round 10 on dev): John Glessner's blotchy lapel
+# facings, the collar leaf tearing off them as he turns and his tie ending square on top of his
+# waistcoat; Kate's bib doubled along her waistband; Mary's frills out past her shoulders; the 1812
+# private's breast tape through his crossbelts. On the real exports dressed by dress()'s own passes
+# (CPU, about 15 s): the facing's normals even row to row, the leaf over the facing at rest, on a
+# turn and a breath, the tie under the waistcoat, the bib under the band, the frills within 24 mm
+# of the strap over the shoulder, the tape under the belts. Not a visual review. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facings shade evenly (normals kink 0.8 degrees at most, p95), his collar leaf stays over them as he turns and his tie goes in under his waistcoat; Kate the cook's bib goes under her waistband, Mary the maid's frills lie along her straps over the shoulder, the 1812 private's breast tape stays under his crossbelts (T-4308)" \
+  node tools/test_human_h22_round11.mjs
+
+# T-4322 (People H37), round 11: people who talk keep room. A household's walks out of one door
+# were written on one line, so the Fields and their neighbours passed through each other; days now
+# lay each walk on its own lane (0.85 m from the others' standing places and walks). The 1933 gate
+# ticket queues now move: the head is served, walks off, the line closes up and a newcomer joins.
+# Measured over 60 s with the real days, spacing and fair-people modules. Node only, about 2 s.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Couples and households keep at least 0.6 m (the Fields 0.75 m drawn), and the 1933 gate ticket queues serve heads, close up and take newcomers over 60 s (T-4322)" \
+  node tools/test_group_room.mjs
+
+# T-4311 (People H26 round 11, Kevin's MacBook on 27 December: Mr. Glessner in the brougham had
+# no skin, "'_confidence' : redefinition"). The shader source three would compile for a cab
+# passenger, built as the app builds it (pressOnCushion, his drawn teeth in the skin's material,
+# the assembly's confidence pass): each confidence declaration once, no program key shared by two
+# sources. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "A cab passenger's skin compiles: _confidence and vConfidence declared once however the confidence patch is chained, his teeth in the same pressed copy, no program key shared by two sources (T-4311)" \
+  node tools/test_cab_passenger_skin.mjs
+
+# T-4311 (People H26 round 11): behind Mr. Glessner the brougham's lining is buttoned cloth in the
+# cab's enclosed light, not a flat board, and the waist rail's edge under the rear quarter catches
+# no sun as a white line. Node evidence only (geometry, rays, the BRDF on the CPU). Added at the
+# end to keep earlier steps in their --part k/N slots.
+starts_first step "Behind Mr. Glessner the brougham's lining is buttoned cloth in the cab's own dimmer light, and no sun draws a white line along the rear quarter's lower edge, from either side (T-4311)" \
+  node tools/test_brougham_cab_lining.mjs
 
 step "The 1893 parcel counter has eighteen-inch pigeonholes and space for a visitor to write (T-4664)" \
   node tools/test_comfort_check_1893.mjs

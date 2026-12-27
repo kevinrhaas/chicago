@@ -166,6 +166,20 @@ const VERTEX = `
 // between them) and takes the light as the face moves into its smile, all of it by `lit_by`
 // of the smile.
 export const MOUTH_SHADE = Object.freeze({ u0: 0.7545, u1: 0.93, v0: 0.86, hand_u: 0.764, hand_v: 0.889, dark: 0.85, lit_by: 0.25 });
+// T-4298 (People H12), round 11: the lining of the eye's socket. Every hm08 body's map gives the
+// skin behind the lids (the conjunctiva, folded back from the lids' inner faces round to behind
+// the globe) two islands of their own, painted a saturated red like the mouth's inside (green over
+// red 0.12-0.16 on the three atlases, the skin's 0.42-0.53). It lies behind the globe, except at
+// the inner corner, where the caruncle and the fold beside it show between the iris and the
+// corner; an eye turned in toward the nose showed it as "a solid red wedge" filling the corner
+// (the MacBook check on Metal 1x and 2x, and in software: eyes/1m-gaze-left). On the map each
+// island is an ellipse, centre `centres` and half-axes `half` (map units), every vertex within
+// `grow` of it on all 35 bodies at every level (and nothing else of the map: no vertex within
+// `grow` lies more than 2.5 cm from an eye). There the skin is turned to a moist pink, the skin's
+// own hue (as the lips' are, SKIN_COLOR) pinker by `hue`, at `value` of the paint's own
+// lightness, and like the mouth's inside it takes no pores, no blood's glow and no light through.
+export const EYE_SOCKET = Object.freeze({ centres: Object.freeze([Object.freeze([0.0443, 0.4093]), Object.freeze([0.1187, 0.4093])]),
+  half: Object.freeze([0.0326, 0.0423]), grow: 1.1, hue: Object.freeze([1, 0.42, 0.32]), value: 1 });
 // Drawn teeth (T-3553), for everyone with no picture of their own: human-mouth.js stands two
 // short rows of points behind a person's lips, and their place on the body's map lies outside
 // it and says which row, how far across it and from gum to biting edge, and which set and
@@ -220,6 +234,18 @@ export const HAIR_UNDER = Object.freeze({ from: 0.25, full: 0.75, down: 0.2 });
 // across `feather`. Every hm08 atlas has its face there. The face lies under the person's own
 // complexion and under the lips', the age's and the brow's work below, which read it as they
 // read the body's map. `box` is the square of the map one face of the sheet covers.
+// T-4297 (People H11), round 11: the body's skin beside a pictured face (T-3881 turned the neck,
+// hands and ears to the photograph's own measured complexion, `tone_rgb`) is matched to the skin
+// the picture actually shows at the jaw. The face is the picture (times its gain); the neck was the
+// complexion measured from the source photograph, and on the children's library the two differ:
+// Isabella Cooper's neck and shoulders were pinker and lighter than her face, her chin yellowish
+// where it met the neck (the review, r10 skin/isabella-*, and the MacBook check on Metal: lower face
+// blue over red 0.41, neck 0.46; neck 31% lighter). Once the picture is here the body takes its
+// colour at `at` (the lower cheeks either side, on the hm08 map; inside every face's mask) read at
+// mip level `lod` (a few millimetres of skin averaged), and its lightness relative to the body's own
+// map at the same places, so it meets the face where they join and keeps its own shading elsewhere.
+// Before the picture arrives (and for a face with no colour photograph) it is as it was.
+export const FACE_NECK = Object.freeze({ at: Object.freeze([Object.freeze([0.905, 0.478]), Object.freeze([0.905, 0.556])]), lod: 3 });
 export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.390625, 0.984375, 0.640625]), centre: Object.freeze([0.8875, 0.515625]), half: Object.freeze([0.096875, 0.125]), round: 0.07, feather: 0.025 });
 // T-3553: paint on a face (the owner, 2026-11-30: "you talk about how people blackened their faces
 // and they don't show with blackened faces"). Wau-Bun, ch. XIX: Wells "had blackened his face before
@@ -433,9 +459,19 @@ const SKIN_COLOR = `
     // variation in the photograph's own measured complexion. Geometry and
     // ordinary scene lighting still supply shadows; no texture is added.
     if ( chiFaceLibTone.w > 0.5 ) {
-      vec3 target = chiFaceLibTone.rgb * diffuse;
+      vec3 target = chiFaceLibTone.rgb * diffuse, ref = target;
       vec3 luminance = vec3( 0.2126, 0.7152, 0.0722 );
-      float value = dot( c, luminance ) / max( dot( target, luminance ), 1e-4 );
+      #ifdef USE_MAP
+      // T-4297, round 11: once the picture is here, the skin it shows at the jaw, and the body's own
+      // map there as the reference of its lightness (FACE_NECK), so the neck meets the face.
+      if ( 0.5 < chiFaceLibGain.w ) {
+        vec2 j0 = vec2( ${FACE_NECK.at[0].map(glsl).join(', ')} ), j1 = vec2( ${FACE_NECK.at[1].map(glsl).join(', ')} ), b0 = vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} );
+        target = 0.5 * ( textureLod( chiFaceLib, chiFaceLibAt.xy + ( j0 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb
+          + textureLod( chiFaceLib, chiFaceLibAt.xy + ( j1 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb ) * chiFaceLibGain.rgb * diffuse;
+        ref = 0.5 * ( textureLod( map, j0, ${glsl(FACE_NECK.lod)} ).rgb + textureLod( map, j1, ${glsl(FACE_NECK.lod)} ).rgb ) * diffuse * chiSkinEven;
+      }
+      #endif
+      float value = dot( c, luminance ) / max( dot( ref, luminance ), 1e-4 );
       c = target * clamp( value, 0.85, 1.15 );
     }
     // T-3553: a face from the library in place of the body's own (FACE_LIBRARY), in the
@@ -605,6 +641,16 @@ const SKIN_COLOR = `
       float bag = step( ${MOUTH_SHADE.u0}, vMapUv.x ) * step( vMapUv.x, ${MOUTH_SHADE.u1} ) * step( ${MOUTH_SHADE.v0}, vMapUv.y )
         * max( step( ${MOUTH_SHADE.hand_u}, vMapUv.x ), step( ${MOUTH_SHADE.hand_v}, vMapUv.y ) );
       c *= 1.0 - ${MOUTH_SHADE.dark} * bag;
+      // T-4298, round 11: the socket's lining (EYE_SOCKET), a moist pink and not a painted red.
+      vec2 sa = ( vMapUv - vec2( ${EYE_SOCKET.centres[0].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
+      vec2 sb = ( vMapUv - vec2( ${EYE_SOCKET.centres[1].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
+      float sock = step( min( dot( sa, sa ), dot( sb, sb ) ), ${glsl(EYE_SOCKET.grow * EYE_SOCKET.grow)} );
+      {
+        vec3 lw = vec3( 0.3, 0.59, 0.11 ), hue = vec3( ${EYE_SOCKET.hue.map(glsl).join(', ')} ) * diffuse;
+        c = mix( c, hue * ( ${glsl(EYE_SOCKET.value)} * dot( c, lw ) / max( dot( hue, lw ), 1e-4 ) ), sock );
+        chiSkinLip *= 1.0 - sock; chiSkinCrease *= 1.0 - sock;
+      }
+      bag = max( bag, sock );
       chiSkinIn = bag;
       pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;
       if ( vMapUv.x > ${glsl(TEETH_DRAWN.u0 - 0.5)} ) {
@@ -743,6 +789,11 @@ vec3 chiHairTint = vec3( 0.0 );
 `;
 const HAIR_COLOR = `
   {
+    // T-4297 (H11), round 11: a cap under grown strand cards is the colour of the cards' roots,
+    // its own texture keeping only its outline (human-hair.js CARDS.cap_root).
+    #ifdef CHI_HAIR_SOLID
+    diffuseColor.rgb = diffuse;
+    #endif
     // Strand to strand, a little lighter and darker: across the strands, never along them.
     chiHairTint = diffuseColor.rgb;
   }`;

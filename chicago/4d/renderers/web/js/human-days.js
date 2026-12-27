@@ -229,6 +229,74 @@ const BESIDE_M = 1.6;
 export const CHAT_MEET = Object.freeze({ greet_s: [0.4, 1.1], gap_s: [0.7, 1.6], look_s: 1.8, glance_s: 1.2, meet_m: 4,
   part: Object.freeze({ first_s: [0.2, 0.8], gap_s: [0.9, 2.4] }) });
 /**
+ * T-4322 (H37, round 11: the Mac check, 2026-12-27, of Mr. and Mrs. Stanley Field before 1808
+ * Prairie: "within half a metre of each other for about 19 of the 60 s, as close as 0.16 m, so
+ * their bodies overlap"). The days written for a household's people out of doors lay every walk
+ * along its frontage on one line (tools/prairie_people.py): his "walk along the house frontage"
+ * and her "taking the air ... along the frontage" ran 2 cm apart, each to and fro through the
+ * other, and through the place where the other stood; human-spacing.js's push at MIN_M was all
+ * that kept them apart, at the last moment. In 1904 834 of the 1,968 pairs of spans when two of a
+ * household are out at once with a walk lie within m of each other. So a walk to and fro is laid
+ * on its own LANE: the household's spans out of doors that day that overlap in time are taken in
+ * order (by person, then hour), and each walk is moved square across its own line (or, where it
+ * crosses another's, along it), by step_m at a time up to max_m, until its line and its ends keep m
+ * (centre to centre: two shoulders and an arm's room, as people pass on a walk) from every place
+ * another of them stands and every walk laid before it (two lines that cross in their middles are
+ * left to cross: those two pass there at a walk, as anyone does, human-spacing.js), where
+ * its new line is clear of walls (the day's `clear`) and stairs (`standClear`). Standing places
+ * are never moved; one that cannot be cleared keeps the lane that leaves the most room. The crowd
+ * draws them afar on the same lanes (`outdoors`). Invented incidental behaviour (liberty
+ * L-human-life-3402); where and when stay the record's.
+ */
+export const LANE = Object.freeze({ m: 0.85, step_m: 0.15, max_m: 1.8 });
+/** Nearest approach of two polylines (a single point is a line of one). */
+export function lineGap(P, Q) {
+  const A = P.length > 1 ? P : [P[0], P[0]], B = Q.length > 1 ? Q : [Q[0], Q[0]];
+  let m = Infinity;
+  for (let i = 0; i < A.length - 1; i++) for (const q of B) m = Math.min(m, segDist(q, A[i], A[i + 1]));
+  for (let i = 0; i < B.length - 1; i++) for (const q of A) m = Math.min(m, segDist(q, B[i], B[i + 1]));
+  return m;
+}
+/**
+ * The lanes of one household's day: `spans` [{ key, from, to, walk, pts: [{e, n}] }] (walk: a walk
+ * to and fro whose line may move; else a place stood at or a line kept); returns key -> { de, dn }
+ * for each walk moved. `clear(a, b)` says a leg is clear, `blocked(q)` a place is not stood on.
+ */
+export function walkLanes(spans, { clear = () => true, blocked = () => false } = {}) {
+  const out = new Map();
+  const overlap = (a, b) => a.from < b.to && b.from < a.to;
+  const walks = spans.filter((s) => s.walk && s.pts.length > 1).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const laid = [];
+  for (const w of walks) {
+    const near = [...spans.filter((s) => !s.walk && s.who !== w.who && overlap(s, w)).map((s) => s.pts),
+      ...laid.filter((l) => l.who !== w.who && overlap(l, w)).map((l) => l.pts)];
+    const shifted = (k) => w.pts.map((q) => ({ e: q.e + k.de, n: q.n + k.dn }));
+    const room = (pts) => near.reduce((m, q) => Math.min(m, lineGap(pts, q)), Infinity);
+    let best = { de: 0, dn: 0 }, bestRoom = room(w.pts);
+    if (bestRoom < LANE.m) {
+      const a = w.pts[0], b = w.pts[w.pts.length - 1], L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
+      const fe = (b.e - a.e) / L, fn = (b.n - a.n) / L;
+      // Square across the line first (to its right, then its left), then along it and between:
+      // a walk crossing another's ends its leg on that line wherever it is moved across.
+      const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2],
+        [-Math.SQRT1_2, Math.SQRT1_2], [-Math.SQRT1_2, -Math.SQRT1_2]];
+      let found = false;
+      for (let d = LANE.step_m; d <= LANE.max_m + 1e-9 && !found; d += LANE.step_m) {
+        for (const [along, across] of dirs) {
+          const k = { de: (fe * along + fn * across) * d, dn: (fn * along - fe * across) * d }, pts = shifted(k);
+          if (!pts.every((q) => clear(q, q) && !blocked(q)) || !pts.slice(1).every((q, i) => clear(pts[i], q))) continue;
+          const r = room(pts);
+          if (r >= LANE.m) { best = k; bestRoom = r; found = true; break; }
+          if (r > bestRoom + 0.05) { best = k; bestRoom = r; }
+        }
+      }
+    }
+    if (best.de || best.dn) out.set(w.key, best);
+    laid.push({ ...w, pts: shifted(best) });
+  }
+  return out;
+}
+/**
  * T-3553 (the owner, 2026-11-16: "make sure there are people present and doing interactive works
  * and daily activities and relevant actions and in scene of jaunt all eras"): at a jaunt stop
  * with no stage or hosts of its own the town's people within r_m of its stand stay out about
@@ -927,6 +995,45 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   /** Lazy household residents, materialized for a nearby outing or a door call. */
   expandInside(inside);
   const insideOnly = (inside?.people ?? []).filter((x) => x?.person && x.home);
+  /**
+   * T-4322 (H37, round 11): each household's walks on their own lanes for the day (LANE,
+   * walkLanes), worked out the first time one of the household is asked for on a date:
+   * home -> Map(`${person}|${from}|${to}` -> { de, dn }).
+   */
+  let lanes = { date: undefined, homes: new Map() };
+  let byHome = null;
+  const laneKey = (person, s) => `${person}|${s.from}|${s.to}`;
+  const laneWalk = (s) => !!s && !s.indoors && !s.away && s.activity === 'walk' && !!s.at && !!s.to_point && !s.once && !s.via?.length && !s.duty;
+  function laneOf(entry, span) {
+    if (!entry?.home || !laneWalk(span)) return null;
+    const today = date();
+    if (lanes.date !== today) lanes = { date: today, homes: new Map() };
+    let got = lanes.homes.get(entry.home);
+    if (!got) {
+      if (!byHome) {
+        byHome = new Map();
+        for (const x of insideOnly) { if (!byHome.has(x.home)) byHome.set(x.home, []); byHome.get(x.home).push(x); }
+      }
+      const spans = [];
+      for (const x of byHome.get(entry.home) ?? []) {
+        if (!onDate(today, x.presence)) continue;
+        for (const s of dayOn(x, today, x.person)?.spans ?? []) {
+          if (s.indoors || s.away || !s.at) continue;
+          const walk = laneWalk(s);
+          const pts = [pt(s.at), ...(s.via ?? []).map(pt), ...(s.to_point ? [pt(s.to_point)] : [])];
+          spans.push({ key: laneKey(x.person, s), who: x.person, from: s.from, to: s.to, walk, pts });
+        }
+      }
+      got = walkLanes(spans, { clear, blocked: (q) => !!standClear?.(q) });
+      lanes.homes.set(entry.home, got);
+    }
+    return got.get(laneKey(entry.person, span)) ?? null;
+  }
+  /** A walk span on its lane: its places moved by `k` (the place they stand now kept when `keepAt`). */
+  const onLane = (span, k, keepAt = false) => {
+    const sh = (q) => q && { ...q, local_e: q.local_e + k.de, local_n: q.local_n + k.dn };
+    return { ...span, at: keepAt ? span.at : sh(span.at), to_point: sh(span.to_point), ...(span.walkStart ? { walkStart: sh(span.walkStart) } : {}), lane: k };
+  };
   /**
    * T-4322 (H37): in a templated town (inside.routines: 1835's, 1871's), everyone out on a talk at
    * their door that names no knot, with others out on one near them, stands with them in a knot
@@ -1697,6 +1804,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!r.full && (!p.fromCrowd || written.indoors || written.away)) { restAfterTalk(p); return; }
       written = { ...written, activity: 'stand' };
     }
+    // T-4322 (H37, round 11): a walk to and fro on its own lane, off the line and places of the
+    // others of the household out with them (laneOf). One handed over by the crowd stands where the
+    // crowd drew them, on the same lane already (`crowdAt`).
+    const lane = p.entry && !written.lane ? laneOf(p.entry, written) : null;
+    if (lane) written = onLane(written, lane, !!written.crowdAt);
     const a = p.actor;
     p.span = asked;
     const span = p.play = playOf(written);
@@ -2744,7 +2856,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.fromCrowd = true;
       p.inside = null;
       // Out where the crowd had them, and on with their hour from there.
-      const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading } };
+      const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading }, crowdAt: true };
       if (walkViews && span.activity === 'walk' && !span.once && !span.via?.length && !span.duty) here.walkStart = span.at;
       enter(p, here);
       if (p.span === here) p.span = span;
@@ -2827,6 +2939,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         }
         // T-4322 (H37): out talking at the door with neighbours: at their place in the knot's ring.
         if (span.activity === 'talk' && !span.knot) span = streetSpan(entry.person, span) ?? span;
+        // T-4322 (H37, round 11): a walk to and fro on its lane, as their whole figure walks it.
+        else { const lane = laneOf(entry, span); if (lane) span = onLane(span, lane); }
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
