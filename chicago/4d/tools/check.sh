@@ -1202,6 +1202,8 @@ step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, 
   node tools/test_skin_calibration.mjs
 step "Figures do not stripe themselves in a stage's light: normal bias per shadow texel on the review stages, jet beads millimetres, the weave off at review range (T-4297/T-4309)" \
   node tools/test_figure_shadow_acne.mjs
+step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
+  node tools/test_skin_light_edges.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
