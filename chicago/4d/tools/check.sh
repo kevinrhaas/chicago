@@ -727,6 +727,8 @@ step "loading evidence refuses promoted or unrelated facts (T-1275)" \
   python3 tools/test_loading_content.py
 step "loading cards: seeded bags, dwell, stop and humor cap (T-1275)" \
   node tools/test_loading_content.mjs
+step "Unreal build machines: spending limits hold, every 1835 model is packed (T-3911)" \
+  python3 tools/test_unreal_cloud.py
 step "Restoration baseline waits for observed scene readiness; after capture stays immediate" \
   node tools/test_capture_restore_state.mjs
 # Real source geometry/UV/rig checks; stdlib, no Blender or browser here.

@@ -1,0 +1,131 @@
+name: Chicago 4D — Unreal build machine
+
+# T-3911. The owner, 2026-12-27: rent Google machines for the first Linux and Windows builds, up to
+# $10 and $25 (renderers/unreal/cloud/spend.py holds the limits and refuses a machine past them).
+# A branch asks by committing renderers/unreal/cloud/request.json, and deletes it before it merges:
+#   {"action": "check"}                        free: the project's processor limits, what is running
+#   {"action": "linux"}                        one Linux build on a Spot machine
+#   {"action": "linux", "model": "STANDARD"}   the same on demand, when Spot keeps being taken back
+# Needs the secret GCP_STREAM_KEY, and Epic's Linux engine zip in gs://chicago-stream-unreal/engine/
+# (the owner downloads it with his Epic sign-in; the bucket is private and the zip is never public).
+on:
+  push:
+    branches-ignore: [main, dev]
+    paths:
+      - 'chicago/4d/renderers/unreal/cloud/request.json'
+
+concurrency:
+  group: chicago-4d-unreal-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: chicago-stream
+  REGION: us-central1
+  BUCKET: gs://chicago-stream-unreal
+  CLOUD: chicago/4d/renderers/unreal/cloud
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/renderers/unreal/
+            /chicago/4d/data/scenes/1835.json
+            /chicago/4d/data/terrain/epochs/
+            /chicago/4d/data/sidecars/1835/
+      - id: ask
+        run: |
+          if [ ! -f "$CLOUD/request.json" ]; then echo "No request, nothing to do."; echo action=none >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - "$CLOUD/request.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          action, model = r.get('action'), r.get('model', 'SPOT')
+          if action not in ('check', 'linux') or model not in ('SPOT', 'STANDARD'):
+              sys.exit(f'unknown request: {r}')
+          print(f'action={action}\nmodel={model}')
+          PY
+      - if: steps.ask.outputs.action != 'none'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_STREAM_KEY }}
+      - if: steps.ask.outputs.action != 'none'
+        uses: google-github-actions/setup-gcloud@v2
+      - name: Limits and what is running (free)
+        if: steps.ask.outputs.action == 'check'
+        run: |
+          gcloud config set project "$PROJECT"
+          echo "== all regions"; gcloud compute project-info describe --format=json | jq -r '.quotas[] | select(.metric|test("CPU")) | "\(.metric) \(.usage) of \(.limit)"'
+          echo "== $REGION"; gcloud compute regions describe "$REGION" --format=json | jq -r '.quotas[] | select(.metric|test("CPU|SSD_TOTAL|INSTANCES|ADDRESSES")) | "\(.metric) \(.usage) of \(.limit)"'
+          echo "== by machine family"; gcloud beta quotas info describe CPUS-PER-VM-FAMILY-per-project-region --service=compute.googleapis.com --project="$PROJECT" --format=json 2>&1 | jq -c '.dimensionsInfos[]? | select((.dimensions.region // "us-central1") == "us-central1")' 2>/dev/null | head -40 || true
+          echo "== machines"; gcloud compute instances list --format='table(name,zone.basename(),machineType.basename(),status)'
+          echo "== engine files"; gcloud storage ls -l "$BUCKET/engine/" 2>&1 | tail -5
+      - name: Build on a rented machine
+        id: vm
+        if: steps.ask.outputs.action == 'linux'
+        env:
+          MODEL: ${{ steps.ask.outputs.model }}
+        run: |
+          gcloud config set project "$PROJECT"
+          gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || \
+            gcloud storage buckets create "$BUCKET" --location="$REGION" --uniform-bucket-level-access --public-access-prevention
+          engine=$(gcloud storage ls "$BUCKET/engine/*.zip" 2>/dev/null | grep -i linux | sort -V | tail -1 || true)
+          [ -n "$engine" ] || { echo "::error::Epic's Linux engine zip is not in $BUCKET/engine/ yet."; exit 1; }
+          python3 "$CLOUD/pack_source.py" --list | git sparse-checkout add --stdin
+          python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz"
+          out="$BUCKET/builds/linux-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; name="unreal-linux-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gcloud storage cp "$RUNNER_TEMP/source.tgz" "$out/source.tgz"
+          ledger="$RUNNER_TEMP/ledger.json"
+          if gcloud storage objects describe "$BUCKET/ledger.json" >/dev/null 2>&1; then gcloud storage cp "$BUCKET/ledger.json" "$ledger"; fi
+          python3 "$CLOUD/spend.py" reserve "$ledger" --platform Linux --model "$MODEL" --name "$name"
+          gcloud storage cp "$ledger" "$BUCKET/ledger.json"
+          { echo "out=$out"; echo "name=$name"; echo "began=$(date +%s)"; } >> "$GITHUB_OUTPUT"
+          zone=''
+          for z in us-central1-a us-central1-b us-central1-c; do
+            if gcloud compute instances create "$name" --zone "$z" --machine-type c3d-standard-30 \
+                 --provisioning-model "$MODEL" --instance-termination-action DELETE --max-run-duration 5h30m \
+                 --maintenance-policy TERMINATE --image-family ubuntu-2204-lts --image-project ubuntu-os-cloud \
+                 --boot-disk-size 300GB --boot-disk-type pd-balanced --network-tier STANDARD --scopes cloud-platform \
+                 --labels "purpose=unreal-build,run=$GITHUB_RUN_ID" \
+                 --metadata "results=$out,engine=$engine,commit=$GITHUB_SHA" \
+                 --metadata-from-file "startup-script=$CLOUD/linux_machine.sh"; then zone=$z; break; fi
+          done
+          [ -n "$zone" ] || { echo "::error::no $MODEL machine of this size could start"; echo unstarted=1 >> "$GITHUB_OUTPUT"; exit 1; }
+          echo "$MODEL machine in $zone"
+          end=$(( $(date +%s) + 335*60 )); last=''
+          while [ "$(date +%s)" -lt "$end" ]; do
+            sleep 60
+            s=$(gcloud storage cat "$out/STATUS" 2>/dev/null || echo starting)
+            [ "$s" = "$last" ] || { echo "$(date -u +%H:%M) $s"; last=$s; }
+            case "$s" in
+              done) gcloud storage cat "$out/build-receipt.json"; exit 0;;
+              failed) gcloud storage cat "$out/logs/machine.log" | tail -150; exit 1;;
+            esac
+            gcloud compute instances describe "$name" --zone "$zone" --format='value(status)' >/dev/null 2>&1 || {
+              echo "::error::Google took the machine back during: $s"; exit 1; }
+          done
+          echo "::error::the build did not finish in time"; exit 1
+      - name: Delete the machine and record its cost
+        if: always() && steps.vm.outputs.name != ''
+        env:
+          NAME: ${{ steps.vm.outputs.name }}
+          BEGAN: ${{ steps.vm.outputs.began }}
+          UNSTARTED: ${{ steps.vm.outputs.unstarted }}
+        run: |
+          for row in $(gcloud compute instances list --filter="labels.run=$GITHUB_RUN_ID AND labels.purpose=unreal-build" --format="csv[no-heading](name,zone.basename())"); do
+            gcloud compute instances delete "${row%%,*}" --zone "${row##*,}" --quiet
+          done
+          hours=$(python3 -c "import time; print(0 if '$UNSTARTED' else (time.time()-$BEGAN)/3600)")
+          gcloud storage cp "$BUCKET/ledger.json" "$RUNNER_TEMP/ledger.json"
+          python3 "$CLOUD/spend.py" close "$RUNNER_TEMP/ledger.json" --name "$NAME" --hours "$hours" | tee -a "$GITHUB_STEP_SUMMARY"
+          gcloud storage cp "$RUNNER_TEMP/ledger.json" "$BUCKET/ledger.json"
+          left=$(gcloud compute instances list --filter="labels.purpose=unreal-build" --format="value(name)")
+          [ -z "$left" ] || { echo "::error::still running: $left"; exit 1; }
+          echo "No build machine is running."
