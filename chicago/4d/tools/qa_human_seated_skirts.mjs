@@ -23,6 +23,8 @@
 //
 //   node tools/qa_human_seated_skirts.mjs --check        the gate (tools/check.sh)
 //   node tools/qa_human_seated_skirts.mjs --check --lap  the lap alone (round 11, its own step)
+//   node tools/qa_human_seated_skirts.mjs --check --edge --town  the seat's back edge alone, dressed as the town dresses (round 12)
+//   --town: the parse dressed with every pass humans.js gives it (the drape and those after it), as drawn
 //   node tools/qa_human_seated_skirts.mjs [--json FILE] [--ppm DIR] [asset ...]
 //   SKIRT_JS=<another human-skirt.js> measures another copy of the driver (the before).
 //
@@ -34,7 +36,7 @@ import fs from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 
 const args = process.argv.slice(2);
-const CHECK = args.includes('--check'), LAP_ONLY = args.includes('--lap');
+const CHECK = args.includes('--check'), LAP_ONLY = args.includes('--lap'), EDGE_ONLY = args.includes('--edge'), TOWN = args.includes('--town');
 const valueOf = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : null; };
 const PPM = valueOf('--ppm'), JSON_OUT = valueOf('--json');
 const picked = args.filter((a, i) => !a.startsWith('--') && !['--ppm', '--json'].includes(args[i - 1]));
@@ -45,6 +47,7 @@ const vendor = new URL('vendor/three-0.185.1/', web);
 const threeURL = new URL('three.core.js', vendor).href;
 const hooks = registerHooks({ resolve(spec, ctx, next) {
   if (spec === 'three') return { url: threeURL, shortCircuit: true };
+  if (spec.startsWith('three/addons/')) return { url: new URL(spec.slice(6), vendor).href, shortCircuit: true };
   return next(spec, ctx);
 } });
 const THREE = await import(threeURL);
@@ -54,9 +57,22 @@ const js = (f) => import(new URL(`js/${f}`, web).href);
 const skirtURL = process.env.SKIRT_JS ? new URL(process.env.SKIRT_JS, `file://${process.cwd()}/`).href : new URL('js/human-skirt.js', web).href;
 const { createHumanSkirt, skirtMeshes } = await import(skirtURL);
 const { createHumanLife } = await js('human-life.js');
-const PASSES = [(await js('human-collar.js')).dressCollars, (await js('human-seat.js')).easeSeats, (await js('human-coat.js')).fitCoats,
-  (await js('human-sleeve.js')).fitSleeves, (await js('human-tailor-1835.js')).tailor1835, (await js('human-regulars.js')).fitRegulars,
-  (await js('human-frockcoat.js')).fitFrockCoat, (await js('human-gown.js')).fitGown, (await js('human-waist.js')).fitWaist];
+const [{ dressCollars }, { easeSeats }, { fitCoats }, { fitSleeves }, { tailor1835 }, { fitRegulars }, { fitFrockCoat }, { fitGown }, { fitWaist }] = await Promise.all(
+  ['human-collar.js', 'human-seat.js', 'human-coat.js', 'human-sleeve.js', 'human-tailor-1835.js', 'human-regulars.js', 'human-frockcoat.js', 'human-gown.js', 'human-waist.js'].map(js));
+let PASSES = [dressCollars, easeSeats, fitCoats, fitSleeves, tailor1835, fitRegulars, fitFrockCoat, fitGown, fitWaist].map((f) => (s) => f(s));
+// T-3553 round 12 (--town): the parse dressed as the town dresses it (humans.js createHumanAssets `dress`, in
+// its order), drape and all. The passes above are the skirt tests' own and leave out the drape and the passes
+// after it; round 11 measured the lap on them and the people review's pictures disagreed with it (dressed as
+// drawn, John Glessner's lap stands 29 mm over his thighs where the passes above leave it at 5).
+if (TOWN) {
+  const DRAPE = await js('human-drape.js'), drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+  const [{ easeCloth }, { markTies }, { hemSkirts }, { engraveSilver }, { fairOuterSteps }, { refineTrimsSteps }, { layOverSteps }, { tuckPitsSteps }, { coverGlovedHandsSteps }] = await Promise.all(
+    ['human-ease.js', 'human-menswear.js', 'human-hem.js', 'human-silver.js', 'human-fair.js', 'human-trim.js', 'human-layover.js', 'human-pits.js', 'human-hands.js'].map(js));
+  PASSES = [(s) => drain(DRAPE.drapeGarmentsSteps(s)), dressCollars, easeSeats, fitCoats, fitSleeves, tailor1835, easeCloth, (s, g, id) => fitRegulars(s, { sceneId: id }),
+    (s) => { markTies(s); fitFrockCoat(s); }, fitGown, fitWaist, (s, g, id) => hemSkirts(s, { sceneId: id }), engraveSilver,
+    (s) => drain(fairOuterSteps(s)), (s) => drain(refineTrimsSteps(s)), (s) => drain(DRAPE.settleOnBodySteps(s)), (s) => drain(layOverSteps(s)),
+    (s, g) => drain(tuckPitsSteps(s, g.animations, THREE)), (s) => drain(DRAPE.bindLayersSteps(s)), (s) => drain(DRAPE.cullHiddenSteps(s)), (s) => drain(coverGlovedHandsSteps(s))];
+}
 hooks.deregister();
 const loader = await gltfLoader();
 
@@ -80,6 +96,12 @@ export const SLACK_MS = 3, REST_EXACT_M = 0.001;
 export const LAP_LIFT_MM = 20, LAP_REACH = 0.9, LAP_SHELF = 40;
 export const LAP_INSIDE = Object.freeze({ glessner_john_j_1904: 75, glessner_frances_m_1904: 75, reynolds_mary_1904_maid: 100 });
 export const LAP_BOX_FRONT_CM2 = Object.freeze({ glessner_frances_m_1904: 200, reynolds_mary_1904_maid: 90 });
+// T-3553 round 12 (--edge --town, its own step): past the seat's back edge, at most EDGE_OUT cloth points
+// standing out (dressed as drawn, dev: John 58, Frances 70, Mary 59, Peck 125, the private 64; now 16, 10, 16,
+// 16, 0: a coat's side at its hem, where the lap and the seat meet, LAP.over), and the cloth on the seat at
+// most EDGE_LIFT_MM over it (dev 15 to 31 mm; now 8 to 14).
+export const EDGE_OUT = Object.freeze({ glessner_john_j_1904: 20, glessner_frances_m_1904: 14, reynolds_mary_1904_maid: 20, peck_philip_1835: 20, private_first_infantry_1812: 4 });
+export const EDGE_LIFT_MM = 15;
 
 const PX = 0.004, W = 300, H = 450; // 1.2 x 1.8 m at 4 mm
 function raster() { return { depth: new Float32Array(W * H).fill(Infinity), id: new Uint8Array(W * H), shade: new Float32Array(W * H) }; }
@@ -118,7 +140,8 @@ async function figure(asset, lod = 0) {
   if (!gltfs.has(key)) {
     const gltf = await loader.parseAsync(geometryOnly(await fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, root))), '');
     gltf.scene.updateMatrixWorld(true);
-    for (const f of PASSES) f(gltf.scene);
+    const sceneId = asset.match(/_(\d{4})(?:_|$)/)?.[1] ?? '1904';
+    for (const f of PASSES) f(gltf.scene, gltf, sceneId);
     gltfs.set(key, gltf);
   }
   const gltf = gltfs.get(key);
@@ -203,6 +226,33 @@ const BOX = '(seat box)';
  * over the seat's top, from 0.6 of a thigh behind the hips to 0.8 of it before them (the coat's sides standing out level at the hip).
  */
 const STEPS = 10, ROUND = 12, FROM = 2;
+
+/**
+ * T-3553 round 12 (the people review's side and back views of the seated row, dev with #3398): the coat
+ * tails and backs lay 3 to 5 cm over the box and stood out 7 to 15 cm past its back edge, a flat tongue in
+ * the air, before they hung down. On the review's box: `out`, hanging cloth points more than EDGE_PAST_M
+ * past its back edge that are still within EDGE_DROP_M of its top (standing out, not hanging down it), and
+ * how far out the furthest is; `liftMm`, how high over the box's top the cloth lying on it behind the hips
+ * lies (the 90th percentile, from 8 cm behind the hips to the edge, within the box's width).
+ */
+export const EDGE_PAST_M = 0.03, EDGE_DROP_M = 0.04;
+function edge(F, box) {
+  const O = hips(F), out = { out: 0, outMm: 0, liftMm: null }, cells = new Map();
+  for (const m of F.found.hanging) {
+    const P = points(m, O);
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i], y = P[i + 1], z = P[i + 2];
+      if (z < box.min.z - EDGE_PAST_M && y > box.max.y - EDGE_DROP_M) { out.out++; out.outMm = Math.max(out.outMm, Math.round((box.min.z - z) * 1000)); }
+      if (z > box.min.z && z < -0.15 && Math.abs(x) < box.max.x && y > box.max.y - 0.01 && y < box.max.y + 0.12) {
+        const c = `${Math.floor(x / 0.02)},${Math.floor(z / 0.02)}`;
+        cells.set(c, Math.min(cells.get(c) ?? Infinity, y - box.max.y));
+      }
+    }
+  }
+  const lifts = [...cells.values()].sort((a, b) => a - b);
+  if (lifts.length) out.liftMm = Math.round(lifts[lifts.length >> 1] * 1000);
+  return out;
+}
 function lap(F, box, O) {
   const at = (n) => bone(F, n).sub(O);
   // The legs' points: the body's and the trousers', each about the bone that carries most of it (half or more).
@@ -315,7 +365,7 @@ for (const asset of (picked.length ? picked : ROLES)) {
   for (let i = 0; i < 60; i++) frame(F, 1);
   const O = hips(F), box = seatBox(F, O);
   const seated = await visible(F, box, 'seat');
-  const r = { mode: F.sk.mode, seatTop: +box.max.y.toFixed(3), garments: {}, boxSeen: seated[BOX], lap: lap(F, box, O) };
+  const r = { mode: F.sk.mode, seatTop: +box.max.y.toFixed(3), garments: {}, boxSeen: seated[BOX], lap: lap(F, box, O), edge: edge(F, box) };
   delete seated[BOX];
   r.lap.standingReach = standReach;
   for (const m of F.found.hanging) {
@@ -324,6 +374,13 @@ for (const asset of (picked.length ? picked : ROLES)) {
   }
   const L = r.lap;
   console.log(`${asset} seated lap (standing, the cloth reaches ${Math.round(L.standingReach * 100)}% of the way to the knee): thigh covered from the top ${['l', 'r'].map((s) => `${s} ${Math.round(L.sides[s].cover * 100)}% (reach ${Math.round(L.sides[s].reach * 100)}%, ${L.sides[s].liftMm} mm over it)`).join(', ')}; ${L.insideLegs} of ${L.points} cloth points inside the legs; ${L.shelf} standing out level past the thighs; seat box seen ${JSON.stringify(r.boxSeen)} cm2`);
+  const E = r.edge;
+  console.log(`${asset} seated, the seat's back edge: ${E.out} cloth points stand out more than ${EDGE_PAST_M * 100} cm past it within ${EDGE_DROP_M * 100} cm of the seat's top (the furthest ${E.outMm} mm out); what lies on the seat behind the hips lies ${E.liftMm} mm over it (the lowest layer, median)`);
+  if (EDGE_ONLY) {
+    if (E.out > (EDGE_OUT[asset] ?? 0)) fails.push(`${asset}: ${E.out} cloth points stand out past the seat's back edge (at most ${EDGE_OUT[asset] ?? 0})`);
+    if (E.liftMm !== null && E.liftMm > EDGE_LIFT_MM) fails.push(`${asset}: the cloth on the seat lies ${E.liftMm} mm over it (at most ${EDGE_LIFT_MM})`);
+    report.roles[asset] = r; continue;
+  }
   for (const sd of ['l', 'r']) {
     const x = L.sides[sd];
     if (!(x.cover > 0)) continue; // tails and an open coat's back: nothing over the thighs
@@ -363,6 +420,7 @@ for (const asset of (picked.length ? picked : ROLES)) {
 if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(report, null, 1) + '\n');
 if (CHECK) {
   assert.deepEqual(fails, [], fails.join('\n'));
-  console.log(LAP_ONLY ? 'OK: seated, the cloth over the thighs lies on them to near the knee, no shelf past them, no more of it in the legs than at the hip\'s fold; long skirts hide the seat box from the front'
+  console.log(EDGE_ONLY ? 'OK: seated, coat tails, coat backs and skirts lie on the seat and hang down its back edge, not out past it'
+    : LAP_ONLY ? 'OK: seated, the cloth over the thighs lies on them to near the knee, no shelf past them, no more of it in the legs than at the hip\'s fold; long skirts hide the seat box from the front'
     : 'OK: seated, coat skirts and tails lie on the seat and hang behind it, nothing in the seat; skirts all but clear of it; sitting and standing without a pop, back as drawn; and the lap as --lap');
 } else if (fails.length) console.log(`would fail:\n  ${fails.join('\n  ')}`);
