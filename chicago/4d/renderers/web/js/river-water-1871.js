@@ -102,7 +102,8 @@ const glslVec2Array = (pts) => pts.map(([e, n]) => `vec2(${e.toFixed(2)}, ${n.to
 export function patchRiverWater(material, { windFrom = 225, clouds = true, daylight = { value: 1 }, city = null, confidence = null } = {}) {
   if (!material || material.userData?.chiRiver) return material?.userData?.chiRiver ?? null;
   const uRivT = { value: 0 };
-  const flow = new URLSearchParams(globalThis.location?.search).get('pierFlow') === '1';
+  const flow = (globalThis.__chicago4d?.streetRealism?.pierFlow ??
+      (new URLSearchParams(globalThis.location?.search).get('pierFlow') === '1'));
   const pivot = flow ? { value: new THREE.Vector4() } : null;
   const strength = { value: 0 };
   let lastPlan = null, found = false;

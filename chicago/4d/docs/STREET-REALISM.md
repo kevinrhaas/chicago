@@ -1,7 +1,7 @@
 # Street surfaces, color and indoor reflections
 
-These four independent experiments default to off. A page reload with the
-parameters removed restores the normal visit. No asset or year data changed.
+The [Full detail rollout](STREET-ROLLOUT.md) enables these four effects
+on eligible computers. Use `realism=0` for the old visit. No asset or year data changed.
 The wear pattern, the arrangement of the grit and the acoustic dimensions
 are reconstructions. They cannot establish how any individual street looked
 or building sounded.

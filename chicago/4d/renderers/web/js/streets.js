@@ -1854,6 +1854,7 @@ async function meshOf(surface, buf, confidence, aidUniform, grit, pieces = null)
   // supported call. So the track-grade block is COMPILED IN only when the view
   // is there to switch it on; without it this is the shader that shipped before.
   const graded = Boolean(confidence);
+  const varyGrit = globalThis.__chicago4d?.streetRealism?.hexGrit ?? hexGrit;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uRoadAid = aidUniform;
     Object.assign(shader.uniforms, {
@@ -1942,7 +1943,7 @@ ${ROAD_HEAD}${graded ? 'varying float vTrackConfidence;\n' : ''}${shader.fragmen
         diffuseColor.rgb = min(diffuseColor.rgb * (1.0 + ${AID_LIFT.toFixed(2)} * uRoadAid), vec3(1.0));
       }`,
     );
-    if (hexGrit) shader.fragmentShader = tileRoadGrit(shader.fragmentShader, graded);
+    if (varyGrit) shader.fragmentShader = tileRoadGrit(shader.fragmentShader, graded);
   };
   confidence?.patch(mat);
   // T-2600: the road's 40 m cells are cut on the job pool; the batch is the same.

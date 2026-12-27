@@ -390,7 +390,8 @@ export function createConfidenceView({
 } = {}) {
   // T-4688. An alternative to the cinema grade. Apply only to the normal
   // view, leaving environment captures, XR and the evidence palette alone.
-  const neutral = new URLSearchParams(globalThis.location?.search ?? '').get('grade') === 'neutral';
+  const neutral = (globalThis.__chicago4d?.streetRealism?.neutral ??
+      (new URLSearchParams(globalThis.location?.search ?? '').get('grade') === 'neutral'));
   const sceneHex = (level) => colors[level] ?? GRADE_COLORS[level].scene;
   const look = Object.fromEntries(GRADE_NAMES.map((level) => [level, { ...GRADE_LOOK[level], ...(looks[level] || {}) }]));
   const uniforms = {

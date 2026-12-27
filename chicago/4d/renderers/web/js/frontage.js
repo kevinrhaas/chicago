@@ -586,7 +586,7 @@ function plankGapAttribute(seams) {
  * (a quantized chunk's matrix applied, T-2687). Reach culling remains a
  * separate policy.
  */
-function filterPlankGaps(material, graded) {
+function filterPlankGaps(material, graded, wear) {
   const viewport = new THREE.Vector4();
   const uniforms = {
     uChiPlankGapViewport: { value: new THREE.Vector2(1, 1) },
@@ -633,7 +633,7 @@ if (uChiPlankGapEnabled > 0.0 && dot(aChiPlankGap, aChiPlankGap) > 0.0) {
   }
 }
 `);
-    if (plankWear) wearPlanks(shader, graded);
+    if (wear) wearPlanks(shader, graded);
   };
 }
 /** A crossing is subdivided this often ALONG its run so it follows the ground. */
@@ -2209,7 +2209,8 @@ export async function createFrontage({
   if (grain.problem) problems.push(`frontage: ${grain.problem}`);
   else grain.apply(mat);
   out.census.relief = grain.problem ? null : grain.id;
-  filterPlankGaps(mat, Boolean(confidence));
+  const wear = globalThis.__chicago4d?.streetRealism?.plankWear ?? plankWear;
+  filterPlankGaps(mat, Boolean(confidence), wear);
   // The grade is read from the tone's fourth lane, not a float stream (T-2689).
   confidence?.patch(mat, { packed: COLOR_LANE_CONFIDENCE });
   /**
@@ -2220,7 +2221,7 @@ export async function createFrontage({
    * whole layer in another layer's shader once already; ticket T-0053 is the
    * general fix and this is the local guard every derived layer carries.
    */
-  mat.customProgramCacheKey = () => 'chicago4d-frontage-timber-subpixel-gaps' + (plankWear ? '|wear' : '');
+  mat.customProgramCacheKey = () => 'chicago4d-frontage-timber-subpixel-gaps' + (wear ? '|wear' : '');
   /**
    * THE BOX TABLE (T-2700, compact-streams.js). The shared mesh spans the town,
    * far wider than one box keeps to the millimetre, so it is boxed piece by

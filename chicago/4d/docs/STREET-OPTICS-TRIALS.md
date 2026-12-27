@@ -1,6 +1,6 @@
 # Street light and fair crossings
 
-T-4696, T-4697 and T-4698 are per-visit studies. Each defaults off and needs
+The [rollout](STREET-ROLLOUT.md) enables T-4696 and T-4697 on eligible visits. T-4698 remains opt-in. Each needs
 a computer eligible for Ultra and Full detail. They skip XR and confidence
 view. No setting, material record, route, floor plan or population changes.
 The lighting trials also require Ultra and daylight. They stand down inside
@@ -80,14 +80,13 @@ effects. Each single-effect shader also matched its combined-study image
 and the original shader matched both controls. The near view used 17 draws
 and 11,974 triangles, the distance view 101 draws and 95,750 triangles.
 The separate Lake Street plan check sampled 73 nearby records and found
-brick tint at 297 of 1,024 positions using a fixed southerly sun.
+brick tint at 221 of 1,024 positions after T-4703 using a fixed southerly sun.
 
 Eight controlled three- and four-way crossings at 30 and 60 Hz had 65
 steering reversals before and 55 after. Closest separation improved in six,
-tied in one and fell from 0.709 to 0.673 m in the staggered four-way 60 Hz
-case. Neither version froze for a second. These are synthetic traces.
+and tied in two after T-4701. The staggered four-way 60 Hz case now holds 0.709 m. Neither version froze for a second. These are synthetic traces.
 The default 100-crossing regression still reports two skating events,
 within its existing ceiling.
 
 Full-town walking comparisons, actual fair traffic, frame pacing on a Mac
-and phone memory checks remain unverified. Leave the trials off by default.
+and phone memory checks remain unverified.

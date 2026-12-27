@@ -552,7 +552,7 @@ function blinkCurve(t, dur = 0.2) {
  * first body is not the contract skeleton.
  */
 export function createHumanLife({ id = 'human', scene = null, age = null } = {}) {
-  const carryTwist = MOMENTUM_TRIAL ? createTwistTransition() : null;
+  const carryTwist = (globalThis.__chicago4d?.streetRealism?.momentum ?? MOMENTUM_TRIAL) ? createTwistTransition() : null;
   const rand = seededRandom(`life:${id}`);
   const between = (a, b) => a + (b - a) * rand();
 

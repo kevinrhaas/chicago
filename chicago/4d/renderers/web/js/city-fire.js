@@ -669,7 +669,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // is a few centimetres at a hundred metres, under a pixel: held to two (points; no new draw).
     // T-4148: each flame several sheets of fire (and, above a phone, the light it throws).
     fx = createFireFx(group, { budget,
-      softSmoke: new URLSearchParams(globalThis.location?.search ?? '').get('softSmoke') === '1',
+      softSmoke: (globalThis.__chicago4d?.streetRealism?.softSmoke ??
+      (new URLSearchParams(globalThis.location?.search ?? '').get('softSmoke') === '1')),
       wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2, layers: budget.layers, halo: budget.halo });
     fx.group.name = 'city-fire:near';
     // T-4148: the smoke goes up in columns bent down the gale (they replace the plume's big

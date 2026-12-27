@@ -56,7 +56,8 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url),
   now = () => performance.now(), random = Math.random, onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', scope = '', generation = 0, duck = 1;
-  const echo = new URLSearchParams(globalThis.location?.search ?? '').get('roomEcho') === '1';
+  const echo = (globalThis.__chicago4d?.streetRealism?.roomEcho ??
+      (new URLSearchParams(globalThis.location?.search ?? '').get('roomEcho') === '1'));
   let reflections = null;
   let loading = null, controller = null, lastNow = 0;
   let targets = new Map();

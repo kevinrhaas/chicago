@@ -2775,7 +2775,7 @@ function crownLeaders(groups, drawnWood, radius) {
 const rootDetail = new URLSearchParams(globalThis.location?.search ?? '').get('rootDetail') === '1';
 
 function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false, rootLimit = 0, season = null, roundedRoots = rootDetail } = {}) {
+  coarse = false, fullSprays = false, rootLimit = 0, season = null, roundedRoots = globalThis.__chicago4d?.streetRealism?.rootDetail ?? rootDetail } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);

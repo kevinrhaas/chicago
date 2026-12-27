@@ -273,6 +273,7 @@ import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
 import { streetLightingFor, lightContext, indirectMask } from './prairie-light.js';
+import { resolveStreetRealism } from './street-realism.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
@@ -2623,6 +2624,10 @@ async function boot() {
   // T-4174: Ultra (ultra.js) — ambient occlusion, reflections on water and a finer sun shadow map
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
   device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
+  // Read by the asset factories at creation time through the existing visit handle.
+  api.streetRealism = resolveStreetRealism(params, {
+    eligible: device.ultraEligible, detail: detailLevel, touch: device.touch, year: YEAR,
+  });
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
   // Per-visit Ultra trials. Never persist a capture treatment as a user setting.
   const streetLook = {
@@ -2653,9 +2658,8 @@ async function boot() {
   api.photoFaces = () => photoFaceTextureStats();
   const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
   let streetMode = lighting;
-  // T-4696, T-4697. No study module or shader changes on an ordinary visit.
-  const brickBounce = device.ultraEligible && YEAR === '1871' && params.get('brickBounce') === '1';
-  const sunHaze = device.ultraEligible && params.get('sunHaze') === '1';
+  // T-4696, T-4697. The Ultra pass alone consumes these effects.
+  const { brickBounce, sunHaze } = api.streetRealism;
   const optics = brickBounce || sunHaze
     ? (await import('./street-optics.js')).createStreetOptics(THREE, { brickBounce, sunHaze }) : null;
   const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined', optics });
@@ -6272,7 +6276,7 @@ async function boot() {
   api.stuckInWay = () => (api.spacing?.inTeamsWay?.() ?? []).map(({ id: who, e: pe, n: pn }) => ({ id: `person:${who}`, word: 'someone in the way',
     print: { corners: [[pe - BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn + BODY_R_M], [pe - BODY_R_M, pn + BODY_R_M]],
       w: pe - BODY_R_M, e: pe + BODY_R_M, s: pn - BODY_R_M, n: pn + BODY_R_M } }));
-  const tryReciprocal = device.ultraEligible && YEAR === '1893' && params.get('reciprocal') === '1';
+  const tryReciprocal = api.streetRealism.reciprocal;
   api.spacing = createHumanSpacing({ humans: api.humans, teams: api.teamBodies,
     reciprocal: tryReciprocal ? () => detailLevel === 'full' && !renderer.xr.isPresenting && !confidence.enabled : null,
     crowd: () => api.crowd?.spacingActors?.(),

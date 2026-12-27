@@ -1,6 +1,6 @@
 # Three street studies
 
-Each trial is off by default for every visit. Reproduce at the same hour, view, weather, animation progress and detail. No upstream code, motion clips, photos or new recordings are included.
+The [Full detail rollout](STREET-ROLLOUT.md) enables these effects on eligible computers. Reproduce at the same hour, view, weather, animation progress and detail. No upstream code, motion clips, photos or new recordings are included.
 
 | Ticket | Switch | First comparison |
 | --- | --- | --- |
