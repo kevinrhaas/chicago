@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 4315, ts: '2026-12-27T03:21:49.008Z', date: 'Dec 26, 2026, 9:21 PM CT', title: 'The 1835 ships and harbour piers have their crews', kind: 'feature',
+    items: [
+      'Five named schooners each carry five hands with faces, clothes and cards of their own.',
+      'A gang saws, spikes and carries plank and stone on the two federal piers by day.',
+      'Click a hand to read who he is and what the number of men rests on.',
+      'Every man is reconstructed: crews of six and a gang of 29 come from sources of the same lakes and years.',
+    ] },
   { v: 4314, ts: '2026-12-27T02:25:05.191Z', date: 'Dec 26, 2026, 8:25 PM CT', title: 'The 1871 rooms look more lived in', kind: 'improvement',
     items: [
       'Hotel dining rooms are laid with white cloths, plates and glasses.',
