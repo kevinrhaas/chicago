@@ -529,7 +529,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (landmark?.id==='hall_of_science_1933') {
     const {southAccess}=await import('./south-access-1933.js');
     const access=southAccess(ground,confidence,detail);
-    for(const {mesh,record} of access.pieces) {
+    const {coffeeShop}=await import('./coffee-shop-1933.js');
+    const coffee=coffeeShop(ground,confidence,detail);
+    const {carnival}=await import('./carnival-1933.js');
+    const garden=carnival(ground,confidence,detail,out.doc.fair_furnishings);
+    footprints.push(coffee.footprint,...garden.footprints);
+    for(const {mesh,record} of [...access.pieces,coffee,garden]) {
       out.group.add(mesh);
       meshes.push(mesh);
       southern.push(record);

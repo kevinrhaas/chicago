@@ -83,6 +83,30 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
     }
     return null;
   }
+  // The guide's walk from the bridge. Stop at the public side of the front
+  // and return counters, then rejoin the promenade and walk back to the deck.
+  const coffee = 'maxwell_house_coffee_1933';
+  assert.equal(city.fairRecord(coffee).sidecar.name, 'Maxwell House Coffee Shop');
+  for (const [stop,target,line] of [
+    [[2171.6,-3778.9],[2173.9,-3776.7],[[2194,-3797.8],[2180,-3788]]],
+    [[2183.045,-3784.431],[2180.848,-3783.1],[[2194,-3797.8],[2185,-3791]]],
+  ]) {
+    assert.equal(walk([...line,stop]),null,detail+' coffee counter approach');
+    camera.position.set(state.e,state.groundY+1.65,-state.n);
+    camera.lookAt(target[0],state.groundY+1.23,-target[1]);
+    camera.updateMatrixWorld();
+    assert.equal(city.pickAt({x:0,y:0},camera)?.id,coffee);
+    assert.equal(walk([stop,...line.slice().reverse()]),null,detail+' coffee return to bridge');
+  }
+  // Map 70. A visitor arriving from the Belgian Village side can walk
+  // through the centre of the audience to see the stage and leave again.
+  const stageAisle = [[2110.4,-3959.8],[2126,-3959.8],[2141,-3959.8]];
+  assert.equal(walk(stageAisle),null,detail+' stage approach');
+  camera.position.set(state.e,state.groundY+1.65,-state.n);
+  camera.lookAt(2151,state.groundY+1.5,3959.8);
+  camera.updateMatrixWorld();
+  assert.equal(city.pickAt({x:0,y:0},camera)?.id,'ap_carnival_1933');
+  assert.equal(walk([...stageAisle].reverse()),null,detail+' stage exit');
   // T-4606. From the public start, straight ahead: in through the gate and across the plaza,
   // sliding round the loudspeaker stand in the middle of the flag circle, to the far side.
   walker.teleport(scene.spawn);
