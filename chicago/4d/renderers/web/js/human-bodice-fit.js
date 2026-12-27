@@ -3,7 +3,7 @@
 // same curve as its bodice. Use the adult pelvis frame (0.85 m leg) so
 // different triangulations of the same pieces agree at all four levels.
 import * as THREE from 'three';
-import { kit } from './human-drape.js';
+import { kit, layerRank } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 
 const JACKET = /_(lady_jacket_body|lady_jacket_revers|lady_shirtwaist_collar)_lod\d+$/;
@@ -13,6 +13,14 @@ const JACKET = /_(lady_jacket_body|lady_jacket_revers|lady_shirtwaist_collar)_lo
 const BODICE = /_(short_gown_body|calico_shirt_body|calico_blouse|plain_closed_bodice|errand_shirtwaist)_lod\d+$/;
 const TRIM = /_(neck_kerchief|apron_bib|apron_straps)_lod\d+$/;
 const ramp = (x, a, b) => THREE.MathUtils.smoothstep((x - a) / (b - a), 0, 1);
+// T-3553 round 9: a bodice worn under an outer garment (the Potawatomi woman's calico shirt under
+// her trade blanket) was pushed out through it by the gathers below: 16,700 mm2 of the red shirt
+// came through the white blanket in six views before the outer passes, about 10,500 mm2 after
+// them. Each point now moves out no farther than COVER_GAP_M short of the first outer cloth in
+// front of it (an outer piece this pass does not move with it), so the gathers stay under the
+// blanket and show where the blanket is open.
+export const COVER_GAP_M = 0.003;
+const COVER_REACH_M = 0.08;
 
 // The high points of the wool jacket are to either side of the revers.
 // Bridge *between* them above and let the curved side fronts descend to
@@ -31,6 +39,18 @@ export function fitBodices(root) {
     if (mesh.isSkinnedMesh && mesh.geometry.index && !mesh.geometry.userData.bodiceFit) pieces.push(mesh);
   });
   const bodice = pieces.find(mesh => BODICE.test(mesh.name));
+  const fitted = (mesh) => JACKET.test(mesh.name) || (bodice && (mesh === bodice || TRIM.test(mesh.name)));
+  // The outer cloth over what this pass moves (a blanket, a coat), in the bind space: how far in
+  // front of a point it lies along the push.
+  let cover = null;
+  const coverAt = () => {
+    if (cover) return cover;
+    const over = pieces.filter((m) => !fitted(m) && layerRank(m) >= 4 && m.material && !Array.isArray(m.material) && m.material.visible !== false);
+    if (!over.length) return (cover = () => Infinity);
+    const c = kit.weldMeshes(over), cast = kit.triangleGrid(c.P, c.tris, 0.03);
+    return (cover = (p, d) => cast(p.x, p.y, p.z, d.x, d.y, d.z, COVER_REACH_M));
+  };
+  const at = new THREE.Vector3();
   for (const mesh of pieces) {
     const jacket = JACKET.test(mesh.name);
     if (!jacket && !(bodice && (mesh === bodice || TRIM.test(mesh.name)))) continue;
@@ -55,7 +75,9 @@ export function fitBodices(root) {
       // strip leaves space for riding-habit buttons and the shirt placket.
       const gather = ramp(y, .425, .255) * ramp(x, .025, .062);
       const give = jacket ? jacketFront(x, y) : .005 + .006 * gather * (1 + Math.cos(87 * x + 8 * y));
-      v.fromArray(w.P, 3 * g).addScaledVector(f.F, f.scale * free * give);
+      at.fromArray(w.P, 3 * g);
+      const room = coverAt()(at, f.F) - COVER_GAP_M;
+      v.copy(at).addScaledVector(f.F, Math.max(0, Math.min(f.scale * free * give, room)));
       // The exported straps just touch the bib. Allow a sewn overlap
       // so rounding their ends and bending the spine cannot expose a gap.
       if (straps && end < .46) v.addScaledVector(f.U, (.345 - end) * f.scale * free * ramp(y, .46, end));

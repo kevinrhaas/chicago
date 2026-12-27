@@ -13,7 +13,7 @@
 
 * In the foreground of [plate 82](https://www.gutenberg.org/files/22847/22847-h/images/082.jpg), follow the fence to the right of the STEAMBOATS sign. The light posts of the barrier stand above diagonal wire. Separate curved chair backs flank a low slatted bench. Face the Columbus from east 5521.37, north −11781.30, bearing 35° to see this waiting area. Only that berth has the row of chairs. Farther along the same side look for the TICKET OFFICE sign beside the next group of sheds.
 * [Plate 83](https://www.gutenberg.org/files/22847/22847-h/images/083.jpg) shows the ticket offices between the passenger sheds. Three small roofs at the foot of the photograph have horizontal stripes and finials. The dark roof on the return has closely spaced ribs running down the slope. At the center the sign reads CONCERT. No performance time has been inferred for July 1.
-* The number of chairs, dimensions of the screens, position and finish of each booth, sign repetitions and precise width of the shelter entrances are estimates. The route into each shelter stops at a rail facing the lake. No timed departure, access to a ship or operating sidewalk is implied.
+* The number of chairs, dimensions of the screens, position and finish of each booth, sign repetitions and precise width of the shelter entrances are estimates. The route into each shelter stops at a rail facing the lake, except at the Columbus's four gangways, where the rail slides aside while she lies alongside (T-4407). No timed departure is implied.
 
 ## Checks
 
@@ -22,3 +22,11 @@ Run `node tools/test_pier_detail_1893.mjs` for both detail levels. It walks into
 From east 5564.51, north −11762.64, bearing 31°, the planks should remain visible to the bases of the rails. In Chromium, the former 669 m span could draw its solid underlayer over the foreground at this angle. The smaller surfaces retain the same four walking polygons. The roof ribs and wire patterns use repeating textures with mipmaps.
 
 Follow the north approach from beside the Casino or take the south approach beside Agriculture. The test walks both sides to the lake end using the scene heightfield, rendered deck and context collisions. It casts downward rays at regular intervals, checks that all seven boats remain over water and verifies the pier, sidewalk and steamer records. The timber map includes grain, seams and nail heads and releases with its material. Every flag uses the existing fair-wind shader.
+
+## The Moving Sidewalk running (T-4407)
+
+* **Two platforms.** Flinn, pp. 171–172, gives three and six miles an hour and a five-cent fare. The Report of the President, printed p. 93, says how it was used: "Persons desiring to use the sidewalk stepped first upon an outer platform, which moved at half speed, and from this to the inner platform, which moved at full speed." The scene runs the outer strip at 1.34 m/s and the seated inner one at 2.68 m/s round a loop of 1,248 m. A visitor steps through an opening in the queue rail onto the slow strip, crosses to the benches, sits or stands, crosses back and steps off at an opening.
+* **Openings and hand posts.** Plate 83 shows breaks in the queue rail and short posts along the platform to hold while stepping. The 16.4 m spacing, the 3.5 m width and the posts' size are estimates. There are 60 openings.
+* **When it ran.** Printed p. 313: "Owing to numerous delays in construction, it was not operated until July, after which time it carried 997,785 people." No day is given. The scene starts it on Monday, July 3, an assumption recorded in `fair-calendar-1893.js` and L-1893-moving-sidewalk-4407. Before that day both strips stand still, nobody rides, and no fare is taken.
+* **The fare.** Five cents is recorded in Pack once for each time the visitor boards. Crossing between the strips costs nothing. The scene has no turnstile or change-taker at the openings, because no view shows how the fare was collected there.
+* **No driver.** The sidewalk was powered from the fair's generators (Barrett, p. 94), so there are no controls for a visitor to take.

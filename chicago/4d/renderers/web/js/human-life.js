@@ -107,6 +107,11 @@ const CORE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', '
 const LEGS = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
 const ARMS = ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'];
 const EYES = ['eye_l', 'eye_r'];
+// The eye-in-head limits (radians): sideways at most (each face its own, fitted: eyeYaw0), up and down.
+const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
+// T-4298, round 9: while the eyes are held at their limit the head's spring is quickened, by one
+// more of its own rate for each `per` (radians) they fall short, to `most` more.
+const HEAD_CATCH = Object.freeze({ per: 3 * DEG, most: 1.5 });
 const OPTIONAL = [...LEGS, ...ARMS, ...EYES];
 
 /** What each behaviour state gets. `working` and `seated` keep their clip's body. */
@@ -560,6 +565,16 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const d = new THREE.Vector3(...f).transformDirection(next.matrix);
       eyeHome[name] = { yaw: Math.atan2(d.x, d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
     }
+    // T-4298, round 9: each eye's sideways limits fitted to its face (human-skin.js GAZE_FIT),
+    // else the old ±28°.
+    eyeYaw0 = {}; eyeShort = 0;
+    for (const name of EYES) {
+      const l = next.userData.chiEyeYawLimits?.[name];
+      eyeYaw0[name] = Array.isArray(l) && l.length === 2 && l.every(Number.isFinite) && l[0] <= 0 && l[1] >= 0
+        ? [Math.max(-EYE_YAW, l[0]), Math.min(EYE_YAW, l[1])] : [-EYE_YAW, EYE_YAW];
+    }
+    // The pair's own range: both turn together, so each way the nearer limit.
+    eyePair = [Math.max(...EYES.map(n => eyeYaw0[n][0])), Math.min(...EYES.map(n => eyeYaw0[n][1]))];
     // three's PropertyMixer writes a track only when its value changed, so a held
     // channel is not rewritten each frame: a bone still carrying last frame's output was
     // not touched by the clip and goes back to its base before this frame's layer.
@@ -569,13 +584,22 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     held.__pelvisPos = { base: pelvis.position.clone(), out: new THREE.Vector3(NaN, NaN, NaN) };
     // Measure each leg in the body frame. Preserve the person's own
     // proportions when the actor is scaled or changes level of detail.
+    // T-4322 (H37): from the body as it was made (its skin's bind pose, as human-gait.js restPose
+    // reads it), not as the clip has it now. A level swapped in mid-walk was measured in the walk
+    // clip's crouch: the hip 4 cm low (0.825 m for a boy whose hip stands at 0.867), and a held pose
+    // put on him (his papers, eased off as he walks) lifted both his feet 6-10 cm off the walk.
+    const bindToBody = skeleton?.bones?.[0] && !skeleton.bones[0].parent?.isBone ? sceneInvM.clone().multiply(skeleton.bones[0].matrixWorld).multiply(skeleton.boneInverses[0]) : null;
+    const rest = (name) => {
+      const i = bindToBody ? skeleton.bones.indexOf(found[name]) : -1;
+      return i >= 0 ? new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert().premultiply(bindToBody)) : at(name);
+    };
     legs = [];
     if (LEGS.every(name => found[name])) {
-      const pivot = at('pelvis');
+      const pivot = rest('pelvis');
       for (const side of ['l', 'r']) {
         const thigh = 'thigh_' + side, calf = 'calf_' + side, foot = 'foot_' + side;
-        const hip = at(thigh), knee = at(calf), offset = hip.clone().sub(pivot);
-        const upper = hip.distanceTo(knee), lower = knee.distanceTo(at(foot));
+        const hip = rest(thigh), knee = rest(calf), offset = hip.clone().sub(pivot);
+        const upper = hip.distanceTo(knee), lower = knee.distanceTo(rest(foot));
         if (upper < .001 || lower < .001) continue;
         legs.push({ thigh, calf, foot, upper, lower, x: -offset.dot(right), y: offset.dot(up),
           z: offset.dot(forward), dx: 0, dz: 0, lift: 0, drop: 0 });
@@ -584,11 +608,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const toParent = sceneInv.clone().multiply(pelvis.parent.getWorldQuaternion(new THREE.Quaternion())).invert();
     pelvisUpLocal = up.clone().applyQuaternion(toParent);
     pelvisRightLocal = right.clone().applyQuaternion(toParent);
-    legLen = found.thigh_l && found.foot_l ? at('thigh_l').distanceTo(at('foot_l')) : 0.86;
+    legLen = found.thigh_l && found.foot_l ? rest('thigh_l').distanceTo(rest('foot_l')) : 0.86;
     // T-3553: this body's own thigh, shin and ankle, for a posture's pelvis.
     if (found.thigh_l && found.calf_l && found.foot_l) {
-      hipY0 = at('thigh_l').y; thighLen = at('thigh_l').distanceTo(at('calf_l'));
-      shinLen = at('calf_l').distanceTo(at('foot_l')); ankleY = Math.max(0.04, at('foot_l').y);
+      hipY0 = rest('thigh_l').y; thighLen = rest('thigh_l').distanceTo(rest('calf_l'));
+      shinLen = rest('calf_l').distanceTo(rest('foot_l')); ankleY = Math.max(0.04, rest('foot_l').y);
     } else { hipY0 = legLen + 0.08; thighLen = legLen * 0.52; shinLen = legLen * 0.48; ankleY = 0.08; }
     pelvisUpScale = 1 / pelvis.parent.getWorldScale(new THREE.Vector3()).y;
     stanceScale = next.getWorldScale(new THREE.Vector3()).y * pelvisUpScale;
@@ -618,7 +642,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   const beat = { gazePicks: 0, gaze: '', shifts: 0, shift: '', waits: 0 };
   let legs = [], legLen = 0.86, pelvisUpScale = 1, stanceScale = 1;
   const gazeOrigin = new THREE.Vector3();
-  let eyeHome = {}, eyePaths = {}, lidFollow = 0;
+  let eyeHome = {}, eyePaths = {}, eyeYaw0 = {}, eyePair = [-EYE_YAW, EYE_YAW], eyeShort = 0, lidFollow = 0;
+  const looked = { eye_l: [0, 0], eye_r: [0, 0] };
   const aim = new THREE.Vector3(), ray = new THREE.Vector3();
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
   let pelvisUpLocal = new THREE.Vector3(0, 1, 0), pelvisRightLocal = new THREE.Vector3(-1, 0, 0);
@@ -1024,7 +1049,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const posturePitch = pose?.def.planted ? (pose.def.lean + pose.def.look) * DEG * pose.w * blend : 0;
       // The neck follows a glance without turning the nose all the way to
       // the target. Small shifts stay mostly in the eyes as the head catches up.
-      const headYaw = spring(gaze.yaw, ty - clamp(ty * .25, -8 * DEG, 8 * DEG), walking ? 5 : 4.2, dt);
+      // T-4298, round 9: the eyes' share of a turn is at most half their own range that way (an
+      // eye that turns little leaves the head the more), and while the eyes are held at their
+      // limit the head turns faster (HEAD_CATCH) to bring the look back within them.
+      const share = clamp(ty * .25, -Math.min(8 * DEG, -eyePair[0] * .5), Math.min(8 * DEG, eyePair[1] * .5));
+      const headYaw = spring(gaze.yaw, ty - share, (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShort / HEAD_CATCH.per)), dt);
       const headPitch = spring(gaze.pitch, tp - clamp(tp * .35, -6 * DEG, 6 * DEG), walking ? 5 : 4.2, dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
@@ -1202,10 +1231,10 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         aim.set(c * Math.sin(eyeYaw), Math.sin(eyePitch), c * Math.cos(eyeYaw)).addScaledVector(gazeOrigin, inverseRange);
         aim.y -= drop * inverseRange;
       }
-      let pitchSum = 0;
+      let pitchSum = 0, over = 0, under = 0;
       for (const name of EYES) {
         if (!bones[name]) continue;
-        const home = eyeHome[name], ax = axes[name];
+        const ax = axes[name];
         let yaw = eyeYaw - headYaw, pitch = eyePitch - headPitch;
         if (blend > .0001) {
           // Transform just this ray into the eye's posed frame. No update
@@ -1218,8 +1247,20 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
           yaw += (Math.atan2(x, z) - yaw) * blend;
           pitch += (Math.atan2(y, Math.hypot(x, z)) - pitch) * blend;
         }
-        yaw = clamp(yaw, -28 * DEG, 28 * DEG);
-        pitch = clamp(pitch, -18 * DEG, 18 * DEG);
+        const [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
+        over = Math.max(over, yaw - hi); under = Math.max(under, lo - yaw);
+        looked[name][0] = yaw; looked[name][1] = clamp(pitch, -EYE_PITCH, EYE_PITCH);
+      }
+      // T-4298, round 9: both eyes held back together at the first one's limit, so the pair
+      // keeps its convergence (an eye stopped alone would cross or splay the gaze); each
+      // then within its own limits.
+      const keep = over > 0 && under <= 0 ? -over : under > 0 && over <= 0 ? under : 0;
+      // What the eyes could not take, the head takes sooner (next frame's headYaw).
+      eyeShort = Math.abs(keep);
+      for (const name of EYES) {
+        if (!bones[name]) continue;
+        const home = eyeHome[name], [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
+        const yaw = clamp(looked[name][0] + keep, lo, hi), pitch = looked[name][1];
         // Undo the fitted iris axis in reverse order. Simply subtracting
         // its yaw before pitching sends left and right rays to different depths.
         turn(name, yaw * calm, (pitch - (home?.pitch ?? 0)) * calm);

@@ -244,7 +244,11 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
     // T-4545. A full sleeve set into a fitted bodice already rolls in
     // at its seam. A coat-depth tuck pinches it through the chest.
-    const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit ? .26 : 1);
+    // T-3553 round 9: and a piece worn over such a bodice (the Potawatomi woman's trade blanket over
+    // her calico shirt) is tucked no deeper than the bodice under it, or the full tuck took the
+    // blanket in through the shirt in front of the arm (tools/test_human_fit_layers.mjs).
+    const overFitted = meshes.some((m) => m !== mesh && m.geometry.userData.bodiceFit && layerRank(m) < layerRank(mesh));
+    const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit || overFitted ? .26 : 1);
     const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
     let max = 0;
     yield;

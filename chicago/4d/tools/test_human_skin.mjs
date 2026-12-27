@@ -1282,7 +1282,7 @@ const dressedAt = buildSource.search(/dressSkin\(scene[,)]/);
 assert(clonedAt >= 0 && dressedAt > clonedAt, 'build() dresses its own clone inside the same method');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
-assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
+assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*(?:\/\/[^\n]*\n\s*fitEyeYaw\(scene,[^\n]*\);\s*)?shareSkeletons\(scene\);/.test(humans),
   'eye pivots and fitted blink targets wait for late tailoring and precede skeleton sharing');
 assert(/faces\.push\(hair\.face\)/.test(humans), 'brows and lashes move with the face');
 console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s and the shared skin table and pores, spliced at every anchor, chained key, rest pose in metres, every body: PASS');

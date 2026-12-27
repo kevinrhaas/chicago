@@ -53,7 +53,7 @@ const driverLife = data(await js('driver-life.js'));
 const { createHumanLife, clearGestures, LIFE_MODES } = await import(data((await js('human-life.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
 const { createGroupTalk } = await import(new URL('renderers/web/js/group-talk.js', here));
 const hooks = registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: three, shortCircuit: true } : next(s, c) });
-const { fitEyePivots } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { fitEyePivots, fitEyeYaw } = await import(new URL('renderers/web/js/human-skin.js', here));
 hooks.deregister();
 
 const DEG = Math.PI / 180, SECONDS = 30;
@@ -101,6 +101,7 @@ async function person(id, asset, [x, z], [fx, fz], lod = 1) {
   mixer.clipAction(gltf.animations.find(a => a.name === 'idle')).play();
   mixer.update(0); root.updateMatrixWorld(true);
   fitEyePivots(gltf.scene);
+  fitEyeYaw(gltf.scene);   // T-4298, round 9: each eye's own sideways limits, as humans.js fits them
   const bone = (name) => { let b = null; gltf.scene.traverse(o => { if (o.isBone && o.name === name) b = o; }); return b; };
   const eyes = ['eye_l', 'eye_r'].map(bone), head = bone('head');
   const heading = root.getWorldQuaternion(new THREE.Quaternion());
