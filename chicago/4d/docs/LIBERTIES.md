@@ -54795,3 +54795,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare a dated operator roster and game instructions with photographs showing counters, equipment, prices and prizes.
 **Ticket:** T-4667.
 **Recorded:** 2026-12-27.
+
+### L-1893-marine-service-4672 — Serving meals beside the lagoon
+
+**Decision:** Set a striped canopy above the corner of the Marine Café and place a serving window and a dish return behind the dining deck.
+**Evidence:** Arnold’s plate 52 shows a dip in the striped shade and pale caps on the posts (arnold_marine_cafe_1893). A Week at the Fair p. 167 and Flinn p. 76 describe dining here (week_at_fair_1893, flinn_1893_official_guide).
+**What is reconstructed:** The pass, tray, place settings, dish box, service route and paint are estimates. The guides disagree on the menu. The model assigns no delivery boat.
+**How to resolve:** Check an interior photograph or service plan for the route from kitchen to terrace.
+**Ticket:** T-4672.
+**Recorded:** 2026-12-27.
+
+### L-1893-lapland-4672 — Chairs at the village entrance
+
+**Decision:** Turn a curved row of chairs toward the gate, leave a break in the low chain and set a second group against the wing. Move the inferred booth east of the entrance.
+**Evidence:** Official Views plate 111 shows the opposing rows, the chain and an opening (official_views_columbian_1893). Library of Congress 2006680017 shows a stand on the western Midway.
+**What is reconstructed:** The twenty-six seats, spacing, paint, exact booth position and presence on July 1 are estimates. The arrangement implies no rental fee.
+**How to resolve:** Compare a second dated view of the whole court with a concession plan.
+**Ticket:** T-4672.
+**Recorded:** 2026-12-27.
+
+### L-1893-childrens-4672 — Supervised arrival and roof garden
+
+**Decision:** Build the two north arches, a reception desk, grouped sash windows, two roof stair heads, a fenced garden and aviaries.
+**Evidence:** The Official Directory p. 196 and facing plate describe and show the building (official_directory_columbian_1893). A Week at the Fair p. 154 describes the garden (week_at_fair_1893). Flinn p. 164 describes hourly and daily care (flinn_1893_official_guide).
+**What is reconstructed:** The model keeps the mapped perimeter and roof level. Printed dimensions differ. The desk position, window depths, frieze ornaments, wire mesh and rooftop planting are estimates. Visitors remain outside the nursery and off the roof.
+**How to resolve:** Compare a dimensioned plan with roof and nursery photographs before opening a stair to visitors.
+**Ticket:** T-4672.
+**Recorded:** 2026-12-27.

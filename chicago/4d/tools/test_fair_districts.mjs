@@ -75,6 +75,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     // Count all furnishings before any camera move filters their instances.
+    // The Lapland seats form a single static court mesh, independent of the
+    // instanced rows in fair_furnishings. Neither group should include the other.
+    const courts=city.group.children.filter(m=>m.name==='context:fair:lapland-court');
+    assert.equal(courts.length,sceneId==='1893'?1:0);
     const details = city.group.children.filter(m=>m.name.startsWith('context:fair:furnishing:'));
     const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
     const all=instances();
