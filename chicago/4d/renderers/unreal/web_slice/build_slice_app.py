@@ -46,6 +46,8 @@ def main():
         shutil.copytree(NATIVE / name, project / name)
     shutil.copy2(NATIVE / 'Chicago4D.uproject', project / 'Chicago4D.uproject')
     (project / 'Content').mkdir()
+    # The map and place cards read this year file; Chicago4D.Build.cs stages it.
+    subprocess.run(['node', str(NATIVE / 'places/build_places.mjs'), '--year', str(year), '--out', str(project / 'Content/ChicagoData')], check=True)
     scripts = project / 'Scripts'
     scripts.mkdir()
     for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'dress_slice.py',
