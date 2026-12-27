@@ -77,6 +77,12 @@ jobs:
           echo "== $REGION"; gcloud compute regions describe "$REGION" --format=json | jq -r '.quotas[] | select(.metric|test("^CPUS$|SSD_TOTAL|INSTANCES|IN_USE_ADDRESSES")) | "\(.metric) \(.usage) of \(.limit)"'
           echo "== machines"; gcloud compute instances list --format='table(name,zone.basename(),machineType.basename(),status)'
           echo "== Epic's files"; gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" 2>&1 | tail -5
+          # A copy still under way is not listed above; the bytes the bucket received show it.
+          echo "== received in the last hour"
+          curl -s -G -H "Authorization: Bearer $(gcloud auth print-access-token)" "https://monitoring.googleapis.com/v3/projects/$PROJECT/timeSeries" \
+            --data-urlencode "filter=metric.type=\"storage.googleapis.com/network/received_bytes_count\" AND resource.labels.bucket_name=\"${BUCKET#gs://}\"" \
+            --data-urlencode "interval.startTime=$(date -u -d '1 hour ago' +%FT%TZ)" --data-urlencode "interval.endTime=$(date -u +%FT%TZ)" |
+            jq -r '.error.message // ([.timeSeries[]?.points[]] | sort_by(.interval.endTime) | .[] | "\(.interval.endTime) \(.value.int64Value) bytes")' | tail -20 || true
       - name: Rent the machine
         id: vm
         if: steps.ask.outputs.action == 'linux' || steps.ask.outputs.action == 'windows'
