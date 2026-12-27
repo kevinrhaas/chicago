@@ -184,4 +184,22 @@ ok('both sun passes keep a stable tree through a dissolve and restore the view o
   close.clear();
   assert.deepEqual(shade.wood.onBeforeShadow(), [5, 6, 99]);
 });
+ok('indirect weighting preserves water, opaque hits and the glass tag', () => {
+  const wall = new THREE.MeshStandardMaterial();
+  const shader = { numDirLightShadows: 2, uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  prairieLighting(shader, wall);
+  assert.equal(shader.uniforms.uChiIndirectMask.value, false);
+  assert.match(shader.fragmentShader, /245.0 \+ 10.0 \* share/);
+  assert.match(shader.fragmentShader, /reflectedLight.indirectDiffuse \+ reflectedLight.indirectSpecular/);
+  for (let weight = 0; weight <= 1; weight += 0.01) {
+    const a = Math.round(245 + weight * 10) / 255;
+    assert(a > 0.95 && Math.abs((a * 255 - 245) / 10 - weight) < 0.05001);
+  }
+});
+ok('contact and capture studies stay off until requested and allocate no extra targets', () => {
+  assert.match(raw, /uContact: \{ value: 0 \}/);
+  assert.match(raw, /uCinema: \{ value: false \}/);
+  assert.match(raw, /smoothstep\(6.0, 14.0, -P.z\)/);
+  assert.equal((raw.match(/new THREE.WebGLRenderTarget\(/g) ?? []).length, 3);
+});
 console.log(`test_ultra: ${passed} passed`);
