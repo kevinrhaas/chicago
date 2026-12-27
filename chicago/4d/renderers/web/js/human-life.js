@@ -80,6 +80,13 @@ export const MOMENTUM = Object.freeze({ pitch: 2.2, pitch_max: 4, roll: 0.6, rol
  *     curiosity (`curious`, a share drawn from their id), and by `crowd.share` of that when someone
  *     within `crowd.reach_m` began watching them in the last `crowd.beat_s`; a waiting group
  *     looked at them 53-73 % of the time each, all three at once 14 %.
+ *   - passing (T-4322, People H37, round 12: the review of 1871 State Street saw two oncoming
+ *     walkers looking straight at the camera): one walking past a stranger gives them a brief
+ *     glance while still some way off and then looks back to the way ahead (civil inattention), not
+ *     the long look of one standing. On the walk the visitor is looked at with chance `fresh` of
+ *     the standing chance's, only further off than `from_m`, for `hold_s`; a look still held
+ *     inside `from_m` is let go; and nobody joins a look someone near by began in the last
+ *     `crowd.beat_s` (one of a party walking together glances, not the whole party). Reconstructed.
  *   - blink: no two people within `reach_m` begin a blink within `beat_s` (blinks in step read as
  *     mechanical); one is put off at most `defer` times, so a crowd still blinks.
  */
@@ -88,6 +95,7 @@ export const GAZE = Object.freeze({
   dwell_s: 0.35,
   up_deg: 35,
   visitor: Object.freeze({ fresh: 0.75, rest_s: 6, curious: Object.freeze([0.5, 1]), crowd: Object.freeze({ beat_s: 3, reach_m: 4, share: 0.3 }) }),
+  passing: Object.freeze({ fresh: 0.3, from_m: 2.6, hold_s: Object.freeze([0.45, 1.0]) }),
   blink: Object.freeze({ beat_s: 0.15, reach_m: 4, defer: 2 }),
 });
 
@@ -873,12 +881,14 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     // at again the likelier the longer since (fully after GAZE.visitor.rest_s), never twice running,
     // and by each person their own amount, so a group does not all watch the visitor.
     const V = GAZE.visitor;
-    if (seen && seen.dist < mode.visitor_m && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
-      // One already watching near by makes another less likely to join in (V.crowd).
+    const P = GAZE.passing;
+    if (seen && seen.dist < mode.visitor_m && (!walking || seen.dist > P.from_m) && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
+      // One already watching near by makes another less likely to join in (V.crowd); on the walk,
+      // nobody joins in (GAZE.passing).
       const x = lastRoot?.position.x, z = lastRoot?.position.z;
-      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? V.crowd.share : 1;
-      if (rand() < V.fresh * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
-        gazeKind = 'visitor'; gazeHold = between(1.6, 4.2); lookedAtVisitor = 0;
+      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? (walking ? 0 : V.crowd.share) : 1;
+      if (rand() < V.fresh * (walking ? P.fresh : 1) * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
+        gazeKind = 'visitor'; gazeHold = walking ? between(...P.hold_s) : between(1.6, 4.2); lookedAtVisitor = 0;
         gestureBegun('gaze:visitor', x, z, life);
         return;
       }
@@ -1018,6 +1028,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       gazeHold -= dt;
       // On the walk a glance away is short: the way ahead comes first.
       if (walking) { avert = false; if (gazeKind === 'away') gazeHold = Math.min(gazeHold, 0.5); }
+      // T-4322 (GAZE.passing): walking past, a look at the visitor is let go before they meet.
+      if (walking && gazeKind === 'visitor' && !attended && (!seen || seen.dist <= GAZE.passing.from_m)) gazeHold = Math.min(gazeHold, 0);
       if (avert && !attended) {
         // T-4299: a look let go (a talk's listener glancing away) goes a little aside and down from
         // what was looked at, not to a new look anywhere (a turn of the head to the visitor and,

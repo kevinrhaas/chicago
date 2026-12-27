@@ -1639,8 +1639,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (m !== null) { routeMinute = m; routeAt = clock; }
       for (const o of extra) {
         // A party walking together keeps its source's shared phase (the 1933 fair's outings).
+        // T-4322 (People H37, round 12: the review saw a party of 1871 State Street "advance in
+        // step"): that phase is where along the way they are, and their stride's place began from it
+        // too, so two abreast (the same phase) put the same foot down together for the whole walk.
+        // Their stride now starts at its own place for each (`cycle`), as anyone's in a crowd.
         const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: o.path[0][0], n: o.path[0][1],
-          heading: o.at?.heading_deg ?? 0, y: null, phase: Number.isFinite(o.phase) ? o.phase : hash01(`p:${o.person}`), walk: 1 }));
+          heading: o.at?.heading_deg ?? 0, y: null, phase: Number.isFinite(o.phase) ? o.phase : hash01(`p:${o.person}`), walk: 1,
+          ...(Number.isFinite(o.phase) ? { cycle: hash01(`stride:${o.person}`) } : {}) }));
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
