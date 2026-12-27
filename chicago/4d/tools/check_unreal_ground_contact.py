@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +60,26 @@ def measure(field, town, height_of):
     return rows
 
 
+def floors(town):
+    """Every master the importer turns (T-1360): a floor still facing down, a moved corner."""
+    out, total = [], 0
+    with tempfile.TemporaryDirectory() as d:
+        copy = Path(d) / "turned.glb"
+        for side, *_ in town:
+            master = ROOT / "assets" / side["asset"]
+            data, turned = gc.floors_up(master)
+            copy.write_bytes(data)
+            again = gc.floors_up(copy)[1]
+            a, b = gc.read_mesh(master), gc.read_mesh(copy)
+            total += turned
+            if again:
+                out.append(f"{side['id']}: {again} floors still face down")
+            if a[1] != b[1] or [p for p, _ in a[0]] != [p for p, _ in b[0]] \
+                    or any(sorted(i) != sorted(j) for (_, i), (_, j) in zip(a[0], b[0])):
+                out.append(f"{side['id']}: turning its floors changed its shape")
+    return out, total
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--report", action="store_true")
@@ -89,6 +110,10 @@ def main() -> int:
             print(f"   self-test | {'ok  ' if ok else 'FAIL'} {label} ({len(found)} refusals)")
             for f in [f for f in found if needle in f][:2]:
                 print(f"   self-test |      {f}")
+        raft = next(t for t in town if t[0]["id"] == "south_branch_raft_bridge")
+        turned = gc.floors_up(ROOT / "assets" / raft[0]["asset"])[1]
+        bad += not turned
+        print(f"   self-test | {'ok  ' if turned else 'FAIL'} the raft bridge is wound face down ({turned} faces)")
         print(f"check_unreal_ground_contact self-test: {'PASS' if not bad else f'{bad} FAILED'}")
         return 1 if bad else 0
 
@@ -104,11 +129,13 @@ def main() -> int:
             a, b = old[sid], rows[sid]
             print(f"   {cm(a['sunk'])} {cm(b['sunk'])}     {cm(a['door'])} {cm(b['door'])}"
                   f"        {cm(b['buried'])}  {sid} ({kind[sid]})")
-    found = gc.failures(rows)
+    faults, turned = floors(town)
+    found = gc.failures(rows) + faults
     for f in found:
         print("FAIL " + f)
     print(f"check_unreal_ground_contact: {len(rows)} structures on the ground, "
-          f"{len(town) - len(rows)} on the water, {len(gc.KNOWN)} known faults shared with the web: "
+          f"{len(town) - len(rows)} on the water, {len(gc.KNOWN)} known faults shared with the web, "
+          f"{turned} floors turned to face up: "
           + ("PASS" if not found else f"{len(found)} FAIL"))
     return 1 if found else 0
 

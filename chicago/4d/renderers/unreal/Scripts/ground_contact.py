@@ -112,6 +112,69 @@ def read_mesh(path):
     return prims, (lo, hi)
 
 
+#: A floor steeper than this holds nobody (the engine's own 0.71 is the cosine of 45 degrees).
+FLOOR_COS = 0.7
+
+
+def floors_up(path):
+    """The GLB with every floor that faces down turned to face up, and how many faces were turned.
+
+    Bridges, piers, the fort's parade and many a porch are wound face down. Their materials draw
+    both sides, and two-sided collision makes them solid, but the engine's walker reads the
+    direction of the face it stands on: on one that faces down it slides, falling, and never
+    lands. Turning a face swaps two of its corners and negates its normals. Parts share index
+    lists, so a changed part gets lists of its own at the end of the file; the shape is as it was.
+    A face under a one-sided material is a true underside, as below a plank walk, and is left.
+    """
+    doc, raw, base = _read_glb(path)
+    size = struct.unpack_from('<I', raw, base - 8)[0]
+    data, turned = bytearray(raw[base:base + size]), 0
+
+    def append(like, values):
+        data.extend(b'\0' * (-len(data) % 4))
+        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(values) * values.itemsize})
+        data.extend(values.tobytes())
+        old = doc['accessors'][like]
+        doc['accessors'].append(dict(((k, old[k]) for k in ('componentType', 'count', 'type')),
+                                     bufferView=len(doc['bufferViews']) - 1))
+        return len(doc['accessors']) - 1
+
+    for prim in (p for mesh in doc['meshes'] for p in mesh['primitives']):
+        if not doc['materials'][prim['material']].get('doubleSided'):
+            continue
+        pos = _accessor(doc, raw, base, prim['attributes']['POSITION'], 3)
+        idx = _accessor(doc, raw, base, prim['indices'], 1)
+        down, up = set(), set()
+        for t in range(0, len(idx) - 2, 3):
+            a, b, c = (pos[3 * i:3 * i + 3] for i in idx[t:t + 3])
+            u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+            n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            if n[1] < -FLOOR_COS * math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2):
+                down.update(idx[t:t + 3])
+                idx[t + 1], idx[t + 2] = idx[t + 2], idx[t + 1]
+                turned += 1
+            else:
+                up.update(idx[t:t + 3])
+        if not down:
+            continue
+        if 'NORMAL' in prim['attributes']:
+            nrm = _accessor(doc, raw, base, prim['attributes']['NORMAL'], 3)
+            for i in down - up:
+                for k in range(3 * i, 3 * i + 3):
+                    nrm[k] = -nrm[k]
+            prim['attributes']['NORMAL'] = append(prim['attributes']['NORMAL'], nrm)
+        prim['indices'] = append(prim['indices'], idx)
+    if not turned:
+        return raw, 0
+    data.extend(b'\0' * (-len(data) % 4))
+    doc['buffers'][0]['byteLength'] = len(data)
+    head = json.dumps(doc, separators=(',', ':')).encode()
+    head += b' ' * (-len(head) % 4)
+    return (struct.pack('<4sII', b'glTF', 2, 28 + len(head) + len(data))
+            + struct.pack('<I4s', len(head), b'JSON') + head
+            + struct.pack('<I4s', len(data), b'BIN\0') + bytes(data)), turned
+
+
 def feet_of(prims):
     """The wall feet as [(x, z)]: every triangle edge on y = 0, sampled (building-feet.js)."""
     feet = {}
