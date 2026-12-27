@@ -167,7 +167,7 @@ const STAND_DEG = 55;          // and back below this
 // degrees, folds in to the thigh (all 700 of John's front points come nearer the thigh's axis, 4 cm on
 // the mean) and goes under the trousers. A woman's skirt went 58 cm into the seat behind her.
 // Sat on a seat by a posture (human-life.js `bench`, `bench_feet`, `sit`), the cloth now drapes
-// instead (`seat` in apply): what lies over the thighs (within SEAT.front of the front) rides each
+// instead (`seat` in apply): what lies over the thighs (in front of LAP.z, round 11) rides each
 // thigh and, below the knee, each shin, rigidly, so it stays on the lap and does not fold in; the rest
 // (the back and the sides) hangs from the waist with the pelvis down to the seat, SEAT.under under the
 // hip joints (crowd.js and fair-sitters-1933.js sit people with the hip that far over the seat), lies
@@ -178,8 +178,30 @@ const STAND_DEG = 55;          // and back below this
 // made the first time the figure sits (8 bytes a vertex). A figure seated with no posture (a driver
 // on his box, a rider in the saddle, a passenger) keeps the asset's own lap: their seats are their
 // vehicles'. Reconstructed drape: the seat's depth is not known, SEAT_REACH is a bench's or a box's.
-export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, front: Object.freeze([65, 85]), crease: Object.freeze([0.03, -0.07]), knee: 0.04 });
+export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, crease: Object.freeze([0.03, -0.07]), knee: 0.04 });
 export const SEAT_REACH = Object.freeze({ bench: 0.31, bench_feet: 0.31, sit: Infinity });
+// T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
+// reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
+// Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
+// cloth within 65 degrees of the front on the thighs rigidly, so what stood in front of a thigh by d lay
+// d over it: John's coat 7 to 9 cm over his thighs at the hem, a shelf, and Frances's skirt a tent 20 cm
+// over her knees that fell from there as she stood. Between 65 and 85 degrees it blended that ride
+// forward along the thigh with the seat's turn back, which put the coat's sides half way, sticking out
+// level at the hip: the flare. Now (LAP):
+// - the lap is what stands in front of the seat's line at rest (Z, the figure frame, over LAP.z), not an
+//   angle: the coat's sides ride the thigh down its outer side to the seat, and the turn back along the
+//   seat takes only what is behind the hips, where the two ways meet at the seat's height;
+// - the cloth comes down onto the thighs: each point is lowered (two more bones a leg, the thigh's and
+//   the shin's, set LAP.drop back at rest, so a share of them lowers it that share of LAP.drop) until the
+//   innermost cloth there lies LAP.margin over the leg (its girth, trousers and all) where it is over the
+//   thigh, and, past the thigh's side, falls off it at LAP.slope down to the seat; below the knee, the
+//   shin's, by as much as at the knee, so a long skirt falls from the knees, as wide as it stood, and the
+//   layers keep their order (an apron over a skirt is lowered with it, by the same);
+// - what the lap shares (LAP.edge behind LAP.z) and reaches no more than LAP.over past the seat's edge
+//   lies on along the seat rather than falling past the edge, so a coat's side at its hem, going forward
+//   with the thigh and back on the seat at once, lies on the seat instead of cutting down through it.
+// Reconstructed: how far cloth lies off a thigh and how a skirt falls from it is not recorded.
+export const LAP = Object.freeze({ z: Object.freeze([-0.065, -0.035]), slope: 1, margin: 0.01, drop: 0.4, edge: 0.03, over: 0.1 });
 const SEAT_LAY_M = 0.2;
 export const SEAT_DEG = Object.freeze([30, 25]); // thigh raise onto a seat: the drape starts, and goes back
 export const SEAT_BLEND_S = 0.7; // over this (the legs take about a second to sit)
@@ -561,13 +583,15 @@ function* makeBindingSteps(scene, found) {
   for (const [list, name] of [[lay, 'lay'], [drop, 'drop']]) for (let k = 0; k < N_PANELS; k++) {
     const s = new THREE.Bone(); s.name = `skirt_${name}_${k}`; s.matrixAutoUpdate = false; seatRoot.add(s); list.push(s);
   }
+  // T-3553 round 11: the lap's lowering bones (LAP), the thighs and the shins, posed with them while sitting.
+  const lap = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map((n) => { const s = new THREE.Bone(); s.name = `skirt_lap_${n}`; s.matrixAutoUpdate = false; seatRoot.add(s); return s; });
   pelvis.add(seatRoot);
   seatRoot.updateMatrixWorld(true);
 
   // Each driven mesh: its own skin weights on the panels, and a skeleton with them.
   const own = [];
   for (const m of meshes) {
-    const opts = { waist, hem, lay, drop, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
+    const opts = { waist, hem, lay, drop, lap, Fw, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
     own.push(yield* rebindSteps(m, opts));
   }
   yield;
@@ -623,7 +647,8 @@ function* makeBindingSteps(scene, found) {
   }
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
-    seatRoot, lay, drop, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
+    seatRoot, lay, drop, lap, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
+    innerAt: (t, y) => lookAngle(rMin, t, y), legF: { l: { hip: toF(hip.l, [0, 0, 0]), knee: toF(knee.l, [0, 0, 0]) }, r: { hip: toF(hip.r, [0, 0, 0]), knee: toF(knee.r, [0, 0, 0]) } },
     O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
     rayK, rayGain, raySin, rayCos, rowAllow, inset, panelPr, panelQr, panelCos0, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
     mode: 'bell', freed: false, shift: closed && !coat && !close ? SHIFT : 0,
@@ -807,10 +832,10 @@ function girthAt(g, u) {
 }
 
 /** One garment on the panels: its own skin weights and a skeleton with the panel bones. */
-function* rebindSteps(m, { waist, hem, lay, drop, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
+function* rebindSteps(m, { waist, hem, lay, drop, lap, Fw, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
   const { mesh, F, legW, n, Ipm } = m;
   const src = mesh.geometry, osk = mesh.skeleton, nb = osk.bones.length;
-  const total = nb + 4 * N_PANELS;
+  const total = nb + 4 * N_PANELS + lap.length;
   const si = src.attributes.skinIndex, sw = src.attributes.skinWeight;
   const IndexArray = total <= 256 ? Uint8Array : Uint16Array;
   const outI = new IndexArray(n * 4), outW = new Uint8Array(n * 4);
@@ -856,8 +881,14 @@ function* rebindSteps(m, { waist, hem, lay, drop, P, Q, yTop, len, wA, wB, off =
   const inv = [...waist.map((_, k) => new THREE.Matrix4().makeTranslation(-P[k].x, -P[k].y, -P[k].z).multiply(Ipm)),
     ...hem.map((_, k) => new THREE.Matrix4().makeTranslation(-Q[k].x, -Q[k].y, -Q[k].z).multiply(Ipm)),
     // The seat's bones (T-3553 round 10) are posed in the pelvis's own frame: at rest, the pelvis.
-    ...lay.map(() => Ipm.clone()), ...drop.map(() => Ipm.clone())];
-  const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem, ...lay, ...drop], [...osk.boneInverses, ...inv]);
+    ...lay.map(() => Ipm.clone()), ...drop.map(() => Ipm.clone()),
+    // The lap's (T-3553 round 11): posed as their thigh or shin, their inverse that bone's own after a step
+    // of LAP.drop back at rest (the pelvis frame's -Fw), so a share of one lowers the cloth that share of it.
+    ...lap.map((b) => {
+      const back = new THREE.Matrix4().copy(Ipm).invert().multiply(new THREE.Matrix4().makeTranslation(-LAP.drop * Fw.x, -LAP.drop * Fw.y, -LAP.drop * Fw.z)).multiply(Ipm);
+      return osk.boneInverses[m.mIndex.get(b.name.slice('skirt_lap_'.length))].clone().multiply(back);
+    })];
+  const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem, ...lay, ...drop, ...lap], [...osk.boneInverses, ...inv]);
   const out = { mesh, geometry: g, skeleton, origGeometry: src, origSkeleton: osk, shared: false, Ipm, mIndex: m.mIndex, seat: null };
   owned.set(mesh, out);
   mesh.parent?.traverse?.((o) => { if (o !== mesh && o.isSkinnedMesh && o.skeleton === osk) out.shared = true; });
@@ -927,7 +958,8 @@ function seatWeights(b, o, plan) {
   const I = new (o.geometry.attributes.skinIndex.array.constructor)(n * 4), W = new Uint8Array(n * 4);
   const ids = [], ws = [];
   const off = b.offset, { yFold, L } = plan, band = SEAT.band;
-  const [f0, f1] = SEAT.front, [c0, c1] = SEAT.crease;
+  const [z0, z1] = LAP.z, [c0, c1] = SEAT.crease;
+  const lapI = { thigh_l: nb + 4 * N_PANELS, thigh_r: nb + 4 * N_PANELS + 1, calf_l: nb + 4 * N_PANELS + 2, calf_r: nb + 4 * N_PANELS + 3 };
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
     const X = f[0], y = f[1], Z = f[2];
@@ -943,20 +975,29 @@ function seatWeights(b, o, plan) {
         if (base > 1e-3) { for (let c = 0; c < 4; c++) { const x = si.getComponent(i, c), w = sw.getComponent(i, c); if (w > 0 && !leg.has(x)) { ids.push(x); ws.push(share * w / base); } } }
         else { ids.push(pelvisIndex); ws.push(share); }
       };
-      const th = Math.atan2(X, Z), fr = 1 - smooth((Math.abs(th) / DEG - f0) / (f1 - f0));
+      const th = Math.atan2(X, Z), fr = smooth((Z - z0) / (z1 - z0));
       if (fr > 0) {
-        // On the lap: each thigh, and each shin below the knee, rigidly.
+        // On the lap (T-3553 round 11, LAP): each thigh, and each shin below the knee, lowered onto it.
         const t = smooth((c0 - y) / (c0 - c1)), c = smooth((b.kneeY + SEAT.knee - y) / (2 * SEAT.knee)), wl = smooth((X + 0.05) / 0.1);
         pelvisPart(fr * (1 - t));
-        ids.push(bi('thigh_l'), bi('thigh_r'), bi('calf_l'), bi('calf_r'));
-        ws.push(fr * t * (1 - c) * wl, fr * t * (1 - c) * (1 - wl), fr * t * c * wl, fr * t * c * (1 - wl));
+        for (const [side, share] of [['l', wl], ['r', 1 - wl]]) {
+          if (!(share > 0)) continue;
+          const dT = lapDrop(b, th, y, side) / LAP.drop, dC = c > 0 ? lapDrop(b, th, b.kneeY, side) / LAP.drop : 0;
+          const wT = fr * t * (1 - c) * share, wC = fr * t * c * share;
+          ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`]);
+          ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC);
+        }
       }
       if (fr < 1) {
         const g = 1 - fr;
         const p = (((th / TAU) * N_PANELS - off) % N_PANELS + N_PANELS) % N_PANELS, k0 = Math.floor(p) % N_PANELS, k1 = (k0 + 1) % N_PANELS, s = p - Math.floor(p);
         const a = smooth((yFold + band - y) / band);
         const Lv = L[k0] * (1 - s) + L[k1] * s;
-        const d = Number.isFinite(Lv) ? smooth((yFold - Lv + band / 2 - y) / band) : 0;
+        // T-3553 round 11: what the lap shares (LAP.z) and reaches no further than LAP.edge past the seat's
+        // edge lies on along the seat and does not fall past it, so the two ways it goes (forward with the
+        // thigh, back on the seat) meet on the seat, not in it (a coat's side at its hem). Longer cloth falls.
+        const keep = smooth((Z - z0 + LAP.edge) / LAP.edge) * (1 - smooth((yFold - Lv - y - LAP.over) / LAP.over));
+        const d = Number.isFinite(Lv) ? smooth((yFold - Lv + band / 2 - y) / band) * (1 - keep) : 0;
         pelvisPart(g * (1 - a));
         ids.push(nb + 2 * N_PANELS + k0, nb + 2 * N_PANELS + k1, nb + 3 * N_PANELS + k0, nb + 3 * N_PANELS + k1);
         ws.push(g * a * (1 - d) * (1 - s), g * a * (1 - d) * s, g * a * d * (1 - s), g * a * d * s);
@@ -966,6 +1007,22 @@ function seatWeights(b, o, plan) {
   }
   o.seat = { I, W };
   return o.seat;
+}
+
+/**
+ * T-3553 round 11: how far (m, at most LAP.drop) the lap lowers the cloth at angle `th` round the body and
+ * height `y` (the figure frame) on the `side` leg: until the innermost cloth there lies LAP.margin over
+ * the thigh, or past its side falls off it at LAP.slope, down to the seat (SEAT.under under the hips).
+ */
+function lapDrop(b, th, y, side) {
+  const rIn = b.innerAt(th, clamp(y, b.yHem, b.yTop));
+  if (!Number.isFinite(rIn)) return 0;
+  const leg = b.legF[side], u = clamp((y - leg.hip[1]) / (leg.knee[1] - leg.hip[1]), 0, 1);
+  const a = Math.abs(Math.sin(th) * rIn - (leg.hip[0] + (leg.knee[0] - leg.hip[0]) * u));
+  const f = Math.cos(th) * rIn - (leg.hip[2] + (leg.knee[2] - leg.hip[2]) * u);
+  const r = girthAt(b.girth[side].thigh, u);
+  const lie = Math.max(-SEAT.under + SEAT.cloth, a < r ? Math.sqrt(r * r - a * a) : -(a - r) * LAP.slope) + LAP.margin;
+  return clamp(f - lie, 0, LAP.drop);
 }
 
 function useBell(o, bell) {
@@ -1553,6 +1610,12 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const qLay = new THREE.Quaternion(), qDrop = new THREE.Quaternion();
   function poseSeat(b) {
     const plan = seatPlan(b, reach);
+    // T-3553 round 11: the lap's bones are their thigh or shin, in the pelvis's frame.
+    for (const s of SIDES) {
+      const k = s === 'l' ? 0 : 1;
+      chain(b.bones.thigh[s], b.lap[k].matrix); b.lap[k].matrixWorldNeedsUpdate = true;
+      chain(b.bones.calf[s], b.lap[2 + k].matrix); b.lap[2 + k].matrixWorldNeedsUpdate = true;
+    }
     b.pelvis.updateWorldMatrix(true, false);
     sInv.copy(b.pelvis.matrixWorld).invert();
     upL.set(0, 1, 0).transformDirection(sInv);

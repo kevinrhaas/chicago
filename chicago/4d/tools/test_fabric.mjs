@@ -87,7 +87,9 @@ for (const marker of ['chiFabricPerturb( - vViewPosition', 'roughnessFactor = cl
   assert.equal(shader.fragmentShader.split(marker).length, 2, `spliced once: ${marker}`);
 }
 assert(shader.vertexShader.includes('vChiFabricP = position;'));
-assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiFabric', 'chiFabricWear', 'chiFin', 'chiFinBand', 'chiFinBandRgb', 'chiFinPat', 'chiFinPatRgb', 'chiHide', 'chiHideBox', 'chiLustre']);
+// T-4309 round 11: chiFinArm and chiFinLay lay a pattern down a sleeve and along a lapel (LAY).
+assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiFabric', 'chiFabricWear', 'chiFin', 'chiFinArm', 'chiFinBand', 'chiFinBandRgb', 'chiFinLay', 'chiFinPat', 'chiFinPatRgb', 'chiHide', 'chiHideBox', 'chiLustre']);
+assert(shader.uniforms.chiFinArm.value.toArray().every(v => v === 0) && shader.uniforms.chiFinLay.value.every((v) => v.w === 0), 'a plain cloth lays no pattern');
 // T-4309: a cloth is no hide and has no lustre (drawn as before).
 assert(shader.uniforms.chiHide.value.toArray().every(v => v === 0) && shader.uniforms.chiHideBox.value.toArray().every(v => v === 0) && shader.uniforms.chiLustre.value === 0, 'a wool is no hide');
 // T-3553: a plain cloth's finery is all zeros (drawn exactly as before).

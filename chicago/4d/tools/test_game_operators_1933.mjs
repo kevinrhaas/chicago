@@ -27,7 +27,7 @@ assert.equal(posts.length,24);
 assert.equal(new Set(posts.map(p=>p.id)).size,24);
 
 let hour=12;
-const people=createFairPeople1933(()=>hour,[],field.sample,games);
+const people=createFairPeople1933(()=>hour,[],field.sample,{games});
 const staff=people.outdoors({e:2150,n:-4404},35,100);
 assert.equal(staff.length,24);
 for (const [h,open] of [[3,false],[8.5,false],[8.75,true],[17,true],[23.9,true],[24,false]]) {
@@ -46,6 +46,21 @@ for (const p of staff) {
   assert.equal(gesture(12),0);
   assert.equal(gesture(13),.5);
   assert.equal(gesture(14),undefined);
+}
+
+// The moving entrance queues and stationary game posts share one crowd source.
+const {gateQueues1933}=await import('../renderers/web/js/gate-arrivals-1933.js');
+let seconds=0;
+const mixed=createFairPeople1933(()=>12,gateQueues1933(),field.sample,{games,now:()=>seconds});
+const snapshot=()=>mixed.outdoors({e:2150,n:-4404},Infinity,Infinity);
+const before=snapshot();
+seconds=20;
+const after=snapshot();
+const positions=rows=>rows.filter(p=>p.record.line).map(p=>[p.person,p.at]);
+assert.ok(positions(before).length);
+assert.notDeepEqual(positions(before),positions(after));
+for(const rows of [before,after]){
+  assert.deepEqual(rows.filter(p=>p.site==='Midway games').map(p=>p.at),staff.map(p=>p.at));
 }
 
 for (const detail of ['full','light']) {
