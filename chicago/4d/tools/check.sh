@@ -11110,5 +11110,12 @@ step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron b
 step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
   node tools/build_lip_timings.mjs --check
 
+# T-1359: the detector that tells torn, black-barred and static frames of the streamed Unreal game
+# from fast camera motion, dark doorways and letterboxing, on made-up frames. Its browser half,
+# test_watch_stream.mjs, needs Google Chrome's H.264 and is run by hand. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
+  node renderers/unreal/streaming/test_frame_faults.mjs
+
 check_summary
 exit $CHECK_FAILED
