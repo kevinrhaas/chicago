@@ -5,6 +5,7 @@ name: Chicago 4D — Unreal build machine
 # them). A branch asks by committing renderers/unreal/cloud/request.json, and deletes it before it
 # merges:
 #   {"action": "check"}                        free: the project's processor limits, what is running
+#   {"action": "copy-test"}                    free: copy_from_link.sh, on a public zip and the real bucket
 #   {"action": "linux"} or {"action": "windows"}   one build on a Spot machine
 #   {"action": "linux", "model": "STANDARD"}   the same on demand, when Spot keeps being taken back
 # Needs the secret GCP_STREAM_KEY, and Epic's files in the private bucket gs://chicago-stream-unreal
@@ -54,7 +55,7 @@ jobs:
           import json, sys
           r = json.load(open(sys.argv[1]))
           action, model = r.get('action'), r.get('model', 'SPOT')
-          if action not in ('check', 'linux', 'windows') or model not in ('SPOT', 'STANDARD'):
+          if action not in ('check', 'copy-test', 'linux', 'windows') or model not in ('SPOT', 'STANDARD'):
               sys.exit(f'unknown request: {r}')
           print(f'action={action}\nmodel={model}')
           PY
@@ -83,6 +84,15 @@ jobs:
             --data-urlencode "filter=metric.type=\"storage.googleapis.com/network/received_bytes_count\" AND resource.labels.bucket_name=\"${BUCKET#gs://}\"" \
             --data-urlencode "interval.startTime=$(date -u -d '1 hour ago' +%FT%TZ)" --data-urlencode "interval.endTime=$(date -u +%FT%TZ)" |
             jq -r '.error.message // ([.timeSeries[]?.points[]] | sort_by(.interval.endTime) | .[] | "\(.interval.endTime) \(.value.int64Value) bytes")' | tail -20 || true
+      - name: Try the copy script
+        if: steps.ask.outputs.action == 'copy-test'
+        run: |
+          url=https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/PowerShell-7.4.6-win-x64.zip
+          curl -fsSL "$url" | sha256sum
+          printf '%s\nyes\n' "$url" | BUCKET="$BUCKET/copy-test" STEP=20000000 bash "$CLOUD/copy_from_link.sh"
+          gcloud storage cat "$BUCKET/copy-test/engine/*.zip" | sha256sum
+          gcloud storage ls -l "$BUCKET/copy-test/**"
+          gcloud storage rm "$BUCKET/copy-test/**"
       - name: Rent the machine
         id: vm
         if: steps.ask.outputs.action == 'linux' || steps.ask.outputs.action == 'windows'

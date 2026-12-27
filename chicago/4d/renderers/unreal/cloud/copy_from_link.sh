@@ -21,9 +21,45 @@ case "$link" in
   *) echo 'That is not a download link. Nothing was copied.'; exit 1;;
 esac
 case "$to:$link" in */source/*:*5.8.2*) ;; */source/*) echo 'That source link is not for 5.8.2. Nothing was copied.'; exit 1;; esac
-echo "Copying $what. Keep this tab open."
 part="$to.part"
-if ! printf 'url = "%s"\n' "$link" | curl -fL --progress-bar --config - | gcloud storage cp - "$part"; then
+get() { printf 'url = "%s"\n' "$link" | curl -fL --config - "$@"; }
+
+# One piece of the file, skipped when an earlier run already stored it whole.
+piece() {
+  local n=$1 first=$(($1 * step)) last=$((($1 + 1) * step - 1)) name
+  [ $last -lt "$total" ] || last=$((total - 1))
+  name="$part-$total-$(printf %02d "$n")"
+  for try in 1 2 3; do
+    if grep -q "^ *$((last - first + 1)) .*$name\$" "$have"; then echo "Piece $((n + 1)) of $count is stored."; return 0; fi
+    get -sS -r "$first-$last" | gcloud storage cp - "$name" 2>/dev/null
+    gcloud storage ls -l "$name" >> "$have" 2>/dev/null
+  done
+  return 1
+}
+
+echo "Copying $what. Keep this tab open."
+# Epic's server hands out ranges, so its large file goes in pieces, four at a time, and a run that was
+# cut off carries on from the pieces it stored. GitHub's does not, and its smaller file goes in one.
+total=$(get -sS -r 0-0 -D - -o /dev/null | tr -d '\r' | sed -n 's/^[Cc]ontent-[Rr]ange: bytes 0-0\///p' | tail -1)
+if [ "${total:-0}" -gt 0 ] 2>/dev/null; then
+  step=${STEP:-1342177280}; [ $((total / step)) -lt 32 ] || step=$((total / 32 + 1))   # Google joins 32 at most
+  count=$(((total + step - 1) / step)); have=$(mktemp)
+  gcloud storage ls -l "$part-$total-*" > "$have" 2>/dev/null
+  running=0; names=()
+  for ((n = 0; n < count; n++)); do
+    names+=("$part-$total-$(printf %02d "$n")")
+    [ $running -lt 4 ] || { wait -n; running=$((running - 1)); }
+    piece "$n" & running=$((running + 1))
+  done
+  wait
+  for name in "${names[@]}"; do
+    grep -q "$name\$" "$have" || { echo 'Some pieces did not arrive. Get a fresh link and run this again: it carries on where it stopped.'; exit 1; }
+  done
+  got=$(sort -u "$have" | awk -v p="$part-$total-" 'index($0, p) {size[$NF] = $1} END {for (k in size) sum += size[k]; printf "%.0f", sum}')
+  [ "$got" = "$total" ] || { echo 'Some pieces are not whole. Get a fresh link and run this again: it carries on where it stopped.'; exit 1; }
+  gcloud storage objects compose "${names[@]}" "$part" || exit 1
+  gcloud storage rm "${names[@]}" >/dev/null 2>&1
+elif ! get --progress-bar | gcloud storage cp - "$part"; then
   gcloud storage rm "$part" >/dev/null 2>&1
   echo 'The copy failed. The link may have expired: get a fresh one and run this again.'; exit 1
 fi
