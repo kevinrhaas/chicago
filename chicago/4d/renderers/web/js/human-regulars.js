@@ -105,8 +105,18 @@ export const OVERALLS = Object.freeze({
  * material and its weight to the pelvis are kept. The far levels' boxes, decimated to a few
  * scraps of the cuboid, are drawn whole again. The flap's lip, the belt's buckles and the box's
  * own badge need a modelled box (the asset), not a fitting.
+ * People H22 round 12 (the round 11 review: "at the back the crossbelts end squarely in mid-air above
+ * the cartridge box"): the box's top was held to the lowest point of every belt point on the side
+ * a mean over the whole mesh named, the scabbard's scraps on the other hip included, so the wrong
+ * side's front ends and breast tape set it, 1.2 cm under the belt's end at the second level. It is
+ * now the lowest point of the belt's own points on the back, on the box's side, and the box goes
+ * BOX.over above it (by at most BOX.lift in all), so the belt's end goes in under the box's top
+ * (tools/test_human_h22_round12.mjs: the top -4, -12 and -21 mm against the belt's end before, by
+ * level, +21, +13 and +3 after; set higher, the box came through the belts in a turn,
+ * tools/test_human_neckwear_motion.mjs). The other hip's belt end still ends square: its scabbard
+ * is scraps in the asset, not a part to meet.
  */
-export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.09, over: 0.02, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
+export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.1, over: 0.025, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
 
 /** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
 function partsOf(P, idx) {

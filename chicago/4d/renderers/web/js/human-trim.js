@@ -397,9 +397,17 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
  * own mesh and colour, so the light breaks along it as along a real seam. Found by rays from
  * the bind skeleton (shoulder joints, neck) onto the coat; a seam stops where the coat ends.
  * Near level only. Armholes are found from the coat's own skin, not by rays (the sleeve head is
- * too uneven drawn for a ray from the arm to find one clean line round it). */
+ * too uneven drawn for a ray from the arm to find one clean line round it).
+ * People H22 round 12 (the round 11 review: John Glessner's shoulder outline "ragged and looks torn"):
+ * the groove's outer edges stood `lift` (1.3 mm) off the cloth, so seen edge-on, as on the outline
+ * of a shoulder, each seam was a strip with daylight under it, and where the posed cloth rose or fell
+ * under it the strip came and went. Its outer edges now go `edge` (0.5 mm) into the cloth and only
+ * its middle stands over it (`lift` less `sink`, 0.5 mm): seen edge-on it is a low ridge on the
+ * cloth, not a strip off it (tools/test_human_h22_round12.mjs: John's outer edge points more than
+ * 0.5 mm off his posed coat, 437 of 568 before, 103 after). Its two faces turn no more sharply than
+ * a walk's armpit allows (tools/test_human_drape.mjs, the coachman's folds). */
 export const SEAMED = /(frock_coat_body|coat_body|tailcoat_body)_lod0$/;
-export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0013, sink: 0.0004, tilt: 0.75, step: 0.008, gap: 0.03 });
+export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.75, step: 0.008, gap: 0.03, edge: -0.0005 });
 /** Front buttons of a frock coat, silk-covered like its facings: down the closing from the
  * lapels' break to the waist seam. */
 export const FRONT_BUTTONS = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, lapels: /frock_coat_lapels(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
@@ -482,7 +490,7 @@ function groove(S, pts, A, closed = false) {
     const nl = unit([n[0] - C.tilt * sv[0], n[1] - C.tilt * sv[1], n[2] - C.tilt * sv[2]]), nr = unit([n[0] + C.tilt * sv[0], n[1] + C.tilt * sv[1], n[2] + C.tilt * sv[2]]);
     // Four points a row: outer left, inner left, inner right, outer right (inner pair shares a place).
     const lift = (k) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k];
-    const ol = lift(C.lift), mid = lift(C.lift - C.sink), or = lift(C.lift);
+    const ol = lift(C.edge), mid = lift(C.lift - C.sink), or = lift(C.edge);
     const sk = [], sw = []; S.skinAt(p, sk, sw);
     for (const [q, nn, off] of [[ol, nl, C.half], [mid, nl, 0], [mid, nr, 0], [or, nr, -C.half]]) {
       P.push(q[0] + sv[0] * off, q[1] + sv[1] * off, q[2] + sv[2] * off); N.push(...nn);
@@ -550,6 +558,7 @@ function buildSeams(coat, body) {
     if (run.length > 3) runs.push(run);
     for (const r of runs) { const pts = evenStep(r, C.step); if (pts.length < 3) continue; groove(S, pts, A); seams++; }
   }
+  const ray = A.P.length / 3;
   for (const { pts, closed } of armholes(S, coat)) if (pts.length >= 8) { groove(S, pts, A, closed); seams++; }
   const { P, N, UV, SI, SW, index } = A;
   if (!index.length) return null;
@@ -558,7 +567,7 @@ function buildSeams(coat, body) {
   let agree = 0; for (let t = 0; t < index.length; t += 3) { const i0 = index[t] * 3, i1 = index[t + 1] * 3, i2 = index[t + 2] * 3; const f = cross([Pa[i1] - Pa[i0], Pa[i1 + 1] - Pa[i0 + 1], Pa[i1 + 2] - Pa[i0 + 2]], [Pa[i2] - Pa[i0], Pa[i2 + 1] - Pa[i0 + 1], Pa[i2 + 2] - Pa[i0 + 2]]); agree += Math.sign(f[0] * N[i0] + f[1] * N[i0 + 1] + f[2] * N[i0 + 2]); }
   if (agree < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
   appendGeometry(coat, { P: Pa, N: Float64Array.from(N), UV, SI, SW, index });
-  return { seams, points: Pa.length / 3 };
+  return { seams, points: Pa.length / 3, armholes: Pa.length / 3 - ray };
 }
 
 function buildFrontButtons(coat, lapels, silk, lod, brk0 = null, C = FRONT_BUTTONS) {
@@ -1560,17 +1569,10 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * `shoulder` of that where the bodice faces up, between the `flat` bounds of its normal's height: People H22
  * round 11, the MacBook check found the frills still flaring out past Mary Reynolds's shoulders), its outer edge
  * standing a little off (`stand`), gathered in folds `fold` long and `depth` deep (by level: none at the
- * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point.
- * People H22 round 12 (the round 11 review: "Mary's shoulder frill stands slightly off the shoulder"):
- * over the shoulder the frill's outer edge stood 4 to 7 mm off the bodice at rest (10 at the second
- * level), lifted by its own stand and gap and by the strip's evened weights, which at its outer edge
- * were the strap's, not the bodice's under it, so the arm's lift swung it out. It now stands
- * `stand` 1.5 mm (was 4), sits on a smaller `gap`, gathers shallower (`depth`), narrows more where the
- * bodice faces up (`shoulder` 0.3, was 0.5), and its outer edge takes back `outer` of its own
- * bodice weights (blendRows), eased in from the strap side. */
+ * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
-  width: 0.04, stand: 0.0015, gap: [0.002, 0.0025, 0.005, 0.007], fold: 0.03, depth: [0.0018, 0.0015, 0.001, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90], even: 0.025, shoulder: 0.3, flat: [0.3, 0.8, 0.03], outer: 0.7 });
+  width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
+  span: [-135, 90], even: 0.025, shoulder: 0.5, flat: [0.3, 0.8, 0.03] });
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
 function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
@@ -1597,21 +1599,6 @@ function evenGrid(SI, SW, base, K, cols, along, across, step, sigma) {
     let w = q.map((e) => e[1] * (bytes ? 255 : 1));
     if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
     for (let j = 0; j < 4; j++) { SI[i + j] = q[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
-  }
-}
-
-/** Each point of a strip (base.., K + 1 columns of `cols` rows) takes `share(row)` of the weights
- * it had in `own` (arrays from base) back over its evened ones; the top four kept, summed whole. */
-function blendRows(SI, SW, own, base, K, cols, share) {
-  const full = SW[base * 4] + SW[base * 4 + 1] + SW[base * 4 + 2] + SW[base * 4 + 3], bytes = full > 1.5;
-  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
-    const f = share(r); if (!(f > 0)) continue;
-    const i = (base + c * cols + r) * 4, o = (c * cols + r) * 4, acc = new Map();
-    for (let j = 0; j < 4; j++) { if (SW[i + j] > 0) acc.set(SI[i + j], (acc.get(SI[i + j]) ?? 0) + (1 - f) * SW[i + j]); if (own.SW[o + j] > 0) acc.set(own.SI[o + j], (acc.get(own.SI[o + j]) ?? 0) + f * own.SW[o + j]); }
-    const top = [...acc].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((a, e) => a + e[1], 0) || 1;
-    let w = top.map((e) => e[1] / sum * (bytes ? 255 : 1));
-    if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
-    for (let j = 0; j < 4; j++) { SI[i + j] = top[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
   }
 }
 
@@ -1693,14 +1680,7 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
     // at the near level, tools/test_human_neckwear_motion.mjs); a frill is one gathered strip and
     // bends round the shoulder as one, so each point takes its neighbours' weights along it
     // (Gaussian, RUFFLE.even metres), its own row only.
-    const own = { SI: SI.slice(base * 4), SW: SW.slice(base * 4) };
     evenWeights(SI, SW, base, K, cols, total / K, C.even);
-    // People H22 round 12: its outer edge takes back the bodice's own weights (`outer` of them at
-    // the edge, none at the seam). Evened along the strip, the edge over the point of the shoulder
-    // carried the front's and the back's share of the arm, not the shoulder's, and as the arm came
-    // down from the bind pose the bodice under it dropped and the edge did not: it stood 6 to 7 mm
-    // off the cloth there (12 mm at LOD1), the review's frill "slightly off the shoulder".
-    blendRows(SI, SW, own, base, K, cols, (r) => C.outer * smooth01(r / Math.max(1, cols - 1)));
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
     for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }

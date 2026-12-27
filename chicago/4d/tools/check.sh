@@ -11246,5 +11246,15 @@ step "Operators at all 24 Midway counters face the visitor and work clear of she
 step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
   node tools/test_midway_games_1933.mjs
 
+# T-4308 (People H22 round 12, the round 11 review's pictures): the 1812 private's white breast lace
+# met his white crossbelts with no edge between them, his belts ended in mid-air over his cartridge
+# box, and John Glessner's coat seams stood off the cloth as strips along his shoulder's outline.
+# On the real exports dressed by dress()'s own passes, John with his person's variation (CPU): the
+# lace loops stop clear of the belts, the box's top stands over the belt's end on its side, the
+# seams' outer edges lie on the coat, the facing is duller. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "The 1812 private's breast lace stops clear of his crossbelts and his cartridge box's top stands over the belt's end; John Glessner's coat seams lie on the cloth along his shoulders (T-4308)" \
+  node tools/test_human_h22_round12.mjs
+
 check_summary
 exit $CHECK_FAILED
