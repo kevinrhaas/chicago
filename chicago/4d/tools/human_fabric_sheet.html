@@ -4,7 +4,7 @@
 <!-- T-4309 (People H24): a test page, served from chicago/4d and never published. One recorded
      person at a time, dressed through humans.js exactly as the town dresses them, under a sun
      that can be swung round them, framed on a part of their dress (tools/qa_fabric_t4309.mjs).
-       ?year=1904&season=summer&w=480&h=480&dpr=1
+       ?year=1904&season=summer&w=480&h=480&dpr=1[&sky=town]
      window.__sheet = { ready, show(personId, asset) -> Promise, frame(view, sunDeg, yawDeg?), snap() }
      Views: whole | coat (chest, lapels, buttons) | hat | boots | skirt -->
 <style>html,body{margin:0;height:100%;background:#8d8f8c;overflow:hidden;font:12px system-ui}canvas{display:block}</style>
@@ -27,7 +27,18 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9c3c9);
-scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x5e5a52, 1.5));
+// T-4309 round 12: ?sky=town lights the stage as the town lights a figure, by a sky's own fill
+// (world.js installs a PMREM of its sky as scene.environment): a blue sky above and a warm ground
+// below in place of the hemisphere, so a metal has something to reflect (a brass button under a
+// hemisphere light alone has nothing and reads as brown paint). The default stage is unchanged.
+if (q.get('sky') === 'town') {
+  const pm = new THREE.PMREMGenerator(renderer), sky = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 16), col = [];
+  const top = new THREE.Color(0x7fa6d6), mid = new THREE.Color(0xd8dde2), low = new THREE.Color(0x6b5a44);
+  for (let i = 0; i < g.attributes.position.count; i++) { const y = g.attributes.position.getY(i) / 10; const c = y > 0 ? mid.clone().lerp(top, y) : mid.clone().lerp(low, Math.min(1, -y * 3)); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  sky.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  scene.environment = pm.fromScene(sky, .02).texture; scene.environmentIntensity = 1;
+} else scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x5e5a52, 1.5));
 const sun = new THREE.DirectionalLight(0xfff3e0, 2.4);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 0.5, far: 20 });

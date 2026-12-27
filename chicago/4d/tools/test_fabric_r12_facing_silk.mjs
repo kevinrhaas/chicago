@@ -18,7 +18,9 @@
  *     the hue of its highlight against its colour's (a plastic's highlight is white), and the share of
  *     a 10 cm patch of the bodice, at the materials sheet's 0.8 mm a pixel, whose shading normal is
  *     tipped over 8 degrees by the cloth's relief (a latex is smooth; a silk breaks its light in crisp
- *     creases). Fixed values for felt, wool, cotton and leather are checked unchanged.
+ *     creases), and the sun's lobe on it, round as a plastic's before, drawn out across the thread
+ *     after (fabric.js chiSilkDirect), no brighter at its peak. Fixed values for felt, wool, cotton
+ *     and leather are checked unchanged.
  *
  * Node evidence only: no GPU, no browser picture. `--json <file>` writes every number.
  */
@@ -208,6 +210,20 @@ console.log(`3. Mrs. Armour's silk: its highlight's chroma ${out.silk.highlight.
 assert(out.silk.highlight.after_chroma > 0.5 * out.silk.highlight.colour_chroma, 'a coloured silk\'s highlight carries its colour');
 assert(blackT.every((x) => Math.abs(x - 1) < 0.15), 'a black silk keeps a near-white highlight (the lapel test)');
 assert(out.silk.relief.after_share_over_8deg > 0.1 && out.silk.relief.before_share_over_8deg < 0.01, 'a silk breaks its light in crisp creases');
+// the sun's lobe on her silk (roughness .74 x (1 - .6 x .6), fabric.js's finery step): its width
+// across the warp over its width along it, where the distribution falls to half its peak, by
+// fabric.js's own reshaping (chiSilkDirect), at her silk's degree; a plastic's (before) is round
+{
+  const r = 0.74 * (1 - 0.6 * silk), al = r * r, a2 = al * al, w = Math.min(1, silk * SL.finery);
+  const at = al * (1 + (SL.along - 1) * w), ab = al * (1 + (SL.athwart - 1) * w);
+  const D = (th, bh, nh) => 1 / (Math.PI * at * ab * ((th / at) ** 2 + (bh / ab) ** 2 + nh * nh) ** 2);
+  const halfAt = (dir) => { let lo = 0, hi = Math.PI / 2; const peak = D(0, 0, 1);
+    for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2, v = dir ? D(0, Math.sin(m), Math.cos(m)) : D(Math.sin(m), 0, Math.cos(m)); if (v > peak / 2) lo = m; else hi = m; } return lo; };
+  const across = halfAt(1), along = halfAt(0), peakRatio = D(0, 0, 1) / (1 / (Math.PI * a2));
+  out.silk.lobe = { before_across_over_along: 1, after_across_over_along: +(across / along).toFixed(2), half_width_deg: [+(along * 180 / Math.PI).toFixed(1), +(across * 180 / Math.PI).toFixed(1)], peak_over_plastic: +peakRatio.toFixed(3) };
+  console.log(`   its sun highlight's width across the thread over along it: 1 (round, a plastic's) -> ${out.silk.lobe.after_across_over_along} (half widths ${out.silk.lobe.half_width_deg.join(' / ')} deg along / across), its peak ${out.silk.lobe.peak_over_plastic}x the round one's`);
+  assert(out.silk.lobe.after_across_over_along > 2.5 && peakRatio <= 1 && peakRatio > 0.95, 'a silk\'s highlight is drawn out across its thread, no brighter at its peak');
+}
 // nothing else moved: felt, wool, cotton and leather draw no crease and no tint
 for (const c of [F.HATS.felt, F.CLOTHS.wool, F.CLOTHS.cotton_twill, F.CLOTHS.linen, F.HIDES.leather, F.HATS.plush, F.NECK_SILK, F.COAT_FACING]) assert(!(c.crisp > 0), 'no crease on a non-silk, nor on a tie, a pressed facing or a top hat\'s firm plush');
 

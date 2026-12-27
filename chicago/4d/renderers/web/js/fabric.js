@@ -150,10 +150,14 @@ export const FINERY_LUSTRE = 2.2;
  *           every centimetre or two, drawn out down the body, as a silk hangs), faded from
  *           1 / `fade` metres a pixel to twice that, so they show only close and never alias.
  * `crisp` by cloth (a dress SILK; none for a tie's, a pressed lapel facing's or a top hat's firm
- * plush), and a finery silk's degree (human-finery.js) adds to it; `finery` scales a finery silk's degree to the tint's. Its heather
+ * plush), and a finery silk's degree (human-finery.js) adds to it;
+ *   along, athwart  its highlight is drawn out across its thread where a plastic's is round: the
+ *           sun's lobe (GGX) reshaped anisotropically, its width `along` the warp (the body's own
+ *           up, carried through the skin) and `athwart` it as shares of the cloth's own (their
+ *           product 1, so the peak is the plastic's: brighter it is not, only shaped as silk's); `finery` scales a finery silk's degree to the tint's. Its heather
  * falls with its silk (`heather`): a reeled thread takes its dye evenly. Values, not a program.
  */
-export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, across: 60, down: 18, ridge: .7, height: .0012, fade: 600, heather: .75 });
+export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, across: 60, down: 18, ridge: .7, height: .0012, fade: 600, heather: .75, along: .5, athwart: 2 });
 /**
  * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
  * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
@@ -331,7 +335,15 @@ export function reliefOf(cloth) { return (cloth?.tilt ?? WEAVE.tilt) / (2 * Math
 const KEY = 'chicago-fabric-v3';
 const VERTEX = `
   vChiFabricP = position;
-  vChiFabricN = normal;`;
+  vChiFabricN = normal;
+  {
+    // T-4309 round 12 (SILK_LOOK): the warp's way, the body's own up carried through its skin.
+    vec3 chiUp = vec3( 0.0, 1.0, 0.0 );
+    #ifdef USE_SKINNING
+      chiUp = ( skinMatrix * vec4( chiUp, 0.0 ) ).xyz;
+    #endif
+    vChiWarp = normalize( ( modelViewMatrix * vec4( chiUp, 0.0 ) ).xyz );
+  }`;
 const DECLARE = `
 uniform vec4 chiFabric;
 uniform vec3 chiFabricWear;   // sheen, twill (1) or plain (0), the weave's relief (WEAVE.tilt / ( 2 pi sqrt 2 ))
@@ -348,6 +360,8 @@ uniform vec4 chiFinBand[ 4 ]; // centre y, half width (bind units), kind, a seco
 uniform vec3 chiFinBandRgb[ 4 ];
 varying vec3 vChiFabricP;
 varying vec3 vChiFabricN;
+varying vec3 vChiWarp;
+float chiSilkW = 0.0;         // T-4309 round 12: how much of a silk's drawn-out highlight (SILK_LOOK)
 float chiFabricHash( vec3 p ) {
   p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) );
   p *= 17.0;
@@ -478,6 +492,7 @@ const COLOR = `
     // millimetre of thread relief, a millimetre or two of rumple.
     chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;
     chiFabricGloss = worn;
+    chiSilkW = clamp( chiLustre + chiFin.w * ${SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );
     // T-4309 round 12 (SILK_LOOK): a silk's crisp creases, thin ridges along the noise's contours,
     // drawn out down the body as a silk hangs, faded before they can alias.
     float chiCr = chiCrisp + chiFin.w;
@@ -706,6 +721,31 @@ const SHEEN = `
     reflectedLight.directSpecular *= chiTint;
     reflectedLight.indirectSpecular *= chiTint;
   }`;
+// T-4309 round 12 (SILK_LOOK, round 11's review: "the silk looks like plastic or latex"): the
+// sun's lobe on a silk reshaped across its thread. Each light's specular from three's own term
+// (Fresnel, visibility and multiscatter kept) times the anisotropic GGX distribution over the
+// isotropic one at the cloth's own roughness; every other cloth (chiSilkW 0) keeps three's own.
+// Hooked as human-skin.js hooks skin: RE_Direct wrapped after the physical chunk (a room's light,
+// interiors/lib/lit.mjs, replaces RE_Direct indoors and so goes without it).
+const PHYSICAL = '#include <lights_physical_pars_fragment>';
+const SILK_LOBE = `
+void chiSilkDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  vec3 spec0 = reflectedLight.directSpecular;
+  RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  vec3 t = vChiWarp - geometryNormal * dot( geometryNormal, vChiWarp );
+  if ( chiSilkW > 0.0 && dot( t, t ) > 1e-6 ) {
+    t = normalize( t );
+    vec3 b = cross( geometryNormal, t ), h = normalize( directLight.direction + geometryViewDir );
+    float a = pow2( material.roughness ), a2 = pow2( a );
+    float at = a * mix( 1.0, ${SILK_LOOK.along.toFixed(2)}, chiSilkW ), ab = a * mix( 1.0, ${SILK_LOOK.athwart.toFixed(2)}, chiSilkW );
+    float nh = saturate( dot( geometryNormal, h ) ), di = nh * nh * ( a2 - 1.0 ) + 1.0;
+    float k = pow2( dot( t, h ) / at ) + pow2( dot( b, h ) / ab ) + nh * nh;
+    reflectedLight.directSpecular = spec0 + ( reflectedLight.directSpecular - spec0 ) * pow2( di ) / max( a2 * at * ab * pow2( k ), 1e-12 );
+  }
+}
+#undef RE_Direct
+#define RE_Direct chiSilkDirect
+`;
 const ANCHORS = ['#include <color_fragment>', '#include <roughnessmap_fragment>',
   '#include <normal_fragment_maps>', '#include <lights_fragment_end>'];
 
@@ -778,9 +818,10 @@ export function patchFabric(material) {
     if (typeof prior === 'function') prior(shader, renderer);
     if (!ANCHORS.every(a => shader.fragmentShader.includes(a)) || !shader.vertexShader.includes('#include <begin_vertex>')) return;
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = 'varying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\n'
+    shader.vertexShader = 'varying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\nvarying vec3 vChiWarp;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}`);
     shader.fragmentShader = DECLARE + shader.fragmentShader
+      .replace(PHYSICAL, `${PHYSICAL}${SILK_LOBE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${ROUGHNESS}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${NORMAL}`)

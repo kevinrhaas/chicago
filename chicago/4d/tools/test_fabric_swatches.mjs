@@ -126,6 +126,7 @@ const MIRROR = Object.freeze({
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
     'chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
+    `chiSilkW = clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );`,
     // T-4309 round 12: a silk's crisp creases (SILK_LOOK)
     'float chiCr = chiCrisp + chiFin.w;', 'if ( chiCr > 0.0 ) {',
     `float crisp = 1.0 - abs( 2.0 * chiFabricNoise( p * vec3( ${F.SILK_LOOK.across.toFixed(1)}, ${F.SILK_LOOK.down.toFixed(1)}, ${F.SILK_LOOK.across.toFixed(1)} ) + 2.9 ) - 1.0 );`,
@@ -203,6 +204,16 @@ const MIRROR = Object.freeze({
     'vec3 chiHue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) );',
     `vec3 chiTint = mix( vec3( 1.0 ), chiHue, ${F.SILK_LOOK.tint.toFixed(2)} * clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 ) );`,
     'reflectedLight.directSpecular *= chiTint;', 'reflectedLight.indirectSpecular *= chiTint;'],
+  // T-4309 round 12: a silk's sun lobe drawn out across its warp (SILK_LOOK along, athwart)
+  lobe: ['vChiWarp = normalize( ( modelViewMatrix * vec4( chiUp, 0.0 ) ).xyz );',
+    'vec3 t = vChiWarp - geometryNormal * dot( geometryNormal, vChiWarp );',
+    'vec3 b = cross( geometryNormal, t ), h = normalize( directLight.direction + geometryViewDir );',
+    'float a = pow2( material.roughness ), a2 = pow2( a );',
+    `float at = a * mix( 1.0, ${F.SILK_LOOK.along.toFixed(2)}, chiSilkW ), ab = a * mix( 1.0, ${F.SILK_LOOK.athwart.toFixed(2)}, chiSilkW );`,
+    'float nh = saturate( dot( geometryNormal, h ) ), di = nh * nh * ( a2 - 1.0 ) + 1.0;',
+    'float k = pow2( dot( t, h ) / at ) + pow2( dot( b, h ) / ab ) + nh * nh;',
+    'reflectedLight.directSpecular = spec0 + ( reflectedLight.directSpecular - spec0 ) * pow2( di ) / max( a2 * at * ab * pow2( k ), 1e-12 );',
+    '#define RE_Direct chiSilkDirect'],
   normal: ['normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ) + chiFabricDH, faceDirection );'],
   sheen: [
     'float chiRim = pow( 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 ), 3.0 );',
@@ -227,7 +238,7 @@ const MIRROR = Object.freeze({
     'return normalize( abs( det ) * surfNorm - grad );',
   ],
 });
-function checkMirror(fragment, folds) {
+function checkMirror(fragment, folds, vertex = "") {
   const color = statements(between(fragment, 'float chiFabricH = 0.0;', 'float chiFinGloss = 0.0;'));
   const rough = statements(between(fragment, '#include <roughnessmap_fragment>', '#include <metalnessmap_fragment>').slice('#include <roughnessmap_fragment>'.length));
   assert(squash(THREE.ShaderChunk.roughnessmap_fragment).startsWith('float roughnessFactor = roughness;'), 'three r185 reads roughness');
@@ -240,7 +251,7 @@ function checkMirror(fragment, folds) {
   same(color, folds ? MIRROR.color.concat(MIRROR.folds) : MIRROR.color, 'plain cloth colour and relief');
   same(rough, MIRROR.roughness, 'roughness');
   same(sheen, MIRROR.sheen, 'sheen');
-  for (const s of [...MIRROR.normal, ...MIRROR.functions, ...MIRROR.lustre]) assert(squash(fragment).includes(squash(s)), `fabric.js no longer reads: ${s}`);
+  for (const s of [...MIRROR.normal, ...MIRROR.functions, ...MIRROR.lustre, ...MIRROR.lobe]) assert(squash(fragment + vertex).includes(squash(s)), `fabric.js no longer reads: ${s}`);
   // three's own lighting, as ported below
   assert.equal(THREE.REVISION, '185');
   const chunks = squash(THREE.ShaderChunk.common + THREE.ShaderChunk.lights_physical_pars_fragment + THREE.ShaderChunk.lights_physical_fragment
@@ -337,7 +348,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
   const out = { name: m.name, cloth, color: [m.color.r, m.color.g, m.color.b], roughness: m.roughness, metalness: m.metalness };
   if (cloth) {
     const shader = compiled(m);
-    checkMirror(shader.fragmentShader, shader.uniforms.chiFolds);
+    checkMirror(shader.fragmentShader, shader.uniforms.chiFolds, shader.vertexShader);
     const u = shader.uniforms;
     out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
     out.foldEnd = u.chiFoldEnd?.value ?? 0;
@@ -394,7 +405,9 @@ function surface(mat, W, H, geom, sub = 1) {
       // T-4309 round 12: the highlight's tint by the colour's hue (SILK_LOOK)
       const top = Math.max(here.diffuse[0], here.diffuse[1], here.diffuse[2], 1e-4), tk = F.SILK_LOOK.tint * clamp(mat.lustre + mat.fin[3] * F.SILK_LOOK.finery, 0, 1);
       const tint = here.diffuse.map((c) => 1 + (c / top - 1) * tk);
-      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2, tint });
+      // T-4309 round 12: the silk's share of a lobe drawn out across its warp, the body's up (SILK_LOOK)
+      const silkW = clamp(mat.lustre + mat.fin[3] * F.SILK_LOOK.finery, 0, 1);
+      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2, tint, silkW, warp: [0, 1, 0] });
     });
   }
   return S;
@@ -548,6 +561,17 @@ function light(s, L) {
   const gv = dotNL * Math.sqrt(a2 + (1 - a2) * dotNV * dotNV), gl = dotNV * Math.sqrt(a2 + (1 - a2) * dotNL * dotNL);
   const VD = (0.5 / Math.max(gv + gl, 1e-6)) * (a2 / (Math.PI * (dotNH * dotNH * (a2 - 1) + 1) ** 2));
   const [fvx, fvy] = dfg(rough, dotNV), [flx, fly] = dfg(rough, dotNL);
+  // T-4309 round 12: a silk's lobe drawn out across its warp (chiSilkDirect; three's roughness, geometry's included)
+  let aniso = 1;
+  if (s.silkW > 0) {
+    const w = s.warp, wn = dot(n, w), t0 = w.map((v, k) => v - n[k] * wn), tl = Math.hypot(...t0);
+    if (tl > 1e-3) {
+      const t = t0.map((v) => v / tl), b = cross(n, t), h = [hx, hy, hz];
+      const at = alpha * (1 + (F.SILK_LOOK.along - 1) * s.silkW), ab = alpha * (1 + (F.SILK_LOOK.athwart - 1) * s.silkW);
+      const di = dotNH * dotNH * (a2 - 1) + 1, k = (dot(t, h) / at) ** 2 + (dot(b, h) / ab) ** 2 + dotNH * dotNH;
+      aniso = (di * di) / Math.max(a2 * at * ab * k * k, 1e-12);
+    }
+  }
   const EssV = fvx + fvy, EssL = flx + fly;
   // indirect (RE_IndirectSpecular_Physical, the environment as a two-tone sky)
   let rx = 2 * dotNVr * n[0] - vx, ry = 2 * dotNVr * n[1] - vy, rz = 2 * dotNVr * n[2] - vz;
@@ -567,7 +591,7 @@ function light(s, L) {
     let directDiffuse = dotNL * sun[i] * diffC / Math.PI;
     const lus = s.lustre ?? 1;
     const tnt = s.tint?.[i] ?? 1;
-    const directSpecular = dotNL * sun[i] * spec * lus * tnt;
+    const directSpecular = dotNL * sun[i] * spec * aniso * lus * tnt;
     const radiance = GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kR, irr = Math.PI * (GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kI);
     const [smet, mmet] = ms(dc[i]);
     const indirectSpecular = (radiance * (sdie + (smet - sdie) * metal) + (mdie + (mmet - mdie) * metal) * irr / Math.PI) * (1 + 0.5 * (lus - 1)) * tnt;
