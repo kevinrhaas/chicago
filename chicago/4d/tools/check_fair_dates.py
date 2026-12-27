@@ -163,6 +163,11 @@ def check_site(year, site, target):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
                     require(site, "kaufmann_fabry_century_progress_panorama_1933")
+                elif (year, key, source, when) == ("1933", "general_exhibits", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4665. Lohr p. 191 identifies the receiving office and
+                    # triplicate ticket only. The 1933 guide p. 145 corroborates
+                    # booth intake. Keep the building on the April plan.
+                    require(site, PLANS[year][0], GUIDES[year])
                 elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
                     # Lohr names and describes the Cactus Pergola only; the footprint
                     # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.

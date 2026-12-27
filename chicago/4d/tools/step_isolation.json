@@ -6390,6 +6390,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_comfort_check_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_compile_jaunts.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7598,6 +7602,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_information_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_instrument_ring.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8031,6 +8039,10 @@
       "wrote_ignored": []
     },
     "tools/test_license.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lifeboat_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8518,6 +8530,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_pier_detail_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pile_close_level_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8767,6 +8783,10 @@
       "wrote_ignored": []
     },
     "tools/test_science_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sears_services_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
