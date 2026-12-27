@@ -26,12 +26,14 @@ import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { spatialBatchAsync, batchPieces } from './spatial-batch.js';
-import { GRIT_TILE_PX, GRIT_TILE_M, gritTilePixels } from './ground-strip-mask.js';
+import { tileRoadGrit, GRIT_TILE_PX, GRIT_TILE_M, gritTilePixels } from './ground-strip-mask.js';
 import { vergeAt, trackAt } from './street-verge.js';
 // T-2703: the road's geometry turns through these, not Math's, so every engine —
 // and tools/prebuild_layers.mjs in Node — lays the same bits (portable-math.js).
 import { acos, atan2, cos, sin, exponentOf } from './portable-math.js';
 import { puddleGround } from './rain-wet.js';
+
+const hexGrit = new URLSearchParams(globalThis.location?.search ?? '').get('hexGrit') === '1';
 
 const STEP_M = 2.25;
 const LIFT_M = 0.022;
@@ -1940,6 +1942,7 @@ ${ROAD_HEAD}${graded ? 'varying float vTrackConfidence;\n' : ''}${shader.fragmen
         diffuseColor.rgb = min(diffuseColor.rgb * (1.0 + ${AID_LIFT.toFixed(2)} * uRoadAid), vec3(1.0));
       }`,
     );
+    if (hexGrit) shader.fragmentShader = tileRoadGrit(shader.fragmentShader, graded);
   };
   confidence?.patch(mat);
   // T-2600: the road's 40 m cells are cut on the job pool; the batch is the same.

@@ -2653,7 +2653,12 @@ async function boot() {
   api.photoFaces = () => photoFaceTextureStats();
   const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
   let streetMode = lighting;
-  const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined' });
+  // T-4696, T-4697. No study module or shader changes on an ordinary visit.
+  const brickBounce = device.ultraEligible && YEAR === '1871' && params.get('brickBounce') === '1';
+  const sunHaze = device.ultraEligible && params.get('sunHaze') === '1';
+  const optics = brickBounce || sunHaze
+    ? (await import('./street-optics.js')).createStreetOptics(THREE, { brickBounce, sunHaze }) : null;
+  const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined', optics });
   function prepareCity(city) {
     if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
     return city;
@@ -6267,7 +6272,9 @@ async function boot() {
   api.stuckInWay = () => (api.spacing?.inTeamsWay?.() ?? []).map(({ id: who, e: pe, n: pn }) => ({ id: `person:${who}`, word: 'someone in the way',
     print: { corners: [[pe - BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn + BODY_R_M], [pe - BODY_R_M, pn + BODY_R_M]],
       w: pe - BODY_R_M, e: pe + BODY_R_M, s: pn - BODY_R_M, n: pn + BODY_R_M } }));
+  const tryReciprocal = device.ultraEligible && YEAR === '1893' && params.get('reciprocal') === '1';
   api.spacing = createHumanSpacing({ humans: api.humans, teams: api.teamBodies,
+    reciprocal: tryReciprocal ? () => detailLevel === 'full' && !renderer.xr.isPresenting && !confidence.enabled : null,
     crowd: () => api.crowd?.spacingActors?.(),
     goods: (api.streetFurniture?.walkGoods ?? []).map((item) => ({ ...item, r: POST_R[item.kind] })),
     visitor: () => ({ e: walker.state.e, n: walker.state.n }),
@@ -13417,6 +13424,11 @@ async function boot() {
         if (ultraFrame) {
           streetLook.sun = streetLook.contacts ? world.light : null;
           streetLook.daylight = world.grade.sunK;
+          if (optics) {
+            streetLook.streetSun = world.indoor || api.interiorEntry?.room || api.fire?.active || api.postFire?.active ? null : world.light;
+            streetLook.air = scene3d.fog;
+            streetLook.block = contextCity;
+          }
           ultra.end(camera, undefined, confidence.enabled ? null : streetLook);
         }
       }

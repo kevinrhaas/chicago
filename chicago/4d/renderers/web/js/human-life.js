@@ -50,6 +50,40 @@ import * as THREE from 'three';
 import { seededRandom } from './driver-life.js';
 
 const DEG = Math.PI / 180;
+const MOMENTUM_TRIAL = new URLSearchParams(globalThis.location?.search).get('momentum') === '1';
+
+// T-4691. A one-axis version of inertialization (Holden, Motion-Matching).
+// Only the offset decays. A steady stride follows the authored pose exactly.
+// Project the outgoing pose to the switch, then damp the position error and
+// outgoing velocity. The first new sample supplies no incoming velocity.
+export function createTwistTransition() {
+  let previous = null, velocity = 0, mode = 0, x = 0, v = 0;
+  return (goal, dt, walking, turnRate, free) => {
+    if (!free || !Number.isFinite(goal) || dt > .1) {
+      previous = null;
+      velocity = x = v = 0;
+      return 0;
+    }
+    if (!(dt > 0)) return x;
+    // Hysteresis avoids continually restarting a transition on a bend.
+    const bending = Math.abs(turnRate) > (mode & 2 ? 14 : 36);
+    const next = (walking ? 1 : 0) | (bending ? 2 : 0);
+    if (previous !== null && next !== mode) {
+      x = clamp(previous + velocity * dt - goal, -.095, .095);
+      v = velocity;
+    } else if (x || v) {
+      const w = 23, decay = Math.exp(-w * dt), step = (v + w * x) * dt;
+      x = (x + step) * decay;
+      v = (v - w * step) * decay;
+      if (Math.abs(x) < .00001 && Math.abs(v) < .0001) x = v = 0;
+    }
+    mode = next;
+    const now = goal + x;
+    if (previous !== null) velocity = clamp((now - previous) / dt, -1.1, 1.1);
+    previous = now;
+    return x;
+  };
+}
 
 /** T-4314: how far the head (in all) and chest lead a turn still to come, as shares of it, up to
  *  `max` radians of turn, eased at `omega` (1/s). People turn the head toward a new way about a
@@ -518,6 +552,7 @@ function blinkCurve(t, dur = 0.2) {
  * first body is not the contract skeleton.
  */
 export function createHumanLife({ id = 'human', scene = null, age = null } = {}) {
+  const carryTwist = MOMENTUM_TRIAL ? createTwistTransition() : null;
   const rand = seededRandom(`life:${id}`);
   const between = (a, b) => a + (b - a) * rand();
 
@@ -1175,6 +1210,12 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         const c = TRUNK.counter, k = clamp((c.at0 + c.perMS * speed) * (bearing?.counter ?? 1), c.min, c.max);
         twist = twist * own - k * pYaw;
         rollBack = -TRUNK.roll * pRoll;
+      }
+      // The gait owns the hips. Carry only the residual rotation of the
+      // upper body in the figure's frame. Keep fixed grips and loads exact.
+      if (carryTwist) {
+        const freeWalk = !contact && !basket && !pose && !load.kg && (walking || state === 'standing');
+        twist += carryTwist(twist + pYaw, dt, walking, turnRate, freeWalk);
       }
       const l = TRUNK.lean;
       // T-3553: a runner leans further into the pace (RUN_LEAN), by the gait's run share.
