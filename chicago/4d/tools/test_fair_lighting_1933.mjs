@@ -171,7 +171,8 @@ for(const tier of ['light','full']){
   const search=fairSearchlights(sites,ground),spray=fairSpray(sites,ground,tier);
   // T-4638: the lamps that the places lay down themselves (here the Sky Ride's canopies) join the walk lamps' draw.
   const laid=laidLamps().length;
-  assert.equal(laid,8,'four lights under each Sky Ride canopy');
+  // T-4661: the Oriental Village lays seven of its own.
+  assert.equal(laid,8+7,'four lights under each Sky Ride canopy and seven in the Oriental Village');
   assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length+laid);
   const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
     n>-2290 && n<-2270 && h<2);

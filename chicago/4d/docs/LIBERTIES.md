@@ -54660,3 +54660,48 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A photograph taken inside a Sky Ride car in 1933, or one of an auto-liner's cab from the driver's side.
 **Ticket:** T-4390.
 **Recorded:** 2026-12-26.
+
+### L-1933-midway-rotundas-4658 — The two round panorama buildings on the Midway
+
+**Decision:** Build the Panthéon de la Guerre and the Battle of Gettysburg on the 1933 Midway where two 1933 pictures show them, although the April 1933 plan draws neither. Leave out seven of the plan's Oriental Village outlines that stand on the Gettysburg building's ground. Lead the lakeside path and the west village path round the new walls.
+**Evidence:** The Koss panorama letters both buildings and shows their bands, signs and roofs (koss_century_progress_panorama_1933). Postcard 18 looks down on the Gettysburg drum, its booth and its open forecourt (loc_midway_amusement_1933). The Official Guide describes both and puts the Panthéon near Twenty-fifth Street (century_of_progress_1933_official_guide). The plan is marked "From Plans" (sanborn_1933_century_progress). The measurements are in [the note](RESEARCH/worlds-fairs/1933/ROTUNDAS.md).
+**What is reconstructed:** Every colour; the distance of the Panthéon from the camera, and so its size to about 1.5 percent; the doors, pay windows, porch and lamps of both; the whole entrance side of Gettysburg, which no picture shows; the sign over each door; the flags; the paving before the Panthéon; the lighting at night. A small sign on the Gettysburg wall cannot be read and is drawn as two dark strips. The paintings inside are not shown.
+**How to resolve:** A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933.
+**Ticket:** T-4658.
+**Recorded:** 2026-12-27.
+
+### L-1933-south-midway-4661 — The south Midway laid from its photographs instead of the April plan
+
+**Decision:** Amends L-1933-fair-fence-and-inner-drive-4399 and L-1933-boundary-fence-4624 between the Belgian and Oriental Villages, and L-1933-midway-rotundas-4658. The striped fence and the Inner Drive stand 5 to 24 m nearer the lake than the April 1933 plan draws them, with a wider drive, a second road and its fork to the west, white guard posts and open grass. The coaster's hills are set on the lines of sight to the photographed ones. The Oriental Village, its gates, courts, two large domes and tent move about 35 m to the south-east. A row of shops and stands, a swing ride, eight gabled sheds, a round building without a roof and a low dark-roofed building are added. The lamps, signposts, stands, trees, bus line and walks that stood on the moved ground move with it, and large trees leave the middle of the Midway.
+**Evidence:** koss_century_progress_panorama_1933 and loc_midway_amusement_1933, each read through a camera solved on landmarks (docs/RESEARCH/worlds-fairs/1933/SOUTH-MIDWAY.md). The fence's panels come out 5.9 m long all the way along the photographed stretch. century_of_progress_1933_official_guide describes the village's bazaar, camels and tent. sanborn_1933_century_progress is marked "From Plans".
+**What is reconstructed:** Every colour; the village's north courts and every wall neither camera sees; the last bend of the second road; the inner ovals of the coaster, which follow the plan; the goods, awnings, flags and signs of the stands, whose words cannot be read; the number of swing cars; the use of the sheds and of the round building; the places of the people on the new paving; the lamps at night.
+**How to resolve:** A plan of the concessions as built, an air photograph from above the Midway in 1933, or street photographs of the village and the stands.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
+
+### L-1933-travel-dome-4661 — Travel and Transport's tall folded wall inside its wide low base
+
+**Decision:** Replaces L-1933-travel-folds-4634 and the Travel and Transport part of L-1933-round-forms-4572. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of T-4634 are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed.
+**Evidence:** sanborn_1933_century_progress, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. century_of_progress_1933_official_guide gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. popular_mechanics_1934_06_travel_transport, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own.
+**What is reconstructed:** The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933.
+**How to resolve:** Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view.
+**Ticket:** T-4661.
+**Recorded:** 2026-12-27.
+
+### L-1893-orange-cider-4659 — Orange cider and lemonade by the North Lagoon
+
+**Decision:** Place one faceted drinks kiosk beside the Government Building's western approach. Keep the popcorn and lemonade stand at the Terminal.
+**Evidence:** The owner’s photograph attributed to Atlas Obscura shows adjoining orange cider and lemonade signs, a projecting ledge, open bays, a glazed band and a flared roof. The dome and eagles suggest the Government Building shown on plate 54 of Official Views (official_views_columbian_1893). Higinbotham’s concession accounts on pp. 489–90 confirm sales of these drinks (higinbotham_1898_fair_report).
+**What is reconstructed:** The location and presence on July 1 are conjectural. The model places the hall too close for the photographed skyline. The octagonal plan, dimensions, rear opening, case and colors are estimates.
+**How to resolve:** Find a dated second view or concession plan tying the serving faces and lawn boundary to fixed landmarks.
+**Ticket:** T-4659.
+**Recorded:** 2026-12-27.
+
+### L-1933-venetian-counters-4660 — Taffy and flowers on the Venetian Bridge
+
+**Decision:** Open two display bays to serve visitors from the bridge promenade.
+**Evidence:** The 1933 Official Guide on p. 188 lists Simpson Flower Shop and Harvey P. Spencer’s manufacture, display and sale of taffy on the Twenty-third Street Bridge (century_of_progress_1933_official_guide).
+**What is reconstructed:** The two bays, their order, the arrangement of the worktops, equipment, candy wrappers, flower varieties and colors are inferred. The listing does not establish the stock or operating hours on July 1.
+**How to resolve:** Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages.
+**Ticket:** T-4660.
+**Recorded:** 2026-12-27.

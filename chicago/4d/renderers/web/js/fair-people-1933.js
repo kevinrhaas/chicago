@@ -28,11 +28,11 @@ const sights = [
   ['Sky Ride east', 2421, -2902, 54], ['Jehol', 1855, -2975, 12],
   ['Electrical', 2359, -3035, 19], ['Carillon', 1952, -3088, 36],
   ['Sinclair', 1951, -3641, 8], ['Havoline', 2142, -3753, 37],
-  ['Cyclone', 2114, -4087, 9], ['Bozo', 2195, -4373, 5],
+  ['Cyclone', 2116, -4118, 9], ['Bozo', 2195, -4373, 5],
   ['Flying Turns entrance', 2220, -4379, 6], ['Odditorium', 2232, -4527, 7],
   ['Flying Turns', 2266, -4361, 10], ['House of Tomorrow', 2364, -4851, 7],
   ['Maya Temple', 2344, -5297, 9], ['General Motors', 2507, -5343, 29],
-  ['Travel and Transport', 2516, -5731, 20],
+  ['Travel and Transport', 2515, -5735, 20],
 ].map(([front,e,n,height]) => ({ front,e,n,height }));
 
 const smooth=T.MathUtils.smoothstep;

@@ -11,7 +11,7 @@
  },
  "libraries": {
   "pilot": {
-   "review_sha256": "f7b2e239ddf42c0951c6eb5c5cd5b8317c4c94af024bf1636f12aec87f66b7da",
+   "review_sha256": "8af4b1097889ab721a5e7aabd5fc0915aea148075201f382e25f3ca1da87d7bb",
    "faces": 320,
    "assign": {
     "a_l_osborn": "ref_european_01_08",
@@ -1156,7 +1156,7 @@
    }
   },
   "children": {
-   "review_sha256": "d73798db0b2ae8475cac66e7a73298a8674574dc3253ad46f3d72f0e7ca60595",
+   "review_sha256": "82efc5391df801bd1fb397958dfe7d98198cac49bf2dac54ce94c3383f19fae5",
    "faces": 64,
    "assign": {
     "cooper_isabella": "child_ref_toddler_04",

@@ -109,6 +109,20 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
       assert.ok(Math.abs(y-state.groundY)<.161,'Time-Fortune step too high');
     }
   }
+  // A walk can start moving before the facing-wall clearance takes effect.
+  // Let both terrace stops settle even when arriving within 19 cm of the
+  // endpoint and turning toward the exhibit.
+  const idle={...move,forward:0};
+  for(const [name,end] of [['Chrysler exhibition terrace',-1],['Travel and Transport gallery terrace',0]]){
+    const [e,n]=paths.find(path=>path.name===name).line.at(end);
+    for(let bearing=0;bearing<360;bearing+=45){
+      const angle=bearing*Math.PI/180;
+      const x=e+.19*Math.sin(angle), z=n+.19*Math.cos(angle);
+      walker.teleport({local_e:x,local_n:z,yaw_deg:bearing});
+      walker.update(.05,idle);
+      assert.ok(Math.hypot(state.e-x,state.n-z)<.001,detail+' '+name+' shifted facing '+bearing+'°');
+    }
+  }
   const failed=[];
   for (const {line,name} of [...paths,...curves]){
     const id=auditIds.get(name);

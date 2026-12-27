@@ -85,6 +85,25 @@ for (const spec of [city.north_bridge,...city.lagoon_bridges]) {
         }
       }
       assert.ok(fronts && doors && cases && goods,label+' recessed doors and stocked displays behind mullions');
+
+      // Surveyed shop line, first straight reach after the mainland bend.
+      // Look in from the lane at the taffy and flower windows. The wall
+      // across the staff aisle must be visible through each serving hatch.
+      const run=world(streets[1].b,0).sub(world(streets[1].a,0)).normalize();
+      const towardShop=new THREE.Vector3(-run.z,0,run.x);
+      for(const [east,north,offset,stock] of [[2219.7295,-3813.8282,-.54,1.09],[2225.4643,-3812.6492,-.4,1.2]]) {
+        const depth=(dx,h)=>{
+          const p=world([east,north],deck.y+h).addScaledVector(run,dx).addScaledVector(towardShop,-2);
+          const target=hit(p,towardShop);
+          assert.ok(target,label+' counter has a back');
+          return target.distance-2;
+        };
+        assert.ok(depth(1.61,1.4)>2.65,label+' opening and unobstructed staff aisle');
+        assert.ok(Math.abs(depth(1.61,.94))<.03,label+' sill stays at the surveyed frontage');
+        assert.ok(Math.abs(depth(-.41,1.77)-.51)<.03,label+' shaded display backing');
+        const goods=depth(offset,stock);
+        assert.ok(goods>.06 && goods<.42,label+' wrapped taffy or flower pail sits inside the display');
+      }
     }
     console.log(label,position.count/3,'triangles,',lit/24,'lamp groups');
     mesh.geometry.dispose();

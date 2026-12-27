@@ -34,6 +34,7 @@
  * numbers; emissives stay modest (ACES and the night's exposure whiten them, so the gain falls
  * with the eye's adaptation); the sky glow is unlit and so listens to the daylight.
  */
+import { createFireLights, FILL_SKY, FILL_GROUND } from './fire-lights.js';
 import * as THREE from 'three';
 import { massOf, massEmitters, clearOf, boxPrisms, compositionPrisms } from './fire-mass.js';
 import { resolveBases } from './scene-loader.js';
@@ -451,7 +452,7 @@ export const BANK_M = 240;
 /** T-4631: the embers a burnt lot keeps in its ash while its ruin still smokes, of a lot's full bed of them. */
 export const SMOULDER = 0.42;
 /** T-4631: the colours of the light the lit smoke sends down (from over, from under). */
-export const FILL_SKY = 0xffa866, FILL_GROUND = 0x55260e;
+export { FILL_SKY, FILL_GROUND };
 export const PALL = Object.freeze({ height: 420, over: 110, reach: 6500, keyTake: 0.92, keyAt: 0.45, fill: 1.1, haze: 4 });
 /** The pall's shape under `octaves` of noise: what the sky's shader and the test read. */
 export const PALL_GLSL = /* glsl */`
@@ -589,7 +590,7 @@ function makeSkyGlow(octaves = 4) {
  * change builds a new one), `buildings()` the named structures' layer (buildings.js),
  * `tier()` the detail level, `groundAt(e, n)` the ground's height.
  */
-export function createCityFire({ doc, parent, context = () => null, buildings = () => null, tier = () => 'full', groundAt = () => 3.2,
+export function createCityFire({ doc, parent, context = () => null, buildings = () => null, tier = () => 'full', groundAt = () => 3.2, resting = null,
   // T-3802: a named structure's record, for its composition (where its flames may stand).
   sidecar = (id) => fetch(new URL(`sidecars/1871/${encodeURIComponent(id)}.json`, resolveBases().dataBase)).then((r) => (r.ok ? r.json() : null)) } = {}) {
   const map = createFireMap(doc);
@@ -599,7 +600,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   // the Opera House jaunt after the fire still 4.5 + 1.7 s (2026-12-07; 3.6 s with this, the rest
   // its route). Once the fire has burned its lights stay, dark, so the city's programs keep one
   // light setup from then on: three dark lights cost the UHD 630 about 3% of its frame rate.
-  const lightRig = new THREE.Group(); lightRig.name = 'city-fire:lights'; parent?.add?.(lightRig);
+  // A phone has them in its scene from the boot (fire-lights.js) and hands them in here.
+  const own = resting ? null : new THREE.Group();
+  if (own) { own.name = 'city-fire:lights'; parent?.add?.(own); }
   const treeCatch = new Map();
   const kitCache = new WeakMap();
   // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
@@ -679,23 +682,17 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // T-3869: the burning district's glow on everything facing it (St. Paul's at half past ten
     // was barely legible on a phone): one directional light from the fire, no shadow, its
     // strength the sky glow's own near the eye (`glowNear`). Kept in the scene while the fire is.
-    glowLight = new THREE.DirectionalLight(0xff7e3a, 0);
-    glowLight.name = 'city-fire:glow'; glowLight.castShadow = false;
-    lightRig.add(glowLight); lightRig.add(glowLight.target);
+    //
     // T-4631 (the walkthrough of 2026-12-24: "some walls ignore the firelight and stay cold blue-grey
     // beside orange neighbours"): the glow is one direction's light, so a wall turned from the fire
     // had only the night's cool key. The whole sky over a city alight is lit smoke: its light comes
     // down on every wall and roof, weaker from below (the street's own red). No shadow, kept dark in
     // the scene while the fire is, as the others are. Paler than the glow's own orange: at the glow's
     // colour a whole city under it went one flat red from the air, roofs most of all.
-    fillLight = new THREE.HemisphereLight(FILL_SKY, FILL_GROUND, 0);
-    fillLight.name = 'city-fire:fill';
-    lightRig.add(fillLight);
-    for (let i = 0; i < 2; i++) {
-      const l = new THREE.PointLight(0xff8a3a, 0, 420, 2);
-      l.name = `city-fire:light:${i}`; l.castShadow = false; l.visible = false;
-      lights.push(l); lightRig.add(l);
-    }
+    const made = resting ?? createFireLights();
+    if (own) own.add(made.rig);
+    ({ glow: glowLight, fill: fillLight } = made);
+    lights = [...made.points];
     const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
     const brick = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.95, metalness: 0 });
     brick.name = 'city_fire_chimney';
@@ -2099,10 +2096,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     retier() {
       if (!fx) return;
       fx.dispose(); columns.dispose(); ground.dispose(); fx = null; columns = null; ground = null;
-      for (const l of lights) l.removeFromParent();
-      lights = [];
-      glowLight?.target.removeFromParent(); glowLight?.removeFromParent(); glowLight = null;
-      fillLight?.removeFromParent(); fillLight = null;
+      own?.clear(); lights = []; glowLight = null; fillLight = null;
       sky?.userData.veil?.removeFromParent(); sky?.userData.veil?.material.dispose();
       sky?.removeFromParent(); sky?.geometry.dispose(); sky?.material.dispose(); sky = null;
       chimneys?.removeFromParent(); chimneys?.geometry.dispose(); chimneys?.material.dispose(); chimneys = null;
@@ -2167,7 +2161,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky?.geometry.dispose(); sky?.material.dispose();
       chimneys?.geometry.dispose(); chimneys?.material.dispose();
       goods?.dispose(); collapse?.dispose(); rubble?.dispose();
-      group.removeFromParent(); lightRig.removeFromParent();
+      group.removeFromParent(); own?.removeFromParent();
     },
   };
   group.visible = false;

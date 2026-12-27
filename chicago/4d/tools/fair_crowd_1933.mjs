@@ -218,6 +218,8 @@ const zones=[
   // T-4575: the round-7 audit's bare courts (a fifth entry is the zone's own limit of circuits).
   [2040,-3010,78,'Hall of Science court',40],
   [2238,-4480,62,'Midway street before the shows',30],
+  // T-4661: the rides' own ground between the fence and the stands, crowded in the Koss panorama.
+  [2112,-4140,85,'Midway rides and stands',44],
   [1977,-2228,46,'North Entrance plaza',16],
   [2349,-3140,60,'Electrical Group court',14],
 ];
@@ -469,6 +471,7 @@ const knotZones=[
   [2238,-4480,75,'Midway street before the shows',30,'walk'],
   [2238,-4490,85,'Midway street before the shows',22,'drive'],
   [2140,-4060,80,'Midway north lawns',12,'walk'],
+  [2112,-4140,90,'Midway rides and stands',40,'walk'],
   [2040,-3010,80,'Hall of Science court',34,'walk'],
   [2349,-3140,60,'Electrical Group court',12,'walk'],
   [1975,-2240,55,'North Entrance plaza',18,'walk'],

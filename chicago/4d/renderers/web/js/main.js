@@ -35,6 +35,8 @@ const RAIL_CLEAR_M = 2.6;
 const RAIL_SHIFT_M = 8;
 /** T-4132: job and texture-transcoder threads on a memory-saving device (main.js `lowMem`). */
 const LOW_MEMORY_WORKERS = 2;
+/** T-4009: how long such a device keeps a worker with nothing to do (jobs/pool.js, ktx2.js, entry-job.mjs). */
+const WORKER_REST_MS = 12000;
 /** T-3816: free roam through the Great Fire starts here, five minutes before the barn is drawn
  *  catching (fire-clock.js BARN_CATCH, 8:55), so the clock's words and the flames agree. */
 const FIRE_ROAM_FROM = '1871-10-08T20:50';
@@ -138,6 +140,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
+import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
 import { mountRing } from './instrument-ring.js';
@@ -209,7 +212,7 @@ import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
 import { createFigureContact, setContactSink, contactFade } from './figure-contact.js';
 import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
-import { jobsState, limitJobWorkers } from './jobs/pool.js';
+import { jobsState, limitJobWorkers, restJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
@@ -1961,7 +1964,8 @@ if (wasCut(blackbox.previous)) {
     { copyText: blackboxReport(blackbox.previous) });
   bugs.crash(blackbox.previous, line);
 }
-blackbox.log('boot', { to: `${crashBoot.detail}@${crashBoot.quality}` });
+// The address's own switches too (`?warm=0`), so a log says which build of the page it was.
+blackbox.log('boot', { to: `${crashBoot.detail}@${crashBoot.quality}`, ...(window.location.search.length > 1 ? { q: window.location.search.slice(0, 80) } : {}) });
 window.addEventListener('pagehide', () => blackbox.end('left'));
 document.addEventListener('visibilitychange', () => blackbox.log(document.hidden ? 'hidden' : 'shown'));
 window.addEventListener('error', (e) => blackbox.log('error', { msg: String(e.message ?? e).slice(0, 120) }));
@@ -2397,6 +2401,9 @@ async function boot() {
   const browser32 = (await readBitness()).bitness === '32';
   const lowMemWorkers = browser32 ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
   if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
+  // T-4009: and lets an idle one go (`?rest=0` keeps them, the before).
+  const workerRest = lowMemWorkers && params.get('rest') !== '0' ? WORKER_REST_MS : null;
+  if (workerRest) restJobWorkers(workerRest);
   // T-3542: the horses' pictures are what keeping the teams on a phone costs it (six maps,
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
   // before the template is shared — blurrier up close, never gone (draft-horse-assets.js).
@@ -2535,6 +2542,9 @@ async function boot() {
   // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
   // which it got, so a phone's own log tells whether the browser could be asked.
   blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
+  // T-4009: a memory-saving device keeps no program's source once it is linked (shader-release.js).
+  // `?shaders=keep` leaves them, for comparison.
+  if (lowMem && params.get('shaders') !== 'keep') api.shaderRelease = releaseShadersOnDelete(renderer.getContext());
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
@@ -2657,7 +2667,7 @@ async function boot() {
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
-  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers, browser32 });
+  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers, browser32, restAfter: workerRest });
   api.ktx2 = ktx2State;
   // T-2599: whether procedural geometry is being built on workers, and how much.
   api.jobs = jobsState;
@@ -2711,6 +2721,7 @@ async function boot() {
     // T-3639: from the last whole walk of the scene, which frames take a slice of at a time.
     const est = residentWalk?.last ?? null;
     return { calls: render.calls, draws: driverDraws.draws, tris: render.triangles, geo: memory.geometries, tex: memory.textures,
+      progs: renderer.info.programs?.length ?? null,   // each is memory in the process iOS ends first (fire-lights.js)
       geoMB: est ? Math.round(est.geometry / 1048576) : null, texMB: est ? Math.round(est.textures / 1048576) : null,
       w: blackboxSize.x, h: blackboxSize.y, ratio: +renderer.getPixelRatio().toFixed(2),
       heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
@@ -2851,6 +2862,14 @@ async function boot() {
   // next assertion in that block already reads (T-0245).
   api.intersections = loaded.index?.intersections ?? [];
 
+  // A phone has the Great Fire's four lights in 1871 from here, dark (fire-lights.js): one set of
+  // programs is built, where building the fire's own after the welcome doubled them. Before the
+  // first layer settles, which compiles. `?firelights=0` leaves them out, for comparison.
+  let restingFireLights = null;
+  if (YEAR === '1871' && lowMem && params.get('firelights') !== '0') {
+    restingFireLights = (await import('./fire-lights.js')).createFireLights();
+    scene3d.add(restingFireLights.rig);
+  }
   const world = createWorld({
     renderer, scene: scene3d, sceneJson: loaded.scene, datum: loaded.datum, lowSpec: lowMem,
     dataBase: bases.dataBase, // T-4032: the stars (data/sky/bright_stars.json)
@@ -3397,6 +3416,7 @@ async function boot() {
           if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
+      if (workerRest) libs.job.restEntryWorker?.(workerRest);
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !ownRows,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
@@ -3728,7 +3748,8 @@ async function boot() {
     pinReadBacks();
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
-      tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
+      tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n),
+      resting: restingFireLights });
     if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
@@ -6643,7 +6664,7 @@ async function boot() {
     // grid is 18.4 million cells at about 25 bytes each, 460 MB built by the first jaunt and kept,
     // against the year's 550 MB for everything; 1835's 335 MB. A window of 4 million cells is
     // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
-    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
+    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY, scratchRestMs: 4000 } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
     extra: (box) => {
       const got = contextCity?.routeFeatures?.(box) ?? null;
@@ -10884,7 +10905,7 @@ async function boot() {
   // The teen playtest (2026-12-05): the person looked at, or whose card is open, stops and faces
   // the visitor, and goes on with their day after (person-attention.js; the day engine's hold).
   const attention = createPersonAttention({
-    attend: (id) => api.days?.attend?.(id) ?? null,
+    attend: (id, o) => api.days?.attend?.(id, o) ?? null,
     face: (id) => {
       const a = api.humans?.get?.(id);
       if (!a || a.indoors || (a.path && !a.path.arrived && !a.path.pauseStand)) return;
@@ -13489,13 +13510,12 @@ async function boot() {
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
   // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
   // the town has settled, with stand-in lights like the fire's, so they are ready when it comes.
-  if (YEAR === '1871' && api.programWarm.active) {
-    setTimeout(() => {
-      const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
-      // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
-      const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
-      // T-4631 added the lit smoke's light from the whole sky: one hemisphere light. It counts too.
-      fireLights.push(new THREE.HemisphereLight(0xff7a36, 0x4a1708, 0));
+  // A phone never does: this second set of programs is what its graphics could not hold (iPhone,
+  // 2026-12-27). Its fire's lights are in the scene already, so there is nothing to build.
+  if (YEAR === '1871' && api.programWarm.active && !lowMem) {
+    setTimeout(async () => {
+      const { points, glow, fill } = (await import('./fire-lights.js')).createFireLights();
+      const fireLights = [...points, glow, fill];
       void api.programWarm.prewarmLights?.(fireLights, { width: browser32 ? linkWidth : 0 });
     }, 8000);
   }

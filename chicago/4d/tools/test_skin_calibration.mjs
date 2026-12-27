@@ -186,7 +186,8 @@ const bounded = litOf(sampler(L.integrateDiffusion())), unbounded = litOf(sample
   }
   // The GLSL is the same law: each Gaussian's weights and variance.
   for (const [sigma, r, g, b] of DIFFUSION.profile) assert(frag.includes(`* exp( - s2 / ${+(sigma * sigma).toFixed(6)} );`) && frag.includes(`vec3( ${[r, g, b].map(x => (Number.isInteger(x) ? `${x}.0` : String(x))).join(', ')} )`), `the shader carries the Gaussian of sigma ${sigma}`);
-  assert(frag.includes(`chiSkinThrough( chiSkinK ) * ( saturate( ${TRANSMISSION.wrap} - nS ) * into );`), 'the skin program adds it to the direct light, past the terminator, where skin scatters');
+  // Round 10: not in front of the ears, where an eye or the skull lies behind the skin (human-skin.js SKIN_SOLID; tools/test_skin_light_edges.mjs).
+  assert(frag.includes(`chiSkinThrough( chiSkinK ) * ( saturate( ${TRANSMISSION.wrap} - nS ) * into ) * ( 1.0 - chiSkinSolid );`), 'the skin program adds it to the direct light, past the terminator, where skin scatters');
   const at = k => { const s = L.thicknessAt(k); return [0, 1, 2].map(c => T(s[c])[c]); };
 
   const loader = await gltfLoader();

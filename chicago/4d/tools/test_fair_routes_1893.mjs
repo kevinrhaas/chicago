@@ -135,7 +135,9 @@ function checkVerges(city) {
   // T-4503. Test the signs on the actual verges, including both faces.
   const buildings=city.doc.fair_districts.flatMap(d=>d.buildings);
   const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
-  assert.equal(hosts.length,79);
+  assert.equal(hosts.length,80);
+  assert.match(city.fairRecord('hygeia_cooling_plant').sidecar.research_note,
+    /167 booths.*372 taps.*100 Pasteur-Chamberland filters/);
   assert.match(city.fairRecord('womans_building').sidecar.research_note,/Free toilets.*southeast stairs/);
   assert.match(city.fairRecord('comfort_bicycle').sidecar.research_note,/likely but unconfirmed/);
   assert.doesNotMatch(city.fairRecord('state_utah').sidecar.research_note,/free toilets/i);
@@ -164,6 +166,9 @@ function checkVerges(city) {
   }
   assert.equal(visitorBoards.length,22);
   verify('popcorn_lemonade_1893',4526,-11977,'popcorn_lemonade_1893',23,3.85,true);
+  const ciderId='orange_cider_1893';
+  verify(ciderId,4647.1,-11217.9,ciderId,-102.5,.6,true);
+  assert.equal(city.footprintsNear(4647.1,-11217.9).find(f=>f.id===ciderId).pts.length,8);
   // T-4505. Only the lawn dividers stand off the paved counter approach.
   verify('terminal_bench_1893',4523.784,-11984.372,'terminal_bench_1893',102,.72,true);
   verify('terminal_box_1893',4528.858,-11991.539,'terminal_box_1893',12,.66,true);
@@ -232,6 +237,17 @@ for(const detail of ['full','light']){
   assert.equal(walk(approach),null,detail+' west approach');
   assert.equal(walk([...approach].reverse()),null,detail+' return from the counter');
   assert.equal(walk([[4526.98,-11983.55],window])?.reason,'stalled',detail+' south lawn cord');
+
+  // Approach each angled counter from the North Lagoon promenade, then
+  // check that walking further would hit the wall below the serving bay.
+  for(const angle of [-102.5,-57.5]){
+    const a=angle*Math.PI/180;
+    const at=r=>[4647.1+r*Math.sin(a),-11217.9-r*Math.cos(a)];
+    const window=at(2.1),start=at(6);
+    assert.equal(walk([start,window]),null,detail+' cider approach');
+    assert.equal(walk([window,start]),null,detail+' cider return');
+    assert.equal(walk([window,at(0)])?.reason,'stalled',detail+' cider counter');
+  }
 
   // Keep the visitor at the named facade. Moving an endpoint far down
   // the walk could make a round trip pass while losing the approach.

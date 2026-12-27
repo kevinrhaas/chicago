@@ -111,6 +111,7 @@ def main():
                     body = o.get_editor_property('body_setup')
                     if body:
                         body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+                        body.set_editor_property('double_sided_geometry', True)  # bridge decks face down (T-1360)
                     lib.save_loaded_asset(o, only_if_is_dirty=False)
         meshes = [m for m in (unreal.load_asset(p) for p in paths) if isinstance(m, unreal.StaticMesh)]
         for mesh in meshes:

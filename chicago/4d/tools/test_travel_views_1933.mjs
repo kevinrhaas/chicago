@@ -20,7 +20,8 @@ const field=await loadHeightfield((await read('scenes/1933')).terrain_epoch);
 const doc=await read('context/1933');
 const site=doc.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='travel_and_transport');
 const datum=Math.min(...site.parts.flatMap(p=>p.pts.map(([e,n])=>field.sample(e,n))));
-const [drum,north,south]=site.parts;
+const [low,north,south,,,dome]=site.parts;
+const {DOME,DOME_PAINT}=await import('../renderers/web/js/travel-dome-1933.js');
 const up=new Vector3(0,1,0);
 for(const tier of ['light','full']){
   const layer=await createFairDistricts([{year:'1933',buildings:[site]}],field.sample,null,tier);
@@ -47,22 +48,55 @@ for(const tier of ['light','full']){
     return {width,eye,face};
   }
 
-  // At each portal the outer rays strike the jambs. The fan spaces
-  // must show glass and the crossed lattice must sit proud of its frame.
-  for(const i of [0,9,18]){
-    const {width,eye,face}=bay(drum,i);
-    const span=width/2-1.55;
-    for(const side of [-1,1]){
-      assert.equal(face(side*.75*span,10.1+.75*(16-10.1)).finish,7,'outer blade');
-      assert.equal(face(side*.75*span,15.45).finish,6,'fan glazing');
-      assert.equal(face(side*.75*span,drum.height_m*.705).finish,7,'cross brace');
-      const x=side*(width/2-.96);
-      assert.ok(face(x,8.1).distance<face(x,11.8).distance-.72,'folded return');
-    }
-    assert.ok(face(.07,10.8).distance<3,'projecting hub');
-    assert.ok(face(0,8.8).distance<face(.18,8.8).distance-.04,'transom bars');
-    assert.ok(Math.abs(first(eye(.18,1.65,.63),up).distance-2.43)<.01,'canopy soffit');
+  // T-4661. The plan's folded wall stands well inside the low base. Its twelve ridges are the
+  // first, third and fifth corners of each quarter; the east entrance faces between the ends.
+  const ridges=[0,7,14,21].flatMap(k=>[0,2,4].map(j=>dome.pts[k+j]));
+  const c=[0,1].map(j=>ridges.reduce((s,p)=>s+p[j],0)/12);
+  const reach=pts=>pts.map(p=>Math.hypot(p[0]-c[0],p[1]-c[1]));
+  assert.ok(ridges.every(p=>Math.abs(Math.hypot(p[0]-c[0],p[1]-c[1])-31.9)<.02),'ridge radius');
+  assert.ok(Math.min(...dome.pts.map((p,i)=>reach([p])[0]))>25&&Math.max(...reach(low.pts))<52,'dome inside its base');
+  assert.ok(Math.max(...reach(low.pts))/31.9>1.55,'wide base');
+  const axis=Math.atan2(ridges[0][0]-c[0],ridges[0][1]-c[1])-DOME.towers[0]*Math.PI/180;
+  const point=(deg,r,y,side=0)=>{
+    const t=axis+deg*Math.PI/180;
+    return new Vector3(c[0]+r*Math.sin(t)+side*Math.cos(t),datum+y,-(c[1]+r*Math.cos(t)-side*Math.sin(t)));
+  };
+  const rgb=piece.geometry.attributes.color,paints=new Map(Object.entries(DOME_PAINT));
+  const {Color}=await import('three');
+  // What the visitor's ray meets coming in level at a height, its radius and its paint.
+  function meets(deg,y,side=0,from=75){
+    const o=point(deg,from,y,side),d=point(deg,0,y,side).sub(o).normalize();
+    const [hit]=new Raycaster(o,d).intersectObject(piece);
+    if(!hit)return {r:0,paint:null};
+    const k=3*hit.faceIndex,seen=new Color(rgb.getX(k),rgb.getY(k),rgb.getZ(k)).getHex();
+    return {r:from-hit.distance,paint:[...paints].find(([,v])=>v===seen)?.[0]};
   }
+  for(const deg of [0,90,270]){
+    const span=DOME.fanHalf;
+    // Glass between the blades, steel on the axis blade, dark fascia over the head.
+    const glass=[.55,.8,1.05,1.7,2.1,2.4,2.75,3.4].map(x=>meets(deg,25.5,x).paint);
+    assert.ok(glass.filter(p=>p==='pane').length>1&&glass.some(p=>p!=='pane'),'fan glass '+glass);
+    assert.ok(['navy','blade'].includes(meets(deg,24.6).paint),'axis blade');
+    assert.equal(meets(deg,35.4,1.2).paint,'navy');
+    assert.equal(meets(deg,24,span+.9).paint,'green');
+    // Three blue courses on the orange front, doors behind a canopy a visitor clears.
+    for(const y of [5.15,6.25,7.35])assert.equal(meets(deg,y,4).paint,'stripe');
+    assert.equal(meets(deg,6.65,4).paint,'tan');
+    assert.ok(Math.abs(meets(deg,1.2,3.4).r-43.45)<.3,'door plane');
+    const over=new Raycaster(point(deg,46,1.65,4),up).intersectObject(piece)[0];
+    assert.ok(over&&Math.abs(over.distance-2.47)<.03,'canopy soffit '+over?.distance);
+    // The fin on the axis: blue, green, yellow, orange upward.
+    assert.deepEqual([2,6.4,10,12.6].map(y=>meets(deg,y).paint),['stripe','leaf','yellow','orange']);
+  }
+  for(const deg of [23,45,67,113,293,315,337]){
+    assert.ok(Math.abs(meets(deg,2).r-52)<1.3,'buttress '+deg);
+    assert.equal(meets(deg,28).paint,'blade');
+    // The mast tops stand over the ridges, in all their number.
+    const down=new Raycaster(point(deg,31.6,60),up.clone().negate()).intersectObject(piece)[0];
+    assert.ok(Math.abs(60-down.distance-DOME.mast)<.3,'mast '+deg);
+  }
+  assert.equal(meets(39,30).paint==='green'&&meets(35,4).paint==='gold',true,'green over gold');
+
   for(const wing of [north,south]){
     const {width,face}=bay(wing,0);
     const bays=Math.ceil(width/7);
@@ -84,12 +118,18 @@ for(const tier of ['light','full']){
     }
     assert.ok(face(t,1.5).distance-face(t,6.5).distance>.4,'raked support');
   }
-  const [e,n]=[2591.5,-5718.75],yaw=260.8*Math.PI/180;
-  assert.ok(field.sample(e,n)>field.meta.water_surface_m);
-  const view=first(new Vector3(e,field.sample(e,n)+WALK.eyeHeight,-n),
-    new Vector3(Math.sin(yaw),Math.tan(27*Math.PI/180),-Math.cos(yaw)).normalize());
-  assert.ok(view.distance>24 && view.distance<34,'east approach');
-  console.log(tier,position.count/3,'triangles, three fans, two wings, dry east view');
+  // The colour plate's own viewpoint, solved from its twelve masts: 138.6 m out on the north
+  // entrance's axis (TRAVEL-VIEWS.md). Each mast head falls where the plate shows it.
+  const eye=point(270,138.6,0);eye.y=field.sample(eye.x,-eye.z)+1.7;
+  assert.ok(field.sample(eye.x,-eye.z)>field.meta.water_surface_m);
+  const ahead=point(270,0,0).sub(eye).setY(0).normalize(),right=new Vector3(-ahead.z,0,ahead.x);
+  const plate=[[168,41],[195.6,25.6],[248,13],[415,12],[467,23.6],[494.4,38.4]];
+  const at=[-67,-45,-23,23,45,67].map(a=>{
+    const p=point(270-a,31.55,DOME.mast).sub(eye),depth=p.dot(ahead);
+    return [331.6+699*p.dot(right)/depth,298-699*p.y/depth];
+  });
+  plate.forEach(([x,y],i)=>assert.ok(Math.hypot(at[i][0]-x,at[i][1]-y)<10.5,'mast '+i+' at '+at[i].map(v=>v.toFixed(1))+' not '+[x,y]));
+  console.log(tier,position.count/3,'triangles, three fans, twelve masts on the plate, two wings');
   piece.geometry.dispose();
   piece.material.dispose();
 }

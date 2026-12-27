@@ -39,6 +39,10 @@ The owner saw "a run of alternating black and pale flat panels with no posts, ra
 
 The April plan's words STEEL FENCE give the material. No photograph shows the fair's side, or resolves the sheets close up. The posts, three rails (two on Light), raking stays, the 30-inch laps and rivets, the dust along the foot and the hue of the darker paint are reconstructed (L-1933-boundary-fence-4624). Along Firestone the print also shows a lower wire fence on pipe posts just inside the wall; it is not built.
 
+## The fence between the two villages (T-4661)
+
+Between N −4004 and N −4352 the fence and the drive no longer follow the April plan. The foot of every panel from x 16,150 to 17,820 of the Koss scan was put on the ground through the solved camera. The line lies 5 to 24 m nearer the lake than the plan's, and its panels come out 5.9 m long all the way along. The drive is about 8 m wider there. A second road with white guard posts runs to the west and joins it in a fork near 25th Street, and no cars are parked between the two. The working is in [SOUTH-MIDWAY.md](SOUTH-MIDWAY.md).
+
 ## Fair hardware (T-4436)
 
 - **The 23rd Street opening.** The guide's 22nd Street car line "deposits passengers at the Twenty-third Street entrance" (p. 142), where the 23rd Street viaduct comes down. The plan draws no break in the fence here, so the opening is a reconstruction (`GATES` in `tools/edges_1933.py`, north −3827 to −3847). Two pylons stand at the jambs, with a bank of turnstiles in 1.2 m lanes between pipe rails and an exit gate at each end. Across the drive is a crushed-stone forecourt with two ticket booths and three lamps. `edges-1933-data.js` lists the fence panels removed for it under `fence_gaps` and the opening under `gates`. T-4442 adds the people who use it ([Visitors](VISITORS.md#the-23rd-street-entrance-in-use-t-4442)).

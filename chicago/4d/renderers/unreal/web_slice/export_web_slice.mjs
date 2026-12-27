@@ -460,7 +460,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
   // into one texture over the slice: colour divided by the light a flat white
   // surface receives (so the sun is not baked in), alpha 0 where the shader
   // discards (the 1904 roadway sits below the ground it cuts away).
-  let groundLight = null, groundColor = null;
+  let groundLight = null;
   /** Render the meshes of `top` whose source material is in `srcs` (all, if null)
    *  from straight above, divide by the light, and return a material whose map is
    *  that picture over the slice, with planar UVs set on `chunks`. */
@@ -481,6 +481,17 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setClearColor(0x000000, 0);
     pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
     const color = read();
+    // The share of the picture this layer itself makes: draw it again without the layer. A layer left
+    // out of the first draw changes nothing, whether that shows as empty or as the ground under it.
+    let own = null;
+    if (label !== 'terrain' && label !== 'terrain_base') {
+      const was = top.visible; top.visible = false;
+      pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
+      top.visible = was;
+      const without = read(); let n = 0;
+      for (let i = 0; i < color.length; i += 4) if (color[i] !== without[i] || color[i + 1] !== without[i + 1] || color[i + 2] !== without[i + 2] || color[i + 3] !== without[i + 3]) n++;
+      own = n / (N * N);
+    }
     // The light a white, fully rough ground receives under the same sky: the ground's
     // own meshes (known to the page's culling) with a plain material swapped in. The
     // page warms a new program before drawing with it, so render until it lands. A
@@ -504,24 +515,9 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     top.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
     { let cs = 0, ls = 0, as = 0; for (let i = 0; i < N * N; i += 97) { cs += color[i * 4 + 1]; ls += light[i * 4 + 1]; as += color[i * 4 + 3]; }
       const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m };
-      // Only the coarse base may be cut away everywhere (the near tiles stand on it). Anything else
-      // empty was not drawn, and a layer over the ground that shows the ground itself was not either.
-      if (label !== 'terrain_base' && !(as > 0 && cs > 0)) throw new Error(`the picture of ${label} came out empty`);
-      if (label === 'terrain') groundColor = { color, N };
-      else if (label !== 'terrain_base' && groundColor) {
-        // One pixel here covers k x k of the ground's finer picture: compare with their mean.
-        const G = groundColor.color, W = groundColor.N, k = Math.max(1, Math.round(W / N)); let drawn = 0, same = 0;
-        for (let y = 0; y < N; y += 3) for (let x = 0; x < N; x += 3) {
-          const i = (y * N + x) * 4;
-          if (color[i + 3] <= 0.5) continue;
-          drawn++;
-          const g = [0, 0, 0];
-          for (let v = 0; v < k; v++) for (let w = 0; w < k; w++) for (let c = 0; c < 3; c++) g[c] += G[((y * k + v) * W + x * k + w) * 4 + c] / (k * k);
-          if (g.every((q, c) => Math.abs(q - color[i + c]) <= 0.002 + 0.05 * q)) same++;
-        }
-        notes.bakeStats[label].same_as_ground = drawn ? same / drawn : null;
-        if (drawn && same > 0.95 * drawn) throw new Error(`the picture of ${label} is the bare ground's`);
-      } }
+      // Only the coarse base may be cut away everywhere: the near tiles stand on it.
+      if (label === 'terrain' && !(as > 0 && cs > 0)) throw new Error('the picture of the ground came out empty');
+      if (own !== null) { notes.bakeStats[label].own = own; if (!own) throw new Error(`${label} was not drawn: its picture is the same without it`); } }
     const enc = (v) => 255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
     const ctx = cv.getContext('2d'); const id = ctx.createImageData(N, N);
