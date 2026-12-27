@@ -11171,5 +11171,14 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
 
+# T-4322 (People H37), round 11: people who talk keep room. A household's walks out of one door
+# were written on one line, so the Fields and their neighbours passed through each other; days now
+# lay each walk on its own lane (0.85 m from the others' standing places and walks). The 1933 gate
+# ticket queues now move: the head is served, walks off, the line closes up and a newcomer joins.
+# Measured over 60 s with the real days, spacing and fair-people modules. Node only, about 2 s.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Couples and households keep at least 0.6 m (the Fields 0.75 m drawn), and the 1933 gate ticket queues serve heads, close up and take newcomers over 60 s (T-4322)" \
+  node tools/test_group_room.mjs
+
 check_summary
 exit $CHECK_FAILED
