@@ -266,14 +266,13 @@ export function gritTilePixels() {
 // textureGrad differentiates the continuous metre coordinates, never a
 // discontinuous cell ID. The inverse rotation restores world-oriented slopes.
 const HEX = /* glsl */`
-vec4 chiGritAt(vec2 id, vec2 p, vec2 dx, vec2 dy) {
+vec3 chiGritAt(vec2 id, vec2 p, vec2 dx, vec2 dy) {
   vec2 shift = vec2(chiHash(id + 7.3), chiHash(id + 41.7));
   float angle = 6.2831853 * chiHash(id + 13.2);
   float s = sin(angle), c = cos(angle);
   mat2 turn = mat2(c,s,-s,c);
   vec4 grain = textureGrad(uGrit, turn*p + shift, turn*dx, turn*dy);
-  grain.gb = (grain.gb - .5) * turn + .5;
-  return grain;
+  return vec3(grain.r - uGritMean, (grain.gb - .5) * turn);
 }
 vec4 chiHex(vec2 p, float dist) {
   vec2 dx = dFdx(p), dy = dFdy(p);
@@ -283,13 +282,19 @@ vec4 chiHex(vec2 p, float dist) {
   bool up = f.x + f.y <= 1.;
   vec2 side = up ? f : 1. - f;
   vec3 w = vec3(1.-side.x-side.y, side);
-  w *= w;
-  w /= dot(w,vec3(1.));
-  vec4 h = w.x * chiGritAt(up ? lo : lo+1.,p,dx,dy)
+  // T-4702. The variance of independently shifted, centred samples scales
+  // with dot(w,w). Keep it at one across the joins and the far transition.
+  w = normalize(w*w);
+  vec3 h = w.x * chiGritAt(up ? lo : lo+1.,p,dx,dy)
          + w.y * chiGritAt(lo + (up ? vec2(1,0) : vec2(0,1)),p,dx,dy)
          + w.z * chiGritAt(lo + (up ? vec2(0,1) : vec2(1,0)),p,dx,dy);
-  if (dist <= 12.) return h;
-  return mix(h,textureGrad(uGrit,p,dx,dy),smoothstep(12.,18.,dist));
+  vec3 centre = vec3(uGritMean,.5,.5);
+  if (dist > 12.) {
+    float t = smoothstep(12.,18.,dist);
+    vec2 fade = normalize(vec2(1.-t,t));
+    h = h*fade.x + (textureGrad(uGrit,p,dx,dy).rgb-centre)*fade.y;
+  }
+  return vec4(clamp(centre+h,0.,1.),1.);
 }
 `;
 export function tileRoadGrit(src, graded) {

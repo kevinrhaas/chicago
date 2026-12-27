@@ -7,7 +7,8 @@ body{background:#151d23;color:#dfede8;font:16px system-ui;margin:1rem}canvas{dis
 <script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
 <h1>Street surface studies</h1>
 <nav><a href="?">Baseline</a><a href="?plankWear=1">Plank wear</a><a href="?hexGrit=1">Grit</a><a href="?grade=neutral">Neutral</a><a href="?wet=1">Rain</a><a href="?plankWear=1&hexGrit=1&wet=1">Rain with wear and grit</a></nav>
-<p>Isolated material samples under fixed light. The geometry and paint samples are test pieces.</p>
+<p>Isolated material samples under fixed light. The geometry and paint samples are test pieces.
+<a href="?overhead=1">Road from above</a><a href="?overhead=1&hexGrit=1">Rotated grit from above</a></p>
 <canvas></canvas><pre id="result"></pre>
 <script type="module">
 import * as T from 'three';
@@ -27,9 +28,17 @@ renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = .8;
 const scene = new T.Scene();
 scene.background = new T.Color(0x919da4);
-const camera = new T.PerspectiveCamera(44,1.6,.05,50);
-camera.position.set(.3,1.45,2.5);
-camera.lookAt(.05,0,0);
+const overhead = options.get('overhead') === '1';
+const camera = overhead ? new T.OrthographicCamera(-3.2,3.2,2,-2,.01,25) : new T.PerspectiveCamera(44,1.6,.05,50);
+if (overhead) {
+  // T-4702. 6.4 × 4 m at 150 px/m. The original grit repeats every 240 px.
+  camera.position.set(0,4,0);
+  camera.up.set(0,0,-1);
+  camera.lookAt(0,0,0);
+} else {
+  camera.position.set(.3,1.45,2.5);
+  camera.lookAt(.05,0,0);
+}
 const sun = new T.DirectionalLight(0xffe8cf,5);
 sun.position.set(-1,.83,-2.2);
 scene.add(sun, new T.HemisphereLight(0xdceaff,0xb6aa95,1.4));
@@ -107,6 +116,7 @@ add(new T.PlaneGeometry(15,25).rotateX(-Math.PI/2),road,0,0,0);
 [0xe4ddd0,0x893d28,0x2c5849,0x365c91,0xb87f23,0x636363].forEach((color,i)=>{
   add(new T.BoxGeometry(.30,.33,.30),new T.MeshStandardMaterial({color,roughness:.51}),-1.90+i*.34,.271,-1.35);
 });
+if (overhead) for (const o of scene.children) if (o.isMesh && o.material!==road) o.visible=false;
 view.render(renderer,scene,camera);
 async function reflected(kind) {
   // A numerical unit impulse, used for measurement only. No speaker output.
