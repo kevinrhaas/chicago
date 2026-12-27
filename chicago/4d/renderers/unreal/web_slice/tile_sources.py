@@ -457,26 +457,60 @@ def heights(triangles, n=400, span=200.0):
     return np.where(np.isfinite(h), h, np.nan)
 
 
+def parts(root, key, want):
+    """(layer, material, triangles) of a tile's meshes whose name `want` takes."""
+    p = os.path.join(root, 'tiles', key, 'tile.glb')
+    if key == 'outer' or not os.path.exists(p):
+        return
+    b = open(p, 'rb').read()
+    n = struct.unpack('<I', b[12:16])[0]
+    g, at = json.loads(b[20:20 + n]), 28 + n
+    for me in g.get('meshes', []):
+        layer, _, mat = me['name'].partition('__')
+        for pr in me['primitives'] if want(layer, mat) else []:
+            a, i = g['accessors'][pr['attributes']['POSITION']], g['accessors'][pr['indices']]
+            v, w = g['bufferViews'][a['bufferView']], g['bufferViews'][i['bufferView']]
+            r = np.ndarray((a['count'], 3), '<f4', b, at + v.get('byteOffset', 0) + a.get('byteOffset', 0), (v.get('byteStride', 12), 4))
+            q = np.frombuffer(b, {5125: '<u4', 5123: '<u2'}[i['componentType']], i['count'], at + w.get('byteOffset', 0) + i.get('byteOffset', 0))
+            yield layer, mat, r[q].reshape(-1, 3, 3).astype(float)
+
+
+PAVING = re.compile(r'(1871_(?:dirt|setts|woodblock|samuels|plank|timber|charred|yard)|street_grid_\w+?|context_grounds|context_ground_ways)_[0-9a-f]{12}(?:__\d+)?$')
+
+
+def one_height(root, keys):
+    """Points of the paved ways, and those where the two highest pavings lie within a millimetre:
+    the web tells them apart by the order it draws in, an engine draws either. Every half metre.
+    Two slopes that cross share a line, so a few points in a hundred thousand are no fault."""
+    paved, same, pairs = 0, 0, collections.Counter()
+    for key in keys:
+        by = collections.defaultdict(list)
+        for _, mat, t in parts(root, key, lambda layer, mat: PAVING.match(mat)):
+            n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+            by[PAVING.match(mat)[1]].append(t[n[:, 1] > .7 * np.linalg.norm(n, axis=1)])   # no kerb faces
+        if not by:
+            continue
+        names = list(by)
+        h = np.stack([heights(np.concatenate(by[k])) for k in names] + [np.full((400, 400), np.nan)])
+        h = np.where(np.isnan(h), -np.inf, h)
+        order = np.argsort(-h, axis=0)[:2]
+        top, second = np.take_along_axis(h, order, 0)
+        paved += int(np.isfinite(top).sum())
+        at = np.isfinite(second) & (top - np.where(np.isfinite(second), second, 0) < .001)
+        same += int(at.sum())
+        pairs.update(tuple(sorted((names[p], names[q]))) for p, q in zip(*order[:, at]))
+    return paved, same, pairs
+
+
 def ground_through(root, keys):
     """Points of what is laid on the ground (roads, yards), and those where the ground stands above
     it and wears another picture, so that it shows. Every half metre."""
     laid = through = 0
     tiles = {}
     for key in keys:
-        p = os.path.join(root, 'tiles', key, 'tile.glb')
-        if key == 'outer' or not os.path.exists(p):
-            continue
-        b = open(p, 'rb').read()
-        n = struct.unpack('<I', b[12:16])[0]
-        g, at, by = json.loads(b[20:20 + n]), 28 + n, collections.defaultdict(list)
-        for me in g.get('meshes', []):
-            layer, _, mat = me['name'].partition('__')
-            for pr in me['primitives'] if '_baked_from_above' in mat else []:
-                a, i = g['accessors'][pr['attributes']['POSITION']], g['accessors'][pr['indices']]
-                v, w = g['bufferViews'][a['bufferView']], g['bufferViews'][i['bufferView']]
-                r = np.ndarray((a['count'], 3), '<f4', b, at + v.get('byteOffset', 0) + a.get('byteOffset', 0), (v.get('byteStride', 12), 4))
-                q = np.frombuffer(b, {5125: '<u4', 5123: '<u2'}[i['componentType']], i['count'], at + w.get('byteOffset', 0) + i.get('byteOffset', 0))
-                by[layer == 'terrain', mat].append(r[q].reshape(-1, 3, 3).astype(float))
+        by = collections.defaultdict(list)
+        for layer, mat, t in parts(root, key, lambda layer, mat: '_baked_from_above' in mat):
+            by[layer == 'terrain', mat].append(t)
         road = [t for (ground, m), v in by.items() if not ground for t in v]
         if not road:
             continue
@@ -500,15 +534,17 @@ def main():
     for part in (structures, trees, furniture, vehicles, vessels, gardens, lots, yards, town):
         part(c)
     laid, through, where = ground_through(a.export, t.m['tiles'])
+    paved, same, pairs = one_height(a.export, t.m['tiles'])
     bad = [r for r in c.rows if r['unexplained']]
     for r in c.rows:
         print(f"{r['layer']:18}{r['what'][:52]:53}{r['in_source']:>8}{r['in_tiles']:>8}  " + '; '.join(f'{v} {k}' for k, v in r['reasons'].items())
               + (f"  UNEXPLAINED {r['unexplained']} {r.get('first_missing', '')}" if r['unexplained'] else '') + (f"  [{r['note']}]" if 'note' in r else ''))
     print(f"{c.year}: {len(c.rows)} kinds of record, {len(bad)} with a difference nobody has explained")
     print(f"{c.year}: the bare ground shows through what is laid on it at {through} of {laid} points" + (f' ({100 * through / laid:.1f}%): ' + str(sorted(where, key=where.get)[-5:]) if through else ''))
+    print(f"{c.year}: two pavings lie at one height at {same} of {paved} points" + (': ' + '; '.join(f'{x} and {y}, {n}' for (x, y), n in pairs.most_common(5)) if same else ''))
     if a.json:
-        json.dump({'year': c.year, 'laid_points': laid, 'ground_shows_through': through, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
-    sys.exit(1 if bad or through else 0)
+        json.dump({'year': c.year, 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
+    sys.exit(1 if bad or through or same > 1e-4 * paved else 0)
 
 
 if __name__ == '__main__':
