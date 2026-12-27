@@ -574,8 +574,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       // Kevin, 2026-11-13: each carriage its own paint, wear and marks (coachwork.js), on this
       // assembly's own parse of the vehicle, before the hitch joins it.
       coachwork = row.vehicle_finish ? applyCoachwork(vehicle.scene, row.vehicle_finish, { wheelRadius_m: row.wheel_radii_m[0] }) : null;
-      // T-4311: from inside a cab, its shell is seen from within (cab-door.js showCabInside).
-      if (row.cab_door) inside = showCabInside(vehicle.scene);
+      // T-4311: from inside a cab, its shell is seen from within, lined, and its quarters glazed so
+      // a passenger is seen from the walk (cab-door.js showCabInside, the row's cab_inside).
+      if (row.cab_door) inside = showCabInside(vehicle.scene, row.cab_inside ?? null);
       vehicle.scene.add(hitch.root);
       // T-4030: the vehicle, its harness and team catch the night's lamp, window and fire light.
       lightFigure(vehicle.scene); lightFigure(team.root);

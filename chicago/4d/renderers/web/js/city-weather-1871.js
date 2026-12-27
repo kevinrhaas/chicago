@@ -362,6 +362,22 @@ export const HOLD_OTHER = { in_m: -0.002, grow_m: 0.004, own_m: 0.5 };
  *  building's outline, the cut's outline (inset GROUND_CUT_INSET_M) grown back by this much. At the
  *  inset alone (then 5 cm) the base's top kept a band round the room, standing out past the skirting. */
 export const HOLD_FLAT_GROW_M = 0.002;
+/** T-4529 (a white line along the skirting again, in the Second Presbyterian and the Water Works): the
+ *  town's yard and ground sheets are pulled to the eye, by more the flatter they are seen, so the strip
+ *  just outside a held wall drew over its skirting's foot. They go this far beyond the outline too (m). */
+export const HOLD_GROUND_GROW_M = 0.2;
+/** Whether the point `q` is inside the cut a.xy, a.zw, b.xy, b.zw or within HOLD_GROUND_GROW_M of it
+ *  (GLSL, for the ground sheets' own materials: street-surfaces-1871.js, landmarks.js). */
+export const HOLD_GROUND_GLSL = `bool chiInHeld(vec4 a, vec4 b, vec2 q) {
+  float s = (a.z - a.x) * (b.y - a.w) - (a.w - a.y) * (b.x - a.z) >= 0.0 ? 1.0 : -1.0;
+  vec2 e1 = a.zw - a.xy, e2 = b.xy - a.zw, e3 = b.zw - b.xy, e4 = a.xy - b.zw;
+  vec4 d = s * vec4(
+    (e1.x * (q.y - a.y) - e1.y * (q.x - a.x)) / max(length(e1), 1e-4),
+    (e2.x * (q.y - a.w) - e2.y * (q.x - a.z)) / max(length(e2), 1e-4),
+    (e3.x * (q.y - b.y) - e3.y * (q.x - b.x)) / max(length(e3), 1e-4),
+    (e4.x * (q.y - b.w) - e4.y * (q.x - b.z)) / max(length(e4), 1e-4));
+  return min(min(d.x, d.y), min(d.z, d.w)) >= -${HOLD_GROUND_GROW_M.toFixed(3)};
+}`;
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },

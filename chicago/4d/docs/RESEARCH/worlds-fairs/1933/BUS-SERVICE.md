@@ -23,3 +23,7 @@ The guide photograph shows the near side of one auto-liner. Both hounds run towa
 The island route follows the existing ground near the Electrical Group and Enchanted Island. The modeled cross slope is steep at two spots. A road cross section or grading plan would help establish the surface under the tires.
 
 Run `node tools/test_fair_buses_1933.mjs` and `node tools/test_bus_service_1933.mjs`. The first checks the vehicles at their starting positions. The second samples the body against walls, stop furniture and the shoreline every half metre, checks the deck crossing, wheel motion and opposing traffic, then follows both services to all represented stops in Full and Light.
+
+## At the wheel
+
+The driver is a whole figure in a cap, seated on a bench in an open cab with both hands on the wheel. The wheel goes round under his hands as the tractor turns (T-4390). The guide photograph shows the cab only from outside, so its bench, dash and column and the driver’s dress are reconstructed ([L-1933-vehicle-people-4390](../../../LIBERTIES.md)).

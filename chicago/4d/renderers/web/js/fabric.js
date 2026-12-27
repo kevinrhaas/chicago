@@ -112,6 +112,16 @@ export const SILK = Object.freeze({ pitch_m: .0007, weave: .35, heather: .025, r
 /** How much brighter than a wool's a full finery silk's highlight is drawn (by its `silk`, 0..1). */
 export const FINERY_LUSTRE = 2.2;
 /**
+ * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
+ * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
+ * of it across, so the bead grew with the band: Mrs. Armour's 13 cm bodice yoke of jet wore glossy
+ * black beads 17 by 20 mm (tools/test_figure_shadow_acne.mjs part 3), her hem 5 by 6 mm, her skirt's
+ * hem 7 by 8 mm. Embroidered jet is a bead of a few millimetres. `pitch_m`: one bead's cell (the
+ * bead is about 0.6 of it, 3.7 mm), the same on every band; `cover`: the share of a cell a bead
+ * covers, what the beading fades to once a cell is under about three pixels. Reconstructed (liberty L-drape-3553).
+ */
+export const JET = Object.freeze({ pitch_m: .006, cover: .3 });
+/**
  * T-4309 (H24): hide. `hide` is [grain, crease, polish, nap]:
  *   grain   the pebble of the skin, a cell about a millimetre and a half, tipped into the
  *           shading normal and a little darker in its pores; faded before it can alias;
@@ -412,6 +422,11 @@ const COLOR = `
       float across = ( axis > 1.5 ? ( p.y + p.z ) * 2.4 : ru.x ) / max( b.y, 1e-4 );
       float fwB = fwidth( d );
       float fadeB = clamp( 1.4 - fwidth( across ) * 1.2, 0.0, 1.0 );
+      // T-4309 round 9: a jet bead's cell, JET.pitch_m in metres whatever the band's width, and the
+      // pixel's footprint on it, taken here in uniform control flow (before the continue below).
+      // (A cuff's across runs 2.4 to its half-width's unit, round the sleeve.)
+      float chiJetK = b.y / ( upm * ${JET.pitch_m.toFixed(4)} ), chiJetA = axis > 1.5 ? 1.0 / 2.4 : 1.0;
+      float chiJetFw = max( fwidth( across ) * chiJetA, fwB ) * chiJetK;
       // A lace band's and a flounce's foot is scalloped.
       float foot = -1.0;
       if ( ( bk > 1.5 && bk < 2.5 ) || ( bk > 5.5 && bk < 6.5 ) ) foot = -1.0 + 0.28 * abs( sin( across * 1.3 ) ) * fadeB;
@@ -452,10 +467,12 @@ const COLOR = `
         c = mix( base, col, 0.35 ) * ( 1.0 + ( crest * 0.22 - shade * 0.18 ) * tw );
         chiFabricH += crest * 0.0008 * tw;
       } else if ( bk < 5.5 ) {
-        // Jet: rows of small black glass beads, each with its glint.
-        vec2 bq = vec2( across * 2.4, d * 2.0 );
+        // Jet: rows of small black glass beads, each with its glint. T-4309 round 9: a bead's cell is
+        // JET.pitch_m (it was a fifth of the band's width, so a 13 cm yoke wore 2 cm black discs, read
+        // as holes), and the beads fade to their mean cover (JET.cover) before they can alias.
+        vec2 bq = vec2( across * chiJetA, d ) * chiJetK;
         float bead = smoothstep( 0.38, 0.24, length( fract( bq + vec2( 0.5 * floor( bq.y ), 0.0 ) ) - 0.5 ) );
-        bead = mix( 0.45, bead, fadeB );
+        bead = mix( ${JET.cover.toFixed(2)}, bead, clamp( 1.5 - chiJetFw * 3.0, 0.0, 1.0 ) );
         c = mix( base * 0.6, col, bead );
         chiFinGloss += bead * 0.85;
         chiFabricH += bead * 0.0008;

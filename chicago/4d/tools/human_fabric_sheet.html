@@ -15,6 +15,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createHumanLayer } from '../renderers/web/js/humans.js';
+import { calibrateFigureShadow } from '../renderers/web/js/figure-shade.js';
 const q = new URLSearchParams(location.search);
 const year = q.get('year') ?? '1904';
 const W = Number(q.get('w') ?? 480), H = Number(q.get('h') ?? 480);
@@ -31,6 +32,9 @@ const sun = new THREE.DirectionalLight(0xfff3e0, 2.4);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 0.5, far: 20 });
 sun.shadow.bias = -0.0005;
+// T-4309 round 9: two of its 3.9 mm texels along the normal (figure-shade.js FIGURE_SHADOW); without
+// it a double-sided coat or bodice lit at a slant drew rings and bands of its own shadow.
+calibrateFigureShadow(sun);
 scene.add(sun, sun.target);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x7d7a6c }));
 ground.receiveShadow = true; scene.add(ground);

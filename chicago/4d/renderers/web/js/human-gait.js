@@ -802,6 +802,17 @@ export function createHumanGait({ id = 'human', scene = null, profile = {}, ownS
       supportAt(s, vfit.copy(A).add(out), yaw, sp);
       return out;
     }
+    // T-4315 (H30): going down, the heel on the tread but its back in the riser it has just come
+    // over (a maid's heel 146 mm into Kimball's stoop as it struck): on, just clear of it.
+    if (above(rear) > rise && !(above(heel) > rise)) {
+      let lo = rear, hi = heel;
+      for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (above(m) > rise) lo = m; else hi = m; }
+      const on = hi - rear + 0.005 / unit;
+      if (on > most || above(tip + on) > rise) return out;
+      out.set(0, 0, 0).add(fwd).applyQuaternion(q2.setFromAxisAngle(UP, yaw)).multiplyScalar(on);
+      supportAt(s, vfit.copy(A).add(out), yaw, sp);
+      return out;
+    }
     if (!(tip > 0) || !(above(tip) > rise) || above(heel) > rise) return out;
     // The riser: the first rise along the shoe, heel to tip.
     let lo = above(0) > rise ? heel : 0, hi = lo === heel ? 0 : tip;
@@ -1133,6 +1144,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {}, ownS
         // under the shoe as it is turned, its toes (bent by what is left of the push-off): a foot
         // leaving a tread going down reached its toes, read flat, out over the tread below, while
         // they were still over the one it left (32 mm through it).
+        // Leaving its tread the shoe is still over it, at its own height however far the body has
+        // gone on down (`whole`): held to the limits about the body, a boy's heel cut 53 mm into
+        // the nosing it was leaving, two treads above him.
+        whole = u < 0.5;
         for (let k = 0; k < 6; k++) {
           if (k < 3) vg2.copy(k === 0 ? L.toHeel : k === 1 ? L.toBall : L.toToe).applyQuaternion(q2);
           else if (k === 3) vg2.copy(L.toToe).addScaledVector(fwd, GROUND.aheadM / unit).applyQuaternion(q2);
@@ -1148,6 +1163,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {}, ownS
           under = Math.max(under, r);
           if (k !== 3) underShoe = Math.max(underShoe, r);
         }
+        whole = false;
         if (!Number.isFinite(under)) under = 0;
       }
       const clear = L.shape.sole + 0.012 + under;

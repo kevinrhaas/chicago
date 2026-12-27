@@ -252,7 +252,23 @@ export function visitorDress1933(id,sex,child=false){
   return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()]){
+// T-4390: what each post does with the hands (human-tasks.js), and the counter it is done at. A
+// cleaner has a cloth on the worktop, a sweeper the broom; tickets go through a booth's window and
+// a stand's packet over its counter to the customer opposite (both on one beat, `pair`); an
+// operator sends off the cars, an usher or a guide shows visitors in, an officer stands his post.
+export function staffTask1933(r,selling=new Map()){
+  const counter=Number.isFinite(r.counter)?{counter:r.counter}:null;
+  if(r.action==='sweep')return {task:'sweep'};
+  if(r.action==='wipe')return {task:'wipe',site:counter};
+  if(r.action==='sell')return r.role==='ticket'?{task:'sell_ticket',site:{...counter,window:true}}:
+    {task:'serve',site:{...counter,...(selling.has(r.id)?{pair:r.id}:{})}};
+  if(r.action==='guide')return {task:r.role==='operator'?'dispatch':r.role==='police'?'patrol':'usher'};
+  const seller=r.role==='visitor'&&r.id.endsWith('_buyer')?selling.get(r.id.slice(0,-6)):null;
+  return seller?{task:'buy',site:{counter:seller.counter+seller.dy-r.dy,pair:seller.id}}:null;
+}
+
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null){
+  const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
     const seed=hash(r.id);
     const look1933=studyLook(r,seed);
@@ -270,7 +286,12 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
       const es=r.path.map(p=>p[0]),ns=r.path.map(p=>p[1]);
       row.box=[Math.min(...es),Math.min(...ns),Math.max(...es),Math.max(...ns)];
     }else{
-      row.task=r.action==='wipe'?'sweep':r.action==='guide'||r.action==='sell'?'inspect':null;
+      const work=staffTask1933(r,selling);
+      row.task=work?.task??null;
+      if(work?.site)row.taskSite=work.site;
+      // T-4390: one on a ride's stage stands on its boards, which the ground's reading leaves out
+      // (the Flying Turns dispatcher stood in his platform to the knee).
+      if(ground && r.dy>.15){let y;Object.defineProperty(row,'floor',{enumerable:true,get:()=>y??=ground(r.e,r.n)+r.dy});}
     }
     return row;
   });

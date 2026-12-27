@@ -759,7 +759,16 @@ export function fitFrockCoatLevel(meshes, assetId = null, lod = 0) {
     const face = faceLapels(L.lapels, by.silk, fr);
     if (face) report.facing = { faces: face.faces, vertices: appendInto(by.silk, fr, face, boneOf), mesh: by.silk.name };
     const btn = lod > HIP_BUTTONS.levels ? null : hipButtons(L.body, L.skirts, seam, fr);
-    if (btn) report.buttons = { at: btn.at, vertices: appendInto(by.silk, fr, btn, boneOf), mesh: by.silk.name };
+    if (btn) {
+      // T-4390: where the buttons are, so that human-menswear.js splitLapelSilk takes them out of the tie with the
+      // facings (they stayed in it, black on the back of a waiter's white coat). By place, not by point: the
+      // trim's refining deals the points out anew.
+      const from = by.silk.geometry.attributes.position.count, p = new THREE.Vector3();
+      report.buttons = { at: btn.at, vertices: appendInto(by.silk, fr, btn, boneOf), mesh: by.silk.name };
+      const P = by.silk.geometry.attributes.position, box = [new THREE.Box3(), new THREE.Box3()];
+      for (let i = from; i < P.count; i++) box[i - from < report.buttons.vertices / 2 ? 0 : 1].expandByPoint(p.fromBufferAttribute(P, i));
+      by.silk.userData.chicagoCoatButtons = box.map((b) => [...b.getCenter(p).toArray(), b.getSize(p).length()]);
+    }
   }
   return report;
 }

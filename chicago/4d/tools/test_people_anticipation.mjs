@@ -462,8 +462,9 @@ const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.p
 // The ceiling holds what is fixed; lower it when one of these is fixed, never raise it. These 100
 // are the crossings the code was tuned on: `--from 100`, `200` and `300` (not gated) find more, most
 // of them crossers waiting out a team in the road (dev 4 overlaps, 37 stand-offs and 20 skates in 50
-// of those 300; now 1, 26 and 15 in 39).
-const CEILING = { overlap: 0, standoff: 0, skate: 3, crossings: 3 };
+// of those 300; then 1, 26 and 15 in 39). One pressed off the way they picked, who faced it still and
+// slid, now turns to where they go (FOLLOW_DEG): 2 skates here, and 1, 26 and 11 in 36 of the 300.
+const CEILING = { overlap: 0, standoff: 0, skate: 2, crossings: 2 };
 if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);

@@ -343,9 +343,9 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     return { n, by };
   };
   door.set(0);
-  const before = seeThrough(), inside = showCabInside(vehicle), after = seeThrough();
+  const before = seeThrough(), inside = showCabInside(vehicle, row.cab_inside), after = seeThrough();
   ok(before.n > 100, `as loaded, ${before.n} of 4000 rays from the two seat eyes see out through the back of the body shell (${Object.entries(before.by).map(([k, v]) => `${k} ${v}`).join(', ')}): the check sees the fault`);
-  ok(inside.materials >= 1 && after.n === 0, `with the cab's inside shown (${inside.materials} body materials drawn both sides), ${after.n} rays see through the shell`);
+  ok(inside.materials >= 1 && after.n === 0, `with the cab's inside shown and lined (${inside.materials} body materials, ${inside.linings} linings, ${inside.glazed} quarter lights glazed: tools/test_brougham_cab_glass.mjs), ${after.n} rays see through the shell`);
   inside.dispose();
   ok(seeThrough().n === before.n, 'and dispose puts the materials back');
   const cornersLine = `corners PASS: ${before.n} of 4000 seat-eye rays saw through the shell as loaded, ${after.n} with its inside shown (${inside.materials} materials)`;
@@ -564,9 +564,9 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     walkPath() { this.walked++; return true; } setState() {} place() {} turnTo() {} stopPath() {} setIndoors(v) { this.indoors = v; }
   }
   const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight',
+  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight', /* T-4325 */ 'createUnseen',
     source.slice(start, end).replace('export function', 'function') + '\nreturn createHumanLayer;')(THREE, Actor, () => ({}), () => null, { full: [0], balanced: [1], light: [3] }, HairBudget, createExpressionPool, humanHoldsEye,
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {});
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {}, () => ({ aim() {}, unseen: () => false }));
   const humans = createLayer({ assets: {} });
   const person = { id: 'glessner_john_j', name: 'John J. Glessner', household: 'hh_glessner_john_j' };
   const standing = humans.add(standingRec, { person });

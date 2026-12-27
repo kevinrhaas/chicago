@@ -43,10 +43,12 @@ const stubReleaseSeatedEyes = () => {};
 const stubKeepWorld = () => 0;
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
 const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
-  'rememberWorldMatrices', 'rememberWorldMatrix',
+  'rememberWorldMatrices', 'rememberWorldMatrix', 'keepJointVolume',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld);
+  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld,
+  // T-4306: what a bent joint keeps of its thickness (human-joint-volume.js); no skin here to keep it for.
+  () => {});
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
@@ -186,10 +188,10 @@ class LayerActor {
 }
 // T-4293: the layer reads the camera's track (human-approach.js) and may prepare levels ahead.
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight', /* T-4323 */ 'layFigure',
+  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight', /* T-4323 */ 'layFigure', /* T-4325 */ 'createUnseen',
   `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye,
   // T-4323: no contact layer here (figure-contact.js); laying a figure on the ground does nothing.
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {}, () => false);
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {}, () => false, () => ({ aim() {}, unseen: () => false }));
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);

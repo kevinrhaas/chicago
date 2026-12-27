@@ -99,6 +99,21 @@ const L = (at, axis, palm = [-1, 0, 0], pole = [0.9, -0.4, -0.2]) => ({ at, axis
 const round = (k, girth, flip = false) => ({ ...k, girth, flip, turn: 0.05 });
 // And a thin thing pinched in the fist (a spoon, a pipe), kept turned as keyed.
 const thin = (k, girth) => ({ ...k, girth });
+/**
+ * T-4390: an open hand laid out flat (`open`), given by where its fingers point and its palm faces.
+ * `side` 'r' or 'l'; `at` as R and L take it, or, in a `place` (below), metres from the spot worked at
+ * ([left, up from the soles, ahead]), the height of a real counter.
+ */
+const flat = (side, at, fingers, palm, pole = [side === 'r' ? -0.8 : 0.8, -0.6, -0.2]) => {
+  const n = (v) => { const m = Math.hypot(...v) || 1; return v.map((x) => x / m); };
+  const f = n(fingers), dot = palm[0] * f[0] + palm[1] * f[1] + palm[2] * f[2];
+  const p = n(palm.map((x, i) => x - dot * f[i]));
+  const x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  return { at, axis: side === 'r' ? x(f, p) : x(p, f), palm: p, pole, open: true };
+};
+/** T-4390: where a counter hand works when its place gives no height: a stand's worktop (m). */
+const COUNTER_M = 0.96;
+const DOWN = [0, -1, 0], AHEAD = [0, 0, 1];
 
 /** How far before a player the jackstones lie (TASKS.jacks). */
 const JACKS_AT = 0.34;
@@ -674,6 +689,86 @@ export const TASKS = Object.freeze({
   // A policeman on his beat: walking it at a steady pace, his hands behind his back, and at each
   // end a look up and down the street.
   patrol: { cycle: 6, label: 'walking his beat', handPose: 'behind', body: null },
+  // ── T-4390: the 1933 fair's staff at their posts (fair-people-1933.js staffTask1933). `site` is the
+  // place they work at: { counter (its worktop over the soles, m), window (a booth's sill, the arm kept
+  // short), pair (the two sides of one sale, in step) }. `place`: hands put on a thing in the world,
+  // metres from the spot they stand on, so a cloth lies on the counter whatever the worker's height.
+  // Every motion and its timing is reconstructed (L-1933-staff-at-work-4390).
+  // Wiping down a counter or a table: the folded cloth under the flat of the right hand, carried across
+  // in long strokes that work outward and back, the other hand steady on the edge. Over a low café
+  // table the back goes down to it.
+  wipe: {
+    cycle: 3.2, label: 'wiping down', tool: { r: 'cloth' },
+    body: (u, d, own, low, site) => {
+      const down = clamp((0.98 - (site?.counter ?? COUNTER_M)) / 0.3, 0, 1), sway = Math.sin(u * Math.PI * 4);
+      return standing(d, { tip: lerp(11, 47, down) + 2 * Math.sin(u * Math.PI * 2), soft: lerp(0.02, 0.07, down), stance: 0.24,
+        lean: 2 * sway, look: lerp(-20, -14, down) });
+    },
+    hands: (u, own, site) => {
+      const c = site?.counter ?? COUNTER_M, a = u * Math.PI * 4, out = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
+      return { place: {
+        r: flat('r', [-0.13 + 0.15 * Math.sin(a), c + 0.046, 0.4 + 0.12 * out], [0.3 - 0.14 * Math.sin(a), 0, 1], DOWN),
+        l: flat('l', [0.22, c + 0.022, 0.3], [-0.45, 0, 1], DOWN) } };
+    },
+  },
+  // Selling a ticket: one torn off the roll on the counter, held out through the window, let go into the
+  // buyer's hand; the palm turned up for the coin, and the coin put in the till.
+  sell_ticket: {
+    cycle: 8, label: 'selling tickets', tool: { r: 'ticket' }, shows: { r: [0.14, 0.52] },
+    body: (u, d) => standing(d, { tip: 4 + 4 * pulse(u, 0.46, 0.3), stance: 0.16, look: -14 + 12 * pulse(u, 0.46, 0.26) }),
+    hands: (u, own, site) => counterSale(u, site),
+  },
+  // Serving at a stand: a wrapped packet taken from the counter, handed over it to the buyer, the coin
+  // taken and put by.
+  serve: {
+    cycle: 8, label: 'serving a customer', tool: { r: 'packet' }, shows: { r: [0.14, 0.52] },
+    body: (u, d) => standing(d, { tip: 5 + 6 * pulse(u, 0.46, 0.3), stance: 0.2, look: -14 + 12 * pulse(u, 0.46, 0.26) }),
+    hands: (u, own, site) => counterSale(u, site),
+  },
+  // The customer's side of the same sale: the hand out for the packet as it is handed over, the packet
+  // looked at and put away in the coat at the hip.
+  buy: {
+    cycle: 8, label: 'buying at a stand', tool: { r: 'packet' }, shows: { r: [0.52, 0.9] },
+    body: (u, d) => standing(d, { tip: 2 + 6 * pulse(u, 0.5, 0.24), stance: 0.16, look: -6 - 14 * pulse(u, 0.72, 0.16) }),
+    hands: (u, own, site) => {
+      const c = site?.counter ?? COUNTER_M;
+      return { weight: ramp(u, 0.3, 0.42) * (1 - ramp(u, 0.92, 1)), place: { r: placeKeyed(u, [
+        [0.3, flat('r', [-0.2, 0.86, 0.2], [0.1, -0.3, 1], [0.4, 0.9, 0.2])],
+        [0.46, flat('r', [-0.07, c + 0.16, 0.6], [0.15, 0, 1], [0.35, 0.94, 0])],
+        [0.56, flat('r', [-0.07, c + 0.16, 0.58], [0.15, 0, 1], [0.35, 0.94, 0])],
+        [0.7, flat('r', [-0.06, 1.14, 0.34], [0.5, 0.2, 0.84], [0.5, 0.8, -0.3])],
+        [0.9, flat('r', [-0.24, 0.9, 0.12], [0.2, -0.8, 0.5], [0.96, 0, -0.2])],
+        [1, flat('r', [-0.24, 0.86, 0.08], [0.1, -0.95, 0.3], [0.98, 0, -0.1])],
+      ]) } };
+    },
+  },
+  // An operator sending his cars off: he looks along them, the right arm straight up, palm out, held
+  // while the last rider is settled, then brought down and out along the track; the hand falls.
+  dispatch: {
+    cycle: 9, label: 'sending off the cars',
+    body: (u, d) => standing(d, { tip: -2 * pulse(u, 0.32, 0.2) + 5 * pulse(u, 0.6, 0.12), stance: 0.22, look: 4 }),
+    hands: (u) => ({ weight: ramp(u, 0.08, 0.2) * (1 - ramp(u, 0.7, 0.84)), ...keyed(clamp(u, 0.1, 0.8), [
+      [0.1, flat('r', [-0.08, -0.4, 0.2], [0, -0.7, 0.7], [1, 0, 0.2])],
+      [0.24, flat('r', [-0.05, 0.5, 0.1], [0, 1, 0.12], AHEAD, [-0.9, 0.1, 0.2])],
+      [0.52, flat('r', [-0.05, 0.51, 0.08], [0, 1, 0.1], AHEAD, [-0.9, 0.1, 0.2])],
+      [0.6, flat('r', [-0.05, -0.02, 0.53], [0, 0.02, 1], [0.92, -0.35, 0])],
+      [0.68, flat('r', [-0.05, -0.05, 0.53], [0, -0.04, 1], [0.92, -0.35, 0])],
+      [0.8, flat('r', [-0.08, -0.45, 0.16], [0, -0.85, 0.5], [1, 0, 0.1])],
+    ]) }),
+  },
+  // An usher or a guide passing visitors in: the open right hand comes up and out, palm up, shows the
+  // way, and is let down again.
+  usher: {
+    cycle: 6.5, label: 'showing visitors in',
+    body: (u, d) => standing(d, { tip: 2 + 3 * pulse(u, 0.45, 0.28), stance: 0.16, look: -4, lean: -2 * pulse(u, 0.45, 0.28) }),
+    hands: (u) => ({ weight: ramp(u, 0.14, 0.3) * (1 - ramp(u, 0.66, 0.84)), ...keyed(clamp(u, 0.14, 0.84), [
+      [0.14, flat('r', [-0.08, -0.46, 0.12], [-0.1, -0.8, 0.6], [1, 0.1, 0.2])],
+      [0.34, flat('r', [-0.12, -0.24, 0.38], [-0.1, 0.05, 1], [0.5, 0.86, 0])],
+      [0.5, flat('r', [-0.36, -0.2, 0.34], [-0.72, 0.08, 0.7], [0.2, 0.96, 0.1])],
+      [0.62, flat('r', [-0.37, -0.21, 0.33], [-0.74, 0.04, 0.68], [0.2, 0.96, 0.1])],
+      [0.84, flat('r', [-0.1, -0.47, 0.1], [-0.1, -0.88, 0.45], [1, 0.1, 0.2])],
+    ]) }),
+  },
 });
 export const TASK_KINDS = Object.freeze(Object.keys(TASKS));
 
@@ -681,6 +776,34 @@ export const TASK_KINDS = Object.freeze(Object.keys(TASKS));
 function pulse(u, at, width) {
   const d = Math.abs(((u - at + 1.5) % 1) - 0.5);
   return 1 - smooth(d / Math.max(1e-3, width));
+}
+/** T-4390: 0 → 1 between `a` and `b` of the cycle. */
+function ramp(u, a, b) { return smooth((u - a) / Math.max(1e-6, b - a)); }
+/** T-4390: one placed hand between keys [u, hand], eased. */
+function placeKeyed(u, keys) {
+  const k = keyed(clamp(u, keys[0][0], keys[keys.length - 1][0]), keys);
+  return k.r;
+}
+/**
+ * T-4390: the seller's hands over a counter `site.counter` up, through one sale: the right hand at the
+ * stock by the left hand, out to the buyer, palm up for the coin, to the till at his right, and at rest
+ * on the counter. At a booth's window (`site.window`) the arm reaches only as far as the sill.
+ */
+function counterSale(u, site) {
+  const c = site?.counter ?? COUNTER_M, far = site?.window ? 0.4 : 0.62, near = site?.window ? 0.24 : 0.32;
+  return { place: {
+    r: placeKeyed(u, [
+      [0, flat('r', [-0.19, c + 0.022, near], [0.35, 0, 1], DOWN)],
+      [0.14, flat('r', [0.03, c + 0.035, near + 0.02], [0.75, -0.1, 0.7], DOWN)],
+      [0.2, flat('r', [0.02, c + 0.06, near + 0.02], [0.7, 0, 0.75], [0.2, -0.95, 0])],
+      [0.42, flat('r', [-0.08, c + 0.17, far], [0.1, 0.05, 1], [0.75, -0.6, 0])],
+      [0.54, flat('r', [-0.08, c + 0.17, far], [0.1, 0, 1], [0.75, -0.6, 0])],
+      [0.64, flat('r', [-0.09, c + 0.13, far - 0.03], [0.1, 0, 1], [0.3, 0.95, 0])],
+      [0.72, flat('r', [-0.09, c + 0.13, far - 0.04], [0.1, 0, 1], [0.3, 0.95, 0])],
+      [0.84, flat('r', [-0.25, c + 0.05, near], [-0.1, -0.35, 1], [0.5, -0.8, 0])],
+      [1, flat('r', [-0.19, c + 0.022, near], [0.35, 0, 1], DOWN)],
+    ]),
+    l: flat('l', [0.17, c + 0.022, near], [-0.4, 0, 1], DOWN) } };
 }
 /** A ground hand that goes down at `ground` and comes up to `up` (a pull) once a cycle, offset by `off`. */
 function pull(u, off, ground, up) {
@@ -925,7 +1048,7 @@ const DIMS = Object.freeze({ hipY: 0.94, thigh: 0.45, shin: 0.41 });
  * `dims` (human-life.js). `body` is a frame as human-motions.js motionFrame returns (w 1), or null
  * where the person stands as they stand; `hands` the held hands ({ r, l }, l possibly `fore`).
  */
-export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS, { u: at = null, low = undefined, skirt = false } = {}) {
+export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS, { u: at = null, low = undefined, skirt = false, site = null } = {}) {
   let T = TASKS[kind];
   if (!T) return null;
   // In a full skirt, a kind that has its own way of doing it there (`skirt`) is done that way.
@@ -933,10 +1056,16 @@ export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS, { u: a
   const cyc = T.cycle * own.tempo;
   const u = Number.isFinite(at) ? clamp(at, 0, 1) : (((time / cyc) + own.off) % 1 + 1) % 1;
   const d = { ...DIMS, ...dims };
-  let body = T.body ? T.body(u, d, own, low) : null;
+  let body = T.body ? T.body(u, d, own, low, site) : null;
   if (body) body = { side: 'r', spread: 0, lean: 0, look: 0, ...body, tip: (body.tip ?? 0) + own.tip * 0.5, w: 1,
     hands: { a: body.hands?.a ?? null, b: body.hands?.b ?? null } };
-  return { u, body, hands: T.hands ? T.hands(u, own) : null };
+  return { u, body, hands: T.hands ? T.hands(u, own, site) : null };
+}
+
+/** T-4390: whether the tool in hand `side` is there at `u` of the cycle (a ticket until the buyer has it). */
+export function toolShown(kind, side, u) {
+  const span = TASKS[kind]?.shows?.[side];
+  return !span || !Number.isFinite(u) || (u >= span[0] && u < span[1]);
 }
 
 /** The hold a tool is carried in on the walk: in a full skirt, SKIRT_CARRY_HOLDS where it has one. */

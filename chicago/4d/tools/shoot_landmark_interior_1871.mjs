@@ -112,6 +112,13 @@ try {
     const intent = { forward: 1, strafe: 0, sprint: false, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
     for (let i = 0; i < 30 + Math.ceil(out / 0.16); i++) a.walker.update(0.16 / a.walkBudget.speed, intent);
     const s = a.walker.state, entry = ie.entries.get(id);
+    // a stair laid along the wall (the O'Leary cottage's): the walk square to the door meets the
+    // side of its landing, so go in from the landing itself
+    if (!D.inRoom(entry.res, entry.frame, s.e, s.n, s.groundY)) {
+      const [le, ln] = D.toWorld(f, m[0] - nv[0] * 0.6, m[1] - nv[1] * 0.6);
+      a.walker.teleport({ local_e: le, local_n: ln, yaw_deg: Math.atan2(te - le, tn - ln) * 180 / Math.PI });
+      for (let i = 0; i < 12; i++) a.walker.update(0.16 / a.walkBudget.speed, intent);
+    }
     if (!D.inRoom(entry.res, entry.frame, s.e, s.n, s.groundY)) throw Error('Could not walk in');
     for (let el = a.renderer.domElement; el && el !== document.body; el = el.parentElement)
       for (const sib of el.parentElement.children) if (sib !== el) sib.style.setProperty('visibility', 'hidden', 'important');

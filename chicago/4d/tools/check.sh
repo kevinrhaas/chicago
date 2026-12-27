@@ -1124,6 +1124,11 @@ step "The browser motion recorder held in lockstep (virtual clock, seeded chance
   node tools/test_people_motion_lockstep.mjs
 step "The 1904 maid's fingers on her brush, broom and pail turn no faster than GRIP_SLEW a frame, walking and working at 30, 60 and 120 Hz, on a skipping clock and through level swaps; the old 41 deg little-finger flip put back into the real walk is caught at each frame (T-4329)" \
   node tools/test_people_finger_grip.mjs
+step "Walkers shoved aside and turned by spacing keep a walk's stride and what is in their hands, and walk off their work on a level just swapped in with both feet on the walk; a newsboy set to run still runs (T-4322)" \
+  node tools/test_people_stride_parcel.mjs
+
+step "The 1904 maid's hands close round her broom handle as she sweeps, at LOD0 and LOD1: the fingers come over it, no finger or palm through it; the old open hand put back into the real sweep is caught (T-4329)" \
+  node tools/test_people_broom_grip.mjs
 starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -1158,6 +1163,8 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
+  node tools/test_human_fit_layers.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
@@ -1193,6 +1200,8 @@ step "Every person's skin has pores, blood and a glow, hair a strand sheen and e
   node tools/test_human_skin.mjs
 step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, sky reflection at gain 1, roughness in band, red light through thin ears only (T-4297)" \
   node tools/test_skin_calibration.mjs
+step "Figures do not stripe themselves in a stage's light: normal bias per shadow texel on the review stages, jet beads millimetres, the weave off at review range (T-4297/T-4309)" \
+  node tools/test_figure_shadow_acne.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
@@ -1201,6 +1210,8 @@ step "A host's lips follow the timed sounds of a reviewed line: closures median 
   node tools/test_human_visemes.mjs
 step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
   node tools/test_lip_alignment.mjs
+step "The timed sounds shipped for the town's own recordings all read, and hosts and street talkers follow them; loudness for any other recording and with ?lips=loudness (T-4301)" \
+  node tools/test_lip_timings.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
@@ -1278,6 +1289,8 @@ step "A visitor climbs up beside any driver, takes and hands back the reins, and
   node tools/test_transport_boarding.mjs
 step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the block, home to the coach house and out (T-3557)" \
   node tools/test_glessner_ride.mjs
+step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
+  node tools/test_brougham_cab_glass.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \
   node tools/test_board_climb.mjs
 step "Every person placed in town is named by the look tag, found, and followed beside them (T-3404)" \
@@ -11070,6 +11083,32 @@ step "Live coats stay under the straps worn over them: no coat point under the 1
 # the end to keep earlier steps in their --part k/N slots.
 step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
   node tools/test_crowd_parties.mjs
+
+# T-4298 (People H12, round 9: the review of 2026-12-25 saw at 1 m, gaze left, the near eye's iris
+# flat black with a red sliver at its inner corner). The life layer turned every eye 28 degrees in
+# its head, driving every near face's iris under its inner corner (to 4.0 mm); each eye now turns only as
+# far as its own lids leave white at the corner (human-skin.js fitEyeYaw; the seat step above reads
+# the corners). Four real bodies at LOD0 and LOD1 played through the real human-life.js at 60 Hz
+# (CPU, about 1 s), looking far left, right, up and down: each eye within its fitted limits, both
+# together (no crossed or splayed gaze) and still reaching their range. Node evidence only, not a
+# visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and LOD1 looking far left, right, up and down through the life layer, each eye stays within its fitted sideways limit, the two turn together within 1.5 degrees and still reach 80 % of their range (T-4298)" \
+  node tools/test_human_eye_limits.mjs
+
+# T-4308 (People H22 round 9, the independent review of #3344 on dev): Kate the cook's apron bib
+# was a strapless sheet, thin rings stood out from both sides of her neckline (her neckband, a flat
+# ring rebuilt a centimetre off the cloth), and John's tie knot stood out from his collar on a turn.
+# On the real exports dressed by dress()'s own passes, rest, a wide turn each way and a deep breath
+# (CPU, about 10 s): the neckband on the neckline, the bib's straps on the bodice and under the
+# waistband, the knot under the collar's edge and keeping to it. Not a visual review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
+  node tools/test_human_bib_collar_turn.mjs
+
+# T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
+# second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
+  node tools/build_lip_timings.mjs --check
 
 check_summary
 exit $CHECK_FAILED

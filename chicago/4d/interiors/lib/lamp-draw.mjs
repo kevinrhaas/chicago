@@ -123,6 +123,55 @@ export function nearestWall(room, x, z) {
   return best;
 }
 
+/** A bracket lamp's flame out from its wall (m), its clearance along the wall from an opening's casing
+ *  or a tall piece, and from the wall's ends. */
+export const BRACKET = Object.freeze({ out_m: 0.2, clear_m: 0.25, end_m: 0.3, step_m: 0.2, tall_m: 1.3 });
+/**
+ * T-4529 (the round-four review: "globes on stubs with no bracket"): the landmarks' plans spread their
+ * bracket lamps over a room's floor as they do its pendants, so a bracket had no wall in reach. A lamp
+ * of a `_bracket` kind farther than its arm from every wall goes to the nearest free stretch of one:
+ * clear of the openings and of anything tall standing there. `slots` are the furnished pieces.
+ */
+export function lampsToWalls(plan, slots = plan.slots ?? []) {
+  const rooms = new Map(plan.rooms.map((r) => [r.id, r])), taken = new Map();
+  return (plan.lamps ?? []).map((l) => {
+    const r = rooms.get(l.room);
+    if (!r || l.on || !l.kind?.endsWith('_bracket')) return l;
+    const near = nearestWall(r, l.at[0], l.at[2]);
+    if (!near || near.d <= ROD.arm_max) return l;
+    const P = r.polygon, xs = P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
+    const own = taken.get(r.id) ?? taken.set(r.id, []).get(r.id);
+    let best = null;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (L < 2 * BRACKET.end_m) continue;
+      const u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [-u[1] * xs, u[0] * xs];
+      const along = (x, z) => (x - p[0]) * u[0] + (z - p[1]) * u[1], out = (x, z) => (x - p[0]) * n[0] + (z - p[1]) * n[1];
+      const shut = [];
+      for (const o of plan.portals ?? []) {
+        if (!o.rooms?.includes(r.id) || o.edge.some((e) => Math.abs(out(...e)) > 0.05)) continue;
+        const t = o.edge.map((e) => along(...e));
+        shut.push([Math.min(...t) - BRACKET.clear_m, Math.max(...t) + BRACKET.clear_m]);
+      }
+      for (const s of slots) {
+        if (s.room !== r.id || !((s.height_m ?? 0) > BRACKET.tall_m)) continue;
+        const half = Math.max(...(s.footprint ?? [0.5])) / 2;
+        if (out(...s.at) < half + BRACKET.out_m) shut.push([along(...s.at) - half - 0.1, along(...s.at) + half + 0.1]);
+      }
+      const t0 = Math.min(L - BRACKET.end_m, Math.max(BRACKET.end_m, along(l.at[0], l.at[2])));
+      for (let k = 0; k * BRACKET.step_m < L; k++) for (const t of k ? [t0 - k * BRACKET.step_m, t0 + k * BRACKET.step_m] : [t0]) {
+        if (t < BRACKET.end_m || t > L - BRACKET.end_m || shut.some(([a, b]) => t > a && t < b)) continue;
+        const at = [p[0] + u[0] * t + n[0] * BRACKET.out_m, p[1] + u[1] * t + n[1] * BRACKET.out_m];
+        const d = Math.hypot(at[0] - l.at[0], at[1] - l.at[2]) + (own.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < 1.2) ? 100 : 0);
+        if (!best || d < best.d - 1e-6) best = { d, at };
+      }
+    }
+    if (!best) return l;
+    own.push(best.at);
+    return { ...l, at: [Math.round(best.at[0] * 1000) / 1000, l.at[1], Math.round(best.at[1] * 1000) / 1000] };
+  });
+}
+
 // T-4569: the drawn lamps. models.json lamp_bodies names, by lamp kind, a period-furniture piece (a GLB
 // of the collection, fetched as the furniture's are) drawn in place of the fitting's rods and globe:
 // the gasolier over a house's parlour, sitting and dining tables, the kerosene bracket lamp, the tin
@@ -179,18 +228,20 @@ export function bodyPlace(plan, room, lamp, body, size) {
     return { yaw, at: [x, foot, z], top: foot + size[1], stem: [] };
   }
   if (body.hang === 'hook') {
-    // hung by its bail from a hook driven into the wall nearest it, its front to the room
+    // hung by its bail from a hook driven into the wall nearest it, its front to the room; out in the
+    // room (T-4529) from the joists over it, as below
     const best = nearestWall(room, x, z);
-    if (!best || best.d < 1e-3 || best.d > BODY_REACH_M + size[2]) return null;
-    const nx = (x - best.w[0]) / best.d, nz = (z - best.w[1]) / best.d, yaw = Math.atan2(nx, nz);
-    const at = [x - ax * nz - az * nx, y - ay, z + ax * nx - az * nz], top = at[1] + size[1], hook = top + 0.03;
-    return { yaw, at, top, stem: [{ a: [best.w[0], hook, best.w[1]], b: [x, hook, z], r: ROD.r * 0.5 },
-      { a: [x, top - 0.01, z], b: [x, hook, z], r: ROD.r * 0.5 }] };
+    if (best && best.d >= 1e-3 && best.d <= BODY_REACH_M + size[2]) {
+      const nx = (x - best.w[0]) / best.d, nz = (z - best.w[1]) / best.d, yaw = Math.atan2(nx, nz);
+      const at = [x - ax * nz - az * nx, y - ay, z + ax * nx - az * nz], top = at[1] + size[1], hook = top + 0.03;
+      return { yaw, at, top, stem: [{ a: [best.w[0], hook, best.w[1]], b: [x, hook, z], r: ROD.r * 0.5 },
+        { a: [x, top - 0.01, z], b: [x, hook, z], r: ROD.r * 0.5 }] };
+    }
   }
   const yaw = 0, at = [x - ax, y - ay, z - az], top = at[1] + size[1];
   const lv = plan.levels[room.level] ?? { floor_m: 0, height_m: 3 };
   const ceil = (lv.floor_m ?? 0) - (room.sunk_m ?? 0) + (room.ceiling?.height_m ?? (lv.height_m ?? 3) - 0.3);
-  const stem = ceil > top + 0.01 ? [{ a: [at[0], top - 0.01, at[2]], b: [at[0], ceil, at[2]], r: ROD.r * 0.8 },
+  const stem = ceil > top + 0.01 ? [{ a: [at[0], top - 0.01, at[2]], b: [at[0], ceil, at[2]], r: ROD.r * (body.hang === 'hook' ? 0.5 : 0.8) },
     { a: [at[0], ceil - 0.025, at[2]], b: [at[0], ceil, at[2]], r: ROD.canopy_r }] : [];
   return { yaw, at, top, stem };
 }
@@ -273,6 +324,11 @@ export function fittingOf(plan, room, lamp, mount, arms = null) {
     const rods = [{ a: [x, yArm, z], b: [x, y - g * 0.92, z], r: ROD.r },
       { a: [x, y - g * 1.04, z], b: [x, y - g * 0.92, z], r: g * 0.5 }];
     if (best && best.d > 0.02 && best.d <= ROD.arm_max) rods.push({ a: [best.w[0], yArm, best.w[1]], b: [x, yArm, z], r: ROD.r });
+    // T-4529: a lantern out in the room hangs by its bail from the joists; it stood on nothing
+    else if (!best || best.d > ROD.arm_max) {
+      const lv = plan.levels[room.level] ?? { floor_m: 0, height_m: 3 }, top = (lv.floor_m ?? 0) - (room.sunk_m ?? 0) + (room.ceiling?.height_m ?? (lv.height_m ?? 3) - 0.3);
+      if (top > y + g) rods.push({ a: [x, y + g * 0.9, z], b: [x, top, z], r: ROD.r * 0.5 });
+    }
     return rods;
   }
   // a stand lamp: its column under the chimney and its foot
