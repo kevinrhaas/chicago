@@ -138,6 +138,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
+import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
 import { mountRing } from './instrument-ring.js';
@@ -2533,6 +2534,9 @@ async function boot() {
   // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
   // which it got, so a phone's own log tells whether the browser could be asked.
   blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
+  // T-4009: a memory-saving device keeps no program's source once it is linked (shader-release.js).
+  // `?shaders=keep` leaves them, for comparison.
+  if (lowMem && params.get('shaders') !== 'keep') api.shaderRelease = releaseShadersOnDelete(renderer.getContext());
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
