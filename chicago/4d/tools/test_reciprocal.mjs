@@ -2,11 +2,15 @@
 // T-4698. Straight, equal-speed approaches in empty space. These are control
 // encounters at a notional gate, not a visitor count or a capture of the fair.
 import assert from 'node:assert/strict';
-import { createHumanSpacing, sharedClearance, BODY_R_M } from '../renderers/web/js/human-spacing.js';
+import { createHumanSpacing, sharedClearance, BODY_R_M, PASS_M } from '../renderers/web/js/human-spacing.js';
 
 const a = { we:0, wn:1.3 }, b = { we:0, wn:-1.3 };
 const ab = sharedClearance(0, 3, a, b), ba = sharedClearance(0, -3, b, a);
 assert.ok(ab.ne > 0 && ba.ne < 0 && ab.limit > 0 && ab.limit === ba.limit);
+// T-4701. Leave time to respond to a turn, but never ask for more
+// than half the head-on clearance over the existing 350 ms floor.
+assert.ok(Math.abs(ab.limit - PASS_M / (2 * (ab.t - 0.12))) < 1e-9);
+assert.ok(Math.abs(sharedClearance(0, 0.5, a, b).limit - PASS_M / (2 * 0.35)) < 1e-9);
 assert.equal(sharedClearance(0, -3, a, b), null, 'parting');
 assert.equal(sharedClearance(1.2, 3, a, b), null, 'already clear');
 assert.equal(sharedClearance(0, 3, a, a), null, 'same pace');
@@ -54,6 +58,8 @@ for (const fps of [30,60]) for (const n of [3,4]) for (const phase of [0,0.15]) 
   assert.ok(after.closest >= 2*BODY_R_M);
   assert.equal(after.freezes,0);
   assert.ok(after.seconds <= before.seconds + 1/fps);
+  // In particular, the staggered four-way at 60 Hz used to lose 36 mm.
+  assert.ok(after.closest >= before.closest, JSON.stringify({ fps, n, phase, before, after }));
   if (after.closest > before.closest) improved++;
   oldFlips += before.flips;
   newFlips += after.flips;
@@ -61,3 +67,15 @@ for (const fps of [30,60]) for (const n of [3,4]) for (const phase of [0,0.15]) 
 }
 assert.ok(improved >= 5 && newFlips < oldFlips);
 console.log('reciprocal: increased minimum separation in ' + improved + '/8 controls, ' + oldFlips + ' to ' + newFlips + ' steering reversals');
+
+// Sample slower and faster frames separately. Require room for two bodies
+// and actual progress. Clearance relative to the original can vary here.
+for (const fps of [24,25,120]) for (const n of [3,4]) for (const phase of [0,0.15]) {
+  const before = run(false,n,fps,phase), after = run(true,n,fps,phase);
+  assert.ok(after.closest >= 2*BODY_R_M);
+  assert.equal(after.freezes,0);
+  assert.ok(after.seconds < 12);
+  if (fps <= 25) assert.deepEqual(after,before);
+  else assert.ok(after.shares > 0);
+  console.log(JSON.stringify({fps,n,phase,before,after}));
+}

@@ -114,6 +114,8 @@ export const TEAM_MAX_M = 3.5;
 export const TEAM_AHEAD_M = 4;
 /** A walk's pace (m/s), for which side of a team a walker crossing its way reaches sooner. */
 const WALK_M_S = 1.3;
+// T-4701. Time constant of the drawn velocity estimate in settle().
+const DRAWN_VELOCITY_S = 0.12;
 /** T-4320: how far ahead (s) a drawn walker looks at where everyone will be, at what steps, and
  *  how far round them (m); the room kept in passing (centre to centre); the most a walker turns
  *  off their way to pass (degrees), how fast they turn to it (deg/s) and how fast their pace
@@ -228,7 +230,11 @@ export function sharedClearance(de, dn, a, b) {
   // Head on, both take their own right. Swapping a and b reverses the normal.
   const ne = miss > 0.03 ? e / miss : vn / Math.sqrt(speed2);
   const nn = miss > 0.03 ? n / miss : -ve / Math.sqrt(speed2);
-  const half = (PASS_M - e * ne - n * nn) / (2 * Math.max(t, 0.35));
+  // The drawn velocities lag a change of course. Reserve one filter time
+  // constant to see each other's correction, especially when another walker
+  // is already turning aside. Keep the short-range cap on the request.
+  const response = Math.max(t - DRAWN_VELOCITY_S, 0.35);
+  const half = (PASS_M - e * ne - n * nn) / (2 * response);
   return { ne, nn, limit: a.we * ne + a.wn * nn + half, t };
 }
 
@@ -557,7 +563,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       if (!m) continue;
       const p = where(a);
       if (dt > 0) {
-        const k = 1 - Math.exp(-dt / 0.12);
+        const k = 1 - Math.exp(-dt / DRAWN_VELOCITY_S);
         if (Math.hypot(p.e - m.de, p.n - m.dn) > 3) m.we = m.wn = 0;
         else { m.we += ((p.e - m.de) / dt - m.we) * k; m.wn += ((p.n - m.dn) / dt - m.wn) * k; }
       }
@@ -614,10 +620,15 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
     return !!q && (q.y != null || !!blockedAt?.(q.e, q.n));
   }
 
+  // T-4701. With three or fewer velocity samples per 120 ms interval,
+  // the shared turn can arrive too late. Use the original choices until
+  // a full response interval has elapsed at a finer cadence.
+  let recover = 0;
   function anticipate(list, dt, vis) {
     if (!(dt > 0)) return;
     const size = 3, grid = cells(list, size), reach = Math.ceil(LOOK_M / size);
-    const share = reciprocal?.();
+    if (reciprocal) recover = dt >= 0.04 ? 0.12 : Math.max(0, recover - dt);
+    const share = recover === 0 && reciprocal?.();
     if (reciprocal) stats.reciprocal = 0;
     const push = new Map();
     for (const a of list) {
