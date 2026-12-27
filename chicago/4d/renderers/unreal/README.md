@@ -19,9 +19,18 @@ and Windows have not been built or validated by this slice.
 The character has a walking collision capsule and camera, with no human mesh.
 The app starts in Chicago with no gameplay debug overlays. Solid terrain and
 buildings use triangle collision for this preview; water has no blocking collision.
-Rigid structures sit on the lowest of 25 terrain samples across their rotated
-footprint, matching the browser renderer. This fixes the fort palisade floating
-above the downhill side when it was anchored only at its origin.
+Each structure type states what it stands on (`Scripts/ground_contact.py`,
+`STANDS_ON`): buildings, stockades and camps stand at the lowest ground under the feet
+of their walls, the browser renderer's own rule; bridges and piers stand on the
+water plane. Until T-1473 the importer used the lowest of 25 points across the mesh's
+bounding box, which put the Green Tree Tavern 1.6 m in the ground.
+`tools/check_unreal_ground_contact.py` measures every wall and door against the
+heightfield, and `verify_scene.py` against the imported terrain. What is still past a
+limit, in the browser as well, is listed with its reason in `KNOWN`.
+The importer turns Nanite off: Interchange turns it on, and collision then used a
+fallback that kept 251 of the ground's 1,303,760 triangles, so the town stood on one
+surface and the walker on another, metres apart in places. Collision is two-sided,
+because the bridges, piers and fort parade are modelled with their faces down.
 Structure bearings use explicitly named Unreal yaw; the garden fence stays upright
 at its 53-degree ground bearing. The verifier checks every structure for zero pitch
 and roll, and checks the garden fence world height remains below 1.5 metres.

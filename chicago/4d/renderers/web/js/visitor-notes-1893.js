@@ -12,6 +12,11 @@ function add(id, text, ...sources) {
   notes.set(id, { text, sources });
 }
 
+// T-4659. Flinn p. 170, Higinbotham pp. 45–46 and 190. Only the plant
+// has a mapped position. The report counts sales booths, private taps
+// and filters separately. See WATER-COUNTERS.md.
+add('hygeia_cooling_plant', 'A pipeline carried spring water from southern Wisconsin to this plant. Hygeia sold the chilled water for one cent a glass. The fair president counted 167 booths for sales and 372 taps for private delivery. Visitors could also drink water free. The fair arranged for 100 Pasteur-Chamberland filters across the grounds. Individual outlet locations on July 1 remain uncertain.', guide, report);
+
 // Flinn pp. 19–22, 103 and 165. The star and dagger distinguish free and
 // five-cent facilities. Leave the price out where the guide gives no symbol.
 add('womans_building', 'Free toilets were under the southeast stairs for women and the southwest stairs for men. The garden café was on the third floor at the south end.', guide);
