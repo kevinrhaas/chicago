@@ -1344,8 +1344,8 @@
           -5479.615
         ],
         [
-          2431.77,
-          -5481.77
+          2431.546,
+          -5481.399
         ]
       ],
       "width_m": 8
@@ -2030,8 +2030,8 @@
       "kind": "promenade",
       "line": [
         [
-          2423.03,
-          -5556.46
+          2423.588,
+          -5556.279
         ],
         [
           2434.924,
@@ -2977,7 +2977,7 @@
     "At the lane and the loop, pedestrian paths pass outside the stopped auto-liners and the loading rails. The 1933 guide establishes the service, but the parked vehicle positions and individual bends in the footways are inferred.",
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
     "On images 4 and 5 the reconstructed paths to the exhibition houses, Maya Temple, motor exhibits and track displays use inferred curves between fixed endpoints. The exhibition terraces, viewing steps and Pageant audience aisles retain their surveyed corners.",
-    "The visitor stops at Home Planning Hall, General Motors, the Air Show and Travel and Transport leave 2.75 m to the facing wall. The visitor positions are inferred. The rounded paving at each end meets the terrace or the apron at the wall.",
+    "The visitor stops at Home Planning Hall, General Motors, the Air Show, Chrysler and Travel and Transport leave 2.75 m to the facing wall. The visitor positions are inferred. The rounded paving at each end meets the terrace or the apron at the wall.",
     "The paved court round the Chrysler fountain pool runs from the viewing terrace to the parasols on the east side, as the prints elmhurst_century_progress_prints_1933 (M79.11.66, M79.11.93, M79.11.64) show it. Its east and north edges are inferred."
   ]
 }

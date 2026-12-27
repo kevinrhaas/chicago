@@ -12,6 +12,6 @@ Start at the Woman’s Building. Flinn puts the free toilets under the southeast
 
 ## How to check
 
-[Restroom sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/restrooms.md) and [dining sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/dining.md) give references by building. The 79 Inspect notes preserve caveats for the Casino, Dairy and Transportation cafés. The rooms are historical directions. Only exterior approaches are modeled for the new counters.
+[Restroom sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/restrooms.md) and [dining sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/dining.md) give references by building. The 80 Inspect notes include [paid and free drinking water](WATER-COUNTERS.md) and preserve caveats for the Casino, Dairy and Transportation cafés. The rooms are historical directions. Only exterior approaches are modeled for the new counters.
 
 Run `node tools/test_fair_routes_1893.mjs` for both detail levels. The full run includes the 277 visitors and staff. It checks that public walkers can pass the fixtures, and that the two service workers stand behind solid counters with clear sight lines through their openings. The short `--audit` run includes both faces of each sign and the alignment of the hands with the destination and the walk.
