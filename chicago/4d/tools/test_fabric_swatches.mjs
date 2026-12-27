@@ -108,19 +108,25 @@ const between = (text, a, b) => { const i = text.indexOf(a), j = text.indexOf(b,
 // all five swatches (asserted below from their uniforms) and is not mirrored.
 const MIRROR = Object.freeze({
   color: [
-    'float chiFabricH = 0.0;', 'float chiFabricGloss = 0.0;', 'vec3 p = vChiFabricP;', 'vec3 an = abs( normalize( vChiFabricN ) );',
+    'float chiFabricH = 0.0;', 'vec2 chiFabricDH = vec2( 0.0 );', 'float chiFabricGloss = 0.0;', 'vec3 p = vChiFabricP;', 'vec3 an = abs( normalize( vChiFabricN ) );',
     'float side = smoothstep( -0.2, 0.2, an.x - an.z );', 'vec2 uv = vec2( mix( p.x, p.z, side ), p.y );', 'if ( an.y > 0.75 ) uv = p.xz;',
-    'vec2 t = uv / chiFabric.x * 6.2831853;', 'float twill = sin( t.x + t.y ) + 0.35 * sin( 2.0 * ( t.x + t.y ) + 1.3 );',
-    'float plain = sin( t.x ) * sin( t.y );', 'float weave = mix( plain, twill * 0.75, chiFabricWear.y );',
-    'float rate = max( fwidth( t.x ), fwidth( t.y ) );', 'weave *= clamp( 1.6 - rate * 0.9, 0.0, 1.0 );',
+    // T-4309 round 10: each wave of the weave by its own rate (fabric.js chiBand, FILTER)
+    'vec2 t = uv / chiFabric.x;', 'float ws = t.x + t.y, wd = t.x - t.y;', 'vec2 dws = vec2( dFdx( ws ), dFdy( ws ) ), dwd = vec2( dFdx( wd ), dFdy( wd ) );',
+    'float fs = length( dws ), fd = length( dwd );', 'float bs = chiBand( fs ), b2 = chiBand( 2.0 * fs ), bd = chiBand( fd );',
+    'float twill = sin( 6.2831853 * ws ) * bs + 0.35 * sin( 12.566371 * ws + 1.3 ) * b2;',
+    'float plain = 0.5 * ( cos( 6.2831853 * wd ) * bd - cos( 6.2831853 * ws ) * bs );',
+    'float weave = mix( plain, twill * 0.75, chiFabricWear.y );',
+    'float twillS = 6.2831853 * cos( 6.2831853 * ws ) * bs + 4.3982297 * cos( 12.566371 * ws + 1.3 ) * b2;',
+    'float plainS = 3.1415927 * sin( 6.2831853 * ws ) * bs, plainD = -3.1415927 * sin( 6.2831853 * wd ) * bd;',
+    'chiFabricDH = ( mix( plainS, twillS * 0.75, chiFabricWear.y ) * dws + ( 1.0 - chiFabricWear.y ) * plainD * dwd ) * chiFabric.y * 0.0004;',
     'float hpx = length( fwidth( p ) );',
     'float heather = mix( 0.5, chiFabricNoise( p * 160.0 ), clamp( 2.0 - hpx * 400.0, 0.0, 1.0 ) ) * 0.45 + mix( 0.5, chiFabricNoise( p * 41.0 ), clamp( 2.0 - hpx * 102.5, 0.0, 1.0 ) ) * 0.35 + chiFabricNoise( p * 9.0 ) * 0.2;',
     'float rumple = chiFabricNoise( p * 13.0 + 7.1 ) * 0.65 + chiFabricNoise( p * 31.0 + 3.7 ) * 0.35;',
     'float worn = smoothstep( 0.62, 0.9, chiFabricNoise( p * 5.5 + 1.9 ) );',
-    'float slub = chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) );',
+    'float slub = mix( 0.5, chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) ), chiBand( fwidth( uv.y * 260.0 ) ) );',
     'diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * 0.07 * weave + ( 1.0 - chiFabricWear.y ) * ( slub - 0.5 ) * 0.14;',
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
-    'chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;',
+    'chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
     // T-4309: the hide block (identity for a cloth: chiHide all zeros)
     'if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {',
@@ -191,7 +197,7 @@ const MIRROR = Object.freeze({
   ],
   // T-4309: a silk's lustre, after the sheen
   lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * 2.2;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;'],
-  normal: ['normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ), faceDirection );'],
+  normal: ['normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ) + chiFabricDH, faceDirection );'],
   sheen: [
     'float chiRim = pow( 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 ), 3.0 );',
     'float chiShe = chiFabricWear.x + chiFin.w * 0.35 + chiFinPat.w * 0.9;',
@@ -199,6 +205,7 @@ const MIRROR = Object.freeze({
     'reflectedLight.directDiffuse *= 1.0 + chiShe * chiRim;',
   ],
   functions: [
+    'return 1.0 - smoothstep( 0.200000, 0.400000, w );',
     'p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) );', 'p *= 17.0;', 'return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) );',
     'vec3 i = floor( x ), f = fract( x );', 'f = f * f * ( 3.0 - 2.0 * f );',
     'vec3 sx = dFdx( surfPos ), sy = dFdy( surfPos );', 'vec3 r1 = cross( sy, surfNorm ), r2 = cross( surfNorm, sx );',
@@ -345,9 +352,15 @@ function surface(mat, W, H, geom, sub = 1) {
     const dxy = (arr, i, f) => { const o = q0(i); return [f(arr[o + 1]) - f(arr[o]), f(arr[o + W]) - f(arr[o])]; };
     const geo = G.map((g, i) => { const o = q0(i); return geoRough([G[o], G[o + 1], G[o + W]]); });
     if (!mat.cloth) { G.forEach((g, i) => S[i].push({ diffuse: mat.color, roughness: mat.roughness, normal: g.N, P: g.P, metal: mat.metalness, geoRough: geo[i] })); continue; }
-    // the weave's rate from the quad's phases (fwidth = |dFdx| + |dFdy|), then colour and relief
-    const T = G.map((g) => fabricTerms(mat, g).t);
-    const rate = T.map((t, i) => Math.max(...[0, 1].map((c) => { const [dx, dy] = dxy(T, i, (u) => u[c]); return Math.abs(dx) + Math.abs(dy); })));
+    // the weave's waves' rates from the quad's phases (fwidth = |dFdx| + |dFdy|), in cycles a
+    // pixel (T-4309 round 10: the wale t.x + t.y, the other diagonal t.x - t.y, the slub's cells)
+    const T = G.map((g) => fabricTerms(mat, g));
+    const fwq = (i, f) => { const [dx, dy] = dxy(T, i, f); return Math.abs(dx) + Math.abs(dy); };
+    const grad = (i, f) => Math.hypot(...dxy(T, i, f));   // length( vec2( dFdx, dFdy ) )
+    const rate = T.map((_, i) => {
+      const dws = dxy(T, i, (u) => u.t[0] + u.t[1]), dwd = dxy(T, i, (u) => u.t[0] - u.t[1]);
+      return { dws, dwd, fs: Math.hypot(...dws), fd: Math.hypot(...dwd), slub: fwq(i, (u) => u.uv[1] * 260) };
+    });
     // the bind-pose position's rate, length( fwidth( p ) ), for the heather's fade
     const hpx = G.map((g, i) => Math.hypot(...[0, 1, 2].map((c) => { const [dx, dy] = dxy(G, i, (u) => u.p[c]); return Math.abs(dx) + Math.abs(dy); })));
     const C = G.map((g, i) => colourAndHeight(mat, g, rate[i], hpx[i]));
@@ -360,7 +373,8 @@ function surface(mat, W, H, geom, sub = 1) {
       // the tipped normal: chiFabricPerturb( -vViewPosition, normal, dH, faceDirection = 1 )
       const o = q0(i);
       const sx = G[o + 1].P.map((v, k) => v - G[o].P[k]), sy = G[o + W].P.map((v, k) => v - G[o].P[k]);
-      const dH = dxy(C, i, (c) => c.H);
+      // dFdx( chiFabricH ) once a quad, plus the weave's slope by hand (chiFabricDH)
+      const dH = dxy(C, i, (c) => c.H).map((v, k) => v + here.dH[k]);
       const r1 = cross(sy, g.N), r2 = cross(g.N, sx), det = dot(sx, r1);
       const grad = r1.map((v, k) => Math.sign(det) * (dH[0] * v + dH[1] * r2[k]));
       const normal = norm(g.N.map((v, k) => Math.abs(det) * v - grad[k]));
@@ -375,26 +389,33 @@ function fabricTerms(mat, g) {
   const side = smooth(-0.2, 0.2, an[0] - an[2]);
   let uv = [p[0] + (p[2] - p[0]) * side, p[1]];
   if (an[1] > 0.75) uv = [p[0], p[2]];
-  return { uv, t: [uv[0] / mat.fabric[0] * 6.2831853, uv[1] / mat.fabric[0] * 6.2831853] };
+  return { uv, t: [uv[0] / mat.fabric[0], uv[1] / mat.fabric[0]] };
 }
 function colourAndHeight(mat, g, rate, hpx) {
   const p = g.p, { uv, t } = fabricTerms(mat, g);
   const [fx, wv, hz, rw] = mat.fabric, [, twl] = mat.wear;
-  const twill = Math.sin(t[0] + t[1]) + 0.35 * Math.sin(2 * (t[0] + t[1]) + 1.3);
-  const plain = Math.sin(t[0]) * Math.sin(t[1]);
-  let weave = plain + (twill * 0.75 - plain) * twl;
-  weave *= clamp(1.6 - rate * 0.9, 0, 1);
+  // fabric.js chiBand: whole to FILTER.full cycles a pixel, none from FILTER.zero
+  const band = (w) => 1 - smooth(F.FILTER.full, F.FILTER.zero, w);
+  const ws = t[0] + t[1], wd = t[0] - t[1], TAU = 6.2831853;
+  const twill = Math.sin(TAU * ws) * band(rate.fs) + 0.35 * Math.sin(2 * TAU * ws + 1.3) * band(2 * rate.fs);
+  const plain = 0.5 * (Math.cos(TAU * wd) * band(rate.fd) - Math.cos(TAU * ws) * band(rate.fs));
+  const weave = plain + (twill * 0.75 - plain) * twl;
+  const bs = band(rate.fs), b2 = band(2 * rate.fs), bd = band(rate.fd);
+  const twillS = TAU * Math.cos(TAU * ws) * bs + 4.3982297 * Math.cos(2 * TAU * ws + 1.3) * b2;
+  const plainS = 3.1415927 * Math.sin(TAU * ws) * bs, plainD = -3.1415927 * Math.sin(TAU * wd) * bd;
+  const sS = plainS + (twillS * 0.75 - plainS) * twl, sD = (1 - twl) * plainD;
+  const dH = [0, 1].map((k) => (sS * rate.dws[k] + sD * rate.dwd[k]) * wv * 0.0004);
   const fade = (k) => clamp(2 - hpx * k, 0, 1);
   const heather = (0.5 + (noise(p[0] * 160, p[1] * 160, p[2] * 160) - 0.5) * fade(400)) * 0.45
     + (0.5 + (noise(p[0] * 41, p[1] * 41, p[2] * 41) - 0.5) * fade(102.5)) * 0.35 + noise(p[0] * 9, p[1] * 9, p[2] * 9) * 0.2;
   const rumple = noise(p[0] * 13 + 7.1, p[1] * 13 + 7.1, p[2] * 13 + 7.1) * 0.65 + noise(p[0] * 31 + 3.7, p[1] * 31 + 3.7, p[2] * 31 + 3.7) * 0.35;
   const worn = smooth(0.62, 0.9, noise(p[0] * 5.5 + 1.9, p[1] * 5.5 + 1.9, p[2] * 5.5 + 1.9));
-  const slub = noise(uv[0] * 9, uv[1] * 260, 0.5);
+  const slub = 0.5 + (noise(uv[0] * 9, uv[1] * 260, 0.5) - 0.5) * band(rate.slub);
   const k = 1 + hz * (heather - 0.5) * 2 + wv * 0.07 * weave + (1 - twl) * (slub - 0.5) * 0.14;
   let d = mat.color.map((c) => c * k);
   const grey = (d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11) * 1.12;
   d = d.map((c) => c + (grey - c) * worn * 0.18);
-  let H = weave * wv * 0.0004 + (rumple - 0.5) * rw * 0.6;
+  let H = (rumple - 0.5) * rw * 0.6;
   const folds = mat.folds;
   if (folds > 0.5) {
     let grain = [19 * p[0], 3.2 * p[1], 19 * p[2]], strength = 1;
@@ -468,7 +489,7 @@ function colourAndHeight(mat, g, rate, hpx) {
     H += (pebble - 0.5) * hg * 0.0002 - creased * 0.0005;
     hideRough = (dressing - 0.5) * 0.1 * step(1e-6, hg) + 0.18 * worked + 0.3 * creased + 0.3 * scuff - hp * (0.03 + 0.09 * cap) + hn * 0.5;
   }
-  return { diffuse: d, H, gloss: worn, hideRough };
+  return { diffuse: d, H, dH, gloss: worn, hideRough };
 }
 function geoRough(quad) {
   const dx = quad[1].N.map((v, i) => Math.abs(v - quad[0].N[i])), dy = quad[2].N.map((v, i) => Math.abs(v - quad[0].N[i]));
