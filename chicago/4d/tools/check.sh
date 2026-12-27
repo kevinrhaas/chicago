@@ -11252,7 +11252,7 @@ step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play a
 # window's lower edge). Node evidence only (materials, ray casts, an idealised light on the CPU).
 # About 8 minutes on a shared machine, hence starts_first. Added at the end to keep earlier steps in
 # their --part k/N slots.
-starts_first step "The brougham's cab glass is clear: no white of its own over the lining and Mr. Glessner, so the buttoning shows through it, from either side; the use outline leaves the cab's lining alone (T-4311)" \
+starts_first step "The brougham's cab glass can be drawn clear (off by default until a picture passes it): no white of its own over the lining, so the buttoning shows through it; the use outline leaves the cab's lining alone (T-4311)" \
   node tools/test_brougham_cab_clear_glass.mjs
 
 check_summary

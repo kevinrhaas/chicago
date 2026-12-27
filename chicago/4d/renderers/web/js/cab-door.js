@@ -385,8 +385,12 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       }
       if (glass) { materialsBack.push([q, q.material]); q.material = glass; glazed++; }
     }
-    // T-4311 round 12: the cab's glass is clear (cabGlassClear), so the lining behind it is seen.
-    for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
+    // T-4311 round 12: the cab's glass drawn clear (cabGlassClear), so the lining behind it is seen.
+    // Off by default (`clear_glass`): the round's batch pictures (people review run 52173947603)
+    // drew the clear glass with an orange band of reflection over the street-side lights and a
+    // white rim round the seat's back that the old veil had hidden, and the grey behind Mr.
+    // Glessner (a house front through the far window) was unchanged, so it waits for a picture.
+    if (S.clear_glass) for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
       glassBack.push([m, clearGlassState(m)]);
       cabGlassClear(m, S.glass_transmission);
     }
@@ -543,7 +547,7 @@ function restoreGlassState(m, state) {
 export function cabInsideSpec(spec) {
   const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
     quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
-    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, ...spec };
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, clear_glass: false, ...spec };
   const finite = (...v) => v.every(Number.isFinite);
   if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
     || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
