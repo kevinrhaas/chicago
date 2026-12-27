@@ -344,7 +344,7 @@ const SKIN_DECLARE = `
 uniform vec4 chiSkin;      // pores, lines, mottle, scatter
 uniform vec3 chiSkinSheen; // oil, fuzz, roughness
 uniform mat4 chiFace;      // rest metres -> the face's frame, centimetres (T-3493)
-uniform vec4 chiFaceLook;  // age (0..1), brow shade, -, -
+uniform vec4 chiFaceLook;  // age (0..1), brow shade, 1 where the face has its frame (SKIN_SOLID), -
 uniform vec4 chiFaceMarks; // subnasale y, mouth y, mouth half-width, nose wing x (cm)
 uniform vec3 chiBrowTint;  // what the brow shade multiplies the skin by
 uniform sampler2D chiLike;      // a person's own skin sheet (T-3553), or nothing
@@ -381,6 +381,7 @@ float chiLikeStand = 0.0;       // how far the hair stands out here, m
 vec3 chiLikeN = vec3( 0.0 );    // which way the grown surface faces, bind pose
 ${NOISE}
 vec3 chiSkinN0 = vec3( 0.0, 0.0, 1.0 );
+float chiSkinSolid = 0.0;     // H11: 1 in front of the ears, where bone, an eye or the mouth lies behind the skin
 float chiSkinH = 0.0;
 float chiSkinMatte = 0.0;
 float chiSkinLip = 0.0;
@@ -664,8 +665,21 @@ const SKIN_ROUGHNESS = `
     roughnessFactor = mix( roughnessFactor, ${glsl(DRAWN_TEETH.gloss)}, chiSkinTooth );
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
   }`;
+// H11/H12 (T-4297, T-4298): light through skin (TRANSMISSION) reads thickness from curvature,
+// which is right for an ear's rim and wrong for the folds round an eye: they curve as tightly,
+// but an eye and the skull lie behind them, and the shadow map's normal bias lifts its sample
+// out of a fold that small. Lit from behind, a red glow showed at an eye's far corner (and in
+// daylight a red tint in a nostril's and a lid's folds). In front of the ears (the face's frame:
+// `solid_cm` centimetres forward of the eyes' centres, where the ears end at about -4 cm on a
+// child and -5 on an adult; `chin_cm` the height above and below the eyes it holds to) no
+// light passes through. The ears, hands and fingers keep it.
+export const SKIN_SOLID = Object.freeze({ solid_cm: Object.freeze([-2.5, -0.5]), chin_cm: Object.freeze([12, 15]) });
 const SKIN_NORMAL = `
   chiSkinN0 = normal;${SKIN_CURVATURE}
+  {
+    vec3 q = ( chiFace * vec4( vChiSkinP, 1.0 ) ).xyz;
+    chiSkinSolid = chiFaceLook.z * smoothstep( ${glsl(SKIN_SOLID.solid_cm[0])}, ${glsl(SKIN_SOLID.solid_cm[1])}, q.z ) * ( 1.0 - smoothstep( ${glsl(SKIN_SOLID.chin_cm[0])}, ${glsl(SKIN_SOLID.chin_cm[1])}, abs( q.y ) ) );
+  }
   normal = chiSkinPerturb( - vViewPosition, normal, vec2( dFdx( chiSkinH ), dFdy( chiSkinH ) ), faceDirection );
   if ( chiLikeStand > 0.0 ) {
     vec3 gx = normalize( vChiLikeX ), gy = normalize( vChiLikeY );
@@ -693,7 +707,7 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   ${diffusedLight('into')}
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
   // H11: light through thin skin lit from behind (skin-light.js TRANSMISSION): an ear's rim, red.
-  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into );
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into ) * ( 1.0 - chiSkinSolid );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
@@ -815,7 +829,7 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiSkinSheen: { value: new THREE.Vector3(SKIN.oil, SKIN.fuzz, SKIN.roughness) },
     chiSkinLipTone: { value: SKIN.lip_tone },
     chiFace: { value: look.face.clone() },
-    chiFaceLook: { value: new THREE.Vector4(look.age, look.brow, 0, 0) },
+    chiFaceLook: { value: new THREE.Vector4(look.age, look.brow, look.framed ?? 0, 0) },
     chiFaceMarks: { value: new THREE.Vector4(...look.marks) },
     chiBrowTint: { value: new THREE.Vector3(...look.tint) },
     chiLike: { value: null },
@@ -2012,7 +2026,7 @@ export function restingLid(age) {
   return AGE.lid_most * Math.min(1, Math.max(0, (age - AGE.lid_from) / (AGE.lid_full - AGE.lid_from)));
 }
 export const BROW = Object.freeze({ shade: .8, pieces: Object.freeze(['brows_fine']) });
-const NO_LOOK = Object.freeze({ age: 0, brow: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], paint: 0, paintSeed: 0, key: 'none' });
+const NO_LOOK = Object.freeze({ age: 0, brow: 0, framed: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], paint: 0, paintSeed: 0, key: 'none' });
 
 /** T-3553: what human-variation.js left on the figure to bring its skin to the person's own (skinEven), or none. */
 function evenOf(root) {
@@ -2076,13 +2090,13 @@ function lookOf(mesh, root, { age = null, person = null, year = null, paint = nu
   // Photographs already carry pores and pigment. A child's smooth surface must
   // not acquire the same added relief as an older adult, on the face or body.
   const detail = like || root.userData?.chiPhotoFace ? Math.min(.5, .16 + years * .006) : Math.min(1, .22 + years * .012);
-  return { age: ageStep, brow, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even, paint: pc, paintSeed: ps,
+  return { age: ageStep, brow, framed: 1, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even, paint: pc, paintSeed: ps,
     key: `${ageStep}|${brow}|detail:${detail.toFixed(3)}|${tint.map(t => t.toFixed(2))}|${f.o.toArray().map(t => Math.round(t * 500)).join(',')}${like ? `|like:${like.url}` : ''}${lib ? `|face:${lib.key}` : ''}${evenKey}${paintKey}` };
 }
 
 function setLook(uniforms, look) {
   uniforms.chiFace.value.copy(look.face);
-  uniforms.chiFaceLook.value.set(look.age, look.brow, 0, 0);
+  uniforms.chiFaceLook.value.set(look.age, look.brow, look.framed ?? 0, 0);
   uniforms.chiFaceMarks.value.set(...look.marks);
   uniforms.chiBrowTint.value.set(...look.tint);
   uniforms.chiSkinEven?.value.set(...(look.even ?? NO_LOOK.even));

@@ -779,6 +779,43 @@ function vertexNormals(pos, index, n) {
   return N;
 }
 
+/**
+ * H11 (T-4297): the vertices a source splits at its texture seams lie at one point (the head's
+ * island meets the neck's under the jaw, from the chin round to behind the ear). Their computed
+ * normals (vertexNormals) are each one side's, so a shape that moved the two sides differently
+ * turned the twins' authored normals (equal in every export) by different turns, up to 18
+ * degrees apart on a person's neck, and the light stepped along the seam: a hard line from chin
+ * to ear under a lamp, a band in daylight. Each turn is now the point's: the twins' computed
+ * normals are summed before they turn their authored ones. The groups, once a source.
+ */
+const seamTwins = new WeakMap();
+function twinsOf(raw, n) {
+  let t = seamTwins.get(raw);
+  if (t) return t;
+  const at = new Map(), groups = [];
+  for (let i = 0; i < n; i++) {
+    const k = `${raw[i * 3]},${raw[i * 3 + 1]},${raw[i * 3 + 2]}`, j = at.get(k);
+    if (j === undefined) { at.set(k, i); continue; }
+    if (Array.isArray(j)) j.push(i); else { const g = [j, i]; groups.push(g); at.set(k, g); }
+  }
+  t = groups;
+  seamTwins.set(raw, t);
+  return t;
+}
+/** `N` (unit normals, one a vertex) with each group of twins given their sum, normalised: a copy. */
+function weldTwins(N, groups) {
+  if (!groups.length) return N;
+  const W = N.slice();
+  for (const g of groups) {
+    let x = 0, y = 0, z = 0;
+    for (const i of g) { x += N[i * 3]; y += N[i * 3 + 1]; z += N[i * 3 + 2]; }
+    const l = Math.hypot(x, y, z);
+    if (l < 1e-9) continue;
+    for (const i of g) { W[i * 3] = x / l; W[i * 3 + 1] = y / l; W[i * 3 + 2] = z / l; }
+  }
+  return W;
+}
+
 function quantised(attr, values) {
   const A = attr.array, out = new A.constructor(values.length);
   let span = 0; for (let i = 0; i < values.length; i++) span = Math.max(span, Math.abs(values[i]));
@@ -968,9 +1005,9 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
   if (nrm) {
     // The authored normals keep their seams and creases; each is turned by the turn its
     // surface made (the shortest rotation from its computed normal before to after).
-    const idx = src.index?.array ?? null;
-    before ??= vertexNormals(raw, idx, n);
-    const after = vertexNormals(out, idx, n);
+    const idx = src.index?.array ?? null, twins = twinsOf(raw, n);
+    before = weldTwins(before ?? vertexNormals(raw, idx, n), twins);
+    const after = weldTwins(vertexNormals(out, idx, n), twins);
     const nv = new Float32Array(n * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), turn = new THREE.Quaternion(), v = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       a.fromArray(before, i * 3); b.fromArray(after, i * 3);
@@ -993,13 +1030,14 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
  * It is always the last: the skin's shader reads the last target's weight as the smile where a
  * face has teeth to show (human-skin.js, `vChiSmile`), so nothing is to be appended after it.
  */
-function addSmile(g, src, S, out, n) {
+function addSmile(g, src, S, out, n, raw = null) {
   const ma = g.morphAttributes, at = ma.position.length;
   const next = { ...ma, position: [...ma.position, Object.assign(new THREE.BufferAttribute(S, 3), { name: SMILE })] };
   if (ma.normal) {
     const idx = src.index?.array ?? null, smiling = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) smiling[i] = out[i] + S[i];
-    const A = vertexNormals(out, idx, n), B = vertexNormals(smiling, idx, n), nrm = g.attributes.normal;
+    const twins = twinsOf(raw ?? out, n);
+    const A = weldTwins(vertexNormals(out, idx, n), twins), B = weldTwins(vertexNormals(smiling, idx, n), twins), nrm = g.attributes.normal;
     const D = new Float32Array(n * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3(), turn = new THREE.Quaternion();
     for (let i = 0; i < n; i++) {
       a.fromArray(A, i * 3); b.fromArray(B, i * 3);
@@ -1204,7 +1242,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       }
       if (moved) fit.rawNormals ??= vertexNormals(at.raw, src.index?.array ?? null, at.n);
       g = moved ? variantGeometry(src, mesh, key, at.raw, out, fit.rawNormals, lids?.morphAttributes) : null;
-      if (g && S) addSmile(g, src, S, out, at.n);
+      if (g && S) addSmile(g, src, S, out, at.n, at.raw);
       if (!privatePhoto) remember(src, key, g);
     }
     assign(mesh, g, src);
