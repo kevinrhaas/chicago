@@ -63,6 +63,9 @@ def main():
     # A preview build shows no engine debug text (the VSM queue warning covered the walker's HUD).
     eng += '\n[/Script/Engine.Engine]\nbEnableOnScreenDebugMessages=False\n'
     eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\nr.Shadow.Virtual.AllowScreenOverflowMessages=0\n'
+    # Lumen's stored light, for a sunlit hour (run_slice.py ENGINE_INI): without it noon is clipped and
+    # the engine says so in red across the view.
+    eng += 'r.EyeAdaptation.CachedLightingPreExposure=8\n'
     (project / 'Config/DefaultEngine.ini').write_text(eng)
     game = (project / 'Config/DefaultGame.ini').read_text()
     game = re.sub(r'ProjectName=.*', f'ProjectName=Chicago {year}', game)
