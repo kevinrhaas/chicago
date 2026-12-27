@@ -63,6 +63,9 @@ class Surfaces(unittest.TestCase):
         self.assertTrue(rules.is_lawn('street-grid-parkway-grass_plat'))
         self.assertFalse(rules.is_lawn('turf_blade_dark'))
         self.assertTrue(rules.is_glass_name('k12_glass'))
+        for name, soft in (('turf_blade_middle', True), ('glessner_vines', True), ('k13_foliage', True),
+                           ('lawn', False), ('door_leaf', False), ('door_leaf_varnish', False), ('granite', False)):
+            self.assertEqual(rules.is_soft(name), soft, name)
 
     def test_detail_sets_are_in_the_repository_with_a_recorded_licence(self):
         licences = (ROOT / 'assets/LICENSES.md').read_text()
