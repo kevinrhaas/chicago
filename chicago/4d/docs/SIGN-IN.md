@@ -163,7 +163,8 @@ handed out to people let in from a waitlist, never from the public site.
   token, the right and any block, and answers with a V4 signed link to the build's zip in the
   private bucket `chicago-4d-preview` that works for one hour (at most ten links a person a
   day), writing one `downloads/<id>` row. The page never holds a file's address.
-- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), takes its
+- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), or takes a
+  tested ZIP as it is (`--zip` with its `--zip-sha256`), takes its
   SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
   `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
   one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.

@@ -281,7 +281,8 @@ class Build:
 
     def publish_dry_run(self):
         tool = self.code / 'tools/publish_preview.mjs'
-        said = self.run('publish-dry-run', ['node', tool, '--platform', 'mac', '--version', self.a.version, '--app', self.app,
+        said = self.run('publish-dry-run', ['node', tool, '--platform', 'mac', '--version', self.a.version,
+                                            '--zip', self.zip, '--zip-sha256', self.receipt['zip']['sha256'],
                                             '--sha', self.sha, '--notes', f'{self.a.year} slice, dev {self.sha[:12]}'])
         if 'would upload' not in said:
             raise Failed('the publish step did not answer as a dry run')

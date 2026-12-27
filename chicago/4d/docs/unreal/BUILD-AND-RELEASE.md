@@ -42,7 +42,9 @@ build it replaced under `previous`: **rolling back** is using that build's ZIP.
 **Publishing is not part of it.** The last step is `tools/publish_preview.mjs` without `--apply`,
 which says what it would upload to the private preview bucket (T-3956) and changes nothing. Look
 at the changed layers beside the web app first (the receipt says `visual_review: REQUIRED`), then
-run that command yourself with `--apply`.
+run that command yourself with `--apply`. It sends the tested ZIP itself (`--zip`,
+`--zip-sha256`): zipping the app a second time gives other bytes than the ones that were walked.
+Preview 0.2.0 went out this way on 2026-12-27.
 
 **Keeping and clearing.** Nothing is deleted for you. Keep the tested build and the one before
 it; for older ones remove the worktree with `git worktree remove <dir>/source`, then the directory.
