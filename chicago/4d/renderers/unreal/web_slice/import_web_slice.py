@@ -20,9 +20,13 @@ level frames the same view as the web still (`web.jpg`).
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gltf_import  # noqa: E402
 
 SLICE = Path(os.environ['SLICE_DIR']).resolve()
 LEVEL = os.environ.get('SLICE_MAP', '/Game/WebSlice/Maps/Slice')
@@ -68,6 +72,7 @@ for glb in sorted(SLICE.glob('*.glb')):
     task.automated = True
     task.save = True
     task.replace_existing = True
+    task.options = gltf_import.options()
     try:
         tools.import_asset_tasks([task])
         objects = [unreal.load_asset(p) for p in task.get_editor_property('imported_object_paths')]
@@ -77,6 +82,7 @@ for glb in sorted(SLICE.glob('*.glb')):
         continue
     # The task reports top-level results only; the layer's folder holds every asset.
     objects = [unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(dest, recursive=True, include_folder=False)]
+    gltf_import.require_complete(glb, objects)
     meshes = [o for o in objects if isinstance(o, unreal.StaticMesh)]
     if not meshes:
         report['errors'].append({'layer': layer, 'error': 'no static mesh imported'})

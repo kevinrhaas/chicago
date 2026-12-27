@@ -50,7 +50,8 @@ def main():
     subprocess.run(['node', str(NATIVE / 'places/build_places.mjs'), '--year', str(year), '--out', str(project / 'Content/ChicagoData')], check=True)
     scripts = project / 'Scripts'
     scripts.mkdir()
-    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'dress_slice.py',
+              'materials.py', 'slice_rules.py', 'gltf_import.py'):
         shutil.copy2(HERE / f, scripts / f)
 
     eng = (project / 'Config/DefaultEngine.ini').read_text()
@@ -64,6 +65,9 @@ def main():
     # A preview build shows no engine debug text (the VSM queue warning covered the walker's HUD).
     eng += '\n[/Script/Engine.Engine]\nbEnableOnScreenDebugMessages=False\n'
     eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\nr.Shadow.Virtual.AllowScreenOverflowMessages=0\n'
+    # Lumen's stored light, for a sunlit hour (run_slice.py ENGINE_INI): without it noon is clipped and
+    # the engine says so in red across the view.
+    eng += 'r.EyeAdaptation.CachedLightingPreExposure=8\n'
     (project / 'Config/DefaultEngine.ini').write_text(eng)
     game = (project / 'Config/DefaultGame.ini').read_text()
     game = re.sub(r'ProjectName=.*', f'ProjectName=Chicago {year}', game)
@@ -73,6 +77,9 @@ def main():
     # write_ground_pbr lives with the render runner; the app reads the same file.
     import run_slice  # noqa: E402  (same directory)
     run_slice.write_ground_pbr(slice_dir, year)
+    run_slice.write_surface_pbr(slice_dir)
+    import seams  # noqa: E402
+    seams.write(slice_dir)
 
     editor = engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
     build = engine / 'Engine/Build/BatchFiles/Mac/Build.sh'
@@ -92,9 +99,9 @@ def main():
             raise subprocess.CalledProcessError(done.returncode, cmd)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    for step in ('import_web_slice', 'import_masters', 'import_figures', 'materials'):
+    for step in ('import_web_slice', 'import_masters', 'import_figures', 'dress_slice', 'materials'):
         run(step, [editor, uproject, '-run=pythonscript', f'-script={scripts / (step + ".py")}',
-                   '-unattended', '-nullrhi', '-nosplash'])
+                   '-unattended', '-nullrhi', '-nosplash', run_slice.NO_REPORTS])
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
                     f'-archivedirectory={archive}', '-unattended', '-utf8output'])
