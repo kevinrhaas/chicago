@@ -46,6 +46,7 @@ from human_period_wardrobe import finish_edges
 from human_workwear_fit import _slab_points
 import human_gentleman_1904 as G
 import human_labourer_1835 as L
+import human_shell_legwear as LEGS
 
 BODY_SHA256 = 'ef5eb3ca282b29c482a67af4e3e50d1ed29a8055eed0230ee2a58ec36dddbba9'
 ASSEMBLY = 'engage_1812_v1'
@@ -58,7 +59,7 @@ PERSON = 'anonymous_engage_1812'
 # the trousers are the 1835 labourer's own cut (his TAILORING, held equal here).
 TAILORING = dict(
     shirt=copy.deepcopy(L.TAILORING['shirt']),
-    trousers=copy.deepcopy(L.TAILORING['trousers']),
+    trousers=copy.deepcopy(LEGS.TAILORING['trousers']),
     sash=dict(bottom_y=.985, top_y=1.070, ease=.005, segments=48, rows=6, roll=.003, knot_deg=68.,
               end_width=.085, end_lengths=(.30, .23), end_gap=.03, end_out=.010, end_rows=8),
     tuque=dict(seat_below_top=.088, ease=.009, cuff=.030, cuff_thickness=.005, segments=28, fitted_rows=4,
@@ -173,7 +174,7 @@ def shirt(body, bones):
 
 
 def trousers(body, bones, height):
-    out = L.trousers(body, bones, height)
+    out = LEGS.trousers(body, bones, height)
     out['name'] = 'deerskin_trousers'; out['material'] = 'garment_lower__trousers_deerskin_1812'
     return out
 
@@ -311,7 +312,7 @@ def tuque(body, bones, lod=0):
 
 
 def construct(body):
-    need(TAILORING['shirt'] == L.TAILORING['shirt'] and TAILORING['trousers'] == L.TAILORING['trousers'],
+    need(TAILORING['shirt'] == L.TAILORING['shirt'] and TAILORING['trousers'] == LEGS.TAILORING['trousers'],
          'the engage wears the 1835 labourer\'s shirt and trouser cut')
     before = digest(body)
     bones = {b['name']: b for b in body['skeleton']}

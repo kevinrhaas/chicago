@@ -57,7 +57,7 @@
     "loc_ogden_1888_infantry_artillery_1802_1810",
     "quaife_1913"
   ],
-  "basis": "Original coat shell offset from the cleared adult body's own surface, tails lofted round its sections, a stock and standing collar lofted round its neck, crossbelts cut from the coat's own surface, a cartridge box and scabbard on the pelvis, overalls on the shared workwear shell, a cap seated round the skull and closed boots round the feet, after the 1802 act's issue, the 1813 change read backwards and the period pictures (T-3451). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
+  "basis": "Original coat shell offset from the cleared adult body's own surface, tails lofted round its sections, a stock and standing collar lofted round its neck, crossbelts cut from the coat's own surface, a cartridge box and scabbard on the pelvis, overalls cut to a pattern (T-3553), a cap seated round the skull and closed boots round the feet, after the 1802 act's issue, the 1813 change read backwards and the period pictures (T-3451). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
   "source_scope": "The 1802 act fixing the military peace establishment (in an 1812 compilation) lists a private's yearly issue; the uniform change printed in 1813 and 1814 (no red collars or cuffs, no lace, leather caps for felt, pompons for feathers) is read backwards for what came before it; Krimmel's Philadelphia soldiery of 1811-13 (Met) shows blue coats faced orange-red, crossbelts and tall caps drawn at the time; Ogden's 1888 plate of 1802-1810 shows the older pattern; Quaife (1913) prints the muster-roll of Heald's company of the First Infantry. None shows the Fort Dearborn garrison; no pixels or traced shapes enter the asset.",
   "colors_linear_rgba": {
     "skin": [
@@ -222,14 +222,22 @@
       "cartridge_box": {
         "width": 0.17,
         "height": 0.11,
-        "depth": 0.055,
+        "depth": 0.058,
         "x": -0.105,
         "below_waist": 0.045,
-        "off_back": 0.012
+        "off_back": 0.012,
+        "corner": 0.01,
+        "flap_lap": 0.004,
+        "flap_thickness": 0.0032,
+        "flap_bend": 0.013,
+        "flap_drop": 0.82,
+        "flap_belly": 0.003,
+        "flap_curve": 0.014,
+        "strap_width": 0.022
       },
       "scabbard": {
         "width": 0.034,
-        "thickness": 0.012,
+        "thickness": 0.018,
         "length": 0.34,
         "below_waist": 0.012,
         "off_side": 0.02,
@@ -237,14 +245,26 @@
         "tilt_deg": 14.0
       },
       "overalls": {
-        "ease": 0.012,
-        "waist_height_fraction": 0.585,
-        "band_ease": 0.013,
-        "band_below_waist": 0.03,
         "band_above_coat_seam": 0.016,
-        "cuff_radius_ratio": 0.92,
-        "added_section_ease": 0.012,
-        "thigh_transition_fraction": 0.65,
+        "band_depth": 0.038,
+        "band_stand": 0.002,
+        "waist_ease": 0.004,
+        "seam_dip": 0.03,
+        "settle": 0.17,
+        "hem_forward": 0.012,
+        "columns": 22,
+        "inseam": 7,
+        "rise_rows": 11,
+        "leg_rows": 30,
+        "relax": 12,
+        "skin_smooth": 6,
+        "clear": 0.004,
+        "ease": 0.009,
+        "fork_drop": 0.026,
+        "full": 0.0,
+        "hem_radius": 0.062,
+        "follow": 0.65,
+        "shoe": 0.019,
         "hem_front_y": 0.064,
         "hem_back_y": 0.032
       },

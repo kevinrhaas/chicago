@@ -2,10 +2,10 @@
   "subject": "private_first_infantry_1812",
   "reference_set": "soldier_1812",
   "shot": {
-    "date": "2026-11-18",
+    "date": "2026-12-27",
     "target": "tools/people_match_stage.html on this tree",
-    "build": "stage, tree 275e17456 + 8 uncommitted figure file(s): T-3553 round 4 in progress (the legwear pass in human-regulars.js and human-tailor-1835.js, and the other round-4 passes' working copies)",
-    "out": "evidence/people-match-2026-11-18/private_first_infantry_1812",
+    "build": "stage, tree bbaa9e915 + 46 uncommitted figure file(s)",
+    "out": "evidence/people-match-2026-12-27/private_first_infantry_1812",
     "evidence_repo": "kevinrhaas/chicago-evidence"
   },
   "bound": {
@@ -17,12 +17,12 @@
       "loop": true,
       "phase": 0.85
     },
-    "asset_lod0_sha256": "bf5de031de4276a607d603f99f9df9db93e35c35b5cd95cae025f98555b172c3"
+    "asset_lod0_sha256": "4a17a3eff0c52f3fc03a2d2baee0a7282ef43630df8350413612ec9648ed2331"
   },
   "stills": {
     "near-desktop": {
-      "file": "evidence/people-match-2026-11-18/private_first_infantry_1812/near-desktop.jpg",
-      "sha256": "95b84008e6e76382f99aec46266a345e20bf67269ee28ff48f6acdde8bcaa3d1",
+      "file": "evidence/people-match-2026-12-27/private_first_infantry_1812/near-desktop.jpg",
+      "sha256": "f863f6ddabb47ab2b7f91fe2200e43fa907330b7153f67911fbeaffb47296520",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -31,17 +31,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 2.922,
-        "n": -0.797,
+        "e": 2.929,
+        "n": -0.791,
         "eye_y": 1.68,
         "yaw_deg": 285,
-        "pitch_deg": -13.78,
+        "pitch_deg": -13.85,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.024,
-          -0.02,
-          1.694
+          0.032,
+          -0.014,
+          1.69
         ]
       },
       "figure_box_px": [
@@ -52,8 +52,8 @@
       ]
     },
     "far-desktop": {
-      "file": "evidence/people-match-2026-11-18/private_first_infantry_1812/far-desktop.jpg",
-      "sha256": "8ab27fb30e8c8df2685f1007b5807a36c3516232243c38b50f688e1b295bbc46",
+      "file": "evidence/people-match-2026-12-27/private_first_infantry_1812/far-desktop.jpg",
+      "sha256": "6884f1713e7dda369ad2df3490a8728dfdf5ac65337a9faf47ca4a1157fa7e18",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -62,17 +62,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 9.421,
-        "n": -3.44,
+        "e": 9.429,
+        "n": -3.434,
         "eye_y": 1.68,
         "yaw_deg": 290,
-        "pitch_deg": -5.06,
+        "pitch_deg": -5.08,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.024,
-          -0.02,
-          1.694
+          0.032,
+          -0.014,
+          1.69
         ]
       },
       "figure_box_px": [
@@ -83,8 +83,8 @@
       ]
     },
     "near-phone": {
-      "file": "evidence/people-match-2026-11-18/private_first_infantry_1812/near-phone.jpg",
-      "sha256": "a9234f27bb182b86c8f8532ae7932c023e9968a33ee4bcf3fd19906c3a668890",
+      "file": "evidence/people-match-2026-12-27/private_first_infantry_1812/near-phone.jpg",
+      "sha256": "88e502e990dfd2c25203736bf63e21d96eda2da6f0f30f16edec194d6969f9be",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -93,17 +93,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 2.922,
-        "n": -0.797,
+        "e": 2.929,
+        "n": -0.791,
         "eye_y": 1.68,
         "yaw_deg": 285,
-        "pitch_deg": -13.78,
+        "pitch_deg": -13.85,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.024,
-          -0.02,
-          1.694
+          0.032,
+          -0.014,
+          1.69
         ]
       },
       "figure_box_px": [
@@ -114,8 +114,8 @@
       ]
     },
     "far-phone": {
-      "file": "evidence/people-match-2026-11-18/private_first_infantry_1812/far-phone.jpg",
-      "sha256": "fa99d002b21ece03544b65ad23f584fc1bea6ae98898c8f9b5bc96c0bf6ea918",
+      "file": "evidence/people-match-2026-12-27/private_first_infantry_1812/far-phone.jpg",
+      "sha256": "2aa017544493cac9ecc5eade0f8b99e3dd63d148c1282b6c3664006611d4e104",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -124,17 +124,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 9.421,
-        "n": -3.44,
+        "e": 9.429,
+        "n": -3.434,
         "eye_y": 1.68,
         "yaw_deg": 290,
-        "pitch_deg": -5.06,
+        "pitch_deg": -5.08,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.024,
-          -0.02,
-          1.694
+          0.032,
+          -0.014,
+          1.69
         ]
       },
       "figure_box_px": [
@@ -146,13 +146,13 @@
     }
   },
   "sheets": {
-    "near-side-by-side": "evidence/people-match-2026-11-18/private_first_infantry_1812/near-side-by-side.jpg",
-    "far-side-by-side": "evidence/people-match-2026-11-18/private_first_infantry_1812/far-side-by-side.jpg",
-    "near-pair": "evidence/people-match-2026-11-18/private_first_infantry_1812/near-pair.jpg",
-    "far-pair": "evidence/people-match-2026-11-18/private_first_infantry_1812/far-pair.jpg",
-    "motion-strip": "evidence/people-match-2026-11-18/private_first_infantry_1812/motion-strip.jpg"
+    "near-side-by-side": "evidence/people-match-2026-12-27/private_first_infantry_1812/near-side-by-side.jpg",
+    "far-side-by-side": "evidence/people-match-2026-12-27/private_first_infantry_1812/far-side-by-side.jpg",
+    "near-pair": "evidence/people-match-2026-12-27/private_first_infantry_1812/near-pair.jpg",
+    "far-pair": "evidence/people-match-2026-12-27/private_first_infantry_1812/far-pair.jpg",
+    "motion-strip": "evidence/people-match-2026-12-27/private_first_infantry_1812/motion-strip.jpg"
   },
-  "verdict": "matches",
+  "verdict": "unreviewed",
   "checklist": {
     "silhouette": {
       "what": "Silhouette and fit of the clothes",
