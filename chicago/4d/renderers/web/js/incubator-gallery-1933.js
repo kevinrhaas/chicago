@@ -17,8 +17,10 @@ export function incubatorGallery(record,datum,api,face,write,priceGlyphs) {
     strip(pts[0],pts[3],datum+l,datum+l,c,pts[2],pts[1]);
   }
   const left=1.19,right=6.42,back=-4.22,barrier=-2.98;
-  const base=[xy(left,.2),xy(right,.2),xy(right,back),xy(left,back)];
-  box(left,right,back,.2,-.09,floor,'#ad9a88');
+  // End the floor at the facade. The plaza already reaches the doors
+  // and the guide stands 0.62 m from this line.
+  const base=[xy(left,0),xy(right,0),xy(right,back),xy(left,back)];
+  box(left,right,back,0,-.09,floor,'#ad9a88');
   api.decks.push({id:record.id+':gallery',kind:'terrace',noFall:true,pts:base,y:datum+floor});
   box(left,right,back,0,top,top+.06,'#b5a599');
   box(left,right,back-.04,back,floor,top,'#6d716c');
