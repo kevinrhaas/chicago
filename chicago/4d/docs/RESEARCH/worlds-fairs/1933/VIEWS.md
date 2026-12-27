@@ -85,7 +85,7 @@ The village's long street front runs south along the Midway, with its first onio
 
 ![Across the bazaar · reconstructed exterior](views/oriental_village_1933-high.jpg)
 
-Two theaters, arcaded shops and a restaurant flank the court. Sanborn grouped several shops into long rows. The model follows 24 mapped parts. The red roofs and two spires follow the illustration. The performance tent by the lake still lacks a secure position.
+The village's courts, gates and show tent follow 1933 postcard 18 and the Koss panorama (T-4661). The model has 26 named parts. The north courts are partly hidden in both pictures and are reconstructed. The colours are estimates.
 
 [Official View Book, leaf 34](<https://archive.org/details/officialviewbook00cent/page/n33/mode/1up>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
