@@ -6262,6 +6262,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_cab_lining.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6279,6 +6283,10 @@
       "wrote_ignored": []
     },
     "tools/test_bus_service_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_cab_passenger_skin.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

@@ -338,8 +338,12 @@ export function createCabDoor(vehicle, spec) {
  *    wall (26 mm, at sill_y_m), running under every window. Seen from the walk at a glancing
  *    angle its clearcoat mirrors the bright sky by the horizon (Schlick ~0.4 at 79 degrees), so
  *    it drew as a hard white hairline across the body. Its part inside the glazing line is the
- *    inner sill (lining cloth, matte); its outer edge, outside the glass, takes a moulding's
- *    rounded shading (normals turned outward by bevel_deg) instead of a knife-edge mirror.
+ *    inner sill (lining cloth, matte); its outer edge, outside the glass, is shaded with its
+ *    normals turned outward by bevel_deg instead of a knife-edge mirror. Round 11: at 45 degrees
+ *    (a moulding's) the normals swept from out to up across that edge and the panel's top row, so
+ *    some sliver of it caught the sun on the clear coat at any sun height, a one-pixel white line
+ *    under the quarter (Kevin's MacBook, 27 December); at 95, the default, it is shaded as the
+ *    panel face below it. The lining is buttoned cloth in the cab's enclosed light (liningCloth).
  *
  * Positions are read in the vehicle's frame (as createCabDoor reads them), so it works on the
  * door leaf too, shut. Returns { materials, linings, glazed, opened_m2, dispose }; dispose puts
@@ -383,10 +387,15 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
     }
     const G = S.glazing_x_m, box = { min: [-9, -9, -9], max: [9, 9, 9] };
     const outside = [{ planes: [{ n: [1, 0, 0], d: -G }], box }, { planes: [{ n: [-1, 0, 0], d: -G }], box }];
-    const front = new THREE.MeshStandardMaterial({ name: S.name, roughness: S.roughness, metalness: 0 });
-    front.color.setRGB(...S.lining_rgb, THREE.LinearSRGBColorSpace);
-    const behind = front.clone(); behind.side = THREE.BackSide;
-    made.push(front, behind);
+    // T-4311 round 11: each liner its own pair (the frame its pattern is laid in), one program.
+    const liningPair = (frame) => {
+      const front = new THREE.MeshStandardMaterial({ name: S.name, roughness: S.roughness, metalness: 0 });
+      front.color.setRGB(...S.lining_rgb, THREE.LinearSRGBColorSpace);
+      const behind = front.clone(); behind.side = THREE.BackSide;
+      for (const m of [front, behind]) liningCloth(m, S, frame);
+      made.push(front, behind);
+      return [front, behind];
+    };
     const bevel = S.bevel_deg * Math.PI / 180;
     for (const mesh of meshes) {
       if (!lacquer.test(mesh.material.name)) continue;
@@ -429,6 +438,15 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
         const sign = Math.sign(P[a]) || 1;
         N[a] = sign * Math.sin(bevel); N[a + 1] = Math.cos(bevel); N[a + 2] = 0;
       }
+      // Round 11: the panel's own top row keeps vertices of its own on that edge, smoothed up
+      // toward the cap in the export (up to 42 degrees), so its top band swept from out to up
+      // too: any outside vertex on the waist line tilted above bevel_deg is laid at it, its
+      // bearing kept (the corners curve).
+      if (N) for (let a = nIn * 3; a < P.length; a += 3) {
+        if (Math.abs(P[a + 1] - S.sill_y_m) >= S.sill_band_m || N[a + 1] <= Math.cos(bevel)) continue;
+        const h = Math.hypot(N[a], N[a + 2]) || 1, sx = h > 1e-6 ? N[a] / h : Math.sign(P[a]) || 1, sz = h > 1e-6 ? N[a + 2] / h : 0;
+        N[a] = sx * Math.sin(bevel); N[a + 1] = Math.cos(bevel); N[a + 2] = sz * Math.sin(bevel);
+      }
       const exterior = partGeometry({ ...merged, index: Uint32Array.from(exteriorIdx) }, read);
       const lining = new THREE.BufferGeometry();
       for (const [name, attr] of Object.entries(exterior.attributes)) lining.setAttribute(name, attr);
@@ -437,7 +455,7 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       lining.computeBoundingBox(); lining.computeBoundingSphere();
       geometries.push([mesh, mesh.geometry, exterior, lining]);
       mesh.geometry = exterior;
-      const liner = new THREE.Mesh(lining, [front, behind]);
+      const liner = new THREE.Mesh(lining, liningPair(read.back.clone().invert()));
       liner.name = `${mesh.name}:lining`;
       liner.castShadow = false; liner.receiveShadow = mesh.receiveShadow;
       liner.userData.cabLining = { interior_triangles: interiorIdx.length / 3, exterior_triangles: exteriorIdx.length / 3, sill_faces: facing.length / 3 };
@@ -472,11 +490,14 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
 /** The row's `cab_inside`, checked, with its defaults. */
 export function cabInsideSpec(spec) {
   const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
-    quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 45, ...spec };
+    quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, ...spec };
   const finite = (...v) => v.every(Number.isFinite);
   if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
     || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
     || !Array.isArray(S.axis_z_m) || !finite(...S.axis_z_m, S.axis_y_m) || !Array.isArray(S.box_y_m) || !Array.isArray(S.box_z_m)
+    || !Array.isArray(S.tuft_m) || S.tuft_m.length !== 2 || !S.tuft_m.every(n => n > 0)
+    || ![S.tuft_depth, S.tuft_crease, S.tuft_button, S.enclosed].every(n => Number.isFinite(n) && n >= 0 && n <= 1)
     || !(S.wall_x_m[1] < S.glazing_x_m)) throw Error('cab inside: glazing_x_m, sill_y_m, axis and box, a lining colour and a wall band inside the glazing are required');
   return S;
 }
@@ -491,4 +512,85 @@ export function cabInterior(S, c, n) {
   const qz = Math.min(Math.max(c[2], S.axis_z_m[0]), S.axis_z_m[1]);
   const v = [-c[0], S.axis_y_m - c[1], qz - c[2]], len = Math.hypot(...v) || 1;
   return (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / len > (S.facing ?? 0.05);
+}
+
+/**
+ * T-4311 round 11 (the review of dev after round 10 and Kevin's MacBook, 27 December: "flat
+ * untextured grey slabs right behind him"). Those slabs were the cab's own lining (round 9's drab
+ * cloth): the far wall either side of its window and the pillar to the door, seen past Mr.
+ * Glessner through the near quarter. A plain colour on a flat wall, lit by the whole open sky as
+ * if it stood in the street, it read as a pale board. A brougham's lining was buttoned cloth, as
+ * its seat squab was. Here, with no texture (1904's phone memory is at its ceiling, coachwork.js)
+ * and in one program:
+ *
+ *  - on the walls (faces within 53 degrees of upright), the cloth is buttoned in a diamond
+ *    lattice `tuft_m` across and up (the vehicle's frame), each pad full in its middle and
+ *    drawn down to its button (`tuft_depth`), a crease along each line from button to button
+ *    (`tuft_crease`) and the button's own dimple (`tuft_button`); the roof and sills plain;
+ *  - inside a closed cab the sky reaches the lining only through its windows, so the light that
+ *    comes from all round (three's indirect diffuse and specular) is `enclosed` of the open
+ *    street's; the sun through a window still falls on it as before (shadowed by the body).
+ *
+ * `liningShade` is the albedo factor on the CPU, the same rule the shader draws (for a test).
+ * Reconstructed: the lining of the Glessners' brougham is not recorded (L-glessner-ride-3557).
+ */
+export function liningShade(p, n, S) {
+  const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+  if (ay > 0.6 * Math.hypot(ax, ay, az)) return 1;
+  const u = ax >= az ? p[2] : p[0], v = p[1];
+  const a = u / S.tuft_m[0] + v / S.tuft_m[1], b = u / S.tuft_m[0] - v / S.tuft_m[1];
+  const ga = a - Math.round(a), gb = b - Math.round(b);
+  const d = Math.hypot(ga, gb);
+  const t = Math.min(1, Math.max(0, d / 0.5)), pad = t * t * (3 - 2 * t);
+  const crease = Math.exp(-((Math.min(Math.abs(ga), Math.abs(gb)) / 0.05) ** 2));
+  const button = Math.exp(-((d / 0.07) ** 2));
+  return (1 - S.tuft_depth * (1 - pad)) * (1 - S.tuft_crease * crease) * (1 - S.tuft_button * button);
+}
+const LINING_KEY = 'chicago-cab-lining-v1';
+const LINING_VERTEX = `
+  vCabLiningP = ( cabLiningFrame * vec4( transformed, 1.0 ) ).xyz;
+  vCabLiningN = mat3( cabLiningFrame ) * objectNormal;`;
+const LINING_DECLARE = `
+uniform vec4 cabLiningTuft;   // across, up (m), depth, crease
+uniform vec2 cabLiningMore;   // button, enclosed
+varying vec3 vCabLiningP;
+varying vec3 vCabLiningN;
+`;
+const LINING_COLOR = `
+  {
+    vec3 cn = abs( vCabLiningN );
+    if ( cn.y <= 0.6 * length( cn ) ) {
+      float cu = cn.x >= cn.z ? vCabLiningP.z : vCabLiningP.x;
+      float ca = cu / cabLiningTuft.x + vCabLiningP.y / cabLiningTuft.y, cb = cu / cabLiningTuft.x - vCabLiningP.y / cabLiningTuft.y;
+      vec2 cg = vec2( ca - floor( ca + 0.5 ), cb - floor( cb + 0.5 ) );
+      float cd = length( cg );
+      float cpad = smoothstep( 0.0, 0.5, cd );
+      float ccrease = exp( -pow( min( abs( cg.x ), abs( cg.y ) ) / 0.05, 2.0 ) );
+      float cbutton = exp( -pow( cd / 0.07, 2.0 ) );
+      diffuseColor.rgb *= ( 1.0 - cabLiningTuft.z * ( 1.0 - cpad ) ) * ( 1.0 - cabLiningTuft.w * ccrease ) * ( 1.0 - cabLiningMore.x * cbutton );
+    }
+  }`;
+const LINING_LIGHT = `
+  reflectedLight.indirectDiffuse *= cabLiningMore.y;
+  reflectedLight.indirectSpecular *= cabLiningMore.y;`;
+/** The lining's cloth (see liningShade) on its material; `frame`: the liner's own frame to the vehicle's. */
+function liningCloth(material, S, frame) {
+  const uniforms = {
+    cabLiningFrame: { value: frame.clone() },
+    cabLiningTuft: { value: new THREE.Vector4(S.tuft_m[0], S.tuft_m[1], S.tuft_depth, S.tuft_crease) },
+    cabLiningMore: { value: new THREE.Vector2(S.tuft_button, S.enclosed) },
+  };
+  material.onBeforeCompile = (shader) => {
+    if (!['#include <color_fragment>', '#include <lights_fragment_end>'].every(a => shader.fragmentShader.includes(a))
+      || !shader.vertexShader.includes('#include <begin_vertex>')) return;
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'uniform mat4 cabLiningFrame;\nvarying vec3 vCabLiningP;\nvarying vec3 vCabLiningN;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${LINING_VERTEX}`);
+    shader.fragmentShader = LINING_DECLARE + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>${LINING_COLOR}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${LINING_LIGHT}`);
+  };
+  material.customProgramCacheKey = () => LINING_KEY;
+  material.userData.cabLining = uniforms;
+  return material;
 }

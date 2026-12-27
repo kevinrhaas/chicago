@@ -11171,5 +11171,20 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
 
+# T-4311 (People H26 round 11, Kevin's MacBook on 27 December: Mr. Glessner in the brougham had
+# no skin, "'_confidence' : redefinition"). The shader source three would compile for a cab
+# passenger, built as the app builds it (pressOnCushion, his drawn teeth in the skin's material,
+# the assembly's confidence pass): each confidence declaration once, no program key shared by two
+# sources. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "A cab passenger's skin compiles: _confidence and vConfidence declared once however the confidence patch is chained, his teeth in the same pressed copy, no program key shared by two sources (T-4311)" \
+  node tools/test_cab_passenger_skin.mjs
+
+# T-4311 (People H26 round 11): behind Mr. Glessner the brougham's lining is buttoned cloth in the
+# cab's enclosed light, not a flat board, and the waist rail's edge under the rear quarter catches
+# no sun as a white line. Node evidence only (geometry, rays, the BRDF on the CPU). Added at the
+# end to keep earlier steps in their --part k/N slots.
+starts_first step "Behind Mr. Glessner the brougham's lining is buttoned cloth in the cab's own dimmer light, and no sun draws a white line along the rear quarter's lower edge, from either side (T-4311)" \
+  node tools/test_brougham_cab_lining.mjs
+
 check_summary
 exit $CHECK_FAILED

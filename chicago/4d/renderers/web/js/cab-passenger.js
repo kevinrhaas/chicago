@@ -23,6 +23,7 @@
  * what a life layer added after it (driver-life.js has the same trap).
  */
 import * as THREE from 'three';
+import { cloneChained } from './confidence.js';
 
 const AXES = Object.freeze({ x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) });
 const DEG = Math.PI / 180;
@@ -219,33 +220,50 @@ const GLSL_CUSHION = /* glsl */`
 `;
 /**
  * Press a passenger onto the cab's cushion on the GPU. `meshes`: their skinned meshes; `frame()`:
- * the vehicle (whose local frame `cushion` is in). Returns { update(), dispose() }: call update()
+ * the vehicle (whose local frame `cushion` is in); `root`: their figure, so that any other mesh
+ * of it in a material that was copied (their drawn teeth share the skin's, human-skin.js
+ * drawnTeethMesh) wears the same copy. Returns { update(), dispose() }: call update()
  * each frame after the figure is posed (its meshes' and the vehicle's matrices current).
+ *
+ * T-4311 (round 11): each copy is made by confidence.js cloneChained, its program the material's
+ * as it stands when copied. On 27 December Mr. Glessner had no skin on Kevin's MacBook: the copy
+ * called the original material's hook when compiled, his teeth still wore that original, the
+ * assembly confidence-patched both (town-transport.js createDrivenAssembly), and the copy's
+ * program declared `_confidence` and `vConfidence` twice (tools/test_cab_passenger_skin.mjs).
  */
-export function pressOnCushion({ meshes, frame, cushion }) {
+export function pressOnCushion({ meshes, frame, cushion, root = null }) {
   if (!cushion || !Array.isArray(cushion.x_m) || !Array.isArray(cushion.z_m)) return null;
   const A = new THREE.Vector4(cushion.top_m, cushion.depth_m, cushion.x_m[0], cushion.x_m[1]), B = new THREE.Vector2(cushion.z_m[0], cushion.z_m[1]);
-  const items = [];
+  const items = [], copies = new Map();
+  const press = (uIn, uOut) => function cushionPress(shader) {
+    Object.assign(shader.uniforms, { cushionIn: uIn, cushionOut: uOut, cushionA: { value: A }, cushionB: { value: B } });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${GLSL_CUSHION_HEAD}`)
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${GLSL_CUSHION}`);
+  };
   for (const mesh of meshes) {
     if (!mesh?.isSkinnedMesh) continue;
     const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
     const was = mesh.material;
     const list = (Array.isArray(was) ? was : [was]).map((m) => {
-      const c = m.clone();
-      c.onBeforeCompile = (shader, renderer) => {
-        m.onBeforeCompile?.call(c, shader, renderer);
-        Object.assign(shader.uniforms, { cushionIn: uIn, cushionOut: uOut, cushionA: { value: A }, cushionB: { value: B } });
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>\n${GLSL_CUSHION_HEAD}`)
-          .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${GLSL_CUSHION}`);
-      };
-      const key = m.customProgramCacheKey?.bind(m);
-      c.customProgramCacheKey = () => `${key ? key() : ''}|cab-cushion`;
+      const c = cloneChained(m, press(uIn, uOut), 'cab-cushion');
+      if (!copies.has(m)) copies.set(m, c);
       return c;
     });
     mesh.material = Array.isArray(was) ? list : list[0];
     items.push({ mesh, was, list, uIn, uOut });
   }
+  // The figure's other skinned meshes in a copied material (one-material meshes only) wear its
+  // copy, moved by the matrices of the mesh it was first copied for (teeth stand on the skin's
+  // place and skeleton, human-skin.js drawnTeethMesh).
+  const sharers = [];
+  root?.traverse((o) => {
+    if (!o.isSkinnedMesh || Array.isArray(o.material) || items.some((it) => it.mesh === o)) return;
+    const copy = copies.get(o.material);
+    if (!copy) return;
+    sharers.push({ mesh: o, was: o.material, copy });
+    o.material = copy;
+  });
   if (!items.length) return null;
   const inv = new THREE.Matrix4();
   return {
@@ -256,6 +274,7 @@ export function pressOnCushion({ meshes, frame, cushion }) {
       for (const it of items) { it.uIn.value.multiplyMatrices(inv, it.mesh.matrixWorld); it.uOut.value.copy(it.uIn.value).invert(); }
     },
     dispose() {
+      for (const sh of sharers) if (sh.mesh.material === sh.copy) sh.mesh.material = sh.was;
       for (const it of items) {
         if (it.mesh.material === (Array.isArray(it.was) ? it.list : it.list[0])) it.mesh.material = it.was;
         for (const c of it.list) c.dispose();
