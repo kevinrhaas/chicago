@@ -1,0 +1,8 @@
+{
+  "title": "Phones: finished helpers give their memory back",
+  "kind": "fix",
+  "items": [
+    "On a phone, the background helpers that unpack buildings and pictures now stop when idle and restart when needed.",
+    "The walking planner's working memory, about 64 MB in 1871, is also let go between routes."
+  ]
+}
