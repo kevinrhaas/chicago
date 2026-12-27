@@ -11154,5 +11154,13 @@ step "No wave of the cloth shader is drawn at or past half a cycle a pixel, the 
 step "Modelled hats turned the right way out on every level, and hats and shoes smoothed on lod0 (crown and toe faces at most 0.6 and 0.7 of the angle apart, no crack, sole no lower), lod0 loaded by no phone or shared tier (T-4309)" \
   node tools/test_human_shells.mjs
 
+# T-1473: the native Unreal importer bedded every building at the lowest ground under its bounding
+# box, which put the Green Tree 1.6 m in the ground. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "no 1835 building stands in the ground or over it in the Unreal preview (T-1473)" \
+  python3 tools/check_unreal_ground_contact.py
+selftest "…and the old bounding-box rule, an origin anchor, and a town lowered or raised are each refused" \
+  python3 tools/check_unreal_ground_contact.py --self-test
+
 check_summary
 exit $CHECK_FAILED
