@@ -35,13 +35,14 @@ export function drawPantheon(record,datum,bottom,api) {
   const k=villageKit(datum,bottom,api), {light,low}=k, word=signWriter(datum,api), lit=lampRow(record.id);
   const [drum,hall,pylon,canopy]=record.parts, c=middle(drum.pts), n=drum.pts.length, wall=drum.wall;
   const eave=drum.height_m-.3, out=(p,by)=>{ const u=unit(c,p); return [p[0]+u[0]*by,p[1]+u[1]*by]; };
-  // The painted bands under the eave, read off the lit right-hand edge of the drum.
-  const bands=[[low,13.1,wall],[13.1,14.4,dark],[14.4,15.7,white],[15.7,17.05,dark],[17.05,18.4,white],[18.4,eave,'#a8a496']];
+  // The painted bands under the eave, read off both edges of the drum: a dark strip in the
+  // shade of the eave, then white, dark, white and dark over the plain wall.
+  const bands=[[low,12.95,wall],[12.95,14.35,dark],[14.35,15.65,white],[15.65,16.95,dark],[16.95,18.2,white],[18.2,eave,'#827e74']];
   for (const [y0,y1,tint] of bands) k.ring(drum.pts,y0,y1,tint);
   const crease=drum.pts.map((p,i)=>k.frame(p,drum.pts[(i+1)%n]));
   if (!light) for (const f of crease) {
     for (const y of [3.3,6.5,9.7]) f.panel(0,f.w,y,y+.05,'#a29d90',.012);
-    for (const q of [.25,.5,.75]) f.panel(f.w*q-.025,f.w*q+.025,low,13.1,'#a9a497',.012);
+    for (const q of [.25,.5,.75]) f.panel(f.w*q-.025,f.w*q+.025,low,12.95,'#a9a497',.012);
     f.ledge(-.05,.05,low,eave,'#a8a396',.04);
   }
   // Low cone of sixteen seamed sheets, its thin dark edge and the ventilator on a neck.
@@ -183,7 +184,7 @@ export function drawGettysburg(record,datum,bottom,api) {
   // The downpipe and the two unreadable lines of a smaller sign, on the side to the city.
   { const f=flat(351,.2,R-.3); f.ledge(0,f.w,.2,foot,'#8d897f',.14); }
   { const f=flat(342,3.2,R-.3); f.ledge(0,f.w,8.1,10.1,'#d9d3c5',.1); f.panel(.45,f.w-.75,9.25,9.75,'#4a443e',.12); f.panel(.25,f.w-.25,8.4,9,'#4a443e',.12); }
-  word(bent(26,B),'BATTLE OF GETTYSBURG',0,H-1.6,1.22,'#3d3733',{width:21.7,gap:.3,space:.95,radius:.085,depth:.1});
+  word(bent(26,B),'BATTLE OF GETTYSBURG',0,H-1.6,1.22,'#3d3733',{width:20.5,gap:.3,space:.95,radius:.085,depth:.1});
 
   // The entrance, on the side no picture shows: three pairs of doors under a flat canopy,
   // in a porch that faces the drive.

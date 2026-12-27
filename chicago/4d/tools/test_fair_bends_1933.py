@@ -87,11 +87,11 @@ def test_village_aisle():
     source = ROOT / 'data/traces/fairgrounds/1933'
     walk, = (f for f in read(source/'lagoon-walks.json')['features']
              if f['name'] == 'Lakeside village and rides route')
-    village, = (b for b in read(source/'lagoon.json')['buildings']
-                if b['id'] == 'oriental_village_1933')
+    village, = (b for d in read(ROOT/'data/context/1933.json')['fair_districts']
+                for b in d['buildings'] if b['id'] == 'oriental_village_1933')
     line, width = walk['line'], walk['width_m']
     assert width == 4
-    assert (line[0], line[-1]) == ([2199.89, -4197.17], [2277.27, -4335.61])
+    assert (line[0], line[-1]) == ([2234.32, -4296.4], [2277.27, -4335.61])
     curve = LineString(round_bends(line, width, walk['bend_radius_m']))
     assert curve.is_simple and len(curve.coords) > len(line)
     for part in village['parts']:

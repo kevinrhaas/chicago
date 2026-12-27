@@ -259,5 +259,166 @@
     ],
     "deck_m": 7.3,
     "basis": "Koss panorama labels the 18TH ST. BRIDGE: a thin span on open cross-braced bents, with pale stairs down toward the low platform shelters south of it. The rail model already leaves its catenary gap at chainage 1230-1304 for this crossing. West landing at 18th Street and Calumet; east landing on the inner drive."
+  },
+  "photo_fence": {
+    "source_id": "koss_century_progress_panorama_1933",
+    "n_from": -4004,
+    "n_to": -4352,
+    "line": [
+      [
+        2048,
+        -4020
+      ],
+      [
+        2064,
+        -4044
+      ],
+      [
+        2078,
+        -4062
+      ],
+      [
+        2085.9,
+        -4077.7
+      ],
+      [
+        2087.6,
+        -4091.9
+      ],
+      [
+        2088.6,
+        -4106.1
+      ],
+      [
+        2089.0,
+        -4119.8
+      ],
+      [
+        2088.6,
+        -4135.0
+      ],
+      [
+        2087.5,
+        -4153.2
+      ],
+      [
+        2086.0,
+        -4171.2
+      ],
+      [
+        2084.6,
+        -4189.4
+      ],
+      [
+        2083.8,
+        -4206.6
+      ],
+      [
+        2083.7,
+        -4229.4
+      ],
+      [
+        2084.7,
+        -4246.8
+      ],
+      [
+        2086.4,
+        -4265.1
+      ],
+      [
+        2088.6,
+        -4281.3
+      ],
+      [
+        2091.4,
+        -4297.6
+      ],
+      [
+        2094.3,
+        -4312.9
+      ],
+      [
+        2097.9,
+        -4329.8
+      ],
+      [
+        2099.6,
+        -4337
+      ]
+    ],
+    "note": "From the Belgian Village to the Oriental Village the fence stands where the Koss 1933 panorama shows it, 5 to 24 m nearer the lake than the April 1933 plan. The foot of every panel from 16,150 to 17,820 px was read off the full scan and put on the ground through the solved camera (SOUTH-MIDWAY.md); the panels come out 5.9 m long on average all the way along, which checks the distances. The first three points and the last join that line to the plan and are reconstructed."
+  },
+  "west_road": {
+    "source_id": "koss_century_progress_panorama_1933",
+    "n_from": -3905,
+    "width_m": 11,
+    "verge_m": 4,
+    "line": [
+      [
+        1952,
+        -3906
+      ],
+      [
+        1966,
+        -3939
+      ],
+      [
+        1981,
+        -3980
+      ],
+      [
+        2000,
+        -4030
+      ],
+      [
+        2014,
+        -4086
+      ],
+      [
+        2024,
+        -4143
+      ],
+      [
+        2029.5,
+        -4203
+      ],
+      [
+        2034.5,
+        -4242
+      ],
+      [
+        2044,
+        -4272
+      ],
+      [
+        2062,
+        -4302
+      ],
+      [
+        2080,
+        -4326
+      ]
+    ],
+    "link": [
+      [
+        2017.5,
+        -4108
+      ],
+      [
+        2036,
+        -4120
+      ],
+      [
+        2052,
+        -4136
+      ],
+      [
+        2066,
+        -4158
+      ]
+    ],
+    "link_width_m": 16,
+    "grass_until_n": -4330,
+    "note": "The Koss panorama shows a second roadway west of the Inner Drive, edged with white guard posts, with open grass between the two and no parked cars east of it; the two meet in a wide fork at about 25th Street. Read off the scan through the solved camera to N -4,242; its last bend into the drive is out of sight behind the fence line and is reconstructed."
   }
 }

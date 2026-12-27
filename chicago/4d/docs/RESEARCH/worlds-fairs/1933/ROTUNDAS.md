@@ -13,7 +13,7 @@ No description, plan or colour picture of either building was found.
 
 ## Where the panorama was taken
 
-Seven landmarks already in the model fix the Koss camera at E 1654.8, N −3725.9, with its eye about 69 m above the fairground. In the 19,820 × 3,118 scan the bearing in radians is (x − 1393.0) / 6542.4, and one radian of height is the same 6,542 pixels. The landmarks fit to about 2 milliradians, which is 1.5 m at these distances. The [Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) was taken about 19 m away, too close to measure depth from the pair.
+Seven landmarks already in the model fix the Koss camera at E 1654.8, N −3725.9, with its eye 68.5 m above the fairground. In the 19,820 × 3,118 scan the bearing in radians is (x − 1393.0) / 6542.4, and one radian of height is the same 6,542 pixels. The landmarks fit to about 2 milliradians, which is 1.5 m at these distances. The [Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) was taken about 19 m away, too close to measure depth from the pair.
 
 | | Panthéon de la Guerre | Battle of Gettysburg |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ The Panthéon could stand up to about 10 m nearer or farther along the line of s
 
 ## The plan and the pictures disagree
 
-The plan's sheet is marked "From Plans". It puts seven Oriental Village buildings on the west side of the drive where both 1933 pictures show the Gettysburg drum, open paving and a swing ride. Those seven outlines are left out of the model. The gate and three low rows at the north end stay. The swing ride, northwest of the drum near E 2097, N −4268, is not built. The postcard also shows the village's east side built differently from the plan, with a second large dome at its south end. That is not changed here.
+The plan's sheet is marked "From Plans". It puts seven Oriental Village buildings on the west side of the drive where both 1933 pictures show the Gettysburg drum, open paving and a swing ride. Those seven outlines are left out of the model. T-4661 then moved the whole village to where the pictures show it, built the swing ride north-west of the drum and put the fence and drive on their photographed line. See [SOUTH-MIDWAY.md](SOUTH-MIDWAY.md).
 
 ## What is reconstructed
 

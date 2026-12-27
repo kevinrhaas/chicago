@@ -77,7 +77,7 @@ Look just beyond the viaduct on the right half of the panorama. Slender towers w
 
 ![The bazaar entrance · reconstructed exterior](views/oriental_village_1933.jpg)
 
-Two gold domes frame the walk south. The 1933 panorama confirms the pair. The guide calls this commercial attraction “Oriental Village.” The arch comes from an illustration. Its exact profile is uncertain. The eastern pier sits inside the restaurant outline to preserve the street.
+The village's long street front runs south along the Midway, with its first onion dome over the gateway and the second over the south court. Both stand where the 1933 Koss panorama shows them (T-4661, [SOUTH-MIDWAY.md](SOUTH-MIDWAY.md)). The gold and blue are estimates.
 
 [Kaufmann & Fabry panorama](<https://www.loc.gov/resource/pan.6a27910/>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
@@ -85,7 +85,7 @@ Two gold domes frame the walk south. The 1933 panorama confirms the pair. The gu
 
 ![Across the bazaar · reconstructed exterior](views/oriental_village_1933-high.jpg)
 
-Two theaters, arcaded shops and a restaurant flank the court. Sanborn grouped several shops into long rows. The model follows 24 mapped parts. The red roofs and two spires follow the illustration. The performance tent by the lake still lacks a secure position.
+The village's courts, gates and show tent follow 1933 postcard 18 and the Koss panorama (T-4661). The model has 26 named parts. The north courts are partly hidden in both pictures and are reconstructed. The colours are estimates.
 
 [Official View Book, leaf 34](<https://archive.org/details/officialviewbook00cent/page/n33/mode/1up>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
