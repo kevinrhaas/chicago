@@ -312,6 +312,26 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.deepEqual(record.sidecar.attributes.appearance.sources,site.source_ids);
       }
       assert.equal(city.fairRecord('missing'),null);
+      // T-4673. Two accounts of emergency care, only one documented dispatch location.
+      const {fairDoors1933}=await import('../renderers/web/js/fair-doors-1933.js');
+      const {things}=fairDoors1933(city.doc,()=>walker.state);
+      const look=id=>things.find(t=>t.structureId===id).actions.outside.find(a=>a.id==='look_in').said;
+      assert.match(look('infant_incubators_1933'),/viewing rail.*care rooms stay closed/);
+      assert.match(look('sears_roebuck'),/parcel checks/);
+      assert.match(look('hall_of_science_1933'),/emergency hospital/);
+      const science=city.fairRecord('hall_of_science_1933').sidecar;
+      const sears=city.fairRecord('sears_roebuck').sidecar;
+      assert.match(science.research_note,/emergency hospital.*three ambulances.*Midway.*Northerly Island/);
+      assert.match(sears.research_note,/Official Guide.*emergency hospital.*Hall of Science/);
+      const {places}=JSON.parse(await readFile(new URL('goto/1933.json',dataBase)));
+      const care=places.filter(p=>p.keywords?.includes('emergency hospital'));
+      assert.deepEqual(care.map(p=>p.id).sort(),['hall_of_science_1933','sears_roebuck']);
+      for(const place of care){
+        assert.equal(place.keywords.includes('ambulance'),place.id==='hall_of_science_1933');
+        assert.ok(dry(place.e,place.n),place.id);
+        walker.teleport({local_e:place.e,local_n:place.n,yaw_deg:place.yaw_deg,pitch_deg:place.pitch_deg});
+        assert.ok(Math.hypot(walker.state.e-place.e,walker.state.n-place.n)<.1,place.id+' blocked');
+      }
       const office=city.fairRecord('general_exhibits').sidecar;
       assert.match(office.research_note,/Lost and Found.*any information booth.*one copy.*two copies/);
       assert.doesNotMatch(city.fairRecord('general_exhibits_link').sidecar.research_note,/Lost and Found/);

@@ -5,7 +5,7 @@
  * The round-5 audit (items 12 and 14): walking at the Hall of Science's glass, Travel and
  * Transport's or General Motors' doors stopped the eye about half a metre off the wall, so the
  * screen filled with one magnified patch of its paint, and nothing said why the door would not
- * open. Interiors are an 1871 feature (interior-entry.js); 1933 builds its halls' outsides only.
+ * open. Interiors are an 1871 feature (interior-entry.js); most 1933 halls have exterior views only.
  *
  * So, two things, both for the fair buildings (traced from the April Sanborn) and walls at least FACADE_MIN_M high:
  * - a STAND-OFF: such a footprint carries `standoff`, and the walker (walker.js pushOut) holds an
@@ -15,7 +15,7 @@
  *   3 m of wall, a door whole, where at the old 0.34 m it took in 0.4 m. Walking past a wall,
  *   or where the spot is not free (a narrow passage, a terrace edge), the old clearance holds.
  * - a NOTE on Interact: along an exhibit building's fronts the Nearby list offers "Look inside",
- *   which says that its halls inside are not modelled yet.
+ *   which explains what visitors can see and where a public gallery is open.
  */
 import { WALK } from './travel-settings.js';
 
@@ -49,6 +49,14 @@ function inside(e, n, pts) {
   }
   return hit;
 }
+
+// T-4673. Only the Incubators have a public gallery here. The medical
+// records locate services by building, never a specific receiving door.
+const insideNotes = new Map([
+  ['infant_incubators_1933', 'Face the awning from the plaza. Enter on the right, follow the viewing rail and leave on the left. The care rooms stay closed.'],
+  ['hall_of_science_1933', 'The fair’s emergency hospital was inside. Ambulance crews on the Midway and island could call it directly. The rooms are not modelled.'],
+  ['sears_roebuck', 'Look through the doors for telephones, lodging information and parcel checks. The guide also lists a hospital here. Its rooms are not modelled.'],
+]);
 
 /** "the Hall of Science" / "the General Motors Building": a label as it reads mid-sentence. */
 function named(label) {
@@ -116,7 +124,7 @@ export function fairDoors1933(doc, where) {
       },
       actions: {
         outside: [{ id: 'look_in', label: 'Look inside', detail: name, iconName: 'enter', steps: [],
-          said: `Inside ${named(name)}: its exhibit halls are not modelled yet, only the outside is built` }],
+          said: insideNotes.get(site.id) ?? `Inside ${named(name)}: its exhibit halls are not modelled yet, only the outside is built` }],
       },
     });
   }

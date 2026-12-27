@@ -54822,3 +54822,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare a dimensioned plan with roof and nursery photographs before opening a stair to visitors.
 **Ticket:** T-4672.
 **Recorded:** 2026-12-27.
+
+### L-1933-vienna-garden-4673 — A meal on the Midway
+
+**Decision:** Rebuild the corner bar, divided glass hood, sign, rooftop room and finned mast. Place ten seats under five parasols with a break in the planted border.
+**Evidence:** The guide shows Victor Vienna Garden Cafe above a separate Mueller-Pabst interior on p. 134 and describes the garden on pp. 135 and 226 (century_of_progress_1933_official_guide). The View Book illustration and April map help identify the site (century_of_progress_1933_official_view_book, sanborn_1933_century_progress).
+**What is reconstructed:** The west-facing location of the photographed elevation, dimensions, palette, mast position, rear walls and table settings are estimates. The number of seats in the full garden is unknown.
+**How to resolve:** Compare a dated oblique photograph showing the return wall and model homes with a garden seating plan.
+**Ticket:** T-4673.
+**Recorded:** 2026-12-27.
+
+### L-1933-admission-4673 — Buying a ticket at the gate
+
+**Decision:** Show a price board, folded paper stock, issuing machine, change box and a clear handoff space at each of the ten staffed ticket windows.
+**Evidence:** The Official Guide p. 145 gives the fifty-cent adult and twenty-five-cent child admission (century_of_progress_1933_official_guide). Lohr describes the sale and handling of tickets (lohr_fair_management_sky_ride). The panorama shows the entrance from a distance (kaufmann_fabry_century_progress_panorama_1933).
+**What is reconstructed:** The equipment cases, lettering, materials, colors, stock positions and use of the same fittings at three gates are estimates. No dated ticket design, re-entry privilege or additional collector position is inferred.
+**How to resolve:** Check a dated close view from inside the cashier’s booth against July ticket stock and a gate plan.
+**Ticket:** T-4673.
+**Recorded:** 2026-12-27.
+
+### L-1933-incubator-gallery-4673 — The public side of the Infant Incubators
+
+**Decision:** Open the short gallery under the awning. Visitors can pass the cashier and follow a rail along a row of glass cabinets. Keep clinical space private.
+**Evidence:** The guide separates the exhibit, incubator and nursery rooms (century_of_progress_1933_official_guide). The April plan and Koss panorama locate the building (sanborn_1933_century_progress, koss_century_progress_panorama_1933). The interior photograph linked in INCUBATOR-GALLERY.md shows rails and seven cabinets.
+**What is reconstructed:** The right entrance and left exit follow a proposal. Exact circulation, counter fittings, room depths, finishes and the number of cabinets operating on July 1 are unknown. No patient is depicted.
+**How to resolve:** Compare a dated interior series and an as-built floor plan with the entrance photograph.
+**Ticket:** T-4673.
+**Recorded:** 2026-12-27.

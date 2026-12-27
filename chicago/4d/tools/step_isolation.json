@@ -6878,6 +6878,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_gate_tickets_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_getting_there.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7623,6 +7627,10 @@
       "wrote_ignored": []
     },
     "tools/test_illinois_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_incubator_gallery_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9395,6 +9403,10 @@
       "wrote_ignored": []
     },
     "tools/test_viaduct_walk_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_vienna_garden_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

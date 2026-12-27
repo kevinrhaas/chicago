@@ -5736,10 +5736,12 @@
       "sanborn_1933_century_progress",
       "century_of_progress_1933_official_guide",
       "uic_hall_of_science_north_1933",
-      "newberry_hall_of_science_north_1933"
+      "newberry_hall_of_science_north_1933",
+      "century_progress_visitor_guide_june_1933",
+      "lohr_fair_management_sky_ride"
     ],
     "liberty": "L-1933-hall-of-science",
-    "note": "Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan locates the wings. The 1933 fair guide describes a 176-foot carillon tower. The colors, relief and terrace details are approximate. Exterior only.",
+    "note": "Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan locates the wings. The 1933 fair guide describes a 176-foot carillon tower. The fair’s emergency hospital was here, according to the June visitor guide. Lohr describes three ambulances, one here and one each on the Midway and Northerly Island. The two outlying crews had direct telephone lines to the hospital. Patients needing further care went to city hospitals. The room and vehicle positions are unknown. The colors, relief and terrace details are approximate. Exterior only.",
     "footprints": [
       {
         "id": "north",
@@ -8968,7 +8970,7 @@
         {
           "id": "sears_roebuck",
           "label": "Sears, Roebuck Building",
-          "note": "Fairgoers could check parcels, get help finding a hotel or eat on the roof at Sears. A large ventilation plant circulated air through the windowless building. Photographs show the company name on two sides of the square tower beneath a shallow dome. The sign mounts and ramp slope are estimates.",
+          "note": "Fairgoers could check parcels, get help finding a hotel or eat on the roof at Sears. The Official Guide also lists an emergency hospital here. The June visitor guide places the fair’s receiving service in the Hall of Science. How the two services were related is unclear. A large ventilation plant circulated air through the windowless building. Photographs show the company name on two sides of the square tower beneath a shallow dome. The sign mounts and ramp slope are estimates.",
           "parts": [
             {
               "pts": [
@@ -9178,7 +9180,8 @@
           "source_ids": [
             "sanborn_1933_century_progress",
             "century_of_progress_1933_official_guide",
-            "chicagology_sears_1933"
+            "chicagology_sears_1933",
+            "century_progress_visitor_guide_june_1933"
           ],
           "confidence": "reconstructed"
         },
