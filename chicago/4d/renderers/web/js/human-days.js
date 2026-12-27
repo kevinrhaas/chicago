@@ -247,8 +247,14 @@ export const CHAT_MEET = Object.freeze({ greet_s: [0.4, 1.1], gap_s: [0.7, 1.6],
  * are never moved; one that cannot be cleared keeps the lane that leaves the most room. The crowd
  * draws them afar on the same lanes (`outdoors`). Invented incidental behaviour (liberty
  * L-human-life-3402); where and when stay the record's.
+ * Round 12 (the open item after #3391: "the 1835 town has 297 pairs under 0.6 m"): in a templated
+ * town (1835's, 1871's) a talk at the door is not stood where its routine says but in a knot about
+ * the middle of everyone out talking there (street-knots.js), a ring up to knot_r_m round (six at
+ * RING.gap_m); so there a walk keeps its room from that ring, knot_r_m past each talker's place, and
+ * may be moved as far as town_max_m to find it (a boarding house's eight children at play beside ten
+ * men at a pipe at one door).
  */
-export const LANE = Object.freeze({ m: 0.85, step_m: 0.15, max_m: 1.8 });
+export const LANE = Object.freeze({ m: 0.85, step_m: 0.15, max_m: 1.8, town_max_m: 4.5, knot_r_m: 0.95 });
 /** Nearest approach of two polylines (a single point is a line of one). */
 export function lineGap(P, Q) {
   const A = P.length > 1 ? P : [P[0], P[0]], B = Q.length > 1 ? Q : [Q[0], Q[0]];
@@ -262,16 +268,17 @@ export function lineGap(P, Q) {
  * to and fro whose line may move; else a place stood at or a line kept); returns key -> { de, dn }
  * for each walk moved. `clear(a, b)` says a leg is clear, `blocked(q)` a place is not stood on.
  */
-export function walkLanes(spans, { clear = () => true, blocked = () => false } = {}) {
+export function walkLanes(spans, { clear = () => true, blocked = () => false, max_m = LANE.max_m } = {}) {
   const out = new Map();
   const overlap = (a, b) => a.from < b.to && b.from < a.to;
   const walks = spans.filter((s) => s.walk && s.pts.length > 1).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const laid = [];
   for (const w of walks) {
-    const near = [...spans.filter((s) => !s.walk && s.who !== w.who && overlap(s, w)).map((s) => s.pts),
-      ...laid.filter((l) => l.who !== w.who && overlap(l, w)).map((l) => l.pts)];
+    // (A place's `r`: how far past it its stander may stand, a knot's ring at the door.)
+    const near = [...spans.filter((s) => !s.walk && s.who !== w.who && overlap(s, w)).map((s) => ({ pts: s.pts, r: s.r ?? 0 })),
+      ...laid.filter((l) => l.who !== w.who && overlap(l, w)).map((l) => ({ pts: l.pts, r: 0 }))];
     const shifted = (k) => w.pts.map((q) => ({ e: q.e + k.de, n: q.n + k.dn }));
-    const room = (pts) => near.reduce((m, q) => Math.min(m, lineGap(pts, q)), Infinity);
+    const room = (pts) => near.reduce((m, q) => Math.min(m, lineGap(pts, q.pts) - q.r), Infinity);
     let best = { de: 0, dn: 0 }, bestRoom = room(w.pts);
     if (bestRoom < LANE.m) {
       const a = w.pts[0], b = w.pts[w.pts.length - 1], L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
@@ -281,7 +288,7 @@ export function walkLanes(spans, { clear = () => true, blocked = () => false } =
       const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2],
         [-Math.SQRT1_2, Math.SQRT1_2], [-Math.SQRT1_2, -Math.SQRT1_2]];
       let found = false;
-      for (let d = LANE.step_m; d <= LANE.max_m + 1e-9 && !found; d += LANE.step_m) {
+      for (let d = LANE.step_m; d <= max_m + 1e-9 && !found; d += LANE.step_m) {
         for (const [along, across] of dirs) {
           const k = { de: (fe * along + fn * across) * d, dn: (fn * along - fe * across) * d }, pts = shifted(k);
           if (!pts.every((q) => clear(q, q) && !blocked(q)) || !pts.slice(1).every((q, i) => clear(pts[i], q))) continue;
@@ -1004,6 +1011,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   let byHome = null;
   const laneKey = (person, s) => `${person}|${s.from}|${s.to}`;
   const laneWalk = (s) => !!s && !s.indoors && !s.away && s.activity === 'walk' && !!s.at && !!s.to_point && !s.once && !s.via?.length && !s.duty;
+  // (A templated town, 1835's and 1871's: its talks at the door are stood in knots, street-knots.js.)
+  const town = !!inside?.routines && typeof streetKnots === 'function';
   function laneOf(entry, span) {
     if (!entry?.home || !laneWalk(span)) return null;
     const today = date();
@@ -1021,10 +1030,12 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           if (s.indoors || s.away || !s.at) continue;
           const walk = laneWalk(s);
           const pts = [pt(s.at), ...(s.via ?? []).map(pt), ...(s.to_point ? [pt(s.to_point)] : [])];
-          spans.push({ key: laneKey(x.person, s), who: x.person, from: s.from, to: s.to, walk, pts });
+          // Round 12: in a templated town a talk at the door is stood in a knot's ring about it.
+          const r = town && !walk && s.activity === 'talk' && !s.knot ? LANE.knot_r_m : 0;
+          spans.push({ key: laneKey(x.person, s), who: x.person, from: s.from, to: s.to, walk, pts, r });
         }
       }
-      got = walkLanes(spans, { clear, blocked: (q) => !!standClear?.(q) });
+      got = walkLanes(spans, { clear, blocked: (q) => !!standClear?.(q), max_m: town ? LANE.town_max_m : LANE.max_m });
       lanes.homes.set(entry.home, got);
     }
     return got.get(laneKey(entry.person, span)) ?? null;
