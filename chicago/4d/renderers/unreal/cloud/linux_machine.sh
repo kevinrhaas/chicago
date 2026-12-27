@@ -26,6 +26,16 @@ apt-get update -q && apt-get install -yq unzip zstd python3 libicu70 libnss3 lib
   libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
   libgbm1 libpango-1.0-0 libcairo2 libasound2 libvulkan1 libsm6 libice6 fontconfig || finish failed
 
+if [ "$ENGINE" = rehearsal ]; then   # everything but the engine: the machine, its tools and its bucket
+  say 'rehearsing'
+  gcloud storage cp "$OUT/source.tgz" /work/ && tar -xzf /work/source.tgz -C /work || finish failed
+  useradd -m builder; chown -R builder /work
+  sudo -u builder -H python3 /work/4d/renderers/unreal/cloud/build_native.py --help || finish failed
+  mkdir -p /work/package && echo '{"rehearsal": true}' > /work/package/build-receipt.json
+  gcloud storage cp /work/package/build-receipt.json "$OUT/" || finish failed
+  df -h /work; nproc; free -g
+  finish done
+fi
 say 'copying the engine'
 gcloud storage cp "$ENGINE" /work/engine.zip && gcloud storage cp "$OUT/source.tgz" /work/ || finish failed
 say 'unpacking the engine'

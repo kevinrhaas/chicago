@@ -7,7 +7,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
   s=$(gcloud storage cat "$out/STATUS" 2>/dev/null | tr -d '\r' || true); s=${s:-starting}
   [ "$s" = "$last" ] || { echo "$(date -u +%H:%M) $s"; last=$s; }
   case "$s" in
-    done) gcloud storage cat "$out/build-receipt.json"; exit 0;;
+    done) gcloud storage cat "$out/logs/machine.log" | tail -40; gcloud storage cat "$out/build-receipt.json"; exit 0;;
     failed) gcloud storage cat "$out/logs/machine.log" | tail -150; exit 1;;
   esac
   found=$(gcloud compute instances list --filter="name=$name AND zone:$zone" --format='value(name)') || continue

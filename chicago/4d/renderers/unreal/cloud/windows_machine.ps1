@@ -9,6 +9,7 @@ function Meta($name) {
   Invoke-RestMethod -Headers @{'Metadata-Flavor' = 'Google'} "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$name"
 }
 $out = Meta 'results'; $source = Meta 'engine'; $commit = Meta 'commit'
+$rehearsal = $source -eq 'rehearsal'   # everything but the engine
 $work = 'C:\w'; $engine = 'C:\ue'; $log = "$work\machine.log"
 New-Item -ItemType Directory -Force $work | Out-Null
 function Note($text) { "$((Get-Date).ToUniversalTime().ToString('HH:mm')) $text" | Out-File -Append -Encoding ascii $log }
@@ -42,18 +43,23 @@ if (-not (Test-Path "$work\prepared")) {
 }
 New-Item "$work\started" | Out-Null
 
-Say 'copying the engine source'
-gcloud storage cp $source "$work\engine.zip" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'copying the engine source'
+if (-not $rehearsal) {
+  Say 'copying the engine source'
+  gcloud storage cp $source "$work\engine.zip" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'copying the engine source'
+}
 gcloud storage cp "$out/source.tgz" "$work\source.tgz" 2>&1 | Out-File -Append -Encoding ascii $log; Must 'copying the project'
-New-Item -ItemType Directory -Force 'C:\x' | Out-Null
-tar -xf "$work\engine.zip" -C 'C:\x' 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the engine source'
-Move-Item (Get-ChildItem 'C:\x' -Directory | Select-Object -First 1).FullName $engine   # short paths
+if (-not $rehearsal) {
+  New-Item -ItemType Directory -Force 'C:\x' | Out-Null
+  tar -xf "$work\engine.zip" -C 'C:\x' 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the engine source'
+  Move-Item (Get-ChildItem 'C:\x' -Directory | Select-Object -First 1).FullName $engine   # short paths
+}
 tar -xzf "$work\source.tgz" -C $work 2>&1 | Out-File -Append -Encoding ascii $log; Must 'unpacking the project'
-if (-not (Test-Path "$engine\Engine\Build\Build.version")) { Note 'no engine in the zip'; Finish 'failed' }
+if (-not $rehearsal -and -not (Test-Path "$engine\Engine\Build\Build.version")) { Note 'no engine in the zip'; Finish 'failed' }
 
 Say 'installing the Microsoft build tools'
 # The engine lists the components it wants, in a file with comments that PowerShell cannot parse as JSON.
-$sdk = Get-Content -Raw "$engine\Engine\Config\Windows\Windows_SDK.json"
+if ($rehearsal) { $sdk = '"SuggestedComponents": ["Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "Microsoft.VisualStudio.Component.Windows11SDK.22621", "Microsoft.Net.Component.4.6.2.TargetingPack"]' }
+else { $sdk = Get-Content -Raw "$engine\Engine\Config\Windows\Windows_SDK.json" }
 $parts = @('Microsoft.VisualStudio.Workload.VCTools')
 foreach ($list in [regex]::Matches($sdk, '(?s)"(\w*SuggestedComponents)"\s*:\s*\[(.*?)\]')) {
   if ($list.Groups[1].Value -match '2026') { continue }
@@ -65,6 +71,16 @@ Invoke-WebRequest -UseBasicParsing 'https://aka.ms/vs/17/release/vs_buildtools.e
 $wanted = @('--quiet', '--wait', '--norestart', '--nocache') + ($parts | ForEach-Object { '--add'; $_ })
 $setup = Start-Process "$work\vs.exe" -ArgumentList $wanted -Wait -PassThru
 if (@(0, 3010) -notcontains $setup.ExitCode) { Note "build tools ended with code $($setup.ExitCode)"; Finish 'failed' }
+
+if ($rehearsal) {
+  $cl = Get-ChildItem 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe' -ErrorAction SilentlyContinue
+  $media = Test-Path 'C:\Windows\System32\mfplat.dll'
+  Note "compiler: $($cl.FullName -join ' '); media library: $media; free: $([int]((Get-PSDrive C).Free / 1GB)) GB"
+  if (-not $cl -or -not $media) { Finish 'failed' }
+  Set-Content -Encoding ascii "$work\build-receipt.json" '{"rehearsal": true}'
+  gcloud storage cp "$work\build-receipt.json" "$out/build-receipt.json" 2>&1 | Out-Null
+  Finish 'done'
+}
 
 Say 'fetching the engine libraries'
 Set-Location $engine

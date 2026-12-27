@@ -7,6 +7,7 @@ name: Chicago 4D — Unreal build machine
 #   {"action": "check"}                        free: the project's processor limits, what is running
 #   {"action": "copy-test"}                    free: copy_from_link.sh, on a public zip and the real bucket
 #   {"action": "linux"} or {"action": "windows"}   one build on a Spot machine
+#   {"action": "linux", "rehearse": true}     a few cents: the same machine, stopping short of the engine
 #   {"action": "linux", "model": "STANDARD"}   the same on demand, when Spot keeps being taken back
 # Needs the secret GCP_STREAM_KEY, and Epic's files in the private bucket gs://chicago-stream-unreal
 # (engine/ for Linux, source/ for Windows), which the owner copies with copy_from_link.sh.
@@ -57,7 +58,7 @@ jobs:
           action, model = r.get('action'), r.get('model', 'SPOT')
           if action not in ('check', 'copy-test', 'linux', 'windows') or model not in ('SPOT', 'STANDARD'):
               sys.exit(f'unknown request: {r}')
-          print(f'action={action}\nmodel={model}')
+          print(f'action={action}\nmodel={model}\nrehearse={"yes" if r.get("rehearse") else ""}')
           PY
       - if: steps.ask.outputs.action != 'none'
         uses: google-github-actions/auth@v2
@@ -99,6 +100,7 @@ jobs:
         env:
           ACTION: ${{ steps.ask.outputs.action }}
           MODEL: ${{ steps.ask.outputs.model }}
+          REHEARSE: ${{ steps.ask.outputs.rehearse }}
         # 16 processors: the project may run 32 in all, and the streaming service's players need theirs.
         run: |
           if [ "$ACTION" = linux ]; then
@@ -111,6 +113,7 @@ jobs:
                     --metadata-from-file "windows-startup-script-ps1=$CLOUD/windows_machine.ps1")
           fi
           engine=$(gcloud storage ls "$BUCKET/$from/*.zip" 2>/dev/null | sort -V | tail -1 || true)
+          [ -z "$REHEARSE" ] || engine=rehearsal
           [ -n "$engine" ] || {
             gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" || true
             echo "::error::Epic's zip is not in $BUCKET/$from/ yet."; exit 1; }
