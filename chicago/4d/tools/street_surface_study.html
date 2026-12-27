@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Chicago 4D · Street surface studies</title>
+<style>
+body{background:#151d23;color:#dfede8;font:16px system-ui;margin:1rem}canvas{display:block;max-width:100%}a{color:#a7dccb;margin-right:.8rem}
+</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<h1>Street surface studies</h1>
+<nav><a href="?">Baseline</a><a href="?plankWear=1">Plank wear</a><a href="?hexGrit=1">Grit</a><a href="?grade=neutral">Neutral</a><a href="?wet=1">Rain</a><a href="?plankWear=1&hexGrit=1&wet=1">Rain with wear and grit</a></nav>
+<p>Isolated material samples under fixed light. The geometry and paint samples are test pieces.</p>
+<canvas></canvas><pre id="result"></pre>
+<script type="module">
+import * as T from 'three';
+import { wearPlanks, packGrain } from '../renderers/web/js/relief-pack.js';
+import { tileRoadGrit, gritTilePixels, GRIT_TILE_M, GRIT_TILE_PX } from '../renderers/web/js/ground-strip-mask.js';
+import { createConfidenceView } from '../renderers/web/js/confidence.js';
+import { installRainWet, createWetness, puddleGround } from '../renderers/web/js/rain-wet.js';
+import { createRoomReturn } from '../renderers/web/js/room-return.js';
+const options = new URLSearchParams(location.search);
+const plankWear=options.get('plankWear')==='1',hexGrit=options.get('hexGrit')==='1';
+const view = createConfidenceView();
+view.set(options.get('confidence') === '1');
+const canvas = document.querySelector('canvas');
+const renderer = new T.WebGLRenderer({ canvas, antialias:true, preserveDrawingBuffer:true });
+renderer.setSize(960,600);
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .8;
+const scene = new T.Scene();
+scene.background = new T.Color(0x919da4);
+const camera = new T.PerspectiveCamera(44,1.6,.05,50);
+camera.position.set(.3,1.45,2.5);
+camera.lookAt(.05,0,0);
+const sun = new T.DirectionalLight(0xffe8cf,5);
+sun.position.set(-1,.83,-2.2);
+scene.add(sun, new T.HemisphereLight(0xdceaff,0xb6aa95,1.4));
+installRainWet();
+if (options.get('wet') === '1') { const wet = createWetness(); wet.set({wet:1,puddles:.7,snap:true}); wet.update(); }
+const add = (geometry,material,x,y,z) => {
+  geometry.setAttribute('_confidence',new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count),1));
+  view.patch(material);
+  const mesh = new T.Mesh(geometry,material);
+  mesh.position.set(x,y,z);
+  scene.add(mesh);
+};
+function texture(t, span=1) {
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.repeat.set(1/span,1/span);
+  t.generateMipmaps = true;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+}
+const path='../assets/textures/chicago_1835_pbr/walls/clapboard_board_face/';
+const meta=await (await fetch(path+'material.json')).json();
+const [b,n,r]=await Promise.all(['basecolor','normal_gl','orm'].map(name=>new T.TextureLoader().loadAsync(path+meta.id+'_'+name+'.webp')));
+const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d');
+const w=sheet.width=b.image.width,h=sheet.height=b.image.height;
+ctx.drawImage(b.image,0,0);
+const mod=packGrain(ctx.getImageData(0,0,w,h).data,w,h,.65,1.6);
+const plank=new T.MeshStandardMaterial({
+  color:new T.Color(.2,.14,.085).multiplyScalar(1.6),roughness:.9/meta.mean_roughness,
+  map:texture(new T.DataTexture(mod,w,h),meta.span_m),normalMap:texture(n,meta.span_m),
+  roughnessMap:texture(r,meta.span_m),aoMap:r,
+});
+plank.onBeforeCompile = s => {
+  s.vertexShader='attribute vec2 aChiPlankGap;\n'+s.vertexShader;
+  if (plankWear) wearPlanks(s,true);
+};
+for (let i=0;i<41;i++) {
+  const g=new T.BoxGeometry(2.1,.105,.211);
+  const gap=[];
+  for (let j=0;j<g.attributes.position.count;j++) {
+    const x=g.attributes.position.getX(j),z=g.attributes.position.getZ(j);
+    g.attributes.uv.setXY(j,x+(i*3.41)%4.48,z+(i*1.73)%4.48);
+    gap.push(0,Math.sign(z));
+  }
+  g.setAttribute('aChiPlankGap',new T.Float32BufferAttribute(gap,2));
+  add(g,plank,-1.05,.053,2.5-i*.23);
+}
+const pixels=gritTilePixels(), size=GRIT_TILE_PX;
+const gritCanvas=document.createElement('canvas');
+gritCanvas.width=gritCanvas.height=size;
+gritCanvas.getContext('2d').putImageData(new ImageData(pixels,size,size),0,0);
+const grit=texture(new T.CanvasTexture(gritCanvas));
+const road=new T.MeshStandardMaterial();
+puddleGround(road);
+// Reuse the actual GLSL strings. Avoid booting the rest of the city.
+const source=await (await fetch('../renderers/web/js/streets.js')).text();
+const glsl=name=>source.split('const '+name+' = /* glsl */`')[1].split('`;')[0];
+road.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{
+    uGrit:{value:grit},uGritM:{value:GRIT_TILE_M},
+    uGritMean:{value:pixels.filter((_,i)=>i%4===0).reduce((a,b)=>a+b,0)/size/size/255},
+    uDirtLane:{value:new T.Color(0x8e8068)},uDirtRest:{value:new T.Color(0x716551)},
+    uSod:{value:new T.Color(0x625c44)},uMud:{value:new T.Color(0x40362c)},
+  });
+  s.vertexShader='varying vec4 vRoad,vRoadEnds; varying vec2 vRoadUv; varying vec3 vRoadWorld;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vRoad=vec4(8.,.7,.9,.37);vRoadEnds=vec4(0.);vRoadWorld=position;vRoadUv=vec2(.5+.125*position.x,position.z+8.);`);
+  s.fragmentShader=glsl('ROAD_HEAD')+s.fragmentShader
+    .replace('#include <map_fragment>',glsl('ROAD_FRAGMENT'))
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=chiRough;')
+    .replace('#include <normal_fragment_maps>',glsl('ROAD_NORMAL'));
+  if(hexGrit)s.fragmentShader=tileRoadGrit(s.fragmentShader,true);
+};
+add(new T.PlaneGeometry(15,25).rotateX(-Math.PI/2),road,0,0,0);
+[0xe4ddd0,0x893d28,0x2c5849,0x365c91,0xb87f23,0x636363].forEach((color,i)=>{
+  add(new T.BoxGeometry(.30,.33,.30),new T.MeshStandardMaterial({color,roughness:.51}),-1.90+i*.34,.271,-1.35);
+});
+view.render(renderer,scene,camera);
+async function reflected(kind) {
+  // A numerical unit impulse, used for measurement only. No speaker output.
+  const context=new OfflineAudioContext(1,24000,48000);
+  const fx=createRoomReturn(context,context.destination);
+  fx.sync({state:{place:{kind},inside:1}});
+  const impulse=context.createBufferSource();
+  impulse.buffer=context.createBuffer(1,1,48000);
+  impulse.buffer.getChannelData(0)[0]=1;
+  impulse.connect(fx.input);
+  impulse.start(.08);
+  const samples=(await context.startRendering()).getChannelData(0);
+  const significant=x=>Math.abs(x)>1e-6;
+  return {kind,bytes:fx.bytes,first:samples.findIndex(significant),last:samples.findLastIndex(significant)};
+}
+const audio=await Promise.all(['building','tunnel','enclosure'].map(reflected));
+const {calls,triangles}=renderer.info.render;
+window.study={calls,triangles,textures:renderer.info.memory.textures,audio};
+document.querySelector('#result').textContent=JSON.stringify(window.study,null,2);
+</script>
