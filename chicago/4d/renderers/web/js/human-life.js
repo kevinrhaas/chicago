@@ -131,8 +131,16 @@ const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
  *             (or walking) person: `ground_deg` (`walk_ground_deg`) below level
  *   lids      the lids follow `lid` of the two eyes' pitch (radians summed), to `lid_most` of a blink
  *             (was .35, to .2); looking up, as before
+ * Round 12 (the 3 m "open" frame: "upper lids cover about half of each iris, no pupil"): 32 deg in
+ * the head took each iris under the LOWER lid's margin as well, and .36 of a blink brought the
+ * upper one down to the pupil: straight on from 1 m, Mary Reynolds' eyes kept 41% of their level
+ * iris and 10% of their pupil (test_human_eye_seat down_iris_share, down_pupil_share). The lid
+ * margins of these heads let an eye go about 22 deg down before its iris passes under them, so
+ * the eyes stop there (the head takes the rest of a glance at the ground) and the lids follow
+ * .3 of it to .18 of a blink: 69% of the iris and 77% of the pupil stay in sight, the lids
+ * still drop with the eyes.
  */
-export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 32, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .4, lid_most: .36 });
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 22, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .18 });
 /** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
 export function eyeShareOf(tp) {
   if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);

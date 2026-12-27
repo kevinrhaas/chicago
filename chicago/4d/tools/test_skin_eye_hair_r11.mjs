@@ -205,8 +205,8 @@ const glbPath = asset => fileURLToPath(new URL(`${asset}.lod0.glb`, folder));
 
 // ---- 1. The socket lining (H12).
 const inSocket = (u, v) => EYE_SOCKET.centres.some(([cu, cv]) => ((u - cu) / EYE_SOCKET.half[0]) ** 2 + ((v - cv) / EYE_SOCKET.half[1]) ** 2 <= EYE_SOCKET.grow ** 2);
-/** SKIN_COLOR's lining: the skin's own hue pinker by EYE_SOCKET.hue, at the paint's own lightness. */
-const lining = (c, diffuse = [1, 1, 1]) => { const lw = [.3, .59, .11], hue = EYE_SOCKET.hue.map((h, k) => h * diffuse[k]), d = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2]; return hue.map(h => h * EYE_SOCKET.value * d(c, lw) / Math.max(d(hue, lw), 1e-4)); };
+/** SKIN_COLOR's lining: round 11 the skin's own hue pinker at the paint's own lightness; round 12 (test_skin_eye_hair_r12.mjs) EYE_SOCKET.lining, a pale wet pink. */
+const lining = () => EYE_SOCKET.lining.slice();
 {
   const bodies = (await fs.readdir(folder)).filter(n => n.endsWith('.lod0.glb')).map(n => n.slice(0, -9)).sort();
   let most = 0, mostAt = '', inside = 0, seen = 0;
@@ -269,7 +269,8 @@ const lining = (c, diffuse = [1, 1, 1]) => { const lw = [.3, .59, .11], hue = EY
     face: { g_r: r4(gr(mean(face))), lum: r4(lum(mean(face))) } };
   assert(rows.before.g_r < .2, `the wedge as it was: the lining green over red ${rows.before.g_r}`);
   assert.equal(rows.after.red_px, 0, 'no lining pixel is red (green over red under 0.25)');
-  assert(Math.abs(rows.after.g_r - rows.face.g_r) < .15, `the lining (${rows.after.g_r}) a pinker shade of the face beside it (${rows.face.g_r})`);
+  // Round 12: no longer a shade of the face but a pale pink beside the white (test_skin_eye_hair_r12.mjs).
+  assert(rows.after.g_r > rows.face.g_r && rows.after.lum > rows.face.lum, `the lining (${rows.after.g_r}, ${rows.after.lum}) a paler pink than the face beside it (${rows.face.g_r}, ${rows.face.lum})`);
   out.mary_corner = { t_s: +t.toFixed(2), yaw_deg: snap.yaw_deg, ...rows };
   console.log(`Mary at 1 m looking aside (${t.toFixed(1)} s, yaw ${snap.yaw_deg.toFixed(1)}): ${socket.length} socket px at the near eye; green/red ${rows.before.g_r} -> ${rows.after.g_r} (face ${rows.face.g_r}), red px ${rows.before.red_px} -> ${rows.after.red_px}`);
   layer.dispose?.();
@@ -291,7 +292,8 @@ const lining = (c, diffuse = [1, 1, 1]) => { const lw = [.3, .59, .11], hue = EY
     assert(row.lid[1] > row.lid[0], `${row.what}: the upper lid follows further`);
   }
   const mid = rows[3];
-  assert(mid.eyes_deg[1] >= 25 && mid.eyes_deg[1] <= 35, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (25-35)`);
+  // Round 12: the eyes stop at EYE_DOWN.most_deg (22 deg), past which the iris went under the lower lid.
+  assert(mid.eyes_deg[1] >= 18 && mid.eyes_deg[1] <= EYE_DOWN.most_deg, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (18-${EYE_DOWN.most_deg})`);
   // The review's predicate for its gaze-down shot (people_review_shots.mjs): the head past -9 deg.
   assert(rows[2].head_deg[1] < -9, `the shallowest standing ground glance still tips the head past -9 deg (${rows[2].head_deg[1]})`);
   assert(Math.abs(eyeShareOf(10 * DEG) - 3.5 * DEG) < 1e-9 && Math.abs(eyeShareOf(30 * DEG) - 6 * DEG) < 1e-9, 'looking up unchanged');
