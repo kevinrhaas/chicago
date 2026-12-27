@@ -59,8 +59,6 @@ jobs:
           credentials_json: ${{ secrets.GCP_STREAM_KEY }}
       - if: steps.ask.outputs.action != 'none'
         uses: google-github-actions/setup-gcloud@v2
-        with:
-          install_components: beta
       - name: The private bucket, with the script the owner copies engine files by
         if: steps.ask.outputs.action != 'none'
         run: |
@@ -74,7 +72,6 @@ jobs:
           gcloud config set project "$PROJECT"
           echo "== all regions"; gcloud compute project-info describe --format=json | jq -r '.quotas[] | select(.metric|test("CPU")) | "\(.metric) \(.usage) of \(.limit)"'
           echo "== $REGION"; gcloud compute regions describe "$REGION" --format=json | jq -r '.quotas[] | select(.metric|test("CPU|SSD_TOTAL|INSTANCES|ADDRESSES")) | "\(.metric) \(.usage) of \(.limit)"'
-          echo "== by machine family"; gcloud beta quotas info describe CPUS-PER-VM-FAMILY-per-project-region --service=compute.googleapis.com --project="$PROJECT" --format=json 2>&1 | jq -c '.dimensionsInfos[]? | select((.dimensions.region // "us-central1") == "us-central1" and ((.dimensions.vm_family // "C3D") | test("C3D|N2|C2D")))' || true
           echo "== machines"; gcloud compute instances list --format='table(name,zone.basename(),machineType.basename(),status)'
           echo "== engine files"; gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" 2>&1 | tail -5
           gcloud storage buckets describe "$BUCKET" --format='value(public_access_prevention,uniform_bucket_level_access,location)'
