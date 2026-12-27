@@ -351,7 +351,7 @@ export function createCabDoor(vehicle, spec) {
  */
 export function showCabInside(scene, inside = null, match = /^surface_vehicle_body/) {
   if (inside instanceof RegExp) { match = inside; inside = null; }
-  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [];
+  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [], glassBack = [];
   const done = new Set();
   let glazed = 0, opened = 0;
   const meshes = [];
@@ -384,6 +384,11 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
         holes.push(...doorRegions({ profile_yz_m: convexHull2(pts), regions: [{ x_m: sign > 0 ? [w0, w1] : [-w1, -w0], y_m: [S.sill_y_m + S.sill_clear_m, 9] }] }));
       }
       if (glass) { materialsBack.push([q, q.material]); q.material = glass; glazed++; }
+    }
+    // T-4311 round 12: the cab's glass is clear (cabGlassClear), so the lining behind it is seen.
+    for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
+      glassBack.push([m, clearGlassState(m)]);
+      cabGlassClear(m, S.glass_transmission);
     }
     const G = S.glazing_x_m, box = { min: [-9, -9, -9], max: [9, 9, 9] };
     const outside = [{ planes: [{ n: [1, 0, 0], d: -G }], box }, { planes: [{ n: [-1, 0, 0], d: -G }], box }];
@@ -471,7 +476,7 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
     m.side = THREE.DoubleSide; m.needsUpdate = true;
   }
   return {
-    materials: restore.size + done.size, linings: linings.length, glazed, opened_m2: opened,
+    materials: restore.size + done.size, linings: linings.length, glazed, clear_glass: glassBack.length, opened_m2: opened,
     dispose() {
       for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
       restore.clear();
@@ -480,6 +485,7 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
         if (mesh.geometry === exterior) mesh.geometry = original;
         exterior.dispose(); lining.dispose();
       }
+      for (const [m, state] of glassBack.splice(0)) restoreGlassState(m, state);
       for (const [mesh, material] of materialsBack.splice(0)) mesh.material = material;
       for (const m of made.splice(0)) m.dispose();
       done.clear();
@@ -487,11 +493,52 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
   };
 }
 
+/**
+ * T-4311 round 12 (the review of dev after round 11, riders/glessner-brougham-passenger-kerbside:
+ * "the inside panels behind him are flat, untextured grey"; Kevin's MacBook, h26-panels, the same).
+ * The cab's glass (glass.js plainTransmissiveGlass: the GLB's near-white transmissive glass drawn
+ * alpha-blended at 0.2) was a white sheet: a fifth of whatever lit the glass's own near-white
+ * colour was laid over everything seen through it, about 0.1 to 0.25 of white in linear light,
+ * so the dark lining behind it (drab cloth, a few hundredths) drew as one pale grey whatever its
+ * buttoning, and the passenger and street were washed. Clear glass scatters nothing: it lets
+ * through about `transmission` of the light behind it and adds only what its two faces reflect
+ * (Fresnel: about 4 % head-on, most of the sky at a glancing angle). So here the cab's glass has
+ * no diffuse colour, and is blended as reflection added over the scene behind dimmed by
+ * 1 - transmission (premultiplied: source x 1, destination x (1 - alpha)). Only this coach's own
+ * materials are changed (its own parse); dispose puts them back.
+ */
+export function cabGlassClear(material, transmission = 0.92) {
+  const t = Math.min(1, Math.max(0, Number.isFinite(transmission) ? transmission : 0.92));
+  material.color.setRGB(0, 0, 0);
+  material.opacity = 1 - t;
+  material.transparent = true;
+  material.depthWrite = false;
+  material.blending = THREE.CustomBlending;
+  material.blendEquation = THREE.AddEquation;
+  material.blendSrc = THREE.OneFactor;
+  material.blendDst = THREE.OneMinusSrcAlphaFactor;
+  material.blendSrcAlpha = THREE.OneFactor;
+  material.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  material.needsUpdate = true;
+  return material;
+}
+const GLASS_KEYS = ['opacity', 'transparent', 'depthWrite', 'blending', 'blendEquation', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha'];
+function clearGlassState(m) {
+  const state = { color: m.color.clone() };
+  for (const k of GLASS_KEYS) state[k] = m[k];
+  return state;
+}
+function restoreGlassState(m, state) {
+  m.color.copy(state.color);
+  for (const k of GLASS_KEYS) m[k] = state[k];
+  m.needsUpdate = true;
+}
+
 /** The row's `cab_inside`, checked, with its defaults. */
 export function cabInsideSpec(spec) {
   const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
     quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
-    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, ...spec };
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, ...spec };
   const finite = (...v) => v.every(Number.isFinite);
   if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
     || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
