@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4312, ts: '2026-12-27T01:30:43.433Z', date: 'Dec 26, 2026, 7:30 PM CT', title: '1933 fair staff at work, Sky Ride passengers beside you', kind: 'feature',
+    items: [
+      'Counter cleaners wipe, sellers hand over food, ticket men tear tickets and the Flying Turns man waves the cars off.',
+      'Sky Ride passengers and Greyhound drivers are now real figures, with both hands on the wheel.',
+      'No leg shows through a seated woman\'s skirt on the lagoon terraces.',
+    ] },
   { v: 4311, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'The maid\'s hands close round her broom as she sweeps', kind: 'fix',
     items: [
       'Her fingers now wrap over the broom handle instead of lying open beside it.',
