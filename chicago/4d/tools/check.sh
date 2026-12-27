@@ -11171,5 +11171,16 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
 
+# T-4309 (People H24 round 11, the owner's MacBook check, 2026-12-27: wavy bands across wool, cotton
+# and silk at the same spacing on Metal 1x/2x and in software; a silk yoke's jet beads read as
+# holes; a wool pinstripe zigzagged on the lapels and ran as rings round the sleeves). On the
+# shipped GLBs and fabric.js's own statements (CPU, about 35 s), before and after: the weave's
+# period at the materials sheet's coat view and the false bands it leaves in the review's
+# 960-pixel previews and the Mac's montage cells, the flanks' crowded wale, the pattern's lay on
+# sleeves, coat bodies and lapels, and a jet bead's lit top. Node evidence only, not a visual
+# review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Cloth reads as fine cloth: the weave leaves under 0.5 % false bands in any smaller copy of the materials sheet, sleeves' and lapels' stripes run along the garment with no coordinate jump, and a jet bead is lit on top, not a pit (T-4309)" \
+  node tools/test_fabric_weave_lay.mjs
+
 check_summary
 exit $CHECK_FAILED

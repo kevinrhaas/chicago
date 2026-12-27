@@ -34,10 +34,10 @@
 //
 // Also (STRIPES): the direction a pattern's stripes run on each patterned neck, shirt and
 // apron piece, read from fabric.js's own pattern mapping (the arc round the body's upright
-// axis, `ru` in its shader, asserted unchanged): on a tie, a shirt front, an apron and trousers
-// they run lengthwise, as the dated plates show them (docs/RESEARCH/menswear-3553); on a sleeve
-// held out from the body in the bind pose they run ROUND the arm, which no plate shows. That is
-// recorded, not fixed here: fabric.js is pinned by the Charles coat admission.
+// axis, `rp` in its shader, asserted unchanged): on a tie, a shirt front, an apron and trousers
+// they run lengthwise, as the dated plates show them (docs/RESEARCH/menswear-3553). On a sleeve
+// held out from the body in the bind pose they ran ROUND the arm, which no plate shows, until
+// T-4309 round 11 laid a sleeve's pattern down the arm (fabric.js armOf); recorded here.
 //
 // Round 8: CHIN and NECK on a standing collar's top edge (the least room up to the jaw or chin
 // over it, how far the neck stands out through it), at rest and in every pose, against
@@ -503,20 +503,25 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
 // ---- stripes: which way a pattern runs, as fabric.js maps it ----------------------------------
 const fabric = await fs.readFile(new URL('fabric.js', web), 'utf8');
 assert(/float rad = max\( length\( p\.xz \), 0\.05 \* upm \);\s*vec2 ru = vec2\( atan\( p\.x, p\.z \) \* rad, p\.y \);\s*if \( an\.y > 0\.75 \) ru = p\.xz;/.test(fabric), 'fabric.js maps a pattern round the body (ru) as this test reads it');
+// T-4309 round 11: a pattern is laid by rp, round the body as ru is but down the arm on a sleeve
+// (fabric.js armOf: the arm held out level along x at bind, the stripe's coordinate the angle
+// round it), and q = rp / the repeat
+assert(/vec2 rp = vec2\( atan\( p\.x, p\.z \) \* rad, an\.y > 0\.75 \? p\.z : p\.y \);/.test(fabric) && /rp = vec2\( atan\( chiArm\.z, chiArm\.y \) \* max\( chiArmR, 0\.02 \* upm \), abs\( p\.x \) \);/.test(fabric) && /vec2 q = rp \/ max\( chiFinPat\.y, 1e-4 \);/.test(fabric), 'fabric.js lays a pattern round the body and down the arm (rp) as this test reads it');
 assert(/if \( kind < 1\.5 \) \{ cover = chiFinStripe\( q\.x/.test(fabric) && /else if \( kind < 7\.5 \) \{ cover = chiFinStripe\( q\.x, 0\.12/.test(fabric), 'fabric.js draws a stripe and a pin stripe across ru.x');
 /** For a piece at bind: the share of its area where the stripes (lines of constant ru.x) run
  * within 30 degrees of its length (the body's upright on the trunk and neck; the arm's line on
  * a sleeve), and the share where they run round it (within 30 degrees of square to it). */
-function stripes(m, lengthOf) {
+function stripes(m, lengthOf, arm = null) {
   const pos = m.geometry.attributes.position, v = new THREE.Vector3(), P = [];
   for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.bindMatrix); P.push(v.clone()); }
-  const ru = (p) => Math.atan2(p.x, p.z) * Math.max(Math.hypot(p.x, p.z), 0.05);
+  const ru = (p) => (arm?.on(p) ? Math.atan2(p.z - arm.z, p.y - arm.y) * Math.max(Math.hypot(p.y - arm.y, p.z - arm.z), 0.02)
+    : Math.atan2(p.x, p.z) * Math.max(Math.hypot(p.x, p.z), 0.05));
   const idx = m.geometry.index.array; let area = 0, along = 0, round = 0;
   for (let t = 0; t < idx.length / 3; t++) {
     const [a, b, c] = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]].map((i) => P[i]);
     const e1 = b.clone().sub(a), e2 = c.clone().sub(a), n = e1.clone().cross(e2), ar = n.length() / 2; if (ar < 1e-9) continue;
     n.normalize(); if (Math.abs(n.y) > 0.35) continue;   // the upright faces: a shoulder's slope or a hem's turn reads its stripe over it, not down it
-    const u0 = ru(a), u1 = ru(b) - u0, u2 = ru(c) - u0; if (Math.abs(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z)) > Math.PI) continue;
+    const u0 = ru(a), u1 = ru(b) - u0, u2 = ru(c) - u0; if (Math.abs(u1) > 0.05 || Math.abs(u2) > 0.05) continue;   // the seam where the angle wraps
     // gradient of ru in the face's plane; the stripe runs square to it, in the plane
     const d11 = e1.dot(e1), d12 = e1.dot(e2), d22 = e2.dot(e2), det = d11 * d22 - d12 * d12; if (Math.abs(det) < 1e-14) continue;
     const ga = (u1 * d22 - u2 * d12) / det, gb = (u2 * d11 - u1 * d12) / det, grad = e1.clone().multiplyScalar(ga).add(e2.clone().multiplyScalar(gb));
@@ -548,7 +553,8 @@ for (const [asset, piece, part] of [
   { const pos = sub.geometry.attributes.position, v = new THREE.Vector3(), idx = sub.geometry.index.array, keep = [];
     for (let t = 0; t < idx.length / 3; t++) { let ok = true; for (let c = 0; c < 3; c++) { v.fromBufferAttribute(pos, idx[t * 3 + c]).applyMatrix4(m.bindMatrix); if (!only(v)) ok = false; } if (ok) keep.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]); }
     sub.geometry.setIndex(keep); }
-  const r = stripes(sub, (p) => (sleeve(p) ? new THREE.Vector3(Math.sign(p.x) * Math.abs(armDir.x), armDir.y, armDir.z) : new THREE.Vector3(0, 1, 0)));
+  const arm = { y: sh.y, z: sh.z, on: (p) => sleeve(p) && Math.hypot(p.y - sh.y, p.z - sh.z) < 0.14 / 0.9 };
+  const r = stripes(sub, (p) => (sleeve(p) ? new THREE.Vector3(Math.sign(p.x) * Math.abs(armDir.x), armDir.y, armDir.z) : new THREE.Vector3(0, 1, 0)), arm);
   stripeRows.push({ asset, piece, part, ...r });
 }
 for (const s of stripeRows) {
@@ -584,4 +590,4 @@ if (better.length) console.log(`better than recorded (refresh with --write-basel
 for (const f of fails) console.log(`FAIL ${f}`);
 assert.equal(fails.length, 0, `${fails.length} neckwear checks failed`);
 assert(!only && !stripesOnly, 'the gate runs every role (no --only or --stripes-only)');
-console.log(`H22: ${ROLES.length} roles at LOD ${LODS.join('/')} (1.5, 3 and 10 m on every tier), ${Object.keys(POSES).length - 1} poses: nothing comes through, lifts or creases past its bound or its record; stripes lengthwise on the trunk, ${(sleeveRow.round * 100).toFixed(0)}% round a shirt sleeve (fabric.js, pinned, recorded): PASS`);
+console.log(`H22: ${ROLES.length} roles at LOD ${LODS.join('/')} (1.5, 3 and 10 m on every tier), ${Object.keys(POSES).length - 1} poses: nothing comes through, lifts or creases past its bound or its record; stripes lengthwise on the trunk, ${(sleeveRow.along * 100).toFixed(0)}% down a shirt sleeve (fabric.js rp, T-4309 round 11): PASS`);
