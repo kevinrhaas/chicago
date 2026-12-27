@@ -11180,5 +11180,11 @@ step "The lifeboat at Woman’s Landing clears the stairs and passenger float an
 step "Visitors can reach all 20 Casino Pier windows and pass through all 36 shelters (T-4664)" \
   node tools/test_pier_detail_1893.mjs
 
+step "The 1933 North Entrance has a plaza-facing information counter for reports of lost property (T-4665)" \
+  node tools/test_information_1933.mjs
+
+step "Visitors to the 1933 fair can see service desks through the doors of Sears (T-4665)" \
+  node tools/test_sears_services_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

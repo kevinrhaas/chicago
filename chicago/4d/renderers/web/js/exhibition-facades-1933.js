@@ -1,3 +1,4 @@
+import { searsServices } from './sears-services-1933.js';
 import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { SHOWROOM, showroomRoom, showroomCar } from './showrooms-1933.js';
@@ -394,14 +395,20 @@ export function drawSears(record,datum,bottom,api) {
           strip(xy(l),xy(r),datum+head,datum+h,wall);
           strip(xy(l),xy(l,depth),bottom,datum+head,'#92877a');
           strip(xy(r,depth),xy(r),bottom,datum+head,'#81776d');
-          strip(xy(l,depth),xy(r,depth),bottom,datum+head,'#645e57');
+          strip(xy(l,depth),xy(r,depth),bottom,datum+1.14,'#645e57');
+          strip(xy(l,depth),xy(r,depth),datum+3.27,datum+head,'#645e57');
+          searsServices(face,frame,word,datum,api,center,depth,dx);
           searsLettering(frame(xy(r,depth),xy(r)),word);
           strip(xy(r),xy(l),datum+head,datum+head,ash,xy(l,depth),xy(r,depth));
-          panel(l+.12,r-.12,.82,3.42,dark,depth+.015);
+          panel(l+.12,r-.12,.82,1.14,dark,depth+.015);
+          panel(l+.12,r-.12,3.27,3.42,dark,depth+.015);
+          for (const [a,b] of [[l,l+.2],[center-.08,center+.08],[r-.2,r]]) {
+            panel(a,b,1.14,3.27,dark,depth+.015);
+          }
           for(const side of [-1,1]) {
             const mid=center+side*.64;
-            panel(mid-.6,mid+.6,.88,3.33,bronze,depth+.026);
-            panel(mid-.56,mid+.56,1.14,3.27,'#364c56',depth+.036);
+            panel(mid-.6,mid+.6,.88,1.14,bronze,depth+.026);
+            for (const x of [mid-.6,mid+.56]) panel(x,x+.04,1.14,3.27,bronze,depth+.026);
             panel(mid-.56,mid+.56,1.83,1.89,metal,depth+.046);
             if (!light) {
               const x=center+side*.155;

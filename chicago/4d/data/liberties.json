@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1951,
+  "count": 1954,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113580,6 +113580,108 @@
       ],
       "work_refs": [
         "T-4664"
+      ]
+    },
+    {
+      "id": "L-1933-information-4665",
+      "title": "Asking for help at the North Entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use one plaza-facing counter for information and lost property. Give it a reference book and three piece of work slips. Identify the receiving office under General Exhibits in Inspect."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley, June p. 8 (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…), places information booths at each entrance. The entrance illustration shows the booth range (Allen D. Albert. Official View Book, A Century of Progress Exposition). The Official Guide p. 145 describes the service (A Century of Progress. Official Guide, Book of the Fair). Lohr p. 191 records the reference book, triplicate piece of work and receiving office (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window, colors, sign text and desk arrangement are estimates. The sources give neither an office door nor a July 1 count of indoor booths."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Seek an assignment sheet and interior view showing the staff side of the entrance and the receiving office."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
+      ]
+    },
+    {
+      "id": "L-1933-sears-4665",
+      "title": "The service desks at Sears",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show parcel and wrap checking, room listings, telephone and telegraph service through the three pairs of doors."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Guide pp. 101 and 141 identifies these services at Sears (A Century of Progress. Official Guide, Book of the Fair). The Incubators photograph shows a direction to public telephones but gives no identifiable destination."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The views through the closed doors illustrate the services. Their positions, signs, instrument type, packages and materials are estimates. Sears is not identified as the destination of the arrow."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare an internal service plan and photographs of the rooms with telephone-company location records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
+      ]
+    },
+    {
+      "id": "L-1933-games-4665",
+      "title": "Serving players on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess the counters along both games lanes, leave room behind the shelves, hang the displays and add change trays and striped canvas hems."
+        },
+        {
+          "label": "Evidence",
+          "text": "The southward Midway photograph shows striped and scalloped canvas at nearby stands (Chicagology. The Midway and The Midway, looking south.). The guide lists game operators on pp. 184–186 and 188 (A Century of Progress. Official Guide, Book of the Fair). Sanborn sheet 3 marks the games buildings (Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The photograph does not identify a particular games counter. Using its shade type here, the working depths, fastenings, trays, coins and prize boxes are estimates. No fee or operator is assigned to a specific bay."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find dated front and side views with readable game names and a measured stall plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
       ]
     },
     {

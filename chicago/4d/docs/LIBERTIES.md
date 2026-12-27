@@ -54759,3 +54759,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides.
 **Ticket:** T-4664.
 **Recorded:** 2026-12-27.
+
+### L-1933-information-4665 — Asking for help at the North Entrance
+
+**Decision:** Use one plaza-facing counter for information and lost property. Give it a reference book and three ticket slips. Identify the receiving office under General Exhibits in Inspect.
+**Evidence:** Bartley, June p. 8 (century_progress_visitor_guide_june_1933), places information booths at each entrance. The entrance illustration shows the booth range (century_of_progress_1933_official_view_book). The Official Guide p. 145 describes the service (century_of_progress_1933_official_guide). Lohr p. 191 records the reference book, triplicate ticket and receiving office (lohr_fair_management_sky_ride).
+**What is reconstructed:** The window, colors, sign text and desk arrangement are estimates. The sources give neither an office door nor a July 1 count of indoor booths.
+**How to resolve:** Seek an assignment sheet and interior view showing the staff side of the entrance and the receiving office.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-sears-4665 — The service desks at Sears
+
+**Decision:** Show parcel and wrap checking, room listings, telephone and telegraph service through the three pairs of doors.
+**Evidence:** Official Guide pp. 101 and 141 identifies these services at Sears (century_of_progress_1933_official_guide). The Incubators photograph shows a direction to public telephones but gives no identifiable destination.
+**What is reconstructed:** The views through the closed doors illustrate the services. Their positions, signs, instrument type, packages and materials are estimates. Sears is not identified as the destination of the arrow.
+**How to resolve:** Compare an internal service plan and photographs of the rooms with telephone-company location records.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-games-4665 — Serving players on the Midway
+
+**Decision:** Recess the counters along both games lanes, leave room behind the shelves, hang the displays and add change trays and striped canvas hems.
+**Evidence:** The southward Midway photograph shows striped and scalloped canvas at nearby stands (chicagology_midway_views). The guide lists game operators on pp. 184–186 and 188 (century_of_progress_1933_official_guide). Sanborn sheet 3 marks the games buildings (sanborn_1933_century_progress).
+**What is reconstructed:** The photograph does not identify a particular games counter. Using its shade type here, the working depths, fastenings, trays, coins and prize boxes are estimates. No fee or operator is assigned to a specific bay.
+**How to resolve:** Find dated front and side views with readable game names and a measured stall plan.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.

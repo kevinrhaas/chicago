@@ -308,6 +308,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.deepEqual(record.sidecar.attributes.appearance.sources,site.source_ids);
       }
       assert.equal(city.fairRecord('missing'),null);
+      const office=city.fairRecord('general_exhibits').sidecar;
+      assert.match(office.research_note,/Lost and Found.*any information booth.*one copy.*two copies/);
+      assert.doesNotMatch(city.fairRecord('general_exhibits_link').sidecar.research_note,/Lost and Found/);
       // Photos in a shared view open on both cards but yield one destination.
       const {createDestinations}=await import('../renderers/web/js/destinations.js');
       const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,index:{intersections:[]}});
