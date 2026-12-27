@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Booksellers’ Row · Street light studies</title>
+<style>body{margin:0;background:#16232a;color:white;font:16px system-ui}canvas{max-width:100%;height:auto!important;display:block}button{margin:8px;padding:8px}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js","three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+<body>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createUltra } from '../renderers/web/js/ultra.js';
+import { createStreetOptics } from '../renderers/web/js/street-optics.js';
+import { CityPlacement } from '../renderers/web/js/city-footprints-1871.js';
+
+// Isolated controls, not a map of the block. The opposing wall is off camera.
+// The distant rows repeat the same asset to show the change with distance.
+const scene = new T.Scene(), eye = new T.PerspectiveCamera(44, 1.6, 0.1, 1200);
+const renderer = new T.WebGLRenderer({ preserveDrawingBuffer:true });
+renderer.setSize(960, 600);
+renderer.toneMapping = T.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const optics = createStreetOptics(T, { brickBounce:true, sunHaze:true });
+const ultra = createUltra(renderer, { optics });
+const sun = new T.DirectionalLight(0xffe0bf, 2.2);
+sun.position.set(0, 0.25, -1);
+scene.add(sun, new T.HemisphereLight(0xd7e7ff, 0xc5afa0, 1.15));
+scene.background = new T.Color(0xaac6d8);
+scene.fog = new T.FogExp2(scene.background, 0.0012);
+const walk = new T.Mesh(new T.PlaneGeometry(1700, 1700), new T.MeshStandardMaterial({ color: 0x998876 }));
+walk.rotation.x = -Math.PI / 2;
+scene.add(walk);
+const { scene: row } = await new GLTFLoader().loadAsync('../assets/gltf/booksellers_row_1871__row_1869_1871.glb');
+row.rotation.y = Math.PI / 2;
+const box = new T.Box3().setFromObject(row);
+row.position.set(-(box.min.x + box.max.x)/2, -box.min.y, -box.max.z);
+scene.add(row);
+const across = { footprintsNear: () => [new CityPlacement({}, {material:'brick'}, 0, -19, 58, 8, 18, 0, 0)] };
+const copies = new T.Group();
+for (const [x, z] of [[-28,-95],[31,-176],[-65,-210],[88,-280],[5,-400],[-98,-540],[32,-600]]) {
+  const copy = row.clone();
+  copy.position.x += x;
+  copy.position.z += z;
+  copies.add(copy);
+}
+scene.add(copies);
+window.draw = (trial, on) => {
+  const air = trial === 'sunHaze';
+  copies.visible = air;
+  if (air) { eye.position.set(19, 38, 42); eye.lookAt(0, 2, -80); }
+  else { eye.position.set(3, 2.1, 7); eye.lookAt(0, 4.2, 0); }
+  const look = on ? { streetSun:sun, daylight:1, block:air ? null : across, air:air ? scene.fog : null } : null;
+  ultra.begin();
+  renderer.render(scene, eye);
+  ultra.end(eye, 0, look);
+  return { bytes:ultra.stats.bytes, calls:renderer.info.render.calls, triangles:renderer.info.render.triangles };
+};
+for (const effect of ['brickBounce','sunHaze']) for (const on of [false,true]) {
+  const button = document.createElement('button');
+  button.textContent = effect + (on ? ' on' : ' off');
+  button.onclick = () => window.draw(effect, on);
+  document.body.append(button);
+}
+window.draw('brickBounce', false);
+</script>
