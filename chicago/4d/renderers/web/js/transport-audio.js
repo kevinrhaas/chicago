@@ -2,6 +2,7 @@
 // Recorded mechanical textures and 1812 gait contacts, never synthetic hoofs.
 import { createHoofContactEvents, hoofRecording, hoofCandidates, hoofSurfaceProfile,
   extractHoofBuffers, HOOF_RECORDING, WALK_V2_CONTACTS, TEAM_FALLOFF } from './hoof-contact-events.js';
+import { createRoomReturn } from './room-return.js';
 import { wallsHeard } from './sound-walls.js';
 export const TRANSPORT_AUDIO_LIMITS = Object.freeze({ actors: 2, voices: 4,
   decodedBytes: 8 * 1024 * 1024, sampleRate: 48000, sourceSeconds: 24,
@@ -55,6 +56,8 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url),
   now = () => performance.now(), random = Math.random, onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', scope = '', generation = 0, duck = 1;
+  const echo = new URLSearchParams(globalThis.location?.search ?? '').get('roomEcho') === '1';
+  let reflections = null;
   let loading = null, controller = null, lastNow = 0;
   let targets = new Map();
   let hoofAsset = null, hoofBuffers = [], contactSerial = 0, peakDecodedBytes = 0;
@@ -86,6 +89,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   }
   function reset() {
     generation++; active = false; controller?.abort(); controller = null;
+    reflections?.clear(); reflections = null;
     targets.clear(); buffers.clear(); due.clear(); failed.clear();
     contacts.reset(); hoofBuffers = []; hoofAsset = null; peakDecodedBytes = 0;
     for (const key of voices.keys()) stop(key, true);
@@ -116,6 +120,14 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
       source.connect(filter); filter.connect(envelope);
     } else source.connect(envelope);
     envelope.connect(gain); gain.connect(pan); pan.connect(output);
+    // T-4689. Send only transport, post-filter, to the same effects bus.
+    if (echo && walls) {
+      if (!reflections) {
+        reflections = createRoomReturn(ctx, output);
+        reflections?.sync(walls);
+      }
+      if (reflections) pan.connect(reflections.input);
+    }
     const t = ctx.currentTime, duration = hoof ? buffer.duration : Math.min(buffer.duration, jitter(4, 6));
     const offset = hoof ? 0 : jitter(0, Math.max(0, buffer.duration - duration));
     if (hoof) {
@@ -223,6 +235,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
       if (nextScope !== scope || (!willRun && active) || t < lastNow) reset();
       scope = nextScope; year = next; active = willRun; lastNow = t; duck = clamp(nextDuck, 0, 1);
       if (!active) return;
+      reflections?.sync(walls);
       const currentCatalog = catalog();
       hoofAsset = hoofRecording(currentCatalog, year);
       targets = new Map(transportCandidates(currentCatalog, env, year).map(c => [c.key, c]));
@@ -245,7 +258,7 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
       duck = clamp(value, 0, 1); for (const [key, c] of targets) apply(key, c);
       for (const [key, v] of voices) if (v.kind === 'hoof') apply(key, v.candidate);
     },
-    get state() { return { active, voices: [...voices.keys()], decodedBytes: bytes(), loading: loading ? 1 : 0,
+    get state() { return { active, ...(echo ? { roomImpulseBytes: reflections?.bytes ?? 0 } : {}), voices: [...voices.keys()], decodedBytes: bytes(), loading: loading ? 1 : 0,
       decodedByteLimit: byteLimit(), voiceLimit: voiceLimit(), peakDecodedBytes,
       contactDecodedBytes: contactBytes(), contactVoices: countVoices('hoof'), contactTracker: contacts.state,
       contacts: [...voices.values()].filter(v => v.kind === 'hoof').map(v => ({ actor: v.actor,
