@@ -48,7 +48,8 @@ def main():
     (project / 'Content').mkdir()
     scripts = project / 'Scripts'
     scripts.mkdir()
-    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'dress_slice.py',
+              'materials.py', 'slice_rules.py', 'gltf_import.py'):
         shutil.copy2(HERE / f, scripts / f)
 
     eng = (project / 'Config/DefaultEngine.ini').read_text()
@@ -71,6 +72,9 @@ def main():
     # write_ground_pbr lives with the render runner; the app reads the same file.
     import run_slice  # noqa: E402  (same directory)
     run_slice.write_ground_pbr(slice_dir, year)
+    run_slice.write_surface_pbr(slice_dir)
+    import seams  # noqa: E402
+    seams.write(slice_dir)
 
     editor = engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
     build = engine / 'Engine/Build/BatchFiles/Mac/Build.sh'
@@ -90,9 +94,9 @@ def main():
             raise subprocess.CalledProcessError(done.returncode, cmd)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    for step in ('import_web_slice', 'import_masters', 'import_figures', 'materials'):
+    for step in ('import_web_slice', 'import_masters', 'import_figures', 'dress_slice', 'materials'):
         run(step, [editor, uproject, '-run=pythonscript', f'-script={scripts / (step + ".py")}',
-                   '-unattended', '-nullrhi', '-nosplash'])
+                   '-unattended', '-nullrhi', '-nosplash', run_slice.NO_REPORTS])
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
                     f'-archivedirectory={archive}', '-unattended', '-utf8output'])
