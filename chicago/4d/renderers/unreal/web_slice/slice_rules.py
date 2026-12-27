@@ -95,6 +95,14 @@ def is_leaf(name):
     return any(w in n for w in ('leaves', 'leaf', 'foliage', 'vines')) and 'door' not in n and 'gold' not in n
 
 
+def is_contact_patch(label):
+    """The web lays a small patch over the ground at a plant's foot whose whole picture, litter
+    and shade, is drawn in its shader (plant-ground.js). A glTF carries only the bare sheet,
+    which lies white across the curb; Unreal's own light shades the foot of a tree."""
+    layer, _, rest = label.partition('__')
+    return layer in ('street-trees', 'front-yards', 'back-yards', 'trees') and '__MeshBasicMaterial_' in '__' + rest
+
+
 # --- Light --------------------------------------------------------------------
 SUN_TOP_OF_ATMOSPHERE_LUX = 128000.0
 

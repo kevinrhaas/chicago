@@ -10,6 +10,8 @@ Environment:
     SLICE_QUALITY    'shot' raises Lumen's quality for a still; anything else leaves the
                      project's own (a walked app has a frame to keep)
     SLICE_EV_OFFSET  stops added to the exposure (default 0)
+    SLICE_SHADE      how much of the shade's depth is kept, 1 all of it (default 0.6): an eye
+                     sees into an elm's shade that one exposure for the whole frame leaves black
     SLICE_NANITE     'all' also lets Nanite draw the web's own layers (trees, streets)
 
 The import places a sun of one brightness and one exposure range. Here both follow the
@@ -36,14 +38,14 @@ by_label = {a.get_actor_label(): a for a in actors}
 
 elevation = rules.sun_elevation(stamp['pose'])
 day = rules.daylight(elevation, float(os.environ.get('SLICE_EV_OFFSET', '0')))
-report = {'sun_elevation_deg': round(elevation, 2), 'daylight': day, 'seams_hidden': [], 'nanite_layers': 0}
+report = {'sun_elevation_deg': round(elevation, 2), 'daylight': day, 'seams_hidden': [], 'contact_patches_hidden': [], 'nanite_layers': 0}
 
 by_label['Slice_Sun'].light_component.set_intensity(day['sun_lux'])
 
 wanted = {'auto_exposure_method': unreal.AutoExposureMethod.AEM_HISTOGRAM,
           'auto_exposure_min_brightness': day['ev100_min'], 'auto_exposure_max_brightness': day['ev100_max'],
           'auto_exposure_bias': 0.0,
-          'local_exposure_highlight_contrast_scale': 0.8, 'local_exposure_shadow_contrast_scale': 0.8}
+          'local_exposure_highlight_contrast_scale': 0.8, 'local_exposure_shadow_contrast_scale': float(os.environ.get('SLICE_SHADE', '0.6'))}
 if os.environ.get('SLICE_QUALITY') == 'shot':
     wanted.update(lumen_scene_lighting_quality=2.0, lumen_scene_detail=2.0,
                   lumen_final_gather_quality=2.0, lumen_reflection_quality=2.0)
@@ -70,6 +72,13 @@ for layer, strips in seams.items():
 missing = sum(len(s) for s in seams.values()) - len(report['seams_hidden'])
 if missing:
     raise RuntimeError(f'{missing} seam strips named in seams.json are not in the level')
+
+for a in actors:
+    if rules.is_contact_patch(a.get_actor_label()):
+        a.set_actor_hidden_in_game(True)
+        a.static_mesh_component.set_visibility(False)
+        a.static_mesh_component.set_collision_profile_name('NoCollision')
+        report['contact_patches_hidden'].append(a.get_actor_label())
 
 if os.environ.get('SLICE_NANITE') == 'all':
     from import_masters import set_nanite

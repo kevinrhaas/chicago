@@ -51,6 +51,12 @@ class Surfaces(unittest.TestCase):
         self.assertLess(rules.pale_share((0.8, 0.78, 0.72)), 0.5)
         self.assertGreater(rules.pale_share((1, 1, 1)), 0.3)
 
+    def test_a_painted_contact_shadow_is_told_from_a_tree(self):
+        self.assertTrue(rules.is_contact_patch('street-trees__MeshBasicMaterial_22__2'))
+        self.assertTrue(rules.is_contact_patch('street-trees__street-trees__MeshBasicMaterial_22__2'))
+        self.assertFalse(rules.is_contact_patch('street-trees__MeshStandardMaterial_20__0'))
+        self.assertFalse(rules.is_contact_patch('street-furniture__MeshBasicMaterial_3__1'))
+
     def test_names(self):
         self.assertTrue(rules.is_leaf('timber-leaves') and rules.is_leaf('glessner_vines'))
         self.assertFalse(rules.is_leaf('door_leaf'))

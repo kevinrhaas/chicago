@@ -56,6 +56,9 @@ NearClipPlane=5.0
 ; ground and walks are seen at grazing angles: full anisotropic filtering
 r.MaxAnisotropy=16
 r.Streaming.FullyLoadUsedTextures=1
+; Lumen's stored light holds EV100 -8 to 12 at the default of 4; a July noon here is 13 to 15
+; and was clipped. 8 holds -4 to 16.
+r.EyeAdaptation.CachedLightingPreExposure=8
 """
 
 
@@ -126,6 +129,10 @@ def write_surface_pbr(slice_dir):
     (slice_dir / 'surface_pbr.json').write_text(json.dumps(out, indent=2))
 
 
+# A -game run on macOS can take the pointer of whoever is at the Mac, -RenderOffScreen or not.
+NO_MOUSE = ('-ini:Input:[/Script/Engine.InputSettings]:DefaultViewportMouseCaptureMode=NoCapture,'
+            '[/Script/Engine.InputSettings]:DefaultViewportMouseLockMode=DoNotLock,'
+            '[/Script/Engine.InputSettings]:bCaptureMouseOnLaunch=False')
 # Without this a run that crashes unattended leaves a CrashReportClient holding a core, and
 # sends its log to Epic.
 NO_REPORTS = ('-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:'
@@ -246,7 +253,8 @@ def main():
             run('render-' + s['view'],
                 [editor, uproject, level, '-game', f'-LevelSequence={s["sequence"]}',
                  f'-MoviePipelineConfig={s["config"]}', '-windowed', '-ResX=1600', '-ResY=900',
-                 '-RenderOffScreen', '-unattended', '-nosound', '-nosplash', '-NoLoadingScreen', '-log', NO_REPORTS])
+                 '-RenderOffScreen', '-unattended', '-nosound', '-nosplash', '-NoLoadingScreen', '-log', NO_REPORTS,
+                 NO_MOUSE])
             pngs = sorted(out.glob('unreal*.png'))
             if pngs and pngs[0].name != 'unreal.png':
                 pngs[0].rename(out / 'unreal.png')
