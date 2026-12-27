@@ -387,8 +387,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(s.e>=end && samples>15,'incomplete crossing');
         }
         // T-4407 put ten launches and gondolas on their own rounds (context:fair:boat:), four boats
-        // stayed at their moorings, and the Viking joined the Columbus. All sixteen must float.
-        const craft=drawn.filter(m=>/:(lagoon_|christopher_columbus$|viking_ship$)|^context:fair:boat:[^:]+$/.test(m.name));
+        // stayed at their moorings, and the Viking joined the Columbus. All sixteen must float. (The Columbus's
+        // wheel and gangways are drawn apart from her hull, `userData.part`, and are not craft.)
+        const craft=drawn.filter(m=>!m.userData.part && /:(lagoon_|christopher_columbus$|viking_ship$)|^context:fair:boat:[^:]+$/.test(m.name));
         assert.equal(craft.length,16);
         for(const m of craft) {
           const p=m.geometry.getAttribute('position');

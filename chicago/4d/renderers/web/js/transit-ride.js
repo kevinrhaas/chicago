@@ -118,6 +118,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     get to() { return riding ? 'on' : 'off'; }, said: '',
     refuse: () => {
       if (!target) return 'Nothing to board here';
+      if (target.car.closed) return target.car.closed;
       if (target.car.kind === 'train' && target.car.speed > BOARD_MAX_M_S) return 'Too fast to board: wait for it to slow';
       return null;
     },
@@ -133,6 +134,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     steps: [{seconds:0,run(t) {
       if (t !== 0 || !riding) return;
       riding.requested = !riding.requested;
+      // T-4407: from the Moving Sidewalk's benches that is by way of its slow platform
+      if (riding.source.toAlight?.(riding.id, riding.requested)) toSeat(true);
       say(riding.requested ? 'Getting off at the next stop' : 'Staying aboard');
     }}],
   };
@@ -169,8 +172,19 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     get label() { return riding?.wasSeated === false ? 'Back to your place' : 'Sit down again'; },
     steps: [{ seconds: 0, run(t) { if (t === 0) toSeat(); } }],
   };
-  function toSeat() {
-    if (!riding || !afoot.walking) return false;
+  // T-4407: from one moving strip to the other (the Moving Sidewalk), the eye stepping over
+  const crossing = () => { try { return (!boardWay.active && !riding?.stepOn && riding?.source.across?.(riding.id)) || null; } catch { return null; } };
+  const stepAcross = {
+    id: 'step-across', iconName: 'enter', to: 'on', said: '',
+    get label() { return crossing()?.label ?? 'Step across'; },
+    refuse: () => (crossing() ? null : 'Not now'),
+    steps: [{ seconds: 0, run(t) {
+      const words = t === 0 && riding && !riding.requested ? crossing() : null;
+      if (words && riding.source.cross(riding.id)) { toSeat(true); say(words.said); }
+    } }],
+  };
+  function toSeat(moved = false) {
+    if (!riding || !(afoot.walking || moved)) return false;
     afoot.stop();
     riding.reseat = true; riding.lastHeading = null;
     return true;
@@ -189,7 +203,9 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       get on() {
         if (riding?.driving) return [alightDriving, handBack];
         const first = riding?.kind === 'fair' && !riding.last?.stop ? [request, offNow] : [alight];
-        const more = afoot.walking ? [...first, sitDown] : first;
+        // (T-4407: no place of their own to go back to on a ship's open decks: `roams`)
+        const more = afoot.walking && !riding?.seat?.roams ? [...first, sitDown] : [...first];
+        if (riding && !riding.requested && crossing()) more.push(stepAcross);
         return offerOf() ? [...more, takeControls] : more;
       }
     } };
@@ -230,8 +246,11 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     const { source } = target;
     const car = source.prepare ? source.prepare(target.car, {upper}) : target.car;
     if (!car) { say('No departure available here'); return false; }
-    if (boardWay.moves && (car.transfer || target.car.waiting)) transfer();
-    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: boardWay.moves && !car.transfer };
+    // T-4407: a ship with her gangway out (`gangway`: world places, [{ e, n, y }], wharf to doorway): the
+    // eye walks up it, and only the stair inside her is passed over
+    const gangway = boardWay.moves && !!car.gangway;
+    if (boardWay.moves && ((car.transfer && !gangway) || target.car.waiting)) transfer();
+    riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: boardWay.moves && (gangway || !car.transfer), gangway };
     if (car.kind === 'fair') {
       riding.last = source.seat(car.id);
       riding.held = true;
@@ -275,18 +294,20 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       const platform = r.kind === 'fair' && s.stop;
       // beside it, else the nearest ground a visitor can stand on, however far (nearest-stand.js); up on
       // a viaduct or a cable, that is the ground, and there is no step down to walk
-      const beside = platform ? null : tries.find(([e, n]) => standable(e, n));
+      // (T-4407: a ride that knows its own way off gives the place: `aside`, { e, n, y })
+      const beside = platform ? null : s.aside ? [s.aside.e, s.aside.n] : tries.find(([e, n]) => standable(e, n));
       const near = platform || beside ? null : nearestStand(s.e, s.n, standable);
       const spot = platform ? [platform.e, platform.n] : beside ?? (near ? [near.e, near.n] : tries[0]);
-      const drop = platform ? 0 : s.y - groundAt(spot[0], spot[1]);
+      const drop = platform ? 0 : s.y - (s.aside?.y ?? groundAt(spot[0], spot[1]));
       const walked = !(near?.d > STEP_FAR_M) && !(drop > STEP_DROP_M) && !(s.speed > BOARD_MAX_M_S);
       if (!walked && near?.d > STEP_FAR_M) r.ashore = true;
       // Down from the view behind or overhead, the visitor looks level again (T-4118).
       landing = { e: spot[0], n: spot[1], platformY:platform?.y, bearing: s.heading, level: cam.view !== 'helm' };
       // T-3553: and first the eye steps down off the car to that spot (hold).
+      const down = platform && s.gangway && boardWay.moves ? s.gangway : null;   // T-4407: by her gangway
       if (boardWay.moves && (s.transfer || !walked)) transfer();
-      else if (boardWay.moves) {
-        stepping = { seat: s, spot, from: r.eye ?? null, begun: false, rider:r };
+      if (boardWay.moves && (down || !(s.transfer || !walked))) {
+        stepping = { gangway: down, seat: s, spot, from: r.eye ?? null, begun: false, rider:r };
         if (platform) r.source.hold(r.id,true);
       }
     }
@@ -336,6 +357,9 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         if (boardWay.active || riding.stepOn || riding.reseat || cam.view !== 'helm' || !riding.seat) return false;
         const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
         const walked = afoot.step(intent, step, { room: roomOf(), seat: riding.seat, bearing });
+        // T-4407: over the joint between the Moving Sidewalk's strips, or along the slow one
+        const over = walked ? riding.source.walkOver?.(riding.id, afoot.place) : null;
+        if (over?.from && over.to) afoot.cross(over.from, over.to);
         if (walked && intent) { intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; }
         return walked;
       }
@@ -356,6 +380,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     /** True where there is a floor to walk about aboard. */
     get walkable() { return !!riding && !riding.driving && !!roomOf()?.floors?.length; },
     sitDown: () => toSeat(),
+    /** T-4407: the step to the Moving Sidewalk's other platform: its words now (null: none here). */
+    get across() { return riding ? crossing()?.label ?? null : null; },
     /** T-3553: true while the eye walks on (to the step, up, onto the platform or the box) or steps down. */
     get stepping() { return !!(riding?.stepOn || stepping || boardWay.active); },
     /** T-4118: the camera aboard: 'helm' (the seat or the platform), 'chase' or 'overhead'. */
@@ -377,15 +403,18 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     },
     /**
      * T-4407: already aboard and now a passenger, with no step on: the visitor handed a launch's
-     * wheel back to her pilot (launch-circuit-1893.js). `source.seatAboard(car)` takes the car.
+     * wheel back to her pilot (launch-circuit-1893.js). `source.seatAboard(car)` takes the car. `at`
+     * { r, f, h }: they stay on their feet there, on a floor they can walk.
      */
-    seatAboard(source, car) {
+    seatAboard(source, car, at = null) {
       if (riding || !source?.seatAboard) return false;
       const c = source.seatAboard(car);
       if (!c) return false;
       riding = { source, id: c.id, name: c.name, word: c.word, kind: c.kind, lastHeading: null, last: source.seat(c.id), u: null, travel: null,
         stepOn: false, held: true, faceSeat: false };
-      stepping = null; landing = null; boardWay.cancel();
+      stepping = null; landing = null; boardWay.cancel(); afoot.stop();
+      const room = at ? roomOf() : null;
+      if (room) afoot.stand(room, at);
       thing.state = 'on'; thing.name = c.name;
       onBoard(true, riding);
       return true;
@@ -442,7 +471,11 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
           // from the eye as the ride last placed it: between the ask and this frame the walker may
           // already have dropped it to the street
           const here = eyeOf(walker);
-          boardWay.begin({ dir: 'off', from: st.from && here ? { ...here, ...st.from } : here, frame: fr, follow: false, eyeH, ground,
+          if (st.gangway) {
+            const way = [...st.gangway].reverse().map((p) => ({ e: p.e, n: p.n, y: p.y + eyeH })), top = way[0];
+            boardWay.begin({ dir: 'off', from: { ...top, bearing: bearingTo(top.e, top.n, st.spot[0], st.spot[1]), pitch: 0 }, follow: false, eyeH, ground,
+              nodes: [...way.slice(1), { e: st.spot[0], n: st.spot[1], y: g + eyeH, bearing: bearingTo(top.e, top.n, st.spot[0], st.spot[1]) }] });
+          } else boardWay.begin({ dir: 'off', from: st.from && here ? { ...here, ...st.from } : here, frame: fr, follow: false, eyeH, ground,
             nodes: [...stepKeys(seat, fr, lf.r).reverse(), { e: st.spot[0], n: st.spot[1], y: (Number.isFinite(g) ? g : seat.y - 0.7) + eyeH, bearing: bearingTo(st.spot[0], st.spot[1], seat.e, seat.n) }] });
         }
         const p = boardWay.place(null, null);
@@ -492,7 +525,10 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         // that is behind the car, never into its end wall); a seat amidships faces the way it heads
         const mid = seat.body && [seat.body.e, seat.body.n].every(Number.isFinite) ? seat.body : null;
         const outward = riding.kind !== 'fair' && mid && Math.hypot(seat.e - mid.e, seat.n - mid.n) > 1 ? bearingTo(mid.e, mid.n, seat.e, seat.n) : seat.heading;
-        if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seatEyeOf(seat, eyeH), endBearing: outward, eyeH,
+        if (from && riding.gangway) {
+          const way = (seat.gangway ?? []).map((p) => ({ e: p.e, n: p.n, y: p.y + eyeH }));
+          boardWay.begin({ dir: 'on', from, frame: fr, eyeH, follow: false, ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: way });
+        } else if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seatEyeOf(seat, eyeH), endBearing: outward, eyeH,
           ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: [...stepKeys(seat, fr, toFrame(fr, from.e, from.n).r), 'seat'] });
       }
       // T-4413 land: to the driver's place and back, the eye walks across the vehicle (from the
@@ -511,7 +547,12 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       if (riding.looked && !Number.isFinite(seat.look)) { s.pitch = 0; riding.looked = false; }
       if (boardWay.active) {
         const p = boardWay.place(frameOf(seat), seatEyeOf(seat, WALK?.eyeHeight ?? 1.6));
-        if (p) { eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); riding.eye = { e: p.e, n: p.n, y: p.y }; return true; }
+        if (p) {
+          eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); riding.eye = { e: p.e, n: p.n, y: p.y };
+          // T-4407: in at her door; up her stair, and out on deck facing the way she heads
+          if (p.done && riding.gangway) { riding.gangway = false; riding.faceSeat = true; transfer(); }
+          return true;
+        }
       }
       if (riding.held) {
         riding.source.hold(riding.id,false);
