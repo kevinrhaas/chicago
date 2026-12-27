@@ -16,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Paths.h"
 #include "Widgets/Input/SEditableTextBox.h"
+#include "Widgets/SViewport.h"
 
 namespace {
 constexpr EAutomationTestFlags Flags = EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter;
@@ -249,6 +250,19 @@ CHICAGO_TEST(FChicagoSizesTest, "WindowSizes") {
 	return true;
 }
 
+CHICAGO_TEST(FChicagoMouseTest, "Mouse") {
+	const TCHAR* Plain = TEXT("Slice1835 -RenderOffScreen -nosound");
+	const TCHAR* One = TEXT("Slice1835 -PixelStreamingURL=ws://127.0.0.1:8932 -RenderOffScreen");
+	const TCHAR* Two = TEXT("Slice1835 -PixelStreamingConnectionURL=ws://127.0.0.1:8932 -RenderOffScreen");
+	TestTrue(TEXT("unattended is a test"), ChicagoMouse::Whose(Plain, true) == EChicagoMouse::Nobody);
+	TestTrue(TEXT("unattended and streamed is played from the page"), ChicagoMouse::Whose(One, true) == EChicagoMouse::Browser);
+	TestTrue(TEXT("and with Pixel Streaming 2's switch"), ChicagoMouse::Whose(Two, true) == EChicagoMouse::Browser);
+	TestTrue(TEXT("neither is someone at the Mac"), ChicagoMouse::Whose(Plain, false) == EChicagoMouse::Here);
+	TestTrue(TEXT("other streaming switches do not count"), ChicagoMouse::Whose(TEXT("-PixelStreamingEncoderCodec=H264"), true) == EChicagoMouse::Nobody);
+	TestTrue(TEXT("this run is a test"), ChicagoMouse::Whose() == EChicagoMouse::Nobody);
+	return true;
+}
+
 // ---- who has the keyboard: the real pawn, controller, viewport and Slate ------
 
 struct FChicagoInputRun {
@@ -364,8 +378,24 @@ bool FChicagoInputSteps::Update() {
 		return false;
 	case 15:
 		R.Test->TestTrue(TEXT("and the next one pauses"), P.IsPaused());
-		R.Test->TestFalse(TEXT("an unattended run never takes the owner's mouse"), P.TookMouse());
+		R.Test->TestTrue(TEXT("a test does not look around"), R.PC->IsLookInputIgnored());
+		// From here as a streamed run.
+		P.Mouse = EChicagoMouse::Browser;
+		R.PC->ResetIgnoreLookInput();
 		P.Resume();
+		return false;
+	case 16:
+		R.Test->TestTrue(TEXT("streamed: walking has the page's mouse"), GEngine->GameViewport->GetGameViewportWidget()->HasMouseCapture() && !R.PC->IsLookInputIgnored());
+		Press(EKeys::M, TEXT('m')); Release(EKeys::M);
+		return false;
+	case 17:
+		R.Test->TestTrue(TEXT("streamed: the map frees it"), P.IsOpen() && !GEngine->GameViewport->GetGameViewportWidget()->HasMouseCapture());
+		Press(EKeys::Escape); Release(EKeys::Escape);
+		return false;
+	case 18:
+		R.Test->TestTrue(TEXT("streamed: closing it gives it back"), !P.IsOpen() && GEngine->GameViewport->GetGameViewportWidget()->HasMouseCapture() && !R.PC->IsLookInputIgnored());
+		R.Test->TestFalse(TEXT("neither kind of run takes the owner's mouse"), P.TookMouse());
+		P.Mouse = ChicagoMouse::Whose();
 		return true;
 	}
 	return true;

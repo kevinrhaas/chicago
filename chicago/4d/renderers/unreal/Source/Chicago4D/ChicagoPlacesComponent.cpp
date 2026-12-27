@@ -23,6 +23,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/SViewport.h"
 #include "Widgets/Text/STextBlock.h"
 
 UChicagoPlacesComponent::UChicagoPlacesComponent() {
@@ -101,26 +102,30 @@ void UChicagoPlacesComponent::HandBack() {
 }
 
 /**
- * An unattended run must leave the mouse to whoever is at the Mac. -RenderOffScreen does not see to that:
- * macOS still has the real mouse, and a game that captures it freezes the owner's pointer and turns with
- * their hand. So such a run never captures it and never looks around with it.
+ * Keeps a test or a streamed run off this Mac's own pointer (see EChicagoMouse). A test does not look around
+ * at all. A streamed run does: the game view holds Slate's mouse, so what the page sends turns the view, but
+ * never asks for the high-precision mode that would detach the real pointer.
  */
 void UChicagoPlacesComponent::LeaveMouse() {
 	APlayerController* PC = Player();
 	UGameViewportClient* View = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
-	if (!FApp::IsUnattended() || !PC || !View || !View->GetGameViewportWidget()) return;
-	if (!PC->IsLookInputIgnored()) PC->SetIgnoreLookInput(true);
+	if (Mouse == EChicagoMouse::Here || !PC || !View || !View->GetGameViewportWidget()) return;
+	const TSharedRef<SViewport> Game = View->GetGameViewportWidget().ToSharedRef();
+	const bool bWalking = !IsOpen() && !IsPaused();
+	const bool bStreamed = Mouse == EChicagoMouse::Browser;
+	if (!bStreamed && !PC->IsLookInputIgnored()) PC->SetIgnoreLookInput(true);
 	const TSharedPtr<GenericApplication> Mac = FSlateApplication::Get().GetPlatformApplication();
 	const bool bTaken = Mac && Mac->IsUsingHighPrecisionMouseMode();
 	if (bTaken && !bMouseTaken) UE_LOG(LogTemp, Warning, TEXT("CHICAGO_MOUSE_TAKEN an unattended run held this Mac's mouse; it is being let go"));
 	bMouseTaken |= bTaken;
-	if (bTaken || View->GetMouseCaptureMode() != EMouseCaptureMode::NoCapture) {
+	if (bTaken || View->GetMouseCaptureMode() != EMouseCaptureMode::NoCapture || (bStreamed && bWalking && !Game->HasMouseCapture())) {
 		View->SetMouseCaptureMode(EMouseCaptureMode::NoCapture);
 		View->SetMouseLockMode(EMouseLockMode::DoNotLock);
-		// What the input mode asked of Slate is still waiting here: ask for the keyboard alone instead.
+		// What the input mode asked of Slate is still waiting here: ask for this instead.
 		FReply& Asked = PC->GetLocalPlayer()->GetSlateOperations();
-		Asked = FReply::Handled().ReleaseMouseCapture().ReleaseMouseLock();
-		if (!IsOpen() && !IsPaused()) Asked.SetUserFocus(View->GetGameViewportWidget().ToSharedRef());
+		Asked = FReply::Handled().ReleaseMouseLock();
+		if (bStreamed && bWalking && !bTaken) Asked.CaptureMouse(Game); else Asked.ReleaseMouseCapture();
+		if (bWalking) Asked.SetUserFocus(Game);
 	}
 }
 

@@ -146,7 +146,10 @@ key events: open, search, card, jump, walk, Escape, pause, restart. It logs `CHI
 
 On a Mac `-RenderOffScreen` still has the real mouse: a run that captures it freezes the pointer of
 whoever is there and turns with their hand. `-unattended` keeps the walker and the map off it once the
-level is up. The engine takes it at launch before that, so every off-screen run of the app also needs:
+level is up. A streamed run (`-unattended` with `-PixelStreamingURL=` or `-PixelStreamingConnectionURL=`)
+keeps off it too, but looks around with the mouse of the page; `ChicagoMouse.h` holds the rule. Known
+fault there: the first click can swing the view, and equal sweeps do not always turn it equally far. The
+engine takes the mouse at launch before all this, so every off-screen run of the app also needs:
 
 ```
 "-ini:Input:[/Script/Engine.InputSettings]:DefaultViewportMouseCaptureMode=NoCapture,[/Script/Engine.InputSettings]:DefaultViewportMouseLockMode=DoNotLock,[/Script/Engine.InputSettings]:bCaptureMouseOnLaunch=False"

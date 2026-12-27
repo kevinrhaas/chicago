@@ -1,5 +1,6 @@
 #pragma once
 // T-1475: the map and place panel in play. Owns the widget, who has the keyboard, and the jump.
+#include "ChicagoMouse.h"
 #include "ChicagoPlaces.h"
 #include "Components/ActorComponent.h"
 #include "InputCoreTypes.h"
@@ -31,6 +32,7 @@ public:
 	void Resume();
 	bool IsPaused() const { return PauseScreen.IsValid(); }
 	bool TookMouse() const { return bMouseTaken; }
+	EChicagoMouse Mouse = ChicagoMouse::Whose();
 	/** The building under the middle of the view, or none. */
 	int32 LookedAt() const;
 	/** Stand the player on open ground beside a place, facing it. Moves nothing when there is none.
