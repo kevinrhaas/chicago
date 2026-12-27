@@ -73,10 +73,24 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **`tile_sources.py <export> --source <chicago/4d>`** counts, for each kind of record, how many the
   year's files hold and how many stand in the tiles at the place the file gives, and names the
   reason for each that does not. It reads neither the page nor the exporter's own counts, and
-  fails on a difference with no reason. Run it on each whole export.
+  fails on a difference with no reason. Run it on each whole export. It counts pieces and not
+  triangles: a piece that stands with sides missing, or whole where the web draws it otherwise,
+  passes. Nothing here yet holds a layer's triangles against the web's drawing.
+- **Known faults**, found by such a comparison after these exports were made:
+  - 1871: a mesh with one material whose shape is split into groups is read from its first group
+    only, so a box has one side of six. 190 meshes of the railway (crib headers and piles, deck
+    stringers, braces, caps and piers, bumpers, switch targets, turntable: 83,464 of 330,864
+    triangles stand) and 28 of the tunnels (192 of 576). No mesh of the other three years.
+  - 1871: the Lull & Holmes planing mill stands whole. It burnt the night before, and the web draws
+    its ruin.
+  - 1812 and 1835: a fort's parade carries a flat slab of earth from its model, where the web lays
+    trodden ground; and a fort's gates stand twice, shut in the model and shut as the web hangs them.
+  - 1812: the first fort's covered way has four passages that stand open in the web, and are shut here.
 - **Roads that overlap** (1904's crossings) lie within a millimetre of each other, and the web
-  draws the higher-ranked one last. Here each is raised 5 mm for each level it has. The worn
-  fade the web lays where two pavings meet is not carried.
+  draws the higher-ranked one last. Here each is raised 5 mm for each level it has. 1871's setts,
+  wood block, walks, working grounds and lanes are raised a few millimetres in the web's order too
+  (`LAID` in `tile_capture.js`), and the lanes over a working ground are cut to follow it. `tile_sources.py` counts the points where two pavings still lie
+  within a millimetre, and fails above 1 in 10,000 (two slopes that cross always share a line). The worn fade the web lays where two pavings meet is not carried.
 - **Ground the web cuts away**, for a layer that draws its own surface, is a hole here too. The
   test of a picture leaves those points out (`cut_by_the_web`) and holds the rest to 90%.
 - **The house lots of 1871** (fences, sheds, yards, gardens) are also dealt round the visitor,
@@ -171,6 +185,6 @@ of one actor, tagged `ChicagoTiles`, `year:`, `unit:` and the layer; a building 
 `structure:<id>`, its grade, and `review_required` where the record does. (`touches_removal` is a household's flag, and no household is carried.)
 Streaming cells are the tiles (200 m, loaded within 1,200 m; `--loading-range`), also in a level
 that was there before. `verify_tiles.py` reads a level back and holds it against the
-export, which `tile_sources.py` has held against the records; `measure_year.py` takes frame time and memory;
+export, whose pieces (not their triangles) `tile_sources.py` has counted against the records; `measure_year.py` takes frame time and memory;
 `year_stills.py` draws a year from the eyes the web's own stills were taken from. Assets are
 under `/Game/WebSlice/<year>`, so `materials.py` finds them as it finds a slice's.
