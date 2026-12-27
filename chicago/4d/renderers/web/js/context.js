@@ -1044,11 +1044,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // ...and the gondolas row their round trips from their stages (gondolas-1893.js); each keeps clear of the others.
     const { gondolas1893 } = await import('./gondolas-1893.js');
     const level = out.doc.fair_basin.water_m;
+    const standingCraft = [...INLAND_CRAFT_1893, ...boats.decks.filter(d => d.moored).map(d => d.moored)];
     let gondolas = null;
     out.launches = launchCircuit1893({ pieces: boats.pieces, level, decks: boats.decks, ground,
-      craft: () => [...INLAND_CRAFT_1893, ...(gondolas?.hulls() ?? [])] });
+      craft: () => [...standingCraft, ...(gondolas?.hulls() ?? [])] });
     const launchHulls = () => out.launches.boats.map((b) => ({ id: b.car.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.L, beam: b.B }));
-    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: INLAND_CRAFT_1893,
+    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: standingCraft,
       movers: () => [...launchHulls(), ...gondolas.hulls()], material: boats.pieces[0].mesh.material });
     out.gondolas = gondolas.services;
     for (const st of gondolas.stages) {

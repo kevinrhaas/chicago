@@ -155,20 +155,86 @@ export function drawComfortStation(record, datum, bottom, { light, vertex, slab,
     box(x-.022,x+.022,1.22,1.265,-.01,.114,dark);
     for (let i=0;i<4;i++) round(-2.28,-.17,1.04+i*.035,1.073+i*.035,.134,.16,linen);
     for (let j=0;j<3;j++) round(-2.65-j*.23,-.15,1.04,1.185,.064,.084,trim);
-    // Rack for checked parcels. A Week at the Fair also names umbrellas.
-    box(1.89,4.9,1.88,1.95,-2.47,-1.81,oak);
-    box(1.89,4.9,1.04,1.12,-2.47,-1.81,oak);
-    for (let i=0;i<5;i++) {
-      const a=2.05+(i%3)*.9,y=i>2?1.95:1.12,h=y+.24+.07*(i%3);
-      box(a,a+.72,y,h,-2.36,-1.9,i%2 ? '#bf9659' : '#d9b88d');
-      panel(a+.33,a+.355,y,h,-1.89,dark);
-      panel(a,a+.72,y+.15,y+.172,-1.89,dark);
+  }
+  // T-4664. Official Directory pp. 183–184. A staffed wall of open
+  // 18-inch cubes. The number of cells and the furniture are inferred.
+  function parcelCheck() {
+    const cell=18*.0254, board=.032, pitch=cell+board;
+    const left=1.89, right=left+5*pitch+board, top=floor+5*pitch+board;
+    const front=-1.64, back=front-cell;
+    box(left,right,floor,top,back-board,back,dark);
+    for (let i=0;i<=5;i++) {
+      const x=left+i*pitch, y=floor+i*pitch;
+      box(x,x+board,floor,top,back,front,oak);
+      box(left,right,y,y+board,back,front+.004,'#a37447');
     }
-    for (const x of [4.32,4.48,4.67]) {
-      round(x,-1.4,.22,1.14,.035,.069,tile);
-      round(x,-1.4,1.14,1.37,.017,.017,oak);
-      box(x-.02,x+.08,1.37,1.398,-1.42,-1.38,oak);
+    // Manila checks came in three parts. Leave an intact set with
+    // two division lines at intake and a torn stub beside the handbag.
+    function check(x,y,z,whole) {
+      const l=x-.037, r=x+.037;
+      panel(l,r,y,y+(whole ? .156 : .052),z,'#ffdf92');
+      if (!light) for (let i=0;i<(whole ? 3 : 1);i++) {
+        const b=y+i*.052;
+        if (i) panel(l,r,b,b+.005,z+.001,oak);
+        for (let k=-1;k<=1;k++) panel(x+k*.014-.004,x+k*.014+.004,b+.016,b+.035,z+.002,dark);
+      }
     }
+    for (const [i,j] of [[2,0],[0,1],[1,2],[3,2],[4,2],[0,3],[2,3],[4,3],[1,4],[3,4]]) {
+      const x=left+board+i*pitch+cell/2, y=floor+board+j*pitch;
+      const h=y+.19+.054*((2*i+j)%4);
+      box(x-.19,x+.19,y,h,back+.05,front-.03,(i+j)%2 ? '#bf9659' : '#e4bd86');
+      panel(x-.01,x+.01,y,h,front-.024,dark);
+      panel(x-.19,x+.19,y+.095,y+.11,front-.022,dark);
+      check(x+.04,y+.047,front-.016,false);
+    }
+    // A wrap on a peg beside the cases. Umbrellas sit upright in a
+    // separate drip tray clear of the passage behind the counter.
+    box(right,4.99,2.23,2.42,back,-1.98,oak);
+    round(4.68,-1.92,2.27,2.36,.062,.062,brass);
+    box(4.65,4.71,2.28,2.34,-2,-1.91,brass);
+    const wool='#655675';
+    face(wool,[4.4,.82,-1.83],[4.96,.82,-1.83],[4.81,2.19,-1.92],[4.55,2.19,-1.92]);
+    face(wool,[4.55,2.19,-1.92],[4.81,2.19,-1.92],[4.68,2.31,-1.92]);
+    face(dark,[4.59,.82,-1.82],[4.69,.82,-1.82],[4.66,2.14,-1.9]);
+    check(4.71,1.99,-1.87,false);
+    box(4.38,4.95,floor,.16,-1.66,-1.25,dark);
+    for (const [x,h,tint] of [[4.47,1.14,green],[4.64,1.07,'#963e2e'],[4.82,1.19,tile]]) {
+      round(x,-1.45,.16,h,.02,.075,tint);
+      round(x,-1.45,h,h+.23,.017,.017,oak);
+      box(x-.02,x+.08,h+.23,h+.258,-1.47,-1.43,brass);
+    }
+    for (const x of [4.39,4.93]) box(x-.018,x+.018,.16,.82,-1.3,-1.26,brass);
+    box(4.37,4.95,.76,.82,-1.31,-1.25,brass);
+    // Handbag set out for collection. Keep the middle of the sill free.
+    box(4.02,4.47,1.04,1.27,-.31,-.06,'#723520');
+    box(4.01,4.48,1.27,1.305,-.28,-.09,brass);
+    for (const x of [4.15,4.34]) box(x-.014,x+.014,1.305,1.41,-.2,-.17,dark);
+    box(4.136,4.354,1.41,1.435,-.2,-.17,dark);
+    check(4.12,1.21,-.053,false);
+    box(2.3,2.52,1.04,1.23,-.31,-.12,oak);
+    check(2.41,1.06,-.115,true);
+    sign('10 CENTS A DAY',3.38,.36,2.09,.32,.14);
+  }
+  function register() {
+    // Turn the left end of the rail into a writing desk. The Directory
+    // names three fields but gives neither the ruling nor the furniture.
+    box(-1.48,-.04,.89,1,-.37,.16,oak);
+    box(-1.48,-.04,1,1.035,-.37,.16,dark);
+    sign('INFORMATION',-.76,.49,1.4,.32,.13);
+    box(-1.12,-.4,1.035,1.065,-.32,.12,green);
+    for (const x of [-1.1,-.75]) {
+      box(x,x+.33,1.065,1.086,-.3,.1,linen);
+      if (!light) {
+        for (let i=1;i<=8;i++) {
+          const z=-.28+i*.043;
+          face(shade,[x+.01,1.087,z],[x+.32,1.087,z],[x+.32,1.087,z-.004],[x+.01,1.087,z-.004]);
+        }
+        for (const a of [x+.1,x+.21]) face(shade,[a,1.088,.08],[a+.004,1.088,.08],[a+.004,1.088,-.28],[a,1.088,-.28]);
+      }
+    }
+    round(-.24,-.16,1.035,1.12,.067,.044,green);
+    round(-.24,-.16,1.12,1.14,.044,.044,brass);
+    round(-.24,-.16,1.14,1.31,.008,.009,dark);
   }
   function serviceFront() {
     // Closed to walkers at the traced line. The central rail gives a view
@@ -193,7 +259,9 @@ export function drawComfortStation(record, datum, bottom, { light, vertex, slab,
       box(x-.021,x+.021,.225,.81,-.075,-.025,green);
     }
     sign('WAITING ROOM',0,3.33,2.94,.57,.17);
-    table(-.15,-1.68);
+    table(-.15,-1.98);
+    register();
+    parcelCheck();
     provisions();
     if (!light) {
       for (let i=1;i<15;i++) {

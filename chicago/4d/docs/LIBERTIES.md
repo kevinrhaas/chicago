@@ -54732,3 +54732,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side.
 **Ticket:** T-4663.
 **Recorded:** 2026-12-27.
+
+### L-1893-parcels-4664 — Public Comfort checkroom and register
+
+**Decision:** Fit the station north of the Woman’s Building with a wall of 18-inch pigeonholes, numbered checks, a parcel counter and a visitor register beside the lunch tables.
+**Evidence:** A Week at the Fair, p. 177, places the umbrella and parcel service here (week_at_fair_1893). The Official Directory, pp. 183–184, describes staffed checkrooms, three-part tags, the collection fee, reception desks and free registration (official_directory_columbian_1893).
+**What is reconstructed:** The five-by-five sample, arrangement, tickets, signs, luggage, ink and ruling are illustrative. The sources give neither the total capacity here nor the assignment of individual windows on July 1.
+**How to resolve:** Find a station interior photograph, furnishing schedule or Bureau of Public Comfort floor plan.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-lifeboat-4664 — The watch at Woman’s Landing
+
+**Decision:** Moor a pulling boat beside the passenger float while keeping the steps and launch berth clear.
+**Evidence:** Higinbotham, pp. 233–234, records continuous lifeboat duty here (higinbotham_1898_fair_report). Official Views, plate 45, establishes the stepped landing (official_views_columbian_1893).
+**What is reconstructed:** The boat cannot be identified on that plate. Its berth, hull, paint, oars, lines and gear are estimates. The report distinguishes evening and fireworks patrols elsewhere and gives no July 1 log.
+**How to resolve:** Locate a harbor patrol inventory and dated photograph showing a rescue boat at this float.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-pier-4664 — Admission on both sides of Casino Pier
+
+**Decision:** Use the directory’s nominal capacity of ten offices with twenty sales windows, a hundred entry wickets and a hundred exits. Keep passenger approaches separate from the idle gates.
+**Evidence:** Official Views plates 82 and 83 show the sheds, wire fronts and ticket office (official_views_columbian_1893). The Official Directory table on p. 171 (official_directory_columbian_1893) conflicts with Flinn’s twenty turnstiles on p. 172 (flinn_1893_official_guide). The admissions report records both sides in use (higinbotham_1898_fair_report, p. 358).
+**What is reconstructed:** Dividing the gates between the shores and assigning offices to individual shelters are estimates. So are colors and unseen hardware. The table gives no count of operating lanes on July 1.
+**How to resolve:** Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.

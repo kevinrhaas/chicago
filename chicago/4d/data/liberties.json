@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1948,
+  "count": 1951,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113478,6 +113478,108 @@
       ],
       "work_refs": [
         "T-4663"
+      ]
+    },
+    {
+      "id": "L-1893-parcels-4664",
+      "title": "Public Comfort checkroom and register",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fit the station north of the Woman’s Building with a wall of 18-inch pigeonholes, numbered checks, a parcel counter and a visitor register beside the lunch tables."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Week at the Fair, p. 177, places the umbrella and parcel service here (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…). The Official Directory, pp. 183–184, describes staffed checkrooms, three-part tags, the collection fee, reception desks and free registration (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The five-by-five sample, arrangement, pieces of work, signs, luggage, ink and ruling are illustrative. The sources give neither the total capacity here nor the assignment of individual windows on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a station interior photograph, furnishing schedule or Bureau of Public Comfort floor plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
+      ]
+    },
+    {
+      "id": "L-1893-lifeboat-4664",
+      "title": "The watch at Woman’s Landing",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Moor a pulling boat beside the passenger float while keeping the steps and launch berth clear."
+        },
+        {
+          "label": "Evidence",
+          "text": "Higinbotham, pp. 233–234, records continuous lifeboat duty here (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Official Views, plate 45, establishes the stepped landing (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The boat cannot be identified on that plate. Its berth, hull, paint, oars, lines and gear are estimates. The report distinguishes evening and fireworks patrols elsewhere and gives no July 1 log."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a harbor patrol inventory and dated photograph showing a rescue boat at this float."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
+      ]
+    },
+    {
+      "id": "L-1893-pier-4664",
+      "title": "Admission on both sides of Casino Pier",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the directory’s nominal capacity of ten offices with twenty sales windows, a hundred entry wickets and a hundred exits. Keep passenger approaches separate from the idle gates."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 82 and 83 show the sheds, wire fronts and piece of work office (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Official Directory table on p. 171 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition) conflicts with Flinn’s twenty turnstiles on p. 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). The admissions report records both sides in use (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…, p. 358)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Dividing the gates between the shores and assigning offices to individual shelters are estimates. So are colors and unseen hardware. The table gives no count of operating lanes on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
       ]
     },
     {

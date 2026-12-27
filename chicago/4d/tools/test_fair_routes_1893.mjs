@@ -137,6 +137,16 @@ function checkVerges(city) {
   const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
   assert.equal(hosts.length,81);
   const serviceNote = id => city.fairRecord(id).sidecar.research_note;
+  for (const [id, count] of Object.entries({
+    palace_fine_arts: 12, manufactures_liberal_arts: 8, electricity_building: 4,
+    fair_railway_terminal: 4, agriculture_hall: 2, fisheries: 2,
+  })) {
+    assert.ok(serviceNote(id).includes(`lists ${count} parcel checkrooms here`), id);
+    assert.match(serviceNote(id), /ten cents.*at pickup/);
+  }
+  assert.match(serviceNote('forestry_building'), /railway station.*colored transfer check/);
+  assert.match(serviceNote('comfort_bicycle'), /home and temporary addresses for free/);
+  assert.doesNotMatch(serviceNote('exposition_casino'), /\d+ parcel checkrooms/);
   assert.match(serviceNote('administration_building_1893'), /southeast pavilion.*four counters.*72 operators.*Postal Telegraph/);
   assert.match(serviceNote('manufactures_liberal_arts'), /lunch counters.*two branch offices/);
   for (const id of ['electricity_building','machinery_hall','agriculture_hall','exposition_casino',
