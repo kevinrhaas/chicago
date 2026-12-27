@@ -1,9 +1,0 @@
-{
-  "title": "Mac preview app: safer first launch, passable lawn",
-  "kind": "fix",
-  "items": [
-    "About one first launch in nine closed the app before its window opened, in our tests.",
-    "The app now waits a moment for the engine to finish starting.",
-    "Grass at the Glessner House no longer stops a walker. Both come with the next Mac build."
-  ]
-}
