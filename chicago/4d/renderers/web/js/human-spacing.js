@@ -142,6 +142,10 @@ export const PACE_RATE_S = 1.6;
  *  (s) one waits, slowed right down, before pressing on (their slowing then counts for less). */
 export const PASS_MAX_M = TEAM_MAX_M;
 export const PATIENCE_S = 2;
+/** T-4320: a walker who looked ahead faces where their drawn body goes, not the way picked, when
+ *  that is more than FOLLOW_DEG off it while going on at more than FOLLOW_M_S, and turns to it at
+ *  twice STEER_RATE_DEG_S (a walk's turn, under humans.js's PATH_TURN_DEG_S). */
+const FOLLOW_DEG = 12, FOLLOW_M_S = 0.3;
 const STEERS = [0, 12, -12, 24, -24, 36, -36, 54, -54, 72, -72, 90, -90];
 /** T-4320: held by their walk, how far round (degrees) one must face before stepping aside. */
 const ACROSS_DEG = 75;
@@ -543,15 +547,29 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // aside), as far as STEER_MAX_DEG, at STEER_RATE_DEG_S. Standing, back to its own heading.
       // T-4320: one who looked ahead faces the way picked, held by their walk too (they turn
       // where they stand before stepping aside: anticipate), so the turn is made before they go.
-      let want = 0;
-      if (m.active) want = m.th;
-      else if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && dt > 0) {
+      let want = 0, follow = false;
+      if (m.active) {
+        want = m.th;
+        // T-4320: but where the body goes on well off the way picked (pressed apart from someone,
+        // drawn back out of a carriage it was walked into, a step aside quicker than the walk
+        // under it), it turns to where it goes: faced the way picked, it slid sideways (crossing #63). Not
+        // one held by their walk or stepped back out of a team's way: they turn first and step after
+        // (ACROSS_DEG), and are not going on.
+        if (walking(a) && !fixed(a) && Number.isFinite(a.heading)) {
+          const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
+          const lat = m.we * fn - m.wn * fe, fwd = m.we * fe + m.wn * fn;
+          if (fwd > FOLLOW_M_S && !a.waitingFor) {
+            const mot = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
+            if (Math.abs(mot - m.th) > FOLLOW_DEG) { want = mot; follow = true; }
+          }
+        }
+      } else if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && dt > 0) {
         const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
         const de = a.spaceE - m.se, dn = a.spaceN - m.sn;
         const lat = (de * fn - dn * fe) / dt, fwd = m.ve * fe + m.vn * fn + (de * fe + dn * fn) / dt;
         if (Math.hypot(lat, fwd) > 0.15) want = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
       }
-      const most = STEER_RATE_DEG_S * dt, now = a.steer ?? 0;
+      const most = (follow ? 2 * STEER_RATE_DEG_S : STEER_RATE_DEG_S) * dt, now = a.steer ?? 0;
       a.steer = now + Math.max(-most, Math.min(most, want - now));
       if (Math.abs(a.steer) < 0.01) a.steer = 0;
       if (!m.active) {
