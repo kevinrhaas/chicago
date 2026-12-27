@@ -109,6 +109,29 @@ const ARMS = ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 
 const EYES = ['eye_l', 'eye_r'];
 // The eye-in-head limits (radians): sideways at most (each face its own, fitted: eyeYaw0), up and down.
 const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
+/**
+ * T-4298 (People H12), round 11: looking down, the eyes carry most of the look and the lids
+ * follow them. The head took all but 6 deg of any downward look (`tp - clamp(tp * .35, ±6)`), and
+ * the eyes stopped at 18 deg in the head, so a glance at the ground barely moved the irises in
+ * their lids ("the irises in 1m-gaze-down barely drop": the reviewer and the MacBook check, Metal
+ * and software alike). People look down mostly with their eyes (the eye-head split of a vertical
+ * gaze shift: the eyes take the first 10-20 deg and most of a larger one) and down to about 45
+ * deg in the head; the upper lid drops with the eye (lid-eye coordination). Now:
+ *   eyes      the first `free_deg` of a downward look as before (.35 of it), then `share` of the
+ *             rest, to `most_deg` in the head (up is unchanged: EYE_PITCH)
+ *   ground    a glance at the ground lands where the ground is a few metres ahead of a standing
+ *             (or walking) person: `ground_deg` (`walk_ground_deg`) below level
+ *   lids      the lids follow `lid` of the two eyes' pitch (radians summed), to `lid_most` of a blink
+ *             (was .35, to .2); looking up, as before
+ */
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 32, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .4, lid_most: .36 });
+/** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
+export function eyeShareOf(tp) {
+  if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);
+  const free = EYE_DOWN.free_deg * DEG, down = -tp;
+  return -Math.min(EYE_DOWN.most_deg * DEG, .35 * Math.min(down, free) + EYE_DOWN.share * Math.max(0, down - free));
+}
+function clampShare(x, a, b) { return Math.min(b, Math.max(a, x)); }
 // T-4298, round 9: while the eyes are held at their limit the head's spring is quickened, by one
 // more of its own rate for each `per` (radians) they fall short, to `most` more.
 const HEAD_CATCH = Object.freeze({ per: 3 * DEG, most: 1.5 });
@@ -863,13 +886,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const r = rand(), g = mode.gaze;
     if (walking) {
       if (r < 0.5) { gazeKind = 'ahead'; gazeTarget = { yaw: between(-5, 5) * DEG, pitch: between(-14, -4) * DEG }; gazeHold = between(1.5, 4); }
-      else if (r < 0.75) { gazeKind = 'ground'; gazeTarget = { yaw: between(-8, 8) * DEG, pitch: between(-26, -16) * DEG }; gazeHold = between(0.5, 1.2); }
+      else if (r < 0.75) { gazeKind = 'ground'; gazeTarget = { yaw: between(-8, 8) * DEG, pitch: between(...EYE_DOWN.walk_ground_deg) * DEG }; gazeHold = between(0.5, 1.2); }
       else { gazeKind = 'aside'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(18, 50) * g * DEG, pitch: between(-6, 6) * DEG }; gazeHold = between(0.6, 1.6); }
       return;
     }
     if (r < 0.32) { gazeKind = 'ahead'; gazeTarget = { yaw: between(-10, 10) * DEG, pitch: between(-5, 2) * DEG }; gazeHold = between(2, 5); }
     else if (r < 0.66) { gazeKind = 'aside'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(20, 65) * g * DEG, pitch: between(-6, 5) * DEG }; gazeHold = between(1, 3.2); }
-    else if (r < 0.84) { gazeKind = 'ground'; gazeTarget = { yaw: between(-20, 20) * g * DEG, pitch: between(-24, -12) * DEG }; gazeHold = between(0.8, 2.2); }
+    else if (r < 0.84) { gazeKind = 'ground'; gazeTarget = { yaw: between(-20, 20) * g * DEG, pitch: between(...EYE_DOWN.ground_deg) * DEG }; gazeHold = between(0.8, 2.2); }
     else { gazeKind = 'far'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(5, 35) * g * DEG, pitch: between(2, 9) * DEG }; gazeHold = between(1.5, 3.5); }
   };
 
@@ -1054,7 +1077,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // limit the head turns faster (HEAD_CATCH) to bring the look back within them.
       const share = clamp(ty * .25, -Math.min(8 * DEG, -eyePair[0] * .5), Math.min(8 * DEG, eyePair[1] * .5));
       const headYaw = spring(gaze.yaw, ty - share, (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShort / HEAD_CATCH.per)), dt);
-      const headPitch = spring(gaze.pitch, tp - clamp(tp * .35, -6 * DEG, 6 * DEG), walking ? 5 : 4.2, dt);
+      // T-4298, round 11: looking down, the eyes take most of it (EYE_DOWN).
+      const headPitch = spring(gaze.pitch, tp - eyeShareOf(tp), walking ? 5 : 4.2, dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
 
@@ -1249,7 +1273,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         }
         const [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
         over = Math.max(over, yaw - hi); under = Math.max(under, lo - yaw);
-        looked[name][0] = yaw; looked[name][1] = clamp(pitch, -EYE_PITCH, EYE_PITCH);
+        looked[name][0] = yaw; looked[name][1] = clamp(pitch, -EYE_DOWN.most_deg * DEG, EYE_PITCH);
       }
       // T-4298, round 9: both eyes held back together at the first one's limit, so the pair
       // keeps its convergence (an eye stopped alone would cross or splay the gaze); each
@@ -1269,7 +1293,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       }
       // Move the lids with the vertical eye motion, before age, emotion and
       // blink are composed. This is a fraction of the existing fitted target.
-      lidFollow = clamp(-pitchSum * .35, -.07, .20) * calm;
+      // T-4298, round 11: further down the upper lid follows the eye further (EYE_DOWN).
+      lidFollow = (pitchSum < 0 ? Math.min(EYE_DOWN.lid_most, -pitchSum * EYE_DOWN.lid) : Math.max(-.07, -pitchSum * .35)) * calm;
 
       // Blinks: irregular, sometimes doubled, and one when the gaze jumps.
       blinkNext -= dt;

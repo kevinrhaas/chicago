@@ -747,8 +747,9 @@ function* closeupWork(scene, { hair = null, source = false } = {}, done = {}) {
   done.at = 'cap';
   const cardColour = hair?.mesh?.material?.color ?? hair?.face?.material?.color ?? null;
   const colour = cardColour ? [cardColour.r, cardColour.g, cardColour.b] : null;
-  // A short cap already takes the person's palette at every level (human-scalp-coverage.js).
-  if (!source && cap && hair?.mesh && colour && !cap.userData.chiScalpCoverage) done.cap = !!cohereCap(cap, colour);
+  // A short cap already takes the person's palette at every level (human-scalp-coverage.js), and a
+  // cap under grown cards their roots' colour (human-hair.js CARDS.cap_root, T-4297).
+  if (!source && cap && hair?.mesh && colour && !cap.userData.chiScalpCoverage && !cap.userData.chiCapSolid) done.cap = !!cohereCap(cap, colour);
   // ...its cut outline broken into strand ends, and a fringe's undercoat in the cards' colour.
   for (const o of edged) {
     const fringe = o !== cap;
