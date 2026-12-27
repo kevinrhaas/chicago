@@ -6,6 +6,7 @@ import {
   createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 import { readFileSync, readdirSync } from 'node:fs';
+import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
 import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
 
 const ORDER = ['full', 'balanced', 'light'];
@@ -238,6 +239,35 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const found = readdirSync(js).filter((f) => f.endsWith('.js')
     && /\bflat (?:varying|out|in) (?:(?:high|medium|low)p )?(?:u|i)?(?:vec[234]|int|float)\b/.test(readFileSync(new URL(f, js), 'utf8'))).sort();
   assert.deepEqual(found, known, 'files with a flat varying');
+}
+
+// T-4009: a phone's 1871 builds one set of drawing programs. The fire's lights stand in its scene,
+// dark, from before the first compile, and the second set a computer links ahead is never asked for.
+{
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8'), fire = readFileSync(new URL('city-fire.js', js), 'utf8');
+  const add = main.indexOf('scene3d.add(restingFireLights.rig)');
+  assert.ok(add > 0 && add < main.indexOf('await compileInTurn('), 'in the scene before the boot compiles');
+  assert.match(main, /if \(YEAR === '1871' && lowMem && [^\n]+\) \{\n\s+restingFireLights = /, 'on a phone, in 1871');
+  assert.match(main, /if \(YEAR === '1871' && api\.programWarm\.active && !lowMem\) \{/, 'no second set on a phone');
+  assert.match(main, /resting: restingFireLights \}\)/, 'the fire is handed the same lights');
+  assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');
+}
+
+// T-4009: a phone's program lets go of its two shaders' source at the point three deletes them, and
+// only then: emptied, detached, deleted, in that order. A shader never attached is only deleted.
+{
+  const calls = [];
+  class GL { attachShader(p, s) { calls.push(['attach', p.id, s.id]); } deleteShader(s) { calls.push(['delete', s?.id]); }
+    shaderSource(s, t) { calls.push(['source', s.id, t]); } detachShader(p, s) { calls.push(['detach', p.id, s.id]); } }
+  const gl = new GL(), census = releaseShadersOnDelete(gl);
+  const program = { id: 'p' }, v = { id: 'v' }, f = { id: 'f' }, loose = { id: 'loose' };
+  gl.attachShader(program, v); gl.attachShader(program, f);
+  assert.deepEqual(calls.splice(0), [['attach', 'p', 'v'], ['attach', 'p', 'f']]);
+  gl.deleteShader(v); gl.deleteShader(f); gl.deleteShader(loose); gl.deleteShader(null);
+  assert.deepEqual(calls, [['source', 'v', ''], ['detach', 'p', 'v'], ['delete', 'v'], ['source', 'f', ''], ['detach', 'p', 'f'],
+    ['delete', 'f'], ['delete', 'loose'], ['delete', undefined]]);
+  assert.equal(census.shaders, 2);
 }
 
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');

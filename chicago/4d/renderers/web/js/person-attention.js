@@ -17,6 +17,10 @@
  *     as no card);
  *   - the person being followed is never held: Follow waits at a doorway on its own terms;
  *   - nobody is held while the visitor flies.
+ * T-4322 (H37, round 10): a look alone (no card) asks `attend(id, { look: true })`, and one standing
+ * in a chat of two keeps it, turned to the other (the day engine's own call; its release's
+ * `inTalk()` is true meanwhile, and they are not turned to the visitor). A card opened for them
+ * holds them as before, turned to the visitor.
  * Pure: no THREE, no DOM. tools/test_person_attention.mjs drives it with fakes.
  */
 
@@ -29,7 +33,7 @@ export const LET_GO_S = 2.5;
 
 /**
  * @param {object} o
- * @param {(id: string) => (() => void) | null} o.attend  hold person `id`; returns the release
+ * @param {(id: string, o?: { look?: boolean }) => (() => void) | null} o.attend  hold person `id`; returns the release
  * @param {(id: string) => void} [o.face]                 turn a held person to the visitor again
  * @param {() => number} [o.now]                          seconds
  */
@@ -60,10 +64,13 @@ export function createPersonAttention({ attend, face = () => {}, now = () => per
       }
       if (following) want.delete(following);
       for (const id of want) {
-        const h = held.get(id);
-        if (h) { h.at = t; face(id); continue; }
-        const release = attend(id);
-        if (typeof release === 'function') held.set(id, { release, at: t });
+        const look = id !== carded;
+        let h = held.get(id);
+        // Held by a look and now carded: held again, as a card holds.
+        if (h && h.look && !look) { letGo(id); h = null; }
+        if (h) { h.at = t; if (!h.release.inTalk?.()) face(id); continue; }
+        const release = attend(id, { look });
+        if (typeof release === 'function') held.set(id, { release, at: t, look });
       }
       for (const [id, h] of [...held]) {
         if (id === following || flying || (!want.has(id) && t - h.at >= LET_GO_S)) letGo(id);

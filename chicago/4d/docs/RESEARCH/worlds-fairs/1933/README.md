@@ -16,6 +16,7 @@
 | [Southern approaches](SOUTH-ACCESS.md) | Registration at 31st Street, the railway and Oakwood |
 | [Shuttle boats](WATER-TRANSPORT.md) | Five landings, Water Gate and the Byrd ship |
 | [Greyhound](GREYHOUND.md) | Loading positions and auto-liners |
+| [The two round panorama buildings](ROTUNDAS.md) | Where the Panthéon de la Guerre and the Battle of Gettysburg stood, measured from the 1933 panorama |
 | [The fair against its photographs, ranked](RANKED-COMPARISONS.md) | What is repaired, what is still open and what no source can settle, site by site |
 | [Exhibit review](EXHIBIT-REVIEW.md) | Evidence and gaps for 32 possible additions |
 | [Flying Turns](FLYING-TURNS.md) | Banked trough, timber cribbing and loading track |

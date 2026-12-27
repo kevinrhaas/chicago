@@ -1143,7 +1143,8 @@ const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2
  * bib). At the back the dress's skirt is worn over the bodice's foot, so the straps' ends lie on
  * the skirt, under the waistband (`ends`: over its last 8 cm, 2.5 mm more off). */
 export const BIB_STRAPS = Object.freeze({ piece: /cook_apron_bib(_lod\d+)?$/, on: /cook_bodice(_lod\d+)?$/, skirt: /cook_skirt(_lod\d+)?$/, band: /apron_waistband(_lod\d+)?$/,
-  width: 0.028, gap: [0.0025, 0.0025, 0.005, 0.006], overlap: 0.012, tuck: 0.016, ends: [0.08, 0.0025], spread: 0.03, pull: 0.4, rows: [80, 48, 24, 12] });
+  width: 0.028, gap: [0.0025, 0.0025, 0.005, 0.006], overlap: 0.012, tuck: 0.016, ends: [0.08, 0.0025], spread: 0.03, pull: 0.4, rows: [80, 48, 24, 12],
+  across: [4, 4, 2, 1] });
 
 /** The point nearest q on triangle (a, b, c) of positions P, as weights of its three corners, and
  * its distance: [la, lb, lc, d]. */
@@ -1212,8 +1213,18 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
     const yc = ysh - 0.05, zc = zsh;
     let y1 = ybot; if (Pw) { let yw = -Infinity; for (let i = 0; i < Pw.length / 3; i++) if (Pw[i * 3 + 2] < zc && Math.abs(Pw[i * 3] - xc) < 0.03) yw = Math.max(yw, Pw[i * 3 + 1]); if (Number.isFinite(yw)) y1 = yw - C.tuck; }
     const y0 = ytop - C.overlap, R = 0.4, step = 0.003;
-    const edges = [];
-    for (const x0 of [xc - side * C.width / 2, xc + side * C.width / 2]) {
+    // People H22 round 10: laid `across` faces wide, each line of points on the cloth under it.
+    // Cut as one face across (its two edges alone on the cloth), the dress under the middle of
+    // the strap came 2.6 mm nearer on the idle pose than the straight line between its edges
+    // (the cloth's own weights there), through the 2.5 mm gap: dark specks of the dress mid-way
+    // down both straps in front (the review of round 9, collars/kate-apron-bib-front).
+    // The lines are cast at the same stations (heights in front and behind, angles over the
+    // shoulder), and the rows taken at the same stations on every line, by the middle line's
+    // length: each line measured by its own length put its rows a few millimetres along from its
+    // neighbour's, and a face 7 mm across folded over on itself.
+    const A = C.across[Math.min(lod, 3)], lines = [];
+    for (let e = 0; e <= A; e++) {
+      const x0 = xc + side * C.width * (e / A - 0.5);
       // Out to the middle of the shoulder over the top (`spread`), clear of the neckline.
       const xAt = (f) => x0 + side * C.spread * smooth01(f);
       // Each hit is on the dress (on the skin only where there is none), with how far the bib or
@@ -1228,7 +1239,7 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
         let h = hd, on = 0; if (!Number.isFinite(h)) { h = hs; on = Number.isFinite(hs) ? 1 : -1; }
         if (!Number.isFinite(h) && skin) h = skin(ox, oy, oz, dx, dy, dz, R);
         if (!Number.isFinite(h)) h = hb;
-        if (!Number.isFinite(h)) return;
+        if (!Number.isFinite(h)) { hits.push(null); return; }
         const front = Math.min(hb, hs), lift = Number.isFinite(front) ? Math.max(0, h - front) : 0;
         if (hs < h - 0.001) on = 1;
         hits.push([ox + dx * h, oy + dy * h, oz + dz * h, -dx, -dy, -dz, lift, on]);
@@ -1236,12 +1247,23 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
       for (let y = y0; y < yc; y += step) ray(xAt((y - y0) / (yc - y0)), y, zc + R, 0, 0, -1);
       for (let k = 0, K = Math.ceil(Math.PI * 0.09 / step); k <= K; k++) { const ph = Math.PI * k / K; ray(xAt(1), yc + R * Math.sin(ph), zc + R * Math.cos(ph), 0, -Math.sin(ph), -Math.cos(ph)); }
       for (let y = yc - step; y > y1; y -= step) ray(xAt((y - y1) / (yc - y1)), y, zc - R, 0, 0, 1);
-      if (hits.length < 8) break;
-      const s = [0]; for (let i = 1; i < hits.length; i++) s.push(s[i - 1] + Math.hypot(hits[i][0] - hits[i - 1][0], hits[i][1] - hits[i - 1][1], hits[i][2] - hits[i - 1][2]));
-      const L = s.at(-1), rows = [];
-      for (let r = 0, j = 0; r <= N; r++) {
-        const t = (L * r) / N; while (j < hits.length - 2 && s[j + 1] < t) j++;
-        const f = Math.min(1, Math.max(0, (t - s[j]) / ((s[j + 1] - s[j]) || 1))), a = hits[j], b = hits[j + 1];
+      lines.push(hits);
+    }
+    // the stations every line found the cloth at
+    const keep = lines[0].map((_, k) => lines.every((l) => l[k]));
+    const stations = lines.map((l) => l.filter((_, k) => keep[k]));
+    if (stations[0].length < 8) continue;
+    const lenOf = (hits) => { const s = [0]; for (let i = 1; i < hits.length; i++) s.push(s[i - 1] + Math.hypot(hits[i][0] - hits[i - 1][0], hits[i][1] - hits[i - 1][1], hits[i][2] - hits[i - 1][2])); return s; };
+    const sMid = lenOf(stations[A >> 1]), Lmid = sMid.at(-1), at = [];
+    for (let r = 0, j = 0; r <= N; r++) {
+      const t = (Lmid * r) / N; while (j < sMid.length - 2 && sMid[j + 1] < t) j++;
+      at.push([j, Math.min(1, Math.max(0, (t - sMid[j]) / ((sMid[j + 1] - sMid[j]) || 1)))]);
+    }
+    const edges = [];
+    for (const hits of stations) {
+      const s = lenOf(hits), L = s.at(-1), rows = [];
+      for (const [j, f] of at) {
+        const a = hits[j], b = hits[j + 1], t = s[j] + (s[j + 1] - s[j]) * f;
         const q = a.map((v, d) => v + (b[d] - v) * f), nl = Math.hypot(q[3], q[4], q[5]) || 1;
         rows.push([q[0], q[1], q[2], q[3] / nl, q[4] / nl, q[5] / nl, t, q[6], (f < 0.5 ? a : b)[7]]);
       }
@@ -1253,36 +1275,36 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
       for (const q of rows) { const e = C.ends[1] * smooth01((q[6] - (L - C.ends[0])) / C.ends[0]); for (let d = 0; d < 3; d++) q[d] += q[3 + d] * (gap + q[7] + e); }
       edges.push(rows);
     }
-    if (edges.length !== 2) continue;
+    if (edges.length !== A + 1) continue;
     const first = add.P.length / 3;
-    for (let r = 0; r <= N; r++) for (let e = 0; e < 2; e++) {
+    for (let r = 0; r <= N; r++) for (let e = 0; e <= A; e++) {
       const q = edges[e][r]; add.P.push(q[0], q[1], q[2]);
-      // the ribbon's own normal: along x across, turned out the way the ray came in
-      const o = edges[1 - e][r], nx0 = o[0] - q[0], ny0 = o[1] - q[1], nz0 = o[2] - q[2];
+      // the ribbon's own normal: across it and along it, turned out the way the ray came in
+      const o = edges[Math.min(A, e + 1)][r], w = edges[Math.max(0, e - 1)][r], nx0 = o[0] - w[0], ny0 = o[1] - w[1], nz0 = o[2] - w[2];
       const p = edges[e][Math.min(N, r + 1)], m = edges[e][Math.max(0, r - 1)], ax = p[0] - m[0], ay = p[1] - m[1], az = p[2] - m[2];
       let nx = ay * nz0 - az * ny0, ny = az * nx0 - ax * nz0, nz = ax * ny0 - ay * nx0; const l = Math.hypot(nx, ny, nz) || 1;
       if (nx * q[3] + ny * q[4] + nz * q[5] < 0) { nx = -nx; ny = -ny; nz = -nz; }
       add.N.push(nx / l, ny / l, nz / l);
-      add.UV.push(0.1 + e * C.width * dens, fold(q[6] * dens));
+      add.UV.push(0.1 + (e / A) * C.width * dens, fold(q[6] * dens));
       const onBib = q[1] <= ytop + 0.002 && q[2] > zc;
       if (onBib) { const i = Math.max(0, nearBib(q[0], q[1], q[2], 8)); for (let k = 0; k < 4; k++) { add.SI.push(si.getComponent(i, k)); add.SW.push(wOf(sw, i, k)); } }
       else { const [I, W] = blendWeights(q, q[8]); for (let k = 0; k < 4; k++) { add.SI.push(I[k]); add.SW.push(W[k]); } }
     }
-    for (let r = 0; r < N; r++) {
-      const a = first + r * 2, b = a + 1, c = a + 2, d = a + 3;
+    for (let r = 0; r < N; r++) for (let e = 0; e < A; e++) {
+      const a = first + r * (A + 1) + e, b = a + 1, c = a + A + 1, d = c + 1;
       add.index.push(a, c, b, b, c, d);
     }
     // the first face turned out (its normal against the ribbon's own)
-    { const t = add.index.length - N * 6, [a, b, c] = [add.index[t], add.index[t + 1], add.index[t + 2]].map((v) => (v - 0) * 3);
+    { const t = add.index.length - N * A * 6, [a, b, c] = [add.index[t], add.index[t + 1], add.index[t + 2]].map((v) => (v - 0) * 3);
       const P = add.P, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       if (nx * add.N[a] + ny * add.N[a + 1] + nz * add.N[a + 2] < 0) for (let k = t; k < add.index.length; k += 3) { const q = add.index[k + 1]; add.index[k + 1] = add.index[k + 2]; add.index[k + 2] = q; } }
-    out.push({ side: side < 0 ? 'right' : 'left', rows: N + 1, length: +edges[0][N][6].toFixed(3), from: +y0.toFixed(3), over: +ysh.toFixed(3), to: +y1.toFixed(3) });
+    out.push({ side: side < 0 ? 'right' : 'left', rows: N + 1, across: A, length: +edges[0][N][6].toFixed(3), from: +y0.toFixed(3), over: +ysh.toFixed(3), to: +y1.toFixed(3) });
   }
   if (!out.length) return null;
   const n0 = geo.attributes.position.count;
   appendGeometry(bib, { P: Float64Array.from(add.P), N: Float64Array.from(add.N), UV: add.UV, SI: add.SI, SW: add.SW, index: add.index });
-  bib.geometry.userData.chicagoStraps = { first: n0, count: add.P.length / 3 };
+  bib.geometry.userData.chicagoStraps = { first: n0, count: add.P.length / 3, rows: N + 1, across: C.across[Math.min(lod, 3)] };
   return out;
 }
 
@@ -1294,7 +1316,7 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * standing a little off (`stand`), gathered in folds `fold` long and `depth` deep (by level: none at the
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
-  width: 0.04, stand: 0.012, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.0045, 0.0035, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
+  width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
   span: [-135, 90], even: 0.025 });
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
@@ -1526,28 +1548,47 @@ function jawOf(body, J) {
   }
   // Evened round the neck (a gap takes its neighbours').
   const sm = low.map((_, k) => { const a = [low[(k + C.sectors - 1) % C.sectors], low[k], low[(k + 1) % C.sectors]].filter(Number.isFinite); return a.length ? Math.min(...a) * 0.5 + a.reduce((x, y) => x + y, 0) / a.length * 0.5 : Infinity; });
-  return (x, z) => sm[sec(x, z)];
+  // People H22 round 10: read between the sectors' middles, not sector by sector. Held flat over
+  // each 10 degree sector, the line under the jaw stepped up or down by up to a few millimetres
+  // at each sector's edge, and the collar's top band pressed under it stepped with it: a wavy,
+  // jagged top edge where it meets the neck as he turns (the review of round 9, john-turn f02, f04).
+  return (x, z) => ringAt(sm, (Math.atan2(x - nk[0], z - nk[2]) + Math.PI) / (2 * Math.PI) * C.sectors - 0.5);
+}
+/** A value held per sector round a ring, read at fractional sector `u` (0 the first sector's
+ * middle) between the two nearest middles; a sector with none takes the other's, or Infinity. */
+function ringAt(vals, u) {
+  const n = vals.length, k0 = ((Math.floor(u) % n) + n) % n, k1 = (k0 + 1) % n, f = u - Math.floor(u), a = vals[k0], b = vals[k1];
+  if (!Number.isFinite(a)) return b; if (!Number.isFinite(b)) return a;
+  return a + (b - a) * f;
 }
 
 function clearChin(mesh, jaw) {
   const C = CHIN, P = bindPositions(mesh), n = P.length / 3, pos = mesh.geometry.attributes.position, inv = mesh.bindMatrix.clone().invert(), v = new THREE.Vector3();
   const F = CHIN_FRONT, front = F.pieces.test(mesh.name ?? '');
   const capAt = (x, z) => jaw(x, z) - C.clear - (front ? F.more * (1 - smooth01((Math.abs(Math.atan2(x, z)) * 180 / Math.PI - F.deg) / F.ease)) : 0);
-  // The piece's top by direction, then each point pressed into the band under the line.
-  const top = new Map(), keyOf = (i) => Math.round(Math.atan2(P[i * 3], P[i * 3 + 2]) * C.sectors / (2 * Math.PI));
-  for (let i = 0; i < n; i++) { const k = keyOf(i); top.set(k, Math.max(top.get(k) ?? -Infinity, P[i * 3 + 1])); }
+  // The piece's top by direction, then each point pressed into the band under the line. (Round
+  // 10: the top is read between the sectors' middles too, as the jaw's line is: held per sector,
+  // each point's squeeze stepped at the sector's edge. The band's foot below is still read per
+  // sector: read between them it drew the collar's top in under the chin, and a deep breath left
+  // 1.2 mm under it at 1.5 m, -2.0 at 10 m; tools/test_human_neckwear_motion.mjs CHIN.)
+  const S = C.sectors, uOf = (i) => (Math.atan2(P[i * 3], P[i * 3 + 2]) + Math.PI) / (2 * Math.PI) * S, secOf = (i) => Math.floor(uOf(i)) % S;
+  const topS = new Array(S).fill(-Infinity);
+  for (let i = 0; i < n; i++) { const k = secOf(i); topS[k] = Math.max(topS[k], P[i * 3 + 1]); }
+  for (let k = 0; k < S; k++) if (topS[k] === -Infinity) topS[k] = Infinity;
+  const topAt = (i) => ringAt(topS.map((t) => (Number.isFinite(t) ? t : NaN)), uOf(i) - 0.5);
   // ...and its radius at the band's foot there: what is pressed down comes no further out (a top
   // that flared forward under the chin would stand out as a shelf).
-  const foot = new Map();
+  const foot = new Map(), keyOf = (i) => Math.round(Math.atan2(P[i * 3], P[i * 3 + 2]) * S / (2 * Math.PI));
   for (let i = 0; i < n; i++) { const cap = capAt(P[i * 3], P[i * 3 + 2]); if (!Number.isFinite(cap) || Math.abs(P[i * 3 + 1] - (cap - C.band)) > 0.008) continue; const k = keyOf(i), r = Math.hypot(P[i * 3], P[i * 3 + 2]); (foot.get(k) ?? foot.set(k, []).get(k)).push(r); }
   const footOf = (k) => { const a = foot.get(k) ?? foot.get(k - 1) ?? foot.get(k + 1); if (!a) return Infinity; a.sort((x, y) => x - y); return a[a.length >> 1]; };
+  const footAt = (i) => footOf(keyOf(i));
   let moved = 0;
   for (let i = 0; i < n; i++) {
-    const cap = capAt(P[i * 3], P[i * 3 + 2]), t = top.get(keyOf(i)), y = P[i * 3 + 1];
+    const y = P[i * 3 + 1], cap = capAt(P[i * 3], P[i * 3 + 2]), t = Math.max(topAt(i), y);
     if (!Number.isFinite(cap) || !(t > cap)) continue;
     const base = cap - C.band; if (y <= base) continue;
     const ny = base + (y - base) * (cap - base) / Math.max(1e-6, t - base);
-    const r = Math.hypot(P[i * 3], P[i * 3 + 2]), rf = footOf(keyOf(i)), k = r > rf + 0.003 ? (rf + 0.003) / r : 1;
+    const r = Math.hypot(P[i * 3], P[i * 3 + 2]), rf = footAt(i), k = r > rf + 0.003 ? (rf + 0.003) / r : 1;
     v.set(P[i * 3] * k, ny, P[i * 3 + 2] * k).applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
   }
   if (moved) { pos.needsUpdate = true; mesh.geometry.computeBoundingSphere(); }

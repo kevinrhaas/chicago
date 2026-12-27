@@ -712,6 +712,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // street-through.js can let it go inside a building and bring it back from the file.
   markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
   kit.parser = null;   // T-4009: its scene is all that is used from here; the parser holds the whole file (5 MB)
+  // And the streets', bridges' and docks' (T-4009, the iPhone log of 2026-12-27): Safari's snapshot found
+  // their three files, every view cut from them and their JSON held for the visit, 43 MB in all.
+  for (const asset of streets) asset.parser = null;
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;

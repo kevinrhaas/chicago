@@ -776,7 +776,7 @@ async function places1933(ground) {
   // At Illinois Host House use the gap between the Greyhound lane fences.
   const entry = { western_bank_note_1933: [0, 1], indiana_service_1933: [0, 0],
     indiana_lofts_1933: [0, 0], e18th_flats_1933: [1, 3], illinois_host_house: [0, 8],
-    oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
+    oriental_village_1933: [13, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
     midway_show_fronts: [1, 3], flying_turns_entrance: [0, 3], lindy_loop_1933: [1, 0] };
   // Aim at the Sky Ride loading deck and the low stage. The dinosaurs
   // in the Sinclair garden also sit below their building's roofline.
@@ -851,6 +851,9 @@ async function places1933(ground) {
     // Round 9's two villages: the Moroccan gate from the drive, the Belgian market square.
     moroccan_village_1933: { part: 4, stand: [2121.0, -3882.5], look: [2111.0, -3884.0] },
     belgian_village_1933: { part: 13, stand: [2070.5, -3974.0], look: [2057.0, -3936.0] },
+    // T-4658: the Panthéon's street pylon from the drive, and the lettered side of the Gettysburg drum.
+    pantheon_guerre_1933: { part: 1, stand: [2114.5, -4150.0], look: [2134.6, -4162.6] },
+    battle_gettysburg_1933: { part: 0, stand: [2126.0, -4263.5], look: [2118.6, -4291.3] },
     soldiers_home_1933: { part: 0, stand: [2441.0, -6172.0], look: [2447.6, -6188.0] } };
   for (const site of entries) {
     if (fixed[site.id]) {

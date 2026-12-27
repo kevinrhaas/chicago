@@ -1,4 +1,47 @@
 export const CHANGELOG = [ // newest first
+  { v: 4323, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'People talking together keep talking when you walk up', kind: 'fix',
+    items: [
+      'Looking at someone mid-conversation no longer breaks it up: they stay turned to each other and glance at you.',
+      'Two meeting greet each other face to face, his hand to his hat at her, and part one at a time.',
+    ] },
+  { v: 4322, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Mr. Glessner\'s brougham waits while you look in', kind: 'fix',
+    items: [
+      'The summoned brougham no longer goes back to its stand while you walk round it.',
+      'Its rear windows are one clear pane, so the street behind Mr. Glessner is less washed out.',
+    ] },
+  { v: 4321, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Suits, silk bodices, felt hats and boots look smoother', kind: 'fix',
+    items: [
+      'Pinstripes and fine weaves no longer shimmer into wavy stripes.',
+      'Felt and silk hats lose their banded crowns and flat faces up close.',
+      'Shoe and boot toes are rounder up close.',
+    ] },
+  { v: 4320, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Smoother shirt collars, cleaner apron straps and flatter shoulder frills', kind: 'fix',
+    items: [
+      'John Glessner\'s high collar keeps a smooth top edge under his jaw as he turns.',
+      'The cook\'s dress no longer shows through her apron straps as dark specks.',
+      'The maid\'s shoulder frills lie close to her dress instead of standing out like wings.',
+    ] },
+  { v: 4319, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'No more lit line from chin to ear on people', kind: 'fix',
+    items: [
+      'Skin where the head meets the neck takes light as one surface: no hard line across the jaw under lamp or sun.',
+      'Backlit faces no longer glow red at the eye\'s corner; ears still do.',
+    ] },
+  { v: 4318, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Seated people keep their coat tails and skirts', kind: 'fix',
+    items: [
+      'Frock coat skirts and coat tails now lie on the seat and hang behind it instead of vanishing.',
+      'Skirts drape over a bench or the ground instead of sinking through it.',
+    ] },
+  { v: 4317, ts: '2026-12-27T04:30:16.108Z', date: 'Dec 26, 2026, 10:30 PM CT', title: '1871 on phones: lighter once you arrive', kind: 'fix',
+    items: [
+      'A phone no longer prepares the Great Fire\'s light a second time just after arrival. That work nearly doubled what its graphics held.',
+      'The raw street, bridge and dock files are let go once the city is built.',
+    ] },
+  { v: 4316, ts: '2026-12-27T04:27:23.475Z', date: 'Dec 26, 2026, 10:27 PM CT', title: 'Two great round panorama buildings join the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk up to the Panthéon de la Guerre, a banded sixteen-sided hall with its name on a tall street pylon.',
+      'Find the Battle of Gettysburg across the way, a white drum lettered round its rim.',
+      'Both are in Go to, placed and measured from a 1933 panorama.',
+    ] },
   { v: 4315, ts: '2026-12-27T03:21:49.008Z', date: 'Dec 26, 2026, 9:21 PM CT', title: 'The 1835 ships and harbour piers have their crews', kind: 'feature',
     items: [
       'Five named schooners each carry five hands with faces, clothes and cards of their own.',

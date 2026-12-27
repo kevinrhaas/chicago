@@ -5426,6 +5426,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_seated_skirts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_human_underarm_raise.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6258,6 +6262,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_passenger_sides.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_bug_report.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6575,6 +6583,10 @@
       "wrote_ignored": []
     },
     "tools/test_fabric.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_band_limit.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6962,6 +6974,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_encounter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_group_pace_knots.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7298,6 +7314,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_h22_edges.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_hair.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7459,6 +7479,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_settler_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_shells.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8831,6 +8855,10 @@
       "wrote_ignored": []
     },
     "tools/test_skin_calibration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_light_edges.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

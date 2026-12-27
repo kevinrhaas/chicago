@@ -359,7 +359,13 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
     const S = cabInsideSpec(inside);
     scene.updateMatrixWorld(true);
     const toVehicle = new THREE.Matrix4().copy(scene.matrixWorld).invert();
-    const glass = meshes.find(m => /cabin_glass/.test(m.material.name))?.material ?? null;
+    // T-4311 round 10: the quarters take their own copy of the cabin glass, drawn from outside
+    // only (their faces all look outward). Seen past the passenger from the walk, the far
+    // quarter's pane was a second blended white layer with the sky mirrored on its inner face,
+    // and the street behind him read as a flat pale panel; now one pane lies on that line.
+    const cabin = meshes.find(m => /cabin_glass/.test(m.material.name))?.material ?? null;
+    const glass = cabin ? cabin.clone() : null;
+    if (glass) { glass.name = `${cabin.name}:quarter`; glass.side = THREE.FrontSide; made.push(glass); }
     const quarters = meshes.filter(m => new RegExp(S.quarter_of).test(m.material.name));
     // The quarter's own outline, each side's, in the side view (y, z), and the wall behind it.
     const holes = [];

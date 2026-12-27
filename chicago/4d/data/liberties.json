@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1940,
+  "count": 1941,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113205,6 +113205,40 @@
       ],
       "work_refs": [
         "T-4390"
+      ]
+    },
+    {
+      "id": "L-1933-midway-rotundas-4658",
+      "title": "The two round panorama buildings on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the Panthéon de la Guerre and the Battle of Gettysburg on the 1933 Midway where two 1933 pictures show them, although the April 1933 plan draws neither. Leave out seven of the plan's Oriental Village outlines that stand on the Gettysburg building's ground. Lead the lakeside path and the west village path round the new walls."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Koss panorama letters both buildings and shows their bands, signs and roofs (Panorama of A Century of Progress Exposition, Chicago, 1933). Postcard 18 looks down on the Gettysburg drum, its booth and its open forecourt (The Midway Amusement Center of “The Fair,” “A Century of Progress.” Postcard…). The Official Guide describes both and puts the Panthéon near Twenty-fifth Street (A Century of Progress. Official Guide, Book of the Fair). The plan is marked \"From Plans\" (Sanborn. A Century of Progress International Exposition, Chicago, April 1933). The measurements are in the note (the project's notes on rotundas)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour; the distance of the Panthéon from the camera, and so its size to about 1.5 percent; the doors, pay windows, porch and lamps of both; the whole entrance side of Gettysburg, which no picture shows; the sign over each door; the flags; the paving before the Panthéon; the lighting at night. A small sign on the Gettysburg wall cannot be read and is drawn as two dark strips. The paintings inside are not shown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4658"
       ]
     },
     {
