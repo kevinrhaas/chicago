@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4327, ts: '2026-12-27T07:41:09.409Z', date: 'Dec 27, 2026, 1:41 AM CT', title: '1933\'s south Midway and Travel Building match the photographs', kind: 'improvement',
+    items: [
+      'The striped fence, drive, coaster and Oriental Village\'s onion domes stand where 1933 pictures show them.',
+      'A swing ride, shops and stands join the Midway.',
+      'The Travel and Transport dome has its folded green wall inside a wide gold base.',
+    ] },
   { v: 4326, ts: '2026-12-27T06:44:13.461Z', date: 'Dec 27, 2026, 12:44 AM CT', title: 'Phones: finished helpers give their memory back', kind: 'fix',
     items: [
       'On a phone, the background helpers that unpack buildings and pictures now stop when idle and restart when needed.',
