@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4313, ts: '2026-12-27T02:10:01.597Z', date: 'Dec 26, 2026, 8:10 PM CT', title: 'People\'s lips follow their words, and they move better', kind: 'improvement',
+    items: [
+      'People with recorded voices shape their lips to the words they say.',
+      'Feet no longer cut into steps, knees keep their shape when people kneel or sit, and fewer people slide sideways.',
+      'Moving a crowd costs your computer about half as much as you look around.',
+    ] },
   { v: 4312, ts: '2026-12-27T01:30:43.433Z', date: 'Dec 26, 2026, 7:30 PM CT', title: '1933 fair staff at work, Sky Ride passengers beside you', kind: 'feature',
     items: [
       'Counter cleaners wipe, sellers hand over food, ticket men tear tickets and the Flying Turns man waves the cars off.',
