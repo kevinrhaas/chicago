@@ -132,6 +132,7 @@ export function figureRecord(p, heightScale = p?.look?.scale) {
  */
 export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', extra = () => 0, groundAt = null, problems = null, engaged = null } = {}) {
   const held = new Map();          // crowd key -> walker
+  let beat = 0;   // T-4390: the one clock two at one sale keep (humans.js `taskBeat`)
   const street = streetLife(held, engaged);
   let props = null, propsAsked = false;
   const wantProps = () => {
@@ -279,6 +280,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       actor.place?.();
       if (p.task) {
         actor.setState('working');
+        actor.taskSite = p.taskSite ?? null;   // T-4390: the counter or window they work at
         actor.setTask(p.task);
       }
       humans.guest?.(actor);
@@ -298,9 +300,11 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     /** One frame: every figure walked, levelled for the eye and carrying what it carries. */
     update(dt, eyeAt) {
       street.update(dt);
+      beat += dt;
       for (const w of held.values()) {
         if (w.actor.disposed) { give(w); continue; }
         w.since += dt;
+        if (w.actor.taskSite?.pair) w.actor.taskBeat = beat;
         if (w.route && !w.boundBody && w.actor.body) w.actor.gait?.resumeAt(w.actor.phase);
         w.actor.update(dt, eyeAt, dt);
         layFigure(w.actor);  // T-4323: the ground under them (figure-contact.js)

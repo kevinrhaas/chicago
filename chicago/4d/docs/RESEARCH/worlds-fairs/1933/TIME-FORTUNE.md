@@ -104,7 +104,7 @@ Full seats fourteen visitors in pairs, four on the upper deck and ten on the low
 
 In the app, looking across the lower terrace in Full detail after the figures load. Camera E 2030.60, N −3205.80, height 1.77 m, aimed at E 2034.90, N −3202.90, height 1.25 m, with a 48° vertical field of view.
 
-Close-view check still open on the upper terrace. From E 2031.20, N −3213.00 looking along the water, part of a seated visitor’s knee can show through the printed skirt. Check the shared seated pose and the return to standing when adjusting the cloth.
+The close view on the upper terrace is settled (T-4390). From E 2031.20, N −3213.00 a seated visitor’s thigh used to show through the printed skirt. The part of the leg that is wholly inside a hanging skirt is now left out of the figure in scenes from 1920 on, so no pose can push it through. The hands and lower legs stay whole. `node tools/test_wardrobe_hem.mjs` checks this on the four skirted figures at every level of detail.
 
 ## Was the reflecting pool built?
 

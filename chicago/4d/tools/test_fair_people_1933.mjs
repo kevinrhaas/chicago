@@ -215,3 +215,39 @@ for(const detail of ['full','light']){
     'visitors gone at 3 a.m. but the Midway stragglers');
   console.log('1933 crowd source',source.people.length,'people,',walks.length,'walking');
 }
+// T-4390: every man of the fair's staff wears what the clothing study gives his work (the peaked cap, the
+// police helmet), never the 1904 body's own derby; every task they have is one a figure can do; and
+// one posted on a ride's stage stands on its boards.
+{
+  const {wornDress}=await import(new URL('renderers/web/js/human-wear.js',here));
+  const {TASKS}=await import(new URL('renderers/web/js/human-tasks.js',here));
+  const {people:staff}=createFairPeople1933(()=>14,undefined,()=>2);
+  const uniform=new Set(['usher','ticket','operator','police','guide']);
+  let men=0,tasks=new Set();
+  for(const p of staff){
+    if(p.task){tasks.add(p.task);assert.ok(TASKS[p.task],p.person+': '+p.task);}
+    if(p.path||!uniform.has(p.role)||p.record.sex!=='m')continue;
+    const d=wornDress(null,{id:p.person,personId:null,instance:{scene:'1933',appearance:{asset_id:p.asset_id,dress_key:p.person,look1933:p.look1933}}});
+    men++;assert.ok(d?.hat && d.hide.some(h=>h.startsWith('headwear_derby')),p.person+' in a derby');
+  }
+  assert.ok(men>30,'the staff in uniform');
+  for(const t of ['sell_ticket','serve','buy','wipe','sweep','dispatch','usher'])assert.ok(tasks.has(t),t+' at work');
+  const stage=staff.find(p=>p.record.id==='post_turns_platform');
+  assert.ok(Math.abs(stage.floor-2.69)<1e-9,'the dispatcher on his platform');
+}
+
+// T-4390: a driver's hands stay on the rim as the coach's wheel turns under them, the riders differ
+// from one another, and Light seats fewer whole figures than Full but never none.
+{
+  const R=await import(new URL('renderers/web/js/fair-riders-1933.js',here));
+  const {BUS_WHEEL}=await import(new URL('renderers/web/js/bus-wheel-1933.js',here));
+  const [sx,sy,sz]=BUS_WHEEL.seat,hub=[BUS_WHEEL.hub[1]-sy,BUS_WHEEL.hub[2]-(sz-R.SPOT_UNDER_SEAT),BUS_WHEEL.hub[0]-sx];
+  for(const steer of [-.6,0,.6]) {
+    const {l,r}=R.driverGrip(steer);
+    for(const h of [l,r])assert.ok(Math.abs(Math.hypot(...h.at.map((v,i)=>v-hub[i]))-BUS_WHEEL.r)<1e-3,'a fist on the rim at '+steer);
+    assert.ok(Math.hypot(...l.at.map((v,i)=>v-r.at[i]))>.2,'one hand to each side of the wheel');
+  }
+  const riders=[...R.RIDER_LOOKS.m,...R.RIDER_LOOKS.f];
+  assert.equal(new Set(riders.map(x=>JSON.stringify([x.look1933,x.complexion,x.asset_id]))).size,riders.length,'six different riders');
+  assert.ok(R.RIDER_CAP.full>R.RIDER_CAP.light&&R.RIDER_CAP.light>=2,'whole riders at every detail');
+}
