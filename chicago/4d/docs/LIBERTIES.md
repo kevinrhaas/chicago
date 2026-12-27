@@ -54669,3 +54669,21 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933.
 **Ticket:** T-4658.
 **Recorded:** 2026-12-27.
+
+### L-1893-orange-cider-4659 — Orange cider and lemonade by the North Lagoon
+
+**Decision:** Place one faceted drinks kiosk beside the Government Building's western approach. Keep the popcorn and lemonade stand at the Terminal.
+**Evidence:** The owner’s photograph attributed to Atlas Obscura shows adjoining orange cider and lemonade signs, a projecting ledge, open bays, a glazed band and a flared roof. The dome and eagles suggest the Government Building shown on plate 54 of Official Views (official_views_columbian_1893). Higinbotham’s concession accounts on pp. 489–90 confirm sales of these drinks (higinbotham_1898_fair_report).
+**What is reconstructed:** The location and presence on July 1 are conjectural. The model places the hall too close for the photographed skyline. The octagonal plan, dimensions, rear opening, case and colors are estimates.
+**How to resolve:** Find a dated second view or concession plan tying the serving faces and lawn boundary to fixed landmarks.
+**Ticket:** T-4659.
+**Recorded:** 2026-12-27.
+
+### L-1933-venetian-counters-4660 — Taffy and flowers on the Venetian Bridge
+
+**Decision:** Open two display bays to serve visitors from the bridge promenade.
+**Evidence:** The 1933 Official Guide on p. 188 lists Simpson Flower Shop and Harvey P. Spencer’s manufacture, display and sale of taffy on the Twenty-third Street Bridge (century_of_progress_1933_official_guide).
+**What is reconstructed:** The two bays, their order, the arrangement of the worktops, equipment, candy wrappers, flower varieties and colors are inferred. The listing does not establish the stock or operating hours on July 1.
+**How to resolve:** Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages.
+**Ticket:** T-4660.
+**Recorded:** 2026-12-27.
