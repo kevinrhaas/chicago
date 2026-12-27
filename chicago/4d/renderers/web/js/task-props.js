@@ -39,6 +39,8 @@ const RGB = {
   brick: 0x8e4632, mortar: 0xb9b3a5, coal: 0x1d1d20, sacking: 0xa48e64, paper: 0xd6cfbb, wicker: 0x9a7843, rug: 0x5e2626,
   // and the builders' sand and the elevators' spilled grain (wheat).
   sand: 0xb39a6c, grain: 0x9c7f45,
+  // T-4390: a counter cloth's bleached cotton and an admission ticket's card.
+  linen: 0xe4e0d4, ticket: 0xd9a441,
   // T-3553: a marbles ring chalked on the walk.
   chalk: 0xe2ddcf,
   // T-3553 (2026-12-11): the other games: a rubber ball, iron jackstones, a turned top, a hemp rope.
@@ -280,6 +282,18 @@ export const TOOLS = Object.freeze({
   strap(g) { P(g, 'box', 'leather', [0.005, 0.5, 0.04], [0, 0.2, 0]); P(g, 'box', 'edge', [0.012, 0.04, 0.05], [0, 0.44, 0]); },
   // A rag in the fist.
   rag(g) { P(g, 'ball', 'rag', [0.07, 0.06, 0.08], [0.02, 0, 0.02]); },
+  // T-4390: a counter cloth, folded once, flat under the palm; an admission ticket held out by its end; a
+  // small packet in white paper, folded over at the top.
+  cloth(g) {
+    P(g, 'box', 'linen', [0.01, 0.23, 0.2], [0.021, 0.015, 0.045]);
+    P(g, 'box', 'linen', [0.008, 0.17, 0.15], [0.013, -0.03, 0.06], [0.25, 0, 0]);
+    P(g, 'ball', 'linen', [0.03, 0.12, 0.07], [0.012, 0.075, 0.12]);
+  },
+  ticket(g) { P(g, 'box', 'ticket', [0.0015, 0.03, 0.062], [0.018, 0.02, 0.085]); },
+  packet(g) {
+    P(g, 'box', 'paper', [0.05, 0.1, 0.085], [0.045, 0.02, 0.05]);
+    P(g, 'box', 'paper', [0.056, 0.018, 0.05], [0.045, 0.075, 0.05]);
+  },
   // A coat aired and brushed, laid over the left forearm.
   garment(g) { P(g, 'box', 'wool', [0.42, 0.4, 0.035], [-0.2, 0.1, 0.0]); P(g, 'box', 'wool', [0.05, 0.42, 0.06], [0.0, 0.1, 0.0]); },
   // A clothes brush.

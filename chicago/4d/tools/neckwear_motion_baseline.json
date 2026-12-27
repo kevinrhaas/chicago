@@ -10,8 +10,8 @@
   },
   "lod1": {
    "through": {
-    "four_in_hand_tie over frock_coat_skirts": 0.0802,
-    "four_in_hand_tie over sack_skirts": 0.0802
+    "lapel_silk over frock_coat_skirts": 0.0802,
+    "lapel_silk over sack_skirts": 0.0802
    }
   },
   "lod2": {

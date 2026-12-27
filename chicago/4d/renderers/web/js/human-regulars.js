@@ -87,6 +87,233 @@ export const OVERALLS = Object.freeze({
   ease: Object.freeze({ thigh: 0.009, knee: 0.013, calf: 0.01, ankle: 0.009, hem: 0.005 }),
   minShare: 0.55, forkFade: 0.07, farEase: Object.freeze([0, 0, 0.004, 0.006]),
 });
+/**
+ * T-3553 round 9 (an independent review of dev, the six roles from the side: "the soldier's
+ * cartridge box is a flat slab standing off the back"). The export hangs the box as a plain
+ * cuboid, 17 by 11 by 5.6 cm, upright behind the right hip with its inner face 2 to 3 cm off the
+ * coat's skirts at its top (they slope in towards the waist) and its top 4.5 cm under the ends of
+ * the crossbelts, so seen from the side it stands off the back on nothing. Here it is hung from
+ * the belt: lifted so its top is at the lowest point of the crossbelts on its side (by at most
+ * BOX.lift), moved in across the back (by at most BOX.inboard) until its outer end, which the
+ * export hangs out past the side of the back over nothing, is BOX.edge inside the cloth's edge,
+ * and its inner face laid to the cloth behind it (a surface fitted over the coat's skirts and
+ * body there, leaning up the back and bent to it by at most BOX.bend across its width and
+ * BOX.bendUp over its height, as a stiff boarded box is, and held outside every point of them) BOX.gapTop off at the top and
+ * BOX.gapFoot at the foot, where the tails swing out as he walks, and its edges rounded
+ * (BOX.radius, BOX.rings[0] rings at LOD0, a chamfer at LOD1, square at the far levels), the way a
+ * leather box is boarded and stitched. Its size, its one black
+ * material and its weight to the pelvis are kept. The far levels' boxes, decimated to a few
+ * scraps of the cuboid, are drawn whole again. The flap's lip, the belt's buckles and the box's
+ * own badge need a modelled box (the asset), not a fitting.
+ */
+export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.06, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
+
+/** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
+function partsOf(P, idx) {
+  const n = P.length / 3, key = new Map(), root = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`;
+    if (!key.has(k)) key.set(k, i);
+    root[i] = key.get(k);
+  }
+  const up = Int32Array.from({ length: n }, (_, i) => i), find = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let t = 0; t < idx.length; t += 3) for (let c = 1; c < 3; c++) { const a = find(root[idx[t]]), b = find(root[idx[t + c]]); if (a !== b) up[a] = b; }
+  const groups = new Map();
+  for (let i = 0; i < n; i++) { const r = find(root[i]); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(i); }
+  return [...groups.values()];
+}
+
+/** The cloth's depth straight through (x, y) seen from behind (`s` = 1: the back is -z): its outermost z, or null. */
+function depthAt(surfs, x, y, s) {
+  let best = null;
+  for (const { P, idx } of surfs) for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const x0 = P[a], y0 = P[a + 1], x1 = P[b], y1 = P[b + 1], x2 = P[c], y2 = P[c + 1];
+    if ((x0 < x && x1 < x && x2 < x) || (x0 > x && x1 > x && x2 > x) || (y0 < y && y1 < y && y2 < y) || (y0 > y && y1 > y && y2 > y)) continue;
+    const d = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
+    if (Math.abs(d) < 1e-14) continue;
+    const u = ((y1 - y2) * (x - x2) + (x2 - x1) * (y - y2)) / d, v = ((y2 - y0) * (x - x2) + (x0 - x2) * (y - y2)) / d, w = 1 - u - v;
+    if (u < -1e-9 || v < -1e-9 || w < -1e-9) continue;
+    const z = u * P[a + 2] + v * P[b + 2] + w * P[c + 2];
+    if (best === null || z * s < best * s) best = z;
+  }
+  return best;
+}
+
+/** Solve the small normal equations (Gaussian elimination, partial pivots). */
+function solve(M, r) {
+  const n = r.length, A = M.map((row, i) => [...row, r[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+    [A[c], A[p]] = [A[p], A[c]];
+    if (Math.abs(A[c][c]) < 1e-14) return null;
+    for (let i = c + 1; i < n; i++) { const f = A[i][c] / A[c][c]; for (let k = c; k <= n; k++) A[i][k] -= f * A[c][k]; }
+  }
+  const x = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) { let v = A[i][n]; for (let k = i + 1; k < n; k++) v -= A[i][k] * x[k]; x[i] = v / A[i][i]; }
+  return x;
+}
+
+/** One axis of the box: its stations from -h to h, `rings` of them in each rounded margin of `r`, `across` spans between. */
+function stations(h, r, rings, across) {
+  const out = [-h];
+  if (rings > 0) for (let k = 1; k <= rings; k++) out.push(-h + (r * k) / rings);
+  const a = rings > 0 ? -h + r : -h, b = -a;
+  for (let k = 1; k < across; k++) out.push(a + ((b - a) * k) / across);
+  if (rings > 0) for (let k = rings; k >= 1; k--) out.push(h - (r * k) / rings);
+  out.push(h);
+  return out;
+}
+
+/**
+ * Hang the cartridge box from the belt and lay it to the back (BOX). `surfs` are the cloth it
+ * lies on (bind space), `beltLow` the lowest y of the crossbelts on its side. Returns
+ * { lift_m, gap_top_m, gap_foot_m, vertices } or null when the mesh has no box to fit.
+ */
+function hangCartridgeBox(mesh, surfs, beltLow, lod) {
+  const geo = mesh.geometry;
+  if (!geo.index || geo.userData.cartridgeBox) return null;
+  const P = bindPositions(mesh), idx = geo.index.array, parts = partsOf(P, idx);
+  // The box: the widest part across the back (the scabbard is a narrow board on the left hip).
+  const ext = (part) => { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const i of part) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i * 3 + k]); hi[k] = Math.max(hi[k], P[i * 3 + k]); } return { lo, hi }; };
+  let part = null, box = null;
+  for (const q of parts) { const e = ext(q); if (!box || e.hi[0] - e.lo[0] > box.hi[0] - box.lo[0]) { part = q; box = e; } }
+  if (!part || box.hi[0] - box.lo[0] < 0.08) return null;
+  // A far level's box may come as loose scraps: every part centred over the widest one is the box.
+  part = parts.filter((q) => { const e = ext(q); return [0, 1].every((k) => (e.lo[k] + e.hi[k]) / 2 >= box.lo[k] - 0.01 && (e.lo[k] + e.hi[k]) / 2 <= box.hi[k] + 0.01); }).flat();
+  box = ext(part);
+  const s = (box.lo[2] + box.hi[2]) / 2 < 0 ? 1 : -1;            // 1: it hangs behind (-z), its inner face the larger z
+  const depth = box.hi[2] - box.lo[2] > 0.02 ? box.hi[2] - box.lo[2] : BOX.depthFallback;
+  const lift = Number.isFinite(beltLow) ? Math.max(0, Math.min(BOX.lift, beltLow - box.hi[1])) : 0;
+  const y0 = box.lo[1] + lift, y1 = box.hi[1] + lift, cy = (y0 + y1) / 2, w = box.hi[0] - box.lo[0];
+  const backZ = s > 0 ? box.hi[2] : box.lo[2];
+  // The export hangs it out past the side of the back (its outer end over nothing): it is
+  // moved in across the back until that end is BOX.edge inside the cloth's edge at its middle
+  // height, by at most BOX.inboard.
+  const out1 = Math.sign(box.lo[0] + box.hi[0]) || -1, outer = out1 < 0 ? box.lo[0] : box.hi[0];
+  let edge = null;
+  for (let k = 0; k <= 40; k++) { const x = outer - out1 * (k * 0.005); if (depthAt(surfs, x, cy, s) !== null) { edge = x; break; } }
+  const shift = edge === null ? 0 : Math.max(0, Math.min(BOX.inboard, (outer - edge) * out1 + BOX.edge));
+  const x0 = box.lo[0] - out1 * shift, x1 = box.hi[0] - out1 * shift, cx = (x0 + x1) / 2;
+  // The cloth behind it, sampled on a 1 cm grid over the box, and a surface fitted to it: flat
+  // and leaning up the back, curved round it across at most BOX.bend over the box's width (a
+  // stiff box, boarded), refitted without the samples far inside it (a vent, the side of the
+  // hip), then moved out past every sample.
+  const samples = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 0.01) for (let y = y0; y <= y1 + 1e-9; y += 0.01) {
+    const z = depthAt(surfs, x, y, s);
+    if (z !== null && Math.abs(z - backZ) < 0.12) samples.push([x - cx, y - cy, z]);
+  }
+  if (samples.length < 12) return null;
+  const dMax = BOX.bend / ((w / 2) ** 2), eMax = BOX.bendUp / (((y1 - y0) / 2) ** 2);
+  let co = null, use = samples;
+  const fit = (x, y) => co[0] + co[1] * x + co[2] * y + co[3] * x * x + co[4] * y * y;
+  const lsq = (pts, basis, z) => {
+    const K = basis(0, 0).length, M = Array.from({ length: K }, () => new Array(K).fill(0)), r = new Array(K).fill(0);
+    for (const q of pts) { const b = basis(q[0], q[1]), zz = z(q); for (let i = 0; i < K; i++) { r[i] += b[i] * zz; for (let j = 0; j < K; j++) M[i][j] += b[i] * b[j]; } }
+    for (let i = 0; i < K; i++) M[i][i] += 1e-9;
+    return solve(M, r);
+  };
+  for (let pass = 0; pass < 3; pass++) {
+    const c5 = lsq(use, (x, y) => [1, x, y, x * x, y * y], (q) => q[2]);
+    if (!c5) return null;
+    // Each bend held to its limit (convex to the back), the plane refitted with them fixed.
+    const d = Math.max(0, Math.min(dMax, c5[3] * s)) * s, e = Math.max(0, Math.min(eMax, c5[4] * s)) * s;
+    const c3 = lsq(use, (x, y) => [1, x, y], (q) => q[2] - d * q[0] * q[0] - e * q[1] * q[1]);
+    if (!c3) return null;
+    co = [...c3, d, e];
+    const keep = samples.filter(([x, y, z]) => (z - fit(x, y)) * s < 0.02);
+    if (keep.length < 12 || keep.length === use.length) break;
+    use = keep;
+  }
+  let out = Infinity; for (const [x, y, z] of samples) out = Math.min(out, (z - fit(x, y)) * s);
+  const gapAt = (y) => BOX.gapFoot + (BOX.gapTop - BOX.gapFoot) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+
+  // The rounded box, built about its centre (local z toward the body), then laid on the surface.
+  const L = Math.min(lod, BOX.rings.length - 1), rings = BOX.rings[L], across = BOX.across[L];
+  const h = [(x1 - x0) / 2, (y1 - y0) / 2, depth / 2], rad = rings > 0 ? Math.min(BOX.radius, h[2] * 0.9, h[1] * 0.9, h[0] * 0.9) : 0;
+  const st = h.map((hh, k) => stations(hh, rad, rings, k === 2 ? 1 : k === 1 ? Math.max(1, across - 1) : across));
+  const verts = [], tris = [];
+  for (const axis of [0, 1, 2]) for (const sign of [-1, 1]) {
+    const [ua, va] = [0, 1, 2].filter((k) => k !== axis), U = st[ua], V = st[va], base = verts.length;
+    for (let j = 0; j < V.length; j++) for (let i = 0; i < U.length; i++) {
+      const p = [0, 0, 0]; p[axis] = sign * h[axis]; p[ua] = U[i]; p[va] = V[j];
+      let q = p, n = [0, 0, 0];
+      if (rad > 0) {
+        const c = p.map((v, k) => Math.max(-(h[k] - rad), Math.min(h[k] - rad, v))), d = p.map((v, k) => v - c[k]), l = Math.hypot(...d) || 1;
+        n = d.map((v) => v / l); q = c.map((v, k) => v + n[k] * rad);
+      } else n[axis] = sign;
+      verts.push({ q, n, uv: [i / (U.length - 1), j / (V.length - 1)] });
+    }
+    for (let j = 0; j < V.length - 1; j++) for (let i = 0; i < U.length - 1; i++) {
+      const a = base + j * U.length + i, b = a + 1, c = a + U.length, d = c + 1;
+      // Wound out: (a, b, c) faces along e_ua x e_va, which is +axis for axes 0 and 2 and -axis for
+      // axis 1; laid on a box hung in front (s = -1) the depth runs the other way and so does the winding.
+      const flip = ((axis === 1) ? -sign : sign) * s < 0;
+      if (flip) tris.push(a, c, b, b, c, d); else tris.push(a, b, c, b, d, c);
+    }
+  }
+  // Into the bind space: x and y as built, z on the fitted surface, its gap off it (sheared to
+  // the back's lean, its top and foot level; normals by the inverse transpose).
+  const inner = (X, Y) => fit(X - cx, Y - cy) + s * (out - gapAt(Y));
+  const slope = (X, Y) => { const e = 1e-3; return [(inner(X + e, Y) - inner(X - e, Y)) / (2 * e), (inner(X, Y + e) - inner(X, Y - e)) / (2 * e)]; };
+  const world = verts.map(({ q, n }) => {
+    const X = cx + q[0], Y = cy + q[1], Z = inner(X, Y) - s * (h[2] - q[2]);
+    const [gx, gy] = slope(X, Y), nz = s * n[2];
+    return { p: new THREE.Vector3(X, Y, Z), n: new THREE.Vector3(n[0] - gx * nz, n[1] - gy * nz, nz).normalize() };
+  });
+  // A coarser box (chamfered or square) has flat faces across the chord of the bend: the whole
+  // box is moved out until its inner face clears every sample by its gap there too.
+  let deficit = 0;
+  if (rings < 2) for (const [x, y, z] of samples) {
+    const X = x + cx, Y = y + cy;
+    let near = null;
+    for (let t = 0; t < tris.length; t += 3) {
+      const a = world[tris[t]].p, b = world[tris[t + 1]].p, c = world[tris[t + 2]].p;
+      if ((a.x < X && b.x < X && c.x < X) || (a.x > X && b.x > X && c.x > X) || (a.y < Y && b.y < Y && c.y < Y) || (a.y > Y && b.y > Y && c.y > Y)) continue;
+      const den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y); if (Math.abs(den) < 1e-14) continue;
+      const u = ((b.y - c.y) * (X - c.x) + (c.x - b.x) * (Y - c.y)) / den, v = ((c.y - a.y) * (X - c.x) + (a.x - c.x) * (Y - c.y)) / den;
+      if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+      const zz = u * a.z + v * b.z + (1 - u - v) * c.z;
+      if (near === null || zz * s > near * s) near = zz;
+    }
+    if (near !== null) deficit = Math.max(deficit, gapAt(Y) - (z - near) * s);
+  }
+  if (deficit > 0) for (const wv of world) wv.p.z -= s * deficit;
+  // The rest of the mesh (the scabbard) as it was; the box's old vertices and faces dropped.
+  const inBox = new Uint8Array(P.length / 3); for (const i of part) inBox[i] = 1;
+  const keep = [], remap = new Int32Array(P.length / 3).fill(-1);
+  for (let i = 0; i < inBox.length; i++) if (!inBox[i]) { remap[i] = keep.length; keep.push(i); }
+  const total = keep.length + world.length;
+  const GET = ['getX', 'getY', 'getZ', 'getW'], SET = ['setX', 'setY', 'setZ', 'setW'];
+  const inv = new THREE.Matrix4().copy(mesh.bindMatrix).invert(), ni = new THREE.Matrix3().getNormalMatrix(inv), v = new THREE.Vector3();
+  const skinFrom = part[0];
+  const next = {};
+  for (const [name, attr] of Object.entries(geo.attributes)) {
+    const o = new THREE.BufferAttribute(new attr.array.constructor(total * attr.itemSize), attr.itemSize, attr.normalized);
+    keep.forEach((i, k) => { for (let c = 0; c < attr.itemSize; c++) o[SET[c]](k, attr[GET[c]](i)); });
+    world.forEach(({ p, n }, j) => {
+      const k = keep.length + j;
+      if (name === 'position') { v.copy(p).applyMatrix4(inv); o.setXYZ(k, v.x, v.y, v.z); }
+      else if (name === 'normal') { v.copy(n).applyMatrix3(ni).normalize(); o.setXYZ(k, v.x, v.y, v.z); }
+      else if (name === 'uv') o.setXY(k, verts[j].uv[0], verts[j].uv[1]);
+      else for (let c = 0; c < attr.itemSize; c++) o[SET[c]](k, attr[GET[c]](skinFrom));   // skin and anything else: as the box's own first vertex
+    });
+    next[name] = o;
+  }
+  const kept = [];
+  for (let t = 0; t < idx.length; t += 3) if (!inBox[idx[t]] && !inBox[idx[t + 1]] && !inBox[idx[t + 2]]) kept.push(remap[idx[t]], remap[idx[t + 1]], remap[idx[t + 2]]);
+  const Arr = total > 65535 ? Uint32Array : idx.constructor === Uint8Array ? Uint16Array : idx.constructor;
+  const index = new Arr(kept.length + tris.length); index.set(kept); index.set(tris.map((t) => t + keep.length), kept.length);
+  for (const name of Object.keys(next)) geo.setAttribute(name, next[name]);
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
+  geo.computeBoundingBox(); geo.computeBoundingSphere();
+  const report = { lift_m: lift, in_m: shift, gap_top_m: BOX.gapTop, gap_foot_m: BOX.gapFoot, vertices: world.length };
+  geo.userData.cartridgeBox = report;
+  geo.userData.rigid = true;   // laid as a whole: human-fair.js neither carries nor fairs over it
+  return report;
+}
+
 const DONE = Symbol('regulars');
 
 const piece = (mesh, asset, name) => new RegExp(`^${asset}_${name}_lod\\d+$`).test(mesh.name);
@@ -444,7 +671,15 @@ export function fitRegulars(root, { sceneId = null } = {}) {
       if (rows) loops.push({ rows, under: coat });
     }
     appendLoops(belts, loops);
-    result = { tails: added, loops: loops.length, overalls: fit };
+    // The cartridge box hung from the belt and laid to the back (round 9), after the tails are drawn down.
+    const boxMesh = find('cartridge_box_and_scabbard');
+    let hung = null;
+    if (boxMesh) {
+      const BP = bindPositions(belts), cxBox = (() => { const Q = bindPositions(boxMesh); let lo = Infinity, hi = -Infinity; for (let i = 0; i < Q.length; i += 3) if (Q[i + 2] < 0) { lo = Math.min(lo, Q[i]); hi = Math.max(hi, Q[i]); } return (lo + hi) / 2; })();
+      let beltLow = Infinity; for (let i = 0; i < BP.length; i += 3) if (Math.sign(BP[i]) === Math.sign(cxBox)) beltLow = Math.min(beltLow, BP[i + 1]);
+      hung = hangCartridgeBox(boxMesh, [tails, coat].map(surfaceOf), beltLow, lod);
+    }
+    result = { tails: added, loops: loops.length, overalls: fit, box: hung };
   }
   return result;
 }

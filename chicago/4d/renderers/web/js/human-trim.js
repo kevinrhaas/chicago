@@ -29,6 +29,35 @@ export const COLLAR_SMOOTH = { inner: 1.5, outer: 4 };
 /** A rebuilt collar keeps COLLAR_GAP_M off whatever it lies on. */
 export const COLLAR_GAP_M = 0.0018;
 
+/** People H22 round 9: a dress's neckband (the cook's) is cut as a flat ring lying on the top of
+ * the neckline, its outer edge past the cloth; seen level it read as a thin ring standing out
+ * from both sides of the neck. It is laid down instead, as a band on the outside of the bodice:
+ * its neck edge at the neckline's top, the rest down the cloth, by `depth` (the ring's own width,
+ * held between the two), found by level rays from `reach` outside the ring. */
+export const NECKBAND = Object.freeze({ piece: /cook_neckband(_lod\d+)?$/, depth: [0.006, 0.012], reach: 0.03 });
+
+/** Lay a flat neckband down the outside of what it lies on (NECKBAND): rows from the neckline's
+ * top (j = 0) down by the band's width, each at the radius where a level ray from outside meets
+ * the cloth (COLLAR_GAP_M is added after, as for any collar). Y and RR change in place. */
+function layBandDown(Y, RR, K, R, cx, cz, casts) {
+  const widths = [];
+  for (let k = 0; k < K; k++) { const w = Math.hypot(RR[R * K + k] - RR[k], Y[R * K + k] - Y[k]); if (Number.isFinite(w)) widths.push(w); }
+  if (!widths.length || !casts.length) return;
+  widths.sort((a, b) => a - b);
+  const depth = Math.min(NECKBAND.depth[1], Math.max(NECKBAND.depth[0], widths[widths.length >> 1])), reach = NECKBAND.reach;
+  for (let k = 0; k < K; k++) {
+    let top = -Infinity; for (let j = 0; j <= R; j++) if (Number.isFinite(Y[j * K + k])) top = Math.max(top, Y[j * K + k]);
+    if (!Number.isFinite(top)) continue;
+    const th = -Math.PI + (k + 0.5) * 2 * Math.PI / K, sx = Math.sin(th), sz = Math.cos(th), r0 = Math.max(RR[k], RR[R * K + k]) + reach;
+    for (let j = 0; j <= R; j++) {
+      const y = top - depth * (j / R), yc = Math.min(y, top - 0.001);
+      let best = Infinity; for (const c of casts) best = Math.min(best, c(cx + sx * r0, yc, cz + sz * r0, -sx, 0, -sz, 2 * reach));
+      Y[j * K + k] = y;
+      if (Number.isFinite(best)) RR[j * K + k] = r0 - best;
+    }
+  }
+}
+
 /** Rebuild one ring collar from its two edges: each edge read round the neck as height and
  * radius by angle, smoothed, and a clean band of rows laid between them, never nearer what it
  * lies on than COLLAR_GAP_M. Weights from the nearest old point; UVs at the old density. */
@@ -83,6 +112,8 @@ function rebuildCollar(mesh, casts, B, lod) {
       F.set(out, j * K);
     }
   }
+  const laid = NECKBAND.piece.test(mesh.name);
+  if (laid) layBandDown(Y, RR, K, R, cx, cz, casts);
   for (let j = 0; j <= R; j++) for (let c = 0; c < cols; c++) {
     const k = c % K, th = -Math.PI + (k + 0.5) * 2 * Math.PI / K, o = (j * cols + c) * 3;
     Pb[o] = cx + Math.sin(th) * RR[j * K + k]; Pb[o + 1] = Y[j * K + k]; Pb[o + 2] = cz + Math.cos(th) * RR[j * K + k];
@@ -93,7 +124,14 @@ function rebuildCollar(mesh, casts, B, lod) {
     const a = Math.max(0, B.near(Pb[i * 3], Pb[i * 3 + 1], Pb[i * 3 + 2])) * 3, nx = B.N[a], ny = B.N[a + 1], nz = B.N[a + 2];
     dirs[i * 3] = nx; dirs[i * 3 + 1] = ny; dirs[i * 3 + 2] = nz;
     let best = Infinity; for (const c of casts) best = Math.min(best, c(Pb[i * 3] + nx * 0.03, Pb[i * 3 + 1] + ny * 0.03, Pb[i * 3 + 2] + nz * 0.03, -nx, -ny, -nz, 0.06));
-    if (Number.isFinite(best)) lift[i] = Math.min(0.006, Math.max(0, COLLAR_GAP_M - (0.03 - best)));
+    // The clearance is how far past the point the ray meets what lies under it, best - 0.03. A
+    // collar is lifted by it again, up to 6 mm (so one lying a few millimetres off its cloth stands
+    // twice that off): round 9 read it the right way round, gap less clearance, for every collar,
+    // but then Mary's white collar, lying closer on her bodice, creased past the neckwear gate on a
+    // turn (30 to 53 new creases; its lifted share 25% to 8%), so only a band laid down on its dress
+    // (NECKBAND, which stood a centimetre off the cook's neckline as a ring) is seated so.
+    const clear = best - 0.03;
+    if (Number.isFinite(best)) lift[i] = Math.min(0.006, Math.max(0, laid ? COLLAR_GAP_M - clear : COLLAR_GAP_M + clear));
   }
   for (let it = 0; it < 4; it++) { const T = Float64Array.from(lift); for (let j = 0; j <= R; j++) for (let c = 0; c < cols; c++) { const k = c % K, i = j * cols + c, l = j * cols + (k + K - 1) % K, rr = j * cols + (k + 1) % K; T[i] = Math.max(lift[i], (lift[l] + lift[i] * 2 + lift[rr]) / 4); } lift.set(T); }
   for (let i = 0; i < n; i++) for (let d = 0; d < 3; d++) Pb[i * 3 + d] += lift[i] * dirs[i * 3 + d];
@@ -939,8 +977,20 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
  * wide at the collar narrowing to `bottom`, `height` tall and `depth` thick, rounded at its ends,
  * standing `proud` in front of the tie's top and skinned as the tie there. Every level, at its
  * own fineness (`rings` x `segs`). Returns { points } or null. */
-export const KNOT = Object.freeze({ piece: /four_in_hand_tie(_lod\d+)?$/, height: 0.026, top: 0.028, bottom: 0.017, depth: 0.013, proud: 0.002, rings: [9, 7, 5, 4], segs: [16, 12, 8, 6] });
-function tieKnot(silk, lod) {
+export const KNOT = Object.freeze({ piece: /four_in_hand_tie(_lod\d+)?$/, height: 0.026, top: 0.028, bottom: 0.017, depth: 0.013, proud: 0.002, rings: [9, 7, 5, 4], segs: [16, 12, 8, 6],
+  // People H22 round 9: the collar the knot is tied under, whose weights it takes (below)
+  under: /shirt_standing_collar(_lod\d+)?$/, seat: 0.0015, tuck: 0.002, reach: 0.04 });
+/** …and it is tied on the collar, under its front edge (round 9). The review's pictures of John
+ * on a turn (build-server, software WebGL) showed the knot standing out from his throat. The
+ * export's tie flares forward at its top, 1.7 cm in front of the collar's front at the collar's
+ * edge and a centimetre above that edge, and the knot was built on that flare (its back 1.1 cm
+ * off the collar, its top 1 cm over the collar's front edge), skinned as the tie's top, a sixth
+ * of it to the jaw. Where the figure has the collar (`under`) at the same level, the knot is
+ * built on it instead: its back `seat` off the collar's front at each height, its top `tuck`
+ * under the collar's front edge on its line, the tie's own top folded in behind the knot's
+ * middle and down under its top, and each knot point takes the collar's weights under the
+ * nearest point of it (blended over its triangle), so knot and collar turn as one. */
+function tieKnot(silk, lod, collar = null) {
   const C = KNOT, Pt = bindPositions(silk), idx = silk.geometry.index.array, n0 = silk.geometry.userData?.chicagoLaidFrom ?? Pt.length / 3;
   const used = new Uint8Array(Pt.length / 3); for (let t = 0; t < idx.length; t++) if (idx[t] < n0) used[idx[t]] = 1;
   let top = -Infinity; for (let i = 0; i < used.length; i++) if (used[i] && Pt[i * 3 + 2] > 0 && Math.abs(Pt[i * 3]) < 0.04) top = Math.max(top, Pt[i * 3 + 1]);
@@ -948,18 +998,38 @@ function tieKnot(silk, lod) {
   let zf = -Infinity, xs = 0, k = 0;
   for (let i = 0; i < used.length; i++) if (used[i] && Pt[i * 3 + 1] > top - C.height && Math.abs(Pt[i * 3]) < 0.04 && Pt[i * 3 + 2] > 0) { zf = Math.max(zf, Pt[i * 3 + 2]); xs += Pt[i * 3]; k++; }
   if (!k) return null;
-  const S = surfaceOf(silk), cx = xs / k, rings = C.rings[Math.min(lod, 3)], segs = C.segs[Math.min(lod, 3)];
+  const S = surfaceOf(silk), H = collar ? surfaceOf(collar) : null, cx = xs / k, rings = C.rings[Math.min(lod, 3)], segs = C.segs[Math.min(lod, 3)];
   const P = [], N = [], UV = [], SI = [], SW = [], index = [];
-  const y0 = top - C.height, zc = zf + C.proud - C.depth * 0.15;
+  // the collar's front on the knot's line (a ray from in front, back along -z, meeting it within
+  // `reach` of the tie's front: above the front's edge the ray runs on to the collar's back), and its edge
+  const front = H ? (y) => { const h = H.hit([cx, y, zf + 0.1], [0, 0, -1], 0.3); return h && h[2] > zf - C.reach ? h[2] : null; } : () => null;
+  let edge = null;
+  if (H) for (let y = top + 0.02; y > top - 2 * C.height; y -= 0.0005) if (front(y) !== null) { edge = y; break; }
+  const topK = edge !== null ? Math.min(top, edge - C.tuck) : top;
+  const y0 = topK - C.height, zc0 = zf + C.proud - C.depth * 0.15;
+  // a ring's centre depth: on the collar where it is under the ring, else as before
+  const zcAt = (y, hd) => { const f = edge !== null ? front(Math.min(y, edge - 0.0005)) : null; return f !== null ? f + C.seat + hd : zc0; };
+  let folded = 0;
+  if (edge !== null) {
+    // the tie's own top, in behind the knot's middle and down under its top
+    const pos = silk.geometry.attributes.position, Binv = silk.bindMatrix.clone().invert(), v = new THREE.Vector3();
+    for (let i = 0; i < used.length; i++) {
+      if (!used[i] || Math.abs(Pt[i * 3] - cx) > C.top || Pt[i * 3 + 1] < y0 + C.height * 0.3) continue;
+      const y = Math.min(Pt[i * 3 + 1], topK - C.tuck), z = Math.min(Pt[i * 3 + 2], zcAt(y, 0));
+      if (y === Pt[i * 3 + 1] && z === Pt[i * 3 + 2]) continue;
+      v.set(Pt[i * 3], y, z).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); folded++;
+    }
+    if (folded) pos.needsUpdate = true;
+  }
   const add = (x, y, z, nx, ny, nz) => {
     P.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; N.push(nx / l, ny / l, nz / l);
-    const at = S.at([x, y, z]); S.skinAt([x, y, z], SI, SW); if (at) S.uv(at.v, UV); else UV.push(0, 0);
+    const at = S.at([x, y, z]); (H ?? S).skinAt([x, y, z], SI, SW); if (at) S.uv(at.v, UV); else UV.push(0, 0);
   };
   for (let r = 0; r <= rings; r++) {
     const t = r / rings, y = y0 + C.height * t;
     // rounded at both ends: full in the middle, drawn in toward the bottom tip and the top
     const round = Math.sqrt(Math.max(0.05, 1 - (2 * t - 1) ** 6));
-    const hw = (C.bottom + (C.top - C.bottom) * t) / 2 * round, hd = C.depth / 2 * round;
+    const hw = (C.bottom + (C.top - C.bottom) * t) / 2 * round, hd = C.depth / 2 * round, zc = zcAt(y, hd);
     for (let c = 0; c < segs; c++) {
       const a = (c / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
       // a squarish section, the front fuller than the back
@@ -972,15 +1042,18 @@ function tieKnot(silk, lod) {
     index.push(a, d, b, b, d, e);
   }
   // the two ends closed
-  const bot = P.length / 3; add(cx, y0, zc, 0, -1, 0); const tp = P.length / 3; add(cx, top, zc, 0, 1, 0);
+  const bot = P.length / 3; add(cx, y0, zcAt(y0, 0), 0, -1, 0); const tp = P.length / 3; add(cx, topK, zcAt(topK, 0), 0, 1, 0);
   for (let c = 0; c < segs; c++) { const c1 = (c + 1) % segs; index.push(bot, c, c1); index.push(tp, rings * segs + c1, rings * segs + c); }
   // wound to face out: the first side triangle's normal against its corner's outward normal
   { const [a, b, c] = [index[0], index[1], index[2]].map((q) => [P[q * 3], P[q * 3 + 1], P[q * 3 + 2]]);
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     if (f[0] * N[index[0] * 3] + f[1] * N[index[0] * 3 + 1] + f[2] * N[index[0] * 3 + 2] < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; } }
+  const first = silk.geometry.attributes.position.count;
   appendGeometry(silk, { P: Float64Array.from(P), N: Float64Array.from(N), UV, SI, SW, index });
-  return { points: P.length / 3 };
+  // where the knot's points stand in the silk (kept through later appends: the lapels' facings)
+  silk.geometry.userData.chicagoKnot = { first, count: P.length / 3 };
+  return { points: P.length / 3, seated: edge !== null, folded };
 }
 
 /** The coat under a lapel kept `LAPEL.under` beneath it: drawn coarse, the coat's facets bulged
@@ -1058,6 +1131,160 @@ function sinkUnderLapels(W, Pa, index) {
   return moved;
 }
 const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+
+/** People H22 round 9: the cook's apron bib was cut with no straps, so it read as a grey sheet
+ * floating on her dress front. Two straps are sewn on its top corners, `width` wide, up over the
+ * shoulders and down the back to the apron's waistband (tucked `tuck` under its top), lying
+ * `gap` off the bodice (by level: a far level's few rows cross its coarse cloth) (and on the bib where they overlap it, `overlap`, coming off its edge to
+ * the bodice at no more than `pull` per length), out by `spread` to the middle of the shoulder
+ * over the top. They are added to the
+ * bib's own geometry (same material and draw, and the cloth worker carries the new points), at
+ * `rows` points along by level; weights are those of the cloth under each point (the bib's on the
+ * bib). At the back the dress's skirt is worn over the bodice's foot, so the straps' ends lie on
+ * the skirt, under the waistband (`ends`: over its last 8 cm, 2.5 mm more off). */
+export const BIB_STRAPS = Object.freeze({ piece: /cook_apron_bib(_lod\d+)?$/, on: /cook_bodice(_lod\d+)?$/, skirt: /cook_skirt(_lod\d+)?$/, band: /apron_waistband(_lod\d+)?$/,
+  width: 0.028, gap: [0.0025, 0.0025, 0.005, 0.006], overlap: 0.012, tuck: 0.016, ends: [0.08, 0.0025], spread: 0.03, pull: 0.4, rows: [80, 48, 24, 12] });
+
+/** The point nearest q on triangle (a, b, c) of positions P, as weights of its three corners, and
+ * its distance: [la, lb, lc, d]. */
+function baryNearest(q, P, a, b, c) {
+  const A = [P[a * 3], P[a * 3 + 1], P[a * 3 + 2]], ab = [P[b * 3] - A[0], P[b * 3 + 1] - A[1], P[b * 3 + 2] - A[2]], ac = [P[c * 3] - A[0], P[c * 3 + 1] - A[1], P[c * 3 + 2] - A[2]];
+  const ap = [q[0] - A[0], q[1] - A[1], q[2] - A[2]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const d00 = dot(ab, ab), d01 = dot(ab, ac), d11 = dot(ac, ac), d20 = dot(ap, ab), d21 = dot(ap, ac), den = d00 * d11 - d01 * d01 || 1e-18;
+  let v = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den;
+  // clamped into the face (near enough for weights: the face nearest is all that is asked)
+  v = Math.max(0, v); w = Math.max(0, w); if (v + w > 1) { const s = v + w; v /= s; w /= s; }
+  const x = [A[0] + ab[0] * v + ac[0] * w, A[1] + ab[1] * v + ac[1] * w, A[2] + ab[2] * v + ac[2] * w];
+  return [1 - v - w, v, w, Math.hypot(x[0] - q[0], x[1] - q[1], x[2] - q[2])];
+}
+
+function strapBib(bib, bodice, skirt, band, body, lod) {
+  const C = BIB_STRAPS, Pb = bindPositions(bib), nb = Pb.length / 3;
+  if (bib.geometry.userData.chicagoStraps) return null;
+  let ytop = -Infinity, ybot = Infinity; for (let i = 0; i < nb; i++) { ytop = Math.max(ytop, Pb[i * 3 + 1]); ybot = Math.min(ybot, Pb[i * 3 + 1]); }
+  // On the bodice (and the bib); on the skin only where the bodice has no cloth under the line.
+  const castOf = (m) => { const W = weldMeshes([m]); return triangleGrid(W.P, W.tris, 0.03); };
+  const onDress = [bodice, skirt].filter(Boolean).map(castOf), onBib = castOf(bib), skin = body ? castOf(body) : null;
+  const onBodice = (ox, oy, oz, dx, dy, dz, far) => { let b = Infinity; for (const c of onDress) b = Math.min(b, c(ox, oy, oz, dx, dy, dz, far)); return b; };
+  const cast = (ox, oy, oz, dx, dy, dz, far) => Math.min(onBodice(ox, oy, oz, dx, dy, dz, far), onBib(ox, oy, oz, dx, dy, dz, far));
+  const dress = [bodice, skirt].filter(Boolean), Pds = dress.map((m) => bindPositions(m)), nearBib = pointGrid(Pb, 0.02);
+  const Pw = band ? bindPositions(band) : null;
+  const N = C.rows[Math.min(lod, 3)], gap = C.gap[Math.min(lod, 3)], add = { P: [], N: [], UV: [], SI: [], SW: [], index: [] };
+  // UVs at the bib's own density (the check runs on at its size), folded back and forth along.
+  const geo = bib.geometry, uvA = geo.attributes.uv, idx = geo.index.array; let du = 0, dp = 0;
+  for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1]; du += Math.hypot(uvA.getX(a) - uvA.getX(b), uvA.getY(a) - uvA.getY(b)); dp += Math.hypot(Pb[a * 3] - Pb[b * 3], Pb[a * 3 + 1] - Pb[b * 3 + 1], Pb[a * 3 + 2] - Pb[b * 3 + 2]); }
+  const dens = dp > 0 ? du / dp : 1, fold = (t) => { const v = ((t % 2) + 2) % 2; return v > 1 ? 2 - v : v; };
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const wOf = (attr, i, k) => (attr.isInterleavedBufferAttribute ? Math.round(attr.getComponent(i, k) * (attr.normalized ? 255 : 1)) : attr.array[i * 4 + k]);
+  // A strap point's weights are those of the dress under it: of the three corners of the face
+  // nearest it, blended as the point lies between them (one point's alone, or a few nearest by
+  // distance, let the strap and the cloth part on a turn).
+  const blendWeights = (q, on) => {
+    let best = null, bd = Infinity;
+    dress.forEach((m, j) => {
+      if (on >= 0 && j !== on) return;
+      const Pd = Pds[j], ix = m.geometry.index.array;
+      for (let t = 0; t < ix.length; t += 3) {
+        const a = ix[t], b = ix[t + 1], c = ix[t + 2];
+        if (Math.abs(Pd[a * 3] - q[0]) > 0.06 || Math.abs(Pd[a * 3 + 1] - q[1]) > 0.06 || Math.abs(Pd[a * 3 + 2] - q[2]) > 0.06) continue;
+        const [l0, l1, l2, d] = baryNearest(q, Pd, a, b, c);
+        if (d < bd) { bd = d; best = [[l0, a, m], [l1, b, m], [l2, c, m]]; }
+      }
+    });
+    if (!best) return [[0, 0, 0, 0], [sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 1, 0, 0, 0]];
+    const acc = new Map();
+    for (const [w, i, m] of best) { const dsi = m.geometry.attributes.skinIndex, dsw = m.geometry.attributes.skinWeight; for (let k = 0; k < 4; k++) { const b = dsi.getComponent(i, k), v = dsw.getComponent(i, k); if (v > 0) acc.set(b, (acc.get(b) ?? 0) + w * v); } }
+    const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((t, e) => t + e[1], 0) || 1;
+    const one = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 1, I = [0, 0, 0, 0], W = [0, 0, 0, 0];
+    top.forEach(([b, v], k) => { I[k] = b; W[k] = one === 1 ? v / sum : Math.round((one * v) / sum); });
+    if (one !== 1) W[0] += one - W.reduce((t, v) => t + v, 0);
+    return [I, W];
+  };
+  const out = [];
+  for (const side of [-1, 1]) {
+    let xo = 0; for (let i = 0; i < nb; i++) if (Pb[i * 3 + 1] > ytop - 0.01 && Pb[i * 3] * side > xo) xo = Pb[i * 3] * side;
+    if (xo < C.width) continue;
+    const xc = side * (xo - C.width / 2);
+    // The shoulder's top over the strap's line, and the middle of the round over it.
+    let ysh = -Infinity, zsh = 0;
+    for (let z = -0.2; z <= 0.25; z += 0.005) { const h = cast(xc, ytop + 0.6, z, 0, -1, 0, 0.8); if (Number.isFinite(h) && ytop + 0.6 - h > ysh) { ysh = ytop + 0.6 - h; zsh = z; } }
+    if (!Number.isFinite(ysh) || ysh < ytop + 0.05) continue;
+    const yc = ysh - 0.05, zc = zsh;
+    let y1 = ybot; if (Pw) { let yw = -Infinity; for (let i = 0; i < Pw.length / 3; i++) if (Pw[i * 3 + 2] < zc && Math.abs(Pw[i * 3] - xc) < 0.03) yw = Math.max(yw, Pw[i * 3 + 1]); if (Number.isFinite(yw)) y1 = yw - C.tuck; }
+    const y0 = ytop - C.overlap, R = 0.4, step = 0.003;
+    const edges = [];
+    for (const x0 of [xc - side * C.width / 2, xc + side * C.width / 2]) {
+      // Out to the middle of the shoulder over the top (`spread`), clear of the neckline.
+      const xAt = (f) => x0 + side * C.spread * smooth01(f);
+      // Each hit is on the dress (on the skin only where there is none), with how far the bib or
+      // the skirt stands in front of it there (`lift`): the strap runs on the bib, then off its
+      // edge to the bodice in a straight pull, not down a step, and onto the skirt's top at the
+      // back the same way (below); and which piece of the dress it lies on (for its weights).
+      const hits = [];
+      const ray = (ox, oy, oz, dx, dy, dz) => {
+        // on the bodice where the ray meets it, standing off it by whatever lies in front of it
+        // there (the bib's top, or at the back the skirt's top worn over the bodice's foot)
+        const hd = onDress[0](ox, oy, oz, dx, dy, dz, R), hs = onDress[1] ? onDress[1](ox, oy, oz, dx, dy, dz, R) : Infinity, hb = onBib(ox, oy, oz, dx, dy, dz, R);
+        let h = hd, on = 0; if (!Number.isFinite(h)) { h = hs; on = Number.isFinite(hs) ? 1 : -1; }
+        if (!Number.isFinite(h) && skin) h = skin(ox, oy, oz, dx, dy, dz, R);
+        if (!Number.isFinite(h)) h = hb;
+        if (!Number.isFinite(h)) return;
+        const front = Math.min(hb, hs), lift = Number.isFinite(front) ? Math.max(0, h - front) : 0;
+        if (hs < h - 0.001) on = 1;
+        hits.push([ox + dx * h, oy + dy * h, oz + dz * h, -dx, -dy, -dz, lift, on]);
+      };
+      for (let y = y0; y < yc; y += step) ray(xAt((y - y0) / (yc - y0)), y, zc + R, 0, 0, -1);
+      for (let k = 0, K = Math.ceil(Math.PI * 0.09 / step); k <= K; k++) { const ph = Math.PI * k / K; ray(xAt(1), yc + R * Math.sin(ph), zc + R * Math.cos(ph), 0, -Math.sin(ph), -Math.cos(ph)); }
+      for (let y = yc - step; y > y1; y -= step) ray(xAt((y - y1) / (yc - y1)), y, zc - R, 0, 0, 1);
+      if (hits.length < 8) break;
+      const s = [0]; for (let i = 1; i < hits.length; i++) s.push(s[i - 1] + Math.hypot(hits[i][0] - hits[i - 1][0], hits[i][1] - hits[i - 1][1], hits[i][2] - hits[i - 1][2]));
+      const L = s.at(-1), rows = [];
+      for (let r = 0, j = 0; r <= N; r++) {
+        const t = (L * r) / N; while (j < hits.length - 2 && s[j + 1] < t) j++;
+        const f = Math.min(1, Math.max(0, (t - s[j]) / ((s[j + 1] - s[j]) || 1))), a = hits[j], b = hits[j + 1];
+        const q = a.map((v, d) => v + (b[d] - v) * f), nl = Math.hypot(q[3], q[4], q[5]) || 1;
+        rows.push([q[0], q[1], q[2], q[3] / nl, q[4] / nl, q[5] / nl, t, q[6], (f < 0.5 ? a : b)[7]]);
+      }
+      // off the bib's edge at no more than `pull` per length, then `gap` off what it lies on
+      for (let r = 1; r <= N; r++) rows[r][7] = Math.max(rows[r][7], rows[r - 1][7] - C.pull * (rows[r][6] - rows[r - 1][6]));
+      for (let r = N - 1; r >= 0; r--) rows[r][7] = Math.max(rows[r][7], rows[r + 1][7] - C.pull * (rows[r + 1][6] - rows[r][6]));
+      // (and a little more over its last `ends` at the back, where it crosses from the bodice onto
+      // the skirt's top as it goes under the waistband)
+      for (const q of rows) { const e = C.ends[1] * smooth01((q[6] - (L - C.ends[0])) / C.ends[0]); for (let d = 0; d < 3; d++) q[d] += q[3 + d] * (gap + q[7] + e); }
+      edges.push(rows);
+    }
+    if (edges.length !== 2) continue;
+    const first = add.P.length / 3;
+    for (let r = 0; r <= N; r++) for (let e = 0; e < 2; e++) {
+      const q = edges[e][r]; add.P.push(q[0], q[1], q[2]);
+      // the ribbon's own normal: along x across, turned out the way the ray came in
+      const o = edges[1 - e][r], nx0 = o[0] - q[0], ny0 = o[1] - q[1], nz0 = o[2] - q[2];
+      const p = edges[e][Math.min(N, r + 1)], m = edges[e][Math.max(0, r - 1)], ax = p[0] - m[0], ay = p[1] - m[1], az = p[2] - m[2];
+      let nx = ay * nz0 - az * ny0, ny = az * nx0 - ax * nz0, nz = ax * ny0 - ay * nx0; const l = Math.hypot(nx, ny, nz) || 1;
+      if (nx * q[3] + ny * q[4] + nz * q[5] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      add.N.push(nx / l, ny / l, nz / l);
+      add.UV.push(0.1 + e * C.width * dens, fold(q[6] * dens));
+      const onBib = q[1] <= ytop + 0.002 && q[2] > zc;
+      if (onBib) { const i = Math.max(0, nearBib(q[0], q[1], q[2], 8)); for (let k = 0; k < 4; k++) { add.SI.push(si.getComponent(i, k)); add.SW.push(wOf(sw, i, k)); } }
+      else { const [I, W] = blendWeights(q, q[8]); for (let k = 0; k < 4; k++) { add.SI.push(I[k]); add.SW.push(W[k]); } }
+    }
+    for (let r = 0; r < N; r++) {
+      const a = first + r * 2, b = a + 1, c = a + 2, d = a + 3;
+      add.index.push(a, c, b, b, c, d);
+    }
+    // the first face turned out (its normal against the ribbon's own)
+    { const t = add.index.length - N * 6, [a, b, c] = [add.index[t], add.index[t + 1], add.index[t + 2]].map((v) => (v - 0) * 3);
+      const P = add.P, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      if (nx * add.N[a] + ny * add.N[a + 1] + nz * add.N[a + 2] < 0) for (let k = t; k < add.index.length; k += 3) { const q = add.index[k + 1]; add.index[k + 1] = add.index[k + 2]; add.index[k + 2] = q; } }
+    out.push({ side: side < 0 ? 'right' : 'left', rows: N + 1, length: +edges[0][N][6].toFixed(3), from: +y0.toFixed(3), over: +ysh.toFixed(3), to: +y1.toFixed(3) });
+  }
+  if (!out.length) return null;
+  const n0 = geo.attributes.position.count;
+  appendGeometry(bib, { P: Float64Array.from(add.P), N: Float64Array.from(add.N), UV: add.UV, SI: add.SI, SW: add.SW, index: add.index });
+  bib.geometry.userData.chicagoStraps = { first: n0, count: add.P.length / 3 };
+  return out;
+}
 
 /** An apron's shoulder frills gathered as cloth: drawn, each was one flat sheet standing off the
  * strap like a wing ("the way that apron lays is messy and does not look like fabric"). Cut again
@@ -1506,11 +1733,22 @@ export function* refineTrimsSteps(root) {
     for (const mesh of collars) {
       yield;
       const rank = layerRank(mesh), lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]);
-      const under = skinned.filter((m) => m !== mesh && m.material !== mesh.material && (m === body || (layerRank(m) > 0 && layerRank(m) <= rank && !COLLAR.test(m.name))));
+      // (a neckband is cut in its dress's own cloth, so the dress it lies on shares its material)
+      const sameCloth = NECKBAND.piece.test(mesh.name);
+      const under = skinned.filter((m) => m !== mesh && (sameCloth || m.material !== mesh.material) && (m === body || (layerRank(m) > 0 && layerRank(m) <= rank && !COLLAR.test(m.name))));
       const casts = under.map((m) => { const Wm = weldMeshes([m]); return triangleGrid(Wm.P, Wm.tris, 0.03); });
       const r = rebuildCollar(mesh, casts, B, lod);
       if (r) report.rebuilt.push({ mesh: mesh.name, ...r });
     }
+  }
+  // The cook's apron bib strapped over the shoulders (round 9).
+  for (const bib of skinned.filter((m) => BIB_STRAPS.piece.test(m.name))) {
+    const lod = (/_lod(\d+)$/.exec(bib.name) ?? [0, 0])[1], sfx = (m) => (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod;
+    const bodice = skinned.find((m) => BIB_STRAPS.on.test(m.name) && sfx(m)), band = skinned.find((m) => BIB_STRAPS.band.test(m.name) && sfx(m)) ?? null, skirt = skinned.find((m) => BIB_STRAPS.skirt.test(m.name) && sfx(m)) ?? null;
+    if (!bodice) continue;
+    yield;
+    const r = strapBib(bib, bodice, skirt, band, body, +lod);
+    if (r) (report.strapped ??= []).push({ mesh: bib.name, straps: r });
   }
   // A frock coat's drawn lapels and facings left out before refining (cut again after).
   const tailor = [];
@@ -1547,7 +1785,11 @@ export function* refineTrimsSteps(root) {
   // Shoulders evened in every coat, every level (before anything takes the coat's rows).
   if (body) { const J = bindJoints(body); for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const n = evenShoulders(coat, J); if (n) (report.shouldered ??= []).push({ mesh: coat.name, points: n }); } }
   // A four-in-hand knot at the throat, every level (before the lapels are faced in its silk).
-  for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) { yield; const r = tieKnot(silk, +((/_lod(\d+)$/.exec(silk.name) ?? [0, 0])[1])); if (r) (report.knotted ??= []).push({ mesh: silk.name, ...r }); }
+  for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) {
+    yield;
+    const lod = (/_lod(\d+)$/.exec(silk.name) ?? [0, 0])[1], collar = skinned.find((m) => KNOT.under.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod) ?? null;
+    const r = tieKnot(silk, +lod, collar); if (r) (report.knotted ??= []).push({ mesh: silk.name, ...r, held: collar ? collar.name : null });
+  }
   // The frock coat's new lapels.
   const tops = new Map();
   for (const t of tailor) { yield; const r = Number.isFinite(t.brk) ? cutLapels(t.coat, t.silk, t.brk, t.lod, t.lapels) : null; if (r) { tops.set(t.lapels, r.tops); (report.lapels ??= []).push({ mesh: t.silk.name, rows: r.rows, points: r.points }); } }

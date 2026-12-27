@@ -1729,6 +1729,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // with a seated frame sits on it (seatedAt); `y` stays theirs where it has none.
         p.seatY = Number.isFinite(o.seat) ? o.seat : null;
         p.task = o.task ?? null;
+        p.taskSite = o.taskSite ?? null;   // T-4390: the counter or window they work at
+        // T-4390: the height of the boards under one standing on a stage the ground's reading leaves out.
+        p.floorY = Number.isFinite(o.floor) ? o.floor : null;
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
         // T-4172 (L9): a haul to and fro is carried one way (from its place to the pile) and walked back empty.
@@ -2661,7 +2664,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
                 || !(p.cum[p.cum.length - 1] - p.s > (p.returnPath && (p.wholeNear || p.returnPath === p.route) ? 0.1 : WALKER_END_M + 4))) continue;
             } else {
               if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
-              if (!Number.isFinite(y)) y = heightAt(p.e, p.n);
+              if (!Number.isFinite(y)) y = p.floorY ?? heightAt(p.e, p.n);
               if (!Number.isFinite(y)) continue;
             }
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
@@ -2884,7 +2887,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
           const span = p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M;
-          const h = p.walk && p.y != null ? groundReadAhead(heightAt, p.e, p.n, p.ye, p.yn, span) : heightAt(p.e, p.n);
+          const h = p.walk && p.y != null ? groundReadAhead(heightAt, p.e, p.n, p.ye, p.yn, span) : p.floorY ?? heightAt(p.e, p.n);
           p.tread = upperTread(p, h, heightAt);
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;

@@ -220,6 +220,9 @@ export function* fairOuterSteps(root) {
     const riders = [], floors = [], ceilings = [];
     for (const m of worn) {
       if (grp.meshes.includes(m) || !m.geometry.index) continue;
+      // A stiff piece already laid on the cloth (the soldier's cartridge box, human-regulars.js
+      // BOX) is neither carried point by point, nor a floor the coat is pushed out over.
+      if (m.geometry.userData.rigid) continue;
       const Wm = weldMeshes([m]); let on = 0;
       const hit = new Uint8Array(Wm.G);
       for (let g = 0; g < Wm.G; g++) {
