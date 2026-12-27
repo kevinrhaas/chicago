@@ -6606,6 +6606,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fabric_r12_facing_silk.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fabric_swatches.mjs": {
       "wrote": [],
       "wrote_ignored": []

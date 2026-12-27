@@ -126,6 +126,10 @@ const MIRROR = Object.freeze({
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
     'chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
+    // T-4309 round 12: a silk's crisp creases (SILK_LOOK)
+    'float chiCr = chiCrisp + chiFin.w;', 'if ( chiCr > 0.0 ) {',
+    `float crisp = 1.0 - abs( 2.0 * chiFabricNoise( p * vec3( ${F.SILK_LOOK.across.toFixed(1)}, ${F.SILK_LOOK.down.toFixed(1)}, ${F.SILK_LOOK.across.toFixed(1)} ) + 2.9 ) - 1.0 );`,
+    `chiFabricH += chiCr * smoothstep( ${F.SILK_LOOK.ridge.toFixed(2)}, 1.0, crisp ) * ${F.SILK_LOOK.height.toFixed(4)} * clamp( 2.0 - hpx * ${F.SILK_LOOK.fade.toFixed(1)}, 0.0, 1.0 );`,
     // T-4309: the hide block (identity for a cloth: chiHide all zeros)
     'if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {',
     'float pebble = mix( 0.5, chiFabricNoise( p * 700.0 + 5.1 ), clamp( 2.0 - hpx * 1750.0, 0.0, 1.0 ) );',
@@ -194,7 +198,11 @@ const MIRROR = Object.freeze({
     'roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );',
   ],
   // T-4309: a silk's lustre, after the sheen
-  lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * 2.2;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;'],
+  lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * 2.2;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;',
+    // T-4309 round 12: a silk's highlight tinted by its own hue (SILK_LOOK)
+    'vec3 chiHue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) );',
+    `vec3 chiTint = mix( vec3( 1.0 ), chiHue, ${F.SILK_LOOK.tint.toFixed(2)} * clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 ) );`,
+    'reflectedLight.directSpecular *= chiTint;', 'reflectedLight.indirectSpecular *= chiTint;'],
   normal: ['normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ) + chiFabricDH, faceDirection );'],
   sheen: [
     'float chiRim = pow( 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 ), 3.0 );',
@@ -334,7 +342,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
     out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
     out.foldEnd = u.chiFoldEnd?.value ?? 0;
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
-    out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value;
+    out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value; out.crisp = u.chiCrisp.value;
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
   }
   return out;
@@ -383,7 +391,10 @@ function surface(mat, W, H, geom, sub = 1) {
       const r1 = cross(sy, g.N), r2 = cross(g.N, sx), det = dot(sx, r1);
       const grad = r1.map((v, k) => Math.sign(det) * (dH[0] * v + dH[1] * r2[k]));
       const normal = norm(g.N.map((v, k) => Math.abs(det) * v - grad[k]));
-      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2 });
+      // T-4309 round 12: the highlight's tint by the colour's hue (SILK_LOOK)
+      const top = Math.max(here.diffuse[0], here.diffuse[1], here.diffuse[2], 1e-4), tk = F.SILK_LOOK.tint * clamp(mat.lustre + mat.fin[3] * F.SILK_LOOK.finery, 0, 1);
+      const tint = here.diffuse.map((c) => 1 + (c / top - 1) * tk);
+      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2, tint });
     });
   }
   return S;
@@ -435,6 +446,12 @@ function colourAndHeight(mat, g, rate, hpx) {
   const grey = (d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11) * 1.12;
   d = d.map((c) => c + (grey - c) * worn * 0.18);
   let H = (rumple - 0.5) * rw * 0.6;
+  // T-4309 round 12: a silk's crisp creases (SILK_LOOK)
+  const cr = (mat.crisp ?? 0) + mat.fin[3], SL = F.SILK_LOOK;
+  if (cr > 0) {
+    const crisp = 1 - Math.abs(2 * noise(p[0] * SL.across + 2.9, p[1] * SL.down + 2.9, p[2] * SL.across + 2.9) - 1);
+    H += cr * smooth(SL.ridge, 1, crisp) * SL.height * clamp(2 - hpx * SL.fade, 0, 1);
+  }
   const folds = mat.folds;
   if (folds > 0.5) {
     let grain = [19 * p[0], 3.2 * p[1], 19 * p[2]], strength = 1;
@@ -549,10 +566,11 @@ function light(s, L) {
     const spec = Fd * VD + Fms * (1 - EssV) * (1 - EssL);
     let directDiffuse = dotNL * sun[i] * diffC / Math.PI;
     const lus = s.lustre ?? 1;
-    const directSpecular = dotNL * sun[i] * spec * lus;
+    const tnt = s.tint?.[i] ?? 1;
+    const directSpecular = dotNL * sun[i] * spec * lus * tnt;
     const radiance = GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kR, irr = Math.PI * (GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kI);
     const [smet, mmet] = ms(dc[i]);
-    const indirectSpecular = (radiance * (sdie + (smet - sdie) * metal) + (mdie + (mmet - mdie) * metal) * irr / Math.PI) * (1 + 0.5 * (lus - 1));
+    const indirectSpecular = (radiance * (sdie + (smet - sdie) * metal) + (mdie + (mmet - mdie) * metal) * irr / Math.PI) * (1 + 0.5 * (lus - 1)) * tnt;
     let indirectDiffuse = diffC * (1 - (sdie + mdie)) * irr / Math.PI;
     if (s.sheen != null) { indirectDiffuse += (dc[i] * 2 + 0.035) * s.sheen * rim; directDiffuse *= 1 + s.sheen * rim; }
     out[i] = directDiffuse + indirectDiffuse + directSpecular + indirectSpecular;

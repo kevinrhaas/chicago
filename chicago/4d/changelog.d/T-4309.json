@@ -1,0 +1,8 @@
+{
+  "title": "Coat lapels read as wool, silk as silk",
+  "kind": "fix",
+  "items": [
+    "A sack coat's lapel facings are its own wool, without a pale glossy wash, and pinstripes run straight across them.",
+    "Silk's highlight takes the silk's colour, and fine creases break up its sheen."
+  ]
+}

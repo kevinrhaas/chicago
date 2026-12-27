@@ -124,7 +124,7 @@ export function hatFor(name) {
 /** T-3553 (men's ties, the owner 2026-11-29: "vary the tie patterns"): a man's silk at his neck
  * (a four-in-hand, a stock or cravat, a frock coat's lapel facings), a fine-ribbed silk, so the
  * figure a tie is dealt (human-menswear.js) is drawn on it as on any cloth; a neckerchief a cotton. */
-export const NECK_SILK = Object.freeze({ pitch_m: .0006, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1, lustre: 1.6, crisp: .5 });
+export const NECK_SILK = Object.freeze({ pitch_m: .0006, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1, lustre: 1.6 });
 /**
  * T-4309 (H24): a silk the record names (WORN below): a dress silk's fine plain weave, hardly any
  * heather (a reeled thread takes its dye evenly), crisp small rumples, and its lustre. `rough_to`
@@ -146,14 +146,14 @@ export const FINERY_LUSTRE = 2.2;
  *           tinted by this share of the colour's hue (the colour over its largest channel, so a
  *           black or grey silk keeps a white highlight, as it does) at full silk;
  *   crisp   it takes small, crisp creases where a plastic stays round: thin ridges (`ridge`, the top
- *           of a ridged noise) a few millimetres wide (`height`, metres), cells `across` and `down`
- *           a metre (drawn out down the body, as a silk hangs), faded from 1 / `fade` metres a
- *           pixel to twice that, so they show only close and never alias.
- * `crisp` by cloth (SILK, NECK_SILK; none for a top hat's firm plush), and a finery silk's degree
- * (human-finery.js) adds to it; `finery` scales a finery silk's degree to the tint's. Its heather
+ *           of a ridged noise) `height` metres high, cells `across` and `down` a metre (a crease
+ *           every centimetre or two, drawn out down the body, as a silk hangs), faded from
+ *           1 / `fade` metres a pixel to twice that, so they show only close and never alias.
+ * `crisp` by cloth (a dress SILK; none for a tie's, a pressed lapel facing's or a top hat's firm
+ * plush), and a finery silk's degree (human-finery.js) adds to it; `finery` scales a finery silk's degree to the tint's. Its heather
  * falls with its silk (`heather`): a reeled thread takes its dye evenly. Values, not a program.
  */
-export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, across: 38, down: 11, ridge: .8, height: .0009, fade: 600, heather: .75 });
+export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, across: 60, down: 18, ridge: .7, height: .0012, fade: 600, heather: .75 });
 /**
  * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
  * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
