@@ -145,7 +145,7 @@ export function createFairDirections({ground, confidence, detail, furnishings=[]
   fixture([cider,orangeCiderStand,4647.1,-11217.9,-102.5,1,counter,counter,4.1],
     '',WALK_LIFT,counter*(1-Math.tan(Math.PI/8)));
   const stand = record('popcorn_lemonade_1893','Popcorn and lemonade',
-    'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade window is shuttered. The position, colors, stock and attendant are reconstructed.', views);
+    'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade shutter is down. The photograph leaves the prices and the July 1 hours uncertain. The position, colors and attendant are reconstructed.', views);
   // T-4505. In plate 38 a path crosses between the kiosk and the low
   // cord. The box belongs to the foreground lamp, well short of the booth.
   const kioskE=4526, kioskN=-11977, yaw=23, theta=yaw*Math.PI/180;

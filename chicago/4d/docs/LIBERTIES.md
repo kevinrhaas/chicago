@@ -54705,3 +54705,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages.
 **Ticket:** T-4660.
 **Recorded:** 2026-12-27.
+
+### L-1893-counter-fronts-4662 — Old Vienna, Terminal Station and the Turkish Bazaar
+
+**Decision:** Fit the sausage window to the court end of the Old Vienna gateway. Show the open popcorn hatch, lowered middle blind and closed lemonade shutter near Terminal Station. Dress the Turkish Bazaar opening with hanging textiles and merchandise.
+**Evidence:** Official Views plates 106–109 distinguish the sausage seller from the other Vienna concessions. Plate 38 shows the Terminal stand, and plate 102 shows a shop in the Turkish Bazaar (official_views_columbian_1893). The Official Directory on pp. 193 and 204 identifies the Administration telegraph office and eight branch locations by host building, including the Ferris Wheel (official_directory_columbian_1893).
+**What is reconstructed:** The exact courtyard wall, shop assignments, dimensions, colors and work areas are estimates. Part of the German lettering in Old Vienna is uncertain. The views show fair-season window states and merchandise. They do not establish July 1 service. The telegraph directions identify hosts only.
+**How to resolve:** Compare another view showing the Vienna arch and sales opening together, a dated Terminal frontage, a Turkish Village shop plan and ground-floor telegraph layouts.
+**Ticket:** T-4662.
+**Recorded:** 2026-12-27.

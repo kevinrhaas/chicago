@@ -95,6 +95,20 @@ add('midway_19', 'The restaurant had free entry. Visitors paid separately to see
 add('midway_20', 'The guide lists free admission to the concert café. The theater charged separately.', guide);
 add('midway_23', 'Flinn lists free entry to the restaurant. The swimming pool advertised with it never opened.', guide, report);
 
+// T-4662. Official Directory pp. 193 and 204. Of the eighteen branches
+// only these eight are located by host. A branch at the Wheel is not
+// evidence for a counter in the power house or a particular ticket booth.
+add('administration_building_1893', 'Visitors could file a telegram on the ground floor of the southeast pavilion. Western Union had four counters in an oak room with desks for 72 operators. Postal Telegraph also had space on this floor.', directory, guide);
+add('ferris_wheel', 'Visitors could send a telegram from a Western Union branch at the Ferris Wheel. The directory does not specify which side of the wheel.', directory);
+for (const id of ['manufactures_liberal_arts', 'electricity_building', 'machinery_hall',
+  'exposition_casino', 'agriculture_hall', 'fair_railway_terminal']) {
+  const entry = notes.get(id);
+  const telegram = id === 'manufactures_liberal_arts'
+    ? 'Western Union had two branch offices here for sending telegrams.'
+    : 'Visitors could send a telegram from a Western Union branch here.';
+  add(id, entry.text + ' ' + telegram, ...entry.sources, directory);
+}
+
 /** Leave the original building description and the shared survey record intact. */
 export function withVisitorNotes(site) {
   const entry = notes.get(site.id);

@@ -135,7 +135,13 @@ function checkVerges(city) {
   // T-4503. Test the signs on the actual verges, including both faces.
   const buildings=city.doc.fair_districts.flatMap(d=>d.buildings);
   const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
-  assert.equal(hosts.length,80);
+  assert.equal(hosts.length,81);
+  const serviceNote = id => city.fairRecord(id).sidecar.research_note;
+  assert.match(serviceNote('administration_building_1893'), /southeast pavilion.*four counters.*72 operators.*Postal Telegraph/);
+  assert.match(serviceNote('manufactures_liberal_arts'), /lunch counters.*two branch offices/);
+  for (const id of ['electricity_building','machinery_hall','agriculture_hall','exposition_casino',
+    'fair_railway_terminal','ferris_wheel']) assert.match(serviceNote(id), /Western Union branch/);
+  assert.doesNotMatch(serviceNote('ferris_power_house'), /Western Union/);
   assert.match(city.fairRecord('hygeia_cooling_plant').sidecar.research_note,
     /167 booths.*372 taps.*100 Pasteur-Chamberland filters/);
   assert.match(city.fairRecord('womans_building').sidecar.research_note,/Free toilets.*southeast stairs/);
