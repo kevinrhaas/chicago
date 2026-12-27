@@ -65,6 +65,7 @@
  * measures it on the real exports at every level, standing and walking. Liberty L-regulars-3553.
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** The bodies dressed as the pre-1813 regulars, by asset id (the meshes' name prefix). */
 export const REGULARS = Object.freeze(['private_first_infantry_1812']);
@@ -104,13 +105,12 @@ export const OVERALLS = Object.freeze({
  * leather box is boarded and stitched. Its size, its one black
  * material and its weight to the pelvis are kept. The far levels' boxes, decimated to a few
  * scraps of the cuboid, are drawn whole again. The flap's lip, the belt's buckles and the box's
- * own badge need a modelled box (the asset), not a fitting.
- * People H22 round 12 tried lifting the box over the belt's end on its own hip; that broke the
- * T-3553 fit check (tools/test_human_fit_layers.mjs: the box's top under the belts' end, its gap to
- * the coat) and still left the other hip's end square, so the box is left as it was and its fit
- * goes with the modelled box (the T-3553 Blender work).
+ * own badge need a modelled box (the asset), not a fitting. The export has since modelled one
+ * (tools/human_soldier_1812.py cartridge_box): its shape is kept and only hung here.
  */
-export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.06, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
+export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.06, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056, modelledTo: 1,
+  // the modelled box's own back is flatter than the drawn one's: it may hang nearer, this share of the gaps
+  modelledGap: 0.5 });
 
 /** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
 function partsOf(P, idx) {
@@ -231,14 +231,25 @@ function hangCartridgeBox(mesh, surfs, beltLow, lod) {
     use = keep;
   }
   let out = Infinity; for (const [x, y, z] of samples) out = Math.min(out, (z - fit(x, y)) * s);
-  const gapAt = (y) => BOX.gapFoot + (BOX.gapTop - BOX.gapFoot) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+  const modelled = patternCut(mesh) && lod <= BOX.modelledTo;
+  const gapAt = (y) => (modelled ? BOX.modelledGap : 1) * (BOX.gapFoot + (BOX.gapTop - BOX.gapFoot) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))));
 
   // The rounded box, built about its centre (local z toward the body), then laid on the surface.
   const L = Math.min(lod, BOX.rings.length - 1), rings = BOX.rings[L], across = BOX.across[L];
   const h = [(x1 - x0) / 2, (y1 - y0) / 2, depth / 2], rad = rings > 0 ? Math.min(BOX.radius, h[2] * 0.9, h[1] * 0.9, h[0] * 0.9) : 0;
   const st = h.map((hh, k) => stations(hh, rad, rings, k === 2 ? 1 : k === 1 ? Math.max(1, across - 1) : across));
   const verts = [], tris = [];
-  for (const axis of [0, 1, 2]) for (const sign of [-1, 1]) {
+  // The export's own box, modelled with its flap and strap (T-3553), is hung as it is at the near
+  // levels; the plain export's cuboid, and a far level's decimated scraps, are drawn anew.
+  if (modelled) {
+    const N = geo.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(mesh.bindMatrix), nv = new THREE.Vector3(), at = new Map();
+    const mx = (box.lo[0] + box.hi[0]) / 2, my = (box.lo[1] + box.hi[1]) / 2;
+    for (const i of part) {
+      nv.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); at.set(i, verts.length);
+      verts.push({ q: [P[i * 3] - mx, P[i * 3 + 1] - my, h[2] - (backZ - P[i * 3 + 2]) * s], n: [nv.x, nv.y, nv.z * s], uv: [geo.attributes.uv.getX(i), geo.attributes.uv.getY(i)] });
+    }
+    for (let t = 0; t < idx.length; t += 3) if (at.has(idx[t])) tris.push(at.get(idx[t]), at.get(idx[t + 1]), at.get(idx[t + 2]));
+  } else for (const axis of [0, 1, 2]) for (const sign of [-1, 1]) {
     const [ua, va] = [0, 1, 2].filter((k) => k !== axis), U = st[ua], V = st[va], base = verts.length;
     for (let j = 0; j < V.length; j++) for (let i = 0; i < U.length; i++) {
       const p = [0, 0, 0]; p[axis] = sign * h[axis]; p[ua] = U[i]; p[va] = V[j];
@@ -269,7 +280,7 @@ function hangCartridgeBox(mesh, surfs, beltLow, lod) {
   // A coarser box (chamfered or square) has flat faces across the chord of the bend: the whole
   // box is moved out until its inner face clears every sample by its gap there too.
   let deficit = 0;
-  if (rings < 2) for (const [x, y, z] of samples) {
+  if (rings < 2 || modelled) for (const [x, y, z] of samples) {
     const X = x + cx, Y = y + cy;
     let near = null;
     for (let t = 0; t < tris.length; t += 3) {
@@ -312,7 +323,7 @@ function hangCartridgeBox(mesh, surfs, beltLow, lod) {
   for (const name of Object.keys(next)) geo.setAttribute(name, next[name]);
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.computeBoundingBox(); geo.computeBoundingSphere();
-  const report = { lift_m: lift, in_m: shift, gap_top_m: BOX.gapTop, gap_foot_m: BOX.gapFoot, vertices: world.length };
+  const report = { lift_m: lift, in_m: shift, gap_top_m: gapAt(y1), gap_foot_m: gapAt(y0), modelled, vertices: world.length };
   geo.userData.cartridgeBox = report;
   geo.userData.rigid = true;   // laid as a whole: human-fair.js neither carries nor fairs over it
   return report;
@@ -666,7 +677,7 @@ export function fitRegulars(root, { sceneId = null } = {}) {
     // The overalls to the leg, round the body and shoes inside them.
     const lod = Number(/_lod(\d+)$/.exec(tails.name)?.[1] ?? 0);
     const inside = [body, shoes].filter(Boolean).map((m) => { const B = bindPositions(m); return { P: Array.from({ length: B.length / 3 }, (_, i) => new THREE.Vector3().fromArray(B, i * 3)), side: legSide(m) }; });
-    const fit = overalls && body ? takeInOveralls(overalls, inside, lod) : null;
+    const fit = overalls && body && !patternCut(overalls) ? takeInOveralls(overalls, inside, lod) : null;
 
     const loops = [];
     // The breast: one loop a button, toward +x (the wearer's left), about the body's own axis.

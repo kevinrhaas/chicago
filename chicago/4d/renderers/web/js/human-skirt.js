@@ -383,6 +383,9 @@ function* skirtMeshSteps(scene) {
   const assetId = scene?.userData?.chicago4d_human?.asset_id ?? null;
   const kind = new Map();
   for (const m of all) { kind.set(m, garmentKind(m, assetId)); yield; }
+  // T-3553: a blanket cut as a sheet hung from the shoulders (its export's mark, human-pattern.js
+  // shapedAsWorn) goes with the shoulders and arms it was skinned to, not with a skirt's panels.
+  for (const m of all) if (/^cut_worn/.test(m.userData?.pattern ?? '')) kind.set(m, { kind: null, low: Infinity, length: 0, count: 0 });
   const hanging = all.filter((m) => kind.get(m).kind === 'hang');
   if (!hanging.length) return null;
   // The longest (within a fifth) and the fullest of them: a coat's skirts, not its turnbacks.

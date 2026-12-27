@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4342, ts: '2026-12-27T22:15:30.952Z', date: 'Dec 27, 2026, 4:15 PM CT', title: 'Better-cut trousers, a real cartridge box, a proper blanket', kind: 'fix',
+    items: [
+      'Philip Peck\'s, Patrick Mahoney\'s and the 1812 soldiers\' trousers hang straight instead of tracing the leg.',
+      'The soldiers\' cartridge box has a flap, strap and stud.',
+      'The Potawatomi woman\'s blanket hangs from her shoulders, and her red shirt no longer shows through.',
+    ] },
   { v: 4341, ts: '2026-12-27T20:58:55.073Z', date: 'Dec 27, 2026, 2:58 PM CT', title: 'Three optional lighting tests in Ultra', kind: 'feature',
     items: [
       'Add indirectAO=1 to the address to keep direct light on façades and window glow in shaded recesses.',

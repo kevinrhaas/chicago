@@ -28,6 +28,7 @@
  * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }] } on root.userData.chicagoPits.
  */
 import { kit, layerRank, HIDEABLE } from './human-drape.js';
+import { shapedAsWorn } from './human-pattern.js';
 
 /** Points along each clip the figure is posed at. */
 export const POSES = 4;
@@ -212,7 +213,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
   if (!root || !THREE || !clips.length) return report;
   const meshes = [];
   root.traverse((o) => {
-    if (!o.isSkinnedMesh || !o.geometry?.index || !o.geometry.attributes.skinWeight) return;
+    if (!o.isSkinnedMesh || shapedAsWorn(o) || !o.geometry?.index || !o.geometry.attributes.skinWeight) return;
     if (o.material?.name === 'skin' || (LOOK.test(o.material?.name ?? '') && layerRank(o) >= 1)) meshes.push(o);
   });
   if (!meshes.length) return report;

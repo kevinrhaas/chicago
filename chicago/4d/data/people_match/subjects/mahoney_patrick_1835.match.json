@@ -2,10 +2,10 @@
   "subject": "mahoney_patrick_1835",
   "reference_set": "labourer_1835",
   "shot": {
-    "date": "2026-11-17",
+    "date": "2026-12-27",
     "target": "tools/people_match_stage.html on this tree",
-    "build": "stage, tree c30a40136 + 4 uncommitted figure file(s)",
-    "out": "evidence/people-match-2026-11-17/mahoney_patrick_1835",
+    "build": "stage, tree 25993e6ed + 10 uncommitted figure file(s)",
+    "out": "evidence/people-match-2026-12-27/mahoney_patrick_1835",
     "evidence_repo": "kevinrhaas/chicago-evidence"
   },
   "bound": {
@@ -17,12 +17,12 @@
       "loop": true,
       "phase": 0.3
     },
-    "asset_lod0_sha256": "db880c7f33b04e16f529bf2154c4b14efbca901d75e54127ee09ffe04400b086"
+    "asset_lod0_sha256": "ee62837498e48c882edca072990c6c31f593cc7f3be1de60447cf77a7d22fcb2"
   },
   "stills": {
     "near-desktop": {
-      "file": "evidence/people-match-2026-11-17/mahoney_patrick_1835/near-desktop.jpg",
-      "sha256": "fcaa60f5c27474d2978b8817e98bd404d1ae504342c647e97a15f3e0024607ee",
+      "file": "evidence/people-match-2026-12-27/mahoney_patrick_1835/near-desktop.jpg",
+      "sha256": "e12a52e8d61df6c7259c85f0f8255effdcf033aee601add7023a8f1c5173ccc0",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -31,17 +31,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 1.753,
-        "n": -2.448,
+        "e": 1.759,
+        "n": -2.439,
         "eye_y": 1.68,
         "yaw_deg": 325,
-        "pitch_deg": -17.06,
+        "pitch_deg": -17.1,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.032,
-          0.01,
-          1.51
+          0.039,
+          0.019,
+          1.507
         ]
       },
       "figure_box_px": [
@@ -52,8 +52,8 @@
       ]
     },
     "far-desktop": {
-      "file": "evidence/people-match-2026-11-17/mahoney_patrick_1835/far-desktop.jpg",
-      "sha256": "2a25a77906ae8ead00eb7e4fa6d7e184e8a9bce673de9296a5cd3ea430d3fb2b",
+      "file": "evidence/people-match-2026-12-27/mahoney_patrick_1835/far-desktop.jpg",
+      "sha256": "3c226abe8dedd85e9b71c821a4523ba91f79cc1e89c38ffa0ddaba2e9763f8ba",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -62,17 +62,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 3.452,
-        "n": -9.387,
+        "e": 3.459,
+        "n": -9.378,
         "eye_y": 1.68,
         "yaw_deg": 340,
-        "pitch_deg": -6.11,
+        "pitch_deg": -6.12,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.032,
-          0.01,
-          1.51
+          0.039,
+          0.019,
+          1.507
         ]
       },
       "figure_box_px": [
@@ -83,8 +83,8 @@
       ]
     },
     "near-phone": {
-      "file": "evidence/people-match-2026-11-17/mahoney_patrick_1835/near-phone.jpg",
-      "sha256": "48a7e09f232be8c8008ed97d4045c1b50685acb0a3f8d19ae63d52461f9e4cf0",
+      "file": "evidence/people-match-2026-12-27/mahoney_patrick_1835/near-phone.jpg",
+      "sha256": "c974a42841587c569cf355a9570835bcba18ec8f29f017057fb8db53f9271172",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -93,17 +93,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 1.753,
-        "n": -2.448,
+        "e": 1.759,
+        "n": -2.439,
         "eye_y": 1.68,
         "yaw_deg": 325,
-        "pitch_deg": -17.06,
+        "pitch_deg": -17.1,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.032,
-          0.01,
-          1.51
+          0.039,
+          0.019,
+          1.507
         ]
       },
       "figure_box_px": [
@@ -114,8 +114,8 @@
       ]
     },
     "far-phone": {
-      "file": "evidence/people-match-2026-11-17/mahoney_patrick_1835/far-phone.jpg",
-      "sha256": "e23ddca286222482c62706eb1b1404372b21682aa81d2b98d8aa80abb57ee8e6",
+      "file": "evidence/people-match-2026-12-27/mahoney_patrick_1835/far-phone.jpg",
+      "sha256": "cfa800fbc0eb0b01b67fe4395bd74d4662a3663cc2d785358ed20d783efffad2",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -124,17 +124,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 3.452,
-        "n": -9.387,
+        "e": 3.459,
+        "n": -9.378,
         "eye_y": 1.68,
         "yaw_deg": 340,
-        "pitch_deg": -6.11,
+        "pitch_deg": -6.12,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.032,
-          0.01,
-          1.51
+          0.039,
+          0.019,
+          1.507
         ]
       },
       "figure_box_px": [
@@ -146,13 +146,13 @@
     }
   },
   "sheets": {
-    "near-side-by-side": "evidence/people-match-2026-11-17/mahoney_patrick_1835/near-side-by-side.jpg",
-    "far-side-by-side": "evidence/people-match-2026-11-17/mahoney_patrick_1835/far-side-by-side.jpg",
-    "near-pair": "evidence/people-match-2026-11-17/mahoney_patrick_1835/near-pair.jpg",
-    "far-pair": "evidence/people-match-2026-11-17/mahoney_patrick_1835/far-pair.jpg",
-    "motion-strip": "evidence/people-match-2026-11-17/mahoney_patrick_1835/motion-strip.jpg"
+    "near-side-by-side": "evidence/people-match-2026-12-27/mahoney_patrick_1835/near-side-by-side.jpg",
+    "far-side-by-side": "evidence/people-match-2026-12-27/mahoney_patrick_1835/far-side-by-side.jpg",
+    "near-pair": "evidence/people-match-2026-12-27/mahoney_patrick_1835/near-pair.jpg",
+    "far-pair": "evidence/people-match-2026-12-27/mahoney_patrick_1835/far-pair.jpg",
+    "motion-strip": "evidence/people-match-2026-12-27/mahoney_patrick_1835/motion-strip.jpg"
   },
-  "verdict": "matches",
+  "verdict": "unreviewed",
   "checklist": {
     "silhouette": {
       "what": "Silhouette and fit of the clothes",
