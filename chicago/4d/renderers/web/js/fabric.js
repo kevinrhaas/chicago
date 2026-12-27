@@ -134,7 +134,7 @@ export const NECK_SILK = Object.freeze({ pitch_m: .0006, weave: .5, heather: .03
  * threads are a tenth of a millimetre; its weave .0004 (a 0.28 mm diagonal), a tie's .0006, so
  * neither draws lines at any range the town or the review sees (was .0007 and .0009).
  */
-export const SILK = Object.freeze({ pitch_m: .0004, weave: .35, heather: .025, rumple: .7, sheen: .26, twill: 0, lustre: 1, rough_to: .6, crisp: 1 });
+export const SILK = Object.freeze({ pitch_m: .0004, weave: .35, heather: .025, rumple: .7, sheen: .26, twill: 0, lustre: 1, rough_to: .6 });
 /** How much brighter than a wool's a full finery silk's highlight is drawn (by its `silk`, 0..1). */
 export const FINERY_LUSTRE = 2.2;
 /**
@@ -145,19 +145,16 @@ export const FINERY_LUSTRE = 2.2;
  *           back dyed), where a plastic's is white: the direct and the sky's highlight are drawn
  *           tinted by this share of the colour's hue (the colour over its largest channel, so a
  *           black or grey silk keeps a white highlight, as it does) at full silk;
- *   crisp   it takes small, crisp creases where a plastic stays round: thin ridges (`ridge`, the top
- *           of a ridged noise) `height` metres high, cells `across` and `down` a metre (a crease
- *           every centimetre or two, drawn out down the body, as a silk hangs), faded from
- *           1 / `fade` metres a pixel to twice that, so they show only close and never alias.
- * `crisp` by cloth (a dress SILK; none for a tie's, a pressed lapel facing's or a top hat's firm
- * plush), and a finery silk's degree (human-finery.js) adds to it;
  *   along, athwart  its highlight is drawn out across its thread where a plastic's is round: the
  *           sun's lobe (GGX) reshaped anisotropically, its width `along` the warp (the body's own
  *           up, carried through the skin) and `athwart` it as shares of the cloth's own (their
- *           product 1, so the peak is the plastic's: brighter it is not, only shaped as silk's); `finery` scales a finery silk's degree to the tint's. Its heather
- * falls with its silk (`heather`): a reeled thread takes its dye evenly. Values, not a program.
+ *           product 1, so the peak is the plastic's: brighter it is not, only shaped as silk's).
+ * `finery` scales a finery silk's degree (human-finery.js) to both. Its heather falls with its silk
+ * (`heather`): a reeled thread takes its dye evenly. (Crisp noise creases were tried in round 12's
+ * first two picture runs and drawn as wet worms over the bodice; they are not drawn.) Values, not a
+ * program.
  */
-export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, across: 60, down: 18, ridge: .7, height: .0012, fade: 600, heather: .75, along: .5, athwart: 2 });
+export const SILK_LOOK = Object.freeze({ tint: .8, finery: 1.6, heather: .75, along: .5, athwart: 2 });
 /**
  * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
  * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
@@ -350,7 +347,6 @@ uniform vec3 chiFabricWear;   // sheen, twill (1) or plain (0), the weave's reli
 uniform vec4 chiHide;         // a hide's grain, crease, polish, nap (0 0 0 0: a cloth)
 uniform vec4 chiHideBox;      // footwear: its foot (y), its heel (z), 1 / its length, 0
 uniform float chiLustre;      // how much brighter than a wool's its highlight is (a silk)
-uniform float chiCrisp;       // T-4309 round 12: a silk's crisp creases (SILK_LOOK), 0 for every other cloth
 uniform vec4 chiFin;          // garment's own y from, y to (bind units), units a metre, silk
 uniform vec4 chiFinPat;       // pattern kind, repeat (bind units), contrast, velvet
 uniform vec3 chiFinPatRgb;
@@ -493,13 +489,6 @@ const COLOR = `
     chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;
     chiFabricGloss = worn;
     chiSilkW = clamp( chiLustre + chiFin.w * ${SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );
-    // T-4309 round 12 (SILK_LOOK): a silk's crisp creases, thin ridges along the noise's contours,
-    // drawn out down the body as a silk hangs, faded before they can alias.
-    float chiCr = chiCrisp + chiFin.w;
-    if ( chiCr > 0.0 ) {
-      float crisp = 1.0 - abs( 2.0 * chiFabricNoise( p * vec3( ${SILK_LOOK.across.toFixed(1)}, ${SILK_LOOK.down.toFixed(1)}, ${SILK_LOOK.across.toFixed(1)} ) + 2.9 ) - 1.0 );
-      chiFabricH += chiCr * smoothstep( ${SILK_LOOK.ridge.toFixed(2)}, 1.0, crisp ) * ${SILK_LOOK.height.toFixed(4)} * clamp( 2.0 - hpx * ${SILK_LOOK.fade.toFixed(1)}, 0.0, 1.0 );
-    }
     if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {
       // T-4309 (H24): a hide. Its grain, a pebble a millimetre and a half across, and the
       // uneven take of its dressing at a finger's width: neither a cloth's.
@@ -809,7 +798,6 @@ export function patchFabric(material) {
     chiHide: { value: new THREE.Vector4(...hide) },
     chiHideBox: { value: new THREE.Vector4(...(material.userData?.chiHideBox ?? [0, 0, 0, 0])) },
     chiLustre: { value: cloth.lustre ?? 0 },
-    chiCrisp: { value: cloth.crisp ?? 0 },
     ...fineryUniforms(material.userData?.chiFinery),
     chiFinArm: { value: new THREE.Vector4(...(material.userData?.chiFinArm ?? [0, 0, 0, 0])) },
     chiFinLay: { value: [0, 1].map((i) => new THREE.Vector4(...(material.userData?.chiLay?.[i] ?? [0, 0, 0, 0]))) },

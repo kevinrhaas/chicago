@@ -15,10 +15,8 @@
  *     body (dress()'s own passes): each piece's stripe angle, the turn between them, and the jump in
  *     the stripe's phase (in repeats) between the facing and the lapel piece where they meet;
  *  3. "the silk looks like plastic or latex" (materials/silk.jpg, Mrs. Armour's mauve figured silk):
- *     the hue of its highlight against its colour's (a plastic's highlight is white), and the share of
- *     a 10 cm patch of the bodice, at the materials sheet's 0.8 mm a pixel, whose shading normal is
- *     tipped over 8 degrees by the cloth's relief (a latex is smooth; a silk breaks its light in crisp
- *     creases), and the sun's lobe on it, round as a plastic's before, drawn out across the thread
+ *     the hue of its highlight against its colour's (a plastic's highlight is white), and the sun's
+ *     lobe on it, round as a plastic's before, drawn out across the thread
  *     after (fabric.js chiSilkDirect), no brighter at its peak. Fixed values for felt, wool, cotton
  *     and leather are checked unchanged.
  *
@@ -183,33 +181,9 @@ const tintB = [1, 1, 1], tk = SL.tint * Math.min(1, silk * SL.finery), tintA = h
 const chroma = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return Math.hypot(c[0] - m, c[1] - m, c[2] - m) / m; };
 const blackT = hueOf([0.012, 0.012, 0.014]).map((h) => 1 + (h - 1) * SL.tint);
 out.silk.highlight = { colour_chroma: +chroma(ARMOUR_FALL).toFixed(3), before_chroma: +chroma(tintB).toFixed(3), after_chroma: +chroma(tintA).toFixed(3), black_silk_tint: blackT.map((x) => +x.toFixed(3)) };
-// relief: a 10 cm patch of bodice, 0.8 mm a pixel, height = rumple (+ crisp); normal tip by the height's slope
-const noise = (() => { const fract = (x) => x - Math.floor(x); const h = (x, y, z) => { let a = fract(x * 0.3183099 + 0.71) * 17, b = fract(y * 0.3183099 + 0.113) * 17, c = fract(z * 0.3183099 + 0.419) * 17; return fract(a * b * c * (a + b + c)); };
-  return (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
-    const L = (a, b, t) => a + (b - a) * t;
-    return L(L(L(h(ix, iy, iz), h(ix + 1, iy, iz), fx), L(h(ix, iy + 1, iz), h(ix + 1, iy + 1, iz), fx), fy), L(L(h(ix, iy, iz + 1), h(ix + 1, iy, iz + 1), fx), L(h(ix, iy + 1, iz + 1), h(ix + 1, iy + 1, iz + 1), fx), fy), fz); }; })();
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const wool = F.CLOTHS.wool, px = 0.0008, hpx = px * Math.SQRT2;
-function tipped(crispOn) {
-  const Hf = (x, y) => {
-    const p = [x, 1.2 + y, 0.12];
-    const rumple = noise(p[0] * 13 + 7.1, p[1] * 13 + 7.1, p[2] * 13 + 7.1) * 0.65 + noise(p[0] * 31 + 3.7, p[1] * 31 + 3.7, p[2] * 31 + 3.7) * 0.35;
-    let H = (rumple - 0.5) * wool.rumple * 0.01 * 0.6;
-    if (crispOn) { const c = 1 - Math.abs(2 * noise(p[0] * SL.across + 2.9, p[1] * SL.down + 2.9, p[2] * SL.across + 2.9) - 1); H += silk * smooth(SL.ridge, 1, c) * SL.height * Math.min(1, Math.max(0, 2 - hpx * SL.fade)); }
-    return H;
-  };
-  let over = 0, n = 0;
-  for (let y = 0; y < 0.1; y += px) for (let x = 0; x < 0.1; x += px) {
-    const gx = (Hf(x + px, y) - Hf(x, y)) / px, gy = (Hf(x, y + px) - Hf(x, y)) / px;
-    if (deg(Math.atan(Math.hypot(gx, gy))) > 8) over++; n++;
-  }
-  return over / n;
-}
-out.silk.relief = { before_share_over_8deg: +tipped(false).toFixed(4), after_share_over_8deg: +tipped(true).toFixed(4) };
-console.log(`3. Mrs. Armour's silk: its highlight's chroma ${out.silk.highlight.before_chroma} (white) -> ${out.silk.highlight.after_chroma} (her colour's ${out.silk.highlight.colour_chroma}); a black silk's tint ${out.silk.highlight.black_silk_tint.join(', ')} (white kept); share of a 10 cm bodice patch tipped over 8 degrees ${out.silk.relief.before_share_over_8deg} -> ${out.silk.relief.after_share_over_8deg}`);
+console.log(`3. Mrs. Armour's silk: its highlight's chroma ${out.silk.highlight.before_chroma} (white) -> ${out.silk.highlight.after_chroma} (her colour's ${out.silk.highlight.colour_chroma}); a black silk's tint ${out.silk.highlight.black_silk_tint.join(', ')} (white kept)`);
 assert(out.silk.highlight.after_chroma > 0.5 * out.silk.highlight.colour_chroma, 'a coloured silk\'s highlight carries its colour');
 assert(blackT.every((x) => Math.abs(x - 1) < 0.15), 'a black silk keeps a near-white highlight (the lapel test)');
-assert(out.silk.relief.after_share_over_8deg > 0.1 && out.silk.relief.before_share_over_8deg < 0.01, 'a silk breaks its light in crisp creases');
 // the sun's lobe on her silk (roughness .74 x (1 - .6 x .6), fabric.js's finery step): its width
 // across the warp over its width along it, where the distribution falls to half its peak, by
 // fabric.js's own reshaping (chiSilkDirect), at her silk's degree; a plastic's (before) is round
@@ -225,7 +199,8 @@ assert(out.silk.relief.after_share_over_8deg > 0.1 && out.silk.relief.before_sha
   assert(out.silk.lobe.after_across_over_along > 2.5 && peakRatio <= 1 && peakRatio > 0.95, 'a silk\'s highlight is drawn out across its thread, no brighter at its peak');
 }
 // nothing else moved: felt, wool, cotton and leather draw no crease and no tint
-for (const c of [F.HATS.felt, F.CLOTHS.wool, F.CLOTHS.cotton_twill, F.CLOTHS.linen, F.HIDES.leather, F.HATS.plush, F.NECK_SILK, F.COAT_FACING]) assert(!(c.crisp > 0), 'no crease on a non-silk, nor on a tie, a pressed facing or a top hat\'s firm plush');
+// no noise crease is drawn on any cloth (round 12's first two picture runs drew them as wet worms)
+assert(![F.SILK, F.NECK_SILK, F.COAT_FACING, F.CLOTHS.wool].some((c) => 'crisp' in c) && !('height' in F.SILK_LOOK), 'no crease noise on any cloth');
 
 if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify(out, null, 2));
 console.log('\nNode evidence only; no GPU, device or browser picture.\nPASS test_fabric_r12_facing_silk');

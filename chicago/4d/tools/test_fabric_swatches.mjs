@@ -127,10 +127,6 @@ const MIRROR = Object.freeze({
     'chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
     `chiSilkW = clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );`,
-    // T-4309 round 12: a silk's crisp creases (SILK_LOOK)
-    'float chiCr = chiCrisp + chiFin.w;', 'if ( chiCr > 0.0 ) {',
-    `float crisp = 1.0 - abs( 2.0 * chiFabricNoise( p * vec3( ${F.SILK_LOOK.across.toFixed(1)}, ${F.SILK_LOOK.down.toFixed(1)}, ${F.SILK_LOOK.across.toFixed(1)} ) + 2.9 ) - 1.0 );`,
-    `chiFabricH += chiCr * smoothstep( ${F.SILK_LOOK.ridge.toFixed(2)}, 1.0, crisp ) * ${F.SILK_LOOK.height.toFixed(4)} * clamp( 2.0 - hpx * ${F.SILK_LOOK.fade.toFixed(1)}, 0.0, 1.0 );`,
     // T-4309: the hide block (identity for a cloth: chiHide all zeros)
     'if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {',
     'float pebble = mix( 0.5, chiFabricNoise( p * 700.0 + 5.1 ), clamp( 2.0 - hpx * 1750.0, 0.0, 1.0 ) );',
@@ -353,7 +349,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
     out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
     out.foldEnd = u.chiFoldEnd?.value ?? 0;
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
-    out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value; out.crisp = u.chiCrisp.value;
+    out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value;
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
   }
   return out;
@@ -459,12 +455,6 @@ function colourAndHeight(mat, g, rate, hpx) {
   const grey = (d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11) * 1.12;
   d = d.map((c) => c + (grey - c) * worn * 0.18);
   let H = (rumple - 0.5) * rw * 0.6;
-  // T-4309 round 12: a silk's crisp creases (SILK_LOOK)
-  const cr = (mat.crisp ?? 0) + mat.fin[3], SL = F.SILK_LOOK;
-  if (cr > 0) {
-    const crisp = 1 - Math.abs(2 * noise(p[0] * SL.across + 2.9, p[1] * SL.down + 2.9, p[2] * SL.across + 2.9) - 1);
-    H += cr * smooth(SL.ridge, 1, crisp) * SL.height * clamp(2 - hpx * SL.fade, 0, 1);
-  }
   const folds = mat.folds;
   if (folds > 0.5) {
     let grain = [19 * p[0], 3.2 * p[1], 19 * p[2]], strength = 1;
