@@ -8,20 +8,74 @@ import * as THREE from 'three';
 import { LEAF_SKY } from './time-of-day.js';
 
 const leafLit = new WeakSet();
+const crownParams = new URLSearchParams(globalThis.location?.search);
 
-export function patchLeafLight(material, { mask = '1.0', lowSpec = false } = {}) {
+// T-4705. In an open-grown crown the sunward edge is a single layer of
+// leaves, but the path to its sheltered side goes through many sprays.
+// Use the sideways reach of each branch relative to its height as a proxy
+// for how exposed it is. This is reconstructed light, independent of the
+// leaf colour, the camera and the planted tree's scale and yaw.
+const CROWN_VERTEX = /* glsl */ `
+#if defined(USE_BATCHING) || defined(USE_INSTANCING)
+  vec3 limb = chiWindFrame * position;
+  chiCrownSide.xy = limb.xz / max(max(.25, length(limb.xz)), .55 * abs(limb.y));
+  chiCrownSide.z = 1.;
+#else
+  chiCrownSide = vec3(0.);
+#endif
+`;
+const CROWN_SHADE = /* glsl */ `
+#if NUM_DIR_LIGHTS > 0
+  if (chiCrownActive && chiCrownSide.z > 0.)
+  {
+    vec3 ray = directionalLights[0].direction * mat3(viewMatrix);
+    float reach = dot(chiCrownSide.xy, chiCrownSide.xy);
+    float side = dot(chiCrownSide.xy, ray.xz);
+    float day = smoothstep(.035,.19,uLeafSky) * smoothstep(.0,.24,ray.y);
+    float clear = smoothstep(-.26,.72,side+.31*reach);
+    float open = smoothstep(.02,.65,reach);
+    float blade = day*chiBladeWeight*clamp(directionalLights[0].color.g,0.,1.);
+    // Keep existing shadow visibility. Only sun already reaching the
+    // blade can shine through it. Retain a cooler sky under the branches.
+    vec3 beam = mix(vec3(.75,.82,.95),vec3(1.94,1.49,.88),clear);
+    reflectedLight.directDiffuse *= mix(vec3(1.),beam,blade);
+    vec3 fill = mix(vec3(.64,.66,.96),vec3(1.66,1.35,1.12),.65*clear+.35*open);
+    reflectedLight.indirectDiffuse *= mix(vec3(1.),fill,blade);
+    // Approximate light scattered back through the leaves around a gap.
+    // Only thin tissue with a direct view of the sky picks up this light.
+    float gap = clear * smoothstep(.48,1.44,chiMembrane);
+    reflectedLight.indirectDiffuse += uLeafSky*blade*gap*chiPigment*vec3(2.35,1.12,.52);
+  }
+#endif
+`;
+
+export function patchLeafLight(material, { mask = '1.0', lowSpec = false, crownLight = true, confidence = null } = {}) {
   const prior = material.onBeforeCompile;
   const key = material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey
     ? String(prior) : material.customProgramCacheKey();
   // Rekeying and owned material clones can revisit a leaf. Its light is added once.
   if (leafLit.has(material) || key.includes('|leaf-light-3747-')) return false;
   leafLit.add(material);
+  const crown = !lowSpec && mask === 'chiMembrane' && crownLight
+    && (crownParams.get('crownLight') ?? crownParams.get('realism')) !== '0';
   material.onBeforeCompile = (shader, renderer) => {
     prior(shader, renderer);
     const pars = '#include <lights_physical_pars_fragment>';
     const end = '#include <lights_fragment_end>';
     if (!shader.fragmentShader.includes(pars) || !shader.fragmentShader.includes(end)) {
       throw new Error('leaf lighting: missing standard lighting anchors');
+    }
+    // patchTreeWind already computes this planting's basis for the vertex.
+    // Plain previews and wall vines do not supply it.
+    const useCrown = crown && shader.vertexShader.includes('mat3 chiWindFrame =');
+    if (useCrown) {
+      const varying = 'varying vec3 chiCrownSide;\n';
+      shader.vertexShader = varying + shader.vertexShader.replace('#include <project_vertex>',
+        CROWN_VERTEX + '\n#include <project_vertex>');
+      shader.fragmentShader = 'uniform bool chiCrownActive;\n' + varying + shader.fragmentShader;
+      shader.uniforms.chiCrownActive = { get value() {
+        return !confidence?.enabled && !renderer?.xr?.isPresenting;
+      } };
     }
     shader.uniforms.uLeafSky = LEAF_SKY;
     shader.fragmentShader = 'uniform float uLeafSky;\n' + shader.fragmentShader
@@ -79,6 +133,7 @@ ${lowSpec ? '' : `
   float chiInterior = (1.-smoothstep(.025,.46,chiSun/chiPeak))*(1.-.6*chiSkyView);
   vec3 chiFiltered = mix(vec3(1.),vec3(.45,.53,.62)+.55*chiPigment/chiPeak,chiInterior);
   reflectedLight.indirectDiffuse *= mix(vec3(1.),chiBounce*chiFiltered*(.68+.34*chiSkyView),chiBladeWeight);
+  ${useCrown ? CROWN_SHADE : ''}
   // Smoothly darken the undersides occluded from the sky. A distant
   // sun-facing rim blends with the same haze already used by the town.
   #if defined(USE_FOG) && NUM_DIR_LIGHTS > 0
@@ -94,7 +149,7 @@ ${lowSpec ? '' : `
 `}
 `);
   };
-  material.customProgramCacheKey = () => `${key}|leaf-light-3747-${mask}-${lowSpec}`;
+  material.customProgramCacheKey = () => `${key}|leaf-light-3747-${mask}-${lowSpec}${crown ? "|crown-4705" : ""}`;
   material.needsUpdate = true;
   return true;
 }
