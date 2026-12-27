@@ -863,6 +863,13 @@ export async function mountPeople({
   function transientHtml(r) {
     const t = r.transient;
     if (!t) return '';
+    // T-1407: a hand of a vessel in port or of the harbour works: whose he is, and on what count.
+    if (t.belongs_to) {
+      return `<p class="people-card-transient"><b>${t.lodged_at_kind === 'vessel' ? 'A hand of a visiting vessel' : 'A hand at the federal harbour works'}, not a resident.</b> `
+        + `${t.lodged_at_kind === 'vessel' ? `He belongs to <b>${escapeHtml(t.belongs_to_name)}</b> and slept aboard her.` : `He was at the two piers as <b>${escapeHtml(t.post)}</b>; no source says where the gang slept.`} `
+        + `No source names him. ${escapeHtml(t.stands_on ?? '')}`
+        + `${t.replaced_by ? ` <i>Retired by ${escapeHtml(t.replaced_by)}.</i>` : ''}</p>`;
+    }
     const where = t.lodged_at_kind === 'camp'
       ? `They slept out: <b>${escapeHtml(t.sleeping_place ?? 'in a camp')}</b>. `
         + 'The ground is a candidate and not a placement \u2014 no camp has been laid out yet.'
@@ -938,7 +945,7 @@ export async function mountPeople({
         · <span class="person-mark mark-${escapeHtml(known)}" title="${escapeHtml(knownTitle)}">${
           escapeHtml(KNOWN_LABEL[known] ?? known)}</span>${
         r.occupation ? ` · ${escapeHtml(words(r.occupation))}` : ''}
-        <br><span class="people-card-hh">${escapeHtml(words(r.relationship))} of <b>${escapeHtml(r.household_name)}</b>${
+        <br><span class="people-card-hh">${r.transient?.belongs_to ? `${escapeHtml(r.transient.post)} ${r.transient.lodged_at_kind === 'vessel' ? 'aboard' : 'at'} <b>${escapeHtml(r.transient.belongs_to_name)}</b>` : `${escapeHtml(words(r.relationship))} of <b>${escapeHtml(r.household_name)}</b>`}${
           r.division && r.division !== 'unplaced'
             ? `, ${escapeHtml(words(r.division))} division${r.division_tier === 'reconstructed'
               ? ' <span class="person-mark mark-reconstructed" title="No source places this household anywhere. The division is dealt from the reconstruction order book\u2019s own household target by division, seeded on the household\u2019s id \u2014 not read from a source.">dealt</span>'

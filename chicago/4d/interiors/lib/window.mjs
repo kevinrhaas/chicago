@@ -181,9 +181,13 @@ export function drawWindow(ctx) {
   const outline = outlineOf(u0, u1, sill, spring, crown, glazing.head);
   const under = (poly) => clipUV(poly, 0, -1, top);         // nothing above the ceiling
   // a quad or polygon in the plane w, facing the room
-  const face = (cls, poly, w, tag) => {
+  // T-4529: `along` [du, dv] is the way a wooden member runs, and its grain with it (the scan's runs
+  // along u): a casing's legs and a sash's stiles had theirs across them, a ladder up each side
+  const face = (cls, poly, w, tag, along = null) => {
     const q = under(poly);
-    if (q.length >= 3 && Math.abs(areaUV(q)) > 1e-8) put(cls, q.map(([u, v]) => at(u, v, w)), q, N(0, 0, 1), tag);
+    if (!(q.length >= 3 && Math.abs(areaUV(q)) > 1e-8)) return;
+    const L = along && Math.hypot(...along), [c, s] = L ? [along[0] / L, along[1] / L] : [1, 0];
+    put(cls, q.map(([u, v]) => at(u, v, w)), L ? q.map(([u, v]) => [u * c + v * s, v * c - u * s]) : q, N(0, 0, 1), tag);
   };
   // a strip standing out of the wall along the segment a-b of a polygon, from w0 to w1, facing `m` in (u, v)
   const side = (cls, a, b, w0, w1, m, tag) => {
@@ -195,9 +199,10 @@ export function drawWindow(ctx) {
       [[0, w0], [L, w0], [L, w1], [0, w1]], N(m[0], m[1], 0), tag);
   };
   const inwardOf = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; };
+  const runOf = (a, b) => [b[0] - a[0], b[1] - a[1]];
   const box = (cls, ua, ub, va, vb, wa, wb, faces, tag) => {
     const rect = [[ua, va], [ub, va], [ub, vb], [ua, vb]];
-    if (faces.includes('f')) face(cls, rect, wb, tag);
+    if (faces.includes('f')) face(cls, rect, wb, tag, vb - va > ub - ua ? [0, 1] : null);
     if (faces.includes('b')) side(cls, [ub, va], [ua, va], wa, wb, [0, -1], tag);
     if (faces.includes('t')) side(cls, [ua, vb], [ub, vb], wa, wb, [0, 1], tag);
     if (faces.includes('l')) side(cls, [ua, vb], [ua, va], wa, wb, [-1, 0], tag);
@@ -220,7 +225,7 @@ export function drawWindow(ctx) {
   const w0 = SASH.back_m, w1 = SASH.face_m;
   for (let i = 0; i < outline.length; i++) {
     const j = (i + 1) % outline.length;
-    face(sashClass, [outline[i], outline[j], inner[j], inner[i]], w1, tags.sash);
+    face(sashClass, [outline[i], outline[j], inner[j], inner[i]], w1, tags.sash, runOf(outline[i], outline[j]));
     side(sashClass, inner[i], inner[j], w0, w1, inwardOf(inner[i], inner[j]), tags.sash);
   }
   const ivb = inner[0][1], iu0 = Math.max(inner[0][0], inner[inner.length - 1][0]), iu1 = Math.min(inner[1][0], inner[2][0]);
@@ -259,7 +264,7 @@ export function drawWindow(ctx) {
     const outer = insetConvex(outline, outline.map((_, i) => (i === 0 ? 0 : -C)));
     for (let i = 1; i < outline.length; i++) {
       const j = (i + 1) % outline.length;
-      face('grained_wood', [outline[i], outline[j], outer[j], outer[i]], SASH.lining_m, trimTag);
+      face('grained_wood', [outline[i], outline[j], outer[j], outer[i]], SASH.lining_m, trimTag, runOf(outline[i], outline[j]));
       side('grained_wood', outer[j], outer[i], 0, SASH.lining_m, inwardOf(outer[j], outer[i]), trimTag);
     }
     casingTop = Math.max(...outer.map((q) => q[1]));

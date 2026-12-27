@@ -27,6 +27,8 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 
+/** The wooden classes, and the widest face (m) that is one member rather than boarding. */
+const WOODEN = new Set(['grained_wood', 'pine_boards']), MEMBER_M = 0.5;
 /** Shapes drawn into one room's batches: planar facets with metre UVs. */
 export function painter(B, room, tags) {
   /** `round` (a unit normal a point) shades the facet as the curve it is a side of. */
@@ -43,10 +45,16 @@ export function painter(B, room, tags) {
     const P = (x, y, z) => [x, y, z];
     face(cls, tint, [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], [0, 1, 0]);
     if (bottom) face(cls, tint, [P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], [0, -1, 0]);
-    face(cls, tint, [P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], [0, 0, -1]);
-    face(cls, tint, [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], [0, 0, 1]);
-    face(cls, tint, [P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0)], [-1, 0, 0]);
-    face(cls, tint, [P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)], [1, 0, 0]);
+    // T-4529: a side starts along its length: an upright wooden member (a stile, a post, a casing)
+    // has its grain up it, not across it; a wide face (a bin's boarding) keeps its boards level
+    const side = (a, b, c, d, n) => {
+      const w = Math.hypot(b[0] - a[0], b[2] - a[2]), up = WOODEN.has(cls) && w < MEMBER_M && Math.abs(d[1] - a[1]) > w;
+      face(cls, tint, up ? [a, d, c, b] : [a, b, c, d], n);
+    };
+    side(P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0), [0, 0, -1]);
+    side(P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), [0, 0, 1]);
+    side(P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0), [-1, 0, 0]);
+    side(P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0), [1, 0, 0]);
   };
   /** An upright timber: a box whose side faces run their grain up the post, not across it. */
   const post = (cls, tint, x0, y0, z0, x1, y1, z1) => {

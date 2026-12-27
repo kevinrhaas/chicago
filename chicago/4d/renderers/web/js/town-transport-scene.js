@@ -107,6 +107,23 @@ export function exitWay(row, rear, { r1_m = 10, r2_m = 20, lane_m = 4, step_m = 
   return null;
 }
 
+/**
+ * T-4311: how long an on-call carriage has stood idle at its stand, after a frame of `dt` s, and
+ * whether it is put away now. Out of sight it goes at once; in sight, after `after_s` of idling
+ * counted only while the visitor is farther than `near_m` from it, and never more than a
+ * frame's `frame_s` at a time. Before, a visitor walking round the coach to look in at its
+ * passenger had it put away under them (the parked twin, empty and unglazed, back in its place),
+ * and one slow frame (a long draw or a stalled tab, `visualDt` is not clamped) counted as the
+ * whole twenty seconds.
+ */
+export function idleAtStand(t, dt, { resting, visible = true, distance_m = Infinity, near_m = 15, after_s = 20, frame_s = 0.25 } = {}) {
+  if (!resting) return { t: 0, putAway: false };
+  if (!visible) return { t: 0, putAway: true };
+  const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, frame_s) : 0;
+  const next = distance_m > near_m ? t + step : t;
+  return next >= after_s ? { t: 0, putAway: true } : { t: next, putAway: false };
+}
+
 /** Small scene binding; the first occupied GLB and whole-route reading stay lazy. */
 export async function mountTownTransport({ sceneId, dataBase, people, getPeople = null, preparePersonCard = null, humans, confidence,
   heightAt, footprints, visitor, interactions, detail, coarse = false, problems = [],
@@ -421,14 +438,16 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
       const resting = a.mode === 'route' && a.state === 'stopped' && a.reason === 'stand' && !tripOf(row)
         && (!a.visible || !a.assembly?.door || a.assembly.door.state === 'shut')
         && ride.actor !== a && !interactions?.get?.(`driver:${row.id}`)?.running;
-      const t = resting ? (idle.get(row.id) ?? 0) + dt : 0;
-      idle.set(row.id, t);
-      if (resting && (t >= IDLE_PUT_AWAY_S || !a.visible)) {
+      // T-4311: idling counts only while the visitor is away from it, a frame at a time.
+      const distance_m = cameraPosition && Array.isArray(a.at)
+        ? Math.hypot(a.at[0] - cameraPosition.x, -a.at[1] - cameraPosition.z) : Infinity;
+      const next = idleAtStand(idle.get(row.id) ?? 0, dt, { resting, visible: a.visible, distance_m, after_s: IDLE_PUT_AWAY_S });
+      idle.set(row.id, next.t);
+      if (next.putAway) {
         idle.delete(row.id);
         if (town.putAway(row.id)) parked.setStandIn(row.stand_in_for, true);
       }
     }
-    void cameraPosition;
   }
   // ---- end T-3557 on call
   /** T-3557: the visitor aboard a team (one at a time). The team they ride is not stopped by

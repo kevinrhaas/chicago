@@ -525,6 +525,12 @@ export function splitLapelSilk(root) {
     for (let t = 0; t < idx.length; t += 3) { const a = find(idx[t]), b = find(idx[t + 1]), c = find(idx[t + 2]); parent[b] = a; parent[find(c)] = a; }
     const own = new Uint8Array(n);
     for (let i = 0; i < n0; i++) own[find(i)] = 1;
+    // A coat's hip buttons, sewn into this mesh before the knot was (human-frockcoat.js), are the coat's.
+    for (const [x, y, z, size] of tie.userData.chicagoCoatButtons ?? []) {
+      const P = geo.attributes.position, there = new Map();
+      for (let i = 0; i < n; i++) { const r = find(i), d = Math.hypot(P.getX(i) - x, P.getY(i) - y, P.getZ(i) - z); there.set(r, Math.max(there.get(r) ?? 0, d)); }
+      for (const [r, d] of there) if (d < size) own[r] = 0;
+    }
     const keep = [], silk = [];
     for (let t = 0; t < idx.length; t += 3) (own[find(idx[t])] ? keep : silk).push(idx[t], idx[t + 1], idx[t + 2]);
     if (!silk.length) continue;

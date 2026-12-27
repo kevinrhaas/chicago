@@ -54,16 +54,16 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 }
 
 // ── the pall, the fill light, the night key, the banks ──────────────────────────────────────────
-const cf = js('city-fire.js');
+const cf = js('city-fire.js'), fl = js('fire-lights.js');
 const PALL = literal(cf, 'PALL'), BANK_M = literal(cf, 'BANK_M'), SMOULDER = literal(cf, 'SMOULDER');
 {
   ok(PALL.height >= 250 && PALL.height <= 700 && PALL.over > 30 && PALL.over < PALL.height, `the pall hangs ${PALL.height} m up, and over any eye`);
   ok(PALL.reach >= 2000, `it reaches ${PALL.reach} m down the gale`);
   ok(PALL.keyTake > 0.5 && PALL.keyTake < 1, 'beside the fire most of the cool key is given up, never all (the shadows keep their sense)');
   ok(PALL.fill > 0.3 && PALL.fill < 3, 'the lit smoke lights the walls');
-  const fillSky = Number(/export const FILL_SKY = (0x[0-9a-f]{6}), FILL_GROUND = (0x[0-9a-f]{6});/.exec(cf)?.[1] ?? NaN);
+  const fillSky = Number(/export const FILL_SKY = (0x[0-9a-f]{6}), FILL_GROUND = (0x[0-9a-f]{6});/.exec(fl)?.[1] ?? NaN);
   ok(Number.isFinite(fillSky) && (fillSky >> 16) === 0xff && ((fillSky >> 8) & 0xff) >= 0x90 && (fillSky & 0xff) < ((fillSky >> 8) & 0xff)
-    && /new THREE\.HemisphereLight\(FILL_SKY, FILL_GROUND, 0\)/.test(cf), 'in a pale orange, not the glow\'s red (a city under that went one flat red from the air)');
+    && /new THREE\.HemisphereLight\(FILL_SKY, FILL_GROUND, 0\)/.test(fl), 'in a pale orange, not the glow\'s red (a city under that went one flat red from the air)');
   // The shape, as the shader has it.
   const g = cf.match(/export const PALL_GLSL = \/\* glsl \*\/`([\s\S]*?)`;/)?.[1] ?? '';
   ok(!/`/.test(g) && !/\b(patch|half|sample|filter|input|output|common|active)\b\s*[=;(]/.test(g), 'no reserved word names anything in it');
@@ -88,7 +88,7 @@ const PALL = literal(cf, 'PALL'), BANK_M = literal(cf, 'BANK_M'), SMOULDER = lit
     ok(/if \(d\.y > 0\.0\) discard;\n\s+gl_FragColor = horizonHaze\(d\);/.test(cf) && /vec4 hz = d\.y > 0\.0 \? horizonHaze\(d\) : vec4\(0\.0\);/.test(cf) && /veil\.visible = lift > 0\.02/.test(cf) && /u\.uVeil\.value = lift;/.test(cf),
     'from the air the sky and the far ground meet in one haze: no line between them; on the street there is none');
   // the light
-  ok(/fillLight = new THREE\.HemisphereLight\(FILL_SKY, FILL_GROUND, 0\);/.test(cf), 'the lit sky lights every wall: a hemisphere of it, dark until the fire is');
+  ok(/const fill = new THREE\.HemisphereLight\(FILL_SKY, FILL_GROUND, 0\);/.test(fl) && /fill: fillLight \} = made/.test(cf), 'the lit sky lights every wall: a hemisphere of it, dark until the fire is');
   ok(/fillLight\.intensity = PALL\.fill \* glowNear \* night \* g;/.test(cf), 'as strong as the fire is near, by night');
   ok(/nightKey = 1 - PALL\.keyTake \* smooth\(glowNear \/ PALL\.keyAt\) \* sunNight;/.test(cf), 'the cool key given up as the fire nears');
   ok(PALL.keyAt > 0.2 && PALL.keyAt <= 1, 'wholly by the time the fire is this near');
@@ -96,7 +96,7 @@ const PALL = literal(cf, 'PALL'), BANK_M = literal(cf, 'BANK_M'), SMOULDER = lit
   ok((cf.match(/blendSrc: THREE\.OneFactor, blendDst: THREE\.OneMinusSrcAlphaFactor/g) ?? []).length === 2, 'over the far ground from the air as over the sky');
   ok(/sunNight = grade\?\.night \?\? night;/.test(cf) && /const dayK = \(1 - sunNight\) \* 0\.34;/.test(cf), "the smoke's own colour is the sun's to set, not the Moon's or the eye's");
   ok((cf.match(/nightKey = 1;/g) ?? []).length >= 2 && /get nightKey\(\) \{ return minute === null \? 1 : nightKey; \}/.test(cf), 'and back whole with the fire off');
-  ok((cf.match(/fillLight\) fillLight\.intensity = 0;/g) ?? []).length >= 2 && /fillLight\?\.removeFromParent\(\); fillLight = null;/.test(cf), 'the fill is dark with the fire off and gone with its tier');
+  ok((cf.match(/fillLight\) fillLight\.intensity = 0;/g) ?? []).length >= 2 && /own\?\.clear\(\); lights = \[\]; glowLight = null; fillLight = null;/.test(cf), 'the fill is dark with the fire off and gone with its tier');
   // the banks
   ok(BANK_M >= 120 && BANK_M <= 400, `a bank of smoke to each ${BANK_M} m of ground alight`);
   const b = cf.match(/columns\.column\(`b:\$\{rec\.key\}`[^\n]*w1: w0 \* ([0-9.]+) \+ H \* ([0-9.]+)/);

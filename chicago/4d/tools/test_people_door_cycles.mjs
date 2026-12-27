@@ -716,13 +716,14 @@ crowdRun({ name: 'crowd 1835 Hogan store (bare wall)', layer: scenes.bare.layer,
     visitor: { e: (court.leaf.e + side.leaf.e) / 2 + 4, n: (court.leaf.n + side.leaf.n) / 2 - 12 } });
 }
 
-// J. 1904's two reconstructed entrances on bare walls (no leaf modelled: 2126 Prairie's draft front
-//    and the Shortall-Gregory house's bay), walked as main.js wires them (`bareDoors`). Shortall's front
-//    stands in its own bay's barrier cells (the bay's trim, 5 to 15 cm out of the leaf's line): the
-//    doorway's front is moved out of them (house-doors.js), and its stop and its foot stand clear.
+// J. 1904's one reconstructed entrance on a bare wall (no leaf modelled: 2126 Prairie's draft front),
+//    walked as main.js wires it (`bareDoors`): the doorway's front stands out of its house's barrier
+//    cells (house-doors.js), and its stop and its foot stand clear. (The Shortall-Gregory house's was
+//    in its bay window until its porch's own double door was hung, derive_doors_scene.py
+//    gothic_front_door; the census below holds that it is a hung front up its stoop.)
 const mainSrc = fs.readFileSync(new URL('renderers/web/js/main.js', ROOT), 'utf8');
 const BARE_1904_WIRED = /houseDoors\.bareDoors\(\[[^\]]*doorsFile1904/.test(mainSrc);
-const BARE_1904 = ['robbins_house_2126_prairie', 'shortall_gregory_house_1638_prairie_front'];
+const BARE_1904 = ['robbins_house_2126_prairie'];
 const fronts1904 = [];
 {
   const registry = new Map(BARE_1904.map((id) => [id, { id, sidecar: read(`data/sidecars/1904/${id}.json`) }]));
@@ -758,9 +759,9 @@ const fronts1904 = [];
       //  T-3505, so they stay in by design, which is no doorway's doing.)
       people: [{ actor: keeper, door: { ...door, kind: 'bare wall (1904)' } }], visitor: { e: door.leaf.e + 8 * door.out.e, n: door.leaf.n + 8 * door.out.n }, hours: i ? [10, 11, 12, 13, 14] : [10, 11, 12, 13] });
   }
-  const shortall = sub.structures.find((x) => x.structure === BARE_1904[1]).doors.find((d) => d.reconstructed);
-  crowdRun({ name: 'crowd 1904 Shortall-Gregory (bare wall)', layer, doors: [{ ...bareDoor(shortall, layer), kind: 'crowd, bare wall (1904)' }], kind: 'crowd, bare wall (1904)',
-    visitor: (() => { const d = bareDoor(shortall, layer); return { e: d.leaf.e + 14 * d.out.e, n: d.leaf.n + 14 * d.out.n }; })() });
+  const robbins = sub.structures.find((x) => x.structure === BARE_1904[0]).doors.find((d) => d.reconstructed && !d.passage);
+  crowdRun({ name: 'crowd 1904 2126 Prairie (bare wall)', layer, doors: [{ ...bareDoor(robbins, layer), kind: 'crowd, bare wall (1904)' }], kind: 'crowd, bare wall (1904)',
+    visitor: (() => { const d = bareDoor(robbins, layer); return { e: d.leaf.e + 14 * d.out.e, n: d.leaf.n + 14 * d.out.n }; })() });
 }
 
 // K. Every 1904 doorway, counted (doors_1904.json): which a drawn person (human-days.js passageOf: a
@@ -842,6 +843,8 @@ for (const k of ['opening', 'opening (mouth)', 'plain', 'bare wall', 'blocked (w
   'crowd, up steps', 'bare wall (1904)', 'crowd, bare wall (1904)']) assert.ok(kinds.includes(k), `cycles at ${k} doors`);
 // The crowd's feet were measured on the 1904 stairs, and over a real rise (not a level way read twice).
 assert.ok(feet.some((f) => f.kind === 'crowd, up steps' && f.samples > 30 && f.rise_m > 1), `feet measured on the 1904 steps (${JSON.stringify(feet.filter((f) => f.kind === 'crowd, up steps'))})`);
+const shortallFront = doors1904.structures.find((x) => x.structure === 'shortall_gregory_house_1638_prairie_front').doors.find((d) => !d.back);
+assert.ok(shortallFront.plan?.pair && shortallFront.plan.sill > 1.4 && shortallFront.plan.origin[1] > 5.45, 'the Shortall-Gregory house is entered by the double door up its porch steps, as its photograph shows, not through its bay');
 assert.ok(census.doors >= 130, `every 1904 doorway counted (${census.doors})`);
 assert.deepEqual(gated, [], 'no figure vanishes or appears in sight, walks through a shut door, arrives late, is drawn twice or changes');
 const feetMost = Math.max(0, ...feet.filter((f) => f.kind === 'crowd, up steps').map((f) => f.err_m));

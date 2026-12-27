@@ -1237,7 +1237,7 @@ def build() -> dict:
                                   "scale": sc, "young": young or sc < 0.6})
             t += TREE_SPACING_M
             k += 1
-    yard = yard_trees(ctx, core, house_district)
+    yard = yard_trees(ctx, core, house_district, landmarks)
     # T-3996: no tree on a laid track (TRACK_TREE_CLEAR_M)
     tbins = track_bins_1871()
     railed = len(trees) + len(outer) + len(yard)
@@ -1247,7 +1247,7 @@ def build() -> dict:
     LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
     water_works_saplings(trees)
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
-        + check_yard_trees(yard, ctx) + check_tree_walls(trees, wcell) \
+        + check_yard_trees(yard, ctx, landmarks) + check_tree_walls(trees, wcell) \
         + check_tree_walls(outer, wcell, lambda t: SPECIES_H[t["species"]])
     outer += yard
     LAST.update(trees=[dict(tr) for tr in trees], ways=ways, ccell=ccell, solid=solid,
@@ -2601,10 +2601,30 @@ def _yard_blocked(p, bcell, scell):
     return None
 
 
-def yard_trees(ctx, core, house_district):
+def yard_landmark_fit(p, scale, landmarks, walk_in):
+    """The scale a yard tree at `p` may stand at beside the scene's named structures: 0 with its trunk
+    in one or within TREE_WALL_CLEAR_M of its walls; beside one a visitor walks into, the largest its
+    crown's full reach allows (T-4529: a yard tree stood in St. Michael's east aisle, its leaves over
+    the nave: the yards were laid clear of the houses, not of the structures that replace them)."""
+    for lm in landmarks:
+        xs, ys = [q[0] for q in lm["pts"]], [q[1] for q in lm["pts"]]
+        reach = max(TREE_WALL_CLEAR_M, TREE_CROWN_R_INTERIOR * scale if lm["id"] in walk_in else 0.0)
+        if not (min(xs) - reach < p[0] < max(xs) + reach and min(ys) - reach < p[1] < max(ys) + reach):
+            continue
+        d = poly_dist(p, lm["pts"])
+        if d < TREE_WALL_CLEAR_M:
+            return 0.0
+        if lm["id"] in walk_in and d < TREE_CROWN_R_INTERIOR * scale:
+            scale = d / TREE_CROWN_R_INTERIOR
+    return scale
+
+
+def yard_trees(ctx, core, house_district, landmarks):
     """T-3885: one tree behind a share of the free-standing houses beyond the core's planting, in the
-    yard on the side of the house away from its nearest walk, clear of every house and street."""
+    yard on the side of the house away from its nearest walk, clear of every house and street, and
+    of the scene's named structures (yard_landmark_fit)."""
     bcell, scell = _yard_index(ctx)
+    walk_in = interior_landmark_ids()
     out = []
     for b in sorted(ctx["buildings"], key=lambda x: x["id"]):
         share = YARD_SHARE.get(b.get("district"))
@@ -2639,16 +2659,23 @@ def yard_trees(ctx, core, house_district):
             continue
         p = best[1]
         young = phase("yy" + b["id"]) < 0.3
+        want = (0.5 if young else 0.72) + phase("yz" + b["id"]) * 0.36
+        scale = yard_landmark_fit(p, want, landmarks, walk_in)
+        if scale < min(want, TREE_FIT_MIN):
+            continue
         out.append({"id": f"yard.{b['id']}", "face": b["id"], "e": r2(p[0]), "n": r2(p[1]), "y_m": 3.38,
                     "variant": int(phase("yv" + b["id"]) * 12) % 12 + YARD_VARIANT, "species": outer_species("yk" + b["id"], b.get("district")),
-                    "scale": (0.5 if young else 0.72) + phase("yz" + b["id"]) * 0.36, "young": young})
+                    "scale": scale, "young": young or scale < 0.6 <= want})
     return out
 
 
-def check_yard_trees(yard, ctx):
-    """No yard tree in a house's walls or on a walk or roadway."""
+def check_yard_trees(yard, ctx, landmarks):
+    """No yard tree in a house's walls, on a walk or roadway, or in a named structure (its crown clear
+    of one a visitor walks into)."""
     bcell, scell = _yard_index(ctx)
-    bad = []
+    walk_in = interior_landmark_ids()
+    bad = [f"{t['id']}: in a named structure" for t in yard
+           if yard_landmark_fit((t["e"], t["n"]), t["scale"], landmarks, walk_in) < t["scale"] - 0.011]
     for t in yard:
         why = _yard_blocked((t["e"], t["n"]), bcell, scell)
         if why:

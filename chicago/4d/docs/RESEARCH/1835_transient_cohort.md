@@ -65,8 +65,10 @@ It is an adjudication over committed claim records and committed derived files �
 
 | Figure | Reading | Method |
 | --- | ---: | --- |
-| `vessels_lying_at_chicago_on_1_july_1835` | **4 – 6** | The Marine Journal of the Chicago American, 4 July 1835, three days after the scene. 6 vessels had arrived on 27, 28 and 29 June and were not entered as cleared before 1 July; two of them, the Philips and the Jesse Smith, cleared on the day itself, so 4 lay at Chicago at nightfall. The hulls are SEATED — 6 records in data/reconstruction/1835_vessels_in_port.json, each with the master, last port and cargo the column prints and a mooring that resolves to the reach and never to a deck — and this figure is re-derived from them. THE MODEL COUNTS VESSELS AND NOT MEN: no committed source gives the crew of a Great Lakes schooner of 1835, and multiplying a hull by a guessed complement would turn a reading into an invention. |
-| `named_land_sale_purchasers_still_owed_a_bed` | **76 – 108** | The same measurement as the size section's floor, carried here as the one row of the composition that has a number at all. Every other row below is bounded by nothing committed and says so. |
+| `vessels_lying_at_chicago_on_1_july_1835` | **4 – 6** | The Marine Journal of the Chicago American, 4 July 1835, three days after the scene. 6 vessels had arrived on 27, 28 and 29 June and were not entered as cleared before 1 July; two of them, the Philips and the Jesse Smith, cleared on the day itself, so 4 lay at Chicago at nightfall. The hulls are SEATED — 6 records in data/reconstruction/1835_vessels_in_port.json, each with the master, last port and cargo the column prints and a mooring that resolves to the reach and never to a deck — and this figure is re-derived from them. THE FIGURE COUNTS VESSELS AND NOT MEN; the men are the figure below. |
+| `men_of_the_vessels_in_port` | **38 – 50** | RECONSTRUCTED FROM TWO CITED COMPLEMENTS (T-1407). Mansfield's History of the Great Lakes prints the crew of a lake schooner lost in November 1835: 'The crew consisted of six sailors'. Blois's Gazetteer of Michigan gives a steamboat running through the lakes 'from 20 to 30' hands. Five schooners at six and one steamboat at the floor of twenty, masters counted among them. The low end is the hulls still here at nightfall. No source counts the men of any vessel at Chicago. |
+| `men_on_the_harbour_works` | **29 – 72** | RECONSTRUCTED, AND THE REPORT THAT WAS WANTED IS SILENT (T-1407). The Chief Engineer's annual report for 1835 is read: it gives the piers' lengths, the money and 'the difficulties attendant upon procuring supplies of materials and workmen', and no number of men. The low end is the gang the same department priced for one lake crib pier at Dunkirk in October 1836, twenty-nine men under a superintendent; the high end is that gang scaled by the money each work took. T-1407 seats the low end. |
+| `named_land_sale_purchasers_still_owed_a_bed` | **76 – 108** | The same measurement as the size section's floor, carried here as the one row of the composition whose people a source names. The families awaiting lots and the travellers below are bounded by nothing committed and say so. |
 
 **Not claiming.** This section apportions nobody between its rows and no row here is a quota.
 
@@ -76,8 +78,8 @@ It is an adjudication over committed claim records and committed derived files �
 | --- | --- | --- | --- |
 | land-sale visitors and their agents | floor only | the register's own purchasers, 26-27 June 1835 | draining — the Democrat of 1 July says the sale has passed |
 | immigrant families awaiting lots | no | the American, 13 June 1835: 'men, women and children just landed from the vessels', 'the unsheltered emigrants' | still landing — vessels in with passengers 28, 29 June, 2, 3 July |
-| the harbour-works gang | no | the federal harbour improvement was at work through 1835; no committed source gives its strength in any month | at work |
-| crews ashore | hulls only | the Marine Journal of 4 July 1835, seated hull by hull in data/reconstruction/1835_vessels_in_port.json, and joined to the two packets the newspaper register already carried as houses of trade (T-1425) | 4 to 6 vessels in port, named and mastered; nobody aboard |
+| the harbour-works gang | reconstructed | the Chief Engineer's annual report for 1835, which gives no strength; the gang priced for one pier of the same kind at Dunkirk, October 1836 | at work; 29 men seated |
+| crews ashore | hulls read, men reconstructed | the Marine Journal of 4 July 1835, seated hull by hull in data/reconstruction/1835_vessels_in_port.json, and joined to the two packets the newspaper register already carried as houses of trade (T-1425) | 4 to 6 vessels in port, named and mastered; 38 to 50 men aboard by the cited complements |
 | travellers of business and of state | no | the Democrat of 1 July 1835 names Lewis Cass, Secretary of War, arrived on the 29th in the steamer Michigan, 'among the numerous visitors to Chicago' | present |
 - **unit** — rows of the cohort — `bounded` says whether anything committed sets a size
 
@@ -95,8 +97,9 @@ It is an adjudication over committed claim records and committed derived files �
 
 **Open questions.** These are recorded here and do not become tickets.
 
-- Four of the five rows have no size and this model does not give them one. The harbour works were the largest employer in the town and their 1835 strength is not in any file this project holds; the Chief Engineer's annual report for 1835 would settle it and is named in docs/research/01-terrain-hydrology as the thing to find.
-- A crew complement for an 1830s lake schooner would turn the port reading into a number of men. This model refuses to supply one from general knowledge; T-1353 seated no crews, and T-1372 seated the hulls and left them empty. Everything but the number is now in place — the vessels file names the hulls and the transient cards carry a `lodged_at` rung of kind `vessel` — so an enrolment return, a shipping article or a marine list that prints hands as well as hulls would finish it without anything being unpicked.
+- Two of the five rows still have no size and this model does not give them one.
+- The harbour works' strength is reconstructed, not read. The Chief Engineer's annual report for 1835, long named as the document that would settle it, has been found and gives none; a payroll, a return of hands or the superintendent's own letters would.
+- The crews stand on complements printed for other vessels of the same lakes and years. An enrolment return, a shipping article or a marine list that prints hands as well as hulls would replace them hull by hull.
 - The steamboat that arrived on 29 June is unnamed in the extraction; the Democrat of 1 July has Lewis Cass arriving that day in the steamer Michigan, and the American has the Michigan clearing on the 26th. The likeliest reading is that the two entries are the same vessel returned, and the model neither merges them nor claims they are distinct.
 
 ## 3. Where they slept
@@ -144,7 +147,7 @@ It is an adjudication over committed claim records and committed derived files �
 - **write a person.** T-1353 mints the cohort; this file bounds it, and `--self-test` refuses a build that names a record;
 - **inflate the residents.** A transient is in the town and not of it, and the town census must go on reporting the two apart;
 - **place a camp.** The candidate grounds are offered to T-1214, which may refuse every one of them;
-- **man a hull.** The vessels file seats the hulls and `--self-test` refuses one that acquires a crew or a berth;
+- **man a hull from general knowledge.** The vessels file seats the hulls and `--self-test` refuses a crew or a gang that cites no committed source, and any berth;
 - **pick the point reading for T-1353.** Two candidates are printed with their arguments and neither is adopted here.
 
 ## Inputs

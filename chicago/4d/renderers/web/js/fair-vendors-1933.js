@@ -63,7 +63,7 @@ export const fairVendors1933 = [
   post('stand_909','West lagoon stands',1887.428,-2984.0,90,0.082,'vendor','f','idle',0.914),
   post('stand_913','West lagoon stands',1887.828,-3066.868,90,0.082,'vendor','m','sell',0.914),
   post('stand_913_buyer','West lagoon stands',1889.243,-3066.868,270.0,0.082,'visitor','f'),
-  post('stand_915','West lagoon stands',1920.572,-3120.198,270,0.082,'vendor','m','wipe',0.914),
+  post('stand_915','West lagoon stands',1920.572,-3128.198,270,0.082,'vendor','m','wipe',0.914),
   post('stand_1211','West lagoon stands',1973.503,-3252.33,90,0.082,'vendor','f','idle',1.006),
   post('stand_1215','West lagoon stands',1972.503,-3390.198,90,0.082,'vendor','m','sell',1.006),
   post('stand_1215_buyer','West lagoon stands',1973.954,-3390.37,276.76,0.082,'visitor','f'),

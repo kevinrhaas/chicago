@@ -896,7 +896,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         sinclair_exhibit: 2,
         gate_23rd_1933: 5,
         time_fortune_1933: 4,
-        oriental_village_1933: 24,
+        oriental_village_1933: 17,
+        pantheon_guerre_1933: 4,
+        battle_gettysburg_1933: 3,
         midway_miniature_village: 7,
         dance_ship_1933: 1,
         midway_games: 3,
@@ -925,8 +927,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const layer=await createFairDistricts([{year:sceneId,buildings:[building]}],()=>0,null,detail);
         assert.equal(layer.pieces.length,1,id);
         // The two cover boards are overhead. Only the clubhouse and its
-        // spine have a footprint at grade.
-        const solids=id==='time_fortune_1933' ? building.parts.slice(0,2) : building.parts;
+        // spine have a footprint at grade, as the Panthéon's drum and hall do
+        // under its marquee and pylon (T-4658).
+        const solids=['time_fortune_1933','pantheon_guerre_1933'].includes(id) ? building.parts.slice(0,2) : building.parts;
         assert.deepEqual(layer.footprints.map(f=>f.pts),solids.map(p=>p.pts),id);
         const [{piece,pick}]=layer.pieces;
         const geometry=piece.geometry;

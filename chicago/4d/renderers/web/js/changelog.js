@@ -1,4 +1,40 @@
 export const CHANGELOG = [ // newest first
+  { v: 4317, ts: '2026-12-27T04:30:16.108Z', date: 'Dec 26, 2026, 10:30 PM CT', title: '1871 on phones: lighter once you arrive', kind: 'fix',
+    items: [
+      'A phone no longer prepares the Great Fire\'s light a second time just after arrival. That work nearly doubled what its graphics held.',
+      'The raw street, bridge and dock files are let go once the city is built.',
+    ] },
+  { v: 4316, ts: '2026-12-27T04:27:23.475Z', date: 'Dec 26, 2026, 10:27 PM CT', title: 'Two great round panorama buildings join the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk up to the Panthéon de la Guerre, a banded sixteen-sided hall with its name on a tall street pylon.',
+      'Find the Battle of Gettysburg across the way, a white drum lettered round its rim.',
+      'Both are in Go to, placed and measured from a 1933 panorama.',
+    ] },
+  { v: 4315, ts: '2026-12-27T03:21:49.008Z', date: 'Dec 26, 2026, 9:21 PM CT', title: 'The 1835 ships and harbour piers have their crews', kind: 'feature',
+    items: [
+      'Five named schooners each carry five hands with faces, clothes and cards of their own.',
+      'A gang saws, spikes and carries plank and stone on the two federal piers by day.',
+      'Click a hand to read who he is and what the number of men rests on.',
+      'Every man is reconstructed: crews of six and a gang of 29 come from sources of the same lakes and years.',
+    ] },
+  { v: 4314, ts: '2026-12-27T02:25:05.191Z', date: 'Dec 26, 2026, 8:25 PM CT', title: 'The 1871 rooms look more lived in', kind: 'improvement',
+    items: [
+      'Hotel dining rooms are laid with white cloths, plates and glasses.',
+      'Doors have panels, stovepipes reach the wall, and lamps and blinds hang where they should.',
+      'Furniture no longer pokes through walls, and a street tree has left St. Michael\'s nave.',
+    ] },
+  { v: 4313, ts: '2026-12-27T02:10:01.597Z', date: 'Dec 26, 2026, 8:10 PM CT', title: 'People\'s lips follow their words, and they move better', kind: 'improvement',
+    items: [
+      'People with recorded voices shape their lips to the words they say.',
+      'Feet no longer cut into steps, knees keep their shape when people kneel or sit, and fewer people slide sideways.',
+      'Moving a crowd costs your computer about half as much as you look around.',
+    ] },
+  { v: 4312, ts: '2026-12-27T01:30:43.433Z', date: 'Dec 26, 2026, 7:30 PM CT', title: '1933 fair staff at work, Sky Ride passengers beside you', kind: 'feature',
+    items: [
+      'Counter cleaners wipe, sellers hand over food, ticket men tear tickets and the Flying Turns man waves the cars off.',
+      'Sky Ride passengers and Greyhound drivers are now real figures, with both hands on the wheel.',
+      'No leg shows through a seated woman\'s skirt on the lagoon terraces.',
+    ] },
   { v: 4311, ts: '2026-12-27T00:35:13.580Z', date: 'Dec 26, 2026, 6:35 PM CT', title: 'The maid\'s hands close round her broom as she sweeps', kind: 'fix',
     items: [
       'Her fingers now wrap over the broom handle instead of lying open beside it.',

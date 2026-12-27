@@ -34,10 +34,11 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
-import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold } from './human-tasks.js';
+import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, toolShown } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
+import { keepJointVolume } from './human-joint-volume.js';
 import { createHumanExpression, createExpressionPool, setUltraExpressionBudget } from './human-expression.js';
 import { createHumanGait, RUN as GAIT_RUN } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
@@ -104,6 +105,7 @@ import { layFigure } from './figure-contact.js';
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
 import { markTies, splitLapelSilk, cutSackSkirts, wearCut } from './human-menswear.js';
+import { shapeShells } from './human-shells.js';
 // T-3627: the adults jaunts' fight motions (human-fight.js) load with the outing, not with the
 // town; main.js hands them in with useFightMotions, and every hand reads them as it moves.
 let fightModule = null;
@@ -212,6 +214,36 @@ export function animateEvery(distance, tier = 'full') {
   const strides = tier === 'full' && peopleBudget ? peopleBudget.strideM : ANIMATE_STRIDE_M;
   for (const [m, n] of strides) if (distance >= m * pixelScale) every = n;
   return every;
+}
+/**
+ * T-4325: how often a figure outside the camera's view is posed. It is drawn all the same (its
+ * shadow, and the figure itself the moment the camera turns), but nobody sees its pose, so past
+ * UNSEEN_NEAR_M it is posed once every UNSEEN_POSE_S with all the time and ground since the last,
+ * as a far figure is (ANIMATE_STRIDE_M). Its place still moves every frame. UNSEEN_MARGIN_DEG is
+ * how far outside the picture's corner one must be, and one coming back inside it is posed that
+ * same frame, so none is ever seen between poses. A camera of any other kind sees everyone.
+ */
+export const UNSEEN_NEAR_M = 6, UNSEEN_POSE_S = 1 / 15, UNSEEN_MARGIN_DEG = 12;
+/** The test: `aim(camera)` once a frame, then `unseen(position)` for each figure's ground point. */
+export function createUnseen() {
+  const at = new THREE.Vector3(), way = new THREE.Vector3();
+  let cos = -1;
+  return {
+    aim(camera, eye) {
+      cos = -1;
+      if (!camera?.isPerspectiveCamera || camera.isArrayCamera) return;
+      const t = Math.tan(camera.getEffectiveFOV() * Math.PI / 360);
+      const half = Math.atan(t * Math.hypot(1, camera.aspect)) + UNSEEN_MARGIN_DEG * Math.PI / 180;
+      if (!(half < Math.PI)) return;
+      camera.getWorldDirection(way); at.copy(eye); cos = Math.cos(half);
+    },
+    unseen(p) {
+      if (cos === -1) return false;
+      // The middle of a standing body.
+      const x = p.x - at.x, y = p.y + 0.9 - at.y, z = p.z - at.z, d = Math.sqrt(x * x + y * y + z * z);
+      return d > UNSEEN_NEAR_M && x * way.x + y * way.y + z * way.z < cos * d;
+    },
+  };
 }
 export const DRAW_M = 140;
 /**
@@ -790,16 +822,18 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // A worker's work laid onto this parse, or, where it cannot be, the work done here.
   async function clothed(job) {
     if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
-      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf, job.e.lod); } catch { /* worked here */ }
     }
-    return tailorMenswear(await dress(job.gltf));
+    return tailorMenswear(await dress(job.gltf), job.e.lod);
   }
   // T-3553: after the cloth work, wherever it ran, a tie of its own colour and a sack coat's
   // length (human-menswear.js). They add meshes, which a worker's delta cannot carry, so they run
   // here on the page's own parse; markTies, which must come before the lapels, is a cloth pass.
-  function tailorMenswear(gltf) {
+  // T-4309 round 10: a modelled hat turned the right way out, and hats and shoes smoothed on the
+  // nearest level (human-shells.js).
+  function tailorMenswear(gltf, lod) {
     const root = gltf.scene;
-    splitLapelSilk(root); cutSackSkirts(root);
+    splitLapelSilk(root); cutSackSkirts(root); shapeShells(root, lod);
     return gltf;
   }
   async function parse(href, e) {
@@ -1266,6 +1300,9 @@ export class HumanActor {
     this.animTurn = Math.floor(hashPhase(`${instance.id}:pose`) * 6);
     this.animDt = 0;
     this.animMoved = 0;
+    // T-4325: outside the camera's view (createUnseen, set by the layer), and the time since its last pose there.
+    this.unseen = false;
+    this.unseenS = null;
     this.distance = Infinity;
     this.inRange = false;
     this.recheck = 0;
@@ -1436,6 +1473,13 @@ export class HumanActor {
     if (this.indoors) return;
     const h = s.haul;
     const opts = T?.haul ? { u: h?.phase ? h.phase.t / h.phase.len : 0, low: h?.phase?.low ?? 0.6 } : {};
+    // T-4390: the place worked at (`taskSite`: a counter's height, a window), and, where two are at one
+    // thing (`pair`, a sale), both on the one beat (`taskBeat`, seconds, given by who stood them there).
+    const site = this.taskSite ?? null;
+    if (site) {
+      opts.site = site;
+      if (T && !T.haul && site.pair && Number.isFinite(this.taskBeat)) opts.u = (this.taskBeat / T.cycle + taskOwn(site.pair).off) % 1;
+    }
     const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined, { ...opts, skirt: !!this.dressed }) : null;
     s.pose = pose;
     if (pose?.body && s.w > 0 && (!this.posture || this.posture.task)) {
@@ -1644,6 +1688,13 @@ export class HumanActor {
     const o = this.spotPoint(0, 0, 0, new THREE.Vector3());
     const ax = this.spotPoint(...(h.axis ?? [0, 0, 1]), new THREE.Vector3()).sub(o).normalize();
     const left = this.spotPoint(1, 0, 0, new THREE.Vector3()).sub(o).setY(0).normalize();
+    // T-4390: a grip of its own for each hand (`grips` { r, l: { axis (the way its thumb lies), palm } }):
+    // the fists closed round it as round any handle (a coach's steering wheel, fair-riders-1933.js).
+    if (h.grips) {
+      const dir = (v) => this.spotPoint(v[0], 0, v[2], new THREE.Vector3()).setY(o.y + v[1]).sub(o).normalize();
+      const fist = (side) => ({ pos: this.spotPoint(h[side][0], 0, h[side][2], new THREE.Vector3()).setY(o.y + h[side][1]), axis: dir(h.grips[side].axis), palm: dir(h.grips[side].palm), bail: true });
+      return { w: 0, worldW: 1, world: { r: fist('r'), l: fist('l') } };
+    }
     return { w: 0, worldW: 1, world: {
       r: { pos: this.spotPoint(...h.r, new THREE.Vector3()), axis: ax.clone(), palm: left.clone() },
       l: { pos: this.spotPoint(...h.l, new THREE.Vector3()), axis: ax.clone(), palm: left.clone().negate() } } };
@@ -1682,7 +1733,18 @@ export class HumanActor {
       out.w = Math.min(1, at / LINE_SWING);
       // (And keep the holds they have on the way: human-actions.js `pin`.)
       out.line.pin = out.w < 1;
-    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at, girth });
+    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at * (keys.weight ?? 1), girth });
+    // T-4390: hands put on a thing in the world (a cloth on a counter, a ticket held over it): each its
+    // place from the spot worked at, in real metres whatever the figure's own height.
+    else if (keys?.place) {
+      const o = this.spotPoint(0, 0, 0, new THREE.Vector3());
+      const dir = (v) => this.spotPoint(v[0], 0, v[2], new THREE.Vector3()).setY(o.y + v[1]).sub(o).normalize();
+      out.world = {}; out.worldW = at * (keys.weight ?? 1);
+      for (const side of ['r', 'l']) {
+        const k = keys.place[side];
+        if (k) out.world[side] = { pos: this.spotPoint(k.at[0], 0, k.at[2], new THREE.Vector3()).setY(o.y + k.at[1]), axis: dir(k.axis), palm: dir(k.palm), pole: dir(k.pole), open: !!k.open };
+      }
+    }
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
     // A pail held out from the skirt as far as it has to be (placeTaskThings).
@@ -2094,8 +2156,9 @@ export class HumanActor {
       let g = s.tools[side];
       if (!g && shown) { g = s.tools[side] = createTaskThing(kind, { light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) continue;
-      g.visible = shown;
-      if (!shown) continue;
+      // T-4390: a ticket is gone from the seller's hand once the buyer has it (human-tasks.js `shows`).
+      g.visible = shown && toolShown(s.kind, side, s.pose?.u);
+      if (!g.visible) continue;
       const f = this.actions?.gripFrame?.(side);
       // The body between levels: the tool goes on in the hand as it last was there (carryTaskThings,
       // moved with the figure since), and is not hidden. T-4322 (H37): one never yet put in a hand
@@ -2846,6 +2909,8 @@ export class HumanActor {
     // grounded at the order, the ground takes most of it.
     const arms = next.garrison?.arms;
     this.life?.wear?.(kit && carry === kit ? { kind: 'musket', mode: arms === 'shoulder' ? 'shoulder' : 'hand', hold: kit, kg: arms === 'order' ? 1.5 : undefined } : null);
+    // T-4306: and a bent knee, hip and elbow keep their thickness (human-joint-volume.js).
+    keepJointVolume(next.scene);
     if (this.joints) this.joints.bind(next.scene);
     else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
@@ -3715,8 +3780,12 @@ export class HumanActor {
     const routePoseDue = every > 1 && this.routeWalker && this.tier === 'full' && this.state === 'walking' &&
       (dt + (this.animDt || 0) >= 1 / 75 ||
         moved + (this.animMoved || 0) + (this.animTurned || 0) >= 0.035 * (this.gait?.strideNow || 1));
+    // T-4325: outside the camera's view, by the time since the last pose; back in it, or in a body
+    // not posed yet, at once.
+    const unseen = this.unseen === true, seenAgain = !unseen && this.unseenS != null;
+    if (unseen) this.unseenS = (this.unseenS ?? hashPhase(`${this.id}:unseen`) * UNSEEN_POSE_S) + dt;
     const poseNow = this.distance < (this.animateM ?? ANIMATE_M) &&
-      (every === 1 || (this.needsWalkPose && this.state === 'walking') ||
+      (unseen ? this.unseenS >= UNSEEN_POSE_S || !b.posed : seenAgain || every === 1 || (this.needsWalkPose && this.state === 'walking') ||
         (this.animTurn = (this.animTurn | 0) + 1) % every === 0 || routePoseDue);
     if (this.distance < (this.animateM ?? ANIMATE_M) && !poseNow) {
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
@@ -3728,6 +3797,8 @@ export class HumanActor {
       this.counters.strided = (this.counters.strided ?? 0) + 1;
     } else if (poseNow) {
       this.needsWalkPose = false;
+      this.unseenS = unseen ? 0 : null;
+      b.posed = true;
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
@@ -3742,7 +3813,7 @@ export class HumanActor {
         life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false, basket: false },
         face: { near: false, distance: 0, mouth: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
-        skirt: { state: '', root: null, gait: null } };
+        skirt: { state: '', root: null, gait: null, seat: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-4325 (H40): its matrices made again only where a bone, or the figure, moved (human-world-matrices.js).
@@ -3800,12 +3871,19 @@ export class HumanActor {
         h.plant = this.planted(); h.task = this.taskHands();
         h.cloth = this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null; h.grasp = this.distance < CLOTH_HANDS_M * pixelScale;
         this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
-        if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
+        if (this.actions.takeNod()) {
+          this.life?.nod(); this.emotion.greet();
+          // T-4322 (H37): a greeting given to the visitor is given looking at them.
+          const aim = this.actions.takeGreetAim?.();
+          if (aim) this.life?.attend?.(aim, 1.7);
+        }
       }
       if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) {
+        // T-3553 round 10: sat on a seat by a posture, the cloth drapes on the seat (human-skirt.js SEAT_REACH).
         const k = P.skirt; k.state = this.state; k.root = this.root; k.gait = gait;
+        k.seat = this.posture && !this.posture.task && !this.posture.motion && this.posture.w > 0 ? this.posture.kind : null;
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }
@@ -3921,7 +3999,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   const raycaster = new THREE.Raycaster();
   const eyeProbe = new THREE.Vector3();
   // T-4325: the eye each frame is read into this one vector, not a new one a frame.
-  const eyeAt = new THREE.Vector3();
+  const eyeAt = new THREE.Vector3(), view = createUnseen();
   // T-4293 (H07): the camera's track, for who it is about to meet (human-approach.js): the build
   // order's rank, and the levels prepared ahead (on the tiers in PREFETCH_TIERS).
   // T-4291 + T-4293: on Ultra a level is prepared ahead by the people's own bands, as it is drawn.
@@ -4190,6 +4268,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const vn = visitor ? visitor.n : -eye.z;
       // T-4293: where the camera is going, and which way it looks.
       meet.frame(dt, camera, eye, tier);
+      view.aim(camera, eye);
       for (const a of actors.values()) {
         // T-3553: one who walks out of a stop's neighbourhood is held; one who walks in is drawn.
         // T-3553: one drawn as it walks out of a stop's neighbourhood walks on (`stay`) until it
@@ -4199,6 +4278,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           else { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
         }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
+        a.unseen = view.unseen(a.root.position);
         a.update(dt, eye, visualDt);
         // T-4323: the ground under them, every figure drawn: a contact shade at the feet, and the
         // sun's shadow of a body that is not casting into the shadow map (figure-contact.js).
@@ -4224,8 +4304,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         }
       }
       for (const a of guests) {
-        if (a.disposed) guests.delete(a);
-        else meet.actor(a);
+        if (a.disposed) { guests.delete(a); continue; }
+        a.unseen = view.unseen(a.root.position);
+        meet.actor(a);
       }
       // T-4293: the nearest-ranked first, a few at a time (each is a level's memory until used).
       meet.flush();
@@ -4244,7 +4325,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * `unguest`.
      */
     guest(actor) { if (actor && !actor.disposed) guests.add(actor); },
-    unguest(actor) { guests.delete(actor); if (actor) { actor.approach = null; actor.prefetchKeep = false; } },
+    unguest(actor) { guests.delete(actor); if (actor) { actor.unseen = false; actor.approach = null; actor.prefetchKeep = false; } },
     /** T-4293: the figures met so now (the street crowd's whole walkers), for the harness. */
     get guests() { return [...guests].filter((a) => !a.disposed); },
     /**

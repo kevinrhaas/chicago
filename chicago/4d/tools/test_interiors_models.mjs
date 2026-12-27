@@ -455,7 +455,10 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   assert.equal(a.meshes.length, res.furniture.draws.length);
   assert.ok(a.meshes.every((m) => m.isInstancedMesh && m.material.vertexColors && m.geometry.userData.sharedKit));
   assert.ok(a.meshes.every((m, k) => m.geometry === b.meshes[k].geometry), 'two buildings share the kit\'s geometry');
-  assert.equal(modelKit.models, res.furniture.models.length);
+  // T-4529: a worn floor and a stove's soot are patches (furniture-draw.mjs maskAlpha), never a model's draw
+  const drawn = new Set(res.furniture.draws.map((d) => d.model));
+  assert.ok(res.furniture.models.includes('flat_wear') && !drawn.has('flat_wear') && !drawn.has('soot_stain'));
+  assert.equal(modelKit.models, drawn.size);
   // one room in view: its instances packed, every other draw hidden
   const room = new Set([res.furniture.instances.room[0]]);
   const made = a.show(room, [0, 1.7, 0]);
@@ -477,6 +480,12 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   assert.ok(Math.abs(contactAlpha(0.5, 0.5) - CONTACT.strength) < 1e-9);
   assert.equal(contactAlpha(0, 0.5), 0);
   assert.ok(contactAlpha(0.1, 0.5) > 0 && contactAlpha(0.1, 0.5) < CONTACT.strength);
+  const { maskAlpha } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/furniture-draw.mjs')).href);
+  const { CONTACT_MASK, WEAR } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/models.mjs')).href);
+  for (const [mask, most] of [[CONTACT_MASK.wear, WEAR.strength * 1.15], [CONTACT_MASK.soot, WEAR.soot]]) {
+    for (let k = 0; k <= 32; k++) for (const [s, t] of [[0, k / 32], [1, k / 32], [k / 32, 1]]) assert.ok(maskAlpha(s, t, mask) < 0.01, 'a patch has no ruled edge');
+    assert.ok(maskAlpha(0.5, 0.4, mask) > 0.08 && maskAlpha(0.5, 0.4, mask) <= most);
+  }
   // a piece hung on a wall, or set on a shelf or table, has no patch
   const floorOnly = res.furniture.contact.matrix.length / 16;
   assert.ok(floorOnly < res.furniture.instances.room.length, 'not every piece stands on the floor');

@@ -50,6 +50,7 @@ import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawGettysburg, drawPantheon } from './midway-rotundas-1933.js';
 import { drawLunchRoom } from './lunch-rooms-1933.js';
 import { drawAdministrationFront } from './administration-1933.js';
 
@@ -156,6 +157,8 @@ const facades = new Map([
   ['seminole_grounds_1933', drawSeminoleGrounds],
   ['belgian_village_1933', drawBelgian],
   ['moroccan_village_1933', drawMoroccan],
+  ['pantheon_guerre_1933', drawPantheon],
+  ['battle_gettysburg_1933', drawGettysburg],
   ['walgreen_luncheonette', drawLunchRoom],
   ['lagoon_lunch_room', drawLunchRoom],
 ]);

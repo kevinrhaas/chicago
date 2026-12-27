@@ -54,12 +54,12 @@ Baseline: `07605197356ccd8d8b4f547eccb2d1dc619ef06f` on `dev`, taken 2026-09-18 
 | persons graded `inferred` | 875 | 1025 | +150 |
 | persons graded `reconstructed` | 3 | 1446 | +1443 |
 | 1835 sidecar files | 391 | 773 | +382 |
-| people in the 1835 people sidecar | 1288 | 3891 | +2603 |
+| people in the 1835 people sidecar | 1288 | 3963 | +2675 |
 | buildings standing in the town census | 371 | 746 | +375 |
 | people housed in the town census | 34 | 2863 | +2829 |
 | households housed in the town census | 20 | 1438 | +1418 |
 | rows in the final resident audit | 1288 | 2884 | +1596 |
-| published resident files in the mirror | 1336 | 1428 | +92 |
+| published resident files in the mirror | 1336 | 1500 | +164 |
 
 ## 4. T-1144's banked acceptances, as deltas
 

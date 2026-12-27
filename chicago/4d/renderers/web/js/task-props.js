@@ -39,6 +39,8 @@ const RGB = {
   brick: 0x8e4632, mortar: 0xb9b3a5, coal: 0x1d1d20, sacking: 0xa48e64, paper: 0xd6cfbb, wicker: 0x9a7843, rug: 0x5e2626,
   // and the builders' sand and the elevators' spilled grain (wheat).
   sand: 0xb39a6c, grain: 0x9c7f45,
+  // T-4390: a counter cloth's bleached cotton and an admission ticket's card.
+  linen: 0xe4e0d4, ticket: 0xd9a441,
   // T-3553: a marbles ring chalked on the walk.
   chalk: 0xe2ddcf,
   // T-3553 (2026-12-11): the other games: a rubber ball, iron jackstones, a turned top, a hemp rope.
@@ -280,6 +282,18 @@ export const TOOLS = Object.freeze({
   strap(g) { P(g, 'box', 'leather', [0.005, 0.5, 0.04], [0, 0.2, 0]); P(g, 'box', 'edge', [0.012, 0.04, 0.05], [0, 0.44, 0]); },
   // A rag in the fist.
   rag(g) { P(g, 'ball', 'rag', [0.07, 0.06, 0.08], [0.02, 0, 0.02]); },
+  // T-4390: a counter cloth, folded once, flat under the palm; an admission ticket held out by its end; a
+  // small packet in white paper, folded over at the top.
+  cloth(g) {
+    P(g, 'box', 'linen', [0.01, 0.23, 0.2], [0.021, 0.015, 0.045]);
+    P(g, 'box', 'linen', [0.008, 0.17, 0.15], [0.013, -0.03, 0.06], [0.25, 0, 0]);
+    P(g, 'ball', 'linen', [0.03, 0.12, 0.07], [0.012, 0.075, 0.12]);
+  },
+  ticket(g) { P(g, 'box', 'ticket', [0.0015, 0.03, 0.062], [0.018, 0.02, 0.085]); },
+  packet(g) {
+    P(g, 'box', 'paper', [0.05, 0.1, 0.085], [0.045, 0.02, 0.05]);
+    P(g, 'box', 'paper', [0.056, 0.018, 0.05], [0.045, 0.075, 0.05]);
+  },
   // A coat aired and brushed, laid over the left forearm.
   garment(g) { P(g, 'box', 'wool', [0.42, 0.4, 0.035], [-0.2, 0.1, 0.0]); P(g, 'box', 'wool', [0.05, 0.42, 0.06], [0.0, 0.1, 0.0]); },
   // A clothes brush.
@@ -356,6 +370,12 @@ export const TOOLS = Object.freeze({
   // The things hauled pile to pile (HAUL), each about its own middle: a stack of bricks, a sack of
   // grain, a keg stood on end, an armful of boards.
   bricks(g) { P(g, 'box', 'brickwall', HAUL.bricks.size, [0, 0, 0]); },
+  // T-1407: a rough stone for a pier's crib, as much as one man carries.
+  stone(g) {
+    const [w, h, d] = HAUL.stone.size;
+    P(g, 'lump', 'stone', [w * 1.1, h * 1.15, d * 1.1], [0, 0, 0]);
+    P(g, 'box', 'stone', [w * 0.8, h * 0.8, d * 0.75], [0, 0, 0], [0.06, 0.2, -0.05]);
+  },
   sack(g) {
     const [w, h, d] = HAUL.sack.size;
     P(g, 'ball', 'sacking', [w, h, d], [0, 0, 0]);
@@ -445,6 +465,7 @@ export const HAUL = Object.freeze({
   pail: Object.freeze({ size: [0.26, 0.45, 0.26], hold: null, grip: null, fresh: [1, 1], layer: 0 }),
   // T-4023: a hod's load of bricks, a sack, a keg, three boards carried across the forearms.
   bricks: Object.freeze({ size: [0.22, 0.26, 0.2], hold: [0, 0.12, 0.3], grip: [0.115, -0.04], fresh: [4, 8], layer: 0.26 }),
+  stone: Object.freeze({ size: [0.34, 0.2, 0.26], hold: [0, 0.1, 0.3], grip: [0.16, -0.05], fresh: [5, 11], layer: 0.18 }),   // T-1407
   sack: Object.freeze({ size: [0.46, 0.26, 0.3], hold: [0, 0.14, 0.32], grip: [0.2, -0.06], fresh: [3, 8], layer: 0.24 }),
   keg: Object.freeze({ size: [0.36, 0.46, 0.36], hold: [0, 0.06, 0.34], grip: [0.18, -0.05], fresh: [2, 6], layer: 0.46 }),
   boards: Object.freeze({ size: [1.5, 0.09, 0.22], hold: [0, 0.16, 0.3], grip: [0.17, -0.05], fresh: [6, 14], layer: 0.09 }),
@@ -463,10 +484,10 @@ export function createPile(kind, { light = false } = {}) {
   // Stacked no higher than a person lifts from: three boxes, five layers of wood, then a new stack
   // beside the first.
   // T-4023: sacks four high, kegs two (stood on end, one on another), bricks in stacks, boards in a long pile.
-  const high = { crate: 3, sack: 4, keg: 2, bricks: 4, boards: 14 }[kind] ?? 5;
+  const high = { crate: 3, sack: 4, keg: 2, bricks: 4, boards: 14, stone: 3 }[kind] ?? 5;
   const slot = (i) => {
     const col = Math.floor(i / high), lvl = i % high, x = (col % 2 ? -1 : 1) * Math.ceil(col / 2) * (spec.size[0] + 0.06);
-    if (kind === 'crate' || kind === 'sack' || kind === 'keg' || kind === 'bricks' || kind === 'boards') {
+    if (kind === 'crate' || kind === 'sack' || kind === 'keg' || kind === 'bricks' || kind === 'boards' || kind === 'stone') {
       return [x + ((i % 2) - 0.5) * 0.02, spec.size[1] / 2 + lvl * spec.layer, ((i * 7) % 3 - 1) * 0.015];
     }
     return [x * 1.1, 0.1 + lvl * spec.layer, 0];

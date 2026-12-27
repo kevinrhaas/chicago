@@ -370,12 +370,13 @@
     "population",
     "lodging"
    ],
-   "note": "Land-sale visitors, immigrants awaiting lots, the harbour gang and crews ashore. T-1352 bounds the cohort and adopts no point; T-1353 adopts 384 and mints ONE row of it - the immigrant and land-seeking parties - refusing the crews and the works gang for want of a complement and a strength, and the named purchasers and the named travellers because a drawn person may not stand in for a person a source names.",
+   "note": "Land-sale visitors, immigrants awaiting lots, the harbour gang and crews ashore. T-1352 bounds the cohort and adopts no point; T-1353 adopts 384 and mints ONE row of it - the immigrant and land-seeking parties - and T-1407 seats beside that row the hands of the vessels in port and the harbour-works gang, on a cited complement and strength; it refuses the named purchasers and the named travellers because a drawn person may not stand in for a person a source names.",
    "implemented": true,
    "built_by": "tools/reconstruct_transients_1835.py",
    "mints": "persons",
    "liberties": [
-    "L249"
+    "L249",
+    "L-crews-gang-1835-1407"
    ]
   },
   {

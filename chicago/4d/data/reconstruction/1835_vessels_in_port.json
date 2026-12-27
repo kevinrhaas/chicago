@@ -1,5 +1,5 @@
 {
-  "$schema_note": "AUTHORED, and it authors no coordinate and no man. One entry per hull the Marine Journal of the Chicago American enters at the Port of Chicago across the scene date. tools/model_transients_1835.py --check holds every entry to the extraction's own words, re-derives the cohort model's port figure and port table from this file, and refuses any vessel that authors a coordinate or claims a crew.",
+  "$schema_note": "AUTHORED, and it authors no coordinate and names no man of a crew. One entry per hull the Marine Journal of the Chicago American enters at the Port of Chicago across the scene date. tools/model_transients_1835.py --check holds every entry to the extraction's own words, re-derives the cohort model's port figure and port table from this file, and refuses any vessel that authors a coordinate, or carries a crew that does not stand on a committed source's complement for her rig.",
   "id": "vessels_in_port_1835",
   "ticket": "T-1372",
   "parent": "T-1175",
@@ -12,13 +12,72 @@
   "the_dedup_rule": "A hull entered twice is one hull. The Philips is entered inbound on 27 June from Milwaukee and again on 29 June from Michigan, and the Llewelling on 28 June and again on 3 July; the vessel count counts vessels, so the entries are kept in full and the hull is counted once. This is the rule that makes six arrivals out of seven inbound lines.",
   "the_counting_window": "A hull is in port on the scene date if the column enters it inbound on or before 1835-07-01 and does not enter it cleared before that day. A hull still lay at Chicago at nightfall if it was not also entered cleared ON that day. Arrivals after the scene date (the brig Neptune, 2 July; the Llewelling's second, 3 July) are recorded because the column carries them and are outside the window.",
   "the_berth_this_file_refuses": "No committed source gives any of these hulls a berth. Chicago's landings were seven decks in July 1835 (data/wharves/river_landings.json) and the column names none of them; two of the six came in with lumber, which a merchant landing did not take, and the lumber yards are not in that layer at all. So every vessel here seats to the REACH and none to a deck, and `berth` is null on every entry with the reading it is owed named beside it. A berth guessed from a cargo would be a mooring invented whole.",
-  "the_crew_this_file_refuses": {
-    "complement": null,
-    "why": "No committed source in this corpus gives a crew complement for an 1830s lake schooner. T-1352 priced the port row `bounded: hulls only` for exactly this reason and T-1353 seated nobody aboard. Seating a crew would mean multiplying a hull by a number from general knowledge, which is the one thing this project's provenance rule refuses.",
-    "owed_to": "a committed source that gives an 1830s Great Lakes schooner its complement — an enrolment or registry return, a shipping article, or a marine list that prints hands as well as hulls",
-    "what_stands_ready_for_it": "data/residents/transients/hh_*.json already carry a plural `lodged_at[]` whose `kind: vessel` rung is gated and read by the People view, and the six sleeping-place classes T-1353 dealt contain no vessel class. Nothing has to be unpicked when the complement arrives: the hulls are here, the shape is there, and only the number is missing."
+  "the_complement_this_file_adopts": {
+    "ticket": "T-1407",
+    "graded": "The complements are read; carrying them to these hulls is reconstructed. No source counts the men of any vessel at Chicago in 1835.",
+    "by_rig": {
+      "schooner": {
+        "hands": 6,
+        "master_counted_among_them": true,
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "confidence": "reconstructed",
+        "verbatim": "The schooner Comet, of Buffalo, left Madison dock, below Fairport, with fifteen tons of iron and five tons of ashes. The crew consisted of six sailors, and there was one passenger.",
+        "why": "The Comet is a two-masted lake schooner of the same season, lost off Dunkirk in the gale of 11 November 1835. The sentence does not say whether her six include her master, and this file takes the lower reading, that they do. The same volume prints a schooner with a crew of six and a schooner and a sloop with crews of seven in the 1840s, so six is not a freak."
+      },
+      "steamboat": {
+        "hands": 20,
+        "master_counted_among_them": true,
+        "sources": [
+          "blois_1839_gazetteer_michigan"
+        ],
+        "confidence": "reconstructed",
+        "verbatim": "The number of hands employed on steamboats running through the lakes, is from 20 to 30 each. The smaller boats employ from 8 to 15 each.",
+        "why": "A steamboat that came round to Chicago with passengers in June 1835 ran through the lakes, so the larger class is hers and this file takes its floor. She is unnamed here, so nothing says how large she was."
+      }
+    },
+    "why_this_replaced_a_refusal": "T-1352, T-1353 and T-1372 found no committed source for a complement and left every hull empty rather than multiply her by a number from general knowledge. T-1407 found two, and the refusal is lifted for these two rigs and no other.",
+    "replaced_by": "an enrolment, a shipping article, a passenger's count or a marine list that gives the men of any one of these hulls"
   },
-  "the_gang_this_file_does_not_hold": "The harbour-works gang is the other half of T-1372 and is not a vessel. The federal improvement was at work through 1835 — the 1835 appropriation was $32,800 — and no committed source gives its strength in any month. docs/RESEARCH/north_pier.md names the Chief Engineer's annual report for 1835 as the document that would settle it. It is recorded here so that a reader of this file is not left thinking the port reading covers the works.",
+  "the_gang_on_the_harbour_works": {
+    "ticket": "T-1407",
+    "strength": 29,
+    "confidence": "reconstructed",
+    "sources": [
+      "asp_military_affairs_v_chief_engineer_1835",
+      "asp_military_affairs_vi_dunkirk_estimate_1836"
+    ],
+    "composition": [
+      {
+        "post": "chief carpenter, or foreman",
+        "men": 1
+      },
+      {
+        "post": "carpenter",
+        "men": 1
+      },
+      {
+        "post": "assistant carpenter",
+        "men": 2
+      },
+      {
+        "post": "labourer",
+        "men": 25
+      }
+    ],
+    "the_report_was_found_and_is_silent": "The document this file waited for, the Chief Engineer's annual report for 1835, is read (printed p. 657). It gives the piers' lengths, the arrivals and 'the difficulties attendant upon procuring supplies of materials and workmen', and no number of men in any month. So the strength is not attested and cannot become so from that report.",
+    "what_the_number_stands_on": "The same department's superintendent at Dunkirk, New York, priced the gang for one lake crib pier on 10 October 1836: '1 chief carpenter, or foreman', '1 carpenter', '2 assistant carpenters' and '25 laborers', 234 days each, under a superintendent. That is timber cribs sunk with stone, the Chicago work exactly, one season later. The gang is carried to Chicago whole.",
+    "why_it_is_a_floor": "It is ONE pier's gang and two piers were building. The report's own accounts put $36,995.80 on the Chicago works in the year to 30 September 1835, against $14,829.80 for the Dunkirk pier; at Dunkirk's rates and shares that money would keep about 72 men for a season. Chicago paid more for men and materials than Dunkirk did, by the report's own complaint, so the true figure lies somewhere between and nothing says where. The lower end is taken.",
+    "the_bracket": [
+      29,
+      72
+    ],
+    "the_bracket_arithmetic": "C No. 3 of the Dunkirk estimate: wages of the 29 men and their boarding, 464 + 368 + 361 + 2,925 + 2,035.80 = $6,153.80 of $14,829.80; 36,995.80 / 14,829.80 x 29 = 72.",
+    "superintendent": "Not one of the 29. Lieutenant James Allen had the works in 1835 and is on his own card.",
+    "foreman": "The foreman's place is counted and not drawn: a retrospective makes Samuel Jackson foreman of the harbour construction 'for some time' from June 1833, and a drawn man may not stand where a source may already name one.",
+    "replaced_by": "a payroll, a return of hands employed, or a letter from the superintendent at Chicago that counts his men in 1835"
+  },
   "the_reach_they_lay_in": {
     "id": "the_river_below_the_forks",
     "name": "The Chicago River between the piers and the forks",
@@ -34,7 +93,7 @@
       "data/structures/south_pier.json"
     ],
     "resolution_rule": "The water between the pier cribs' landward ends and the forks, taken from the committed channel the landings layer already sounds. No vertex is authored here and none may be: a hull placed off that water is a hull on the bank.",
-    "capacity": "not stated — this file counts hulls and never men"
+    "capacity": "not stated — the reach is not a berth list"
   },
   "vessels": [
     {
@@ -73,7 +132,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 6,
+        "rig_complement": "schooner",
+        "confidence": "reconstructed",
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "master": "Drurian, named by the column, is one of the 6 and is not drawn",
+        "hands_drawn": 5
+      },
       "note": "One of the two lumber cargoes in the week. This project builds a town of sawn boards, and the Jesse Smith and the Hiram are where two weeks of them came in.",
       "register_business": {
         "business_id": null,
@@ -132,7 +200,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 6,
+        "rig_complement": "schooner",
+        "confidence": "reconstructed",
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "master": "Howe, named by the column, is one of the 6 and is not drawn",
+        "hands_drawn": 5
+      },
       "note": "The one hull the column enters inbound twice inside the window, and the reason the arrivals count is six rather than seven. It cleared for Milwaukee on the scene date itself, so it is in port on 1 July and gone by nightfall.",
       "register_business": {
         "business_id": "biz_the_chicago_and_st_joseph_packet_schooner_phillips",
@@ -182,7 +259,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 6,
+        "rig_complement": "schooner",
+        "confidence": "reconstructed",
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "master": "Clark, named by the column, is one of the 6 and is not drawn",
+        "hands_drawn": 5
+      },
       "note": "In with passengers two days before the scene date and still entered at Chicago after it. Her last port is cut down the right edge of the column and is not completed here.",
       "register_business": {
         "business_id": "biz_chicago_st_joseph_packet_schooner_llewellyn",
@@ -227,7 +313,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 6,
+        "rig_complement": "schooner",
+        "confidence": "reconstructed",
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "master": "Rathbourn, named by the column, is one of the 6 and is not drawn",
+        "hands_drawn": 5
+      },
       "note": "The second lumber cargo of the week, and one of the four hulls still lying at Chicago at nightfall on the scene date.",
       "register_business": {
         "business_id": null,
@@ -267,7 +362,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 6,
+        "rig_complement": "schooner",
+        "confidence": "reconstructed",
+        "sources": [
+          "mansfield_1899_great_lakes_v1"
+        ],
+        "master": "Day, named by the column, is one of the 6 and is not drawn",
+        "hands_drawn": 5
+      },
       "note": "Entered in this column alone of the six weeks of shipping the corpus holds, so her master stands on one reading. The schooner is not the Chicago Whig, the newspaper T. O. Davis was establishing in the same year; the coincidence of names is recorded so that a later hand does not join them.",
       "register_business": {
         "business_id": null,
@@ -303,7 +407,16 @@
       ],
       "berth": null,
       "berth_owed_to": "a source that names a landing, a yard or a bank for a named hull",
-      "crew": null,
+      "crew": {
+        "complement": 20,
+        "rig_complement": "steamboat",
+        "confidence": "reconstructed",
+        "sources": [
+          "blois_1839_gazetteer_michigan"
+        ],
+        "master": "her master is one of the 20; the column's line has lost his name, so his place is counted and not drawn",
+        "hands_drawn": 19
+      },
       "note": "The name is cut out of the transcription and is NOT supplied here. The Democrat of 1 July has Lewis Cass, Secretary of War, arriving on the 29th in the steamer Michigan, and this same column clears a Steamboat Michigan, Blake, on the 26th; the likeliest reading is one vessel returned, and this file neither merges the two entries nor claims they are distinct — the open question is carried in the cohort model where T-1352 left it.",
       "register_business": {
         "business_id": null,
@@ -383,5 +496,5 @@
     }
   ],
   "the_register_houses_two_of_these_hulls": "T-1425. THE BUSINESS LAYER COULD NOT SEE A SINGLE ONE OF THESE HULLS, and two of them were already in it. `data/businesses/` compiles 196 houses out of the newspaper register, and two of those houses ARE vessels — the Chicago & St. Joseph packets *Llewellyn* and *Phillips* — advertised as carriers of freight and passengers and compiled with no premises, because a packet has none. Both are hulls the Marine Journal of 4 July 1835 enters at this port across the scene date. Nothing said so: the register knew of two packets and did not know they were lying in the river, and this file knew of six hulls and did not know two of them traded under a name the town printed. `register_business` on every vessel below is that join, made or refused by name. IT IS AN IDENTITY RULING AND IT IS GRADED `inferred`, never documented — no source says in words that the register's packet and the column's hull are one vessel, and the two papers do not even spell them alike. What carries it is the trade, the port, the window and, on the Llewellyn, the MASTER: the register's only proprietor string is 'Clark, master' and the column enters 'Schr Llewelling, Clark' twice, six weeks later, in a different paper. THE SPELLINGS ARE KEPT APART AND NOT RESOLVED, on data/sources/chicago_american_1835.json's own standing rule that where two witnesses disagree the disagreement is the finding: `name` stays the column's, `name_in_the_register` stays the register's, and `spelling_divergence` says what the difference is. WHAT THIS DOES NOT DO is write a master onto a business record. The compiled records are derived from the register and rewritten whole by tools/compile_businesses.py, so a proprietor added here by hand would be a red gate; the Phillips's master is recorded on the hull, where the reading is, and `what_the_column_adds` names what the business layer is still missing and the ticket that owes it.",
-  "the_contractor_this_file_cannot_name": "T-1425, and it is a REFUSAL rather than a reading. T-1409 asked for 'the pier-works contractor and his gang' beside the vessels, and this corpus holds neither. The federal harbour improvement was at work across the scene date — both piers are committed structures, the 1835 appropriation was $32,800, and `1835_transient_cohort.json` prices the gang 'bounded: no' for exactly this reason — but no committed source names a contractor, a foreman or a strength in any month of 1835. The nearest thing the tree holds is `data/sources/resident_research_cook_harbor_jackson.json`, a tier-3 retrospective which makes Samuel Jackson foreman of the harbour construction 'for some time' from June 1833 — two seasons early, unbounded at the far end, and not a claim about 1 July 1835. THE DOCUMENT THAT WOULD SETTLE IT is named and unfound: the Chief Engineer's annual report for 1835, or the House Document series (docs/RESEARCH/north_pier.md, dossier 01). Until one of them is read, the works employ nobody this project can count, and the business band orders no house for a man it cannot name. See `the_gang_this_file_does_not_hold` above, which this entry now gives the evidence for."
+  "the_contractor_this_file_cannot_name": "T-1425, and it is a REFUSAL rather than a reading. T-1409 asked for 'the pier-works contractor and his gang' beside the vessels, and this corpus holds neither. The federal harbour improvement was at work across the scene date — both piers are committed structures, the 1835 appropriation was $32,800, and `1835_transient_cohort.json` prices the gang 'bounded: no' for exactly this reason — but no committed source names a contractor, a foreman or a strength in any month of 1835. The nearest thing the tree holds is `data/sources/resident_research_cook_harbor_jackson.json`, a tier-3 retrospective which makes Samuel Jackson foreman of the harbour construction 'for some time' from June 1833 — two seasons early, unbounded at the far end, and not a claim about 1 July 1835. THE CHIEF ENGINEER'S REPORT FOR 1835 HAS SINCE BEEN READ (T-1407) and names no contractor and no foreman either, so the refusal stands and the business band still orders no house for a man it cannot name. The strength of the gang, which that report does not give, is reconstructed in `the_gang_on_the_harbour_works` above."
 }
