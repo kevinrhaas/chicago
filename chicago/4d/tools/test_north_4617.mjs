@@ -220,7 +220,21 @@ const count = (meshes) => meshes.reduce((s, m) => s + m.geometry.attributes.posi
 {
   const edges = read('renderers/web/js/edges-1893.js');
   assert.doesNotMatch(edges, /glaze=0x46525a/, 'the booths are not navy boxes');
-  assert.match(edges, /Corner posts, and the posts between the four lights of each side/);
+  const { ticketHouse } = await import('../renderers/web/js/street-admissions-1893.js');
+  assert.match(edges, /ticketHouse\(K,bx,by,/);
+  // Newberry NBY 8739 shows three bays between four posts, with shared corners.
+  for (const light of [false, true]) for (const two of [false, true]) {
+    const blocks = [];
+    ticketHouse({ block: (...args) => blocks.push(args), hip() {} }, 0, 0, two, light);
+    const posts = blocks.filter(([, , z, w, d, h]) => z === 1.11 && h === 1.19 && w < .15 && d < .15);
+    assert.equal(posts.length, 12);
+    for (const axis of [0, 1]) for (const side of [-1, 1]) {
+      const row = posts.filter(p => p[axis] === side * 1.13);
+      assert.deepEqual(row.map(p => p[1 - axis]).sort((a, b) => a - b), [-1.13, -.38, .38, 1.13]);
+    }
+    const hip = blocks.find(([, , z, w, d, , , scale]) => z > 2.5 && w > 2.5 && d > 2.5 && scale < 1);
+    assert.ok(hip && new THREE.Color(hip[6]).getHSL({}).l > .5, 'the ticket house has a pale hip roof');
+  }
   const roof = Number(/roof=0x([0-9a-f]{6}), wood/.exec(edges)[1].replace(/^/, '0x'));
   const c = new THREE.Color(roof);
   assert.ok(c.getHSL({}).l > .5, 'pale roofs, as the lantern slide shows');
