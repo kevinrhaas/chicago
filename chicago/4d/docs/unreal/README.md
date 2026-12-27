@@ -166,6 +166,18 @@ Open the address it prints; Ctrl-C stops both. The preset is H.264, 1920×1080, 
 cap, and **the GPU fence on**. A project started without the launcher needs
 `-PixelStreamingCaptureUseFence` on its command line (PixelStreaming 2 has the fence on by default).
 
+**The Mac's own mouse.** On a Mac a game can capture the real pointer, even off screen. The launcher turns
+that off unless you pass `--window`. Whether the player can still look around from the page depends on the app:
+
+- **Apps built with `ChicagoMouse.h` (T-1475)** can. The T-1475 test measured the view turning from the page,
+  stopping while the map was open and turning again after it closed.
+- **The prototype project and other apps without it** cannot; walking with the keys still works. Tested on
+  27 December 2026: the mouse sweeps that brought the town into view in earlier runs left the view on the sky.
+  Such an app needs `--take-mouse`, which lets it hold the Mac's own pointer: only when someone chooses that.
+
+In that 10-minute run the game never moved the Mac's pointer. Nobody was using the mouse at the time, so
+whether it stayed free to move was not tested.
+
 The first run of an uncooked project builds mesh distance fields for many minutes ("Preparing
 Mesh Distance Fields" on screen). Those builds keep the workers that watch the fence busy, so
 the picture stutters or stops until they are done (about 16 minutes here). They are kept for the
@@ -181,9 +193,22 @@ belongs to another frame. With the fence on, the frame waits until the copy is d
 
 **Where it starts.** At the hand-over from the GPU to the encoder. The engine's own saved frames were
 clean at the moments the stream was spoiled; the encoder's output, before any network, already had the
-bars. No packet was lost in any run. The bars
-came during ordinary walking and turning, with no resize or reconnect. A still camera and a change of
-window focus were not measured.
+bars. No packet was lost in any run.
+
+**When.** At any time. With the fence off, one session of twenty 25 s runs (27 December 2026, town in view,
+each case four times in turn) had bars in every case:
+
+| Fence off, one thing at a time | Frames checked | Spoiled |
+|---|--:|--:|
+| Camera still, nothing touched | 6,018 | 10 (0.17 %) |
+| Page resized every second | 5,987 | 8 (0.13 %) |
+| Reconnected about every 5 s | 4,093 | 10 (0.24 %) |
+| Page loses focus to another tab and gets it back | 5,975 | 16 (0.27 %) |
+| Walking, no turning | 6,163 | 19 (0.31 %) |
+
+Every spoiled frame was also seen by eye. The rates do not rank the cases: over the session they fell for all of them
+together, from 36 spoiled frames in the first round to 8 in the last. The Mac was shared with other work. In the
+focus runs the page lost focus but Chrome still called it visible, so a hidden or minimised page is not measured.
 
 Setup: MacBook with Apple M5 Max, 48 GB, macOS 26.6.2 (25G83); UE 5.8.2 (CL 56702186), Metal SM6;
 Chrome 159.0.8154.113; signalling server wilbur 3.0.0 with the ue5.7 0.1.2 frontend (the setup that
@@ -215,11 +240,19 @@ copying path and ran at 23 fps. The VP8 and PixelStreaming 2 rows are one short 
 map showed the bars in one of its two runs.
 
 **Ten minutes at the preset** (657 s on a quiet Mac, normal walking, no cheats, 12 reconnects, 52 page
-resizes, fast turns): 37,084 frames checked, none spoiled. The checker flagged four; all were shadows
-under eaves, and it now knows the difference. 60 fps median, 59 at the 5th percentile, with dips only
-at the reconnects; 0 dropped frames; 0 of 4,100,605 packets lost; round trip 1 ms or less; 38 ms from
-receiving a frame to having it decoded, most of it Chrome's jitter buffer. Delay from key press to
-picture was not measured.
+resizes, fast turns). Chrome decoded 37,359 frames over the 13 connections; 37,084 were checked and none
+was spoiled. The other 275, about 22 at the start of each new connection, passed before the checker was
+attached; it now attaches at once. The checker flagged four frames, all shadows under eaves seen by eye.
+Its rule for strips was tightened after the run. Only those four frames had been saved, so the new rule
+passed them but was not rerun over the whole run.
+
+60 fps median, 59 at the 5th percentile, with dips only at the reconnects. No frame was dropped and none
+of 4,813,256 packets was lost, by Chrome's counters: they restart with each connection and were read
+once a second, so up to the last second before a reconnect is not covered. Round trip 1 ms or less;
+38 ms from receiving a frame to having it decoded, most of it Chrome's jitter buffer.
+
+Delay from key press to picture is **not measured**. Twenty key presses were tried; the walker gets up to
+speed so gently that its first moving frame cannot be told from compression noise.
 
 Not tried: other browsers, capture from a visible window, changing the game's own resolution while
 streaming, a packaged app, and a viewer on another machine.
