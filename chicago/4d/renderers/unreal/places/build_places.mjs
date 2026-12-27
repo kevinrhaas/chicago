@@ -40,7 +40,8 @@ const js = (name) => import(pathToFileURL(path.join(APP, 'renderers/web/js', nam
 const { createDestinations, DESTINATION_GROUPS } = await js('destinations.js');
 const { displayName } = await js('display-name.js');
 const { cardOpening } = await js('popup.js');
-const { clean } = await js('fallback-summary.js');
+const { clean, fallbackSummary, overviewMore, sentenceCount, FRONT_PAGE } = await js('fallback-summary.js');
+const { builtPhrase } = await js('range-words.js');
 const { readerCopy } = await js('reader-text.js');
 const { buildingFacts, sourceTitle, sourceTag } = await js('inspect-sources.js');
 const { occupiedPolygons } = await js('occupied-footprints.js');
@@ -130,6 +131,32 @@ function mapStreets(scene, index, bounds, read) {
     return { era: 'today', note: "Street lines are today's streets.", lines };
   }
   return { era: null, note: 'This map has no street lines for this year.', lines: [] };
+}
+
+/** The web's own sentences, less the way to a tab this card has not got. */
+const noTabs = (text) => String(text ?? '').replace(/: see the Photos tab/g, '').replace(/of the pictures on the Images tab show it/g, "of the web version's pictures show it")
+  .replace(/a picture on the Images tab shows it/g, 'a picture in the web version shows it');
+
+/** The head of a building's Overview, as apps/inspect-view.js `render` draws it (that module needs a page). */
+function overview(s, summary, opening) {
+  const a = s.attributes ?? {}, chip = (text, grade) => ({ v: text, g: grade ?? null });
+  const name = summary?.name ?? opening.title, address = summary?.address ?? opening.address;
+  const built = builtPhrase(a.built?.value).replace(/^in /, ''), today = String(a.present_status?.value ?? '');
+  const chips = summary
+    ? [chip(summary.status.text, summary.status.grade), chip(`Built ${summary.built.phrase ?? summary.built.year}`, summary.built.grade),
+      chip(summary.use, a.function?.confidence)]
+    : [...(today ? [chip(/^still standing/i.test(today) ? 'Still standing' : today.split(/[—–-]/)[0].trim(), a.present_status.confidence)] : []),
+      ...(built ? [chip(`Built ${built}`, a.built.confidence)] : []), chip(opening.kind[0], a.function?.confidence)];
+  let lead = summary?.summary ?? opening.lead, composed = !summary && opening.composed;
+  const words = String(lead ?? '').split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+  if (!summary && lead && (words > FRONT_PAGE.words || sentenceCount(lead) > FRONT_PAGE.sentences)) {
+    lead = fallbackSummary(s, { kind: opening.kind[0] ?? '', today }).text;
+    composed = true;
+  }
+  const more = lead ? overviewMore(s, { lead, head: `${name} ${address ?? ''}`, sourceTitle }) : [];
+  return { title: name, address, chips: chips.filter((c) => c.v), summary: noTabs([lead, ...more].filter(Boolean).join(' ')),
+    summaryFrom: summary ? 'authored' : composed || more.length ? 'composed' : 'record',
+    lookFor: (summary?.lookFor ?? []).slice(0, 3).map((x) => chip(x.text, x.grade)), notable: (summary?.notable ?? []).slice(0, 3).map((x) => chip(x.text, x.grade)) };
 }
 
 /** One year's file. `read` may be replaced by a test. */
@@ -225,9 +252,8 @@ export function buildYear(year) {
     if (called.vacant) flags.push('No household is recorded here, which is not evidence that it stood empty.');
     const shape = rings.get(target.id) ?? [];
     Object.assign(place, {
-      title: opening.title, provenance: 'record', grade: target.presence, gradeWhy: s.grade?.why ?? '', position: target.position,
-      about: opening.kind.join(' · '), address: opening.address, aka: opening.aka,
-      summary: summary?.summary ?? opening.lead, summaryFrom: summary ? 'authored' : opening.composed ? 'composed' : 'record',
+      ...overview(s, summary, opening), provenance: 'record', grade: target.presence, gradeWhy: noTabs(s.grade?.why), position: target.position,
+      about: opening.kind.join(' · '), aka: opening.aka,
       facts, cites: cite((s.citations ?? []).map((c) => c.source_id)), flags,
       rings: shape.map((ring) => ring.flatMap(([e, n]) => [round(e), round(n)])),
     });

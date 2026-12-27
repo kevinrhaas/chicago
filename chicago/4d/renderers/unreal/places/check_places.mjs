@@ -12,7 +12,7 @@
  *     and grade are exactly the record's, in order (so none is dropped, added or upgraded);
  *   - a record under review says so, with its reason, and nothing else does;
  *   - names are the record's own or the web's short one;
- *   - no shown text carries a file path, a ticket number or a snake_case id;
+ *   - no shown text carries a file path, a ticket number, a snake_case id or a web tab's name;
  *   - with --web, every name and position is the one the running web page lists
  *     (capture_web_names.mjs writes that file).
  */
@@ -22,7 +22,7 @@ import path from 'node:path';
 const APP = path.resolve(import.meta.dirname, '../../..');
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const YEARS = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
-const LEAK = /\b(?:data|docs|tools|generators|assets|tickets|research)\/\S+|\bT-\d{3,5}\b|\b[a-z0-9]+(?:_[a-z0-9]+)+\b/;
+const LEAK = /\b(?:data|docs|tools|generators|assets|tickets|research)\/\S+|\bT-\d{3,5}\b|\b[a-z0-9]+(?:_[a-z0-9]+)+\b|\b(?:Photos|Images|People|Details|Sources|Research) tab\b/;
 
 /** Is a point inside a ring's box? The ring is flat: e, n, e, n, … */
 const within = (r, { e, n }) => [[0, e], [1, n]].every(([k, v]) => {
@@ -51,9 +51,13 @@ export function checkYear(year, doc, web = null) {
   for (const p of doc.places) {
     for (const [what, text] of [['name', p.name], ['title', p.title], ['sub', p.sub], ['summary', p.summary], ['address', p.address],
       ['about', p.about], ['grade reason', p.gradeWhy], ['review', p.review], ...(p.aka ?? []).map((a) => ['aka', a]),
+      ...[...(p.chips ?? []), ...(p.lookFor ?? []), ...(p.notable ?? [])].map((c) => ['card line', c.v]),
       ...(p.facts ?? []).flatMap((f) => [['fact', f.l], ['value', f.v], ['reason', doc.reasons[f.n]]])]) {
       const hit = LEAK.exec(text ?? '');
       if (hit) say(`${p.id}: its ${what} shows "${hit[0]}"`);
+    }
+    for (const c of [...(p.chips ?? []), ...(p.lookFor ?? []), ...(p.notable ?? [])]) {
+      if (c.g !== null && !['attested', 'inferred', 'reconstructed'].includes(c.g)) say(`${p.id}: "${c.v}" is graded ${c.g}`);
     }
     if (!p.name) say(`${p.id} has no name`);
     if (p.kind !== 'structure') {
