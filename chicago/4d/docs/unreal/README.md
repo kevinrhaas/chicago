@@ -32,13 +32,9 @@ remote networking, or safe packaged-build behavior. Diagnostic `BugItGo` was use
 the view; it enables ghost mode, so that part of the demonstration is NOT collision proof.
 A future traversal receipt must explicitly use normal walking with cheats off.
 
-The owner subsequently reported frequent black-bar/static noise. It is OPEN. Do not
-confuse dynamic corruption with stable aspect-ratio letterboxing or call it fixed because
-a still frame looks clean. The local server package declared UE5.7 signalling dependencies,
-while the engine is UE5.8; `endpointIdConfirm` and `layerPreference` were unsupported in
-the legacy PixelStreaming log. This is a compatibility lead, not an established cause.
-The browser snapshot showed roughly 60 fps at 1920×1080 and high video bitrates; it is
-one observation, not a target or a stability test.
+The owner subsequently reported frequent black-bar/static noise. It was reproduced on the same Mac
+and its cause found; see [Streaming defect](#streaming-defect-black-bars-and-static-t-1359). The
+unsupported `endpointIdConfirm` and `layerPreference` messages in that log were not the cause.
 
 The spike has no web procedural streets, flora, props, enclosures, information cards,
 confidence visualization, epoch-switching UI, or faithful material/lighting parity.
@@ -152,23 +148,123 @@ slices cover material fidelity, instancing/LOD, lighting, interaction/provenance
 scene dates, and measured performance as well as geometry. Newly generated assets retain
 license records and the existing research confidence rules.
 
-## Streaming defect experiment
+## Streaming on this Mac
 
-Record hardware, macOS/browser versions, engine build, plugin choice (legacy or PS2), server
-and frontend commit/lockfile, codec, resolution, fps, bitrate and launch args without secrets.
-Capture a repeatable camera path and moving-video evidence. Compare the local game viewport
-with the decoded stream at the same location; identify which first contains the corruption.
-Compare a minimal template with Chicago, then change ONE variable at a time: supported
-matched infrastructure, encoder/codec, 720p/30 versus 1080p/60, bitrate bounds, browser,
-on-screen versus off-screen capture, and supported render settings. Measure fps, dropped
-frames, packet loss and latency. Do not blame geometry, Mac support or the version mismatch
-without the comparison. Do not blindly migrate both server and plugin during diagnosis.
+Epic's server and the game both run on the Mac. The page and the server listen on 127.0.0.1 only.
+The game itself also opens encrypted video sockets on the Mac's network addresses and, in Development
+builds, trace port 1985 on all of them; stock Unreal has no switch for either.
+Build Epic's Pixel Streaming infrastructure for the engine's version once (`npm install`, then
+`npm run build:all:cjs` in its top folder), then:
 
-Acceptance needs the formerly failing route, motion and resize/reconnect tests, at least
-10 continuous minutes at the chosen supported preset, no recurring corruption, retained
-before/after clips, and normal walking. Stable letterboxing is documented separately. If no
-Mac configuration succeeds, report the negative matrix and create a qualified-runner handoff;
-do not close as fixed or require the owner to rebake the town without evidence.
+```sh
+python3 renderers/unreal/streaming/run_stream.py \
+  --server <PixelStreamingInfrastructure-UE5.8-0.1.0>/SignallingWebServer \
+  --project <X.uproject> --map /Game/Chicago4D/Maps/Chicago1835_Preview   # or --app <X.app>
+```
+
+Open the address it prints; Ctrl-C stops both. The preset is H.264, 1920×1080, off screen, 60 fps
+cap, and **the GPU fence on**. A project started without the launcher needs
+`-PixelStreamingCaptureUseFence` on its command line (PixelStreaming 2 has the fence on by default).
+
+**The Mac's own mouse.** On a Mac a game can capture the real pointer, even off screen. The launcher turns
+that off unless you pass `--window`. Whether the player can still look around from the page depends on the app:
+
+- **Apps built with `ChicagoMouse.h` (T-1475)** can. The T-1475 test measured the view turning from the page,
+  stopping while the map was open and turning again after it closed.
+- **The prototype project and other apps without it** cannot; walking with the keys still works. Tested on
+  27 December 2026: the mouse sweeps that brought the town into view in earlier runs left the view on the sky.
+  Such an app needs `--take-mouse`, which lets it hold the Mac's own pointer: only when someone chooses that.
+
+In ten minutes of fence-off runs with that setting the Mac's pointer never moved. Nobody was using the mouse at
+the time, so whether it stayed free to move was not tested. The 10-minute run at the preset, below, was made before
+the setting.
+
+The first run of an uncooked project builds mesh distance fields for many minutes ("Preparing
+Mesh Distance Fields" on screen). Those builds keep the workers that watch the fence busy, so
+the picture stutters or stops until they are done (about 16 minutes here). They are kept for the
+next run.
+
+## Streaming defect: black bars and static (T-1359)
+
+**Cause.** The legacy PixelStreaming plugin leaves `PixelStreaming.CaptureUseFence` off except on
+D3D11 and AMD. It then hands a frame to the encoder as soon as the copy is *queued*, and the Mac
+encoder reads that texture with the CPU at once. Parts the GPU has not written yet are encoded as
+they are: black strips 16 pixels tall, speckles of the old picture, and tears where the lower part
+belongs to another frame. With the fence on, the frame waits until the copy is done.
+
+**Where it starts.** At the hand-over from the GPU to the encoder. The engine's own saved frames were
+clean at the moments the stream was spoiled; the encoder's output, before any network, already had the
+bars. No packet was lost in any run.
+
+**When.** At any time. With the fence off, one session of twenty 25 s runs (27 December 2026, town in view,
+each case four times in turn) had bars in every case:
+
+| Fence off, one thing at a time | Frames checked | Spoiled |
+|---|--:|--:|
+| Camera still, nothing touched | 6,018 | 10 (0.17 %) |
+| Page resized every second | 5,987 | 8 (0.13 %) |
+| Reconnected about every 5 s | 4,093 | 10 (0.24 %) |
+| Page loses focus to another tab and gets it back | 5,975 | 16 (0.27 %) |
+| Walking, no turning | 6,163 | 19 (0.31 %) |
+
+Every spoiled frame was also seen by eye. The rates do not rank the cases: over the session they fell for all of them
+together, from 36 spoiled frames in the first round to 8 in the last. The Mac was shared with other work. In the
+focus runs the page lost focus but Chrome still called it visible, so a hidden or minimised page is not measured.
+
+Setup: MacBook with Apple M5 Max, 48 GB, macOS 26.6.2 (25G83); UE 5.8.2 (CL 56702186), Metal SM6;
+Chrome 159.0.8154.113; signalling server wilbur 3.0.0 with the ue5.7 0.1.2 frontend (the setup that
+showed the bars) or the ue5.8 0.1.0 one. H.264 baseline 42001f, constant bitrate, WebRTC limit 100 Mbit/s.
+
+30 to 60 s runs of the same walk and turn, off screen, each in a fresh process (26 and 27 December 2026).
+Every decoded frame was checked (one flagged frame in the fence-on row was a roof edge and is not counted):
+
+| One change at a time | Runs | Frames checked | Spoiled |
+|---|--:|--:|--:|
+| Setup that showed the bars: legacy plugin, 5.7 server, 1080p, no cap, fence off | 7 | 22,440 | 177 (0.79 %) |
+| … **fence on** | 7 | 15,888 | 0 |
+| … 5.8 server | 2 | 6,448 | 56 (0.87 %) |
+| … 60 fps cap | 1 | 2,679 | 30 (1.12 %) |
+| … 720p, 30 fps | 1 | 1,390 | 1 (0.07 %) |
+| … 5 Mbit/s limit | 1 | 2,437 | 1 (0.04 %) |
+| … VP8 | 1 | 1,058 | 0 |
+| … Epic's template map | 2 | 3,831 | 9 (0.23 %) |
+| … template map, **fence on** | 2 | 3,980 | 0 |
+| **The preset: 5.8 server, 60 fps cap, fence on** | 1 | 2,173 | 0 |
+| … at 720p, 30 fps | 1 | 1,376 | 0 |
+| PixelStreaming 2, 5.8 server, its defaults | 1 | 3,851 | 0 |
+| … fence off | 1 | 3,785 | 0 |
+| … fence and media capture off | 1 | 5,349 | 0 |
+| … fence on, media capture off | 1 | 3,238 | 0 |
+
+So the server version, map, frame cap, resolution and bitrate are not the cause. VP8 takes another
+copying path and ran at 23 fps. The VP8 and PixelStreaming 2 rows are one short run each. The template
+map showed the bars in one of its two runs.
+
+**Ten minutes at the preset** (657 s on a quiet Mac, normal walking, no cheats, 12 reconnects, 52 page
+resizes, fast turns). Chrome decoded 37,359 frames over the 13 connections; 37,084 were checked and none
+was spoiled. The other 275, about 22 at the start of each new connection, passed before the checker was
+attached; it now attaches at once. The checker flagged four frames, all shadows under eaves seen by eye.
+Its rule for strips was tightened after the run. Only those four frames had been saved, so the new rule
+passed them but was not rerun over the whole run.
+
+60 fps median, 59 at the 5th percentile, with dips only at the reconnects. No frame was dropped and none
+of 4,813,256 packets was lost, by Chrome's counters: they restart with each connection and were read
+once a second, so up to the last second before a reconnect is not covered. Round trip 1 ms or less;
+38 ms from receiving a frame to having it decoded, most of it Chrome's jitter buffer.
+
+Delay from key press to picture is **not measured**. Twenty key presses were tried; the walker gets up to
+speed so gently that its first moving frame cannot be told from compression noise.
+
+Not tried: other browsers, capture from a visible window, changing the game's own resolution while
+streaming, a packaged app, and a viewer on another machine.
+
+Letterboxing is something else: an even border at the edges that stays from frame to frame.
+`frame_faults.js` reports it separately and does not count it as a fault.
+
+To measure a running stream: `node renderers/unreal/streaming/watch_stream.mjs --out <dir>
+--seconds 60 --drive walk` (or `full` for resizes and reconnects). It opens its own Chrome, checks
+every decoded frame, saves the bad ones and writes the WebRTC counters. Its tests are
+`test_frame_faults.mjs` (in `tools/check.sh`) and `test_watch_stream.mjs` (needs Google Chrome).
 
 ## Server handoff
 
