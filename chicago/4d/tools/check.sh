@@ -1139,6 +1139,8 @@ step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in
   node tools/qa_human_seated_skirts.mjs --check
 step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front; no more of it in the legs than at the hip's fold (T-3553)" \
   node tools/qa_human_seated_skirts.mjs --check --lap
+step "Sat on a seat, coat tails, coat backs and skirts lie on it within 15 mm and hang down its back edge, not standing out past it in the air (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --edge --town
 starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
 starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \

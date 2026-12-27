@@ -178,8 +178,14 @@ const STAND_DEG = 55;          // and back below this
 // made the first time the figure sits (8 bytes a vertex). A figure seated with no posture (a driver
 // on his box, a rider in the saddle, a passenger) keeps the asset's own lap: their seats are their
 // vehicles'. Reconstructed drape: the seat's depth is not known, SEAT_REACH is a bench's or a box's.
-export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, crease: Object.freeze([0.03, -0.07]), knee: 0.04 });
-export const SEAT_REACH = Object.freeze({ bench: 0.31, bench_feet: 0.31, sit: Infinity });
+// T-3553 round 12 (the people review of 27 December, dev with #3398, seen from the side and behind): the
+// coat tails and backs lay 3 to 5 cm over the review's box and stood 7 to 15 cm out past its back edge, a
+// flat tongue in the air, before they hung down. The box's back is 0.26 m behind the hips (its top is the
+// town's seat, SEAT.under under them), so SEAT_REACH is 0.28 (was 0.31), and what stood off the fold's line
+// is pressed to SEAT.press of it, over the seat and out from its back (poseSeat). Reconstructed: a real
+// bench may be deeper; then the fall is inside it, out of sight.
+export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, crease: Object.freeze([0.03, -0.07]), knee: 0.04, press: 0.3 });
+export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: Infinity });
 // T-3553 round 11 (the MacBook check of 27 December, John Glessner on the review's box: "standing, it
 // reaches the knee; seated, it stops at the top of the thigh and flares out at the side"; the review:
 // Frances Glessner keeps her standing silhouette, the box beside her skirt). Round 10's lap took the
@@ -1607,7 +1613,14 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
    */
   const sInv = new THREE.Matrix4(), sG = new THREE.Matrix4(), sT = new THREE.Matrix4(), sRot = new THREE.Matrix4(), sS = new THREE.Matrix4();
   const upL = new THREE.Vector3(), backL = new THREE.Vector3(), down0 = new THREE.Vector3(), pk = new THREE.Vector3(), pv = new THREE.Vector3(), ek = new THREE.Vector3(), dk = new THREE.Vector3();
-  const qLay = new THREE.Quaternion(), qDrop = new THREE.Quaternion();
+  const qLay = new THREE.Quaternion(), qDrop = new THREE.Quaternion(), sS2 = new THREE.Matrix4();
+  /** `out` = I + (k - 1) a a^T: a squash by k along the unit axis `a` (T-3553 round 12). */
+  function squash(out, a, k) {
+    const e = k - 1;
+    return out.set(1 + e * a.x * a.x, e * a.x * a.y, e * a.x * a.z, 0,
+      e * a.y * a.x, 1 + e * a.y * a.y, e * a.y * a.z, 0,
+      e * a.z * a.x, e * a.z * a.y, 1 + e * a.z * a.z, 0, 0, 0, 0, 1);
+  }
   function poseSeat(b) {
     const plan = seatPlan(b, reach);
     // T-3553 round 11: the lap's bones are their thigh or shin, in the pelvis's frame.
@@ -1635,7 +1648,10 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     for (let k = 0; k < N_PANELS; k++) {
       pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]);
       pv.copy(pk).addScaledVector(upL, h0 - tmp.subVectors(pk, b.O).dot(upL));
-      sG.makeTranslation(pv.x, pv.y, pv.z).multiply(sRot.makeRotationFromQuaternion(qLay)).multiply(sT.makeTranslation(-pk.x, -pk.y, -pk.z));
+      // T-3553 round 12: what stood off behind the fold's line lies that far over the seat once turned (a
+      // tail's flare: 3 to 5 cm over the review's box, a tongue in the air), so its height over the seat is
+      // pressed to SEAT.press of it, about the seat's line: the layers keep their order, a hair apart.
+      sG.makeTranslation(pv.x, pv.y, pv.z).multiply(squash(sS, upL, SEAT.press)).multiply(sRot.makeRotationFromQuaternion(qLay)).multiply(sT.makeTranslation(-pk.x, -pk.y, -pk.z));
       b.lay[k].matrix.copy(sG); b.lay[k].matrixWorldNeedsUpdate = true;
       const Lk = plan.L[k];
       if (!Number.isFinite(Lk)) { b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true; continue; }
@@ -1643,12 +1659,12 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       ek.copy(pv).addScaledVector(backL, Lk);
       const long = plan.yFold - Lk - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
       const ks = long > 0.01 ? clamp(room / long, 0.05, 1) : 1;
-      // Squashed along the world's up about the edge: S = I + (ks - 1) up up^T.
-      const e = (ks - 1);
-      sS.set(1 + e * upL.x * upL.x, e * upL.x * upL.y, e * upL.x * upL.z, 0,
-        e * upL.y * upL.x, 1 + e * upL.y * upL.y, e * upL.y * upL.z, 0,
-        e * upL.z * upL.x, e * upL.z * upL.y, 1 + e * upL.z * upL.z, 0, 0, 0, 0, 1);
-      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(sS).multiply(sRot.makeRotationFromQuaternion(qDrop)).multiply(sT.makeTranslation(-dk.x, -dk.y, -dk.z));
+      // Squashed along the world's up about the edge: S = I + (ks - 1) up up^T. T-3553 round 12: and what
+      // stood off behind the fold's line hangs that far out from the edge (Philip Peck's tails 6 to 8 cm
+      // out past the box's back), so its distance out is pressed to SEAT.press of it: it hangs down the
+      // seat's back, not off it.
+      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(squash(sS, upL, ks)).multiply(squash(sS2, backL, SEAT.press))
+        .multiply(sRot.makeRotationFromQuaternion(qDrop)).multiply(sT.makeTranslation(-dk.x, -dk.y, -dk.z));
       b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true;
     }
   }
