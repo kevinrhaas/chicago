@@ -1210,6 +1210,8 @@ step "A host's lips follow the timed sounds of a reviewed line: closures median 
   node tools/test_human_visemes.mjs
 step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
   node tools/test_lip_alignment.mjs
+step "The timed sounds shipped for the town's own recordings all read, and hosts and street talkers follow them; loudness for any other recording and with ?lips=loudness (T-4301)" \
+  node tools/test_lip_timings.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
@@ -11102,6 +11104,11 @@ step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and 
 # end to keep earlier steps in their --part k/N slots.
 step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
   node tools/test_human_bib_collar_turn.mjs
+
+# T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
+# second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
+  node tools/build_lip_timings.mjs --check
 
 check_summary
 exit $CHECK_FAILED

@@ -62,6 +62,7 @@ const COPIES = [
   ['data/modern/', 'data/modern/'],
   // T-3674: the on-site tour, fetched when Window mode starts in 1904.
   ['data/onsite/', 'data/onsite/'],
+  ['data/lips/', 'data/lips/'], // T-4301
   ['data/comparisons/glessner/', 'data/comparisons/glessner/'],
   ['data/liberties.json', 'data/liberties.json'],
   // Written into the tree by tools/compile_pictures.py just before the copy (T-2389).
