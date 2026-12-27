@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4324, ts: '2026-12-27T06:10:42.100Z', date: 'Dec 27, 2026, 12:10 AM CT', title: 'Mac preview: 1835 buildings no longer sink into the ground', kind: 'fix',
+    items: [
+      'The Unreal preview keeps the full 1835 ground surface and stands each building where the web town does.',
+      'Bridges, piers and the fort\'s parade ground now hold up a walker.',
+    ] },
   { v: 4323, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'People talking together keep talking when you walk up', kind: 'fix',
     items: [
       'Looking at someone mid-conversation no longer breaks it up: they stay turned to each other and glance at you.',
