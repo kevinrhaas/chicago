@@ -251,6 +251,17 @@ export const HAIR_UNDER = Object.freeze({ from: 0.25, full: 0.75, down: 0.2 });
 // map at the same places, so it meets the face where they join and keeps its own shading elsewhere.
 // Before the picture arrives (and for a face with no colour photograph) it is as it was.
 export const FACE_NECK = Object.freeze({ at: Object.freeze([Object.freeze([0.905, 0.478]), Object.freeze([0.905, 0.556])]), lod: 3 });
+// T-4297 (H11), round 12: "a pale dotted line along Isabella's hairline" and "a lighter band" across
+// her forehead, in every light (round 11's pictures). The picture run drew her with each part of
+// the hair set aside (the cards' lobes, specular and coverage changed nothing) and with no hair at
+// all: the band is the photograph's own, its forehead lit by the photographer's lamp, 1.2 times her
+// cheeks' lightness (tools/test_skin_eye_hair_r12.mjs), and between the cap's ragged spikes it is the
+// dots. Lit again by the scene that baked-in light is a second one. A picture's skin lighter than
+// `knee` times its own cheeks' (FACE_NECK's samples) keeps `keep` of what is over, on the brow only
+// (body-map u under `brow`[0], fading out by `brow`[1]; the tile is stored turned, u running down the
+// face), and never below `least` of itself (a picture whose jaw samples sit in shadow keeps its brow):
+// the photograph's shine taken back there, the rest of the face and its features as they were.
+export const FACE_SHINE = Object.freeze({ knee: 1.0, keep: 0.3, least: 0.85, brow: Object.freeze([0.815, 0.845]) });
 export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.390625, 0.984375, 0.640625]), centre: Object.freeze([0.8875, 0.515625]), half: Object.freeze([0.096875, 0.125]), round: 0.07, feather: 0.025 });
 // T-3553: paint on a face (the owner, 2026-11-30: "you talk about how people blackened their faces
 // and they don't show with blackened faces"). Wau-Bun, ch. XIX: Wells "had blackened his face before
@@ -491,6 +502,16 @@ const SKIN_COLOR = `
       #ifdef CHI_FACE_BLEND
       if ( chiFaceLibMix < 1.0 ) fc = mix( texture2D( chiFaceLibFrom, chiFaceLibFromAt.xy + ( vMapUv - vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} ) ) * chiFaceLibFromAt.zw ).rgb, fc, chiFaceLibMix );
       #endif
+      // T-4297, round 12: the photograph's own shine taken back (FACE_SHINE), against its cheeks.
+      {
+        vec2 j0 = vec2( ${FACE_NECK.at[0].map(glsl).join(', ')} ), j1 = vec2( ${FACE_NECK.at[1].map(glsl).join(', ')} ), b0 = vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} );
+        vec3 lwS = vec3( 0.2126, 0.7152, 0.0722 );
+        float kneeL = ${glsl(FACE_SHINE.knee)} * 0.5 * dot( textureLod( chiFaceLib, chiFaceLibAt.xy + ( j0 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb
+          + textureLod( chiFaceLib, chiFaceLibAt.xy + ( j1 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb, lwS );
+        float fl = dot( fc, lwS );
+        float browW = 1.0 - smoothstep( ${glsl(FACE_SHINE.brow[0])}, ${glsl(FACE_SHINE.brow[1])}, vMapUv.x );
+        if ( fl > kneeL ) fc *= mix( 1.0, max( ( kneeL + ( fl - kneeL ) * ${glsl(FACE_SHINE.keep)} ) / fl, ${glsl(FACE_SHINE.least)} ), browW );
+      }
       c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );
       photoCoverage = fa * step( 1.5, chiFaceLibGain.w );
     }
@@ -1080,15 +1101,17 @@ function shadeEyeLids(material, mesh, root, cornea) {
 // an environment map: in the town that is the sky's (world.js), but a scene lit by a hemisphere
 // light alone (the review stage, a viewer) gave the eye nothing to mirror but the sun, which a
 // turned eye does not catch. There the eye mirrors the sky and ground that light stands for (its
-// colours are irradiance: the radiance is a pi-th of them), at the material's own sky gain, the
-// horizon softened over EYE_HEMI_EDGE of the reflected ray's height. With an environment, unchanged.
-export const EYE_HEMI_EDGE = Object.freeze([-0.05, 0.3]);
+// colours are irradiance: the radiance is a pi-th of them), at `gain` (the sky's own: the first
+// picture run took each material's environment gain, 1.2-2.1, and a turned iris went grey under
+// it), the sky reached over `edge` of the reflected ray's height, so the upper cornea holds it and
+// the horizon's mix does not wash a turned eye. With an environment, unchanged.
+export const EYE_HEMI = Object.freeze({ gain: 1, edge: Object.freeze([0.05, 0.35]) });
 const EYE_HEMI_DECLARE = 'uniform float chiEyeHemi;\n';
 const EYE_HEMI_SKY = `
 #if defined( RE_IndirectSpecular ) && ! defined( USE_ENVMAP ) && ( NUM_HEMI_LIGHTS > 0 )
   {
     vec3 chiR = reflect( - geometryViewDir, geometryNormal );
-    float chiUp = smoothstep( ${glsl(EYE_HEMI_EDGE[0])}, ${glsl(EYE_HEMI_EDGE[1])}, dot( chiR, hemisphereLights[ 0 ].direction ) );
+    float chiUp = smoothstep( ${glsl(EYE_HEMI.edge[0])}, ${glsl(EYE_HEMI.edge[1])}, dot( chiR, hemisphereLights[ 0 ].direction ) );
     radiance += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, chiUp ) * ( RECIPROCAL_PI * chiEyeHemi );
   }
 #endif`;
@@ -1100,7 +1123,7 @@ function patchEyes(material, mesh, root) {
   material.envMapIntensity = material.userData?.chiPhotoOwned ? EYES.photo_sky : cornea ? EYES.cornea_sky : EYES.sclera_sky;
   if (material.userData?.chiPhotoOwned) material.roughness = cornea ? EYES.photo_cornea_roughness : EYES.photo_sclera_roughness;
   if (!/sclera/.test(material.name)) {
-    const uniforms = { chiEnvironmentScale: { value: 1 }, chiEyeHemi: { value: material.envMapIntensity } };
+    const uniforms = { chiEnvironmentScale: { value: 1 }, chiEyeHemi: { value: EYE_HEMI.gain } };
     chain(material, KEY.eyeEnvironment, uniforms, shader => {
       shader.fragmentShader = ENVIRONMENT_DECLARE + EYE_HEMI_DECLARE + shader.fragmentShader
         .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
@@ -1114,7 +1137,7 @@ function patchEyes(material, mesh, root) {
   if (!material.userData?.chiPhotoOwned) material.color.multiplyScalar(EYES.sclera_value);
   const uniforms = {
     chiEnvironmentScale: { value: 1 },
-    chiEyeHemi: { value: material.envMapIntensity },
+    chiEyeHemi: { value: EYE_HEMI.gain },
     chiSkinRest: { value: restMatrix(mesh, root) },
     chiSclera: { value: new THREE.Vector4(...forwardOf(mesh, root).toArray(), material.userData?.chiPhotoOwned ? EYES.photo_corner_shade : EYES.corner_shade) },
   };
