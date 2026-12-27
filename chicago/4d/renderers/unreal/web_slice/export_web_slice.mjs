@@ -62,6 +62,10 @@ const u = new URL(URL_BASE);
 u.searchParams.set('year', YEAR);
 u.searchParams.set('keep-geometry', '1'); // upload-release.js keeps CPU arrays for the harness
 u.searchParams.set('residency', '0');
+// The page leaves a mesh out of a draw while its program is built for a new kind of target
+// (program-warm.js `switching`, since f2935ccff4baf0). A bake draws the ground once into a float
+// target, so with that on the picture of the ground comes out empty.
+u.searchParams.set('warm', '0');
 console.log('open', u.href);
 await page.goto(u.href);
 await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
@@ -463,6 +467,17 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setClearColor(0x000000, 0);
     pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
     const color = read();
+    // The share of the picture this layer itself makes: draw it again without the layer. A layer left
+    // out of the first draw changes nothing, whether that shows as empty or as the ground under it.
+    let own = null;
+    if (label !== 'terrain' && label !== 'terrain_base') {
+      const was = top.visible; top.visible = false;
+      pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
+      top.visible = was;
+      const without = read(); let n = 0;
+      for (let i = 0; i < color.length; i += 4) if (color[i] !== without[i] || color[i + 1] !== without[i + 1] || color[i + 2] !== without[i + 2] || color[i + 3] !== without[i + 3]) n++;
+      own = n / (N * N);
+    }
     // The light a white, fully rough ground receives under the same sky: the ground's
     // own meshes (known to the page's culling) with a plain material swapped in. The
     // page warms a new program before drawing with it, so render until it lands. A
@@ -485,7 +500,10 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setRenderTarget(prevRT); pageRenderer.setClearColor(prevClear, prevAlpha); rt.dispose();
     top.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
     { let cs = 0, ls = 0, as = 0; for (let i = 0; i < N * N; i += 97) { cs += color[i * 4 + 1]; ls += light[i * 4 + 1]; as += color[i * 4 + 3]; }
-      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m }; }
+      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m };
+      // Only the coarse base may be cut away everywhere: the near tiles stand on it.
+      if (label === 'terrain' && !(as > 0 && cs > 0)) throw new Error('the picture of the ground came out empty');
+      if (own !== null) { notes.bakeStats[label].own = own; if (!own) throw new Error(`${label} was not drawn: its picture is the same without it`); } }
     const enc = (v) => 255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
     const ctx = cv.getContext('2d'); const id = ctx.createImageData(N, N);

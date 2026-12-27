@@ -1,0 +1,13 @@
+# The Sauganash corner to the South Branch bridge, summer 1835 (T-1360).
+# name, east_m, north_m[, pause_s]   metres in the project datum
+# measure: sauganash_front > bridge_west_end
+# pace: 1.4
+#
+# Over Lake Street to the plank walk before the Sauganash door, through the Lake and Market
+# crossing, down Market Street, west down the bare bank and over the raft bridge.
+sauganash_front, 105.0, -121.3, 2
+lake_and_market, 85.9, -110.4
+market_street_south, 85.5, -176.85
+bridge_east_end, 62.0, -176.85, 2
+bridge_west_end, 7.6, -176.57
+west_bank, -5.0, -176.5, 2

@@ -1,33 +1,31 @@
-// Sanborn 3 and the steel coaster in the Koss panorama. See CYCLONE.md
-// for the offset from the April plan and the inferred sequence of hills.
+// The steel coaster of the Koss panorama, on the course Sanborn 3 draws. CYCLONE.md has the
+// readings: each hill and turn is set on the line of sight to where the photograph shows it.
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { coasterTrain } from './turns-service-1933.js';
 
-const C=.94051894,S=.33974126, offset=10.46;
-const en=(x,y)=>[2109.51776+x*C+(y-offset)*S,-4112.76663+x*S-(y-offset)*C];
+const C=.94051894,S=.33974126;
+const en=(x,y)=>[2115.93+x*C+y*S,-4117.57+x*S-y*C];
 const steel='#42454a',iron='#30373c',ivory='#f6e8c7',wood='#976742',paint='#aa3324',brass='#d79c47';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const BENTS=124;
 const up=V(0,0,1);
 
-// Local x goes lakeward, y down the Midway, z up. The first turnaround
-// spans the lakeside walk. The return weaves beneath the outbound run.
+// Local x goes lakeward, y down the Midway, z up. From the platform the train climbs the north
+// side, drops round the high turn by the lake, runs back along the south side and up round the
+// wide loop above the Midway, then weaves inside: the plan's nested ovals and figures of eight.
 function track(){
   const path=[
-    [10,-10.5,.32],[14,-10.5,.32],[17,-10.5,.32],[21,-10.5,1.2],
-    [39,-10.5,9.4],[55,-10.5,16.8],[60,-10.5,18.1],[64,-10,18.28],
-    [68,-8.5,18],[71,-5,17.6],[72.2,0,17],[71,5,16.3],[68,8.5,15.9],
-    [64,10,15],[60,10.5,13.6],[49,10.5,6],[44,10.5,4.5],[39,10.5,4.9],
-    [33,10.5,7],[28,10.5,7.6],[22,10.5,6.5],[17,10.5,6.2],
-    [9,10.5,9.3],[4,10.2,11],[-1,8.5,11.7],[-4,4,11.5],[-4.3,-.5,10.9],
-    [-2.4,-4.6,10.2],[2,-6.7,9.3],[7,-7,8],[17,-7,4],[23,-7,3.7],
-    [29,-6.7,5.5],[34,-4.7,7.3],[40,0,8.5],[46,4.7,7.8],[50.6,6.2,7.1],
-    [55,4.6,6.7],[57,0,6.4],[55,-4.6,6],[50.6,-6.2,5.5],[46,-4.7,4.5],
-    [40,0,3.3],[34,4.7,3.8],[29,6.7,4.7],[22,7,4.1],[15,7,2.6],
-    [10,6.6,1.9],[5,4,1.4],[3,-.1,.92],[3.2,-4.4,.56],[5.4,-8.7,.34],
-    [7.5,-10.3,.32],
+    [-5,-.5,.32],[-5,-3.5,.32],[-4.9,-6.2,.33],[-3.9,-9,.38],[-1.6,-10.4,.62],
+    [2,-10.5,2.2],[6.5,-10.5,4.4],[13,-10.5,7.35],[28,-10.5,13],[39,-10.5,17.1],[43.5,-10.5,18.24],
+    [48,-10.2,18.15],[55,-8.6,16.6],[60.8,-4.6,14.2],[63.2,1,11.9],[61.4,6.8,9.6],[56.6,10.2,8.4],[51.5,11.2,8],
+    [44.5,11.2,9.6],[38,11.2,9.9],[29.5,11.2,5.7],[24.5,11.2,6.9],[18,11.2,11],[11,11.3,13.7],[4.5,11.2,14.8],
+    [-3,10.4,14.4],[-9.8,7.6,12.7],[-14,2.2,10.6],[-13.2,-3.8,8.9],[-8,-7.3,7.5],[-1,-7.6,5.9],[8,-7,4.1],
+    [16,-4.2,3.1],[23,.4,2.8],[30,4.8,3.4],[37,6.6,4.7],[44,6.4,6],[50,4.4,7.1],[52.4,0,7.4],[50,-4.4,6.9],[43,-6.2,6.2],[36,-5.9,6.1],
+    [30,-4,6.5],[23.5,.2,6.7],[17,4,6.1],[10,5.8,7.1],[3,6,8.1],[-3.6,4.8,8.3],[-7.6,.4,8],[-5,-3.8,7],
+    [1,-4,5.7],[7,-1.6,4.4],[12,1.6,3],[15.8,5,1.95],[15,8.3,1.4],[10,8.9,1.05],[3,8.9,.62],[-1.6,8.3,.38],[-4.3,5.6,.33],[-5,2.6,.32],
   ];
   const curve=new THREE.CatmullRomCurve3(path.map(p=>V(...p)),true);
   curve.arcLengthDivisions=2048;
@@ -94,7 +92,7 @@ function rails(curve,draw,light,block){
       if(!light)rail(.574,-.011,.076,.028,iron);
     }
     beam(a.pt(-.96,-.28),a.pt(.96,-.28),.155,.123,wood,a.z);
-    if(a.p.y < -10 && a.p.x>17 && a.p.x<64){
+    if(a.p.y < -10.3 && a.p.x>1.5 && a.p.x<43){
       beam(a.pt(0,-.142),b.pt(0,-.142),.195,.17,iron,a.z);
       beam(a.pt(-1.25,-.24),b.pt(-1.25,-.24),.57,.1,wood,a.z);
       beam(a.pt(-1.49,.78),b.pt(-1.49,.78),.05,.06,iron,a.z);
@@ -108,12 +106,14 @@ function rails(curve,draw,light,block){
   // turnaround. Keep the full footpath clear and don't put a leg through a
   // lower car. Gaps between piers are checked independently in the route test.
   const bents=[];
-  for(let i=0;i<112;i++){
-    const {p,pt}=frame(i*length/112);
+  for(let i=0;i<BENTS;i++){
+    const {p,pt}=frame(i*length/BENTS);
     if(p.z<.91)continue;
     const cap=[pt(-.84,-.58),pt(.84,-.58)];
     const clear=cap.every(q=>{
-      if(Math.abs(q.x-.278*q.y-65.38)<4.06)return false;
+      // The lakeside walk, then the platform and its way in from the Midway.
+      if(Math.abs(q.x-.278*q.y-65.75)<4.06)return false;
+      if(q.x>-10.6&&q.x<-3.2&&Math.abs(q.y+.5)<7||q.x<-10&&Math.abs(q.y+.5)<1.7)return false;
       return !spans.some(({p:t})=>t.z+1<q.z && Math.hypot(q.x-t.x,q.y-t.y)<1.37);
     });
     if(!clear)continue;
@@ -150,8 +150,15 @@ function rails(curve,draw,light,block){
   }
 }
 
-function station(draw,light,block,deck){
-  const {beam,box,word}=draw;
+// The station is laid out along its own track, x with the train and y away from the platform,
+// then turned a quarter to stand across the Midway end of the ride.
+const turned=(x,y)=>[y+5.5,10.5-x];
+function station(model,light,setBlock,setDeck){
+  const at=p=>V(...turned(p.x,p.y),p.z);
+  const beam=(a,b,w,h,tint,axis)=>model.beam(at(a),at(b),w,h,tint,axis);
+  const box=(x,y,z,w,d,h,tint)=>beam(V(x-w/2,y,z),V(x+w/2,y,z),d,h,tint);
+  const word=(face,...rest)=>model.word({xy:(x,d)=>turned(...face.xy(x,d))},...rest);
+  const block=(x,y,w,d,h)=>setBlock(...turned(x,y),d,w,h), deck=(x,y,w,d,h)=>setDeck(...turned(x,y),d,w,h);
   // The pale horizontal canopy below the western turn in the panorama.
   box(11,-11.62,3.31,12.8,5.14,.19,ivory);
   box(11,-11.62,3.44,12.97,5.24,.088,iron);
@@ -188,24 +195,22 @@ function station(draw,light,block,deck){
   box(11,-14.21,3.8,6.21,.145,.96,paint);
   for(const z of [3.33,4.27])box(11,-14.22,z,6.26,.202,.062,brass);
   word({xy:(x,d)=>[11-x,-14.29-d]},'CYCLONE',-2.69,3.49,.636,ivory,{width:5.38,gap:.188,depth:.064});
-  // Raised lettering on the high turn. "Safety Coaster" is a tentative
-  // reading of the dark arch over the pale return rails on ds.05672.
-  for(const y of [-9.76,9.76]){
-    const h=y<0?17.29:13.64;
-    beam(V(62,y,h),V(62,.61*y,13.25),.143,.158,steel);
-    beam(V(62,y,h),V(62,.33*y,14.1),.094,.094,steel);
+}
+
+// The dark arch inside the high turn. It stands along the ride, where the panorama shows its
+// letters square on, and reads SAFETY COASTER.
+function arch(draw){
+  const {beam,word}=draw, X=48.6, Y=-3.6, high=x=>14.9-.043*(x-X)**2, half=7.2, n=12;
+  for(let i=0;i<n;i++){
+    const a=X-half+2*half*i/n, b=X-half+2*half*(i+1)/n;
+    for(const h of [0,1.11])beam(V(a,Y,high(a)+h),V(b,Y,high(b)+h),.17,.092,steel);
+    if(i%2===0)beam(V(a,Y,high(a)),V(a,Y,high(a)+1.11),.082,.082,steel);
   }
-  const arch=y=>14.22-.027*y*y;
-  for(let y=-6;y<6;y++){
-    for(const h of [0,1.11])beam(V(62,y,arch(y)+h),V(62,y+1,arch(y+1)+h),.17,.092,steel);
-    if(y%2===0)beam(V(62,y,arch(y)),V(62,y,arch(y)+1.11),.082,.082,steel);
-  }
-  beam(V(62,6,arch(6)),V(62,6,arch(6)+1.11),.082,.082,steel);
-  // Each glyph follows the crown of the support.
+  beam(V(X+half,Y,high(X+half)),V(X+half,Y,high(X+half)+1.11),.082,.082,steel);
   const label='SAFETY COASTER';
   for(let i=0;i<label.length;i++){
-    const y=(i-6.5)*.85;
-    if(label[i]!==' ')word({xy:(s,d)=>[61.9-d,s]},label[i],y-.362,arch(y)+.08,.96,iron,{width:.724,gap:0,depth:.155});
+    const x=X-(i-6.5)*.98;
+    if(label[i]!==' ')word({xy:(s,d)=>[x+.4-s,Y-.1-d]},label[i],0,high(x)+.08,.96,iron,{width:.8,gap:0,depth:.155});
   }
 }
 
@@ -253,7 +258,7 @@ export function addCyclone1933(result,ground,confidence,detail){
   const record={id:'cyclone_1933',label:'Cyclone Coaster',confidence:'reconstructed',
     note:'The 1933 guide names the Cyclone. The Sanborn plan shows timber rails on steelwork up to 60 feet high. The crest, lower turns and open framework follow the Koss panorama. The station, course, lettering, colors and running time are estimates. Operation at a specific hour on July 1 is unverified.',
     source_ids:['century_of_progress_1933_official_guide','sanborn_1933_century_progress','koss_century_progress_panorama_1933']};
-  const [e,n]=en(11,-15.06),datum=ground(e,n);
+  const [e,n]=en(...turned(11,-15.06)),datum=ground(e,n);
   const stop={id:'cyclone_1933_gate',name:'Cyclone Coaster entrance',e,n,y:datum+.04};
   const car={id:'cyclone_1933_train',name:record.label,word:'coaster car',seated:true,halfWidth:.69,
     height:1.03,nextStop:stop,body:{length:1.95}};
@@ -269,9 +274,10 @@ export function addCyclone1933(result,ground,confidence,detail){
     (result.decks??=[]).push({id:record.id+':station:'+index++,pts,y:datum+h,kind:'step'});
   }
   station(draw,light,block,deck);
+  arch(draw);
   rails(curve,draw,light,block);
-  for(let i=0;i<112;i++){
-    const a=curve.getPointAt(i/112),b=curve.getPointAt((i+1)/112);
+  for(let i=0;i<BENTS;i++){
+    const a=curve.getPointAt(i/BENTS),b=curve.getPointAt((i+1)/BENTS);
     if(Math.min(a.z,b.z)<2.85)block((a.x+b.x)/2,(a.y+b.y)/2,a.distanceTo(b)+.1,2,Math.max(a.z,b.z)+1,Math.atan2(b.y-a.y,b.x-a.x));
   }
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.67,side:THREE.DoubleSide});
@@ -286,7 +292,7 @@ export function addCyclone1933(result,ground,confidence,detail){
   piece.castShadow=piece.receiveShadow=true;
   result.pieces.push({piece,pick:()=>record});
   const moving=coasterTrain({curve,xy:(x,y)=>en(x,-y),datum,stop,car,bank,geometry:carriage(light),finish:record.id,
-    centre:en(34,0),radius:45,seat:[-.27,.35,-.43],tag:'cyclone-cars'});
+    centre:en(24,0),radius:47,seat:[-.27,.35,-.43],tag:'cyclone-cars'});
   for(const mesh of moving.meshes)confidence?.patch(mesh.material);
   result.services.push({...moving,record});
   return [record];

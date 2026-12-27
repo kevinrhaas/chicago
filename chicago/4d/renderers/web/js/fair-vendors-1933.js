@@ -11,11 +11,11 @@ function post(id,site,e,n,yaw,dy,role,sex,action='idle',counter) {
 }
 
 export const fairVendors1933 = [
-  post('edwards_rancho_0_0','Edwards’ Rancho',2205.262,-4337.704,248.78,0,'vendor','f','sell',1.01),
-  post('edwards_rancho_0_0_buyer','Edwards’ Rancho',2203.954,-4338.341,64.05,0.082,'visitor','m'),
-  post('edwards_rancho_0_3','Edwards’ Rancho',2208.358,-4345.679,248.78,0,'vendor','m','wipe',1.01),
-  post('edwards_rancho_0_5','Edwards’ Rancho',2210.422,-4350.996,248.78,0,'vendor','m','sell',1.01),
-  post('edwards_rancho_0_5_buyer','Edwards’ Rancho',2209.016,-4351.381,74.69,0.082,'visitor','f'),
+  post('edwards_rancho_0_0','Edwards’ Rancho',2198.762,-4341.304,248.78,0,'vendor','f','sell',1.01),
+  post('edwards_rancho_0_0_buyer','Edwards’ Rancho',2197.454,-4341.941,64.05,0.082,'visitor','m'),
+  post('edwards_rancho_0_3','Edwards’ Rancho',2201.858,-4349.279,248.78,0,'vendor','m','wipe',1.01),
+  post('edwards_rancho_0_5','Edwards’ Rancho',2203.922,-4354.596,248.78,0,'vendor','m','sell',1.01),
+  post('edwards_rancho_0_5_buyer','Edwards’ Rancho',2202.516,-4354.981,74.69,0.082,'visitor','f'),
 
   post('fishers_restaurant_0_2','Fisher’s Restaurant',2286.999,-4385.255,249.78,0,'vendor','m','sell',1.01),
   post('fishers_restaurant_0_2_buyer','Fisher’s Restaurant',2285.67,-4385.841,66.22,0.082,'visitor','f'),
@@ -78,7 +78,7 @@ export const fairVendors1933 = [
   post('stand_1278','Midway',2116.481,-3790.144,75,0.082,'vendor','f','sell',0.914),
   post('stand_1278_buyer','Midway',2117.892,-3789.944,261.93,0.082,'visitor','m'),
   post('stand_1282','Midway',2123.604,-3947.209,225,0.082,'vendor','m','idle',0.914),
-  post('stand_1284','Midway',2122.528,-4239.066,90,0.082,'vendor','m','idle',1.037),
+  post('stand_1284','Midway',2111.528,-4261.066,90,0.082,'vendor','m','idle',1.037),
   post('stand_1287','Midway',2208.38,-4376.481,265,0.082,'vendor','f','idle',1.037),
   post('stand_1288','Midway',2223.432,-4444.009,100,0.082,'vendor','m','idle',0.914),
 
@@ -101,5 +101,5 @@ export const fairVendors1933 = [
 
   post('vienna_garden_cafe','Victor Vienna Garden Café',2272.564,-4709.494,230.41,0.082,'waiter','f'),
 
-  post('carlsons_restaurant','Restaurant at Carlson’s Amusements',2092.374,-4192.262,59.65,0.082,'waiter','m'),
+  post('carlsons_restaurant','Restaurant at Carlson’s Amusements',2103.874,-4185.262,59.65,0.082,'waiter','m'),
 ];

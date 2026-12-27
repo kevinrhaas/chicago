@@ -1,47 +1,28 @@
 """Local Unreal preview adapter: consumes existing glTF and scene sidecars read-only."""
-import unreal, json, array, math, traceback, os
+import unreal, json, os, sys
 from pathlib import Path
 ROOT=Path(os.environ['CHICAGO_SOURCE']).resolve()
 OUT=Path(os.environ['CHICAGO_PROJECT']).resolve()/'Scripts'
+sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'renderers/unreal/Scripts')]
+from heightfield import Heightfield
+import ground_contact
 OUT.mkdir(parents=True, exist_ok=True)
 report={'source_commit':os.environ['CHICAGO_COMMIT'],'imported':[], 'skipped':[], 'errors':[], 'limitations':['Preview imports generated glTF terrain and structures. Web-renderer procedural streets, flora, props, and research UI are not ported.','Custom per-vertex confidence visualization is not implemented; source sidecars remain the provenance record.']}
 def read(p): return json.loads(p.read_text())
 scene=read(ROOT/'data/scenes/1835.json')
 epoch=ROOT/'data/terrain/epochs'/scene['terrain_epoch']
 meta=read(epoch/'heightfield.json')
-heights=array.array('h'); heights.frombytes((epoch/meta['bin']).read_bytes())
+field=Heightfield.load(epoch)
 def height(e,n):
-    gx=(e-meta['origin_e'])/meta['cell_m']; gy=(n-meta['origin_n'])/meta['cell_m']
-    if gx<0 or gy<0 or gx>meta['cols']-1 or gy>meta['rows']-1: raise ValueError('Placement outside heightfield')
-    x=min(math.floor(gx),meta['cols']-2); y=min(math.floor(gy),meta['rows']-2); fx=gx-x; fy=gy-y; c=meta['cols']
-    h=(heights[y*c+x]*(1-fx)+heights[y*c+x+1]*fx)*(1-fy)+(heights[(y+1)*c+x]*(1-fx)+heights[(y+1)*c+x+1]*fx)*fy
-    return h*meta['scale']+meta['offset']
+    if not field.covers(e,n): raise ValueError('Placement outside heightfield')
+    return field.height(e,n)
 levels=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 meshes=unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 if not levels.new_level('/Game/Chicago4D/Maps/Chicago1835_Preview'): raise RuntimeError('Cannot create level')
 world=unreal.EditorLevelLibrary.get_editor_world()
 world.get_world_settings().set_editor_property('default_game_mode',unreal.load_class(None,'/Script/Chicago4D.ChicagoGameMode'))
-def ground_under(imported, e, n, rotation):
-    # Match buildings.js groundUnder: bed rigid assets at the lowest of a 5x5
-    # grid over their rotated footprint, rather than suspending downhill walls
-    # from the height at a single origin. Unreal mesh bounds are centimetres.
-    boxes = [mesh.get_bounding_box() for mesh in imported]
-    min_x = min(box.min.x for box in boxes) / 100
-    max_x = max(box.max.x for box in boxes) / 100
-    min_y = min(box.min.y for box in boxes) / 100
-    max_y = max(box.max.y for box in boxes) / 100
-    angle = math.radians(rotation)
-    c, s = math.cos(angle), math.sin(angle)
-    samples = []
-    for i in range(5):
-        x = min_x + (max_x-min_x)*i/4
-        for j in range(5):
-            y = min_y + (max_y-min_y)*j/4
-            samples.append(height(e+x*c-y*s, n-x*s-y*c))
-    return min(samples)
-
-def place(asset,id,loc,rotation=0,collision=True,terrain_anchor=False):
+def place(asset,id,loc,rotation=0,collision=True):
     dest='/Game/Chicago4D/Imported/'+id
     existing=unreal.EditorAssetLibrary.list_assets(dest,recursive=True,include_folder=False)
     objects=[unreal.load_asset(p) for p in existing] if existing else []
@@ -50,17 +31,20 @@ def place(asset,id,loc,rotation=0,collision=True,terrain_anchor=False):
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t]);objects=list(t.get_objects())
     imported=[o for o in objects if isinstance(o,unreal.StaticMesh)]
     if not imported: raise RuntimeError('No static mesh imported: '+asset)
-    origin_height = loc[2] / 100
-    if terrain_anchor:
-        fitted_height = ground_under(imported, loc[0]/100, -loc[1]/100, rotation)
-        loc = (loc[0], loc[1], fitted_height*100)
-        if abs(origin_height-fitted_height) > 0.01:
-            report.setdefault('terrain_fit', []).append({'id':id, 'origin_height_m':origin_height, 'footprint_height_m':fitted_height, 'lowered_m':origin_height-fitted_height})
     for mesh in imported:
-        body=mesh.get_editor_property('body_setup')
+        # T-1473: Interchange turns Nanite on, and collision (and any draw without Nanite) then uses
+        # its fallback mesh. The ground's kept 251 of 1,303,760 triangles, so the town, stood on the
+        # true surface, sank into a coarse one. Ordinary meshes keep every triangle.
+        nanite=mesh.get_editor_property('nanite_settings')
+        if nanite.get_editor_property('enabled'):
+            nanite.set_editor_property('enabled',False);mesh.set_editor_property('nanite_settings',nanite)
         if collision:
+            body=mesh.get_editor_property('body_setup')
             body.set_editor_property('collision_trace_flag',unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-            unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+            # The bridges, piers and fort parade are modelled with their faces pointing down. Their
+            # materials draw both sides; collision must hold both too, or a walker falls through.
+            body.set_editor_property('double_sided_geometry',True)
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh,only_if_is_dirty=False)
         # Python Rotator positional order differs from C++; name each axis.
         actor=actors.spawn_actor_from_class(unreal.StaticMeshActor,unreal.Vector(*loc),unreal.Rotator(pitch=0, yaw=rotation, roll=0))
         actor.set_actor_label(id)
@@ -75,8 +59,15 @@ for i,row in enumerate(read(ROOT/'data/sidecars/1835/index.json')['structures'])
     if not side.get('asset'):
         report['skipped'].append({'id':sid,'reason':'No glTF asset; '+str(side.get('drawn_by'))});continue
     try:
-        p=side['placement'];e=p['local_e'];n=p['local_n'];h=0 if p.get('vertical_anchor')=='water' else height(e,n)
-        place(side['asset'],sid,(e*100,-n*100,h*100),p.get('rotation_deg',0),terrain_anchor=p.get('vertical_anchor')!='water')
+        # The structure type's own ground rule (ground_contact.py STANDS_ON): the lowest ground
+        # under its walls' feet, as the web stands it, or the water plane for a bridge or pier.
+        p=side['placement'];e=p['local_e'];n=p['local_n']
+        prims,box=ground_contact.read_mesh(ROOT/'assets'/side['asset']);feet=ground_contact.feet_of(prims)
+        h=ground_contact.stand(side['archetype'],p,feet,box,height)
+        place(side['asset'],sid,(e*100,-n*100,h*100),p.get('rotation_deg',0))
+        rule=ground_contact.STANDS_ON[side['archetype']]
+        report.setdefault('ground_contact',[]).append({'id':sid,'archetype':side['archetype'],'stands_on':rule,'height_m':h,
+            **({} if rule=='water' else {'origin_height_m':height(e,n),'feet':len(feet)})})
         if side.get('review_required'): report.setdefault('review_required',[]).append(sid)
     except Exception as exc:
         report['errors'].append({'id':sid,'error':str(exc)});unreal.log_error(str(exc))

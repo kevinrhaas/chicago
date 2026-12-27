@@ -120,7 +120,7 @@ export function summary(record) {
   const mb = (v) => (Number.isFinite(v) ? ` (${v} MB)` : '');
   // T-2970: `draws` is what the driver received; a record written before it has only `calls`.
   const gpu = s ? ` Last read: ${s.draws ?? s.calls ?? '?'} draws, ${k(s.tris ?? 0)} triangles, ${s.tex ?? '?'} textures${mb(s.texMB)}, `
-    + `${s.geo ?? '?'} geometries${mb(s.geoMB)}, ${s.w ?? '?'}×${s.h ?? '?'} at ${s.ratio ?? '?'}×.` : '';
+    + `${s.geo ?? '?'} geometries${mb(s.geoMB)}, ${Number.isFinite(s.progs) ? `${s.progs} programs, ` : ''}${s.w ?? '?'}×${s.h ?? '?'} at ${s.ratio ?? '?'}×.` : '';
   const how = cut >= 0 ? 'Display reset' : 'Page stopped';
   return `${how} ${ago(at)} into the visit. Just before: ${steps.join('; ') || 'nothing logged'}.${gpu}`;
 }

@@ -151,9 +151,9 @@ const axes = [
   ["Midway gate southern link",2110.91,-3830.32,2125.49,-3850.4],
   ["Streets of Paris south passage",2153.65,-3905.4,2174.77,-3915.51],
   ["Western Midway boundary walk",2058.06,-4039.54,2071.23,-4094.35],
-  ["Village restaurant walk",2184.64,-4219.91,2184.94,-4250.44],
-  ["Village central passage",2166.3,-4265.59,2188.41,-4258.99],
-  ["Village restaurant walk",2198.78,-4272.42,2219.77,-4290.69],
+  ["Tent gate to the village court",2183.6,-4215,2191,-4240],
+  ["Village street gate to the lakeside gate",2152,-4279.6,2179,-4270],
+  ["Village street front",2126,-4251,2144,-4285],
   ["Flying Turns and Lindy Loop bypass",2175.01,-4321.41,2194.72,-4322.24],
   ["Midway apron opposite Flying Turns",2192.65,-4349.75,2203.79,-4377.36],
   // T-4434: stops short of the small building the April map draws on the Scenic Railway lot.

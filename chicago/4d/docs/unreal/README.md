@@ -175,8 +175,9 @@ that off unless you pass `--window`. Whether the player can still look around fr
   27 December 2026: the mouse sweeps that brought the town into view in earlier runs left the view on the sky.
   Such an app needs `--take-mouse`, which lets it hold the Mac's own pointer: only when someone chooses that.
 
-In that 10-minute run the game never moved the Mac's pointer. Nobody was using the mouse at the time, so
-whether it stayed free to move was not tested.
+In ten minutes of fence-off runs with that setting the Mac's pointer never moved. Nobody was using the mouse at
+the time, so whether it stayed free to move was not tested. The 10-minute run at the preset, below, was made before
+the setting.
 
 The first run of an uncooked project builds mesh distance fields for many minutes ("Preparing
 Mesh Distance Fields" on screen). Those builds keep the workers that watch the fence busy, so

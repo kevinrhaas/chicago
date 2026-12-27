@@ -407,7 +407,7 @@ export function createRouter({
   streetGrid = null, walks = [], occluders = null, standClear = null,
   cell = 2, radius = 0.34, stepUp = 0.35, inflate = 0.6, passageNeed = 0,
   maxCells = WHOLE_GRID_MAX_CELLS, windowCells = WINDOW_CELLS, focus = null, extra = null,
-  sliceMs = SLICE_MS,
+  sliceMs = SLICE_MS, scratchRestMs = null,
 } = {}) {
   const stats = {
     cells: 0, blocked: 0, streetCells: 0, deckCells: 0, fineCells: 0,
@@ -735,7 +735,7 @@ export function createRouter({
     // A moved window is the same size: its arrays are cleared and reused, never a second set
     // alongside the first (the GC need not keep up with a walk across the city).
     const reuse = windowed && pool?.N === N ? pool : null;
-    if (reuse) { reuse.cls.fill(0); reuse.fine.fill(0); reuse.network.fill(0); reuse.seen.fill(0); reuse.done.fill(0); }
+    if (reuse) { reuse.cls.fill(0); reuse.fine.fill(0); reuse.network.fill(0); reuse.scratch?.seen.fill(0); reuse.scratch?.done.fill(0); }
     const cls = reuse?.cls ?? new Uint8Array(N);
     const hgt = reuse?.hgt ?? new Float32Array(N);
     /** 1 where the cell needs EXACT tests: it touches water at any of its five
@@ -1041,10 +1041,7 @@ export function createRouter({
 
     grid = {
       cols, rows, N, e0, n0, cls, hgt, fine, network, deckBoxes, surf, waterOf,
-      // Search scratch, allocated once. `seen`/`done` are generation stamps so
-      // a plan never clears 400k entries before it starts.
-      g: reuse?.g ?? new Float32Array(N), parent: reuse?.parent ?? new Int32Array(N),
-      seen: reuse?.seen ?? new Uint32Array(N), done: reuse?.done ?? new Uint32Array(N), gen: 0,
+      scratch: reuse?.scratch ?? null, gen: 0,   // the searches' own arrays (scratchOf)
       heap: makeHeap(),
       reach: [],   // T-3695: reach sets of plain searches that ran out (remember)
       records, ex,
@@ -1268,9 +1265,37 @@ export function createRouter({
    * expanded, `run()` (steps) may refuse the search ('refused').
    */
   let denseBusy = false;
+  /**
+   * The searches' scratch, 16 of the grid's 23 bytes a cell, made by the first search and not by
+   * the build: a grid is often asked only what a point is (blockedAt). `seen`/`done` are
+   * generation stamps so a plan never clears them before it starts. T-4009: with `scratchRestMs`
+   * (a phone) it is let go once no search has used it for that long, 64 MB of 1871's window, and
+   * the next search makes it again; the grid stays, so nothing is rebuilt and no answer changes.
+   */
+  let scratchTimer = null, scratchUsed = 0;
+  function scratchOf(gr) {
+    if (!gr.scratch) {
+      const { N } = gr;
+      gr.scratch = { g: new Float32Array(N), parent: new Int32Array(N), seen: new Uint32Array(N), done: new Uint32Array(N) };
+      stats.scratchMade = (stats.scratchMade ?? 0) + 1;
+    }
+    scratchUsed = now();
+    if (scratchRestMs !== null && scratchTimer === null) scratchTimer = setTimeout(restScratch, scratchRestMs);
+    return gr.scratch;
+  }
+  function restScratch() {
+    scratchTimer = null;
+    const left = scratchRestMs - (now() - scratchUsed);
+    // A job's search part way keeps it (a cancelled job's leaves `denseBusy` up, but no job).
+    const midway = denseBusy && (jobActive || jobs.length > 0);
+    if (midway || left > 0) { scratchTimer = setTimeout(restScratch, Math.max(left, 250)); return; }
+    // `pool` too: mid-move it is the only one holding the window's arrays.
+    for (const gr of [grid, pool]) if (gr?.scratch) { gr.scratch = null; stats.scratchRested = (stats.scratchRested ?? 0) + 1; }
+  }
   function* searchDense(s, t, { allowed = null, cost = null, stopWhen = null, reverse = false, limit = Infinity, check = null } = {}) {
     const gr = grid;
-    const { cols, rows, cls, hgt, fine, g, parent, seen, done, heap } = gr;
+    const { cols, rows, cls, hgt, fine, heap } = gr;
+    const { g, parent, seen, done } = scratchOf(gr);
     const gen = ++gr.gen;
     const lease = !denseBusy;
     if (lease) denseBusy = true;
@@ -1342,7 +1367,7 @@ export function createRouter({
     }
     stats.lastExpanded = expanded;
     searched = status;
-    if (!reached && status === 'exhausted' && plain) remember(s, reverse, kept, gen, expanded);
+    if (!reached && status === 'exhausted' && plain) remember(s, reverse, kept, gen, expanded, done);
     if (done[t] !== gen || (stopWhen && !stopWhen(t))) return null;
     const out = [];
     for (let k = t; k !== -1; k = parent[k]) out.push(k);
@@ -1471,14 +1496,14 @@ export function createRouter({
    */
   let searched = 'found';
   const REACH_SMALL = 24, REACH_LARGE = 4, REACH_SMALL_CELLS = 65536;
-  function remember(seed, reverse, kept, gen, expanded) {
+  function remember(seed, reverse, kept, gen, expanded, done) {
     const sets = grid.reach;
     let has;
     if (kept && kept.length <= REACH_SMALL_CELLS) {
       const cells = new Set(kept);
       has = (k) => cells.has(k);
     } else {
-      const { N, done } = grid;
+      const { N } = grid;
       const bits = new Uint8Array((N + 7) >> 3);
       for (let k = 0; k < N; k++) if (done[k] === gen) bits[k >> 3] |= 1 << (k & 7);
       has = (k) => (bits[k >> 3] & (1 << (k & 7))) !== 0;
