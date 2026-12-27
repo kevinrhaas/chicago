@@ -165,6 +165,7 @@ import * as groupPace from './group-pace.js';
 import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
+import { createLipTimings } from './human-lip-timings.js';
 import { createTourApproach } from './tour-approach.js'; // T-4293: the tour's route and speaker, for the people's build queue
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
@@ -2352,6 +2353,8 @@ async function boot() {
   bootController.start('scene');
   await yieldToPaint();
   const bases = resolveBases();
+  // T-4301: the timed sounds of people's recordings, one reader for the jaunts' hosts and the street.
+  const lipTimings = () => (api.lipTimings ??= createLipTimings({ base: bases.dataBase }));
   const coarse = prefersTouch();
   /**
    * T-3575: a standalone VR headset (the Quest's browser, Pico's) reports a fine pointer
@@ -4345,8 +4348,8 @@ async function boot() {
   // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
   houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // T-4321 (H36 leftover): and the reconstructed entrances on bare walls: 1812's, 1835's and 1904's
-  // two (2126 Prairie's draft front, the Shortall-Gregory house's bay), whose fronts are moved out of
-  // the barrier cells their models build there (house-doors.js bareShiftOut).
+  // one (2126 Prairie's draft front), a front moved out of whatever barrier cells its model builds
+  // there (house-doors.js bareShiftOut).
   houseDoors.bareDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker
@@ -6064,6 +6067,7 @@ async function boot() {
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
           walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
+          lips: lipTimings(), // T-4301: their lips by the sounds of their own recordings
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
@@ -8747,9 +8751,11 @@ async function boot() {
     // The teen playtest: out in town but not yet a whole figure (the crowd draws them down the
     // street): set down a few metres from where they are, facing them; the crowd hands them over
     // as a whole figure as the visitor arrives (crowd.js, human-days.js `materialize`).
-    const drawn = findInTown && !figure ? api.crowd?.placeOf?.(target.id) : null;
+    // T-1407: a ship's hand is looked at from the nearest ground to his vessel, a pier's man from beside him.
+    const hand = findInTown && !figure ? api.vessels?.placeOf?.(target.id) : null;
+    const drawn = findInTown && !figure ? hand ?? api.crowd?.placeOf?.(target.id) : null;
     if (drawn && Number.isFinite(drawn.e) && Number.isFinite(drawn.n)) {
-      for (const r of [3, 4.5, 6, 9]) for (let k = 0; k < 8; k++) {
+      for (const r of hand?.aboard ? [12, 18, 24, 32, 40, 50, 60, 75] : [3, 4.5, 6, 9]) for (let k = 0; k < 8; k++) {
         const e = drawn.e + Math.sin(k * Math.PI / 4) * r, n = drawn.n + Math.cos(k * Math.PI / 4) * r;
         if (router.blockedAt(e, n) || api.houseBarriers?.near?.(e, n, BODY_R_M)) continue;
         const face = (Math.atan2(drawn.e - e, drawn.n - n) * 180 / Math.PI + 360) % 360;
@@ -8757,6 +8763,7 @@ async function boot() {
         return travel.go({ kind: 'intersection', local_e: e, local_n: n, yaw_deg: face, label: target.label ?? 'Person' },
           { onArrive: () => target.then?.() });
       }
+      if (hand?.aboard) { hud.say(`Aboard ${hand.aboard}, out of reach of the shore`); return false; }
     }
     // T-3521: someone not out in town now (indoors, or not drawn at this detail) is found at
     // their door: the card's Find goes to the house they are in, and says so plainly, set down
@@ -10229,7 +10236,8 @@ async function boot() {
               router: { plan: (...args) => api.router?.plan(...args) ?? null },
               visitor: () => ({ e: walker.state.e, n: walker.state.n }),
               eye: () => camera.getWorldPosition(new THREE.Vector3()),
-              cue: () => api.narration?.cue?.() ?? null });   // T-4301: the clip sounding, for timed lips
+              // T-4301: the clip sounding, and the timed sounds that shape its speaker's lips
+              cue: () => api.narration?.cue?.() ?? null, lips: lipTimings() });
             const standOf = (at) => {
               const target = at ? resolveJaunt(at.destination) : null;
               const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
@@ -10582,7 +10590,7 @@ async function boot() {
     // T-3404: a driver on their round, or a figure standing or walking in town; T-3521: else
     // (and wherever no clear stand beside them is found) at the house they live or work in.
     // T-3573: or at home: Find goes to their door, and they come out of it on a walk.
-    if (api.townTransport?.driverAnchorForPerson(id) || personInTown(id) || atHome(id)) {
+    if (api.townTransport?.driverAnchorForPerson(id) || personInTown(id) || atHome(id) || api.vessels?.placeOf?.(id)) {
       return goToTarget({ kind: 'person', id, label: row.name, home: at }, { keepJaunt: true });
     }
     // T-3531: nobody in town to find (the card greys Find and says why); Go to house is the
@@ -10633,7 +10641,7 @@ async function boot() {
       const [e, n] = driver.at;
       return { e, n, heading_deg: driver.heading_deg, head_y: headOf(body), name: body?.person?.name ?? driver.name ?? null, driver, actor: body };
     }
-    const a = api.humans?.get?.(id);
+    const a = api.humans?.get?.(id) ?? api.vessels?.placeOf?.(id)?.actor;   // T-1407: or a hand aboard or on a pier
     // T-3573: indoors is at home, not out in town (atHome below): Find and Follow bring them out.
     if (!a || a.disposed || !a.root?.parent || a.indoors) return null;
     const at = a.position;
@@ -10649,7 +10657,7 @@ async function boot() {
   const atHome = (id) => (personInTown(id) ? null : api.days?.homeNow?.(id) ?? null);
   /** Placed in town at all, loaded or not yet (a driver's round is known before its model),
    *  or at home in it (T-3573). */
-  const placedInTown = (id) => !!(personInTown(id) || api.townTransport?.driverAnchorForPerson?.(id) || atHome(id));
+  const placedInTown = (id) => !!(personInTown(id) || api.townTransport?.driverAnchorForPerson?.(id) || atHome(id) || api.vessels?.placeOf?.(id));
   /** Walk alongside them (follow.js): at once when they are near, else Find them first. */
   function followPerson(id) {
     if (!placedInTown(id)) { hud.say('Not in town now'); return false; }
@@ -10759,13 +10767,15 @@ async function boot() {
   // T-3553: the staged castmate of a jaunt stop under `ndc` (the crosshair when null), or null.
   const stageRay = new THREE.Raycaster();
   function pickStaged(ndc = null) {
-    if (!api.jauntStage?.pick && !api.fireScenes?.pick && !api.afterScenes?.pick && !api.ballGame?.pick) return null;
+    if (!api.jauntStage?.pick && !api.fireScenes?.pick && !api.afterScenes?.pick && !api.ballGame?.pick && !api.vessels?.pickPerson) return null;
     stageRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     stageRay.far = 220;
     // T-3816: the fire night's scenes in free roam are staged the same way.
     // T-3863: and the burnt district's in the days after.
     // T-4175: and the ball players on a game day.
-    const hits = [api.jauntStage?.pick?.(stageRay), api.fireScenes?.pick?.(stageRay), api.afterScenes?.pick?.(stageRay), api.ballGame?.pick?.(stageRay)].filter(Boolean);
+    const hits = [api.jauntStage?.pick?.(stageRay), api.fireScenes?.pick?.(stageRay), api.afterScenes?.pick?.(stageRay), api.ballGame?.pick?.(stageRay),
+      // T-1407: and the 1835 vessels' own hands and the harbour works' men, who live on no walk.
+      api.vessels?.pickPerson?.(stageRay)].filter(Boolean);
     return hits.length ? hits.reduce((x, y) => (y.distance < x.distance ? y : x)) : null;
   }
   const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor) || api.afterScenes?.meet?.(hit, visitor) || api.ballGame?.meet?.(hit, visitor));
@@ -10918,7 +10928,7 @@ async function boot() {
     interactions: {}, // main.js extends the Interact engine itself, below
     scene: YEAR, base: new URL('tales/', resolveBases().dataBase).href,
     date: () => world.sunDate ?? loaded.scene.target_date ?? null, say: (text) => hud.say(text),
-    canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
+    canFind: (id) => (placedInTown(id) ? true : 'Not out in town now'),
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
     record: (id) => personRecordModel(id),

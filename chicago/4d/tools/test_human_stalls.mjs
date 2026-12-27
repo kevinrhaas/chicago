@@ -140,7 +140,9 @@ function street(H, gltfs) {
   }
   return layer;
 }
-const camera = new THREE.PerspectiveCamera();
+// T-4325: a camera of no kind of its own sees everyone, so everyone in reach is posed as in the picture
+// (humans.js createUnseen; tools/test_people_fort_skeleton.mjs measures a real one).
+const camera = new THREE.Camera();
 const eyeAt = (f) => camera.position.set(-6 + f * DT * 0.9, 1.6, -0.3);
 
 // Every drawn figure's bones and morph weights, and which are drawn, folded into one hash.

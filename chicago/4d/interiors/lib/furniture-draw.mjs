@@ -18,7 +18,7 @@
 
 import { CLOTH_KEY, CLOTH_NAMES, PRINT_NAMES, clothBytes, clothPatch } from './cloth-patterns.mjs';
 import { PRINT_BASE, PRINT_MAX, printLayout } from './prints.mjs';
-import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf, FIT_ACROSS, FIT_OUT } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_MASK, CONTACT_SHAPE, WEAR, classesOf, tintOf, FIT_ACROSS, FIT_OUT, RUN_MIN } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 /** The printed papers' words and setting, for the page that paints them (interior-prints.js). */
@@ -37,7 +37,7 @@ export * as PRINTS from './prints.mjs';
 /** A generated piece's region tint: its instance colour on the texels whose base-colour alpha is under 0.75. */
 /** How far a generated piece drawn at its own size may pass the plan's footprint: across (its
  * neighbours sit beside it) a little, out from the wall (the room is in front of it) more. */
-export { FIT_ACROSS, FIT_OUT };
+export { FIT_ACROSS, FIT_OUT, RUN_MIN };
 /** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
 export function fitOf(spec) {
   const g = spec?.glb?.size;
@@ -46,9 +46,6 @@ export function fitOf(spec) {
   if (spec.glb.bay) Object.assign(fit, { bay: true, overlap: spec.glb.bay.overlap ?? 0, H: g[1] });   // T-4587: one bay repeated along the slot (fitBays)
   return fit;
 }
-/** How short a run's plain middle may be drawn, as a part of its own length, before the piece
- * is scaled down whole instead. */
-export const RUN_MIN = 0.35;
 /**
  * A long piece's run (models.json glb.run {ends_m}, T-4580): a pew, bench, table or bench of
  * desks stands in a slot from 2.4 to 7.2 m long, and one scale would leave it short in a long
@@ -484,6 +481,9 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       const k = d.fit?.bay ? fitBays(inst.instances.matrix, i * 16, im, n * 16, d.fit) : 1;
       if (d.fit && !d.fit.bay) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
       else if (!d.fit) im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
+      if (d.fit && inst.instances.drawn) for (let b = 0; b < k; b++) {   // T-4529: off the wall it would stand through
+        im[(n + b) * 16 + 12] += inst.instances.drawn[i * 2]; im[(n + b) * 16 + 14] += inst.instances.drawn[i * 2 + 1];
+      }
       if (ic && mesh.userData.furniture?.tinted !== false) for (let b = 0; b < k; b++) ic.set(d.tints.subarray(j * 3, j * 3 + 3), (n + b) * 3);
       if (ac) for (let b = 0; b < k; b++) ac.array.set(d.cloth.subarray(j * 2, j * 2 + 2), (n + b) * 2);
       n += k;
@@ -564,6 +564,19 @@ export function contactAlpha(s, t) {
   const k = Math.min(1, Math.max(0, (1 - r) / (2 * fx)));   // 0 at the rim, 1 a reach in
   return CONTACT.strength * k * k * (3 - 2 * k);
 }
+/**
+ * T-4529: a room's three masks (models.mjs CONTACT_MASK) at (s, t) across a patch: under a piece
+ * (contactAlpha); a worn or stained floor, soft at its rim and uneven, as feet and slops leave it;
+ * and soot, thickest low over the stove and thinning up the wall.
+ */
+export function maskAlpha(s, t, mask) {
+  if (mask === CONTACT_MASK.solid) return contactAlpha(s, t);
+  const x = 2 * s - 1, z = 2 * t - 1, ease = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
+  if (mask === CONTACT_MASK.soot) return WEAR.soot * ease(1.15 * (1 - Math.hypot(x, z < -0.5 ? 2 * z + 1 : (z + 0.5) / 1.5)));
+  const a = Math.atan2(z, x), rim = 0.9 + 0.06 * Math.sin(3 * a + 1.1) + 0.04 * Math.sin(5 * a + 0.4);
+  const r = Math.pow(Math.pow(Math.abs(x), 2.6) + Math.pow(Math.abs(z), 2.6), 1 / 2.6);
+  return WEAR.strength * ease(1.6 * (rim - r)) * (1 + 0.14 * Math.sin(5.1 * x + 1.3) * Math.sin(4.3 * z + 0.6));
+}
 // Hotel masks in plane UVs. Open frames have a faint pool under the seat
 // or top, with stronger occlusion at the approximate four foot positions.
 export function hotelContactAlpha(s, t, shape) {
@@ -586,7 +599,7 @@ export function hotelContactAlpha(s, t, shape) {
 
 // Three normally samples only green. Select a channel per instance without
 // another texture, shader variant per shape, or transparent draw.
-function hotelContactShader(shader) {
+function contactShader(shader) {
   shader.vertexShader = 'attribute vec4 ipContact; varying vec4 vContact;\n' + shader.vertexShader
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvContact = ipContact;');
   shader.fragmentShader = 'varying vec4 vContact;\n' + shader.fragmentShader
@@ -604,7 +617,7 @@ function contactOf(THREE, c, renderOrder) {
       const s = i / (size - 1), t = j / (size - 1);
       for (let k = 0; k < 4; k++) data[o + k] = Math.round(255 * hotelContactAlpha(s, t, k));
     } else {
-      data[o] = data[o + 1] = data[o + 2] = Math.round(255 * contactAlpha((i + 0.5) / size, (j + 0.5) / size));
+      for (let k = 0; k < 3; k++) data[o + k] = Math.round(255 * maskAlpha((i + 0.5) / size, (j + 0.5) / size, k));
       data[o + 3] = 255;
     }
   }
@@ -613,10 +626,10 @@ function contactOf(THREE, c, renderOrder) {
   const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const material = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: map, transparent: true, depthWrite: false });
   material.name = 'interior_contact';
-  const channel = c.shape && new THREE.InstancedBufferAttribute(new Uint8Array(n * 4), 4, true);
+  const pick = c.shape ?? c.mask, channel = pick && new THREE.InstancedBufferAttribute(new Uint8Array(n * 4), 4, true);
   if (channel) {
     geo.setAttribute('ipContact', channel.setUsage(THREE.DynamicDrawUsage));
-    material.onBeforeCompile = hotelContactShader;
+    material.onBeforeCompile = contactShader;
   }
   const mesh = new THREE.InstancedMesh(geo, material, n);
   mesh.name = 'interior_contact';
@@ -630,7 +643,7 @@ function contactOf(THREE, c, renderOrder) {
     for (let i = 0; i < n; i++) {
       if (rooms && !rooms.has(c.room[i])) continue;
       if (shown && c.owner[i] >= 0 && !shown[c.owner[i]]) continue;
-      if (channel) channel.array[k * 4 + c.shape[i]] = 255;
+      if (channel) channel.array[k * 4 + pick[i]] = 255;
       im.set(c.matrix.subarray(i * 16, i * 16 + 16), k * 16);
       k++;
     }

@@ -197,9 +197,22 @@ those two records now land, and what the archetype's half-wrong `GROUND_CONTACT 
 should become when a pier's root is inside the box and its head is not, is the question § 7
 itself hands to the checker, and it is filed as its own ticket rather than settled in a memo.
 
+### The Chief Engineer's report for 1835 is found, and is silent on the yard and the men (T-1407, 2026-12-26)
+
+*American State Papers, Military Affairs*, vol. V, No. 613, printed p. 657
+(`asp_military_affairs_v_chief_engineer_1835`). To 30 September 1835 it gives the north pier 1,260 feet
+and the south pier 700, asks to carry the piers about 500 feet further, and has five schooners sheltering
+between them at once. The accounts on p. 662 put $36,995.80 on the works in the year. It names no yard, no
+shed, no camp and no number of men, so the refusal above stands. The gang of 29 now drawn on the piers is
+carried from the same department's estimate for Dunkirk (L-crews-gang-1835-1407).
+
+**The lengths are not applied here.** They are the piers of 30 September, after a season's building, and the
+scene is 1 July. The records keep the drafted lengths of § 3 until a reading gives the summer's.
+
 ## 8. What would replace most of this
 
-The Chief Engineer's annual report for 1835, or the House Document series — dossier 01
-already names them. A single line in either would move `length_m` to `documented`. For the
+The House Document series, which dossier 01 names: a length dated to the early summer of 1835
+would move `length_m` to `documented`. The Chief Engineer's annual report for 1835 is read (§ 7b)
+and gives the lengths at the end of September. For the
 width, J. D. Graham's 1857 and 1858 hydrographic surveys of the Chicago bar draw the piers
 in plan at a usable scale.

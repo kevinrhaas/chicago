@@ -5,8 +5,8 @@
  "_doc": "Generic residents moved off a photo face a neighbour within 15 m already wears, onto another of their own compatible faces (same sex, adult or child library, reference pool; no further in age or tone than their seeded face or one bell width). Everyone not listed keeps their seeded draw. Portraits, fitted likenesses, skin sheets and visitor choices are never listed. renderers/web/js/human-variation.js re-checks each entry at runtime. Regenerate; never edit by hand.",
  "radius_m": 15,
  "inputs_sha256": {
-  "hm08_variation_persons.json": "7f67ab64be65607080beb640334cae396ce429af1bced270191b49057c7201aa",
-  "hm08_variation_persons_1835.json": "8595272f6a9eafae9135591010d7365759f72365f02c886206a12a3a0c646f74",
+  "hm08_variation_persons.json": "8cd45e79d98339b8e6bec14968612c384464133907ff5863145d2b37c266e706",
+  "hm08_variation_persons_1835.json": "60eb4b3c4b3e979b402aa927f6a2f084579a7eb1a7f65a34cbd10d6cd5cd83ba",
   "hm08_variation_persons_1871.json": "8d33f85ddf4bc8727b541da7c5f68f7b1e22ad9f89e3c0fe10a00108b379ecb4"
  },
  "libraries": {
@@ -959,7 +959,9 @@
     "ouilmette_antoine": "ref_european_01_03",
     "ouilmette_marie_louise": "ref_european_01_09",
     "owen_household_unnamed": "ref_european_01_08",
+    "pa1904_bellas_helen_m": "ref_european_01_09",
     "pa1904_bellas_mrs_t_h": "ref_european_02_14",
+    "pa1904_bellas_t_h_c1900_anna_carlson": "ref_european_01_16",
     "pa1904_borland_chauncey_blair": "ref_european_01_02",
     "pa1904_brown_george_f": "ref_european_01_07",
     "pa1904_buckingham_e_c1900_may_rammer": "ref_european_02_10",

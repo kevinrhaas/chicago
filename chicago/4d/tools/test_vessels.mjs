@@ -18,6 +18,8 @@
  *     and the rest laid up, and the helm is refused;
  *   - a dated berth puts the Kinzies' boat at the river mouth on 15 August 1812 (the battle
  *     jaunt's stop) and back below the house on the 14th;
+ *   - the 1835 crews and the harbour gang (T-1407): five named hands to a schooner, 28 men on the
+ *     piers, nobody twice, every post on its own pier; they come at work's hours and go at its end;
  *   - taking the Hiram's helm and putting way on moves her through her own water; held toward
  *     the north pier she is stopped short of it, and going ashore lands the visitor on ground.
  */
@@ -34,6 +36,7 @@ register(`data:text/javascript,${encodeURIComponent(`export async function resol
 const THREE = await import('three');
 const { buildVessel } = await import('../renderers/web/js/vessel-model.js');
 const { createVessels, trimFor, localToEnu } = await import('../renderers/web/js/vessels.js');
+const { createPierGang, gangHour, rayMeets } = await import('../renderers/web/js/pier-gang.js');
 const { blockedAt, createBoatPilot } = await import('../renderers/web/js/boat-pilot.js');
 
 const ROOT = new URL('../', import.meta.url);
@@ -351,6 +354,59 @@ pilotRef = pilot;
   for (let i = 0; i < 200; i++) { pilot.update(0.1); v35.update(0.1, camera); }
   ok(!pilot.blocked && Math.hypot(craft.pose.e - p0.e, craft.pose.n - p0.n) > 8, `in the lake she ${pilot.blocked ? `is held: ${pilot.blocked}` : 'did not move'}`);
   ok(pilot.leave() === 'A boat rows you ashore' || said.at(-1) === 'A boat rows you ashore', `from the offing: ${said.at(-1)}`);
+}
+
+// T-1407: the crews and the harbour works' gang, each man on his own card.
+{
+  const doc = read('data/boats/vessels_1835.json');
+  const manned = doc.vessels.filter((v) => v.hands);
+  ok(manned.length === 5 && manned.every((v) => v.hands.length === 5 && v.crew.complement === 6), 'five schooners, five hands and a master each');
+  ok(doc.works.length === 2 && doc.works.reduce((n, w) => n + w.hands.length, 0) === 28, 'two piers, 28 men beside their foreman');
+  const all = [...manned.flatMap((v) => v.hands), ...doc.works.flatMap((w) => w.hands)].map((h) => h.person);
+  ok(new Set(all).size === 53, `${all.length} rows are ${new Set(all).size} men`);
+  const cards = new Set(fs.readdirSync(new URL('data/residents/transients/', ROOT))
+    .flatMap((f) => (read(`data/residents/transients/${f}`).persons ?? []).map((q) => q.id)));
+  ok(all.every((id) => cards.has(id)), `no card for ${all.filter((id) => !cards.has(id))}`);
+
+  const actors = new Set();
+  const humans = { createActor(instance) {
+    const root = new THREE.Group();
+    const actor = { root, body: {}, e: instance.placement.local_e, n: instance.placement.local_n, state: null, task: null, trips: 0,
+      setTask(t) { actor.task = t; }, setState(q) { actor.state = q; },
+      walkPath(way, { onArrive }) { [actor.e, actor.n] = [way.at(-1).e, way.at(-1).n]; actor.trips += 1; actor.arrive = onArrive; return true; },
+      update() { root.position.set(actor.e, 0, -actor.n); const f = actor.arrive; actor.arrive = null; f?.(); },
+      dispose() { actors.delete(actor); } };
+    actors.add(actor);
+    return actor;
+  } };
+  const people = all.map((id) => ({ id, name: id }));
+  const problems = [];
+  const gangOf = (tier) => createPierGang({ works: doc.works, scene: 1835, tier, humans: () => humans, people: () => people, problems });
+  const near = { position: new THREE.Vector3(1397, 3, -242) };  // between the two gangs
+  const run = (g, hour, season, n = 40, cam = near) => { for (let i = 0; i < n; i++) g.update(0.6, cam, hour, season); };
+  ok(['work', 'rest', 'off', 'off'].join() === [[9, 'summer'], [12.5, 'summer'], [22, 'summer'], [9, 'winter']].map(([h, q]) => gangHour(doc.works[0], h, q)).join(), 'the works\' hours');
+  let gang = gangOf('full');
+  run(gang, 9, 'summer');
+  ok(gang.count === 28, `${gang.count} men on the piers at 9 ${problems}`);
+  ok([...actors].some((a) => a.trips > 0) && [...actors].some((a) => a.state === 'working' && a.task), 'some carry, some work');
+  { const a = [...actors][0]; const ray = new THREE.Ray(new THREE.Vector3(a.e, 1, -a.n + 4), new THREE.Vector3(0, 0, -1));
+    ok(rayMeets(ray, a) > 0 && all.includes(gang.pick(ray)?.personId), 'a click meets a man'); }
+  { const id = doc.works[0].hands[0].person; const at = gang.placeOf(id, 9, 'summer');
+    ok(at?.actor && gang.placeOf(id, 9, 'summer').e === at.e && gang.placeOf('nobody', 9, 'summer') === null, 'Find leads to a man at his post'); }
+  // The end of the day in sight: they walk off, rather than go out like a lamp.
+  for (let h = 17.7; h < 18.2; h += 0.1) run(gang, h, 'summer', 3);
+  run(gang, 18.2, 'summer', 20);
+  ok(gang.count === 0 && actors.size === 0, `${gang.count} still there after the walk ashore`);
+  run(gang, 12, 'winter');
+  ok(gang.count === 0, 'no gang in the ice');
+  run(gang, 9, 'summer');
+  run(gang, 9, 'summer', 4, { position: new THREE.Vector3(near.position.x - 900, 3, near.position.z) });
+  ok(actors.size === 0, 'let go when the visitor is far off');
+  gang = gangOf('light');
+  run(gang, 9, 'summer');
+  ok(gang.count === 10, `${gang.count} on Light, 5 to a pier`);
+  ok(!problems.length, problems.join('; '));
+  gang.dispose();
 }
 
 console.log(`test_vessels: ${checks} checks passed (${kinds.size} kinds, ${v35.census.vessels} vessels in 1835, ${v12.census.vessels} in 1812)`);

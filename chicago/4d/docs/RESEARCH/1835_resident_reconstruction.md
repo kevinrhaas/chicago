@@ -197,10 +197,10 @@ turned out not to be in the register at all: `### L-rc-sex-rate` and
 | `lodgers` | persons | 170 | 22 | **L252** |
 | `garrison` | persons | 125 | 11 | **L251** |
 | `underdocumented` | persons | 104 | 96 | **L250**, **L255**, **L269** |
-| `transients` | persons | 307 | 83 | **L249** |
+| `transients` | persons | 379 | 155 | **L249**, **L-crews-gang-1835-1407** |
 | `institutional_households` | persons | 1 | 1 | **L267** |
 | `converge` | nothing | — | — | — |
-| **the programme** | | **2,475** | **1,057** | |
+| **the programme** | | **2,525** | **1,060** | |
 
 A stage that mints nobody carries no count for a liberty to agree with, and says why in
 `owes_no_person_scope`. The two attribute stages write onto people other passes read:

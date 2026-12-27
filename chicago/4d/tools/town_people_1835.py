@@ -798,6 +798,25 @@ def roster():
     return out
 
 
+def hands():
+    """The hands of the vessels in port and of the harbour works (T-1407), by the place they
+    belong to: they keep no house and so no day here, and are drawn aboard and on the piers by
+    renderers/web/js/vessels.js and pier-gang.js. Each row carries the body and dress he wears."""
+    out = {}
+    for minted in read("data/reconstruction/1835_transient_persons.json")["minted"]:
+        if minted["household_kind"] not in ("crew", "works_gang"):
+            continue
+        card = read("data/residents/" + minted["file"])
+        per = card["persons"][0]
+        row = {"id": per["id"], "name": per["name"], "relationship": per["relationship"]}
+        sex, age = sex_of(per, row), age_of(per["id"], per)
+        role = role_of(row, per, sex, age, household_kind([per]))
+        out.setdefault(card["transient"]["belongs_to"], []).append(
+            {"person": per["id"], "name": per["name"], "trade": occupation(per), "sex": sex, "age": age,
+             "dress": dress_for(per["id"], role, sex, "", age)})
+    return out
+
+
 def generate():
     import derive_doors_scene as doors_tool
     people = roster()
@@ -885,6 +904,10 @@ def generate():
         entries.append(entry)
         dresses[pid] = {k: dress[k] for k in ("colours", "hide", "worn") if dress.get(k)}
         looks[pid] = looks_for(pid, sex, age, com, asset)
+    for hand in (h for rows in hands().values() for h in rows):
+        pid, dress = hand["person"], hand["dress"]
+        dresses[pid] = {k: dress[k] for k in ("colours", "hide", "worn") if dress.get(k)}
+        looks[pid] = looks_for(pid, hand["sex"], hand["age"], "", dress["asset"])
     fall_in(entries, scene_rings(door_all, parade_open=True), {d["id"]: d for ds in byhome.values() for d in ds})
     # A child out of doors is kept company by the household's grown-ups (never a claim of
     # parentage): the women of the house first, then the head, then anyone grown under the roof.

@@ -753,7 +753,7 @@ RIVER_AND_TRANSPORT = {
 # answer is a refusal with the missing document named: see `the_contractor_this_file_cannot
 # _name` in data/reconstruction/1835_vessels_in_port.json, which T-1425 wrote beside the
 # hulls. The federal improvement was at work across the scene date and no committed source
-# names a contractor, a foreman or a strength in any month of 1835; the nearest thing the
+# names a contractor or a foreman in 1835 (its gang is seated by T-1407); the nearest thing the
 # tree holds is a tier-3 retrospective making Samuel Jackson foreman from June 1833, two
 # seasons early and unbounded at the far end. The business band orders no house for a man it
 # cannot name.
@@ -767,18 +767,18 @@ PIER_WORKS = {
             "above reaches them, and the ask would otherwise vanish between the rows. The "
             "federal harbour improvement was at work across the scene date; both piers are "
             "committed structures and the 1835 appropriation was $32,800; and no committed "
-            "source gives the works a contractor, a foreman or a strength in any month of "
-            "1835. data/reconstruction/1835_transient_cohort.json prices the gang "
-            "'bounded: no' for the same reason."),
+            "source gives the works a contractor or a foreman in 1835. The Chief Engineer's "
+            "annual report for that year has been read (T-1407) and names neither. The "
+            "gang's strength is reconstructed beside the hulls, and its men are seated in "
+            "the transient cohort; a gang is not a house, so nothing is ordered here."),
     "nearest_thing_the_tree_holds": ("data/sources/resident_research_cook_harbor_jackson.json "
                                      "— a tier-3 retrospective making Samuel Jackson foreman "
                                      "of the harbour construction 'for some time' from June "
                                      "1833: two seasons early, unbounded at the far end, and "
                                      "not a claim about 1 July 1835."),
-    "replaceable_by": ("The Chief Engineer's annual report for 1835, or the House Document "
-                       "series — named and unfound in docs/RESEARCH/north_pier.md, dossier "
-                       "01. A strength for the works in the season of 1835 retires this "
-                       "refusal and orders whatever it orders."),
+    "replaceable_by": ("A contract, a voucher or a letter of the superintendent's that names "
+                       "the works' contractor or foreman in the season of 1835. The Chief "
+                       "Engineer's annual report for 1835 is read and does not."),
     "written_beside_the_hulls": "data/reconstruction/1835_vessels_in_port.json",
 }
 

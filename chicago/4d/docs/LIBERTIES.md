@@ -13385,7 +13385,7 @@ register NAMES, and mints the remaining **307** as reconstructed visitors in 83 
 **equally across the six classes** T-1352 names, remainder to the first in its printed order:
 51 apiece, 52 to "a room in a public house".
 
-**Scope:** `residents.persons[transients]` — 307 people in 83 cards, re-derivable from `tools/reconstruct_transients_1835.py --check`. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented.
+**Scope:** `residents.persons[transients]` — 379 people in 155 cards, of which **307** in 83 cards are this entry's and 72 are **L-crews-gang-1835-1407**'s ships' hands and harbour gang (T-1407), restated whole for the reason L250 gives; re-derivable from `tools/reconstruct_transients_1835.py --check`. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented.
 
 **Why:** because T-1352 bounded the crowd and deliberately adopted no point, printing two
 candidates and leaving the choice to this ticket, and because a bracket nobody spends is a
@@ -13428,6 +13428,9 @@ carry 320 surge beds — the gap between their ordinary night and their crowded 
 town had 42 boarding houses and this reconstruction has built five; the programme's full
 surge is 764. The fit measures how far the structure band has got, and letting it choose a
 population would be reading this project's own incompleteness as evidence.
+
+**Resolved in part, 2026-12-26 (T-1407).** The crews and the harbour-works gang are seated now, on
+cited complements and beside this entry's 307 rather than out of them: see L-crews-gang-1835-1407.
 
 **What it leaves open.** These cards are outside `data/residents/households/` and therefore
 outside `data/residents/index.json`, for the reason T-1172's re-admissions and T-1347's
@@ -49942,6 +49945,7 @@ What is the book's, and what is ours:
 ### L-1871-tree-walls-4117 — Street trees clear of the walls, and the tree's box drawn
 **Liberty:** the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw "trees breaking the building wall" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets.
 **Evidence:** in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains L-1871-streetscape and L-1871-outer-street-trees-3885.
+**Yard trees (T-4529):** a yard tree now keeps 2.5 m from a named structure's walls too, and its crown off one that can be entered: 22 of the outer yards' trees go and two are planted smaller. One had stood in St. Michael's nave.
 **How to resolve:** a dated view or planting record of a block's trees and boxes could replace the general rule there.
 **Ticket:** T-4117.
 **Recorded:** 2026-12-10 (T-4117).
@@ -54618,6 +54622,26 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena.
 **Ticket:** T-4633.
 **Recorded:** 2026-12-25.
+
+### L-crews-gang-1835-1407 — The hands of the 1835 vessels and the gang on the harbour piers
+
+**Decision:** Seat 72 reconstructed men who came with a vessel or a public work: five hands aboard each of the five schooners the Marine Journal has in port on 1 July 1835, 19 for the unnamed steamboat, and 28 men on the federal piers. Each has a card of his own in `data/residents/transients/`, written by `tools/reconstruct_transients_1835.py`. The schooners' hands are drawn aboard them and the gang is drawn at work on the two piers.
+**Scope:** `residents.persons[transients]` — 379 people in 155 cards, of which **72** are this entry's and 307 are **L249**'s summer crowd. Restated whole for the reason L250 gives. Re-derivable from `tools/reconstruct_transients_1835.py --check`.
+**Evidence:** A lake schooner's crew: Mansfield prints of the Comet, lost in the gale of 11 November 1835, "The crew consisted of six sailors" (mansfield_1899_great_lakes_v1). A lake steamboat's: Blois gives "from 20 to 30" hands to those "running through the lakes" (blois_1839_gazetteer_michigan). The works: the Chief Engineer's report for 1835 has both piers building and complains of "the difficulties attendant upon procuring supplies of materials and workmen", and gives no number of men (asp_military_affairs_v_chief_engineer_1835). The same department's estimate for one crib pier at Dunkirk in October 1836 prices 29 men under a superintendent: a foreman, a carpenter, two assistant carpenters and 25 labourers, with their boarding (asp_military_affairs_vi_dunkirk_estimate_1836).
+**What is reconstructed:** Every man, his name, age, face and dress. That these hulls carried the crews printed for others: six to a schooner, her master among them, and 20 to the steamboat, the floor of the range. That Chicago kept Dunkirk's gang: 29 is a floor, since two piers were building, and the money spent would keep about 72 men at Dunkirk's rates. How the gang divided between the piers (16 and 12), each man's post, the hours of 6 to noon and 1 to 6, and the work shown: sawing, hewing and spiking timber, carrying plank and stone. A named master, the steamboat's master and the works' foreman are counted and not drawn. In spring and autumn, when the hulls go unnamed, their hands are anonymous again. No boarding house or works yard is built for the gang; no source mentions one.
+**How to resolve:** An enrolment, a shipping article or a passenger's count for any of these hulls; a payroll, a return of hands or a letter of the superintendent's for the Chicago works in 1835.
+**Ticket:** T-1407.
+**Recorded:** 2026-12-26.
+
+### L-1871-interiors-round-four-4529 — Laid hotel tables, panelled doors, stovepipes and worn floors in the 1871 rooms
+
+**Decision:** Lay the tables of the Palmer House's dining and tea rooms, the Sherman House's ladies' ordinary and breakfast room, and the Tremont House's dining hall, ladies' ordinary and private dining room for a meal, as the Sherman's great dining room already is. Draw every street door's leaf, and the hotels' chamber doors, with stiles, rails and panels. Turn each stove's pipe back into the wall behind it. Draw a worn floor and the soot over a stove as soft dark marks. Hang the bracket lamps on the walls.
+**Evidence:** None for any of these rooms. The rooms themselves rest on L-1871-hotel-public-rooms-4088, L-1871-hotel-public-rooms-fittings and the landmarks' own entries; the period kit already describes a box stove with "its pipe to the wall" and a cook stove with "its pipe to the chimney" (`interiors/furniture/period-kit.json`).
+**What is reconstructed:** The cloths, covers, castors, dishes and sideboard service, and six chairs to a table; the number and proportions of a door's panels (four, or six in a leaf over 2.6 m); the height at which a pipe enters the wall and its collar; where a floor is worn or stained and how dark; which stretch of wall a bracket lamp hangs on. A stove stands clear of a window behind it because its pipe needs a wall.
+**How to resolve:** A photograph, inventory or description of one of these dining rooms, or a surviving door, from before the fire.
+**Ticket:** T-4529.
+**Review:** Walk into the Palmer House's dining room; look at the open street door from inside St. Michael's; look at the stove in the city clerk's office in the Court House.
+**Recorded:** 2026-12-26.
 
 ### L-1933-staff-at-work-4390 — What the fair's staff do with their hands in 1933
 

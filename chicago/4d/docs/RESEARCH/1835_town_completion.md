@@ -82,4 +82,4 @@ Of the **3,534** people housed in a standing building: **11.4 % attested** (403)
 | where it ran | 23 | 53 | 4 | 80 |
 | what it was surfaced with | 1 | 79 | 0 | 80 |
 
-Visitors of the season (T-1353) are counted apart and are in none of these tables: 307 persons, 307 of them with a stated lodging.
+Visitors of the season (T-1353) are counted apart and are in none of these tables: 379 persons, 379 of them with a stated lodging.

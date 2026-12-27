@@ -33,11 +33,13 @@
 //   6. an arm raised forward overhead (the upper arm turned about itself, human-joints.js ROLL): the
 //      arm's worst joint of shoulder, elbow and wrist gains at least ROLL_GAIN, elbow and wrist stay
 //      above ROLL_FLOOR, no skin's spikes grow in number; in the town's own layers (3b) no arm's worst
-//      joint loses more than ARM_KEEP.
+//      joint loses more than ARM_KEEP;
+//   7. drawn (human-joint-volume.js): in every pose every knee, hip and elbow keeps VOLUME_FLOOR of its
+//      thickness, a bend gives back VOLUME_GAIN of what it took, none keeps less than it did, the bind pose is not moved, and no skin edge is
+//      stretched past VOLUME_STRETCH of the longest that pose already stretched one to.
 // The table it prints (and --json PATH, every body x level x pose x joint) is the H20 evidence: what
-// the layer gains, and the collapses and spikes it leaves (hips and knees in a sit or kneel, the
-// elbow's crease, the crotch's midline seam) for pose-space correctives or weights baked in Blender. Not
-// measured here: the dressed runtime model (garments are rebound to the body at load, human-drape.js
+// the layer gains, and the spikes it leaves (the crotch's midline seam) for pose-space
+// correctives or weights baked in Blender. Not measured here: the dressed runtime model (garments are rebound to the body at load, human-drape.js
 // bindLayers), skin on a GPU in motion, and a person's eye on matched views.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -54,6 +56,7 @@ const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.mod
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
 const { createHumanJoints, WRIST, BEND, ROLL } = await import(new URL('renderers/web/js/human-joints.js', here));
+const { keepPoint, hingeCentres, HINGES } = await import(new URL('renderers/web/js/human-joint-volume.js', here));
 const { createHumanActions } = await import(new URL('renderers/web/js/human-actions.js', here));
 const { createHumanLife } = await import(new URL('renderers/web/js/human-life.js', here));
 const { GOODS } = await import(new URL('renderers/web/js/stage-props.js', here));
@@ -68,6 +71,10 @@ const HAND_M = 1e-5, HAND_DEG = 0.01;
 // joint of shoulder, elbow and wrist gains at least ROLL_GAIN, elbow and wrist kept above ROLL_FLOOR;
 // in the town's own layers no arm's worst joint loses more than ARM_KEEP.
 const ROLL_POSES = new Set(['reach_front']), ROLL_GAIN = 0.3, ROLL_FLOOR = 0.8, ARM_KEEP = 0.005;
+// As drawn, a bent knee, hip or elbow keeps at least VOLUME_FLOOR of its thickness (p05), gets back at
+// least VOLUME_GAIN of what the bend took over the bodies' median, and the longest skin edge grows by at
+// most VOLUME_STRETCH. (All of it given back tore the clothes: human-joint-volume.js GIVE.)
+const VOLUME_FLOOR = 0.78, VOLUME_STRETCH = 1.25, VOLUME_GAIN = 0.4;
 
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -138,8 +145,9 @@ function skinData(mesh) {
   return { mesh, n, pre, post, bind, idx, wt, edges: edgeIdx, restLen: rest, deg, adj, names: mesh.skeleton.bones.map((b) => b.name) };
 }
 
-/** Posed positions (bind space of the scene) by linear blend skinning, as the GPU draws them. */
-function skin(d, out = new Float32Array(d.n * 3)) {
+/** Posed positions (bind space of the scene) by linear blend skinning; with `keep`, a bent knee, hip
+ * and elbow kept to its thickness after it, as the GPU draws them (human-joint-volume.js). */
+function skin(d, out = new Float32Array(d.n * 3), keep = false) {
   const sk = d.mesh.skeleton, B = sk.bones.length;
   const M = new Float32Array(B * 16), m = new THREE.Matrix4();
   // The drawn place: the mesh's frame after the bones' (post), folded into each bone's matrix.
@@ -155,10 +163,17 @@ function skin(d, out = new Float32Array(d.n * 3)) {
       oy += w * (M[o + 1] * x + M[o + 5] * y + M[o + 9] * z + M[o + 13]);
       oz += w * (M[o + 2] * x + M[o + 6] * y + M[o + 10] * z + M[o + 14]);
     }
+    if (keep && d.wt[i * 4] < 0.999) {
+      for (let k = 0; k < 4; k++) { ks.index[k] = d.idx[i * 4 + k]; ks.weight[k] = d.wt[i * 4 + k]; }
+      keepPoint(ks.v.set(x, y, z), ks.out.set(ox, oy, oz), ks.index, ks.weight, (b) => M.subarray(b * 16, b * 16 + 16), d.centres ??= hingeCentres(sk));
+      ox = ks.out.x; oy = ks.out.y; oz = ks.out.z;
+    }
     out[i * 3] = ox; out[i * 3 + 1] = oy; out[i * 3 + 2] = oz;
   }
   return out;
 }
+
+const ks = { v: new THREE.Vector3(), out: new THREE.Vector3(), index: [0, 0, 0, 0], weight: [0, 0, 0, 0] };
 
 // ---- the joints measured -------------------------------------------------------------------------
 const FINGERS = /^(thumb|index|middle|ring|pinky)_0\d_/;
@@ -342,6 +357,7 @@ let failed = 0;
 const fail = (m) => { failed++; if (failures.length < 60) failures.push(m); };
 let rigs = 0, posed = 0, clipFrames = 0, clipActed = 0, clipTurn = 0, worstHand = { m: 0, deg: 0, at: '' };
 const gains = { wrist: [], pair: [], arm: [] }, stretchRows = [], growth = [], rollSpikes = { before: 0, after: 0 };
+const volume = { rows: {}, stretch: 0 };
 const live = { beats: 0, acted: 0, turn: 0, wrist0: 1, wrist1: 1, arms: 0, armsBetter: 0, armsWorse: 0, armWorst: 0 };
 const HOLDS = [...new Map(Object.entries(GOODS).filter(([, g]) => g.hold).map(([k, g]) => [JSON.stringify(g.hold), [k, g.hold]])).values()];
 const BEATS = [
@@ -376,6 +392,8 @@ for (const asset of ASSETS) {
     toRest(r);
     const datas = r.skins.map((m) => skinData(m));
     const setsOf = datas.map((d) => { toRest(r); return blendSets(r, d); });
+    // 7. the bind pose is drawn as it is.
+    for (const d of datas) { const a = skin(d, undefined, true); let far = 0; for (let i = 0; i < a.length; i++) far = Math.max(far, Math.abs(a[i] - d.bind[i])); if (far > 2e-5) fail(`${at}: keeping the joints' thickness moves the bind pose ${(far * 1000).toFixed(3)} mm`); }
     for (const [pose, fn] of Object.entries(POSES)) {
       toRest(r); fn(r); r.scene.updateMatrixWorld(true);
       const before = datas.map((d, k) => measure(r, d, setsOf[k], skin(d)));
@@ -389,6 +407,20 @@ for (const asset of ASSETS) {
       const drift = handDrift(hands0, hands1);
       if (drift.m > worstHand.m || drift.deg > worstHand.deg) worstHand = { ...drift, at: `${at} ${pose}` };
       if (drift.m > HAND_M || drift.deg > HAND_DEG) fail(`${at} ${pose}: a hand moved ${(drift.m * 1000).toFixed(4)} mm / ${drift.deg.toFixed(4)} deg`);
+      // 7. as drawn: the bent joints kept to their thickness.
+      datas.forEach((d, k) => {
+        const D = measure(r, d, setsOf[k], skin(d, undefined, true)), A = after[k];
+        if (D.nan) fail(`${at} ${pose}: ${D.nan} drawn skin coordinates are not numbers`);
+        if (D.maxStretch > VOLUME_STRETCH * Math.max(A.maxStretch, SPIKE)) fail(`${at} ${pose}: keeping the joints' thickness stretches a skin edge ${D.maxStretch.toFixed(2)} times (${A.maxStretch.toFixed(2)} without)`);
+        volume.stretch = Math.max(volume.stretch, D.maxStretch / Math.max(A.maxStretch, SPIKE));
+        for (const [name, x] of Object.entries(D.joints)) {
+          if (!/^(knee|hip|elbow)/.test(name)) continue;
+          const key = `${pose} ${name.split('_')[0]}`, was = A.joints[name].p05;
+          (volume.rows[key] ??= []).push([was, x.p05]);
+          if (x.p05 < VOLUME_FLOOR) fail(`${at} ${pose} ${name}: drawn at ${x.p05.toFixed(3)} of its thickness, under ${VOLUME_FLOOR}`);
+          if (x.p05 < was - 1e-3) fail(`${at} ${pose} ${name}: keeping its thickness thins it, ${was.toFixed(3)} to ${x.p05.toFixed(3)}`);
+        }
+      });
       joints.unwind();
       const q1 = boneQ(r);
       if (q0.some((q, i) => q.x !== q1[i].x || q.y !== q1[i].y || q.z !== q1[i].z || q.w !== q1[i].w)) fail(`${at} ${pose}: unwind does not restore the pose exactly`);
@@ -526,6 +558,7 @@ const summary = {
   reachOverheadArmGain: { median: +median(gains.arm).toFixed(4), min: +Math.min(...gains.arm).toFixed(4) },
   reachOverheadSpikes: rollSpikes,
   layer: { WRIST, BEND, ROLL },
+  drawnThickness: { floor: VOLUME_FLOOR, worstStretchGrowth: +volume.stretch.toFixed(3) },
   crossings: { edges: growth.length, worstGrowth: growth.length ? +Math.max(...growth).toFixed(3) : 1 },
 };
 // Per pose and joint, over all bodies and levels: the median and worst p05 before and after.
@@ -535,6 +568,15 @@ console.log('pose              joint     before median/min   after median/min');
 for (const [k, v] of Object.entries(table).sort()) {
   const [pose, joint] = k.split('|');
   console.log(`${pose.padEnd(17)} ${joint.padEnd(9)} ${median(v.b).toFixed(3)} / ${Math.min(...v.b).toFixed(3)}       ${median(v.a).toFixed(3)} / ${Math.min(...v.a).toFixed(3)}`);
+}
+for (const [k, v] of Object.entries(volume.rows)) {
+  const a = median(v.map((x) => x[0])), b = median(v.map((x) => x[1]));
+  if (a < 0.9 && b - a < VOLUME_GAIN * (1 - a)) fail(`${k}: drawn at ${b.toFixed(3)} of its thickness from ${a.toFixed(3)}, under ${VOLUME_GAIN} of the loss given back`);
+}
+console.log('as drawn          joint     thickness, bones alone median/min   kept (human-joint-volume.js)');
+for (const [k, v] of Object.entries(volume.rows).sort()) {
+  const [pose, joint] = k.split(' '), a = v.map((x) => x[0]), b = v.map((x) => x[1]);
+  console.log(`${pose.padEnd(17)} ${joint.padEnd(9)} ${median(a).toFixed(3)} / ${Math.min(...a).toFixed(3)}                      ${median(b).toFixed(3)} / ${Math.min(...b).toFixed(3)}`);
 }
 console.log('pose              skin edge stretch, worst: before  after   spikes before (skins with any)');
 for (const pose of Object.keys(POSES)) {
@@ -547,4 +589,4 @@ if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ summary, rows }, null,
 console.log(JSON.stringify(summary));
 console.log(`${rigs} rigs, ${posed} poses, ${clipFrames} clip frames in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (failures.length) { console.error(failures.join("\n") + (failed > failures.length ? `\n... and ${failed - failures.length} more` : "")); process.exit(1); }
-console.log('ok: every body and level keeps 56 joints and binds its clips; the joint layer keeps every hand, lifts every turned wrist and the worse of wrist and elbow, spreads an upper arm\'s turn down a straight arm (the arm\'s worst joint up), leaves no town arm worse, and pulls out no spike');
+console.log('ok: every body and level keeps 56 joints and binds its clips; the joint layer keeps every hand, lifts every turned wrist and the worse of wrist and elbow, spreads an upper arm\'s turn down a straight arm (the arm\'s worst joint up), leaves no town arm worse, and pulls out no spike; and as drawn every bent knee, hip and elbow keeps its thickness');

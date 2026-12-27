@@ -685,7 +685,7 @@ test('another building\'s pieces, and the grounds, are cut out of a held buildin
   assert.ok(nodes >= 30, `${nodes} kit buildings read`);
   // the grounds and the ways under a held building go with the yards (landmarks.js)
   const lm = fs.readFileSync(new URL('../renderers/web/js/landmarks.js', import.meta.url), 'utf8');
-  assert.match(lm, /import \{ holdCutState, HOLD_CUT_MAX \} from '\.\/city-weather-1871\.js'/);
+  assert.match(lm, /import \{ holdCutState, HOLD_CUT_MAX, HOLD_GROUND_GLSL \} from '\.\/city-weather-1871\.js'/);
   assert.match(lm, /shader\.uniforms\.uChiHold = holdCutState\.quads; shader\.uniforms\.uChiHoldY = holdCutState\.floors; shader\.uniforms\.uChiHoldN = holdCutState\.count;/);
   assert.match(lm, /if \(chiHeld\(\)\) discard;/);
 });

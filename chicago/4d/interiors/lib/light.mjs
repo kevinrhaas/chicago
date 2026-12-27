@@ -65,6 +65,8 @@ export const LIGHT = 'interior-light/1';
 /** The probe grid's spacing across and along (x, z) and up (y), metres. */
 export const PROBE_M = 1.0;
 export const PROBE_Y_M = 1.2;
+/** A room taller than this (m) is read in every layer of the grid (probeLayout). */
+const TALL_M = 4.5;
 /**
  * The most probes a building's grid holds: a larger building's spacing across and along grows to
  * fit (its rooms are larger too, and their light smoother). It bounds the bake's time and the
@@ -380,17 +382,27 @@ export function probeLayout(plan) {
   for (const q of rooms) {
     if (held[q.i]) continue;
     const [px, pz] = interiorPoint(q.r.polygon);
-    const py = Math.min(Math.max(q.y0 + 1.2, min[1]), max[1]);
-    let best = -1, bestD = Infinity;
-    for (let k = 0; k < count; k++) {
-      if (room[k] >= 0 && held[room[k]] < 2) continue;
-      const d = (pos[k * 3] - px) ** 2 + 0.25 * (pos[k * 3 + 1] - py) ** 2 + (pos[k * 3 + 2] - pz) ** 2;
-      if (d < bestD) { bestD = d; best = k; }
+    // T-4529: a shaft (the elevator's stairs climb 8 m between the bins) takes one in every layer of the
+    // grid it passes; with one at its foot its upper walls and its ceiling had no light and drew black
+    const dy = res[1] > 1 ? (max[1] - min[1]) / (res[1] - 1) : 0, heights = [];
+    if (q.y1 - q.y0 > TALL_M) for (let iy = 0; iy < res[1]; iy++) {
+      const y = min[1] + iy * dy;
+      if (y > q.y0 + 0.2 && y < q.y1) heights.push(y);
     }
-    if (best < 0) continue;
-    if (room[best] >= 0) held[room[best]]--;
-    room[best] = q.i; held[q.i] = 1;
-    pos[best * 3] = px; pos[best * 3 + 2] = pz;   // read where the room is
+    if (!heights.length) heights.push(Math.min(Math.max(q.y0 + 1.2, min[1]), max[1]));
+    for (const py of heights) {
+      let best = -1, bestD = Infinity;
+      for (let k = 0; k < count; k++) {
+        if (room[k] >= 0 && held[room[k]] < 2) continue;
+        const d = (pos[k * 3] - px) ** 2 + 0.25 * (pos[k * 3 + 1] - py) ** 2 + (pos[k * 3 + 2] - pz) ** 2;
+        if (heights.length > 1 && (room[k] === q.i || Math.abs(pos[k * 3 + 1] - py) > dy / 2)) continue;
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      if (best < 0) continue;
+      if (room[best] >= 0) held[room[best]]--;
+      room[best] = q.i; held[q.i]++;
+      pos[best * 3] = px; pos[best * 3 + 2] = pz;   // read where the room is
+    }
   }
   return { schema: LIGHT, res, min, max, count, room, pos };
 }

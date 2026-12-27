@@ -40,7 +40,7 @@ import { patchPhotoSurface, PHOTO_LAYER, PHOTO_SHORE } from './photo-surfaces-18
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
 import { bounceWalls } from './structure-wear-1871.js';
-import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';   // T-4632: a held building's footprint, cut out of the grounds
+import { holdCutState, HOLD_CUT_MAX, HOLD_GROUND_GLSL } from './city-weather-1871.js';   // T-4632: a held building's footprint, cut out of the grounds
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 /**
@@ -1514,17 +1514,13 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     shader.fragmentShader = `varying vec2 vChiYardXZ;
 varying float vChiYardY;
 uniform vec4 uChiHold[${HOLD_CUT_MAX * 2}]; uniform float uChiHoldY[${HOLD_CUT_MAX}]; uniform float uChiHoldN;
+${HOLD_GROUND_GLSL}
 bool chiHeld() {
   if (uChiHoldN < 0.5) return false;
   for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
     if (float(i) >= uChiHoldN) break;
     if (abs(vChiYardY - uChiHoldY[i]) > 1.0) continue;
-    vec4 a = uChiHold[2 * i]; vec4 b = uChiHold[2 * i + 1]; vec2 q = vChiYardXZ;
-    float k1 = (a.z - a.x) * (q.y - a.y) - (a.w - a.y) * (q.x - a.x);
-    float k2 = (b.x - a.z) * (q.y - a.w) - (b.y - a.w) * (q.x - a.z);
-    float k3 = (b.z - b.x) * (q.y - b.y) - (b.w - b.y) * (q.x - b.x);
-    float k4 = (a.x - b.z) * (q.y - b.w) - (a.y - b.w) * (q.x - b.z);
-    if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) return true;
+    if (chiInHeld(uChiHold[2 * i], uChiHold[2 * i + 1], vChiYardXZ)) return true;
   }
   return false;
 }
