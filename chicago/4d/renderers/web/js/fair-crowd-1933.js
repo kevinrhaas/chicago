@@ -2324,7 +2324,7 @@ export const saturdayStands1933 = [
 ];
 // T-4597: hand-surveyed walkers withdrawn because their ground was rebuilt: an id,
 // or a party's ids up to its last underscore (fair-strollers-1933.js).
-export const saturdayWithdrawn1933 = ["stroll_1933_10_","stroll_1933_18_","stroll_1933_59_","stroll_1933_90_","stroll_1933_133_","stroll_1933_134_","promenade_1933_38","circuit_1933_17_","circuit_1933_109_","circuit_1933_111_","circuit_1933_171_","circuit_1933_180_","circuit_1933_181_","circuit_1933_182_","circuit_1933_184_","circuit_1933_185_","circuit_1933_186_","circuit_1933_187_","circuit_1933_188_","circuit_1933_190_","circuit_1933_191_","circuit_1933_192_","circuit_1933_193_","circuit_1933_194_","circuit_1933_197_","circuit_1933_215_"];
+export const saturdayWithdrawn1933 = ["stroll_1933_10_","stroll_1933_18_","stroll_1933_59_","stroll_1933_63_","stroll_1933_90_","stroll_1933_133_","stroll_1933_134_","promenade_1933_38","circuit_1933_17_","circuit_1933_109_","circuit_1933_111_","circuit_1933_171_","circuit_1933_180_","circuit_1933_181_","circuit_1933_182_","circuit_1933_184_","circuit_1933_185_","circuit_1933_186_","circuit_1933_187_","circuit_1933_188_","circuit_1933_190_","circuit_1933_191_","circuit_1933_192_","circuit_1933_193_","circuit_1933_194_","circuit_1933_197_","circuit_1933_215_"];
 // T-4597: loops kept for one pushed roller chair each, as the axes above
 // (fair-circuits-1933.js loop1933, CHAIR_TOUR_1933.radius).
 export const saturdayChairTours1933 = [
