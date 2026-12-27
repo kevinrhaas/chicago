@@ -43,6 +43,7 @@
 // TAILOR_BASELINE=1 runs every measure with the pass left out (the code before it): it fails.
 // TAILOR_JS=<an earlier human-tailor-1835.js> runs it on that module (round 3's: it fails).
 import fs from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { registerHooks } from 'node:module';
@@ -92,7 +93,7 @@ function geometryOnly(bytes) {
   out.writeUInt32LE(bin.length, 20 + json.length); out.writeUInt32LE(0x004e4942, 24 + json.length); bin.copy(out, 28 + json.length);
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
 }
-const glb = (asset, lod) => fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here));
+const glb = (asset, lod) => process.env.ASSETS_OF ? execFileSync('git', ['-C', here.pathname, 'show', `${process.env.ASSETS_OF}:./assets/humans/web/${asset}.lod${lod}.glb`], { maxBuffer: 1 << 26 }) : fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here));
 /** The parse as humans.js makes it, with (mine) or without this pass. */
 async function prepared(asset, lod, mine) {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(await glb(asset, lod)), '');
@@ -239,18 +240,20 @@ function legSides(m, shinOnly = 0) {
 // (round 3: 21 mm as measured) and at least STRAP_T_MIN_M thick (round 3: 2 mm). The lead asked for
 // a dark strap too; one of the shoes' black (STRAP_LEATHER) was built and shot and could not be
 // seen on the black shoe, so the strap stays the trousers' cloth (see the module).
+const OFF_THIGH_M = Object.freeze([0.03, 0.03, 0.024, 0.016]);
 export const TAPER_MAX = 0.86, TAPER_FAR_MAX = 0.92, FULL_MIN_M = Object.freeze([0.024, 0.024, 0.018, 0.01]), PLEAT_RELIEF_M = 0.011, GATHER_RELIEF_M = 0.0024, STRAP_SHOWS_M = 0.02, STRAP_ON_SHOE_M = 0.006, THROUGH_M = 0.002;
 export const STRAP_W_MIN_M = 0.026, STRAP_T_MIN_M = 0.0028;
 const lines = [], faults = [];
 const check = (ok, msg) => { if (!ok) faults.push(msg); };
 let strapW = Infinity;
 /** A leg's outline radius (mean over angles of the outermost cloth) about its axis at height h above the ankle. */
-function legGirth(points, A, K, sideX, h) {
-  const axis = K.clone().sub(A).normalize(), bins = new Map();
-  for (const p of points) {
-    if (Math.sign(p.x) !== sideX) continue;
-    const d = p.clone().sub(A), hh = d.dot(axis); if (Math.abs(hh - h) > 0.015) continue;
-    d.addScaledVector(axis, -hh); const k = Math.round(Math.atan2(d.x, d.z) / (Math.PI / 12));
+function legGirth(points, tris, A, K, sideX, h) {
+  // The section itself (every edge cut by the level plane), not the vertices that chance to lie near it.
+  const axis = K.clone().sub(A).normalize(), bins = new Map(), up = points.map((p) => p.clone().sub(A).dot(axis) - h);
+  for (const t of tris) for (let e = 0; e < 3; e++) {
+    const a = t[e], b = t[(e + 1) % 3]; if (up[a] > 0 === up[b] > 0) continue;
+    const p = points[a].clone().lerp(points[b], up[a] / (up[a] - up[b])); if (Math.sign(p.x) !== sideX) continue;
+    const d = p.sub(A).addScaledVector(axis, -h), k = Math.round(Math.atan2(d.x, d.z) / (Math.PI / 12));
     bins.set(k, Math.max(bins.get(k) ?? 0, d.length()));
   }
   const v = [...bins.values()]; return v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
@@ -268,13 +271,25 @@ async function peck(lod) {
   const H = { l: wpos(bones.thigh_l), r: wpos(bones.thigh_r) }, O = H.l.clone().add(H.r).multiplyScalar(0.5);
   const Pb = posed(tb), Pa = posed(ta);
   // Taper.
-  const ratio = (P) => Math.max(...['l', 'r'].map((s) => { const sx = Math.sign(H[s].x), hk = K[s].distanceTo(A[s]); return legGirth(P, A[s], K[s], sx, 0.07) / legGirth(P, A[s], K[s], sx, hk - 0.03); }));
-  const r0 = ratio(Pb), r1 = ratio(Pa);
+  const ratio = (P, T) => Math.max(...['l', 'r'].map((s) => { const sx = Math.sign(H[s].x), hk = K[s].distanceTo(A[s]); return legGirth(P, T, A[s], K[s], sx, 0.07) / legGirth(P, T, A[s], K[s], sx, hk - 0.03); }));
+  const r0 = ratio(Pb, trisOf(tb)), r1 = ratio(Pa, trisOf(ta));
   assert(r1 <= (lod >= 3 ? TAPER_FAR_MAX : TAPER_MAX), `${asset} LOD${lod}: the leg 7 cm above the ankle is ${(r1 * 100).toFixed(0)}% of its width under the knee (drawn ${(r0 * 100).toFixed(0)}%), not tapered`);
   // Fullness: the front of the thighs, under the waistcoat's hem.
-  const front = (P) => Math.min(...['l', 'r'].map((s) => Math.max(...P.filter((p) => Math.abs(p.x - H[s].x) < (lod >= 2 ? 0.06 : 0.03) && p.y < O.y - 0.01 && p.y > O.y - (lod >= 2 ? 0.12 : 0.07)).map((p) => p.z))));
-  const f0 = front(Pb), f1 = front(Pa);
-  check(f1 - f0 >= FULL_MIN_M[lod], `${asset} LOD${lod}: the front of the thighs stands out ${((f1 - f0) * 1000).toFixed(1)} mm (at least ${(FULL_MIN_M[lod] * 1000).toFixed(0)}), not full`);
+  const front = (P, T) => Math.min(...['l', 'r'].map((s) => {   // the furthest forward the cloth itself comes, level by level
+    let z = -Infinity;
+    for (let y = O.y - (lod >= 2 ? 0.12 : 0.07); y < O.y - 0.01; y += 0.01) for (const t of T) for (let e = 0; e < 3; e++) {
+      const a = P[t[e]], b = P[t[(e + 1) % 3]]; if (a.y > y === b.y > y) continue;
+      const u = (y - a.y) / (b.y - a.y), x = a.x + (b.x - a.x) * u; if (Math.abs(x - H[s].x) < (lod >= 2 ? 0.06 : 0.03)) z = Math.max(z, a.z + (b.z - a.z) * u);
+    }
+    return z;
+  }));
+  const f0 = front(Pb, trisOf(tb)), f1 = front(Pa, trisOf(ta));
+  // T-3553: a pair cut to a pattern carries its fullness from the export, so nothing is added to it; it is
+  // held to how far the front stands off the thigh itself (OFF_THIGH_M; the drawn-then-filled pair came to 39, 38, 34 and 24 mm).
+  const cutPair = /^cut_/.test(tb.userData.pattern ?? ''), off = f1 - front(posed(meshOf(before.scene, 'body_0')), trisOf(meshOf(before.scene, 'body_0')));
+  if (process.env.WHERE) console.log(`LOD${lod} taper ${r1.toFixed(3)} off the thigh ${(off * 1000).toFixed(1)} mm`);
+  if (cutPair) check(off >= OFF_THIGH_M[lod], `${asset} LOD${lod}: the front of the trousers stands ${(off * 1000).toFixed(1)} mm off the thigh (at least ${OFF_THIGH_M[lod] * 1000}), not full`);
+  else check(f1 - f0 >= FULL_MIN_M[lod], `${asset} LOD${lod}: the front of the thighs stands out ${((f1 - f0) * 1000).toFixed(1)} mm (at least ${(FULL_MIN_M[lod] * 1000).toFixed(0)}), not full`);
   // Pleats: relief across the front of each thigh, a hand under the waistcoat's hem.
   const pl = partOf(host, 'pleats');
   let relief0 = 0, relief1 = 0;

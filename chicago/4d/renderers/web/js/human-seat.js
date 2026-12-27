@@ -28,6 +28,7 @@
  * (liberty L-seat-3553 beside L418).
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** A trouser-like garment, by its piece name; a waistband is the waist's, not the seat's. */
 export const SEAT_PIECE = /(^|_)(trousers?|breeches|pantaloons|overalls)(_|$)/;
@@ -81,7 +82,7 @@ const materialName = (m) => (Array.isArray(m.material) ? m.material[0] : m.mater
 /** Is this mesh a seat to bridge: a lower garment named as trousers, not its band. */
 export function isSeat(mesh, assetId = null) {
   if (!mesh?.isSkinnedMesh || !mesh.skeleton) return false;
-  if (!/^garment_lower/.test(materialName(mesh))) return false;
+  if (!/^garment_lower/.test(materialName(mesh)) || patternCut(mesh)) return false;   // a pattern-cut seat already spans
   const name = pieceName(mesh, assetId);
   return SEAT_PIECE.test(name) && !NOT_SEAT.test(name);
 }
