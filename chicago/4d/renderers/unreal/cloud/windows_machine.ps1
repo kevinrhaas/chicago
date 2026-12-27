@@ -23,6 +23,7 @@ function Finish($text) {
     gcloud storage cp "$work\project\Scripts\*.log" "$work\project\Scripts\*.json" "$out/logs/" 2>&1 | Out-Null
   }
   Say $text
+  Stop-Computer -Force   # off at once: the job that deletes this machine can wait for a runner
   exit 0
 }
 function Must($what, $good = @(0)) {

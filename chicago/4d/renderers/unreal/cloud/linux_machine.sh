@@ -12,7 +12,9 @@ say() { echo "$(date -u +%H:%M) $1"; echo "$1" | gcloud storage cp - "$OUT/STATU
 finish() {
   gcloud storage cp /work/project/Scripts/*.log /work/project/Scripts/*.json "$OUT/logs/" >/dev/null 2>&1
   gcloud storage cp "$LOG" "$OUT/logs/machine.log" >/dev/null 2>&1
-  say "$1"; exit 0
+  say "$1"
+  # Off at once: the job that deletes this machine can wait a long time for a runner.
+  shutdown -h now; exit 0
 }
 [ -e /work/started ] && finish failed   # a restart never builds twice
 mkdir -p /work/engine && touch /work/started
