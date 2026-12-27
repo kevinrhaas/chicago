@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4340, ts: '2026-12-27T19:49:20.219Z', date: 'Dec 27, 2026, 1:49 PM CT', title: 'Seating, service windows and a viewing gallery at the fairs', kind: 'feature',
+    items: [
+      'In 1893, find the reception desk at the Children’s Building, walk between the chairs facing Lapland Village and see the Marine Café serving window.',
+      'In 1933, see how cashiers issued tickets, walk the Infant Incubators viewing gallery and visit the shaded tables at Victor Vienna Garden Café. Search for emergency hospital to compare two period accounts.',
+    ] },
   { v: 4339, ts: '2026-12-27T16:24:22.631Z', date: 'Dec 27, 2026, 10:24 AM CT', title: 'Play three games on the 1933 Midway', kind: 'feature',
     items: [
       'Face a counter and choose Play to join the operator for Hoop-la, Rollaball or Fish Pond.',
