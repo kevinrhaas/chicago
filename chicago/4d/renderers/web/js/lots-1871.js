@@ -573,7 +573,7 @@ function hedgeMaterial(params, name) {
   }
 #endif`);
   };
-  m.customProgramCacheKey = () => `chicago4d-lots-rep-${name}-bulge`;
+  m.customProgramCacheKey = () => 'chicago4d-lots-rep-bulge';
   return m;
 }
 
@@ -1273,7 +1273,9 @@ function repeatedMaterial(params, name) {
     shader.vertexShader = 'attribute vec2 aRep;\n' + shader.vertexShader.replace('#include <uv_vertex>',
       '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = ( mapTransform * vec3( MAP_UV * aRep, 1 ) ).xy;\n#endif');
   };
-  m.customProgramCacheKey = () => `chicago4d-lots-rep-${name}`;
+  // The same shader whatever the picture, so one key: keyed by name, a phone held eighteen programs
+  // built from the same words (the season's, the wind's and three's own differences key themselves).
+  m.customProgramCacheKey = () => 'chicago4d-lots-rep';
   return m;
 }
 

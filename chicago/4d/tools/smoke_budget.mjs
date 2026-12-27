@@ -813,6 +813,8 @@ const COVERAGE = [
   // stop dated in the fire, or api.fire.set); the smoke body walks 1835 and never sets one.
   // tools/qa_city_fire_1871.mjs drives it at both viewports; tools/fire_1871.py holds the data.
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
+  // The same fire's four lights, dark in a phone's 1871 from the boot (T-4009): test_crash_guard.mjs.
+  ['renderers/web/js/fire-lights.js', NONE, 'the 1871 fire\'s lights, one set of programs on a phone: test_crash_guard.mjs, qa_city_fire_1871.mjs'],
   // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
   ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
   // T-4148: the Great Fire's smoke columns and burnt lots; city-fire.js alone imports it.

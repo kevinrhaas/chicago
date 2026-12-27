@@ -240,4 +240,17 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   assert.deepEqual(found, known, 'files with a flat varying');
 }
 
+// T-4009: a phone's 1871 builds one set of drawing programs. The fire's lights stand in its scene,
+// dark, from before the first compile, and the second set a computer links ahead is never asked for.
+{
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8'), fire = readFileSync(new URL('city-fire.js', js), 'utf8');
+  const add = main.indexOf('scene3d.add(restingFireLights.rig)');
+  assert.ok(add > 0 && add < main.indexOf('await compileInTurn('), 'in the scene before the boot compiles');
+  assert.match(main, /if \(YEAR === '1871' && lowMem && [^\n]+\) \{\n\s+restingFireLights = /, 'on a phone, in 1871');
+  assert.match(main, /if \(YEAR === '1871' && api\.programWarm\.active && !lowMem\) \{/, 'no second set on a phone');
+  assert.match(main, /resting: restingFireLights \}\)/, 'the fire is handed the same lights');
+  assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');
+}
+
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');

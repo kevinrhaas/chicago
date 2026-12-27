@@ -550,7 +550,7 @@ function rigMaterial(kind, level, shared) {
   return shapeMaterial({ S: SHAPES[kind], R: rigOf(kind), kind, pattern, roughness: kind === 'hen' ? .8 : .88 }, level, shared);
 }
 
-/** T-4633: the rig-and-coat material for any shape record (`kind` names its program). */
+/** T-4633: the rig-and-coat material for any shape record (`kind` names it). */
 export function shapeMaterial({ S, R, kind, pattern, roughness = .88 }, level, shared) {
   const m = new THREE.MeshStandardMaterial({ name: `town-animals-${kind}-${level}`, roughness, metalness: 0 });
   const uniforms = {
@@ -574,7 +574,8 @@ if (uTaFar > .5 ? taDither(gl_FragCoord.xy) < 1.0 - vTaFade : taDither(gl_FragCo
       .replace('#include <color_fragment>', `#include <color_fragment>\n${COAT_APPLY}`);
     figureLightShader(shader);
   };
-  m.customProgramCacheKey = () => `town-animals-${kind}-${level}`;
+  // One program for every kind and level: what differs is in the uniforms above.
+  m.customProgramCacheKey = () => 'town-animals-rig';
   m.userData.taUniforms = uniforms;
   return m;
 }
