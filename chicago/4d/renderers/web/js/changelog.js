@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4331, ts: '2026-12-27T12:38:08.612Z', date: 'Dec 27, 2026, 6:38 AM CT', title: 'Midway shops and a free concert garden', kind: 'feature',
+    items: [
+      'In 1893, visit Old Vienna’s sausage window, the Turkish Bazaar textile counter and the Terminal popcorn stand.',
+      'Inspect the Ferris Wheel to learn where visitors sent telegrams.',
+      'In 1933, pass two Venetian Bridge photo studios. Stop for coffee on the mainland, then visit the A&P Carnival stage and kitchen.',
+    ] },
   { v: 4330, ts: '2026-12-27T12:17:16.523Z', date: 'Dec 27, 2026, 6:17 AM CT', title: 'Mac preview app: safer first launch, passable lawn', kind: 'fix',
     items: [
       'About one first launch in nine closed the app before its window opened, in our tests.',
