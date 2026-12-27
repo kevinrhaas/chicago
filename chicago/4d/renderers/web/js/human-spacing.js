@@ -213,6 +213,25 @@ function wayClearOf(teams, a, reach) {
   }
   return true;
 }
+// T-4698. ORCA's shared responsibility, applied to the existing discrete choices.
+// At closest approach the walkers each correct half of the predicted shortfall.
+// The inward velocity half-plane has a soft cost, never a command to step through
+// a wall. No imported solver. Positions and velocities are relative, in metres.
+export function sharedClearance(de, dn, a, b) {
+  const ve = a.we - b.we, vn = a.wn - b.wn;
+  const speed2 = ve * ve + vn * vn;
+  if (speed2 < 0.09) return null;
+  const t = (de * ve + dn * vn) / speed2;
+  if (!(t > 0.12 && t < 1.8)) return null;
+  const e = ve * t - de, n = vn * t - dn, miss = Math.hypot(e, n);
+  if (miss >= PASS_M) return null;
+  // Head on, both take their own right. Swapping a and b reverses the normal.
+  const ne = miss > 0.03 ? e / miss : vn / Math.sqrt(speed2);
+  const nn = miss > 0.03 ? n / miss : -ve / Math.sqrt(speed2);
+  const half = (PASS_M - e * ne - n * nn) / (2 * Math.max(t, 0.35));
+  return { ne, nn, limit: a.we * ne + a.wn * nn + half, t };
+}
+
 /** Whether the figure may be moved at all. */
 const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated' || !!a.mounted;
 
@@ -290,7 +309,7 @@ export function wallClearance(walls) {
   };
 }
 
-export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
+export function createHumanSpacing({ humans, reciprocal = null, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
   const walls = wallsFrom(keepOut);
   const outsideWall = wallClearance(walls);
   /** T-4109: whether a body at (e, n) is in a team, or in a moving one's way. */
@@ -598,6 +617,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   function anticipate(list, dt, vis) {
     if (!(dt > 0)) return;
     const size = 3, grid = cells(list, size), reach = Math.ceil(LOOK_M / size);
+    const share = reciprocal?.();
+    if (reciprocal) stats.reciprocal = 0;
     const push = new Map();
     for (const a of list) {
       const m = a.h35;
@@ -616,6 +637,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const pa = where(a);
       const ce = Math.floor(pa.e / size), cn = Math.floor(pa.n / size);
       const others = [];
+      // Preserve party, staged, door and team rules. Only solitaries on foot participate.
+      const planes = share && !onSill && !a.staged && !a.waitingFor && a.party == null ? [] : null;
       let mate = null;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
@@ -648,6 +671,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           // Where two ways cross, the one who reaches the crossing later gives way: the one first
           // goes on as if the other were not coming; the other sees them come on at their own pace.
           if (walking(b) && !fixed(b) && Number.isFinite(b.heading) && mb) {
+            if (planes && b.yields && b.party == null && !b.staged && !b.waitingFor && shownNow(b)) {
+              const plane = sharedClearance(de, dn, m, mb);
+              if (plane) planes.push(plane);
+            }
             const hb = b.heading * D2R, ge = Math.sin(hb), gn = Math.cos(hb);
             const x = fe * gn - fn * ge;
             if (Math.abs(x) > 0.4) {
@@ -695,6 +722,11 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // own line before the door: a step aside there walks into its jamb.
       const door = !round && !baseBlocked && blockedAt && DOOR_AHEAD_M.some((x) => x <= left + 0.3 && blockedAt(a.e + fe * x, a.n + fn * x));
       const aim = round ? lat0 + round.e * re + round.n * rn : door ? 0 : null;
+      const sharing = planes?.length && !nearTeam && !door && !baseBlocked && left > 2;
+      if (sharing) {
+        if (planes.length > 4) { planes.sort((a, b) => a.t - b.t); planes.length = 4; }
+        stats.reciprocal += planes.length;
+      }
       let best = null, straight = 0, clear = false;
       // Where a way picked takes them at each moment looked at, come round to as a body turns
       // (STEER_RATE_DEG_S) from the turn they have now, at the pace picked. Taken as if at once, a
@@ -765,6 +797,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
             if (walls.length && outsideWall(pe, pn)) bar += 30 * w;
             if (hitsGoods(a, pe, pn)) bar += 20 * w;
           }
+        }
+        // A tie-breaker for a busy crossing, bounded below the cost of a barrier.
+        if (sharing) {
+          let deficit = 0;
+          for (const q of planes) deficit += Math.max(0, q.limit - vce * q.ne - vcn * q.nn);
+          cost += Math.min(0.55, 1.6 * deficit);
         }
         cost += hits + bar;
         if (th === 0 && s === 1) straight = hits;
