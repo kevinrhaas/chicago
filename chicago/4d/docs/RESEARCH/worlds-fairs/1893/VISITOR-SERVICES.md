@@ -16,6 +16,12 @@ The [Official Directory, p. 193](https://archive.org/details/officialdirector00w
 
 Inspect identifies eight of the eighteen branches by host. Two were at Manufactures, with one each at Electricity, Machinery Hall, Agriculture, the Casino, Terminal Station and the Ferris Wheel. The remaining ten are unlocated. The directory does not place desks, give messenger routes, assign a wheel booth or confirm July 1 staffing. Leave those interiors and the other ten sites open for a plan or a dated view.
 
+## Where a visitor could check a parcel
+
+The [Official Directory, pp. 183–184](https://archive.org/details/officialdirector00worl/page/n286/mode/2up) describes a free visitor register in the reception rooms. Its separate parcel service cost ten cents per day or fraction, payable on collection. Staff used numbered three-part manila tags and 18-inch cubical compartments. The directory gives Fine Arts twelve rooms, Manufactures eight, Electricity and the railway terminal four each, Agriculture and Fisheries two each. It gives no count for the Casino. Inspect describes these services without assigning doors or implying self-service lockers.
+
+A visitor leaving a parcel at Forestry could collect it at the railway station with a colored transfer check. Store deliveries used a different check and could carry separate charges. The ten-cent storage fee does not establish either delivery price.
+
 ## How to check
 
 [Restroom sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/restrooms.md) and [dining sources](https://github.com/kevinrhaas/chicago-evidence/blob/main/evidence/1893-fair-2026-12-20/signs/visitors/dining.md) give references by building. The 81 district Inspect notes include [paid and free drinking water](WATER-COUNTERS.md) and preserve caveats for the Casino, Dairy and Transportation cafés. The rooms are historical directions. Only exterior approaches are modeled for the new counters.

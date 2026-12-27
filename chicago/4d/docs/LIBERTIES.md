@@ -54732,3 +54732,57 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side.
 **Ticket:** T-4663.
 **Recorded:** 2026-12-27.
+
+### L-1893-parcels-4664 — Public Comfort checkroom and register
+
+**Decision:** Fit the station north of the Woman’s Building with a wall of 18-inch pigeonholes, numbered checks, a parcel counter and a visitor register beside the lunch tables.
+**Evidence:** A Week at the Fair, p. 177, places the umbrella and parcel service here (week_at_fair_1893). The Official Directory, pp. 183–184, describes staffed checkrooms, three-part tags, the collection fee, reception desks and free registration (official_directory_columbian_1893).
+**What is reconstructed:** The five-by-five sample, arrangement, tickets, signs, luggage, ink and ruling are illustrative. The sources give neither the total capacity here nor the assignment of individual windows on July 1.
+**How to resolve:** Find a station interior photograph, furnishing schedule or Bureau of Public Comfort floor plan.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-lifeboat-4664 — The watch at Woman’s Landing
+
+**Decision:** Moor a pulling boat beside the passenger float while keeping the steps and launch berth clear.
+**Evidence:** Higinbotham, pp. 233–234, records continuous lifeboat duty here (higinbotham_1898_fair_report). Official Views, plate 45, establishes the stepped landing (official_views_columbian_1893).
+**What is reconstructed:** The boat cannot be identified on that plate. Its berth, hull, paint, oars, lines and gear are estimates. The report distinguishes evening and fireworks patrols elsewhere and gives no July 1 log.
+**How to resolve:** Locate a harbor patrol inventory and dated photograph showing a rescue boat at this float.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1893-pier-4664 — Admission on both sides of Casino Pier
+
+**Decision:** Use the directory’s nominal capacity of ten offices with twenty sales windows, a hundred entry wickets and a hundred exits. Keep passenger approaches separate from the idle gates.
+**Evidence:** Official Views plates 82 and 83 show the sheds, wire fronts and ticket office (official_views_columbian_1893). The Official Directory table on p. 171 (official_directory_columbian_1893) conflicts with Flinn’s twenty turnstiles on p. 172 (flinn_1893_official_guide). The admissions report records both sides in use (higinbotham_1898_fair_report, p. 358).
+**What is reconstructed:** Dividing the gates between the shores and assigning offices to individual shelters are estimates. So are colors and unseen hardware. The table gives no count of operating lanes on July 1.
+**How to resolve:** Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides.
+**Ticket:** T-4664.
+**Recorded:** 2026-12-27.
+
+### L-1933-information-4665 — Asking for help at the North Entrance
+
+**Decision:** Use one plaza-facing counter for information and lost property. Give it a reference book and three ticket slips. Identify the receiving office under General Exhibits in Inspect.
+**Evidence:** Bartley, June p. 8 (century_progress_visitor_guide_june_1933), places information booths at each entrance. The entrance illustration shows the booth range (century_of_progress_1933_official_view_book). The Official Guide p. 145 describes the service (century_of_progress_1933_official_guide). Lohr p. 191 records the reference book, triplicate ticket and receiving office (lohr_fair_management_sky_ride).
+**What is reconstructed:** The window, colors, sign text and desk arrangement are estimates. The sources give neither an office door nor a July 1 count of indoor booths.
+**How to resolve:** Seek an assignment sheet and interior view showing the staff side of the entrance and the receiving office.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-sears-4665 — The service desks at Sears
+
+**Decision:** Show parcel and wrap checking, room listings, telephone and telegraph service through the three pairs of doors.
+**Evidence:** Official Guide pp. 101 and 141 identifies these services at Sears (century_of_progress_1933_official_guide). The Incubators photograph shows a direction to public telephones but gives no identifiable destination.
+**What is reconstructed:** The views through the closed doors illustrate the services. Their positions, signs, instrument type, packages and materials are estimates. Sears is not identified as the destination of the arrow.
+**How to resolve:** Compare an internal service plan and photographs of the rooms with telephone-company location records.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.
+
+### L-1933-games-4665 — Serving players on the Midway
+
+**Decision:** Recess the counters along both games lanes, leave room behind the shelves, hang the displays and add change trays and striped canvas hems.
+**Evidence:** The southward Midway photograph shows striped and scalloped canvas at nearby stands (chicagology_midway_views). The guide lists game operators on pp. 184–186 and 188 (century_of_progress_1933_official_guide). Sanborn sheet 3 marks the games buildings (sanborn_1933_century_progress).
+**What is reconstructed:** The photograph does not identify a particular games counter. Using its shade type here, the working depths, fastenings, trays, coins and prize boxes are estimates. No fee or operator is assigned to a specific bay.
+**How to resolve:** Find dated front and side views with readable game names and a measured stall plan.
+**Ticket:** T-4665.
+**Recorded:** 2026-12-27.

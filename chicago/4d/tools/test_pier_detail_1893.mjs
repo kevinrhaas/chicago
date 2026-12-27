@@ -48,10 +48,42 @@ for(const detail of ['light','full']) {
     for(let i=0;i<92 && local().z*side>30.1;i++) walker.update(.05,move);
     assert.ok(local().z*side<=30.1 && Math.abs(local().y)<.001,'back to the public lane');
   }
+  // T-4664. Read the screen geometry by face. One wire panel in each
+  // narrow wicket. Count inward and outward lanes separately on both shores.
+  const wire=screen.geometry.attributes.position, counts=[0,0,0,0];
+  for(let i=0;i<wire.count;i+=4) {
+    const z=wire.getZ(i),x=(wire.getX(i)+wire.getX(i+1))/2;
+    if(Math.abs(Math.abs(z)-34.16)>.01) continue;
+    const center=84+26.36*Math.round((x-84)/26.36);
+    assert.ok(Math.abs(x-center)>1.25 && Math.abs(x-center)<4.76,'clear central passage');
+    counts[(z>0?2:0)+(x>center?1:0)]++;
+  }
+  assert.deepEqual(counts,[50,50,50,50]);
+  const office=pieces.find(p=>p.site.id==='great_landing_pier').site;
+  assert.match(office.note,/100 turnstiles.*20 turnstiles/);
+  function face(x,y,side,throughWire=false) {
+    const ray=new THREE.Raycaster(frame(x,y,32*side),frame(x,y,35*side).sub(frame(x,y,32*side)).normalize());
+    return ray.intersectObjects(pier).find(hit=>!throughWire || hit.object!==screen).distance+32;
+  }
   for(const side of [-1,1]) {
+    // The brass slot stand and pivot stand behind the queue screen.
+    assert.ok(Math.abs(face(84-1.26-.035-.078,1.17,side,true)-34.189)<.003);
+    assert.ok(Math.abs(face(84-1.26-3.5/3+.035+.065,1.04,side,true)-34.2)<.012);
     for(let j=0;j<18;j++) {
       const x=84+j*26.36;
       approach(x,side,36.3,37);
+      if([0,5,8,12,16].includes(j)) {
+        const desk=x+6.84;
+        approach(x+5.3,side,33.5,34.1);
+        assert.ok(Math.abs(face(x+5.3,1.11,side)-34.1)<.003,'wire returns to the office jamb');
+        for(const k of [-1,1]) {
+          const u=desk+k*.48;
+          approach(u,side,33.5,34.1);
+          assert.ok(Math.abs(face(u,1.65,side)-34.67)<.003,'recessed sales window');
+          assert.ok(Math.abs(face(u,1.31,side)-34.0295)<.003,'projecting transaction tray');
+          assert.ok(Math.abs(face(u,1.11,side)-34.165)<.003,'no wire in front of the desk');
+        }
+      }
       const ray=new THREE.Raycaster(frame(x+11,1,31*side),frame(x+11,1,35*side).sub(frame(x+11,1,31*side)).normalize());
       assert.ok(Math.abs(ray.intersectObject(screen)[0].distance-3.1)<.003,'queue wire');
     }
@@ -80,5 +112,5 @@ for(const detail of ['light','full']) {
     material.dispose();
     assert.ok(released,'pier texture release');
   }
-  console.log('1893',detail,'36 shelter round trips, seating, queue barriers, striped roof and deck passed');
+  console.log('1893',detail,'36 shelter round trips, 20 windows, 200 wickets, seating, queue barriers, striped roof and deck passed');
 }

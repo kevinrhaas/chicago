@@ -11171,5 +11171,20 @@ selftest "…and the old bounding-box rule, an origin anchor, and a town lowered
 step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
   node renderers/unreal/streaming/test_frame_faults.mjs
 
+step "The 1893 parcel counter has eighteen-inch pigeonholes and space for a visitor to write (T-4664)" \
+  node tools/test_comfort_check_1893.mjs
+
+step "The lifeboat at Woman’s Landing clears the stairs and passenger float and other boats recognize it (T-4664)" \
+  node tools/test_lifeboat_1893.mjs
+
+step "Visitors can reach all 20 Casino Pier windows and pass through all 36 shelters (T-4664)" \
+  node tools/test_pier_detail_1893.mjs
+
+step "The 1933 North Entrance has a plaza-facing information counter for reports of lost property (T-4665)" \
+  node tools/test_information_1933.mjs
+
+step "Visitors to the 1933 fair can see service desks through the doors of Sears (T-4665)" \
+  node tools/test_sears_services_1933.mjs
+
 check_summary
 exit $CHECK_FAILED
