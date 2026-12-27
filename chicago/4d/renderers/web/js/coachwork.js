@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 
 const KEY = 'chicago-coachwork-v1';
+const COATED_KEY = 'chicago-coachwork-v2';
 const WHEELS = /^vehicle_wheel_/;
 // The brougham's own material names (renderers/web/transport/parked-brougham/brougham.json).
 const ROLE_OF = [
@@ -122,10 +123,22 @@ const COLOR = `
   }`;
 const ROUGHNESS = `
   roughnessFactor = clamp( roughnessFactor + chiCoach.z * 0.32 + chiCoachRough, 0.04, 1.0 );`;
+// The near brougham's KHR_materials_clearcoat covers lacquer and painted
+// timber. Its highlight used to stay perfectly sharp even across road dust.
+// Read the same seeded wear as the base coat, after three has applied the
+// exported clearcoat and geometric roughness, before direct and sky light.
+// A dulled varnish broadens the reflection. Dust and exposed ground coats
+// also interrupt it. The reconstructed weights leave a clean new coach alone.
+const VARNISH = `
+  #ifdef USE_CLEARCOAT
+    material.clearcoat *= max( 0.0, 1.0 - 1.5 * chiCoachRough );
+    material.clearcoatRoughness = min( 1.0, material.clearcoatRoughness + chiCoach.z * 0.32 + chiCoachRough );
+  #endif
+`;
 const ANCHORS = ['#include <color_fragment>', '#include <roughnessmap_fragment>'];
 
 const patched = new WeakSet();
-function patchMaterial(material, uniforms) {
+function patchMaterial(material, uniforms, weatherClearcoat) {
   if (patched.has(material)) return;
   patched.add(material);
   const prior = material.onBeforeCompile;
@@ -141,8 +154,10 @@ function patchMaterial(material, uniforms) {
     shader.fragmentShader = DECLARE + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>${COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${ROUGHNESS}`);
+    if (weatherClearcoat) shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_physical_fragment>', `#include <lights_physical_fragment>${VARNISH}`);
   };
-  material.customProgramCacheKey = () => `${priorKey}|${KEY}`;
+  material.customProgramCacheKey = () => `${priorKey}|${weatherClearcoat ? COATED_KEY : KEY}`;
   material.needsUpdate = true;
 }
 
@@ -155,7 +170,7 @@ const gearOf = node => { for (let n = node; n; n = n.parent) if (/^vehicle_(whee
  * finish. Every mesh takes its own material, so one coach's paint never reaches
  * another's. Returns { materials, dispose } — dispose restores and frees the copies.
  */
-export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6 } = {}) {
+export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6, weatherClearcoat = true } = {}) {
   if (!vehicle?.traverse) throw Error('coachwork: a loaded vehicle scene required');
   readFinish(finish);
   const seed = seedOffsets(finish.seed);
@@ -189,7 +204,7 @@ export function applyCoachwork(vehicle, finish, { wheelRadius_m = 0.6 } = {}) {
       chiCoachDust: { value: dust.clone() },
       chiCoachFrame: { value: frame },
     };
-    if (mode !== 2) patchMaterial(material, uniforms);
+    if (mode !== 2) patchMaterial(material, uniforms, weatherClearcoat);
     material.userData = { ...material.userData, chicago4d_coachwork: { role, mode, seed: finish.seed } };
     restore.push([node, node.material]);
     node.material = material; made.push(material);
