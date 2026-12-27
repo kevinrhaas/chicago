@@ -8,7 +8,7 @@ import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
-import {gateArrivals1933,gateQueues1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues
+import {gateArrivals1933,gateQueues1933,queuePlace1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues (T-4322: moving)
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -267,7 +267,13 @@ export function staffTask1933(r,selling=new Map()){
   return seller?{task:'buy',site:{counter:seller.counter+seller.dy-r.dy,pair:seller.id}}:null;
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null){
+// T-4322 (People H37, round 11): seconds since the first reading, the clock a ticket queue moves by
+// (gate-arrivals-1933.js queuePlace1933): real time, as the crowd walks, whatever the scene's hour does.
+function watchClock(){
+  let t0=null;
+  return ()=>{const s=(globalThis.performance?.now?.()??Date.now())/1000;t0??=s;return s-t0;};
+}
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null,{now=watchClock()}={}){
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
     const seed=hash(r.id);
@@ -319,9 +325,16 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
     outdoors(v,within,limit){
       const h=hour()??9.25, minutes=Math.round(h*60)%1440;
       const found=[];
-      for(const p of people){
+      let t=null;
+      for(let p of people){
         if(p.box && (p.box[0]-v.e>within||v.e-p.box[2]>within||p.box[1]-v.n>within||v.n-p.box[3]>within))continue;
         if(!present(p.record,minutes))continue;
+        // T-4322: one of a ticket queue stands where its turn has them now, or is away.
+        if(p.record.line){
+          const q=queuePlace1933(p.record.line,t??=now());
+          if(!q.shown)continue;
+          p={...p,at:{e:q.e,n:q.n,heading_deg:q.yaw},slot:q.slot};
+        }
         const d=near(p,v);
         if(d<=within)found.push({...p,d,minute:minutes});
       }
