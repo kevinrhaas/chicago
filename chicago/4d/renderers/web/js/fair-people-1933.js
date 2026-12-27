@@ -7,6 +7,7 @@ import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js'
 import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
+import {gameStations1933,gameOperatorGesture1933,gameOperatorsOpen1933} from './game-stations-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
 import {gateArrivals1933,gateQueues1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues
 
@@ -121,6 +122,7 @@ function itinerary(person){
 
 function present(person,minutes){
   const {role}=person;
+  if(person.gesture)return gameOperatorsOpen1933(minutes/60);
   // Lohr describes overnight litter collection as well as daylight
   // garden work. A smaller crew follows the closing Midway visitors.
   if(role==='grounds')return (minutes>=360 && minutes<870) ||
@@ -267,7 +269,22 @@ export function staffTask1933(r,selling=new Map()){
   return seller?{task:'buy',site:{counter:seller.counter+seller.dy-r.dy,pair:seller.id}}:null;
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null){
+// T-4667. These are illustrative concession staff, not the uniformed
+// dispatchers on the rides. Stand on the boards between the two shelves,
+// turned towards the playing position in front of each counter.
+function operators(games,ground) {
+  if(!games)return [];
+  const floor=ground && Math.max(...games.parts.flatMap(p=>p.pts.map(q=>ground(...q))))+.025;
+  return gameStations1933(games).map(({id,xy})=>{
+    const [e,n]=xy(-.715,-.974), [a,b]=xy(0,2.05);
+    return {id,site:'Midway games',role:'vendor',sex:hash(id)%2?'m':'f',e,n,
+      yaw:Math.atan2(a-e,b-n)/radians,action:'guide',floor,
+      gesture:gameOperatorGesture1933(games,id)};
+  });
+}
+
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null,games=null){
+  if(games)records=records.concat(operators(games,ground));
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
     const seed=hash(r.id);
@@ -289,6 +306,7 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
       const work=staffTask1933(r,selling);
       row.task=work?.task??null;
       if(work?.site)row.taskSite=work.site;
+      if(r.gesture){row.taskSite={gesture:r.gesture};row.floor=r.floor;}
       // T-4390: one on a ride's stage stands on its boards, which the ground's reading leaves out
       // (the Flying Turns dispatcher stood in his platform to the knee).
       if(ground && r.dy>.15){let y;Object.defineProperty(row,'floor',{enumerable:true,get:()=>y??=ground(r.e,r.n)+r.dy});}

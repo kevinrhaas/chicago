@@ -6834,6 +6834,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_game_operators_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_gardens.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8147,6 +8151,10 @@
       "wrote_ignored": []
     },
     "tools/test_midway_fronts_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_games_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

@@ -54786,3 +54786,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Find dated front and side views with readable game names and a measured stall plan.
 **Ticket:** T-4665.
 **Recorded:** 2026-12-27.
+
+### L-1933-gameplay-4667 — A turn at a Midway game
+
+**Decision:** Let the visitor play Hoop-la, Rollaball and Fish Pond at the modeled games counters. Give each bay an operator who responds to play.
+**Evidence:** The Official Guide’s concession register lists Edward A. Hock and the three games on p. 186 (century_of_progress_1933_official_guide). Sanborn sheet 3 places the games buildings on the Midway (sanborn_1933_century_progress).
+**What is reconstructed:** Assignments to bays, clothing, working positions, shifts, gestures, dialogue, rules, target colors, equipment motion and the wrapped prize are illustrative. No admission fee, historical payout or identity of an individual worker is implied.
+**How to resolve:** Compare a dated operator roster and game instructions with photographs showing counters, equipment, prices and prizes.
+**Ticket:** T-4667.
+**Recorded:** 2026-12-27.
