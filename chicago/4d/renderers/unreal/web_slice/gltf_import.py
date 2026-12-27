@@ -15,7 +15,11 @@ import unreal
 def settings(p):
     """Set one new pipeline object. Never hand this an asset loaded from the engine."""
     p.set_editor_property('asset_type_sub_folders', True)   # as the engine's own: a material and
-    p.set_editor_property('scene_name_sub_folder', True)     # a texture may share a name
+                                                             # a texture may share a name
+    # Not the engine's folder per scene name: ours already has the file's name, and twice over
+    # it made paths so long that asset names were cut (k16_glass came in as k16_lass), which
+    # hid 72 materials of 16 houses from the rules that go by name.
+    p.set_editor_property('scene_name_sub_folder', False)
     mesh = p.get_editor_property('mesh_pipeline')
     mesh.set_editor_property('force_collision_primitive_generation', True)
     mesh.set_editor_property('build_nanite', False)      # import_masters.py decides, slot by slot
@@ -39,10 +43,13 @@ def options():
     return stack
 
 
-def images_used(glb):
-    """How many of a .glb's images its materials draw: the textures its import must bring."""
+def document(glb):
     data = Path(glb).read_bytes()
-    doc = json.loads(data[20:20 + struct.unpack('<I', data[12:16])[0]])
+    return json.loads(data[20:20 + struct.unpack('<I', data[12:16])[0]])
+
+
+def images_used(doc):
+    """How many of a glTF's images its materials draw: the textures its import must bring."""
     images = set()
 
     def walk(o):
@@ -58,7 +65,14 @@ def images_used(glb):
 def require_complete(glb, objects):
     """Interchange logs a texture or a material it could not bring and still reports success;
     a house must not go grey that way, so the step stops here instead."""
-    want = images_used(glb)
+    want = images_used(document(glb))
     got = sum(isinstance(o, unreal.Texture2D) for o in objects)
     if got < want or not any(isinstance(o, unreal.MaterialInterface) for o in objects):
         raise RuntimeError(f'{Path(glb).name}: {got} of {want} textures arrived; materials must arrive too')
+
+
+def require_names(glb, objects):
+    """The surface rules go by material name, so a master's must arrive as written."""
+    lost = {m['name'] for m in document(glb)['materials']} - {o.get_name() for o in objects}
+    if lost:
+        raise RuntimeError(f'{Path(glb).name}: material names changed on import: {sorted(lost)}')

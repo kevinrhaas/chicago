@@ -1,0 +1,141 @@
+"""The slice's look, as plain rules: which surface a material name is, how bright the
+hour is, and which meshes Nanite may draw. No `unreal` import, so tools/test_unreal_slice.py
+checks it without an engine; materials.py, import_masters.py and dress_slice.py read it.
+"""
+import math
+
+# --- Surfaces -----------------------------------------------------------------
+# A set of our own library laid over a surface as DETAIL: colour by ratio (the texel over
+# the set's mean), so the surface keeps the colour the web gives it and gains grain.
+# The projection is the web's wall-relief.js one: along the course and up the face, in metres.
+DETAIL_SETS = {
+    'brick': 'prairie_1904_brick/panel/pressed_red_running',
+    'stone': 'prairie_1904_stone/limestone_bedford',
+    'slate': 'prairie_1904_roofs/slate_pennsylvania',
+    'macadam': 'cc0_ambientcg/Ground102',
+    'cinders': 'cc0_ambientcg/Ground102',
+    'asphalt': 'prairie_1904_pbr/roadway/sheet_asphalt',
+    'paving_brick': 'prairie_1904_pbr/roadway/vitrified_paving_brick',
+    # The walk's and curb's own sheets carry their joints, which must not repeat small.
+    'cement': 'prairie_1904_stone/limestone_bedford',
+    'sandstone': 'prairie_1904_stone/limestone_bedford',
+}
+# How strongly each set's figure shows, and at what fraction of its true size. The web
+# already lays each street sheet once at true size, about a centimetre to the pixel, so a
+# street's detail is only the grit under foot: a finer sheet, not a second set of stones.
+DETAIL = {
+    'brick': {'strength': 0.85, 'normal': 0.8, 'scale': 1.0},
+    'stone': {'strength': 0.55, 'normal': 0.45, 'scale': 1.0},
+    'slate': {'strength': 0.75, 'normal': 0.7, 'scale': 1.0},
+    'macadam': {'strength': 0.35, 'normal': 0.5, 'scale': 0.5},
+    'cinders': {'strength': 0.40, 'normal': 0.6, 'scale': 0.5},
+    'asphalt': {'strength': 0.35, 'normal': 0.35, 'scale': 0.23},
+    'paving_brick': {'strength': 0.0, 'normal': 0.0, 'scale': 1.0},   # its own courses say it all
+    'cement': {'strength': 0.45, 'normal': 0.35, 'scale': 0.6},
+    'sandstone': {'strength': 0.45, 'normal': 0.45, 'scale': 0.6},
+}
+# Slow light and dark over tens of metres, so a tiled street does not read as a carpet.
+MACRO = {'macadam': 0.22, 'asphalt': 0.18, 'paving_brick': 0.16, 'cement': 0.12, 'sandstone': 0.10, 'cinders': 0.22}
+
+STREET_SURFACES = (('vitrified_brick', 'paving_brick'), ('sheet_asphalt', 'asphalt'), ('macadam', 'macadam'),
+                   ('earth_and_cinders', 'cinders'), ('cement_walk', 'cement'), ('sandstone_curbstone', 'sandstone'),
+                   ('curb-face', 'sandstone'), ('curb_face', 'sandstone'))
+
+
+def is_street(name):
+    n = name.lower()
+    return n.startswith('street-grid') or n.startswith('street_grid')
+
+
+def street_surface(name):
+    """The library surface of one street-grid material, or None (posts, parkways)."""
+    if not is_street(name):
+        return None
+    n = name.lower()
+    return next((surface for part, surface in STREET_SURFACES if part in n), None)
+
+
+def flat_surface(name, has_texture):
+    """Detail for a building material that is one flat colour. Only a material NAMED for its
+    stuff gets that stuff's figure: a draft roof or cornice states no material, and the
+    slice does not give it one."""
+    if has_texture:
+        return None
+    n = name.lower()
+    if 'unit' in n or 'paving' in n:
+        return None
+    for part in ('brick', 'stone', 'slate'):
+        if part in n:
+            return part
+    return None
+
+
+def pale_share(colour):
+    """How much of a set's light and dark a wall of this flat colour takes: all of it up to a
+    middling wall, less above. The sets are of ordinary, darker stuff; their joints against
+    their bricks, laid at full strength on a pale front, make a checkerboard of it."""
+    r, g, b = colour[:3]
+    return min(1.0, 0.35 / max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1e-3))
+
+
+def is_glass_name(name):
+    n = name.lower()
+    return 'glass' in n and 'house' not in n
+
+
+def is_lawn(name):
+    n = name.lower()
+    if 'blade' in n:             # the Glessner verge's standing blades keep their three greens
+        return False
+    return any(w in n for w in ('grass', 'lawn', 'sward', 'turf', 'dooryard_green', 'parkway'))
+
+
+def is_leaf(name):
+    n = name.lower()
+    return any(w in n for w in ('leaves', 'leaf', 'foliage', 'vines')) and 'door' not in n and 'gold' not in n
+
+
+# --- Light --------------------------------------------------------------------
+SUN_TOP_OF_ATMOSPHERE_LUX = 128000.0
+
+
+def daylight(elevation_deg, offset=0.0):
+    """Sunlight and exposure for a clear sky at one sun elevation.
+
+    Unreal's directional light with an atmosphere is stated ABOVE the air, and the
+    SkyAtmosphere dims and reddens it for the hour; the ground light below is only used
+    to choose the exposure. Direct light: the solar constant through a clear sky
+    (extinction 0.21 per air mass, Kasten and Young's air mass). Sky light: the IESNA
+    clear-sky curve, 800 + 15,500 sqrt(sin h) lux. Exposure: a 0.18 surface in that light,
+    one stop under, because a street of 1904 is half elm shade. The camera may open a stop
+    and a half for a view wholly in shade (the Glessner House's north wall gets no sun on a
+    July morning), so shade reads as shade and the stone can still be seen.
+    """
+    h = max(elevation_deg, 0.0)
+    s = math.sin(math.radians(h))
+    air = 1.0 / (s + 0.50572 * (h + 6.07995) ** -1.6364)
+    direct = SUN_TOP_OF_ATMOSPHERE_LUX * math.exp(-0.21 * air) * s
+    sky = 800.0 + 15500.0 * math.sqrt(s)
+    if elevation_deg < 0:                       # twilight: about a decade each 2.8 degrees
+        sky *= 10 ** (max(elevation_deg, -12.0) / 2.8)
+    total = direct + sky
+    ev = math.log2(total * 0.18 / math.pi * 100.0 / 12.5) - 1.0 + offset
+    return {'sun_lux': SUN_TOP_OF_ATMOSPHERE_LUX, 'ground_lux': round(total), 'ev100': round(ev, 2),
+            'ev100_min': round(ev - 1.5, 2), 'ev100_max': round(ev + 0.5, 2)}
+
+
+def sun_elevation(pose):
+    """Degrees above the horizon of a stamp's `sun` (renderer frame, y up)."""
+    x, y, z = pose.get('sun') or (0.3, 0.8, 0.5)
+    return math.degrees(math.atan2(y, math.hypot(x, z)))
+
+
+# --- Nanite -------------------------------------------------------------------
+def nanite_ok(parents):
+    """May Nanite draw a mesh with these slot material names (the masters' names)?
+
+    Unreal checks every slot, and ONE that Nanite cannot draw sends the whole mesh to its
+    fallback: by default a mesh cut to 1% error, which is what stood in for the elms and the
+    Glessner House in November. A see-through slot is such a slot.
+    """
+    return bool(parents) and not any('Blend' in p or 'Water' in p for p in parents)

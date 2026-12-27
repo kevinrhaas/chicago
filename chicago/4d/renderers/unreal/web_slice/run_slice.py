@@ -2,7 +2,14 @@
 """Export a web slice, import it into a fresh Unreal project and render the same view.
 
     python3 run_slice.py --engine '/Users/Shared/Epic Games/UE_5.8' \
-        --project-dir ~/Chicago4D/unreal-web-slice --slice-dir <export dir> [--render-only]
+        --project-dir ~/Chicago4D/unreal-web-slice --slice-dir <export dir> \
+        [--masters] [--views <capture_views.mjs dir>/views.json] [--steps shot,render,pairs]
+
+The steps, in order: import, masters (with --masters), figures (if the export has them),
+dress (light, exposure, doubled street strips), shot (cameras), materials, render, pairs.
+Everything before `materials` needs no shader compiler; materials and render need Apple's
+Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`) and are refused without
+it, because a pass that cannot compile leaves its failures in the shared shader cache.
 
 The export itself is `node export_web_slice.mjs ... --out <export dir>`; this
 script takes its output. The project is blueprint-only (no C++ module, so no
@@ -11,9 +18,12 @@ a walker. The native app stays `../build_mac.py`.
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
+
+import slice_rules
 
 HERE = Path(__file__).resolve().parent
 
@@ -77,48 +87,139 @@ def write_ground_pbr(slice_dir, year):
                      'orm': str(d / f'{name}_orm.jpg')}
     (slice_dir / 'ground_pbr.json').write_text(json.dumps(out, indent=2))
 
+
+def linear(img):
+    """Linear RGB values of a picture, 64 px square: enough for its mean."""
+    px = img.convert('RGB').resize((64, 64)).getdata()
+    return [tuple(c / 255 / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in p) for p in px]
+
+
+def surface_spec(folder):
+    """One committed set as materials.py wants it: its files, true size and means."""
+    from PIL import Image
+    name = folder.name
+    meta = json.loads((folder / 'material.json').read_text())
+
+    def find(*suffixes):
+        for s in suffixes:
+            hit = [folder / f'{name}_{s}{ext}' for ext in ('.png', '.jpg') if (folder / f'{name}_{s}{ext}').exists()]
+            if hit:
+                return hit[0], s
+        raise FileNotFoundError(f'{folder} has none of {suffixes}')
+
+    colour, _ = find('basecolor')
+    normal, kind = find('normal_dx', 'normal_gl')
+    orm, _ = find('orm')
+    lin = linear(Image.open(colour))
+    rough = list(Image.open(orm).convert('RGB').resize((64, 64)).getdata())
+    span = meta.get('tile_m') or [meta['span_m'], meta['span_m']]
+    return {'id': name, 'span_m': span, 'basecolor': str(colour), 'normal': str(normal),
+            'normal_kind': 'normal_gl' if kind == 'normal_gl' else 'normal', 'orm': str(orm),
+            'mean_luminance': sum(0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2] for p in lin) / len(lin),
+            'mean_roughness': sum(p[1] for p in rough) / len(rough) / 255}
+
+
+def write_surface_pbr(slice_dir):
+    """The detail sets of slice_rules.DETAIL_SETS (all in assets/textures, licences in assets/LICENSES.md)."""
+    tex = HERE.parents[2] / 'assets' / 'textures'
+    out = {role: surface_spec(tex / rel) for role, rel in slice_rules.DETAIL_SETS.items()}
+    (slice_dir / 'surface_pbr.json').write_text(json.dumps(out, indent=2))
+
+
+# Without this a run that crashes unattended leaves a CrashReportClient holding a core, and
+# sends its log to Epic.
+NO_REPORTS = ('-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:'
+              'bSendUnattendedBugReports=False')
+STEPS = ('import', 'masters', 'figures', 'dress', 'shot', 'materials', 'render', 'pairs')
+NEEDS_METAL = {'materials', 'render'}
+SCRIPTS = {'import': 'import_web_slice.py', 'masters': 'import_masters.py', 'figures': 'import_figures.py',
+           'dress': 'dress_slice.py', 'shot': 'make_shot.py', 'materials': 'materials.py'}
+# What each script writes as its last act. An exit code does not say: Interchange can make a
+# commandlet exit 1 on a warning, and a script that threw can still exit 0.
+RECEIPT = {'import': 'unreal_import.json', 'masters': 'unreal_masters.json', 'figures': 'unreal_figures.json',
+           'dress': 'unreal_dress.json', 'shot': 'unreal_shots.json', 'materials': 'unreal_materials.json'}
+
+
+def metal_ready():
+    return subprocess.run(['xcrun', 'metal', '--version'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--engine', type=Path, required=True)
     p.add_argument('--project-dir', type=Path, required=True)
     p.add_argument('--slice-dir', type=Path, required=True)
     p.add_argument('--map', default=None, help='level path, default /Game/WebSlice/Maps/Slice<year>')
-    p.add_argument('--render-only', action='store_true')
-    p.add_argument('--import-only', action='store_true')
+    p.add_argument('--steps', default=None, help='comma-separated subset of: ' + ', '.join(STEPS))
+    p.add_argument('--render-only', action='store_true', help='the same as --steps shot,render,pairs')
+    p.add_argument('--import-only', action='store_true', help='every step before shot, and materials')
     p.add_argument('--masters', action='store_true', help='stand the full-detail building masters in place of the web copies')
-    p.add_argument('--wait', default='120')
+    p.add_argument('--views', type=Path, help='views.json from capture_views.mjs: render each of its cameras')
+    p.add_argument('--nanite', choices=('masters', 'all', 'off'), default='masters')
+    p.add_argument('--ev-offset', default='0', help='stops added to the exposure of the hour')
     a = p.parse_args()
-    slice_dir = a.slice_dir.resolve()
+    if a.steps:
+        steps = a.steps.split(',')
+        if set(steps) - set(STEPS):
+            p.error('unknown step: ' + ', '.join(sorted(set(steps) - set(STEPS))))
+    elif a.render_only:
+        steps = ['shot', 'render', 'pairs']
+    elif a.import_only:
+        steps = ['import', 'masters', 'figures', 'dress', 'materials']
+    else:
+        steps = list(STEPS)
+    slice_dir = a.slice_dir.expanduser().resolve()
+    if not a.masters and not a.steps:
+        steps = [s for s in steps if s != 'masters']
+    if not (slice_dir / 'figures.json').exists():
+        steps = [s for s in steps if s != 'figures']
+    if NEEDS_METAL & set(steps) and not metal_ready():
+        p.error('`xcrun metal` does not run, so ' + ' and '.join(s for s in steps if s in NEEDS_METAL)
+                + ' would fail and cache the failures. Install the Metal toolchain, or name --steps without them.')
     year = json.loads((slice_dir / 'export.json').read_text())['year']
     level = a.map or f'/Game/WebSlice/Maps/Slice{year}'
     project = a.project_dir.expanduser().resolve()
     uproject = project / 'ChicagoWebSlice.uproject'
-    if not uproject.exists() or 'MovieRenderPipeline' not in uproject.read_text():
-        (project / 'Config').mkdir(parents=True, exist_ok=True)
-        (project / 'Content').mkdir(exist_ok=True)
-        uproject.write_text(json.dumps(UPROJECT, indent=2) + '\n')
-        pass
     (project / 'Config').mkdir(parents=True, exist_ok=True)
+    (project / 'Content').mkdir(exist_ok=True)
+    if not uproject.exists() or 'MovieRenderPipeline' not in uproject.read_text():
+        uproject.write_text(json.dumps(UPROJECT, indent=2) + '\n')
     (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
     scripts = project / 'Scripts'
     scripts.mkdir(exist_ok=True)
-    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py', 'make_shot.py'):
+    for f in [*SCRIPTS.values(), 'slice_rules.py', 'gltf_import.py']:
         shutil.copy2(HERE / f, scripts / f)
     editor = a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
-    env = dict(__import__('os').environ, SLICE_DIR=str(slice_dir), SLICE_MAP=level,
-               SLICE_RES='1600x900',
+    env = dict(os.environ, SLICE_DIR=str(slice_dir), SLICE_MAP=level, SLICE_RES='1600x900',
+               SLICE_QUALITY='shot', SLICE_NANITE=a.nanite, SLICE_EV_OFFSET=a.ev_offset,
                CHICAGO_SOURCE=str(HERE.parents[2]))
+    if a.views:
+        env['SLICE_VIEWS'] = str(a.views.expanduser().resolve())
 
-    def run(label, cmd):
+    def run(label, cmd, receipt=None):
         log = slice_dir / f'unreal-{label}.log'
+        if receipt:
+            receipt.unlink(missing_ok=True)
         print(f'{label}: {log}', flush=True)
         with log.open('w') as out:
             r = subprocess.run([str(c) for c in cmd], env=env, stdout=out, stderr=subprocess.STDOUT)
         print(f'{label}: exit {r.returncode}', flush=True)
-        return r.returncode
+        if receipt and not receipt.exists():
+            raise SystemExit(f'{label} did not finish; see {log}')
+
+    def commandlet(step):
+        run(step, [editor, uproject, '-run=pythonscript', f'-script={scripts / SCRIPTS[step]}',
+                   '-unattended', '-nullrhi', '-nosplash', NO_REPORTS], slice_dir / RECEIPT[step])
 
     write_ground_pbr(slice_dir, year)
-    if not a.render_only:
+    write_surface_pbr(slice_dir)
+    if 'import' in steps:
+        baked = json.loads((slice_dir / 'export.json').read_text()).get('bake_stats', {}).get('terrain')
+        if baked and not baked['alpha']:
+            raise SystemExit(f'{slice_dir}: the ground was baked empty (terrain alpha 0), so water would '
+                             'show in its place; export the slice again')
+        import seams  # needs numpy
+        print('doubled street strips:', len(seams.write(slice_dir)))
         # The level is regenerated from the slice; a stale map would block new_level().
         umap = project / 'Content' / (level[len('/Game/'):] + '.umap')
         if umap.exists():
@@ -126,36 +227,41 @@ def main():
         # Likewise the year's imported assets: deleting them inside the editor runs a
         # full garbage collection per folder, which takes far longer than the import.
         shutil.rmtree(project / 'Content/WebSlice' / str(year), ignore_errors=True)
+    if 'materials' in steps:
         shutil.rmtree(project / 'Content/WebSlice/Materials', ignore_errors=True)
-        run('import', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_web_slice.py"}',
-                       '-unattended', '-nullrhi', '-nosplash'])
-        if a.masters:
-            run('masters', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_masters.py"}',
-                            '-unattended', '-nullrhi', '-nosplash'])
-        if (slice_dir / 'figures.json').exists():
-            run('figures', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_figures.py"}',
-                            '-unattended', '-nullrhi', '-nosplash'])
-        run('materials', [editor, uproject, '-run=pythonscript', f'-script={scripts / "materials.py"}',
-                          '-unattended', '-nullrhi', '-nosplash'])
+    for step in ('import', 'masters', 'figures', 'dress', 'shot', 'materials'):
+        if step in steps:
+            commandlet(step)
+    if 'import' in steps:
         rep = json.loads((slice_dir / 'unreal_import.json').read_text())
         print(json.dumps({'layers': len(rep['layers']), 'errors': rep['errors']}, indent=1))
-    if a.import_only:
-        return
-    # Movie Render Queue in -game mode: no editor home screen, and it waits for
-    # shaders and texture streaming before the frame it keeps.
-    run('shot', [editor, uproject, '-run=pythonscript', f'-script={scripts / "make_shot.py"}',
-                 '-unattended', '-nullrhi', '-nosplash'])
-    info = json.loads((slice_dir / 'unreal_shot.json').read_text())
-    for old in slice_dir.glob('unreal*.png'):
-        old.unlink()
-    run('render', [editor, uproject, level, '-game', f'-LevelSequence={info["sequence"]}',
-                   f'-MoviePipelineConfig={info["config"]}', '-windowed', '-ResX=1600', '-ResY=900',
-                   '-RenderOffScreen', '-unattended', '-nosplash', '-NoLoadingScreen', '-log'])
-    pngs = sorted(slice_dir.glob('unreal*.png'))
-    if pngs and pngs[0].name != 'unreal.png':
-        pngs[0].rename(slice_dir / 'unreal.png')
-    shot = slice_dir / 'unreal.png'
-    print('shot:', shot if shot.exists() else 'MISSING')
+    missing = []
+    if 'render' in steps:
+        # Movie Render Queue in -game mode: no editor home screen, and it waits for
+        # shaders and texture streaming before the frame it keeps.
+        for s in json.loads((slice_dir / 'unreal_shots.json').read_text()):
+            out = Path(s['directory'])
+            for old in out.glob('unreal*.png'):
+                old.unlink()
+            run('render-' + s['view'],
+                [editor, uproject, level, '-game', f'-LevelSequence={s["sequence"]}',
+                 f'-MoviePipelineConfig={s["config"]}', '-windowed', '-ResX=1600', '-ResY=900',
+                 '-RenderOffScreen', '-unattended', '-nosound', '-nosplash', '-NoLoadingScreen', '-log', NO_REPORTS])
+            pngs = sorted(out.glob('unreal*.png'))
+            if pngs and pngs[0].name != 'unreal.png':
+                pngs[0].rename(out / 'unreal.png')
+            if pngs:
+                print('shot:', out / 'unreal.png')
+            else:
+                missing.append(s['view'])
+    if missing:
+        raise SystemExit('No picture from: ' + ', '.join(missing))
+    if 'pairs' in steps and a.views:
+        import compose_pair
+        written, lacking = compose_pair.compose_views(a.views.expanduser().resolve().parent)
+        print('\n'.join(str(w) for w in written))
+        if lacking:
+            raise SystemExit('No Unreal picture for: ' + ', '.join(lacking))
 
 
 if __name__ == '__main__':
