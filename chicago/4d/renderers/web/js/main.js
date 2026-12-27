@@ -272,7 +272,7 @@ import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
 import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
-import { streetLightingFor, lightContext } from './prairie-light.js';
+import { streetLightingFor, lightContext, indirectMask } from './prairie-light.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
@@ -2624,6 +2624,10 @@ async function boot() {
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
   device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
+  // Per-visit Ultra trials. Never persist a capture treatment as a user setting.
+  const streetLook = {
+    indirect: device.ultraEligible && params.get('indirectAO') === '1',
+  };
   // T-4292: nearby photo-face pages (photo-face-pages.js). Four at once on a computer Ultra is
   // offered to that is strong or has Ultra on; one on every other device, as before. No setting
   // of its own: it follows the profile and Ultra, and turning Ultra off lets the extra pages go.
@@ -13400,13 +13404,15 @@ async function boot() {
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
       world.streetShadows(streetMode !== 'original' && ultraFrame);
       try {
+        indirectMask.value = !!ultraFrame && streetLook.indirect && !confidence.enabled && streetMode !== 'original';
         confidence.render(renderer, scene3d, camera);
         if (!visualHeld && !force && detailLevel === 'full') {
           api.crowd?.observeFrame(rawElapsed, renderer.info.render.triangles, driverDraws.draws, currentBudget(),
             !lowMem && !coarse && !headset && !governor.fast && governor.scale === 1 && governor.pace === 1 && !renderer.xr.isPresenting, !!ultraFrame);
         }
       } finally {
-        if (ultraFrame) ultra.end(camera);
+        indirectMask.value = false;
+        if (ultraFrame) ultra.end(camera, undefined, confidence.enabled ? null : streetLook);
       }
       if (!ultraFrame && ultra.target) ultra.release();
       api.interiorEntry?.afterRender?.();

@@ -175,6 +175,7 @@ void main() {
 const COMPOSITE_FRAGMENT = /* glsl */ `${COMMON}
 uniform sampler2D tFrame;
 uniform sampler2D tAO;
+uniform bool uIndirect;
 uniform float uGlass, uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
 uniform mat4 uProj, uViewInv;
 out vec4 outColor;
@@ -199,7 +200,14 @@ void main() {
     vec3 alb = clamp(lin, 0.0, 1.0);
     vec3 A = 2.0404 * alb - 0.3324, B = -4.7951 * alb + 0.6417, C = 2.7552 * alb + 0.6903;
     vec3 aoc = max(vec3(ao), ((ao * A + B) * ao + C) * ao);
-    lin *= mix(vec3(1.0), aoc, uAO);
+    // T-4677. Only sky fill gets contact darkening on marked architecture.
+    // Tags below .95 include water, windows and antialiased silhouettes.
+    float share = 1.0;
+    if (uIndirect) {
+      if (abs(src.a - 0.5) < 0.003) share = 0.0;
+      else if (src.a > 0.95) share = clamp((src.a * 255.0 - 245.0) * 0.1, 0.0, 1.0);
+    }
+    lin *= mix(vec3(1.0), aoc, uAO * share);
   }
   // T-4507. Tagged opaque panes write 0.5. Reflect only
   // geometry actually visible in the frame. Misses, borders and distant
@@ -334,6 +342,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   const blur = pass('ultra-ao-blur', BLUR_FRAGMENT, { uHalf: half, uDir: blurDir, tAO: blurAO });
   const composite = pass('ultra-composite', COMPOSITE_FRAGMENT, {
     tFrame: { value: null }, tAO: { value: null },
+    uIndirect: { value: false },
     uGlass: { value: prairieLight ? 1 : 0 },
     uAO: { value: ULTRA.aoStrength }, uSSR: { value: ULTRA.ssrStrength }, uMaxDist: { value: ULTRA.ssrMaxM },
     uTime: { value: 0 }, uShow: { value: 0 }, uRipple: { value: 1 }, uJit: { value: 1 }, uProj: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
@@ -392,12 +401,13 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   }
 
   /** After it: the shade, the reflections, and the frame onto the canvas. */
-  function end(camera, seconds = performance.now() / 1000) {
+  function end(camera, seconds = performance.now() / 1000, look = null) {
     if (!frame) return false;
     ULTRA_WATER.value = 0;
     common.uProjInv.value.copy(camera.projectionMatrixInverse);
     composite.material.uniforms.uProj.value.copy(camera.projectionMatrix);
     composite.material.uniforms.uViewInv.value.copy(camera.matrixWorld);
+    composite.material.uniforms.uIndirect.value = !!look?.indirect;
     composite.material.uniforms.uTime.value = seconds % 1000;
     // Pixels a metre spans at a metre's distance: the projection's vertical scale times half the height.
     ao.material.uniforms.uProjScale.value = camera.projectionMatrix.elements[5] * frame.height * 0.5;
