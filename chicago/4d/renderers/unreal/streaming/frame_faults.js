@@ -6,7 +6,7 @@
 //
 //   blank      the whole frame is black and a neighbour is not
 //   bars       black edge bars that differ from the bars this picture normally has
-//   black      a black strip inside the picture that was not black just before and after
+//   black      a black strip, cut on the block grid, that was not black just before and after
 //   seams      many square corners exactly on the 16-pixel block grid, around blocks that
 //              differ from the frames on both sides: pieces of another frame
 //   tear       the lower part of the picture is moved sideways against the upper part
@@ -43,7 +43,7 @@ function measure(y, stride, w, h) {
   // Blocks with a straight cut exactly on a side AND on the top or bottom: a square
   // corner on the block grid. Houses have straight edges too, but rarely land both
   // of a corner's edges on the grid at once.
-  const cut = new Uint8Array(bw * bh);
+  const cut = new Uint8Array(bw * bh), hard = new Uint8Array(bw * bh);
   const step = (i, across, along) => {
     let here = 0, around = 0;
     for (let n = 0; n < B; n += 2, i += 2 * along) {
@@ -60,7 +60,8 @@ function measure(y, stride, w, h) {
   }
   for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
     const v = by * (bw + 1) + bx, l = by * bw + bx;
-    cut[l] = (upright[v] | upright[v + 1]) & (level[l] | level[l + bw]);
+    hard[l] = level[l] | level[l + bw];
+    cut[l] = (upright[v] | upright[v + 1]) & hard[l];
   }
   // A torn frame: the picture above a block row is the picture below it moved sideways.
   // Slanted roofs move a few pixels from one line to the next, never this much at once.
@@ -81,7 +82,7 @@ function measure(y, stride, w, h) {
     for (let sh = -SHIFT; sh <= SHIFT; sh += 2) { const d = apart(sh, best); if (d < best) { best = d; at = sh; } }
     if (Math.abs(at) >= 8 && best < 0.45 * still) torn++;
   }
-  return { mean, dark, torn, bw, bh, contrast: contrast / (bw * bh * 60), bars: { top, bottom, left, right }, blank, cut };
+  return { mean, dark, hard, torn, bw, bh, contrast: contrast / (bw * bh * 60), bars: { top, bottom, left, right }, blank, cut };
 }
 
 const near = (a, b) => Math.abs(a.top - b.top) <= 4 && Math.abs(a.bottom - b.bottom) <= 4 && Math.abs(a.left - b.left) <= 4 && Math.abs(a.right - b.right) <= 4;
@@ -90,9 +91,14 @@ const median = (list) => { const s = [...list].sort((a, b) => a - b); return s.l
 
 // The bars seen on this Mac are one 16-pixel block tall and many wide, with holes of
 // 8 x 4 pixels, so look for the longest run of suddenly dark blocks in any row.
-function widest(set, bw) {
+// They are cut on the grid: a shadow under an eave is as long, but its edge is slanted
+// and soft, so at least half of a strip's blocks must have a hard edge above or below.
+function widest(set, hard, bw) {
   let best = 0;
-  for (let k = 0, run = 0; k < set.length; k++) { if (k % bw === 0) run = 0; run = set[k] ? run + 1 : 0; if (run > best) best = run; }
+  for (let k = 0, run = 0, edged = 0; k < set.length; k++) {
+    if (k % bw === 0 || !set[k]) run = edged = 0;
+    if (set[k]) { run++; edged += hard[k]; if (run > best && 2 * edged >= run) best = run; }
+  }
   return best;
 }
 
@@ -118,7 +124,7 @@ export class FrameJudge {
       if (f.dark[k] && !prev.dark[k] && !next.dark[k] && prev.mean[k] > 40 && next.mean[k] > 40) sudden[k] = 1;
       if (f.cut[k] && Math.abs(f.mean[k] - prev.mean[k]) > 10 && Math.abs(f.mean[k] - next.mean[k]) > 10) seamCount++;
     }
-    const patches = widest(sudden, f.bw); // in blocks; a doorway sweeping past is 1 or 2 wide
+    const patches = widest(sudden, f.hard, f.bw); // in blocks; a doorway sweeping past is 1 or 2 wide
     const seams = median(this.seams), contrast = median(this.contrast);
     let fault = null;
     if (f.blank) fault = prev.blank && next.blank ? null : 'blank';

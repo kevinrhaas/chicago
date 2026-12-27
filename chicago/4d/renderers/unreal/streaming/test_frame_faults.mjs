@@ -34,6 +34,10 @@ for (const rise of [1, 3]) {
   assert.deepEqual(faultsOf(run(roofs)), [], `a shallow roof edge in ${rise} px steps is not a tear`);
 }
 
+// The shadow under an eave as it comes into view for one frame: long and black, but its edge slants.
+const eaves = pan(60, 40); for (const at of [20, 41]) for (let i = 300; i < 900; i++) for (let j = 0; j < 7 + (i - 300) / 100; j++) eaves[at][j * W + i] = 16;
+assert.deepEqual(faultsOf(run(eaves)), [], 'a shadow under an eave is not a black strip');
+
 const letterboxed = pan(60, 40); for (const f of letterboxed) { fill(f, 0, 0, W, 60, 16); fill(f, 0, H - 60, W, 60, 16); }
 const boxed = run(letterboxed);
 assert.deepEqual(faultsOf(boxed), [], 'steady letterboxing is not a fault');

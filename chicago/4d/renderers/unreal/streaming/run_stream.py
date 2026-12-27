@@ -2,8 +2,10 @@
 """Stream an Unreal project or packaged app to a browser on this Mac (T-1359).
 
 Starts Epic's signalling server on 127.0.0.1 only, then the game, and stops both on
-Ctrl-C (or after --seconds). Nothing listens on another interface and no STUN or TURN
-server is configured.
+Ctrl-C (or after --seconds). No STUN or TURN server is configured, and only a browser on
+this Mac can reach the page. The game still opens two kinds of socket of its own that stock
+Unreal cannot keep local: the encrypted video (UDP, on the Mac's network addresses) and,
+in Development builds, Unreal's trace control port 1985.
 
 By default a frame is encoded only after the GPU has finished copying it (--fence on).
 Without that, plugin 1 sends half-copied frames on a Mac: black bars, speckles and tears.
