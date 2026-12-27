@@ -6,6 +6,10 @@
  *       --app ~/Chicago4D/slice-app-1904-v2-out/Mac/Chicago4D.app \
  *       --sha <the dev commit it was built from> --notes "1904 Glessner corner, with people" [--signed] [--apply]
  *
+ * With --zip <file> --zip-sha256 <its checksum> in place of --app it sends that file as it is, so that
+ * people get the very ZIP that was unpacked and walked (build_latest_app.py): zipping an app again
+ * gives other bytes. A file with another checksum is refused.
+ *
  * Zips the packaged app (a Mac .app with `ditto`, so its signature and links survive; a PC
  * folder with `zip`), takes its SHA-256, uploads it to the private bucket chicago-4d-preview at
  * <platform>/<version>/4D-Chicago-preview-<version>-<Mac|PC>.zip, checks the upload's size,
@@ -44,7 +48,7 @@ export function buildFields({ platform, version, sha = '', bytes, sha256, signed
 }
 /** Arguments, checked. → { ok, a, why } */
 export function parseArgs(argv) {
-  const a = { platform: '', version: '', app: '', sha: '', notes: '', signed: false, apply: false, withdraw: '' };
+  const a = { platform: '', version: '', app: '', zip: '', 'zip-sha256': '', sha: '', notes: '', signed: false, apply: false, withdraw: '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (k === 'signed' || k === 'apply') a[k] = true;
@@ -54,6 +58,12 @@ export function parseArgs(argv) {
   if (a.withdraw) return /^(mac|pc)-[0-9A-Za-z.-]+$/.test(a.withdraw) ? { ok: true, a } : { ok: false, a, why: 'withdraw a build id like mac-0.1.0' };
   if (!['mac', 'pc'].includes(a.platform)) return { ok: false, a, why: '--platform mac or pc' };
   if (!VERSION_RE.test(a.version)) return { ok: false, a, why: '--version like 0.1.0' };
+  if (a.zip) {
+    if (a.app) return { ok: false, a, why: '--app or --zip, not both' };
+    if (!/\.zip$/.test(a.zip)) return { ok: false, a, why: '--zip a .zip file' };
+    if (!/^[0-9a-f]{64}$/.test(a['zip-sha256'])) return { ok: false, a, why: '--zip-sha256 the checksum the tested ZIP had' };
+    return { ok: true, a };
+  }
   if (!a.app) return { ok: false, a, why: '--app the packaged app (a .app, or the PC build folder)' };
   if (a.platform === 'mac' && !/\.app\/?$/.test(a.app)) return { ok: false, a, why: 'a Mac build is a .app' };
   return { ok: true, a };
@@ -87,18 +97,19 @@ async function main() {
     console.log(r.ok ? `withdrew builds/${a.withdraw}` : `not withdrawn: ${r.status} ${JSON.stringify(r.out).slice(0, 200)}`);
     process.exit(r.ok ? 0 : 1);
   }
-  const app = path.resolve(a.app.replace(/^~/, os.homedir()));
-  if (!fs.existsSync(app)) { console.error(`publish_preview: no app at ${app}`); process.exit(2); }
+  const app = path.resolve((a.zip || a.app).replace(/^~/, os.homedir()));
+  if (!fs.existsSync(app)) { console.error(`publish_preview: nothing at ${app}`); process.exit(2); }
   const id = buildId(a.platform, a.version);
   const existing = await firestore('GET', `${docsUrl}/builds/${id}`);
   if (existing.ok) { console.error(`publish_preview: builds/${id} is already published; a new build is a new version`); process.exit(1); }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chicago-preview-'));
-  const zip = path.join(dir, fileName(a.platform, a.version));
-  console.log(`zipping ${app}`);
-  if (a.platform === 'mac') sh('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, zip]);
+  const zip = a.zip ? app : path.join(dir, fileName(a.platform, a.version));
+  console.log(`${a.zip ? 'sending as it is' : 'zipping'} ${app}`);
+  if (a.zip) { /* made and tested before */ } else if (a.platform === 'mac') sh('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, zip]);
   else sh('zip', ['-q', '-r', '-y', zip, path.basename(app)], { cwd: path.dirname(app) });
   const bytes = fs.statSync(zip).size;
   const sha256 = sha256Of(zip);
+  if (a.zip && sha256 !== a['zip-sha256']) { console.error(`publish_preview: ${app} has checksum ${sha256}, not the tested one; nothing sent`); process.exit(1); }
   const dest = `gs://${BUCKET}/${objectPath(a.platform, a.version)}`;
   console.log(`${path.basename(zip)}: ${(bytes / 1024 ** 3).toFixed(2)} GB, sha256 ${sha256}`);
   if (!a.apply) { console.log(`would upload to ${dest} and list builds/${id} (add --apply)`); fs.rmSync(dir, { recursive: true, force: true }); return; }

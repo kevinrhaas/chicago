@@ -6262,6 +6262,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_cab_clear_glass.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_cab_lining.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6331,6 +6335,10 @@
       "wrote_ignored": []
     },
     "tools/test_check_visitor_ui.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_childrens_building_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6606,6 +6614,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fabric_r12_facing_silk.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fabric_swatches.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6846,6 +6858,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_game_operators_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_gardens.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6867,6 +6883,10 @@
       "wrote_ignored": []
     },
     "tools/test_gate_frame.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_gate_tickets_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7003,6 +7023,10 @@
       "wrote_ignored": []
     },
     "tools/test_group_room.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_group_glance_step.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7346,6 +7370,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_h22_round12.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_hair.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7615,6 +7643,10 @@
       "wrote_ignored": []
     },
     "tools/test_illinois_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_incubator_gallery_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8038,6 +8070,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lapland_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8138,6 +8174,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_marine_service_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_masonry_surfaces.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8167,6 +8207,10 @@
       "wrote_ignored": []
     },
     "tools/test_midway_fronts_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_games_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8906,6 +8950,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_skin_eye_hair_r12.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_skin_light_edges.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9375,6 +9423,10 @@
       "wrote_ignored": []
     },
     "tools/test_viaduct_walk_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_vienna_garden_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

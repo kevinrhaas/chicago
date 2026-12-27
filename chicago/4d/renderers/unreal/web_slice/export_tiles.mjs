@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+/**
+ * export_tiles.mjs: one year's town as 200 m tiles an engine can import and update (T-3910).
+ *
+ *   node export_tiles.mjs --year 1835 --out <dir> [--tiles i0,j0,i1,j1] [--layers a,b]
+ *        [--flora e0,n0,e1,n1,width] [--source <chicago/4d>] [--settle 20] [--bake-px 1024] [--force] [--check]
+ *
+ * It serves a source tree, opens it in Chromium as a visitor does, and has
+ * tile_capture.js read the scene the renderer built. Contract: docs/unreal/TILES.md.
+ *
+ * THE STAMPS ARE THE SCENE BUNDLE'S (tools/scene_bundle.py, docs/unreal/SCENE-BUNDLE.md):
+ * a file is { path, bytes, sha256 }, and a set of files is named by the sha256 of its sorted
+ * `sha256  path` lines. There is no second scheme.
+ *
+ * UNCHANGED DATA WRITES NOTHING. Every file the page read is listed in the manifest with its
+ * hash (`inputs`, and `absent` for what it asked for and did not find). The next export
+ * hashes that list first; if all of it is as it was, it says so and stops before a browser
+ * opens. If something did change, the town is read again, every tile is compared by content,
+ * and only the files that differ are written. A tile's stamp holds no commit and no clock,
+ * so a commit that does not touch a tile does not touch its stamp.
+ *
+ * Exit: 0 written or unchanged; 1 failed (nothing written); with --check, 3 when stale.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dayFaults } from './scene_day.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
+  if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
+  return a;
+}, []));
+export const SCHEMA = 'chicago4d-tiles/1';
+const YEAR = args.year, T = 200;
+if (!YEAR || !args.out) { console.error('usage: export_tiles.mjs --year <year> --out <dir>'); process.exit(1); }
+const ROOT = path.resolve(args.source || path.join(HERE, '../../..'));
+const OUT = path.resolve(args.out);
+const t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 100) / 10;
+const sha256 = (b) => createHash('sha256').update(b).digest('hex');
+/** scene_bundle.py payload_digest(), the same lines. */
+const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+export const payloadDigest = (entries) => sha256([...entries].sort(byPath).map((e) => `${e.sha256}  ${e.path}\n`).join(''));
+const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1))) : x));
+
+const options = { tile_m: T, tiles: args.tiles ?? null, layers: args.layers ?? null, bake_px: Number(args['bake-px'] ?? 1024), ...(args.flora ? { flora: args.flora } : {}) };
+// For the test only: leave a layer out of the bakes, bring back the page's draw skipping, or ask for another season.
+const sabotage = args.sabotage ?? null; if (sabotage) options.sabotage = sabotage;
+const walk = args.flora?.split(',').map(Number);
+if (walk && (walk.length !== 5 || !walk.every(Number.isFinite))) { console.error('--flora is e0,n0,e1,n1,width in metres'); process.exit(1); }
+const scene = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${YEAR}.json`), 'utf8'));
+const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
+const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterDigest = payloadDigest(exporterFiles);
+
+/* ---- is anything different? ---- */
+const manifestPath = path.join(OUT, 'MANIFEST.json');
+const prev = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
+if (prev && prev.schema !== SCHEMA) { console.error(`${OUT} holds ${prev.schema}, not ${SCHEMA}`); process.exit(1); }
+if (prev && prev.scene.id !== YEAR) { console.error(`${OUT} holds ${prev.scene.id}, not ${YEAR}`); process.exit(1); }
+function staleness() {
+  if (!prev) return ['no export yet'];
+  const why = [];
+  if (canon(prev.options) !== canon(options)) why.push('the options');
+  if (prev.exporter.digest !== exporterDigest) why.push('the exporter');
+  for (const e of prev.inputs) { const f = path.join(ROOT, e.path); if (!fs.existsSync(f)) why.push(`${e.path} (gone)`); else if (fs.statSync(f).size !== e.bytes || hashOf(e.path).sha256 !== e.sha256) why.push(e.path); }
+  for (const p of prev.absent) if (fs.existsSync(path.join(ROOT, p))) why.push(`${p} (new)`);
+  for (const e of prev.files) { const f = path.join(OUT, e.path); if (!fs.existsSync(f) || fs.statSync(f).size !== e.bytes) why.push(`output ${e.path} (missing or cut short)`); }
+  return why;
+}
+const why = staleness();
+if (!why.length && !args.force) { console.log(JSON.stringify({ year: YEAR, unchanged: true, inputs: prev.inputs.length, payload_digest: prev.payload_digest, seconds: secs() })); process.exit(0); }
+console.log(`stale: ${why.slice(0, 6).join('; ')}${why.length > 6 ? ` and ${why.length - 6} more` : ''}${args.force ? ' (forced)' : ''}`);
+if (args.check) process.exit(3);
+
+/* ---- serve and open ---- */
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const read = new Set(), absent = new Set(), got = new Map();
+// Every file goes to a staging folder beside the export first: a failed run changes nothing.
+const STAGE = `${OUT}.staging-${process.pid}`;
+const safe = /^(tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)$/;
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  if (url.startsWith('/__tiles/stored/')) {   // the last export's own pictures, to tell a change from rounding
+    const name = url.slice('/__tiles/stored/'.length), f = path.join(OUT, name); if (!safe.test(name) || !fs.existsSync(f)) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': 'model/gltf-binary' }); fs.createReadStream(f).pipe(res); return;
+  }
+  if (url.startsWith('/__tiles/put/') && req.method === 'POST') {
+    const name = url.slice('/__tiles/put/'.length); if (!safe.test(name)) { res.writeHead(400).end(); return; }
+    const parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => {
+      const b = Buffer.concat(parts), e = { path: name, bytes: b.length, sha256: sha256(b) }; got.set(name, e);
+      const old = prev?.files.find((f) => f.path === name);
+      if (!old || old.sha256 !== e.sha256 || !fs.existsSync(path.join(OUT, name))) { const f = path.join(STAGE, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); e.changed = true; }
+      res.writeHead(204).end();
+    });
+    return;
+  }
+  const own = url.match(/^\/__tiles\/(tile_capture|flora_corridor)\.js$/);
+  if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
+  let file = path.join(ROOT, url);
+  if (file.startsWith(ROOT + path.sep) && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
+  const rel = path.relative(ROOT, file);
+  if (!fs.existsSync(file)) { absent.add(rel); res.writeHead(404).end(); return; }
+  read.add(rel); res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const { chromium } = createRequire(path.join(HERE, 'x.js'))('playwright');
+const browser = await chromium.launch({ headless: false, args: [
+  // Canvas-drawn textures (signboards, garden soil) rasterised on the GPU or not, as Chromium
+  // sees fit, differ by a few levels from run to run: always in software, they do not.
+  '--disable-accelerated-2d-canvas',
+  '--use-angle=metal', '--ignore-gpu-blocklist', '--window-position=-3000,-3000',
+  '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--js-flags=--max-old-space-size=16384'] });
+const fail = async (m) => { console.error('EXPORT REFUSED:', m); fs.rmSync(STAGE, { recursive: true, force: true }); await browser.close().catch(() => {}); process.exit(1); };
+const rss = () => { try { return execFileSync('ps', ['-axo', 'rss=,ppid=,args='], { maxBuffer: 1 << 26 }).toString().split('\n').filter((l) => /--type=(renderer|gpu-process)/.test(l) && l.includes('ms-playwright')).map((l) => Number(l.trim().split(/\s+/)[0]) / 1024).reduce((a, b) => Math.max(a, b), 0); } catch { return 0; } };
+let peak = 0; const watch = setInterval(() => { peak = Math.max(peak, rss()); }, 2000);
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('crash', () => fail(`the page crashed after ${secs()} s, the largest browser process at ${Math.round(peak)} MB`));
+  // Full detail, and the scene's own season and hour: no season is asked for, so the page takes its date's.
+  await page.addInitScript((season) => localStorage.setItem('chicago4d.settings', JSON.stringify({ detail: 'full', timeOfDay: 'daytime', ...(season ? { season } : {}) })), sabotage === 'season' ? (/-0[678]-/.test(scene.target_date) ? 'winter' : 'summer') : null);
+  // warm=0: the page otherwise leaves out of a draw whatever has no program for the target yet
+  // (program-warm.js), and a bake from above came back without its streets.
+  // device=strong: the page otherwise times the GPU for a second, and on a busy Mac it took itself
+  // for a weak computer: half-size pictures, and no wood on the woodpiles.
+  await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${YEAR}&device=${sabotage === 'weak' ? 'weak' : 'strong'}&keep-geometry=1&residency=0&readback=0${sabotage === 'warm' ? '' : '&warm=0'}`);
+  await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
+  const err = await page.evaluate(() => window.__chicago4d.error && String(window.__chicago4d.error)); if (err) await fail(err);
+  const choice = await page.evaluate(() => window.__chicago4d.device?.choice ?? null);
+  if (choice?.textures !== 'full' || choice.lowMemory) await fail(`the page chose less than full detail for this computer: ${JSON.stringify(choice)}`);
+  await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
+  await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
+  await page.waitForTimeout(Number(args.settle ?? 20) * 1000);
+  const shown = await page.evaluate(() => { const a = window.__chicago4d; return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray() }; });
+  const wrongDay = dayFaults(scene, shown); if (wrongDay.length) await fail(`not the scene's own day: ${wrongDay.join('; ')}`);
+  const bootS = secs(), box = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta))).box_local_enu_m;
+  const bounds = { i0: Math.floor(box.e[0] / T), i1: Math.ceil(box.e[1] / T) - 1, j0: Math.floor(box.n[0] / T), j1: Math.ceil(box.n[1] / T) - 1 };
+  console.log(`town ready in ${bootS} s; ${(bounds.i1 - bounds.i0 + 1) * (bounds.j1 - bounds.j0 + 1)} tiles in the measured field`);
+  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, stored }) => {
+    const m = await import('/__tiles/tile_capture.js'); let only = null;
+    if (tiles) { const [i0, j0, i1, j1] = tiles.split(',').map(Number); only = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) only.add(`e${i}_n${j}`); }
+    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, stored, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
+  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
+  if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
+  if (result.notes.badBakes.length) await fail(`${result.notes.badBakes.length} bakes from above are not whole: ${result.notes.badBakes.slice(0, 5).join('; ')}`);
+  // Nothing the page draws may go missing without a word: each layer is carried or named as left out.
+  const named = new Set([...result.layers, ...result.notes.layersSkipped.map((l) => l.replace(/ \(hidden\)$/, ''))]), silent = result.notes.layersDrawn.filter((l) => !named.has(l));
+  if (silent.length) await fail(`the page draws ${silent.join(', ')}, which this neither carries nor names as left out`);
+  if (!Object.keys(result.tiles).length) await fail('no tile came back');
+
+  /* ---- the manifest ---- */
+  const files = [...got.values()].map(({ path: p, bytes, sha256: s }) => ({ path: p, bytes, sha256: s })).sort(byPath);
+  const by = new Map(files.map((f) => [f.path, f]));
+  const field = fs.readFileSync(path.join(ROOT, fieldBin)), meta = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta)));
+  const cut = (i, j) => {   // the tile's own samples, so a stamp moves only with its own ground
+    const c0 = Math.max(0, Math.floor((i * T - meta.origin_e) / meta.cell_m)), c1 = Math.min(meta.cols - 1, Math.ceil(((i + 1) * T - meta.origin_e) / meta.cell_m));
+    const r0 = Math.max(0, Math.floor((j * T - meta.origin_n) / meta.cell_m)), r1 = Math.min(meta.rows - 1, Math.ceil(((j + 1) * T - meta.origin_n) / meta.cell_m));
+    const h = createHash('sha256').update(`${meta.scale} ${meta.offset}\n`); for (let r = r0; r <= r1; r++) h.update(field.subarray((r * meta.cols + c0) * 2, (r * meta.cols + c1 + 1) * 2)); return h.digest('hex');
+  };
+  const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 28 }).toString().trim();
+  let commit = null, dirty = []; try { commit = git('rev-parse', 'HEAD'); const pre = git('rev-parse', '--show-prefix'); dirty = git('status', '--porcelain', '--untracked-files=no').split('\n').map((l) => l.slice(3).replace(pre, '')).filter((p) => read.has(p)); } catch { /* an unpacked bundle */ }
+  const inputs = [...read].sort().map(hashOf);
+  const under = (re) => payloadDigest(inputs.filter((e) => re.test(e.path)));
+  const tiles = {}; let changedTiles = [];
+  for (const [k, r] of Object.entries(result.tiles)) {
+    const own = files.filter((f) => f.path.startsWith(`tiles/${k}/`));
+    const stands = new Set();   // the building masters placed here: a changed one changes its tile
+    const deps = new Set(r.meshes.map((m) => m.material).filter((m) => by.has(`materials/${m}.glb`)).map((m) => `materials/${m}.glb`));
+    const placed = by.has(`tiles/${k}/instances.json`) ? JSON.parse(fs.readFileSync([path.join(STAGE, `tiles/${k}/instances.json`), path.join(OUT, `tiles/${k}/instances.json`)].find((f) => fs.existsSync(f)))) : { instances: [], structures: [] };
+    for (const s of placed.structures) stands.add(`assets/${s.asset}`);
+    for (const i of placed.instances) { deps.add(`prototypes/${i.prototype}.glb`); for (const m of result.prototypes[i.prototype].materials) deps.add(`materials/${m}.glb`); }
+    const m = k.match(/^e(-?\d+)_n(-?\d+)$/);
+    const bounds_m = m ? { e: [+m[1] * T, (+m[1] + 1) * T], n: [+m[2] * T, (+m[2] + 1) * T] } : null;
+    const stamp = { heightfield_sha256: m ? cut(+m[1], +m[2]) : null, content: payloadDigest(own), uses: payloadDigest([...deps].map((d) => by.get(d))), masters: payloadDigest(inputs.filter((e) => stands.has(e.path))) };
+    const digest = sha256(canon(stamp)), old = prev?.tiles[k];
+    if (old?.stamp.digest !== digest) changedTiles.push(k);
+    tiles[k] = { bounds_m, stamp: { ...stamp, digest }, changed_in: old?.stamp.digest === digest ? old.changed_in : commit, uses: [...deps].sort(), ...r };
+  }
+  const gone = Object.keys(prev?.tiles ?? {}).filter((k) => !tiles[k]);
+  const { ms, rounded, ...notes } = result.notes;
+  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour }, sun: result.sun, places: result.places },
+    source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
+    exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
+    grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },
+    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: notes.shaderPatched, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, prototypes: result.prototypes, materials: result.materials, files, inputs, absent: [...absent].sort() };
+  /* ---- write: only what changed, the manifest last ---- */
+  let wrote = 0, bytes = 0; const keep = new Set(files.map((f) => f.path));
+  for (const e of got.values()) if (e.changed) { const to = path.join(OUT, e.path); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(path.join(STAGE, e.path), to); wrote++; bytes += e.bytes; }
+  let removed = 0; for (const f of prev?.files ?? []) if (!keep.has(f.path)) { fs.rmSync(path.join(OUT, f.path), { force: true }); removed++; }
+  for (const k of gone) fs.rmSync(path.join(OUT, 'tiles', k), { recursive: true, force: true });
+  fs.writeFileSync(manifestPath + '.tmp', JSON.stringify(manifest, null, 1) + '\n'); fs.renameSync(manifestPath + '.tmp', manifestPath);
+  peak = Math.max(peak, rss());
+  // Times, sizes and the clock are a receipt, never part of the export's identity.
+  const receipt = { year: YEAR, tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
+  fs.writeFileSync(args.receipt ? path.resolve(args.receipt) : `${OUT}.receipt.json`, JSON.stringify(receipt, null, 1));
+  console.log(JSON.stringify(receipt));
+} catch (e) { await fail(e.stack || e.message); }
+clearInterval(watch); fs.rmSync(STAGE, { recursive: true, force: true }); await browser.close(); server.close(); process.exit(0);

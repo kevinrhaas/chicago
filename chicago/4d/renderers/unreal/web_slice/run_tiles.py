@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""Bring a project's year up to a tiles export (export_tiles.mjs), or leave it as it was.
+
+    python3 run_tiles.py --engine '/Users/Shared/Epic Games/UE_5.8' --project-dir <dir> \\
+        --export <export dir> --source <chicago/4d> [--plan] [--allow-partial]
+    python3 run_tiles.py --project-dir <dir> --year 1835 --rollback
+
+The update contract (T-1358; docs/unreal/TILES.md):
+
+  1  The export is checked whole before anything else (tiles_bundle.py verify).
+  2  The same export twice does nothing: no editor starts, no file is written.
+  3  Only units whose stamp changed are imported: a changed file under an old name too.
+  4  Only what the ledger lists as this importer's is replaced or removed. Anything else in
+     the year's folders is carried over byte for byte, and checked to be.
+  5  The import happens in a staging copy. The project's own level is swapped for it only
+     when every unit is there and counted; a failure or a kill leaves the project as it was.
+
+The ledger is <project>/ChicagoTiles/<year>.json: every unit with its stamp and its files
+with their hashes. The year as it was before the last import stays in
+<project>/ChicagoTiles/<year>.previous for --rollback.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import contextlib
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import slice_rules  # noqa: E402
+import tile_floors  # noqa: E402
+import tiles_bundle as tb  # noqa: E402
+from run_slice import ENGINE_INI, UPROJECT  # noqa: E402  one viewer project, one set of settings
+
+# No crash report leaves the machine, and no reporter stays behind holding a core.
+QUIET = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
+# Distance fields are derived from a mesh and never saved in it: the project's own editor or cook
+# makes them. Making them here took most of an import, and changing a mesh while its field was
+# being made once stopped the editor for good.
+NO_FIELDS = '-ini:Engine:[/Script/Engine.RendererSettings]:r.GenerateMeshDistanceFields=False'
+LEDGER_SCHEMA = 'chicago4d-tiles-ledger/1'
+
+
+class Kept(Exception):
+    """The project was left as it was; the message says why."""
+
+
+def year_dirs(year: str) -> list[str]:
+    """The folders of Content that hold a year: its assets, and its level's own actors."""
+    return [f'Content/WebSlice/{year}', f'Content/__ExternalActors__/WebSlice/{year}', f'Content/__ExternalObjects__/WebSlice/{year}']
+
+
+def tree(project: Path, year: str) -> dict[str, tuple[int, int]]:
+    out = {}
+    for d in year_dirs(year):
+        for p in (project / d).rglob('*'):
+            if p.is_file() and p.name != '.DS_Store':
+                s = p.stat()
+                out[str(p.relative_to(project))] = (s.st_size, s.st_mtime_ns)
+    return out
+
+
+def package_files(project: Path, name: str) -> list[str]:
+    base = 'Content/' + name[len('/Game/'):]
+    return [base + x for x in ('.uasset', '.umap', '.uexp', '.ubulk') if (project / (base + x)).is_file()]
+
+
+def clone(src: Path, dst: Path) -> None:
+    """A copy that shares its blocks with the original (APFS), so it costs no time or room."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if subprocess.run(['cp', '-cRp', str(src), str(dst)], stderr=subprocess.DEVNULL).returncode:
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.copytree(src, dst)
+
+
+def engine_pipelines(engine: Path) -> dict[str, str]:
+    """The engine's shared import settings. Every project on the machine reads them, so an
+    import must leave them as they were: a script that sets a property on one and then saves
+    all dirty packages rewrites it for everybody."""
+    d = engine / 'Engine/Plugins/Interchange/Runtime/Content/Pipelines'
+    return {f.name: tb.sha256(f) for f in sorted(d.glob('*.uasset'))}
+
+
+def importer_digest(surfaces: bool) -> str:
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('import_tiles.py', 'tiles_bundle.py', 'tile_floors.py', '../Scripts/ground_contact.py', *(['tile_materials.py'] if surfaces else []))])
+
+
+def soft_rule() -> str:
+    """What says which plants of a building are not solid: two functions of files that hold much else."""
+    text = {f: (HERE / f).read_text() for f in ('slice_rules.py', 'import_masters.py')}
+    return tb.digest_of([ast.get_source_segment(t, next(n for n in ast.parse(t).body if getattr(n, 'name', '') == name))
+                         for (f, t), name in zip(text.items(), ('is_soft', 'let_through'))])
+
+
+def frame_digest() -> str:
+    """What only the unit frame/year is made by."""
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'slice_rules.py')])
+
+
+# What a visitor stands on or is stopped by; plants and loose goods are looked at only.
+WALKABLE = ['terrain', 'streets', 'street-grid', 'frontage', 'wharves', 'working_bank', 'yard-ground', 'enclosures', 'context',
+            'context:1871', 'railway', 'horse-railways-1871', 'tunnels-1871', 'coach-house']
+SURFACES = 'surfaces/all'   # the materials every other unit's instances hang from
+
+
+def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[str, str]:
+    units = dict(tb.importable(m, importer, options, frame_digest()))
+    soft = soft_rule()
+    units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
+    if surfaces:
+        units[SURFACES] = importer
+        for u in [u for u in units if u.startswith('materials/') and slice_rules.is_leaf(u[10:])]:
+            units[u] = tb.digest_of([units[u], 'leaves'])      # tile_materials.py goes by the same rule
+    return units
+
+
+def commandlet(a, staging: Path, script: str, job: Path, log: Path) -> int:
+    editor = a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
+    cmd = [*a.wrap, str(editor), str(staging / 'Staging.uproject'), '-run=pythonscript', f'-script={HERE / script}',
+           '-unattended', '-nullrhi', '-nosplash', '-nosound', QUIET, NO_FIELDS]
+    with open(log, 'w') as out:
+        return subprocess.run(cmd, env=dict(os.environ, TILES_JOB=str(job)), stdout=out, stderr=subprocess.STDOUT).returncode
+
+
+@contextlib.contextmanager
+def alone(project: Path):
+    """One import of a project at a time: two would share a staging copy and each undo the other's.
+    The lock goes with the process, so a killed import leaves none behind."""
+    (project / 'ChicagoTiles').mkdir(exist_ok=True)
+    with open(project / 'ChicagoTiles/.lock', 'w') as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Kept('another import of this project is running') from None
+        yield
+
+
+def recover(project: Path, year: str) -> None:
+    """Finish or undo a swap that was cut off, from its journal."""
+    journal = project / f'ChicagoTiles/{year}.journal.json'
+    if not journal.is_file():
+        return
+    j = json.loads(journal.read_text())
+    for live, old, new in reversed(j['moves']):
+        live, old, new = project / live, project / old, Path(new)
+        if new.exists() and not live.exists():
+            pass                      # not swapped in yet
+        elif live.exists() and not new.exists() and (old.exists() or j['had'].get(str(live.relative_to(project))) is False):
+            shutil.rmtree(live)       # swapped in: take it out again
+        if old.exists():
+            old.rename(live)
+    journal.unlink()
+    print(f'{year}: an interrupted import was undone')
+
+
+def swap(project: Path, staging: Path, year: str, ledger: dict, stop_after: int | None = None) -> None:
+    keep = project / 'ChicagoTiles'
+    keep.mkdir(exist_ok=True)
+    previous = keep / f'{year}.previous'
+    shutil.rmtree(previous, ignore_errors=True)
+    previous.mkdir()
+    moves, had = [], {}
+    for d in year_dirs(year):
+        moves.append((d, str((previous / d.replace('/', '+')).relative_to(project)), str(staging / d)))
+        had[d] = (project / d).exists()
+    journal = keep / f'{year}.journal.json'
+    journal.write_text(json.dumps({'moves': moves, 'had': had}))
+    ledger_file = keep / f'{year}.json'
+    if ledger_file.is_file():
+        shutil.copy2(ledger_file, previous / 'ledger.json')
+    try:
+        for n, (live, old, new) in enumerate(moves):
+            if stop_after is not None and n >= stop_after:
+                raise OSError('stopped on purpose, for the test')
+            (project / live).parent.mkdir(parents=True, exist_ok=True)
+            if (project / live).exists():
+                (project / live).rename(project / old)
+            if Path(new).exists():
+                Path(new).rename(project / live)
+        tmp = ledger_file.with_suffix('.tmp')
+        tmp.write_text(json.dumps(ledger, indent=1, sort_keys=True) + '\n')
+    except OSError as e:
+        recover(project, year)
+        raise Kept(f'the swap failed and was undone: {e}')
+    journal.unlink()
+    tmp.replace(ledger_file)
+
+
+def rollback(project: Path, year: str) -> None:
+    previous, keep = project / f'ChicagoTiles/{year}.previous', project / 'ChicagoTiles'
+    if not previous.is_dir():
+        raise Kept(f'no earlier import of {year} is kept')
+    for d in year_dirs(year):
+        shutil.rmtree(project / d, ignore_errors=True)
+        old = previous / d.replace('/', '+')
+        if old.exists():
+            old.rename(project / d)
+    ledger = previous / 'ledger.json'
+    if ledger.is_file():
+        ledger.replace(keep / f'{year}.json')
+    else:
+        (keep / f'{year}.json').unlink(missing_ok=True)
+    shutil.rmtree(previous)
+
+
+def check_result(m: dict, plan: dict, res: dict, staging: Path) -> None:
+    """Everything the job asked for is there and adds up, or the project is not touched."""
+    if res['errors']:
+        raise Kept(f"{len(res['errors'])} import errors: " + '; '.join(f"{e['unit']}: {e['error']}" for e in res['errors'][:4]))
+    for u in plan['import']:
+        if u == SURFACES:
+            continue   # made and checked by the second run
+        got = res['units'].get(u)
+        if not got or (not got['packages'] and not (u.startswith('tiles/') and not m['tiles'][u[6:]]['meshes'])):
+            raise Kept(f'{u} was not imported')
+        for name in got['packages']:
+            if not package_files(staging, name):
+                raise Kept(f'{u}: {name} was not saved')
+        if u.startswith('tiles/'):
+            t = m['tiles'][u[6:]]
+            for what, want in (('instances', t['instances']), ('structures', t['structures']), ('meshes', len(t['meshes']))):
+                if got[what] != want:
+                    raise Kept(f'{u}: {what} {got[what]}, the export has {want}')
+        if u.startswith('prototypes/'):
+            want = [lv['triangles'] for lv in m['prototypes'][u[11:]]['levels']]
+            if got['lods'] != len(want):
+                raise Kept(f"{u}: {got['lods']} detail levels of {len(want)}")
+
+
+def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
+    """The second run, over the units just imported."""
+    new = SURFACES in plan['import']
+    units = [u for u in plan['import'] if u.split('/')[0] in ('materials', 'masters', 'tiles')]
+    if not units and not new:
+        return
+    out = job_dir / 'surfaces.json'
+    (job_dir / 'job2.json').write_text(json.dumps({**job, 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
+    code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))
+    if not out.is_file():
+        raise Kept(f'the surfaces were not finished (exit {code}); see {log.stem}.surfaces.log')
+    got = json.loads(out.read_text())
+    if got['errors']:
+        raise Kept(f"{len(got['errors'])} errors making the surfaces: " + '; '.join(got['errors'][:4]))
+    missing = [p for p in got['packages'] if not package_files(staging, p)]
+    if missing or not got['packages']:
+        raise Kept(f'surfaces were not saved: {missing}')
+    res['seconds']['surfaces'] = got['seconds']
+    res['dressed'] = got['dressed']
+    if new:
+        res['units'][SURFACES] = {'packages': got['packages']}
+
+
+def update(a) -> dict:
+    t0 = time.time()
+    importer = importer_digest(a.surfaces)
+    project, export, source = a.project_dir.expanduser().resolve(), a.export.resolve(), a.source.resolve()
+    try:
+        m = tb.verify(export, source)
+    except tb.Refused as e:
+        raise Kept(f'the export is not whole: {e}')
+    if m['partial'] and not a.allow_partial:
+        raise Kept('the export holds only part of the year; --allow-partial takes it as a year of its own')
+    year = m['scene']['id']
+    recover(project, year)
+    ledger_file = project / f'ChicagoTiles/{year}.json'
+    ledger = json.loads(ledger_file.read_text()) if ledger_file.is_file() else None
+    before = tree(project, year)
+    broken = {u for u, r in (ledger or {}).get('units', {}).items() if any(f not in before for f in r['files'])}
+    options = {'loading_range_m': a.loading_range, 'game_mode': a.game_mode}
+    level = f'/Game/WebSlice/{year}/Maps/Year{year}'
+    fresh = not package_files(project, level)
+    if fresh and ledger:
+        broken |= set(ledger['units'])
+    plan = tb.difference(wanted_units(m, importer, options, a.surfaces), None if fresh else ledger, broken)
+    summary = {'year': year, 'payload_digest': m['payload_digest'], 'import': len(plan['import']), 'retire': len(plan['retire']), 'keep': len(plan['keep'])}
+    if not plan['import'] and not plan['retire']:
+        return {**summary, 'unchanged': True, 'seconds': round(time.time() - t0, 1)}
+    if a.plan:
+        return {**summary, 'units': plan['import'][:200], 'retired': plan['retire'][:200]}
+
+    staging = project.parent / f'{project.name}.staging-{year}'
+    shutil.rmtree(staging, ignore_errors=True)
+    (staging / 'Content').mkdir(parents=True)
+    (staging / 'Config').mkdir()
+    (staging / 'Staging.uproject').write_text(json.dumps(UPROJECT))
+    (staging / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
+    for d in year_dirs(year):
+        if (project / d).is_dir():
+            clone(project / d, staging / d)
+    had = (ledger or {}).get('units', {})
+    owned = {f for r in had.values() for f in r['files']} | set((ledger or {}).get('level_files', {}))
+    drop = [u for u in plan['import'] + plan['retire'] if u in had]
+    for u in drop:
+        for f in had[u]['files']:
+            (staging / f).unlink(missing_ok=True)
+    theirs = {f: tb.sha256(staging / f) for f in before if f not in owned}
+    if fresh and any('/__External' in f for f in theirs):
+        raise Kept(f"{level} is gone but actors of it are still there: put the level back, or remove them")
+    job_dir = staging / 'job'
+    job_dir.mkdir()
+    job = {'export': str(export), 'source': str(source), 'year': year, 'root': f'/Game/WebSlice/{year}', 'level': level, **options,
+           'own_level': fresh or all(f in owned for f in package_files(project, level)),
+           'import': plan['import'], 'masters': {f'masters/{tb.master_name(p)}': p for p in m['masters']},
+           'master_names': {p: tb.master_name(p) for p in m['masters']}, 'result': str(job_dir / 'result.json')}
+    if len(set(job['master_names'].values())) != len(job['master_names']):
+        raise Kept('two building masters share one Unreal name')
+    floors = tile_floors.turn(m, export, source, job['masters'], plan['import'], set(WALKABLE), job_dir / 'turned')
+    job.update(walkable=WALKABLE, turned={u: r['file'] for u, r in floors.items()})
+    if any(r['dark'] for r in floors.values()):
+        raise Kept(f"turned floors keep normals that point down: {[u for u, r in floors.items() if r['dark']][:5]}")
+    (job_dir / 'job.json').write_text(json.dumps(job, indent=1))
+    log = a.log or project.parent / f'{project.name}.import-{year}.log'
+    shared = engine_pipelines(a.engine)
+    t1 = time.time()
+    code = commandlet(a, staging, 'import_tiles.py', job_dir / 'job.json', log)
+    editor_s = round(time.time() - t1, 1)
+    try:
+        if engine_pipelines(a.engine) != shared:
+            changed = [f for f, h in engine_pipelines(a.engine).items() if shared.get(f) != h]
+            raise Kept(f"ENGINE FILES CHANGED while this import ran ({', '.join(changed)}): tell everyone who shares this engine")
+        if not (job_dir / 'result.json').is_file():
+            raise Kept(f'the import stopped before it finished (exit {code}); see {log}')
+        res = json.loads((job_dir / 'result.json').read_text())
+        check_result(m, plan, res, staging)
+        if a.surfaces:
+            dress(a, m, plan, res, staging, job, job_dir, log)
+            if engine_pipelines(a.engine) != shared:
+                raise Kept('ENGINE FILES CHANGED while the surfaces were made: tell everyone who shares this engine')
+        for f, sha in theirs.items():
+            if not (staging / f).is_file() or tb.sha256(staging / f) != sha:
+                raise Kept(f'{f} is not this importer\'s and would have been changed')
+        if tree(project, year) != before:
+            raise Kept('the project changed while the import ran; run it again')
+        units = {u: had[u] for u in plan['keep']}
+        stamps = wanted_units(m, importer, options, a.surfaces)
+        for u in plan['import']:
+            r = res['units'][u]
+            files = [f for name in r.pop('packages') for f in package_files(staging, name)]
+            units[u] = {'stamp': stamps[u], 'files': {f: tb.sha256(staging / f) for f in files}, **r}
+        mine = {f for r in units.values() for f in r['files']}
+        level_files = {f: tb.sha256(staging / f) for f in tree(staging, year) if f not in mine and f not in theirs}
+        new = {'schema': LEDGER_SCHEMA, 'year': year, 'level': level, 'payload_digest': m['payload_digest'], 'source_commit': m['source']['commit'],
+               'importer': importer, 'options': options, 'units': units, 'level_files': level_files}
+        swap(project, staging, year, new, a.stop_swap_after)
+    except Kept:
+        if not a.keep_staging:
+            shutil.rmtree(staging, ignore_errors=True)
+        raise
+    shutil.rmtree(staging, ignore_errors=True)
+    return {**summary, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces')},
+            'dressed': res.get('dressed'), 'floors_turned_up': {k: sum(r['turned'] for u, r in floors.items() if u.startswith(k)) for k in ('masters', 'tiles')},
+            'daylight': res.get('daylight'), 'settings_as_ours': (project / 'Config/DefaultEngine.ini').read_text() == ENGINE_INI,
+            'not_ours_kept': len(theirs), 'streaming': res.get('streaming'), 'editor_seconds': editor_s, 'phases': res['seconds'],
+            'content_mb': round(sum(s for s, _ in tree(project, year).values()) / 1e6), 'files': len(tree(project, year)), 'seconds': round(time.time() - t0, 1), 'log': str(log)}
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--project-dir', type=Path, required=True)
+    p.add_argument('--engine', type=Path)
+    p.add_argument('--export', type=Path)
+    p.add_argument('--source', type=Path)
+    p.add_argument('--year')
+    p.add_argument('--plan', action='store_true', help='say what would change and stop')
+    p.add_argument('--allow-partial', action='store_true')
+    p.add_argument('--rollback', action='store_true')
+    p.add_argument('--loading-range', type=float, default=1200, help='metres round the visitor kept loaded')
+    p.add_argument('--game-mode', help="a class path for the level's game mode, e.g. the native walker's")
+    p.add_argument('--no-surfaces', dest='surfaces', action='store_false', help="leave Interchange's own materials, which ignore vertex colour and tints")
+    p.add_argument('--wrap', type=lambda s: s.split(), default=[], help='a command to run the editor through')
+    p.add_argument('--log', type=Path)
+    p.add_argument('--keep-staging', action='store_true')
+    p.add_argument('--stop-swap-after', type=int, help=argparse.SUPPRESS)   # the test's cut-off swap
+    a = p.parse_args()
+    project = a.project_dir.expanduser().resolve()
+    try:
+        if a.rollback:
+            if not a.year:
+                p.error('--rollback needs --year')
+            with alone(project):
+                rollback(project, a.year)
+            print(json.dumps({'year': a.year, 'rolled_back': True}))
+            return 0
+        if not (a.export and a.source and (a.engine or a.plan)):
+            p.error('--engine, --export and --source are needed to import')
+        if not project.is_dir():
+            (project / 'Content').mkdir(parents=True)
+            (project / 'Config').mkdir()
+            (project / 'ChicagoYears.uproject').write_text(json.dumps(UPROJECT, indent=2) + '\n')
+            (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
+        with alone(project):
+            print(json.dumps(update(a)))
+        return 0
+    except Kept as e:
+        print(f'NOT IMPORTED, the project is as it was: {e}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

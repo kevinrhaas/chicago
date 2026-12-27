@@ -436,6 +436,60 @@ function informationDesk(f,x,api,datum) {
   }
 }
 
+// T-4673. Lohr pp. 205–208 describes the cashier's change fund,
+// numbered ticket issues and strip-folded stock. This is a handling
+// study, not a facsimile of a machine or of the July 1 overprint.
+function ticketDesk(f,x,api,datum) {
+  const {xy,ledge}=f;
+  const block=(a,b,back,front,lo,hi,tint,top=tint)=>{
+    solid([xy(x+a,back),xy(x+b,back),xy(x+b,front),xy(x+a,front)],
+      datum+lo,datum+hi,tint,top,api);
+  };
+  // Depth behind the face stays under .22 m. The window's central
+  // .44 m is kept flat for money, hands and tickets crossing the sill.
+  block(-.52,.52,-.217,0,.9,.97,shade,ivory);
+  const enamel='#244243', metal='#ae9260', paper='#f5e6c7';
+  // Cash box and compartments to the visitor's left.
+  block(-.472,-.233,-.188,.056,.97,1.024,enamel,black);
+  for (const d of [-.188,.042]) block(-.472,-.233,d,d+.014,1.024,1.062,enamel,metal);
+  for (const a of [-.472,-.36,-.247]) block(a,a+.014,-.174,.042,1.024,1.062,enamel,metal);
+  if(!api.light) for(const [a,d,h] of [[-.408,-.025,.022],[-.415,-.094,.015],[-.295,-.06,.028]]){
+    post(xy(x+a,d),.015,datum+1.024,datum+1.024+h,'#c4c1b9',api);
+  }
+  // Broad foot, narrower case and lip. A light slip emerging from
+  // the slot and an accordion stack alongside it carry no printing.
+  block(.226,.471,-.19,.093,.97,.995,black);
+  block(.23,.37,-.174,.069,.995,1.176,enamel);
+  block(.222,.378,-.18,.079,1.176,1.193,enamel,metal);
+  block(.245,.355,.069,.087,1.076,1.112,metal,black);
+  block(.258,.342,.087,.155,1.084,1.089,paper);
+  block(.388,.463,-.125,.045,.995,1.034,'#d8c8aa',paper);
+  if(!api.light) {
+    for(let i=0;i<5;i++){
+      const y=1.034+i*.006, edge=i%2?.028:.046;
+      block(.388,.463,-.125,edge,y,y+.006,i%2?paper:'#c5ae84',paper);
+    }
+    block(.252,.348,.069,.081,1.127,1.16,black);
+    // Hand lever pointing toward the cashier.
+    block(.274,.31,-.147,-.123,1.193,1.24,metal);
+    block(.256,.328,-.16,-.11,1.24,1.269,black);
+  }
+
+  // The guide (p. 145) supplies both prices and the age band.
+  // The board and its wording are conjectural. Keep it below the sill.
+  ledge(x-.554,x+.554,.457,.811,metal,.05);
+  ledge(x-.531,x+.531,.478,.79,blue,.056);
+  const glyphs={
+    3:[[[.08,.89],[.23,.973],[.61,.973],[.79,.81],[.79,.66],[.58,.51],[.31,.51]],
+       [[.58,.51],[.81,.365],[.81,.18],[.61,.034],[.23,.034],[.077,.121]]],
+    5:[[[.79,.96],[.13,.96],[.11,.54],[.59,.54],[.79,.41],[.79,.2],[.59,.04],[.26,.04],[.08,.16]]],
+  };
+  const write=signWriter(datum,api);
+  for(const [label,y] of [['ADULTS 50 CENTS',.663],['AGES 3-12 25 CENTS',.522]]){
+    write(f,label,x-.477,y,.088,cream,{width:.954,gap:.012,space:.047,depth:.061,inlay:true,glyphs});
+  }
+}
+
 // Sashes, pay trays, and the dark opening beneath the transom.
 function counter(f,tint,light,door,office=null) {
   const {open,api,datum,h,bottom}=office??{};
@@ -447,6 +501,7 @@ function counter(f,tint,light,door,office=null) {
   if (open) {
     const x=.28+(staffed+.5)*step, a=x-.52, b=x+.52;
     if (office.information) informationDesk(f,x,api,datum);
+    else ticketDesk(f,x,api,datum);
     const p=xy(a), q=xy(b), r=xy(b,-1.15), s=xy(a,-1.15);
     panel(0,a,bottom-datum,h,tint,0);
     panel(b,w,bottom-datum,h,tint,0);

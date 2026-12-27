@@ -1,5 +1,6 @@
 // Sanborn image 3, games and stalls from the bus station to the Lincoln
 // Group. See STALLS.md for the Florida Show and stockade kiosk comparisons.
+import { gameBays1933 } from './game-stations-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -316,7 +317,10 @@ export function drawStalls(record,datum,bottom,api) {
       block(x-.17,x+.17,-1.475,-1.66,1.26,i===offset%4?1.53:1.44,
         i%2 ? '#bf9565':'#c4a77c',ivory);
     }
-    for (const x of [shelfL+.05,shelfR-.05])
+    // T-4667. Leave a clear hatch between the two suspended prize
+    // shelves so a player can see the operator and the operator can see out.
+    const hatchL=mid-1.06, hatchR=mid-.09;
+    for (const x of [shelfL+.05,hatchL-.025,hatchR+.025,shelfR-.05])
       block(x-.018,x+.018,-.334,-.37,1.63,2.62,wood);
 
     // Keep the outer sill clear for handing out a prize.
@@ -336,9 +340,10 @@ export function drawStalls(record,datum,bottom,api) {
     }
     // A high shelf for prizes behind the counter. Split the bundles
     // into individual parcels with a contrasting paper band.
-    block(shelfL,shelfR,-.21,-.48,1.57,1.63,wood,ivory);
-    for(let i=0;i<6;i++) {
-      const x=mid+(i-2.5)*.416;
+    block(shelfL,hatchL,-.21,-.48,1.57,1.63,wood,ivory);
+    block(hatchR,shelfR,-.21,-.48,1.57,1.63,wood,ivory);
+    for(const i of [0,3,4,5]) {
+      const x=i===0 ? (shelfL+hatchL)/2 : mid+(i-2.5)*.416;
       const col=[red,blue,gold,'#779061'][(offset+i)%4];
       const h=1.76+((offset+i)%3)*.049;
       block(x-.145,x+.145,-.245,-.443,1.63,h,col,ivory);
@@ -396,7 +401,7 @@ export function drawStalls(record,datum,bottom,api) {
   // in the southward street view. They do not identify individual tenants.
   function counter(f,h,tint,games,row) {
     const {w,xy,ledge,panel}=f;
-    const n=Math.max(2,Math.round(w/3.27)), step=w/n;
+    const n=gameBays1933(w), step=w/n;
     const head=h-.74;
     panel(0,w,atGrade,1,tint,0);
     // Leave a standing aisle between the back wall and the counter.

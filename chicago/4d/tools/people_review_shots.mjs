@@ -47,7 +47,7 @@ export const GROUPS = Object.freeze({
   riders: { tickets: ['H26'], looks_for: 'Riders on horseback and the Glessner carriage passenger, side views at saddle height.' },
   feet: { tickets: ['H28', 'H30'], looks_for: 'Walking feet on plank walks and on steps, as frame strips from a low camera.' },
   doorways: { tickets: ['H36'], looks_for: 'A 1904 Prairie Avenue door up steps with a person going in, as a frame strip.' },
-  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together, as a frame strip.' },
+  groups: { tickets: ['H37'], looks_for: '1871 State Street on a Sunday afternoon: parties walking together, as a frame strip; a 1904 household walking (the Fields); an 1835 doorstep at noon (talk at the door, children at play); the 1933 23rd Street ticket queue over 30 s.' },
   finger: { tickets: ['H44'], looks_for: "The maid at work with a broom: her hand close up, as a frame strip." },
   clothing: { tickets: ['T-3553'], looks_for: 'The six-role wardrobe from the front, the side, the back and seated.' },
   encounter: { tickets: ['H45'], looks_for: 'One Prairie Avenue street encounter, walking up to a person, as a frame strip.' },
@@ -55,10 +55,10 @@ export const GROUPS = Object.freeze({
 // Which leg (one CI job each) draws which group's shots. A group may span legs.
 export const LEGS = Object.freeze({
   stage: ['skin', 'eyes', 'hair', 'collars', 'materials', 'finger', 'clothing'],
-  1904: ['riders', 'doorways', 'feet', 'encounter'],
+  1904: ['riders', 'doorways', 'feet', 'encounter', 'groups'],
   1871: ['groups'],
-  1835: ['feet', 'riders'],
-  1812: ['collars'],
+  1835: ['feet', 'riders', 'groups'],
+  1812: ['collars', 'groups'],
 });
 
 // ---- merge mode ----------------------------------------------------------------------------
@@ -360,7 +360,33 @@ async function settle(page, maxS, test = null, arg = null) {
   }
   return { v, frames };
 }
-const note = (s) => { record.notes.push(s); log(`note: ${s.slice(0, 1500)}`); };
+const note = (s) => { record.notes.push(s); for (let i = 0; i < s.length; i += 1500) log(`note${i ? ` (cont ${i / 1500})` : ''}: ${s.slice(i, i + 1500)}`); };
+/** H37 (round 12): who stands near the camera as drawn (whole figures with their spacing step, and
+ *  the crowd's far ones), their party, gaze and gait phase, and every two nearer than 0.7 m. */
+async function whoNear(page, label, r = 14, all = false) {
+  const s = await page.evaluate(({ r, all }) => {
+    const a = window.__chicago4d, cam = a.camera.position, ce = cam.x, cn = -cam.z, out = [];
+    for (const x of window.__rv.figures()) {
+      if (!all && (x.disposed || x.indoors || !x.body || x.root?.visible === false)) continue;
+      const e = x.e + (x.spaceE ?? 0), n = x.n + (x.spaceN ?? 0), d = Math.hypot(e - ce, n - cn);
+      if (d > r) continue;
+      let g = null; try { g = x.life?.snapshot?.()?.gaze ?? null; } catch { /* none */ }
+      out.push({ id: x.id, asset: x.instance?.appearance?.asset_id ?? null, dress: x.instance?.appearance?.dress_of ?? null, e: +e.toFixed(2), n: +n.toFixed(2),
+        h: Math.round(x.heading ?? 0), st: x.state ?? null, party: x.party ?? null, gaze: g, d: +d.toFixed(1), ph: Number.isFinite(x.phase) ? +x.phase.toFixed(2) : null,
+        ...(all ? { flags: `${x.body ? 'body' : 'nobody'}${x.indoors ? ' indoors' : ''}${x.root?.visible === false ? ' hidden' : ''}`, raw: [+(+x.e).toFixed(2), +(+x.n).toFixed(2)],
+          world: x.root ? [+x.root.position.x.toFixed(2), +(-x.root.position.z).toFixed(2)] : null } : {}) });
+    }
+    const pairs = [];
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const d = Math.hypot(out[i].e - out[j].e, out[i].n - out[j].n); if (d < 0.7) pairs.push(`${out[i].id}~${out[j].id}:${d.toFixed(2)}`); }
+    let far = [];
+    try { far = (a.crowd?.sample?.(400) ?? []).filter((p) => !p.gone && (all || p.walker !== 'shown') && Math.hypot(p.e - ce, p.n - cn) < r).map((p) => `${p.key}@${p.e},${p.n}${all ? ` ${p.walker ?? ''}/${p.lod ?? p.tier ?? ''}` : ''}`); } catch { /* none */ }
+    // Every drawn mesh tree that looks like a person (a skinned mesh under it) within r, by world position.
+    const meshes = [];
+    if (all) a.scene3d?.traverse?.((o) => { if (!(o.isSkinnedMesh || o.isInstancedMesh) || !o.visible) return; if (o.isInstancedMesh) { if (/crowd|people|human|body|card|walker|figure/i.test(`${o.name} ${o.parent?.name}`)) meshes.push(`inst:${(o.name || o.parent?.name || "?").slice(0, 30)}x${o.count}`); return; } const w = o.getWorldPosition(new o.position.constructor()); const d = Math.hypot(w.x - ce, -w.z - cn); if (d < r) meshes.push(`${(o.parent?.name || o.name || '?').slice(0, 40)}@${w.x.toFixed(1)},${(-w.z).toFixed(1)}`); });
+    return { cam: [+ce.toFixed(1), +cn.toFixed(1)], out, pairs, far: far.slice(0, 40), ...(all ? { meshes: [...new Set(meshes)].slice(0, 60) } : {}) };
+  }, { r, all }).catch((e) => ({ error: String(e?.message ?? e) }));
+  note(`${label}: ${JSON.stringify(s)}`);
+}
 const draw = (page, c) => page.evaluate((c) => window.__rv.draw(c), c);
 const setSun = (page, date, time) => page.evaluate(({ date, time }) => window.__chicago4d.world.setSun({ date, time }), { date, time });
 const toRad = (d) => d * Math.PI / 180;
@@ -379,6 +405,174 @@ async function clearBearing(page, subj, bearings, dist, up) {
 }
 /** A camera `dist` m from a point at a compass bearing `bearing` (degrees) from it. */
 const around = (p, bearing, dist) => ({ e: p.e + Math.sin(toRad(bearing)) * dist, n: p.n + Math.cos(toRad(bearing)) * dist });
+
+// ---- T-4297/T-4298 round 12 diagnostics (h11h12): what the Full tier actually draws ----------
+async function installDiag(page) {
+  await page.evaluate(() => {
+    const S = window.__stage, T = S.THREE, R = S.renderer, gl = R.getContext();
+    const figure = () => S.actor.body.scene;
+    const lin = (c) => c ? [c.r, c.g, c.b].map((x) => +x.toFixed(4)) : null;
+    const src = (m) => { try { const p = R.properties.get(m)?.currentProgram; return p ? gl.getShaderSource(p.fragmentShader) : null; } catch (e) { return 'ERR ' + e.message; } };
+    const vsrc = (m) => { try { const p = R.properties.get(m)?.currentProgram; return p ? gl.getShaderSource(p.vertexShader) : null; } catch (e) { return 'ERR ' + e.message; } };
+    const saved = new Map();
+    S.dx = {
+      meshes(markers = []) {
+        const out = [];
+        figure().traverse((o) => {
+          if (!o.isMesh) return;
+          const m = Array.isArray(o.material) ? o.material[0] : o.material;
+          const f = src(m) ?? '', v = vsrc(m) ?? '';
+          out.push({ name: o.name, mat: m?.name, type: m?.type, vis: o.visible, ro: o.renderOrder, tr: m?.transparent, at: m?.alphaTest, a2c: m?.alphaToCoverage,
+            dw: m?.depthWrite, side: m?.side, col: lin(m?.color), map: m?.map ? `${m.map.image?.width}x${m.map.image?.height}` : null, amap: !!m?.alphaMap,
+            env: m?.envMapIntensity, rough: m?.roughness, key: (() => { try { return String(m?.customProgramCacheKey?.()).slice(0, 300); } catch { return null; } })(),
+            ud: Object.keys(m?.userData ?? {}), oud: Object.keys(o.userData ?? {}), defines: m?.defines ? Object.keys(m.defines) : null,
+            verts: o.geometry?.attributes?.position?.count, attrs: Object.keys(o.geometry?.attributes ?? {}).join(','),
+            morphs: o.morphTargetInfluences && o.morphTargetDictionary ? Object.entries(o.morphTargetDictionary).filter(([, i]) => Math.abs(o.morphTargetInfluences[i]) > 0.02).map(([k, i]) => `${k}=${o.morphTargetInfluences[i].toFixed(3)}`).slice(0, 40) : null,
+            fragLen: f.length, has: Object.fromEntries(markers.map((k) => [k, f.includes(k) || v.includes(k)])) });
+        });
+        return out;
+      },
+      hide(test) { figure().traverse((o) => { if (o.isMesh && test(o)) { if (!saved.has(o)) saved.set(o, { vis: o.visible, mat: o.material }); o.visible = false; } }); },
+      swap(test, make) { figure().traverse((o) => { if (o.isMesh && test(o)) { if (!saved.has(o)) saved.set(o, { vis: o.visible, mat: o.material }); o.material = make(o); } }); },
+      restore() { for (const [o, s] of saved) { o.visible = s.vis; o.material = s.mat; } saved.clear();
+        for (const [obj, k, v] of (this._kept ?? []).reverse()) { obj[k] = v; if (obj.isMaterial) obj.needsUpdate = true; } this._kept = []; },
+      each(test, fn) { figure().traverse((o) => { if (o.isMesh && test(o)) fn(o); }); },
+      keep(obj, k, v) { (this._kept ??= []).push([obj, k, v]); },
+      /** Lightness of every pixel; the first call (id 'ref-…') is kept as the reference; later ones are read against it. */
+      paleAgainst(id) {
+        const { w, h, px } = this.read(), L = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) L[i] = 0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2];
+        if (id.startsWith('ref')) { this._ref = L; return { w, h, ref: true }; }
+        const R0 = this._ref; if (!R0) return null;
+        let changed = 0, pale = 0, pale20 = 0, sumUp = 0, top = [];
+        for (let i = 0; i < w * h; i++) {
+          const d = L[i] - R0[i];
+          if (Math.abs(d) > 3) changed++;
+          if (d > 8) { pale++; sumUp += d; } if (d > 20) pale20++;
+        }
+        return { w, h, changed, pale, pale20, mean_up: pale ? +(sumUp / pale).toFixed(1) : 0, share: changed ? +(pale / changed).toFixed(4) : 0 };
+      },
+      flat(o, rgb) {
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        return new T.MeshBasicMaterial({ color: new T.Color().setRGB(...rgb, T.SRGBColorSpace), map: null, alphaMap: m?.alphaMap ?? null, alphaTest: m?.alphaTest ?? 0, transparent: !!m?.transparent, side: m?.side ?? 0, toneMapped: false });
+      },
+      flatMapAlpha(o, rgb) {
+        // A flat colour with the original map's alpha (its outline), alpha-tested as the original.
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        const b = new T.MeshBasicMaterial({ color: new T.Color().setRGB(...rgb, T.SRGBColorSpace), map: m?.map ?? null, alphaTest: m?.alphaTest ?? 0, transparent: !!m?.transparent, side: m?.side ?? 0, toneMapped: false });
+        b.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif'); };
+        return b;
+      },
+      albedo(o) {
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        return new T.MeshBasicMaterial({ map: m?.map ?? null, color: 0xffffff, alphaTest: m?.alphaTest ?? 0, side: m?.side ?? 0, toneMapped: false });
+      },
+      uvMat() {
+        if (!this._uv) {
+          const n = 512, d = new Uint8Array(n * n * 4);
+          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; d[i] = Math.round(x / (n - 1) * 255); d[i + 1] = Math.round(y / (n - 1) * 255); d[i + 2] = 255; d[i + 3] = 255; }
+          const t = new T.DataTexture(d, n, n); t.flipY = false; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.colorSpace = T.NoColorSpace; t.needsUpdate = true;
+          this._uv = new T.MeshBasicMaterial({ map: t, toneMapped: false });
+        }
+        return this._uv;
+      },
+      read() { S.render(); const w = R.domElement.width, h = R.domElement.height, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return { w, h, px }; },
+      screen(name) { const b = S.head(name); if (!b) return null; const p = new T.Vector3(...b).project(S.camera); const w = R.domElement.width, h = R.domElement.height; return [Math.round((p.x + 1) / 2 * w), Math.round((1 - p.y) / 2 * h), +p.z.toFixed(5)]; },
+      lights() { return S.scene.children.filter((o) => o.isLight).map((l) => ({ type: l.type, i: l.intensity, pos: l.position.toArray().map((x) => +x.toFixed(2)), tgt: l.target ? l.target.position.toArray().map((x) => +x.toFixed(2)) : null, shadow: l.castShadow })); },
+    };
+  });
+}
+const dlog = (tag, v) => { const s = JSON.stringify(v); for (let i = 0; i < s.length; i += 3000) console.log(`DIAG ${tag} ${i / 3000} ${s.slice(i, i + 3000)}`); };
+async function diagStill(page, group, id, extra = {}) {
+  const rel = await grab(page, fileFor(group, id));
+  addShot({ group, id, kind: 'still', file: rel, diagnostic: true, ...extra });
+}
+const MARKERS = ['CHI_HAIR_SOLID', 'chiH08Edge', 'chiH08', 'chiFaceLib', 'chiFaceLibGain', 'float sock', 'chiSkinThrough', 'chiEyeLid', 'chiEnvironmentScale', 'chiEyeDome', 'chiIris', 'CHI_'];
+async function diagPageExtras(page) {
+  await page.evaluate(() => {
+    const S = window.__stage, T = S.THREE, dx = S.dx;
+    const mn = (o) => (Array.isArray(o.material) ? o.material[0] : o.material)?.name ?? '';
+    Object.assign(dx, {
+      mn,
+      env(on, k = 1) {
+        if (on) {
+          if (!this._env) {
+            const sc = new T.Scene();
+            const mat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
+              vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+              fragmentShader: 'varying vec3 vP; void main(){ float y = vP.y; vec3 sky = mix(vec3(0.30,0.34,0.40), vec3(0.12,0.22,0.42), clamp(y, 0.0, 1.0)); vec3 gr = vec3(0.045,0.035,0.022); gl_FragColor = vec4(y > 0.0 ? sky : mix(gr, vec3(0.30,0.34,0.40), smoothstep(-0.04, 0.0, y)), 1.0); }' });
+            sc.add(new T.Mesh(new T.SphereGeometry(40, 48, 24), mat));
+            const pm = new T.PMREMGenerator(S.renderer);
+            this._env = pm.fromScene(sc, 0.0).texture;
+          }
+          S.scene.environment = this._env; S.scene.environmentIntensity = k;
+          if (S.review?.hemi) S.review.hemi.intensity = 0;
+        } else { S.scene.environment = null; }
+        S.render();
+      },
+      hairParts() {
+        const out = { cards: [], cap: [], under: [], other: [] };
+        S.actor.body.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          if (/^hair_cards/.test(o.name)) out.cards.push(o.name); else if (o.name === 'hair_undercoat') out.under.push(o.name);
+          else if (/^hair($|__)/.test(mn(o))) out.cap.push(`${o.name}:${mn(o)}`); else out.other.push(`${o.name}:${mn(o)}`);
+        });
+        return out;
+      },
+      /** Classify the pixels round `at` (a screen point): pink ones by what draws them. */
+      eyeStats(at, r = 140) {
+        const isEye = (o) => /^eyes/.test(mn(o));
+        const A = this.read();
+        this.swap((o) => /^skin($|__)/.test(mn(o)), () => this.uvMat());
+        this.swap((o) => isEye(o), (o) => this.flat(o, [0, 0, 0]));
+        this.hide((o) => !isEye(o) && !/^skin($|__)/.test(mn(o)));
+        const B = this.read(); this.restore();
+        this.swap((o) => /sclera/.test(mn(o)), (o) => this.flat(o, [0, 0, 1]));
+        this.swap((o) => /__iris$/.test(mn(o)), (o) => this.flat(o, [0, 1, 0]));
+        this.swap((o) => /__pupil$/.test(mn(o)), (o) => this.flat(o, [1, 0, 0]));
+        this.swap((o) => /^eyes$/.test(mn(o)), (o) => this.flat(o, [1, 1, 0]));
+        const C = this.read(); this.restore(); S.render();
+        const dec = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+        const E = [[0.0443, 0.4093], [0.1187, 0.4093]], H2 = [0.0326, 0.0423], G2 = 1.1 * 1.1;
+        const { w, h } = A; const st = { box: [at[0] - r, at[1] - r, at[0] + r, at[1] + r], pink: 0, pinkSocket: 0, pinkSkinOther: 0, pinkEye: 0, pinkOther: 0, pinkCls: {}, pinkUV: [9, 9, -9, -9], pinkMean: [0, 0, 0],
+          socketPx: 0, socketMean: [0, 0, 0], cls: { sclera: 0, iris: 0, pupil: 0, eyesOther: 0 }, irisMean: [0, 0, 0], pupilMean: [0, 0, 0], scleraMean: [0, 0, 0], pupilBox: [1e9, 1e9, -1, -1], irisBox: [1e9, 1e9, -1, -1], bright: 0 };
+        const add = (acc, px, i) => { acc[0] += px[i]; acc[1] += px[i + 1]; acc[2] += px[i + 2]; };
+        for (let y = Math.max(0, at[1] - r); y < Math.min(h, at[1] + r); y++) for (let x = Math.max(0, at[0] - r); x < Math.min(w, at[0] + r); x++) {
+          const i = ((h - 1 - y) * w + x) * 4;
+          const ar = A.px[i], ag = A.px[i + 1], ab = A.px[i + 2];
+          const c = C.px[i] > 200 && C.px[i + 1] < 60 && C.px[i + 2] < 60 ? 'pupil' : C.px[i + 1] > 200 && C.px[i] < 60 && C.px[i + 2] < 60 ? 'iris' : C.px[i + 2] > 200 && C.px[i] < 60 && C.px[i + 1] < 60 ? 'sclera' : C.px[i] > 200 && C.px[i + 1] > 200 && C.px[i + 2] < 60 ? 'eyesOther' : null;
+          if (c) { st.cls[c]++; if (c === 'iris') { add(st.irisMean, A.px, i); st.irisBox = [Math.min(st.irisBox[0], x), Math.min(st.irisBox[1], y), Math.max(st.irisBox[2], x), Math.max(st.irisBox[3], y)]; } if (c === 'pupil') { add(st.pupilMean, A.px, i); st.pupilBox = [Math.min(st.pupilBox[0], x), Math.min(st.pupilBox[1], y), Math.max(st.pupilBox[2], x), Math.max(st.pupilBox[3], y)]; } if (c === 'sclera') add(st.scleraMean, A.px, i); if ((c === 'iris' || c === 'pupil') && ar + ag + ab > 450) st.bright++; }
+          const skin = B.px[i + 2] >= 254;
+          let sock = false, u = null, v = null;
+          if (skin) { u = dec(B.px[i]); v = dec(B.px[i + 1]); sock = E.some(([cu, cv]) => ((u - cu) / H2[0]) ** 2 + ((v - cv) / H2[1]) ** 2 <= G2); }
+          if (sock) { st.socketPx++; add(st.socketMean, A.px, i); }
+          const pink = ar > 70 && ar > ag * 1.28 && ar > ab * 1.3;
+          if (!pink) continue;
+          st.pink++; add(st.pinkMean, A.px, i);
+          if (sock) st.pinkSocket++; else if (skin) { st.pinkSkinOther++; st.pinkUV = [Math.min(st.pinkUV[0], u), Math.min(st.pinkUV[1], v), Math.max(st.pinkUV[2], u), Math.max(st.pinkUV[3], v)]; }
+          else if (B.px[i] < 8 && B.px[i + 1] < 8 && B.px[i + 2] < 8) { st.pinkEye++; st.pinkCls[c ?? 'none'] = (st.pinkCls[c ?? 'none'] ?? 0) + 1; } else st.pinkOther++;
+        }
+        const div = (a, n) => a.map((x) => +(x / Math.max(1, n)).toFixed(1));
+        st.pinkMean = div(st.pinkMean, st.pink); st.socketMean = div(st.socketMean, st.socketPx); st.irisMean = div(st.irisMean, st.cls.iris); st.pupilMean = div(st.pupilMean, st.cls.pupil); st.scleraMean = div(st.scleraMean, st.cls.sclera);
+        st.pinkUV = st.pinkUV.map((x) => +x.toFixed(4));
+        return st;
+      },
+      idPass() {
+        this.swap((o) => /sclera/.test(mn(o)), (o) => this.flat(o, [0, 0, 1]));
+        this.swap((o) => /__iris$/.test(mn(o)), (o) => this.flat(o, [0, 1, 0]));
+        this.swap((o) => /__pupil$/.test(mn(o)), (o) => this.flat(o, [1, 0, 0]));
+        this.swap((o) => /^eyes$/.test(mn(o)), (o) => this.flat(o, [1, 1, 0]));
+        S.render();
+      },
+      eyeState() {
+        const a = S.actor, out = { snap: a.life?.snapshot?.() ?? null, bones: {} };
+        for (const n of ['eye_l', 'eye_r', 'head']) { let b = null; a.body.scene.traverse((o) => { if (!b && o.isBone && o.name === n) b = o; }); if (b) out.bones[n] = { q: b.quaternion.toArray().map((x) => +x.toFixed(4)), e: [b.rotation.x, b.rotation.y, b.rotation.z].map((x) => +(x * 180 / Math.PI).toFixed(2)) }; }
+        const ud = a.body.scene.userData; out.lidLines = ud.chiEyeLidLines ?? null; out.globe = ud.chiEyeGlobe ?? null; out.yawLimits = ud.chiEyeYawLimits ?? null;
+        return out;
+      },
+    });
+  });
+}
 
 // =============================================================================================
 // The shot list
@@ -415,6 +609,80 @@ async function legStage() {
             camera: { ...cam, distance_m: 1, bearing_off_heading_deg: 15, note: '1 m from the head bone, level with the face; a 30 degree lens (the same perspective as the town\'s 72 degree lens at 1 m, cropped)' },
             time_of_day: light === 'lamplight' ? 'night (stage)' : 'day (stage)', light: says });
         }
+        // ---- h11h12 diagnostics ----
+        await installDiag(page); await diagPageExtras(page);
+        dlog(`${who}-parts`, await page.evaluate(() => window.__stage.dx.hairParts()));
+        dlog(`${who}-meshes`, await page.evaluate((mk) => window.__stage.dx.meshes(mk), MARKERS));
+        if (who === 'isabella') {
+          const hl = { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.06, fov: 13 };
+          const shots = [
+            ['diag-hl-normal', null],
+            ['diag-hl-nocards', `dx.hide((o) => /^hair_cards/.test(o.name))`],
+            ['diag-hl-nohair', `dx.hide((o) => /^hair_cards/.test(o.name) || o.name === 'hair_undercoat' || /^hair($|__)/.test(dx.mn(o)))`],
+            ['diag-hl-id', `dx.swap((o) => /^hair_cards/.test(o.name), (o) => dx.flatMapAlpha(o, [0, 1, 0])); dx.swap((o) => o.name === 'hair_undercoat', (o) => dx.flat(o, [0, 1, 1])); dx.swap((o) => !/^hair_cards/.test(o.name) && o.name !== 'hair_undercoat' && /^hair($|__)/.test(dx.mn(o)), (o) => dx.flatMapAlpha(o, [1, 0, 1]))`],
+            ['diag-hl-capid-nocards', `dx.hide((o) => /^hair_cards/.test(o.name)); dx.swap((o) => o.name === 'hair_undercoat', (o) => dx.flat(o, [0, 1, 1])); dx.swap((o) => !/^hair_cards/.test(o.name) && o.name !== 'hair_undercoat' && /^hair($|__)/.test(dx.mn(o)), (o) => dx.flatMapAlpha(o, [1, 0, 1]))`],
+            ['diag-hl-skinalbedo', `dx.hide((o) => /^hair_cards/.test(o.name) || o.name === 'hair_undercoat' || /^hair($|__)/.test(dx.mn(o))); dx.swap((o) => /^skin($|__)/.test(dx.mn(o)), (o) => dx.albedo(o))`],
+          ];
+          for (const light of ['daylight', 'lamplight']) {
+            for (const [id, js] of shots) {
+              if (light === 'lamplight' && !['diag-hl-normal', 'diag-hl-nocards', 'diag-hl-nohair'].includes(id)) continue;
+              await shootStage(page, hl);
+              await page.evaluate((l) => window.__stage.review.light(l), light);
+              if (js) await page.evaluate((js) => { const dx = window.__stage.dx; new Function('dx', js)(dx); window.__stage.render(); }, js);
+              await diagStill(page, 'skin', `${id}-${light}`, { person: p.label, camera: hl, note: js ?? 'as drawn' });
+              await page.evaluate(() => { window.__stage.dx.restore(); window.__stage.render(); });
+            }
+          }
+          // Round 12, run 2: which part of the cards makes the pale dots. Each variant against the
+          // same view with no hair at all: pixels where hair is drawn lighter than the skin it covers.
+          const zoom = { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.075, fov: 6 };
+          const cardsU = `const U = (o) => window.__stage.renderer.properties.get(Array.isArray(o.material) ? o.material[0] : o.material)?.uniforms ?? {};`;
+          const variants = [
+            ['ref-nohair', `dx.hide((o) => /^hair_cards/.test(o.name) || o.name === 'hair_undercoat' || /^hair($|__)/.test(dx.mn(o)))`],
+            ['normal', null],
+            ['nocards', `dx.hide((o) => o.name === 'hair_cards')`],
+            ['noface', `dx.hide((o) => o.name === 'hair_cards_face')`],
+            ['nolobes', `${cardsU} dx.each((o) => o.name === 'hair_cards', (o) => { const u = U(o); if (u.chiHair) { dx.keep(u.chiHair, 'value', u.chiHair.value.clone()); u.chiHair.value.x = 0; u.chiHair.value.y = 0; } })`],
+            ['nospec', `${cardsU} dx.each((o) => o.name === 'hair_cards', (o) => { const u = U(o); if (u.chiHair) { dx.keep(u.chiHair, 'value', u.chiHair.value.clone()); u.chiHair.value.x = 0; u.chiHair.value.y = 0; } dx.keep(o.material, 'roughness', o.material.roughness); dx.keep(o.material, 'metalness', o.material.metalness); o.material.roughness = 1; })`],
+            ['halfdiffuse', `dx.each((o) => o.name === 'hair_cards', (o) => { dx.keep(o.material, 'color', o.material.color.clone()); o.material.color.multiplyScalar(0.5); })`],
+            ['noa2c', `dx.each((o) => o.name === 'hair_cards', (o) => { dx.keep(o.material, 'alphaToCoverage', o.material.alphaToCoverage); o.material.alphaToCoverage = false; o.material.needsUpdate = true; })`],
+            ['flatcards', `dx.swap((o) => o.name === 'hair_cards', (o) => { const m = new window.__stage.THREE.MeshBasicMaterial({ color: o.material.color.clone(), side: 2, toneMapped: true }); return m; })`],
+            ['unlitcap', `dx.hide((o) => /^hair_cards/.test(o.name)); dx.swap((o) => !/^hair_cards/.test(o.name) && o.name !== 'hair_undercoat' && /^hair($|__)/.test(dx.mn(o)), (o) => dx.flatMapAlpha(o, [1, 0, 1]))`],
+          ];
+          for (const light of ['daylight', 'overcast']) {
+            for (const [id, js] of variants) {
+              await shootStage(page, zoom);
+              await page.evaluate((l) => window.__stage.review.light(l), light);
+              if (js) await page.evaluate((js) => { const dx = window.__stage.dx; new Function('dx', js)(dx); window.__stage.render(); }, js);
+              const m = await page.evaluate((id) => window.__stage.dx.paleAgainst(id), id);
+              dlog(`hlv-${id}-${light}`, m);
+              if (light === 'daylight' || id === 'normal' || id === 'ref-nohair') await diagStill(page, 'skin', `diag-hlv-${id}-${light}`, { person: p.label, camera: zoom, note: js ?? 'as drawn', pale: m });
+              await page.evaluate(() => { window.__stage.dx.restore(); window.__stage.render(); });
+            }
+          }
+          await shootStage(page, { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 });
+          await page.evaluate(() => window.__stage.review.light('daylight'));
+          await page.evaluate(() => window.__stage.dx.env(true, 1));
+          await diagStill(page, 'skin', 'diag-isabella-daylight-skyenv', { person: p.label, note: 'daylight with a sky environment in place of the hemisphere light (as the town lights)' });
+          await page.evaluate(() => window.__stage.dx.env(false));
+        }
+        if (who === 'potawatomi_woman') {
+          for (const [id, cam] of [['diag-backlight-profile', { distance_m: 1, bearing_deg: 75, eye_above_head_m: 0.05, aim_below_head_m: -0.04, fov: 24 }], ['diag-backlight-ear', { distance_m: 1, bearing_deg: 100, eye_above_head_m: 0.03, aim_below_head_m: 0.0, fov: 10 }], ['diag-backlight-front', { distance_m: 1, bearing_deg: 15, eye_above_head_m: 0.07, aim_below_head_m: -0.07, fov: 30 }]]) {
+            await shootStage(page, cam);
+            const says = await page.evaluate(() => window.__stage.review.light('backlight'));
+            dlog(`${id}-lights`, { says, lights: await page.evaluate(() => window.__stage.dx.lights()), head: await page.evaluate(() => window.__stage.head()), cam: await page.evaluate(() => window.__stage.camera.position.toArray()), heading: await page.evaluate(() => window.__stage.heading()) });
+            await diagStill(page, 'skin', id, { person: p.label, camera: cam, note: says });
+            await page.evaluate(() => window.__stage.dx.env(true, 1));
+            await diagStill(page, 'skin', `${id}-skyenv`, { person: p.label, camera: cam, note: 'backlight with a sky environment in place of the hemisphere light' });
+            await page.evaluate(() => window.__stage.dx.env(false));
+            // Round 12, run 2: the sun alone (no sky), and the skin as a plain standard material under it.
+            await page.evaluate(() => { window.__stage.review.light('backlight'); window.__stage.review.hemi.intensity = 0; window.__stage.render(); });
+            await diagStill(page, 'skin', `${id}-sunonly`, { person: p.label, camera: cam, note: 'backlight sun alone, the sky light off' });
+            await page.evaluate(() => { const S = window.__stage, T = S.THREE; S.dx.swap((o) => /^skin($|__)/.test(S.dx.mn(o)), (o) => { const m = o.material; return new T.MeshStandardMaterial({ map: m.map, color: m.color.clone(), roughness: 0.55 }); }); S.render(); });
+            await diagStill(page, 'skin', `${id}-sunonly-plain`, { person: p.label, camera: cam, note: 'backlight sun alone; the skin a plain standard material (no skin shader)' });
+            await page.evaluate(() => { window.__stage.dx.restore(); window.__stage.review.light('backlight'); window.__stage.render(); });
+          }
+        }
       } finally { await page.close(); }
     });
   }
@@ -428,6 +696,25 @@ async function legStage() {
       await page.evaluate(() => window.__stage.pose({ pose: 'stand', at_s: 2 }));
       await page.evaluate(() => window.__stage.review.light('daylight'));
       const life = await page.evaluate(() => !!window.__stage.actor.life?.bound);
+      await installDiag(page); await diagPageExtras(page);
+      const eyeDiag = async (id, d) => {
+        dlog(`eyes-${id}-state`, await page.evaluate(() => window.__stage.dx.eyeState()));
+        dlog(`eyes-${id}-meshes`, (await page.evaluate((mk) => window.__stage.dx.meshes(mk), MARKERS)).filter((m) => /^(eyes|skin)/.test(m.mat ?? '')));
+        const scr = await page.evaluate(() => ({ l: window.__stage.dx.screen('eye_l'), r: window.__stage.dx.screen('eye_r') }));
+        const near = scr.l && scr.r ? (scr.l[2] < scr.r[2] ? scr.l : scr.r) : (scr.l ?? scr.r);
+        const far = near === scr.l ? scr.r : scr.l;
+        const rad = d <= 1 ? 150 : 60;
+        dlog(`eyes-${id}-near`, { scr, stats: await page.evaluate(({ at, r }) => window.__stage.dx.eyeStats(at, r), { at: near, r: rad }) });
+        if (far) dlog(`eyes-${id}-far`, { stats: await page.evaluate(({ at, r }) => window.__stage.dx.eyeStats(at, r), { at: far, r: rad }) });
+        await page.evaluate(() => window.__stage.dx.idPass());
+        await diagStill(page, 'eyes', `diag-${id}-id`, { person: p.label, note: 'sclera blue, iris green, pupil red, rest as drawn' });
+        await page.evaluate(() => { window.__stage.dx.restore(); window.__stage.dx.swap((o) => /^skin($|__)/.test(window.__stage.dx.mn(o)), (o) => window.__stage.dx.albedo(o)); window.__stage.render(); });
+        await diagStill(page, 'eyes', `diag-${id}-skinalbedo`, { person: p.label, note: 'the skin drawn as its raw map (no shading, no photo face)' });
+        await page.evaluate(() => { window.__stage.dx.restore(); window.__stage.dx.env(true, 1); });
+        await diagStill(page, 'eyes', `diag-${id}-skyenv`, { person: p.label, note: 'with a sky environment in place of the hemisphere light (as the town lights)' });
+        dlog(`eyes-${id}-near-skyenv`, { stats: await page.evaluate(({ at, r }) => window.__stage.dx.eyeStats(at, r), { at: near, r: rad }) });
+        await page.evaluate(() => { window.__stage.dx.env(false); window.__stage.review.light('eyes'); });
+      };
       const take = async (id, d, pred, maxS, what) => {
         const near = { distance_m: d, bearing_deg: 10, eye_above_head_m: 0.04, aim_below_head_m: -0.04, fov: d <= 1 ? 12 : 5 };
         await shootStage(page, near);
@@ -435,6 +722,7 @@ async function legStage() {
         const cam = await shootStage(page, near);
         await page.evaluate(() => window.__stage.review.light('eyes'));
         const rel = await grab(page, fileFor('eyes', id));
+        if (['1m-gaze-left', '3m-open', '1m-gaze-right'].includes(id)) await eyeDiag(id, d).catch((e) => log(`eyeDiag ${id} failed: ${e.message}`));
         addShot({ group: 'eyes', id, kind: 'still', file: rel, year: p.year, place: stagePlace, person: p.label, asset: p.asset, instance: p.instance,
           camera: { ...cam, distance_m: d, bearing_off_heading_deg: 10, note: `${d} m from the head bone, level with the eyes; a ${near.fov} degree lens (a crop of the town's lens at that distance)` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from 35 degrees to the camera\'s side and 17 degrees up (low, so no brim shades the eyes), sky 1.6', moment: { wanted: what, figure_time_s: +(2 + found.t).toFixed(3), life_layer: life, life_snapshot: found.snap, timed_out: !!found.timedOut,
@@ -555,6 +843,64 @@ async function legStage() {
             camera: { note: `the sheet's own "${view}" framing (human_fabric_sheet.html VIEWS), 22 degree lens` }, time_of_day: 'day (stage), season fall', light: 'stage sun 2.4 at 35 degrees, sky 1.5' });
         });
       }
+      // T-4309 round 12 (H24 worker's copy): the same moving light on wool and silk (the sun swung
+      // round), and a slow pan across the wool coat (the camera's bearing a half degree a frame),
+      // for the acceptance's "moving light" and "no weave flicker during a slow pan".
+      for (const [mat, pid, asset] of [['wool', 'pa1904_kimball_william_w', 'glessner_john_j_1904'], ['silk', 'pa1904_armour_mrs_philip_d', 'glessner_frances_m_1904']]) {
+        await attempt('materials', `${mat}-sun`, async () => {
+          await page.evaluate(([p, a]) => window.__sheet.show(p, a), [pid, asset]);
+          for (const sunDeg of [-30, 80]) {
+            await page.evaluate((d) => window.__sheet.frame('coat', d), sunDeg);
+            const rel = await grab(page, fileFor('materials', `${mat}-sun${sunDeg < 0 ? 'm' : ''}${Math.abs(sunDeg)}`));
+            addShot({ group: 'materials', id: `${mat}-sun${sunDeg}`, kind: 'still', file: rel, year: 1904, place: 'tools/human_fabric_sheet.html', person_id: pid, asset, wanted_material: mat, sheet_view: 'coat',
+              camera: { note: 'the sheet\'s "coat" framing' }, time_of_day: 'day (stage), season fall', light: `stage sun 2.4 at ${sunDeg} degrees, sky 1.5` });
+          }
+          if (mat === 'wool') {
+            const frames = [];
+            for (let i = 0; i < 6; i++) {
+              await page.evaluate((y) => window.__sheet.frame('coat', 35, y), 16 + 0.5 * i);
+              frames.push({ file: await grab(page, fileFor('materials', `wool-pan-f${String(i).padStart(2, '0')}`)), camera_bearing_deg: 16 + 0.5 * i });
+            }
+            addShot({ group: 'materials', id: 'wool-pan', kind: 'strip', frames, year: 1904, place: 'tools/human_fabric_sheet.html', person_id: pid, asset, wanted_material: 'wool',
+              camera: { note: 'the sheet\'s "coat" framing, its bearing 16 to 18.5 degrees in half-degree steps (a slow pan)' }, time_of_day: 'day (stage), season fall', light: 'stage sun 2.4 at 35 degrees, sky 1.5' });
+          }
+        });
+      }
+    } finally { await page.close(); }
+  });
+  // T-4309 round 12 (H24 worker's copy): brass. A gentleman of 1835 in the Peck body (Lieut. James
+  // Allen, inside_1835.json), whose tailcoat's gilt buttons fabric.js draws as metal (metalFor).
+  await attempt('materials', 'brass', async () => {
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    watch(page, 'materials');
+    try {
+      await page.goto(`${BASE}/tools/human_fabric_sheet.html?year=1835&season=fall&w=${W}&h=${H}&dpr=1&tier=full&lod=0&sky=town`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
+      await page.waitForFunction(() => window.__sheet?.ready, null, { timeout: 600_000, polling: 500 });
+      await page.evaluate(([p, a]) => window.__sheet.show(p, a), ['allen_lieut_james', 'peck_philip_1835']);
+      const materials = (await page.evaluate(() => window.__sheet.materials())).slice(0, 40);
+      for (const sunDeg of [35, 80]) {
+        await page.evaluate((d) => window.__sheet.frame('coat', d), sunDeg);
+        const rel = await grab(page, fileFor('materials', sunDeg === 35 ? 'brass' : `brass-sun${sunDeg}`));
+        addShot({ group: 'materials', id: sunDeg === 35 ? 'brass' : `brass-sun${sunDeg}`, kind: 'still', file: rel, year: 1835, place: 'tools/human_fabric_sheet.html', person: 'Lieut. James Allen (1835), Peck body: tailcoat with gilt buttons',
+          person_id: 'allen_lieut_james', asset: 'peck_philip_1835', wanted_material: 'brass', sheet_view: 'coat', materials_drawn: materials,
+          camera: { note: 'the sheet\'s "coat" framing' }, time_of_day: 'day (stage), season fall', light: `stage sun 2.4 at ${sunDeg} degrees, the town's sky fill (sheet ?sky=town: a PMREM sky, as world.js)` });
+      }
+    } finally { await page.close(); }
+  });
+  // and the silk and the wool under that same town sky (a silk's look where it is seen)
+  await attempt('materials', 'town-sky', async () => {
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    watch(page, 'materials');
+    try {
+      await page.goto(`${BASE}/tools/human_fabric_sheet.html?year=1904&season=fall&w=${W}&h=${H}&dpr=1&tier=full&lod=0&sky=town`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
+      await page.waitForFunction(() => window.__sheet?.ready, null, { timeout: 600_000, polling: 500 });
+      for (const [id, pid, asset] of [['silk-town', 'pa1904_armour_mrs_philip_d', 'glessner_frances_m_1904'], ['wool-town', 'pa1904_kimball_william_w', 'glessner_john_j_1904']]) {
+        await page.evaluate(([p, a]) => window.__sheet.show(p, a), [pid, asset]);
+        await page.evaluate(() => window.__sheet.frame('coat', 35));
+        const rel = await grab(page, fileFor('materials', id));
+        addShot({ group: 'materials', id, kind: 'still', file: rel, year: 1904, place: 'tools/human_fabric_sheet.html', person_id: pid, asset, wanted_material: id.split('-')[0], sheet_view: 'coat',
+          camera: { note: 'the sheet\'s "coat" framing' }, time_of_day: 'day (stage), season fall', light: 'stage sun 2.4 at 35 degrees, the town\'s sky fill (sheet ?sky=town)' });
+      }
     } finally { await page.close(); }
   });
 
@@ -619,36 +965,51 @@ async function legStage() {
         S.step(2);
         return out;
       }, ROLES.map((k) => STAGE_PEOPLE[k]));
-      const views = [['front', 90, 'stand'], ['side', 0, 'stand'], ['back', 270, 'stand'], ['seated', 90, 'seated']];
-      for (const [v, heading, posture] of views) {
-        const cam = await page.evaluate(({ heading, posture }) => {
+      // T-3553 round 12: the seated row also from the side and the back (coat tails over the seat's edge),
+      // from above as a standing visitor sees a sitter (the lap; at 1.05 m the lap is seen edge on), and
+      // close: John Glessner from the front and above, Philip Peck and the private from behind and the side.
+      const ROW = { e: 8.6, y: 1.05, n: 2.5, fov: 25, aim: null };
+      const views = [['front', 90, 'stand'], ['side', 0, 'stand'], ['back', 270, 'stand'], ['seated', 90, 'seated'],
+        ['seated-side', 0, 'seated'], ['seated-back', 270, 'seated'],
+        ['seated-above', 90, 'seated', { e: 6.2, y: 3.0, n: 2.5, fov: 30, aim: [0, 0.6, 2.5] }],
+        ['seated-john-close', 90, 'seated', { e: 2.3, y: 1.55, n: 0.35, fov: 32, aim: [0, 0.62, 0] }],
+        ['seated-frances-close', 90, 'seated', { e: 2.3, y: 1.55, n: 1.35, fov: 32, aim: [0, 0.62, 1] }],
+        ['seated-tails-close', 240, 'seated', { e: 3.0, y: 1.35, n: 4.0, fov: 40, aim: [0, 0.5, 4.0] }]];
+      for (const [v, heading, posture, view = ROW] of views) {
+        const cam = await page.evaluate(({ heading, posture, view }) => {
           const S = window.__stage, T = S.THREE;
           for (const a of S.lineup) { a.heading = heading; a.place?.(); if (posture === 'seated') a.setPosture?.('bench_feet', { seconds: 0 }); }
           S.step(posture === 'seated' ? 1.5 : 0.5);
-          if (posture === 'seated' && !S.seats) {
-            // A plain box under each sitter, a seat's stand-in: its top a little under the pelvis bone.
-            S.seats = [];
-            for (const a of S.lineup) {
+          if (posture === 'seated') {
+            // A plain box under each sitter, a seat's stand-in: its top a little under the pelvis bone, its depth
+            // along the sitter's heading (round 12: set again for each view, turned with the figures).
+            S.seats ??= [];
+            const h = heading * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h);
+            S.lineup.forEach((a, i) => {
               let pel = null; a.root.traverse((o) => { if (!pel && o.isBone && o.name === 'pelvis') pel = o.getWorldPosition(new T.Vector3()); });
-              if (!pel) continue;
+              if (!pel) return;
               const top = Math.max(0.25, pel.y - 0.1);
-              const box = new T.Mesh(new T.BoxGeometry(0.42, top, 0.5), new T.MeshLambertMaterial({ color: 0x6b5a45 }));
-              box.position.set(pel.x - 0.06, top / 2, pel.z); box.castShadow = box.receiveShadow = true;
-              S.scene.add(box); S.seats.push(box);
-            }
+              let box = S.seats[i];
+              if (!box) { box = new T.Mesh(new T.BoxGeometry(0.42, 1, 0.5), new T.MeshLambertMaterial({ color: 0x6b5a45 })); box.castShadow = box.receiveShadow = true; S.scene.add(box); S.seats[i] = box; }
+              box.scale.set(1, top, 1); box.rotation.set(0, Math.atan2(-fz, fx), 0);
+              box.position.set(pel.x - 0.06 * fx, top / 2, pel.z - 0.06 * fz);
+            });
             S.step(0.2);
-          }
-          S.fov(25); S.camera.position.set(8.6, 1.05, 2.5); S.camera.lookAt(0, posture === 'seated' ? 0.75 : 0.95, 2.5); S.camera.updateMatrixWorld(true);
+          } else for (const b of S.seats ?? []) b.visible = false;
+          for (const b of S.seats ?? []) if (posture === 'seated') b.visible = true;
+          S.fov(view.fov); S.camera.position.set(view.e, view.y, view.n);
+          if (view.aim) S.camera.lookAt(...view.aim); else S.camera.lookAt(0, posture === 'seated' ? 0.75 : 0.95, 2.5);
+          S.camera.updateMatrixWorld(true);
           S.sun.position.set(6, 9, -1); S.sun.target.position.set(0, 0.9, 2.5); S.sun.target.updateMatrixWorld();
           Object.assign(S.sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); S.sun.shadow.camera.updateProjectionMatrix();
           S.render();
-          return { e: 8.6, n: -2.5, y: 1.05, fov_deg: 25, looking: 'west, at the middle of the row' };
-        }, { heading, posture });
+          return { e: view.e, n: -view.n, y: view.y, fov_deg: view.fov, looking: view.aim ? `at (${view.aim.join(', ')}) in three's frame` : 'west, at the middle of the row' };
+        }, { heading, posture, view });
         const rel = await grab(page, fileFor('clothing', `six-roles-${v}`));
         addShot({ group: 'clothing', id: `six-roles-${v}`, kind: 'still', file: rel, year: 'mixed (1904, 1835, 1812)', place: stagePlace,
           person: 'Left to right as seen: ' + ROLES.map((k) => STAGE_PEOPLE[k].label).reverse().join('; ') + '. (Six figures in one row, 1.0 m apart.)',
           lineup: placed, view: v, figures_heading_deg: heading, posture: posture === 'seated' ? 'bench_feet (human-life.js POSTURES), each on a plain brown box standing in for a seat' : 'standing, each record\'s own idle',
-          camera: { ...cam, note: `8.6 m from the row, 1.05 m up, a 25 degree lens; the figures are turned (heading ${heading}) and the camera stays put` },
+          camera: { ...cam, note: view === ROW ? `8.6 m from the row, 1.05 m up, a 25 degree lens; the figures are turned (heading ${heading}) and the camera stays put` : `a closer or higher camera for the seated cloth (T-3553 round 12); the figures are turned (heading ${heading})` },
           time_of_day: 'day (stage)', light: 'stage sun 2.4 from behind the camera\'s right, sky 1.6' });
       }
     } finally { await page.close(); }
@@ -672,7 +1033,28 @@ async function personStills(page, group, idBase, who, list, meta) {
   }
 }
 
+
+/** H37 (round 12): the 1933 23rd Street gate's west ticket queue over 30 s (drawn in the 1812 leg's job). */
+async function leg1933Queue() {
+  const page = await bootTown(1933, '1933-07-15', '10:30');
+  try {
+    await attempt('groups', 'ticket-queue-1933', async () => {
+      const file = { e: 1976.8, n: -3842.6 };
+      const cam = { e: 1984.5, n: -3846.5 };
+      await page.evaluate(({ c, d }) => window.__rv.stand(c.e, c.n, d.e, d.n), { c: cam, d: file });
+      await settle(page, 45);
+      note(`1933 queue people: ${JSON.stringify(await page.evaluate(({ e, n }) => window.__rv.near(e, n, 12).map((x) => `${x.id}:${x.state}:${x.d.toFixed(1)}`), file))}`);
+      await watchStrip(page, 'groups', 'ticket-queue-1933', cam, file, { n: 10, stepN: 60, fov: 50, aim: 1.0, r: 12 },
+        { year: 1933, place: 'A Century of Progress, the 23rd Street gate forecourt: the west ticket booth and its file of buyers (gate-arrivals-1933.js)',
+          person: 'the buyers in the file, the one at the window served in turn', camera: { note: 'standing 8.6 m east-south-east of the file at eye height, aimed 1 m above the ground at its middle; 50 degree lens; 10 frames 3 s apart (30 s)' },
+          time_of_day: '1933-07-15 10:30 (sun clock)', light: 'the town\'s sun and sky' });
+    });
+  } finally { await page.close(); }
+}
+
 async function leg1812() {
+  if (groups.includes('groups')) await leg1933Queue();
+  if (!groups.includes('collars')) return;
   const page = await bootTown(1812, '1812-08-10', '10:00');
   try {
     await attempt('collars', 'soldier-crossbelts-1812', async () => {
@@ -794,6 +1176,21 @@ async function walkerToWalking(page, year, where) {
   throw Error(`no walking person of ${year} could be drawn near the camera (${all.length} walking in the layer)`);
 }
 
+
+/** H37 (round 12): a fixed camera watching a place: `n` frames, `stepN` app frames (0.05 s) apart. */
+async function watchStrip(page, group, id, c, look, o, meta) {
+  const frames = [];
+  for (let i = 0; i < o.n; i++) {
+    if (i) await step(page, o.stepN);
+    const g = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), c);
+    const gl = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), look);
+    const cam = await draw(page, { e: c.e, n: c.n, y: g + (o.eye ?? 1.62), le: look.e, ln: look.n, ly: gl + (o.aim ?? 1.0), fov: o.fov ?? 50 });
+    await whoNear(page, `${id} f${String(i).padStart(2, '0')}`, o.r ?? 12);
+    frames.push({ file: await grab(page, fileFor(group, `${id}-f${String(i).padStart(2, '0')}`)), scene_time_s: +(i * o.stepN * 0.05).toFixed(2), camera: cam });
+  }
+  addShot({ group, id, kind: 'strip', frames, frame_interval_s: +(o.stepN * 0.05).toFixed(2), ...meta });
+}
+
 async function leg1835() {
   const page = await bootTown(1835, '1835-07-01', '10:00');
   try {
@@ -817,6 +1214,21 @@ async function leg1835() {
         substitution: pick.sent ? 'nobody was walking there at 10:00, so the nearest person drawn outdoors was sent 18 m east (HumanActor.walkPath) for this strip' : null });
     });
     await attempt('riders', 'rider-1835', () => riderShots(page, 1835, 'on a rider\'s round about the 1835 town (lay_town_riders.mjs)', '1835-07-01 10:00 (sun clock)'));
+    // ---- groups (H37, round 12): an 1835 doorstep at noon: a household of 24 (labourers, wives and
+    // children) out at one door on Washington Street, the men talking, the children at play -------
+    await attempt('groups', 'doorstep-noon-1835', async () => {
+      await setSun(page, '1835-07-01', '12:20');
+      const door = { e: -167.07, n: -408.0 };
+      const cam = { e: door.e + 9.5, n: door.n - 3.0 };
+      await page.evaluate(({ c, d }) => window.__rv.stand(c.e, c.n, d.e, d.n), { c: cam, d: door });
+      await settle(page, 40);
+      note(`1835 doorstep people: ${JSON.stringify(await page.evaluate(({ e, n }) => window.__rv.near(e, n, 14).map((x) => `${x.id}:${x.state}:${x.d.toFixed(1)}`), door))}`);
+      await watchStrip(page, 'groups', 'doorstep-noon-1835', cam, door, { n: 10, stepN: 20, fov: 55, aim: 1.0, r: 14 },
+        { year: 1835, place: 'Washington Street, the door of the house at the Washington and Clinton block (recon_1835_blk_washington_clinton_h2_01: 24 people, labourers, their wives and children)',
+          person: 'the household out at its door: men at a pipe after dinner, wives talking, children playing near home',
+          camera: { note: 'standing 9.5 m east and 3 m south of the door at eye height (1.62 m), aimed 1 m above the ground at the door; 55 degree lens; 10 frames 1 s apart' },
+          time_of_day: '1835-07-01 12:20 (sun clock)', light: 'the town\'s sun and sky' });
+    });
   } finally { await page.close(); }
 }
 
@@ -833,6 +1245,7 @@ async function leg1871() {
       for (let i = 0; i < 8; i++) {
         if (i) await step(page, 10);
         const cam = await draw(page, { e: view.e, n: view.n, y: view.ground + 1.62, le: look.e, ln: look.n, ly: view.ground + 1.1, fov: 55 });
+        await whoNear(page, `1871 State Street f${String(i).padStart(2, '0')}`);
         frames.push({ file: await grab(page, fileFor('groups', `state-street-sunday-1871-f${String(i).padStart(2, '0')}`)), scene_time_s: +(i * 0.5).toFixed(2), camera: cam });
       }
       addShot({ group: 'groups', id: 'state-street-sunday-1871', kind: 'strip', frames, frame_interval_s: 0.5, year: 1871,
@@ -843,6 +1256,7 @@ async function leg1871() {
       const near = await page.evaluate(() => { const s = window.__chicago4d.walker.state; return window.__rv.near(s.e, s.n, 60).filter((x) => x.state === 'walking'); });
       const back = around(view, 184, 40);
       const cam2 = await draw(page, { e: view.e, n: view.n, y: view.ground + 1.62, le: back.e, ln: back.n, ly: view.ground + 1.1, fov: 55 });
+      await whoNear(page, '1871 State Street south', 25, true);
       addShot({ group: 'groups', id: 'state-street-sunday-1871-south', kind: 'still', file: await grab(page, fileFor('groups', 'state-street-sunday-1871-south')), year: 1871,
         place: 'State Street at Madison, looking south', person: 'the street\'s passers-by', walking_people_built_within_60m: near.length,
         camera: { ...cam2, note: 'the same spot, turned to look south (bearing 184), after the strip' }, time_of_day: 'Sunday 1871-10-01 15:34 (sun clock)', light: 'the town\'s sun and sky' });
@@ -905,6 +1319,130 @@ async function leg1904() {
           person: 'Mr. Glessner (hi_glessner_john_j_1904) seated in the brougham\'s cab, Charles Nelson on the box', passenger_head: got.head, team_heading_deg: yawDeg,
           camera: { ...cam, distance_m: 3.2, note: `${v} of the carriage, 2.3 m from the passenger's head bone, the camera level with his head (as if standing on the step), aimed 0.2 m under it; 40 degree lens` },
           time_of_day: '1904-06-15 15:00 (sun clock)', light: 'the town\'s sun and sky' });
+      }
+      // H26 round 12 diagnosis (added by the h26 worker): which surface each pixel of those two
+      // frames is. The same two cameras, with the coach's own materials swapped for flat colours
+      // (`flat`), for its drawn shading normals (`normals`), and as drawn but with its glass hidden
+      // (`noglass`); then a camera inside the cab, at the front glass, on the passenger's hip and seat.
+      const info = await page.evaluate(async (h) => {
+        const a = window.__chicago4d, THREE = window.__rvTHREE ??= await import('three');
+        const doors = [], bodies = [];
+        a.scene3d.traverse((o) => {
+          if (o.name === 'cab_door_right' && o.parent) { const p = o.parent.getWorldPosition(new THREE.Vector3()); doors.push({ o, d: Math.hypot(p.x - h.e, -p.z - h.n) }); }
+          if (o.isMesh && o.name === 'surface_vehicle_body_0') { const p = o.getWorldPosition(new THREE.Vector3()); bodies.push(+Math.hypot(p.x - h.e, -p.z - h.n).toFixed(1)); }
+        });
+        doors.sort((x, y) => x.d - y.d);
+        let root = doors.length && doors[0].d < 6 ? doors[0].o.parent : null, fallback = null;
+        if (!root) {
+          let best = null;
+          a.scene3d.traverse((o) => { if (o.isMesh && /^surface_vehicle_body/.test(o.name)) { const p = o.getWorldPosition(new THREE.Vector3()); const d = Math.hypot(p.x - h.e, -p.z - h.n); if (!best || d < best.d) best = { o, d }; } });
+          if (!best) return { error: 'no coach body near the passenger', doors: doors.map((x) => x.d), bodies };
+          let r = best.o; while (r.parent && /^(vehicle|surface)/.test(r.parent.name)) r = r.parent;
+          root = r.parent ?? r; fallback = { nearest: best.o.name, d: best.d, chain: (() => { const c = []; for (let x = best.o; x && c.length < 8; x = x.parent) c.push(x.name || x.type); return c; })() };
+        }
+        const door = root.getObjectByName('cab_door_right');
+        window.__rvCoach = root;
+        const meshes = []; root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh) meshes.push(o); });
+        const mats = meshes.map((o) => ({ n: o.name, m: [].concat(o.material).map((m) => `${m.name}|${m.type}|side${m.side}|t${m.transparent ? 1 : 0}|o${m.opacity}|cc${m.clearcoat ?? '-'}|r${m.roughness?.toFixed?.(2)}|vis${m.visible}`) }));
+        root.updateMatrixWorld(true);
+        const toW = (x, y, z) => { const v = new THREE.Vector3(x, y, z).applyMatrix4(root.matrixWorld); return { e: v.x, n: -v.z, y: v.y }; };
+        return { fallback, doors: doors.map((x) => +x.d.toFixed(1)), bodies, root: root.name || root.type, rootKids: root.children.map((c) => c.name).slice(0, 20), door: door ? { rot_y_deg: door.rotation.y * 180 / Math.PI } : null,
+          mats, eye: toW(-0.25, 1.5, 0.38), seat: toW(0.2, 1.15, -0.85), hip: toW(0.2, 1.2, -0.80) };
+      }, got.head);
+      note(`H26 diag: ${JSON.stringify(info).slice(0, 6000)}`);
+      if (!info.error) {
+        const paint = (mode) => page.evaluate(async (mode) => {
+          const THREE = window.__rvTHREE, root = window.__rvCoach;
+          const orig = window.__rvOrig ??= new Map();
+          root.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh) return; if (!orig.has(o)) orig.set(o, { m: o.material, v: o.visible }); });
+          for (const [o, s] of orig) { o.material = s.m; o.visible = s.v; }
+          if (mode === 'restore') return 'restored';
+          const flat = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
+          const nm = new THREE.MeshNormalMaterial();
+          for (const [o, s] of orig) {
+            const list = [].concat(s.m), door = /:door/.test(o.name);
+            if (mode === 'noglass') { if (list.some((m) => /glass/.test(m.name))) o.visible = false; continue; }
+            const pick = (m, i) => {
+              if (/glass/.test(m.name)) return mode === 'normals' ? new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, depthWrite: false })
+                : new THREE.MeshBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.15, depthWrite: false });
+              if (mode === 'normals') { const n = nm.clone(); n.side = m.side; return n; }
+              let c;
+              if (/lining/.test(m.name)) c = i === 0 ? (door ? [1, .55, .55] : [1, 0, 0]) : (door ? [.55, 1, .55] : [0, 1, 0]);
+              else if (/lacquer/.test(m.name)) c = door ? [.5, .6, 1] : [0, 0, 1];
+              else if (/trim/.test(m.name)) c = [1, 1, 0];
+              else if (/timber/.test(m.name)) c = [1, 0, 1];
+              else if (/leather|upholstery/.test(m.name)) c = [1, .5, 0];
+              else c = [.5, .5, .5];
+              const f = flat(...c); f.side = m.side; return f;
+            };
+            o.material = Array.isArray(s.m) ? s.m.map(pick) : pick(s.m, 0);
+          }
+          return mode;
+        }, mode);
+        for (const mode of ['flat', 'normals', 'noglass']) {
+          await paint(mode);
+          for (const [v, off] of [['kerbside', -90], ['streetside', 90]]) {
+            const c = around(got.head, (yawDeg + off + 360) % 360, 2.3);
+            const cam = await draw(page, { e: c.e, n: c.n, y: got.head.y, le: got.head.e, ln: got.head.n, ly: got.head.y - 0.2, fov: 40 });
+            const sid = `glessner-brougham-diag-${mode}-${v}`;
+            addShot({ group: 'riders', id: sid, kind: 'still', file: await grab(page, fileFor('riders', sid)), year: 1904,
+              place: 'as glessner-brougham-passenger-' + v, person: 'Mr. Glessner in the brougham', camera: { ...cam, note: `diagnosis: the coach drawn ${mode}` },
+              time_of_day: '1904-06-15 15:00 (sun clock)', light: mode === 'noglass' ? 'the town\'s sun and sky' : 'unlit' });
+          }
+        }
+        await paint('restore');
+        // What lies under the waist line's pixels, whatever it belongs to: every hit of the town's
+        // scene along the pixel's line of sight, the HTML elements there, and the frame drawn with
+        // one plain material over everything (scene.overrideMaterial) and with only the coach shown.
+        for (const [v, off, rows, cols] of [['kerbside', -90, [636, 646], [167, 583, 1000]], ['streetside', 90, [702, 714], [583, 750, 917]]]) {
+          const c = around(got.head, (yawDeg + off + 360) % 360, 2.3);
+          const probe = await page.evaluate(async ({ c, h, rows, cols, W, H }) => {
+            const a = window.__chicago4d, THREE = window.__rvTHREE, root = window.__rvCoach;
+            const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 200);
+            cam.position.set(c.e, h.y, -c.n); cam.up.set(0, 1, 0); cam.lookAt(h.e, h.y - 0.2, -h.n); cam.updateMatrixWorld(true);
+            const ray = new THREE.Raycaster();
+            const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
+            const inRoot = (o) => { for (let x = o; x; x = x.parent) if (x === root) return true; return false; };
+            const out = [];
+            for (const px of cols) for (let py = rows[0]; py <= rows[1]; py++) {
+              ray.setFromCamera(new THREE.Vector2((px + 0.5) / W * 2 - 1, 1 - (py + 0.5) / H * 2), cam); ray.far = 60;
+              const hits = ray.intersectObject(a.scene3d, true).filter((x) => shown(x.object)).slice(0, 4);
+              out.push(`${px},${py}: ` + hits.map((x) => { const m = [].concat(x.object.material)[x.face?.materialIndex ?? 0] ?? [].concat(x.object.material)[0];
+                return `${x.object.type}:${x.object.name || '-'}${inRoot(x.object) ? '' : '(NOT coach)'}[${m?.name ?? '-'}|${m?.type}|t${m?.transparent ? 1 : 0}] d${x.distance.toFixed(3)} y${x.point.y.toFixed(3)}`; }).join(' || '));
+            }
+            const els = [];
+            for (const px of cols) { const r = document.elementsFromPoint(px, rows[0] + 5); els.push(`${px}: ${r.slice(0, 5).map((e) => `${e.tagName}#${e.id}.${String(e.className).slice(0, 30)}`).join(' > ')}`); }
+            return { out, els };
+          }, { c, h: got.head, rows, cols, W, H });
+          note(`H26 probe ${v}: ${JSON.stringify(probe).slice(0, 7000)}`);
+        }
+        for (const mode of ['override', 'isolate']) {
+          await page.evaluate(async (mode) => {
+            const a = window.__chicago4d, THREE = window.__rvTHREE, root = window.__rvCoach;
+            if (mode === 'override') { a.scene3d.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 }); return; }
+            window.__rvHid = [];
+            const keep = new Set(); for (let x = root; x; x = x.parent) keep.add(x);
+            for (let p = root; p.parent; p = p.parent) for (const sib of p.parent.children) if (!keep.has(sib) && sib.visible && !sib.isLight && !sib.isCamera) { sib.visible = false; window.__rvHid.push(sib); }
+          }, mode);
+          for (const [v, off] of [['kerbside', -90], ['streetside', 90]]) {
+            const c = around(got.head, (yawDeg + off + 360) % 360, 2.3);
+            const cam = await draw(page, { e: c.e, n: c.n, y: got.head.y, le: got.head.e, ln: got.head.n, ly: got.head.y - 0.2, fov: 40 });
+            const sid = `glessner-brougham-diag-${mode}-${v}`;
+            addShot({ group: 'riders', id: sid, kind: 'still', file: await grab(page, fileFor('riders', sid)), year: 1904,
+              place: 'as glessner-brougham-passenger-' + v, person: 'Mr. Glessner in the brougham', camera: { ...cam, note: `diagnosis: ${mode}` },
+              time_of_day: '1904-06-15 15:00 (sun clock)', light: mode });
+          }
+          await page.evaluate((mode) => { const a = window.__chicago4d; if (mode === 'override') a.scene3d.overrideMaterial = null; else for (const o of window.__rvHid ?? []) o.visible = true; }, mode);
+        }
+        for (const mode of ['asdrawn', 'flat']) {
+          await paint(mode === 'asdrawn' ? 'restore' : 'flat');
+          const cam = await draw(page, { e: info.eye.e, n: info.eye.n, y: info.eye.y, le: info.hip.e, ln: info.hip.n, ly: info.hip.y, fov: 60 });
+          const sid = `glessner-brougham-cab-hip-${mode}`;
+          addShot({ group: 'riders', id: sid, kind: 'still', file: await grab(page, fileFor('riders', sid)), year: 1904,
+            place: 'inside the brougham cab, at the front glass on the door side', person: 'Mr. Glessner seated', camera: { ...cam, note: `diagnosis: from inside the cab toward his hip and the seat, coach ${mode}` },
+            time_of_day: '1904-06-15 15:00 (sun clock)', light: mode });
+        }
+        await paint('restore');
       }
     });
 
@@ -1020,6 +1558,25 @@ async function leg1904() {
         substitution: who.john ? null : `John J. Glessner was not drawn outdoors near his door at 19:10, so the nearest person outdoors there (${subject.id}) is the one walked up to`,
         start_state: at0, approach_bearing_deg: ap.bearing, approach_checks: ap.tried, camera: { note: `the visitor (walker) and the camera walk from ${START} m (bearing ${ap.bearing} from the person, 90 = east) to ${END} m in ${N} frames, 0.65 s of scene time apart, at eye height, aimed at the head (a 55 degree lens, 40 inside 4 m)` },
         time_of_day: '1904-06-15 19:10 (sun clock), a June evening', light: 'the town\'s sun and sky' });
+    });
+    // ---- groups (H37, round 12): a household walking: Mr. and Mrs. Stanley Field out on their
+    // afternoon walks before 1808 Prairie Avenue -----------------------------------------------------
+    await attempt('groups', 'household-walk-1904', async () => {
+      await setSun(page, '1904-06-15', '16:20');
+      await page.evaluate(() => window.__rv.stand(1399, -3245.5, 1390, -3245.5));
+      await settle(page, 40, () => window.__rv.figures().filter((x) => /field_(mrs_)?stanley/.test(`${x.personId ?? ''} ${x.id}`) && x.body && !x.indoors).length >= 2);
+      const who = await page.evaluate(() => window.__rv.figures().filter((x) => /field_(mrs_)?stanley/.test(`${x.personId ?? ''} ${x.id}`) && !x.indoors)
+        .map((x) => ({ id: x.id, e: x.e, n: x.n, body: !!x.body, state: x.state ?? null })));
+      note(`1904 the Fields: ${JSON.stringify(who)}`);
+      const mid = who.length ? { e: who.reduce((t, x) => t + x.e, 0) / who.length, n: who.reduce((t, x) => t + x.n, 0) / who.length } : { e: 1392, n: -3245.5 };
+      const gm = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), mid);
+      const ap = await clearBearing(page, { ...mid, y: gm + 1.5 }, [0, 340, 20, 315, 45, 180], 8, 1.62);
+      const cam = around(mid, ap.bearing, 8);
+      await page.evaluate(({ c, d }) => window.__rv.stand(c.e, c.n, d.e, d.n), { c: cam, d: mid });
+      await watchStrip(page, 'groups', 'household-walk-1904', cam, mid, { n: 10, stepN: 20, fov: 55, aim: 1.0, r: 12 },
+        { year: 1904, place: 'Prairie Avenue before 1808 (keith_house_1808_prairie), the Fields\' frontage', person: `Mr. and Mrs. Stanley Field (${who.map((x) => x.id).join(', ') || 'not found: the frontage'})`,
+          camera: { note: `standing 8 m off their middle at the start (bearing ${ap.bearing}) at eye height, aimed 1 m above the ground there; 55 degree lens; 10 frames 1 s apart` },
+          time_of_day: '1904-06-15 16:20 (sun clock): his and her afternoon walks', light: 'the town\'s sun and sky' });
     });
   } finally { await page.close(); }
 }

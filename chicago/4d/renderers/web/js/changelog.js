@@ -1,4 +1,54 @@
 export const CHANGELOG = [ // newest first
+  { v: 4341, ts: '2026-12-27T20:58:55.073Z', date: 'Dec 27, 2026, 2:58 PM CT', title: 'Three optional lighting tests in Ultra', kind: 'feature',
+    items: [
+      'Add indirectAO=1 to the address to keep direct light on façades and window glow in shaded recesses.',
+      'Try contacts=1 for short shadows near wheels and street details.',
+      'Try grade=cinema for warmer highlights and cooler shadows in captures.',
+    ] },
+  { v: 4340, ts: '2026-12-27T19:49:20.219Z', date: 'Dec 27, 2026, 1:49 PM CT', title: 'Seating, service windows and a viewing gallery at the fairs', kind: 'feature',
+    items: [
+      'In 1893, find the reception desk at the Children’s Building, walk between the chairs facing Lapland Village and see the Marine Café serving window.',
+      'In 1933, see how cashiers issued tickets, walk the Infant Incubators viewing gallery and visit the shaded tables at Victor Vienna Garden Café. Search for emergency hospital to compare two period accounts.',
+    ] },
+  { v: 4339, ts: '2026-12-27T16:24:22.631Z', date: 'Dec 27, 2026, 10:24 AM CT', title: 'Play three games on the 1933 Midway', kind: 'feature',
+    items: [
+      'Face a counter and choose Play to join the operator for Hoop-la, Rollaball or Fish Pond.',
+      'Aim with the slider or arrow keys. A win earns a wrapped prize on the counter.',
+      'Play again or leave to resume your walk.',
+    ] },
+  { v: 4338, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Couples keep their distance and the fair queue moves', kind: 'fix',
+    items: [
+      'On Prairie Avenue in 1904, a household walking out together keeps a step apart instead of passing through each other.',
+      'At the 1933 fair\'s 23rd Street gate, the ticket queues move: each buyer is served, walks off, and the line closes up as newcomers join.',
+    ] },
+  { v: 4337, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Mr. Glessner\'s face shows in the brougham again', kind: 'fix',
+    items: [
+      'His face draws again when he rides in the Glessner carriage.',
+      'The cab is lined in buttoned cloth, dimmer inside than the street.',
+      'The bright line under the rear window is gone.',
+    ] },
+  { v: 4336, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Coats and gowns read as fine cloth, without wavy bands', kind: 'fix',
+    items: [
+      'Wool, cotton and silk weaves are finer and softer, so no bands ripple across them.',
+      'Pinstripes run down sleeves and along lapels instead of round or zigzagging.',
+      'Jet beads on a silk yoke catch the light on top like raised beads.',
+    ] },
+  { v: 4335, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Neater lapels, ties, aprons and crossbelts on period clothes', kind: 'fix',
+    items: [
+      'Coat lapels shade evenly and the collar stays on them as people turn.',
+      'Ties go in under the waistcoat; the cook\'s bib tucks under her waistband.',
+      'The maid\'s shoulder frills lie along her straps; the 1812 soldier\'s lace stays under his belts.',
+    ] },
+  { v: 4334, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Truer eye corners, downward glances, hairlines and necks', kind: 'fix',
+    items: [
+      'Hairlines on photographed children no longer show a pale dotted edge, and necks match the face\'s skin.',
+      'The inner corner of the eye is soft pink, and eyes now drop when people look down.',
+    ] },
+  { v: 4333, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Seated coats and skirts lie on the lap', kind: 'fix',
+    items: [
+      'A seated man\'s coat now lies on his thighs to the knee, its sides falling down the thigh instead of standing out at the hip.',
+      'A seated woman\'s skirt makes a lap and falls from her knees, covering the front of her seat.',
+    ] },
   { v: 4332, ts: '2026-12-27T14:36:41.380Z', date: 'Dec 27, 2026, 8:36 AM CT', title: 'Parcel checks, pier gates and Midway prizes', kind: 'feature',
     items: [
       'In 1893, see the parcel shelves and register near the Woman’s Building, the lifeboat at the landing and the ticket windows on Casino Pier.',

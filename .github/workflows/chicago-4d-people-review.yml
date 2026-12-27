@@ -22,7 +22,7 @@ on:
         required: false
         default: ''
   push:
-    branches: [claude/people-review-shots]
+    branches: [claude/people-review-shots, 'claude/people-review-*']
 
 permissions:
   contents: read

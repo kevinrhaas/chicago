@@ -105,8 +105,18 @@ export const OVERALLS = Object.freeze({
  * material and its weight to the pelvis are kept. The far levels' boxes, decimated to a few
  * scraps of the cuboid, are drawn whole again. The flap's lip, the belt's buckles and the box's
  * own badge need a modelled box (the asset), not a fitting.
+ * People H22 round 12 (the round 11 review: "at the back the crossbelts end squarely in mid-air above
+ * the cartridge box"): the box's top was held to the lowest point of every belt point on the side
+ * a mean over the whole mesh named, the scabbard's scraps on the other hip included, so the wrong
+ * side's front ends and breast tape set it, 1.2 cm under the belt's end at the second level. It is
+ * now the lowest point of the belt's own points on the back, on the box's side, and the box goes
+ * BOX.over above it (by at most BOX.lift in all), so the belt's end goes in under the box's top
+ * (tools/test_human_h22_round12.mjs: the top -4, -12 and -21 mm against the belt's end before, by
+ * level, +21, +13 and +3 after; set higher, the box came through the belts in a turn,
+ * tools/test_human_neckwear_motion.mjs). The other hip's belt end still ends square: its scabbard
+ * is scraps in the asset, not a part to meet.
  */
-export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.06, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
+export const BOX = Object.freeze({ gapTop: 0.003, gapFoot: 0.007, radius: 0.009, lift: 0.1, over: 0.025, inboard: 0.04, edge: 0.01, bend: 0.012, bendUp: 0.008, rings: Object.freeze([2, 1, 0, 0]), across: Object.freeze([3, 2, 2, 2]), depthFallback: 0.056 });
 
 /** The connected parts of a mesh (vertices welded by place), as lists of vertex indices. */
 function partsOf(P, idx) {
@@ -184,7 +194,10 @@ function hangCartridgeBox(mesh, surfs, beltLow, lod) {
   box = ext(part);
   const s = (box.lo[2] + box.hi[2]) / 2 < 0 ? 1 : -1;            // 1: it hangs behind (-z), its inner face the larger z
   const depth = box.hi[2] - box.lo[2] > 0.02 ? box.hi[2] - box.lo[2] : BOX.depthFallback;
-  const lift = Number.isFinite(beltLow) ? Math.max(0, Math.min(BOX.lift, beltLow - box.hi[1])) : 0;
+  // People H22 round 12: `beltLow` may be asked for the box's own side (the mesh's scabbard
+  // scraps on the other hip pulled a mean over every part to the wrong side).
+  const low = typeof beltLow === 'function' ? beltLow(Math.sign(box.lo[0] + box.hi[0]) || -1) : beltLow;
+  const lift = Number.isFinite(low) ? Math.max(0, Math.min(BOX.lift, low + BOX.over - box.hi[1])) : 0;
   const y0 = box.lo[1] + lift, y1 = box.hi[1] + lift, cy = (y0 + y1) / 2, w = box.hi[0] - box.lo[0];
   const backZ = s > 0 ? box.hi[2] : box.lo[2];
   // The export hangs it out past the side of the back (its outer end over nothing): it is
@@ -624,7 +637,7 @@ function appendLoops(host, loops) {
   }
   g.computeBoundingBox(); g.computeBoundingSphere();
   // Where the tape begins in the host's points: People H22 round 11 lays what the belts cover under them (human-trim.js TAPE_UNDER).
-  g.userData = { ...g.userData, chicagoTape: { first: n0, count: add } };
+  g.userData = { ...g.userData, chicagoTape: { first: n0, count: add, len: loops[0]?.rows[0].length ?? 0 } };
   return add;
 }
 
@@ -677,9 +690,12 @@ export function fitRegulars(root, { sceneId = null } = {}) {
     const boxMesh = find('cartridge_box_and_scabbard');
     let hung = null;
     if (boxMesh) {
-      const BP = bindPositions(belts), cxBox = (() => { const Q = bindPositions(boxMesh); let lo = Infinity, hi = -Infinity; for (let i = 0; i < Q.length; i += 3) if (Q[i + 2] < 0) { lo = Math.min(lo, Q[i]); hi = Math.max(hi, Q[i]); } return (lo + hi) / 2; })();
-      let beltLow = Infinity; for (let i = 0; i < BP.length; i += 3) if (Math.sign(BP[i]) === Math.sign(cxBox)) beltLow = Math.min(beltLow, BP[i + 1]);
-      hung = hangCartridgeBox(boxMesh, [tails, coat].map(surfaceOf), beltLow, lod);
+      // People H22 round 12: the belt's own end on the back, on the box's side (its points before
+      // the tape; the front's ends and the breast tape hang lower and held the box 1.3 cm under it).
+      const BP = bindPositions(belts), own = Math.min(BP.length / 3, belts.geometry.userData.chicagoTape?.first ?? Infinity);
+      const beltLow = (side) => { let low = Infinity; for (let i = 0; i < own * 3; i += 3) if (BP[i + 2] < 0 && Math.sign(BP[i]) === side) low = Math.min(low, BP[i + 1]); return low; };
+      const surfs = [tails, coat].map(surfaceOf);
+      hung = hangCartridgeBox(boxMesh, surfs, beltLow, lod);
     }
     result = { tails: added, loops: loops.length, overalls: fit, box: hung };
   }
