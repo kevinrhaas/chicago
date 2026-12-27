@@ -54660,3 +54660,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** A photograph taken inside a Sky Ride car in 1933, or one of an auto-liner's cab from the driver's side.
 **Ticket:** T-4390.
 **Recorded:** 2026-12-26.
+
+### L-1933-midway-rotundas-4658 — The two round panorama buildings on the Midway
+
+**Decision:** Build the Panthéon de la Guerre and the Battle of Gettysburg on the 1933 Midway where two 1933 pictures show them, although the April 1933 plan draws neither. Leave out seven of the plan's Oriental Village outlines that stand on the Gettysburg building's ground. Lead the lakeside path and the west village path round the new walls.
+**Evidence:** The Koss panorama letters both buildings and shows their bands, signs and roofs (koss_century_progress_panorama_1933). Postcard 18 looks down on the Gettysburg drum, its booth and its open forecourt (loc_midway_amusement_1933). The Official Guide describes both and puts the Panthéon near Twenty-fifth Street (century_of_progress_1933_official_guide). The plan is marked "From Plans" (sanborn_1933_century_progress). The measurements are in [the note](RESEARCH/worlds-fairs/1933/ROTUNDAS.md).
+**What is reconstructed:** Every colour; the distance of the Panthéon from the camera, and so its size to about 1.5 percent; the doors, pay windows, porch and lamps of both; the whole entrance side of Gettysburg, which no picture shows; the sign over each door; the flags; the paving before the Panthéon; the lighting at night. A small sign on the Gettysburg wall cannot be read and is drawn as two dark strips. The paintings inside are not shown.
+**How to resolve:** A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933.
+**Ticket:** T-4658.
+**Recorded:** 2026-12-27.

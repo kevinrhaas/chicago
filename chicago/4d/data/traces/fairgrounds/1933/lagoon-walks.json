@@ -5029,22 +5029,27 @@
           -4116.4
         ],
         [
-          2195.32,
-          -4130.74
+          2197.2,
+          -4130.5
         ],
         [
-          2193.29,
-          -4158.67
+          2199.4,
+          -4144.0
         ],
         [
-          2195.72,
-          -4183.37
+          2199.6,
+          -4164.0
+        ],
+        [
+          2198.6,
+          -4181.5
         ],
         [
           2199.89,
           -4197.17
         ]
       ],
+      "bank_clearance_m": 8,
       "width_m": 6,
       "bend_radius_m": 12
     },
@@ -5398,16 +5403,16 @@
           -4267.64
         ],
         [
-          2119.35,
-          -4275.02
+          2121.6,
+          -4278.3
         ],
         [
-          2135.42,
-          -4316.7
+          2137.6,
+          -4292.6
         ],
         [
-          2132.18,
-          -4320.04
+          2142.0,
+          -4309.0
         ],
         [
           2136.36,
@@ -6591,7 +6596,55 @@
     {"name": "Egyptian Temple porch court", "kind": "terrace", "polygon": [[2401.5, -3560.5], [2411.5, -3560.5], [2411.5, -3576.5], [2401.5, -3576.5]]},
     {"name": "Egyptian Temple link to Hollywood", "kind": "path", "line": [[2404.0, -3576.0], [2404.0, -3592.5]], "width_m": 3.5},
     {"name": "Egyptian bazaar court", "kind": "terrace", "polygon": [[2429.5, -3560.5], [2437.5, -3560.5], [2437.5, -3576.5], [2429.5, -3576.5]]},
-    {"name": "Egyptian bazaar walk", "kind": "path", "line": [[2437.0, -3568.5], [2449.0, -3568.5]], "width_m": 5}
+    {"name": "Egyptian bazaar walk", "kind": "path", "line": [[2437.0, -3568.5], [2449.0, -3568.5]], "width_m": 5},
+    {
+      "name": "Panthéon de la Guerre forecourt",
+      "kind": "terrace",
+      "polygon": [
+        [
+          2131.31,
+          -4148.27
+        ],
+        [
+          2111.54,
+          -4153.28
+        ],
+        [
+          2118.91,
+          -4182.36
+        ],
+        [
+          2138.68,
+          -4177.35
+        ]
+      ]
+    },
+    {
+      "name": "Battle of Gettysburg forecourt",
+      "kind": "terrace",
+      "polygon": [
+        [
+          2125.29,
+          -4328.4
+        ],
+        [
+          2151.46,
+          -4321.77
+        ],
+        [
+          2139.18,
+          -4273.3
+        ],
+        [
+          2121.73,
+          -4277.73
+        ],
+        [
+          2113.03,
+          -4288.18
+        ]
+      ]
+    }
   ],
   "notes": [
     "Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated. Pages 21 and 31 of the guide show lawn and young trees in the court, not unbroken paving: three panels between the terrace apron, the portico walk, the carillon axis and the south wing walk are left as hedge-bordered lawn (T-4591). Their edges are estimated.",
@@ -6606,6 +6659,7 @@
     "The visitor stops at the Press Club, island Sky Ride station, Edison Memorial and western sample house leave 2.75 m to the facing wall. Each position follows the final tangent of the reconstructed walk. The terrace walk and promenade still meet at the Press Club.",
     "On Sanborn image 3 the buildings of the Oriental Village constrain the route to the rides. The reconstructed walk turns through the wider aisle west of the long southern row and around its southwest end. The 1.26 m gap at the opposite end is too narrow for the promenade. The April plan does not establish the precise bends or the public route in July.",
     "The plaza photographs show the direction posts on an unbroken paved approach. The inferred flare brings the Walgreen concourse to the drive along the posts, at the sheet 2 and 3 join.",
-    "T-4592: the Official View Book's drawing of Hollywood (PDF page 40) shows a broad walk leading to the Sound Stage's canopy between flower borders and small clipped evergreens, with a crowd along the foot of the long studio. The approach from the lagoon promenade, the walk along the studio front, the paved court before the outdoor sets and its links to the lake walk are reconstructed to that drawing and to the guide's court of sets (p. 216); no plan of the lot is known, so their lines and widths are estimates."
+    "T-4592: the Official View Book's drawing of Hollywood (PDF page 40) shows a broad walk leading to the Sound Stage's canopy between flower borders and small clipped evergreens, with a crowd along the foot of the long studio. The approach from the lagoon promenade, the walk along the studio front, the paved court before the outdoor sets and its links to the lake walk are reconstructed to that drawing and to the guide's court of sets (p. 216); no plan of the lot is known, so their lines and widths are estimates.",
+    "T-4658: the walks beside the two panorama buildings are reconstructed. The lakeside path bends round the Panthéon de la Guerre between its wall and the bank, and the west village path rounds the Battle of Gettysburg on the drive side. Postcard 18 shows open paving in front of the Gettysburg drum; the forecourt before the Panthéon's street front is inferred from the crowd in the Koss panorama."
   ]
 }
