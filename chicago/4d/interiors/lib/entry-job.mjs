@@ -10,11 +10,29 @@
 import { prepareEntry } from './door.mjs';
 import { clothPatterns } from './cloth-patterns.mjs';
 
-export const entryJobState = { mode: 'not started', reason: '', ran: { worker: 0, sync: 0 }, failed: [] };
+export const entryJobState = { mode: 'not started', reason: '', ran: { worker: 0, sync: 0 }, rested: 0, failed: [] };
 
 let worker = null;          // null: not started; false: the main thread; else a Worker
 let nextId = 1;
 const pending = new Map();
+
+// T-4009: a memory-saving device ends the worker once it has had nothing to do this long (an
+// idle engine never frees what its last jobs left), and the next door starts it again. Unset: kept.
+let restAfterMs = Infinity;
+let restTimer = 0;
+export function restEntryWorker(ms) {
+  if (ms > 0) restAfterMs = ms;
+}
+function restWhenIdle() {
+  clearTimeout(restTimer);
+  if (!Number.isFinite(restAfterMs) || !worker || pending.size) return;
+  restTimer = setTimeout(() => {
+    if (!worker || pending.size) return;
+    worker.terminate?.();
+    worker = null;
+    entryJobState.rested++;
+  }, restAfterMs);
+}
 
 function killSwitch() {
   try { return new URLSearchParams(globalThis.location?.search ?? '').get('jobs') === '0'; } catch { return false; }
@@ -55,6 +73,7 @@ export function useEntryWorker(w, reason = 'no worker given') {
     const job = pending.get(id);
     if (!job) return;
     pending.delete(id);
+    restWhenIdle();
     if (error) job.reject(new Error(error));
     else { entryJobState.ran.worker++; job.resolve(result); }
   };

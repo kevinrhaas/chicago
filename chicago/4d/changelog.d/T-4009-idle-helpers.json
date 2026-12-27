@@ -1,0 +1,7 @@
+{
+  "title": "Phones: the helpers that load the city go home",
+  "kind": "fix",
+  "items": [
+    "On a phone, the background helpers that unpack buildings and pictures now stop when idle, giving their memory back. They restart when needed."
+  ]
+}
