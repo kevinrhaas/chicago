@@ -21,7 +21,8 @@ draws a layer is the code that exports it.
    by the light a white ground receives, so the sun is not baked in).
 2. **`import_web_slice.py`** (editor commandlet) imports every GLB with Interchange
    into a new level at the origin, then places the sun, sky, haze and a camera at
-   the web still's pose.
+   the web still's pose. It fails when a picture of a GLB did not come in, which
+   Interchange only logs.
 3. **`materials.py`** (a second commandlet pass) re-parents every imported glTF
    material instance onto `M_WebSlice_*` masters that keep Interchange's parameter
    names but multiply in the vertex colour, which Interchange's own glTF materials
@@ -105,6 +106,19 @@ done, and `--steps materials,render,pairs` finishes it later.
 the renderer version either way. `?keep-geometry=1&residency=0` are added so the
 page keeps CPU copies of geometry and full-resolution textures.
 
+## A whole year, as tiles
+
+`export_tiles.mjs`, `tiles_bundle.py` and `run_tiles.py` read a whole year out of the
+same renderer as 200 m tiles and bring it into one World Partition level, with trees and
+plants as shared instances. A second run with unchanged data writes nothing and opens
+neither the browser nor the editor. The contract is [docs/unreal/TILES.md](../../../docs/unreal/TILES.md).
+
+```sh
+node export_tiles.mjs --year 1835 --out <export>
+python3 run_tiles.py --engine '/Users/Shared/Epic Games/UE_5.8' --project-dir <project> \
+  --export <export> --source <chicago/4d>
+```
+
 ## What a slice does not carry yet
 
 - Shader patches other than the ground's (street wear, plank grain, wind) are
@@ -113,9 +127,9 @@ page keeps CPU copies of geometry and full-resolution textures.
 - Figures loop their recorded few seconds in place: no root motion, no path
   following, and the web's cloth and hair dynamics do not travel. Horses and
   swaying plants are frozen at the pose they held at export.
-- Instances are baked into merged meshes. Unreal's glTF reader has no
-  `EXT_mesh_gpu_instancing`, so the next step for trees, flora and crowds is a
-  prototype mesh plus an instance list that becomes instanced static meshes.
+- Instances are baked into merged meshes: Unreal's glTF reader has no
+  `EXT_mesh_gpu_instancing`. A whole year (below) carries them as prototypes and
+  instance lists instead.
 - No collision beyond terrain and streets, no walker, no cards or provenance UI.
   Those stay with the native app and the PARITY.md rows.
 - No human figure is generated here: figures come from the portable-humans
