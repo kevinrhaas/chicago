@@ -767,7 +767,7 @@ async function places1933(ground) {
   // are approximate approach bearings, independent of period camera fits.
   const approach = {
     north_entrance_booths: 160, south_entrance: 330, sinclair_exhibit: 225,
-    oriental_village_1933: 160, midway_miniature_village: 90, dance_ship_1933: 95,
+    midway_miniature_village: 90, dance_ship_1933: 95,
     midway_games: 250, ride_booths: 250, wigwam_1933: 135, rutledge_tavern_1933: 70,
     lincoln_group_cabins: 70, flying_turns_entrance: 155, pageant_stage: 70,
   };
@@ -776,7 +776,7 @@ async function places1933(ground) {
   // At Illinois Host House use the gap between the Greyhound lane fences.
   const entry = { western_bank_note_1933: [0, 1], indiana_service_1933: [0, 0],
     indiana_lofts_1933: [0, 0], e18th_flats_1933: [1, 3], illinois_host_house: [0, 8],
-    oriental_village_1933: [13, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
+    midway_miniature_village: [5, 4], pageant_stage: [0, 6],
     midway_show_fronts: [1, 3], flying_turns_entrance: [0, 3], lindy_loop_1933: [1, 0] };
   // Aim at the Sky Ride loading deck and the low stage. The dinosaurs
   // in the Sinclair garden also sit below their building's roofline.
@@ -854,6 +854,14 @@ async function places1933(ground) {
     // T-4658: the Panthéon's street pylon from the drive, and the lettered side of the Gettysburg drum.
     pantheon_guerre_1933: { part: 1, stand: [2114.5, -4150.0], look: [2134.6, -4162.6] },
     battle_gettysburg_1933: { part: 0, stand: [2126.0, -4263.5], look: [2118.6, -4291.3] },
+    // T-4661: down the drive to the north entrance, where the 1934 colour plate was taken from.
+    travel_and_transport: { part: 0, stand: [2478.0, -5615.0], look: [2502.0, -5693.5] },
+    // T-4661: Carlson's three fronts look on the shows' street, with the fence and the drive behind them.
+    carlsons_restaurant: { part: 0, stand: [2111.0, -4184.5], look: [2103.1, -4185.7] },
+    carlsons_amenities: { part: 0, stand: [2112.3, -4209.6], look: [2104.4155, -4210.902] },
+    carlsons_kiosk: { part: 0, stand: [2113.5, -4233.2], look: [2105.35, -4236.5] },
+    // T-4661: the village's gateway arcade and its domes, from across the drive.
+    oriental_village_1933: { part: 4, stand: [2113.0, -4236.0], look: [2130.2, -4244.8] },
     soldiers_home_1933: { part: 0, stand: [2441.0, -6172.0], look: [2447.6, -6188.0] } };
   for (const site of entries) {
     if (fixed[site.id]) {
