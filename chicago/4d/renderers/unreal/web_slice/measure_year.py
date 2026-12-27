@@ -133,15 +133,18 @@ def walk():
     unreal.log_warning('CHICAGO_WALK_READY')
 
 
-def stretch(cols, first, last):
-    """The figures of the frames first..last."""
-    ms = sorted(cols['FrameTime'][first:last])
+def stretch(cols, first, last, shots=()):
+    """The figures of the frames first..last, without the few round each of our own pictures:
+    saving one holds the engine for up to a second, and the frames after it are empty."""
+    ours = {i for f in shots for i in range(f - 1, f + 10)}
+    frames = [i for i in range(first, last) if i not in ours]
+    ms = sorted(cols['FrameTime'][i] for i in frames)
     pick = lambda q: round(ms[min(len(ms) - 1, int(q * len(ms)))], 2)
     med = lambda *names: next((round(statistics.median(cols[n][first:last]), 2) for n in names if any(cols.get(n, ()))), None)   # Metal counts no draws
     x, y, busy = cols['View/PosX'], cols['View/PosY'], [cols.get('LevelStreaming/' + k, []) for k in ('NumLevelsLoading', 'NumLevelsMakingVisible', 'NumLevelsMakingInvisible')]
     slow = [{'ms': round(cols['FrameTime'][i], 1), 'e': round(x[i] / 100, 1), 'n': round(-y[i] / 100, 1), 'gpu_ms': round(cols['GPUTime'][i], 1),
-             'tiles_loading': any(b[max(0, i - 3):i + 2] and max(b[max(0, i - 3):i + 2]) > 0 for b in busy)} for i in range(first, last) if cols['FrameTime'][i] > 50]
-    return {'frames': len(ms), 'seconds': round(sum(ms) / 1000, 1), 'frame_ms': {'median': pick(.5), 'p95': pick(.95), 'p99': pick(.99), 'max': round(ms[-1], 2)},
+             'tiles_loading': any(b[max(0, i - 3):i + 2] and max(b[max(0, i - 3):i + 2]) > 0 for b in busy)} for i in frames if cols['FrameTime'][i] > 50]
+    return {'frames': len(ms), 'left_out_for_our_pictures': last - first - len(frames), 'seconds': round(sum(ms) / 1000, 1), 'frame_ms': {'median': pick(.5), 'p95': pick(.95), 'p99': pick(.99), 'max': round(ms[-1], 2)},
             'over_16.7_ms_percent': round(100 * sum(v > 16.7 for v in ms) / len(ms), 1), 'over_33.3_ms_percent': round(100 * sum(v > 33.3 for v in ms) / len(ms), 1),
             'thread_ms': {'game': med('GameThreadTime'), 'render': med('RenderThreadTime'), 'gpu': med('GPUTime')},
             'draw_calls': med('RHI/DrawCalls'), 'triangles': med('RHI/PrimitivesDrawn'), 'frames_with_tiles_loading': sum(any(i < len(b) and b[i] > 0 for b in busy) for i in range(first, last)),
@@ -256,7 +259,7 @@ def run(a, project):
     crossed = {(math.floor(x[i] / 20000), math.floor(-y[i] / 20000)) for i in range(go, stop)}
     rep = {'year': a.year, 'at': time.strftime('%FT%T%z'), 'how': 'editor binary in -game mode, off screen, no frame cap; not a packaged app',
            'resolution_asked': a.res, 'pictures_are': [f'{x}x{y}' for x, y in sorted(drawn)] or 'none taken', 'walk': {'from': a.walk[:3], 'to': a.walk[3:], 'metres_a_second': a.speed, 'tiles_walked_through': len(crossed), 'reached_the_end': stop < len(ms)},
-           'standing': stretch(cols, still, go), 'walking': stretch(cols, go, stop),
+           'standing': stretch(cols, still, go, at), 'walking': stretch(cols, go, stop, at),
            'memory_mb': {'footprint_peak': round(peak), 'footprint_at_end': round(statistics.median(last)) if last else None,
                          'engine_physical_standing': round(statistics.median(cols['PhysicalUsedMB'][still:go])), 'engine_physical_walking_peak': round(max(cols['PhysicalUsedMB'][go:stop]))},
            'made_while_measured': {'distance_fields': built, 'distance_fields_in_the_whole_run': text.count('Finished distance field build'), 'shader_maps_standing': grown(still, go), 'shader_maps_walking': grown(go, stop)},

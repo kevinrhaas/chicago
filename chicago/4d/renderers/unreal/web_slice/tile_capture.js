@@ -273,6 +273,68 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   return { P, N, UV: pair(g.attributes.uv), UV1: uv1 ? pair(g.attributes.uv1) : null, C, I };
 }
 
+/**
+ * Lay a sheet on the grounds it was drawn over. Its corners stand a few millimetres above the ground, but
+ * a long triangle between them can pass under it (1904's lanes: 21 mm), which the web hides by drawing the
+ * sheet last. Each triangle is cut along the ground's own edges, so that every piece lies over one flat
+ * piece of ground, at the height its corners had over theirs and no less than `least` metres. Where the
+ * ground does not cover a triangle, or covers it twice, it is raised whole by what it lacks. A triangle
+ * `near_by` does not name (1904's lanes out in the far city) stays as it is.
+ */
+export function laidOn(d, grounds, near_by = () => true, { least = 0.002, near = 0.1, cell = 8 } = {}) {
+  const grid = new Map(), corner = (q, t, k) => { const v = q.I[t + k] * 3; return [q.P[v], q.P[v + 1], q.P[v + 2]]; };
+  const cells = (T) => [0, 2].flatMap((k) => { const v = T.map((p) => p[k]); return [Math.floor(Math.min(...v) / cell), Math.floor(Math.max(...v) / cell)]; });
+  const flat = (T, x, z) => { const [a, b, c] = T, D = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]), u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / D, v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / D; return [1 - u - v, u, v]; };
+  const mix = (w, l) => w[0] * l[0] + w[1] * l[1] + w[2] * l[2], ys = (T) => T.map((p) => p[1]);
+  const wide = (T) => (T[1][0] - T[0][0]) * (T[2][2] - T[0][2]) - (T[2][0] - T[0][0]) * (T[1][2] - T[0][2]);
+  for (let t = 0; t < d.I.length; t += 3) { const T = [0, 1, 2].map((k) => corner(d, t, k)); if (!near_by(T)) continue; const [i0, i1, j0, j1] = cells(T); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) grid.set(`${i},${j}`, []); }
+  for (const g of grounds) for (let t = 0; t < g.I.length; t += 3) {
+    const T = [0, 1, 2].map((k) => corner(g, t, k)); if (Math.abs(wide(T)) < 1e-9) continue;
+    const [i0, i1, j0, j1] = cells(T);
+    // A ground's triangle can be kilometres wide: go over the sheet's cells then, not the triangle's.
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) > grid.size) { for (const [k, l] of grid) { const [i, j] = k.split(',').map(Number); if (i >= i0 && i <= i1 && j >= j0 && j <= j1) l.push(T); } } else for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) grid.get(`${i},${j}`)?.push(T);
+  }
+  const top = (x, z, y) => { let h = null; for (const T of grid.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) ?? []) { const w = flat(T, x, z); if (Math.min(...w) < -1e-6) continue; const q = mix(w, ys(T)); if (Math.abs(q - y) < near && (h === null || q > h)) h = q; } return h; };
+  const keys = ['N', 'UV', 'UV1', 'C'].filter((k) => d[k]), size = Object.fromEntries(keys.map((k) => [k, d[k].length / (d.P.length / 3)]));
+  const out = { P: [], I: [], ...Object.fromEntries(keys.map((k) => [k, []])) }, seen = new Map(), stats = { cut: 0, raised: 0 };
+  const put = (x, y, z, w, t) => {
+    const own = keys.map((k) => { const s = size[k], v = Array.from({ length: s }, (_, i) => mix(w, [0, 1, 2].map((c) => d[k][d.I[t + c] * s + i]))); return k === 'N' ? v.map((q) => q / (Math.hypot(...v) || 1)) : k === 'C' ? v.map(Math.round) : v; });
+    const id = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}|${own.map((v) => v.map((q) => q.toFixed(3))).join('|')}`;
+    if (!seen.has(id)) { seen.set(id, out.P.length / 3); out.P.push(x, y, z); keys.forEach((k, i) => out[k].push(...own[i])); }
+    return seen.get(id);
+  };
+  for (let t = 0; t < d.I.length; t += 3) {
+    const T = [0, 1, 2].map((k) => corner(d, t, k)); if (!near_by(T)) { out.I.push(...[0, 1, 2].map((k) => put(...T[k], [+(k === 0), +(k === 1), +(k === 2)], t))); continue; }
+    const A = wide(T), up = T.map((p) => { const h = top(p[0], p[2], p[1]); return h === null ? null : Math.max(least, p[1] - h); });
+    let pieces = [], area = 0;
+    if (Math.abs(A) > 1e-9 && !up.includes(null)) {
+      const [i0, i1, j0, j1] = cells(T), under = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const G of grid.get(`${i},${j}`)) under.add(G);
+      for (const G of under) {
+        let poly = T.map((p) => [p[0], p[2]]); const turn = Math.sign(wide(G));
+        for (let e = 0; e < 3 && poly.length; e++) {
+          const p = G[e], q = G[(e + 1) % 3], side = (v) => turn * ((q[0] - p[0]) * (v[1] - p[2]) - (v[0] - p[0]) * (q[2] - p[2])), next = [];
+          poly.forEach((v, i) => { const w = poly[(i + 1) % poly.length], a = side(v), b = side(w); if (a >= 0) next.push(v); if ((a > 0 && b < 0) || (a < 0 && b > 0)) { const f = a / (a - b); next.push([v[0] + (w[0] - v[0]) * f, v[1] + (w[1] - v[1]) * f]); } });
+          poly = next;
+        }
+        if (poly.length < 3) continue;
+        const size2 = poly.reduce((s, v, i) => { const w = poly[(i + 1) % poly.length]; return s + v[0] * w[1] - w[0] * v[1]; }, 0); if (Math.abs(size2) < 1e-6) continue;
+        const m = [0, 1].map((k) => poly.reduce((s, v) => s + v[k], 0) / poly.length), y = mix(flat(T, ...m), ys(T)), h = mix(flat(G, ...m), ys(G));
+        if (Math.abs(h - y) >= near || top(m[0], m[1], y) > h + 1e-5) continue;
+        area += Math.abs(size2); pieces.push([G, poly]);
+      }
+    }
+    if (pieces.length && Math.abs(area / Math.abs(A) - 1) < 1e-3) {
+      stats.cut += pieces.length > 1;
+      for (const [G, poly] of pieces) { const v = poly.map(([x, z]) => { const w = flat(T, x, z); return put(x, mix(flat(G, x, z), ys(G)) + mix(w, up), z, w, t); }); for (let i = 2; i < v.length; i++) if (v[0] !== v[i - 1] && v[i - 1] !== v[i] && v[0] !== v[i]) out.I.push(v[0], v[i - 1], v[i]); }
+    } else {
+      let lack = 0; const n = 24; for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) { const w = [1 - (i + j) / n, i / n, j / n], [x, y, z] = [0, 1, 2].map((k) => mix(w, T.map((p) => p[k]))), h = top(x, z, y); if (h !== null) lack = Math.max(lack, h + least - y); }
+      stats.raised++; out.I.push(...[0, 1, 2].map((k) => put(T[k][0], T[k][1] + lack, T[k][2], [+(k === 0), +(k === 1), +(k === 2)], t)));
+    }
+  }
+  const made = { UV: null, UV1: null, C: null, I: Uint32Array.from(out.I), P: Float32Array.from(out.P), stats }; for (const k of keys) made[k] = new d[k].constructor(out[k]);
+  return made;
+}
+
 /** Keep the triangles `keep(t)` names, compacted. */
 function subset(d, tris) {
   const map = new Int32Array(d.P.length / 3).fill(-1); let used = 0; const I = new Uint32Array(tris.length * 3);
@@ -656,6 +718,15 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   /** The surrounding city's facades: a building wears another row of its picture (city-context.js aFacade). */
   const facadeOf = (o) => { const f = o.geometry.attributes.aFacade; return f ? (i) => { const from = f.getX(i), to = f.getY(i); return from === to ? null : [from, to]; } : null; };
   const refaced = (d, row) => { if (!d?.UV || !row) return d; const UV = new Float32Array(d.UV); for (let i = 1; i < UV.length; i += 2) if (Math.floor(d.UV[i] * 8) === row[0]) UV[i] += (row[1] - row[0]) / 8; return { ...d, UV }; };
+  /** What the web lays in one surface and tells apart by the order it draws in, an engine tells
+   *  apart by depth. In metres, by that order (street-surfaces-1871.js, landmarks.js): a working
+   *  ground, its worn edges, the lanes over it (laidOn); 1871's setts, wood block, crossings and walks.
+   *  Each is less than the gap to what the web lays above it: Lake Street's paving is 4 mm over the wood
+   *  block, 1871's streets 9 mm over the lanes.
+   *  A level of road (1904's crossings) is 5 mm. */
+  const LAID = [[0.2, 0.0015], [0.5, 0.003], [1, 0.0015], [10.01, 0.00125], [10.02, 0.0025], [10.2, 0.0015], [10.3, 0.0015]];
+  const laidOver = (o, src) => 0.005 * (o.userData.roadLevel || 0) + (/^(1871_|context-ground)/.test(src?.name || '') ? LAID.find(([order]) => Math.abs(order - o.renderOrder) < 1e-6)?.[1] ?? 0 : 0);
+  const workingGrounds = () => { const out = [], M = new THREE.Matrix4(); scene.traverse((q) => { if (!q.isMesh || q.material?.name !== 'context-grounds') return; M.copy(q.matrixWorld); M.elements[13] += laidOver(q, q.material); const d = readDraw(q, M, q.material); if (d) out.push(d); }); if (!out.length) throw new Error('lanes, and no working ground under them'); return out; };
   async function meshLayer(layer, top, part = null) {
     const woods = []; if (!part) top.traverse((o) => { if (o.children.some((c) => /-shade-wood$/.test(c.name || ''))) woods.push(o); });
     for (const w of woods) await wood(layer, w);
@@ -692,7 +763,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
         const mat = drape || terrain ? { id: drape ? 'drape' : 'ground', channels: new Set() } : await port(o.material, true);
         const ids = new Map();
         for (const i of live) {
-          const g = gidOf(i); o.getMatrixAt(i, M); M.premultiply(o.matrixWorld);
+          const g = gidOf(i); o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); if (!drape && !terrain) M.elements[13] += laidOver(o, o.material);
           let tint = null; if (o._colorsTexture) { const c = o._colorsTexture.image.data; col.fromArray(c, i * 4); if (col.x !== 1 || col.y !== 1 || col.z !== 1) tint = [col.x, col.y, col.z]; }
           const read = (gid, m, t) => readDraw(o, m, drape || terrain ? { vertexColors: false } : o.material, { range: o.getGeometryRangeAt(gid), tint: t, uv1: uvNeeds(mat), notes });
           if (uses.get(g) > 1 && !drape && !terrain) {
@@ -720,9 +791,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           for (let i = 0; i < o.count; i++) { const id = await idFor(face?.(i) ?? null); o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); if (o.instanceColor) o.getColorAt(i, c); place(layer, id, M, o.instanceColor ? [c.r, c.g, c.b] : null); }
         } else {
           if (o.isInstancedMesh) { o.getMatrixAt(0, M); M.premultiply(o.matrixWorld); } else M.copy(o.matrixWorld);
-          // Roads that overlap lie in one surface, and the web draws them in the order of their level. An engine goes by depth: 5 mm a level.
-          if (o.userData.roadLevel) M.elements[13] += 0.005 * o.userData.roadLevel;
-          const d = bareDrape(readDraw(o, M, drape || (terrain && !water) ? { vertexColors: false } : src, opt), drape);
+          if (!drape && !terrain) M.elements[13] += laidOver(o, src);
+          let d = bareDrape(readDraw(o, M, drape || (terrain && !water) ? { vertexColors: false } : src, opt), drape);
+          if (src.name === 'context-ground-ways') d = d && laidOn(d, workingGrounds(), (T) => T.some((p) => keyAt(p[0], p[2]) !== 'outer'));
           file(layer, mat, mat.id === 'ground_base' ? pastField(d) : d);
         }
       }
