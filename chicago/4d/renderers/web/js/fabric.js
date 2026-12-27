@@ -60,7 +60,9 @@ export const CLOTHS = Object.freeze({
   // T-3553 round 8 (the owner, 2026-11-26: "The surface of their jackets also needs some work so it
   // is finer"): a suiting's twill is a fine thing, its wales a couple of millimetres apart, not the
   // centimetre that read as a coarse zigzag on every coat; linen's weave finer with it.
-  wool: Object.freeze({ pitch_m: .0024, weave: .8, heather: .12, rumple: 1, sheen: .22, twill: 1 }),
+  // T-4309 round 10: a wool's halo a little brighter (sheen .22 to .25): once the twill stopped
+  // aliasing (FILTER) part of what told a wool coat from a cotton drill at equal albedo was gone.
+  wool: Object.freeze({ pitch_m: .0024, weave: .8, heather: .12, rumple: 1, sheen: .25, twill: 1 }),
   // T-4309 (H24): a cotton drill's smooth, flat fibres show little of a wool's halo edge-on; at .16
   // the two read alike under one moving light (tools/test_fabric_swatches.mjs), so cotton .04,
   // wool .22, felt's nap .55.
@@ -121,6 +123,24 @@ export const FINERY_LUSTRE = 2.2;
  * covers, what the beading fades to once a cell is under about three pixels. Reconstructed (liberty L-drape-3553).
  */
 export const JET = Object.freeze({ pitch_m: .006, cover: .3 });
+/**
+ * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
+ * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
+ * a cloth draws (a twill's wale and its second harmonic, a plain weave's two diagonals, a linen's
+ * slub, a printed or woven stripe) is weighed by its OWN rate on the screen, `w` (its phase's
+ * gradient, in cycles a pixel): whole up to `full`, gone by `zero`, a smoothstep between. Nyquist is
+ * half a cycle a pixel, so `zero` (two and a half pixels a cycle) stops a fifth short of it. The
+ * weave's relief tips the shading normal by its slope, now taken by hand from the same filtered
+ * waves (chiFabricDH): through dFdx( height ), which a GPU takes once a 2x2 quad, its limit was a
+ * quarter cycle a pixel. Before, the weave faded by max( fwidth( t.x ), fwidth( t.y ) ) in
+ * radians a pixel, from 1.6 - 0.9 w: the twill's harmonic was drawn whole past Nyquist and its
+ * wale near the fade's foot, and the relief (up to a third of a radian of tilt: 0.32 mm over a
+ * 2.4 mm wale) carried that, sampled once a quad, into the highlight that a silk's lustre
+ * doubles. A stripe is
+ * filtered over the pixel exactly (a tent, chiFinStripe) and fades by the same rule on its own
+ * footprint. Values, not a program: no texture, no geometry.
+ */
+export const FILTER = Object.freeze({ full: .2, zero: .4 });
 /**
  * T-4309 (H24): hide. `hide` is [grain, crease, polish, nap]:
  *   grain   the pebble of the skin, a cell about a millimetre and a half, tipped into the
@@ -264,11 +284,27 @@ vec3 chiFabricPerturb( vec3 surfPos, vec3 surfNorm, vec2 dHdxy, float faceDir ) 
   vec3 grad = sign( det ) * ( dHdxy.x * r1 + dHdxy.y * r2 );
   return normalize( abs( det ) * surfNorm - grad );
 }
-// A box-filtered stripe of duty d across x (repeats), its width in repeats fw: 0..1 cover.
+// T-4309 round 10: a wave's weight by its own rate on the screen, w in cycles a pixel (FILTER).
+float chiBand( float w ) {
+  return 1.0 - smoothstep( ${FILTER.full.toFixed(6)}, ${FILTER.zero.toFixed(6)}, w );
+}
+// A stripe of duty d across x (repeats): the pulse's second running integral less its trend (the
+// pulse is d x + d (1 - d) / 2 + a periodic part; this is that part's integral, periodic, so it
+// stays small however far x runs).
+float chiFinRamp( float x, float d ) {
+  float f = fract( x );
+  return ( f < d ? 0.5 * f * f : d * ( f - 0.5 * d ) ) - 0.5 * d * f * f - 0.5 * d * ( 1.0 - d ) * f;
+}
+// Its cover over the pixel's footprint fw (repeats a pixel), exactly, through a tent 1.5 footprints
+// either side (the ramp's second difference), fading to its duty before it can alias (chiBand).
+// T-4309 round 10: the old one's two smoothsteps never came to the duty as the footprint grew (a
+// 3.3-pixel herringbone wale still swung 0.19..0.82); a box over the footprint left a pinstripe's
+// fine harmonics folding back at up to 9% of its contrast, the tent under 3%
+// (tools/test_fabric_band_limit.mjs).
 float chiFinStripe( float x, float d, float fw ) {
-  float a = fract( x );
-  float w = max( fw, 1e-4 );
-  return clamp( smoothstep( d + w, d - w, a ) * smoothstep( -w, w, a ) + smoothstep( 1.0 - w, 1.0 + w, a ), 0.0, 1.0 );
+  float w = max( fw * 1.5, 1e-4 );
+  float c = d + ( chiFinRamp( x + w, d ) - 2.0 * chiFinRamp( x, d ) + chiFinRamp( x - w, d ) ) / ( w * w );
+  return mix( d, clamp( c, 0.0, 1.0 ), chiBand( fw ) );
 }
 // A small flower in a cell (repeats), at a seeded place and turn: its petals' cover.
 float chiFinFlower( vec2 q, float petals, float size ) {
@@ -297,6 +333,7 @@ float chiFinDamask( vec2 q ) {
 const COLOR = `
   float chiHideRough = 0.0;
   float chiFabricH = 0.0;
+  vec2 chiFabricDH = vec2( 0.0 );
   float chiFabricGloss = 0.0;
   {
     vec3 p = vChiFabricP;
@@ -308,13 +345,22 @@ const COLOR = `
     float side = smoothstep( -0.2, 0.2, an.x - an.z );
     vec2 uv = vec2( mix( p.x, p.z, side ), p.y );
     if ( an.y > 0.75 ) uv = p.xz;
-    vec2 t = uv / chiFabric.x * 6.2831853;
-    float twill = sin( t.x + t.y ) + 0.35 * sin( 2.0 * ( t.x + t.y ) + 1.3 );
-    float plain = sin( t.x ) * sin( t.y );
+    vec2 t = uv / chiFabric.x;
+    // T-4309 round 10: each wave of the weave weighed by its own rate (chiBand, FILTER): a twill's
+    // wale runs along t.x + t.y, its harmonic at twice that; a plain weave is the two diagonals
+    // sin( x ) sin( y ) = ( cos( x - y ) - cos( x + y ) ) / 2. Its relief's slope is taken by hand
+    // (chiFabricDH, the same waves' derivatives times the phases' own rates), not by dFdx of the
+    // height, which a 2x2 quad shares and so aliases from a quarter cycle a pixel.
+    float ws = t.x + t.y, wd = t.x - t.y;
+    vec2 dws = vec2( dFdx( ws ), dFdy( ws ) ), dwd = vec2( dFdx( wd ), dFdy( wd ) );
+    float fs = length( dws ), fd = length( dwd );
+    float bs = chiBand( fs ), b2 = chiBand( 2.0 * fs ), bd = chiBand( fd );
+    float twill = sin( 6.2831853 * ws ) * bs + 0.35 * sin( 12.566371 * ws + 1.3 ) * b2;
+    float plain = 0.5 * ( cos( 6.2831853 * wd ) * bd - cos( 6.2831853 * ws ) * bs );
     float weave = mix( plain, twill * 0.75, chiFabricWear.y );
-    // Fade the weave by how fast it changes per pixel, before it can alias.
-    float rate = max( fwidth( t.x ), fwidth( t.y ) );
-    weave *= clamp( 1.6 - rate * 0.9, 0.0, 1.0 );
+    float twillS = 6.2831853 * cos( 6.2831853 * ws ) * bs + 4.3982297 * cos( 12.566371 * ws + 1.3 ) * b2;
+    float plainS = 3.1415927 * sin( 6.2831853 * ws ) * bs, plainD = -3.1415927 * sin( 6.2831853 * wd ) * bd;
+    chiFabricDH = ( mix( plainS, twillS * 0.75, chiFabricWear.y ) * dws + ( 1.0 - chiFabricWear.y ) * plainD * dwd ) * chiFabric.y * 0.0004;
     // T-4309 (H24): the heather's two fine octaves fade to their mean before they can alias, as the
     // weave does (unfiltered, a coat at street range shimmered in a slow pan); from 2.5 pixels a
     // cell to 1.25.
@@ -324,13 +370,13 @@ const COLOR = `
     float rumple = chiFabricNoise( p * 13.0 + 7.1 ) * 0.65 + chiFabricNoise( p * 31.0 + 3.7 ) * 0.35;
     float worn = smoothstep( 0.62, 0.9, chiFabricNoise( p * 5.5 + 1.9 ) );
     // Linen's slubs: thick places in the thread, streaks across a plain weave.
-    float slub = chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) );
+    float slub = mix( 0.5, chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) ), chiBand( fwidth( uv.y * 260.0 ) ) );
     diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * 0.07 * weave
       + ( 1.0 - chiFabricWear.y ) * ( slub - 0.5 ) * 0.14;
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );
     // The height the shading normal is tipped by, in metres: a fraction of a
     // millimetre of thread relief, a millimetre or two of rumple.
-    chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;
+    chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;
     chiFabricGloss = worn;
     if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {
       // T-4309 (H24): a hide. Its grain, a pebble a millimetre and a half across, and the
@@ -377,30 +423,32 @@ const COLOR = `
     if ( kind > 0.5 ) {
       vec2 q = ru / max( chiFinPat.y, 1e-4 );
       float fw = max( fwidth( q.x ), fwidth( q.y ) );
+      // T-4309 round 10: each stripe filtered by its own footprint, across it (fx, fy), not the larger.
+      float fx = fwidth( q.x ), fy = fwidth( q.y );
       float fade = clamp( 1.6 - fw * 3.0, 0.0, 1.0 );
       float cover = 0.0, mean = 0.0;
-      if ( kind < 1.5 ) { cover = chiFinStripe( q.x, 0.5, fw ); mean = 0.5; }
-      else if ( kind < 2.5 ) { float a = chiFinStripe( q.x, 0.5, fw ), b = chiFinStripe( q.y, 0.5, fw ); cover = ( a + b ) * 0.5; mean = 0.5; }
+      if ( kind < 1.5 ) { cover = chiFinStripe( q.x, 0.5, fx ); mean = 0.5; }
+      else if ( kind < 2.5 ) { float a = chiFinStripe( q.x, 0.5, fx ), b = chiFinStripe( q.y, 0.5, fy ); cover = ( a + b ) * 0.5; mean = 0.5; }
       else if ( kind < 3.5 ) { cover = smoothstep( 0.22, 0.17, length( fract( q + vec2( 0.5 * floor( q.y ), 0.0 ) ) - 0.5 ) ); mean = 0.13; }
       else if ( kind < 4.5 ) { cover = max( chiFinFlower( q, 5.0, 0.2 ), 0.7 * chiFinFlower( q * 1.0 + 0.5, 3.0, 0.11 ) ); mean = 0.16; }
       else if ( kind < 5.5 ) { cover = chiFinDamask( q ); mean = 0.3; }
       else if ( kind < 6.5 ) {
-        float a = chiFinStripe( q.x, 0.34, fw ) + 0.6 * chiFinStripe( q.x * 4.0 + 0.3, 0.2, fw * 4.0 );
-        float b = chiFinStripe( q.y, 0.34, fw ) + 0.6 * chiFinStripe( q.y * 4.0 + 0.3, 0.2, fw * 4.0 );
+        float a = chiFinStripe( q.x, 0.34, fx ) + 0.6 * chiFinStripe( q.x * 4.0 + 0.3, 0.2, fx * 4.0 );
+        float b = chiFinStripe( q.y, 0.34, fy ) + 0.6 * chiFinStripe( q.y * 4.0 + 0.3, 0.2, fy * 4.0 );
         cover = clamp( ( a + b ) * 0.5, 0.0, 1.0 ); mean = 0.45;
       }
-      else if ( kind < 7.5 ) { cover = chiFinStripe( q.x, 0.12, fw ); mean = 0.12; }
+      else if ( kind < 7.5 ) { cover = chiFinStripe( q.x, 0.12, fx ); mean = 0.12; }
       else if ( kind < 8.5 ) {
         // T-3553 (men's suitings): a herringbone, the twill's wales turned each way in columns,
         // read as a tonal zigzag; a column a repeat wide, the wales a quarter of it apart.
         float col = floor( q.x ), sgn = mod( col, 2.0 ) * 2.0 - 1.0;
-        cover = chiFinStripe( q.y * 4.0 + sgn * fract( q.x ) * 2.0, 0.5, fw * 6.0 ); mean = 0.5;
+        cover = chiFinStripe( q.y * 4.0 + sgn * fract( q.x ) * 2.0, 0.5, fy * 4.0 + fx * 2.0 ); mean = 0.5;
       }
       else {
         // A windowpane over a small check (a Glen or overcheck): thin lines each way a repeat
         // apart, over a faint check a sixth of it.
-        float a = chiFinStripe( q.x, 0.07, fw ), b = chiFinStripe( q.y, 0.07, fw );
-        float c = 0.5 * ( chiFinStripe( q.x * 6.0, 0.5, fw * 6.0 ) + chiFinStripe( q.y * 6.0, 0.5, fw * 6.0 ) );
+        float a = chiFinStripe( q.x, 0.07, fx ), b = chiFinStripe( q.y, 0.07, fy );
+        float c = 0.5 * ( chiFinStripe( q.x * 6.0, 0.5, fx * 6.0 ) + chiFinStripe( q.y * 6.0, 0.5, fy * 6.0 ) );
         cover = clamp( max( a, b ) + 0.3 * c * clamp( 1.6 - fw * 18.0, 0.0, 1.0 ), 0.0, 1.0 ); mean = 0.28;
       }
       cover = mix( mean, cover, fade ) * chiFinPat.z;
@@ -498,7 +546,7 @@ const ROUGHNESS = `
   roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.6 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );
   roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );`;
 const NORMAL = `
-  normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ), faceDirection );`;
+  normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ) + chiFabricDH, faceDirection );`;
 // A cloth's sheen: fibres catch light at grazing angles, a little, from the sky.
 const SHEEN = `
   {

@@ -6574,6 +6574,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fabric_band_limit.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fabric_swatches.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7459,6 +7463,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_settler_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_shells.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

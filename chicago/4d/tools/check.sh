@@ -11123,5 +11123,22 @@ step "John Glessner's standing collar keeps its cut top edge, smooth round the n
 step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
   node tools/build_lip_timings.mjs --check
 
+# T-4309 (People H24 round 10, the independent review of dev, 2026-12-27: moiré over a wool
+# pinstripe and a silk bodice). Every wave fabric.js draws (a twill's wale and harmonic, a plain
+# weave's diagonals, a woven stripe) read against the pixel footprint from 0.25 to 20 mm a pixel,
+# before and after, with fabric.js's own statements checked (under a second): none keeps weight at
+# or past Nyquist, and a stripe's folded harmonics stay under 5 % of its contrast. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "No wave of the cloth shader is drawn at or past half a cycle a pixel, the weave whole up close, and a pinstripe's, stripe's or windowpane's folded harmonics under 5 % of its contrast at every footprint (T-4309)" \
+  node tools/test_fabric_band_limit.mjs
+
+# T-4309 (People H24 round 10: a felt hat's banded crown and flat faces, a boot's flat toe). On
+# the shipped GLBs (CPU, about 2 s): every modelled hat wound inside out turned the right way (its
+# shadow's normal bias had pushed into the crown), and hats and shoes smoothed on lod0 only: the
+# angle between neighbouring faces down, no crack, the sole no lower, and no phone or shared tier
+# loading lod0. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "Modelled hats turned the right way out on every level, and hats and shoes smoothed on lod0 (crown and toe faces at most 0.6 and 0.7 of the angle apart, no crack, sole no lower), lod0 loaded by no phone or shared tier (T-4309)" \
+  node tools/test_human_shells.mjs
+
 check_summary
 exit $CHECK_FAILED

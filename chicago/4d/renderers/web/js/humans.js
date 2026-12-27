@@ -105,6 +105,7 @@ import { layFigure } from './figure-contact.js';
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
 import { markTies, splitLapelSilk, cutSackSkirts, wearCut } from './human-menswear.js';
+import { shapeShells } from './human-shells.js';
 // T-3627: the adults jaunts' fight motions (human-fight.js) load with the outing, not with the
 // town; main.js hands them in with useFightMotions, and every hand reads them as it moves.
 let fightModule = null;
@@ -821,16 +822,18 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // A worker's work laid onto this parse, or, where it cannot be, the work done here.
   async function clothed(job) {
     if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
-      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf, job.e.lod); } catch { /* worked here */ }
     }
-    return tailorMenswear(await dress(job.gltf));
+    return tailorMenswear(await dress(job.gltf), job.e.lod);
   }
   // T-3553: after the cloth work, wherever it ran, a tie of its own colour and a sack coat's
   // length (human-menswear.js). They add meshes, which a worker's delta cannot carry, so they run
   // here on the page's own parse; markTies, which must come before the lapels, is a cloth pass.
-  function tailorMenswear(gltf) {
+  // T-4309 round 10: a modelled hat turned the right way out, and hats and shoes smoothed on the
+  // nearest level (human-shells.js).
+  function tailorMenswear(gltf, lod) {
     const root = gltf.scene;
-    splitLapelSilk(root); cutSackSkirts(root);
+    splitLapelSilk(root); cutSackSkirts(root); shapeShells(root, lod);
     return gltf;
   }
   async function parse(href, e) {

@@ -143,7 +143,7 @@ let inThread = 0;
 const deps = { globalThis: {}, THREE: {}, createCheckpoint: () => () => null, shareImageSources() {}, disposeVariants() {}, disposeLoadedAsset() {},
   createGeometryShare, variedCopiesOf, forgetVariedCopies };
 for (const name of ['drapeGarments', 'fairOuter', 'refineTrims', 'settleOnBody', 'layOver', 'tuckPits', 'bindLayers', 'cullHidden', 'coverGlovedHands']) deps[name + 'Steps'] = function* () { if (name === 'drapeGarments') inThread++; };
-for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'easeCloth', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'hemSkirts', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts']) deps[name] = () => {};
+for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'easeCloth', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'hemSkirts', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts', 'shapeShells']) deps[name] = () => {};
 const make = new Function(...Object.keys(deps), `${code}\nreturn createHumanAssets;`)(...Object.values(deps));
 {
   const started = [], finish = new Map();
