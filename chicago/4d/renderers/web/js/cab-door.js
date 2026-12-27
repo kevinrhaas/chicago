@@ -463,6 +463,11 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       const liner = new THREE.Mesh(lining, liningPair(read.back.clone().invert()));
       liner.name = `${mesh.name}:lining`;
       liner.castShadow = false; liner.receiveShadow = mesh.receiveShadow;
+      // Round 12: the lining is the cab's inside, no edge of the coach: the use outline (use-outline.js)
+      // drew its silhouette test on it, and the inner sill's crease (its normals turning from up to
+      // inward) lit as a lamp-white line along every window's lower edge whenever the team was the
+      // thing Interact names (the review's riders/glessner-brougham-passenger-* frames).
+      liner.userData.noUseOutline = true;
       liner.userData.cabLining = { interior_triangles: interiorIdx.length / 3, exterior_triangles: exteriorIdx.length / 3, sill_faces: facing.length / 3 };
       mesh.add(liner); linings.push(liner);
       done.add(mesh.material);

@@ -135,6 +135,9 @@ export function outlineMeshes(roots, { max = MAX_PARTS, minShare = 0 } = {}) {
     if (!shownInScene(root)) continue;
     root.traverseVisible((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isBatchedMesh || !o.geometry?.getAttribute?.('position')) return;
+      // T-4311 round 12: a part that says it is no edge of the thing (a closed cab's lining, seen only
+      // through its windows: its sills' and corners' creases drew lamp-white lines across them).
+      if (o.userData?.noUseOutline) return;
       if (!o.geometry.getAttribute('normal') || !solid(o)) return;
       out.push({ mesh: o, root, size: sizeOf(o) });
     });
