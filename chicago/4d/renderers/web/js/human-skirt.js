@@ -159,6 +159,30 @@ export const BLEND_S = 0.4;
 export const PENDULUM = Object.freeze({ omega: 4.2, zeta: 0.35, length: 0.7, maxDeg: 5, maxAccel: 6 });
 export const SEATED_DEG = 70;  // a thigh raised past this: sitting, the asset's own weights
 const STAND_DEG = 55;          // and back below this
+// T-3553 round 10 (the people review of 27 December, six roles sat on boxes: John Glessner's frock
+// coat skirts, Philip Peck's tails and the 1812 private's tails vanished seated). Sitting, the asset's
+// own weights (the lap) carry everything below the hips with the thighs: a coat's back, weighted to
+// the thighs, swings down and forward under the hips with them, 20 cm into the seat (the tails all
+// but entirely, John's skirts half), and the front, weighted between the pelvis and a thigh turned 86
+// degrees, folds in to the thigh (all 700 of John's front points come nearer the thigh's axis, 4 cm on
+// the mean) and goes under the trousers. A woman's skirt went 58 cm into the seat behind her.
+// Sat on a seat by a posture (human-life.js `bench`, `bench_feet`, `sit`), the cloth now drapes
+// instead (`seat` in apply): what lies over the thighs (within SEAT.front of the front) rides each
+// thigh and, below the knee, each shin, rigidly, so it stays on the lap and does not fold in; the rest
+// (the back and the sides) hangs from the waist with the pelvis down to the seat, SEAT.under under the
+// hip joints (crowd.js and fair-sitters-1933.js sit people with the hip that far over the seat), lies
+// back along the seat (one turn for every panel, so neighbours never blend two turns), and past the
+// seat's back edge, SEAT_REACH[kind] behind the hips, hangs straight down (squashed to stop short of
+// the ground under the feet if it is longer than the seat is high). Bones: two more per panel under
+// the pelvis (`skirt_lay_k`, `skirt_drop_k`), posed each frame while sitting; the weights for it are
+// made the first time the figure sits (8 bytes a vertex). A figure seated with no posture (a driver
+// on his box, a rider in the saddle, a passenger) keeps the asset's own lap: their seats are their
+// vehicles'. Reconstructed drape: the seat's depth is not known, SEAT_REACH is a bench's or a box's.
+export const SEAT = Object.freeze({ under: 0.09, cloth: 0.006, band: 0.03, front: Object.freeze([65, 85]), crease: Object.freeze([0.03, -0.07]), knee: 0.04 });
+export const SEAT_REACH = Object.freeze({ bench: 0.31, bench_feet: 0.31, sit: Infinity });
+const SEAT_LAY_M = 0.2;
+export const SEAT_DEG = Object.freeze([30, 25]); // thigh raise onto a seat: the drape starts, and goes back
+export const SEAT_BLEND_S = 0.7; // over this (the legs take about a second to sit)
 const NEED_MIN = 0.002;        // a push under 2 mm is no push
 // T-4310: a leg that has not moved and stands past this far into the swinging bell stops its swing
 // rather than opening it, at up to SWAY_STOP (1/s), in full once it is SWAY_FULL_M further in (by
@@ -531,11 +555,19 @@ function* makeBindingSteps(scene, found) {
   }
   pelvis.add(hang);
   hang.updateMatrixWorld(true);
+  // T-3553 round 10: the seat's bones (SEAT), the pelvis itself until a seated figure poses them.
+  const seatRoot = new THREE.Bone(); seatRoot.name = 'skirt_seat';
+  const lay = [], drop = [];
+  for (const [list, name] of [[lay, 'lay'], [drop, 'drop']]) for (let k = 0; k < N_PANELS; k++) {
+    const s = new THREE.Bone(); s.name = `skirt_${name}_${k}`; s.matrixAutoUpdate = false; seatRoot.add(s); list.push(s);
+  }
+  pelvis.add(seatRoot);
+  seatRoot.updateMatrixWorld(true);
 
   // Each driven mesh: its own skin weights on the panels, and a skeleton with them.
   const own = [];
   for (const m of meshes) {
-    const opts = { waist, hem, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
+    const opts = { waist, hem, lay, drop, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
     own.push(yield* rebindSteps(m, opts));
   }
   yield;
@@ -591,6 +623,7 @@ function* makeBindingSteps(scene, found) {
   }
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
+    seatRoot, lay, drop, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
     O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
     rayK, rayGain, raySin, rayCos, rowAllow, inset, panelPr, panelQr, panelCos0, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
     mode: 'bell', freed: false, shift: closed && !coat && !close ? SHIFT : 0,
@@ -774,10 +807,10 @@ function girthAt(g, u) {
 }
 
 /** One garment on the panels: its own skin weights and a skeleton with the panel bones. */
-function* rebindSteps(m, { waist, hem, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
+function* rebindSteps(m, { waist, hem, lay, drop, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
   const { mesh, F, legW, n, Ipm } = m;
   const src = mesh.geometry, osk = mesh.skeleton, nb = osk.bones.length;
-  const total = nb + 2 * N_PANELS;
+  const total = nb + 4 * N_PANELS;
   const si = src.attributes.skinIndex, sw = src.attributes.skinWeight;
   const IndexArray = total <= 256 ? Uint8Array : Uint16Array;
   const outI = new IndexArray(n * 4), outW = new Uint8Array(n * 4);
@@ -821,9 +854,11 @@ function* rebindSteps(m, { waist, hem, P, Q, yTop, len, wA, wB, off = 0, vent = 
   // Each panel bone's inverse bind: its rest place in the pelvis frame, then the mesh's own
   // pelvis inverse (which carries the mesh's quantisation), so at rest it is the pelvis.
   const inv = [...waist.map((_, k) => new THREE.Matrix4().makeTranslation(-P[k].x, -P[k].y, -P[k].z).multiply(Ipm)),
-    ...hem.map((_, k) => new THREE.Matrix4().makeTranslation(-Q[k].x, -Q[k].y, -Q[k].z).multiply(Ipm))];
-  const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem], [...osk.boneInverses, ...inv]);
-  const out = { mesh, geometry: g, skeleton, origGeometry: src, origSkeleton: osk, shared: false };
+    ...hem.map((_, k) => new THREE.Matrix4().makeTranslation(-Q[k].x, -Q[k].y, -Q[k].z).multiply(Ipm)),
+    // The seat's bones (T-3553 round 10) are posed in the pelvis's own frame: at rest, the pelvis.
+    ...lay.map(() => Ipm.clone()), ...drop.map(() => Ipm.clone())];
+  const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem, ...lay, ...drop], [...osk.boneInverses, ...inv]);
+  const out = { mesh, geometry: g, skeleton, origGeometry: src, origSkeleton: osk, shared: false, Ipm, mIndex: m.mIndex, seat: null };
   owned.set(mesh, out);
   mesh.parent?.traverse?.((o) => { if (o !== mesh && o.isSkinnedMesh && o.skeleton === osk) out.shared = true; });
   useBell(out, true);
@@ -848,6 +883,89 @@ function packWeights(ids, ws, outI, outW, o, total = 255) {
     outI[o + c] = p ? p[0] : 0; outW[o + c] = q; left -= q;
   }
   outW[o] += left; // the rounding goes to the largest
+}
+
+/**
+ * T-3553 round 10: where the seat lies for each panel, for a seat whose back edge is `reach` behind
+ * the hips (Infinity: the ground, no edge): the fold's height in the figure frame, each panel's fold
+ * point (z, figure frame, at most 0) and how far the cloth lies along the seat to the edge (`L`).
+ */
+function seatPlan(b, reach) {
+  if (b.seat?.reach === reach) return b.seat;
+  const yFold = -SEAT.under + SEAT.cloth;
+  const z = new Float64Array(N_PANELS), L = new Float64Array(N_PANELS);
+  // The fold's line for a panel lies level at the cloth's most forward point over the first SEAT_LAY_M
+  // under the fold, so nothing it turns back comes out below the seat (cloth forward of a backward turn's
+  // line goes down by as much); a little behind it lies a little above.
+  for (let k = 0; k < N_PANELS; k++) {
+    const c = Math.cos(b.theta[k]);
+    let most = -Infinity;
+    for (let q = 0; q <= 6; q++) {
+      const r = b.radiusAt(b.theta[k], clamp(yFold - (q / 6) * SEAT_LAY_M, b.yHem, b.yTop));
+      if (Number.isFinite(r)) most = Math.max(most, c * r);
+    }
+    z[k] = (Number.isFinite(most) ? most : 0) + 0.004;
+    L[k] = Number.isFinite(reach) ? Math.max(0.02, reach + z[k]) : Infinity;
+  }
+  b.seat = { reach, yFold, z, L };
+  for (const o of b.own) o.seat = null;
+  return b.seat;
+}
+
+/**
+ * T-3553 round 10: one driven garment's weights for the seat (SEAT): over the thighs on each thigh
+ * and shin, elsewhere on the pelvis down to the fold, the panels' `lay` bones along the seat and their
+ * `drop` bones past its edge. Made the first time it sits, kept with the garment ({ I, W }).
+ */
+function seatWeights(b, o, plan) {
+  if (o.seat) return o.seat;
+  const src = o.origGeometry, osk = o.origSkeleton, nb = osk.bones.length, n = src.attributes.position.count;
+  const si = src.attributes.skinIndex, sw = src.attributes.skinWeight, idx = o.mIndex;
+  const leg = new Set(LEGS.map((x) => idx.get(x)));
+  const pelvisIndex = idx.get('pelvis'), bi = (x) => idx.get(x);
+  const M = new THREE.Matrix4().copy(o.Ipm).multiply(o.mesh.bindMatrix), v = new THREE.Vector3(), f = [0, 0, 0];
+  const I = new (o.geometry.attributes.skinIndex.array.constructor)(n * 4), W = new Uint8Array(n * 4);
+  const ids = [], ws = [];
+  const off = b.offset, { yFold, L } = plan, band = SEAT.band;
+  const [f0, f1] = SEAT.front, [c0, c1] = SEAT.crease;
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
+    const X = f[0], y = f[1], Z = f[2];
+    ids.length = 0; ws.length = 0;
+    let legW = 0, base = 0, total = 0;
+    for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c), x = si.getComponent(i, c); total += w; if (leg.has(x)) legW += w; else if (w > 0) base += w; }
+    if (legW <= 1e-4 && y >= b.yTop) {
+      for (let c = 0; c < 4; c++) { ids.push(si.getComponent(i, c)); ws.push(sw.getComponent(i, c)); }
+    } else {
+      // What is not leg (the pelvis, as drawn) holds the cloth over the hips, as in the bell.
+      const pelvisPart = (share) => {
+        if (!(share > 0)) return;
+        if (base > 1e-3) { for (let c = 0; c < 4; c++) { const x = si.getComponent(i, c), w = sw.getComponent(i, c); if (w > 0 && !leg.has(x)) { ids.push(x); ws.push(share * w / base); } } }
+        else { ids.push(pelvisIndex); ws.push(share); }
+      };
+      const th = Math.atan2(X, Z), fr = 1 - smooth((Math.abs(th) / DEG - f0) / (f1 - f0));
+      if (fr > 0) {
+        // On the lap: each thigh, and each shin below the knee, rigidly.
+        const t = smooth((c0 - y) / (c0 - c1)), c = smooth((b.kneeY + SEAT.knee - y) / (2 * SEAT.knee)), wl = smooth((X + 0.05) / 0.1);
+        pelvisPart(fr * (1 - t));
+        ids.push(bi('thigh_l'), bi('thigh_r'), bi('calf_l'), bi('calf_r'));
+        ws.push(fr * t * (1 - c) * wl, fr * t * (1 - c) * (1 - wl), fr * t * c * wl, fr * t * c * (1 - wl));
+      }
+      if (fr < 1) {
+        const g = 1 - fr;
+        const p = (((th / TAU) * N_PANELS - off) % N_PANELS + N_PANELS) % N_PANELS, k0 = Math.floor(p) % N_PANELS, k1 = (k0 + 1) % N_PANELS, s = p - Math.floor(p);
+        const a = smooth((yFold + band - y) / band);
+        const Lv = L[k0] * (1 - s) + L[k1] * s;
+        const d = Number.isFinite(Lv) ? smooth((yFold - Lv + band / 2 - y) / band) : 0;
+        pelvisPart(g * (1 - a));
+        ids.push(nb + 2 * N_PANELS + k0, nb + 2 * N_PANELS + k1, nb + 3 * N_PANELS + k0, nb + 3 * N_PANELS + k1);
+        ws.push(g * a * (1 - d) * (1 - s), g * a * (1 - d) * s, g * a * d * (1 - s), g * a * d * s);
+      }
+    }
+    packWeights(ids, ws, I, W, i * 4, total > 0.5 ? Math.round(total * 255) : 255);
+  }
+  o.seat = { I, W };
+  return o.seat;
 }
 
 function useBell(o, bell) {
@@ -880,6 +998,7 @@ function free(b) {
 function unbind(b) {
   for (const o of b.own) useBell(o, false);
   b.hang.removeFromParent();
+  b.seatRoot.removeFromParent();
   free(b);
 }
 
@@ -905,6 +1024,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const prev = { forward: new THREE.Vector3(), p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
   let turn = 0;
   let mode = 'bell', seated = false;
+  let seatKind = 'asset', reach = SEAT_REACH.bench; // T-3553 round 10: what sitting goes over to (the lap, or the seat's drape)
   let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
   let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
   let lastRaise = NaN; // T-4310: the thigh's raise last frame (where a blend began within the frame)
@@ -928,6 +1048,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   function* bindSteps(next, found = null) {
     const lod = next?.userData?.chicago4d_human?.lod;
     finishBlend();
+    // T-3553 round 10: a body left while draped on the seat goes back to the panels' weights.
+    if (cur) for (const o of cur.own) restoreBell(o);
     cur = null;
     if (!next || (Number.isFinite(lod) && lod > maxLod)) return false;
     let b = bindings.get(next);
@@ -939,7 +1061,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     if (!b) return false;
     cur = b;
     if (!timed) fresh = true;
-    useCur(mode === 'bell');
+    useCur(mode === 'bell' || mode === 'seat');
+    if (mode === 'seat') { blendTo(b, mix, 'seat'); poseSeat(b); }
     // Pose the new body from the state as it is; the state itself is left as it was.
     const keep = X.slice();
     pose(0);
@@ -1273,14 +1396,25 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   }
   const needsMotion = (o) => { for (let i = 0; i < 4; i++) if (Math.abs(X[o + i]) > 1e-5 || Math.abs(V[o + i]) > 1e-4) return true; return false; };
 
-  function apply(dt, { state = 'standing', root = null, gait = null } = {}) {
+  function apply(dt, { state = 'standing', root = null, gait = null, seat = null } = {}) {
     void root; void gait; // the legs and the pelvis say it all; the gait's numbers are not needed
     if (!cur) return;
     dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
     const raise = thighRaise(cur), raised = lastRaise;
     lastRaise = raise;
-    seated = state === 'seated' || (seated ? raise > STAND_DEG : raise > SEATED_DEG);
-    const want = seated ? 'asset' : 'bell';
+    // T-3553 round 10: sat on a seat by a posture (`seat`: its name in SEAT_REACH, or { reach } in metres),
+    // the cloth drapes on the seat; seated without one, the asset's own lap, as before. Chosen as the
+    // figure sits down and kept until it stands. Sitting onto a seat, the drape starts from SEAT_DEG[0]
+    // of thigh raise (back below SEAT_DEG[1]), so it lands while the legs still move, not after them.
+    const r = typeof seat === 'string' ? SEAT_REACH[seat] : seat && typeof seat === 'object' ? seat.reach : undefined;
+    const onSeat = state !== 'seated' && r > 0 && (mix === 0 || seatKind === 'seat');
+    const [on, off] = onSeat ? SEAT_DEG : [SEATED_DEG, STAND_DEG];
+    seated = state === 'seated' || (seated ? raise > off : raise > on);
+    if (seated && mode === 'bell') {
+      const next = r === undefined || !(r > 0) ? 'asset' : 'seat';
+      if (mix === 0 || next === seatKind) { seatKind = next; if (next === 'seat') reach = r; }
+    }
+    const want = seated ? seatKind : 'bell';
     // T-4310: a blend starts when the thigh crossed the line, within the frame, not at the frame's end,
     // so it runs the same at any rate (a record's 'seated' starts at the frame).
     let since = dt;
@@ -1289,26 +1423,28 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       turn = 0; prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
       // The bell comes back holding the legs where the lap left them, not opening after them.
       if (mode === 'bell') fresh = true;
-      const line = mode === 'asset' ? SEATED_DEG : STAND_DEG;
+      const line = mode !== 'bell' ? on : off;
       if (state !== 'seated' && Number.isFinite(raised) && raise !== raised) since = dt * clamp((raise - line) / (raise - raised), 0, 1);
     }
     // T-4310: the weights go over to the lap, or back to the panels, over BLEND_S (an untimed frame at once).
-    const target = mode === 'asset' ? 1 : 0;
+    const target = mode !== 'bell' ? 1 : 0;
+    if (seatKind === 'seat' && (mix > 0 || target)) poseSeat(cur);
     if (mix !== target) {
-      mix = !(dt > 0) ? target : target ? Math.min(1, mix + since / BLEND_S) : Math.max(0, mix - since / BLEND_S);
-      blendTo(cur, smooth(mix));
+      const span = seatKind === 'seat' ? SEAT_BLEND_S : BLEND_S;
+      mix = !(dt > 0) ? target : target ? Math.min(1, mix + since / span) : Math.max(0, mix - since / span);
+      blendTo(cur, smooth(mix), seatKind);
       if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
     }
-    if (mode === 'asset' && mix === 1) return;
+    if (mode !== 'bell' && mix === 1) return;
     pose(dt);
   }
 
   /** T-4310: a blend cut short (a new LOD, a release) ends where it was going. */
   function finishBlend() {
-    const target = mode === 'asset' ? 1 : 0;
+    const target = mode !== 'bell' ? 1 : 0;
     if (!cur || mix === target) return;
     mix = target;
-    blendTo(cur, mix);
+    blendTo(cur, mix, seatKind);
     if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
   }
 
@@ -1363,22 +1499,28 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
    * first bones of the panels' skeleton, at the same places): the four largest of the two sets'
    * influences, summing to 255; the panels' weights are kept aside until the blend ends.
    */
-  function blendTo(b, a) {
+  function blendTo(b, a, kind = 'asset') {
+    const draped = kind === 'seat', plan = draped ? seatPlan(b, reach) : null;
     for (const o of b.own) {
       const g = o.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight;
-      if (a <= 0 || a >= 1) {
-        if (o.blend) { I.array.set(o.blend.I); W.array.set(o.blend.W); I.needsUpdate = true; W.needsUpdate = true; o.blend = null; }
+      if (a <= 0 || (a >= 1 && !draped)) {
+        restoreBell(o);
         useBell(o, a <= 0);
         continue;
       }
       if (!o.blend) o.blend = { I: I.array.slice(), W: W.array.slice() };
       useBell(o, true);
-      const bI = o.blend.I, bW = o.blend.W, sI = o.origGeometry.attributes.skinIndex, sW = o.origGeometry.attributes.skinWeight;
+      // T-3553 round 10: the seat's drape is weights on the panels' own skeleton, so it stays on it.
+      const seatW = draped ? seatWeights(b, o, plan) : null;
+      if (a >= 1) { I.array.set(seatW.I); W.array.set(seatW.W); I.needsUpdate = true; W.needsUpdate = true; continue; }
+      const bI = o.blend.I, bW = o.blend.W;
+      const sI = draped ? null : o.origGeometry.attributes.skinIndex, sW = draped ? null : o.origGeometry.attributes.skinWeight;
       const I8 = I.array, W8 = W.array;
       for (let i = 0, n = I.count; i < n; i++) {
         let nb = 0, ns = 0;
         for (let c = 0; c < 4; c++) { const w = bW[i * 4 + c]; if (w) { bIds[nb] = bI[i * 4 + c]; bWs[nb] = w; nb++; } }
-        for (let c = 0; c < 4; c++) { const w = sW.getComponent(i, c); if (w > 0) { sIds[ns] = sI.getComponent(i, c); sWs[ns] = w; ns++; } }
+        if (draped) { for (let c = 0; c < 4; c++) { const w = seatW.W[i * 4 + c]; if (w) { sIds[ns] = seatW.I[i * 4 + c]; sWs[ns] = w; ns++; } } }
+        else for (let c = 0; c < 4; c++) { const w = sW.getComponent(i, c); if (w > 0) { sIds[ns] = sI.getComponent(i, c); sWs[ns] = w; ns++; } }
         const m = blendWeights(nb, ns, a);
         // As bytes summing to 255, the rounding to the largest.
         let sum = 0, big = 0; for (let c = 0; c < m; c++) { sum += mixWs[c]; if (mixWs[c] > mixWs[big]) big = c; }
@@ -1390,6 +1532,61 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         W8[i * 4 + big] += left;
       }
       I.needsUpdate = true; W.needsUpdate = true;
+    }
+  }
+
+  /** T-3553 round 10: a garment's own copy of the panels' weights back where it was (after a drape or a blend). */
+  function restoreBell(o) {
+    if (!o.blend) return;
+    const I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight;
+    I.array.set(o.blend.I); W.array.set(o.blend.W); I.needsUpdate = true; W.needsUpdate = true; o.blend = null;
+  }
+
+  /**
+   * T-3553 round 10: the seat's bones for this frame (SEAT), in the pelvis's own frame. Down the back
+   * to the fold with the pelvis; `lay_k` turns what is below the fold back level along the seat, its
+   * fold put on the seat (SEAT.under under the hip joints, level in the world); `drop_k` hangs what is
+   * past the seat's edge straight down from it, squashed if it would reach the ground under the feet.
+   */
+  const sInv = new THREE.Matrix4(), sG = new THREE.Matrix4(), sT = new THREE.Matrix4(), sRot = new THREE.Matrix4(), sS = new THREE.Matrix4();
+  const upL = new THREE.Vector3(), backL = new THREE.Vector3(), down0 = new THREE.Vector3(), pk = new THREE.Vector3(), pv = new THREE.Vector3(), ek = new THREE.Vector3(), dk = new THREE.Vector3();
+  const qLay = new THREE.Quaternion(), qDrop = new THREE.Quaternion();
+  function poseSeat(b) {
+    const plan = seatPlan(b, reach);
+    b.pelvis.updateWorldMatrix(true, false);
+    sInv.copy(b.pelvis.matrixWorld).invert();
+    upL.set(0, 1, 0).transformDirection(sInv);
+    backL.copy(b.Fw).negate().addScaledVector(upL, b.Fw.dot(upL)); // -Fw, level in the world
+    if (backL.lengthSq() < 1e-9) backL.copy(b.Fw).negate(); backL.normalize();
+    down0.copy(b.U).negate();
+    qLay.setFromUnitVectors(down0, backL);
+    qDrop.setFromUnitVectors(down0, tmp.copy(upL).negate());
+    // The ground under the feet, along the world's up from the hips (pelvis frame).
+    let ground = Infinity;
+    for (const s of SIDES) {
+      const ball = b.bones.ball[s];
+      chain(ball ?? b.bones.foot[s], mT); tmp2.setFromMatrixPosition(mT).sub(b.O);
+      ground = Math.min(ground, tmp2.dot(upL) - (ball ? 0.03 : 0.07));
+    }
+    const h0 = plan.yFold;
+    for (let k = 0; k < N_PANELS; k++) {
+      pk.copy(b.O).addScaledVector(b.U, plan.yFold).addScaledVector(b.Fw, plan.z[k]);
+      pv.copy(pk).addScaledVector(upL, h0 - tmp.subVectors(pk, b.O).dot(upL));
+      sG.makeTranslation(pv.x, pv.y, pv.z).multiply(sRot.makeRotationFromQuaternion(qLay)).multiply(sT.makeTranslation(-pk.x, -pk.y, -pk.z));
+      b.lay[k].matrix.copy(sG); b.lay[k].matrixWorldNeedsUpdate = true;
+      const Lk = plan.L[k];
+      if (!Number.isFinite(Lk)) { b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true; continue; }
+      dk.copy(b.O).addScaledVector(b.U, plan.yFold - Lk).addScaledVector(b.Fw, plan.z[k]);
+      ek.copy(pv).addScaledVector(backL, Lk);
+      const long = plan.yFold - Lk - b.yHem, room = tmp.subVectors(ek, b.O).dot(upL) - ground - 0.01;
+      const ks = long > 0.01 ? clamp(room / long, 0.05, 1) : 1;
+      // Squashed along the world's up about the edge: S = I + (ks - 1) up up^T.
+      const e = (ks - 1);
+      sS.set(1 + e * upL.x * upL.x, e * upL.x * upL.y, e * upL.x * upL.z, 0,
+        e * upL.y * upL.x, 1 + e * upL.y * upL.y, e * upL.y * upL.z, 0,
+        e * upL.z * upL.x, e * upL.z * upL.y, 1 + e * upL.z * upL.z, 0, 0, 0, 0, 1);
+      sG.makeTranslation(ek.x, ek.y, ek.z).multiply(sS).multiply(sRot.makeRotationFromQuaternion(qDrop)).multiply(sT.makeTranslation(-dk.x, -dk.y, -dk.z));
+      b.drop[k].matrix.copy(sG); b.drop[k].matrixWorldNeedsUpdate = true;
     }
   }
 

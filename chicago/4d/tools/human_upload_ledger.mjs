@@ -102,7 +102,7 @@ return { chooseHumanLod, PARK_S, DRAW_M };`)(rt.THREE);
     readPersonTable: noop, loadVariationKit: async () => null, SCENE_PERSONS: [],
     dressCollars: noop, easeSeats: noop, fitCoats: noop, fitSleeves: noop, tailor1835: noop, easeCloth: noop,
     fitRegulars: noop, markTies: noop, fitFrockCoat: noop, fitGown: noop, fitWaist: noop, hemSkirts: noop,
-    engraveSilver: noop, splitLapelSilk: noop, cutSackSkirts: noop,
+    engraveSilver: noop, splitLapelSilk: noop, cutSackSkirts: noop, shapeShells: noop,
     drapeGarmentsSteps: steps, fairOuterSteps: steps, refineTrimsSteps: steps, settleOnBodySteps: steps,
     layOverSteps: steps, tuckPitsSteps: steps, bindLayersSteps: steps, cullHiddenSteps: steps, coverGlovedHandsSteps: steps,
   };
