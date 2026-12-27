@@ -14,7 +14,7 @@ public:
  virtual void Tick(float DeltaSeconds) override;
 private:
  void Forward(float Value); void Right(float Value); void LookX(float Value); void LookY(float Value);
- void Quit(); void ResetWalk();
+ void Quit();
  bool bWalkTest = false;
  float TestSeconds = 0.f;
  int32 LastTestSecond = -1;
