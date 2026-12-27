@@ -170,7 +170,9 @@ export function fitPrints(root) {
       prior.call(this, shader, renderer);
       shader.uniforms.chiPrintWrap = { value: wrap };
       shader.fragmentShader = 'uniform vec4 chiPrintWrap;\n' + shader.fragmentShader
-        .replace('vec2 q = ru / max( chiFinPat.y, 1e-4 );', `
+        // T-4309 round 11: fabric.js lays its patterns by rp (sleeves down the arm, lapels up the
+        // roll line); a day print keeps its own wrap and sleeves, so it replaces that line whole
+        .replace('vec2 q = rp / max( chiFinPat.y, 1e-4 );', `
           vec2 axis = p.xz - chiPrintWrap.xy;
           vec2 q = vec2( atan( axis.x, axis.y ) * chiPrintWrap.z, p.y / chiFinPat.y );
           float stretch = length( axis ) / ( chiPrintWrap.z * chiFinPat.y );

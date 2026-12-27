@@ -33,7 +33,7 @@ export const fairUshers1933 = [
   {id:'post_sky_1',e:2411.418,n:-2910.308,yaw:293.3,dy:0.039,role:'usher',sex:'f',action:'guide',site:'Sky Ride island',height:1.64},
   {id:'post_bozo_1933',e:2194.716,n:-4372.975,yaw:77.5,dy:0.082,role:'operator',sex:'m',action:'guide',site:'Bozo',height:1.765},
   {id:'post_lindy_loop_1933',e:2175.995,n:-4346.318,yaw:349.4,dy:0.082,role:'operator',sex:'m',action:'guide',site:'Lindy Loop',height:1.765},
-  {id:'post_cyclone',e:2114.015,n:-4087.07,yaw:293,dy:0.544,role:'operator',sex:'m',action:'guide',site:'Cyclone',height:1.748},
+  {id:'post_cyclone',e:2108.81,n:-4117.53,yaw:203,dy:0.544,role:'operator',sex:'m',action:'guide',site:'Cyclone',height:1.748},
   {id:'post_mini',e:2362.09,n:-3284.637,yaw:64.5,dy:0.065,role:'operator',sex:'m',action:'guide',site:'Enchanted Island miniature railroad',height:1.695},
   {id:'post_toy_east',e:2372.524,n:-3322.534,yaw:27,dy:0.082,role:'guide',sex:'m',action:'guide',site:'Enchanted Island',height:1.763},
   {id:'post_toy_west',e:2364.142,n:-3312.972,yaw:324,dy:0,role:'guide',sex:'f',action:'idle',site:'Enchanted Island',height:1.689},

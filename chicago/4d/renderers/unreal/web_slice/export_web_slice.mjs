@@ -6,6 +6,7 @@
  *   node export_web_slice.mjs --url <renderer url> --year 1835 \
  *        --center-e 107 --center-n -103 --half 220 --out <dir> \
  *        [--pose e,n,alt,yaw,pitch] [--layers a,b] [--skip a,b] [--settle 25]
+ *        [--tree-near 150]   the near elm for every street tree this close, not only within 10 m
  *
  * It opens the renderer in Playwright Chromium, enters the town the way a
  * visitor does, waits for the town to settle, then walks the live THREE scene:
@@ -62,9 +63,26 @@ const u = new URL(URL_BASE);
 u.searchParams.set('year', YEAR);
 u.searchParams.set('keep-geometry', '1'); // upload-release.js keeps CPU arrays for the harness
 u.searchParams.set('residency', '0');
+// The page leaves a mesh out of a draw while its program is built for a new kind of target
+// (program-warm.js `switching`, since f2935ccff4baf0). A bake draws the ground once into a float
+// target, so with that on the picture of the ground comes out empty.
+u.searchParams.set('warm', '0');
+// The page draws a street tree at its near detail only within 10 m of the visitor, whom a slice
+// does not follow: elsewhere in it a visitor would stand under the coarse tree. Widen the page's
+// own ring; the trees are still the ones its code grows.
+const TREE_NEAR = Number(args['tree-near'] ?? 0);
+let widened = 0;
+if (TREE_NEAR > 0) {
+  await page.route(/\/street-trees\.js(\?|$)/, async (route) => {
+    const got = await route.fetch(), text = await got.text();
+    const body = text.replace(/(const (?:STREET|WINTER)_LEVELS = \{\s*full: \{ near: )[\d.]+(, mid: )[\d.]+/g, (_, a, b) => { widened++; return a + TREE_NEAR + b + TREE_NEAR; });
+    await route.fulfill({ response: got, body });
+  });
+}
 console.log('open', u.href);
 await page.goto(u.href);
 await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
+if (TREE_NEAR > 0 && widened !== 2) throw new Error(`--tree-near: ${widened} of 2 tree rings found in the page's street-trees.js`);
 await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
 await page.evaluate(() => {
   const a = window.__chicago4d;
@@ -463,6 +481,17 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setClearColor(0x000000, 0);
     pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
     const color = read();
+    // The share of the picture this layer itself makes: draw it again without the layer. A layer left
+    // out of the first draw changes nothing, whether that shows as empty or as the ground under it.
+    let own = null;
+    if (label !== 'terrain' && label !== 'terrain_base') {
+      const was = top.visible; top.visible = false;
+      pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
+      top.visible = was;
+      const without = read(); let n = 0;
+      for (let i = 0; i < color.length; i += 4) if (color[i] !== without[i] || color[i + 1] !== without[i + 1] || color[i + 2] !== without[i + 2] || color[i + 3] !== without[i + 3]) n++;
+      own = n / (N * N);
+    }
     // The light a white, fully rough ground receives under the same sky: the ground's
     // own meshes (known to the page's culling) with a plain material swapped in. The
     // page warms a new program before drawing with it, so render until it lands. A
@@ -485,7 +514,10 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     pageRenderer.setRenderTarget(prevRT); pageRenderer.setClearColor(prevClear, prevAlpha); rt.dispose();
     top.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
     { let cs = 0, ls = 0, as = 0; for (let i = 0; i < N * N; i += 97) { cs += color[i * 4 + 1]; ls += light[i * 4 + 1]; as += color[i * 4 + 3]; }
-      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m }; }
+      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m };
+      // Only the coarse base may be cut away everywhere: the near tiles stand on it.
+      if (label === 'terrain' && !(as > 0 && cs > 0)) throw new Error('the picture of the ground came out empty');
+      if (own !== null) { notes.bakeStats[label].own = own; if (!own) throw new Error(`${label} was not drawn: its picture is the same without it`); } }
     const enc = (v) => 255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
     const ctx = cv.getContext('2d'); const id = ctx.createImageData(N, N);
@@ -757,7 +789,7 @@ const stamp = {
     skipped: report.notes.skippedTypes,
     animation: 'figures and instances baked at the pose they held at export',
   },
-  bake_stats: report.notes.bakeStats ?? null, figures: (report.figures ?? []).length, baked: { figure_errors: report.notes.figureErrors ?? 0, figure_parts_rebound: report.notes.figureRebound ?? 0, box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
+  tree_near_m: TREE_NEAR || null, bake_stats: report.notes.bakeStats ?? null, figures: (report.figures ?? []).length, baked: { figure_errors: report.notes.figureErrors ?? 0, figure_parts_rebound: report.notes.figureRebound ?? 0, box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
   exported_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(OUT, 'export.json'), JSON.stringify(stamp, null, 2));

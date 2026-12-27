@@ -40,10 +40,15 @@ def main():
         shutil.copytree(template/name, project/name)
     shutil.copy2(template/'Chicago4D.uproject', project/'Chicago4D.uproject')
     (project/'Content').mkdir()
+    # The map and place cards read this year file; Chicago4D.Build.cs stages it.
+    subprocess.run(['node', str(template/'places/build_places.mjs'), '--year', '1835', '--out', str(project/'Content/ChicagoData')], check=True)
     game_config = project/'Config/DefaultGame.ini'
     game_config.write_text(game_config.read_text().replace('0.1.0-dev.253f02657', f'0.1.0-dev.{commit[:9]}'))
     environment = dict(os.environ, CHICAGO_SOURCE=str(source), CHICAGO_PROJECT=str(project), CHICAGO_COMMIT=commit)
     uproject = project/'Chicago4D.uproject'
+
+    # A crashed unattended editor otherwise starts a reporter that sends logs to Epic and holds a core.
+    no_crash_reports = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
 
     def run(label, command):
         log = project/'Scripts'/f'{label}.log'
@@ -52,16 +57,18 @@ def main():
             subprocess.run([str(x) for x in command], env=environment, stdout=output, stderr=subprocess.STDOUT, check=True)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', '-unattended', '-nullrhi', '-nosplash'])
+    run('import', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/import_scene.py', '-unattended', '-nullrhi', '-nosplash', no_crash_reports])
     report = json.loads((project/'Scripts/import_report.json').read_text())
     if report['errors'] or not report.get('level'):
         raise RuntimeError('Import did not complete; no app will be packaged.')
-    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', '-unattended', '-nullrhi', '-nosplash'])
+    run('verify', [editor, uproject, '-run=pythonscript', f'-script={project}/Scripts/verify_scene.py', '-unattended', '-nullrhi', '-nosplash', no_crash_reports])
     if not (project/'Scripts/verification.json').exists():
         raise RuntimeError('Scene verification did not finish.')
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
-                    f'-archivedirectory={archive}', '-unattended', '-utf8output'])
+                    f'-archivedirectory={archive}', '-unattended', '-utf8output',
+                    '-WaitForUATMutex',    # another packaging run on this Mac: wait for it, do not fail
+                    f'-AdditionalCookerOptions={no_crash_reports}'])
     apps = list(archive.rglob('Chicago4D.app'))
     if len(apps) != 1:
         raise RuntimeError(f'Expected one packaged app, found {len(apps)}')

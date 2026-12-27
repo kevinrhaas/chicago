@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "6c7315950084cef9ffdddb5614c7ee8d0efb7839bc897f018d88a730a69d35d0",
+    "renderers/web/js/fabric.js": "16eb4637ea56e01b2ffd8edc2635e5c5b1fbd39abfa09cb5c3c3064aac2e0d08",
     "renderers/web/js/human-looks.js": "599fc852491d552a73f6b9146a8c84280e4f6090db49731449de8cc14799fdf8"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -102,6 +102,16 @@
       "ticket": "T-4309",
       "date": "2026-12-26",
       "basis": "fabric.js sizes jet beading's bead by a fixed cell (JET.pitch_m 6 mm) instead of a fifth of the band, and fades it to JET.cover by its screen footprint; the footprint is taken before the trim loop's continue, and only a jet trim reads it. Charles's coat recipe has no jet, so his cloth draws as before."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-27",
+      "basis": "fabric.js round 10 band-limits the weave (each wave fades once its screen rate passes half a cycle a pixel, stripes take an exact tent filter, the weave's relief slope is computed directly) and raises the wool profile's sheen from .22 to .25 so wool and cotton stay apart once the false twill is gone. Charles's coat uses the wool profile, so his cloth gains the slightly brighter sheen and loses only detail finer than a pixel; the study is a source prototype, not adopted, and its recipe is unchanged."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-27",
+      "basis": "fabric.js round 11 makes the weave finer (wool wale 1.7 mm to 0.71 mm, cotton 2.12 mm to 0.99 mm), lowers its relief and halves its colour weight, lays it in three planes so it cannot beat against itself, runs stripes along sleeves and lapel roll lines, gives jet beads a lit crown, and caps wool roughness at .74. Charles's coat uses the wool profile, so his cloth shows a finer, quieter weave than before; the recipe, colours and admission evidence are otherwise unchanged."
     }
   ]
 }

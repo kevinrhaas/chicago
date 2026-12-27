@@ -786,7 +786,33 @@ function offShoulders(mesh, J) {
  * left out. Every level, at its own fineness. */
 export const LAPEL = Object.freeze({ piece: /frock_coat_lapels(_lod\d+)?$/, coat: /frock_coat_body(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
   width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.6, flat: 0.85,
-  across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2] });
+  across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2],
+  // People H22 round 11: the facing's shading normals evened over its grid, `pressNormals` passes
+  // at the nearest level (fewer at a coarser level, by its rows), and the collar leaf kept
+  // `leafOver` in front of the lapel's top where it lies over it, from nothing at their seam over
+  // `seam` metres (seatLeaf).
+  pressNormals: 24, leafOver: 0.0025, seam: 0.012, evenAlong: 0.01 });
+
+/** People H22 round 11 (T-4308). The MacBook check on dev (Metal and software drawing alike) and
+ * the build-server pictures showed John Glessner's lapel facings blotchy: cloudy light and dark
+ * patches across the silk. Each row's normal is the coat's under it, which a coarse coat steps
+ * from row to row (2 to 2.6 degrees between neighbouring rows on average, up to 16 at LOD0, 24 at
+ * LOD1, tools/test_human_h22_round11.mjs), and a silk's highlight shows every step. A pressed
+ * facing is one smooth surface: its normals are evened over the strip's grid (rows of `cols`
+ * points), each pass half its own and half its neighbours' along and across, kept unit length. */
+function evenFacing(N, n, cols, passes) {
+  for (let it = 0; it < passes; it++) {
+    const M = Float64Array.from(N);
+    for (let i = 0; i < n; i++) {
+      const c = i % cols, nb = [];
+      if (c > 0) nb.push(i - 1); if (c + 1 < cols) nb.push(i + 1);
+      if (i - cols >= 0) nb.push(i - cols); if (i + cols < n) nb.push(i + cols);
+      let x = 0, y = 0, z = 0; for (const j of nb) { x += M[j * 3]; y += M[j * 3 + 1]; z += M[j * 3 + 2]; }
+      const k = nb.length || 1; x = 0.5 * M[i * 3] + 0.5 * x / k; y = 0.5 * M[i * 3 + 1] + 0.5 * y / k; z = 0.5 * M[i * 3 + 2] + 0.5 * z / k;
+      const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l;
+    }
+  }
+}
 
 /** Before refining: the drawn lapels and their silk facings left out. Returns the break height. */
 function clearLapels(lapels, silk, fit) {
@@ -911,6 +937,17 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
           T.UV.push(...uvAt(u, vv));
         }
       }
+      // People H22 round 11: the coat's weights evened along the strip (`evenAlong`, metres).
+      // Read point by point they step from one coat face's to the next, and a pose turned each
+      // row's normal its own way: a pressed facing shaded in patches (the review's "blotchy"
+      // lapels). Evened across too, the facing parted from the collar leaf on a turn, so not.
+      // Then the rolled edge put back on the chest.
+      { const K = row.length - 1, len = Math.hypot(row[K].p[0] - row[0].p[0], row[K].p[1] - row[0].p[1], row[K].p[2] - row[0].p[2]);
+        evenGrid(T.SI, T.SW, base, K, cols, cols, 1, Math.max(1e-4, len / Math.max(1, K)), C.evenAlong);
+        if (chest >= 0) for (let r = 0; r <= K; r++) for (let c = 0; c < cols; c++) if (C.across[c][0] <= 0.08) {
+          const i = (base + r * cols + c) * 4;
+          for (let k = 0; k < 4; k++) if (/^upperarm_/.test(coat.skeleton.bones[T.SI[i + k]]?.name)) T.SI[i + k] = chest;
+        } }
       // Each side wound to face out from the chest (fixed below by the coat's normals).
       const t0 = T.index.length;
       for (let r = 0; r + 1 < row.length; r++) for (let c = 0; c + 1 < cols; c++) { const i0 = base + r * cols + c, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1; T.index.push(i0, i2, i1, i1, i2, i3); }
@@ -952,9 +989,11 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
       const m = [0, 1, 2].map((d) => r[d] * k + g[d] * (1 - k)), l = Math.hypot(...m) || 1;
       Nn[i * 3] = m[0] / l; Nn[i * 3 + 1] = m[1] / l; Nn[i * 3 + 2] = m[2] / l;
     }
+    evenFacing(Nn, n, cols, Math.round(C.pressNormals * rows / C.rows[0]));
     return { P: Pa, N: Nn, UV: T.UV, SI: T.SI, SW: T.SW, index };
   };
   const L = finish(lap), F = leaf.index.length && lapels ? finish(leaf) : null;
+  if (F) seatLeaf(L, F);
   appendGeometry(silk, L, true);
   if (F) {
     for (const end of tops) end.first += lapels.geometry.attributes.position.count;
@@ -1056,6 +1095,167 @@ function tieKnot(silk, lod, collar = null) {
   return { points: P.length / 3, seated: edge !== null, folded };
 }
 
+/** People H22 round 11 (T-4308). The collar's leaf lies over the lapel's top where the two meet at
+ * the notch. Built `leafLift` over the coat while the lapel's top is rolled up to 7 mm over it (the
+ * roll carried over the waistcoat, T-4367), the leaf ran under the lapel there for about half of
+ * the points where they overlap, and the two crossed in a torn line beside the neck that showed on
+ * every turn (the review's "torn-looking crease flaps" at the shoulder; tools/
+ * test_human_h22_round11.mjs). Each leaf point with the lapel under it, along its normal within
+ * `reach`, is set `leafOver` in front of the lapel's face, and takes the weights of the lapel point
+ * nearest it, so the two move as one cloth. Positions and weights of the leaf only. */
+function seatLeaf(L, F, reach = 0.008) {
+  const cast = triangleGrid(L.P, Int32Array.from(L.index), 0.02), near = pointGrid(L.P, 0.01), nf = F.P.length / 3;
+  // Where the leaf and the lapel meet (their shared points) they stay met: the lift grows from
+  // nothing there over `seam` metres.
+  const sewn = [];
+  for (let j = 0; j < nf; j++) { const i = near(F.P[j * 3], F.P[j * 3 + 1], F.P[j * 3 + 2], 1); if (i >= 0 && Math.hypot(L.P[i * 3] - F.P[j * 3], L.P[i * 3 + 1] - F.P[j * 3 + 1], L.P[i * 3 + 2] - F.P[j * 3 + 2]) < 2e-4) sewn.push(j); }
+  const Ps = Float64Array.from(sewn.flatMap((j) => [F.P[j * 3], F.P[j * 3 + 1], F.P[j * 3 + 2]])), nearSewn = sewn.length ? pointGrid(Ps, 0.01) : null;
+  let moved = 0;
+  for (let j = 0; j < nf; j++) {
+    const p = [F.P[j * 3], F.P[j * 3 + 1], F.P[j * 3 + 2]], n = [F.N[j * 3], F.N[j * 3 + 1], F.N[j * 3 + 2]];
+    const t = cast(p[0] + n[0] * reach, p[1] + n[1] * reach, p[2] + n[2] * reach, -n[0], -n[1], -n[2], 2 * reach);
+    if (!Number.isFinite(t)) continue;
+    const ahead = reach - t;   // the lapel's face in front of this leaf point, metres (negative: behind it)
+    const s = nearSewn ? nearSewn(p[0], p[1], p[2], 2) : -1, ease = s < 0 ? 1 : smooth01(Math.hypot(Ps[s * 3] - p[0], Ps[s * 3 + 1] - p[1], Ps[s * 3 + 2] - p[2]) / LAPEL.seam);
+    if (ahead > -LAPEL.leafOver && ease > 0) { const k = (ahead + LAPEL.leafOver) * ease; for (let d = 0; d < 3; d++) F.P[j * 3 + d] += n[d] * k; moved++; }
+    // Every leaf point lying over the lapel moves with it, so the two keep their order as he turns.
+    const i = near(F.P[j * 3], F.P[j * 3 + 1], F.P[j * 3 + 2], 2);
+    if (i >= 0) for (let q = 0; q < 4; q++) { F.SI[j * 4 + q] = L.SI[i * 4 + q]; F.SW[j * 4 + q] = L.SW[i * 4 + q]; }
+  }
+  return moved;
+}
+
+/** People H22 round 11 (T-4308). A four-in-hand goes down under the waistcoat. The MacBook check
+ * and the build-server pictures showed John Glessner's tie "cut off square" in the middle of his
+ * waistcoat: the tie's blade hangs a centimetre and a half clear of the shirt and ran on 1.5 cm
+ * down over the waistcoat's opening before it ended, square, on top of it (tools/
+ * test_human_h22_round11.mjs). Worn, the blade goes in under the waistcoat at its opening, so the
+ * waistcoat's edge, not the tie's end, is the line the eye sees. Each point of the tie's own blade
+ * that the waistcoat covers seen from in front (within `depth` of it) is set `gap` (by level) behind the
+ * waistcoat's face there; above the opening, within `fade` of it, the blade eases back toward it
+ * so it goes in without a step. Only points the waistcoat lies over move, and only back (toward
+ * the body); the knot and anything laid in the tie's mesh (a lapel's facing, buttons) stay.
+ * Those points move with the waistcoat (`follow`: its skin rows, blended in as they go under),
+ * so a reach does not bring the blade back out through it. */
+export const TIE_UNDER = Object.freeze({ tie: /four_in_hand_tie(_lod\d+)?$/, waistcoat: /_waistcoat(_(?!collar)[a-z]+)*(_\d+)?(_lod\d+)?$/, gap: [0.002, 0.004, 0.005, 0.006], depth: 0.025, fade: 0.03, step: 0.001, across: 0.06, follow: true });
+function tieUnderWaistcoat(tie, waistcoat) {
+  const n = tie.geometry.attributes.position.count, u = tie.geometry.userData ?? {};
+  return tuckUnder(tie, waistcoat, TIE_UNDER, Math.min(u.chicagoKnot?.first ?? n, u.chicagoLaidFrom ?? n, n));
+}
+
+/** People H22 round 11 (T-4308). The cook's bib goes in under her apron's waistband. Kate Ryan's
+ * bib foot lay a few tenths of a millimetre behind the band (0.3 mm at the middle level), and in
+ * places in front of it, so the two drew in and out of each other along the band's top: the
+ * MacBook check's "jagged, doubled edge where the bib meets the skirt". The bib's own points that
+ * the band covers seen from in front are set `gap` behind its face; above the band, within
+ * `fade`, the bib eases back to meet it; below it (`below`), the same. The straps added to the
+ * bib's mesh (their ends already tucked at the back) stay. */
+export const BIB_UNDER = Object.freeze({ bib: /cook_apron_bib(_lod\d+)?$/, band: /apron_waistband(_lod\d+)?$/, gap: 0.0025, depth: 0.025, fade: 0.02, step: 0.001, across: 0.2, below: true });
+function bibUnderBand(bib, band) {
+  const n = bib.geometry.attributes.position.count;
+  return tuckUnder(bib, band, BIB_UNDER, Math.min(bib.geometry.userData?.chicagoStraps?.first ?? n, n));
+}
+
+/** People H22 round 11 (T-4308). The 1812 private's breast tape stays under his crossbelts. The
+ * tape loops are added to the belts' own mesh (human-regulars.js) and laid 0.5 mm or more under
+ * them there, but the passes after lay the belts closer to the coat, and at the far levels the
+ * tape came through them (19 of 129 samples under a belt at the third level, by up to 3.3 mm;
+ * tools/test_human_h22_round11.mjs): the MacBook check's "chest lace bars show through the
+ * crossbelt". Seen from in front, each tape point the belts lie over (within `depth` either way)
+ * is set `gap` behind the belts' lowest face within `fade` of it (its edges fall off to the
+ * coat; beside a belt, within `fade`, eased toward that),
+ * and a tape triangle whose three corners all lie under a belt is left out (it is never seen). The belts themselves do not move; their ends stay
+ * as they are. */
+export const TAPE_UNDER = Object.freeze({ belts: /crossbelts(_lod\d+)?$/, gap: 0.0025, depth: 0.008, fade: 0.016, step: 0.002 });
+function tapeUnderBelts(belts) {
+  const C = TAPE_UNDER, geo = belts.geometry, tape = geo.userData?.chicagoTape, idx = geo.index?.array;
+  if (!tape || !idx) return null;
+  const P = bindPositions(belts), first = tape.first, own = [];
+  for (let t = 0; t < idx.length; t += 3) if (idx[t] < first && idx[t + 1] < first && idx[t + 2] < first) own.push(idx[t], idx[t + 1], idx[t + 2]);
+  if (!own.length) return null;
+  const cast = triangleGrid(P, Int32Array.from(own), 0.03), reach = 0.05;
+  const pos = geo.attributes.position, Binv = belts.bindMatrix.clone().invert(), v = new THREE.Vector3();
+  const covered = new Uint8Array(P.length / 3);
+  let moved = 0, most = 0;
+  for (let i = first; i < Math.min(P.length / 3, first + tape.count); i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const faceAt = (fx, fy) => { const t = cast(fx, fy, z + reach, 0, 0, -1, 2 * reach); if (!Number.isFinite(t)) return null; const f = z + reach - t; return Math.abs(f - z) <= C.depth ? f : null; };
+    // The belts' face over this point and round it (within `fade`): its edge falls off to the
+    // coat, so a tape face running in under it from beside goes under its lowest point near.
+    const face = faceAt(x, y);
+    let low = face ?? Infinity, best = face !== null ? 0 : Infinity;
+    for (let r = C.step; r <= C.fade; r += C.step) for (let a = 0; a < 12; a++) {
+      const f = faceAt(x + r * Math.cos(a * Math.PI / 6), y + r * Math.sin(a * Math.PI / 6));
+      if (f !== null) { low = Math.min(low, f); best = Math.min(best, r); }
+    }
+    if (!Number.isFinite(best)) continue;
+    if (face !== null) covered[i] = 1;
+    const k = face !== null ? 1 : 1 - smooth01(best / C.fade), want = z - Math.max(0, z - (low - C.gap)) * k;
+    if (z <= want) continue;
+    most = Math.max(most, z - want);
+    v.set(x, y, want).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
+  }
+  if (moved) pos.needsUpdate = true;
+  const keep = []; let dropped = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    if (idx[t] >= first && covered[idx[t]] && covered[idx[t + 1]] && covered[idx[t + 2]]) { dropped++; continue; }
+    keep.push(idx[t], idx[t + 1], idx[t + 2]);
+  }
+  if (dropped) geo.setIndex(new THREE.BufferAttribute(new (idx.constructor)(keep), 1));
+  return moved || dropped ? { moved, dropped, max_m: +most.toFixed(4) } : null;
+}
+
+/** Points of `piece` (its first `own`, on the front) that `cover` lies over seen from in front go
+ * `C.gap` behind the cover's face; within `C.fade` above it (and below, with `C.below`) they ease
+ * back toward it. Only back, toward the body. Positions only. */
+function tuckUnder(piece, cover, C, own) {
+  const geo = piece.geometry, Pt = bindPositions(piece), n = Pt.length / 3, idx = geo.index.array;
+  const used = new Uint8Array(n); for (let t = 0; t < idx.length; t++) if (idx[t] < own) used[idx[t]] = 1;
+  const S = surfaceOf(cover), lod = +(/_lod(\d+)$/.exec(piece.name ?? '')?.[1] ?? 0), gap = Array.isArray(C.gap) ? C.gap[Math.min(lod, C.gap.length - 1)] : C.gap;
+  // The cover's face in front of or behind (x, y, z), within `depth`: its z, or null.
+  const faceAt = (x, y, z) => { const h = S.hit([x, y, z + 0.05], [0, 0, -1], 0.05 + C.depth); return h && Math.abs(h[2] - z) <= C.depth ? h[2] : null; };
+  const pos = geo.attributes.position, Binv = piece.bindMatrix.clone().invert(), v = new THREE.Vector3();
+  // With `follow`, a point tucked under the cover moves with it: the skin rows of the cover's
+  // nearest point, blended in as far as the point is tucked (bindLayersSteps binds a lower
+  // layer to the one over it; a tie ranks over a waistcoat, so it is done here).
+  const Pc = C.follow ? bindPositions(cover) : null, nearCover = Pc ? pointGrid(Pc, 0.02) : null;
+  const csi = cover.geometry.attributes.skinIndex, csw = cover.geometry.attributes.skinWeight, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const local = new Map(piece.skeleton.bones.map((b, i) => [b.name, i])), cBones = cover.skeleton.bones;
+  const full = sw.normalized && sw.array.constructor === Uint8Array ? 255 : sw.normalized && sw.array.constructor === Uint16Array ? 65535 : 0;
+  const follow = (i, x, y, z, f) => {
+    const j = nearCover(x, y, z); if (j < 0) return false;
+    const acc = new Map();
+    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > 0) acc.set(si.getComponent(i, k), (acc.get(si.getComponent(i, k)) ?? 0) + (1 - f) * w); }
+    for (let k = 0; k < 4; k++) { const w = csw.getComponent(j, k), b = local.get(cBones[csi.getComponent(j, k)]?.name); if (w > 0 && b !== undefined) acc.set(b, (acc.get(b) ?? 0) + f * w); }
+    const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, e) => a + e[1], 0); if (!(sum > 0)) return false;
+    let w = top.map((e) => e[1] / sum);
+    if (full) { const q = w.map((x) => Math.floor(x * full)); let rest = full - q.reduce((a, b) => a + b, 0); for (let k = 0; rest > 0; k = (k + 1) % q.length, rest--) q[k]++; w = q.map((x) => x / full); }
+    for (let k = 0; k < 4; k++) { si.setComponent(i, k, top[k]?.[0] ?? 0); sw.setComponent(i, k, w[k] ?? 0); }
+    return true;
+  };
+  let moved = 0, under = 0, most = 0, bound = 0;
+  for (let i = 0; i < n; i++) {
+    if (!used[i]) continue;
+    const x = Pt[i * 3], y = Pt[i * 3 + 1], z = Pt[i * 3 + 2];
+    if (z <= 0 || Math.abs(x) > C.across) continue;
+    let want = null, k = 1;
+    const here = faceAt(x, y, z);
+    if (here !== null) { want = here - gap; under++; }
+    else for (let dy = C.step; dy <= C.fade; dy += C.step) {
+      const f = faceAt(x, y - dy, z) ?? (C.below ? faceAt(x, y + dy, z) : null); if (f === null) continue;
+      k = 1 - smooth01(dy / C.fade); want = z - Math.max(0, z - (f - gap)) * k; break;
+    }
+    if (want === null) continue;
+    if (nearCover && follow(i, x, y, z, k)) bound++;
+    if (!(z > want + 1e-6)) continue;
+    most = Math.max(most, z - want);
+    v.set(x, y, want).applyMatrix4(Binv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
+  }
+  if (moved) pos.needsUpdate = true;
+  if (bound) { si.needsUpdate = true; sw.needsUpdate = true; }
+  return moved || bound ? { moved, under, bound, max_m: +most.toFixed(4) } : null;
+}
+
 /** The coat under a lapel kept `LAPEL.under` beneath it: drawn coarse, the coat's facets bulged
  * up between the lapel's rows and came through the silk as dark shards (and the cull, finding
  * the silk covered there, cut it into shards; the owner, 2026-11-26: "Look how bad their lapels
@@ -1143,7 +1343,8 @@ const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2
  * bib). At the back the dress's skirt is worn over the bodice's foot, so the straps' ends lie on
  * the skirt, under the waistband (`ends`: over its last 8 cm, 2.5 mm more off). */
 export const BIB_STRAPS = Object.freeze({ piece: /cook_apron_bib(_lod\d+)?$/, on: /cook_bodice(_lod\d+)?$/, skirt: /cook_skirt(_lod\d+)?$/, band: /apron_waistband(_lod\d+)?$/,
-  width: 0.028, gap: [0.0025, 0.0025, 0.005, 0.006], overlap: 0.012, tuck: 0.016, ends: [0.08, 0.0025], spread: 0.03, pull: 0.4, rows: [80, 48, 24, 12] });
+  width: 0.028, gap: [0.0025, 0.0025, 0.005, 0.006], overlap: 0.012, tuck: 0.016, ends: [0.08, 0.0025], spread: 0.03, pull: 0.4, rows: [80, 48, 24, 12],
+  across: [4, 4, 2, 1] });
 
 /** The point nearest q on triangle (a, b, c) of positions P, as weights of its three corners, and
  * its distance: [la, lb, lc, d]. */
@@ -1212,8 +1413,18 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
     const yc = ysh - 0.05, zc = zsh;
     let y1 = ybot; if (Pw) { let yw = -Infinity; for (let i = 0; i < Pw.length / 3; i++) if (Pw[i * 3 + 2] < zc && Math.abs(Pw[i * 3] - xc) < 0.03) yw = Math.max(yw, Pw[i * 3 + 1]); if (Number.isFinite(yw)) y1 = yw - C.tuck; }
     const y0 = ytop - C.overlap, R = 0.4, step = 0.003;
-    const edges = [];
-    for (const x0 of [xc - side * C.width / 2, xc + side * C.width / 2]) {
+    // People H22 round 10: laid `across` faces wide, each line of points on the cloth under it.
+    // Cut as one face across (its two edges alone on the cloth), the dress under the middle of
+    // the strap came 2.6 mm nearer on the idle pose than the straight line between its edges
+    // (the cloth's own weights there), through the 2.5 mm gap: dark specks of the dress mid-way
+    // down both straps in front (the review of round 9, collars/kate-apron-bib-front).
+    // The lines are cast at the same stations (heights in front and behind, angles over the
+    // shoulder), and the rows taken at the same stations on every line, by the middle line's
+    // length: each line measured by its own length put its rows a few millimetres along from its
+    // neighbour's, and a face 7 mm across folded over on itself.
+    const A = C.across[Math.min(lod, 3)], lines = [];
+    for (let e = 0; e <= A; e++) {
+      const x0 = xc + side * C.width * (e / A - 0.5);
       // Out to the middle of the shoulder over the top (`spread`), clear of the neckline.
       const xAt = (f) => x0 + side * C.spread * smooth01(f);
       // Each hit is on the dress (on the skin only where there is none), with how far the bib or
@@ -1228,7 +1439,7 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
         let h = hd, on = 0; if (!Number.isFinite(h)) { h = hs; on = Number.isFinite(hs) ? 1 : -1; }
         if (!Number.isFinite(h) && skin) h = skin(ox, oy, oz, dx, dy, dz, R);
         if (!Number.isFinite(h)) h = hb;
-        if (!Number.isFinite(h)) return;
+        if (!Number.isFinite(h)) { hits.push(null); return; }
         const front = Math.min(hb, hs), lift = Number.isFinite(front) ? Math.max(0, h - front) : 0;
         if (hs < h - 0.001) on = 1;
         hits.push([ox + dx * h, oy + dy * h, oz + dz * h, -dx, -dy, -dz, lift, on]);
@@ -1236,12 +1447,23 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
       for (let y = y0; y < yc; y += step) ray(xAt((y - y0) / (yc - y0)), y, zc + R, 0, 0, -1);
       for (let k = 0, K = Math.ceil(Math.PI * 0.09 / step); k <= K; k++) { const ph = Math.PI * k / K; ray(xAt(1), yc + R * Math.sin(ph), zc + R * Math.cos(ph), 0, -Math.sin(ph), -Math.cos(ph)); }
       for (let y = yc - step; y > y1; y -= step) ray(xAt((y - y1) / (yc - y1)), y, zc - R, 0, 0, 1);
-      if (hits.length < 8) break;
-      const s = [0]; for (let i = 1; i < hits.length; i++) s.push(s[i - 1] + Math.hypot(hits[i][0] - hits[i - 1][0], hits[i][1] - hits[i - 1][1], hits[i][2] - hits[i - 1][2]));
-      const L = s.at(-1), rows = [];
-      for (let r = 0, j = 0; r <= N; r++) {
-        const t = (L * r) / N; while (j < hits.length - 2 && s[j + 1] < t) j++;
-        const f = Math.min(1, Math.max(0, (t - s[j]) / ((s[j + 1] - s[j]) || 1))), a = hits[j], b = hits[j + 1];
+      lines.push(hits);
+    }
+    // the stations every line found the cloth at
+    const keep = lines[0].map((_, k) => lines.every((l) => l[k]));
+    const stations = lines.map((l) => l.filter((_, k) => keep[k]));
+    if (stations[0].length < 8) continue;
+    const lenOf = (hits) => { const s = [0]; for (let i = 1; i < hits.length; i++) s.push(s[i - 1] + Math.hypot(hits[i][0] - hits[i - 1][0], hits[i][1] - hits[i - 1][1], hits[i][2] - hits[i - 1][2])); return s; };
+    const sMid = lenOf(stations[A >> 1]), Lmid = sMid.at(-1), at = [];
+    for (let r = 0, j = 0; r <= N; r++) {
+      const t = (Lmid * r) / N; while (j < sMid.length - 2 && sMid[j + 1] < t) j++;
+      at.push([j, Math.min(1, Math.max(0, (t - sMid[j]) / ((sMid[j + 1] - sMid[j]) || 1)))]);
+    }
+    const edges = [];
+    for (const hits of stations) {
+      const s = lenOf(hits), L = s.at(-1), rows = [];
+      for (const [j, f] of at) {
+        const a = hits[j], b = hits[j + 1], t = s[j] + (s[j + 1] - s[j]) * f;
         const q = a.map((v, d) => v + (b[d] - v) * f), nl = Math.hypot(q[3], q[4], q[5]) || 1;
         rows.push([q[0], q[1], q[2], q[3] / nl, q[4] / nl, q[5] / nl, t, q[6], (f < 0.5 ? a : b)[7]]);
       }
@@ -1253,36 +1475,36 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
       for (const q of rows) { const e = C.ends[1] * smooth01((q[6] - (L - C.ends[0])) / C.ends[0]); for (let d = 0; d < 3; d++) q[d] += q[3 + d] * (gap + q[7] + e); }
       edges.push(rows);
     }
-    if (edges.length !== 2) continue;
+    if (edges.length !== A + 1) continue;
     const first = add.P.length / 3;
-    for (let r = 0; r <= N; r++) for (let e = 0; e < 2; e++) {
+    for (let r = 0; r <= N; r++) for (let e = 0; e <= A; e++) {
       const q = edges[e][r]; add.P.push(q[0], q[1], q[2]);
-      // the ribbon's own normal: along x across, turned out the way the ray came in
-      const o = edges[1 - e][r], nx0 = o[0] - q[0], ny0 = o[1] - q[1], nz0 = o[2] - q[2];
+      // the ribbon's own normal: across it and along it, turned out the way the ray came in
+      const o = edges[Math.min(A, e + 1)][r], w = edges[Math.max(0, e - 1)][r], nx0 = o[0] - w[0], ny0 = o[1] - w[1], nz0 = o[2] - w[2];
       const p = edges[e][Math.min(N, r + 1)], m = edges[e][Math.max(0, r - 1)], ax = p[0] - m[0], ay = p[1] - m[1], az = p[2] - m[2];
       let nx = ay * nz0 - az * ny0, ny = az * nx0 - ax * nz0, nz = ax * ny0 - ay * nx0; const l = Math.hypot(nx, ny, nz) || 1;
       if (nx * q[3] + ny * q[4] + nz * q[5] < 0) { nx = -nx; ny = -ny; nz = -nz; }
       add.N.push(nx / l, ny / l, nz / l);
-      add.UV.push(0.1 + e * C.width * dens, fold(q[6] * dens));
+      add.UV.push(0.1 + (e / A) * C.width * dens, fold(q[6] * dens));
       const onBib = q[1] <= ytop + 0.002 && q[2] > zc;
       if (onBib) { const i = Math.max(0, nearBib(q[0], q[1], q[2], 8)); for (let k = 0; k < 4; k++) { add.SI.push(si.getComponent(i, k)); add.SW.push(wOf(sw, i, k)); } }
       else { const [I, W] = blendWeights(q, q[8]); for (let k = 0; k < 4; k++) { add.SI.push(I[k]); add.SW.push(W[k]); } }
     }
-    for (let r = 0; r < N; r++) {
-      const a = first + r * 2, b = a + 1, c = a + 2, d = a + 3;
+    for (let r = 0; r < N; r++) for (let e = 0; e < A; e++) {
+      const a = first + r * (A + 1) + e, b = a + 1, c = a + A + 1, d = c + 1;
       add.index.push(a, c, b, b, c, d);
     }
     // the first face turned out (its normal against the ribbon's own)
-    { const t = add.index.length - N * 6, [a, b, c] = [add.index[t], add.index[t + 1], add.index[t + 2]].map((v) => (v - 0) * 3);
+    { const t = add.index.length - N * A * 6, [a, b, c] = [add.index[t], add.index[t + 1], add.index[t + 2]].map((v) => (v - 0) * 3);
       const P = add.P, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       if (nx * add.N[a] + ny * add.N[a + 1] + nz * add.N[a + 2] < 0) for (let k = t; k < add.index.length; k += 3) { const q = add.index[k + 1]; add.index[k + 1] = add.index[k + 2]; add.index[k + 2] = q; } }
-    out.push({ side: side < 0 ? 'right' : 'left', rows: N + 1, length: +edges[0][N][6].toFixed(3), from: +y0.toFixed(3), over: +ysh.toFixed(3), to: +y1.toFixed(3) });
+    out.push({ side: side < 0 ? 'right' : 'left', rows: N + 1, across: A, length: +edges[0][N][6].toFixed(3), from: +y0.toFixed(3), over: +ysh.toFixed(3), to: +y1.toFixed(3) });
   }
   if (!out.length) return null;
   const n0 = geo.attributes.position.count;
   appendGeometry(bib, { P: Float64Array.from(add.P), N: Float64Array.from(add.N), UV: add.UV, SI: add.SI, SW: add.SW, index: add.index });
-  bib.geometry.userData.chicagoStraps = { first: n0, count: add.P.length / 3 };
+  bib.geometry.userData.chicagoStraps = { first: n0, count: add.P.length / 3, rows: N + 1, across: C.across[Math.min(lod, 3)] };
   return out;
 }
 
@@ -1290,22 +1512,27 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * strap like a wing ("the way that apron lays is messy and does not look like fabric"). Cut again
  * along the strap's outer edge, from where the drawn frill began in front to where it ended
  * behind (at least `span`, degrees round the shoulder, as drawn at the near level; the far
- * levels' drawn frills stop at the shoulder): a strip `width` wide laid out over the shoulder on the bodice under it, its outer edge
+ * levels' drawn frills stop at the shoulder): a strip `width` wide laid out over the shoulder on the bodice under it (narrowed to
+ * `shoulder` of that where the bodice faces up, between the `flat` bounds of its normal's height: People H22
+ * round 11, the MacBook check found the frills still flaring out past Mary Reynolds's shoulders), its outer edge
  * standing a little off (`stand`), gathered in folds `fold` long and `depth` deep (by level: none at the
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
-  width: 0.04, stand: 0.012, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.0045, 0.0035, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90], even: 0.025 });
+  width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
+  span: [-135, 90], even: 0.025, shoulder: 0.5, flat: [0.3, 0.8, 0.03] });
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
-function evenWeights(SI, SW, base, K, cols, step, sigma) {
+function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
+/** The same over any grid: K + 1 points along (`along` apart in the arrays) by `cols` across
+ * (`across` apart), each evened over its neighbours along it. */
+function evenGrid(SI, SW, base, K, cols, along, across, step, sigma) {
   if (!(sigma > 0) || !(step > 0)) return;
   const half = Math.ceil((2.5 * sigma) / step), out = [];
   for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
     const acc = new Map();
     let tw = 0;
     for (let k = Math.max(0, c - half); k <= Math.min(K, c + half); k++) {
-      const f = Math.exp(-(((k - c) * step) ** 2) / (2 * sigma * sigma)), i = (base + k * cols + r) * 4;
+      const f = Math.exp(-(((k - c) * step) ** 2) / (2 * sigma * sigma)), i = (base + k * along + r * across) * 4;
       tw += f;
       for (let j = 0; j < 4; j++) { const w = SW[i + j]; if (w > 0) acc.set(SI[i + j], (acc.get(SI[i + j]) ?? 0) + w * f); }
     }
@@ -1315,7 +1542,7 @@ function evenWeights(SI, SW, base, K, cols, step, sigma) {
   // weights as the strip holds them: a byte scale (255) keeps whole steps summing to 255
   const full = SW[base * 4] + SW[base * 4 + 1] + SW[base * 4 + 2] + SW[base * 4 + 3], bytes = full > 1.5;
   for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
-    const q = out[c * cols + r], i = (base + c * cols + r) * 4;
+    const q = out[c * cols + r], i = (base + c * along + r * across) * 4;
     let w = q.map((e) => e[1] * (bytes ? 255 : 1));
     if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
     for (let j = 0; j < 4; j++) { SI[i + j] = q[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
@@ -1365,13 +1592,19 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
     for (let c = 0; c <= K; c++) { const want = total * c / K; let i = 1; while (i < len.length - 1 && len[i] < want) i++; const f = Math.min(1, Math.max(0, (want - len[i - 1]) / Math.max(1e-9, len[i] - len[i - 1]))); R.push([0, 1, 2].map((d) => edge[i - 1][d] + (edge[i][d] - edge[i - 1][d]) * f)); }
     smooth(R, 6);
     const base = P.length / 3, cols = rows + 1, F = [];
+    // Over the top of the shoulder (the cloth there faces up) the strip narrows to `shoulder` of
+    // its width, so it lies along the strap and not out over the arm (round 11); eased along the
+    // strip over some `flat[2]` metres, so its edge does not step (a step folds on a reach).
+    const ups = R.map((p) => { const at = S.at(p), ny = at ? at.n[1] : 0; return smooth01(Math.max(0, ny - C.flat[0]) / (C.flat[1] - C.flat[0])); });
+    for (let it = 0, its = Math.round((C.flat[2] / Math.max(1e-4, total / K)) ** 2); it < its; it++) { const B = ups.slice(); for (let c = 1; c < K; c++) B[c] = 0.25 * ups[c - 1] + 0.5 * ups[c] + 0.25 * ups[c + 1]; ups.splice(0, ups.length, ...B); }
     for (let c = 0; c <= K; c++) {
       const u = c / K, p = R[c], a = R[Math.max(0, c - 1)], b = R[Math.min(K, c + 1)];
       const t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), at0 = S.at(p), n = at0 ? at0.n : [side, 0, 0];
       // Out from the strap, square to it, along the cloth.
       let d = [side, 0, 0]; const dn = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; d = [d[0] - dn * n[0], d[1] - dn * n[1], d[2] - dn * n[2]];
       const dt = d[0] * t[0] + d[1] * t[1] + d[2] * t[2]; d = unit([d[0] - dt * t[0], d[1] - dt * t[1], d[2] - dt * t[2]]);
-      const endK = Math.min(1, Math.min(u, 1 - u) / C.ends), w = C.width * (0.25 + 0.75 * Math.sin(endK * Math.PI / 2));
+      const up = ups[c];
+      const endK = Math.min(1, Math.min(u, 1 - u) / C.ends), w = C.width * (0.25 + 0.75 * Math.sin(endK * Math.PI / 2)) * (1 - (1 - C.shoulder) * up);
       const s = total * u, wave = Math.sin(2 * Math.PI * s / C.fold);
       for (let r = 0; r <= rows; r++) {
         const v = -C.tuck + (1 + C.tuck) * r / rows, vv = Math.max(0, v);
@@ -1526,28 +1759,47 @@ function jawOf(body, J) {
   }
   // Evened round the neck (a gap takes its neighbours').
   const sm = low.map((_, k) => { const a = [low[(k + C.sectors - 1) % C.sectors], low[k], low[(k + 1) % C.sectors]].filter(Number.isFinite); return a.length ? Math.min(...a) * 0.5 + a.reduce((x, y) => x + y, 0) / a.length * 0.5 : Infinity; });
-  return (x, z) => sm[sec(x, z)];
+  // People H22 round 10: read between the sectors' middles, not sector by sector. Held flat over
+  // each 10 degree sector, the line under the jaw stepped up or down by up to a few millimetres
+  // at each sector's edge, and the collar's top band pressed under it stepped with it: a wavy,
+  // jagged top edge where it meets the neck as he turns (the review of round 9, john-turn f02, f04).
+  return (x, z) => ringAt(sm, (Math.atan2(x - nk[0], z - nk[2]) + Math.PI) / (2 * Math.PI) * C.sectors - 0.5);
+}
+/** A value held per sector round a ring, read at fractional sector `u` (0 the first sector's
+ * middle) between the two nearest middles; a sector with none takes the other's, or Infinity. */
+function ringAt(vals, u) {
+  const n = vals.length, k0 = ((Math.floor(u) % n) + n) % n, k1 = (k0 + 1) % n, f = u - Math.floor(u), a = vals[k0], b = vals[k1];
+  if (!Number.isFinite(a)) return b; if (!Number.isFinite(b)) return a;
+  return a + (b - a) * f;
 }
 
 function clearChin(mesh, jaw) {
   const C = CHIN, P = bindPositions(mesh), n = P.length / 3, pos = mesh.geometry.attributes.position, inv = mesh.bindMatrix.clone().invert(), v = new THREE.Vector3();
   const F = CHIN_FRONT, front = F.pieces.test(mesh.name ?? '');
   const capAt = (x, z) => jaw(x, z) - C.clear - (front ? F.more * (1 - smooth01((Math.abs(Math.atan2(x, z)) * 180 / Math.PI - F.deg) / F.ease)) : 0);
-  // The piece's top by direction, then each point pressed into the band under the line.
-  const top = new Map(), keyOf = (i) => Math.round(Math.atan2(P[i * 3], P[i * 3 + 2]) * C.sectors / (2 * Math.PI));
-  for (let i = 0; i < n; i++) { const k = keyOf(i); top.set(k, Math.max(top.get(k) ?? -Infinity, P[i * 3 + 1])); }
+  // The piece's top by direction, then each point pressed into the band under the line. (Round
+  // 10: the top is read between the sectors' middles too, as the jaw's line is: held per sector,
+  // each point's squeeze stepped at the sector's edge. The band's foot below is still read per
+  // sector: read between them it drew the collar's top in under the chin, and a deep breath left
+  // 1.2 mm under it at 1.5 m, -2.0 at 10 m; tools/test_human_neckwear_motion.mjs CHIN.)
+  const S = C.sectors, uOf = (i) => (Math.atan2(P[i * 3], P[i * 3 + 2]) + Math.PI) / (2 * Math.PI) * S, secOf = (i) => Math.floor(uOf(i)) % S;
+  const topS = new Array(S).fill(-Infinity);
+  for (let i = 0; i < n; i++) { const k = secOf(i); topS[k] = Math.max(topS[k], P[i * 3 + 1]); }
+  for (let k = 0; k < S; k++) if (topS[k] === -Infinity) topS[k] = Infinity;
+  const topAt = (i) => ringAt(topS.map((t) => (Number.isFinite(t) ? t : NaN)), uOf(i) - 0.5);
   // ...and its radius at the band's foot there: what is pressed down comes no further out (a top
   // that flared forward under the chin would stand out as a shelf).
-  const foot = new Map();
+  const foot = new Map(), keyOf = (i) => Math.round(Math.atan2(P[i * 3], P[i * 3 + 2]) * S / (2 * Math.PI));
   for (let i = 0; i < n; i++) { const cap = capAt(P[i * 3], P[i * 3 + 2]); if (!Number.isFinite(cap) || Math.abs(P[i * 3 + 1] - (cap - C.band)) > 0.008) continue; const k = keyOf(i), r = Math.hypot(P[i * 3], P[i * 3 + 2]); (foot.get(k) ?? foot.set(k, []).get(k)).push(r); }
   const footOf = (k) => { const a = foot.get(k) ?? foot.get(k - 1) ?? foot.get(k + 1); if (!a) return Infinity; a.sort((x, y) => x - y); return a[a.length >> 1]; };
+  const footAt = (i) => footOf(keyOf(i));
   let moved = 0;
   for (let i = 0; i < n; i++) {
-    const cap = capAt(P[i * 3], P[i * 3 + 2]), t = top.get(keyOf(i)), y = P[i * 3 + 1];
+    const y = P[i * 3 + 1], cap = capAt(P[i * 3], P[i * 3 + 2]), t = Math.max(topAt(i), y);
     if (!Number.isFinite(cap) || !(t > cap)) continue;
     const base = cap - C.band; if (y <= base) continue;
     const ny = base + (y - base) * (cap - base) / Math.max(1e-6, t - base);
-    const r = Math.hypot(P[i * 3], P[i * 3 + 2]), rf = footOf(keyOf(i)), k = r > rf + 0.003 ? (rf + 0.003) / r : 1;
+    const r = Math.hypot(P[i * 3], P[i * 3 + 2]), rf = footAt(i), k = r > rf + 0.003 ? (rf + 0.003) / r : 1;
     v.set(P[i * 3] * k, ny, P[i * 3 + 2] * k).applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
   }
   if (moved) { pos.needsUpdate = true; mesh.geometry.computeBoundingSphere(); }
@@ -1804,6 +2056,22 @@ export function* refineTrimsSteps(root) {
   for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const k = fairNeck(coat); if (k) (report.necklines ??= []).push({ mesh: coat.name, points: k }); }
   // A waistcoat's open edges (neck, front, armholes) faired along their line, every level.
   for (const wc of skinned.filter((m) => WAISTCOAT_EDGES.test(m.name))) { yield; const k = fairEdges(wc, WAISTCOAT_EDGE_ITERS); if (k) (report.waistcoatEdges ??= []).push({ mesh: wc.name, points: k }); }
+  // A four-in-hand goes down under the waistcoat (round 11), every level.
+  for (const tie of skinned.filter((m) => TIE_UNDER.tie.test(m.name))) {
+    const lod = (/_lod(\d+)$/.exec(tie.name) ?? [0, 0])[1], wc = skinned.find((m) => TIE_UNDER.waistcoat.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
+    if (!wc) continue;
+    yield;
+    const r = tieUnderWaistcoat(tie, wc); if (r) (report.tieUnder ??= []).push({ mesh: tie.name, under: wc.name, ...r });
+  }
+  // The cook's bib goes in under her apron's waistband (round 11), every level.
+  for (const bib of skinned.filter((m) => BIB_UNDER.bib.test(m.name))) {
+    const lod = (/_lod(\d+)$/.exec(bib.name) ?? [0, 0])[1], band = skinned.find((m) => BIB_UNDER.band.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
+    if (!band) continue;
+    yield;
+    const r = bibUnderBand(bib, band); if (r) (report.bibUnder ??= []).push({ mesh: bib.name, under: band.name, ...r });
+  }
+  // The 1812 private's breast tape under his crossbelts (round 11), every level.
+  for (const belts of skinned.filter((m) => TAPE_UNDER.belts.test(m.name))) { yield; const r = tapeUnderBelts(belts); if (r) (report.tapeUnder ??= []).push({ mesh: belts.name, ...r }); }
   for (const vest of skinned) {
     const match = WORK_VEST.exec(vest.name);
     if (!match) continue;

@@ -56,7 +56,7 @@ const midways = {
     ['midway_games', 2151.25, -4399.2, 337.8, 0],
     ['edwards_rancho', 2202.7, -4346.34, 68.8, 0],
     ['fishers_restaurant', 2282.4, -4385.8, 69.8, 0],
-    ['oriental_village_1933', 2142.48, -4289, 249, 5]
+    ['oriental_village_1933', 2113, -4236, 117, 5]
   ],
 };
 

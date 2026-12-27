@@ -1,4 +1,136 @@
 export const CHANGELOG = [ // newest first
+  { v: 4339, ts: '2026-12-27T16:24:22.631Z', date: 'Dec 27, 2026, 10:24 AM CT', title: 'Play three games on the 1933 Midway', kind: 'feature',
+    items: [
+      'Face a counter and choose Play to join the operator for Hoop-la, Rollaball or Fish Pond.',
+      'Aim with the slider or arrow keys. A win earns a wrapped prize on the counter.',
+      'Play again or leave to resume your walk.',
+    ] },
+  { v: 4338, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Couples keep their distance and the fair queue moves', kind: 'fix',
+    items: [
+      'On Prairie Avenue in 1904, a household walking out together keeps a step apart instead of passing through each other.',
+      'At the 1933 fair\'s 23rd Street gate, the ticket queues move: each buyer is served, walks off, and the line closes up as newcomers join.',
+    ] },
+  { v: 4337, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Mr. Glessner\'s face shows in the brougham again', kind: 'fix',
+    items: [
+      'His face draws again when he rides in the Glessner carriage.',
+      'The cab is lined in buttoned cloth, dimmer inside than the street.',
+      'The bright line under the rear window is gone.',
+    ] },
+  { v: 4336, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Coats and gowns read as fine cloth, without wavy bands', kind: 'fix',
+    items: [
+      'Wool, cotton and silk weaves are finer and softer, so no bands ripple across them.',
+      'Pinstripes run down sleeves and along lapels instead of round or zigzagging.',
+      'Jet beads on a silk yoke catch the light on top like raised beads.',
+    ] },
+  { v: 4335, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Neater lapels, ties, aprons and crossbelts on period clothes', kind: 'fix',
+    items: [
+      'Coat lapels shade evenly and the collar stays on them as people turn.',
+      'Ties go in under the waistcoat; the cook\'s bib tucks under her waistband.',
+      'The maid\'s shoulder frills lie along her straps; the 1812 soldier\'s lace stays under his belts.',
+    ] },
+  { v: 4334, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Truer eye corners, downward glances, hairlines and necks', kind: 'fix',
+    items: [
+      'Hairlines on photographed children no longer show a pale dotted edge, and necks match the face\'s skin.',
+      'The inner corner of the eye is soft pink, and eyes now drop when people look down.',
+    ] },
+  { v: 4333, ts: '2026-12-27T15:24:23.753Z', date: 'Dec 27, 2026, 9:24 AM CT', title: 'Seated coats and skirts lie on the lap', kind: 'fix',
+    items: [
+      'A seated man\'s coat now lies on his thighs to the knee, its sides falling down the thigh instead of standing out at the hip.',
+      'A seated woman\'s skirt makes a lap and falls from her knees, covering the front of her seat.',
+    ] },
+  { v: 4332, ts: '2026-12-27T14:36:41.380Z', date: 'Dec 27, 2026, 8:36 AM CT', title: 'Parcel checks, pier gates and Midway prizes', kind: 'feature',
+    items: [
+      'In 1893, see the parcel shelves and register near the Woman’s Building, the lifeboat at the landing and the ticket windows on Casino Pier.',
+      'In 1933, report losses at the North Entrance or call from Sears.',
+      'Midway game counters now have change trays, prize shelves and striped awnings.',
+    ] },
+  { v: 4331, ts: '2026-12-27T12:38:08.612Z', date: 'Dec 27, 2026, 6:38 AM CT', title: 'Midway shops and a free concert garden', kind: 'feature',
+    items: [
+      'In 1893, visit Old Vienna’s sausage window, the Turkish Bazaar textile counter and the Terminal popcorn stand.',
+      'Inspect the Ferris Wheel to learn where visitors sent telegrams.',
+      'In 1933, pass two Venetian Bridge photo studios. Stop for coffee on the mainland, then visit the A&P Carnival stage and kitchen.',
+    ] },
+  { v: 4330, ts: '2026-12-27T12:17:16.523Z', date: 'Dec 27, 2026, 6:17 AM CT', title: 'Mac preview app: safer first launch, passable lawn', kind: 'fix',
+    items: [
+      'About one first launch in nine closed the app before its window opened, in our tests.',
+      'The app now waits a moment for the engine to finish starting.',
+      'Grass at the Glessner House no longer stops a walker. Both come with the next Mac build.',
+    ] },
+  { v: 4329, ts: '2026-12-27T10:27:13.017Z', date: 'Dec 27, 2026, 4:27 AM CT', title: 'Mac preview: walk over the 1835 bridges', kind: 'fix',
+    items: [
+      'You can walk from the Sauganash over the South Branch bridge to the Green Tree tavern.',
+      'Before this, bridges and piers were solid, but the walker slid across them.',
+    ] },
+  { v: 4328, ts: '2026-12-27T09:32:30.970Z', date: 'Dec 27, 2026, 3:32 AM CT', title: 'Mac preview: a map, search and place cards', kind: 'feature',
+    items: [
+      'The Unreal preview gains a map with your position, search by name, and cards with every fact\'s grade and sources.',
+      'Esc now closes what is open or pauses; quit and restart are on the pause screen.',
+    ] },
+  { v: 4327, ts: '2026-12-27T07:41:09.409Z', date: 'Dec 27, 2026, 1:41 AM CT', title: '1933\'s south Midway and Travel Building match the photographs', kind: 'improvement',
+    items: [
+      'The striped fence, drive, coaster and Oriental Village\'s onion domes stand where 1933 pictures show them.',
+      'A swing ride, shops and stands join the Midway.',
+      'The Travel and Transport dome has its folded green wall inside a wide gold base.',
+    ] },
+  { v: 4326, ts: '2026-12-27T06:44:13.461Z', date: 'Dec 27, 2026, 12:44 AM CT', title: 'Phones: finished helpers give their memory back', kind: 'fix',
+    items: [
+      'On a phone, the background helpers that unpack buildings and pictures now stop when idle and restart when needed.',
+      'The walking planner\'s working memory, about 64 MB in 1871, is also let go between routes.',
+    ] },
+  { v: 4325, ts: '2026-12-27T06:19:02.817Z', date: 'Dec 27, 2026, 12:19 AM CT', title: 'Orange cider, taffy and flowers at Chicago’s fairs', kind: 'feature',
+    items: [
+      'Look for the orange cider and lemonade kiosk near the 1893 Government Building. Its location is approximate.',
+      'Visit the taffy and flower counters on the 1933 Venetian Bridge.',
+      'Walk onto the Chrysler and Travel and Transport terraces without a sudden step sideways.',
+    ] },
+  { v: 4324, ts: '2026-12-27T06:10:42.100Z', date: 'Dec 27, 2026, 12:10 AM CT', title: 'Mac preview: 1835 buildings no longer sink into the ground', kind: 'fix',
+    items: [
+      'The Unreal preview keeps the full 1835 ground surface and stands each building where the web town does.',
+      'Bridges, piers and the fort\'s parade ground now hold up a walker.',
+    ] },
+  { v: 4323, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'People talking together keep talking when you walk up', kind: 'fix',
+    items: [
+      'Looking at someone mid-conversation no longer breaks it up: they stay turned to each other and glance at you.',
+      'Two meeting greet each other face to face, his hand to his hat at her, and part one at a time.',
+    ] },
+  { v: 4322, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Mr. Glessner\'s brougham waits while you look in', kind: 'fix',
+    items: [
+      'The summoned brougham no longer goes back to its stand while you walk round it.',
+      'Its rear windows are one clear pane, so the street behind Mr. Glessner is less washed out.',
+    ] },
+  { v: 4321, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Suits, silk bodices, felt hats and boots look smoother', kind: 'fix',
+    items: [
+      'Pinstripes and fine weaves no longer shimmer into wavy stripes.',
+      'Felt and silk hats lose their banded crowns and flat faces up close.',
+      'Shoe and boot toes are rounder up close.',
+    ] },
+  { v: 4320, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Smoother shirt collars, cleaner apron straps and flatter shoulder frills', kind: 'fix',
+    items: [
+      'John Glessner\'s high collar keeps a smooth top edge under his jaw as he turns.',
+      'The cook\'s dress no longer shows through her apron straps as dark specks.',
+      'The maid\'s shoulder frills lie close to her dress instead of standing out like wings.',
+    ] },
+  { v: 4319, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'No more lit line from chin to ear on people', kind: 'fix',
+    items: [
+      'Skin where the head meets the neck takes light as one surface: no hard line across the jaw under lamp or sun.',
+      'Backlit faces no longer glow red at the eye\'s corner; ears still do.',
+    ] },
+  { v: 4318, ts: '2026-12-27T05:08:58.598Z', date: 'Dec 26, 2026, 11:08 PM CT', title: 'Seated people keep their coat tails and skirts', kind: 'fix',
+    items: [
+      'Frock coat skirts and coat tails now lie on the seat and hang behind it instead of vanishing.',
+      'Skirts drape over a bench or the ground instead of sinking through it.',
+    ] },
+  { v: 4317, ts: '2026-12-27T04:30:16.108Z', date: 'Dec 26, 2026, 10:30 PM CT', title: '1871 on phones: lighter once you arrive', kind: 'fix',
+    items: [
+      'A phone no longer prepares the Great Fire\'s light a second time just after arrival. That work nearly doubled what its graphics held.',
+      'The raw street, bridge and dock files are let go once the city is built.',
+    ] },
+  { v: 4316, ts: '2026-12-27T04:27:23.475Z', date: 'Dec 26, 2026, 10:27 PM CT', title: 'Two great round panorama buildings join the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk up to the Panthéon de la Guerre, a banded sixteen-sided hall with its name on a tall street pylon.',
+      'Find the Battle of Gettysburg across the way, a white drum lettered round its rim.',
+      'Both are in Go to, placed and measured from a 1933 panorama.',
+    ] },
   { v: 4315, ts: '2026-12-27T03:21:49.008Z', date: 'Dec 26, 2026, 9:21 PM CT', title: 'The 1835 ships and harbour piers have their crews', kind: 'feature',
     items: [
       'Five named schooners each carry five hands with faces, clothes and cards of their own.',

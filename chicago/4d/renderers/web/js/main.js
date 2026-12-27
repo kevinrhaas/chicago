@@ -35,6 +35,8 @@ const RAIL_CLEAR_M = 2.6;
 const RAIL_SHIFT_M = 8;
 /** T-4132: job and texture-transcoder threads on a memory-saving device (main.js `lowMem`). */
 const LOW_MEMORY_WORKERS = 2;
+/** T-4009: how long such a device keeps a worker with nothing to do (jobs/pool.js, ktx2.js, entry-job.mjs). */
+const WORKER_REST_MS = 12000;
 /** T-3816: free roam through the Great Fire starts here, five minutes before the barn is drawn
  *  catching (fire-clock.js BARN_CATCH, 8:55), so the clock's words and the flames agree. */
 const FIRE_ROAM_FROM = '1871-10-08T20:50';
@@ -138,6 +140,7 @@ import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
+import { releaseShadersOnDelete } from './shader-release.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
 import { mountRing } from './instrument-ring.js';
@@ -209,7 +212,7 @@ import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
 import { createFigureContact, setContactSink, contactFade } from './figure-contact.js';
 import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
-import { jobsState, limitJobWorkers } from './jobs/pool.js';
+import { jobsState, limitJobWorkers, restJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
@@ -1961,7 +1964,8 @@ if (wasCut(blackbox.previous)) {
     { copyText: blackboxReport(blackbox.previous) });
   bugs.crash(blackbox.previous, line);
 }
-blackbox.log('boot', { to: `${crashBoot.detail}@${crashBoot.quality}` });
+// The address's own switches too (`?warm=0`), so a log says which build of the page it was.
+blackbox.log('boot', { to: `${crashBoot.detail}@${crashBoot.quality}`, ...(window.location.search.length > 1 ? { q: window.location.search.slice(0, 80) } : {}) });
 window.addEventListener('pagehide', () => blackbox.end('left'));
 document.addEventListener('visibilitychange', () => blackbox.log(document.hidden ? 'hidden' : 'shown'));
 window.addEventListener('error', (e) => blackbox.log('error', { msg: String(e.message ?? e).slice(0, 120) }));
@@ -2397,6 +2401,9 @@ async function boot() {
   const browser32 = (await readBitness()).bitness === '32';
   const lowMemWorkers = browser32 ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
   if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
+  // T-4009: and lets an idle one go (`?rest=0` keeps them, the before).
+  const workerRest = lowMemWorkers && params.get('rest') !== '0' ? WORKER_REST_MS : null;
+  if (workerRest) restJobWorkers(workerRest);
   // T-3542: the horses' pictures are what keeping the teams on a phone costs it (six maps,
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
   // before the template is shared — blurrier up close, never gone (draft-horse-assets.js).
@@ -2535,6 +2542,9 @@ async function boot() {
   // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
   // which it got, so a phone's own log tells whether the browser could be asked.
   blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
+  // T-4009: a memory-saving device keeps no program's source once it is linked (shader-release.js).
+  // `?shaders=keep` leaves them, for comparison.
+  if (lowMem && params.get('shaders') !== 'keep') api.shaderRelease = releaseShadersOnDelete(renderer.getContext());
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
   if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
@@ -2657,7 +2667,7 @@ async function boot() {
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
-  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers, browser32 });
+  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers, browser32, restAfter: workerRest });
   api.ktx2 = ktx2State;
   // T-2599: whether procedural geometry is being built on workers, and how much.
   api.jobs = jobsState;
@@ -2711,6 +2721,7 @@ async function boot() {
     // T-3639: from the last whole walk of the scene, which frames take a slice of at a time.
     const est = residentWalk?.last ?? null;
     return { calls: render.calls, draws: driverDraws.draws, tris: render.triangles, geo: memory.geometries, tex: memory.textures,
+      progs: renderer.info.programs?.length ?? null,   // each is memory in the process iOS ends first (fire-lights.js)
       geoMB: est ? Math.round(est.geometry / 1048576) : null, texMB: est ? Math.round(est.textures / 1048576) : null,
       w: blackboxSize.x, h: blackboxSize.y, ratio: +renderer.getPixelRatio().toFixed(2),
       heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
@@ -2851,6 +2862,14 @@ async function boot() {
   // next assertion in that block already reads (T-0245).
   api.intersections = loaded.index?.intersections ?? [];
 
+  // A phone has the Great Fire's four lights in 1871 from here, dark (fire-lights.js): one set of
+  // programs is built, where building the fire's own after the welcome doubled them. Before the
+  // first layer settles, which compiles. `?firelights=0` leaves them out, for comparison.
+  let restingFireLights = null;
+  if (YEAR === '1871' && lowMem && params.get('firelights') !== '0') {
+    restingFireLights = (await import('./fire-lights.js')).createFireLights();
+    scene3d.add(restingFireLights.rig);
+  }
   const world = createWorld({
     renderer, scene: scene3d, sceneJson: loaded.scene, datum: loaded.datum, lowSpec: lowMem,
     dataBase: bases.dataBase, // T-4032: the stars (data/sky/bright_stars.json)
@@ -3397,6 +3416,7 @@ async function boot() {
           if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
+      if (workerRest) libs.job.restEntryWorker?.(workerRest);
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !ownRows,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
@@ -3728,7 +3748,8 @@ async function boot() {
     pinReadBacks();
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
-      tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
+      tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n),
+      resting: restingFireLights });
     if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
@@ -5699,6 +5720,10 @@ async function boot() {
   // T-3516 (owner, 2026-11-08: "This is for all years starting with 1812, give all people a
   // purpose and something to do"): every year's people keep a day, by its own doors file.
   const daysScene = String(loaded.scene.id ?? YEAR);
+  // T-4667. Keep the shared station record across detail changes. The
+  // people layer and playable targets must refer to the same sales windows.
+  const gamesSite = daysScene === '1933' && contextCity?.fairTransit
+    ? contextCity.doc?.fair_districts?.flatMap(d => d.buildings).find(site => site.id === 'midway_games') : null;
   if (['1812', '1835', '1871', '1904'].includes(daysScene)) {
     const getOptional = (rel) => fetch(new URL(rel, bases.dataBase), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -6098,7 +6123,7 @@ async function boot() {
     const fair = await import('./fair-people-1893.js');
     fairFooting = fair.fairFooting;
     const fairPeople = daysScene === '1933'
-      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour, undefined, (e, n) => terrain.surfaceHeight(e, n)) : fair.createFairPeople(sunHour);
+      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour, undefined, (e, n) => terrain.surfaceHeight(e, n), {games:gamesSite}) : fair.createFairPeople(sunHour);
     // T-4415 (the owner, 2026-12-18: "Almost nobody is there ... The fair drew more than 100,000
     // visits a day"): the 1893 day's own crowd, sized from the paid admissions of the fair day
     // and the hour, densest at the Court of Honor, the Midway and Wooded Island, with the
@@ -6643,7 +6668,7 @@ async function boot() {
     // grid is 18.4 million cells at about 25 bytes each, 460 MB built by the first jaunt and kept,
     // against the year's 550 MB for everything; 1835's 335 MB. A window of 4 million cells is
     // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
-    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
+    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY, scratchRestMs: 4000 } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
     extra: (box) => {
       const got = contextCity?.routeFeatures?.(box) ?? null;
@@ -10884,7 +10909,7 @@ async function boot() {
   // The teen playtest (2026-12-05): the person looked at, or whose card is open, stops and faces
   // the visitor, and goes on with their day after (person-attention.js; the day engine's hold).
   const attention = createPersonAttention({
-    attend: (id) => api.days?.attend?.(id) ?? null,
+    attend: (id, o) => api.days?.attend?.(id, o) ?? null,
     face: (id) => {
       const a = api.humans?.get?.(id);
       if (!a || a.indoors || (a.path && !a.path.arrived && !a.path.pauseStand)) return;
@@ -11112,6 +11137,7 @@ async function boot() {
     }
     return out;
   }
+  let midwayPlay = null;
   let ferrisActions = null, paintIntramural = null;
   if (daysScene === '1893' && draws('context')) {
     const { createFerrisRide, mountFerris } = await import('./ferris-ride-1893.js');
@@ -11171,6 +11197,8 @@ async function boot() {
     if (!thing || !nearbyActions(thing).length) thing = talkThing(entry) ?? thing;
     const rows = [];
     const post = (entry.actor ?? thing?.actor)?.id;
+    const booth = post && midwayPlay?.row(post);
+    if (booth) rows.push(booth);
     if (post === 'stander:fair1893-ferris-north' || post === 'stander:fair1893-ferris-south') {
       const offer = ferrisActions?.row();
       if (offer) rows.push(offer);
@@ -11398,6 +11426,8 @@ async function boot() {
         : aboard.id === 'train:aboard' ? 'train' : 'wagon';
       rows.push({ ...row, detail: aboard.rideName || aboard.name, icon: row.icon === 'chore' ? icon : row.icon });
     }
+    const game = midwayPlay?.row();
+    if (game) rows.push(game);
     const ferris = ferrisActions?.row();
     if (ferris) rows.push(ferris);
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
@@ -11520,6 +11550,15 @@ async function boot() {
     && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.townTransport?.ride?.aboard && !api.pilot?.active
     && !api.riding?.active && !transitRide.aboard && !crossings.riding
     && !['opening', 'travelling', 'closing', 'outcome'].includes(api.jaunts?.state?.phase);
+  if (gamesSite && draws('context')) {
+    const { mountMidwayPlay } = await import('./midway-play-1933.js');
+    midwayPlay = api.midwayPlay = mountMidwayPlay({
+      site: gamesSite, ground: (e,n) => terrain.surfaceHeight(e,n), world: scene3d,
+      camera, walker, hour: sunHour, column: document.getElementById('quick-column'),
+      canUse: () => viewIsOwn() && !navigation.fullOpen && !popup.openId && !xrMode.presenting && !windowMode.on,
+      menuOpen: () => nearbyMenu?.active,
+    });
+  }
   /** Turn to face a chosen row's thing: about 0.4 s eased, at once under reduced motion. */
   const FACE_S = 0.4;
   function faceNearby(aim) {
@@ -13069,7 +13108,7 @@ async function boot() {
       paused: cameraPaused() });
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
-    if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
+    if (!gateOpen && !midwayPlay?.active) for (let i = 0; i < walkSteps; i++) {
       // Steering and movement consume the same time step. Reusing one steering
       // decision for five walker steps on a slow frame overshot street corners.
       follow.steer(walkDt, intent);
@@ -13240,6 +13279,7 @@ async function boot() {
     // The final seat pose has now been applied. Never feed the displaced
     // view back to the walker, routing, follow or transport controllers.
     camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
+    midwayPlay?.update(frameDt);
     // The rooms and the street through their openings, as seen from where the view ended up.
     api.interiorEntry?.seenFrom(camera1835 ? camera.position : null);
     paintRide(teamRide, elapsed);
@@ -13255,6 +13295,7 @@ async function boot() {
     if ((interactPaintAt += elapsed) >= .25) {
       interactPaintAt = 0;
       tickNearby();
+      midwayPlay?.paint();
       ferrisActions?.paint();
       paintIntramural?.();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
@@ -13489,13 +13530,12 @@ async function boot() {
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
   // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
   // the town has settled, with stand-in lights like the fire's, so they are ready when it comes.
-  if (YEAR === '1871' && api.programWarm.active) {
-    setTimeout(() => {
-      const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
-      // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
-      const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
-      // T-4631 added the lit smoke's light from the whole sky: one hemisphere light. It counts too.
-      fireLights.push(new THREE.HemisphereLight(0xff7a36, 0x4a1708, 0));
+  // A phone never does: this second set of programs is what its graphics could not hold (iPhone,
+  // 2026-12-27). Its fire's lights are in the scene already, so there is nothing to build.
+  if (YEAR === '1871' && api.programWarm.active && !lowMem) {
+    setTimeout(async () => {
+      const { points, glow, fill } = (await import('./fire-lights.js')).createFireLights();
+      const fireLights = [...points, glow, fill];
       void api.programWarm.prewarmLights?.(fireLights, { width: browser32 ? linkWidth : 0 });
     }, 8000);
   }

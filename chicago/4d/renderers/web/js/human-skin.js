@@ -166,6 +166,20 @@ const VERTEX = `
 // between them) and takes the light as the face moves into its smile, all of it by `lit_by`
 // of the smile.
 export const MOUTH_SHADE = Object.freeze({ u0: 0.7545, u1: 0.93, v0: 0.86, hand_u: 0.764, hand_v: 0.889, dark: 0.85, lit_by: 0.25 });
+// T-4298 (People H12), round 11: the lining of the eye's socket. Every hm08 body's map gives the
+// skin behind the lids (the conjunctiva, folded back from the lids' inner faces round to behind
+// the globe) two islands of their own, painted a saturated red like the mouth's inside (green over
+// red 0.12-0.16 on the three atlases, the skin's 0.42-0.53). It lies behind the globe, except at
+// the inner corner, where the caruncle and the fold beside it show between the iris and the
+// corner; an eye turned in toward the nose showed it as "a solid red wedge" filling the corner
+// (the MacBook check on Metal 1x and 2x, and in software: eyes/1m-gaze-left). On the map each
+// island is an ellipse, centre `centres` and half-axes `half` (map units), every vertex within
+// `grow` of it on all 35 bodies at every level (and nothing else of the map: no vertex within
+// `grow` lies more than 2.5 cm from an eye). There the skin is turned to a moist pink, the skin's
+// own hue (as the lips' are, SKIN_COLOR) pinker by `hue`, at `value` of the paint's own
+// lightness, and like the mouth's inside it takes no pores, no blood's glow and no light through.
+export const EYE_SOCKET = Object.freeze({ centres: Object.freeze([Object.freeze([0.0443, 0.4093]), Object.freeze([0.1187, 0.4093])]),
+  half: Object.freeze([0.0326, 0.0423]), grow: 1.1, hue: Object.freeze([1, 0.42, 0.32]), value: 1 });
 // Drawn teeth (T-3553), for everyone with no picture of their own: human-mouth.js stands two
 // short rows of points behind a person's lips, and their place on the body's map lies outside
 // it and says which row, how far across it and from gum to biting edge, and which set and
@@ -220,6 +234,18 @@ export const HAIR_UNDER = Object.freeze({ from: 0.25, full: 0.75, down: 0.2 });
 // across `feather`. Every hm08 atlas has its face there. The face lies under the person's own
 // complexion and under the lips', the age's and the brow's work below, which read it as they
 // read the body's map. `box` is the square of the map one face of the sheet covers.
+// T-4297 (People H11), round 11: the body's skin beside a pictured face (T-3881 turned the neck,
+// hands and ears to the photograph's own measured complexion, `tone_rgb`) is matched to the skin
+// the picture actually shows at the jaw. The face is the picture (times its gain); the neck was the
+// complexion measured from the source photograph, and on the children's library the two differ:
+// Isabella Cooper's neck and shoulders were pinker and lighter than her face, her chin yellowish
+// where it met the neck (the review, r10 skin/isabella-*, and the MacBook check on Metal: lower face
+// blue over red 0.41, neck 0.46; neck 31% lighter). Once the picture is here the body takes its
+// colour at `at` (the lower cheeks either side, on the hm08 map; inside every face's mask) read at
+// mip level `lod` (a few millimetres of skin averaged), and its lightness relative to the body's own
+// map at the same places, so it meets the face where they join and keeps its own shading elsewhere.
+// Before the picture arrives (and for a face with no colour photograph) it is as it was.
+export const FACE_NECK = Object.freeze({ at: Object.freeze([Object.freeze([0.905, 0.478]), Object.freeze([0.905, 0.556])]), lod: 3 });
 export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.390625, 0.984375, 0.640625]), centre: Object.freeze([0.8875, 0.515625]), half: Object.freeze([0.096875, 0.125]), round: 0.07, feather: 0.025 });
 // T-3553: paint on a face (the owner, 2026-11-30: "you talk about how people blackened their faces
 // and they don't show with blackened faces"). Wau-Bun, ch. XIX: Wells "had blackened his face before
@@ -344,7 +370,7 @@ const SKIN_DECLARE = `
 uniform vec4 chiSkin;      // pores, lines, mottle, scatter
 uniform vec3 chiSkinSheen; // oil, fuzz, roughness
 uniform mat4 chiFace;      // rest metres -> the face's frame, centimetres (T-3493)
-uniform vec4 chiFaceLook;  // age (0..1), brow shade, -, -
+uniform vec4 chiFaceLook;  // age (0..1), brow shade, 1 where the face has its frame (SKIN_SOLID), -
 uniform vec4 chiFaceMarks; // subnasale y, mouth y, mouth half-width, nose wing x (cm)
 uniform vec3 chiBrowTint;  // what the brow shade multiplies the skin by
 uniform sampler2D chiLike;      // a person's own skin sheet (T-3553), or nothing
@@ -381,6 +407,7 @@ float chiLikeStand = 0.0;       // how far the hair stands out here, m
 vec3 chiLikeN = vec3( 0.0 );    // which way the grown surface faces, bind pose
 ${NOISE}
 vec3 chiSkinN0 = vec3( 0.0, 0.0, 1.0 );
+float chiSkinSolid = 0.0;     // H11: 1 in front of the ears, where bone, an eye or the mouth lies behind the skin
 float chiSkinH = 0.0;
 float chiSkinMatte = 0.0;
 float chiSkinLip = 0.0;
@@ -432,9 +459,19 @@ const SKIN_COLOR = `
     // variation in the photograph's own measured complexion. Geometry and
     // ordinary scene lighting still supply shadows; no texture is added.
     if ( chiFaceLibTone.w > 0.5 ) {
-      vec3 target = chiFaceLibTone.rgb * diffuse;
+      vec3 target = chiFaceLibTone.rgb * diffuse, ref = target;
       vec3 luminance = vec3( 0.2126, 0.7152, 0.0722 );
-      float value = dot( c, luminance ) / max( dot( target, luminance ), 1e-4 );
+      #ifdef USE_MAP
+      // T-4297, round 11: once the picture is here, the skin it shows at the jaw, and the body's own
+      // map there as the reference of its lightness (FACE_NECK), so the neck meets the face.
+      if ( 0.5 < chiFaceLibGain.w ) {
+        vec2 j0 = vec2( ${FACE_NECK.at[0].map(glsl).join(', ')} ), j1 = vec2( ${FACE_NECK.at[1].map(glsl).join(', ')} ), b0 = vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} );
+        target = 0.5 * ( textureLod( chiFaceLib, chiFaceLibAt.xy + ( j0 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb
+          + textureLod( chiFaceLib, chiFaceLibAt.xy + ( j1 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb ) * chiFaceLibGain.rgb * diffuse;
+        ref = 0.5 * ( textureLod( map, j0, ${glsl(FACE_NECK.lod)} ).rgb + textureLod( map, j1, ${glsl(FACE_NECK.lod)} ).rgb ) * diffuse * chiSkinEven;
+      }
+      #endif
+      float value = dot( c, luminance ) / max( dot( ref, luminance ), 1e-4 );
       c = target * clamp( value, 0.85, 1.15 );
     }
     // T-3553: a face from the library in place of the body's own (FACE_LIBRARY), in the
@@ -604,6 +641,16 @@ const SKIN_COLOR = `
       float bag = step( ${MOUTH_SHADE.u0}, vMapUv.x ) * step( vMapUv.x, ${MOUTH_SHADE.u1} ) * step( ${MOUTH_SHADE.v0}, vMapUv.y )
         * max( step( ${MOUTH_SHADE.hand_u}, vMapUv.x ), step( ${MOUTH_SHADE.hand_v}, vMapUv.y ) );
       c *= 1.0 - ${MOUTH_SHADE.dark} * bag;
+      // T-4298, round 11: the socket's lining (EYE_SOCKET), a moist pink and not a painted red.
+      vec2 sa = ( vMapUv - vec2( ${EYE_SOCKET.centres[0].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
+      vec2 sb = ( vMapUv - vec2( ${EYE_SOCKET.centres[1].map(glsl).join(', ')} ) ) / vec2( ${EYE_SOCKET.half.map(glsl).join(', ')} );
+      float sock = step( min( dot( sa, sa ), dot( sb, sb ) ), ${glsl(EYE_SOCKET.grow * EYE_SOCKET.grow)} );
+      {
+        vec3 lw = vec3( 0.3, 0.59, 0.11 ), hue = vec3( ${EYE_SOCKET.hue.map(glsl).join(', ')} ) * diffuse;
+        c = mix( c, hue * ( ${glsl(EYE_SOCKET.value)} * dot( c, lw ) / max( dot( hue, lw ), 1e-4 ) ), sock );
+        chiSkinLip *= 1.0 - sock; chiSkinCrease *= 1.0 - sock;
+      }
+      bag = max( bag, sock );
       chiSkinIn = bag;
       pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;
       if ( vMapUv.x > ${glsl(TEETH_DRAWN.u0 - 0.5)} ) {
@@ -664,8 +711,21 @@ const SKIN_ROUGHNESS = `
     roughnessFactor = mix( roughnessFactor, ${glsl(DRAWN_TEETH.gloss)}, chiSkinTooth );
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
   }`;
+// H11/H12 (T-4297, T-4298): light through skin (TRANSMISSION) reads thickness from curvature,
+// which is right for an ear's rim and wrong for the folds round an eye: they curve as tightly,
+// but an eye and the skull lie behind them, and the shadow map's normal bias lifts its sample
+// out of a fold that small. Lit from behind, a red glow showed at an eye's far corner (and in
+// daylight a red tint in a nostril's and a lid's folds). In front of the ears (the face's frame:
+// `solid_cm` centimetres forward of the eyes' centres, where the ears end at about -4 cm on a
+// child and -5 on an adult; `chin_cm` the height above and below the eyes it holds to) no
+// light passes through. The ears, hands and fingers keep it.
+export const SKIN_SOLID = Object.freeze({ solid_cm: Object.freeze([-2.5, -0.5]), chin_cm: Object.freeze([12, 15]) });
 const SKIN_NORMAL = `
   chiSkinN0 = normal;${SKIN_CURVATURE}
+  {
+    vec3 q = ( chiFace * vec4( vChiSkinP, 1.0 ) ).xyz;
+    chiSkinSolid = chiFaceLook.z * smoothstep( ${glsl(SKIN_SOLID.solid_cm[0])}, ${glsl(SKIN_SOLID.solid_cm[1])}, q.z ) * ( 1.0 - smoothstep( ${glsl(SKIN_SOLID.chin_cm[0])}, ${glsl(SKIN_SOLID.chin_cm[1])}, abs( q.y ) ) );
+  }
   normal = chiSkinPerturb( - vViewPosition, normal, vec2( dFdx( chiSkinH ), dFdy( chiSkinH ) ), faceDirection );
   if ( chiLikeStand > 0.0 ) {
     vec3 gx = normalize( vChiLikeX ), gy = normalize( vChiLikeY );
@@ -693,7 +753,7 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   ${diffusedLight('into')}
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
   // H11: light through thin skin lit from behind (skin-light.js TRANSMISSION): an ear's rim, red.
-  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into );
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into ) * ( 1.0 - chiSkinSolid );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
@@ -729,6 +789,11 @@ vec3 chiHairTint = vec3( 0.0 );
 `;
 const HAIR_COLOR = `
   {
+    // T-4297 (H11), round 11: a cap under grown strand cards is the colour of the cards' roots,
+    // its own texture keeping only its outline (human-hair.js CARDS.cap_root).
+    #ifdef CHI_HAIR_SOLID
+    diffuseColor.rgb = diffuse;
+    #endif
     // Strand to strand, a little lighter and darker: across the strands, never along them.
     chiHairTint = diffuseColor.rgb;
   }`;
@@ -815,7 +880,7 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiSkinSheen: { value: new THREE.Vector3(SKIN.oil, SKIN.fuzz, SKIN.roughness) },
     chiSkinLipTone: { value: SKIN.lip_tone },
     chiFace: { value: look.face.clone() },
-    chiFaceLook: { value: new THREE.Vector4(look.age, look.brow, 0, 0) },
+    chiFaceLook: { value: new THREE.Vector4(look.age, look.brow, look.framed ?? 0, 0) },
     chiFaceMarks: { value: new THREE.Vector4(...look.marks) },
     chiBrowTint: { value: new THREE.Vector3(...look.tint) },
     chiLike: { value: null },
@@ -2012,7 +2077,7 @@ export function restingLid(age) {
   return AGE.lid_most * Math.min(1, Math.max(0, (age - AGE.lid_from) / (AGE.lid_full - AGE.lid_from)));
 }
 export const BROW = Object.freeze({ shade: .8, pieces: Object.freeze(['brows_fine']) });
-const NO_LOOK = Object.freeze({ age: 0, brow: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], paint: 0, paintSeed: 0, key: 'none' });
+const NO_LOOK = Object.freeze({ age: 0, brow: 0, framed: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], paint: 0, paintSeed: 0, key: 'none' });
 
 /** T-3553: what human-variation.js left on the figure to bring its skin to the person's own (skinEven), or none. */
 function evenOf(root) {
@@ -2076,13 +2141,13 @@ function lookOf(mesh, root, { age = null, person = null, year = null, paint = nu
   // Photographs already carry pores and pigment. A child's smooth surface must
   // not acquire the same added relief as an older adult, on the face or body.
   const detail = like || root.userData?.chiPhotoFace ? Math.min(.5, .16 + years * .006) : Math.min(1, .22 + years * .012);
-  return { age: ageStep, brow, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even, paint: pc, paintSeed: ps,
+  return { age: ageStep, brow, framed: 1, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even, paint: pc, paintSeed: ps,
     key: `${ageStep}|${brow}|detail:${detail.toFixed(3)}|${tint.map(t => t.toFixed(2))}|${f.o.toArray().map(t => Math.round(t * 500)).join(',')}${like ? `|like:${like.url}` : ''}${lib ? `|face:${lib.key}` : ''}${evenKey}${paintKey}` };
 }
 
 function setLook(uniforms, look) {
   uniforms.chiFace.value.copy(look.face);
-  uniforms.chiFaceLook.value.set(look.age, look.brow, 0, 0);
+  uniforms.chiFaceLook.value.set(look.age, look.brow, look.framed ?? 0, 0);
   uniforms.chiFaceMarks.value.set(...look.marks);
   uniforms.chiBrowTint.value.set(...look.tint);
   uniforms.chiSkinEven?.value.set(...(look.even ?? NO_LOOK.even));

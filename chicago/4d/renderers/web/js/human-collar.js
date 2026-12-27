@@ -636,10 +636,12 @@ export function hangFromNeck(mesh) {
  * JAW.gap, so its top edge follows the jaw's line and the jaw lies over it, as a chin over a
  * collar does. Only height is changed; a column keeps at least 1 - JAW.most of its height and
  * its top moves about JAW.max_m at most (a column eased with a taller neighbour a little more:
- * 21 mm on John at LOD0). Only John wears this collar (tools/test_human_collar.mjs). The front of the collar, within
+ * 21 mm on John at LOD0 until round 10, when the cuffs cut in the same mesh were left out and
+ * each point read against the jaw over it: John's collar, 5 mm or more under his jaw as cut, is
+ * no longer drawn down at bind). Only John wears this collar (tools/test_human_collar.mjs). The front of the collar, within
  * JAW.frontDeg of the throat (easing in over JAW.easeDeg), is left as cut: it stands under the
  * chin round the tie's knot, and drawn down it bared the knot and crumpled the collar's ends. */
-export const JAW = Object.freeze({ gap: 0.003, look: 0.05, most: 0.45, max_m: 0.02, frontDeg: 30, easeDeg: 20 });
+export const JAW = Object.freeze({ gap: 0.003, look: 0.05, most: 0.45, max_m: 0.02, frontDeg: 30, easeDeg: 20, near_m: 0.12 });
 /** The collars drawn under the jaw (round 7). */
 export const JAW_COLLARS = /^(shirt_standing_collar)$/;
 /** Nearest hit along d within L, signed: [t, n·d] (the face's own winding), or null. */
@@ -673,34 +675,56 @@ export function clearJaw(collar, skin) {
   const W = weld(collar), share = edgeShare(W);
   if (!share) return null;
   const S = triGrid([skin]), P = W.P, ax = neckAxis(W, neck.at) ?? { x: neck.at.x, z: neck.at.z };
+  // People H22 round 10: only the collar's own points, round the neck. The shirt's cuffs are cut
+  // in the same mesh, out at the wrists (0.7 m off the neck at bind, at +-90 degrees round it),
+  // and were read with the collar column by column: their lower edges and the hands over them
+  // (5 mm up) stood for the jaw, so the collar's sides, 14 to 69 mm under the jaw as cut, were
+  // drawn down by up to 27 mm, to below its front, and its top edge ran up and down round the
+  // neck (4.1 mm off its own smoothed line, 0.7 as cut: the wavy, jagged edge of round 9's review,
+  // john-turn f02, f04). A point further than JAW.near_m from the neck is left out.
+  const near = new Uint8Array(W.G);
+  for (let g = 0; g < W.G; g++) near[g] = Math.hypot(P[g * 3] - neck.at.x, P[g * 3 + 1] - neck.at.y, P[g * 3 + 2] - neck.at.z) < JAW.near_m ? 1 : 0;
   // the underside of the jaw over each point: going down from a point inside the head, the
   // first face is left (its face turned down the way the ray goes); going up from a point under
   // it, the first face is met (turned against the ray)
   const jaw = new Float64Array(W.G).fill(NaN);
   for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
     const o = [P[g * 3], P[g * 3 + 1], P[g * 3 + 2]];
     const down = castSigned(S, o, [0, -1, 0], JAW.look);
     if (down && down[1] > 0) { jaw[g] = o[1] - down[0]; continue; }
     const up = castSigned(S, o, [0, 1, 0], JAW.look);
     if (up && up[1] < 0) jaw[g] = o[1] + up[0];
   }
-  // per column: its lower edge, its top, and the lowest jaw over any of its points
-  const lo = new Float64Array(BINS).fill(NaN), hi = new Float64Array(BINS).fill(NaN), cap = new Float64Array(BINS).fill(Infinity);
+  // per column: its lower edge and its top
+  const lo = new Float64Array(BINS).fill(NaN), hi = new Float64Array(BINS).fill(NaN);
   for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
     const b = Math.floor(binAt(angleOf(P[g * 3], P[g * 3 + 2], ax))) % BINS, y = P[g * 3 + 1];
     if (share[g] >= 0.999) lo[b] = Number.isNaN(lo[b]) ? y : Math.min(lo[b], y);
     if (share[g] <= 0.001) hi[b] = Number.isNaN(hi[b]) ? y : Math.max(hi[b], y);
-    if (Number.isFinite(jaw[g])) cap[b] = Math.min(cap[b], jaw[g] - JAW.gap);
   }
   fillBins(lo); fillBins(hi);
   if (lo.some((x) => !Number.isFinite(x)) || hi.some((x) => !Number.isFinite(x))) return null;
+  // Round 10: how far each column must come down is read point by point, each point against the
+  // jaw over its own place: a column's top (at the outside of the collar) was held under the
+  // lowest jaw read from any of its points (the inside of the collar, nearer the neck, where the
+  // jaw meets the neck lower), so a top edge 8 mm under the chin was drawn down 7 mm more, at
+  // 20 to 40 degrees off the throat only, a notch in its line. Drawn down as below (from the
+  // column's lower edge), a point at y keeps (jaw - gap - lo) / (y - lo) of its height at most.
+  const fit = new Float64Array(BINS).fill(1);
+  for (let g = 0; g < W.G; g++) {
+    if (!near[g] || !Number.isFinite(jaw[g])) continue;
+    const b = Math.floor(binAt(angleOf(P[g * 3], P[g * 3 + 2], ax))) % BINS, up = P[g * 3 + 1] - lo[b];
+    if (up > 0.002) fit[b] = Math.min(fit[b], (jaw[g] - JAW.gap - lo[b]) / up);
+  }
   // how much of its height each column keeps: the jaw's line, eased round the neck (a column
   // next to a shortened one is eased down a little too, so the top edge has no step)
   const keep = new Float64Array(BINS).fill(1);
   for (let b = 0; b < BINS; b++) {
     const h = hi[b] - lo[b];
-    if (!(h > 0.005) || !(cap[b] < hi[b])) continue;
-    keep[b] = Math.max(1 - JAW.most, Math.max((cap[b] - lo[b]) / h, 1 - JAW.max_m / h));
+    if (!(h > 0.005) || !(fit[b] < 1)) continue;
+    keep[b] = Math.max(1 - JAW.most, Math.max(fit[b], 1 - JAW.max_m / h));
   }
   const eased = new Float64Array(BINS);
   for (let b = 0; b < BINS; b++) { let m = 1; for (let k = -2; k <= 2; k++) m = Math.min(m, keep[(b + k + BINS) % BINS]); eased[b] = m; }
@@ -717,6 +741,7 @@ export function clearJaw(collar, skin) {
   for (let b = 0; b < BINS; b++) if (k2[b] < 0.999) columns++;
   if (!columns) return { moved: 0, max_m: 0, columns: 0 };
   for (let g = 0; g < W.G; g++) {
+    if (!near[g]) continue;
     const fb = binAt(angleOf(P[g * 3], P[g * 3 + 2], ax)), k = atBin(k2, fb);
     if (k >= 0.999) continue;
     const base = Math.min(atBin(loS, fb), P[g * 3 + 1]), y = P[g * 3 + 1], ny = base + (y - base) * k;

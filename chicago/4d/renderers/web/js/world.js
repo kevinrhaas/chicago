@@ -1141,6 +1141,9 @@ ${SKY_COMPOSITE_GLSL}
     envScene.add(groundDome);
     envScene.add(sky);
     const rt = pmrem.fromScene(envScene);
+    // Its blur's second target is only used while it bakes, and holds 6 MB of the graphics chip
+    // until the next bake (T-4009). three sets it up again for that one.
+    if (lowSpec) pmrem._pingPongRenderTarget?.dispose();
     skyParent.add(sky);
     sky.material.uniforms.showSunDisc.value = true;
     sky.material.uniforms.bakeTint.value.set(1, 1, 1);

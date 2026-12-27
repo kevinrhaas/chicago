@@ -62,14 +62,16 @@ const THREE = await import(new URL('three.module.js', three));
 const { HumanActor, LOD_BANDS_BY_TIER } = await import(new URL('js/humans.js', web));
 const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
 const { restingLid, headFrame, lidEdges, restMatrix, openingGaps, GAZE_FIT } = await import(new URL('js/human-skin.js', web));
+const { EYE_DOWN } = await import(new URL('js/human-life.js', web));
 const { geometryOnly, gltfLoader } = await import(new URL('tools/horse_walk_v2.mjs', root));
 hooks.deregister();
 
 const DEG = Math.PI / 180;
-// The life layer's eye-in-head limits (human-life.js apply: clamp ±28°, ±18°) and its lid
+// The life layer's eye-in-head limits (human-life.js apply: clamp ±28°, 18° up) and its lid
 // follow (lidFollow = clamp(-pitchSum * .35, -.07, .20)); the expression's lid clamp
-// (human-expression.js composeBlink: -.22 .. .65).
-const EYE = Object.freeze({ yaw: 28, pitch: 18, follow: .35, follow_lo: -.07, follow_hi: .2, lid_lo: -.22, lid_hi: .65 });
+// (human-expression.js composeBlink: -.22 .. .65). T-4298, round 11: down to EYE_DOWN.most_deg
+// (32°), the lids following .4 of it to .36 (human-life.js EYE_DOWN; read from it, not copied).
+const EYE = Object.freeze({ yaw: 28, pitch: 18, down: EYE_DOWN.most_deg, follow: .35, follow_down: EYE_DOWN.lid, follow_lo: -.07, follow_hi: EYE_DOWN.lid_most, lid_lo: -.22, lid_hi: .65 });
 // T-4298, round 9: each face's own sideways limits (human-skin.js GAZE_FIT, chiEyeYawLimits; the
 // life layer holds both eyes back together, so the pair turns as far as its nearer limit allows).
 // EYE_SEAT_YAW=28 reads every face at the old ±28° instead (the before).
@@ -112,9 +114,17 @@ const GATE = Object.freeze({
     // looking down 18 deg, where the upper lid follows the eye down over the iris's top (-1.95 mm).
     corner_floor_min_m: -.00125,
     corner_tilted_min_m: -.002,
+    // T-4298, round 11: looking down to EYE_DOWN.most_deg (32 deg), the upper lid following the eye
+    // to .36 of a blink covers the iris's top across the whole opening, as a lid does looking down;
+    // read apart from looking up (above; now +0.45 mm at worst), a ratchet on the measured worst
+    // (-4.73 mm, glessner_john_j/lod1 eye_l yaw -8.3).
+    corner_down_min_m: -.005,
   },
   // LOD2 and LOD3 lid margins are a few long edges; their sag is lifted only to BLINK.sag_cm (LOD3 1.05 mm, was 1.21).
-  far: { seat_m: .0004, iris_clip_m: .0011, globe_clip_m: .0012, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
+  // T-4298, round 11: an eye 32 deg down (EYE_DOWN) stands 1.21 mm (iris) and 1.34 mm (globe) proud of
+  // LOD3's few long lid edges (adams_george, yaw -8), drawn from 60 m (25 m on Light), where a pixel
+  // is 1.4 cm or more: a ratchet, a tenth of a pixel (was 1.1 and 1.2 mm looking down 18 deg).
+  far: { seat_m: .0004, iris_clip_m: .0013, globe_clip_m: .0014, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
 });
 
 const loader = await gltfLoader();
@@ -311,7 +321,7 @@ function aim(E, yaw, pitch) {
     if (e.home) e.bone.quaternion.multiply(qa.setFromAxisAngle(e.up, -e.home.yaw));
   }
   E.scene.updateMatrixWorld(true);
-  return Math.min(EYE.follow_hi, Math.max(EYE.follow_lo, -2 * pitch * DEG * EYE.follow));
+  return pitch < 0 ? Math.min(EYE.follow_hi, -2 * pitch * DEG * EYE.follow_down) : Math.max(EYE.follow_lo, -2 * pitch * DEG * EYE.follow);
 }
 const composed = (natural, rest) => {
   const at = Math.min(EYE.lid_hi, Math.max(EYE.lid_lo, rest));
@@ -470,13 +480,13 @@ function faceXY(E, P, i) {
 /**
  * T-4298, round 9: the white left between the iris and each end of the opening, straight on
  * (human-skin.js openingGaps), the lids open as humans.js sets them for the look, across a sweep
- * to the face's limits: yaw lo..hi in fifths, pitch -18, 0, 18. Returns the least (metres); the
+ * to the face's limits: yaw lo..hi in fifths, pitch -32 (EYE.down), 0, 18. Returns the least (metres); the
  * figure gets the least at each end, nasal (towards the nose) and temporal, and where.
  */
 function cornerSweep(E, actor, lo, hi, fig) {
   let least = Infinity;
   fig.corner_mm = { nasal: Infinity, temporal: Infinity, nasal_tilted: Infinity, temporal_tilted: Infinity };
-  for (let k = 0; k <= 5; k++) for (const pitch of [-EYE.pitch, 0, EYE.pitch]) {
+  for (let k = 0; k <= 5; k++) for (const pitch of [-EYE.down, 0, EYE.pitch]) {
     const yaw = lo + (hi - lo) * k / 5, follow = aim(E, yaw, pitch);
     if (E.blinks) actor.blinkFace(composed(0, E.rest + follow));
     E.scene.updateMatrixWorld(true);
@@ -498,7 +508,7 @@ function cornerSweep(E, actor, lo, hi, fig) {
         const key = level ? end : `${end}_tilted`;
         if (w < fig.corner_mm[key]) { fig.corner_mm[key] = w; fig.corner_mm[`${key}_at`] = tag; }
         if (level) { note(`corner_${end}_m`, w, at, Math.min); least = Math.min(least, w); }
-        else note('corner_tilted_m', w, at, Math.min);
+        else note(pitch > 0 ? 'corner_tilted_m' : 'corner_down_m', w, at, Math.min);
       }
     }
   }
@@ -509,7 +519,7 @@ function cornerSweep(E, actor, lo, hi, fig) {
 const report = { ticket: 'T-4298', gates: GATE, eye_limits: EYE, view: VIEW, figures: [] };
 const fresh = () => ({ retract_m: 0, seat_m: 0, iris_clip_m: 0, globe_clip_m: 0, leak_open: 0, leak_shut: 0, shut_eye: 0, poke_samples: 0, shut_gap_m: 0, lash_in_globe_m: 0, lash_root_m: 0,
   glasses_m: Infinity, hat_globe_m: Infinity, contact_open_m: [Infinity, -Infinity], contact_shut_m: [Infinity, -Infinity], iris_proud_m: -Infinity,
-  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_floor_m: Infinity });
+  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_down_m: Infinity, corner_floor_m: Infinity });
 // The levels a face is read closely at (LOD0, LOD1) and the far ones, each its own worst; the
 // CI fixture body (c4d_fixture: no shipped person wears it) is read and reported, never gated.
 const WORST = { near: fresh(), far: fresh(), fixture: fresh() }, WHERE = { near: {}, far: {}, fixture: {} };
@@ -548,7 +558,7 @@ for (const who of people) {
       const floored = !YAW_FIXED && Math.min(-lo, hi) <= GAZE_FIT.floor_deg + 1e-3;
       note(floored ? 'corner_floor_m' : 'corner_m', cornerSweep(E, actor, lo, hi, fig), label, Math.min);
     }
-    for (const yaw of [lo, 0, hi]) for (const pitch of [-EYE.pitch, 0, EYE.pitch]) {
+    for (const yaw of [lo, 0, hi]) for (const pitch of [-EYE.down, 0, EYE.pitch]) {
       looks.push({ yaw, pitch, lid: 'open' });
       if (E.blinks) looks.push({ yaw, pitch, lid: 'half' }, { yaw, pitch, lid: 'shut' });
     }
@@ -715,7 +725,7 @@ for (const [band, gate] of Object.entries(GATE)) {
     fail.push(`${band} shut lid margin ${mm(w.contact_shut_m[0])} mm inside its globe`);
   if (gate.contact_open_min_m !== undefined && Number.isFinite(w.contact_open_m[0]) && w.contact_open_m[0] < gate.contact_open_min_m)
     fail.push(`${band} open lid margin ${mm(w.contact_open_m[0])} mm inside its globe`);
-  for (const [key, limit, what] of [['corner_m', gate.corner_min_m, 'level'], ['corner_floor_m', gate.corner_floor_min_m, 'level, at the floor'], ['corner_tilted_m', gate.corner_tilted_min_m, 'looking up or down']]) {
+  for (const [key, limit, what] of [['corner_m', gate.corner_min_m, 'level'], ['corner_floor_m', gate.corner_floor_min_m, 'level, at the floor'], ['corner_tilted_m', gate.corner_tilted_min_m, 'looking up'], ['corner_down_m', gate.corner_down_min_m, 'looking down']]) {
     if (limit !== undefined && Number.isFinite(w[key]) && w[key] < limit - 1e-9)
       fail.push(`${band} corner white ${mm(w[key])} mm < ${mm(limit)} (${what}; ${at(key)}; nasal ${at('corner_nasal_m')}, temporal ${at('corner_temporal_m')})`);
   }

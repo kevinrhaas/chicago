@@ -89,6 +89,8 @@ const sample = () => ({ calls: 236, tris: 907703, geo: 410, tex: 61, w: 390, h: 
   const withBytes = { entries: [{ t: 0, k: 'boot' }, { t: 10, k: 'pick', meshes: 0, batches: 183 }], last: {
     calls: 103, tris: 549763, geo: 291, tex: 741, texMB: 98, geoMB: 101, w: 375, h: 636, ratio: 1 } };
   assert.match(summary(withBytes), /741 textures \(98 MB\), 291 geometries \(101 MB\), 375×636 at 1×/);
+  assert.match(summary({ ...withBytes, last: { ...withBytes.last, progs: 210 } }), /210 programs/);
+  assert.doesNotMatch(summary(withBytes), /programs/);
   assert.doesNotMatch(summary({ ...withBytes, last: { ...withBytes.last, texMB: undefined, geoMB: undefined } }), /MB/);
 
   // The estimate it is read from: once per source and per array, uploaded textures only,

@@ -212,6 +212,91 @@ export const TOGETHER_M_S = 0.65;
 /** T-4322 (H37): how far along the leg the second of two walking together comes beside the first. */
 const BESIDE_M = 1.6;
 /**
+ * T-4322 (H37, round 10: the review's 1904 encounter, John and Frances Glessner on their evening
+ * walk: the visitor walking up and looking at him ended their talk, she walked off with her back
+ * to him and he tipped his hat to the camera). A chat of two (startSocial, not an outing):
+ *   - the one waiting turns to the other coming up, within meet_m;
+ *   - its two greet each other as they come face to face, one and then the other (greet_s after
+ *     they stand together: the first in the first range, the second gap_s after), each looking at
+ *     the one greeted for look_s: his hand to the hat, her nod, at that person;
+ *   - one of them looked at by the visitor (person-attention.js, `attend(id, { look: true })`)
+ *     keeps the chat, turned to the other: a glance of glance_s at the visitor, and the chat goes
+ *     on (not ended by its time) until the look has moved on;
+ *   - once its time is up, they part one at a time: the first after first_s, the other gap_s
+ *     after, each with a last look (look_s) and a nod to the other as they turn away.
+ * Invented incidental behaviour (liberty L-human-life-3402); nothing is said.
+ */
+export const CHAT_MEET = Object.freeze({ greet_s: [0.4, 1.1], gap_s: [0.7, 1.6], look_s: 1.8, glance_s: 1.2, meet_m: 4,
+  part: Object.freeze({ first_s: [0.2, 0.8], gap_s: [0.9, 2.4] }) });
+/**
+ * T-4322 (H37, round 11: the Mac check, 2026-12-27, of Mr. and Mrs. Stanley Field before 1808
+ * Prairie: "within half a metre of each other for about 19 of the 60 s, as close as 0.16 m, so
+ * their bodies overlap"). The days written for a household's people out of doors lay every walk
+ * along its frontage on one line (tools/prairie_people.py): his "walk along the house frontage"
+ * and her "taking the air ... along the frontage" ran 2 cm apart, each to and fro through the
+ * other, and through the place where the other stood; human-spacing.js's push at MIN_M was all
+ * that kept them apart, at the last moment. In 1904 834 of the 1,968 pairs of spans when two of a
+ * household are out at once with a walk lie within m of each other. So a walk to and fro is laid
+ * on its own LANE: the household's spans out of doors that day that overlap in time are taken in
+ * order (by person, then hour), and each walk is moved square across its own line (or, where it
+ * crosses another's, along it), by step_m at a time up to max_m, until its line and its ends keep m
+ * (centre to centre: two shoulders and an arm's room, as people pass on a walk) from every place
+ * another of them stands and every walk laid before it (two lines that cross in their middles are
+ * left to cross: those two pass there at a walk, as anyone does, human-spacing.js), where
+ * its new line is clear of walls (the day's `clear`) and stairs (`standClear`). Standing places
+ * are never moved; one that cannot be cleared keeps the lane that leaves the most room. The crowd
+ * draws them afar on the same lanes (`outdoors`). Invented incidental behaviour (liberty
+ * L-human-life-3402); where and when stay the record's.
+ */
+export const LANE = Object.freeze({ m: 0.85, step_m: 0.15, max_m: 1.8 });
+/** Nearest approach of two polylines (a single point is a line of one). */
+export function lineGap(P, Q) {
+  const A = P.length > 1 ? P : [P[0], P[0]], B = Q.length > 1 ? Q : [Q[0], Q[0]];
+  let m = Infinity;
+  for (let i = 0; i < A.length - 1; i++) for (const q of B) m = Math.min(m, segDist(q, A[i], A[i + 1]));
+  for (let i = 0; i < B.length - 1; i++) for (const q of A) m = Math.min(m, segDist(q, B[i], B[i + 1]));
+  return m;
+}
+/**
+ * The lanes of one household's day: `spans` [{ key, from, to, walk, pts: [{e, n}] }] (walk: a walk
+ * to and fro whose line may move; else a place stood at or a line kept); returns key -> { de, dn }
+ * for each walk moved. `clear(a, b)` says a leg is clear, `blocked(q)` a place is not stood on.
+ */
+export function walkLanes(spans, { clear = () => true, blocked = () => false } = {}) {
+  const out = new Map();
+  const overlap = (a, b) => a.from < b.to && b.from < a.to;
+  const walks = spans.filter((s) => s.walk && s.pts.length > 1).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const laid = [];
+  for (const w of walks) {
+    const near = [...spans.filter((s) => !s.walk && s.who !== w.who && overlap(s, w)).map((s) => s.pts),
+      ...laid.filter((l) => l.who !== w.who && overlap(l, w)).map((l) => l.pts)];
+    const shifted = (k) => w.pts.map((q) => ({ e: q.e + k.de, n: q.n + k.dn }));
+    const room = (pts) => near.reduce((m, q) => Math.min(m, lineGap(pts, q)), Infinity);
+    let best = { de: 0, dn: 0 }, bestRoom = room(w.pts);
+    if (bestRoom < LANE.m) {
+      const a = w.pts[0], b = w.pts[w.pts.length - 1], L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
+      const fe = (b.e - a.e) / L, fn = (b.n - a.n) / L;
+      // Square across the line first (to its right, then its left), then along it and between:
+      // a walk crossing another's ends its leg on that line wherever it is moved across.
+      const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2],
+        [-Math.SQRT1_2, Math.SQRT1_2], [-Math.SQRT1_2, -Math.SQRT1_2]];
+      let found = false;
+      for (let d = LANE.step_m; d <= LANE.max_m + 1e-9 && !found; d += LANE.step_m) {
+        for (const [along, across] of dirs) {
+          const k = { de: (fe * along + fn * across) * d, dn: (fn * along - fe * across) * d }, pts = shifted(k);
+          if (!pts.every((q) => clear(q, q) && !blocked(q)) || !pts.slice(1).every((q, i) => clear(pts[i], q))) continue;
+          const r = room(pts);
+          if (r >= LANE.m) { best = k; bestRoom = r; found = true; break; }
+          if (r > bestRoom + 0.05) { best = k; bestRoom = r; }
+        }
+      }
+    }
+    if (best.de || best.dn) out.set(w.key, best);
+    laid.push({ ...w, pts: shifted(best) });
+  }
+  return out;
+}
+/**
  * T-3553 (the owner, 2026-11-16: "make sure there are people present and doing interactive works
  * and daily activities and relevant actions and in scene of jaunt all eras"): at a jaunt stop
  * with no stage or hosts of its own the town's people within r_m of its stand stay out about
@@ -910,6 +995,45 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   /** Lazy household residents, materialized for a nearby outing or a door call. */
   expandInside(inside);
   const insideOnly = (inside?.people ?? []).filter((x) => x?.person && x.home);
+  /**
+   * T-4322 (H37, round 11): each household's walks on their own lanes for the day (LANE,
+   * walkLanes), worked out the first time one of the household is asked for on a date:
+   * home -> Map(`${person}|${from}|${to}` -> { de, dn }).
+   */
+  let lanes = { date: undefined, homes: new Map() };
+  let byHome = null;
+  const laneKey = (person, s) => `${person}|${s.from}|${s.to}`;
+  const laneWalk = (s) => !!s && !s.indoors && !s.away && s.activity === 'walk' && !!s.at && !!s.to_point && !s.once && !s.via?.length && !s.duty;
+  function laneOf(entry, span) {
+    if (!entry?.home || !laneWalk(span)) return null;
+    const today = date();
+    if (lanes.date !== today) lanes = { date: today, homes: new Map() };
+    let got = lanes.homes.get(entry.home);
+    if (!got) {
+      if (!byHome) {
+        byHome = new Map();
+        for (const x of insideOnly) { if (!byHome.has(x.home)) byHome.set(x.home, []); byHome.get(x.home).push(x); }
+      }
+      const spans = [];
+      for (const x of byHome.get(entry.home) ?? []) {
+        if (!onDate(today, x.presence)) continue;
+        for (const s of dayOn(x, today, x.person)?.spans ?? []) {
+          if (s.indoors || s.away || !s.at) continue;
+          const walk = laneWalk(s);
+          const pts = [pt(s.at), ...(s.via ?? []).map(pt), ...(s.to_point ? [pt(s.to_point)] : [])];
+          spans.push({ key: laneKey(x.person, s), who: x.person, from: s.from, to: s.to, walk, pts });
+        }
+      }
+      got = walkLanes(spans, { clear, blocked: (q) => !!standClear?.(q) });
+      lanes.homes.set(entry.home, got);
+    }
+    return got.get(laneKey(entry.person, span)) ?? null;
+  }
+  /** A walk span on its lane: its places moved by `k` (the place they stand now kept when `keepAt`). */
+  const onLane = (span, k, keepAt = false) => {
+    const sh = (q) => q && { ...q, local_e: q.local_e + k.de, local_n: q.local_n + k.dn };
+    return { ...span, at: keepAt ? span.at : sh(span.at), to_point: sh(span.to_point), ...(span.walkStart ? { walkStart: sh(span.walkStart) } : {}), lane: k };
+  };
   /**
    * T-4322 (H37): in a templated town (inside.routines: 1835's, 1871's), everyone out on a talk at
    * their door that names no knot, with others out on one near them, stands with them in a knot
@@ -1680,6 +1804,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!r.full && (!p.fromCrowd || written.indoors || written.away)) { restAfterTalk(p); return; }
       written = { ...written, activity: 'stand' };
     }
+    // T-4322 (H37, round 11): a walk to and fro on its own lane, off the line and places of the
+    // others of the household out with them (laneOf). One handed over by the crowd stands where the
+    // crowd drew them, on the same lane already (`crowdAt`).
+    const lane = p.entry && !written.lane ? laneOf(p.entry, written) : null;
+    if (lane) written = onLane(written, lane, !!written.crowdAt);
     const a = p.actor;
     p.span = asked;
     const span = p.play = playOf(written);
@@ -1805,21 +1934,95 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
 
   function endSocial(session) {
     socials.delete(session);
-    for (const p of session.members) {
-      p.social = null; p.span = null; p.play = null;
-      p.token = (p.token ?? 0) + 1;
-      talk(p.actor, false);
-      // A jaunt or another interaction now owns its actor and path.
-      if (unavailable(p) || !humans.actors.includes(p.actor)) continue;
-      offWay(p); p.actor.stopPath?.(); p.actor.path = null; talk(p.actor, false);
-      const current = spanAt(dayOn(p.b, date(), keyOf(p)), hour());
-      if (p.actor.instance?.scene === '1812') p.safeRoutineTravel = true;
-      if (p.entry || (current?.activity === 'talk' && !current.duty)) restAfterTalk(p, session.visitorRequested);
-      else if (current) {
-        if (session.visitorRequested) p.visitorReturn = true;
-        enter(p, current);
-      }
+    for (const p of session.members) if (!session.left?.has(p)) leaveSocial(session, p);
+  }
+  /** One of a chat out of it, to the rest of their day (endSocial for each; a parting one at a time). */
+  function leaveSocial(session, p) {
+    p.social = null; p.span = null; p.play = null;
+    p.token = (p.token ?? 0) + 1;
+    talk(p.actor, false);
+    company(p.actor, false);
+    // A jaunt or another interaction now owns its actor and path.
+    if (unavailable(p) || !humans.actors.includes(p.actor)) return;
+    offWay(p); p.actor.stopPath?.(); p.actor.path = null; talk(p.actor, false);
+    const current = spanAt(dayOn(p.b, date(), keyOf(p)), hour());
+    if (p.actor.instance?.scene === '1812') p.safeRoutineTravel = true;
+    if (p.entry || (current?.activity === 'talk' && !current.duty)) restAfterTalk(p, session.visitorRequested);
+    else if (current) {
+      if (session.visitorRequested) p.visitorReturn = true;
+      enter(p, current);
     }
+  }
+  /** T-4322 (H37): a chat of two standing together (not an outing's, not a walk), its talk under way. */
+  const plainChat = (s) => !s.outing && !s.walk && !s.supervised && s.members.length === 2;
+  const togetherNow = (s) => s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing)
+    && dist(s.members[0].actor, s.members[1].actor) <= 2.2;
+  /** One of the chat is looked at by the visitor and keeps it (attend's `look`). */
+  const heldTalk = (s) => s.members.some((m) => m.attending?.talk);
+  /** Who is in a conversation now (setCompany: no hand to the hat for a visitor meanwhile). */
+  let companyNow = new Set(), companyWas = new Set();
+  function company(actor, on) {
+    // (Told again while it holds: a figure built meanwhile has new hands that know nothing of it.)
+    if (on) { companyNow.add(actor); if (actor.actions && actor.actions.company !== true) actor.actions.setCompany?.(true); return; }
+    companyNow.delete(actor); companyWas.delete(actor);
+    if (actor.actions?.company) actor.actions.setCompany?.(false);
+  }
+  /** Each frame: those no longer in a conversation are told so. */
+  function settleCompany() {
+    for (const a of companyWas) if (!companyNow.has(a) && a.actions?.company) a.actions.setCompany?.(false);
+    companyWas = companyNow; companyNow = new Set();
+  }
+  /**
+   * T-4322 (H37): the two of a plain chat greet each other as they come face to face, one then the
+   * other (CHAT_MEET), each looking at the one greeted: his hand to the hat, her nod, at that person.
+   */
+  function meetGreetings(s) {
+    if (!s.greets) {
+      const r = seededRandom(`chat-greet:${s.id}:${keyOf(s.members[0])}:${keyOf(s.members[1])}`);
+      const first = r() < 0.5 ? 0 : 1, t0 = clock + lerp(CHAT_MEET.greet_s, r()), t1 = t0 + lerp(CHAT_MEET.gap_s, r());
+      s.greets = first ? [t1, t0] : [t0, t1];
+    }
+    for (const [i, m] of s.members.entries()) {
+      if (s.greets[i] === null || clock < s.greets[i]) continue;
+      const a = m.actor, other = s.members[1 - i].actor;
+      // Turned to them first: a greeting is given face to face.
+      const off = Math.abs((((bearing(other.e - a.e, other.n - a.n) - (a.heading ?? 0)) % 360) + 540) % 360 - 180);
+      if ((a.path && !a.path.arrived) || off > FACE.slack_deg) { if (clock - s.greets[i] < 4) continue; }
+      s.greets[i] = null;
+      if (off > FACE.slack_deg) continue;   // never came round to them: no greeting to the side
+      look(a, other, CHAT_MEET.look_s);
+      a.actions?.greet?.();
+    }
+  }
+  /**
+   * T-4322 (H37): a plain chat whose time is up parts one at a time (CHAT_MEET.part): each turns
+   * away after a last look and a nod to the other; the other stays turned to them until their turn.
+   */
+  function partSocial(s) {
+    if (!s.parting) {
+      const r = seededRandom(`chat-part:${s.id}:${keyOf(s.members[0])}:${keyOf(s.members[1])}`);
+      const first = r() < 0.5 ? 0 : 1, t0 = clock + lerp(CHAT_MEET.part.first_s, r()), t1 = t0 + lerp(CHAT_MEET.part.gap_s, r());
+      s.parting = first ? [t1, t0] : [t0, t1];
+      s.left = new Set();
+      for (const m of s.members) talk(m.actor, false);
+    }
+    for (const [i, m] of s.members.entries()) {
+      if (s.left.has(m)) continue;
+      const other = s.members[1 - i];
+      if (clock < s.parting[i]) {
+        // Still here: turned to the other (who may be going) and quiet.
+        const a = m.actor, want = bearing(other.actor.e - a.e, other.actor.n - a.n);
+        const off = Math.abs((((want - (a.heading ?? want)) % 360) + 540) % 360 - 180);
+        if (off > FACE.slack_deg && !a.path) a.turnTo?.(want);
+        look(a, other.actor, 0.5);
+        continue;
+      }
+      if (!s.left.has(other)) look(m.actor, other.actor, CHAT_MEET.look_s * 0.5);
+      m.actor.life?.nod?.();
+      s.left.add(m);
+      leaveSocial(s, m);
+    }
+    if (s.left.size === s.members.length) socials.delete(s);
   }
 
   // Shared short walks use the child's pace and only clear, nearby frontage. A
@@ -1937,23 +2140,31 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           a.life?.nod?.();
         }
       }
-      look(a, other, 1);
+      // (T-4322: a glance at the visitor who looked at them is let finish.)
+      if (!(m.glanceUntil > clock)) look(a, other, 1);
     }
   }
 
   function stepSocials() {
     for (const s of [...socials]) {
-      const [p, q] = s.members;
+      // T-4322 (H37): a chat parting goes on parting, one at a time; a hard end (below) ends it at once.
+      const gone = s.date !== date() || s.members.some((m, i) => !s.left?.has(m) && (unavailable(m)
+        || spanAt(dayOn(m.b, date(), keyOf(m)), hour()) !== s.originals[i]));
+      if (gone) { endSocial(s); continue; }
+      if (s.parting) { partSocial(s); continue; }
       if (s.walk && clock > s.walk.until && s.members.some((m) => followed(m.actor))) s.walk.until = clock + OUTING.followed_s;
-      if (s.date !== date() || s.members.some((m, i) => unavailable(m)
-        || spanAt(dayOn(m.b, date(), keyOf(m)), hour()) !== s.originals[i])
-        || (!(s.voiced && clock < s.voiced.until) && (s.inPlace || (s.walk ? clock > s.walk.until
-          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60)))))) {
-        endSocial(s); continue;
+      // T-4322 (H37): one of a plain chat looked at by the visitor keeps it going (attend's `look`).
+      const timeUp = !(s.voiced && clock < s.voiced.until) && !(plainChat(s) && heldTalk(s)) && (s.inPlace || (s.walk ? clock > s.walk.until
+        : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60))));
+      if (timeUp) {
+        // T-4322 (H37): two standing talking part one at a time, each turning away in their own moment.
+        // (A chat the visitor asked for gives them back to the visitor's request at once, as before.)
+        if (plainChat(s) && !s.visitorRequested && s.chatting !== null && togetherNow(s) && !s.members.some((m) => m.attending)) partSocial(s);
+        else endSocial(s);
+        continue;
       }
-      if (s.members.some(m => m.attending)) { for (const m of s.members) talk(m.actor, false); continue; }
-      const together = s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing)
-        && dist(p.actor, q.actor) <= 2.2;
+      if (s.members.some(m => m.attending && !m.attending.talk)) { for (const m of s.members) talk(m.actor, false); continue; }
+      const together = togetherNow(s);
       if (s.outing && s.chatting !== null) {
         stepOuting(s);
         // T-3554 (owner, 2026-11-12: "have a conversation and not face each other"): between
@@ -1961,10 +2172,24 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (!s.moving && together) chatFacing(s);
         continue;
       }
-      if (!together) { for (const m of s.members) talk(m.actor, false); continue; }
+      if (!together) {
+        for (const m of s.members) talk(m.actor, false);
+        // T-4322 (H37): one waiting turns to the other coming up, the last few metres.
+        if (plainChat(s)) for (const [i, m] of s.members.entries()) {
+          const a = m.actor, other = s.members[1 - i].actor;
+          if (a.path || other.indoors || dist(a, other) > CHAT_MEET.meet_m) continue;
+          const want = bearing(other.e - a.e, other.n - a.n);
+          if (Math.abs((((want - (a.heading ?? want)) % 360) + 540) % 360 - 180) > FACE.slack_deg) a.turnTo?.(want);
+        }
+        continue;
+      }
       if (s.chatting === null) s.chatting = clock;
       if (s.outing) { stepOuting(s); if (!s.moving) chatFacing(s); continue; }
       chatFacing(s);
+      if (plainChat(s)) {
+        for (const m of s.members) company(m.actor, true);
+        if (!s.visitorRequested) meetGreetings(s);
+      }
     }
   }
   /**
@@ -2098,6 +2323,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       groups.get(s.knot).push(p);
     }
     if (streetKnots) streetLeave(groups);
+    // T-4322 (H37): those talking together are in company (no hand to the hat for a visitor meanwhile).
+    for (const here of groups.values()) if (here.length > 1) for (const m of here) company(m.actor, true);
     for (const [id, g] of talks) if (!groups.has(id)) {
       if (g.speaker) talk(g.speaker.actor, false);
       for (const sid of g.talk?.talking() ?? []) { const m = g.by.get(sid); if (m) talk(m.actor, false); }
@@ -2629,7 +2856,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.fromCrowd = true;
       p.inside = null;
       // Out where the crowd had them, and on with their hour from there.
-      const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading } };
+      const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading }, crowdAt: true };
       if (walkViews && span.activity === 'walk' && !span.once && !span.via?.length && !span.duty) here.walkStart = span.at;
       enter(p, here);
       if (p.span === here) p.span = span;
@@ -2712,6 +2939,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         }
         // T-4322 (H37): out talking at the door with neighbours: at their place in the knot's ring.
         if (span.activity === 'talk' && !span.knot) span = streetSpan(entry.person, span) ?? span;
+        // T-4322 (H37, round 11): a walk to and fro on its lane, as their whole figure walks it.
+        else { const lane = laneOf(entry, span); if (lane) span = onLane(span, lane); }
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
@@ -2761,10 +2990,27 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       return null;
     },
-    /** Pause a menu's person without discarding the walk or taking over a jaunt. */
-    attend(id) {
+    /**
+     * Pause a menu's person without discarding the walk or taking over a jaunt. T-4322 (H37):
+     * `look` (person-attention.js: only looked at, no card opened) on one of a chat of two keeps
+     * the chat: they go on up to the other, or stay turned to them with a glance at the visitor,
+     * and the chat is not ended by its time while the look holds. The release's `inTalk()` says
+     * so (no turning them to the visitor meanwhile).
+     */
+    attend(id, { look: looked = false } = {}) {
       const p = people.find(q => q.id === id || q.actor.personId === id);
       if (!p || unavailable(p) || p.attending || p.passing || p.actor.indoors) return null;
+      const chat = p.social;
+      if (looked && chat && plainChat(chat) && !chat.parting) {
+        // (On their way to the other, they go on to them; standing together, a glance at the visitor.)
+        const keep = { talk: true, date: date() };
+        p.attending = keep;
+        const e = chat.chatting !== null && togetherNow(chat) ? eye() : null;
+        if (e && p.actor.life?.attend) { p.actor.life.attend(e, CHAT_MEET.glance_s); p.glanceUntil = clock + CHAT_MEET.glance_s; }
+        const release = () => { if (p.attending === keep) p.attending = null; };
+        release.inTalk = () => p.attending === keep && p.social === chat;
+        return release;
+      }
       const pair = p.social?.supervised ? p.social : null;
       if (p.social && !pair) endSocial(p.social);
       const companions = pair?.members.filter(m => m !== p).map(m => ({ m, path: m.actor.path, state: m.actor.state, token: m.token })) ?? [];
@@ -2953,7 +3199,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           continue;
         }
         if (p.absent) { p.absent = false; if (p.soldier) a.setIndoors?.(false); }
-        if (p.attending && (p.attending.date !== today || spanAt(dayOn(p.b, today, keyOf(p)), h) !== p.attending.span)) {
+        // T-4322 (H37): a chat kept while looked at is let go with the chat.
+        if (p.attending?.talk && (!p.social || p.attending.date !== today)) p.attending = null;
+        if (p.attending && !p.attending.talk && (p.attending.date !== today || spanAt(dayOn(p.b, today, keyOf(p)), h) !== p.attending.span)) {
           if (p.attending.paused) a.stopPath?.();
           p.attending = null; a.path = null; p.span = null;
         }
@@ -3002,6 +3250,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       stepWaits();
       stepTalks(dt);
+      settleCompany();
       noticeOnWalks();
       stepResidents();
     },
@@ -3107,8 +3356,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     chats() {
       const out = [];
       for (const s of socials) {
-        if (s.chatting === null || s.moving || s.members.length !== 2) continue;
-        if (!s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing && !m.attending)) continue;
+        if (s.chatting === null || s.moving || s.parting || s.members.length !== 2) continue;
+        if (!s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing && !(m.attending && !m.attending.talk))) continue;
         if (dist(s.members[0].actor, s.members[1].actor) > 2.2) continue;
         // (Still walking the last steps up to the other: not talking yet.)
         if (s.members.some((m) => m.actor.path && !m.actor.path.arrived)) continue;

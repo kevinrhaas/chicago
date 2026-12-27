@@ -34,7 +34,8 @@ import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
 import { comfortSigns, drawEntrance } from './entrances-1933.js';
-import { drawVillage } from './village-1933.js';
+import { drawOrientalVillage } from './oriental-village-1933.js';
+import { drawCircleSwing, drawMidwayRing, drawMidwaySheds, drawMidwayStands, drawShowAnnex } from './midway-south-1933.js';
 import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
 import { drawMiniature } from './miniature-1933.js';
@@ -50,6 +51,7 @@ import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawGettysburg, drawPantheon } from './midway-rotundas-1933.js';
 import { drawLunchRoom } from './lunch-rooms-1933.js';
 import { drawAdministrationFront } from './administration-1933.js';
 
@@ -86,7 +88,12 @@ const facades = new Map([
   ['south_guard_room', drawEntrance],
   ['south_gate_stand', drawEntrance],
   ['south_entrance', drawEntrance],
-  ['oriental_village_1933', drawVillage],
+  ['oriental_village_1933', drawOrientalVillage],
+  ['midway_sheds_1933', drawMidwaySheds],
+  ['midway_ring_1933', drawMidwayRing],
+  ['midway_show_annex_1933', drawShowAnnex],
+  ['circle_swing_1933', drawCircleSwing],
+  ['midway_drive_stands_1933', drawMidwayStands],
   ['rutledge_tavern_1933', drawLincoln],
   ['wigwam_1933', drawLincoln],
   ['sinclair_exhibit', drawSinclair],
@@ -156,6 +163,8 @@ const facades = new Map([
   ['seminole_grounds_1933', drawSeminoleGrounds],
   ['belgian_village_1933', drawBelgian],
   ['moroccan_village_1933', drawMoroccan],
+  ['pantheon_guerre_1933', drawPantheon],
+  ['battle_gettysburg_1933', drawGettysburg],
   ['walgreen_luncheonette', drawLunchRoom],
   ['lagoon_lunch_room', drawLunchRoom],
 ]);

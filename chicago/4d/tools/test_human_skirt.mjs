@@ -758,7 +758,9 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
   const shared = ownMeshes.map(m => m.geometry.attributes.position);
   assert(ownMeshes.every((m, i) => m.geometry !== src[i][1] && shared[i] === src[i][1].attributes.position), 'a driven garment shares positions but has its own weights');
   const bones = []; a.scene.traverse(o => { if (o.isBone && /^skirt_/.test(o.name)) bones.push(o); });
-  assert.equal(bones.length, 1 + 2 * N_PANELS, 'one hang bone and two bones a panel');
+  // T-3553 round 10: and the seat's root with two more a panel (lay on the seat, drop behind it);
+  // round 11: and the lap's four (each thigh and shin, lowering the cloth onto them).
+  assert.equal(bones.length, 2 + 4 * N_PANELS + 4, 'one hang bone and two bones a panel, a seat root and two more a panel, and the lap\'s four');
   // humans.js teardown disposes each mesh's skeleton: that frees the weights we made, only those.
   const ours = ownMeshes.map(m => m.geometry);
   for (const m of ownMeshes) m.skeleton.dispose();
@@ -789,7 +791,7 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
       r.root.remove(next.scene); r.root.add(r.scene);
       assert(sk.bind(r.scene), 'binds back to the parked level');
       const bones = []; r.scene.traverse(o => { if (o.isBone && /^skirt_/.test(o.name)) bones.push(o); });
-      assert.equal(bones.length, 1 + 2 * N_PANELS, 'a swap back reuses its panels');
+      assert.equal(bones.length, 2 + 4 * N_PANELS + 4, 'a swap back reuses its panels');
       console.log(`LOD1 → LOD2 → LOD1: state kept, legs inside after the swap (${(c.worst * 100).toFixed(1)} cm), panels reused: PASS`);
     }
   }
@@ -812,6 +814,6 @@ const TOUCH_M = 0.005, FLAP_M = 0.035;
   let ns = 0n;
   for (let i = 0; i < 4600; i++) { s.mixer.update(1 / 60); const t = process.hrtime.bigint(); ks.apply(1 / 60, { state: 'standing', root: s.root }); if (i >= 600) ns += process.hrtime.bigint() - t; }
   const found = skirtMeshes(r.scene), verts = found.driven.reduce((n, m) => n + m.geometry.attributes.position.count, 0);
-  console.log(`cost: ${walking.toFixed(1)} µs walking, ${(Number(ns) / 4000 / 1000).toFixed(1)} µs standing, a figure a frame on the CPU (node); GPU: +${2 * N_PANELS} bones in each of ${found.driven.length} garments' skeletons, ${verts} vertices, 4 influences as before`);
+  console.log(`cost: ${walking.toFixed(1)} µs walking, ${(Number(ns) / 4000 / 1000).toFixed(1)} µs standing, a figure a frame on the CPU (node); GPU: +${4 * N_PANELS + 4} bones in each of ${found.driven.length} garments' skeletons, ${verts} vertices, 4 influences as before`);
 }
 console.log('human skirt: PASS');

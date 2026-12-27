@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { wasmMemoryLimits, reservedMB, threadReservedMB, MODULE_MAX_MB } from './wasm_room.mjs';
-import { judge, reservationPeak, ceilingFor } from './measure_browser_room.mjs';
+import { judge, reservationPeak, ceilingFor, enterTown, entryFailure } from './measure_browser_room.mjs';
 import { warmBeforeDraw } from '../renderers/web/js/program-warm.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -181,6 +181,50 @@ check('the PR gate requires the 32-bit browser room, and the promotion runs it b
   const doc = read(path.join(ROOT4D, 'docs/RELEASE-CHECK.md'));
   assert.match(doc, /pc_32bit_check\.mjs/);
 });
+
+// Into the town (2026-12-27): three slow runners were red with only "never entered the town at
+// spawn". Slowness is waited out; a crash, a throw, a reload or a lost context is red, and named.
+{
+  const visit = async (o = {}) => {
+    const w = { state: o.start ?? 'welcome', asked: 0 };
+    const app = () => ({
+      welcome: { get state() { return w.state; }, enter() { w.asked += 1; if (o.enter) o.enter(w); else w.state = 'world'; } },
+      renderer: { info: { render: { frame: w.asked } }, getContext: () => ({ isContextLost: () => !!o.lost?.(w) }) },
+    });
+    let win = { __chicago4d: app() }, asks = 0;
+    const page = { evaluate: async (fn) => {
+      asks += 1;
+      if (o.dies?.(w, asks)) throw new Error('page.evaluate: Target crashed');
+      if (o.hangs?.(w)) return new Promise(() => {});
+      if (o.reloads?.(asks)) win = { __chicago4d: app() };
+      const names = { window: win, document: { getElementById: () => ({ textContent: o.says ?? '' }) }, requestAnimationFrame: (cb) => setTimeout(cb, 0) };
+      const before = Object.fromEntries(Object.keys(names).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+      for (const k of Object.keys(names)) Object.defineProperty(globalThis, k, { value: names[k], configurable: true, writable: true });
+      try { return await fn(); } finally { for (const k of Object.keys(names)) { if (before[k]) Object.defineProperty(globalThis, k, before[k]); else delete globalThis[k]; } }
+    } };
+    const entry = await enterTown(page, { enterMs: o.enterMs ?? 2000, pollMs: 1, answerMs: 60, isCrashed: () => !!o.crashed?.(w) });
+    const { fails } = judge({ year: '1871', ready: true, entered: entry.entered, entry, crashed: false, errors: [], fetched: [], app: null });
+    return { entry, red: fails.find((f) => f.startsWith('never entered')) ?? null };
+  };
+  const plain = await visit();
+  assert.equal(plain.entry.entered, true);
+  assert.equal(plain.red, null);
+  assert.deepEqual(plain.entry.states.map((x) => x.state), ['welcome', 'world']);
+  const slow = await visit({ start: 'arrival', enter: (w) => { if (w.asked > 5) w.state = 'world'; }, lost: (w) => { if (w.state === 'arrival') w.state = 'welcome'; return false; } });
+  assert.equal(slow.entry.entered, true, 'a welcome that is slow to let the visitor in is waited for');
+  const refused = await visit({ enter() {}, enterMs: 40, says: 'There is no safe starting place here.' });
+  assert.match(refused.red, /still "welcome" after .* no error .*no safe starting place/);
+  assert.match((await visit({ start: 'arrival', enterMs: 40 })).red, /still "arrival"/);
+  assert.match((await visit({ enter() { throw new Error('boom'); } })).red, /entering threw: Error: boom/);
+  assert.match((await visit({ enter() {}, reloads: (n) => n === 3 })).red, /the page reloaded itself/);
+  assert.match((await visit({ enter() {}, lost: (w) => w.asked > 1 })).red, /the WebGL context was lost/);
+  assert.match((await visit({ enter() {}, dies: (w, n) => n === 3 })).red, /Target crashed/);
+  assert.match((await visit({ enter() {}, crashed: (w) => w.asked > 1 })).red, /the renderer crashed/);
+  assert.match((await visit({ hangs: () => true })).red, /no answer from the page/);
+  assert.match((await visit({ hangs: (w) => w.state === 'world' })).red, /no answer from the page/, 'a town that draws no frame is not entered');
+  assert.equal(entryFailure(null), 'never entered the town at spawn');
+  checks.push('entering the town: a slow machine is waited for; a crash, a throw, a reload, a lost context or a hang is red and named');
+}
 
 // Simulate slow parallel links on Bill's PC. Every stand-in must get the fire
 // lights, and all links must settle before the warmup resolves.
