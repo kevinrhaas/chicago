@@ -77,6 +77,12 @@ const SELF_TEST = has('--self-test');
 const jsonOut = argAt('--json');
 const YEARS = (argAt('--year') || (SELF_TEST ? '1904' : '1904,1871')).split(',').map((s) => s.trim()).filter(Boolean);
 const READY_MS = Number(argAt('--ready-s') || 900) * 1000;
+/** How long the welcome may take to reach the town after ready. It was 120 s, and on 2026-12-27
+ * three slow runners (1871 ready at 233-252 s against 142-208 s) ran past it with no crash and no
+ * error, while a passing one needed about 177 s. */
+const ENTER_MS = Number(argAt('--enter-s') || 300) * 1000;
+/** The longest one question to the page may go unanswered while it draws. */
+const ANSWER_MS = 180_000;
 
 /** The script allowance flag: V8's nearest step at or under Bill's 1,120 MB reads 1,078. */
 export const HEAP_FLAG_MB = 960;
@@ -290,6 +296,74 @@ export function reservationPeak(ledger) {
   return { peakMB: Math.round(peak + pageMB), threadsMB: Math.round(peak), pageMB: Math.round(pageMB), at, peakThreads };
 }
 
+/**
+ * Into the town at spawn, asked for from here a step at a time, so a page that stops says how.
+ * The reading keeps every state the welcome passed through and when, the frames drawn, and what
+ * went wrong: `stopped` is a crash, a throw, a page that reloaded itself (what the app does when
+ * the browser takes its graphics away) or a lost WebGL context, and ends the wait at once;
+ * without one, the machine ran out of ENTER_MS.
+ */
+export async function enterTown(page, { isCrashed = () => false, enterMs = ENTER_MS, pollMs = 250, answerMs = ANSWER_MS } = {}) {
+  const t0 = Date.now();
+  const s = () => Math.round((Date.now() - t0) / 100) / 10;
+  const entry = { entered: false, state: null, states: [], asked: 0, message: null, frames: 0, stopped: null, seconds: 0 };
+  const ask = async (fn) => {
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer from the page in ${answerMs / 1000} s`)), answerMs); });
+    try { return await Promise.race([page.evaluate(fn), late]); } finally { clearTimeout(timer); }
+  };
+  let first = null;
+  try {
+    for (;;) {
+      const st = await ask(() => {
+        const a = window.__chicago4d;
+        // A reloaded page has lost this mark.
+        const again = window.__room32Entering === true;
+        window.__room32Entering = true;
+        const read = () => ({
+          again, state: a?.welcome ? a.welcome.state : 'no welcome', frame: a?.renderer?.info?.render?.frame ?? 0,
+          lost: a?.renderer?.getContext?.()?.isContextLost?.() === true,
+        });
+        const before = read();
+        if (before.lost || before.state !== 'welcome') return before;
+        try { a.welcome.enter('spawn'); } catch (e) { return { ...before, threw: String(e?.stack || e).slice(0, 400) }; }
+        return { ...read(), from: 'welcome', message: document.getElementById('welcome-message')?.textContent || null };
+      });
+      if (isCrashed()) { entry.stopped = 'the renderer crashed'; break; }
+      if (first && !st.again) { entry.stopped = 'the page reloaded itself'; break; }
+      first ??= st;
+      entry.frames = st.frame - first.frame;
+      if (st.from) entry.asked += 1;
+      if (st.message) entry.message = st.message;
+      for (const state of [st.from, st.state]) {
+        if (state && state !== entry.state) { entry.state = state; entry.states.push({ state, atS: s() }); }
+      }
+      if (st.threw) { entry.stopped = `entering threw: ${st.threw}`; break; }
+      if (st.lost) { entry.stopped = 'the WebGL context was lost'; break; }
+      // A build with no welcome screen opens in the town.
+      if (st.state === 'world' || st.state === 'no welcome') { entry.entered = true; break; }
+      if (Date.now() - t0 > enterMs) break;
+      await new Promise((r) => setTimeout(r, pollMs));
+    }
+    // Three frames of the town, each its own question: a slow machine takes most of a minute over one.
+    if (entry.entered) for (let i = 0; i < 3; i += 1) await ask(() => new Promise((r) => requestAnimationFrame(() => r())));
+  } catch (e) {
+    // The page did not answer: a crash, a navigation, or a hang. Never a pass.
+    entry.entered = false;
+    entry.stopped = isCrashed() ? 'the renderer crashed' : String(e?.message || e).split('\n')[0].slice(0, 300);
+  }
+  entry.seconds = s();
+  return entry;
+}
+
+/** Why the visitor is not in the town, for the red line. */
+export function entryFailure(entry) {
+  if (!entry) return 'never entered the town at spawn';
+  const seen = entry.states.map((x) => `${x.state} at ${x.atS} s`).join(', ') || 'no state read';
+  return `never entered the town at spawn: ${entry.stopped ?? `still "${entry.state}" after ${entry.seconds} s, with no error (a slow machine, or a stuck welcome)`}`
+    + ` [${seen}; asked ${entry.asked} times; ${entry.frames} frames${entry.message ? `; it says "${entry.message}"` : ''}]`;
+}
+
 async function loadYear(browser, port, year, { query = '', stopEarly = null } = {}) {
   const ctx = await browser.newContext({
     viewport: { width: BILL.width, height: BILL.height }, deviceScaleFactor: BILL.dsf,
@@ -347,16 +421,8 @@ async function loadYear(browser, port, year, { query = '', stopEarly = null } = 
     if (out.ready && !crashed) {
       // Into the town at spawn, as a visitor goes in, then let it settle: the test PC's
       // highest readings came after ready, while the town settled.
-      out.entered = await page.evaluate(async () => {
-        const w = window.__chicago4d.welcome;
-        const deadline = Date.now() + 120_000;
-        while (w && w.state !== 'world' && Date.now() < deadline) {
-          if (w.state === 'welcome') w.enter('spawn');
-          if (w.state !== 'world') await new Promise((r) => setTimeout(r, 100));
-        }
-        for (let i = 0; i < 3; i += 1) await new Promise((r) => requestAnimationFrame(r));
-        return !w || w.state === 'world';
-      }).catch(() => false);
+      out.entry = await enterTown(page, { isCrashed: () => crashed });
+      out.entered = out.entry.entered;
       await new Promise((r) => setTimeout(r, 15_000));
       out.app = await page.evaluate(() => {
         const a = window.__chicago4d;
@@ -405,7 +471,7 @@ export function judge(r, ceiling) {
   const notes = [];
   if (r.crashed) fails.push('the renderer crashed during the load');
   if (!r.ready) fails.push(`not ready inside ${READY_MS / 1000} s`);
-  else if (!r.entered) fails.push('never entered the town at spawn');
+  else if (!r.entered) fails.push(entryFailure(r.entry));
   if (r.errors.length) fails.push(`${r.errors.length} page error(s): ${r.errors[0]}`);
   const a = r.app || {};
   if (r.ready) {
@@ -456,7 +522,7 @@ export function judge(r, ceiling) {
 function print(r, verdict) {
   const a = r.app || {};
   console.log(`\n${r.year}${r.query ? ` ?${r.query}` : ''} — ${BILL.label}`);
-  console.log(`  ready ${r.ready ? `at ${r.readyS} s` : 'NO'} · entered ${r.entered} · crashed ${r.crashed} · page errors ${r.errors.length}`);
+  console.log(`  ready ${r.ready ? `at ${r.readyS} s` : 'NO'} · entered ${r.entered}${r.entry ? ` (${r.entry.seconds} s, ${r.entry.frames} frames)` : ''} · crashed ${r.crashed} · page errors ${r.errors.length}`);
   if (r.app) console.log(`  routed: ${a.cls} (${a.why}) · bitness ${a.bitness} · script allowance ${a.heapLimitMB} MB · memory diet ${a.lowMemory} · ${a.detail}`
     + ` · transcoder threads ${a.ktx2?.workers ?? '-'} · job threads ${a.jobs?.workers ?? '-'}`);
   if (r.committed) console.log(`  load peak: ${r.committed.peakMB} MB committed (VmData) at ${r.committed.atS} s · ${r.committed.rssAnonPeakMB} MB resident`);
