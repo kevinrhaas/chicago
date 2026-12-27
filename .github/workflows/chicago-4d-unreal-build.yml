@@ -101,7 +101,9 @@ jobs:
                     --metadata-from-file "windows-startup-script-ps1=$CLOUD/windows_machine.ps1")
           fi
           engine=$(gcloud storage ls "$BUCKET/$from/*.zip" 2>/dev/null | sort -V | tail -1 || true)
-          [ -n "$engine" ] || { echo "::error::Epic's zip is not in $BUCKET/$from/ yet."; exit 1; }
+          [ -n "$engine" ] || {
+            gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" || true
+            echo "::error::Epic's zip is not in $BUCKET/$from/ yet."; exit 1; }
           python3 "$CLOUD/pack_source.py" --list | git sparse-checkout add --stdin
           python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz"
           name="unreal-$ACTION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; out="$BUCKET/builds/$name"
