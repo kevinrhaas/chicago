@@ -11248,6 +11248,17 @@ step "Operators at all 24 Midway counters face the visitor and work clear of she
 step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
   node tools/test_midway_games_1933.mjs
 
+# T-4322 (People H37), round 12: the people review of dev with round 11 (run 52130575776, 1871 State
+# Street on a Sunday) saw a party of near-identical walkers advancing in step and two oncoming walkers
+# looking at the camera; round 11 left 1835's household walks inside the knots at their doors. A
+# party's members now wear different bodies and begin their strides a third of a cycle apart; a
+# walker glances at the visitor briefly while still off and lets go before they meet; 1835's walks
+# keep room from the door knots' rings. Node only (real human-life.js on lod1 figures, the real 1871
+# streets and crowd layer, the 1835 days with street knots), about 4 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Parties of the 1871 street crowd wear different bodies and walk out of step, walkers glance at the visitor (no look over 1 s, none held as they pass, never both of a pair), and 1835's household walks keep 0.6 m from the knots at their doors (T-4322)" \
+  node tools/test_group_glance_step.mjs
+
 # T-4309 (People H24 round 12, the independent look at round 11's pictures, 2026-12-27: on the
 # black-lapel test the wool lapels had a pale mottled wash and the pinstripes kinked across them;
 # silk looked like plastic or latex). On the real exports dressed by dress()'s own passes and
