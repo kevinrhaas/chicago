@@ -11236,5 +11236,11 @@ step "The 1933 North Entrance has a plaza-facing information counter for reports
 step "Visitors to the 1933 fair can see service desks through the doors of Sears (T-4665)" \
   node tools/test_sears_services_1933.mjs
 
+step "Operators at all 24 Midway counters face the visitor and work clear of shelves (T-4667)" \
+  node tools/test_game_operators_1933.mjs
+
+step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
+  node tools/test_midway_games_1933.mjs
+
 check_summary
 exit $CHECK_FAILED
