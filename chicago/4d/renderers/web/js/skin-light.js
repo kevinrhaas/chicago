@@ -157,10 +157,24 @@ export function releaseSkinLight() {
   lutUniform.value?.dispose();
   poreUniform.value?.dispose();
 }
+// T-4706. Geometry is shared across detail changes. Allocate only on eligible
+// Full boots and gate live comparisons, evidence views and headset sessions.
+const foldParams = new URLSearchParams(globalThis.location?.search);
+const foldsOff = (foldParams.get('skinFolds') ?? foldParams.get('realism')) === '0';
+function useFolds(api) {
+  return !foldsOff && api?.bootDetail === 'full' && api.device?.ultraEligible && !api.device.touch;
+}
+const foldUniform = {
+  get value() {
+    const api = globalThis.__chicago4d;
+    return useFolds(api) && (api.detail ?? api.bootDetail) === 'full' &&
+      !api.confidence?.enabled && !api.renderer?.xr?.isPresenting ? 1 : 0;
+  },
+};
 export function skinLightUniforms() {
   lutUniform.value ??= diffusionTable();
   poreUniform.value ??= flatPores();
-  return { chiSkinLut: lutUniform, chiSkinPores: poreUniform };
+  return { chiSkinLut: lutUniform, chiSkinPores: poreUniform, chiFoldOn: foldUniform };
 }
 
 let poreLoad = null;
@@ -196,6 +210,8 @@ const g = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));
 export const SKIN_LIGHT_DECLARE = `
 uniform sampler2D chiSkinLut;   // light into skin by angle and curvature (skin-light.js)
 uniform sampler2D chiSkinPores; // the pores' tile: height, cavity (tools/skin_pores.mjs)
+uniform float chiFoldOn;
+varying float vChiFold;
 varying float vChiCurv;         // the body's own curvature at its vertices, per mm (skinCurvature)
 float chiSkinK = 0.0;           // how tightly the surface curves here, per millimetre
 vec3 chiSkinProfile( float cosine, vec3 k ) {
@@ -233,12 +249,22 @@ ${DIFFUSION.profile.map(([sigma, r, gr, b]) => `  t += vec3( ${g(r)}, ${g(gr)}, 
 
 /** The surface's curvature (per mm), from the body's own (smooth between vertices). */
 export const SKIN_CURVATURE = `
-  chiSkinK = clamp( vChiCurv, 0.0, ${g(DIFFUSION.max_curvature)} );`;
+  chiSkinK = clamp( vChiCurv, 0.0, ${g(DIFFUSION.max_curvature)} );
+  // Leave photographic sheets, face paint, hair and the mouth interior alone.
+  // Scale diffuse reflectance only near an actual head. No color shift.
+  if ( chiFoldOn > 0.5 && chiLikeMask.w < 0.5 && chiFaceLibGain.w < 1.5 ) {
+    vec3 chiQ = ( chiFace * vec4( vChiSkinP, 1.0 ) ).xyz;
+    float face = chiFaceLook.z * ( 1.0 - smoothstep( 12.0, 16.0, length( chiQ ) ) );
+    float chiNear = 1.0 - smoothstep( 1.2, 3.5, vViewPosition.z );
+    float fold = vChiFold * face * chiNear * ( 1.0 - chiSkinPaint ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiLikeHair );
+    diffuseColor.rgb *= 1.0 - fold * 0.54;
+    roughnessFactor = min( 1.0, roughnessFactor + fold * 0.09 );
+  }`;
 /** The vertex shader's part: the attribute skinCurvature writes, handed on. */
-export const CURVATURE_VERTEX_DECLARE = 'attribute float chiCurv;\nvarying float vChiCurv;\n';
-export const CURVATURE_VERTEX = '\n  vChiCurv = chiCurv;';
+export const CURVATURE_VERTEX_DECLARE = 'attribute float chiFold;\nvarying float vChiFold;\nattribute float chiCurv;\nvarying float vChiCurv;\n';
+export const CURVATURE_VERTEX = '\n  vChiFold = chiFold;\n  vChiCurv = chiCurv;';
 
-const curvatures = new WeakMap();
+const curvatures = new WeakMap(), hollows = new WeakMap();
 /**
  * Each vertex's curvature, per millimetre, in the bind pose (`rest` takes a position to metres,
  * human-skin.js restMatrix): the mean over its edges of the turn of the normal per length, then
@@ -250,8 +276,9 @@ export function skinCurvature(geometry, rest) {
   if (!geometry?.attributes?.position || !geometry.attributes.normal || geometry.attributes.chiCurv) return geometry?.attributes?.chiCurv ?? null;
   const pos = geometry.attributes.position, nor = geometry.attributes.normal, n = pos.count;
   const key = geometry.index?.array ?? pos.array;
-  let k = curvatures.get(key);
-  if (!k || k.length !== n) {
+  let k = curvatures.get(key), folds = hollows.get(key);
+  const active = useFolds(globalThis.__chicago4d);
+  if (!k || k.length !== n || (active && folds?.length !== n)) {
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), v = new THREE.Vector3();
     const toMetres = new THREE.Matrix3().setFromMatrix4(rest);
     for (let i = 0; i < n; i++) {
@@ -259,11 +286,20 @@ export function skinCurvature(geometry, rest) {
       v.fromBufferAttribute(nor, i).applyMatrix3(toMetres).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
     }
     const sum = new Float32Array(n), count = new Uint16Array(n);
+    // Measured from the actual bind mesh. How much of the immediate sky
+    // hemisphere is hidden by the neighbouring edges? Positive only where
+    // the adjoining surface rises above the local tangent plane.
+    const rise = active ? new Float32Array(n) : null;
     const edge = (a, b) => {
       const dx = P[a * 3] - P[b * 3], dy = P[a * 3 + 1] - P[b * 3 + 1], dz = P[a * 3 + 2] - P[b * 3 + 2];
       const len = Math.hypot(dx, dy, dz);
       if (len < 1e-5) return;   // a seam's twin
       const turn = Math.hypot(N[a * 3] - N[b * 3], N[a * 3 + 1] - N[b * 3 + 1], N[a * 3 + 2] - N[b * 3 + 2]) / (len * 1000);
+      if (rise) {
+        const a3 = a * 3, b3 = b * 3;
+        rise[a] += Math.max(0, -(dx * N[a3] + dy * N[a3 + 1] + dz * N[a3 + 2]) / len - 0.012);
+        rise[b] += Math.max(0, (dx * N[b3] + dy * N[b3 + 1] + dz * N[b3 + 2]) / len - 0.012);
+      }
       sum[a] += turn; sum[b] += turn; count[a]++; count[b]++;
     };
     const index = geometry.index?.array;
@@ -274,18 +310,37 @@ export function skinCurvature(geometry, rest) {
     }
     const raw = new Float32Array(n);
     for (let i = 0; i < n; i++) raw[i] = count[i] ? sum[i] / count[i] : 0;
+    // Ignore very shallow slopes and saturate sharp folds. Reuse the
+    // first pass's scratch array for the sum over immediate neighbours.
+    if (rise) {
+      for (let i = 0; i < n; i++) rise[i] = count[i] ? Math.min(1, rise[i] * 6 / count[i]) : 0;
+      sum.fill(0);
+    }
     // Even once: half its own, half its neighbours' mean.
     const nb = new Float32Array(n), nc = new Uint16Array(n);
     for (let t = 0; t < tri; t++) {
       const a = index ? index[t * 3] : t * 3, b = index ? index[t * 3 + 1] : t * 3 + 1, c = index ? index[t * 3 + 2] : t * 3 + 2;
       nb[a] += raw[b] + raw[c]; nb[b] += raw[a] + raw[c]; nb[c] += raw[a] + raw[b]; nc[a] += 2; nc[b] += 2; nc[c] += 2;
+      if (rise) {
+        sum[a] += rise[b] + rise[c];
+        sum[b] += rise[a] + rise[c];
+        sum[c] += rise[a] + rise[b];
+      }
     }
     k = new Float32Array(n);
     for (let i = 0; i < n; i++) k[i] = Math.min(DIFFUSION.max_curvature, nc[i] ? 0.5 * raw[i] + 0.5 * nb[i] / nc[i] : raw[i]);
+    if (rise) {
+      folds = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (nc[i]) folds[i] = Math.round(255 * (0.4 * rise[i] + 0.6 * sum[i] / nc[i]));
+      }
+      hollows.set(key, folds);
+    }
     curvatures.set(key, k);
   }
   const attribute = new THREE.BufferAttribute(k, 1);
   geometry.setAttribute('chiCurv', attribute);
+  if (active) geometry.setAttribute('chiFold', new THREE.BufferAttribute(folds, 1, true));
   return attribute;
 }
 
