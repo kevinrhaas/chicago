@@ -511,19 +511,12 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     census.installMs.push(now() - t0);
     return entry;
   }
-  /** A box's UVs in metres, as assemble.mjs writes the rooms' (the surfaces repeat every tile_m). */
-  function hingeAndMap(geo, w, h) {
-    const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
-    for (let i = 0; i < p.count; i += 1) {
-      // Move the origin to the hinge while we visit the vertices for UVs.
-      // A translation leaves all six face normals unchanged.
-      p.setXY(i, p.getX(i) + w / 2, p.getY(i) + h / 2);
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, x, y);
-      else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, z, y);
-      else uv.setXY(i, x, z);
-    }
-    p.needsUpdate = uv.needsUpdate = true;
+  /** A leaf's stiles, rails and panels as one geometry, its origin at the hinge and the foot (door.mjs leafMesh). */
+  function leafGeometry(w, h) {
+    const m = D.leafMesh(w, h), geo = new THREE.BufferGeometry();
+    for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) geo.setAttribute(k, new THREE.BufferAttribute(m[k], n));
+    geo.setIndex(new THREE.BufferAttribute(m.index, 1));
+    return geo;
   }
   /**
    * T-4440: the house-doors layer's own door at a street door of a prepared building (the same
@@ -609,9 +602,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     // PAIR_M is hung as a pair, a leaf on each jamb, each half its width, opening apart.
     const pair = leaf.width > PAIR_M, w = pair ? leaf.width / 2 : leaf.width;
     const hangLeaf = (at, suffix) => {
-      const geo = new THREE.BoxGeometry(w, h, D.LEAF_M);
-      hingeAndMap(geo, w, h);
-      const mesh = new THREE.Mesh(geo, leafMaterial());
+      const mesh = new THREE.Mesh(leafGeometry(w, h), leafMaterial());
       mesh.renderOrder = ROOM_ORDER;
       mesh.name = `interior_leaf:${entry.id}:${d.portal}${suffix}`;
       const p = new THREE.Object3D();

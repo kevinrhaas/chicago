@@ -3122,7 +3122,8 @@
    "params": {
     "style": "box",
     "legs": 0.18,
-    "pipe": 1.2
+    "pipe": 1.2,
+    "elbow": 0.82
    },
    "materials": {
     "iron": {
@@ -3149,7 +3150,8 @@
    "params": {
     "style": "box",
     "legs": 0.18,
-    "pipe": 1.2
+    "pipe": 1.2,
+    "elbow": 0.82
    },
    "materials": {
     "iron": {
@@ -3174,6 +3176,7 @@
     "style": "parlour",
     "legs": 0.12,
     "pipe": 1.0,
+    "elbow": 0.695,
     "hearth_plate": true
    },
    "materials": {
@@ -3206,7 +3209,8 @@
    "params": {
     "style": "cook",
     "legs": 0.2,
-    "pipe": 1.1
+    "pipe": 1.1,
+    "elbow": 0.645
    },
    "materials": {
     "iron": {
@@ -3253,7 +3257,8 @@
    "params": {
     "style": "laundry",
     "legs": 0.1,
-    "pipe": 1.0
+    "pipe": 1.0,
+    "elbow": 0.495
    },
    "materials": {
     "iron": {
@@ -6037,6 +6042,7 @@
     "style": "parlour",
     "legs": 0.12,
     "pipe": 1.0,
+    "elbow": 0.695,
     "hearth_plate": true
    },
    "materials": {
@@ -6079,6 +6085,7 @@
     "style": "fittings",
     "legs": 0.12,
     "pipe": 1.0,
+    "elbow": 0.695,
     "hearth_plate": false
    },
    "materials": {
@@ -7028,7 +7035,8 @@
    "params": {
     "style": "box",
     "legs": 0.18,
-    "pipe": 1.2
+    "pipe": 1.2,
+    "elbow": 0.82
    },
    "materials": {
     "iron": {
@@ -7202,7 +7210,8 @@
    "params": {
     "style": "cook",
     "legs": 0.2,
-    "pipe": 1.1
+    "pipe": 1.1,
+    "elbow": 0.645
    },
    "materials": {
     "iron": {
@@ -7709,7 +7718,8 @@
    "params": {
     "style": "laundry",
     "legs": 0.1,
-    "pipe": 1.0
+    "pipe": 1.0,
+    "elbow": 0.495
    },
    "materials": {
     "iron": {
@@ -8324,6 +8334,7 @@
     "style": "fittings",
     "legs": 0.2,
     "pipe": 1.1,
+    "elbow": 0.645,
     "hearth_plate": false
    },
    "materials": {
@@ -8350,6 +8361,7 @@
     "style": "fittings",
     "legs": 0.18,
     "pipe": 1.2,
+    "elbow": 0.82,
     "hearth_plate": false
    },
    "materials": {
@@ -8376,6 +8388,7 @@
     "style": "fittings",
     "legs": 0.1,
     "pipe": 1.0,
+    "elbow": 0.495,
     "hearth_plate": false
    },
    "materials": {
@@ -9415,7 +9428,8 @@
    "params": {
     "style": "box",
     "legs": 0.18,
-    "pipe": 1.2
+    "pipe": 1.2,
+    "elbow": 0.82
    },
    "materials": {
     "iron": {
@@ -10207,7 +10221,8 @@
    "params": {
     "style": "laundry",
     "legs": 0.1,
-    "pipe": 1.0
+    "pipe": 1.0,
+    "elbow": 0.495
    },
    "materials": {
     "iron": {
@@ -12632,7 +12647,8 @@
    "params": {
     "style": "box",
     "legs": 0.18,
-    "pipe": 1.2
+    "pipe": 1.2,
+    "elbow": 0.82
    },
    "materials": {
     "iron": {
@@ -13550,6 +13566,7 @@
     "style": "parlour",
     "legs": 0.12,
     "pipe": 1.0,
+    "elbow": 0.695,
     "hearth_plate": true
    },
    "materials": {
@@ -14373,7 +14390,8 @@
    "params": {
     "style": "cook",
     "legs": 0.2,
-    "pipe": 1.1
+    "pipe": 1.1,
+    "elbow": 0.645
    },
    "materials": {
     "iron": {

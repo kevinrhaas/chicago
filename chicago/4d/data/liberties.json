@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1938,
+  "count": 1939,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94584,6 +94584,10 @@
           "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
         },
         {
+          "label": "Yard trees",
+          "text": "a yard tree now keeps 2.5 m from a named structure's walls too, and its crown off one that can be entered: 22 of the outer yards' trees go and two are planted smaller. One had stood in St. Michael's nave."
+        },
+        {
           "label": "How to resolve",
           "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
         },
@@ -94593,6 +94597,7 @@
         }
       ],
       "work_refs": [
+        "T-4529",
         "T-4117"
       ]
     },
@@ -113051,6 +113056,44 @@
       ],
       "work_refs": [
         "T-4633"
+      ]
+    },
+    {
+      "id": "L-1871-interiors-round-four-4529",
+      "title": "Laid hotel tables, panelled doors, stovepipes and worn floors in the 1871 rooms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the tables of the Palmer House's dining and tea rooms, the Sherman House's ladies' ordinary and breakfast room, and the Tremont House's dining hall, ladies' ordinary and private dining room for a meal, as the Sherman's great dining room already is. Draw every street door's leaf, and the hotels' chamber doors, with stiles, rails and panels. Turn each stove's pipe back into the wall behind it. Draw a worn floor and the soot over a stove as soft dark marks. Hang the bracket lamps on the walls."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for any of these rooms. The rooms themselves rest on “Guests at the Palmer, Sherman and Tremont houses”, “What the hotels' offices, shops and tables hold” and the landmarks' own entries; the period kit already describes a box stove with \"its pipe to the wall\" and a cook stove with \"its pipe to the chimney\" (interiors/furniture/the period kit data)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cloths, covers, castors, dishes and sideboard service, and six chairs to a table; the number and proportions of a door's panels (four, or six in a leaf over 2.6 m); the height at which a pipe enters the wall and its collar; where a floor is worn or stained and how dark; which stretch of wall a bracket lamp hangs on. A stove stands clear of a window behind it because its pipe needs a wall."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph, inventory or description of one of these dining rooms, or a surviving door, from before the fire."
+        },
+        {
+          "label": "Review",
+          "text": "Walk into the Palmer House's dining room; look at the open street door from inside St. Michael's; look at the stove in the city clerk's office in the Court House."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4529"
       ]
     },
     {

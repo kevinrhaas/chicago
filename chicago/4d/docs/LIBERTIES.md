@@ -49942,6 +49942,7 @@ What is the book's, and what is ours:
 ### L-1871-tree-walls-4117 — Street trees clear of the walls, and the tree's box drawn
 **Liberty:** the owner, 2026-12-09, standing on State Street between Harmon Court and Twelfth Street, saw "trees breaking the building wall" and trees intersecting the walkways. The reconstructed 1871 planting keeps its identities, spacing, age mix and species proxies, with two changes. First, every walk tree's trunk now stands at least 2.5 m from any wall: a context building, a landmark or a scene structure. A tree whose grown crown would reach a wall taller than its first limbs is planted smaller, so the crown clears the wall. The crown is taken as about 6.8 m across per unit of scale and its first limbs as about 8 m up, read off the grown elm's own proportions. No tree is planted below 0.45 of full size. Where even that does not fit, the tree moves along its walk, at most 4.2 m, as it does for a gate; otherwise the place stands empty. Second, the box each tree stands in is drawn near the eye: a low plank frame, about 3 ft square and 0.14 m high, round a square of dark earth cut in the walk, turned square to its file. The box's size comes from the planting's existing 0.9 m tree-box envelope. Its low form and finish are this project's, not a measured or pictured 1871 tree box: many period boxes were tall slatted guards, and no source here shows the ones on these streets.
 **Evidence:** in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains L-1871-streetscape and L-1871-outer-street-trees-3885.
+**Yard trees (T-4529):** a yard tree now keeps 2.5 m from a named structure's walls too, and its crown off one that can be entered: 22 of the outer yards' trees go and two are planted smaller. One had stood in St. Michael's nave.
 **How to resolve:** a dated view or planting record of a block's trees and boxes could replace the general rule there.
 **Ticket:** T-4117.
 **Recorded:** 2026-12-10 (T-4117).
@@ -54618,6 +54619,16 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** The 1893 route book, a press account of the buffalo hunt at Chicago, or a dated photograph of the vaqueros, the troopers or the hunt in the arena.
 **Ticket:** T-4633.
 **Recorded:** 2026-12-25.
+
+### L-1871-interiors-round-four-4529 — Laid hotel tables, panelled doors, stovepipes and worn floors in the 1871 rooms
+
+**Decision:** Lay the tables of the Palmer House's dining and tea rooms, the Sherman House's ladies' ordinary and breakfast room, and the Tremont House's dining hall, ladies' ordinary and private dining room for a meal, as the Sherman's great dining room already is. Draw every street door's leaf, and the hotels' chamber doors, with stiles, rails and panels. Turn each stove's pipe back into the wall behind it. Draw a worn floor and the soot over a stove as soft dark marks. Hang the bracket lamps on the walls.
+**Evidence:** None for any of these rooms. The rooms themselves rest on L-1871-hotel-public-rooms-4088, L-1871-hotel-public-rooms-fittings and the landmarks' own entries; the period kit already describes a box stove with "its pipe to the wall" and a cook stove with "its pipe to the chimney" (`interiors/furniture/period-kit.json`).
+**What is reconstructed:** The cloths, covers, castors, dishes and sideboard service, and six chairs to a table; the number and proportions of a door's panels (four, or six in a leaf over 2.6 m); the height at which a pipe enters the wall and its collar; where a floor is worn or stained and how dark; which stretch of wall a bracket lamp hangs on. A stove stands clear of a window behind it because its pipe needs a wall.
+**How to resolve:** A photograph, inventory or description of one of these dining rooms, or a surviving door, from before the fire.
+**Ticket:** T-4529.
+**Review:** Walk into the Palmer House's dining room; look at the open street door from inside St. Michael's; look at the stove in the city clerk's office in the Court House.
+**Recorded:** 2026-12-26.
 
 ### L-1933-staff-at-work-4390 — What the fair's staff do with their hands in 1933
 

@@ -37,8 +37,9 @@ import { furnishPlan } from './furnish.mjs';
 import { dressPlan, holdDressing } from './dress.mjs';
 import { instancesOf, modelFor, settleOn } from './models.mjs';
 import { packInspect } from './inspect.mjs';
+import { laidTables } from './hotel-public-decor.mjs';   // T-4529: a hotel's tables laid
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
-import { STAND_FLAME_M } from './lamp-draw.mjs';   // T-4586
+import { STAND_FLAME_M, lampsToWalls } from './lamp-draw.mjs';   // T-4586
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 import { housePlan } from './prairie-1904.mjs';     // T-4440: a 1904 Prairie Avenue house, planned here
@@ -207,11 +208,14 @@ export function prepareEntry({ building, template, library, kits = null, busines
     if (authored && Array.isArray(fitted.seats) && fitted.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...fitted.seats] };
     // T-4586: the lamps and the small things stand on the tops as drawn, not at each piece's overall height
     d.plan = settleOn(d.plan, kits.models, { drawn });
+    if (authored) d.plan = { ...d.plan, lamps: lampsToWalls(d.plan) };   // T-4529: a bracket hangs on a wall
     // T-4586: the page lights and draws the lamps where the furniture puts them (a table lamp on its table,
     // one pendant over the room's table), not spread again without it (light.mjs lampsOf), which hung every
     // table lamp beside a wall. A lamp on a surface (`on`) burns its flame's height over it.
     g.plan = { ...g.plan, furnished: d.plan.furnished,
       lamps: (d.plan.lamps ?? []).map((l) => (l.on ? { ...l, at: [l.at[0], Math.round((l.at[1] + STAND_FLAME_M) * 1000) / 1000, l.at[2]] } : l)) };
+    const laid = authored ? laidTables({ ...d.plan, fixtures: g.plan.fixtures }) : [];
+    if (laid.length) g.plan = { ...g.plan, fixtures: [...(g.plan.fixtures ?? []), ...laid] };
     furniture = instancesOf(d.plan, kits.models, bake.flights);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);
@@ -231,6 +235,58 @@ export function prepareEntry({ building, template, library, kits = null, busines
 export { transferablesOf, contextFrame, toPlan, toWorld };
 
 // --- the leaf -----------------------------------------------------------------------------------
+
+/**
+ * T-4529: a leaf as a joiner made it, not a slab: stiles, rails and a muntin LEAF_M thick, and
+ * between them thinner panels, each with its raised field: four panels, six in a leaf over 2.6 m.
+ * Boxes { x0, x1, y0, y1, t (thick), up (the grain runs up it) } from the hinge edge and the foot.
+ * The kind of door is the period's common one; nothing records these doors' own (reconstructed).
+ */
+export function leafBoxes(w, h) {
+  const st = Math.min(0.12, w / 5), t = LEAF_M, out = [];
+  // `sides`: the edges to draw, x and y; the rest stand against the next member and are never seen
+  const box = (x0, x1, y0, y1, thick, up, sides = 'xy') => out.push({ x0, x1, y0, y1, t: thick, up, sides });
+  box(0, st, 0, h, t, true, 'x'); box(w - st, w, 0, h, t, true, 'x');
+  const lock = Math.min(0.95, h * 0.42), rails = [[0, 0.22], [lock - 0.1, lock + 0.1], [h - st, h]];
+  if (h > 2.6) { const y = lock + 0.1 + (h - st - lock - 0.1) * 0.62; rails.splice(2, 0, [y - st / 2, y + st / 2]); }
+  for (const [y0, y1] of rails) box(st, w - st, y0, y1, t - 0.002, false, 'y');
+  const cols = w > 0.62 ? [[st, (w - st) / 2], [(w + st) / 2, w - st]] : [[st, w - st]];
+  for (let i = 0; i + 1 < rails.length; i++) {
+    const y0 = rails[i][1], y1 = rails[i + 1][0];
+    if (cols.length > 1) box(cols[0][1], cols[1][0], y0, y1, t - 0.002, true, 'x');
+    for (const [x0, x1] of cols) {
+      box(x0, x1, y0, y1, t * 0.36, true, '');
+      if (x1 - x0 > 0.16 && y1 - y0 > 0.16) box(x0 + 0.05, x1 - 0.05, y0 + 0.05, y1 - 0.05, t * 0.66, true, 'x');
+    }
+  }
+  return out;
+}
+/** The boxes as one mesh's arrays, UVs in metres with the grain along each member, tints white. */
+export function leafMesh(w, h) {
+  const position = [], normal = [], uv = [], index = [];
+  const quad = (pts, n, uvs) => {
+    const k = position.length / 3;
+    for (let i = 0; i < 4; i++) { position.push(...pts[i]); normal.push(...n); uv.push(...uvs[i]); }
+    index.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  };
+  for (const { x0, x1, y0, y1, t, up, sides } of leafBoxes(w, h)) {
+    const z = t / 2, g = up ? (a, b) => [b, a] : (a, b) => [a, b];
+    quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [0, 0, 1], [g(x0, y0), g(x1, y0), g(x1, y1), g(x0, y1)]);
+    quad([[x1, y0, -z], [x0, y0, -z], [x0, y1, -z], [x1, y1, -z]], [0, 0, -1], [g(x1, y0), g(x0, y0), g(x0, y1), g(x1, y1)]);
+    if (sides.includes('x')) {
+      quad([[x1, y0, z], [x1, y0, -z], [x1, y1, -z], [x1, y1, z]], [1, 0, 0], [g(z, y0), g(-z, y0), g(-z, y1), g(z, y1)]);
+      quad([[x0, y0, -z], [x0, y0, z], [x0, y1, z], [x0, y1, -z]], [-1, 0, 0], [g(-z, y0), g(z, y0), g(z, y1), g(-z, y1)]);
+    }
+    if (sides.includes('y')) {
+      quad([[x0, y1, z], [x1, y1, z], [x1, y1, -z], [x0, y1, -z]], [0, 1, 0], [[x0, z], [x1, z], [x1, -z], [x0, -z]]);
+      quad([[x0, y0, -z], [x1, y0, -z], [x1, y0, z], [x0, y0, z]], [0, -1, 0], [[x0, -z], [x1, -z], [x1, z], [x0, z]]);
+    }
+  }
+  // the tints: the leaf shares its material with the rooms' woodwork, which turns its vertex tints
+  // on where a building paints some of it; a leaf with none then drew solid black (St. Michael's)
+  return { position: new Float32Array(position), normal: new Float32Array(normal), uv: new Float32Array(uv),
+    color: new Float32Array(position.length).fill(1), index: new Uint16Array(index) };
+}
 
 /**
  * A street door's leaf in the plan's frame: hung on the jamb at the portal edge's first end
