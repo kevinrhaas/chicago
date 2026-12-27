@@ -1,7 +1,7 @@
 {
   "schema": "charles_near_coat_registration_v1",
   "recipe_sha256": "2b604e409564a0340c497bd158307a22620aad3efaa542aecff55a2e0d8dc4d3",
-  "admission_sha256": "13194fc65dab2f105d43c8729dbfd7ee16f0e3efd11f380d4321f6ad40a491ce",
+  "admission_sha256": "09af8bf31d9de30983ea60dcc10b0f6a7e003ea8b458f09c7a2a9516431ff35c",
   "parent_revision": "fc5a52b6cab3eed78e2db5864aa811dff5df2795",
   "implementation_sha256": {
     "tools/human_charles_coat.py": "6c0c83d1f78cebe8023fadd3878bc85998ec7bc4b72751cbf5fc5e1cdecac607",
@@ -78,7 +78,7 @@
     }
   ],
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "28bae65e3d09030decfba11a1e72849c33a62369ca96c897d31c77ea9bba49c7",
+    "renderers/web/js/fabric.js": "026c2580e48416f2fe8fd793cab3216a76d88d038b180f5a1612161b6e4ff3e5",
     "renderers/web/js/human-looks.js": "9fef317be35346c35c018458bddc4d41680d99e7278fb1ba4a0af47f8ae4377b"
   },
   "strict_selected_published_release": false,
