@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1945,
+  "count": 1948,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113376,6 +113376,108 @@
       ],
       "work_refs": [
         "T-4660"
+      ]
+    },
+    {
+      "id": "L-1893-counter-fronts-4662",
+      "title": "Old Vienna, Terminal Station and the Turkish Bazaar",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fit the sausage window to the court end of the Old Vienna gateway. Show the open popcorn hatch, lowered middle blind and closed lemonade shutter near Terminal Station. Dress the Turkish Bazaar opening with hanging textiles and merchandise."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 106–109 distinguish the sausage seller from the other Vienna concessions. Plate 38 shows the Terminal stand, and plate 102 shows a shop in the Turkish Bazaar (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Official Directory on pp. 193 and 204 identifies the Administration telegraph office and eight branch locations by host building, including the Ferris Wheel (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The exact courtyard wall, shop assignments, dimensions, colors and work areas are estimates. Part of the German lettering in Old Vienna is uncertain. The views show fair-season window states and merchandise. They do not establish July 1 service. The telegraph directions identify hosts only."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare another view showing the Vienna arch and sales opening together, a dated Terminal frontage, a Turkish Village shop plan and ground-floor telegraph layouts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4662"
+      ]
+    },
+    {
+      "id": "L-1933-mainland-shops-4663",
+      "title": "Coffee at the landing and photographs on the bridge",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Set a coffee and doughnut counter to the right of a visitor arriving on the mainland from the Venetian Bridge. Fit out two existing bridge shops with photographic equipment."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide on pp. 123–124, 186 and 217 describes the shop windows, Gordon’s two Movie-of-U stores and the walk past Maxwell House coffee and Mayflower doughnuts (A Century of Progress. Official Guide, Book of the Fair). A label and leader on the Koss panorama locate the coffee shop relative to the bridge and Havoline tower (Panorama of A Century of Progress Exposition, Chicago, 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The coffee shop plan, return counter, signs, colors, kitchen fittings and service door are estimates. The photographic bays, seat and lens arrangements, curtains, equipment casings and sample mounts are conjectural. The machinery and July 1 hours remain unknown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A bridge lease plan and a photograph of the mainland frontage would settle the bays and dimensions. A supplier drawing could identify the photographic equipment."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4663"
+      ]
+    },
+    {
+      "id": "L-1933-carnival-4663",
+      "title": "The free A&P concert garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place an open-air stage facing Belgian Village with a fan of seats, a sheltered boardwalk and a demonstration kitchen to the north."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide marks the stage and curve at number 70 between Streets of Paris and Heidelberg. Pages 103 and 218 describe the free entertainment, canopy and kitchen (A Century of Progress. Official Guide, Book of the Fair). The Koss panorama identifies the carnival behind the Belgian frontage (Panorama of A Century of Progress Exposition, Chicago, 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The schematic plan guides the orientation. Scale, exact position, stage scenery and lettering, seating, striped canvas, lanterns, paint and kitchen layout are estimates. Only part of the advertised seating is represented. No specific performance is assumed on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4663"
       ]
     },
     {

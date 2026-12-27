@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Old Vienna, Austrian Village, Midway no. 7. Official Views 106, 108
+// Old Vienna, Austrian Village, Midway no. 7. Official Views 106–108
 // and 109, Graham's colour view and the detailed Midway plan.
 // Local x follows the photographed face left to right, z runs into the lot.
 import { lettering } from './fair-signs-1893.js';
@@ -93,6 +93,9 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     const a=[[2,6,4,8,7,7,7,1,8,0],[7,6,2,4,2,1,4,0,7,2]];
     const paths={
       A:[[1,9,1,11,3,13,6,13,11,10,11,1,12,0],[2,1,4,0,6,2,6,12],[3,6,11,6]],
+      B:[[1,11,3,13,8,12,10,10,6,7,10,5,10,2,7,0,2,1,4,3,4,11],[4,6,7,7]],
+      F:[[1,9,2,12,6,13,10,12,8,11],[4,11,7,7,7,2,5,0,2,1,1,3],[3,6,9,7]],
+      H:[[2,11,5,13,3,9,5,6,4,2,1,0,1,2],[5,6,8,10,9,8,9,4,6,0,7,-2]],
       E:[[10,11,7,13,3,12,1,8,1,4,4,1,8,0,11,2],[6,12,4,9,6,4,4,1],[5,7,10,8]],
       G:[[10,10,8,13,5,13,2,10,1,7,2,3,5,0,9,0,12,3,12,6,11,8,7,7],[7,12,5,9,7,4,5,1],[9,7,9,1]],
       J:[[2,9,1,11,3,13,7,13,11,12,9,10,9,3,6,0,2,0,1,2,3,4,5,3],[6,12,6,4]],
@@ -425,10 +428,134 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     }
   }
 
+  // Plate 107. The gate pier at left and the wall returning beyond the
+  // painted bill suggest this bay, but the exact court wall is unresolved.
+  function sausageWindow(f) {
+    const {panel,box,face,stroke}=f;
+    const cloth='#f9eed8', frame='#553a2c', ink='#27201b';
+    const l=.632,r=1.818,m=1.225,corner=2.705;
+    const sill=.993,head=1.968;
+    // Cut the court face around the opening and set the adjoining wall
+    // back. The entire recess lies inside the existing shop collision.
+    panel(0,l,0,low,3.39,lime);
+    panel(r,corner,0,low,3.39,lime);
+    panel(l,r,0,low,sill,ash);
+    panel(l,r,0,head,3.39,lime);
+    panel(corner,f.L,1.372,low,3.39,ash);
+    face(ashlar[3],[corner,low,0],[corner,low,1.372],[corner,3.39,1.372],[corner,3.39,0]);
+    for(let i=0;i<7;i++) {
+      const x=3.41+.081*(i%2);
+      panel(x,x+.354,1.355,.063+i*.339,.387+i*.339,ashlar[(i+3)%5]);
+    }
+    // Low rope and the leafy shoot visible next to the wall sign.
+    box(2.74,2.778,.003,.042,low,.568,shadow);
+    face(soot,[2.751,.543,.026],[3.679,.393,1.356],[3.679,.405,1.356],[2.751,.555,.026]);
+    if(!light) {
+      for(const d of sides){
+        const u=2.758+d*.071;
+        stroke(2.758,.527,u,1.282,-.006,.006,green);
+        for(let i=0;i<11;i++) {
+          const t=i/11,y=.549+t*.755,x=2.758+t*(u-2.758);
+          const w=(i%2?1:-1)*(.046+.019*sin(i));
+          face(green,[x,y,-.008],[x+w*.45,y+.036,-.025],
+            [x+w,y+.053,-.011],[x+w*.55,y+.011,-.035]);
+        }
+      }
+    }
+    panel(0,f.L,0,3.39,7.334,lime);
+    box(0,f.L,-.538,1.379,3.263,3.415,beam);
+    for(const x of [.316,2.117,3.948]) {
+      box(x-.081,x+.081,-.47,.016,3.142,3.264,frame);
+      face(oak,[x-.076,2.888,0],[x-.076,3.146,-.369],[x+.076,3.146,-.369],[x+.076,2.888,0]);
+    }
+    // A real reveal with the far wall, worktop and right-hand boards
+    // visible in shadow. No guess at apparatus or a menu inside.
+    panel(l,r,1.285,sill,head,'#261d19');
+    for (const x of [l,r]) {
+      const a=x===l?0:1.285,b=1.285-a;
+      face(shadow,[x,sill,a],[x,sill,b],[x,head,b],[x,head,a]);
+      box(x-.052,x+.052,-.064,.017,.924,2.063,frame);
+    }
+    face(shadow,[l,head,1.285],[r,head,1.285],[r,head,0],[l,head,0]);
+    box(l-.059,r+.059,-.074,.026,head,2.067,oak);
+    box(l-.104,r+.104,-.178,1.285,.89,sill,frame);
+    if(!light) for(let i=0;i<6;i++)
+      panel(r-.171,r-.008,.402,sill+.141*i,sill+.141*i+.136,i%2?beam:oak);
+    box(l,r,-.111,-.009,low,.89,cloth);
+    for(const y of [.103,.781]) {
+      box(l-.004,r+.004,-.131,-.107,y,y+.101,paper);
+      if(!light) for(let i=0;i<6;i++) {
+        const x=l+.042+i*.22;
+        panel(x-.006,x+.006,-.136,y+.044,y+.057,ash);
+      }
+    }
+    box(l,r,-.189,-.17,.884,.989,cloth);
+    box(m-.021,m+.021,-.148,-.103,.029,.074,shadow);
+    // The English price and the two lines of broken script occupy a
+    // second board just to the right of the opening.
+    const c=2.289;
+    box(1.894,2.684,-.034,.014,1.181,1.868,cloth);
+    panel(1.907,2.671,-.041,1.194,1.855,oak);
+    panel(1.913,2.665,-.048,1.201,1.849,cloth);
+    lettering(face,'FINE VIENNA',c,1.707,-.057,.694,.106,ink);
+    lettering(face,'SAUSAGES 10¢',c,1.559,-.057,.702,.109,ink);
+    fraktur(f,'Feine Wiener',c,1.397,-.057,.708,.123);
+    fraktur(f,'Brenn Heiße',c,1.239,-.057,.708,.119);
+    // Steep side folds and a scalloped cloth edge. The valance is
+    // shorter than the canopy and hangs clear of a visitor's head.
+    const a=.408,b=2.202,z=-.471,top=2.925;
+    face(cloth,[a,top,z],[b,top,z],[b,3.094,.004],[a,3.094,.004]);
+    face(ash,[a,3.094,.004],[b,3.094,.004],[b,top,z],[a,top,z]);
+    panel(a,b,z,2.595,top,cloth);
+    const n=13,step=(b-a)/n,N=light?4:8;
+    for(let i=0;i<n;i++){
+      const p=j=>[a+step*(i+.5-.5*cos(j*PI/N)),2.595-.106*sin(j*PI/N),z];
+      for(let j=0;j<N;j++) face(cloth,[a+(i+.5)*step,2.595,z],p(j),p(j+1));
+    }
+    lettering(face,'5',.494,2.663,z-.009,.104,.178,ink);
+    lettering(face,'VIENNA SAUSAGES',1.274,2.651,z-.009,1.302,.115,ink,'roman');
+    lettering(face,'10¢',2.081,2.652,z-.009,.201,.117,ink);
+    for(const x of [a,b]) {
+      const d=x===a?-1:1;
+      const edge=i=>[x+d*.026*sin(i*2),top-.135*i,z+.043*i];
+      const inner=i=>[x-d*.066,top-.135*i,z+.043*i+.023];
+      for(let i=0;i<8;i++) {
+        const col=i%2?paper:cloth;
+        const [u,y,v]=edge(i);
+        const p=[u+d*.055,y-.111,v-.019];
+        // A folded strip joins the points even looking straight on.
+        if(d===1) {
+          face(col,edge(i+1),edge(i),inner(i),inner(i+1));
+          face(col,edge(i),edge(i+1),p);
+          face(ash,edge(i),[x,3.094,0],edge(i+1));
+        } else {
+          face(col,edge(i),edge(i+1),inner(i+1),inner(i));
+          face(col,edge(i+1),edge(i),p);
+          face(ash,edge(i+1),[x,3.094,0],edge(i));
+        }
+      }
+    }
+    // Plate 107 shows a pull cord on the left side of the hatch.
+    if(!light) {
+      stroke(.586,2.94,.566,1.195,-.086,.009,paper);
+      stroke(.566,1.195,.587,1.433,-.091,.009,paper);
+      // Staggered courses on the adjoining arch pier.
+      for(let j=0;j<7;j++){
+        const u=-.566-(j%2)*.217;
+        panel(u,-.007,-.779,.069+j*.561,.614+j*.561,ashlar[j%5]);
+      }
+    }
+  }
+
   function entrance(f) {
     const {panel,box,face,hip,window,walls,chimney,stroke}=f;
     // Clipped gable and two high-set windows to either side of the tower.
-    walls(-8.235,-3.493,3.236,8.312,low,7.334,lime);
+    panel(-8.235,-3.493,3.236,low,7.334,lime);
+    // The court side is pierced by the serving window.
+    for(const x of [-8.235,-3.493]){
+      const z=x===-8.235?8.312:3.236,b=x===-8.235?3.236:8.312;
+      face(lime,[x,low,z],[x,low,b],[x,7.334,b],[x,7.334,z]);
+    }
     face(lime,[-8.235,7.334,3.236],[-3.493,7.334,3.236],[-5.012,10.086,3.236],[-7.588,10.086,3.236]);
     face(lime,[-3.493,7.334,8.312],[-8.235,7.334,8.312],[-7.588,10.086,8.312],[-5.012,10.086,8.312]);
     for (const d of sides) {
@@ -521,7 +648,8 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     // Counter-shutters and bays on the court side of the bridge.
     for (const [l,r] of [[-8.235,-3.493],[3.493,8.082],[8.082,18.198]]) {
       const g=frame(f.xy(r,8.312),f.xy(l,8.312),f.xy(r,3.337));
-      ground(g,.021,g.L-.021,0,1,false);
+      if(l<0) sausageWindow(g);
+      else ground(g,.021,g.L-.021,0,1,false);
       if (l!==3.493) windows(g,.021,g.L-.021,0,l<0?7.333:8.91,3,l<0?1:2,true);
     }
   }

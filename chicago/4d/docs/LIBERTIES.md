@@ -54705,3 +54705,30 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages.
 **Ticket:** T-4660.
 **Recorded:** 2026-12-27.
+
+### L-1893-counter-fronts-4662 — Old Vienna, Terminal Station and the Turkish Bazaar
+
+**Decision:** Fit the sausage window to the court end of the Old Vienna gateway. Show the open popcorn hatch, lowered middle blind and closed lemonade shutter near Terminal Station. Dress the Turkish Bazaar opening with hanging textiles and merchandise.
+**Evidence:** Official Views plates 106–109 distinguish the sausage seller from the other Vienna concessions. Plate 38 shows the Terminal stand, and plate 102 shows a shop in the Turkish Bazaar (official_views_columbian_1893). The Official Directory on pp. 193 and 204 identifies the Administration telegraph office and eight branch locations by host building, including the Ferris Wheel (official_directory_columbian_1893).
+**What is reconstructed:** The exact courtyard wall, shop assignments, dimensions, colors and work areas are estimates. Part of the German lettering in Old Vienna is uncertain. The views show fair-season window states and merchandise. They do not establish July 1 service. The telegraph directions identify hosts only.
+**How to resolve:** Compare another view showing the Vienna arch and sales opening together, a dated Terminal frontage, a Turkish Village shop plan and ground-floor telegraph layouts.
+**Ticket:** T-4662.
+**Recorded:** 2026-12-27.
+
+### L-1933-mainland-shops-4663 — Coffee at the landing and photographs on the bridge
+
+**Decision:** Set a coffee and doughnut counter to the right of a visitor arriving on the mainland from the Venetian Bridge. Fit out two existing bridge shops with photographic equipment.
+**Evidence:** The Official Guide on pp. 123–124, 186 and 217 describes the shop windows, Gordon’s two Movie-of-U stores and the walk past Maxwell House coffee and Mayflower doughnuts (century_of_progress_1933_official_guide). A label and leader on the Koss panorama locate the coffee shop relative to the bridge and Havoline tower (koss_century_progress_panorama_1933).
+**What is reconstructed:** The coffee shop plan, return counter, signs, colors, kitchen fittings and service door are estimates. The photographic bays, seat and lens arrangements, curtains, equipment casings and sample mounts are conjectural. The machinery and July 1 hours remain unknown.
+**How to resolve:** A bridge lease plan and a photograph of the mainland frontage would settle the bays and dimensions. A supplier drawing could identify the photographic equipment.
+**Ticket:** T-4663.
+**Recorded:** 2026-12-27.
+
+### L-1933-carnival-4663 — The free A&P concert garden
+
+**Decision:** Place an open-air stage facing Belgian Village with a fan of seats, a sheltered boardwalk and a demonstration kitchen to the north.
+**Evidence:** The Official Guide marks the stage and curve at number 70 between Streets of Paris and Heidelberg. Pages 103 and 218 describe the free entertainment, canopy and kitchen (century_of_progress_1933_official_guide). The Koss panorama identifies the carnival behind the Belgian frontage (koss_century_progress_panorama_1933).
+**What is reconstructed:** The schematic plan guides the orientation. Scale, exact position, stage scenery and lettering, seating, striped canvas, lanterns, paint and kitchen layout are estimates. Only part of the advertised seating is represented. No specific performance is assumed on July 1.
+**How to resolve:** Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side.
+**Ticket:** T-4663.
+**Recorded:** 2026-12-27.

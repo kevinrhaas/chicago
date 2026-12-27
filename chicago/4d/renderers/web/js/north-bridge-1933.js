@@ -1,3 +1,4 @@
+import { photoStore } from './photo-stores-1933.js';
 import { venetianCounter } from './venetian-counters-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** Lagoon bridges. Local x follows the walk from the mainland, z runs to the right. */
@@ -291,9 +292,11 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       const part=(dx,h,z,w,t,d,tint)=>timber(x+dx,h,side*(front+z),w,t,d,tint);
       // Keep the shop behind its surveyed line. Leave a half-metre-deep
       // bay between the display backing and the street-side mullions.
-      // Two complete frontages on a straight reach. The guide specifies
+      // Complete frontages on straight reaches. The guide specifies
       // the trades but leaves the order along the bridge uncertain.
-      const service=spec.id==='venetian_bridge_1933' && side===1 && start===6 && (i===4||i===5);
+      const right=spec.id==='venetian_bridge_1933' && side===1;
+      const photo=right && ((start===6 && i===10)||(start===169 && i===1));
+      const service=photo || (right && start===6 && (i===4||i===5));
       if(!service) part(0,1.65,1.75,width-.01,3.3,2.38,cream);
       part(0,3.48,1.45,width,.36,3.52,paint);
       part(0,3.7,1.45,width,.09,3.62,cream);
@@ -333,7 +336,9 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       }
       if(service) {
         const face=(a,b,c,d,tint)=>quad(...[a,b,c,d].map(([u,h,z])=>[x+u,h,front+z]),tint);
-        venetianCounter({flowers:i===5,part,face,full,center,width:caseWidth,paint,cream,metal});
+        const bay={part,face,full,center,width:caseWidth,paint,cream,metal};
+        if(photo) photoStore(bay,start===169);
+        else venetianCounter({...bay,flowers:i===5});
         continue;
       }
       part(center,1.412,.525,caseWidth,1.50,.08,glass);
