@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1934,
+  "count": 1936,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -99266,7 +99266,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, the two places the visitor steps onto the Moving Sidewalk, and its running on the day (its first running day is uncertain). No timetable of any line is drawn."
+          "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, where the visitor steps onto the Moving Sidewalk, and its running on the day (both now in “Stepping onto the Moving Sidewalk, its first day and its fare”). No timetable of any line is drawn."
         },
         {
           "label": "How to resolve",
@@ -102051,6 +102051,74 @@
         {
           "label": "Recorded",
           "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4407"
+      ]
+    },
+    {
+      "id": "L-1893-moving-sidewalk-4407",
+      "title": "Stepping onto the Moving Sidewalk, its first day and its fare",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run the sidewalk from Monday, 3 July 1893, and leave it standing with nobody on it before then. The visitor steps through an opening in the queue rail onto the slow outer strip, crosses to the fast inner one and its benches, crosses back and steps off at an opening. Pack records one five-cent fare each time the visitor boards."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn, pp. 171–172 (three and six miles an hour; \"Fare, five cents\"); the Report of the President, printed p. 93 (outer platform at half speed, then the inner at full speed) and p. 313 (\"it was not operated until July\"); Official Views plate 83 (breaks in the queue rail, hand posts, benches)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The day in July it first ran; the 60 openings, 16.4 m apart and 3.5 m wide; the hand posts' size and spacing; the time a visitor takes to cross; who else rides and where they sit; that a fare is due at each boarding, with no collector drawn. Only the visitor steps on and off."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A newspaper notice of the opening day, the concession's own account, or a photograph of an opening in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4407"
+      ]
+    },
+    {
+      "id": "L-1893-columbus-decks-4407",
+      "title": "Aboard the Christopher Columbus: gangways, promenades, stairs and the pilot house",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "While she lies at the pier the Columbus runs four gangways out to four pier shelters, whose lakeside rail slides open. The visitor walks up one, comes out on the upper promenade, may walk both promenades and the stern stairs between them while she sails, may take the wheel at the pilot house and hand it back, and walks off by the gangway. A captain stands at the wheel and 32 passengers (16 on a phone) stand on the decks."
+        },
+        {
+          "label": "Evidence",
+          "text": "Scientific American, 13 May 1893 (four gangways a side, the 225 ft saloon, stairways in the turrets, the 257 ft upper promenade with the wheel house on it); Official Views plate 82 (crowded decks, the pilot house forward on the upper promenade, the landing shelters)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The gangways' places, slope and rails and the four seconds they take to slide; the gates in the shelter rails; the open stern stairs' line and rails and the openings in the deck above them; the wheel's size and stand; the captain and where every passenger stands (they stay aboard); the walk through the turret and saloon, which is passed in a fade because the inside is not drawn; the visitor's control of the ship."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The American Steel Barge Company's deck plans, or photographs of her decks and gangways in 1893."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
         }
       ],
       "work_refs": [

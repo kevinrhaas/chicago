@@ -14,6 +14,9 @@
  *         the one Tribune item posted in town. Edwards' 1871 directory, at a bookseller's or
  *         stationer's the directory lists; Use: Go to › Businesses. A city map (Mitchell's 1870
  *         plan), handed over on arrival or at Rufus Blanchard's, map publisher; Use: the Map.
+ *   1893  five cents for the Moving Sidewalk (T-4407), handed over on arrival: "Fare, five cents"
+ *         (Flinn's Official Guide, pp. 171-172; the pier's own FARE 5 CENTS board). Paid once a
+ *         boarding, never again for crossing between its platforms. Use: Go to › Stops.
  *   1904  a city map (Talbot's 1904 map), handed over on arrival; Use: the Map.
  *   1812  nothing yet: no seller or record of a thing to carry is placed in that town.
  *         Five cents for the horse cars (T-4170), handed over on arrival: the fare the city's
@@ -50,7 +53,7 @@ const BOOKS = /^(booksellers?|stationers?)(\s+and\s+stationers)?$/i;
  *   read        opens the readable's reader card
  *   reading     shows the item's own reading in the Pack, and the year's posted newspaper
  *   stops       opens Go to on its Stops filter (T-4170)
- * `spent`: what uses the item up ('horse-car': boarding one, main.js).
+ * `spent`: what uses the item up ('horse-car', 'moving-sidewalk': boarding one, main.js).
  */
 export const ITEMS = Object.freeze({
   'paper-american-1835': { year: '1835', readable: 'american_1835_06_27', uses: ['read'] },
@@ -60,6 +63,7 @@ export const ITEMS = Object.freeze({
   'directory-1871': { year: '1871', trade: BOOKS, uses: ['businesses'], source: 'edwards_chicago_directory_1871' },
   'map-1871': { year: '1871', given: 'arrival', trade: /^map publishers?$/i, uses: ['map'], source: 'mitchell_1870_chicago_map' },
   'fare-1871': { year: '1871', given: 'arrival', uses: ['stops'], spent: 'horse-car', source: 'blair_v_chicago_1906_horse_railway_fares' },
+  'fare-1893': { year: '1893', given: 'arrival', uses: ['stops'], spent: 'moving-sidewalk', source: 'flinn_1893_official_guide' },
   'map-1904': { year: '1904', given: 'arrival', uses: ['map'], source: 'talbot_1904_railroad_map' },
 });
 /** The item ids of a year, in the order the Pack lists them. */

@@ -6,7 +6,7 @@
  * Kevin, 2026-12-18: "Nothing moves ... The Alley L and the Intramural railway both ran that day,
  * but their cars are parked and empty." For each line, over a stretch of fair time: the service
  * runs (trains move and call at their stops), a visitor boards at a stop, rides and gets off at a
- * later one (or, on the sidewalk, anywhere), the controls are offered where a crew drives, and no
+ * later one (on the sidewalk, at an opening in its rail), the controls are offered where a crew drives, and no
  * train passes through another, nor through the end of its track.
  */
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ const THREE = await import('three');
 const { fairRail } = await js('fair-rail-1893.js');
 const { fairTransit1933 } = await js('fair-transit-1933.js');
 const pierMod = await js('landing-pier-1893.js');
-const { movingSidewalkRun, FAST_M_S } = await js('moving-sidewalk-1893.js');
+const { movingSidewalkRun, FAST_M_S, SLOW_M_S } = await js('moving-sidewalk-1893.js');
 const doc = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url)));
 const flat = () => 0;
 const said = [];
@@ -366,26 +366,136 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`IC ${ways} platforms to the perron, ${went} off, ${came} on`);
 }
 
-// ---- the Moving Sidewalk: round the pier at six miles an hour, ride only ----
+// ---- the Moving Sidewalk (T-4407): onto the slow strip, across to a bench, sit, ride, back, off ----
 {
+  const { createTransitRide } = await js('transit-ride.js');
+  const { createInteractions } = await js('interact.js');
+  const { createWalker } = await js('walker.js');
+  const { WALK } = await js('travel-settings.js');
+  const { createPack, ITEMS } = await js('pack-items.js');
+  const { onView } = await js('fair-calendar-1893.js');
   const landing = pierMod.createLandingPier('full', null);
-  const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
-    slat: pierMod.sidewalkSlat, material: landing.sidewalk.material });
-  const ft = fairTransit1933([run.service], () => false, { year: '1893' });
-  const stop = run.stops[0];
-  const offer = ft.boardable(stop.e, stop.n, 6, stop.y)[0];
-  const car = ft.prepare(offer);
-  assert.equal(ft.controls(car.id), null, 'the Moving Sidewalk is ride only');
-  const a = ft.seat(car.id);
-  ft.update(1); ft.update(1); ft.update(1); ft.update(1);
-  const b = ft.seat(car.id);
-  const d = Math.hypot(b.e - a.e, b.n - a.n);
-  assert.ok(Math.abs(d - 4 * FAST_M_S) < 0.6, `the seat runs at six miles an hour (${d.toFixed(2)} m in 4 s)`);
-  floorCheck(ft, car, b);
-  assert.ok(b.stop && !b.transfer && Math.hypot(b.stop.e - b.e, b.stop.n - b.n) < 4, 'step off anywhere onto the deck beside it');
-  ft.release(car.id);
+  const make = (running) => movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
+    slat: pierMod.sidewalkSlat, post: pierMod.sidewalkPost, material: landing.sidewalk.material, running });
+  const run = make(true);
+  assert.ok(Math.abs(FAST_M_S - 2 * SLOW_M_S) < 1e-9 && Math.abs(FAST_M_S - 2.682) < 0.001, 'three and six miles an hour');
+  // openings stand clear of the shed's posts, on both runs, and no farther apart than a short walk
+  assert.ok(run.service.openings.length > 50, `openings in the queue rail (${run.service.openings.length})`);
+  const terrain = { surfaceHeight: () => -3, walkHeight: () => -3, isWater: () => true };
+  const inside = (e, n, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ei, ni] = pts[i], [ej, nj] = pts[j]; if ((ni > n) !== (nj > n) && e < (ej - ei) * (n - ni) / (nj - ni) + ei) c = !c; } return c; };
+  for (const o of run.service.openings) {
+    assert.ok(landing.decks.some((d) => inside(o.e, o.n, d.pts)), o.id + ' is on the pier deck');
+    assert.ok(!landing.footprints.some((f) => inside(o.e, o.n, f.pts)), o.id + ' is clear');
+  }
+  for (const quiet of [false, true]) {
+    let clock = 0;
+    const store = new Map(), pack = createPack({ storage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, day: () => '2026-12-26' });
+    assert.ok(pack.arrive('1893').includes('fare-1893'), 'five cents handed over on arrival');
+    let boardings = 0, paid = 0;
+    const ft = fairTransit1933([run.service], () => quiet, { year: '1893' });
+    const camera = new THREE.PerspectiveCamera(), walker = createWalker({ camera, terrain, decks: landing.decks });
+    walker.setContextFootprints(() => landing.footprints);
+    const lines = [];
+    const ride = createTransitRide({ sources: [ft], now: () => clock, reducedMotion: () => quiet, say: (x) => lines.push(x),
+      groundAt: () => -3, standable: (e, n) => landing.decks.some((d) => inside(e, n, d.pts)),
+      // main.js onBoard
+      onBoard: (on, r) => { if (!on) return; boardings++; if (r.word === 'moving sidewalk' && pack.has('fare-1893') && pack.drop('fare-1893')) paid++; } });
+    const acts = createInteractions(); acts.add(ride.thing);
+    const st = walker.state;
+    let jump = 0, last = null;
+    const tick = (dt = 0.1, intent = null) => {
+      clock += dt; ft.update(dt); ride.aim(st.e, st.n, { groundY: st.groundY }); acts.update(dt);
+      if (intent) ride.steer(intent, dt, intent.bearing);
+      ride.hold(walker, WALK);
+      if (last && !quiet) jump = Math.max(jump, Math.hypot(st.e - last[0], st.n - last[1]) / dt);
+      last = [st.e, st.n];
+    };
+    const id = () => ride.aboard?.id;
+    const lateral = () => { const s = ft.seat(id()), room = ft.room(id()); return -toRoom(room, st.e, st.n).r; };
+    const speed = (sec = 2) => { const p = [st.e, st.n]; for (let i = 0; i < sec * 10; i++) tick(); return Math.hypot(st.e - p[0], st.n - p[1]) / sec; };
+    const doing = (label) => { const a = ride.thing.actions.on.find((x) => x.label === label); assert.ok(a, `${label} is offered (${ride.thing.actions.on.map((x) => x.label)})`); const r = acts.act(ride.thing, a.id); assert.ok(r.ok, label + ': ' + JSON.stringify(r)); for (let i = 0; i < 50 && (i < 2 || ride.stepping); i++) tick(); };
+    // walk up to an opening half way along the pier, the length of the lake from either named stop
+    const mid = run.service.openings.filter((o) => Math.hypot(o.e - run.stops[0].e, o.n - run.stops[0].n) > 200)[0];
+    walker.teleport({ local_e: mid.e, local_n: mid.n, yaw_deg: mid.yaw_deg });
+    last = null; tick();
+    assert.equal(ride.thing.actions.off[0].label, 'Board the moving sidewalk');
+    assert.ok(acts.act(ride.thing, 'board').ok);
+    for (let i = 0; i < 60 && (i < 2 || ride.stepping); i++) tick();
+    for (let i = 0; i < 10; i++) tick();
+    assert.equal(ride.aboard.seated, false, 'standing on the slow platform first');
+    assert.ok(Math.abs(lateral() - 0.99) < 0.05, 'on the outer strip');
+    let v = speed();
+    assert.ok(Math.abs(v - SLOW_M_S) < 0.02, `three miles an hour (${v.toFixed(2)} m/s)`);
+    // across to the fast one, by the row, and sit
+    doing('Step across to a bench');
+    assert.equal(ride.aboard.seated, true, 'seated on a bench');
+    v = speed();
+    assert.ok(Math.abs(v - FAST_M_S) < 0.02, `six miles an hour (${v.toFixed(2)} m/s)`);
+    floorCheck(ft, { id: id(), word: 'moving sidewalk' }, ft.seat(id()));
+    const kept = (() => { const s = ft.seat(id()), at = new THREE.Vector3(s.e, s.y + 0.6, -s.n), m = new THREE.Vector3(); return Math.min(...run.riders().map((r) => m.setFromMatrixPosition(r.m).distanceTo(at))); })();
+    assert.ok(kept > 0.4, `nobody already sits there (${kept.toFixed(2)} m)`);
+    // back to the slow one by the row, and over to the benches again on foot
+    for (let i = 0; i < 20; i++) tick();
+    doing('Step back to the slow platform');
+    assert.equal(ride.aboard.seated, false);
+    v = speed(); assert.ok(Math.abs(v - SLOW_M_S) < 0.02, 'slow again');
+    const facing = (deg) => ({ forward: 1, strafe: 0, sprint: false, bearing: (ft.room(id()).heading + deg) % 360 });
+    for (let i = 0; i < 60; i++) tick(0.1, facing(0));             // a stroll along the slow strip: its floor comes along
+    assert.ok(ride.walking && Math.abs(lateral() - 0.99) < 0.1);
+    const kindOf = () => (Math.abs(ft.seat(id()).seated ? 1 : 0));
+    for (let i = 0; i < 30 && !kindOf(); i++) tick(0.1, facing(90));
+    assert.equal(kindOf(), 1, 'walked over the joint onto the fast platform');
+    for (let i = 0; i < 15; i++) tick(0.1, facing(90));
+    assert.ok(lateral() < 0.24, 'and in before a bench');
+    for (let i = 0; i < 40 && kindOf(); i++) tick(0.1, facing(270));
+    assert.equal(kindOf(), 0, 'and back over it');
+    for (let i = 0; i < 10; i++) tick();
+    doing('Step across to a bench');
+    for (let i = 0; i < 20; i++) tick();
+    assert.equal(boardings, 1, 'crossing between the strips is the one boarding');
+    assert.equal(paid, 1, 'five cents, once');
+    assert.ok(!pack.has('fare-1893'));
+    // ask to get off from the bench: to the slow strip, along to the next opening, off onto the deck
+    doing('Get off at next stop');
+    let waited = 0;
+    for (; waited < 400 && ride.aboard; waited++) tick();
+    for (let i = 0; i < 80 && ride.stepping; i++) tick();
+    tick();
+    assert.equal(ride.aboard, null, 'off again');
+    assert.ok(waited < 160, `at the next opening (${(waited / 10).toFixed(1)} s)`);
+    const at = Math.min(...run.service.openings.map((o) => Math.hypot(o.e - st.e, o.n - st.n)));
+    assert.ok(at < 0.05 && Math.abs(st.groundY - pierMod.SIDEWALK.level) < 0.05, `on the deck by an opening (${at.toFixed(2)} m, ${st.groundY})`);
+    if (!quiet) assert.ok(jump < 8, `no jump of the eye (${jump.toFixed(1)} m/s at most)`);
+    // a second trip is a second boarding, and with no five cents left nothing more is taken
+    ride.aim(st.e, st.n, { groundY: st.groundY });
+    assert.ok(acts.act(ride.thing, 'board').ok);
+    for (let i = 0; i < 60 && (i < 2 || ride.stepping); i++) tick();
+    assert.equal(boardings, 2); assert.equal(paid, 1);
+    // off now, between openings: onto the deck beside, never into the shed
+    for (let i = 0; i < 40; i++) tick();
+    assert.ok(acts.act(ride.thing, 'off-now').ok);
+    for (let i = 0; i < 80 && (i < 2 || ride.stepping); i++) tick();
+    tick();
+    assert.ok(!landing.footprints.some((f) => inside(st.e, st.n, f.pts)) && Math.abs(st.groundY - pierMod.SIDEWALK.level) < 0.05, 'off now, clear of the shed');
+  }
   assert.ok(run.riders().length > 100, 'riders sit on the benches');
-  said.push(`Moving Sidewalk ${run.path.length.toFixed(0)} m loop, seat ${d.toFixed(2)} m in 4 s`);
+  assert.equal(ITEMS['fare-1893'].spent, 'moving-sidewalk');
+  // before it ran: still, empty, refused, nothing charged
+  assert.ok(!onView('moving_sidewalk_runs', '1893-07-02') && onView('moving_sidewalk_runs', '1893-07-03') && onView('moving_sidewalk_runs', '1893-07-08'));
+  const idle = make(false), ft = fairTransit1933([idle.service], () => false, { year: '1893' });
+  const before = Array.from(idle.meshes[0].instanceMatrix.array);
+  for (let i = 0; i < 20; i++) ft.update(1);
+  assert.deepEqual(Array.from(idle.meshes[0].instanceMatrix.array), before, 'the benches stand still');
+  assert.equal(idle.riders().length, 0, 'and empty');
+  const stop = idle.stops[0], offer = ft.boardable(stop.e, stop.n, 6, stop.y)[0];
+  let took = 0;
+  const shut = createTransitRide({ sources: [ft], onBoard: () => took++ }), acts = createInteractions(); acts.add(shut.thing);
+  shut.aim(stop.e, stop.n, { groundY: stop.y });
+  assert.match(shut.thing.actions.off[0].refuse(), /until July/);
+  assert.ok(!acts.act(shut.thing, 'board').ok && !shut.aboard && took === 0, 'nobody boards and nothing is charged');
+  assert.equal(ft.prepare(offer), null);
+  assert.match(ft.places[0].sub, /Not running/);
+  said.push(`Moving Sidewalk ${run.path.length.toFixed(0)} m loop, ${run.service.openings.length} openings, slow ${SLOW_M_S.toFixed(2)} and fast ${FAST_M_S.toFixed(2)} m/s, one fare a boarding, closed before 3 July`);
 }
 // ---- downtown's cable trains: round their loops a block apart, boarded at the corners ----
 {

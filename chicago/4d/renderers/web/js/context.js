@@ -754,10 +754,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     (out.decks ??= []).push(...landing.decks);
     out.fairBoats1893 = landing.boats; // T-4413 boats: fair-boats-helm-1893.js
     // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
+    // T-4407: from the day the calendar gives it; before that it stands still, and nobody boards.
     if (landing.sidewalk) {
-      const [{ movingSidewalkRun, FAST_M_S }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
+      const [{ movingSidewalkRun, FAST_M_S }, pierMod, { onView: runsOn }] = await Promise.all([import('./moving-sidewalk-1893.js'),
+        import('./landing-pier-1893.js'), import('./fair-calendar-1893.js')]);
       const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
-        slat: pierMod.sidewalkSlat, material: landing.sidewalk.material, light: landing.sidewalk.light });
+        slat: pierMod.sidewalkSlat, post: pierMod.sidewalkPost, material: landing.sidewalk.material, light: landing.sidewalk.light,
+        running: runsOn('moving_sidewalk_runs') });
       for (const mesh of run.meshes) {
         out.group.add(mesh);
         meshes.push(mesh);
@@ -769,7 +772,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       // T-4441: heard while it runs, from the stretch of its loop nearest the visitor (its benches never stop).
       const loopPts = run.service.routes[0].pts, floorY = run.service.cars()[0]?.y ?? 0;
       const stretch = loopPts.map(([e, n]) => ({ e, n, y: floorY, speed: FAST_M_S }));
-      (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
+      if (run.running) (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
     }
   }
   // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the
