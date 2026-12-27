@@ -417,7 +417,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       rider.proxy.position.set(centre.x - rider.root.position.x, bounds.min.y - rider.root.position.y, centre.z - rider.root.position.z);
       clothHuman(rider.body.scene);
       // T-4311: his underside and the cloth under him lie on the cushion, not in it (cab-passenger.js).
-      const cushion = pressOnCushion({ meshes: rider.body.meshes, frame: () => rider.root.parent, cushion: row.cab_cushion });
+      const cushion = pressOnCushion({ meshes: rider.body.meshes, frame: () => rider.root.parent, cushion: row.cab_cushion, root: rider.body.scene });
       cushion?.update();
       const life = createDriverLife({ root: rider.root, scene: rider.body.scene, id: spec.person_id,
         faces: rider.body.faces ?? [], gaitCycle_m: horseSpecCopy.stride_m });

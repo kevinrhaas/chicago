@@ -40,6 +40,7 @@
  */
 import * as THREE from 'three';
 import { seatLiftOf } from './saddlery.js';
+import { cloneChained } from './confidence.js';
 
 const DEG = Math.PI / 180;
 export const MARGIN_M = 0.014;  // the cloth lies this far off the coat
@@ -555,20 +556,15 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
       habitB: { value: new THREE.Vector4(HABIT.blend, HABIT.above_m / habitL, HABIT.rise_m, 0) }, habitG: { value: sheetTex } } : null;
     const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
     const was = mesh.material;
-    const list = (Array.isArray(was) ? was : [was]).map((m) => {
-      const c = m.clone();
-      c.onBeforeCompile = (shader, renderer) => {
-        m.onBeforeCompile?.call(c, shader, renderer);
-        Object.assign(shader.uniforms, { drapeIn: uIn, drapeOut: uOut, drapeR: { value: tex }, drapeK: { value: K }, drapeP: { value: P },
-          drapeZ: { value: Z ?? new THREE.Vector4() }, drapeS: { value: SS }, drapeT: { value: ST } }, habitU ?? {});
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>\n${GLSL_HEAD}${habitU ? GLSL_HABIT_HEAD : ''}`)
-          .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${body}`);
-      };
-      const key = m.customProgramCacheKey?.bind(m);
-      c.customProgramCacheKey = () => `${key ? key() : ''}|rider-${draped ? (H ? (Z ? 'habit-over' : 'habit') : 'drape') : 'press'}`;
-      return c;
-    });
+    // T-4311 (round 11): the copy's program is the material's as it stands now (confidence.js
+    // cloneChained), never looked up on the original again when compiled.
+    const list = (Array.isArray(was) ? was : [was]).map((m) => cloneChained(m, (shader) => {
+      Object.assign(shader.uniforms, { drapeIn: uIn, drapeOut: uOut, drapeR: { value: tex }, drapeK: { value: K }, drapeP: { value: P },
+        drapeZ: { value: Z ?? new THREE.Vector4() }, drapeS: { value: SS }, drapeT: { value: ST } }, habitU ?? {});
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\n${GLSL_HEAD}${habitU ? GLSL_HABIT_HEAD : ''}`)
+        .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${body}`);
+    }, `rider-${draped ? (H ? (Z ? 'habit-over' : 'habit') : 'drape') : 'press'}`));
     mesh.material = Array.isArray(was) ? list : list[0];
     items.push({ mesh, was, list, uIn, uOut });
   }
