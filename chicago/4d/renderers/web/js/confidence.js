@@ -388,6 +388,9 @@ export function createConfidenceView({
   patterns = true,
   prepareMaterial = null,
 } = {}) {
+  // T-4688. An alternative to the cinema grade. Apply only to the normal
+  // view, leaving environment captures, XR and the evidence palette alone.
+  const neutral = new URLSearchParams(globalThis.location?.search ?? '').get('grade') === 'neutral';
   const sceneHex = (level) => colors[level] ?? GRADE_COLORS[level].scene;
   const look = Object.fromEntries(GRADE_NAMES.map((level) => [level, { ...GRADE_LOOK[level], ...(looks[level] || {}) }]));
   const uniforms = {
@@ -934,7 +937,11 @@ export function createConfidenceView({
     render(renderer, scene, camera) {
       if (!this.ghosting) {
         if (builtFor) forgetGhost();
-        renderer.render(scene, camera);
+        if (neutral && !enabled && !renderer.xr?.isPresenting) {
+          const prior = renderer.toneMapping;
+          renderer.toneMapping = THREE.NeutralToneMapping;
+          try { renderer.render(scene, camera); } finally { renderer.toneMapping = prior; }
+        } else renderer.render(scene, camera);
         return 0;
       }
       framesSinceBuild += 1;
