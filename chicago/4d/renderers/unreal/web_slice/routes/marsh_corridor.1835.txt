@@ -1,5 +1,6 @@
 # T-1474: from the road's edge, round the west end of Hogan's store, over the worn yard
 # ground, into the reeds of the river bank and back out. No plant may stop a walker.
+# measure: road_edge > back_out
 road_edge, 103.5, -106
 past_the_store, 103.5, -89
 yard, 112, -80

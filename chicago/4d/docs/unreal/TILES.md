@@ -46,7 +46,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   deals at each step, and the web's own compiled vertex shader gives each plant its shape,
   with the wind at rest. Plants of nearly one shape share a prototype; `notes.flora` says how
   far that moves a leaf. The one corridor so far is 1835's river bank north of Hogan's store:
-  `--tiles 0,-1,0,-1 --flora 113,-108,118,-42,60`, walked by `routes/marsh_corridor.sward-1835.txt`.
+  `--tiles 0,-1,0,-1 --flora 113,-108,118,-42,60`, walked by `routes/marsh_corridor.1835.txt`.
   Each row of `flora.json` keeps the plant's shape set, its zone and its confidence. The web's
   deal draws from those and drops the species. For a grass, reed or sedge near the walk, and the
   head on it, `flora.js` still tells it for the same place (`nearField.deal`), and the row has it;
