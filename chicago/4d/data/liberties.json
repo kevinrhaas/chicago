@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1970,
+  "count": 1976,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -114252,6 +114252,210 @@
         "T-4696",
         "T-4697",
         "T-4698"
+      ]
+    },
+    {
+      "id": "L-1893-terminal-4711",
+      "title": "Through the Public Comfort doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Join the two marked bays in the left wing of Terminal Station with a shallow waiting room. Visitors pass a blank register, an upright piano with a stool and six wicker chairs."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plate 36 shows the signs and pointed door heads (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). Higinbotham describes the Terminal waiting rooms, chairs and piano on p. 97 (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Handy describes free reception registers on p. 183 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The connection, room dimensions, open doors, wood finishes, desk, piano type, chair count and furniture arrangement are estimates. An open book illustrates the service without identifying a visitor."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a floor plan or interior view with both openings and the pier between them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1893-telegraph-4711",
+      "title": "Filing a telegram at Administration",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open a customer entrance in the inner return of the southeast pavilion. Give Western Union four counters and arrange 72 operator places in two banks with a central staff aisle."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy gives the pavilion, oak finish, counters and capacity on pp. 193 and 204 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Flinn lists the service on p. 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Official Views plates 23 and 25 show the exterior but obscure the base of the return (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The doorway, lettering, room division, nine rows, wickets, messenger door, keys, sounders and furniture are illustrative. Neither a staffing level nor a July 1 message is known."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Consult Western Union installation plans or an interior photograph and identify the public entrance in a close view of the court."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1893-transfer-4711",
+      "title": "Landing patients near Transportation",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Connect the north approach at Transportation to an unoccupied float with room between a canvas litter and a wheeled chair for a transfer."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy describes this landing and transfer on pp. 175–176 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Official Views plates 38, 39 and 45 suggest a chair, capped posts with twin rails and low timber landing (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The alignment, quay, ramp, float, equipment details and arrangement are estimates. The Directory describes the medical launch as both steam and electric. Its location at any moment on July 1 is unknown. No propulsion, boat or receiving door is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a medical service plan and launch record with an unobstructed photograph of the north bank."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1933-hire-4712",
+      "title": "Shade for a rickshaw passenger",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the passenger rickshaw a bowed shade with scalloped cloth and an apron. Leave three empty chairs beside the north stop. Reserve the photographed number 607 for one chair."
+        },
+        {
+          "label": "Evidence",
+          "text": "The title photograph in Kaufmann & Fabry’s Official Pictures shows a passenger under a raised hood. The chair depot views and comparison are linked in the chair hire study. The Official Guide gives different chair rates on pp. 144 and 195 (A Century of Progress. Official Guide, Book of the Fair)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cloth, brace spacing, wheel covers, placement and size of the waiting rank are estimates. The photographs do not establish the vehicles at these spots on July 1. The runner’s clothing differs from the passenger photograph. The guide lists a kiddy cab but leaves its appearance and operator unresolved."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find dated pictures of the two starting points, a vehicle specification and a July hiring tariff."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
+      ]
+    },
+    {
+      "id": "L-1933-fire-4712",
+      "title": "From a fire alarm arrow to a street box",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put an alarm and a hydrant on clear verges in each of two directions indicated by fair fingerposts. Face the large pumper connection toward the approach and turn the two smaller caps to the sides."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Incubators entrance view and Newberry 415868 show the arrows. Lohr describes dispatch districts, street boxes and three-outlet Chicago hydrants on pp. 188, 246–247 and 251 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The arrows give directions only. Both destinations, hydrant sites, July 1 installation, red paint, cabinet shape, handle, lettering, ironwork and chains are estimates. The twelve dispatch districts do not locate street boxes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the equipment against dated utility plans and close street photographs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
+      ]
+    },
+    {
+      "id": "L-1933-phones-4712",
+      "title": "Public telephones at the 23rd Street entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess two pay booths into the gate building facing the approach from Infant Incubators. Show a separate receiver, fixed transmitter and coin slots."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Incubators photograph shows the directional sign. Lohr confirms the service on pp. 167 and 246 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). The 1929 Western Electric catalogue on pp. 22 and 49 supplies period comparisons for the fittings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The arrow establishes a direction. The endpoint at this gate, installation date, pair of booths, painted sign, open doors, materials, manufacturer and instrument model are uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a telephone utility plan, equipment return or dated close photograph of the approach."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
       ]
     },
     {

@@ -11311,6 +11311,24 @@ step "Rolling chair prices are visible from the approach at all five 1893 statio
 step "1893 Libbey public aisle, display cases and furnace sightline" \
   node tools/test_libbey_vestibule_1893.mjs
 
+step "Public Comfort at Terminal Station, a walk past the register, piano and wicker seating" \
+  node tools/test_terminal_room_1893.mjs
+
+step "Midway street alarms face the path and Chicago hydrants carry three hose connections" \
+  node tools/test_fire_protection_1933.mjs
+
+step "Rickshaw hood, passenger sightline and clear waiting chairs at the 1933 fair" \
+  node tools/test_roller_chairs_1933.mjs
+
+step "Western Union filing hall, four public counters and 72 operator places" \
+  node tools/test_telegraph_office_1893.mjs
+
+step "Medical transfer float, hand litter and chair clear of passenger boats" \
+  node tools/test_medical_landing_1893.mjs
+
+step "The 23rd Street pay booths show two receivers and two three-slot gauges" \
+  node tools/test_pay_telephones_1933.mjs
+
 step "Victor Vienna Garden café bar, parasols, tables and walkways" \
   node tools/test_vienna_garden_1933.mjs
 

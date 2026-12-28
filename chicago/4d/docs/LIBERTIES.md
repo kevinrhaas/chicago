@@ -54932,3 +54932,57 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Prefer dated finish surveys, descriptions of water conditions or weather, and measurements of surviving fabric or rooms where available. Compare the reconstruction to photographs and known dimensions at fixed viewpoints. Render controls alone cannot resolve historical uncertainty.
 **Ticket:** T-4687, T-4688, T-4689, T-4690, T-4691, T-4692, T-4693, T-4694, T-4695, T-4696, T-4697, T-4698.
 **Recorded:** 2026-12-27.
+
+### L-1893-terminal-4711 — Through the Public Comfort doors
+
+**Decision:** Join the two marked bays in the left wing of Terminal Station with a shallow waiting room. Visitors pass a blank register, an upright piano with a stool and six wicker chairs.
+**Evidence:** Official Views plate 36 shows the signs and pointed door heads (official_views_columbian_1893). Higinbotham describes the Terminal waiting rooms, chairs and piano on p. 97 (higinbotham_1898_fair_report). Handy describes free reception registers on p. 183 (official_directory_columbian_1893).
+**What is reconstructed:** The connection, room dimensions, open doors, wood finishes, desk, piano type, chair count and furniture arrangement are estimates. An open book illustrates the service without identifying a visitor.
+**How to resolve:** Compare a floor plan or interior view with both openings and the pier between them.
+**Ticket:** T-4711.
+**Recorded:** 2026-12-28.
+
+### L-1893-telegraph-4711 — Filing a telegram at Administration
+
+**Decision:** Open a customer entrance in the inner return of the southeast pavilion. Give Western Union four counters and arrange 72 operator places in two banks with a central staff aisle.
+**Evidence:** Handy gives the pavilion, oak finish, counters and capacity on pp. 193 and 204 (official_directory_columbian_1893). Flinn lists the service on p. 172 (flinn_1893_official_guide). Official Views plates 23 and 25 show the exterior but obscure the base of the return (official_views_columbian_1893).
+**What is reconstructed:** The doorway, lettering, room division, nine rows, wickets, messenger door, keys, sounders and furniture are illustrative. Neither a staffing level nor a July 1 message is known.
+**How to resolve:** Consult Western Union installation plans or an interior photograph and identify the public entrance in a close view of the court.
+**Ticket:** T-4711.
+**Recorded:** 2026-12-28.
+
+### L-1893-transfer-4711 — Landing patients near Transportation
+
+**Decision:** Connect the north approach at Transportation to an unoccupied float with room between a canvas litter and a wheeled chair for a transfer.
+**Evidence:** Handy describes this landing and transfer on pp. 175–176 (official_directory_columbian_1893). Official Views plates 38, 39 and 45 suggest a chair, capped posts with twin rails and low timber landing (official_views_columbian_1893).
+**What is reconstructed:** The alignment, quay, ramp, float, equipment details and arrangement are estimates. The Directory describes the medical launch as both steam and electric. Its location at any moment on July 1 is unknown. No propulsion, boat or receiving door is inferred.
+**How to resolve:** Compare a medical service plan and launch record with an unobstructed photograph of the north bank.
+**Ticket:** T-4711.
+**Recorded:** 2026-12-28.
+
+### L-1933-hire-4712 — Shade for a rickshaw passenger
+
+**Decision:** Give the passenger rickshaw a bowed shade with scalloped cloth and an apron. Leave three empty chairs beside the north stop. Reserve the photographed number 607 for one chair.
+**Evidence:** The title photograph in Kaufmann & Fabry’s Official Pictures shows a passenger under a raised hood. The chair depot views and comparison are linked in the chair hire study. The Official Guide gives different chair rates on pp. 144 and 195 (century_of_progress_1933_official_guide).
+**What is reconstructed:** The cloth, brace spacing, wheel covers, placement and size of the waiting rank are estimates. The photographs do not establish the vehicles at these spots on July 1. The runner’s clothing differs from the passenger photograph. The guide lists a kiddy cab but leaves its appearance and operator unresolved.
+**How to resolve:** Find dated pictures of the two starting points, a vehicle specification and a July hiring tariff.
+**Ticket:** T-4712.
+**Recorded:** 2026-12-28.
+
+### L-1933-fire-4712 — From a fire alarm arrow to a street box
+
+**Decision:** Put an alarm and a hydrant on clear verges in each of two directions indicated by fair fingerposts. Face the large pumper connection toward the approach and turn the two smaller caps to the sides.
+**Evidence:** The Incubators entrance view and Newberry 415868 show the arrows. Lohr describes dispatch districts, street boxes and three-outlet Chicago hydrants on pp. 188, 246–247 and 251 (lohr_fair_management_sky_ride).
+**What is reconstructed:** The arrows give directions only. Both destinations, hydrant sites, July 1 installation, red paint, cabinet shape, handle, lettering, ironwork and chains are estimates. The twelve dispatch districts do not locate street boxes.
+**How to resolve:** Check the equipment against dated utility plans and close street photographs.
+**Ticket:** T-4712.
+**Recorded:** 2026-12-28.
+
+### L-1933-phones-4712 — Public telephones at the 23rd Street entrance
+
+**Decision:** Recess two pay booths into the gate building facing the approach from Infant Incubators. Show a separate receiver, fixed transmitter and coin slots.
+**Evidence:** The Incubators photograph shows the directional sign. Lohr confirms the service on pp. 167 and 246 (lohr_fair_management_sky_ride). The 1929 Western Electric catalogue on pp. 22 and 49 supplies period comparisons for the fittings.
+**What is reconstructed:** The arrow establishes a direction. The endpoint at this gate, installation date, pair of booths, painted sign, open doors, materials, manufacturer and instrument model are uncertain.
+**How to resolve:** Look for a telephone utility plan, equipment return or dated close photograph of the approach.
+**Ticket:** T-4712.
+**Recorded:** 2026-12-28.

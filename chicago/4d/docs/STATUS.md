@@ -2,6 +2,12 @@
 
 Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
 
+## Visitor equipment at the fairs (T-4711, T-4712)
+
+In 1893, enter under [PUBLIC at Terminal Station](RESEARCH/worlds-fairs/1893/TERMINAL-ROOM.md) or walk up to any of the four [Western Union counters](RESEARCH/worlds-fairs/1893/TELEGRAPH-OFFICE.md) at Administration. A [medical landing](RESEARCH/worlds-fairs/1893/MEDICAL-LANDING.md) connects to the east walk of the [Service Building](RESEARCH/worlds-fairs/1893/EMERGENCY-CARE.md). The receiving door and the layout of both public rooms remain uncertain.
+
+In 1933, search for [public telephones](RESEARCH/worlds-fairs/1933/PAY-TELEPHONES.md) at 23rd Street. Look for the [fire alarm boxes and hydrants](RESEARCH/worlds-fairs/1933/FIRE-PROTECTION.md) near the Midway. The arrows establish directions only. The [rickshaw](RESEARCH/worlds-fairs/1933/CHAIR-HIRE.md) now carries a scalloped hood and three spare roller chairs stand near the Avenue of Flags. The phones, alarms and telegraph equipment are static.
+
 ## Visitor services at the two fairs (T-4684, T-4685)
 
 In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.

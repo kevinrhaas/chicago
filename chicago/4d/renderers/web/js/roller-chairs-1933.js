@@ -26,15 +26,15 @@ export const CREW=Object.freeze({
 const rides=[
   {id:'daggett_chair_1933',word:'roller chair',name:'Roller chair · Avenue of Flags',
     ends:[['chair_flags_north','North',1968.28,-2410],['chair_flags_south','South',1969.55,-2570]],
-    note:'Visitors could hire a four-wheel chair and a college student trained to explain the sights. A photograph at the Firestone fountain shows chair 607 with a scalloped sunshade.'},
+    note:'Visitors could hire a four-wheel chair and a college student trained to explain the sights. The Official Guide quotes $1 per hour for a roller chair on p. 195 and $1.40 for a wheel chair on p. 144. A Firestone fountain photograph shows chair 607 with a scalloped shade.'},
   {id:'daggett_rickshaw_1933',word:'rickshaw',name:'Rickshaw · Court of States',
     ends:[['rickshaw_states_west','Federal Building',2403,-2747],['rickshaw_states_east','East',2490,-2784.7]],
-    note:'The guide lists the jinrikisha separately from the four-wheel roller chair. A photograph of a race at the fair shows a runner pulling a two-wheeler with a transverse grip.'},
+    note:'The Official Guide quotes $1.40 an hour for a rickshaw (p. 195). A 1933 Kaufmann & Fabry photograph shows a passenger under an arched, scalloped hood and a runner pulling the shafts.'},
 ];
 
 // One batch for the carriage and one moving part per wheel. Local forward
 // is -Z. The spokes and the voids between the side rails are real openings.
-function carriage(rickshaw,light,material) {
+function carriage(rickshaw,light,material,{numbered=true,disc=enamel}={}) {
   const pieces=[],wheels=[],tubes=light?5:8,segments=light?16:32;
   function add(g,x,y,z,tint) {
     g.translate(x,y,z);
@@ -95,7 +95,7 @@ function carriage(rickshaw,light,material) {
           [0,r*Math.cos(a),r*Math.sin(a)],.0022,steel);
       }
     }else{
-      add(new THREE.CylinderGeometry(y-2*t,y-2*t,.027,segments).rotateZ(pi/2),0,0,0,enamel);
+      add(new THREE.CylinderGeometry(y-2*t,y-2*t,.027,segments).rotateZ(pi/2),0,0,0,disc);
       // The edge of the valve is visible against the solid wheel disc.
       const side=Math.sign(x)*.017;
       bar([side,y-.045,0],[side,y-.063,0],.004,steel);
@@ -128,6 +128,46 @@ function carriage(rickshaw,light,material) {
     if(!light)for(const s of [-1,1])cushion(s*width*.55,seat+.064+j*.112,z-.071,.012,.012,.008,welt);
   }
   if(rickshaw){
+    // T-4712. Passenger hood in Kaufmann & Fabry's 1933 title photograph
+    // (CHAIR-HIRE.md). The front bow sits higher than the back. A valance
+    // hangs at either side, leaving the passenger's forward view open.
+    const cloth=0xe5d1a8, binding=0xc6a77c, spans=light?12:24;
+    const arch=(x,t)=>1.48+.14*t+.16*Math.sqrt(Math.max(0,1-(x/.456)**4));
+    function textile(cols,rows,point,color) {
+      const g=new THREE.PlaneGeometry(1,1,cols,rows);
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++)
+        g.attributes.position.setXYZ(j*(cols+1)+i,...point(i/cols,j/rows));
+      g.computeVertexNormals();
+      add(g,0,0,0,color);
+    }
+    const zAt=t=>.365-.891*t;
+    textile(spans,8,(u,t)=>{
+      const x=.912*(u-.5);
+      return [x,arch(x,t)-.014*Math.sin(2*pi*t)**2,zAt(t)];
+    },cloth);
+    // The rear apron hangs below the back bow, between the uprights.
+    textile(spans,1,(u,v)=>{
+      const x=(.912-.11*v)*(u-.5);
+      return [x,arch(x,0)*(1-v)+1.08*v,.365-.085*v];
+    },binding);
+    for(const t of [0,.5,1]){
+      const bow=i=>{
+        const x=.912*(i/spans-.5);
+        return [x,arch(x,t)-.006,zAt(t)];
+      };
+      for(let i=0;i<spans;i++)bar(bow(i),bow(i+1),.009,enamel);
+    }
+    for(const s of [-1,1]){
+      const side=s*.456;
+      for(const t of [0,.5,1])bar([s*.43,.94,.18],[side,arch(side,t),zAt(t)],.009,enamel);
+      bar([s*.434,.95,-.217],[side,1.62,-.526],.008,enamel);
+      bar([s*.394,.687,.279],[side,1.48,.365],.014,enamel);
+      cushion(s*.455,.942,.18,.014,.024,.024,brass);
+      const hem=(t,v)=>[side*(1+.012*v),arch(side,t)-v*(.062+.047*Math.sin(5*pi*t)**2),zAt(t)];
+      const count=light?20:40;
+      textile(count,1,hem,cloth);
+      textile(count,1,(t,v)=>hem(t,1+.1*v),binding);
+    }
     bar([-.53,.464,0],[.53,.464,0],.023,enamel);
     // Frame the exposed back and tie it down to the tub between the fenders.
     for(const s of [-1,1]){
@@ -164,6 +204,8 @@ function carriage(rickshaw,light,material) {
       if(!light)bar([x+s*.047,.951,-.25],[x+s*.047,.951,.25],.004,welt);
       bar([x,.517,-.135],[s*.348,.32,-.505],.02,enamel);
       bar([s*.348,.32,-.505],[s*.416,.62,-.52],.016,enamel);
+      // A narrow underbrace joins the shaft ahead of the footrest.
+      bar([s*.348,.318,-.536],[s*.367,.72,-1.31],.013,enamel);
       bar([x,.54,.046],[s*.367,.72,-1.31],.023,enamel);
       bar([s*.367,.72,-1.31],[s*.35,.922,-1.72],.023,enamel);
       bar([s*.187,.92,-1.72],[s*.37,.92,-1.72],.029,leather);
@@ -225,6 +267,8 @@ function carriage(rickshaw,light,material) {
       bar([-.45,1.548,side*.381-.018],[.45,1.548,side*.381-.018],.008,trim);
       bar([side*.45,1.548,-.407],[side*.45,1.548,.372],.008,trim);
     }
+    // Only the hire carries the photographed number, never the entire fleet.
+    if(!numbered)return {body:batch(),wheels};
     // White enamel plate visible on the back of the Firestone photograph.
     box(0,.741,.345,.221,.11,.009,trim);
     const digits=[[[.8,1],[.37,1],[.1,.55],[.1,.13],[.28,0],[.68,0],[.81,.13],[.81,.45],[.68,.56],[.1,.56]],
@@ -261,7 +305,7 @@ function hire(ride,{body,wheels},ground) {
     const {e,n,yaw}=frame(end,0,1.65);
     return {id,name:name+' · '+label,e,n,y:ground(e,n),yaw_deg:(yaw*180/pi+630)%360};
   });
-  const car={id,name,word,seated:true,halfWidth:rickshaw?.575:.46,height:rickshaw?1.21:1.55,
+  const car={id,name,word,seated:true,halfWidth:rickshaw?.575:.46,height:rickshaw?1.78:1.55,
     body:{length:rickshaw?2.23:1.16}};
   let end=0, clock=0, held=false, hired=false, last=0;
   // T-4413 land: the visitor at the handle or in the shafts ({ s, speed, back }), where the chair
@@ -387,7 +431,7 @@ export const TOUR=Object.freeze({speed:1.08,lift:.082,seat:Object.freeze({y:.557
 function tours(result,ground,material,detail) {
   const rows=saturdayChairTours1933;
   if(!rows.length)return null;
-  const {body,wheels}=carriage(false,true,material);
+  const {body,wheels}=carriage(false,true,material,{numbered:false});
   const geometry=mergeGeometries([body.geometry,...wheels.map(w=>w.piece.geometry.clone().translate(w.x,w.y,w.z))]);
   for(const w of wheels)w.piece.geometry.dispose();
   body.geometry.dispose();
@@ -457,6 +501,29 @@ function tours(result,ground,material,detail) {
   return service;
 }
 
+// The depot and corral prints show empty chairs side by side, some
+// with pale wheel discs. Place a small illustrative rank to the west
+// of the north stop, well outside the two running lanes. CHAIR-HIRE.md.
+function waitingChairs(result,ground,material) {
+  const record={id:'daggett_chair_rank_1933',label:'Roller chairs waiting for hire',
+    confidence:'reconstructed',source_ids:['century_of_progress_1933_official_guide'],
+    note:'Take the chair with the student at the north stop. The Official Guide gives two hourly rates for chairs, $1 on p. 195 and $1.40 on p. 144. It also offers kiddy cabs for 75 cents a day without specifying their operator or pickup point. The size and position of this waiting rank are reconstructed.'};
+  const parts=[];
+  for(const [i,n] of [-2414,-2415.12,-2416.24].entries()){
+    const e=1963.25, y=ground(e,n)+.06;
+    const {body,wheels}=carriage(false,true,material,{numbered:false,disc:i===1?enamel:0xd8d1bb});
+    const place=g=>parts.push(g.rotateY(-pi/2).translate(e,y,-n));
+    place(body.geometry);
+    for(const w of wheels)place(w.piece.geometry.translate(w.x,w.y,w.z));
+    const pts=[[-.42,-.49],[.73,-.49],[.73,.49],[-.42,.49]].map(([x,z])=>[e+x,n+z]);
+    (result.footprints??=[]).push({id:record.id+':'+i,pts,top:y+1.56});
+  }
+  const piece=new THREE.Mesh(mergeGeometries(parts),material);
+  piece.name=record.id;
+  piece.castShadow=piece.receiveShadow=true;
+  result.pieces.push({piece,pick:()=>record});
+}
+
 export function addChairService(result,ground,confidence,detail) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.59,side:THREE.DoubleSide});
   confidence?.patch(material);
@@ -473,6 +540,7 @@ export function addChairService(result,ground,confidence,detail) {
     }
     return record;
   });
+  waitingChairs(result,ground,material);
   tours(result,ground,material,detail);
   return records;
 }

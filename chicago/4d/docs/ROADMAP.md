@@ -2,6 +2,10 @@
 
 A dated athletic layout or construction section could settle the row count, aisle breaks, light banks and track dimensions. Check the July 1 programme and field photographs before adding temporary seating, tents or markings. A section through the lower gates would establish how they connected to the street. See [the reconstruction](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md).
 
+## Visitor equipment at the fairs (T-4711, T-4712)
+
+Seek the 1893 Terminal and Administration partitions, the medical boat register, and a plan of the southeast emergency station mentioned by Flinn. For 1933, check utility records for fire boxes, hydrants and telephone service at the 23rd Street gate. The July chair tariff, kiddy cab design and vehicle staging still need dated evidence.
+
 ## Visitor services at the two fairs (T-4684, T-4685)
 
 Look for station returns to locate the rolling chair company’s 22 offices. Check the 1893 gate positions against a staffing plan and compare the Libbey displays with a floor plan. For 1933, compare the fountain count with plumbing schedules. Seek dated views of the Soldier Field stop and the canopy at Enchanted Island.

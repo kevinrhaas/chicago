@@ -12,6 +12,7 @@ import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
 import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
+import { streetAlarm, hydrant } from './fire-protection-1933.js';
 import { lidoDeck, lidoPlaces } from './lido-1933.js';
 
 const shoreline = new Set(['willow','rush']);
@@ -41,7 +42,7 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 // guide's gaily coloured chairs, picnic tables, fountains and waste cans.
 const lawnKinds = new Set(['umbrella','chair','table','drinking','can']);
 // Contact shade at each foot, in metres across. The umbrella's own shadow does the rest.
-const lawnSpan = {umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
+const lawnSpan = {street_alarm:()=>.82, hydrant:()=>.84, umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
 
 // Unit models, scaled uniformly by the surveyed height and facing local -Z.
 // Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
@@ -851,6 +852,10 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       const d=.291*Math.sqrt(i/count);
       shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
     }
+  } else if (kind==='street_alarm') {
+    streetAlarm({box,pole,light});
+  } else if (kind==='hydrant') {
+    hydrant({pole,tri,quad,light});
   } else if (lawnKinds.has(kind)) {
     lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch});
   } else throw new Error('Unknown fair furnishing: '+kind);
@@ -1064,6 +1069,16 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
+    else if (kind==='street_alarm'||kind==='hydrant') {
+      // The pumper and hose caps project past the hydrant's base.
+      const outline=kind==='street_alarm' ? [[-.127,-.135],[.127,-.135],[.127,.10],[-.127,.10]] :
+        [[-.29,-.10],[-.09,-.29],[.09,-.29],[.29,-.10],[.29,.10],[.12,.19],[-.12,.19],[-.29,.10]];
+      const pts=outline.map(([a,b])=>{
+        const v=new THREE.Vector3(a,0,b).applyMatrix4(xform);
+        return [v.x,-v.z];
+      });
+      footprints.push({id:'furnishing:'+i,pts,top:y+h});
+    }
     else if (kind==='drinking'||kind==='table'||kind==='can') {
       // Solid to the visitor: the fountain's drum, the table with its seats and the waste can.
       const [hw,hd]=kind==='can'?[.38,.38]:kind==='drinking'?[.9,.9]:[1.22,1.08];
@@ -1121,7 +1136,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + (kind === 'baluster' ? 'balustrade' : kind) + (distant && !turned ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'street_alarm' || kind === 'hydrant' || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();

@@ -445,6 +445,10 @@ def wayfinding(runtime):
     for e, n in survey["cans"]:
         runtime["fair_furnishings"].append(["can", e, n, .8, 0, None, 0, 0])
 
+    # T-4712. Physical street boxes and water outlets, never district numbers.
+    for kind, e, n, height, bearing in survey["fire_equipment"]:
+        runtime["fair_furnishings"].append([kind, e, n, height, bearing, None, 0, 0])
+
     def board(key):
         target = targets[key]
         caption = {"label": target["label"]}

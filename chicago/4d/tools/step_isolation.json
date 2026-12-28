@@ -6770,6 +6770,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fire_protection_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_refuges.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8190,6 +8194,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_medical_landing_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_merchant_tailors_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8403,6 +8411,10 @@
       "wrote_ignored": []
     },
     "tools/test_paving_data_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pay_telephones_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8803,6 +8815,10 @@
       "wrote_ignored": []
     },
     "tools/test_roam_tip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_roller_chairs_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9211,6 +9227,14 @@
       "wrote_ignored": []
     },
     "tools/test_team_drive.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_telegraph_office_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_terminal_room_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
