@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4359, ts: '2026-12-28T03:58:48.107Z', date: 'Dec 27, 2026, 9:58 PM CT', title: 'Climb Soldier Field’s stands at the 1933 fair', kind: 'feature',
+    items: [
+      'Follow the track, climb between wooden benches and look out from the colonnades toward the exhibition halls and railway yards.',
+    ] },
   { v: 4358, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'Sunlit walls, worn timber and smoother stops', kind: 'improvement',
     items: [
       'At Full detail on capable computers, look for wear on sidewalks, reflections in glass and softer stops as people walk.',
