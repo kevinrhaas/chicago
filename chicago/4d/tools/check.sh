@@ -11336,3 +11336,15 @@ step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
 
 check_summary
 exit $CHECK_FAILED
+
+# T-4322 (People H37), round 13: the people review of dev with round 12 (run 52173947603, 1871 State
+# Street on a Sunday) still saw a pack of look-alike walkers: two parties of four of the street crowd
+# laid at one place on the west walk, walking through each other as one bunch of eight. And two at
+# one newspaper corner ended their walks 0.73 m apart (town-1871.js pointsAt clamped every walk end
+# past the block to its corner). Strangers going one way on the walk now keep behind one another
+# (crowd.js keepBehind), and a walk that would run past the block ends in the room there is. Node
+# only (the real 1871 streets, doors, people and crowd layer, 60 s at State and Madison; the town's
+# walk ends), about 7 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Strangers walking one way on 1871 State Street keep behind one another (no pack of two parties walking through each other, no overlap; parties still together), and walk ends that ran past a block are spread before its corner (T-4322)" \
+  node tools/test_group_keep_behind.mjs
