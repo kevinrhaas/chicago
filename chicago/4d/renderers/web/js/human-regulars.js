@@ -639,7 +639,7 @@ function appendLoops(host, loops) {
   }
   g.computeBoundingBox(); g.computeBoundingSphere();
   // Where the tape begins in the host's points: People H22 round 11 lays what the belts cover under them (human-trim.js TAPE_UNDER).
-  g.userData = { ...g.userData, chicagoTape: { first: n0, count: add } };
+  g.userData = { ...g.userData, chicagoTape: { first: n0, count: add, len: loops[0]?.rows[0].length ?? 0 } };
   return add;
 }
 
