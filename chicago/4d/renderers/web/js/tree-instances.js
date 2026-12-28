@@ -876,7 +876,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   patchWind(woodMat, uWind);
   if (grain) {
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
-    patchBark(woodMat, grain);
+    patchBark(woodMat, grain, { confidence });
   }
   const leafFlutter = { value: lowSpec ? 0 : 1 };
   leafMat.userData.treeLeafFlutter = leafFlutter;
