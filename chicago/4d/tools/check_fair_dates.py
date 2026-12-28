@@ -168,6 +168,13 @@ def check_site(year, site, target):
                     # both seasons. Bartley p. 8 places the hospital here in June
                     # 1933. Neither fixes an entrance or parking bay. See EMERGENCY-CARE.md.
                     require(site, PLANS[year][0], GUIDES[year], "century_progress_visitor_guide_june_1933")
+                elif (year, key, source, when) == ("1933", "gate_23rd_1933", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4712. Lohr pp. 167 and 246 describes pay stations across
+                    # both seasons. The photographed arrow suggests a direction
+                    # only. Keep the gate on 1933 evidence. See PAY-TELEPHONES.md.
+                    require(site, PLANS[year][0], GUIDES[year], "kaufmann_fabry_century_progress_panorama_1933")
+                    if site["confidence"] != "reconstructed":
+                        raise ValueError(f"{key}: the pay booths have no confirmed July 1 location")
                 elif (year, key, source, when) == ("1933", "general_exhibits", "lohr_fair_management_sky_ride", "1952"):
                     # T-4665. Lohr p. 191 identifies the receiving office and
                     # triplicate ticket only. The 1933 guide p. 145 corroborates
