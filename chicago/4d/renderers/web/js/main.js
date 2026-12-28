@@ -2990,6 +2990,12 @@ async function boot() {
    * pass, as before, for comparison.
    */
   const settleSlices = params.get('settleslice') !== '0';
+  // 1904 on 32-bit Chrome, Intel UHD 630: a driver timeout during startup.
+  // A fast submission says little about GPU completion. Give the browser a
+  // paint between pieces and bound the next target even on a fast return.
+  const settlePacing = browser32 && YEAR === '1904'
+    ? { maxPieceBytes: 4 << 20, afterPiece: yieldToPaint }
+    : {};
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
@@ -3021,7 +3027,7 @@ async function boot() {
       try { await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth }); } catch { /* the upload links what is missing */ }
     }
     if (!settleSlices) { settleNow(layer); return; }
-    await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause });
+    await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause, ...settlePacing });
   };
   // T-1154 — the ground's reach, set from the fog the world just made rather
   // than from a literal here, so a scene that changes its haze moves the reach

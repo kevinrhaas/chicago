@@ -172,6 +172,21 @@ assert.deepEqual(two.batch.geometry.boundingSphere.center.toArray(), one.batch.g
 assert.equal(two.batch.geometry.boundingSphere.radius, one.batch.geometry.boundingSphere.radius);
 checks += 2;
 
+// Fast submissions cannot combine the remaining pieces into one big draw on
+// the 32-bit path. Even a mesh larger than the target goes through once.
+{
+  const small = town(), parts = [];
+  let paints = 0;
+  await uploadLayerSliced(stubRenderer(small.scene, parts), small.scene, camera, small.layer, {
+    hide, pieceMs: 100000, maxPieceBytes: 256 << 10,
+    afterPiece: async () => { paints++; },
+  });
+  assert.ok(parts.length > 3);
+  assert.equal(paints, parts.length - 1);
+  assert.deepEqual(parts.flatMap(p => p.drawn.map(o => o.name)).sort(), reference);
+  checks += 3;
+}
+
 // A layer hidden meanwhile is left alone.
 const three = town();
 three.layer.visible = false;

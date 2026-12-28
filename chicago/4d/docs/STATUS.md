@@ -1,5 +1,7 @@
 ## Walking on low-power PCs
 
+A 32-bit Chrome visit to 1904 on an Intel UHD 630 recovered at lower detail after a display reset during startup. Windows logged a driver timeout. The exact trigger is unknown. On that browser width, the initial 1904 layer uploads now target at most 4 MiB of geometry per piece and yield to paint between pieces. A single larger mesh still travels whole. The Windows release check remembers a lost world canvas across an automatic reload.
+
 The people renderer selects the adjacent detail level when a quick approach crosses several thresholds. Clothing and skin preparation build only the mesh data each step needs. Street labels change without repeatedly laying out the map controls.
 
 On weak desktop profiles without multisampling, the reduced-resolution sharpening pass smooths high-contrast diagonal steps. It reuses the five existing samples. The source geometry, full-resolution captures and scene population stay intact.
