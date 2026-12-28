@@ -4211,7 +4211,14 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       if (externalActor && (externalActor.personId !== personId
           || (instanceId && externalActor.id !== instanceId))) throw Error('humans: external driver identity differs');
       const actor = layer.get(personId);
-      if (actor && instanceId && actor.id !== instanceId) throw Error('humans: transferred instance differs from the driver');
+      if (actor && instanceId && actor.id !== instanceId) {
+        // In 1904 a household member can step outside before the carriage
+        // arrives. Only a generated seat for that same resident may take over.
+        const fromHouse = actor.instance?.scene === '1904' && actor.personId === personId
+          && actor.id === `hi_inside_${personId}` && instanceId.startsWith('hi_driver_')
+          && externalActor?.instance?.scene === '1904' && externalActor.instance.behaviour?.state === 'seated';
+        if (!fromHouse) throw Error('humans: transferred instance differs from the driver');
+      }
       const parent = actor?.root.parent ?? null;
       const visible = actor?.root.visible;
       const token = { actor, externalActor, release: null };

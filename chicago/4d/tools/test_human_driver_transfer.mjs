@@ -85,4 +85,29 @@ driver.dispose(); lateRestore();
 assert.equal(disposals, 2);
 assert.equal(driver.disposed, true);
 assert.equal(standing.root.parent, null);
+// Henry Windish may already have stepped out of 1729 Prairie before
+// the Pullman brougham finishes loading. His two roles have separate ids.
+{
+  const street = createLayer({ assets: {} });
+  const person_id = 'pa1904_pullman_mrs_george_m_c1900_henry_windish';
+  const resident = { ...instance, scene: '1904', id: 'hi_inside_' + person_id, person_id };
+  const pedestrian = street.add(resident, { person: { id: person_id } });
+  const seat = { ...resident, id: 'hi_driver_prairie_driven_brougham_north_loop_1904',
+    behaviour: { state: 'seated' } };
+  const coachman = new Actor({ instance: seat, identity: pedestrian.identity, person: pedestrian.person });
+  const handoff = () => street.withhold(person_id, { instanceId: seat.id, externalActor: coachman });
+  const wrong = new Actor({ instance: { ...seat, id: 'unrelated' }, identity: pedestrian.identity, person: pedestrian.person });
+  assert.throws(() => street.withhold(person_id, { instanceId: wrong.id, externalActor: wrong }), /transferred instance differs/);
+  assert.throws(() => street.withhold('another_person', { instanceId: seat.id, externalActor: coachman }), /external driver identity differs/);
+  const release = handoff();
+  assert.equal(street.count, 1);
+  assert.equal(street.get(person_id), coachman);
+  assert.equal(pedestrian.root.parent, null);
+  assert.throws(handoff, /already transferred/);
+  release(); release();
+  assert.equal(street.get(person_id), pedestrian);
+  assert.equal(street.count, 1);
+  assert.ok(pedestrian.root.parent);
+  street.dispose(); coachman.dispose(); wrong.dispose();
+}
 console.log('human driver transfer: one identity, real world position/card, no double update, late load isolation, exact restore/Light/disposal PASS');
