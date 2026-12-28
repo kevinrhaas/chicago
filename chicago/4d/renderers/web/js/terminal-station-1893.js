@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { lettering } from './fair-signs-1893.js';
+import { waitingRoom } from './terminal-room-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 // Atwood's Terminal Railway Station. Official Views, plate 36, looks
 // obliquely across the central loggia. The wide station photograph also
 // shows the five bays in each end wing. See the Court of Honor notes.
-export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex, slab, peak }) {
+export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex, slab, peak, decks, walkEdges }) {
   const [hall, north, south, center, platform] = record.parts;
   const wall = hall.wall, roof = hall.roof;
   const glazingColor = '#3d4548';
@@ -225,7 +226,7 @@ export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex
     panel(l,r,z,.37,15.58,stone);
     for (let k=1;k<21;k+=light?2:1) panel(l,r,z-.023,k*.74,k*.74+.063,shadow);
   }
-  function wingBay(x,w,end) {
+  function wingBay(x,w,end,open) {
     const left=x-w/2, right=x+w/2;
     if (end) {
       for (const y of [.52,7.13]) {
@@ -253,7 +254,7 @@ export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex
     } else {
       for (const [lo,hi,door] of [[.14,5.86,true],[6.68,12.61,false]]) {
         const l=left+.85, r=right-.85;
-        glass(l,r,1.29,lo,hi,door);
+        if(!open || !door) glass(l,r,1.29,lo,hi,door);
         strip(xy(l,.29),xy(l,1.34),datum+lo,datum+hi,recess);
         strip(xy(r,1.34),xy(r,.29),datum+lo,datum+hi,recess);
         const soffit=light?hi:hi-.017;
@@ -273,9 +274,21 @@ export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex
     const outer = 31.75, inner = 1.5*pitch+.90;
     const l = sign>0 ? outer : -half+.13, r = sign>0 ? half-.13 : -outer;
     const spacing=(r-l)/5;
-    block(l,r,1.35,4.19,base,16.4,wall);
+    const publicBay = l+spacing*2.5;
+    const left = publicBay-spacing/2+.85, right = publicBay+1.5*spacing-.85;
+    if(sign<0) {
+      // Plate 36 puts the bureau beneath two signs in the left wing.
+      // Open only these bays, up to the existing inner wall at z=4.16.
+      block(l,left,1.35,4.19,base,16.4,wall);
+      block(right,r,1.35,4.19,base,16.4,wall);
+      block(left,right,1.35,4.19,5.86,16.4,wall);
+      waitingRoom(record,datum,base,publicBay,spacing,{light,xy,vertex,face,block,panel,post,walkEdges,decks});
+    } else block(l,r,1.35,4.19,base,16.4,wall);
     for (const [y,h,z] of [[base,.32,.35],[5.86,6.68,.47],[12.61,13.86,.41],[15.49,16.4,.19]]) {
-      block(l,r,z,2.01,y,h,wall);
+      if(sign<0 && y===base) {
+        block(l,left,z,2.01,y,h,wall);
+        block(right,r,z,2.01,y,h,wall);
+      } else block(l,r,z,2.01,y,h,wall);
     }
     for (const a of [l,r-spacing]) block(a,a+spacing,1,2.01,.3,12.61,wall);
     for (let j=0;j<=5;j++) {
@@ -296,12 +309,12 @@ export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex
         disc(p,16.81,.06,.18,trim);
       }
     }
-    for (let j=0;j<5;j++) wingBay(l+(j+.5)*spacing,spacing,j===0 || j===4);
+    for (let j=0;j<5;j++) wingBay(l+(j+.5)*spacing,spacing,j===0 || j===4,sign<0 && (j===2 || j===3));
     panel(l,r,.38,6.01,6.51,stone);
     panel(l,r,.32,6.44,6.72,trim);
     // Lettered rail and two fascia bays in the left wing of plate 36.
-    if (!light && sign<0) {
-      const p=l+spacing*2.5;
+    if (sign<0) {
+      const p=publicBay;
       block(p-2.39,p+2.39,.136,.244,6.68,7.59,bronze);
       panel(p-2.34,p+2.34,.12,6.74,7.5,dark);
       lettering(face,'RESTAURANT',p,6.88,.092,4.38,.463,trim,'roman');
