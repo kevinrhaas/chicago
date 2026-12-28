@@ -1,7 +1,0 @@
-{
-  "title": "No white line on the Glessner brougham's seat",
-  "kind": "fix",
-  "items": [
-    "The outline round a carriage you can use no longer draws on the seat inside its cab."
-  ]
-}
