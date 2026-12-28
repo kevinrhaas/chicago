@@ -1,7 +1,0 @@
-{
-  "title": "Smaller graphics uploads when opening 1904 in 32-bit Chrome",
-  "kind": "improvement",
-  "items": [
-    "The loading screen gets a chance to update between smaller groups of buildings and scenery. The town keeps the same models and textures."
-  ]
-}
