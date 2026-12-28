@@ -388,10 +388,11 @@ export function createConfidenceView({
   patterns = true,
   prepareMaterial = null,
 } = {}) {
-  // T-4688. An alternative to the cinema grade. Apply only to the normal
-  // view, leaving environment captures, XR and the evidence palette alone.
+  // T-4688. An alternative to the cinema grade, for the page's own screen and not a headset's.
+  // An environment capture draws into a target, which three never tone maps.
   const neutral = (globalThis.__chicago4d?.streetRealism?.neutral ??
       (new URLSearchParams(globalThis.location?.search ?? '').get('grade') === 'neutral'));
+  let ungraded = null; // the renderer's own tone mapping, while the neutral grade stands in for it
   const sceneHex = (level) => colors[level] ?? GRADE_COLORS[level].scene;
   const look = Object.fromEntries(GRADE_NAMES.map((level) => [level, { ...GRADE_LOOK[level], ...(looks[level] || {}) }]));
   const uniforms = {
@@ -916,6 +917,20 @@ export function createConfidenceView({
     },
 
     /**
+     * Put the neutral grade (T-4688) on the screen's renderer and leave it there. The tone mapping
+     * is part of every program's key, so main.js calls this before the first program is built and
+     * the evidence view keeps it: a grade set only around a draw left the boot's programs built for
+     * another one, and program-warm.js held the whole town back for the right ones (black on dev,
+     * 2026-12-28). Only a headset session, which is never offered the grade, draws without it.
+     */
+    gradeScreen(renderer) {
+      if (!neutral) return;
+      if (!renderer.xr?.isPresenting) {
+        if (renderer.toneMapping !== THREE.NeutralToneMapping) { ungraded = renderer.toneMapping; renderer.toneMapping = THREE.NeutralToneMapping; }
+      } else if (ungraded !== null) { renderer.toneMapping = ungraded; ungraded = null; }
+    },
+
+    /**
      * Draw the frame: `renderer.render(scene, camera)`, and — only while a grade is
      * ghosted with the view on — the ghost pass after it.
      *
@@ -936,13 +951,10 @@ export function createConfidenceView({
      * 2-4 ms over the plain one, and 120 frames puts it under 1 ms over.
      */
     render(renderer, scene, camera) {
+      this.gradeScreen(renderer);
       if (!this.ghosting) {
         if (builtFor) forgetGhost();
-        if (neutral && !enabled && !renderer.xr?.isPresenting) {
-          const prior = renderer.toneMapping;
-          renderer.toneMapping = THREE.NeutralToneMapping;
-          try { renderer.render(scene, camera); } finally { renderer.toneMapping = prior; }
-        } else renderer.render(scene, camera);
+        renderer.render(scene, camera);
         return 0;
       }
       framesSinceBuild += 1;

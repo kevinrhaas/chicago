@@ -31,19 +31,21 @@ for (const grade of ['neutral','cinema','']) {
   const aces = T.ACESFilmicToneMapping;
   const renderer = { toneMapping: aces, render() { this.used = this.toneMapping; } };
   view.render(renderer);
-  assert.equal(renderer.used, grade === 'neutral' ? T.NeutralToneMapping : aces);
-  assert.equal(renderer.toneMapping, aces);
+  // The grade stays on the renderer between frames and in the evidence view: programs are keyed on it.
+  const screen = grade === 'neutral' ? T.NeutralToneMapping : aces;
+  assert.equal(renderer.used, screen);
+  assert.equal(renderer.toneMapping, screen);
   renderer.xr = { isPresenting:true };
   view.render(renderer);
   assert.equal(renderer.used, aces);
   renderer.xr.isPresenting = false;
   view.set(true);
   view.render(renderer);
-  assert.equal(renderer.used, aces);
+  assert.equal(renderer.used, screen);
   view.set(false);
   renderer.render = () => { throw Error('interrupted'); };
   assert.throws(() => view.render(renderer), /interrupted/);
-  assert.equal(renderer.toneMapping, aces);
+  assert.equal(renderer.toneMapping, screen);
 }
 if (oldLocation) globalThis.location = oldLocation;
 else delete globalThis.location;

@@ -9,7 +9,7 @@ or building sounded.
 | Ticket | URL option | What to compare |
 | --- | --- | --- |
 | T-4687 | `plankWear=1` | Walk along an 1835 plank sidewalk at shallow sun. One procedural mask slightly darkens rubbed wood, lowers roughness and flattens its normal. It uses the existing grain UVs and seam data, only on the board tops. It fades between 6 and 16 m. |
-| T-4688 | `grade=neutral` | Compare the painted trim, skin and sky at a fixed exposure with the standard ACES view. Three.js already has the Khronos Neutral curve. It replaces ACES for ordinary draws, outside XR and Confidence, and cannot be combined with `grade=cinema`. |
+| T-4688 | `grade=neutral` | Compare the painted trim, skin and sky at a fixed exposure with the standard ACES view. Three.js already has the Khronos Neutral curve. It replaces ACES for ordinary draws, outside XR, and cannot be combined with `grade=cinema`. |
 | T-4689 | `roomEcho=1` | Listen to a passing team from a building or tunnel. The existing filtered, panned transport audio feeds one shared convolution return on the effects bus. Leave and mute. Check that the return fades on exit and stops on mute. No narration or music is sent to it. |
 | T-4690 | `hexGrit=1` | Look along an 1835 earth road. Three rotated samples break up the repeating 1.6 m grit, and the slopes rotate back before blending. Only the fine detail changes. The original single read returns at 18 m, with four reads in the 12–18 m blend. Check surface contrast, flicker and GPU time in motion. |
 
