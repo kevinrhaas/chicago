@@ -132,3 +132,24 @@ export function coloursLayer({ local_e: e, local_n: n }, y) {
     const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshStandardMaterial({ name: `fixture-${name}`, map })); o.position.set(e + 3 * i, y + 1, -n); group.add(o);
   }); return group;
 }
+
+/** The contract test's strip on the ground (`--fixture edges`): four panels in a row, and the web lets it run out over the first and the last. 8 triangles, 4 of them faded. */
+export function edgesLayer({ local_e: e, local_n: n }, y) {
+  const group = new THREE.Group(); group.name = 'fixture-edges';
+  const g = new THREE.PlaneGeometry(4, 2, 4, 1).rotateX(-Math.PI / 2), p = g.attributes.position, col = new Uint8Array(p.count * 4).fill(255); for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > 1.9) col[i * 4 + 3] = 0;
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'fixture-strip', vertexColors: true, transparent: true })); o.position.set(e, y + 1, -n); group.add(o); return group;
+}
+
+/** The contract test's stand-in houses (`--fixture houses`): two boxes of 8 and 20 m whose roof band is folded into the wall head, and a shader steps it out by the height, as context.js does. 26 triangles each. */
+export function housesLayer({ local_e: e, local_n: n }, y) {
+  const group = new THREE.Group(); group.name = 'fixture-houses'; const p = [], corn = [], wall = [], C = [[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]];
+  const quad = (q, w) => { for (const i of [0, 1, 2, 0, 2, 3]) { const [[x, z], h, out, down] = q[i]; p.push(x, h, z); corn.push(Math.sign(x), Math.sign(z), out, down); wall.push(w); } };
+  C.forEach((a, i) => { const b = C[(i + 1) % 4]; quad([[a, 0, 0, 0], [b, 0, 0, 0], [b, 1, 0, 0], [a, 1, 0, 0]], 1); quad([[a, 1, 0, 1], [b, 1, 0, 1], [b, 1, 1, 1], [a, 1, 1, 1]], 0); quad([[a, 1, 1, 1], [b, 1, 1, 1], [b, 1, 1, 0], [a, 1, 1, 0]], 0); });
+  quad(C.map((c) => [c, 1, 1, 0]), 0);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aCorn', new THREE.Float32BufferAttribute(corn, 4)); g.setAttribute('aFacade', new THREE.Float32BufferAttribute(wall, 1)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(p.length).fill(1), 3)); g.computeVertexNormals();
+  g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array([1, 3, 0.1, 7.6, 5, 0, 0, 0]), 4));
+  const m = new THREE.MeshStandardMaterial({ name: 'fixture-house', vertexColors: true }); m.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec4 aCorn;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); transformed.xz += aCorn.xy * aCorn.z * .05 * size.y / size.xz; transformed.y -= aCorn.w * .1;`); };
+  const o = new THREE.InstancedMesh(g, m, 2); o.name = 'context:flat'; o.userData.buildingCount = 2; [8, 20].forEach((h, i) => o.setMatrixAt(i, new THREE.Matrix4().makeScale(10, h, 6).setPosition(e + 30 * i, y, -n))); group.add(o); return group;
+}

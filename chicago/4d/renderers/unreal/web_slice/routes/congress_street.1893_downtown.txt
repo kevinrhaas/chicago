@@ -1,0 +1,10 @@
+# East along Congress Street from where the web stands a visitor, under the elevated terminal, over the
+# Wabash Avenue cable tracks and past the Auditorium to Michigan Avenue (T-3910).
+# Waypoints are local ENU metres, as in data/scenes/1893_downtown.json.
+# fps: 120
+# pace: 1.4
+# measure: spawn > michigan_avenue
+spawn, 874.88, -1235.04
+wabash_avenue, 979, -1235
+auditorium, 1060, -1235
+michigan_avenue, 1118, -1235

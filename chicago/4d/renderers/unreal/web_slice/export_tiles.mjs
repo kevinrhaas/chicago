@@ -28,7 +28,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { dayFaults } from './scene_day.mjs';
+import { clockAhead, dayFaults, FAIRS } from './scene_day.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
@@ -36,7 +36,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
   return a;
 }, []));
 export const SCHEMA = 'chicago4d-tiles/1';
-const YEAR = args.year, T = 200;
+const YEAR = args.year, T = 200, FAIR = FAIRS.has(YEAR);
 if (!YEAR || !args.out) { console.error('usage: export_tiles.mjs --year <year> --out <dir>'); process.exit(1); }
 const ROOT = path.resolve(args.source || path.join(HERE, '../../..'));
 const OUT = path.resolve(args.out);
@@ -45,17 +45,24 @@ const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 /** scene_bundle.py payload_digest(), the same lines. */
 const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 export const payloadDigest = (entries) => sha256([...entries].sort(byPath).map((e) => `${e.sha256}  ${e.path}\n`).join(''));
+/** Where a fair's own records stand things: [e, n], a spot every 8 m, for the eye to be stood by. */
+const recordSpots = (root, year) => { const doc = JSON.parse(fs.readFileSync(path.join(root, `data/context/${year}.json`))), at = new Map(); const add = (e, n) => { if (Number.isFinite(e) && Number.isFinite(n)) { const k = `${Math.floor(e / 8)},${Math.floor(n / 8)}`; if (!at.has(k)) at.set(k, [e, n]); } };
+  for (const r of doc.fair_furnishings ?? []) add(r[1], r[2]); const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { add(v.e, v.n); Object.values(v).forEach(walk); } }; walk(doc); return [...at.values()]; };
 const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1))) : x));
 
-const options = { tile_m: T, tiles: args.tiles ?? null, layers: args.layers ?? null, bake_px: Number(args['bake-px'] ?? 1024), ...(args.flora ? { flora: args.flora } : {}) };
+const options = { tile_m: T, tiles: args.tiles ?? null, layers: args.layers ?? null, bake_px: Number(args['bake-px'] ?? 1024), ...(args.flora ? { flora: args.flora } : {}), ...(args.day ? { day: args.day } : {}) };
 // For the test only: leave a layer out of the bakes, bring back the page's draw skipping, or ask for another season.
 const sabotage = args.sabotage ?? null; if (sabotage) options.sabotage = sabotage; const fixture = args.fixture ?? null; if (fixture) options.fixture = fixture;
 const walk = args.flora?.split(',').map(Number);
 if (walk && (walk.length !== 5 || !walk.every(Number.isFinite))) { console.error('--flora is e0,n0,e1,n1,width in metres'); process.exit(1); }
 const scene = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${YEAR}.json`), 'utf8'));
+// The 1893 pages open on a day of the fair's own calendar (fair-calendar-1893.js), not on the scene file's date: both are written down.
+const asked = args.day && args.day !== scene.target_date ? { scene_file: scene.target_date, shown: args.day, why: args['day-why'] ?? null } : null;
+if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day is YYYY-MM-DD'); process.exit(1); } if (asked && !asked.why) { console.error("--day differs from the scene file's date: say why with --day-why"); process.exit(1); } scene.target_date = args.day; }
+const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'scene_day.mjs', 'tile_capture_fairs.js', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -103,7 +110,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|web_drawing|texture_positions|flora_corridor)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|web_drawing|texture_positions|flora_corridor)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);
@@ -142,7 +149,7 @@ try {
   page.on('requestfinished', (q) => { open.delete(q); dropped.delete(name(q)); }); page.on('requestfailed', (q) => { if (open.delete(q)) dropped.add(name(q)); });
   for (let n = 1; ; n++) {
     open.clear(); dropped = new Set();
-    await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${YEAR}&device=${sabotage === 'weak' ? 'weak' : 'strong'}&keep-geometry=1&residency=0&readback=0${sabotage === 'warm' ? '' : '&warm=0'}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${YEAR}&device=${sabotage === 'weak' ? 'weak' : 'strong'}&keep-geometry=1&residency=0&readback=0${args.day ? `&day=${args.day}` : ''}${sabotage === 'warm' ? '' : '&warm=0'}`);
     await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
     const err = await page.evaluate(() => window.__chicago4d.error && String(window.__chicago4d.error)); if (err) await fail(err);
     const lost = await page.evaluate(() => [...window.__chicago4d.registry].flatMap(([id, r]) => (r.loadFailed ? [`${id}: its model did not arrive (${r.loadFailed})`] : r.texturesLost?.length ? [`${id}: ${r.texturesLost.length} of its pictures did not arrive (${r.texturesWhy?.[0] ?? 'no reason given'})`] : [])));
@@ -154,6 +161,8 @@ try {
   }
   const choice = await page.evaluate(() => window.__chicago4d.device?.choice ?? null);
   if (choice?.textures !== 'full' || choice.lowMemory) await fail(`the page chose less than full detail for this computer: ${JSON.stringify(choice)}`);
+  // A fair's trains, boats and wheels start from one place, so held from the first frame they stand where the next export finds them.
+  if (FAIR) await page.evaluate(() => { if (window.__chicago4d.setAnimationHold(true) !== true) throw new Error('the page would not hold its clock'); });
   await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
   await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
   await page.waitForTimeout(Number(args.settle ?? 20) * 1000);
@@ -168,11 +177,11 @@ try {
   const bootS = secs(), box = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta))).box_local_enu_m;
   const bounds = { i0: Math.floor(box.e[0] / T), i1: Math.ceil(box.e[1] / T) - 1, j0: Math.floor(box.n[0] / T), j1: Math.ceil(box.n[1] / T) - 1 };
   console.log(`town ready in ${bootS} s; ${(bounds.i1 - bounds.i0 + 1) * (bounds.j1 - bounds.j0 + 1)} tiles in the measured field`);
-  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, fixture, stored }) => {
+  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, fixture, stored, fair }) => {
     const m = await import('/__tiles/tile_capture.js'); let only = null;
     if (tiles) { const [i0, j0, i1, j1] = tiles.split(',').map(Number); only = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) only.add(`e${i}_n${j}`); }
-    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
-  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, fixture, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
+    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, fair, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
+  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, fixture, fair: FAIR ? { day: scene.target_date, eyes: recordSpots(ROOT, YEAR) } : null, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
   if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
   if (result.notes.badBakes.length) await fail(`${result.notes.badBakes.length} bakes from above are not whole: ${result.notes.badBakes.slice(0, 5).join('; ')}`);
   // Nothing the page draws may go missing without a word: each layer is carried or named as left out.
@@ -210,7 +219,7 @@ try {
   }
   const gone = Object.keys(prev?.tiles ?? {}).filter((k) => !tiles[k]);
   const { ms, rounded, ...notes } = result.notes;
-  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour, weather: shown.weather }, sun: result.sun, places: result.places },
+  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, ...(asked ? { day_asked: asked } : {}), ...(ahead ? { clock: { ahead_of_local_mean_solar_min: ahead, why: 'the web keeps Central daylight time (renderers/web/js/fair-air-1933.js); the scene file says local mean solar time', scene_file_note: scene.lighting?.note ?? null } } : {}), terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour, weather: shown.weather }, sun: result.sun, places: result.places },
     source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
     exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
     grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },

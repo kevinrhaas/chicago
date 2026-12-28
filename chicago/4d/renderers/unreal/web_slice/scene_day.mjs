@@ -23,6 +23,12 @@ export function sunToward(date, time, lat = CHICAGO_LAT) {
   const H = ((h * 60 + mi + equation) / 4 - 180) * RAD, f = lat * RAD;
   return [-Math.cos(dec) * Math.sin(H), Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H), Math.sin(f) * Math.cos(dec) * Math.cos(H) - Math.cos(f) * Math.sin(dec)];
 }
+/** The three fair scenes, which tile_capture_fairs.js reads. */
+export const FAIRS = new Set(['1893_downtown', '1933', '1893']);
+/** Minutes a scene's clock runs ahead of local mean solar time. The web keeps the fair's own watches in 1933
+ *  (renderers/web/js/fair-air-1933.js fairClockAheadMin, which this must agree with): Central daylight time, UTC-5, against a sun 87.63 degrees west (UTC-5.842). Every other year keeps the sun's own hour. */
+export const clockAhead = (scene) => (scene.id === '1933' ? 50.55 : 0);
+const earlier = (hhmm, min) => { const [h, m] = hhmm.split(':').map(Number), t = h * 60 + m - min; return `${Math.floor(t / 60)}:${t % 60}`; };
 export const apart = (a, b) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b))) / RAD;
 
 /** What is wrong with the day the page shows, in words; nothing when it is the scene's own. */
@@ -32,7 +38,7 @@ export function dayFaults(scene, shown) {
   if (shown.season_date !== due) wrong.push(`the page's ${shown.season} leaves are of ${shown.season_date}, the scene is dated ${due}`);
   if (!hour) wrong.push('the scene has no hour to hold the sun against');
   else if (!shown.sun) wrong.push('the page gave no sun');
-  else { const off = apart(shown.sun, sunToward(due, hour)); if (!(off <= SUN_WITHIN_DEG)) wrong.push(`the page's sun stands ${off.toFixed(1)} degrees from where it is over Chicago at ${hour} on ${due}`); }
+  else { const off = apart(shown.sun, sunToward(due, earlier(hour, clockAhead(scene)))); if (!(off <= SUN_WITHIN_DEG)) wrong.push(`the page's sun stands ${off.toFixed(1)} degrees from where it is over Chicago at ${hour} on ${due}`); }
   return wrong;
 }
 
@@ -51,5 +57,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   ok('the July export of 1871 is refused, three ways', dayFaults(scene, july).length === 3);
   ok('its sun alone is refused', dayFaults(scene, { ...own, sun: july.sun }).length === 1);
   ok('leaves of another day alone are refused', dayFaults(scene, { ...own, season_date: '1871-10-15' }).length === 1);
+  // 1933's page keeps the fair's own watches; the 1893 pages open on 8 July.
+  const { fairClockAheadMin } = await import('../../web/js/fair-air-1933.js'), y33 = JSON.parse(fs.readFileSync(path.join(root, 'data/scenes/1933.json'), 'utf8')), at33 = { season: 'summer', date: y33.target_date, season_date: y33.target_date };
+  ok("1933's clock is the web's own", clockAhead(y33) === fairClockAheadMin(y33.target_date) && clockAhead(scene) === 0);
+  ok('the sun the 1933 page gave passes, and the sun of local mean time does not', !dayFaults(y33, { ...at33, sun: [0.5411, 0.8158, 0.2041] }).length && dayFaults(y33, { ...at33, sun: sunToward(y33.target_date, '10:30') }).length === 1);
+  const y93 = { ...JSON.parse(fs.readFileSync(path.join(root, 'data/scenes/1893_downtown.json'), 'utf8')) }, page = { season: 'summer', date: '1893-07-08', season_date: '1893-07-08', sun: [0.3718, 0.8847, 0.2812] };
+  ok("the 8 July page is refused for the scene file's 1 July, and passes for the day that was asked", dayFaults(y93, page).length > 0 && !dayFaults({ ...y93, target_date: '1893-07-08' }, page).length);
   process.exit(bad.length ? 1 : 0);
 }
