@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4374, ts: '2026-12-28T16:22:27.120Z', date: 'Dec 28, 2026, 10:22 AM CT', title: 'More room to stroll at both Chicago fairs', kind: 'improvement',
+    items: [
+      'About half as many visitors appear in 1893 and 1933. Watch pairs and small groups drift along the promenades at uneven intervals.',
+      'Guards, vendors and ride operators keep their posts and shifts.',
+    ] },
   { v: 4373, ts: '2026-12-28T14:47:24.660Z', date: 'Dec 28, 2026, 8:47 AM CT', title: '1933 fair paving no longer flickers through as you walk', kind: 'fix',
     items: [
       'The Greyhound lanes on Leif Eriksen Drive show at every distance, not only at your feet.',
