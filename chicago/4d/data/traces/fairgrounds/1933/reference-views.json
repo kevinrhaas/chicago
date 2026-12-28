@@ -204,7 +204,16 @@
   },
   "john_g_shedd_aquarium": {"viewbook-62": "Compare the portico and low dome of the aquarium at upper left."},
   "field_museum_natural_history": {"viewbook-62": "Compare the long colonnade and raised entrance at upper right."},
-  "soldier_field": {"viewbook-62": "Trace the stadium rim across the bottom illustration."},
+  "soldier_field": {
+    "nps-soldier": {
+      "title": "Grant Park Stadium (Soldier Field), Chicago, Illinois, 1932",
+      "url": "https://www.nps.gov/subjects/nationalhistoriclandmarks/grant-park-stadium-soldier-field.htm",
+      "holder": "National Park Service · From Felix Mendelsohn’s Chicago, Yesterday and Today (1932)",
+      "years": [1932, 1932],
+      "caption": "In the first photo, look north over the curved south end. Follow the stair aisles up to the long roofs of the two colonnades."
+    },
+    "viewbook-62": "Trace the stadium rim across the bottom illustration."
+  },
   "foods_agriculture": {"viewbook-63": "Look down the long roof and compare the projecting bays of the exhibition wing."},
   "dairy_exhibit": {"viewbook-64": "Look for the tower over the low wing on the left."},
   "venetian_bridge_1933": {

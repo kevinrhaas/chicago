@@ -786,7 +786,8 @@ def add_reference_views(doc, scene, names):
                         raise ValueError(f"Invalid dating for {scene} {sid} {key}")
                 link = urlsplit(url)
                 if link.scheme != "https" or link.netloc not in {
-                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org", "neonatology.net"}:
+                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org",
+                        "neonatology.net", "www.nps.gov"}:
                     raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
             elif scene == "1893" and re.fullmatch(r"shepp-[0-9]{3}", key):
                 page = int(key[6:])

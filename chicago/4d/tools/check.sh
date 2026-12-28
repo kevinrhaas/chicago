@@ -11311,5 +11311,11 @@ step "Ten staffed 1933 ticket windows, stock and handoff space" \
 step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
   node tools/test_incubator_gallery_1933.mjs
 
+step "1933 Soldier Field roofs, track and stairs from the field to both colonnades" \
+  node tools/test_soldier_steps_1933.mjs
+
+step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
+  node tools/test_stadium_pavilions_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

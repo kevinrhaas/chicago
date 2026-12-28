@@ -1,6 +1,6 @@
 # Three national pavilions on the Avenue of Flags
 
-For the updated model, see [The Italian Pavilion from both sides](INTERNATIONAL-NEXT.md).
+For the Swedish roof and Czechoslovak café seen from the stadium, see [Soldier Field](SOLDIER-FIELD.md). For the updated model, see [The Italian Pavilion from both sides](INTERNATIONAL-NEXT.md).
 
 Sweden and Czechoslovakia stand on the west side of the avenue. Italy faces them from the east. The [April Sanborn plan, scan 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) marks all three **From Plans**. The reconstruction keeps the seven traced parts and uses the photographs to distinguish the fronts from the service walls. The architectural details and the profiles of the approach stairs are estimates. The July 1 scene does not depict the later arrival of Balbo’s aircraft.
 

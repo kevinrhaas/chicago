@@ -1,3 +1,7 @@
+## Soldier Field at the 1933 fair (T-4707)
+
+A dated athletic layout or construction section could settle the row count, aisle breaks, light banks and track dimensions. Check the July 1 programme and field photographs before adding temporary seating, tents or markings. A section through the lower gates would establish how they connected to the street. See [the reconstruction](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md).
+
 ## Navigator and guided turns (T-4683)
 
 Keep the Navigator readable during a switch and let visitors interrupt guided turns. Use the same walker pivot for Nearby and the Field Check. Check both rail positions, rapid selections and the Motion setting in Display when changing these controls.

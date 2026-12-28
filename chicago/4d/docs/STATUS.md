@@ -1,3 +1,7 @@
+## Soldier Field at the 1933 fair (T-4707)
+
+Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
+
 ## Navigator and guided turns (T-4683)
 
 The Navigator keeps its text visible through a short sweep. Contextual keys enter from the rail and leave in 160 ms. The nearby menu moves once when it opens, even if its rows change. The Field Check uses the walker's interruptible pivot, taking 0.28–0.96 seconds according to the angle or turning immediately with Motion set to Reduce. The [LottieFiles motion guide](https://github.com/LottieFiles/motion-design-skill) informed the timing and easing.
