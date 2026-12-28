@@ -11344,6 +11344,16 @@ step "1933 Soldier Field roofs, track and stairs from the field to both colonnad
 step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
   node tools/test_stadium_pavilions_1933.mjs
 
+# T-4309 (People H24 round 13, the independent look at round 12's pictures, 2026-12-27: brass did
+# not read as metal, silk still read as plastic, the pinstripes still kinked). On the real exports
+# dressed by dress()'s own passes (CPU, about 30 s), before and after: each metal button's flat face
+# domed in its normals so it mirrors sky and ground, a dress silk's highlight lowered and broken by
+# its threads with a glow in its own colour (ties and lapel facings untouched), and a seam drawn
+# where the sleeve's pinstripes meet the body's. Node evidence only, not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
+  node tools/test_fabric_r13_silk_brass_stripes.mjs
+
 check_summary
 exit $CHECK_FAILED
 

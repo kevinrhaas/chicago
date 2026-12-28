@@ -127,6 +127,13 @@ const MIRROR = Object.freeze({
     'chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
     `chiSilkW = clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );`,
+    // T-4309 round 13: a dress silk's grain (identity for the five: chiSilkDeg 0, asserted below)
+    'if ( chiSilkDeg > 0.0 && chiSilkLook.w > 0.0 ) {',
+    'float gu = max( chiFin.z, 1.09 );',
+    `vec3 gs = vec3( 1000.0 / ${F.SILK_SHEEN.grain_mm.toFixed(1)}, 1000.0 / ${F.SILK_SHEEN.grain_along_mm.toFixed(1)}, 1000.0 / ${F.SILK_SHEEN.grain_mm.toFixed(1)} ) / gu;`,
+    'float g1 = mix( 0.5, chiFabricNoise( p * gs + 2.7 ), clamp( 2.0 - hpx * gs.x * 2.5, 0.0, 1.0 ) );',
+    'float g2 = mix( 0.5, chiFabricNoise( p * gs * 2.1 + 8.3 ), clamp( 2.0 - hpx * gs.x * 5.25, 0.0, 1.0 ) );',
+    'chiSilkGrain = 0.65 * g1 + 0.35 * g2;',
     // T-4309: the hide block (identity for a cloth: chiHide all zeros)
     'if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {',
     'float pebble = mix( 0.5, chiFabricNoise( p * 700.0 + 5.1 ), clamp( 2.0 - hpx * 1750.0, 0.0, 1.0 ) );',
@@ -191,11 +198,11 @@ const MIRROR = Object.freeze({
   ],
   roughness: [
     'roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );',
-    'roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.6 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );',
+    'roughnessFactor = clamp( roughnessFactor * ( 1.0 - chiSilkLook.y * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );',
     'roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );',
   ],
   // T-4309: a silk's lustre, after the sheen
-  lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * 2.2;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;',
+  lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * chiSilkLook.x;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;',
     // T-4309 round 12: a silk's highlight tinted by its own hue (SILK_LOOK)
     'vec3 chiHue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) );',
     `vec3 chiTint = mix( vec3( 1.0 ), chiHue, ${F.SILK_LOOK.tint.toFixed(2)} * clamp( chiLustre + chiFin.w * ${F.SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 ) );`,
@@ -351,6 +358,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
     out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value;
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
+    assert.equal(u.chiSilkDeg.value, 0, `${m.name}: no dress silk's glow or grain (T-4309 round 13, chiSilkDeg 0), so they are identity`);
   }
   return out;
 }
@@ -388,7 +396,7 @@ function surface(mat, W, H, geom, sub = 1) {
       const here = C[i];
       // roughness: fabric.js's two clamps (no finery gloss on these swatches)
       let r = clamp(mat.roughness - here.gloss * 0.12, 0.35, 1);
-      r = clamp(r * (1 - 0.6 * mat.fin[3]) - 0, 0.16, 1);
+      r = clamp(r * (1 - F.SILK_SHEEN.rough * mat.fin[3]) - 0, 0.16, 1);
       r = clamp(r + here.hideRough, 0.16, 1);
       // the tipped normal: chiFabricPerturb( -vViewPosition, normal, dH, faceDirection = 1 )
       const o = q0(i);
@@ -403,7 +411,7 @@ function surface(mat, W, H, geom, sub = 1) {
       const tint = here.diffuse.map((c) => 1 + (c / top - 1) * tk);
       // T-4309 round 12: the silk's share of a lobe drawn out across its warp, the body's up (SILK_LOOK)
       const silkW = clamp(mat.lustre + mat.fin[3] * F.SILK_LOOK.finery, 0, 1);
-      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2, tint, silkW, warp: [0, 1, 0] });
+      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * F.SILK_SHEEN.lustre, tint, silkW, warp: [0, 1, 0] });
     });
   }
   return S;
