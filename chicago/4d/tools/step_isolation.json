@@ -6262,6 +6262,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_cab_clear_glass.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_cab_lining.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6319,6 +6323,10 @@
       "wrote_ignored": []
     },
     "tools/test_central_elevators_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_chair_dispatch_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6607,6 +6615,10 @@
       "wrote_ignored": []
     },
     "tools/test_fabric_band_limit.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_r12_facing_silk.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7018,6 +7030,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_glance_step.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_group_talk.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7355,6 +7371,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_h22_round11.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round12.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8075,6 +8095,10 @@
       "wrote_ignored": []
     },
     "tools/test_lesson_guides.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_libbey_vestibule_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8938,6 +8962,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_skin_eye_hair_r12.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_skin_light_edges.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9087,6 +9115,10 @@
       "wrote_ignored": []
     },
     "tools/test_stream_starter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_admissions_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

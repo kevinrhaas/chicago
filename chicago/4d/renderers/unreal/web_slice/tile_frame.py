@@ -6,7 +6,10 @@ small unit, not a year of tiles. The rules are the slices' own (slice_rules.dayl
 is the local exposure, dress_slice.py's: an eye sees into an elm's shade that one exposure for
 the whole frame leaves black.
 """
+import json
 import math
+import os
+from pathlib import Path
 
 import unreal
 
@@ -15,19 +18,41 @@ import slice_rules as rules
 HIGHLIGHT, SHADE = 0.8, 0.6   # how much of the bright and the dark contrast is kept
 
 
+def clouds(sky):
+    """The year's own copy of the engine's cloud surface, with this sky's cover. It lives in the year's folder, so a swap carries it."""
+    home, lib = json.loads(Path(os.environ['TILES_JOB']).read_text())['root'] + '/frame', unreal.EditorAssetLibrary
+    path = f'{home}/M_Year_Clouds'
+    look = unreal.load_asset(path) if lib.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        'M_Year_Clouds', home, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    edit = unreal.MaterialEditingLibrary
+    edit.set_material_instance_parent(look, unreal.load_asset('/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst'))   # its parent holds no pictures, so no clouds
+    for k, v in (('Cloud_GlobalCoverage', sky['cover']), ('Cloud_GlobalDensity', sky['density'])):
+        edit.set_material_instance_scalar_parameter_value(look, k, v)
+    edit.update_material_instance(look)
+    return look
+
+
 def frame(scene, put, looking):
     """The year's light, air and start. `put(class, label, at, rotation)` stands one actor."""
     s = scene.get('sun') or [0.3, 0.8, 0.5]
-    day = rules.daylight(rules.sun_elevation(scene))
+    named, sky, said_by = rules.sky_of(scene)
+    # One exposure for every weather, as the web has it: a dull day looks dull. `ground_lux` is a clear day's.
+    day = {**rules.daylight(rules.sun_elevation(scene)), 'sky': named, 'sky_from': said_by}
     sun = put(unreal.DirectionalLight, 'Sun', (0, 100, 0), looking(-s[0], -s[1], -s[2]))
     light = sun.light_component
     light.set_mobility(unreal.ComponentMobility.MOVABLE)
     light.set_intensity(day['sun_lux'])
     light.set_editor_property('light_source_angle', 0.53)
     light.set_editor_property('atmosphere_sun_light', True)
+    light.set_editor_property('cast_cloud_shadows', sky['hides_sun'])
     fill = put(unreal.SkyLight, 'SkyLight', (0, 10, 0))
     fill.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
-    fill.light_component.set_editor_property('real_time_capture', True)
+    # The hour and the weather stand still in a year, so the sky is caught once, when the level opens. Caught again
+    # and again, every 16th frame drew the clouds into it and took 16 ms longer (1904, M5 Max, 1920x1080).
+    # What changes the hour, the weather or the clouds later must call Recapture Sky on this light.
+    fill.light_component.set_editor_property('real_time_capture', False)
+    fill.light_component.set_editor_property('source_type', unreal.SkyLightSourceType.SLS_CAPTURED_SCENE)
+    fill.light_component.set_editor_property('intensity', rules.SKY_LIGHT)
     fog = put(unreal.ExponentialHeightFog, 'Haze')
     fog.component.set_editor_property('fog_density', 0.0015)
     post = put(unreal.PostProcessVolume, 'Exposure')
@@ -42,4 +67,8 @@ def frame(scene, put, looking):
     at = scene['places'][0]
     yaw = math.radians(scene['spawn']['yaw_deg'])   # a compass bearing: 0 north, 90 east
     start = put(unreal.PlayerStart, 'Start', (at['e'], at['height'] + 1.0, -at['n']), looking(math.sin(yaw), 0, -math.cos(yaw)))
-    return [sun, fill, fog, post, start, put(unreal.SkyAtmosphere, 'Sky'), put(unreal.VolumetricCloud, 'Clouds')], day
+    air = put(unreal.SkyAtmosphere, 'Sky')
+    deck = put(unreal.VolumetricCloud, 'Clouds')
+    look = clouds(sky)
+    deck.get_component_by_class(unreal.VolumetricCloudComponent).set_editor_property('material', look)
+    return [sun, fill, fog, post, start, air, deck, look], day

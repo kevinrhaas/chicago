@@ -54859,3 +54859,66 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-3553.
 **Review:** `node tools/test_human_fit_layers.mjs`, `node tools/test_human_tailor_1835.mjs`, `node tools/test_human_regulars.mjs`.
 **Recorded:** 2026-12-27.
+
+### L-1871-gaslight-4679 — Gaslight on the fronts along the street
+
+**Decision:** In the optional Ultra lighting study, nearby gas lamps throw warm light on solid storefronts.
+**Evidence:** The lamp positions and heights follow the existing street furniture and its fire clock.
+**What is reconstructed:** The nine metre reach, strength and falloff are visual estimates. The light fades with distance from the camera. Intervening objects cast no local shadows.
+**How to resolve:** Compare period photometry for the burners and glazing with contemporary descriptions of illumination at street level.
+**Ticket:** T-4679.
+**Recorded:** 2026-12-27.
+
+### L-1893-admission-4684 — From the seller to the turnstile
+
+**Decision:** Give 36 street booths three bays apiece. Open 68 selling windows and show collection cans at 80 turnstiles. Put one open passbook by the 60th Street exits.
+**Evidence:** The Directory counts gates and windows (official_directory_columbian_1893). The lantern slide shows the paneled base, return shutters and roof monitor (newberry_nby_8739_60th_street_entrance). The president’s report describes stock boxes, account books, collection cans and passes (higinbotham_1898_fair_report).
+**What is reconstructed:** The division of openings between sellers, equipment, paper designs and passbook location are estimates. The 60th Street booth informed other gates. The records leave the pass lanes and the July date when the choppers were retired uncertain.
+**How to resolve:** Compare July 1 station assignments, dated gate photographs and a surviving collector’s register.
+**Ticket:** T-4684.
+**Recorded:** 2026-12-27.
+
+### L-1893-dispatch-4684 — Calling for rolling chairs
+
+**Decision:** Equip the five example stations with a dispatch telephone, ledger, change dish and a price board. Give each parked chair a push bar, footboard and spoked wheels.
+**Evidence:** Flinn p. 21 gives the hourly rates (flinn_1893_official_guide). Higinbotham pp. 312–313 records a telephone network of 22 stations (higinbotham_1898_fair_report). Plate 38 shows a chair and a separate refreshment booth near the Terminal (official_views_columbian_1893).
+**What is reconstructed:** The desk layout, telephone model, wheel construction, lettering and placements are estimates. The photographed refreshment booth does not locate a chair station.
+**How to resolve:** Compare an office photograph with the company’s dispatch plan and station returns.
+**Ticket:** T-4684.
+**Recorded:** 2026-12-27.
+
+### L-1893-libbey-4684 — The glass souvenir
+
+**Decision:** Bring the admission and souvenir counters, examples of cut glass and a view toward the furnace together near the Libbey entrance.
+**Evidence:** The Official Guide describes a ten-cent visit including a glass souvenir (flinn_1893_official_guide). The concession report distinguishes the exhibitors (higinbotham_1898_fair_report). The front and furnace photographs are discussed in LIBBEY-VESTIBULE.md.
+**What is reconstructed:** The public path, display depth, handoff point, sample merchandise, wrapping, rail and furnace details are estimates. The displays compress the crystal room into a view from the entrance.
+**How to resolve:** Match a dated floor plan and stock list to photographs looking inward from the Midway.
+**Ticket:** T-4684.
+**Recorded:** 2026-12-27.
+
+### L-1933-drinking-4685 — Around the fountain bowl
+
+**Decision:** Keep thirty circular fountains with fifteen drinking positions apiece. Show a pair of outlets, an exposed supply line and a cross handle at each position.
+**Evidence:** Lohr p. 249 counts the circular fountains (lohr_fair_management_sky_ride). Bartley p. 8 mentions water in the exhibition halls (century_progress_visitor_guide_june_1933). A straight trough in the 1928 Halsey Taylor catalogue, p. 26, illustrates period fittings.
+**What is reconstructed:** The round supply line adapts a straight one. The supplier, controls, colors, mounting heights and spacing remain uncertain. The records do not establish whether the indoor fixtures were part of the same total.
+**How to resolve:** Compare a close photograph of the taps with an installation schedule listing the buildings and outdoor sites separately.
+**Ticket:** T-4685.
+**Recorded:** 2026-12-27.
+
+### L-1933-bus-4685 — Joining the Greyhound queue
+
+**Decision:** Place the five furnished queues on the boarding side of the coach. Mark the ten-cent fare on the coin receiver and hang ropes from flared posts.
+**Evidence:** Bartley describes dime turnstiles in June (century_progress_visitor_guide_june_1933). The Official Guide shows the queue posts on p. 143 and lists the fare on p. 195 (century_of_progress_1933_official_guide). The April map locates the terminal and lane (sanborn_1933_century_progress).
+**What is reconstructed:** Queue positions and width, rope spacing, coin slot, lock, sign designs and materials are estimates. No shelter or precise July timetable is inferred.
+**How to resolve:** Check a close terminal photograph and station equipment plan against the boarding positions.
+**Ticket:** T-4685.
+**Recorded:** 2026-12-27.
+
+### L-1933-shuttle-4685 — Reading the landing from the lagoon
+
+**Decision:** Give the five shuttle stops names visible from the water and mark the fare on the approach. Place striped shade over the Enchanted Island float.
+**Evidence:** The Official Guide lists five stops and separate round-trip prices (century_of_progress_1933_official_guide). The View Book illustrates a striped landing with thin posts, a pennant and a red edge (century_of_progress_1933_official_view_book).
+**What is reconstructed:** The illustration cannot confirm the canopy on July 1. Its dimensions, paint, attachment to the float, rail profiles and lettering are estimates.
+**How to resolve:** Compare dated shore and water views of the island landing with the launch operator’s construction plans.
+**Ticket:** T-4685.
+**Recorded:** 2026-12-27.

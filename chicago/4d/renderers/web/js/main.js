@@ -247,7 +247,7 @@ import { createTownReader } from './town-reader.js'; // T-4165 (A3)
 import { displayName } from './display-name.js';
 import { paintAbout } from './about.js';
 import { createResearcherMode } from './researcher.js';
-import { createTour, theName } from './tour.js';
+import { createTour, theName, tourTurnSeconds } from './tour.js';
 import { createTourOverlay } from './tour-overlay.js';
 import { markTerms } from './term-tips.js';
 import { createRoamTip } from './roam-tip.js';
@@ -2654,8 +2654,11 @@ async function boot() {
   const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
   let streetMode = lighting;
   const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined' });
+  const gaslight = YEAR === '1871' && device.ultraEligible && params.get('gaslight') === '1'
+    ? (await import('./gaslight-1871.js')).createGaslight() : null;
   function prepareCity(city) {
     if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
+    gaslight?.prepare(city.group);
     return city;
   }
   const ultraShadow = (level) => ultraOn && level === 'full';
@@ -12744,7 +12747,7 @@ async function boot() {
   // someone turns them towards the nearest person out in town and says how far. A person's card
   // opening, or a talk with someone ending, is what meets them (`meets`), never a press of the
   // Interact key with nobody in reach.
-  const TOUR_AIM = { buildingM: 90, personM: 160, turnToM: 70, turnMs: 700 };
+  const TOUR_AIM = { buildingM: 90, personM: 160, turnToM: 70 };
   let tourAim = null, tourCardWas = false;
   const tourMet = () => { tourCounts.meets = (tourCounts.meets ?? 0) + 1; };
   api.tourMet = tourMet; // the smoke's stand-in for a person met, where no one may be out
@@ -12752,16 +12755,13 @@ async function boot() {
   const tourBearing = (e, n) => (Math.atan2(e - walker.state.e, n - walker.state.n) * 180 / Math.PI + 360) % 360;
   function tourTurnTo(e, n) {
     if (walker.state.flying || !Number.isFinite(e) || !Number.isFinite(n)) return;
-    const from = walker.bearingDeg, delta = ((tourBearing(e, n) - from + 540) % 360) - 180;
-    if (Math.abs(delta) < 2) return;
-    const t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : TOUR_AIM.turnMs;
-    const turn = () => {
-      if (!tour.running || walker.state.flying) return;
-      const k = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, ease = k < 0.5 ? 2 * k * k : 1 - ((2 - 2 * k) ** 2) / 2;
-      walker.teleport({ local_e: walker.state.e, local_n: walker.state.n, yaw_deg: (from + delta * ease + 360) % 360 });
-      if (k < 1) requestAnimationFrame(turn);
-    };
-    requestAnimationFrame(turn);
+    const seconds = tourTurnSeconds(walker.bearingDeg, tourBearing(e, n), reducedMotion());
+    if (seconds === null) return;
+    // Share Nearby's eased pivot. A look from the visitor takes over immediately.
+    const step = tour.step;
+    walker.faceToward({ x: e, z: -n }, {
+      seconds, active: () => tour.step === step && !walker.state.flying && !reducedMotion(),
+    });
   }
   function tourNearestBuilding() {
     const at = walker.state, ahead = walker.bearingDeg;
@@ -13405,6 +13405,7 @@ async function boot() {
       // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
       world.streetShadows(streetMode !== 'original' && ultraFrame);
+      gaslight?.update(streetFurniture, camera.position, ultraFrame && !confidence.enabled);
       try {
         indirectMask.value = !!ultraFrame && streetLook.indirect && !confidence.enabled && streetMode !== 'original';
         confidence.render(renderer, scene3d, camera);

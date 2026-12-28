@@ -1639,8 +1639,18 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (m !== null) { routeMinute = m; routeAt = clock; }
       for (const o of extra) {
         // A party walking together keeps its source's shared phase (the 1933 fair's outings).
+        // T-4322 (People H37, round 12: the review saw a party of 1871 State Street "advance in
+        // step"): that phase is where along the way they are, and their stride's place began from it
+        // too, so two abreast (the same phase) put the same foot down together for the whole walk.
+        // Their stride now starts at its own place for each (`cycle`): a party's a third of a stride
+        // apart by their order in it (two in a rank never with the same foot down), a little each
+        // their own; anyone else's at a place of their own.
+        const stride = !Number.isFinite(o.phase) ? null : o.party?.id != null
+          ? (hash01(`stride:${o.party.id}`) + (o.party.order ?? 0) / 3 + 0.1 * (hash01(`stride:${o.person}`) - 0.5) + 1) % 1
+          : hash01(`stride:${o.person}`);
         const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: o.path[0][0], n: o.path[0][1],
-          heading: o.at?.heading_deg ?? 0, y: null, phase: Number.isFinite(o.phase) ? o.phase : hash01(`p:${o.person}`), walk: 1 }));
+          heading: o.at?.heading_deg ?? 0, y: null, phase: Number.isFinite(o.phase) ? o.phase : hash01(`p:${o.person}`), walk: 1,
+          ...(stride != null ? { cycle: stride } : {}) }));
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
@@ -2435,7 +2445,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       return order.slice(0, n).map((p) => ({ key: p.key, e: r(p.e, 1), n: r(p.n, 1), y: p.y == null ? null : r(p.y, 2), yd: p.yd == null ? null : r(p.yd, 2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
         built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone,
-        door: !!(p.going?.door || p.leadDoor) }));
+        door: !!(p.going?.door || p.leadDoor),
+        // T-4322 (round 12): where in their stride they are (0-1; null before it is first set).
+        cycle: Number.isFinite(p.cycle) ? r(p.cycle, 3) : null }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */

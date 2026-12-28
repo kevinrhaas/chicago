@@ -12,13 +12,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createTour, STEPS, TOUR_KEY, YAW_DEG, WALK_M, theName, shortName } from '../renderers/web/js/tour.js';
+import { createTour, STEPS, TOUR_KEY, YAW_DEG, WALK_M, theName, shortName, tourTurnSeconds } from '../renderers/web/js/tour.js';
 import GUIDE from '../renderers/web/js/apps/guide.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html0 = () => read('renderers/web/index.html');
 const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };
+
+// Camera timing follows angular distance, independent of the frame rate.
+assert.equal(tourTurnSeconds(359, 0, false), null, 'already facing the subject');
+assert.equal(tourTurnSeconds(350, 10, false), tourTurnSeconds(10, 350, false));
+assert.ok(tourTurnSeconds(350, 10, false) < 0.4, 'a short glance through north');
+assert.ok(tourTurnSeconds(0, 180, false) > 0.9, 'a half turn takes longer');
+assert.equal(tourTurnSeconds(0, 180, true), 0, 'Reduce faces the subject immediately');
 
 // The page, as the probe reads it.
 const page = { yawDeg: 0, e: 0, n: 0, opens: 0, selected: false, apps: {}, touch: false, level: 0, scene: '1904', front: 'Glessner House' };

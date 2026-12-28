@@ -3132,7 +3132,7 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     // T-4309: a garment their record calls deerskin or silk is drawn as that, not as its body's cloth.
-    wearCloths(scene, dress?.worn);
+    wearCloths(scene, dress?.worn, dress?.facing);
     clothHuman(scene);
     // T-4324 (People H39): the lace trims' net and flowers are filtered (human-thin-edge.js); on unless `?laceedge=today`.
     if (laceEdgeMode() === 'filtered') stabiliseLace(scene);

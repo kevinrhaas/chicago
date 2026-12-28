@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1962,
+  "count": 1969,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113958,6 +113958,244 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-gaslight-4679",
+      "title": "Gaslight on the fronts along the street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the optional Ultra lighting study, nearby gas lamps throw warm light on solid storefronts."
+        },
+        {
+          "label": "Evidence",
+          "text": "The lamp positions and heights follow the existing street furniture and its fire clock."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The nine metre reach, strength and falloff are visual estimates. The light fades with distance from the camera. Intervening objects cast no local shadows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare period photometry for the burners and glazing with contemporary descriptions of illumination at street level."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4679"
+      ]
+    },
+    {
+      "id": "L-1893-admission-4684",
+      "title": "From the seller to the turnstile",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give 36 street booths three bays apiece. Open 68 selling windows and show collection cans at 80 turnstiles. Put one open passbook by the 60th Street exits."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Directory counts gates and windows (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). The lantern slide shows the paneled base, return shutters and roof monitor (Sixtieth Street entrance, World's Columbian Exposition, 1893). The president’s report describes stock boxes, account books, collection cans and passes (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The division of openings between sellers, equipment, paper designs and passbook location are estimates. The 60th Street booth informed other gates. The records leave the pass lanes and the July date when the choppers were retired uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare July 1 station assignments, dated gate photographs and a surviving collector’s register."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1893-dispatch-4684",
+      "title": "Calling for rolling chairs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Equip the five example stations with a dispatch telephone, ledger, change dish and a price board. Give each parked chair a push bar, footboard and spoked wheels."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn p. 21 gives the hourly rates (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Higinbotham pp. 312–313 records a telephone network of 22 stations (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Plate 38 shows a chair and a separate refreshment booth near the Terminal (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The desk layout, telephone model, wheel construction, lettering and placements are estimates. The photographed refreshment booth does not locate a chair station."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare an office photograph with the company’s dispatch plan and station returns."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1893-libbey-4684",
+      "title": "The glass souvenir",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Bring the admission and souvenir counters, examples of cut glass and a view toward the furnace together near the Libbey entrance."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide describes a ten-cent visit including a glass souvenir (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). The concession report distinguishes the exhibitors (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). The front and furnace photographs are discussed in the project's notes on libbey vestibule."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The public path, display depth, handoff point, sample merchandise, wrapping, rail and furnace details are estimates. The displays compress the crystal room into a view from the entrance."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Match a dated floor plan and stock list to photographs looking inward from the Midway."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1933-drinking-4685",
+      "title": "Around the fountain bowl",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Keep thirty circular fountains with fifteen drinking positions apiece. Show a pair of outlets, an exposed supply line and a cross handle at each position."
+        },
+        {
+          "label": "Evidence",
+          "text": "Lohr p. 249 counts the circular fountains (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). Bartley p. 8 mentions water in the exhibition halls (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…). A straight trough in the 1928 Halsey Taylor catalogue, p. 26, illustrates period fittings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The round supply line adapts a straight one. The supplier, controls, colors, mounting heights and spacing remain uncertain. The records do not establish whether the indoor fixtures were part of the same total."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a close photograph of the taps with an installation schedule listing the buildings and outdoor sites separately."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
+      ]
+    },
+    {
+      "id": "L-1933-bus-4685",
+      "title": "Joining the Greyhound queue",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place the five furnished queues on the boarding side of the coach. Mark the ten-cent fare on the coin receiver and hang ropes from flared posts."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley describes dime turnstiles in June (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…). The Official Guide shows the queue posts on p. 143 and lists the fare on p. 195 (A Century of Progress. Official Guide, Book of the Fair). The April map locates the terminal and lane (Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Queue positions and width, rope spacing, coin slot, lock, sign designs and materials are estimates. No shelter or precise July timetable is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check a close terminal photograph and station equipment plan against the boarding positions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
+      ]
+    },
+    {
+      "id": "L-1933-shuttle-4685",
+      "title": "Reading the landing from the lagoon",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the five shuttle stops names visible from the water and mark the fare on the approach. Place striped shade over the Enchanted Island float."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide lists five stops and separate round-trip prices (A Century of Progress. Official Guide, Book of the Fair). The View Book illustrates a striped landing with thin posts, a pennant and a red edge (Allen D. Albert. Official View Book, A Century of Progress Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The illustration cannot confirm the canopy on July 1. Its dimensions, paint, attachment to the float, rail profiles and lettering are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated shore and water views of the island landing with the launch operator’s construction plans."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
       ]
     },
     {
