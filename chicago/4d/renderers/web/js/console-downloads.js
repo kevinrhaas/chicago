@@ -86,9 +86,9 @@ function buildsCard(ctx, Dl) {
   const { el } = ctx.ui;
   const { card, table, h } = ctx.kit;
   const counts = P.downloadsByBuild(Dl.downloads || []);
-  const latest = P.latestBuilds(Dl.builds || []);
+  const now = Object.values(P.yearBuilds(Dl.builds || [])).flat().map((b) => b.id);
   const rows = (Dl.builds || []).map((b) => el('tr', {}, [
-    el('td', {}, [h('b', null, P.PLATFORM_WORD[b.platform] || b.platform), latest[b.platform]?.id === b.id ? h('span', 'chip r-preview', 'Current') : null, b.withdrawn ? h('span', 'chip', 'Withdrawn') : null].filter(Boolean)),
+    el('td', {}, [h('b', null, `${b.year} ${P.PLATFORM_WORD[b.platform] || b.platform}`), now.includes(b.id) ? h('span', 'chip r-preview', 'Current') : null, b.withdrawn ? h('span', 'chip', 'Withdrawn') : null].filter(Boolean)),
     el('td', { text: b.version || '—' }),
     el('td', { class: 'mono', text: b.sha ? b.sha.slice(0, 9) : '—', title: b.sha || null }),
     el('td', { text: P.sizeWords(b.bytes) || '—' }),

@@ -81,6 +81,8 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(latest.mac.id === 'm2' && latest.pc === null, 'the newest build that is not withdrawn, per platform; none for PC yet');
   ok(P.sizeWords(1.6e9) === '1.5 GB' && P.sizeWords(7e8) === '668 MB' && P.sizeWords(0) === '', 'sizes in MB and GB');
   ok(P.buildWords(latest.mac) === 'Version 0.1.2 · 1.5 GB' && P.buildWords(null) === 'Not published yet' && /unsigned/.test(P.buildWords(P.cleanBuild(builds[0]))), 'a button says the version and size, and when a build is not signed');
+  const years = P.yearBuilds([...builds, { id: 'm4', platform: 'mac', version: '0.3.0', year: '1835', at: '2026-12-05T10:00:00Z' }, { id: 'm5', platform: 'mac', version: '0.2.9', year: '1835', at: '2026-12-04T10:00:00Z' }]);
+  ok(years.mac.map((b) => `${b.year} ${b.id}`).join() === '1835 m4,1904 m2' && years.pc.length === 0, 'one download a year, its newest build: a new year does not hide 1904, whose first builds name no year');
   const rows = [{ build: 'm1', at: '2026-12-01T00:00:00Z' }, { build: 'm2', at: '2026-12-02T00:00:00Z' }, { build: 'm2', at: '2026-11-01T00:00:00Z' }];
   ok(JSON.stringify(P.downloadsByBuild(rows)) === '{"m1":1,"m2":2}', 'downloads counted by build');
   const weeks = P.downloadsByWeek(rows, Date.parse('2026-12-03T00:00:00Z'), 8);
@@ -159,10 +161,11 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(b.file.stringValue === 'mac/0.1.0/4D-Chicago-preview-0.1.0-Mac.zip' && plan.FILE_RE.test(b.file.stringValue), 'a published file is named as the download function accepts');
   ok(b.sha.stringValue.length === 40 && b.withdrawn.booleanValue === false && b.signed.booleanValue === false, 'the row records the commit, unsigned until signed');
   ok(pub.buildId('pc', '0.2.0') === 'pc-0.2.0' && plan.pickBuild([{ ...Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Object.values(v)[0]])), id: 'mac-0.1.0', at: '2026-12-01' }], { build: 'mac-0.1.0' }), 'and the function finds it by its id');
-  ok(!pub.parseArgs(['--platform', 'mac', '--version', '1', '--app', 'x.app']).ok && !pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'x.zip']).ok && pub.parseArgs(['--platform', 'pc', '--version', '0.1.0', '--app', 'Win64']).ok, 'the arguments are checked: a version, and a Mac build is a .app');
-  const tested = ['--platform', 'mac', '--version', '0.2.0', '--zip', 'a.zip'], sum = 'a'.repeat(64);
+  ok(b.year.stringValue === '1904' && !pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'a.app']).ok, 'a build says its year');
+  ok(!pub.parseArgs(['--platform', 'mac', '--version', '1', '--app', 'x.app']).ok && !pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'x.zip']).ok && pub.parseArgs(['--platform', 'pc', '--version', '0.1.0', '--year', '1904', '--app', 'Win64']).ok, 'the arguments are checked: a version, and a Mac build is a .app');
+  const tested = ['--year', '1904', '--platform', 'mac', '--version', '0.2.0', '--zip', 'a.zip'], sum = 'a'.repeat(64);
   ok(pub.parseArgs([...tested, '--zip-sha256', sum]).ok && !pub.parseArgs(tested).ok && !pub.parseArgs([...tested, '--zip-sha256', sum, '--app', 'a.app']).ok, 'a tested ZIP goes as it is, only with its checksum, and never beside --app');
-  ok(pub.parseArgs(['--withdraw', 'mac-0.1.0']).ok && !pub.parseArgs(['--withdraw', '../x']).ok && pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--app', 'a.app']).a.apply === false, 'withdrawing names a build id, and nothing changes without --apply');
+  ok(pub.parseArgs(['--withdraw', 'mac-0.1.0']).ok && !pub.parseArgs(['--withdraw', '../x']).ok && pub.parseArgs(['--platform', 'mac', '--version', '0.1.0', '--year', '1904', '--app', 'a.app']).a.apply === false, 'withdrawing names a build id, and nothing changes without --apply');
 }
 
 console.log(`test_preview: ${n} checks passed`);
