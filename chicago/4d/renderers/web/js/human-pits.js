@@ -101,11 +101,17 @@ function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
  * dark nick at the heel (the far levels most, whose leg has two rows between the calf and the hem;
  * tools/qa_human_heel_hems.mjs). Every shoe point hidden under the leg at bind (a level ray out from the
  * leg's axis through it meets the leg's cloth within `hidden`) is posed through the walk at `phases`
- * points and the idle; wherever it comes within `margin` of the cloth or out past it, it moves in toward
+ * points, the idle and the ankle turned through `ankle` (the gait's range, round 13 pictures); wherever
+ * it comes within `margin` of the cloth or out past it, it moves in toward
  * the leg's axis that far, carried back through its own bones, by at most `most`. Only points the cloth
  * covers at bind move, so the shoe as seen below the hem keeps its shape; the cloth that rides the foot
  * (the hem at the instep, the 1835 straps) is not counted, so the shoe is never taken in under them. */
-export const HEEL = Object.freeze({ phases: 16, margin: 0.004, most: 0.03, hidden: 0.08, rounds: 2 });
+export const HEEL = Object.freeze({ phases: 16, margin: 0.004, most: 0.03, hidden: 0.08, rounds: 2,
+  // The ankle turned as far as the town turns it, about the standing pose: [pitch, turn, roll]
+  // degrees. The gait (human-gait.js) strikes toes-up and rolls over the ball, turns the leg over a
+  // planted foot and toes out; a figure walking in place holds its feet to the ground over the clip.
+  ankle: Object.freeze([-35, -20, 20, 35].flatMap((p) => [[0, 0], [15, 12], [-15, -12], [15, -12], [-15, 12]].map(([t, r]) => Object.freeze([p, t, r])))
+    .concat([[0, 20, 0], [0, -20, 0], [0, 0, 15], [0, 0, -15]].map(Object.freeze))) });
 const FOOT = /^(foot|ball)_([lr])$/, SHANK = /^(calf|thigh|foot|ball)_([lr])$/;
 function tuckHeels(root, sk, clips, THREE) {
   const legs = [], shoes = [];
@@ -121,6 +127,9 @@ function tuckHeels(root, sk, clips, THREE) {
   const keep = bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
   const restore = () => { bones.forEach((b, i) => { b.position.copy(keep[i][0]); b.quaternion.copy(keep[i][1]); b.scale.copy(keep[i][2]); }); root.updateMatrixWorld(true); };
   const byName = new Map(bones.map((b) => [b.name, b])), poses = [];
+  const joint = (i) => new THREE.Vector3().setFromMatrixPosition(bones[i].matrixWorld);
+  const snap = (side = null) => poses.push({ side, mats: bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).elements.slice()),
+    axis: { l: ix.l.map(joint), r: ix.r.map(joint) } });
   for (const clip of clips) {
     const walk = /(^|_)walk/i.test(clip.name); if (!walk && !/(^|_)idle/i.test(clip.name)) continue;
     const tracks = clip.tracks.map((t) => { const dot = t.name.lastIndexOf('.'), bone = byName.get(t.name.slice(0, dot)), prop = t.name.slice(dot + 1); return bone && /^(position|quaternion|scale)$/.test(prop) ? { bone, prop, it: t.createInterpolant() } : null; }).filter(Boolean);
@@ -130,13 +139,27 @@ function tuckHeels(root, sk, clips, THREE) {
       restore();
       for (const { bone, prop, it } of tracks) bone[prop].fromArray(it.evaluate(k / n * clip.duration));
       root.updateMatrixWorld(true);
-      const mats = bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).elements.slice());
-      const joint = (i) => new THREE.Vector3().setFromMatrixPosition(bones[i].matrixWorld);
-      poses.push({ mats, axis: { l: ix.l.map(joint), r: ix.r.map(joint) } });
+      snap();
+    }
+  }
+  if (!poses.length) return null;
+  // And the ankle turned through HEEL.ankle on each side, about the rest pose (the gait's own range, which
+  // the baked clip's flat-foot shuffle never reaches): the foot about its own joint, in the world's frame.
+  restore();
+  const across = joint(ix.l[1]).sub(joint(ix.r[1])).normalize(), DEG = Math.PI / 180;
+  for (const side of ['l', 'r']) {
+    const foot = bones[ix[side][1]], down = joint(ix[side][1]).sub(joint(ix[side][0])).normalize();
+    const fwd = new THREE.Vector3().crossVectors(across, down).normalize(), qa = new THREE.Quaternion(), qp = new THREE.Quaternion();
+    for (const [pitch, turn, roll] of HEEL.ankle) {
+      restore();
+      const qw = new THREE.Quaternion().setFromAxisAngle(across, pitch * DEG).multiply(qa.setFromAxisAngle(down, turn * DEG)).multiply(new THREE.Quaternion().setFromAxisAngle(fwd, roll * DEG));
+      foot.parent.getWorldQuaternion(qp);
+      foot.quaternion.premultiply(qp.clone().invert().multiply(qw).multiply(qp));
+      root.updateMatrixWorld(true);
+      snap(side);
     }
   }
   restore();
-  if (!poses.length) return null;
   const bindJoint = (i) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
   const bindAxis = { l: ix.l.map(bindJoint), r: ix.r.map(bindJoint) };
   const L = kit.weldMeshes(legs), S = kit.weldMeshes(shoes);
@@ -151,6 +174,8 @@ function tuckHeels(root, sk, clips, THREE) {
   // The leg's cloth that does not ride the foot (the hem at the instep and the straps do).
   const tris = []; for (let t = 0; t < L.tris.length; t += 3) if (![0, 1, 2].every((k) => LS[L.tris[t + k]].foot > 0.95)) tris.push(L.tris[t], L.tris[t + 1], L.tris[t + 2]);
   const T = Int32Array.from(tris); if (!T.length) return null;
+  // (a pose that turns one ankle is cast against that leg alone: the other's points are not posed in it)
+  const TS = Object.fromEntries(['l', 'r'].map((sd) => { const o = []; for (let t = 0; t < T.length; t += 3) if ([0, 1, 2].every((k) => (LS[T[t + k]].side ?? sd) === sd)) o.push(T[t], T[t + 1], T[t + 2]); return [sd, Int32Array.from(o)]; }));
   const blend = (sk1, M) => { M.fill(0); for (let q = 0; q < sk1.b.length; q++) { const e = sk1.mats[sk1.b[q]], f = sk1.w[q]; for (let k = 0; k < 16; k++) M[k] += f * e[k]; } return M; };
   const apply = (M, x, y, z, o) => { o[0] = M[0] * x + M[4] * y + M[8] * z + M[12]; o[1] = M[1] * x + M[5] * y + M[9] * z + M[13]; o[2] = M[2] * x + M[6] * y + M[10] * z + M[14]; return o; };
   // Where on its leg's axis a point lies, and the level way out from there through it.
@@ -173,10 +198,10 @@ function tuckHeels(root, sk, clips, THREE) {
   for (let round = 0; round < HEEL.rounds; round++) {
     const want = new Map();
     for (const pose of poses) {
-      for (let g = 0; g < L.G; g++) { blend({ ...LS[g], mats: pose.mats }, M); apply(M, L.P[g * 3], L.P[g * 3 + 1], L.P[g * 3 + 2], o); PL[g * 3] = o[0]; PL[g * 3 + 1] = o[1]; PL[g * 3 + 2] = o[2]; }
-      const cast = kit.triangleGrid(PL, T, 0.03);
+      for (let g = 0; g < L.G; g++) { if (pose.side && LS[g].side && LS[g].side !== pose.side) continue; blend({ ...LS[g], mats: pose.mats }, M); apply(M, L.P[g * 3], L.P[g * 3 + 1], L.P[g * 3 + 2], o); PL[g * 3] = o[0]; PL[g * 3 + 1] = o[1]; PL[g * 3 + 2] = o[2]; }
+      const cast = kit.triangleGrid(PL, pose.side ? TS[pose.side] : T, 0.03);
       for (const g of hidden) {
-        const sg = SS[g]; blend({ ...sg, mats: pose.mats }, M);
+        const sg = SS[g]; if (pose.side && sg.side !== pose.side) continue; blend({ ...sg, mats: pose.mats }, M);
         apply(M, S.P[g * 3], S.P[g * 3 + 1], S.P[g * 3 + 2], o); p.set(o[0], o[1], o[2]);
         const q = radial(pose.axis[sg.side], p); if (!(q.d > 1e-4)) continue;
         const u = q.r.clone().divideScalar(q.d), dt = cast(q.c.x, q.c.y, q.c.z, u.x, u.y, u.z, q.d + 0.1);

@@ -8,20 +8,29 @@
 // leg above the hem as the foot rolls (raw export, before any load-time pass; LOD 0 and 1 clean).
 //
 // Measured on the CPU, dressed with every pass humans.js dress() runs, in its order (as
-// tools/test_human_fit_layers.mjs does): the walk clip at WALK_PHASES points and the idle, each level,
+// tools/test_human_fit_layers.mjs does): the walk clip at WALK_PHASES points and the idle (and below), each level,
 // an orthographic raster of the feet from behind and 30 degrees to either side of it (from the side the
 // strap under the sole frames the shoe in its own cloth and would count) (1.5 mm a pixel, two-sided
 // faces, as the town draws them): `nick`, the shoe seen above the hem through the trouser leg (a shoe
 // pixel with the trouser leg's cloth of its own leg above, below, left and right of it within NICK_BELOW_M: a hole in the
 // cloth the shoe shows through, not the shoe under the hem nor over the strap under the sole), mm2 summed over the
-// poses and views. The gate: at most NICK_MM2 per figure and level.
+// poses and views, and the worst single pose and view. The gate: at most NICK_MM2 in any one pose and view,
+// per figure and level (a nick is seen in a frame; summed, the hem's own edge round a foot lifted behind it,
+// a pixel or two in many frames, adds up: LOD 0 on dev, where no nick was reported, sums 77 mm2, worst 16).
+//
+// Round 13's pictures (the review's walk in place) showed nicks that the clip did not make: the town
+// walks with the gait layer (human-gait.js) over the clip's legs, which rolls the foot far past the
+// clip's flat-foot shuffle. So the poses are also the gait walking (GAIT_FRAMES), the clip played in
+// place with the feet held by the gait (8 frames), and the ankle turned through ANKLE on each side.
 //
 //   node tools/qa_human_heel_hems.mjs            the gate (tools/check.sh)
 //   REF=origin/dev node tools/qa_human_heel_hems.mjs   the renderer modules of another git ref (the before)
-//   PPM=DIR ...                                  frame sheets per figure and level (back view)
+//   PPM=DIR [VIEW=back-left] [ONLY=gait] ...     frame sheets per figure and level (shoe dark, nick red,
+//                                                the leg's inside magenta), one view, one kind of pose
+//   CLIP_ONLY=1 ...                              the clip and the idle alone (as the gate was first)
 //
-// What this cannot say: how a nick reads at a distance on a GPU with mip-mapped textures, nor the
-// life layer's own gait changes on top of the clip. Node evidence only.
+// What this cannot say: how a nick reads at a distance on a GPU with mip-mapped textures, nor a person's
+// own build (human-variation.js; VKEY=<key> applies one). Node evidence only.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -75,6 +84,32 @@ function dress(gltf, asset) {
   return gltf;
 }
 const { kit } = await mod('human-drape.js');
+const { createHumanGait } = await mod('human-gait.js');
+const V = await mod('human-variation.js');
+const kitBin = await fs.readFile(new URL('assets/humans/web/hm08_variation_kit.bin', here));
+const VARKIT = V.parseVariationKit(JSON.parse(await fs.readFile(new URL('assets/humans/web/hm08_variation_kit.json', here), 'utf8')), kitBin.buffer.slice(kitBin.byteOffset, kitBin.byteOffset + kitBin.byteLength));
+const PERSONS = JSON.parse(await fs.readFile(new URL('assets/humans/web/hm08_variation_persons.json', here), 'utf8')).persons;
+const GAIT_FRAMES = 24;
+/** The walk as the town plays it: the clip with the gait layer over its pelvis and legs (human-gait.js:
+ * the knee folds in swing, the foot strikes toes-up and rolls over the ball, far past the baked clip's
+ * flat-foot shuffle), steady after 1.5 s, GAIT_FRAMES frames 1/12 s apart (two strides and more); each
+ * frame a record of every bone's own pose, played back by pose(). */
+function gaitFrames(g, asset, state = 'walking', count = GAIT_FRAMES) {
+  const sc = g.scene, root = new THREE.Group(); root.add(sc);
+  const mixer = new THREE.AnimationMixer(sc), walk = g.animations.find((a) => a.name === 'walk');
+  mixer.clipAction(walk).play(); mixer.update(0); root.updateMatrixWorld(true);
+  const gait = createHumanGait({ id: asset, scene: sc, profile: { sex: 'male', age: 30 } });
+  assert(gait, `${asset}: no gait layer`);
+  const bones = []; sc.traverse((o) => { if (o.isBone) bones.push(o); });
+  const out = [], dt = 1 / 60;
+  for (let f = 0; out.length < count; f++) {
+    const moved = state === 'walking' ? gait.speed * gait.pace * dt : 0; root.position.z += moved;
+    root.updateMatrixWorld(true); mixer.update(dt); gait.apply(dt, { state, root, moved }); sc.updateMatrixWorld(true);
+    if (f * dt >= 1.5 && f % 5 === 0) out.push(bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]));
+  }
+  mixer.stopAllAction(); root.remove(sc); sc.updateMatrixWorld(true);
+  return out.map((rec) => ({ gait: true, set: () => bones.forEach((b, i) => { b.position.copy(rec[i][0]); b.quaternion.copy(rec[i][1]); b.scale.copy(rec[i][2]); }) }));
+}
 
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -101,13 +136,19 @@ const indexOf = (m) => m.geometry.index.array;
 /** Pose the figure: a clip at a phase (arms lowered from the clip's T, as human-actions does at run time), or seated. */
 function pose(g, what) {
   const sc = g.scene, bones = {}; sc.traverse((o) => { if (o.isBone) bones[o.name] = o; });
-  const mixer = new THREE.AnimationMixer(sc), clip = g.animations.find((x) => x.name === (what.clip ?? 'idle')) ?? g.animations[0];
-  mixer.clipAction(clip).play(); mixer.setTime((what.t ?? 0) * clip.duration); sc.updateMatrixWorld(true);
+  if (what.gait) what.set();
+  else { const mixer = new THREE.AnimationMixer(sc), clip = g.animations.find((x) => x.name === (what.clip ?? 'idle')) ?? g.animations[0]; mixer.clipAction(clip).play(); mixer.setTime((what.t ?? 0) * clip.duration); }
+  sc.updateMatrixWorld(true);
   const w = (n) => bones[n].getWorldPosition(new THREE.Vector3());
   const turn = (b, axis, deg) => { b.parent.updateWorldMatrix(true, false); const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()), wq = pq.clone().multiply(b.quaternion); b.quaternion.copy(pq.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, deg * Math.PI / 180).multiply(wq))); sc.updateMatrixWorld(true); };
   const O = w('thigh_l').add(w('thigh_r')).multiplyScalar(0.5), U = O.clone().sub(w('foot_l').add(w('foot_r')).multiplyScalar(0.5)).normalize();
   const L = w('thigh_l').sub(w('thigh_r')); L.addScaledVector(U, -L.dot(U)).normalize(); const F = new THREE.Vector3().crossVectors(L, U).normalize();
   for (const s of ['l', 'r']) { const dn = w(`lowerarm_${s}`).sub(w(`upperarm_${s}`)).normalize(); if (dn.dot(U) > -0.6) turn(bones[`upperarm_${s}`], F, -(s === 'l' ? 1 : -1) * 72); }
+  if (what.ankle) {
+    // The foot turned about the ankle from the standing pose ([side, pitch toes-up, turn, roll] degrees).
+    const [s, pitch, tw, roll] = what.ankle, down = w(`foot_${s}`).sub(w(`calf_${s}`)).normalize(), fwd = new THREE.Vector3().crossVectors(L, down).normalize();
+    turn(bones[`foot_${s}`], L, pitch); turn(bones[`foot_${s}`], down, tw); turn(bones[`foot_${s}`], fwd, roll);
+  }
   if (what.seated) for (const [s, th, ca] of [['l', 86, -86], ['r', 80, -74]]) { turn(bones[`thigh_${s}`], L, -th); turn(bones[`calf_${s}`], L, -ca); }
   sc.updateMatrixWorld(true);
 }
@@ -151,7 +192,10 @@ function raster(meshes, { dir, up, centre, half, px }) {
 
 
 const ASSETS = ['peck_philip_1835', 'private_first_infantry_1812', 'mahoney_patrick_1835'];
-export const WALK_PHASES = 16, NICK_BELOW_M = 0.06, NICK_MM2 = 40;
+export const WALK_PHASES = 16, NICK_BELOW_M = 0.06, NICK_MM2 = 30;
+// The ankle turned from standing, [pitch toes-up, turn, roll] degrees, each side: the range of the gait and
+// of feet held to the ground over the clip (round 13: the review's walk in place showed nicks the clip did not).
+const ANKLE = [[-30, 0, 0], [30, 0, 0], [-15, 10, 0], [15, -10, 0], [0, 15, 8], [0, -15, -8], [-30, 10, 10], [30, -10, -10]];
 const PX = 0.0015, HALF = 0.24;
 const PPM = process.env.PPM || null;
 const isShoe = (m) => /^footwear__/.test(matName(m)), isLeg = (m) => /^garment_lower__/.test(matName(m)) && /trousers|overalls/.test(m.name);
@@ -168,7 +212,7 @@ function sideOf(m) {
 }
 function raster2(meshes, { dir, up, centre }) {
   const F = dir.clone().normalize(), R = new THREE.Vector3().crossVectors(up, F).normalize(), U = new THREE.Vector3().crossVectors(F, R);
-  const N = Math.round(2 * HALF / PX), depth = new Float64Array(N * N).fill(-Infinity), who = new Int16Array(N * N).fill(-1), side = new Uint8Array(N * N);
+  const N = Math.round(2 * HALF / PX), depth = new Float64Array(N * N).fill(-Infinity), who = new Int16Array(N * N).fill(-1), side = new Uint8Array(N * N), back = new Uint8Array(N * N);
   const a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0];
   meshes.forEach((m, mi) => {
     const P = posed(m), idx = indexOf(m), S = sideOf(m);
@@ -183,19 +227,25 @@ function raster2(meshes, { dir, up, centre }) {
         const l0 = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / den, l1 = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / den, l2 = 1 - l0 - l1;
         if (l0 < -1e-6 || l1 < -1e-6 || l2 < -1e-6) continue;
         const z = l0 * a[2] + l1 * b[2] + l2 * c[2], k = y * N + x;
-        if (z > depth[k]) { depth[k] = z; who[k] = mi; side[k] = S[idx[t * 3]]; }
+        if (z > depth[k]) { depth[k] = z; who[k] = mi; side[k] = S[idx[t * 3]]; back[k] = den < 0 ? 1 : 0; }
       }
     }
   });
-  return { who, side, N };
+  return { who, side, back, N };
 }
 const fails = [], report = {}, lines = [];
 const nameArg = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 for (const asset of nameArg.length ? nameArg : ASSETS) for (const lod of [0, 1, 2, 3]) {
-  const g = dress(await load(asset, lod), asset), ms = meshesOf(g.scene), body = ms.find((m) => matName(m) === 'skin');
+  const g = dress(await load(asset, lod), asset);
+  if (process.env.VKEY) V.applyVariation(g.scene, VARKIT, V.personVariation({ kit: VARKIT, key: process.env.VKEY, record: PERSONS[process.env.VKEY] ?? null, assetId: asset, sceneYear: Number(sceneOf(asset)) }));
+  const ms = meshesOf(g.scene), body = ms.find((m) => matName(m) === 'skin');
   const shoe = new Set(ms.filter(isShoe)), leg = new Set(ms.filter(isLeg));
   if (!shoe.size || !leg.size) { lines.push(`${asset} L${lod}: no shoes or trousers`); continue; }
-  const poses = [{ clip: 'idle', t: 0 }, ...Array.from({ length: WALK_PHASES }, (_, k) => ({ clip: 'walk', t: k / WALK_PHASES }))];
+  const poses = [{ clip: 'idle', t: 0 }, ...Array.from({ length: WALK_PHASES }, (_, k) => ({ clip: 'walk', t: k / WALK_PHASES })),
+    ...(process.env.CLIP_ONLY === '1' ? [] : gaitFrames(g, asset).map((x, k) => ({ ...x, clip: 'gait', t: k }))),
+    // (and the walk clip played standing, its feet held to the ground by the gait: the review's walk in place)
+    ...(process.env.CLIP_ONLY === '1' ? [] : gaitFrames(g, asset, 'standing', 8).map((x, k) => ({ ...x, clip: 'in place', t: k }))),
+    ...(process.env.CLIP_ONLY === '1' ? [] : ['l', 'r'].flatMap((sd) => ANKLE.map((a) => ({ clip: 'idle', t: 0, ankle: [sd, ...a], at: `ankle ${sd} ${a.join('/')}` }))))];
   let nick = 0, worst = { px: 0, at: null }; const tiles = [];
   for (const ps of poses) {
     pose(g, ps);
@@ -214,18 +264,18 @@ for (const asset of nameArg.length ? nameArg : ASSETS) for (const lod of [0, 1, 
         // Enclosed by the trouser leg's cloth: above, below, left and right of it within NICK_BELOW_M.
         if (reach(x, y, 0, 1) && reach(x, y, 0, -1) && reach(x, y, 1, 0) && reach(x, y, -1, 0)) { n++; mark[y * N + x] = 1; }
       }
-      nick += n; if (n > worst.px) worst = { px: n, at: `${ps.clip} ${ps.t} ${view}` };
-      if (PPM && (process.env.VIEW ?? 'back') === view) tiles.push({ r, mark, N });
+      nick += n; if (n > worst.px) worst = { px: n, at: `${ps.at ?? `${ps.clip} ${ps.t}`} ${view}` };
+      if (PPM && (process.env.VIEW ?? 'back') === view && (!process.env.ONLY || ps.clip === process.env.ONLY)) tiles.push({ r, mark, N });
     }
   }
   const mm2 = Math.round(nick * PX * PX * 1e6);
   report[`${asset}.lod${lod}`] = { nickMm2: mm2, worst: { mm2: Math.round(worst.px * PX * PX * 1e6), at: worst.at } };
   lines.push(`${asset} L${lod}: shoe seen through the trouser leg above the hem ${mm2} mm2 over ${poses.length} poses x 3 views from behind (worst ${report[`${asset}.lod${lod}`].worst.mm2} mm2 at ${worst.at})`);
-  if (mm2 > NICK_MM2) fails.push(`${asset} L${lod}: ${mm2} mm2 of shoe through the trouser leg (at most ${NICK_MM2})`);
+  if (report[`${asset}.lod${lod}`].worst.mm2 > NICK_MM2) fails.push(`${asset} L${lod}: ${report[`${asset}.lod${lod}`].worst.mm2} mm2 of shoe through the trouser leg in one pose and view (${worst.at}; at most ${NICK_MM2})`);
   if (PPM && tiles.length) {
     await fs.mkdir(PPM, { recursive: true });
     const N = tiles[0].N, cols = tiles.length, img = Buffer.alloc(N * N * cols * 3, 255);
-    tiles.forEach((T, i) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = y * N + x, w = T.r.who[k]; let c = [255, 255, 255]; if (w >= 0) c = T.mark[k] ? [230, 0, 0] : shoe.has(ms[w]) ? [30, 30, 30] : leg.has(ms[w]) ? [200, 190, 160] : matName(ms[w]) === 'skin' ? [230, 170, 150] : [80, 90, 150]; const o = (y * N * cols + i * N + x) * 3; img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } });
+    tiles.forEach((T, i) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = y * N + x, w = T.r.who[k]; let c = [255, 255, 255]; if (w >= 0) c = T.mark[k] ? [230, 0, 0] : shoe.has(ms[w]) ? [30, 30, 30] : leg.has(ms[w]) ? (T.r.back[k] ? [255, 0, 255] : [200, 190, 160]) : matName(ms[w]) === 'skin' ? [230, 170, 150] : [80, 90, 150]; const o = (y * N * cols + i * N + x) * 3; img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } });
     await fs.writeFile(`${PPM}/${asset}-lod${lod}.ppm`, Buffer.concat([Buffer.from(`P6 ${N * cols} ${N} 255\n`), img]));
   }
 }

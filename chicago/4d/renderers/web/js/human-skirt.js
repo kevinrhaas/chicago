@@ -970,6 +970,7 @@ function seatWeights(b, o, plan) {
   const ids = [], ws = [];
   const off = b.offset, { yFold, L } = plan, band = SEAT.band;
   const [z0, z1] = LAP.z, [c0, c1] = SEAT.crease;
+  const aproned = b.own.some((q) => APRON.test(q.mesh.name ?? ''));
   const lapI = Object.fromEntries(['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'calf_l_out', 'calf_r_out'].map((n, k) => [n, nb + 4 * N_PANELS + k]));
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
@@ -997,7 +998,9 @@ function seatWeights(b, o, plan) {
           const wT = fr * t * (1 - c) * share, wC = fr * t * c * share;
           // T-3553 round 13 (LAP.spread): below the knee, what falls off the leg's outer side to the seat
           // goes out to that side as it falls, over the seat's side, instead of hanging in at the knee.
-          const oC = c > 0 && dC > 0 && !APRON.test(o.mesh.name ?? '') ? lapOut(b, th, b.kneeY, side, dC) : 0;
+          // Not under an apron (round 13 pictures: the skirt came out past the apron's sides), so a
+          // figure that wears one keeps all its cloth to the lap.
+          const oC = c > 0 && dC > 0 && !aproned ? lapOut(b, th, b.kneeY, side, dC) : 0;
           ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`], lapI[`calf_${side}_out`]);
           ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC * (1 - oC), wC * dC * oC);
         }
@@ -1043,16 +1046,19 @@ function lapDrop(b, th, y, side) {
  * T-3553 round 13 (LAP.spread, LAP.wide): how much of what the lap lowers at angle `th` round the body
  * and height `y` on the `side` leg (lowered `d` of LAP.drop) also steps out to that side by LAP.spread
  * (0 to 1): none over the thigh or inside it, and outside it (from LAP.out past its outer side) as much
- * as takes the cloth out to LAP.wide from the middle (a seat's half width: it hangs over the seat's side,
- * not in at the knee), so a skirt already that full (Mary Reynolds's) does not go further.
+ * as takes the skirt's side out to LAP.wide from the middle (a seat's half width: it hangs over the seat's
+ * side, not in at the knee), the same for all of it, so a skirt already that full does not go further.
  */
-const APRON = /apron|pinafore/; // an apron is a flat front panel: it keeps to the lap, the skirt goes out behind it
+const APRON = /apron|pinafore/; // an apron is a flat front panel on the lap: a figure wearing one does not spread
 function lapOut(b, th, y, side, d) {
   const rIn = b.innerAt(th, clamp(y, b.yHem, b.yTop));
   if (!Number.isFinite(rIn)) return 0;
   const leg = b.legF[side], u = clamp((y - leg.hip[1]) / (leg.knee[1] - leg.hip[1]), 0, 1), sgn = side === 'l' ? 1 : -1;
   const X = Math.sin(th) * rIn * sgn, a = X - (leg.hip[0] + (leg.knee[0] - leg.hip[0]) * u) * sgn;
-  return smooth((a - girthAt(b.girth[side].thigh, u)) / LAP.out) * clamp((LAP.wide - X) / (LAP.spread * d), 0, 1);
+  // One step for all of that side (what the skirt's widest point there lacks of LAP.wide), never more for
+  // the cloth nearer in: a step that grew inward would gather the side into one fold (round 13 pictures).
+  const rSide = b.innerAt(sgn * Math.PI / 2, clamp(y, b.yHem, b.yTop)), wide = Number.isFinite(rSide) ? rSide : X;
+  return smooth((a - girthAt(b.girth[side].thigh, u)) / LAP.out) * clamp((LAP.wide - wide) / (LAP.spread * d), 0, 1);
 }
 
 function useBell(o, bell) {
