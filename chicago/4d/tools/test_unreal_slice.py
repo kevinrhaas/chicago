@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The Unreal web slice's rules that need no engine: surfaces, light, Nanite, doubled street strips, pairs."""
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -60,6 +61,9 @@ class Surfaces(unittest.TestCase):
     def test_names(self):
         self.assertTrue(rules.is_leaf('timber-leaves') and rules.is_leaf('glessner_vines'))
         self.assertFalse(rules.is_leaf('door_leaf'))
+        # The marsh of 1835: blades and seed heads let the sun through, stems and flower heads do not.
+        for name, thin in (('flora_leaf_fb16c96bea46', True), ('flora_sward_6068d5005851', True), ('flora_mask_a90b347bf640', True), ('flora-sward', True), ('flora_solid_2e74830fca62', False), ('street_grid_parkway_grass_plat', False)):
+            self.assertEqual(rules.is_leaf(name), thin, name)
         self.assertTrue(rules.is_lawn('street-grid-parkway-grass_plat'))
         self.assertFalse(rules.is_lawn('turf_blade_dark'))
         self.assertTrue(rules.is_glass_name('k12_glass'))
@@ -101,6 +105,43 @@ class Light(unittest.TestCase):
 
     def test_elevation_from_the_stamp(self):
         self.assertAlmostEqual(rules.sun_elevation({'sun': [0.3651, 0.8906, 0.2713]}), 62.94, 1)
+
+
+class YearSky(unittest.TestCase):
+    def test_a_fair_sky_nobody_recorded_says_so(self):
+        for scene in ({}, {'shown': None}, {'shown': {'weather': None}}, {'shown': {'weather': {'cloud': 'hail'}}}):
+            named, sky, said_by = rules.sky_of(scene)
+            self.assertEqual((named, sky), ('fair', rules.SKIES['fair']))
+            self.assertTrue(said_by.startswith('nothing'))
+        self.assertEqual(rules.sky_of({'shown': {'weather': {'cloud': 'fair'}}})[2], 'the export')
+
+    def test_only_a_closed_sky_hides_the_sun(self):
+        self.assertEqual([k for k, v in rules.SKIES.items() if v['hides_sun']], ['overcast'])
+        self.assertTrue(all(v['cover'] < rules.SKIES['overcast']['cover'] for k, v in rules.SKIES.items() if k != 'overcast'))
+
+
+class YearPlants(unittest.TestCase):
+    def test_every_plant_of_the_years_lets_light_through(self):
+        for name in ('railway_tufts_0', 'railway-tufts', 'plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0', 'timber_leaves_0'):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Leaves', True), name)
+        for name in ('fence_lath_0', 'timber_0', 'signboard_timber_0', 'house_number_gilt_0', 'garden_beds_town_0'):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Mask', True), name)
+
+    def test_heads_wear_no_gloss_and_leaves_let_light_through(self):
+        for name, was, want in (('flora_solid_2e74830fca62', 'M_Default_DS', ('Matt', True)), ('flora_sward_6068d5005851', 'M_Default_Mask_DS', ('Leaves', True)),
+                                ('oak-boards_1', 'M_Default', ('Opaque', False)), ('oak-boards_1', 'M_Default_Mask', ('Mask', False)),
+                                ('glass_1', 'M_Default_Blend_DS', ('Blend', True)), ('water_surface_1', 'M_Default', ('Water', True))):
+            self.assertEqual(rules.year_surface(name, was), want)
+
+    def test_a_petal_and_a_head_keep_their_hue(self):
+        for c in ((0.42, 0.22, 0.08), (0.9, 0.67, 0.5), (0.2, 0.2, 0.2)):       # colours of the 1835 export's flowers and heads
+            out = rules.passed_through(*c)
+            for a, b in zip(out, c):
+                self.assertAlmostEqual(a / out[0], b / c[0], places=6)
+
+    def test_a_green_leaf_sends_on_a_yellower_light(self):
+        r, g, b = rules.passed_through(0.1, 0.2, 0.05)
+        self.assertGreater(r / b, 0.1 / 0.05)
 
 
 class Nanite(unittest.TestCase):
