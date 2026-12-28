@@ -99,7 +99,11 @@ def is_lawn(name):
 
 
 def is_leaf(name):
+    """Thin and lit from behind: leaves, and the web's reed and grass blades and seed heads, which carry
+    no "leaf" in their names (flora_corridor.js). As plain cards those are black against the sun."""
     n = name.lower()
+    if n.replace('-', '_').startswith(('flora_sward', 'flora_mask')):
+        return True
     return any(w in n for w in ('leaves', 'leaf', 'foliage', 'vines')) and 'door' not in n and 'gold' not in n
 
 
@@ -109,6 +113,39 @@ def is_contact_patch(label):
     which lies white across the curb; Unreal's own light shades the foot of a tree."""
     layer, _, rest = label.partition('__')
     return layer in ('street-trees', 'front-yards', 'back-yards', 'trees') and '__MeshBasicMaterial_' in '__' + rest
+
+
+# Plants of the whole years whose names do not say "leaf": the weeds of the railway lands (railway.js) and
+# what grows in 1871's yards and in 1933's hedges. Not in `is_leaf`: the slices use that, and theirs were not drawn again.
+YEAR_PLANTS = ('railway_tufts', 'plant_crops', 'plant_flowers', 'plant_shrub', 'plant_weeds', 'hedge_near', 'fair_hedge33_sprays')
+
+
+def year_surface(name, was):
+    """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent."""
+    two = was.endswith('_DS')
+    if name.startswith('water_surface'):
+        return 'Water', True
+    if '_Mask' in was:
+        plant = is_leaf(name) or name.replace('-', '_').startswith(YEAR_PLANTS)
+        return ('Leaves', True) if plant else ('Mask', two)
+    if '_Blend' in was:
+        return 'Blend', two
+    # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
+    # the usual gloss a dull sky lay as a grey film on a cattail's dark brown.
+    return ('Matt' if name.replace('-', '_').startswith('flora_solid') else 'Opaque'), two
+
+
+# What light passed through a leaf keeps of the leaf's colour: greener leaves send on a yellower light.
+# A petal or a straw is not green and sends on its own colour, or red flowers turn yellow.
+LEAF_THROUGH = (0.62, 0.70, 0.26)
+PETAL_THROUGH = (0.53, 0.53, 0.53)      # as much light in all, and no tint
+GREEN_FROM = 4.0                        # a colour counts as wholly green when its green is a quarter over its red and blue
+
+
+def passed_through(r, g, b):
+    """The colour on the far side; tile_materials.py builds the same sum in its nodes."""
+    green = min(1.0, max(0.0, (g / max(r, b, 1e-4) - 1.0) * GREEN_FROM))
+    return tuple(c * (p + (l - p) * green) for c, l, p in zip((r, g, b), LEAF_THROUGH, PETAL_THROUGH))
 
 
 # --- Light --------------------------------------------------------------------
@@ -138,6 +175,32 @@ def daylight(elevation_deg, offset=0.0):
     ev = math.log2(total * 0.18 / math.pi * 100.0 / 12.5) - 1.0 + offset
     return {'sun_lux': SUN_TOP_OF_ATMOSPHERE_LUX, 'ground_lux': round(total), 'ev100': round(ev, 2),
             'ev100_min': round(ev - 1.5, 2), 'ev100_max': round(ev + 0.5, 2)}
+
+
+# --- The whole years' sky (T-1474); the slices keep `daylight` alone ----------
+# Cover and density of the engine's cloud surface for each sky weather.js can name, set by eye
+# against the web's own pictures of 1812 to 1904. `clear` is no scene's yet and was never drawn.
+SKIES = {
+    'clear': {'cover': -0.35, 'density': 0.008, 'hides_sun': False},
+    'fair': {'cover': -0.2, 'density': 0.008, 'hides_sun': False},
+    'broken': {'cover': 0.0, 'density': 0.008, 'hides_sun': False},
+    'overcast': {'cover': 0.5, 'density': 0.012, 'hides_sun': True},
+}
+# Skylight over the engine's own. Measured on a grey plate in the open, a fair sky gave 15 percent
+# of the light on level ground with the sun at 43 degrees; NBS Building Science Series 152 (Gillette)
+# calls a sky clear up to about 20. One number does for every sun height: against the clear-sky
+# curve in `daylight` the engine is short by nearly the same factor from 15 to 70 degrees.
+SKY_LIGHT = 1.3
+
+
+def sky_of(scene):
+    """The web's own sky at the scene's day and hour (weather.js), and where it was read.
+
+    An export that says none gets a fair sky, and the import says that nobody recorded it."""
+    said = ((scene.get('shown') or {}).get('weather') or {}).get('cloud')
+    if said in SKIES:
+        return said, SKIES[said], 'the export'
+    return 'fair', SKIES['fair'], f"nothing: the export names {'no weather' if said is None else f'a sky unknown here, {said!r}'}"
 
 
 def sun_elevation(pose):

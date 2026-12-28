@@ -1393,7 +1393,7 @@ selftest "…arched apertures preserve whole-stone relief without false joints" 
 selftest "Scene bundle: one commit packed reproducibly; tampered, missing, extra, forged refused (T-2067)" \
   python3 tools/scene_bundle.py --self-test
 selftest "Year tiles: only changed units are imported; short, swapped, missing or forged exports refused (T-3910)" \
-  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test"
+  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test && node renderers/unreal/web_slice/test_texture_positions.mjs"
 step "On-demand Mac build: only a dev commit whose gate passed is picked; pending, failed and foreign ones refused (T-1472)" \
   python3 renderers/unreal/web_slice/test_build_latest_app.py
 step "Glessner's west roof has one continuous envelope and a lower rear eave (T-1830)" \
@@ -11301,6 +11301,15 @@ step "1893 Lapland public seats, gate and aisle" \
 
 step "1893 Children’s Building reception and roof" \
   node tools/test_childrens_building_1893.mjs
+
+step "1893 sale windows and collector equipment leave the exit passages clear" \
+  node tools/test_street_admissions_1893.mjs
+
+step "Rolling chair prices are visible from the approach at all five 1893 stations" \
+  node tools/test_chair_dispatch_1893.mjs
+
+step "1893 Libbey public aisle, display cases and furnace sightline" \
+  node tools/test_libbey_vestibule_1893.mjs
 
 step "Victor Vienna Garden café bar, parasols, tables and walkways" \
   node tools/test_vienna_garden_1933.mjs

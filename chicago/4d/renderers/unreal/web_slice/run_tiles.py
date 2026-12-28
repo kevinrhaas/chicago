@@ -121,10 +121,15 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     for k, t in m['tiles'].items():
         if now := sorted({r['layer'] for r in t.get('meshes', [])} & set(SOLID_SINCE)):
             units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'solid', now])
+        # A shape's own file does not tell a tile how to place it: how far it is drawn, its shadow and whether it
+        # stops a walker are set where it stands, so they belong to the tile's stamp too.
+        if placed := {p: [(q := m['prototypes'].get(p, {})).get('gone_beyond_m'), q.get('casts_shadow', True), q.get('solid', False), len(q.get('levels', []))]
+                      for u in t['uses'] if u.startswith('prototypes/') for p in [Path(u).stem]}:
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'placed', placed])
     soft = soft_rule()
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
-        units[SURFACES] = importer
+        units[SURFACES] = tb.digest_of([importer, slice_rules.sky_of(m['scene'])[0]])      # leaves take their light by it
         for u in [u for u in units if u.startswith('materials/') and slice_rules.is_leaf(u[10:])]:
             units[u] = tb.digest_of([units[u], 'leaves'])      # tile_materials.py goes by the same rule
     return units
@@ -314,7 +319,7 @@ def update(a) -> dict:
         raise Kept(f"{level} is gone but actors of it are still there: put the level back, or remove them")
     job_dir = staging / 'job'
     job_dir.mkdir()
-    job = {'export': str(export), 'source': str(source), 'year': year, 'root': f'/Game/WebSlice/{year}', 'level': level, **options,
+    job = {'export': str(export), 'source': str(source), 'year': year, 'sky': slice_rules.sky_of(m['scene'])[0], 'root': f'/Game/WebSlice/{year}', 'level': level, **options,
            'own_level': fresh or all(f in owned for f in package_files(project, level)),
            'import': plan['import'], 'masters': {f'masters/{tb.master_name(p)}': p for p in m['masters']},
            'master_names': {p: tb.master_name(p) for p in m['masters']}, 'result': str(job_dir / 'result.json')}
@@ -405,7 +410,11 @@ def main() -> int:
             (project / 'ChicagoYears.uproject').write_text(json.dumps(UPROJECT, indent=2) + '\n')
             (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
         with alone(project):
-            print(json.dumps(update(a)))
+            done = update(a)
+        day = done.get('daylight') or {}
+        if str(day.get('sky_from', '')).startswith('nothing'):
+            print(f"WARNING: {done['year']} stands under a {day['sky']} sky by default, from {day['sky_from']}. Export it again.", file=sys.stderr)
+        print(json.dumps(done))
         return 0
     except Kept as e:
         print(f'NOT IMPORTED, the project is as it was: {e}', file=sys.stderr)

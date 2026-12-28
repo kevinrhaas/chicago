@@ -1,0 +1,246 @@
+<!doctype html><meta charset="utf-8" /><title>Lake Street • 1871 gaslight study</title>
+<base href="../renderers/web/" />
+<style>
+  body {
+    background: #171c22;
+    color: white;
+    margin: 0;
+    font: 16px system-ui;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+  button {
+    margin: 10px;
+    padding: 8px;
+  }
+</style>
+<body>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.185.1/three.module.js",
+        "three/addons/": "./vendor/three-0.185.1/addons/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as T from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { buildFronts, levelFronts, kerbFinder, houseBlindOverrides } from './js/city-fronts.js';
+    import { CityPlacement } from './js/city-footprints-1871.js';
+    import { weatherCity, weatherParts } from './js/city-weather-1871.js';
+    import { loadFakeRooms } from './js/fake-rooms-1871.js';
+    import { createStreetFurniture } from './js/street-furniture.js';
+    import { publishDaylight, gradeAt, moonlitGrade } from './js/time-of-day.js';
+    import { createGaslight } from './js/gaslight-1871.js';
+    import { createUltra } from './js/ultra.js';
+    import { lightContext, closeSun } from './js/prairie-light.js';
+    import { createConfidenceView } from './js/confidence.js';
+    // T-4679. From chicago/4d, run node tools/bake_fake_rooms.mjs --out interiors/fake-rooms --year 1871
+    // and serve this checkout. Open tools/gaslight_study.html. The lamp and building
+    // records, street furniture, weathered front meshes and shaders are the app's.
+    // A level road, sidewalk, key and sky stand in for the other layers. The selection
+    // omits named landmarks, directory signs, street traffic and the rest of the city.
+    import { photoSurfacesReady } from './js/photo-surfaces-1871.js';
+    const confidence = createConfidenceView();
+    const dataBase = new URL('../../data/', document.baseURI),
+      path = 'context/1871/';
+    const fetchJSON = (p) => fetch(new URL(p, dataBase)).then((x) => x.json());
+    const [kit, def, doc, rings, walls, furniture, rooms] = await Promise.all([
+      new GLTFLoader().loadAsync(new URL(path + 'kit.glb', dataBase).href),
+      fetchJSON(path + 'kit.json'),
+      fetchJSON('context/1871.json'),
+      fetchJSON(path + 'detail-rings.json'),
+      fetchJSON(path + 'street_walls.json'),
+      createStreetFurniture({ dataBase, sceneId: '1871', terrain: { surfaceHeight: () => 3.2 }, confidence }),
+      loadFakeRooms({ dataBase }),
+    ]);
+    const city = new T.Group(),
+      scene = new T.Scene(),
+      camera = new T.PerspectiveCamera(48, 16 / 9, 0.1, 500);
+    const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(1280, 720);
+    document.body.append(renderer.domElement);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 2.85;
+    scene.background = new T.Color(0x152032);
+    scene.fog = new T.FogExp2(0x172032, 0.019);
+    let sun = new T.DirectionalLight(0xa9bcff, 0.3);
+    sun.position.set(-20, 35, 13);
+    scene.add(sun, new T.HemisphereLight(0xa9bcff, 0x948169, 0.33));
+    const materials = new Map();
+    kit.scene.traverse((m) => {
+      if (!m.isMesh) return;
+      for (let t of [m.material].flat()) {
+        const key = Object.keys(def.fronts.materials).find((k) => def.fronts.materials[k].material === t.name);
+        if (!key || materials.has(key)) continue;
+        t.vertexColors = true;
+        t.needsUpdate = true;
+        if (key === 'parts') weatherParts(t);
+        else weatherCity(t, { atlas: false, family: key, match: def.fronts.materials[key].match });
+        confidence.patch(t);
+        materials.set(key, t);
+      }
+    });
+    const value = (r, k, f) => r[k] ?? f,
+      rows = [];
+    const wallOf = (style, owner) => ({
+      ...style,
+      profile: walls.profiles?.[owner] ? owner : null,
+      building: walls.buildings.find((b) => b.id === owner) ?? null,
+    });
+    for (const [
+      id,
+      e,
+      n,
+      width_m,
+      depth_m,
+      eave_m,
+      bearing_deg,
+      kit,
+      tone,
+      facade,
+      style,
+      owner,
+      base_m,
+    ] of walls.fill)
+      doc.buildings.push({
+        id,
+        e,
+        n,
+        width_m,
+        depth_m,
+        eave_m,
+        bearing_deg,
+        kit,
+        tone,
+        facade,
+        district: 'central_business',
+        base_m,
+        row: 'attached',
+        walk_gap_m: 0.06,
+        wall: wallOf(style, owner),
+        added: true,
+      });
+    for (let r of doc.buildings) {
+      if (Math.abs(r.e - 590) > 110 || Math.abs(r.n + 110) > 80) continue;
+      if (walls.rows[r.id]) {
+        const [kit, eave_m, facade, tone, style, owner] = walls.rows[r.id];
+        r = { ...r, kit, eave_m, facade, tone, row: 'attached', wall: wallOf(style, owner) };
+      }
+      const t0 = def.templates.find((t) => t.id === r.kit),
+        sz = { eave_below_m: r.eave_m, width_below_m: r.width_m };
+      const t =
+        t0.variants?.find((v) =>
+          Object.entries(v.when ?? {}).every(([k, x]) => (k === 'sheet_storeys' ? r[k] === x : sz[k] < x)),
+        ) ?? t0;
+      const x = new CityPlacement(
+        r,
+        t,
+        r.e,
+        r.n,
+        r.width_m,
+        r.depth_m,
+        r.eave_m,
+        r.base_m ?? 3.2,
+        r.bearing_deg ?? 0,
+        r.id,
+        r.district,
+      );
+      x.frKey = t.variant ? r.kit + '.' + t.variant : r.kit;
+      rows.push(x);
+    }
+    const fronts = buildFronts({
+      rows,
+      rings,
+      fronts: { ...def.fronts, blindOverrides: houseBlindOverrides(rows, value) },
+      materials,
+      detail: 'full',
+      value,
+      rooms,
+      kerb: kerbFinder(doc.streets),
+    });
+    for (const mesh of fronts.meshes) {
+      mesh.visible = true;
+      city.add(mesh);
+    }
+    scene.add(city, furniture.group);
+    console.log(
+      'fronts',
+      fronts.meshes.length,
+      [...materials.keys()].join(','),
+      rooms.on,
+      'lamps',
+      furniture.gasSource.positions.length / 3,
+    );
+    const road = new T.Mesh(new T.PlaneGeometry(500, 500), new T.MeshStandardMaterial({ color: 0x665952 }));
+    road.position.set(590, 3.23, 110);
+    road.rotation.x = -Math.PI / 2;
+    scene.add(road);
+    const walk = new T.Mesh(new T.BoxGeometry(110, 0.15, 4.1), new T.MeshStandardMaterial({ color: 0x958a7b }));
+    walk.position.set(516, 3.305, 103.0);
+    walk.rotation.y = 0.004;
+    scene.add(walk);
+    lightContext(city);
+    renderer.shadowMap.enabled = true;
+    const near = closeSun({ bias: -0.0001, normalBias: 0.02 });
+    sun.castShadow = true;
+    sun.shadow.mapSize.setScalar(1024);
+    sun.shadow.normalBias = 0.02;
+    sun.shadow.bias = -0.0001;
+    sun.shadow.camera.left = sun.shadow.camera.bottom = -40;
+    sun.shadow.camera.right = sun.shadow.camera.top = 40;
+    sun.shadow.camera.updateProjectionMatrix();
+    scene.add(near, sun.target, near.target);
+    const ultra = createUltra(renderer, { multisample: true, prairieLight: true });
+    const gas = createGaslight();
+    let patched = false;
+    window.draw = (mode, x = 552, z = 110, tx = 545, tz = 100, ty = 6.5, night = true) => {
+      camera.position.set(x, 4.94, z);
+      camera.lookAt(tx, ty, tz);
+      camera.updateMatrixWorld();
+      furniture.settle(camera);
+      levelFronts(fronts.cells, camera, 'full');
+      publishDaylight({
+        grade: moonlitGrade(gradeAt(night ? -20 : 30), 0.6),
+        sunTime: night ? '20:00' : '11:00',
+        lift: 1,
+      });
+      if (mode !== -1 && !patched) {
+        gas.prepare(city);
+        patched = true;
+      }
+      if (patched) gas.update(furniture, camera.position, mode > 0);
+
+      for (const l of [sun, near]) {
+        l.target.position.set(x, 3, z);
+        l.position.set(x - 20, 38, z + 13);
+      }
+      ultra.begin();
+      confidence.render(renderer, scene, camera);
+      ultra.end(camera, 0);
+      return [
+        renderer.info.render.calls,
+        renderer.info.render.triangles,
+        renderer.info.memory.textures,
+        furniture.stats.nightLit,
+      ];
+    };
+    if (!rooms.on) throw new Error('Bake the 1871 room atlas before opening the study');
+    window.draw(-1);
+    await photoSurfacesReady();
+    window.draw(-1);
+    for (const [mode, caption] of [
+      'Before',
+      'Gaslight',
+    ].entries()) {
+      const button = document.createElement('button');
+      button.textContent = caption;
+      button.onclick = () => window.draw(mode);
+      document.body.append(button);
+    }
+    window.ready = true;
+  </script>
+</body>

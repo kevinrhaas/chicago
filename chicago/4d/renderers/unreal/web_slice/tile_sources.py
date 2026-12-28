@@ -12,7 +12,7 @@ that is painted into a tile's picture (streets, worn earth, the river bank) has 
 here: the exporter tests those pictures itself. What is laid on the ground is tested for one
 thing more: that the bare ground does not show through it. Needs numpy.
 """
-import argparse, collections, glob, json, os, re, struct, sys
+import io, argparse, collections, glob, json, os, re, struct, sys
 import numpy as np
 
 slug = lambda s: re.sub(r'[^A-Za-z0-9]+', '_', s).strip('_')[:40]
@@ -518,6 +518,54 @@ def triangles(root, m):
     return got
 
 
+NEAR = 32   # texture_positions.js
+
+
+def stretched(root, m):
+    """Triangles whose picture lies too far from nought for the 16 bits Unreal keeps of a position, by material:
+    farther than NEAR repeats and the triangle's own length, along an axis on which the picture repeats."""
+    def read(path):
+        b = open(path, 'rb').read()
+        n = struct.unpack('<I', b[12:16])[0]
+        return json.loads(b[20:20 + n]), b, 28 + n
+    turns, bad = {}, collections.Counter()
+    for mat in m['materials']:
+        g, _, _ = read(os.path.join(root, 'materials', mat + '.glb'))
+        q, scale = g['materials'][0], [0.0, 0.0]
+        for e in (q['pbrMetallicRoughness'].get('baseColorTexture'), q['pbrMetallicRoughness'].get('metallicRoughnessTexture'), q.get('normalTexture'), q.get('occlusionTexture')):
+            if e and not e.get('texCoord'):
+                s, x = g['samplers'][g['textures'][e['index']]['sampler']], (e.get('extensions') or {}).get('KHR_texture_transform', {}).get('scale', (1, 1))
+                scale = [max(o, abs(v)) if s[w] != 33071 else o for o, v, w in zip(scale, x, ('wrapS', 'wrapT'))]
+        turns[mat] = np.array(scale)
+    files = [os.path.join(root, 'tiles', k, 'tile.glb') for k in m['tiles']] + [os.path.join(root, 'prototypes', k + '.glb') for k in m['prototypes']]
+    for path in filter(os.path.exists, files):
+        g, b, at = read(path)
+        for pr in (pr for me in g.get('meshes', []) for pr in me['primitives'] if 'TEXCOORD_0' in pr['attributes']):
+            mat, a, i = g['materials'][pr['material']]['name'], g['accessors'][pr['attributes']['TEXCOORD_0']], g['accessors'][pr['indices']]
+            if not np.any(turns.get(mat, 0)):
+                continue
+            v, w = g['bufferViews'][a['bufferView']], g['bufferViews'][i['bufferView']]
+            uv = np.ndarray((a['count'], 2), '<f4', b, at + v.get('byteOffset', 0) + a.get('byteOffset', 0), (v.get('byteStride', 8), 4))
+            uv = uv * turns[mat]
+            if np.abs(uv).max(initial=0) <= NEAR:
+                continue
+            t = uv[np.frombuffer(b, {5125: '<u4', 5123: '<u2'}[i['componentType']], i['count'], at + w.get('byteOffset', 0) + i.get('byteOffset', 0))].reshape(-1, 3, 2)
+            lo, hi = t.min(1), t.max(1)
+            bad[mat] += int((np.maximum(-lo, hi) > NEAR + hi - lo).any(1).sum())
+    return +bad
+
+
+def mean_colour(root, mat):
+    """The mean red, green and blue of a material's base colour picture, as it is written."""
+    from PIL import Image
+    b = open(os.path.join(root, 'materials', mat + '.glb'), 'rb').read()
+    n = struct.unpack('<I', b[12:16])[0]
+    g = json.loads(b[20:20 + n])
+    v = g['bufferViews'][g['images'][g['textures'][g['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']]
+    at = 28 + n + v.get('byteOffset', 0)
+    return tuple(float(c) for c in np.asarray(Image.open(io.BytesIO(b[at:at + v['byteLength']])).convert('RGB'), float).mean((0, 1)).round(1))
+
+
 def against_the_web(got, web):
     """Each layer's triangles in the files against what the web draws of it, as three.js counted it (`notes.triangles`:
     less what is left out for a named reason, more what is added or cut at a tile's edge). (layer, in the web, wanted, in the files)"""
@@ -595,6 +643,7 @@ def main():
     if web is None:
         sys.exit('this export has no count of the triangles the web draws: export it again, or name one with --drawn')
     shapes = against_the_web(triangles(a.export, t.m), web)
+    stripes = stretched(a.export, t.m)
     wrong = [r for r in shapes if r[2] is None or abs(r[3] - r[2]) > 0.5]
     for r in c.rows:
         print(f"{r['layer']:18}{r['what'][:52]:53}{r['in_source']:>8}{r['in_tiles']:>8}  " + '; '.join(f'{v} {k}' for k, v in r['reasons'].items())
@@ -605,9 +654,10 @@ def main():
     for layer, drawn, want, have in wrong:
         print(f'{c.year}: {layer} has {have} triangles, and the web draws ' + ('no such layer' if want is None else f'{want:.0f} of what is carried'))
     print(f"{c.year}: {len(shapes)} layers, {sum(r[3] for r in shapes)} triangles, {len(wrong)} layers unlike the web's own drawing")
+    print(f"{c.year}: {sum(stripes.values())} triangles hold their picture too far from nought for Unreal" + (': ' + '; '.join(f'{k}, {n}' for k, n in stripes.most_common(12)) if stripes else ''))
     if a.json:
-        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
-    sys.exit(1 if bad or wrong or through or same > 1e-4 * paved else 0)
+        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'pictures_too_far_from_nought': stripes, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
+    sys.exit(1 if bad or wrong or stripes or through or same > 1e-4 * paved else 0)
 
 
 if __name__ == '__main__':

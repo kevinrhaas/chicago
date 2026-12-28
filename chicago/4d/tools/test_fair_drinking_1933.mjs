@@ -35,14 +35,26 @@ function checkBasin(geometry) {
   assert.equal(gaps.length,15,'fifteen distinct raised fittings');
   const basin=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
   const ray=new THREE.Raycaster();
+  // T-4685. Count one pair per station, test for separate outlets and
+  // verify an adult's downward sightline to the grate from the approach.
+  const at=(r,a,h)=>new THREE.Vector3(r*Math.cos(a),h,r*Math.sin(a));
+  const down=(r,a)=>{
+    ray.set(at(r,a,2),new THREE.Vector3(0,-1,0));
+    return ray.intersectObject(basin,false)[0]?.point.y;
+  };
   for (let i=0;i<15;i++) {
+    const t=pitch*i;
+    assert(down(.733,t)>.93 && down(.807,t)>.93 && down(.77,t)<.9,'two outlets over one saddle');
+    ray.set(at(1.5,t,.567),at(-1,t,0));
+    const grip=ray.intersectObject(basin,false)[0]?.point;
+    assert(grip && Math.abs(Math.hypot(grip.x,grip.z)-.865)<.004,'reachable valve below each lip');
+    const eye=at(1.49,t,1.65/.95);
+    ray.set(eye,at(0,t,.67).sub(eye).normalize());
+    const center=ray.intersectObject(basin,false)[0]?.point;
+    assert(center && Math.hypot(center.x,center.z)<.02,'unobstructed view into basin');
     const a=pitch*(i+.5);
-    const top=r=>{
-      ray.set(new THREE.Vector3(r*Math.cos(a),2,r*Math.sin(a)),new THREE.Vector3(0,-1,0));
-      return ray.intersectObject(basin,false)[0]?.point.y;
-    };
-    const rim=top(.85), bowl=top(.5);
-    assert(rim>.80 && rim<.90 && bowl<rim-.05 && top(.3)<bowl,'recessed trough slopes inward');
+    const rim=down(.85,a), bowl=down(.5,a);
+    assert(rim>.80 && rim<.90 && bowl<rim-.05 && down(.3,a)<bowl,'recessed trough slopes inward');
   }
 }
 

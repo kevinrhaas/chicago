@@ -5,7 +5,7 @@ import { lettering } from './fair-signs-1893.js';
 // Libbey Glass on the 1893 Midway. The Field Museum's GN90799d_CON_198w
 // and the southeast Conkey photograph show the factory as built. Both
 // show round lights and a tall stack in place of the design's arched wing.
-export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, peak}) {
+export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, decks, walkEdges}) {
   const [lot]=record.parts;
   const [nw,sw,se]=lot.pts;
   const W=Math.hypot(se[0]-sw[0],se[1]-sw[1]);
@@ -146,7 +146,10 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
 
   // The original mapped polygon remains a continuous paved foundation.
   shell(lot.pts,bottom-datum,.076,stone,wall);
-  block(.84,50.8,8.04,D-.61,.06,9.45,wall,seam);
+  block(.84,50.8,8.04,D-.61,8.92,9.45,wall,seam);
+  block(.84,axis-4.1,8.04,D-.61,.06,8.92,wall);
+  block(axis+4.1,50.8,8.04,D-.61,.06,8.92,wall);
+  block(axis-4.1,axis+4.1,20.73,D-.61,.06,8.92,wall);
   block(.62,51.03,7.87,D-.44,9.34,9.52,trim,roof);
   wing(33.64,50.8,8.04,[36.74,41.83,46.96],true);
   side=1;
@@ -204,7 +207,9 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
   }
   // Southern face, four sash bays on each side and operable awnings to
   // the west. A dark clerestory shows above the balustrade in both views.
-  block(4.63,29.63,1.54,8.56,.06,10.13,wall,seam);
+  block(4.63,29.63,1.54,8.04,3.32,10.13,wall,seam);
+  block(4.63,axis-2.1,1.54,8.04,.06,3.32,wall);
+  block(axis+2.1,29.63,1.54,8.04,.06,3.32,wall);
   block(27.71,33.51,5.46,8.47,.06,10.31,wall,seam);
   block(.84,6.35,5.46,8.61,.06,10.31,wall,seam);
   for (const s of signs) {
@@ -236,7 +241,9 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
   // Lens-shaped reliefs echo the carved ornament beside the name panel.
   function portal() {
     const l=12.32,r=22.04, spring=3.91, n=light?14:24;
-    block(l,r,.94,3.2,.05,11.29,wall,seam);
+    block(l,r,.94,3.2,3.32,11.29,wall,seam);
+    block(l,axis-2.1,.94,1.54,.05,3.32,wall);
+    block(axis+2.1,r,.94,1.54,.05,3.32,wall);
     block(l,r,.29,2.4,8.44,11.41,wall,stone);
     for(const s of signs) {
       const x=s<0?l:axis+2.25;
@@ -245,8 +252,7 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
       for(let i=0;i<6;i++)panel(x,w,.29,.28+i*.606,.32+i*.606,shadow);
       band(x,w,.2,3.99);
     }
-    panel(axis-2.22,axis+2.22,.91,.13,spring,dark);
-    for(let i=-1;i<=1;i++)glass(axis+i*1.38-.61,axis+i*1.38+.61,.86,.13,3.21,true,'#6f4931');
+    panel(axis-2.22,axis+2.22,.91,3.19,spring,dark);
     panel(axis-2.29,axis+2.29,.78,3.16,3.31,trim);
     // The tents obscure the inscription on the lower fascia.
     panel(axis-2.23,axis+2.23,.78,3.81,3.91,trim);
@@ -306,6 +312,106 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
     rail(l+.21,r-.21,.31,11.19,1,26);
   }
   portal();
+
+  // T-4684. See LIBBEY-VESTIBULE.md. Retain the full outline for map
+  // selection. Visitors can approach both counters and the viewing rail.
+  function vestibule() {
+    const ebony='#292126', wood='#69402e', lid='#96603a', linen='#f0e1ba';
+    const steel='#43454a', iron='#2b2a2c', silver='#bbe2ea', facet='#629ba7';
+    const aisle=1.14, stop=6.84;
+    const local=(x,z)=>xy(axis+x,z);
+    const box=(x,w,...rest)=>block(axis+x-w/2,axis+x+w/2,...rest);
+    const plinth=(x,z,courses,color)=>profile(axis+x,z,light?8:12,courses,color);
+    const corners=[local(-aisle,0),local(aisle,0),local(aisle,stop),local(-aisle,stop)];
+    decks.push({id:record.id+':vestibule',kind:'terrace',pts:corners,y:datum+.076,noFall:true});
+    walkEdges(lot,[corners[0],corners[3],corners[2],corners[1]],
+      [corners[1],se,lot.pts[3],nw,sw,corners[0]]);
+    // The street side of the gate has folded leaves inside the arch.
+    for(const s of signs) {
+      box(s*1.24,.12,.85,1.32,.076,3.18,wood);
+      box(s*1.67,.86,.88,.97,2.08,3.16,ebony);
+      box(s*1.67,.86,.814,.88,2.17,2.53,linen);
+      sign(s<0?'10¢':'SOUVENIRS',axis+s*1.67,.806,2.28,s<0?.46:.78,s<0?.176:.13,'roman');
+      box(s*1.65,.9,.88,2.62,.076,1.018,wood);
+      box(s*1.62,.96,.796,2.66,1.018,1.081,lid);
+      box(s*1.65,.76,.865,.88,.26,.86,lid);
+      box(s*1.62,.96,2.64,6.86,.076,.86,ebony);
+      box(s*1.62,.96,2.64,2.76,.86,3.18,ebony);
+      // A short return from the crystal room. Alternating pale and
+      // blue-grey facets model reflected light on the cut sides.
+      for (let tier=0;tier<3;tier++) {
+        const y=.91+tier*.535;
+        box(s*1.625,.95,2.76,6.86,y-.05,y,ebony);
+        box(s*1.159,.026,2.76,6.86,y-.042,y-.025,bronze);
+        for(let j=0;j<6;j++) {
+          const x=1.46*s,z=3.12+j*.62;
+          if((j+tier)%2) {
+            plinth(x,z,[[y,.09],[y+.032,.11,silver],[y+.165,.127,facet],
+              [y+.269,.047,silver],[y+.368,.046,facet],[y+.39,.065,trim]],sky);
+            if(!light)plinth(x,z,[[y+.39,.028],[y+.431,.06,silver],[y+.471,.016,trim]],facet);
+          } else {
+            plinth(x,z,[[y,.104],[y+.038,.115,trim],[y+.09,.067,facet],
+              [y+.155,.168,silver],[y+.248,.207,facet],[y+.27,.21,trim],
+              [y+.27,.195,trim],[y+.154,.11,silver]],sky);
+          }
+        }
+      }
+      for(const z of [2.83,4.67,6.78])box(s*1.193,.074,z-.037,z+.037,.86,3.18,ebony);
+      box(s*1.61,.96,2.76,6.84,2.62,2.75,ebony);
+    }
+    // Flinn's price includes the souvenir. No second fare at the return.
+    box(-1.62,.41,1.03,1.33,1.081,1.164,wood);
+    for(const x of [-1.72,-1.52])box(x,.155,1.07,1.27,1.164,1.2,linen);
+    box(-1.6,.117,.876,.936,1.081,1.088,linen);
+    for(const [x,z] of [[1.46,.98],[1.85,1.24],[1.5,1.46]]) {
+      box(x,.293,z-.114,z+.114,1.081,1.234,'#d4b37b');
+      box(x,.009,z-.115,z+.115,1.083,1.237,wood);
+      box(x,.295,z-.005,z+.005,1.083,1.236,wood);
+    }
+    // The spectator rail with a clear view of the working side.
+    for(let i=-4;i<=4;i++)box(i*.28,.038,stop,stop+.055,.076,1.08,iron);
+    for(const y of [.26,1.074])box(0,2.3,stop,stop+.083,y,y+.059,bronze);
+    // Keep the cone directly under the chimney. Show the heavy pipe
+    // running above the metal casing as in the Furnace Room photograph.
+    const z=15.63;
+    box(0,8.2,20.6,20.72,.076,8.92,ebony);
+    // Paved work floor and a dark lining behind the shelves. Offset the
+    // lining from the return wall to keep the two surfaces distinct.
+    box(0,8.18,8.05,20.59,.076,.092,'#856956');
+    for(const s of signs) {
+      box(s*2.05,.06,2.65,6.86,.86,2.75,wood);
+      for(const d of [9.01,12.14,15.32,18.48]) {
+        box(s*4,.18,d,d+.22,.092,8.92,wood);
+        box(s*3.98,.22,d-.01,d+.23,.092,.61,steel);
+      }
+    }
+    for(const d of [1.33,2.67,4.67,6.75])box(0,4.19,d,d+.116,3.16,3.32,wood);
+    if(!light) {
+      for(let i=0;i<14;i++)box(0,8.18,8.22+i*.9,8.231+i*.9,.092,.097,iron);
+      for(let i=-4;i<=4;i++)box(i*.88,.012,8.05,20.59,.092,.098,iron);
+    }
+    profile(axis,z,light?16:32,[[.076,2.52],[.34,2.52,iron],[.38,2.46,steel],
+      [2.51,2.46,'#716760'],[2.65,2.56,steel],[2.84,2.56,iron],
+      [3,2.42,stone],[8.99,1.16,'#bc9976']]);
+    for(const y of [.67,2.3,3.43]) {
+      const r=y<3?2.5:2.38;
+      profile(axis,z,light?16:32,[[y,r],[y+.073,r,steel],[y+.088,r-.15,iron]]);
+    }
+    for(const i of [-1,0,1]) {
+      box(i*1.18,.81,12.995,13.91,.8,1.99,iron);
+      box(i*1.18,.694,12.978,13.03,.86,1.87,steel);
+      box(i*1.18,.286,12.93,12.98,1.28,1.34,iron);
+      if(!light)for(const h of [.96,1.72])box(i*1.18,.732,12.966,12.98,h,h+.044,bronze);
+    }
+    box(0,6.3,12.05,12.27,2.32,2.54,steel);
+    for(const x of [-2.85,2.85])plinth(x,12.16,[[.076,.084],[2.39,.084,iron]]);
+    // Iron slab on a wooden frame, with blowing rods at rest.
+    for(const x of [-1.96,-.68])for(const d of [10.74,11.33])box(x,.09,d,d+.09,.092,.86,wood);
+    box(-1.32,1.59,10.64,11.51,.86,.929,steel);
+    for(const d of [10.81,11,11.21])box(-1.21,1.74,d,d+.025,.929,.954,iron);
+  }
+  vestibule();
+
 
   function shaft(x,z,y,top,w) {
     profile(x,z,light?4:7,light?[[y,w*1.15],[top,w,trim]]:

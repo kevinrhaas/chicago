@@ -14,6 +14,7 @@ Environment: TILES_JOB. The job's `dress` names the units to go over. Only packa
 year are saved, by name; the engine's own assets are read and never changed.
 """
 import json
+import math
 import os
 import sys
 import time
@@ -33,10 +34,17 @@ result = {'packages': [], 'dressed': {}, 'errors': []}
 WHITE = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_White_srgb')
 WHITE_LINEAR = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_White_Linear')
 FLAT = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_Generic_N')
+# --- What a leaf does with light. One rule for crowns, reeds, grass and seed heads (T-3910).
+# These three, and rules.LEAF_THROUGH, are tuned until four views stood near the web's; none is measured from a real leaf.
+LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it is lit from: what goes through is not also sent back
+LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
+# Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
+# its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
+LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10
 P, S, B = unreal.MaterialProperty, unreal.MaterialSamplerType, unreal.BlendMode
 
 
-def make(name, blend, two_sided, water=False, leaves=False):
+def make(name, blend, two_sided, water=False, leaves=False, matt=False):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -84,11 +92,46 @@ def make(name, blend, two_sided, water=False, leaves=False):
     else:
         base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
-        MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
+        kept = times(colour, '', node('Constant', -400, 100, r=LEAF_KEEPS), '', -200, 50) if leaves else colour
+        MEL.connect_material_property(kept, '', P.MP_BASE_COLOR)
         if leaves:   # sun comes through a leaf, yellower than it went in, as in materials.py
             m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-            through = node('VectorParameter', -400, 350, parameter_name='LeafThrough', default_value=unreal.LinearColor(0.62, 0.70, 0.26, 1))
-            MEL.connect_material_property(times(colour, '', through, '', -150, 250), '', P.MP_SUBSURFACE_COLOR)
+            # rules.passed_through: the leaf's tint where the colour is green, a petal's own elsewhere
+            red, grn, blu = (node('ComponentMask', -900, 1900 + 80 * i, **{c: c == k for c in 'rgba'}) for i, k in enumerate('rgb'))
+            for n in (red, grn, blu):
+                join(colour, '', n, '')
+            most, floor, over, less, much, green = (node(c, -700 + 110 * i, 1950) for i, c in enumerate(('Max', 'Max', 'Divide', 'Subtract', 'Multiply', 'Saturate')))
+            join(red, '', most, 'A')
+            join(blu, '', most, 'B')
+            join(most, '', floor, 'A')
+            join(node('Constant', -700, 2100, r=1e-4), '', floor, 'B')
+            join(grn, '', over, 'A')
+            join(floor, '', over, 'B')
+            join(over, '', less, 'A')
+            join(node('Constant', -450, 2100, r=1.0), '', less, 'B')
+            join(less, '', much, 'A')
+            join(node('Constant', -300, 2100, r=rules.GREEN_FROM), '', much, 'B')
+            join(much, '', green, '')
+            through = node('LinearInterpolate', 0, 1950)
+            join(node('Constant3Vector', -150, 2150, constant=unreal.LinearColor(*rules.PETAL_THROUGH, 1)), '', through, 'A')
+            join(node('Constant3Vector', -150, 2250, constant=unreal.LinearColor(*rules.LEAF_THROUGH, 1)), '', through, 'B')
+            join(green, '', through, 'Alpha')
+            passed = times(colour, '', through, '', -150, 250)
+            MEL.connect_material_property(passed, '', P.MP_SUBSURFACE_COLOR)
+            MEL.connect_material_property(node('ScalarParameter', -150, 420, parameter_name='LeafDepth', default_value=LEAF_DEPTH), '', P.MP_OPACITY)
+            # Daylight handed on from leaf to leaf. Lumen follows it to the first leaf only and leaves the inside of a crown black.
+            up = node('Add', -650, 1500)
+            join(node('PixelNormalWS', -850, 1450), '', up, 'A')
+            join(node('Constant3Vector', -850, 1550, constant=unreal.LinearColor(0, 0, 1, 1)), '', up, 'B')
+            sky = node('SkyLightEnvMapSample', -450, 1500)
+            join(up, '', sky, 'Direction')
+            join(node('Constant', -650, 1620, r=1.0), '', sky, 'Roughness')
+            sun = times(node('AtmosphericLightColor', -650, 1700), '', node('Constant', -650, 1800, r=1 / (4 * math.pi)), '', -450, 1700)   # lux from one side, as the mean over all sides
+            day = node('Add', -300, 1600)
+            join(sky, '', day, 'A')
+            join(sun, '', day, 'B')
+            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=LEAF_WITHIN)
+            within = times(times(day, '', share, '', -150, 1600), '', passed, '', -50, 1450)
         if blend != B.BLEND_OPAQUE:
             MEL.connect_material_property(times(base, 'A', factor, 'A', -400, 200), '', P.MP_OPACITY_MASK if blend == B.BLEND_MASKED else P.MP_OPACITY)
         mr = picture('MetallicRoughnessTexture', WHITE_LINEAR, S.SAMPLERTYPE_LINEAR_COLOR, 500)
@@ -96,17 +139,24 @@ def make(name, blend, two_sided, water=False, leaves=False):
             k = node('ScalarParameter', -700, y + 80, parameter_name=param, default_value=default)
             MEL.connect_material_property(times(mr, out, k, '', -400, y), '', prop)
         MEL.connect_material_property(picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950), 'RGB', P.MP_NORMAL)
+        if matt:
+            MEL.connect_material_property(node('Constant', -400, 850, r=0.0), '', P.MP_SPECULAR)
         glow = node('VectorParameter', -950, 1300, parameter_name='EmissiveFactor', default_value=unreal.LinearColor(0, 0, 0, 1))
+        if leaves:
+            total = node('Add', 100, 1350)
+            join(glow, '', total, 'A')
+            join(within, '', total, 'B')
+            glow = total
         MEL.connect_material_property(glow, '', P.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     return m
 
 
-KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds)
-         for k, b in (('Opaque', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
-WATER = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
-LEAVES = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
-MINE = {m.get_path_name() for m in (*KINDS.values(), WATER, LEAVES)}
+KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds, matt=k == 'Matt')
+         for k, b in (('Opaque', B.BLEND_OPAQUE), ('Matt', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
+KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
+KINDS['Leaves', True] = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
+MINE = {m.get_path_name() for m in KINDS.values()}
 
 
 def save(objects):
@@ -116,7 +166,7 @@ def save(objects):
     return sorted(packages)
 
 
-result['packages'] = save([*KINDS.values(), WATER, LEAVES])
+result['packages'] = save(list(KINDS.values()))
 for unit in JOB['dress']:
     kind, name = unit.split('/', 1)
     done = []
@@ -131,14 +181,13 @@ for unit in JOB['dress']:
             continue
         if parent.get_path_name() in MINE:
             continue
-        was = parent.get_name()
-        two = was.endswith('_DS')
-        look = WATER if name.startswith('water_surface') else LEAVES if '_Mask' in was and rules.is_leaf(name) else KINDS[('Mask' if '_Mask' in was else 'Blend' if '_Blend' in was else 'Opaque', two)]
+        kind_two = rules.year_surface(name, parent.get_name())
+        look = KINDS[kind_two]
         MEL.set_material_instance_parent(mi, look)
         # Said on the instance too: one that does not override it showed leaf cards edge-on only.
         over = mi.get_editor_property('base_property_overrides')
         over.set_editor_property('override_two_sided', True)
-        over.set_editor_property('two_sided', two or look in (WATER, LEAVES))
+        over.set_editor_property('two_sided', kind_two[1])
         mi.set_editor_property('base_property_overrides', over)
         MEL.update_material_instance(mi)
         done.append(mi)
