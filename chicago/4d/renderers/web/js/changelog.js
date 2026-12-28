@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4343, ts: '2026-12-28T00:05:51.461Z', date: 'Dec 27, 2026, 6:05 PM CT', title: 'Board roofs are weathered grey again', kind: 'fix',
+    items: [
+      'In 1812 and 1835 the board roofs on sheds and barns no longer appear black.',
+    ] },
   { v: 4342, ts: '2026-12-27T22:15:30.952Z', date: 'Dec 27, 2026, 4:15 PM CT', title: 'Better-cut trousers, a real cartridge box, a proper blanket', kind: 'fix',
     items: [
       'Philip Peck\'s, Patrick Mahoney\'s and the 1812 soldiers\' trousers hang straight instead of tracing the leg.',
