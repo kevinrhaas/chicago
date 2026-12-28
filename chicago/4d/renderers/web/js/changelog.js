@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4372, ts: '2026-12-28T14:29:37.083Z', date: 'Dec 28, 2026, 8:29 AM CT', title: 'Wind in the flags and light along the street', kind: 'improvement',
+    items: [
+      'Flags hang in folds when the wind drops and stream out when it rises.',
+      'Street lamps cast a softer pool of light in 1871 and 1904.',
+      'Watch the reflections change as you pass an 1871 shop window.',
+    ] },
   { v: 4371, ts: '2026-12-28T13:55:29.419Z', date: 'Dec 28, 2026, 7:55 AM CT', title: 'Seated women\'s knees and hands no longer poke through skirts', kind: 'fix',
     items: [
       'On a bench, a long skirt now goes over the bent knee instead of letting it through.',

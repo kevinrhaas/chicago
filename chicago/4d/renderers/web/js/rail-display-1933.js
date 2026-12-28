@@ -2,6 +2,7 @@
  * 220–221 and Newberry 2768, 2791. See RAIL-DISPLAY.md. */
 import { signWriter } from './exhibition-signs-1933.js';
 import { lampRow } from './night-lamps-1933.js';
+import { WALK_LIFT } from './fair-walks.js';
 
 const black='#1f2526', iron='#373e40', steel='#81969e', nickel='#d4d6d2';
 const glass='#315264', timber='#655442', ivory='#f6e7c7', brass='#d2a65a';
@@ -760,7 +761,11 @@ function boarding(axis,datum,{decks,light},outside) {
 // the Transport hall approach, copied from the baked 1933 walks.
 function burlingtonApron(west,spur,datum,{slab,strip},a,b) {
   const {xy,quad}=spur;
-  const z=.093, top=datum+z, stone='#746f62', paving='#a49781';
+  // T-4719: laid a centimetre under the walks' top. At 9.3 cm the apron stood 1.1 cm over the walk to
+  // the stairs that it overlaps, with no pull in the depth buffer against the walk's -2: it was drawn
+  // over the walk's end and edging only within some 2 m to 12 m of the eye. Under it, the walk and its
+  // brick edge are drawn at every distance, as the note below means them to be.
+  const z=WALK_LIFT-.01, top=datum+z, stone='#746f62', paving='#a49781';
   const near=west.xy(3.03+a,-6.86),far=west.xy(3.03+b,-6.86);
   const {inside,out,start}=burlingtonGallery;
   const corner=xy(a,inside);

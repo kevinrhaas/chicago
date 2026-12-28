@@ -287,12 +287,49 @@ export function paintFlag(patternId, { width = 512, seed = 1835, hoistToFly = HO
  * droop. Position and normal are computed from the same function, so the light
  * follows the folds. `uv.x` is 0 at the hoist.
  */
+// T-4713. Reconstructed bunting (L390). Wind pressure scales with
+// speed squared. Let the unsupported end fall in a lull and straighten
+// under load. Phase is continuous across wind changes and fixed at calm.
+const WIND_CLOTH = /* glsl */`
+uniform float uFlagLoad;
+uniform float uFlagPhase;
+uniform float uFlagClearance;
+vec3 chiFlag( vec2 st ) {
+  float u = st.x, v = st.y;
+  float t = uFlagTime;
+  float phase = uFlagPhase;
+  float pulse = sin(1.9*t - 2.3*u + phase) * cos(0.76*t + phase);
+  float load = uFlagLoad * (1.0 + 0.22 * (1.0 - uFlagLoad) * pulse);
+  // A slack lower corner trails the head. Superimpose a travelling
+  // diagonal crease on broad folds. Both die at the fixed heading.
+  float k = 10.2;
+  float wave = k*u - 4.65*t + phase + (v-0.5) * (1.8 - u);
+  float grow = sin(1.5707963*u);
+  float a = (0.032 + 0.033*load) * (1.0 + 0.10*pulse);
+  float fold = a*grow * (sin(wave) + 0.28*sin(1.93*wave - 5.3*v + 1.43*t));
+  fold += u*u * (0.031*sin(5.7*v + phase - 2.1*t) + 0.012*sin(11.0*v + wave));
+  // In a lull, gathers hang nearly straight down from the fastened edge.
+  fold += (1.0-load) * grow * 0.047 * sin(17.0*v - 8.0*u + phase - 1.2*t);
+  // Shorten the projection by half the integrated squared slope of the main
+  // wave, with a small allowance for the diagonal creases.
+  float slack = 0.25*k*k*a*a * (u - sin(3.1415927*u)/3.1415927
+                + grow*grow*sin(2.0*wave)/(2.0*k)) + 0.033*u*u;
+  float reach = u - slack;
+  float angle = (1.23 - 1.20*load) * (0.72 + 0.28*u + 0.13*(1.0-v))
+              + load*u*(0.049*sin(wave - 1.3*v) + 0.055*pulse);
+  // A short rooftop staff has only the room above its foot available.
+  angle = min(angle, uFlagClearance);
+  return uFlagFly * vec3(reach*cos(angle) - u, -reach*sin(angle), fold);
+}
+`;
+
 function flutter(material, uniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     const head = `uniform float uFlagTime;
 uniform float uFlagFly;
 uniform float uFlagHoist;
+` + (uniforms.uFlagLoad ? WIND_CLOTH : `
 vec3 chiFlag( vec2 st ) {
   float u = st.x, v = st.y;
   float grow = pow( u, 1.25 );
@@ -308,7 +345,7 @@ vec3 chiFlag( vec2 st ) {
   float pull = 0.04 * uFlagFly * grow * ( 1.0 - cos( ph ) );
   return vec3( -pull, -droop, z );
 }
-`;
+`);
     shader.vertexShader = head + shader.vertexShader
       .replace('#include <beginnormal_vertex>', `
   vec2 chiSt = uv;
@@ -323,6 +360,7 @@ vec3 chiFlag( vec2 st ) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   transformed += chiP0;`);
   };
+  material.customProgramCacheKey = () => uniforms.uFlagLoad ? 'flag-cloth-4713' : 'flag-breeze';
   material.needsUpdate = true;
 }
 
@@ -389,6 +427,9 @@ export function createFlags({ registry, buildings, confidence = null, problems =
   const group = new THREE.Group();
   group.name = 'flags';
   const uniforms = { uFlagTime: { value: 0 } };
+  const cloth = !!globalThis.__chicago4d?.streetRealism?.flagCloth;
+  const loadAt = speed => speed * speed / (speed * speed + 3.5);
+  if (cloth) uniforms.uFlagLoad = { value: loadAt(5) };
   const drawn = [];
   // T-4035: every flag's holder, turned downwind when the weather's wind moves (setWind).
   const holders = [];
@@ -414,6 +455,12 @@ export function createFlags({ registry, buildings, confidence = null, problems =
       alphaTest: 0.5,
     });
     const flagUniforms = { ...uniforms, uFlagFly: { value: fly }, uFlagHoist: { value: hoist } };
+    // Nearby flags share the wind, without repeating one pose in unison.
+    if (cloth) {
+      flagUniforms.uFlagPhase = { value: (axis.x * 0.31 + axis.z * 0.19 + axis.y * 0.07) % (2 * Math.PI) };
+      const room = (staffH - TRUCK_GAP_M - hoist) / fly;
+      flagUniforms.uFlagClearance = { value: Math.asin(Math.min(1, Math.max(0, room))) };
+    }
     flutter(mat, flagUniforms);
     if (confidence?.patch) confidence.patch(mat);
 
@@ -430,7 +477,10 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.frustumCulled = true;
-    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(fly / 2, -hoist / 2, 0), fly);
+    // Include the hanging fly in the culling bounds as well as the streaming one.
+    geo.boundingSphere = cloth
+      ? new THREE.Sphere(new THREE.Vector3(0, -hoist / 2, 0), 1.03 * fly + hoist / 2)
+      : new THREE.Sphere(new THREE.Vector3(fly / 2, -hoist / 2, 0), fly);
     // Downwind: the fly streams toward the bearing the wind blows TO. A
     // compass bearing b is world (sin b, 0, -cos b); the cloth's +x is turned
     // onto it about the staff.
@@ -493,13 +543,15 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     },
     /**
      * T-4035: Settings › Weather's wind. The fly streams toward the bearing the wind blows
-     * TO, and its folds roll faster in a stronger wind (the cloth's shape is the breeze's).
+     * TO, and its folds roll faster in a stronger wind.
      */
     setWind({ mps = 5, fromDeg = WIND_FROM_DEG } = {}) {
       const to = ((Number(fromDeg) || 0) + 180) * Math.PI / 180;
       const yaw = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
       for (const h of holders) h.rotation.y = yaw;
-      flutterRate = Math.min(2.5, Math.max(0.3, (Number(mps) || 0) / 5));
+      const speed = Math.min(12.5, Math.max(0, Number(mps) || 0));
+      if (cloth) uniforms.uFlagLoad.value = loadAt(speed);
+      flutterRate = Math.max(cloth ? 0 : 0.3, speed / 5);
     },
     dispose() {
       group.traverse((o) => {
