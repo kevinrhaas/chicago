@@ -32,7 +32,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `), import.meta.url);
 const THREE = await import(threeURL);
-const { uploadLayerNow, uploadLayerSliced } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
+const { uploadLayerNow, uploadLayerSliced, waitForGpu } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 200 - 100;
@@ -185,6 +185,36 @@ checks += 2;
   assert.equal(paints, parts.length - 1);
   assert.deepEqual(parts.flatMap(p => p.drawn.map(o => o.name)).sort(), reference);
   checks += 3;
+}
+
+// An upload waits off the page thread. Even a failed fence leaves the next
+// paint and layer free to run. No polling once the deadline or a loss intervenes.
+for (const mode of ['busy', 'failed', 'lost', 'missing', 'expired', 'throw']) {
+  const calls = [], handle = {};
+  let polls = 0;
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2,
+    fenceSync: () => mode === 'missing' ? null : handle,
+    flush: () => calls.push('flush'),
+    isContextLost: () => mode === 'lost',
+    clientWaitSync(fence, flags, timeout) {
+      assert.equal(fence, handle);
+      assert.deepEqual([flags, timeout], [0, 0]);
+      calls.push('probe');
+      if (mode === 'failed') return 3;
+      return polls++ === 0 ? 2 : 4;
+    },
+    deleteSync(fence) { assert.equal(fence, handle); calls.push('delete'); },
+  };
+  const run = () => waitForGpu(gl, async () => {
+    calls.push('paint');
+    if (mode === 'throw') throw Error('interrupted');
+  }, mode === 'expired' ? 0 : 3000);
+  if (mode === 'throw') await assert.rejects(run, /interrupted/);
+  else await run();
+  const probes = mode === 'busy' ? ['probe', 'probe'] : mode === 'failed' ? ['probe'] : [];
+  assert.deepEqual(calls, mode === 'missing' ? ['paint'] : ['flush', 'paint', ...probes, 'delete']);
+  checks++;
 }
 
 // A layer hidden meanwhile is left alone.

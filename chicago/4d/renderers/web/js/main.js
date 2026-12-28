@@ -134,7 +134,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources, releaseSourceRow,
-  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, waitForGpu, RELEASE_KEEP, setReadBackContext, pinReadBacks, readBackAfterUpload } from './upload-release.js';
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
@@ -2540,6 +2540,14 @@ async function boot() {
     stencil: false,
   });
   installDisposalSafeCompilation(renderer);
+  const paceGpu = browser32 && !coarse;
+  if (paceGpu) {
+    // Seed three's unpack cache on the new context. Otherwise the first card or
+    // sign copy asks the driver for all five defaults mid-walk (2.36 s on UHD 630).
+    const gl = renderer.getContext();
+    for (const key of [gl.UNPACK_ROW_LENGTH, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_PIXELS,
+      gl.UNPACK_SKIP_ROWS, gl.UNPACK_SKIP_IMAGES]) renderer.state.pixelStorei(key, 0);
+  }
   // T-4009: what an iPhone or a Mac needs so a `flat` varying costs it nothing. The black box says
   // which it got, so a phone's own log tells whether the browser could be asked.
   blackbox.log('flat', { to: useFirstVertex(renderer.getContext()) });
@@ -2892,10 +2900,9 @@ async function boot() {
   // programs is built, where building the fire's own after the welcome doubled them. Before the
   // first layer settles, which compiles. `?firelights=0` leaves them out, for comparison.
   let restingFireLights = null;
-  // On 32-bit desktops the extra daytime lights made the first draw
-  // unreliable on the UHD 630. Let city-fire create them when needed.
-  const deferFireLights = browser32 && !coarse && params.get('firelights') !== '1';
-  if (YEAR === '1871' && lowMem && !deferFireLights && params.get('firelights') !== '0') {
+  // On 32-bit desktops changing the light count mid-walk also relinks
+  // shadow programs. Use one rig and pace the uploads below.
+  if (YEAR === '1871' && lowMem && params.get('firelights') !== '0') {
     restingFireLights = (await import('./fire-lights.js')).createFireLights();
     scene3d.add(restingFireLights.rig);
   }
@@ -2993,11 +3000,11 @@ async function boot() {
    * pass, as before, for comparison.
    */
   const settleSlices = params.get('settleslice') !== '0';
-  // 1904 on 32-bit Chrome, Intel UHD 630: a driver timeout during startup.
-  // A fast submission says little about GPU completion. Give the browser a
-  // paint between pieces and bound the next target even on a fast return.
-  const settlePacing = browser32 && YEAR === '1904'
-    ? { maxPieceBytes: 4 << 20, afterPiece: yieldToPaint }
+  // On the UHD 630 a fast submission can still leave seconds of work queued.
+  // Bound the target and give the driver time between pieces across years.
+  const drainUploads = () => waitForGpu(renderer.getContext(), yieldToPaint);
+  const settlePacing = paceGpu || (browser32 && YEAR === '1904')
+    ? { maxPieceBytes: 4 << 20, afterPiece: paceGpu ? drainUploads : yieldToPaint }
     : {};
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
@@ -3031,6 +3038,7 @@ async function boot() {
     }
     if (!settleSlices) { settleNow(layer); return; }
     await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause, ...settlePacing });
+    if (paceGpu && RELEASE_KEEP[layer?.name] && layer.visible) await drainUploads();
   };
   // T-1154 — the ground's reach, set from the fog the world just made rather
   // than from a literal here, so a scene that changes its haze moves the reach
@@ -13554,7 +13562,7 @@ async function boot() {
   // (upload-release.js uploadSceneSliced). `?firstupload=0` leaves them to the frame.
   if (weakDesktop && params.get('firstupload') !== '0') {
     backYards.settle?.(camera);
-    await uploadSceneSliced(renderer, scene3d, camera, { pause: bootCheckpoint });
+    await uploadSceneSliced(renderer, scene3d, camera, { pause: paceGpu ? drainUploads : bootCheckpoint });
   }
   await yieldToPaint();
   // Wait for that cast before drawing the linked view. On slow devices
@@ -13564,7 +13572,10 @@ async function boot() {
   // the yards, rails and buildings of the place it flies to) is drawn from the frame its
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
   // `?warm=0` draws as before, for comparison.
-  api.programWarm = warmBeforeDraw(renderer, { scene: scene3d, camera, enabled: params.get('warm') !== '0' });
+  api.programWarm = warmBeforeDraw(renderer, {
+    scene: scene3d, camera, enabled: params.get('warm') !== '0',
+    beforePrime: paceGpu ? drainUploads : null, linkGraceMs: paceGpu ? 4000 : 0,
+  });
   // The low-power PC, 2026-12-17: on Edge (ANGLE over D3D11) a ready program's first use still
   // blocks 0.1-0.8 s, and a coachman walking into view brought several into one frame. Every
   // program the boot built is read here, behind the loader (program-warm.js primeBoot).
@@ -13584,8 +13595,7 @@ async function boot() {
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
   // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
   // the town has settled, with stand-in lights like the fire's, so they are ready when it comes.
-  // A phone never does: this second set of programs is what its graphics could not hold (iPhone,
-  // 2026-12-27). Its fire's lights are in the scene already, so there is nothing to build.
+  // Low-memory devices already have the lights in the scene and need only one set of programs.
   if (YEAR === '1871' && api.programWarm.active && !lowMem) {
     setTimeout(async () => {
       const { points, glow, fill } = (await import('./fire-lights.js')).createFireLights();

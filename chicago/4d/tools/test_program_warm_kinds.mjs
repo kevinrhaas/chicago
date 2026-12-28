@@ -123,6 +123,16 @@ clock += 5000; frame(personMesh, wallMesh);
 ok(drawn.at(-1) === wallMesh && !drawn.includes(personMesh), 'after 5 s a wall still linking is drawn anyway, a person is still held');
 clock += 8000; frame(personMesh);
 ok(drawn.at(-1) === personMesh, 'and the person is drawn anyway after 12 s, so nobody is held for ever');
+warm.dispose();
+const paced = warmBeforeDraw(r, { scene, camera: cam, linkGraceMs: 4000 });
+const coach = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+scene.add(coach);
+frame(coach); await settle();
+clock += 5000; frame(coach);
+ok(!drawn.includes(coach), 'a paced desktop gives a pending link extra time');
+clock += 3100; frame(coach);
+ok(drawn.includes(coach), 'the grace period ends even if the link never completes');
+paced.dispose();
 performance.now = realNow; r.ready = true;
 
 // The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
@@ -194,6 +204,20 @@ performance.now = realNow; r.ready = true;
   const moreRead = more.filter((m) => reads.includes(programOf.get(m))).length;
   ok(moreRead >= 1 && moreRead < 5, 'the boot stops reading at its budget and leaves the rest to the background');
   warm3.dispose();
+  let resume, started;
+  const began = new Promise(resolve => { started = resolve; });
+  const warm4 = warmBeforeDraw(r2, { scene: scene2, camera: cam, beforePrime: () => {
+    started();
+    return new Promise(resolve => { resume = resolve; });
+  } });
+  const previous = reads.length;
+  warm4.afterBoot();
+  await began;
+  ok(reads.length === previous, 'the background waits for GPU pacing before reading uniforms');
+  warm4.dispose();
+  resume();
+  await Promise.resolve();
+  ok(reads.length === previous, 'disposal while waiting cancels the pending read');
   performance.now = realNow2;
 }
 
