@@ -1,7 +1,0 @@
-{
-  "title": "Lighter building labels while walking in 32-bit Chrome",
-  "kind": "improvement",
-  "items": [
-    "As you walk, the label previews the building ahead. Stop to see the exact target, or click it directly at any time."
-  ]
-}

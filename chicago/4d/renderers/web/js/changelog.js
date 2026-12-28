@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4380, ts: '2026-12-28T21:06:03.651Z', date: 'Dec 28, 2026, 3:06 PM CT', title: 'Lighter building labels while walking in 32-bit Chrome', kind: 'improvement',
+    items: [
+      'As you walk, the label previews the building ahead. Stop to see the exact target, or click it directly at any time.',
+    ] },
   { v: 4379, ts: '2026-12-28T20:34:14.444Z', date: 'Dec 28, 2026, 2:34 PM CT', title: 'Smaller graphics uploads when opening 1904 in 32-bit Chrome', kind: 'improvement',
     items: [
       'The loading screen gets a chance to update between smaller groups of buildings and scenery. The town keeps the same models and textures.',
