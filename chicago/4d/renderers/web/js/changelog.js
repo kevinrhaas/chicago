@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4382, ts: '2026-12-28T22:53:01.599Z', date: 'Dec 28, 2026, 4:53 PM CT', title: 'The Pullman carriage can collect its coachman in 1904', kind: 'fix',
+    items: [
+      'The carriage can appear even if Henry Windish has already stepped outside. Only one Henry appears at a time.',
+    ] },
   { v: 4381, ts: '2026-12-28T22:18:08.912Z', date: 'Dec 28, 2026, 4:18 PM CT', title: 'A shorter wait to enter 1871', kind: 'improvement',
     items: [
       'People check nearby buildings when choosing where to walk or stand.',

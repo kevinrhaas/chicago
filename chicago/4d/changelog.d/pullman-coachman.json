@@ -1,7 +1,0 @@
-{
-  "title": "The Pullman carriage can collect its coachman in 1904",
-  "kind": "fix",
-  "items": [
-    "The carriage can appear even if Henry Windish has already stepped outside. Only one Henry appears at a time."
-  ]
-}
