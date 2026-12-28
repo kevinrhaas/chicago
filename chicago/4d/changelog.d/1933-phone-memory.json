@@ -1,0 +1,8 @@
+{
+  "title": "1933 needs less memory on phones and tablets",
+  "kind": "fix",
+  "items": [
+    "The fair's buildings take half the graphics memory they did on a phone or tablet, with the same picture.",
+    "This is meant to stop 1933 losing its picture during a long walk."
+  ]
+}
