@@ -7,6 +7,7 @@ import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
+import {fairOutings1933} from '../renderers/web/js/fair-parties-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
 import {fairExtras1933,rowDistance1933,DRIVE_1933,loop1933,CHAIR_TOUR_1933} from '../renderers/web/js/fair-circuits-1933.js';
 import {saturdayChairTours1933,saturdayStands1933,saturdayWithdrawn1933} from '../renderers/web/js/fair-crowd-1933.js';
@@ -106,7 +107,15 @@ for(const {name,pts} of city.fairTransit.map.lines){
 index([[2360,-3277]],15,'miniature railroad');
 // T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
+
 const all=fairStrollers1933(doc);
+const live=fairOutings1933(all);
+const visitors=a=>a.filter(p=>p.role==='visitor').length;
+assert.ok(Math.abs(visitors(live)/visitors(all)-.5)<.04,'half of the promenade visitors');
+const walking=live.filter(p=>p.circuit);
+assert.ok(walking.filter(p=>p.walkingParty).length>walking.length*.65);
+assert.ok(walking.filter(p=>p.path.length>16).length>walking.length*.65);
+assert.deepEqual(live,fairOutings1933(all),'stable across reads');
 assert.equal(new Set(all.map(r=>r.id)).size,all.length);
 const children=all.filter(r=>r.child);
 assert.ok(children.length>=5);
@@ -160,11 +169,15 @@ assert.ok(saturdayStands1933.filter(r=>r[0]==='Midway show fronts').length>=90,'
 const drive=doc.batches.find(b=>b.id==='leif_eriksen');
 assert.equal(drive.lift_m,DRIVE_1933.lift);
 assert.ok(DRIVE_1933.axis+.9<=drive.width_m/2&&DRIVE_1933.axis-.9>=3.9);
-for(const p of all){
+// Validate the bent paths against the same pavement, drive, staff and
+// swept envelopes as the original routes. Members share their own loop.
+const loopOf=p=>p.id.replace(/_\d+$/,'');
+const drawn=new Set(walking);
+for(const p of [...all,...walking]){
   if(p.stop)continue;
   // A shared circuit has a single swept envelope. The motion test checks
   // spacing between its occupants through the bends and stops.
-  if(p.circuit && circuits.get(p.path)[0]!==p)continue;
+  if(p.circuit && !drawn.has(p) && circuits.get(p.path)[0]!==p)continue;
   const path=p.path??[[p.e,p.n]];
   if(p.path)assert.ok(p.speed>.7&&p.speed<1.5&&p.phase>=0&&p.phase<1&&path.length>1);
   const check=(e,n)=>{
@@ -185,6 +198,7 @@ for(const p of all){
     }
     for(const a of tile.avoid){
       if(a.id===p.id||!boxed(a,e,n))continue;
+      if(drawn.has(p) && loopOf(p)===loopOf(a))continue;
       const margin=p.action==='sweep'?0:1.2;
       must(!near(e,n,a.pts,a.r-margin),()=>at()+' near '+a.id);
     }
@@ -203,6 +217,7 @@ for(const p of all){
   if(process.env.STROLLERS_LIST){
     try{walk();}catch(error){failed.push(error.message);continue;}
   }else walk();
+  if(drawn.has(p))continue;
   // Two people retain a body clearance of .75 m from any other path.
   if(p.path){
     for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
@@ -293,8 +308,9 @@ const walls=city.routeFeatures(box).footprints.filter(r=>!r.moving&&r.pts?.lengt
   return {id:w.id,pts:w.pts,e0:Math.min(...xx)-.5,e1:Math.max(...xx)+.5,n0:Math.min(...yy)-.5,n1:Math.max(...yy)+.5};
 });
 let onDecks=0;
-for(const r of extras){
-  assert.ok(!ids.has(r.id),r.id+' twice');ids.add(r.id);
+const bends=fairOutings1933(extras).filter(p=>p.circuit&&/^(place|bridge)_/.test(p.id));
+for(const r of [...extras,...bends]){
+  if(!bends.includes(r)) {assert.ok(!ids.has(r.id),r.id+' twice');ids.add(r.id);}
   const path=r.path??[[r.e,r.n]], at=e=>r.id+' at '+e.map(v=>v.toFixed(2)).join(', ');
   const points=[path[0]];
   for(let i=1;i<path.length;i++){

@@ -19,6 +19,7 @@
  * instanced, standing or in a frame of the walk. Reconstructed (liberty L-1893-hall-visitors-4430):
  * where they stand and walk, and how many of the crowd indoors one view shows.
  */
+import { VISITOR_SHARE } from './fair-parties.js';
 import * as THREE from 'three';
 import { crowdAt, outdoorShare } from './fair-attendance-1893.js';
 import { WALK_FRAMES, WALK_CYCLE_S } from './fair-figures-1893.js';
@@ -94,7 +95,7 @@ function stream(seed) {
 export function indoorLoad(day, h) {
   const c = crowdAt(day, h);
   if (c.closed || !(c.inside > 0)) return 0;
-  return Math.min(1, c.inside * (1 - outdoorShare(h)) / FULL_INDOORS);
+  return VISITOR_SHARE * Math.min(1, c.inside * (1 - outdoorShare(h)) / FULL_INDOORS);
 }
 
 /**

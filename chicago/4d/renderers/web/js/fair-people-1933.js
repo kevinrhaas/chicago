@@ -4,6 +4,8 @@
 import * as T from 'three';
 import {reducedMotion} from './motion.js';
 import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js';
+import {fairOutings1933} from './fair-parties-1933.js';
+import {VISITOR_SHARE} from './fair-parties.js';
 import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
@@ -289,7 +291,10 @@ function watchClock(){
   let t0=null;
   return ()=>{const s=(globalThis.performance?.now?.()??Date.now())/1000;t0??=s;return s-t0;};
 }
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()],ground=null,{now=watchClock(),games=null}={}){
+export function createFairPeople1933(hour,records,ground=null,{now=watchClock(),games=null}={}){
+  // The South Side and explicitly supplied casts have their own numbers.
+  const fair=records===undefined;
+  if(fair)records=fairOutings1933([...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()]);
   if(games)records=records.concat(operators(games,ground));
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{
@@ -305,7 +310,7 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
       // start, dissolving in and out over `ends` metres at either end (crowd.js).
       Object.assign(row,{activity:'walk',kind:'stroll',path:r.path,
         returnPath:r.oneWay?null:r.circuit?r.path:[...r.path].reverse(),pace:r.speed??1,phase:r.phase,
-        ...(r.oneWay?{ends_m:r.ends}:{})});
+        ...(r.walkingParty?{party:r.walkingParty}:{}),...(r.oneWay?{ends_m:r.ends}:{})});
       const es=r.path.map(p=>p[0]),ns=r.path.map(p=>p[1]);
       row.box=[Math.min(...es),Math.min(...ns),Math.max(...es),Math.max(...ns)];
     }else{
@@ -356,7 +361,27 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
         const d=near(p,v);
         if(d<=within)found.push({...p,d,minute:minutes});
       }
-      return found.sort((a,b)=>a.d-b.d).slice(0,limit);
+      found.sort((a,b)=>a.d-b.d);
+      // At the device ceiling leave the spare visitor slots free. Keep
+      // each worker within the original reach and preserve nearest order.
+      // Small nearest-person queries are already bounded.
+      if(!fair || !(limit>=32))return found.slice(0,limit);
+      let visitors=Math.floor(limit*VISITOR_SHARE);
+      const out=[], omitted=new Set();
+      for(let i=0;i<Math.min(limit,found.length);i++){
+        const p=found[i];
+        if(p.role==='visitor'){
+          if(!visitors){
+            if(p.party)omitted.add(p.party.id);
+            continue;
+          }
+          visitors--;
+        }
+        out.push(p);
+      }
+      // A bent inside line can put one member a little further from
+      // the eye. Drop the entire walking party at the visitor cutoff.
+      return omitted.size ? out.filter(p=>!p.party || !omitted.has(p.party.id)) : out;
     },
   };
 }

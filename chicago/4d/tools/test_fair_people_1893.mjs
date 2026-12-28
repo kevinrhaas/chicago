@@ -10,7 +10,11 @@ import { createCrowdWalkers } from '../renderers/web/js/crowd-walkers.js';
 
 export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   let hour = 9.25;
-  const source = createFairPeople(() => hour);
+  // Ground clearance still covers the entire lane register.
+  const source = createFairPeople(() => hour, {survey:true});
+  const live = createFairPeople(() => hour).outdoors({e:3199,n:-11086},10000,1000);
+  assert.equal(live.filter(p=>p.role!=='visitor').length,22);
+  assert.ok(Math.abs(live.filter(p=>p.path).length/237-.5)<.06);
   const eye = {e:3199, n:-11086};
   const all = () => source.outdoors(eye, 10000, 1000);
   const people = all();
