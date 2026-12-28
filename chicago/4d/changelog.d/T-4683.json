@@ -1,0 +1,9 @@
+{
+  "title": "Steadier Navigator tabs and guided turns",
+  "kind": "polish",
+  "items": [
+    "Navigator text stays readable as you switch tabs, even when you tap back quickly.",
+    "Nearby actions open together and stay still when the choices change.",
+    "The tour takes less time for a small turn, lets you look away, and follows your Motion setting."
+  ]
+}

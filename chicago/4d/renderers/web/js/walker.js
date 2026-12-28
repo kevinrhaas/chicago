@@ -851,9 +851,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
      * thing you are clicking on?"): turn where the visitor stands to face a world point, over
      * `seconds` (0: at once), the yaw the short way round and the pitch only gently (never past
      * `pitchMaxDeg` up or down). Nothing moves the visitor; a look of their own ends it.
+     * A guided turn can also end when its step is no longer active.
      * Returns the turn's size in degrees (0 when there is nothing to turn).
      */
-    faceToward(target, { seconds = 0.4, pitchMaxDeg = 20 } = {}) {
+    faceToward(target, { seconds = 0.4, pitchMaxDeg = 20, active = null } = {}) {
       if (!target || !Number.isFinite(target.x) || !Number.isFinite(target.z)) return 0;
       const de = target.x - state.e, dn = -target.z - state.n, flat = Math.hypot(de, dn);
       if (flat < 0.3) return 0;
@@ -868,7 +869,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         turn = null;
         state.yaw += dYaw; state.pitch = pitch;
         this.apply();
-      } else turn = { yaw: state.yaw, pitch: state.pitch, dYaw, dPitch, t: 0, seconds };
+      } else turn = { yaw: state.yaw, pitch: state.pitch, dYaw, dPitch, t: 0, seconds, active };
       return Math.max(Math.abs(dYaw), Math.abs(dPitch)) / DEG;
     },
     /** Whether a faceToward turn is still under way. */
@@ -989,7 +990,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     update(dt, intent) {
       // A turn to face something eases on unless the visitor takes the look themselves.
       if (turn) {
-        if (intent.yawDelta || intent.pitchDelta) turn = null;
+        if (intent.yawDelta || intent.pitchDelta || (turn.active && !turn.active())) turn = null;
         else {
           turn.t = Math.min(1, turn.t + (dt > 0 ? dt / turn.seconds : 0));
           const k = turn.t * turn.t * (3 - 2 * turn.t);
