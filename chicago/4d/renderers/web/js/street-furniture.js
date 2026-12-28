@@ -797,6 +797,33 @@ export function signBandGeometry(m, s = {}) {
   return g;
 }
 
+// T-4714. Keep both profiles in one 64px texture. The pool reads green as
+// its alphaMap. The halo takes the same neutral tint times a compact flame
+// and a faint veil in alpha. No per-fragment maths or extra sampler.
+function lampProfiles(height, reach) {
+  const size = 64, rgba = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; ++y) for (let x = 0; x < size; ++x) {
+    const u = (2 * x + 1) / size - 1, v = (2 * y + 1) / size - 1;
+    const r = Math.hypot(u, v), d = r * reach;
+    // Inverse-square light times the incidence cosine, relative to the
+    // ground directly under the burner. Fade within the instanced quad.
+    const pool = (1 + (d / height) ** 2) ** -1.5 * (1 - THREE.MathUtils.smoothstep(r, 0.52, 1));
+    const core = Math.exp(-150 * u * u - 32 * v * v);
+    const veil = 0.32 / (1 + 4 * r * r);
+    // A short penumbra around the foot keeps the post grounded.
+    const mask = pool * (0.47 + 0.53 * THREE.MathUtils.smoothstep(d, 0.1, 0.66));
+    const i = 4 * (y * size + x);
+    rgba[i] = rgba[i + 1] = rgba[i + 2] = Math.round(255 * mask);
+    rgba[i + 3] = Math.round(255 * Math.min(1, 0.7 * core + veil) * pool);
+  }
+  const tex = new THREE.DataTexture(rgba, size, size);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /* -------------------------------------------------------------------------- */
 /* the layer                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -1352,7 +1379,11 @@ export async function createStreetFurniture({
   const lanternMid = ((model.lantern_m?.foot ?? 2.45) + (model.lantern_m?.top ?? 2.77)) / 2;
   const GAS = new THREE.Color().setRGB(...GAS_LIGHT, THREE.LinearSRGBColorSpace);
   const DAY_OPACITY = mats.glass.opacity;
-  const glowTex = glowTexture(64);
+  const POOL_M = 4.2;
+  const falloff = !!globalThis.__chicago4d?.streetRealism?.lampFalloff;
+  // Move part of the pane brightness to the burner to retain its warm colour.
+  if (falloff) mats.glass.emissiveIntensity = 0.5;
+  const glowTex = falloff ? lampProfiles(lanternMid, POOL_M) : glowTexture(64);
   const haloPos = new Float32Array(lampsPlaced.length * 3);
   lampsPlaced.forEach((p, i) => {
     const lift = p.it.footing ? footH : 0;
@@ -1365,15 +1396,15 @@ export async function createStreetFurniture({
     positions: haloPos, colour: GAS_LIGHT, get revision() { return haloGeo.attributes.position.version; },
   };
   const haloMat = new THREE.PointsMaterial({
-    map: glowTex, size: 1.1, sizeAttenuation: true, color: GAS.clone(), blending: THREE.AdditiveBlending,
+    map: glowTex, size: falloff ? 3.0 : 1.1, sizeAttenuation: true, color: GAS.clone(), blending: THREE.AdditiveBlending,
     depthWrite: false, transparent: true, fog: true,
   });
   const halos = new THREE.Points(haloGeo, haloMat);
   halos.name = 'street-lamp-halos';
+  if (falloff) halos.renderOrder = 1; // Light over the translucent pane, still behind iron.
   halos.frustumCulled = false;
-  const POOL_M = 4.2;
   const poolMat = new THREE.MeshBasicMaterial({
-    map: glowTex, color: GAS.clone(), blending: THREE.AdditiveBlending, depthWrite: false,
+    ...(falloff ? { alphaMap: glowTex } : { map: glowTex }), color: GAS.clone(), blending: THREE.AdditiveBlending, depthWrite: false,
     transparent: true, fog: true, polygonOffset: true, polygonOffsetFactor: -4,
   });
   const poolGeo = new THREE.PlaneGeometry(POOL_M * 2, POOL_M * 2).rotateX(-Math.PI / 2);
