@@ -1,5 +1,7 @@
 ## Walking on low-power PCs
 
+Check the first 1871 frame against the release check on 32-bit Chrome and time the first Great Fire view separately. Keep route comparisons across cell edges and a gate that changes while the crowd is present.
+
 Keep timing vegetation readbacks separately from building selection. Recheck the label after stopping beside a fence or a shop front and verify the object selected by a click.
 
 Repeat cold starts of 1904 on 32-bit Chrome. Count display resets before the first frame as failures even if the town comes back at a lower detail level.

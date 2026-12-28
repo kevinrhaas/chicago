@@ -1,0 +1,8 @@
+{
+  "title": "A shorter wait to enter 1871",
+  "kind": "improvement",
+  "items": [
+    "People check nearby buildings when choosing where to walk or stand.",
+    "On 32-bit desktop browsers, the Great Fire waits until needed to prepare its extra lights."
+  ]
+}

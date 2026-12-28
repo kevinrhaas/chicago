@@ -2892,7 +2892,10 @@ async function boot() {
   // programs is built, where building the fire's own after the welcome doubled them. Before the
   // first layer settles, which compiles. `?firelights=0` leaves them out, for comparison.
   let restingFireLights = null;
-  if (YEAR === '1871' && lowMem && params.get('firelights') !== '0') {
+  // On 32-bit desktops the extra daytime lights made the first draw
+  // unreliable on the UHD 630. Let city-fire create them when needed.
+  const deferFireLights = browser32 && !coarse && params.get('firelights') !== '1';
+  if (YEAR === '1871' && lowMem && !deferFireLights && params.get('firelights') !== '0') {
     restingFireLights = (await import('./fire-lights.js')).createFireLights();
     scene3d.add(restingFireLights.rig);
   }
@@ -5850,11 +5853,12 @@ async function boot() {
     // track, trains-1871.js trackNear), and no job's leg runs along one; a way across it at a
     // street is the router's, and the people wait there for a train going by (humans.js keepOff).
     const onRail = (q) => !!api.trains1871?.trackNear?.(q.e, q.n, RAIL_CLEAR_M);
-    const wallClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    const fixedPolygons = daysScene === '1871';
+    const wallClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers, fixedPolygons });
     const dayClear = (a, b) => wallClear(a, b) && !onRail(b) && !onRail({ e: (a.e + b.e) / 2, n: (a.n + b.n) / 2 });
     // T-3553: a place a day or the crowd stands someone is never inside a building (a ring about a
     // door or a muster point laid half through the wall): moved out to the nearest clear place.
-    const outOfWalls = standOutOf(footprints.concat(lodgeWalls), { margin_m: BODY_R_M,
+    const outOfWalls = standOutOf(footprints.concat(lodgeWalls), { margin_m: BODY_R_M, fixedPolygons,
       ok: (q) => !houseBarriers?.near(q.e, q.n, BARRIER_STAND_M) });
     const standWalls = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => wallClear(r, r)) : null) ?? outOfWalls(q);
     // T-4141: a place in a railway's clearance is moved off it, to the nearest place clear of it and of the walls.

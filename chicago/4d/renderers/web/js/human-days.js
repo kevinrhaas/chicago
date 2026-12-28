@@ -543,7 +543,7 @@ function insidePoly(p, pts) {
  * T-3554: `barriers` (house-barriers.js) are what a 1904 house builds outside its walls, its
  * stoop, area walls and railings: the way keeps a skirt's width off them the whole way.
  */
-export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null } = {}) {
+export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null, fixedPolygons = false } = {}) {
   const box = new WeakMap();
   const boxOf = (fp) => {
     if (!box.has(fp)) {
@@ -553,11 +553,33 @@ export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null } 
     }
     return box.get(fp);
   };
+  // In 1871 the city checks thousands of short legs while choosing lanes.
+  // Its building polygons are fixed before the first walk. Cache a superset
+  // per 32 m square, padded by half a square so a short leg crossing the edge
+  // still fits. Keep wall lists live and use the full list for longer legs.
+  const cells = fixedPolygons ? new Map() : null;
+  const candidates = (lo, hi) => {
+    if (!cells) return footprints;
+    const e = Math.floor(lo.e / 32) * 32, n = Math.floor(lo.n / 32) * 32;
+    if (!(hi.e <= e + 48 && hi.n <= n + 48)) return footprints;
+    const key = e + ',' + n;
+    let near = cells.get(key);
+    if (!near) {
+      near = footprints.filter(fp => {
+        if (Array.isArray(fp.walls) || !Array.isArray(fp.pts)) return true;
+        const k = boxOf(fp);
+        return !(k.e1 < e || k.e0 > e + 48 || k.n1 < n || k.n0 > n + 48);
+      });
+      if (cells.size >= 2048) cells.clear();
+      cells.set(key, near);
+    }
+    return near;
+  };
   return (a, b) => {
     if (barriers && !barriers.clearLeg(a, b)) return false;
     const lo = { e: Math.min(a.e, b.e) - margin_m, n: Math.min(a.n, b.n) - margin_m };
     const hi = { e: Math.max(a.e, b.e) + margin_m, n: Math.max(a.n, b.n) + margin_m };
-    for (const fp of footprints) {
+    for (const fp of candidates(lo, hi)) {
       if (fp.ground) continue;
       if (Array.isArray(fp.walls)) {
         for (const w of fp.walls) if (segCross(a, b, w.a, w.b) || segDist(b, w.a, w.b) < margin_m) return false;
@@ -584,8 +606,8 @@ export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null } 
  * about its door were laid about a middle with no one asking what was built there: 1835's
  * soldiers stood half inside their barracks. Footprints as clearWayOf takes them.
  */
-export function standOutOf(footprints = [], { margin_m = 0.3, reach_m = 5, step_m = 0.2, bearings = 24, ok = () => true } = {}) {
-  const tight = clearWayOf(footprints, { margin_m });
+export function standOutOf(footprints = [], { margin_m = 0.3, reach_m = 5, step_m = 0.2, bearings = 24, ok = () => true, fixedPolygons = false } = {}) {
+  const tight = clearWayOf(footprints, { margin_m, fixedPolygons });
   const fn = (q) => {
     if (!q || !Number.isFinite(q.e) || !Number.isFinite(q.n) || tight(q, q)) return null;
     for (let r = step_m; r <= reach_m + 1e-9; r += step_m) {
