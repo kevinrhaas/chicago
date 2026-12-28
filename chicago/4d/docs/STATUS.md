@@ -4,6 +4,12 @@ In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fa
 
 In 1933, the [drinking fountains](RESEARCH/worlds-fairs/1933/DRINKING-FITTINGS.md) have paired outlets and cross handles based on a period catalogue. The [Greyhound queues](RESEARCH/worlds-fairs/1933/BUS-BOARDING.md) face the boarding openings at five stops. From a [lagoon shuttle](RESEARCH/worlds-fairs/1933/SHUTTLE-FLOATS.md), read the landing names and look for the illustrated canopy at Enchanted Island. Its presence on July 1 remains uncertain.
 
+## Navigator and guided turns (T-4683)
+
+The Navigator keeps its text visible through a short sweep. Contextual keys enter from the rail and leave in 160 ms. The nearby menu moves once when it opens, even if its rows change. The Field Check uses the walker's interruptible pivot, taking 0.28–0.96 seconds according to the angle or turning immediately with Motion set to Reduce. The [LottieFiles motion guide](https://github.com/LottieFiles/motion-design-skill) informed the timing and easing.
+
+Checked with the Navigator, tour, walker and person interaction tests and the colour and motion browser fixture at 390 and 1280 pixels. The full release gate and a physical phone remain unverified.
+
 ## Far street trees are the near ones, softer
 
 Past the mesh ring (44 m in Full, 32 m in Light) a street tree in 1871, 1893, 1904 and 1933 is a picture of its own mesh: `renderers/web/js/tree-cards.js` photographs each grown tree from sixteen bearings and from above with the tree's own materials when the wood is built, and draws every tree past the ring as two triangles reading the two nearest bearings. The old far crown, distant crown and blob are no longer built for these trees, so no trunk, limb or leaf mass changes place on the way in. The outer trees of 1871 (`street-canopy.js`) use the same pictures. The pictures are retaken when the season's look moves and hold bare wood too once a fire has reached a street. They are approximate from steeply above and halfway between two bearings. The 1812 and 1835 woods and the front yards keep their far meshes. Check with `tools/test_tree_cards_browser.mjs` and `tools/qa_tree_cards.mjs`, both by hand (they need a browser). Unverified: frame time on a real GPU and a physical phone.

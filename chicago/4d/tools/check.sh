@@ -255,6 +255,9 @@ selftest "The brick-bond check refuses a bond with a course moved and a load loo
 step "Early masonry uses the recorded stack disposition, preserves native triangles and leaves mapped and 1904 materials alone (T-3341)" \
   node tools/test_masonry_surfaces.mjs
 
+step "Board and shingle roofs each run their own shader, so boards are not drawn black (T-4686)" \
+  node tools/test_roof_covering_shader.mjs
+
 step "A cheaper glass replaces only transmissive panes, and only when asked (T-2109)" \
   node tools/check_glass_modes.mjs
 

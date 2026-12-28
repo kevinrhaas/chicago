@@ -11,6 +11,10 @@
   --edge: rgba(244, 241, 234, 0.16);
   --accent: #d8a24a;
   --brass: #b8925a;
+  /* A key settles into view and clears more quickly when its action goes away. */
+  --key-in: cubic-bezier(.2, 0, 0, 1);
+  --key-out: cubic-bezier(.3, 0, 1, 1);
+  --key-exit: 160ms;
   /* THE GRADE COLOURS (T-2671), one set for every place a grade shows: card and
      dossier dots, people chips, the legend, the HUD's Confidence chip and menu, the
      census bars. Attested is gold, Inferred silver, Reconstructed bronze — and bronze
@@ -1585,7 +1589,7 @@ body.is-touch .crosshair { display: none; }
 }
 /* T-3319: the Interact key. With one thing to do it says what a press will do ("Open gate"),
    and keeps those words on a phone; the "Interact ·" lead and the R key hint are for a wider
-   screen. T-2977: it keeps its place while hidden and fades, 200 ms in and 250 ms out. */
+   screen. T-2977: it keeps its place while hidden. */
 .quick-interact { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--edge)); }
 .quick-interact .ik-verb { color: var(--ink-dim); }
 /* Kevin 2026-12-07: a person picked by a click or a tap: the key names them, and a small
@@ -1603,13 +1607,13 @@ html[data-nearby] .quick-column > .ik-clear { display: none; }
 }
 .quick-interact[aria-disabled="true"] { opacity: .75; cursor: default; }
 .quick-column > .quick-interact {
-  transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear 0s;
+  transition: opacity .2s var(--key-in), transform .2s var(--key-in), visibility 0s;
 }
 .quick-column > .quick-interact[hidden] {
   display: inline-flex;
   opacity: 0; visibility: hidden; pointer-events: none;
   transform: translateX(8px);
-  transition: opacity .25s ease-in, transform .25s ease-in, visibility 0s linear .25s;
+  transition: opacity var(--key-exit) var(--key-out), transform var(--key-exit) var(--key-out), visibility 0s linear var(--key-exit);
 }
 @media (prefers-reduced-motion: reduce) {
   .quick-column > .quick-interact, .quick-column > .quick-interact[hidden] { transition: none; transform: none; }
@@ -1644,9 +1648,11 @@ html[data-nearby] .quick-column > .ik-clear { display: none; }
 .interact-more > [data-tone="move"] { --ik-tone: #cab9e4; }
 .interact-more > [data-tone="return"] { --ik-tone: #d8ba86; }
 .interact-more > .ik-return-first { margin-top: 7px; }
-.interact-more > .quick-interact { animation: ik-more-in .2s ease-out; }
-@keyframes ik-more-in { from { opacity: 0; transform: translateX(8px); } }
-@media (prefers-reduced-motion: reduce) { .interact-more > .quick-interact { animation: none; } }
+/* Move the menu as one surface. Refreshing its list while open should not
+   replay an entrance on every row or move a key under the visitor's thumb. */
+.interact-more:not([hidden]) { animation: ik-more-in .2s var(--key-in); }
+@keyframes ik-more-in { from { opacity: .55; transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .interact-more { animation: none !important; } }
 /* T-3404: Stop following, in the Interact key's place and look. The name is for a wide
    screen; a phone keeps the verb, which is what the press does. */
 .quick-follow .fk-who { color: var(--ink); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

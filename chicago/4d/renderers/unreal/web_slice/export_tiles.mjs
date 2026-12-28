@@ -49,13 +49,13 @@ const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && 
 
 const options = { tile_m: T, tiles: args.tiles ?? null, layers: args.layers ?? null, bake_px: Number(args['bake-px'] ?? 1024), ...(args.flora ? { flora: args.flora } : {}) };
 // For the test only: leave a layer out of the bakes, bring back the page's draw skipping, or ask for another season.
-const sabotage = args.sabotage ?? null; if (sabotage) options.sabotage = sabotage;
+const sabotage = args.sabotage ?? null; if (sabotage) options.sabotage = sabotage; const fixture = args.fixture ?? null; if (fixture) options.fixture = fixture;
 const walk = args.flora?.split(',').map(Number);
 if (walk && (walk.length !== 5 || !walk.every(Number.isFinite))) { console.error('--flora is e0,n0,e1,n1,width in metres'); process.exit(1); }
 const scene = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${YEAR}.json`), 'utf8'));
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -81,7 +81,7 @@ if (args.check) process.exit(3);
 /* ---- serve and open ---- */
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const read = new Set(), absent = new Set(), got = new Map();
+const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
 const safe = /^(tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)$/;
@@ -93,7 +93,8 @@ const server = http.createServer((req, res) => {
   }
   if (url.startsWith('/__tiles/put/') && req.method === 'POST') {
     const name = url.slice('/__tiles/put/'.length); if (!safe.test(name)) { res.writeHead(400).end(); return; }
-    const parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => {
+    if (!coming.has(name)) coming.set(name, []); const parts = coming.get(name); req.on('data', (d) => parts.push(d)); req.on('end', () => {
+      if (req.headers['x-last'] !== '1') { res.writeHead(204).end(); return; } coming.delete(name);
       const b = Buffer.concat(parts), e = { path: name, bytes: b.length, sha256: sha256(b) }; got.set(name, e);
       const old = prev?.files.find((f) => f.path === name);
       if (!old || old.sha256 !== e.sha256 || !fs.existsSync(path.join(OUT, name))) { const f = path.join(STAGE, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); e.changed = true; }
@@ -101,7 +102,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|flora_corridor)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|web_drawing|flora_corridor)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   let file = path.join(ROOT, url);
   if (file.startsWith(ROOT + path.sep) && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
@@ -138,16 +139,17 @@ try {
   await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
   await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
   await page.waitForTimeout(Number(args.settle ?? 20) * 1000);
-  const shown = await page.evaluate(() => { const a = window.__chicago4d; return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray() }; });
+  const shown = await page.evaluate(() => { const a = window.__chicago4d, w = a.weather?.current; return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray(),
+    weather: w ? { cloud: w.cloud, precip: w.precip, haze: w.haze, basis: w.basis, record: w.record?.id ?? null, wind_mps: w.windMps, wind_from: w.windFrom } : null }; });
   const wrongDay = dayFaults(scene, shown); if (wrongDay.length) await fail(`not the scene's own day: ${wrongDay.join('; ')}`);
   const bootS = secs(), box = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta))).box_local_enu_m;
   const bounds = { i0: Math.floor(box.e[0] / T), i1: Math.ceil(box.e[1] / T) - 1, j0: Math.floor(box.n[0] / T), j1: Math.ceil(box.n[1] / T) - 1 };
   console.log(`town ready in ${bootS} s; ${(bounds.i1 - bounds.i0 + 1) * (bounds.j1 - bounds.j0 + 1)} tiles in the measured field`);
-  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, stored }) => {
+  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, fixture, stored }) => {
     const m = await import('/__tiles/tile_capture.js'); let only = null;
     if (tiles) { const [i0, j0, i1, j1] = tiles.split(',').map(Number); only = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) only.add(`e${i}_n${j}`); }
-    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, stored, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
-  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
+    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
+  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, fixture, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
   if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
   if (result.notes.badBakes.length) await fail(`${result.notes.badBakes.length} bakes from above are not whole: ${result.notes.badBakes.slice(0, 5).join('; ')}`);
   // Nothing the page draws may go missing without a word: each layer is carried or named as left out.
@@ -185,7 +187,7 @@ try {
   }
   const gone = Object.keys(prev?.tiles ?? {}).filter((k) => !tiles[k]);
   const { ms, rounded, ...notes } = result.notes;
-  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour }, sun: result.sun, places: result.places },
+  const manifest = { schema: SCHEMA, scene: { id: YEAR, title: scene.title, target_date: scene.target_date, terrain_epoch: scene.terrain_epoch, spawn: scene.spawn, lighting: scene.lighting ?? null, shown: { date: shown.date, season: shown.season, hour: shown.hour, weather: shown.weather }, sun: result.sun, places: result.places },
     source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
     exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
     grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },

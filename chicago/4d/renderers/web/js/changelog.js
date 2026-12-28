@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 4344, ts: '2026-12-28T00:45:24.962Z', date: 'Dec 27, 2026, 6:45 PM CT', title: 'Steadier Navigator tabs and guided turns', kind: 'polish',
+    items: [
+      'Navigator text stays readable as you switch tabs, even when you tap back quickly.',
+      'Nearby actions open together and stay still when the choices change.',
+      'The tour takes less time for a small turn, lets you look away, and follows your Motion setting.',
+    ] },
+  { v: 4343, ts: '2026-12-28T00:05:51.461Z', date: 'Dec 27, 2026, 6:05 PM CT', title: 'Board roofs are weathered grey again', kind: 'fix',
+    items: [
+      'In 1812 and 1835 the board roofs on sheds and barns no longer appear black.',
+    ] },
+  { v: 4342, ts: '2026-12-27T22:15:30.952Z', date: 'Dec 27, 2026, 4:15 PM CT', title: 'Better-cut trousers, a real cartridge box, a proper blanket', kind: 'fix',
+    items: [
+      'Philip Peck\'s, Patrick Mahoney\'s and the 1812 soldiers\' trousers hang straight instead of tracing the leg.',
+      'The soldiers\' cartridge box has a flap, strap and stud.',
+      'The Potawatomi woman\'s blanket hangs from her shoulders, and her red shirt no longer shows through.',
+    ] },
   { v: 4341, ts: '2026-12-27T20:58:55.073Z', date: 'Dec 27, 2026, 2:58 PM CT', title: 'Three optional lighting tests in Ultra', kind: 'feature',
     items: [
       'Add indirectAO=1 to the address to keep direct light on façades and window glow in shaded recesses.',
