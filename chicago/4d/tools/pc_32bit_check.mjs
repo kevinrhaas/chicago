@@ -14,7 +14,8 @@
  *
  * Each run: cache and storage cleared, the year opened plain (no `?device`), ready waited
  * for (10 minutes), the town entered at spawn, 30 s settled. A run FAILS on a crashed or
- * unresponsive tab, no ready, a page error, or a page that did not read a 32-bit browser;
+ * unresponsive tab, a lost world context (even if recovered), no ready, a page error,
+ * or a page that did not read a 32-bit browser;
  * it is marked THIN when the renderer's virtual peak passes 3,450 MB (the lowest reading
  * any crashed tab gave on a 2 s sample was 3,417). Writes <out>/pc-32bit-<stamp>.json and
  * prints one line per run. Exit 1 if any run failed.
@@ -118,12 +119,23 @@ async function main() {
       await cdp.send('Network.clearBrowserCache');
       await cdp.send('Storage.clearDataForOrigin', { origin: new URL(BASE).origin, storageTypes: 'all' });
       const errors = [];
+      // A context loss can reload the town at lower detail. Its replacement
+      // reports a healthy context. Keep the first document's loss in Node.
+      page.on('console', message => {
+        if (message.text() === 'pc_32bit_check:view-lost') errors.push('WebGL context lost during the visit');
+      });
+      await page.addInitScript(() => {
+        window.addEventListener('webglcontextlost', event => {
+          if (event.target?.id === 'view') console.warn('pc_32bit_check:view-lost');
+        }, true);
+      });
       let crashed = false;
       page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
       page.on('crash', () => { crashed = true; });
       const t0 = Date.now();
       const r = { run: k + 1, year, ready: false, readyS: null, crashed: false, errors };
-      await page.goto(`${BASE}${year}/`, { waitUntil: 'domcontentloaded', timeout: 120_000 }).catch((e) => errors.push(`goto: ${e}`));
+      const route = year === '1893_downtown' ? '1893/?year=1893_downtown' : `${year}/`;
+      await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded', timeout: 120_000 }).catch((e) => errors.push(`goto: ${e}`));
       let stuck = 0;
       while (!crashed && Date.now() - t0 < 600_000) {
         await sleep(2000);
