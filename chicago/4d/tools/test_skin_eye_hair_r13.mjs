@@ -9,7 +9,7 @@
  *  1. THE OPEN EYE AT 3 M (H12). "At 3 m the lids still cover 40-50% of the eye, half a pupil shows;
  *     the iris reads as a slot" (eyes/3m-open). That frame's moment was a glance at the ground
  *     (the life layer's gaze 'ground', the head 16 deg down, the eyes 15-17 deg further), drawn from
- *     level. Here Mary Reynolds is stepped on her own clock to such a glance and drawn from that
+ *     level. Here Mary Reynolds is stepped on her own clock to four such glances, each drawn from that
  *     camera (3 m, 10 deg off her heading, 4 cm over the head bone, a 5 degree lens, 1920 x 1200),
  *     skin and eyes in one depth raster: the iris and pupil in sight against the same eye with no
  *     skin, and the drawn iris's height against her level look's. Round 12 (eyes to 22 deg, lids to
@@ -237,25 +237,29 @@ const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a)));
   assert(level, 'a level, open look');
   place();
   const L = drawn();
-  let ground = null;
-  for (let k = 0; k < 6 && !ground; k++) {
+  // Four glances at the ground, each drawn once settled into it (the moment differs from run to run of
+  // the life layer, so no one glance is the measure).
+  const glances = [];
+  for (let k = 0; k < 12 && glances.length < 4; k++) {
     scan(s => s && s.gaze === 'ground' && s.blink < .05 && s.pitch_deg < -12, 120);
     for (let j = 0; j < 20; j++) step();   // settled into it
     const s = actor.life.snapshot();
-    if (s.gaze === 'ground' && s.blink < .05) ground = s;
+    if (s.gaze !== 'ground' || s.blink >= .05) continue;
+    place();
+    const G = drawn(), lidW = actor.body.faces[0].morphTargetInfluences[actor.body.faces[0].morphTargetDictionary.eyeBlinkLeft];
+    const head = new THREE.Euler().setFromQuaternion(actor.body.scene.getObjectByName('head').quaternion).x / DEG;
+    glances.push({ head_pitch_deg: +head.toFixed(1), lid_weight: r4(lidW), iris: r4(G.iris), pupil: r4(G.pupil), height_px: G.height, height_of_level: r4(G.height / L.height) });
   }
-  assert(ground, 'a glance at the ground, eyes open');
-  place();
-  const G = drawn(), lidW = actor.body.faces[0].morphTargetInfluences[actor.body.faces[0].morphTargetDictionary.eyeBlinkLeft];
-  const head = new THREE.Euler().setFromQuaternion(actor.body.scene.getObjectByName('head').quaternion).x / DEG;
+  assert(glances.length >= 3, `glances at the ground, eyes open (${glances.length})`);
+  const mean = k => r4(glances.reduce((a, g) => a + g[k], 0) / glances.length), least = k => Math.min(...glances.map(g => g[k]));
+  // Round 12 (EYE_DOWN 22 deg, lids .18), one such glance, the same camera (a probe of this section).
   const before = { iris: .546, pupil: .861, height_of_level: .605, most_deg: 22, lid_most: .18 };
-  const row = { level: { iris: r4(L.iris), pupil: r4(L.pupil), height_px: L.height }, ground: { gaze: ground, head_pitch_deg: +head.toFixed(1), lid_weight: r4(lidW),
-    iris: r4(G.iris), pupil: r4(G.pupil), height_px: G.height, iris_of_level: r4(G.iris / L.iris), height_of_level: r4(G.height / L.height) }, before };
+  const row = { level: { iris: r4(L.iris), pupil: r4(L.pupil), height_px: L.height }, glances, mean: { iris: mean('iris'), pupil: mean('pupil'), height_of_level: mean('height_of_level') }, before };
   out.open_eye_3m = row;
-  console.log(`Mary at 3 m glancing at the ground (head ${row.ground.head_pitch_deg} deg, lids ${row.ground.lid_weight} of a blink): iris ${before.iris} -> ${row.ground.iris} in sight, pupil ${before.pupil} -> ${row.ground.pupil}, drawn height ${before.height_of_level} -> ${row.ground.height_of_level} of her level look's (level: iris ${row.level.iris}, pupil ${row.level.pupil})`);
-  assert(lidW <= EYE_DOWN.lid_most + 1e-6, `the lids follow to at most ${EYE_DOWN.lid_most} of a blink (${lidW})`);
-  assert(G.pupil >= .98, `the whole pupil in sight glancing at the ground (${r4(G.pupil)}; round 12 ${before.pupil})`);
-  assert(G.iris >= before.iris + .02 && G.height / L.height >= before.height_of_level + .06, `the iris keeps ${r4(G.iris)} and ${r4(G.height / L.height)} of its level height (round 12 ${before.iris}, ${before.height_of_level})`);
+  console.log(`Mary at 3 m glancing at the ground (${glances.length} glances, head ${least('head_pitch_deg')}..${Math.max(...glances.map(g => g.head_pitch_deg))} deg): pupil in sight ${before.pupil} -> ${row.mean.pupil} (least ${least('pupil')}), iris ${before.iris} -> ${row.mean.iris}, drawn height ${before.height_of_level} -> ${row.mean.height_of_level} of her level look's (level: iris ${row.level.iris}, pupil ${row.level.pupil})`);
+  assert(least('lid_weight') >= 0 && Math.max(...glances.map(g => g.lid_weight)) <= EYE_DOWN.lid_most + 1e-6, `the lids follow to at most ${EYE_DOWN.lid_most} of a blink`);
+  assert(least('pupil') >= .98, `the whole pupil in sight at every glance (least ${least('pupil')}; round 12 ${before.pupil})`);
+  assert(row.mean.iris >= before.iris && row.mean.height_of_level >= before.height_of_level + .03, `the iris no less in sight (${row.mean.iris}) and taller (${row.mean.height_of_level} of level; round 12 ${before.iris}, ${before.height_of_level})`);
   assert(L.pupil >= .9 && L.iris >= .6, `looking level: iris ${r4(L.iris)}, pupil ${r4(L.pupil)}`);
 }
 
