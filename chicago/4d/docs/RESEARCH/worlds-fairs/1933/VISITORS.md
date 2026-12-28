@@ -60,6 +60,21 @@ Bartley's June article asks visitors to use the waste cans distributed around th
 
 The [Midway photograph](../../../../data/sources/loc_chicago_midway_1933.json), [June visitor instructions](../../../../data/sources/century_progress_visitor_guide_june_1933.json), [guide](../../../../data/sources/century_of_progress_1933_official_guide.json), [view book](../../../../data/sources/century_of_progress_1933_official_view_book.json) and [Lohr's account](../../../../data/sources/lohr_fair_management_sky_ride.json) are in the source register. The two other Midway photographs are in the [fair photograph catalog](../../../../data/traces/fairgrounds/1933/photos.json) under `midway` and `midwaysouth`.
 
+### At work (T-4390)
+
+Until December 2026 a counter cleaner swept an invisible floor, a sweeper stood idle, and guides, ticket men and sellers all shared one inspecting gesture. Each post now has its own task. The motions are reconstructed ([L-1933-staff-at-work-4390](../../../LIBERTIES.md)).
+
+| Post | What to look for | A place to stand |
+| --- | --- | --- |
+| Counter cleaner | The cloth stays flat on the counter for the whole stroke | Edwards Rancho, E 2208.4, N −4345.7 |
+| Food seller and buyer | The packet passes from one hand to the other over the counter | Edwards Rancho, E 2205.3, N −4337.7 |
+| Ticket man | He tears a ticket at the sill and holds it out | North Entrance booths, E 1951.6, N −2238.9 |
+| Flying Turns dispatcher | He looks along the platform, raises an arm and the cars go | E 2268.1, N −4366.6 |
+| Guide or usher | A pointing arm, then hands at rest | Flying Turns gate, E 2222.8, N −4379.4 |
+| Sweeper | Both hands on the broom and its head on the ground | Avenue of Flags |
+
+The dispatcher used to stand in his platform to the knee because the ground reading leaves out a ride’s stage. He now stands on its boards. Forty-four men who had worn a black derby wear the cap, helmet or uniform of their work.
+
 ## Places to watch
 
 Start in the Hall of Science court. A pair walks past the carillon axis. At Enchanted Island, watch a family stroll from the entrance. At the two Greyhound approaches, look for parties waiting on the paved side of the lane. From the southbound Cermak platform, look north along the tracks and across to the other platform. At 18th Street on the Illinois Central, the waiting passengers stand under the older shelters, clear of the short raised boarding section. Visitors on the five shuttle floats and at the Water Gate leave the boarding lip free.
@@ -180,3 +195,8 @@ These count everyone placed, at their starting points, before a device's cap or 
 - **Not shown.** Bathers and lifeguards (the wardrobe has no bathing dress), nurses in uniform, and anyone on the Moroccan court's low poufs, which are too low for the seated pose.
 - **Checks.** `tools/test_fair_strollers_1933.mjs` (courts, beach, bridges) and `tools/test_city_doors_1933.mjs` (doors and café chairs) measure the people against the drawn meshes.
 
+## Returning lost articles
+
+The [1933 guide, p. 145](https://archive.org/details/officialguideboo00centu/page/145/mode/1up) tells a visitor to report a loss or hand in a find at any information booth. [Lenox Lohr, *Fair Management*, p. 191](https://archive.org/details/fairmanagement00lohrrich/page/191/mode/1up) identifies the office in General Exhibits. Booth staff wrote three copies of a ticket. The finder kept one and a grounds messenger took the other two with the article to the office. Visitors could also take a find there directly. Inspect records the building. Neither source locates a particular door or wing.
+
+The guide says that a finder could receive an unclaimed article after a reasonable time. Lohr says articles remaining at the close of the exposition went to the Salvation Army. Neither gives a waiting period for July 1.

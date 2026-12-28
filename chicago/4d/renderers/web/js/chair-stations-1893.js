@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawRollingChair } from './fair-attractions-1893.js';
+import { lettering } from './fair-signs-1893.js';
 import { PUSHER_Z } from './rolling-chairs-1893.js';
 
 /** [id, label, e, n, yaw (the chairs' +z turned to face the open walk)] */
@@ -27,6 +28,68 @@ export const CHAIR_STATIONS_1893 = Object.freeze([
   ['mines', 'the Mines and Transportation junction', 4603.3, -11735.0, Math.PI],
 ].map(Object.freeze));
 
+
+// T-4684. Flinn p. 21 and Higinbotham pp. 312–313. The telephone network and
+// pre-August rates are recorded. The joinery and equipment are estimates.
+function dispatch(g, light, trim) {
+  const oak = '#765038', edge = '#996b45', brass = '#c09354', ivory = '#f5e8c9', black = '#282322';
+  const sign = (color, a, b, c, d) => g.quad(a, b, c, d, color);
+  // Paint the name on the existing fascia. Tie it to the eave.
+  for (const x of [-1, 1]) g.box([x, 2.85, -.365], [.075, .37, .19], trim);
+  lettering(sign, 'ROLLING CHAIRS', 0, 2.84, -.196, 2.07, .22, trim, 'roman');
+
+  // A chest down to the floor, capped by a projecting writing shelf.
+  // Leave a roughly 77 cm staff opening on the right.
+  g.box([-.4, .59, -.575], [1.4, .86, .44], oak);
+  g.box([-.385, 1.055, -.58], [1.50, .07, .55], edge);
+  g.box([-.4, .245, -.34], [1.44, .17, .04], edge);
+  for (const x of [-.896, -.4, .096]) {
+    g.box([x, .674, -.344], [.39, .585, .036], edge);
+    g.box([x, .674, -.325], [.326, .52, .02], oak);
+  }
+  // Hang the prices above the parked chairs and clear of the telephone.
+  g.box([.471, 1.91, -1.886], [1.194, .678, .08], trim);
+  g.box([.471, 1.91, -1.84], [1.135, .62, .018], ivory);
+  lettering(sign, 'PER HOUR', .471, 2.028, -1.825, .64, .109, trim);
+  lettering(sign, 'WITH GUIDE 75¢', .471, 1.852, -1.825, 1.036, .12, black);
+  lettering(sign, 'NO GUIDE 40¢', .471, 1.672, -1.825, 1.036, .12, black);
+  // Ledger and a low brass dish for change.
+  g.box([-.58, 1.105, -.57], [.38, .03, .27], '#462d27');
+  for (const x of [-.67, -.49]) g.box([x, 1.13, -.57], [.172, .02, .255], ivory);
+  g.lathe([.07, 1.09, -.52], [[0, .07], [.028, .101], [.029, .09], [.008, .065], [.008, 0]], brass, 12);
+
+  // Wall set behind the counter. A hanging ear receiver and separate
+  // flared transmitter, with the twin gongs above and battery case below.
+  const x = -.43;
+  g.box([x, 1.64, -1.89], [.45, 1.12, .08], edge);
+  g.box([x, 1.295, -1.74], [.38, .36, .22], oak);
+  g.box([x, 1.863, -1.76], [.34, .30, .18], oak);
+  for (const a of [x - .086, x + .086]) {
+    g.rod([a, 2.105, -1.85], [a, 2.105, -1.79], .031, .073, brass);
+    g.rod([a, 2.105, -1.79], [a, 2.105, -1.75], .073, .024, black);
+  }
+  g.rod([x, 1.835, -1.675], [x, 1.835, -1.568], .036, .093, black);
+  g.rod([x, 1.835, -1.568], [x, 1.835, -1.558], .093, .085, brass);
+  g.rod([x, 1.835, -1.559], [x, 1.835, -1.555], .076, .076, black, 12);
+  g.rod([x - .16, 1.944, -1.72], [x - .274, 1.944, -1.72], .011, .011, brass, 5);
+  g.lathe([x - .25, 1.727, -1.72], [[0, 0], [0, .051], [.058, .049], [.20, .023],
+    [.226, .042], [.24, 0]], black, light ? 6 : 10);
+  const cord = [[-.68, 1.737], [-.735, 1.55], [-.702, 1.39], [-.645, 1.35], [-.60, 1.36]];
+  for (let i = 1; i < cord.length; i++) {
+    g.rod([...cord[i - 1], -1.72], [...cord[i], -1.72], .006, .006, black, 4, false);
+  }
+  if (light) return;
+  g.rod([-.78, 1.15, -.47], [-.525, 1.15, -.6], .01, .01, oak);
+  g.rod([-.525, 1.15, -.6], [-.49, 1.15, -.617], .01, .001, brass);
+  for (let row = 0; row < 4; row++) {
+    for (const u of [-.67, -.49]) g.box([u, 1.141, -.674 + .048 * row], [.121, .001, .005], edge);
+  }
+  for (const u of [-.51, -.35]) g.box([u, 1.297, -1.628], [.038, .026, .023], brass);
+  g.rod([x + .17, 1.85, -1.74], [x + .237, 1.85, -1.74], .014, .014, brass);
+  g.rod([x + .237, 1.85, -1.74], [x + .237, 1.758, -1.74], .009, .009, brass);
+  g.rod([x + .237, 1.758, -1.74], [x + .295, 1.758, -1.74], .016, .016, black);
+}
+
 /** One station in its own frame: the booth at the back, its board, four chairs in front (+z). */
 export function drawStation(g, light) {
   const wall = '#e4d6b8', trim = '#2f4a6d', roof = '#6f7d8c', W = 2.6, D = 1.8, h = 2.5;
@@ -36,7 +99,13 @@ export function drawStation(g, light) {
   for (const s of [-1, 1]) g.quad([-W / 2 - .2, h + .16, -1.2 + s * (D / 2 + .25)], [W / 2 + .2, h + .16, -1.2 + s * (D / 2 + .25)], [W / 2 + .2, h + 1.0, -1.2], [-W / 2 - .2, h + 1.0, -1.2], roof);
   g.box([0, h + .45, -.25], [W * .95, .5, .06], trim);
   g.box([0, h + .45, -.21], [W * .88, .34, .02], '#e9e0c8');
-  g.box([0, .95, -.55], [W * .7, .9, .4], '#7a5a3a');
+  for (const s of [-1, 1]) {
+    const x = s * W / 2;
+    g.tri([x, h + .16, -2.35], [x, h + .16, -.05], [x, h + 1, -1.2], wall);
+    g.box([x - s * .08, 1.41, -.33], [.18, 2.5, .077], trim);
+    for (const y of [.25, 2.58]) g.box([x - s * .08, y, -.315], [.22, .14, .075], '#c3a367');
+  }
+  dispatch(g, light, trim);
   for (let i = 0; i < 4; i++) drawRollingChair(g, -2.1 + i * 1.4, 1.6, light);
 }
 
@@ -69,8 +138,8 @@ export function createChairStations({ ground = () => 0, confidence = null, detai
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
   const site = { id: 'rolling_chair_stations', label: 'Rolling chair station', confidence: 'reconstructed',
-    source_ids: ['higinbotham_1898_fair_report', 'flinn_1893_official_guide'],
-    note: 'One of the Columbian Rolling Chair Company\u2019s 22 stations, where chairs waited for hire at the gates and building entrances, with or without an attendant to push. Which stations stood where is not recorded; these follow the guide\u2019s gates and entrances.' };
+    source_ids: ['higinbotham_1898_fair_report', 'flinn_1893_official_guide', 'official_views_columbian_1893'],
+    note: 'A rolling chair cost 75 cents an hour with a guide or 40 cents without. Staff could call for more chairs by telephone. The company had 22 stations. The locations of these five, their counters, signs and telephone designs are estimates.' };
   const waiting = posts.map((p) => ({ m: new THREE.Matrix4().makeRotationY(p.yaw).setPosition(p.e, p.y, -p.n), step: -1, bar: true, p }));
   const attendants = (eye, reach = Infinity) => waiting.filter(({ p }) => Math.hypot(p.e - eye.e, p.n - eye.n) <= reach);
   return { meshes: [mesh], footprints, posts, attendants, site };

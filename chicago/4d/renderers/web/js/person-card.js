@@ -167,7 +167,9 @@ function householdRoots(hh, community = null) {
     community: community ? String(community) : '',
     side: typeof hh.division === 'string' ? hh.division : '',
     // 1835's strangers of the season (T-1353) and its garrison (T-1349), as their records file them.
-    stay: hh.transient && typeof hh.transient === 'object' ? { cohort: String(hh.transient.cohort_row ?? ''), sleeps: String(hh.transient.sleeping_place ?? '') } : null,
+    stay: hh.transient && typeof hh.transient === 'object' ? { cohort: String(hh.transient.cohort_row ?? ''), sleeps: String(hh.transient.sleeping_place ?? ''),
+      // T-1407: a hand's own vessel, or the harbour works.
+      ...(hh.transient.belongs_to ? { hand: String(hh.transient.household_kind), of: String(hh.transient.belongs_to_name) } : {}) } : null,
     garrison: hh.garrison && typeof hh.garrison === 'object' && hh.garrison.regiment
       ? { company: Number(hh.garrison.company) || null, regiment: String(hh.garrison.regiment), formation: String(hh.garrison.formation ?? '') } : null,
   };

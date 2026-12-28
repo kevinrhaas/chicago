@@ -60,13 +60,36 @@ export const CLOTHS = Object.freeze({
   // T-3553 round 8 (the owner, 2026-11-26: "The surface of their jackets also needs some work so it
   // is finer"): a suiting's twill is a fine thing, its wales a couple of millimetres apart, not the
   // centimetre that read as a coarse zigzag on every coat; linen's weave finer with it.
-  wool: Object.freeze({ pitch_m: .0024, weave: .8, heather: .12, rumple: 1, sheen: .22, twill: 1 }),
+  // T-4309 round 10: a wool's halo a little brighter (sheen .22 to .25): once the twill stopped
+  // aliasing (FILTER) part of what told a wool coat from a cotton drill at equal albedo was gone.
+  // T-4309 round 11 (the owner's MacBook check, 2026-12-27: wavy bands across wool, cotton and silk,
+  // the same spacing on Metal at 1x and 2x, in software and with shadows off): the weave was still
+  // a coarse cloth's. A 2.4 mm repeat is a 1.7 mm wale, 3.6 pixels a cycle at the materials sheet's
+  // coat view (1.1 m, 22 degrees, 1000 pixels high): drawn at 0.65 of its weight, its relief tipping
+  // the normal up to 0.9 radian, a dark line every 3.6 pixels that any smaller copy of the picture
+  // (the review's 960-pixel previews, the Mac's 900-pixel montage cells) folds into bands
+  // (tools/test_fabric_weave_lay.mjs). A worsted suiting's wales are under a millimetre apart, a
+  // drill's about one, a linen's threads half a millimetre: wool .001 (a 0.71 mm wale), cotton
+  // .0014, linen .0011. Relief by tilt now, not height (WEAVE). With the wale too fine to see, what
+  // had told a wool from a cotton drill and a felt at equal albedo was mostly that coarse line; a
+  // worsted's smooth, combed face has a soft lustre that a drill and a felt's nap lack, so a wool
+  // is held at roughness .74 at most (rough_to; the exports leave it at .86, a felt's).
+  wool: Object.freeze({ pitch_m: .001, weave: .8, heather: .12, rumple: 1, sheen: .25, twill: 1, rough_to: .74 }),
   // T-4309 (H24): a cotton drill's smooth, flat fibres show little of a wool's halo edge-on; at .16
   // the two read alike under one moving light (tools/test_fabric_swatches.mjs), so cotton .04,
   // wool .22, felt's nap .55.
-  cotton_twill: Object.freeze({ pitch_m: .003, weave: .8, heather: .1, rumple: 1, sheen: .04, twill: 1 }),
-  linen: Object.freeze({ pitch_m: .0018, weave: .5, heather: .06, rumple: .8, sheen: .1, twill: 0 }),
+  cotton_twill: Object.freeze({ pitch_m: .0014, weave: .8, heather: .1, rumple: 1, sheen: .04, twill: 1 }),
+  linen: Object.freeze({ pitch_m: .0011, weave: .5, heather: .06, rumple: .8, sheen: .1, twill: 0 }),
 });
+/**
+ * T-4309 round 11: how strongly the weave draws. `tilt`: the most a full-strength wale (weave 1) tips
+ * the shading normal, in radians, whatever its pitch (the relief's height is a share of its pitch,
+ * so a finer cloth is no steeper); a wool's or drill's wale (weave .8, a twill's .75) .096 rad, its
+ * second harmonic .067 more, where it was .89 and .62 (a 0.24 mm relief over a 1.7 mm wale, not the
+ * third of a radian FILTER's note supposed). `tint`: its share of the colour, a wool's 2.1 % where
+ * it was 4.2 %. Values, not a program.
+ */
+export const WEAVE = Object.freeze({ tilt: .16, tint: .035 });
 /**
  * T-3553 round 8 (the owner, 2026-11-26: "their hats men and women need a material update"): a
  * hat is no garment's cloth, and every hat, modelled or made (human-hats.js), was drawn as one
@@ -85,8 +108,9 @@ export const CLOTHS = Object.freeze({
 export const HATS = Object.freeze({
   felt: Object.freeze({ pitch_m: .0012, weave: 0, heather: .08, rumple: .3, sheen: .55, twill: 0, rough: .86 }),
   plush: Object.freeze({ pitch_m: .0012, weave: 0, heather: .03, rumple: .12, sheen: .8, twill: 0, rough: .34, lustre: 1.2 }),
-  straw: Object.freeze({ pitch_m: .003, weave: 1.1, heather: .22, rumple: .35, sheen: .12, twill: 0, rough: .7 }),
-  ribbon: Object.freeze({ pitch_m: .0009, weave: .9, heather: .03, rumple: .15, sheen: .3, twill: 0, rough: .55 }),
+  // T-4309 round 11: a plait's and a grosgrain's ribs stand prouder than a cloth's weave (WEAVE.tilt)
+  straw: Object.freeze({ pitch_m: .003, weave: 1.1, heather: .22, rumple: .35, sheen: .12, twill: 0, rough: .7, tilt: .6 }),
+  ribbon: Object.freeze({ pitch_m: .0009, weave: .9, heather: .03, rumple: .15, sheen: .3, twill: 0, rough: .55, tilt: .5 }),
 });
 export function hatFor(name) {
   if (!/^headwear__/.test(name) || /plume|feather/.test(name)) return null;
@@ -100,17 +124,125 @@ export function hatFor(name) {
 /** T-3553 (men's ties, the owner 2026-11-29: "vary the tie patterns"): a man's silk at his neck
  * (a four-in-hand, a stock or cravat, a frock coat's lapel facings), a fine-ribbed silk, so the
  * figure a tie is dealt (human-menswear.js) is drawn on it as on any cloth; a neckerchief a cotton. */
-export const NECK_SILK = Object.freeze({ pitch_m: .0009, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1, lustre: 1.6 });
+export const NECK_SILK = Object.freeze({ pitch_m: .0006, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1, lustre: 1.6 });
 /**
  * T-4309 (H24): a silk the record names (WORN below): a dress silk's fine plain weave, hardly any
  * heather (a reeled thread takes its dye evenly), crisp small rumples, and its lustre. `rough_to`
  * is the most roughness it is drawn with (a silk is never as matt as the cotton its body's
  * material was exported as). A garment's finery `silk` (human-finery.js) is the same answer by
- * degrees, on any cloth. Reconstructed (liberty L-drape-3553).
+ * degrees, on any cloth. Reconstructed (liberty L-drape-3553). T-4309 round 11: a reeled silk's
+ * threads are a tenth of a millimetre; its weave .0004 (a 0.28 mm diagonal), a tie's .0006, so
+ * neither draws lines at any range the town or the review sees (was .0007 and .0009).
  */
-export const SILK = Object.freeze({ pitch_m: .0007, weave: .35, heather: .025, rumple: .7, sheen: .26, twill: 0, lustre: 1, rough_to: .6 });
+export const SILK = Object.freeze({ pitch_m: .0004, weave: .35, heather: .025, rumple: .7, sheen: .26, twill: 0, lustre: 1, rough_to: .6 });
 /** How much brighter than a wool's a full finery silk's highlight is drawn (by its `silk`, 0..1). */
 export const FINERY_LUSTRE = 2.2;
+/**
+ * T-4309 round 12 (the round-11 review of Mrs. Armour's bodice: "the silk looks like plastic or
+ * latex rather than silk", materials/silk.jpg): a silk drew as a smooth body with a broad white
+ * highlight, which is what a plastic or a rubber is. Two things tell a silk from them:
+ *   tint    its highlight is its own colour (light runs into the smooth, clear filament and comes
+ *           back dyed), where a plastic's is white: the direct and the sky's highlight are drawn
+ *           tinted by this share of the colour's hue (the colour over its largest channel, so a
+ *           black or grey silk keeps a white highlight, as it does) at full silk;
+ *   along, athwart  its highlight is drawn out across its thread where a plastic's is round: the
+ *           sun's lobe (GGX) reshaped anisotropically, its width `along` the warp (the body's own
+ *           up, carried through the skin) and `athwart` it as shares of the cloth's own (their
+ *           product 1, so the peak is the plastic's: brighter it is not, only shaped as silk's).
+ * `finery` scales a finery silk's degree (human-finery.js) to both. Its heather falls with its silk
+ * (`heather`): a reeled thread takes its dye evenly. (Crisp noise creases were tried in round 12's
+ * first two picture runs and drawn as wet worms over the bodice; they are not drawn.) Values, not a
+ * program.
+ */
+// Batch review (round 12, people review run 52173947603): the tinted, drawn-out highlight drew Mrs.
+// Armour's silk with stronger streaks and Mr. Glessner's black silk lapel as a broad pale wash, so
+// both are set back to a plastic's (tint 0, along and athwart 1: three's own round lobe). The lobe's
+// code stays, so a later round can try smaller values against a picture.
+export const SILK_LOOK = Object.freeze({ tint: 0, finery: 1.6, heather: .75, along: 1, athwart: 1 });
+/**
+ * T-4309 round 13 (round 12's independent review: "the silk still reads as plastic", materials/silk.jpg,
+ * Mrs. Armour's bodice): not its highlight's colour or shape this time (round 12, taken back), but
+ * how much of it there is and what it lies on. A plastic or a latex is one smooth coat over a
+ * dull body: a bright, clean highlight several times the body's light. A woven silk's light comes
+ * back from its threads: less of a mirror, broken along the thread, and the rest as a glow in the
+ * cloth's own colour where the sun falls nearly mirrored. Uniforms (chiSilkLook), the same program:
+ *   lustre  how much brighter a full finery silk's highlight is than a wool's (was FINERY_LUSTRE 2.2);
+ *   rough   the share of its roughness a full finery silk loses (was .6);
+ *   glow    the sun's glow in the cloth's own colour, a broad lobe about the mirror direction, as a
+ *           share of its diffuse light there, at a full dress silk (chiSilkDeg);
+ *   grain   the highlight broken by its threads: a streak noise along the warp (the bind pose's up),
+ *           `grain_mm` across and `grain_along_mm` along, its depth (0..1) at a full dress silk.
+ * A dress silk's degree (chiSilkDeg) is its finery silk, or 1 for a silk the record names (SILK);
+ * a tie's, a stock's or a lapel facing's silk (NECK_SILK) is 0: none of this is drawn on them.
+ */
+export const SILK_SHEEN = Object.freeze({ lustre: .9, rough: .3, glow: .8, grain: .6, grain_mm: 4, grain_along_mm: 40 });
+/**
+ * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
+ * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
+ * of it across, so the bead grew with the band: Mrs. Armour's 13 cm bodice yoke of jet wore glossy
+ * black beads 17 by 20 mm (tools/test_figure_shadow_acne.mjs part 3), her hem 5 by 6 mm, her skirt's
+ * hem 7 by 8 mm. Embroidered jet is a bead of a few millimetres. `pitch_m`: one bead's cell (the
+ * bead is about 0.6 of it, 3.7 mm), the same on every band; `cover`: the share of a cell a bead
+ * covers, what the beading fades to once a cell is under about three pixels. Reconstructed (liberty L-drape-3553).
+ */
+export const JET = Object.freeze({
+  pitch_m: .006, cover: .3,
+  // T-4309 round 11: a bead raised, not a hole (fabric.js, its jet). `ground` the cloth between the
+  // beads (was 0.6, which with black beads read as a perforated sheet); `sky` the sky's reflection
+  // added to its upper half; `glint` the sun's point near its crown; `shadow` the darkening of its
+  // shadow on the cloth under it. `*_mean`: each part's mean over a cell, what it fades to
+  // (tools/test_fabric_weave_lay.mjs measures them).
+  ground: .9, sky: .12, glint: .5, shadow: .45, sky_mean: .212, glint_mean: .038, shade_mean: .22,
+});
+/**
+ * T-4309 round 11 (the owner's MacBook check, 2026-12-27: John's pinstripes zigzag on the lapels;
+ * the round-10 review: they ran as rings round the sleeves): which way a garment's pattern lies.
+ * The pattern was laid by arc round the body's upright axis, so its stripes fall down a coat's
+ * front and a skirt's gores; but the bind pose holds the arms out level along x, so round that axis
+ * a sleeve's stripes ran round the arm, and a lapel's face, turned nearly square to the way round,
+ * took the stripes at a different slant on every facet.
+ *   lapel     a lapel or a revers by its mesh's name: it wears a twin of its garment's material
+ *             (one program; layPatterns) with its own way across and along (lapelLay);
+ *   armFloor  the least shoulder |x| (bind units) the sleeve is laid from, whatever the rig says
+ *             (one body's upperarm bone stands at 0.07, inside its chest);
+ *   armReach  how far from the arm's line (units a metre) a point is the sleeve's.
+ * T-4309 round 13 (round 12's review: "stripe kinks still show", materials/wool.jpg; chiFinOpt):
+ *   seam      where a sleeve's lay meets the body's (the plane at the shoulder's |x|, near the arm's
+ *             line), the stripes break as at a set-in sleeve's seam; that break is drawn as the seam
+ *             it stands for, a sunk line this deep (0..1) about 1.5 mm wide, not left a bare kink;
+ *   edge      a face that turns along the stripes' own way across (a lapel's or a collar's cut edge,
+ *             the wall of its notch, a fold turned square to the cloth's face) shows the stripes
+ *             drawn out into long bars at a slant; past this share (|n . across|) they fade to their
+ *             mean there, as a cloth's thickness shows no stripe (0: off);
+ *   fold      the lay is flat (a lapel's) or round an axis (the body's, a sleeve's), but the mesh
+ *             folds over on itself at a notch, a gorge and a roll (wool-r13-lapel-pieces: the facing
+ *             turns under the collar there), and a stripe followed the fold across, a Z of stripe at
+ *             each notch; where the cloth's face turns faster than this (radians a pixel, its bind
+ *             normal's fwidth) the stripes fade to their mean, ending at the fold and going on past
+ *             it as cloth folded over would show them (0: off).
+ * Round 13's picture run 2 (52220657005, materials/wool-r13-lapel*, wool-r13-coat*): the seam reads
+ * as a set-in sleeve's seam where the raw break showed; edge (.5) and fold (.015 to .06) changed
+ * nothing to see, the notch's Z among it, so both are left off.
+ */
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0 });
+/**
+ * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
+ * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
+ * a cloth draws (a twill's wale and its second harmonic, a plain weave's two diagonals, a linen's
+ * slub, a printed or woven stripe) is weighed by its OWN rate on the screen, `w` (its phase's
+ * gradient, in cycles a pixel): whole up to `full`, gone by `zero`, a smoothstep between. Nyquist is
+ * half a cycle a pixel, so `zero` (two and a half pixels a cycle) stops a fifth short of it. The
+ * weave's relief tips the shading normal by its slope, now taken by hand from the same filtered
+ * waves (chiFabricDH): through dFdx( height ), which a GPU takes once a 2x2 quad, its limit was a
+ * quarter cycle a pixel. Before, the weave faded by max( fwidth( t.x ), fwidth( t.y ) ) in
+ * radians a pixel, from 1.6 - 0.9 w: the twill's harmonic was drawn whole past Nyquist and its
+ * wale near the fade's foot, and the relief (up to a third of a radian of tilt: 0.32 mm over a
+ * 2.4 mm wale) carried that, sampled once a quad, into the highlight that a silk's lustre
+ * doubles. A stripe is
+ * filtered over the pixel exactly (a tent, chiFinStripe) and fades by the same rule on its own
+ * footprint. Values, not a program: no texture, no geometry.
+ */
+export const FILTER = Object.freeze({ full: .2, zero: .4 });
 /**
  * T-4309 (H24): hide. `hide` is [grain, crease, polish, nap]:
  *   grain   the pebble of the skin, a cell about a millimetre and a half, tipped into the
@@ -172,13 +304,27 @@ export function wornCloths(worn) {
   }
   return out;
 }
-/** Tag a figure's own garment materials with their record's cloth (wornCloths), before clothHuman. */
-export function wearCloths(root, worn) {
+/**
+ * T-4309 round 12 (the round-11 review of W. W. Kimball's sack coat: "the wool lapels have a pale,
+ * mottled wash"): a lapel's facing is split from the tie as the frock coat's silk (human-menswear.js
+ * splitLapelSilk), and on a sack coat it is cut in the coat's own cloth, colour and pattern
+ * (`facing: 'coat'` in the dealt dress). It was still drawn as the tie's silk: its roughness (0.45
+ * against the wool's 0.74), a silk's lustre (its highlight 2.6 times a wool's) and its crisp rumples,
+ * on a face turned up toward the sun (human-frockcoat.js FACING.tilt), so the charcoal lapels shone
+ * pale and blotched over a matt coat. Now drawn in the coat's wool: the export's coat roughness as
+ * its floor (`rough`), then the wool's own.
+ */
+export const COAT_FACING = Object.freeze({ ...CLOTHS.wool, rough: .86 });
+export const FACING_CLOTH = /^accessory__lapel_silk/;
+/** Tag a figure's own garment materials with their record's cloth (wornCloths), before clothHuman;
+ * `facing` ('coat' or 'silk', human-menswear.js) what its lapels' facings are cut from. */
+export function wearCloths(root, worn, facing = null) {
   const by = wornCloths(worn);
-  if (!root || !Object.keys(by).length) return by;
+  if (!root || (!Object.keys(by).length && facing !== 'coat')) return by;
   root.traverse((node) => {
     if (!node.isMesh) return;
     for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (facing === 'coat' && FACING_CLOTH.test(m?.name ?? '')) { m.userData = { ...m.userData, chiCloth: 'coat' }; continue; }
       const slot = /^garment_(upper|lower|outer)__/.exec(m?.name ?? '')?.[1];
       // a dress's apron is its own cotton, whatever the dress is
       if (!slot || !by[slot] || /apron|blanket|breechcloth/.test(m.name)) continue;
@@ -192,6 +338,7 @@ export function wearCloths(root, worn) {
 export function clothFor(material) {
   const name = material?.name ?? '';
   if (/^headwear__/.test(name)) return HATS[material.userData?.chiHat] ?? hatFor(name);
+  if (FACING_CLOTH.test(name) && material.userData?.chiCloth === 'coat') return COAT_FACING;
   if (/^accessory__(silk_tie|lapel_silk|silk_stock|cravat)/.test(name)) return NECK_SILK;
   if (/^accessory__neckerchief/.test(name)) return CLOTHS.linen;
   const hide = hideFor(name);
@@ -210,30 +357,144 @@ export function clothFor(material) {
  * with a white glint. Drawn as the metals they are, at the garrison's metalness (human-garrison.js),
  * their exported colour and roughness kept. A livery's horn-coloured buttons (human-wear.js) are not
  * metal. A value, not a program: no texture, no shader, nothing for memory. */
-export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9 });
+export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9, roughness: .35, dome_deg: 50, dome_reach: .03 });
 export function metalFor(material) {
   if (!material?.isMeshStandardMaterial || !METAL.name.test(material.name ?? '')) return null;
   material.metalness = Math.max(material.metalness ?? 0, METAL.metalness);
+  material.roughness = Math.min(material.roughness ?? 1, METAL.roughness);
   return material;
 }
+/**
+ * T-4309 round 13 (round 12's independent review: "brass does not read as metal", materials/brass.jpg,
+ * Lieut. Allen's gilt buttons under the town's sky): a metal reads as metal by what it mirrors, the
+ * sky in its top and the ground in its foot, the sun as a point. The bodies' buttons are short
+ * eight-sided discs whose face is all but flat (Peck's: its normals lean at most 10 degrees off the
+ * button's axis at the rim), so each face mirrored one patch of sky and drew as one flat yellow:
+ * paint. A struck button is domed. Each small piece of a metal mesh (a button: a disc under
+ * `dome_reach` bind units from its middle, round, its two faces most of its area, and at least
+ * twice as wide as it is deep) has each face's normals leaned out from its axis, in proportion to
+ * the distance from its middle, to `dome_deg` at the rim; its sides and edges keep theirs. Which way
+ * a face looks is read off its corners' normals, not its points: the page's dressing passes move a
+ * button's points with the cloth under it and bend its face 10-30 degrees (Peck's, dressed: run 2
+ * of round 13 drew them still flat when this read the points), but leave its normals as cut. The
+ * positions do not move. Once a geometry, in place, before it is drawn; a geometry whose arrays
+ * have gone to the GPU is left as it is. Returns the pieces domed.
+ */
+const domed = new WeakSet();
+export function domeMetal(mesh, deg = METAL.dome_deg) {
+  const m = mesh?.material, g = mesh?.geometry, pos = g?.attributes?.position, nrm = g?.attributes?.normal;
+  if (!mesh?.isMesh || Array.isArray(m) || !(deg > 0) || !METAL.name.test(m?.name ?? '') || !pos || !nrm || domed.has(g)) return 0;
+  if (!(pos.array?.length > 0) || !(nrm.array?.length > 0)) return 0;
+  domed.add(g);
+  const n = pos.count, idx = g.index, par = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a; };
+  const tri = idx ? idx.count : n, vi = (t) => (idx ? idx.getX(t) : t);
+  for (let t = 0; t + 2 < tri; t += 3) { join(vi(t), vi(t + 1)); join(vi(t), vi(t + 2)); }
+  const at = new Map();
+  for (let i = 0; i < n; i++) { const k = `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`; if (at.has(k)) join(at.get(k), i); else at.set(k, i); }
+  // each piece's faces: their normal and area
+  const P = (i) => [pos.getX(i), pos.getY(i), pos.getZ(i)];
+  const pieces = new Map();
+  for (let t = 0; t + 2 < tri; t += 3) {
+    const ids = [vi(t), vi(t + 1), vi(t + 2)], [a, b, c] = ids.map(P);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x);
+    if (!(l > 0)) continue;
+    // which way a face looks: its corners' own normals (the dressing passes move a button's points
+    // with the cloth under it, bending its face 10-30 degrees, but leave its normals as cut)
+    const m = [0, 0, 0]; for (const i of ids) { m[0] += nrm.getX(i); m[1] += nrm.getY(i); m[2] += nrm.getZ(i); }
+    const ml = Math.hypot(...m), r = find(ids[0]);
+    (pieces.get(r) ?? pieces.set(r, []).get(r)).push({ ids, n: ml > 0 ? m.map((q) => q / ml) : x.map((q) => q / l), area: l / 2 });
+  }
+  const lean = deg * Math.PI / 180, near = Math.cos(30 * Math.PI / 180), capCos = Math.cos(40 * Math.PI / 180);
+  let count = 0;
+  for (const faces of pieces.values()) {
+    // its face: the largest set of faces that look one way (a button's face is most of its area;
+    // a ring or a ferrule has none, and is left as it is)
+    let best = null, bestArea = 0, total = 0;
+    for (const f of faces) {
+      total += f.area;
+      let s = 0; for (const h of faces) if (Math.abs(f.n[0] * h.n[0] + f.n[1] * h.n[1] + f.n[2] * h.n[2]) > near) s += h.area;
+      if (s > bestArea) { bestArea = s; best = f; }
+    }
+    // a disc's two faces, front and back, are most of its area (its rim a thin band)
+    if (!best || bestArea < .55 * total) continue;
+    const face = faces.filter((h) => best.n[0] * h.n[0] + best.n[1] * h.n[1] + best.n[2] * h.n[2] > near);
+    const ax = [0, 0, 0]; for (const h of face) for (let k = 0; k < 3; k++) ax[k] += h.n[k] * h.area;
+    const L = Math.hypot(...ax); if (!(L > 0)) continue;
+    const a = ax.map((q) => q / L);
+    const all = new Set(); for (const h of faces) for (const i of h.ids) all.add(i);
+    // its two caps: the points whose normals look along the axis, one way and the other
+    const caps = [1, -1].map((sg) => { const set = new Set(); for (const i of all) if (sg * (nrm.getX(i) * a[0] + nrm.getY(i) * a[1] + nrm.getZ(i) * a[2]) > capCos) set.add(i); return { sg, set }; });
+    if (caps[0].set.size < 3) continue;
+    // its middle: the mean of the front cap's own points; the radius, the piece's farthest from the axis
+    const c = [0, 0, 0]; for (const i of caps[0].set) { const q = P(i); for (let k = 0; k < 3; k++) c[k] += q[k] / caps[0].set.size; }
+    const radial = (i) => { const q = P(i), d = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
+    let R = 0, h0 = Infinity, h1 = -Infinity;
+    for (const i of all) { R = Math.max(R, Math.hypot(...radial(i))); const q = P(i), h = (q[0] - c[0]) * a[0] + (q[1] - c[1]) * a[1] + (q[2] - c[2]) * a[2]; h0 = Math.min(h0, h); h1 = Math.max(h1, h); }
+    // a button: a disc no wider than dome_reach, at least twice as wide as it is deep (dressed, a
+    // 1.5 mm button bent over the chest spans some 7 mm along its axis)
+    if (!(R > 1e-6) || R > METAL.dome_reach || R < h1 - h0) continue;
+    // and round: its face's spread as even one way across as the other (a plate or a bar is not)
+    const C = [0, 0, 0, 0, 0, 0];
+    for (const i of caps[0].set) { const d = radial(i); C[0] += d[0] * d[0]; C[1] += d[1] * d[1]; C[2] += d[2] * d[2]; C[3] += d[0] * d[1]; C[4] += d[0] * d[2]; C[5] += d[1] * d[2]; }
+    const tr = C[0] + C[1] + C[2], q2 = C[0] * C[1] + C[0] * C[2] + C[1] * C[2] - C[3] * C[3] - C[4] * C[4] - C[5] * C[5];
+    const disc = Math.sqrt(Math.max(0, tr * tr / 4 - q2)), big = tr / 2 + disc, small = tr / 2 - disc;   // the two in its plane (the third is ~0)
+    if (!(small > .3 * big)) continue;
+    // each cap's normals lean out from the axis with the distance from its middle, to `lean` at its rim
+    for (const { sg, set } of caps) {
+      if (set.size < 3) continue;
+      const ca = [0, 0, 0]; for (const i of set) { const q = P(i); for (let k = 0; k < 3; k++) ca[k] += q[k] / set.size; }
+      const rad = (i) => { const q = P(i), d = [q[0] - ca[0], q[1] - ca[1], q[2] - ca[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
+      let Rc = 0; for (const i of set) Rc = Math.max(Rc, Math.hypot(...rad(i)));
+      for (const i of set) {
+        const d = rad(i), r = Math.hypot(...d), t = lean * Math.min(1, r / Math.max(Rc, 1e-9)), s = r > 1e-9 ? Math.sin(t) / r : 0, co = Math.cos(t);
+        nrm.setXYZ(i, sg * a[0] * co + d[0] * s, sg * a[1] * co + d[1] * s, sg * a[2] * co + d[2] * s);
+      }
+    }
+    count++;
+  }
+  if (count) nrm.needsUpdate = true;
+  return count;
+}
+
+/** T-4309 round 11: a cloth's relief factor, its tilt (WEAVE) as a share of its pitch a radian. */
+export function reliefOf(cloth) { return (cloth?.tilt ?? WEAVE.tilt) / (2 * Math.PI * Math.SQRT2); }
 
 const KEY = 'chicago-fabric-v3';
 const VERTEX = `
   vChiFabricP = position;
-  vChiFabricN = normal;`;
+  vChiFabricN = normal;
+  {
+    // T-4309 round 12 (SILK_LOOK): the warp's way, the body's own up carried through its skin.
+    vec3 chiUp = vec3( 0.0, 1.0, 0.0 );
+    #ifdef USE_SKINNING
+      chiUp = ( skinMatrix * vec4( chiUp, 0.0 ) ).xyz;
+    #endif
+    vChiWarp = normalize( ( modelViewMatrix * vec4( chiUp, 0.0 ) ).xyz );
+  }`;
 const DECLARE = `
 uniform vec4 chiFabric;
-uniform vec2 chiFabricWear;
+uniform vec3 chiFabricWear;   // sheen, twill (1) or plain (0), the weave's relief (WEAVE.tilt / ( 2 pi sqrt 2 ))
 uniform vec4 chiHide;         // a hide's grain, crease, polish, nap (0 0 0 0: a cloth)
 uniform vec4 chiHideBox;      // footwear: its foot (y), its heel (z), 1 / its length, 0
 uniform float chiLustre;      // how much brighter than a wool's its highlight is (a silk)
 uniform vec4 chiFin;          // garment's own y from, y to (bind units), units a metre, silk
 uniform vec4 chiFinPat;       // pattern kind, repeat (bind units), contrast, velvet
 uniform vec3 chiFinPatRgb;
+uniform vec4 chiFinArm;       // T-4309 round 11: the arm's line (shoulder |x|, y, z; on), for a sleeve's pattern
+uniform vec4 chiFinLay[ 2 ];  // a lapel's own way across and along (|x| mirrored; on), for its pattern
 uniform vec4 chiFinBand[ 4 ]; // centre y, half width (bind units), kind, a second number
 uniform vec3 chiFinBandRgb[ 4 ];
+uniform vec4 chiSilkLook;     // T-4309 round 13 (SILK_SHEEN): finery lustre, finery roughness drop, glow, grain
+uniform float chiSilkDeg;     // how much of a dress silk it is (glow and grain); 0 a wool, a tie
+uniform vec4 chiFinOpt;       // T-4309 round 13 (LAY): a sleeve's seam's depth, the edge fade's onset, the fold fade's onset
+float chiSilkGrain = 0.5;     // the threads' streaks on the highlight, 0..1 (0.5: none)
 varying vec3 vChiFabricP;
 varying vec3 vChiFabricN;
+varying vec3 vChiWarp;
+float chiSilkW = 0.0;         // T-4309 round 12: how much of a silk's drawn-out highlight (SILK_LOOK)
 float chiFabricHash( vec3 p ) {
   p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) );
   p *= 17.0;
@@ -254,11 +515,44 @@ vec3 chiFabricPerturb( vec3 surfPos, vec3 surfNorm, vec2 dHdxy, float faceDir ) 
   vec3 grad = sign( det ) * ( dHdxy.x * r1 + dHdxy.y * r2 );
   return normalize( abs( det ) * surfNorm - grad );
 }
-// A box-filtered stripe of duty d across x (repeats), its width in repeats fw: 0..1 cover.
+// T-4309 round 10: a wave's weight by its own rate on the screen, w in cycles a pixel (FILTER).
+float chiBand( float w ) {
+  return 1.0 - smoothstep( ${FILTER.full.toFixed(6)}, ${FILTER.zero.toFixed(6)}, w );
+}
+// T-4309 round 11: the weave in one projection: t its two coordinates in repeats, dtx and dty their
+// rates on the screen ( dFdx, dFdy ). A twill's wale runs along t.x + t.y, its harmonic at twice
+// that; a plain weave is the two diagonals sin( x ) sin( y ) = ( cos( x - y ) - cos( x + y ) ) / 2;
+// each wave weighed by its own rate (chiBand). Returns its colour (x) and its relief's slope a pixel
+// (yz, the same waves' derivatives times the phases' own rates: a 2x2 quad's dFdx of the height
+// would alias from a quarter cycle a pixel).
+vec3 chiWeave( vec2 t, vec2 dtx, vec2 dty, float twl ) {
+  float ws = t.x + t.y, wd = t.x - t.y;
+  vec2 dws = dtx + dty, dwd = dtx - dty;
+  float fs = length( dws ), fd = length( dwd );
+  float bs = chiBand( fs ), b2 = chiBand( 2.0 * fs ), bd = chiBand( fd );
+  float twill = sin( 6.2831853 * ws ) * bs + 0.35 * sin( 12.566371 * ws + 1.3 ) * b2;
+  float plain = 0.5 * ( cos( 6.2831853 * wd ) * bd - cos( 6.2831853 * ws ) * bs );
+  float twillS = 6.2831853 * cos( 6.2831853 * ws ) * bs + 4.3982297 * cos( 12.566371 * ws + 1.3 ) * b2;
+  float plainS = 3.1415927 * sin( 6.2831853 * ws ) * bs, plainD = -3.1415927 * sin( 6.2831853 * wd ) * bd;
+  return vec3( mix( plain, twill * 0.75, twl ), mix( plainS, twillS * 0.75, twl ) * dws + ( 1.0 - twl ) * plainD * dwd );
+}
+// A stripe of duty d across x (repeats): the pulse's second running integral less its trend (the
+// pulse is d x + d (1 - d) / 2 + a periodic part; this is that part's integral, periodic, so it
+// stays small however far x runs).
+float chiFinRamp( float x, float d ) {
+  float f = fract( x );
+  return ( f < d ? 0.5 * f * f : d * ( f - 0.5 * d ) ) - 0.5 * d * f * f - 0.5 * d * ( 1.0 - d ) * f;
+}
+// Its cover over the pixel's footprint fw (repeats a pixel), exactly, through a tent 1.5 footprints
+// either side (the ramp's second difference), fading to its duty before it can alias (chiBand).
+// T-4309 round 10: the old one's two smoothsteps never came to the duty as the footprint grew (a
+// 3.3-pixel herringbone wale still swung 0.19..0.82); a box over the footprint left a pinstripe's
+// fine harmonics folding back at up to 9% of its contrast, the tent under 3%
+// (tools/test_fabric_band_limit.mjs).
 float chiFinStripe( float x, float d, float fw ) {
-  float a = fract( x );
-  float w = max( fw, 1e-4 );
-  return clamp( smoothstep( d + w, d - w, a ) * smoothstep( -w, w, a ) + smoothstep( 1.0 - w, 1.0 + w, a ), 0.0, 1.0 );
+  float w = max( fw * 1.5, 1e-4 );
+  float c = d + ( chiFinRamp( x + w, d ) - 2.0 * chiFinRamp( x, d ) + chiFinRamp( x - w, d ) ) / ( w * w );
+  return mix( d, clamp( c, 0.0, 1.0 ), chiBand( fw ) );
 }
 // A small flower in a cell (repeats), at a seeded place and turn: its petals' cover.
 float chiFinFlower( vec2 q, float petals, float size ) {
@@ -287,24 +581,33 @@ float chiFinDamask( vec2 q ) {
 const COLOR = `
   float chiHideRough = 0.0;
   float chiFabricH = 0.0;
+  vec2 chiFabricDH = vec2( 0.0 );
   float chiFabricGloss = 0.0;
   {
     vec3 p = vChiFabricP;
-    vec3 an = abs( normalize( vChiFabricN ) );
+    vec3 nb = normalize( vChiFabricN );
+    vec3 an = abs( nb );
     // Across the cloth and up it: the bind pose stands upright, so the vertical
     // runs up every garment; across is whichever horizontal axis the face turns from.
-    // The two ways across are blended where the face turns between them (switched outright, the
-    // wales met in a hard zigzag down the side of every coat).
     float side = smoothstep( -0.2, 0.2, an.x - an.z );
     vec2 uv = vec2( mix( p.x, p.z, side ), p.y );
     if ( an.y > 0.75 ) uv = p.xz;
-    vec2 t = uv / chiFabric.x * 6.2831853;
-    float twill = sin( t.x + t.y ) + 0.35 * sin( 2.0 * ( t.x + t.y ) + 1.3 );
-    float plain = sin( t.x ) * sin( t.y );
-    float weave = mix( plain, twill * 0.75, chiFabricWear.y );
-    // Fade the weave by how fast it changes per pixel, before it can alias.
-    float rate = max( fwidth( t.x ), fwidth( t.y ) );
-    weave *= clamp( 1.6 - rate * 0.9, 0.0, 1.0 );
+    // T-4309 round 11: the weave drawn in each of the three planes and its results blended by the
+    // face's turn (front xy, side zy, top xz), where it was drawn once on the blended coordinate
+    // mix( p.x, p.z, side ): that coordinate's rate swelled by ( p.z - p.x ) times the blend's own
+    // gradient, so round every flank the wales crowded and swirled, a pattern fixed to the cloth at
+    // any resolution. Each plane's across is turned by its face's side (sn) so that no two planes
+    // lay the same diagonal on a face they share: two equal gratings a little out of phase beat.
+    float top = smoothstep( 0.65, 0.85, an.y );
+    vec3 wp = vec3( ( 1.0 - side ) * ( 1.0 - top ), side * ( 1.0 - top ), top );
+    vec3 sn = vec3( nb.x < 0.0 ? -1.0 : 1.0, nb.y < 0.0 ? -1.0 : 1.0, nb.z < 0.0 ? -1.0 : 1.0 );
+    vec3 q = p / chiFabric.x, qx = dFdx( p ) / chiFabric.x, qy = dFdy( p ) / chiFabric.x;
+    vec3 wv = chiWeave( vec2( q.x * sn.z, q.y ), vec2( qx.x, qy.x ) * sn.z, vec2( qx.y, qy.y ), chiFabricWear.y ) * wp.x
+      + chiWeave( vec2( q.z * sn.x, q.y ), vec2( qx.z, qy.z ) * sn.x, vec2( qx.y, qy.y ), chiFabricWear.y ) * wp.y
+      + chiWeave( vec2( q.x, q.z * sn.y ), vec2( qx.x, qy.x ), vec2( qx.z, qy.z ) * sn.y, chiFabricWear.y ) * wp.z;
+    float weave = wv.x;
+    // Its relief, a share of its pitch (WEAVE.tilt): as steep on a fine cloth as on a coarse one.
+    chiFabricDH = wv.yz * chiFabric.y * chiFabric.x * chiFabricWear.z;
     // T-4309 (H24): the heather's two fine octaves fade to their mean before they can alias, as the
     // weave does (unfiltered, a coat at street range shimmered in a slow pan); from 2.5 pixels a
     // cell to 1.25.
@@ -314,14 +617,25 @@ const COLOR = `
     float rumple = chiFabricNoise( p * 13.0 + 7.1 ) * 0.65 + chiFabricNoise( p * 31.0 + 3.7 ) * 0.35;
     float worn = smoothstep( 0.62, 0.9, chiFabricNoise( p * 5.5 + 1.9 ) );
     // Linen's slubs: thick places in the thread, streaks across a plain weave.
-    float slub = chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) );
-    diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * 0.07 * weave
+    float slub = mix( 0.5, chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) ), chiBand( fwidth( uv.y * 260.0 ) ) );
+    diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * ${WEAVE.tint.toFixed(3)} * weave
       + ( 1.0 - chiFabricWear.y ) * ( slub - 0.5 ) * 0.14;
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );
     // The height the shading normal is tipped by, in metres: a fraction of a
     // millimetre of thread relief, a millimetre or two of rumple.
-    chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;
+    chiFabricH = ( rumple - 0.5 ) * chiFabric.w * 0.6;
     chiFabricGloss = worn;
+    chiSilkW = clamp( chiLustre + chiFin.w * ${SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 );
+    // T-4309 round 13 (SILK_SHEEN grain): a reeled thread's streaks, long up the warp, fine across,
+    // in the garment's bind units (a metre is chiFin.z where its finery says, else about 1.09); each
+    // octave fades to its mean before it can alias, as the heather does.
+    if ( chiSilkDeg > 0.0 && chiSilkLook.w > 0.0 ) {
+      float gu = max( chiFin.z, 1.09 );
+      vec3 gs = vec3( 1000.0 / ${SILK_SHEEN.grain_mm.toFixed(1)}, 1000.0 / ${SILK_SHEEN.grain_along_mm.toFixed(1)}, 1000.0 / ${SILK_SHEEN.grain_mm.toFixed(1)} ) / gu;
+      float g1 = mix( 0.5, chiFabricNoise( p * gs + 2.7 ), clamp( 2.0 - hpx * gs.x * 2.5, 0.0, 1.0 ) );
+      float g2 = mix( 0.5, chiFabricNoise( p * gs * 2.1 + 8.3 ), clamp( 2.0 - hpx * gs.x * 5.25, 0.0, 1.0 ) );
+      chiSilkGrain = 0.65 * g1 + 0.35 * g2;
+    }
     if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {
       // T-4309 (H24): a hide. Its grain, a pebble a millimetre and a half across, and the
       // uneven take of its dressing at a finger's width: neither a cloth's.
@@ -362,37 +676,69 @@ const COLOR = `
     float rad = max( length( p.xz ), 0.05 * upm );
     vec2 ru = vec2( atan( p.x, p.z ) * rad, p.y );
     if ( an.y > 0.75 ) ru = p.xz;
+    // T-4309 round 11 (the owner's MacBook check, 2026-12-27: John's pinstripes zigzag on the
+    // lapels; the review's: they ran as rings round the sleeves). The pattern alone (rp; the trims
+    // stay laid by ru, as they were):
+    //  - its way round no longer switches to p.x on a face turned up (an.y > 0.75): where a
+    //    lapel's or a collar's facets turn about that, the stripes jumped between two coordinates
+    //    some 50 mm apart, in steps along every facet; only the cross lines' way up does;
+    //  - a sleeve's runs down the arm: round the arm's own line (chiFinArm; the bind pose holds it
+    //    out level along x), the underarm seam where the round comes back on itself; body and
+    //    sleeve meet at the shoulder as at a set-in sleeve's seam;
+    //  - a lapel's (chiFinLay, its own twin of the garment's material) is the coat front's turned
+    //    back over the roll line, as a lapel is cut: the stripes mirrored in it, flat across the
+    //    lapel whatever way its facets face.
+    vec2 rp = vec2( atan( p.x, p.z ) * rad, an.y > 0.75 ? p.z : p.y );
+    vec3 chiArm = vec3( abs( p.x ) - chiFinArm.x, p.y - chiFinArm.y, p.z - chiFinArm.z );
+    float chiArmR = length( chiArm.yz );
+    if ( chiFinArm.w > 0.5 && chiArm.x > 0.0 && chiArmR < ${LAY.armReach.toFixed(2)} * upm ) rp = vec2( atan( chiArm.z, chiArm.y ) * max( chiArmR, 0.02 * upm ), abs( p.x ) );
+    if ( chiFinLay[ 0 ].w > 0.5 ) { vec3 m = vec3( abs( p.x ), p.y, p.z ); rp = vec2( dot( m, chiFinLay[ 0 ].xyz ), dot( m, chiFinLay[ 1 ].xyz ) ); }
+    // T-4309 round 13 (LAY seam, edge): the stripes' way across in the bind pose (rp.x's gradient,
+    // its length ignored), and the sleeve's seam where its lay meets the body's.
+    vec3 chiAcross = vec3( p.z, 0.0, - p.x );
+    float chiSeam = 0.0, chiSeamW = 0.00075 * upm + fwidth( chiArm.x );
+    if ( chiFinArm.w > 0.5 && chiArmR < ${LAY.armReach.toFixed(2)} * upm ) {
+      if ( chiArm.x > 0.0 ) chiAcross = vec3( 0.0, - chiArm.z, chiArm.y );
+      chiSeam = 1.0 - smoothstep( 0.0, chiSeamW, abs( chiArm.x ) );
+    }
+    if ( chiFinLay[ 0 ].w > 0.5 ) { chiAcross = vec3( chiFinLay[ 0 ].x * ( p.x < 0.0 ? -1.0 : 1.0 ), chiFinLay[ 0 ].y, chiFinLay[ 0 ].z ); chiSeam = 0.0; }
+    float chiEdge = abs( dot( normalize( vChiFabricN ), normalize( chiAcross + vec3( 1e-6 ) ) ) );
+    float chiFold = length( fwidth( normalize( vChiFabricN ) ) );
     vec3 base = diffuseColor.rgb;
     float kind = chiFinPat.x;
     if ( kind > 0.5 ) {
-      vec2 q = ru / max( chiFinPat.y, 1e-4 );
+      vec2 q = rp / max( chiFinPat.y, 1e-4 );
       float fw = max( fwidth( q.x ), fwidth( q.y ) );
+      // T-4309 round 10: each stripe filtered by its own footprint, across it (fx, fy), not the larger.
+      float fx = fwidth( q.x ), fy = fwidth( q.y );
       float fade = clamp( 1.6 - fw * 3.0, 0.0, 1.0 );
       float cover = 0.0, mean = 0.0;
-      if ( kind < 1.5 ) { cover = chiFinStripe( q.x, 0.5, fw ); mean = 0.5; }
-      else if ( kind < 2.5 ) { float a = chiFinStripe( q.x, 0.5, fw ), b = chiFinStripe( q.y, 0.5, fw ); cover = ( a + b ) * 0.5; mean = 0.5; }
+      if ( kind < 1.5 ) { cover = chiFinStripe( q.x, 0.5, fx ); mean = 0.5; }
+      else if ( kind < 2.5 ) { float a = chiFinStripe( q.x, 0.5, fx ), b = chiFinStripe( q.y, 0.5, fy ); cover = ( a + b ) * 0.5; mean = 0.5; }
       else if ( kind < 3.5 ) { cover = smoothstep( 0.22, 0.17, length( fract( q + vec2( 0.5 * floor( q.y ), 0.0 ) ) - 0.5 ) ); mean = 0.13; }
       else if ( kind < 4.5 ) { cover = max( chiFinFlower( q, 5.0, 0.2 ), 0.7 * chiFinFlower( q * 1.0 + 0.5, 3.0, 0.11 ) ); mean = 0.16; }
       else if ( kind < 5.5 ) { cover = chiFinDamask( q ); mean = 0.3; }
       else if ( kind < 6.5 ) {
-        float a = chiFinStripe( q.x, 0.34, fw ) + 0.6 * chiFinStripe( q.x * 4.0 + 0.3, 0.2, fw * 4.0 );
-        float b = chiFinStripe( q.y, 0.34, fw ) + 0.6 * chiFinStripe( q.y * 4.0 + 0.3, 0.2, fw * 4.0 );
+        float a = chiFinStripe( q.x, 0.34, fx ) + 0.6 * chiFinStripe( q.x * 4.0 + 0.3, 0.2, fx * 4.0 );
+        float b = chiFinStripe( q.y, 0.34, fy ) + 0.6 * chiFinStripe( q.y * 4.0 + 0.3, 0.2, fy * 4.0 );
         cover = clamp( ( a + b ) * 0.5, 0.0, 1.0 ); mean = 0.45;
       }
-      else if ( kind < 7.5 ) { cover = chiFinStripe( q.x, 0.12, fw ); mean = 0.12; }
+      else if ( kind < 7.5 ) { cover = chiFinStripe( q.x, 0.12, fx ); mean = 0.12; }
       else if ( kind < 8.5 ) {
         // T-3553 (men's suitings): a herringbone, the twill's wales turned each way in columns,
         // read as a tonal zigzag; a column a repeat wide, the wales a quarter of it apart.
         float col = floor( q.x ), sgn = mod( col, 2.0 ) * 2.0 - 1.0;
-        cover = chiFinStripe( q.y * 4.0 + sgn * fract( q.x ) * 2.0, 0.5, fw * 6.0 ); mean = 0.5;
+        cover = chiFinStripe( q.y * 4.0 + sgn * fract( q.x ) * 2.0, 0.5, fy * 4.0 + fx * 2.0 ); mean = 0.5;
       }
       else {
         // A windowpane over a small check (a Glen or overcheck): thin lines each way a repeat
         // apart, over a faint check a sixth of it.
-        float a = chiFinStripe( q.x, 0.07, fw ), b = chiFinStripe( q.y, 0.07, fw );
-        float c = 0.5 * ( chiFinStripe( q.x * 6.0, 0.5, fw * 6.0 ) + chiFinStripe( q.y * 6.0, 0.5, fw * 6.0 ) );
+        float a = chiFinStripe( q.x, 0.07, fx ), b = chiFinStripe( q.y, 0.07, fy );
+        float c = 0.5 * ( chiFinStripe( q.x * 6.0, 0.5, fx * 6.0 ) + chiFinStripe( q.y * 6.0, 0.5, fy * 6.0 ) );
         cover = clamp( max( a, b ) + 0.3 * c * clamp( 1.6 - fw * 18.0, 0.0, 1.0 ), 0.0, 1.0 ); mean = 0.28;
       }
+      if ( chiFinOpt.y > 0.0 ) fade *= 1.0 - smoothstep( chiFinOpt.y, chiFinOpt.y + 0.2, chiEdge );
+      if ( chiFinOpt.z > 0.0 ) fade *= 1.0 - smoothstep( chiFinOpt.z, chiFinOpt.z * 2.0, chiFold );
       cover = mix( mean, cover, fade ) * chiFinPat.z;
       // A damask is the cloth's own colour, figured by its weave: lighter, and glossier.
       if ( kind > 4.5 && kind < 5.5 ) { diffuseColor.rgb = mix( base, chiFinPatRgb, cover ); chiFinGloss += cover * 0.35; }
@@ -412,6 +758,11 @@ const COLOR = `
       float across = ( axis > 1.5 ? ( p.y + p.z ) * 2.4 : ru.x ) / max( b.y, 1e-4 );
       float fwB = fwidth( d );
       float fadeB = clamp( 1.4 - fwidth( across ) * 1.2, 0.0, 1.0 );
+      // T-4309 round 9: a jet bead's cell, JET.pitch_m in metres whatever the band's width, and the
+      // pixel's footprint on it, taken here in uniform control flow (before the continue below).
+      // (A cuff's across runs 2.4 to its half-width's unit, round the sleeve.)
+      float chiJetK = b.y / ( upm * ${JET.pitch_m.toFixed(4)} ), chiJetA = axis > 1.5 ? 1.0 / 2.4 : 1.0;
+      float chiJetFw = max( fwidth( across ) * chiJetA, fwB ) * chiJetK;
       // A lace band's and a flounce's foot is scalloped.
       float foot = -1.0;
       if ( ( bk > 1.5 && bk < 2.5 ) || ( bk > 5.5 && bk < 6.5 ) ) foot = -1.0 + 0.28 * abs( sin( across * 1.3 ) ) * fadeB;
@@ -452,13 +803,31 @@ const COLOR = `
         c = mix( base, col, 0.35 ) * ( 1.0 + ( crest * 0.22 - shade * 0.18 ) * tw );
         chiFabricH += crest * 0.0008 * tw;
       } else if ( bk < 5.5 ) {
-        // Jet: rows of small black glass beads, each with its glint.
-        vec2 bq = vec2( across * 2.4, d * 2.0 );
-        float bead = smoothstep( 0.38, 0.24, length( fract( bq + vec2( 0.5 * floor( bq.y ), 0.0 ) ) - 0.5 ) );
-        bead = mix( 0.45, bead, fadeB );
-        c = mix( base * 0.6, col, bead );
+        // Jet: rows of small black glass beads, each with its glint. T-4309 round 9: a bead's cell is
+        // JET.pitch_m (it was a fifth of the band's width, so a 13 cm yoke wore 2 cm black discs, read
+        // as holes), and the beads fade to their mean cover (JET.cover) before they can alias.
+        vec2 bq = vec2( across * chiJetA, d ) * chiJetK;
+        // T-4309 round 11 (the owner's MacBook check, 2026-12-27: "the black beads on the silk yoke
+        // read as holes"): a black disc on cloth darkened to 0.6 is what a hole looks like. A bead is
+        // a glass dome standing on the cloth: the sky in its upper half, the sun's point near its
+        // crown, its own shadow on the cloth just under it, and the cloth between the beads its own
+        // colour (JET). up: the way to the sky in the bead's cell (a cuff's across runs round the
+        // sleeve, up with p.y). Each part fades to its mean before it can alias, the point first.
+        vec2 bo = fract( bq + vec2( 0.5 * floor( bq.y ), 0.0 ) ) - 0.5;
+        vec2 up = axis > 1.5 ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 );
+        float br = length( bo ), fadeJ = clamp( 1.5 - chiJetFw * 3.0, 0.0, 1.0 ), fadeG = clamp( 1.5 - chiJetFw * 9.0, 0.0, 1.0 );
+        float bead = smoothstep( 0.38, 0.24, br );
+        float dome = max( 1.0 - br * br * 10.0, 0.0 );
+        float sky = smoothstep( -0.3, 0.8, dot( bo, up ) * 3.16 ) * sqrt( dome );
+        float glint = mix( ${JET.glint_mean.toFixed(3)}, smoothstep( 0.085, 0.035, length( bo - up * 0.14 ) ), fadeG );
+        float shade = smoothstep( 0.44, 0.3, length( bo + up * 0.1 ) ) * ( 1.0 - bead );
+        vec3 ground = base * ${JET.ground.toFixed(2)};
+        vec3 drawn = mix( ground * ( 1.0 - ${JET.shadow.toFixed(2)} * shade ), col + ${JET.sky.toFixed(2)} * sky + ${JET.glint.toFixed(2)} * glint, bead );
+        vec3 mean = mix( ground * ( 1.0 - ${JET.shadow.toFixed(2)} * ${JET.shade_mean.toFixed(3)} ), col + ${JET.sky.toFixed(2)} * ${JET.sky_mean.toFixed(3)} + ${JET.glint.toFixed(2)} * ${JET.glint_mean.toFixed(3)}, ${JET.cover.toFixed(2)} );
+        c = mix( mean, drawn, fadeJ );
+        bead = mix( ${JET.cover.toFixed(2)}, bead, fadeJ );
         chiFinGloss += bead * 0.85;
-        chiFabricH += bead * 0.0008;
+        chiFabricH += dome * 0.0008 * fadeJ;
       } else if ( bk < 6.5 ) {
         // A gathered flounce: the cloth in soft vertical folds, lighter at the crests.
         float g = sin( across * 3.1 + sin( across * 0.7 ) );
@@ -473,15 +842,17 @@ const COLOR = `
       }
       diffuseColor.rgb = mix( diffuseColor.rgb, c, inside );
     }
+    // T-4309 round 13 (LAY seam): a patterned sleeve's seam, sunk and shaded, where its stripes break
+    if ( kind > 0.5 && chiFinOpt.x > 0.0 ) { diffuseColor.rgb *= 1.0 - 0.45 * chiFinOpt.x * chiSeam; chiFabricH -= 0.0005 * chiFinOpt.x * chiSeam; }
     // Velvet: a dark face and a bright rim (the rim in the sheen below).
     diffuseColor.rgb *= 1.0 - 0.22 * chiFinPat.w;
   }`;
 const ROUGHNESS = `
   roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );
-  roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.6 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );
+  roughnessFactor = clamp( roughnessFactor * ( 1.0 - chiSilkLook.y * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );
   roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );`;
 const NORMAL = `
-  normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ), faceDirection );`;
+  normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ) + chiFabricDH, faceDirection );`;
 // A cloth's sheen: fibres catch light at grazing angles, a little, from the sky.
 const SHEEN = `
   {
@@ -492,10 +863,52 @@ const SHEEN = `
     reflectedLight.directDiffuse *= 1.0 + chiShe * chiRim;
     // T-4309 (H24): a silk's lustre: its smooth thread throws back more of the sun than a spun
     // yarn's, so its highlight is brighter and moves as the light does.
-    float chiLus = 1.0 + chiLustre + chiFin.w * ${FINERY_LUSTRE.toFixed(1)};
+    float chiLus = 1.0 + chiLustre + chiFin.w * chiSilkLook.x;
     reflectedLight.directSpecular *= chiLus;
     reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );
+    // T-4309 round 13 (SILK_SHEEN grain): the sky's highlight broken by the threads too
+    reflectedLight.indirectSpecular *= 1.0 + chiSilkLook.w * chiSilkDeg * ( chiSilkGrain - 0.5 ) * 2.0;
+    // T-4309 round 12 (SILK_LOOK): and its highlight takes its own colour, where a plastic's is white.
+    vec3 chiHue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) );
+    vec3 chiTint = mix( vec3( 1.0 ), chiHue, ${SILK_LOOK.tint.toFixed(2)} * clamp( chiLustre + chiFin.w * ${SILK_LOOK.finery.toFixed(1)}, 0.0, 1.0 ) );
+    reflectedLight.directSpecular *= chiTint;
+    reflectedLight.indirectSpecular *= chiTint;
   }`;
+// T-4309 round 12 (SILK_LOOK, round 11's review: "the silk looks like plastic or latex"): the
+// sun's lobe on a silk reshaped across its thread. Each light's specular from three's own term
+// (Fresnel, visibility and multiscatter kept) times the anisotropic GGX distribution over the
+// isotropic one at the cloth's own roughness; every other cloth (chiSilkW 0) keeps three's own.
+// Hooked as human-skin.js hooks skin: RE_Direct wrapped after the physical chunk (a room's light,
+// interiors/lib/lit.mjs, replaces RE_Direct indoors and so goes without it).
+const PHYSICAL = '#include <lights_physical_pars_fragment>';
+const SILK_LOBE = `
+void chiSilkDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  vec3 spec0 = reflectedLight.directSpecular;
+  RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  vec3 t = vChiWarp - geometryNormal * dot( geometryNormal, vChiWarp );
+  if ( chiSilkW > 0.0 && dot( t, t ) > 1e-6 ) {
+    t = normalize( t );
+    vec3 b = cross( geometryNormal, t ), h = normalize( directLight.direction + geometryViewDir );
+    float a = pow2( material.roughness ), a2 = pow2( a );
+    float at = a * mix( 1.0, ${SILK_LOOK.along.toFixed(2)}, chiSilkW ), ab = a * mix( 1.0, ${SILK_LOOK.athwart.toFixed(2)}, chiSilkW );
+    float nh = saturate( dot( geometryNormal, h ) ), di = nh * nh * ( a2 - 1.0 ) + 1.0;
+    float k = pow2( dot( t, h ) / at ) + pow2( dot( b, h ) / ab ) + nh * nh;
+    reflectedLight.directSpecular = spec0 + ( reflectedLight.directSpecular - spec0 ) * pow2( di ) / max( a2 * at * ab * pow2( k ), 1e-12 );
+  }
+  // T-4309 round 13 (SILK_SHEEN): a dress silk's threads break its highlight (grain), and send the
+  // rest of the sun back as a glow in its own colour about the mirror direction (glow, a share of its
+  // diffuse light there; a broad lobe, cos^6 of the half angle, 33 degrees to half).
+  if ( chiSilkDeg > 0.0 ) {
+    reflectedLight.directSpecular = spec0 + ( reflectedLight.directSpecular - spec0 ) * ( 1.0 + chiSilkLook.w * chiSilkDeg * ( chiSilkGrain - 0.5 ) * 2.0 );
+    vec3 hg = normalize( directLight.direction + geometryViewDir );
+    float nlg = saturate( dot( geometryNormal, directLight.direction ) );
+    float lobeG = pow( saturate( dot( geometryNormal, hg ) ), 6.0 );
+    reflectedLight.directDiffuse += nlg * directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSilkLook.z * chiSilkDeg * lobeG;
+  }
+}
+#undef RE_Direct
+#define RE_Direct chiSilkDirect
+`;
 const ANCHORS = ['#include <color_fragment>', '#include <roughnessmap_fragment>',
   '#include <normal_fragment_maps>', '#include <lights_fragment_end>'];
 
@@ -516,6 +929,9 @@ export function fineryUniforms(f = null) {
 }
 
 const patched = new WeakSet();
+/** T-4309 round 13: a patched material's own fabric uniforms (a test page tunes them in place). */
+const uniformsOf = new WeakMap();
+export function fabricUniforms(material) { return uniformsOf.get(material) ?? null; }
 /** A reviewed portable wool map supplies only thread weave and dye heather.
  * Keep the existing common macro wear, rumple and sheen. Ordinary materials,
  * recolors keep their inherited normal map; clearing the color map restores
@@ -545,6 +961,8 @@ export function patchFabric(material) {
   // T-4309: a leather's polish is its export's own roughness (polishOf); a nap has none.
   const hide = cloth.hide ? [cloth.hide[0], cloth.hide[1], cloth.hide[2] * polishOf(material.roughness), cloth.hide[3]] : [0, 0, 0, 0];
   if (cloth.hide && !cloth.hide[3]) { hide[0] *= 1.5 - .5 * hide[2]; hide[1] *= 1.4 - .4 * hide[2]; }
+  // T-4309 round 12: a finery silk's degree (human-finery.js), for its heather (SILK_LOOK)
+  const finSilk = Math.min(1, Math.max(0, Number(material.userData?.chiFinery?.fin?.[3]) || 0));
   const prior = material.onBeforeCompile;
   const hadKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey');
   const priorKey = hadKey ? String(material.customProgramCacheKey())
@@ -552,20 +970,27 @@ export function patchFabric(material) {
   const uniforms = {
     chiFabric: { value: new THREE.Vector4(cloth.pitch_m,
       portableCoatThreads(material) ? 0 : cloth.weave,
-      portableCoatThreads(material) && material.map ? 0 : cloth.heather, cloth.rumple * .01) },
-    chiFabricWear: { value: new THREE.Vector2(cloth.sheen, cloth.twill) },
+      portableCoatThreads(material) && material.map ? 0 : cloth.heather * (1 - SILK_LOOK.heather * finSilk), cloth.rumple * .01) },
+    chiFabricWear: { value: new THREE.Vector3(cloth.sheen, cloth.twill, reliefOf(cloth)) },
     chiHide: { value: new THREE.Vector4(...hide) },
     chiHideBox: { value: new THREE.Vector4(...(material.userData?.chiHideBox ?? [0, 0, 0, 0])) },
     chiLustre: { value: cloth.lustre ?? 0 },
     ...fineryUniforms(material.userData?.chiFinery),
+    chiFinArm: { value: new THREE.Vector4(...(material.userData?.chiFinArm ?? [0, 0, 0, 0])) },
+    chiFinLay: { value: [0, 1].map((i) => new THREE.Vector4(...(material.userData?.chiLay?.[i] ?? [0, 0, 0, 0]))) },
+    chiSilkLook: { value: new THREE.Vector4(SILK_SHEEN.lustre, SILK_SHEEN.rough, SILK_SHEEN.glow, SILK_SHEEN.grain) },
+    chiSilkDeg: { value: finSilk > 0 ? finSilk : cloth === SILK ? 1 : 0 },
+    chiFinOpt: { value: new THREE.Vector4(LAY.seam, LAY.edge, LAY.fold, 0) },
   };
+  uniformsOf.set(material, uniforms);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
     if (!ANCHORS.every(a => shader.fragmentShader.includes(a)) || !shader.vertexShader.includes('#include <begin_vertex>')) return;
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = 'varying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\n'
+    shader.vertexShader = 'varying vec3 vChiFabricP;\nvarying vec3 vChiFabricN;\nvarying vec3 vChiWarp;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}`);
     shader.fragmentShader = DECLARE + shader.fragmentShader
+      .replace(PHYSICAL, `${PHYSICAL}${SILK_LOBE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${COLOR}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${ROUGHNESS}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${NORMAL}`)
@@ -659,14 +1084,134 @@ export function hideBoxes(root) {
   return lowest.size;
 }
 
+/**
+ * T-4309 round 11 (LAY): the arm's line of the body a patterned garment is skinned to, in the mesh's
+ * own units: [shoulder |x|, y, z, 1], from its upperarm bone's bind (the bind pose holds the arm
+ * out level: its hand at the shoulder's height); null for a rig without one, or not so held.
+ */
+export function armOf(mesh) {
+  const bones = mesh?.skeleton?.bones, inv = mesh?.skeleton?.boneInverses;
+  if (!mesh?.isSkinnedMesh || !bones || !inv) return null;
+  const at = (name) => {
+    const i = bones.findIndex((b) => b.name === name);
+    return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(inv[i].clone().invert()).applyMatrix4(mesh.bindMatrixInverse);
+  };
+  const sh = at('upperarm_l') ?? at('upperarm_r'), hand = at('hand_l') ?? at('hand_r');
+  if (!sh || !hand || Math.abs(hand.y - sh.y) > .1 * Math.abs(hand.x - sh.x)) return null;
+  return [Math.max(Math.abs(sh.x), LAY.armFloor), sh.y, sh.z, 1];
+}
+/**
+ * T-4309 round 11 (LAY): a lapel's lay: the coat front turned back over its roll line, as a lapel
+ * is cut, so its stripes are the front's (upright) mirrored in that line. The roll line is the
+ * lapel's inner edge, the least |x| at each height of its +x half (the shader mirrors |x|), fitted
+ * by least squares; at a slant a from upright the stripes run at 2a, leaning out at the top.
+ * Returns [[way across], [way along]] on ( |x|, y, z ), or null; kept by geometry.
+ *
+ * T-4309 round 12 (the round-11 review: "the pinstripes kink across them", materials/wool.jpg):
+ * `points`, where given, the only points read. A sack coat's lapel facing (human-menswear.js
+ * splitLapelSilk: on a sack coat it is cut in the coat's own cloth and pattern) shares its tie's
+ * whole list of points, the knot's among them, so read whole its "inner edge" was the tie's, upright
+ * at the middle of the chest, and its stripes stood upright over the lapel piece's, which lean at
+ * twice the roll line's slant: the two met in steps at the notch. layPatterns lays a lapel and
+ * its facing alike, by the facing's own front (facingLay).
+ */
+const lays = new WeakMap();
+/** The points a geometry's own triangles use (all of them where it has no index). */
+export function usedPoints(geometry) {
+  const p = geometry?.attributes?.position, idx = geometry?.index;
+  if (!p) return [];
+  if (!idx) return Array.from({ length: p.count }, (_, i) => i);
+  const seen = new Uint8Array(p.count);
+  for (let t = 0; t < idx.count; t++) seen[idx.getX(t)] = 1;
+  const out = [];
+  for (let i = 0; i < p.count; i++) if (seen[i]) out.push(i);
+  return out;
+}
+export function lapelLay(geometry, points = null) {
+  if (!points && lays.has(geometry)) return lays.get(geometry);
+  const p = geometry?.attributes?.position;
+  let out = null;
+  if (p) {
+    const used = points ?? Array.from({ length: p.count }, (_, i) => i);
+    let lo = Infinity, hi = -Infinity;
+    for (const i of used) if (p.getX(i) > 0) { lo = Math.min(lo, p.getY(i)); hi = Math.max(hi, p.getY(i)); }
+    const K = 12, inner = new Array(K).fill(Infinity);
+    if (hi > lo) for (const i of used) {
+      if (!(p.getX(i) > 0)) continue;
+      const k = Math.min(K - 1, Math.floor((p.getY(i) - lo) / (hi - lo) * K));
+      inner[k] = Math.min(inner[k], p.getX(i));
+    }
+    const pts = inner.map((x, k) => [lo + (k + .5) * (hi - lo) / K, x]).filter(([, x]) => Number.isFinite(x));
+    if (pts.length >= 4) {
+      const my = pts.reduce((a, q) => a + q[0], 0) / pts.length, mx = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+      const sxy = pts.reduce((a, q) => a + (q[0] - my) * (q[1] - mx), 0), syy = pts.reduce((a, q) => a + (q[0] - my) ** 2, 0);
+      const a = Math.atan(sxy / syy);   // the roll line's slant from upright, out at the top
+      if (Number.isFinite(a) && Math.abs(a) < Math.PI / 4) out = [[-Math.cos(2 * a), Math.sin(2 * a), 0, 1], [Math.sin(2 * a), Math.cos(2 * a), 0, 0]];
+    }
+  }
+  if (!points) lays.set(geometry, out);
+  return out;
+}
+/** T-4309 round 12: a lapel's facing, its own piece (human-menswear.js splitLapelSilk, FACING). */
+export const FACING_PIECE = /(^|_)lapel_silk(_|$)/;
+/**
+ * T-4309 round 12: a lapel's lay where it has a facing. The facing (human-frockcoat.js faceLapels,
+ * human-trim.js) is what shows of the lapel, down to the top button, so its own inner edge is the
+ * roll line; the lapel piece beside it (same parent) keeps the notch and the collar's end, and is
+ * laid the same, so the stripes run on from one to the other across the notch. A facing is read
+ * from its own front points only: not its tie's, nor the covered hip buttons drawn in the same mesh
+ * behind. Null where neither has one (lapelLay then reads the piece itself).
+ */
+const faced = new WeakMap();
+export function facingLay(mesh) {
+  const facing = FACING_PIECE.test(mesh?.name ?? '') ? mesh
+    : (mesh?.parent?.children ?? []).find((o) => o !== mesh && o.isMesh && FACING_PIECE.test(o.name ?? ''));
+  const g = facing?.geometry, p = g?.attributes?.position, nrm = g?.attributes?.normal;
+  if (!p) return null;
+  if (faced.has(g)) return faced.get(g);
+  const used = usedPoints(g);
+  let z0 = Infinity, z1 = -Infinity; for (const i of used) { z0 = Math.min(z0, p.getZ(i)); z1 = Math.max(z1, p.getZ(i)); }
+  const front = used.filter((i) => p.getZ(i) > (z0 + z1) / 2 && (!nrm || nrm.getZ(i) > .2));
+  const lay = front.length ? lapelLay(g, front) : null;
+  faced.set(g, lay);
+  return lay;
+}
+/**
+ * T-4309 round 11 (LAY): before fabric.js patches a figure, a patterned garment learns its arm's
+ * line (`chiFinArm`), and a lapel or revers wearing one takes a twin of its material with its own
+ * lay (`chiLay`; `chiBandOwned`, so humans.js disposes it with the figure, as a hat band's twin).
+ * The twin keeps the hooks already chained on the material (a person's weather, confidence), not
+ * fabric.js's own, which it is given fresh. A material fabric.js has patched already is left alone.
+ * Returns the twins made.
+ */
+export function layPatterns(root) {
+  const twins = [];
+  root?.traverse((mesh) => {
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const m = mesh.material;
+    if (!(m?.userData?.chiFinery?.pat?.[0] > .5) || patched.has(m)) return;
+    if (!m.userData.chiFinArm) { const arm = armOf(mesh); if (arm) m.userData = { ...m.userData, chiFinArm: arm }; }
+    if (!LAY.lapel.test(mesh.name ?? '') || m.userData.chiLay) return;
+    const lay = facingLay(mesh) ?? lapelLay(mesh.geometry);
+    if (!lay) return;
+    const twin = m.clone();
+    for (const k of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.prototype.hasOwnProperty.call(m, k)) twin[k] = m[k];
+    twin.userData = { ...m.userData, chiLay: lay, chiBandOwned: true };
+    mesh.material = twin;
+    twins.push(twin);
+  });
+  return twins;
+}
+
 /** Every plain garment under a loaded human, and its metal fittings (metalFor). Returns the names of the materials clothed. */
 export function clothHuman(root) {
   const names = new Set();
   hideBoxes(root);
+  layPatterns(root);
   root?.traverse(node => {
     if (!node.isMesh) return;
     hatBand(node, root);
-    for (const m of Array.isArray(node.material) ? node.material : [node.material]) { metalFor(m); if (patchFabric(m)) names.add(m.name); }
+    for (const m of Array.isArray(node.material) ? node.material : [node.material]) { if (metalFor(m)) domeMetal(node); if (patchFabric(m)) names.add(m.name); }
   });
   return [...names];
 }

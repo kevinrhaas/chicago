@@ -1,0 +1,360 @@
+{
+ "recorded": "2026-12-27, gh api, kevinrhaas/chicago",
+ "runs": [
+  {
+   "id": 52050175852,
+   "head_sha": "0ba4175cb2b8ac1278552cc3845e8bef2e23e090",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "in_progress",
+   "conclusion": null,
+   "created_at": "2026-12-27T03:23:23Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52050175852"
+  },
+  {
+   "id": 52049889403,
+   "head_sha": "2504ae11003b3b76db7037499f7155405df5dcb8",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T03:20:39Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52049889403"
+  },
+  {
+   "id": 52044233077,
+   "head_sha": "37eb53c383b739ec79ae0c872373f4794a1cd93f",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T02:26:11Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52044233077"
+  },
+  {
+   "id": 52043993716,
+   "head_sha": "e66af903800a0a7f59473e816c8c3c6ebb793e25",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-27T02:23:56Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52043993716"
+  },
+  {
+   "id": 52042619321,
+   "head_sha": "6eadd1b5c5c65fdc39862b8c37947fb95c8773e9",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-27T02:11:07Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52042619321"
+  },
+  {
+   "id": 52042205693,
+   "head_sha": "ea75e18d2ee6525bead40997af3175f0d92433b3",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T02:07:19Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52042205693"
+  },
+  {
+   "id": 52038511060,
+   "head_sha": "02aad6e9cfbc15e51bb58d9bd97385cf5a2b76f5",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T01:32:09Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52038511060"
+  },
+  {
+   "id": 52037632932,
+   "head_sha": "bff44847a19491fa3929239651397ec3a344534a",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-27T01:23:49Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52037632932"
+  },
+  {
+   "id": 52032413991,
+   "head_sha": "ee35dff906d75cb93b5f2992b280d1d2b8bddc19",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T00:36:08Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52032413991"
+  },
+  {
+   "id": 52031509308,
+   "head_sha": "ad6f05ba0448b8dab9fc53fb5b58bc5abe4f40c6",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-27T00:27:57Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52031509308"
+  },
+  {
+   "id": 52030901823,
+   "head_sha": "882f882b88034bd631778bbd7a1031bbfc7814bf",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-27T00:22:16Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52030901823"
+  },
+  {
+   "id": 52030681841,
+   "head_sha": "a7e62c9c8907e92353314940b6dba9d0860e8214",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-27T00:20:14Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52030681841"
+  },
+  {
+   "id": 52021697875,
+   "head_sha": "a2db923d21e3ea6006869572583cb13ed2d5f3f8",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-26T22:59:53Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52021697875"
+  },
+  {
+   "id": 52020774388,
+   "head_sha": "302a5e20d878b32c334c862eb1ce227eacbfcdee",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-26T22:51:22Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52020774388"
+  },
+  {
+   "id": 52017124337,
+   "head_sha": "0192bd655b2fa7754d058184eb34c97f96d36ed2",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-26T22:19:14Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52017124337"
+  },
+  {
+   "id": 52016763338,
+   "head_sha": "8c436f29c3ce7fb4833888e2fcc2d84597ec5b47",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-26T22:16:08Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52016763338"
+  },
+  {
+   "id": 52000138048,
+   "head_sha": "aeb28bf9adbfa4b0ac2e00a6a2580c217efe71c9",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "failure",
+   "created_at": "2026-12-26T19:53:52Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/52000138048"
+  },
+  {
+   "id": 51998541641,
+   "head_sha": "9cd753abe74d825f338542dfcfd35e630135514c",
+   "head_branch": "dev",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "failure",
+   "created_at": "2026-12-26T19:40:11Z",
+   "html_url": "https://github.com/kevinrhaas/chicago/actions/runs/51998541641"
+  }
+ ],
+ "jobs": {
+  "52049889403": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52044233077": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52042205693": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52038511060": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52032413991": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52030681841": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52021697875": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52017124337": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ],
+  "52016763338": [
+   {
+    "name": "gate",
+    "status": "completed",
+    "conclusion": "success"
+   }
+  ]
+ },
+ "commits": {
+  "0ba4175cb2b8ac1278552cc3845e8bef2e23e090": {
+   "sha": "0ba4175cb2b8ac1278552cc3845e8bef2e23e090",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "2504ae11003b3b76db7037499f7155405df5dcb8": {
+   "sha": "2504ae11003b3b76db7037499f7155405df5dcb8",
+   "commit": {
+    "message": "T-1407: crews on the 1835 schooners and the gang on the harbour piers (#3364)"
+   }
+  },
+  "37eb53c383b739ec79ae0c872373f4794a1cd93f": {
+   "sha": "37eb53c383b739ec79ae0c872373f4794a1cd93f",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "e66af903800a0a7f59473e816c8c3c6ebb793e25": {
+   "sha": "e66af903800a0a7f59473e816c8c3c6ebb793e25",
+   "commit": {
+    "message": "1871 rooms, round four: laid hotel tables, panelled doors, lamps on walls, nothing through a wall (T-4529) (#3365)"
+   }
+  },
+  "6eadd1b5c5c65fdc39862b8c37947fb95c8773e9": {
+   "sha": "6eadd1b5c5c65fdc39862b8c37947fb95c8773e9",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "ea75e18d2ee6525bead40997af3175f0d92433b3": {
+   "sha": "ea75e18d2ee6525bead40997af3175f0d92433b3",
+   "commit": {
+    "message": "T-4301, T-4306, T-4315, T-4320, T-4321, T-4325: people's lips, joints, feet, crossings, one door and speed (#3363)"
+   }
+  },
+  "02aad6e9cfbc15e51bb58d9bd97385cf5a2b76f5": {
+   "sha": "02aad6e9cfbc15e51bb58d9bd97385cf5a2b76f5",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "bff44847a19491fa3929239651397ec3a344534a": {
+   "sha": "bff44847a19491fa3929239651397ec3a344534a",
+   "commit": {
+    "message": "1933: fair staff at work, real Sky Ride passengers, and the ranked photo audit (T-4390, T-4654) (#3366)"
+   }
+  },
+  "ee35dff906d75cb93b5f2992b280d1d2b8bddc19": {
+   "sha": "ee35dff906d75cb93b5f2992b280d1d2b8bddc19",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "ad6f05ba0448b8dab9fc53fb5b58bc5abe4f40c6": {
+   "sha": "ad6f05ba0448b8dab9fc53fb5b58bc5abe4f40c6",
+   "commit": {
+    "message": "Merge pull request #3361 from kevinrhaas/steward/batch-people-round9"
+   }
+  },
+  "882f882b88034bd631778bbd7a1031bbfc7814bf": {
+   "sha": "882f882b88034bd631778bbd7a1031bbfc7814bf",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "a7e62c9c8907e92353314940b6dba9d0860e8214": {
+   "sha": "a7e62c9c8907e92353314940b6dba9d0860e8214",
+   "commit": {
+    "message": "1893: ride the Moving Sidewalk's two strips and walk the Columbus's decks (T-4407) (#3362)"
+   }
+  },
+  "a2db923d21e3ea6006869572583cb13ed2d5f3f8": {
+   "sha": "a2db923d21e3ea6006869572583cb13ed2d5f3f8",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "302a5e20d878b32c334c862eb1ce227eacbfcdee": {
+   "sha": "302a5e20d878b32c334c862eb1ce227eacbfcdee",
+   "commit": {
+    "message": "1871 on iPhones: a mute that works while loading, and less graphics work (T-4009) (#3352)"
+   }
+  },
+  "0192bd655b2fa7754d058184eb34c97f96d36ed2": {
+   "sha": "0192bd655b2fa7754d058184eb34c97f96d36ed2",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "8c436f29c3ce7fb4833888e2fcc2d84597ec5b47": {
+   "sha": "8c436f29c3ce7fb4833888e2fcc2d84597ec5b47",
+   "commit": {
+    "message": "T-4322: the crowd keeps a whole figure's place as it walks (#3360)"
+   }
+  },
+  "aeb28bf9adbfa4b0ac2e00a6a2580c217efe71c9": {
+   "sha": "aeb28bf9adbfa4b0ac2e00a6a2580c217efe71c9",
+   "commit": {
+    "message": "changelog: fold entry files into changelog.js; re-derive merged counts"
+   }
+  },
+  "9cd753abe74d825f338542dfcfd35e630135514c": {
+   "sha": "9cd753abe74d825f338542dfcfd35e630135514c",
+   "commit": {
+    "message": "Merge pull request #3346 from kevinrhaas/steward/batch-people-round8"
+   }
+  }
+ }
+}

@@ -11,6 +11,8 @@ export default register('photos', {
   best: 'Best {n}',
   spot: 'From this spot',
   compare: 'Compare views',
+  ground: 'Compare from the ground',
+  'ground.label': 'Compare from the ground. {caption}',
   'compare.note': '{metres} m closer than the estimated camera position',
   'compare.label': 'Compare views from {metres} m closer than the estimated camera position. {caption}',
   estimate: 'Estimated viewpoint',

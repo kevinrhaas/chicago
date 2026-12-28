@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import {
   createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
+import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
 
 const ORDER = ['full', 'balanced', 'light'];
 const store = () => {
@@ -216,6 +219,94 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const t = { session: deny, local: deny, win: new EventTarget() };
   assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'full');
   hide(t);
+}
+
+// T-4009: `flat` varyings are read from a triangle's first corner, where the context can be asked,
+// so an iPhone does not rewrite the index list of every such draw (WebKit bug 268071).
+{
+  const asked = [];
+  const ext = { FIRST_VERTEX_CONVENTION_WEBGL: 0x8E4D, provokingVertexWEBGL: (mode) => asked.push(mode) };
+  assert.equal(useFirstVertex({ getExtension: (name) => (name === 'WEBGL_provoking_vertex' ? ext : null) }), 'first');
+  assert.deepEqual(asked, [0x8E4D]);
+  assert.equal(useFirstVertex({ getExtension: () => null }), 'last');
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.equal((main.match(/useFirstVertex\(renderer\.getContext\(\)\)/g) ?? []).length, 2, 'asked at boot and after a restore');
+  // The files whose `flat` values are known to be the same at all three corners. A new one is added
+  // here only once its value is an instance's or a whole draw's, never a vertex's.
+  const known = ['brick-bond.js', 'context.js', 'crowd.js', 'flora-gpu-carry.js', 'flora-gpu-far.js', 'flora-gpu-farshrub.js',
+    'flora-gpu-forb.js', 'flora-gpu-mid.js', 'flora-gpu-near.js', 'gpu-pick.js', 'masonry-surfaces.js', 'night-lights.js', 'tree-cards.js'];
+  const found = readdirSync(js).filter((f) => f.endsWith('.js')
+    && /\bflat (?:varying|out|in) (?:(?:high|medium|low)p )?(?:u|i)?(?:vec[234]|int|float)\b/.test(readFileSync(new URL(f, js), 'utf8'))).sort();
+  assert.deepEqual(found, known, 'files with a flat varying');
+}
+
+// T-4009: a phone's 1871 builds one set of drawing programs. The fire's lights stand in its scene,
+// dark, from before the first compile, and the second set a computer links ahead is never asked for.
+{
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8'), fire = readFileSync(new URL('city-fire.js', js), 'utf8');
+  const add = main.indexOf('scene3d.add(restingFireLights.rig)');
+  assert.ok(add > 0 && add < main.indexOf('await compileInTurn('), 'in the scene before the boot compiles');
+  assert.match(main, /if \(YEAR === '1871' && lowMem && [^\n]+\) \{\n\s+restingFireLights = /, 'on a phone, in 1871');
+  assert.match(main, /if \(YEAR === '1871' && api\.programWarm\.active && !lowMem\) \{/, 'no second set on a phone');
+  assert.match(main, /resting: restingFireLights \}\)/, 'the fire is handed the same lights');
+  assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');
+}
+
+// T-4009: a phone's program lets go of its two shaders' source at the point three deletes them, and
+// only then: emptied, detached, deleted, in that order. A shader never attached is only deleted.
+{
+  const calls = [];
+  class GL { attachShader(p, s) { calls.push(['attach', p.id, s.id]); } deleteShader(s) { calls.push(['delete', s?.id]); }
+    shaderSource(s, t) { calls.push(['source', s.id, t]); } detachShader(p, s) { calls.push(['detach', p.id, s.id]); } }
+  const gl = new GL(), census = releaseShadersOnDelete(gl);
+  const program = { id: 'p' }, v = { id: 'v' }, f = { id: 'f' }, loose = { id: 'loose' };
+  gl.attachShader(program, v); gl.attachShader(program, f);
+  assert.deepEqual(calls.splice(0), [['attach', 'p', 'v'], ['attach', 'p', 'f']]);
+  gl.deleteShader(v); gl.deleteShader(f); gl.deleteShader(loose); gl.deleteShader(null);
+  assert.deepEqual(calls, [['source', 'v', ''], ['detach', 'p', 'v'], ['delete', 'v'], ['source', 'f', ''], ['detach', 'p', 'f'],
+    ['delete', 'f'], ['delete', 'loose'], ['delete', undefined]]);
+  assert.equal(census.shaders, 2);
+}
+
+// T-4009: on a phone an idle worker is ended and the next job starts it again; one with a job in
+// hand, or holding ground, is kept. Three pools: the jobs', the doors', the pictures'.
+{
+  const made = [];
+  globalThis.Worker = class { constructor(url, o) { this.name = o?.name; this.live = true; made.push(this); }
+    postMessage(m) { this.sent = m; } terminate() { this.live = false; }
+    answer() { this.onmessage({ data: { id: this.sent.id, result: { ok: this.name } } }); } };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const live = () => made.filter((w) => w.live).length;
+  const pool = await import('../renderers/web/js/jobs/pool.js');
+  pool.limitJobWorkers(2); pool.restJobWorkers(20);
+  const a = pool.runJob('any', {}), b = pool.runJob('any', {});
+  assert.equal(live(), 2);
+  made[0].answer(); await a; await wait(60);
+  assert.deepEqual(made.map((w) => w.live), [false, true], 'the idle one ends, the busy one stays');
+  made[1].answer(); await b; await wait(60);
+  assert.equal(live(), 0); assert.equal(pool.jobsState.rested, 2);
+  const c = pool.runJob('any', {}); assert.equal(live(), 1, 'one job starts one worker again');
+  made.at(-1).answer(); assert.ok((await c).ok);
+  const at = pool.holdOnWorker('holdGround', { key: 'g' }); made.at(-1).answer(); await wait(60);
+  assert.equal(live(), 1, 'the one holding ground is kept');
+  const d = pool.runJob('dropGround', { key: 'g' }, { worker: at }); made.at(-1).answer(); await d; await wait(60);
+  assert.equal(live(), 0, 'until its ground is dropped');
+
+  const doors = await import('../interiors/lib/entry-job.mjs');
+  doors.restEntryWorker(20);
+  const e = doors.prepareOffThread({}); made.at(-1).answer(); await e; await wait(60);
+  assert.equal(live(), 0); assert.equal(doors.entryJobState.rested, 1);
+  const f = doors.prepareOffThread({}); assert.equal(live(), 1); made.at(-1).answer(); await f; await wait(60);
+  assert.equal(live(), 0);
+  delete globalThis.Worker;
+
+  const js = new URL('../renderers/web/js/', import.meta.url);
+  const main = readFileSync(new URL('main.js', js), 'utf8');
+  assert.match(main, /const workerRest = lowMemWorkers && params\.get\('rest'\) !== '0' \? WORKER_REST_MS : null;/, 'phones only');
+  assert.match(main, /restJobWorkers\(workerRest\)/); assert.match(main, /restAfter: workerRest/);
+  assert.match(main, /restEntryWorker\?\.\(workerRest\);\s+api\.interiorEntry = /);
 }
 
 console.log('crash guard: marker, step-down, floor, sibling tab, context reloads once — ok');

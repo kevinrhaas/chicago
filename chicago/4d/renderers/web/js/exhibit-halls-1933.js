@@ -497,6 +497,107 @@ function galleryEdge(pts,j,face,h,datum,api,frame) {
   }
 }
 
+// The guide (p. 30) calls this a viaduct. On Sanborn 2 the dashed
+// edges pass over the avenue and turn into the south end of Science.
+// These station pairs are read in the same local grid as the two halls.
+// The small box at Science and the north end of the arcade are solid.
+// Only the span between them allows the visitor to walk underneath.
+function scienceViaduct(arcade,datum,bottom,api,frame) {
+  const [a,b]=arcade.pts, top=datum+galleryDeck;
+  const west=[1924.754,-3111.985],east=[1932.554,-3112.367]; // Science south_ramp
+  const stations=[[a,b],[[1902.9,-3155],[1910.4,-3155]]];
+  const radius=27.2;
+  for(let i=0;i<=16;i++) {
+    const t=1.06*i/16, across=r=>[1933.4-r*Math.cos(t),-3145.15+r*Math.sin(t)];
+    stations.push([across(radius+3.8),across(radius-3.8)]);
+  }
+  const end=[[west[0],-3113.86],[west[0],-3122.22]];
+  stations.push(end);
+  const ring=line=>[...line.map(pair=>pair[0]),...line.map(pair=>pair[1]).reverse()];
+  const deck=(section,pts,allowUnder=false)=>api.decks.push({
+    id:'general_exhibits:'+section,kind:'step',noFall:true,y:top,pts,allowUnder
+  });
+  const apron=ring(stations.slice(0,2));
+  const landing=[west,east,[east[0],end[1][1]],end[1]];
+  deck('north-apron',apron);
+  deck('viaduct',ring(stations.slice(1)),true);
+  deck('science-landing',landing);
+  // Omit the backs at the two building joints. The outward faces also
+  // close the street level, with an open edge on the upper walk.
+  api.slab(landing,top,'#e1dbcb');
+  for(const [p,q] of [stations[1],[landing[2],east],[end[1],landing[2]],[west,end[1]]]) {
+    api.strip(p,q,bottom,top,ivory);
+  }
+  // Open rails above the parapet echo the photographed terrace.
+  function rail(a,b) {
+    const f=frame(a,b), w=f.w;
+    f.ledge(0,w,galleryDeck,galleryDeck+.42,gold,.13);
+    f.ledge(0,w,galleryDeck+.42,galleryDeck+.47,ivory,.15);
+    for(const h of [.71,.967])f.ledge(0,w,galleryDeck+h-.05,galleryDeck+h,dark,.06);
+    const n=Math.ceil(w/2);
+    for(let i=0;i<n;i++)f.ledge(w*i/n,w*i/n+.054,galleryDeck+.46,galleryDeck+.95,dark,.08);
+  }
+  for(let i=1;i<stations.length;i++) {
+    const [l,r]=stations[i-1],[p,q]=stations[i];
+    const base=i===1?bottom:top-.39;
+    api.slab([l,r,q,p],top,i%2?'#e1dbcb':'#ded7c6');
+    api.strip(p,l,base,top,ivory);
+    api.strip(r,q,base,top,ivory);
+    if(i>1) for(const v of [l,p,q,l,q,r])api.vertex(v,base,ash);
+    rail(l,p);rail(q,r);
+  }
+  rail(west,end[0]);rail(end[1],landing[2]);rail(landing[2],east);
+  api.walkEdges(arcade,[a,stations[1][0]],[b,stations[1][1]]);
+  // The black marks on the first straight stretch guide the support
+  // locations. Keep the diagonal avenue free across its full width.
+  for(const e of [1902.77,1909.73]) {
+    const pts=[[e-.27,-3145.7],[e+.27,-3145.7],[e+.27,-3144.6],[e-.27,-3144.6]];
+    pts.forEach((p,i)=>api.strip(p,pts[(i+1)%pts.length],bottom,top-.39,ivory));
+    api.walkEdges(arcade,[...pts,pts[0]]);
+  }
+}
+
+// Reconstructed access from the first court. The perspective provides
+// the broad stair form. Its exact position and two flights are inferred.
+function northStair(arcade,edge,datum,bottom,api,register) {
+  const north=14.35,south=18.25;
+  const at=(u,v)=>edge.xy(u,-v);
+  const step=galleryDeck/24;
+  const tread=(near,far,y,name)=>{
+    const pts=[at(north,near),at(south,near),at(south,far),at(north,far)];
+    api.slab(pts,y,'#e1dbcb');
+    api.strip(pts[2],pts[3],name===1?bottom:y-step,y,ivory);
+    register('north-stair:'+name,pts,y);
+  };
+  let reach=2.4;
+  tread(0,reach,datum+galleryDeck,'head');
+  for(let i=23;i>=1;i--) {
+    const run=i===12?1.65:.365;
+    tread(reach,reach+run,datum+step*i,i);
+    reach+=run;
+  }
+  for(const u of [north,south]) {
+    const line=v=>at(u,v);
+    api.walkEdges(arcade,[line(0),line(reach)]);
+    // Keep the two inclined copings level across the landings.
+    let v=0;
+    for(const [length,hi,lo] of [[2.4,24,24],[.365*11,24,13],[1.65,13,13],[.365*11,13,2]]) {
+      const a=datum+step*hi+.8,b=datum+step*lo+.8;
+      for(const offset of [-.08,.08]) {
+        const l=at(u+offset,v),r=at(u+offset,v+length);
+        const side=[[l,bottom],[r,bottom],[r,b],[l,bottom],[r,b],[l,a]];
+        if(offset<0)side.reverse();
+        for(const [pt,y] of side)api.vertex(pt,y,ivory);
+      }
+      const p=at(u-.08,v),q=at(u+.08,v),r=at(u+.08,v+length),s=at(u-.08,v+length);
+      for(const [pt,y] of [[p,a],[q,a],[r,b],[p,a],[r,b],[s,b]])api.vertex(pt,y,gold);
+      v+=length;
+    }
+    api.strip(at(u+.08,v),at(u-.08,v),bottom,datum+step*2+.8,ivory);
+  }
+  return [at(north,0),at(south,0)];
+}
+
 // Sanborn sheet 2 labels the south flank of each numbered hall RAMP.
 // The repeated diagonal below the upright seams in pan.6a27910 suggests
 // a rise towards the rear arcade. The width and grade are estimates.
@@ -517,11 +618,20 @@ function galleryRamps({id,parts},datum,bottom,api,frame) {
     face.ledge(0,face.w,galleryDeck,arcade.height_m-.075,gold,.14);
     face.ledge(0,face.w,arcade.height_m-.075,arcade.height_m,ivory,.16);
   }
-  guard(c,d);guard(d,a);guard(a,b);
+  guard(c,d);guard(d,a);
   // Clip the walkable sections to the courts so the level roof does
   // not create a floor inside the tall halls, even for a map arrival.
   const behind=t=>a.map((v,k)=>v+(d[k]-v)*(t-distance(a))/(distance(d)-distance(a)));
-  let start=b;
+  scienceViaduct(arcade,datum,bottom,api,frame);
+  const [entry,exit]=northStair(arcade,edge,datum,bottom,api,register);
+  guard(b,entry);
+  const [n0,n1,n2,n3,n4]=parts[2].pts;
+  guard(exit,n3);
+  const endNorth=distance(parts[3].pts[0])+.25;
+  register('arcade:1',[a,b,edge.xy(endNorth),behind(endNorth)]);
+  api.walkEdges(parts[2],[n4,n0,n1,n2,n3]);
+  register('terrace:1',[n0,n1,n2,edge.xy(distance(n3),.02),edge.xy(distance(n4),.02)]);
+  let start=n4;
   for(let number=1;number<=4;number++) {
     const hall=parts[4+(number-1)*5];
     const {xy,w}=frame(hall.pts[3],hall.pts[2]);

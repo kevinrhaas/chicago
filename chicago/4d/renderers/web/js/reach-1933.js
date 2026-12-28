@@ -261,21 +261,23 @@ export function farPieces(mesh, { from = PIECES_FROM_M, px = PIECE_PX, light = f
   const far = kept.reduce((n, i) => n + (size[i] >= 1000 * px / 650 ? last(i) - start[i] : 0), 0);
   if (far > count * .8) return false;
   const total = kept.reduce((n, i) => n + last(i) - start[i], 0);
-  const list = new (p.count > 65535 ? Uint32Array : Uint16Array)(total * 3), sizes = new Float32Array(kept.length), ends = new Uint32Array(kept.length);
+  let list = new (p.count > 65535 ? Uint32Array : Uint16Array)(total * 3), sizes = new Float32Array(kept.length), ends = new Uint32Array(kept.length);
   let n = 0;
   kept.forEach((i, j) => {
     for (let v = start[i] * 3; v < last(i) * 3; v++) list[n++] = v;
     sizes[j] = size[i]; ends[j] = n;
   });
   const index = new THREE.BufferAttribute(list, 1);
+  list = null; // the hooks below live as long as the mesh, and keep what this function names
   // The page's copy is only for the upload (a lost context reloads the page: upload-release.js).
   if (light) index.onUpload(function drop() { this.array = new this.array.constructor(0); });
   if (!g.boundingBox) g.computeBoundingBox();
+  let whole = null, corners = p.count; // what the mesh draws by near to: its corners in order, or an index
   const box = g.boundingBox.clone(), eye = new THREE.Vector3(), buffer = new THREE.Vector2();
   const before = mesh.onBeforeRender, after = mesh.onAfterRender;
   mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
     before.call(this, renderer, scene, camera, ...rest);
-    if (g.index || g.attributes.position.count !== p.count) return; // built again since
+    if (g.index !== whole || g.attributes.position.count !== corners) return; // built again since
     this.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
     const d = box.distanceToPoint(eye);
     if (d < from || !camera.isPerspectiveCamera || farPieces.off) return;
@@ -287,12 +289,18 @@ export function farPieces(mesh, { from = PIECES_FROM_M, px = PIECE_PX, light = f
     g.setDrawRange(0, lo ? ends[lo - 1] : 0);
   };
   mesh.onAfterRender = function (...args) {
-    if (g.index === index) { g.index = null; g.setDrawRange(0, Infinity); }
+    if (g.index === index) { g.index = whole; g.setDrawRange(0, Infinity); }
     after.apply(this, args);
   };
-  // three frees the buffer of the index it finds on the geometry when it goes.
-  g.addEventListener('dispose', () => { g.index = index; });
-  Object.defineProperty(mesh.userData, 'farPieces', { value: { index, sizes, ends } }); // (never cloned)
+  // three frees the buffers it finds on the geometry when it goes: its index, and every attribute.
+  g.addEventListener('dispose', () => { if (whole) g.setAttribute(`far${mesh.id}`, index); else g.index = index; });
+  // The mesh's corners have been shared (compact-city-1933.js): `to` is the new corner of each old one.
+  const rebase = (to) => {
+    for (let i = 0; i < index.array.length; i++) index.array[i] = to[index.array[i]];
+    whole = g.index; corners = g.attributes.position.count;
+    if (corners <= 65535 && index.array instanceof Uint32Array) index.array = Uint16Array.from(index.array);
+  };
+  Object.defineProperty(mesh.userData, 'farPieces', { value: { index, sizes, ends, rebase } }); // (never cloned)
   return true;
 }
 

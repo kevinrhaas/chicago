@@ -8508,6 +8508,21 @@ for (const [label, viewport, touch] of [
     check(`${label}: the crews can come aboard`,
       flotilla.crew && flotilla.crew.kit !== 'none', `crew kit ${flotilla.crew?.kit}`);
 
+    // T-1407: the crews of 1 July 1835 and the harbour works' gang are men with cards: every row
+    // names one, nobody twice, and Find knows where a hand of the Hiram and a man of the pier are.
+    const hands = await page.evaluate(async () => {
+      const api = window.__chicago4d, v = api.vessels;
+      const ids = [...v.doc.vessels, ...v.doc.works].flatMap((x) => (x.hands ?? []).map((h) => h.person));
+      const dir = await (await fetch(new URL('sidecars/1835/people.json', api.dataBase))).json();
+      const known = new Set(dir.people.map((p) => p.id));
+      const hiram = v.doc.vessels.find((x) => x.id === 'vessel_schr_hiram').hands[0].person;
+      return { n: ids.length, once: new Set(ids).size, unknown: ids.filter((id) => !known.has(id)),
+        aboard: v.placeOf(hiram)?.aboard ?? null, pier: !!v.placeOf(v.doc.works[0].hands[0].person) };
+    });
+    check(`${label}: the 1835 hands and the harbour gang are men with cards, and can be found (T-1407)`,
+      hands.n === 53 && hands.once === 53 && !hands.unknown.length && /Hiram/.test(hands.aboard ?? '') && hands.pier,
+      JSON.stringify(hands));
+
     // AND THE REACH READS AS A HARBOUR, which is what the owner asked for.
     // Stand on the south bank looking down the reach at the moored schooners
     // and hold the clock, so the water and the grass cannot supply the

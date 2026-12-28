@@ -155,7 +155,7 @@ for(const detail of ['full','light']) {
     // The share follows the day: none on a closed day, more on the Fourth than a June morning.
     assert.equal(indoorLoad('1893-05-14',12),0,'closed Sunday');
     assert.ok(indoorLoad('1893-07-04',12)>indoorLoad('1893-06-06',9),'Fourth of July fuller');
-    assert.equal(indoorLoad('1893-07-04',14),1,'a full day fills the views');
+    assert.equal(indoorLoad('1893-07-04',14),.5,'a full day uses half of the available places');
     // A walker's round is continuous: out, stop, turn, back, gone through the opening.
     const cyc={w0:24.88,stop:6,pause:10,gone:8,phase:0};
     let last=walkerAt(0,cyc);

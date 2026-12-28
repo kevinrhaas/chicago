@@ -572,9 +572,11 @@ function casing(put, at, n, y0, u0, u1, v1, len, top) {
   const pt = (u, v, o) => { const [x, z] = at(u); return [x + n[0] * o, y0 + v, z + n[1] * o]; };
   const d = (() => { const [ax, az] = at(0), [bx, bz] = at(1); return [bx - ax, bz - az]; })();
   const face = (ua, ub, va, vb) => {
-    put([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], [[ua, va], [ub, va], [ub, vb], [ua, vb]], [n[0], 0, n[1]]);
-    put([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [-d[0], 0, -d[1]]);
-    put([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], [[0, va], [P, va], [P, vb], [0, vb]], [d[0], 0, d[1]]);
+    // T-4529: a leg's grain runs up it (the scan's runs along u), as the head's runs along the head
+    const up = vb - va > ub - ua, uv = up ? (q) => q.map(([u, v]) => [v, u]) : (q) => q;
+    put([pt(ua, va, P), pt(ub, va, P), pt(ub, vb, P), pt(ua, vb, P)], uv([[ua, va], [ub, va], [ub, vb], [ua, vb]]), [n[0], 0, n[1]]);
+    put([pt(ua, va, 0), pt(ua, va, P), pt(ua, vb, P), pt(ua, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [-d[0], 0, -d[1]]);
+    put([pt(ub, va, 0), pt(ub, va, P), pt(ub, vb, P), pt(ub, vb, 0)], uv([[0, va], [P, va], [P, vb], [0, vb]]), [d[0], 0, d[1]]);
     put([pt(ua, vb, 0), pt(ub, vb, 0), pt(ub, vb, P), pt(ua, vb, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, 1, 0]);
     if (va > 1e-3) put([pt(ua, va, 0), pt(ub, va, 0), pt(ub, va, P), pt(ua, va, P)], [[ua, 0], [ub, 0], [ub, P], [ua, P]], [0, -1, 0]);
   };
@@ -734,7 +736,7 @@ function landingRail(B, room, y, { alongX, box, dir }) {
   if (back) span(true, w0 - off + post, w1 + off - post, end);
 }
 
-function emitFlight(B, s, below, above, levels, stairs, finish) {
+function emitFlight(B, s, below, above, levels, stairs, finish, soffit = WELL_CLASS) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
   const { alongX, box, dir } = flightDirection(s, below, above, stairs);
@@ -778,7 +780,7 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
   }
   // T-4075 (critic round 1, "the stair reads as a slab"): the soffit and its head are lathed and
   // plastered, as a flight over a hall was, so it reads as the stair's underside, not a block of wood
-  const plaster = (pts, uvs, nrm) => B.poly(WELL_CLASS, L, pts, uvs, nrm, TAG.stair);
+  const plaster = (pts, uvs, nrm) => B.poly(soffit, L, pts, uvs, nrm, TAG.stair);
   const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
   plaster([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],
     [[0, w0], [0, w1], [sl, w1], [sl, w0]], N(sy / sl, -sa / sl, 0));
@@ -1112,7 +1114,10 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
     B.cell = roomIndex.get(below.id);
     // T-4090: a plan's flight may carry its own finish (the Chamber of Commerce's iron stairways)
-    emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish);
+    // T-4529: in a boarded building (the elevator, a cottage) the flight's underside and the well's edge
+    // are boards like its walls, not a white plaster slab
+    const lined = classOf(finishes, below.kind, 'walls') === 'pine_boards' ? 'pine_boards' : WELL_CLASS;
+    emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish, lined);
     const fd = flightDirection(s, below, above, stairs);
     // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every
     // building's well is railed on the landing, as a builder's stair of the day was
@@ -1139,7 +1144,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       const atHead = Math.abs(p[ax] - headAt) < 1e-3 && Math.abs(q[ax] - headAt) < 1e-3;
       const yTop = atHead ? Math.min(yF, riserFoot) : yF;
       if (yTop - Math.max(ya, yb) < 1e-6) continue;
-      B.poly(WELL_CLASS, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yTop, q[1]], [p[0], yTop, p[1]]],
+      B.poly(lined, below.level, [[p[0], ya, p[1]], [q[0], yb, q[1]], [q[0], yTop, q[1]], [p[0], yTop, p[1]]],
         [[0, ya], [len, yb], [len, yTop], [0, yTop]], [inward[0], 0, inward[1]], TAG.well);
     }
   }

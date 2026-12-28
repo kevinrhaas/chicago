@@ -87,7 +87,7 @@ function material(confidence,opts={},prepare=null) {
 
 // T-4624. The boundary fence's sheets, their capping and the frame behind them. Travelling
 // along F (north to south) +y is the fair's side, where the posts and rails stand.
-const FENCE={cream:0xe2d8bf,blue:0x8aa3ad,cap:0xece5d2,foot:0x5d5a50,back:0x8d938f,iron:0x69716f,high:2.25};
+const FENCE={cream:0xe6dcc4,blue:0x718c98,cap:0xece5d2,foot:0x5d5a50,back:0x8d938f,iron:0x69716f,high:2.25};
 function boundaryFence(F,gaps,ground,light) {
   const p=[],c=[],sheet=[],color=new THREE.Color();
   // sheet: metres along the run, metres over the ground, and 1 on the painted face, 2 on its back.
@@ -226,20 +226,28 @@ function surface(name,positions,span,tint,confidence,order) {
   return mesh;
 }
 
+// One picture for every surface laid in it: five of them were 1.4 MB each on the graphics chip.
+const pictures=new Map();
 async function texture(mesh,dir,tint) {
   if(typeof document==='undefined') return;
   const {resolveBases}=await import('./scene-loader.js');
   const file=dir.slice(dir.lastIndexOf('/')+1)+'_basecolor_web.jpg';
   const url=new URL('textures/prairie_1904_'+dir+'/'+file,resolveBases().assetBase);
-  const map=await new THREE.TextureLoader().loadAsync(url.href).catch(()=>null);
-  if(!map) return;
+  if(!pictures.has(url.href)) pictures.set(url.href,{users:0,map:new THREE.TextureLoader().loadAsync(url.href).catch(()=>null)});
+  const picture=pictures.get(url.href);
+  picture.users++;
+  const map=await picture.map;
+  if(!map) { pictures.delete(url.href); return; } // (asked for again next time)
   map.colorSpace=THREE.SRGBColorSpace;
   map.wrapS=map.wrapT=THREE.RepeatWrapping;
   map.anisotropy=4;
   mesh.material.color.set(tint);
   mesh.material.map=map;
   mesh.material.needsUpdate=true;
-  mesh.material.addEventListener('dispose',()=>map.dispose());
+  mesh.material.addEventListener('dispose',function gone() {
+    this.removeEventListener('dispose',gone);
+    if(--picture.users===0) { map.dispose(); if(pictures.get(url.href)===picture) pictures.delete(url.href); }
+  });
 }
 
 /** One parked car at the origin, length along local y, front toward +y. The parts in
@@ -505,6 +513,16 @@ export async function edges1933(ground,confidence,detail) {
     lower=publicDrive('eriksen_south').axis,cut=light?12:6;
   const strip=line=>{ for(const q of band(stations(line,cut),-half,half,base,.08)) for(const j of [0,1,2,0,2,3]) road.push(...q[j]); };
   strip(north); strip(south);
+  // The Koss panorama's wide drive between the Belgian and Oriental Villages: 8 m more roadway on
+  // the railway side, tapered in and out, a second road to the west and the fork that joins them.
+  const second=EDGES.west_road,[wideFrom,wideTo]=second.wide,WIDER=8;
+  const wide=n=>n<wideFrom&&n>wideTo;
+  const extra=n=>WIDER*Math.max(0,Math.min(1,(wideFrom-n)/25,(n-wideTo)/25));
+  const pave=q=>{ for(const j of [0,1,2,0,2,3]) road.push(...q[j]); };
+  const reach=stations(axis.filter(p=>wide(p[1])),cut),rim=(q,o)=>{ const e=q.e+q.re*o,n=q.n+q.rn*o; return [e,base(e,n)+.08,-n]; };
+  for(let i=1;i<reach.length;i++) { const [a,b]=[reach[i-1],reach[i]]; pave([rim(a,half+extra(a.n)),rim(b,half+extra(b.n)),rim(b,half-.1),rim(a,half-.1)]); }
+  band(stations(second.axis,cut),-second.width_m/2,second.width_m/2,base,.065).forEach(pave);
+  band(stations(second.link,cut),-second.link_width_m/2,second.link_width_m/2,base,.05).forEach(pave);
   const driveRecord=record('fair_inner_drive_1933','Inner Drive',
     'The public road past the fair. The fence kept motorists off Leif Eriksen Drive, and the 1933 road map and the July 1933 harbor chart both draw a road outside it, from Grant Park and Soldier Field along the Illinois Central to join Leif Eriksen Drive just south of the South Entrance. The April 1933 plan names it Inner Drive as far as about 27th Street and marks the parking entrances off it. That through traffic went this way is read from the maps; no text found says so. Its single carriageway, width, paving, walk and lamps are estimates.',
     [sanborn,chart,roadMap,guide,tribune,centennial]);
@@ -520,7 +538,7 @@ export async function edges1933(ground,confidence,detail) {
     const whole=[...north,...axis.slice(1),...south.slice(1)],at=stations(whole,cut);
     const approach=EDGES.traffic.approach,park=[[1440,-1050],[1440,-2095],[1455,-2118],[1480,-2124],[1540,-2123]];
     const free=(e,n)=>lineDist(e,n,park)>6.8&&lineDist(e,n,approach)>5.2;
-    const west=(e,n)=>free(e,n)&&!(n<-3796&&n>-3903)&&EDGES.entrances.every(([x,y])=>Math.hypot(e-x,n-y)>13);
+    const west=(e,n)=>free(e,n)&&!(n<-3796&&n>-3903)&&!wide(n)&&EDGES.entrances.every(([x,y])=>Math.hypot(e-x,n-y)>13);
     quads(band(at,half,half+.3,base,.13,west),curb);
     // The fence steps toward the drive where it clears the fair's walks: no kerb behind it.
     const F=EDGES.fence,fenceE=n=>{ const i=F.findIndex(p=>p[1]<n); return i<1?Infinity:F[i][0]+(F[i-1][0]-F[i][0])*(n-F[i][1])/(F[i-1][1]-F[i][1]||1); };
@@ -533,7 +551,17 @@ export async function edges1933(ground,confidence,detail) {
       quads(band(turn,s*half,s*(half+.3),base,.13,below),curb);
       quads(band(turn,s*(half+.3),s*(half+3.3),base,.11,below),walk);
     }
-    const spots=[...spaced(whole,48,half+1.1,west),...spaced(lower,48,half+1.1,below),...spaced(lower,48,-half-1.1,below,48)];
+    // The wide stretch: a pale kerb on the railway side, white edge lines on both roads, the rows
+    // of white guard posts beside the grass, and lamps between them.
+    const open=(e,n)=>lineDist(e,n,second.link)>second.link_width_m/2+.4&&lineDist(e,n,second.axis)>second.width_m/2+.4;
+    for(let i=1;i<reach.length;i++) {
+      const [a,b]=[reach[i-1],reach[i]],up=v=>[v[0],v[1]+.05,v[2]],[p,q]=[half+extra(a.n),half+extra(b.n)];
+      if(open((rim(a,p)[0]+rim(b,q)[0])/2,-(rim(a,p)[2]+rim(b,q)[2])/2)) W.quad(up(rim(a,p+.3)),up(rim(b,q+.3)),up(rim(b,q)),up(rim(a,p)),curb);
+    }
+    const side=stations(second.axis,cut),h2=second.width_m/2,line=0xd8d4c8;
+    for(const o of [h2-.35,-h2+.2]) quads(band(side,o,o+.15,base,.09,(e,n)=>lineDist(e,n,second.link)>second.link_width_m/2+.4&&lineDist(e,n,axis)>half+WIDER+.4),line);
+    for(const [e,n] of second.posts) { W.frame(e,n,base(e,n)); W.block(0,0,-.1,.2,.2,1,0xe9e5d8,.85); }
+    const spots=[...spaced(axis.filter(p=>wide(p[1])),40,half+WIDER+1.6,open),...spaced(whole,48,half+1.1,west),...spaced(lower,48,half+1.1,below),...spaced(lower,48,-half-1.1,below,48)];
     for(const [e,n] of spots) {
       const h=base(e,n);
       W.frame(e,n,h);
@@ -552,10 +580,10 @@ export async function edges1933(ground,confidence,detail) {
 
   // --- Parked cars (T-4589). Every car stands in its tile's far mesh; the ones near the eye
   // are drawn from a pool for each nearer level (CarField): on Light the modelled car within
-  // 25 m and the low car to 70 m; on Full the best car within 20 m, the modelled car to 50 m
+  // 24 m and the low car to 70 m; on Full the best car within 20 m, the modelled car to 43 m
   // and the low car to 120 m. The caps are the most cars that stand within each reach of a
-  // visitor anywhere in the lots (142 within 25 m, 641 within 70 m, 1,140 within 120 m).
-  const tiers=(light?[['mid',25,150],['low',70,600]]:[['full',20,110],['mid',50,360],['low',120,900]])
+  // visitor anywhere in the lots (at most 150 within 24 m, 641 within 70 m, 1,140 within 120 m).
+  const tiers=(light?[['mid',24,150],['low',70,600]]:[['full',20,110],['mid',43,360],['low',120,900]])
     .map(([level,reach,cap])=>({level,reach,cap}));
   const levels=[...tiers.map(t=>t.level),'far'];
   const geos=Object.fromEntries(levels.map(l=>[l,carGeometry(l)]));

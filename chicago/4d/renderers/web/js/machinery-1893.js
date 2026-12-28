@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { drawHoseReels } from './hose-reel-1893.js';
 import { hallInterior } from './hall-interiors-1893.js';
 // Machinery Hall. See the 1893 research notes and Official Views, plates 22
 // and 25. The two public fronts share a loggia but have different porches.
@@ -411,6 +412,7 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     for(const u of [x-width,x+10])
       block(u,u+10,z+.48,z+12,base,9.47,ivory);
     hallInterior('machinery',{vertex,light,xy,datum},x,.51,z,1.64,8.96);
+    if (north) drawHoseReels({vertex,xy,datum,light},x,.51,z);
     for (const s of signs) {
       const u=x+s*(width-.27);
       block(u-.37,u+.37,5.16,z+.16,base,16.43,ivory);

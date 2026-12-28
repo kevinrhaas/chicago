@@ -55,6 +55,7 @@ from human_period_wardrobe import finish_edges
 import human_gentleman_1904 as G
 import human_merchant_1835 as M
 import human_coachman_1904 as C
+import human_shell_legwear as LEGS
 import human_soldier_1812 as S
 
 BODY_SHA256 = 'e7b088b88ea18bb309ca990ef6c0cafea9420ac152d42d1351c1a9795daa9269'
@@ -282,8 +283,8 @@ def waistcoat(body, bones, height, waist):
     """The white waistcoat where it shows: the private's waist band of the body's own
     surface, under the coat's seam and over the pantaloons' top."""
     t = TAILORING['waistcoat']
-    with C._lent(S, overalls=dict(S.TAILORING['overalls'], **t)):
-        out = S.overalls_waistband(body, bones, height, waist)
+    with C._lent(LEGS, overalls=dict(LEGS.TAILORING['overalls'], **t)):
+        out = LEGS.overalls_waistband(body, bones, height, waist)
     out['name'] = 'white_waistcoat'; out['material'] = 'garment_upper__white_1812'
     out['receipt']['garment'] = 'white waistcoat, below the coat front'
     return out

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_018",
  "scene": "1871",
- "name": "The Peterson household at 117 Menomonee",
+ "name": "The Powell household at 691 Sedgwick",
  "head": "hh_1871_lincoln_park_018_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0323_010_n_02",
+   "place_or_structure_id": "context1871_core_0346_013_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Peterson at 117 Menomonee (p. 713); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel Powell at 691 Sedgwick (p. 726); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 713",
-   "claim": "The head of the household as the alphabetical directory prints them: Peterson Peter, baskefmkr, r. 117 Menomonee. The rest of the household is reconstructed."
+   "locator": "p. 726",
+   "claim": "The head of the household as the alphabetical directory prints them: Powell Samuel, bookkeeper Munn, Norton & Scott, r. 691 Sedgwick. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_018_1",
-   "name": "Peter Peterson",
+   "name": "Samuel Powell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "bookkeeper",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 726."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 713: printed 'Peterson Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 726: printed 'Powell Samuel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 713)",
+     "value": "As Edwards' 1871 directory prints it (p. 726)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "117 Menomonee",
+     "value": "691 Sedgwick",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Bookkeeper",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,13 +118,18 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank at 60 N. Clark",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 713",
-     "claim": "Peterson Peter, baskefmkr, r. 117 Menomonee"
+     "locator": "p. 726",
+     "claim": "Powell Samuel, bookkeeper Munn, Norton & Scott, r. 691 Sedgwick"
     }
    ],
    "history": {
@@ -122,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Peterson living at 117 Menomonee (p. 713). He was born about 1831 in Canada West and came to Chicago about 1864. The family's church is St. James's."
+     "Edwards' 1871 directory prints Samuel Powell, bookkeeper, living at 691 Sedgwick (p. 726). He was born about 1831 in Canada West and came to Chicago about 1864. He works as a bookkeeper, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a bank at 60 N. Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_018_2",
-   "name": "Margaret Peterson",
+   "name": "Margaret Powell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Canada West and came to Chicago about 1864. She keeps house for her husband Peter and their family on the North Side near Lincoln Park. The family's church is St. James's."
+     "She was born about 1838 in Canada West and came to Chicago about 1864. She keeps house for her husband Samuel and their family on the North Side near Lincoln Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_018_3",
-   "name": "George Peterson",
+   "name": "George Powell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +302,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_018_4",
-   "name": "Robert Peterson",
+   "name": "Robert Powell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +376,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_018_5",
-   "name": "Agnes Peterson",
+   "name": "Agnes Powell",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,8 +1,8 @@
 {
-  "title": "People on Prairie Avenue no longer walk into the carriage",
+  "title": "Walkers turn with their steps",
   "kind": "fix",
   "items": [
-    "Passing you on the walk, people keep to the side where the waiting carriage will not box them in.",
-    "Someone pressed off their way turns to face where they go, instead of sliding sideways."
+    "On Prairie Avenue, a walker edging past a carriage turns with the sidestep.",
+    "At the 1835 barracks, people leaving the doorway face the turn sooner."
   ]
 }

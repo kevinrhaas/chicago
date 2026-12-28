@@ -2,10 +2,10 @@
   "subject": "peck_philip_1835",
   "reference_set": "merchant_1835",
   "shot": {
-    "date": "2026-11-18",
+    "date": "2026-12-27",
     "target": "tools/people_match_stage.html on this tree",
-    "build": "stage, tree 275e17456 + 8 uncommitted figure file(s): T-3553 round 4 in progress (the legwear pass in human-regulars.js and human-tailor-1835.js, and the other round-4 passes' working copies)",
-    "out": "evidence/people-match-2026-11-18/peck_philip_1835",
+    "build": "stage, tree bbaa9e915 + 46 uncommitted figure file(s)",
+    "out": "evidence/people-match-2026-12-27/peck_philip_1835",
     "evidence_repo": "kevinrhaas/chicago-evidence"
   },
   "bound": {
@@ -17,12 +17,12 @@
       "loop": true,
       "phase": 0.55
     },
-    "asset_lod0_sha256": "c9870d61b248c0ca61cde1cb2e50e711f8366403dcb4e8f5cc4153dc1f6ce1e6"
+    "asset_lod0_sha256": "e9a827567331a743e4925ced7a15f42a3f993b58d1cc56a2f894dd41676c4680"
   },
   "stills": {
     "near-desktop": {
-      "file": "evidence/people-match-2026-11-18/peck_philip_1835/near-desktop.jpg",
-      "sha256": "134a5046760c7c30d23403a9b8babcf24862b29c2d9840c160fec79fe23ee137",
+      "file": "evidence/people-match-2026-12-27/peck_philip_1835/near-desktop.jpg",
+      "sha256": "a6bed1d976fdb56c3c33969f88a1465a0e2a003df9d31ecc319d785157cacad1",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -31,17 +31,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 2.641,
-        "n": -1.514,
+        "e": 2.632,
+        "n": -1.55,
         "eye_y": 1.68,
         "yaw_deg": 300,
-        "pitch_deg": -15.66,
+        "pitch_deg": -15.65,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.043,
-          -0.014,
-          1.589
+          0.034,
+          -0.05,
+          1.59
         ]
       },
       "figure_box_px": [
@@ -52,8 +52,8 @@
       ]
     },
     "far-desktop": {
-      "file": "evidence/people-match-2026-11-18/peck_philip_1835/far-desktop.jpg",
-      "sha256": "28710fe22c2184f91361d47dd989ecbf80aeabce6b601e21fd707c00b59d0ac2",
+      "file": "evidence/people-match-2026-12-27/peck_philip_1835/far-desktop.jpg",
+      "sha256": "cf9d8909e790a0d4d0eac4fbc4e9dcbfb3ef0b256acf5bf495e605d163f82a6d",
       "detail": "stage",
       "pose": {
         "pose": "walk",
@@ -62,17 +62,17 @@
         "state": "walking"
       },
       "camera": {
-        "e": 8.177,
-        "n": -8.667,
+        "e": 7.612,
+        "n": -8.655,
         "eye_y": 1.68,
         "yaw_deg": 330,
-        "pitch_deg": -5.99,
+        "pitch_deg": -5.89,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          3.177,
-          -0.007,
-          1.531
+          2.612,
+          0.006,
+          1.548
         ]
       },
       "figure_box_px": [
@@ -83,8 +83,8 @@
       ]
     },
     "near-phone": {
-      "file": "evidence/people-match-2026-11-18/peck_philip_1835/near-phone.jpg",
-      "sha256": "38d6f8be0b72503a0b4df38b56963c765405f679bf3bd66e61c81bb7d209e919",
+      "file": "evidence/people-match-2026-12-27/peck_philip_1835/near-phone.jpg",
+      "sha256": "a603e820261b680ad1e7eeff478985650e43eaa3ff5fba411a9be2233e509880",
       "detail": "stage",
       "pose": {
         "pose": "stand",
@@ -93,17 +93,17 @@
         "state": "standing"
       },
       "camera": {
-        "e": 2.641,
-        "n": -1.514,
+        "e": 2.632,
+        "n": -1.55,
         "eye_y": 1.68,
         "yaw_deg": 300,
-        "pitch_deg": -15.66,
+        "pitch_deg": -15.65,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          0.043,
-          -0.014,
-          1.589
+          0.034,
+          -0.05,
+          1.59
         ]
       },
       "figure_box_px": [
@@ -114,8 +114,8 @@
       ]
     },
     "far-phone": {
-      "file": "evidence/people-match-2026-11-18/peck_philip_1835/far-phone.jpg",
-      "sha256": "a62595a3aa024528c938ced9be4305a9ed37c08c0ebd8bacc595ab2a818176cf",
+      "file": "evidence/people-match-2026-12-27/peck_philip_1835/far-phone.jpg",
+      "sha256": "e308ec149720216c92a7d06cb13dc73165335c755189703dd41dfbd3037170ac",
       "detail": "stage",
       "pose": {
         "pose": "walk",
@@ -124,17 +124,17 @@
         "state": "walking"
       },
       "camera": {
-        "e": 8.177,
-        "n": -8.667,
+        "e": 7.612,
+        "n": -8.655,
         "eye_y": 1.68,
         "yaw_deg": 330,
-        "pitch_deg": -5.99,
+        "pitch_deg": -5.89,
         "fov_deg": 72,
         "subject_heading_deg": 90,
         "head_enu": [
-          3.177,
-          -0.007,
-          1.531
+          2.612,
+          0.006,
+          1.548
         ]
       },
       "figure_box_px": [
@@ -146,13 +146,13 @@
     }
   },
   "sheets": {
-    "near-side-by-side": "evidence/people-match-2026-11-18/peck_philip_1835/near-side-by-side.jpg",
-    "far-side-by-side": "evidence/people-match-2026-11-18/peck_philip_1835/far-side-by-side.jpg",
-    "near-pair": "evidence/people-match-2026-11-18/peck_philip_1835/near-pair.jpg",
-    "far-pair": "evidence/people-match-2026-11-18/peck_philip_1835/far-pair.jpg",
-    "motion-strip": "evidence/people-match-2026-11-18/peck_philip_1835/motion-strip.jpg"
+    "near-side-by-side": "evidence/people-match-2026-12-27/peck_philip_1835/near-side-by-side.jpg",
+    "far-side-by-side": "evidence/people-match-2026-12-27/peck_philip_1835/far-side-by-side.jpg",
+    "near-pair": "evidence/people-match-2026-12-27/peck_philip_1835/near-pair.jpg",
+    "far-pair": "evidence/people-match-2026-12-27/peck_philip_1835/far-pair.jpg",
+    "motion-strip": "evidence/people-match-2026-12-27/peck_philip_1835/motion-strip.jpg"
   },
-  "verdict": "matches",
+  "verdict": "unreviewed",
   "checklist": {
     "silhouette": {
       "what": "Silhouette and fit of the clothes",

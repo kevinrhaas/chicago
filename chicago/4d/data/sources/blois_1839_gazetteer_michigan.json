@@ -1,0 +1,26 @@
+{
+  "id": "blois_1839_gazetteer_michigan",
+  "type": "book",
+  "citation": "John T. Blois. Gazetteer of the State of Michigan, in Three Parts ... and a Directory for Emigrants. Detroit: Sydney L. Rood & Co.; New York: Robinson, Pratt & Co., 1839 (copyright 1838).",
+  "author": "John T. Blois",
+  "date": "1839",
+  "describes_date": "1836/1838",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/gazetteerofstate01bloi",
+  "locator": "Printed p. 108, 'Navigation and Commerce'; the wage list runs on to p. 109.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1930; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Printed pp. 108 and 109 read on the page images (Internet Archive leaves n111 and n112) on 2026-12-26.",
+  "what_it_supplies": [
+    "The complement of a lake steamboat: 'The number of hands employed on steamboats running through the lakes, is from 20 to 30 each. The smaller boats employ from 8 to 15 each.'",
+    "The posts aboard one, from the wage list: captain, first and second mate, steward, engineer, wheelman, fireman, sailors, first, second and third cook, other hands."
+  ],
+  "what_it_does_not_supply": [
+    "Any figure for a sailing vessel.",
+    "The crew of a named steamboat, or of the steamboat that came in to Chicago on 29 June 1835."
+  ],
+  "note": "Contemporary with the scene to within three years, and a general statement about the class rather than a count of any one boat."
+}

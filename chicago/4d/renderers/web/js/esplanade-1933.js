@@ -1,7 +1,7 @@
-/** Kaufmann & Fabry, 1933. One photograph looking east resolves the
- * western snowflake and the next branching design. The later compositions
- * are unreadable, so the other bays show the terrazzo field and its joints.
- * See the Adler esplanade study for the estimates of scale and colour. */
+/** Adler’s Cascades of the Months. Two views by Kaufmann & Fabry and
+ * the caption on Newberry COP1016 place December at the west end.
+ * Only parts of four patterns can be read. See the divider count and
+ * estimates in docs/RESEARCH/worlds-fairs/1933/ADLER.md. */
 import * as THREE from 'three';
 import {fairLight,fountainPhase} from './fair-lighting-1933.js';
 
@@ -68,22 +68,55 @@ export function terrazzoWater(confidence) {
         float a=atan(p.y,p.x+.00001);
         float t=mod(a+.523599,1.047198)-.523599;
         vec2 ray=length(p)*vec2(cos(t),abs(sin(t)));
-        float stem=adlerBand(ray.y,.116,aa)*adlerBand(ray.x,2.15,aa);
+        float stem=adlerBand(ray.y,.105,aa)*adlerBand(ray.x,2.15,aa);
         float arm=ray.x+.62*ray.y;
         float diagonal=adlerBand(arm-1.53,.064,aa)+adlerBand(arm-1.79,.064,aa)
                       +adlerBand(arm-2.05,.064,aa);
         return max(stem,diagonal*adlerBand(ray.y,.68,aa));
       }
       float adlerBranch(vec2 p,float aa) {
-        float stem=adlerBand(p.y,.158-.018*p.x,aa)*adlerBand(p.x,5.62,aa);
-        vec2 branch=vec2(p.x,abs(p.y));
-        for(int i=0;i<2;i++){
-          vec2 q=branch-vec2(float(i)*2.3-1.25,1.14-float(i)*.42);
-          float radius=1.14-float(i)*.42;
-          float curl=adlerBand(length(q)-radius,.094,aa);
-          stem=max(stem,curl*smoothstep(-.25,.15,q.x)*(1.-smoothstep(.51,.96,q.y)));
+        // November. A tapered trunk, a flat cap and two pairs of forks.
+        float u=abs(p.y);
+        float stem=adlerBand(u,.18-.012*p.x,aa)*adlerBand(p.x+2.25,4.14,aa);
+        float cap=adlerBand(u,.33,aa)*adlerBand(p.x-2.78,1.04,aa);
+        float ink=max(stem,cap);
+        for(int i=0;i<2;i++) {
+          // The lower arm reaches almost to the coping. Each turns up
+          // and divides again at its tip.
+          vec2 q=vec2(p.x+3.35-1.87*float(i),u/(1.74-.94*float(i)));
+          float arm=adlerBand(q.x-.47*smoothstep(.43,.98,q.y),.116,aa)
+                    *adlerBand(q.y-.50,.50,aa);
+          float v=clamp((q.x-.43)/2.28,0.,1.);
+          float split=.34*v+.068*sin(6.28318*v);
+          float fork=abs(q.y-.96)-split;
+          float tip=adlerBand(fork,.081,aa)*adlerBand(q.x-1.55,1.15,aa);
+          ink=max(ink,max(arm,tip));
         }
-        return stem;
+        return ink;
+      }
+      float adlerSteps(vec2 p,float aa) {
+        // October. The near inset and the two pale keys interrupting
+        // the dark transverse band resolve in the daytime photograph.
+        float u=abs(p.y);
+        float sides=adlerBand(u-1.24,.206,aa)*adlerBand(p.x+1.46,3.82,aa);
+        float base=adlerBand(p.x+3.19,.36,aa)*adlerBand(u,.87,aa);
+        float key=adlerBand(p.x+2.,1.57,aa)*adlerBand(u-.44,.132,aa);
+        return max(sides,max(base,key)*(1.-adlerBand(u-.44,.045,aa)));
+      }
+      float adlerRibbons(vec2 p,float aa) {
+        // September. The full night print shows only the eastern end.
+        // Leave the unphotographed part of the floor bare.
+        float u=abs(p.y);
+        float t=clamp((u-.12)/1.06,0.,1.);
+        float sweep=1.31*t+.206*sin(6.28318*t);
+        float ink=0.;
+        for(int i=0;i<3;i++) {
+          float band=p.x-2.27-1.28*float(i)-sweep;
+          ink=max(ink,adlerBand(band,.32-.046*float(i),aa));
+        }
+        float side=adlerBand(u-1.52+.033*(p.x-2.8)*(p.x-2.8),.113,aa)
+                   *adlerBand(p.x-3.54,2.09,aa);
+        return max(side,ink*adlerBand(u-.646,.504,aa));
       }
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
@@ -102,20 +135,37 @@ export function terrazzoWater(confidence) {
         vec3 stone=vec3(.42,.46,.43);
         vec3 black=vec3(.019,.021,.022);
         vec3 ivory=vec3(.96,.91,.79);
-        if(vAdler.z<.5){
-          vec2 snow=p-vec2(1.55,0.);
+        // The index follows the physical pool center, independent of
+        // instance ordering. The months run east to west from January.
+        float month=12.-floor(vAdler.z+.5);
+        if(month==12.) {
+          // December. The axial stretch follows the photographed extent
+          // of the snowflake between the stripe and the first crossbar.
+          vec2 snow=vec2((p.x-2.72)*.608,p.y);
           float r=length(snow);
-          stone=mix(stone,black,adlerBand(abs(p.y)-1.19,.35,aa));
-          stone=mix(stone,vec3(.19,.221,.228),adlerBand(r,2.21,aa));
-          // The pale stems cross the dark central stone.
-          stone=mix(stone,black,adlerBand(r,.48,aa));
+          float u=abs(p.y);
+          float panel=adlerBand(p.x+3.88+1.29*u,.91,aa);
+          stone=mix(stone,vec3(.237,.253,.228),panel);
+          float tongue=adlerBand(u,.087,aa)*adlerBand(p.x+4.38,2.62,aa);
+          stone=mix(stone,vec3(.177,.181,.165),tongue);
+          float flank=adlerBand(u-.685,.183,aa)*adlerBand(p.x+2.04,1.33,aa);
+          stone=mix(stone,black,flank);
+          stone=mix(stone,vec3(.225,.248,.244),adlerBand(r,2.21,aa));
+          stone=mix(stone,black,adlerBand(r,.555,aa));
           stone=mix(stone,ivory,adlerFlake(snow,aa));
-          // The ivory stripe bends around a narrow central tongue.
-          float chevron=p.x+1.08+max(0.,abs(p.y)-.48)*.99;
-          chevron+=min(.38,abs(p.y))*1.15;
-          stone=mix(stone,ivory,adlerBand(chevron,.27,aa));
-        } else if(vAdler.z<1.5) {
+          // The longer crop of COP1357 shows the vertical returns
+          // joining the pale point to the two diagonal shoulders.
+          float point=adlerBand(p.x+1.47+2.26*u,.245,aa)*adlerBand(u,.31,aa);
+          float neck=adlerBand(u-.226,.086,aa)*adlerBand(p.x+2.37,.518,aa);
+          float shoulder=adlerBand(p.x+2.58+1.29*u,.25,aa)
+                        *adlerBand(u-1.235,1.09,aa);
+          stone=mix(stone,ivory,max(point,max(neck,shoulder)));
+        } else if(month==11.) {
           stone=mix(stone,black,adlerBranch(p,aa*.65));
+        } else if(month==10.) {
+          stone=mix(stone,black,adlerSteps(p,aa));
+        } else if(month==9.) {
+          stone=mix(stone,black,adlerRibbons(p,aa));
         }
         vec2 seams=abs(fract(p/vec2(2.71,1.62)+.5)-.5)*vec2(2.71,1.62);
         stone*=1.-.45*adlerBand(min(seams.x,seams.y),.006,aa);

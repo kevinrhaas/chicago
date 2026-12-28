@@ -1,3 +1,37 @@
+## Walking in company at the fairs (T-4721)
+
+In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
+
+The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Postal service and places to rest at the fairs (T-4716, T-4717)
+
+In 1893, enter the Government Building from the south. Turn left to compare the [post office](RESEARCH/worlds-fairs/1893/POST-OFFICE.md) windows and the framed stamp collection. Look between the wicker chairs at Terminal Station for the [telephone](RESEARCH/worlds-fairs/1893/COMFORT-PHONE.md). From the Machinery Hall north portico, follow the [standpipe](RESEARCH/worlds-fairs/1893/HOSE-REEL.md) from floor to gallery.
+
+In 1933, search for **library** and follow the striped arcade south of Magic Mountain to the [children’s reading room](RESEARCH/worlds-fairs/1933/LIBRARY.md). Search for **fair bank** and look through the two windows left of the three closed doors at [Administration](RESEARCH/worlds-fairs/1933/BANK.md). Visit the [free picnic grounds](RESEARCH/worlds-fairs/1933/PICNIC.md) to see the pipe rings supporting the canvas above groups of eight benches.
+
+## Soldier Field at the 1933 fair (T-4707)
+
+Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
+
+## Visitor equipment at the fairs (T-4711, T-4712)
+
+In 1893, enter under [PUBLIC at Terminal Station](RESEARCH/worlds-fairs/1893/TERMINAL-ROOM.md) or walk up to any of the four [Western Union counters](RESEARCH/worlds-fairs/1893/TELEGRAPH-OFFICE.md) at Administration. A [medical landing](RESEARCH/worlds-fairs/1893/MEDICAL-LANDING.md) connects to the east walk of the [Service Building](RESEARCH/worlds-fairs/1893/EMERGENCY-CARE.md). The receiving door and the layout of both public rooms remain uncertain.
+
+In 1933, search for [public telephones](RESEARCH/worlds-fairs/1933/PAY-TELEPHONES.md) at 23rd Street. Look for the [fire alarm boxes and hydrants](RESEARCH/worlds-fairs/1933/FIRE-PROTECTION.md) near the Midway. The arrows establish directions only. The [rickshaw](RESEARCH/worlds-fairs/1933/CHAIR-HIRE.md) now carries a scalloped hood and three spare roller chairs stand near the Avenue of Flags. The phones, alarms and telegraph equipment are static.
+
+## Visitor services at the two fairs (T-4684, T-4685)
+
+In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.
+
+In 1933, the [drinking fountains](RESEARCH/worlds-fairs/1933/DRINKING-FITTINGS.md) have paired outlets and cross handles based on a period catalogue. The [Greyhound queues](RESEARCH/worlds-fairs/1933/BUS-BOARDING.md) face the boarding openings at five stops. From a [lagoon shuttle](RESEARCH/worlds-fairs/1933/SHUTTLE-FLOATS.md), read the landing names and look for the illustrated canopy at Enchanted Island. Its presence on July 1 remains uncertain.
+
+## Navigator and guided turns (T-4683)
+
+The Navigator keeps its text visible through a short sweep. Contextual keys enter from the rail and leave in 160 ms. The nearby menu moves once when it opens, even if its rows change. The Field Check uses the walker's interruptible pivot, taking 0.28–0.96 seconds according to the angle or turning immediately with Motion set to Reduce. The [LottieFiles motion guide](https://github.com/LottieFiles/motion-design-skill) informed the timing and easing.
+
+Checked with the Navigator, tour, walker and person interaction tests and the colour and motion browser fixture at 390 and 1280 pixels. The full release gate and a physical phone remain unverified.
+
 ## Far street trees are the near ones, softer
 
 Past the mesh ring (44 m in Full, 32 m in Light) a street tree in 1871, 1893, 1904 and 1933 is a picture of its own mesh: `renderers/web/js/tree-cards.js` photographs each grown tree from sixteen bearings and from above with the tree's own materials when the wood is built, and draws every tree past the ring as two triangles reading the two nearest bearings. The old far crown, distant crown and blob are no longer built for these trees, so no trunk, limb or leaf mass changes place on the way in. The outer trees of 1871 (`street-canopy.js`) use the same pictures. The pictures are retaken when the season's look moves and hold bare wood too once a fire has reached a street. They are approximate from steeply above and halfway between two bearings. The 1812 and 1835 woods and the front yards keep their far meshes. Check with `tools/test_tree_cards_browser.mjs` and `tools/qa_tree_cards.mjs`, both by hand (they need a browser). Unverified: frame time on a real GPU and a physical phone.

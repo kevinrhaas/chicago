@@ -250,6 +250,14 @@ try {
   // The visitor's own look ends the turn where it is.
   intent.yawDelta = 0.01; w.update(0.05, intent);
   assert(!w.turning, 'a look of their own takes the view back');
+  let active = true;
+  w.faceToward({ x: -4, z: 0 }, { seconds: 0.6, active: () => active });
+  w.update(0.1, intent);
+  assert(w.turning, 'the tour is guiding the view');
+  const beforeSkip = w.bearingDeg;
+  active = false;
+  w.update(0.1, intent);
+  assert(!w.turning && w.bearingDeg === beforeSkip, 'skipping a step releases the view immediately');
   // At once (reduced motion), and the pitch never past its limit (a roof right overhead).
   w.faceToward(new THREE.Vector3(0, eye + 50, -2), { seconds: 0 });
   assert(Math.abs(w.bearingDeg) < 0.5 || Math.abs(w.bearingDeg - 360) < 0.5, `north at once (${w.bearingDeg})`);

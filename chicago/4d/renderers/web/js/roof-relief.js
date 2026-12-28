@@ -106,6 +106,7 @@
 
 import * as THREE from 'three';
 import { captureHooks, registerPatch } from './batch-material.js';
+import { programKeyOf } from './confidence.js';
 import { structureFrameGLSL } from './compact-attributes.js';
 import { resolveBases } from './scene-loader.js';
 import { ktx2Beside, loadSheet } from './ktx2.js';
@@ -151,6 +152,7 @@ const LIBRARY = 'textures/chicago_1835_pbr/';
 function metricRoofUv(material, tileM, grain = 0) {
   const batchHooks = captureHooks(material);
   const prior = material.onBeforeCompile;
+  const priorKey = programKeyOf(material);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
     shader.uniforms.chiRoofTileM = { value: tileM };
@@ -188,6 +190,11 @@ function metricRoofUv(material, tileM, grain = 0) {
   }`,
       );
   };
+  // The tone line is in one covering's shader and not in the other's, while the
+  // hook's own text, three's default key, is the same for both. Unkeyed, boards
+  // ran the shingle's program, read a blue channel that is empty on their sheet,
+  // and drew black.
+  material.customProgramCacheKey = () => `${priorKey}|metric-roof-uv-v2:${grain}`;
   registerPatch(material, batchHooks, 'metric-roof-uv-v2', { tileM, grain });
   material.needsUpdate = true;
 }

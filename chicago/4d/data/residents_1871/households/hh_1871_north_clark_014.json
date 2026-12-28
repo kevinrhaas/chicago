@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_014",
  "scene": "1871",
- "name": "The Masterson household at 19 Pearson",
+ "name": "The White household at 173 N. Wells",
  "head": "hh_1871_north_clark_014_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0158_006_s_06",
+   "place_or_structure_id": "context1871_sanborn_s1_t1417",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Masterson at 19 Pearson (p. 612); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John White at 173 N. Wells (p. 944); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 612",
-   "claim": "The head of the household as the alphabetical directory prints them: Masterson Peter, jr. painter, r. 19 Pearson. The rest of the household is reconstructed."
+   "locator": "p. 944",
+   "claim": "The head of the household as the alphabetical directory prints them: White John, (.1. White* Bro.), r. 173 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_014_1",
-   "name": "Peter Masterson",
+   "name": "John White",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 612: printed 'Masterson Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 944: printed 'White John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 612)",
+     "value": "As Edwards' 1871 directory prints it (p. 944)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "19 Pearson",
+     "value": "173 N. Wells",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 35 Cedar",
+     "value": "An office at 10 Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 612",
-     "claim": "Masterson Peter, jr. painter, r. 19 Pearson"
+     "locator": "p. 944",
+     "claim": "White John, (.1. White* Bro.), r. 173 N. Wells"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Masterson living at 19 Pearson (p. 612). He was born about 1823 in Michigan and came to Chicago about 1856. On a working day he leaves home in the morning for work at works at 35 Cedar. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John White living at 173 N. Wells (p. 944). He was born about 1823 in Michigan and came to Chicago about 1856. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_014_2",
-   "name": "Louisa Masterson",
+   "name": "Louisa White",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Michigan and came to Chicago about 1856. She keeps house for her husband Peter and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1829 in Michigan and came to Chicago about 1856. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_014_3",
-   "name": "Julia Masterson",
+   "name": "Julia White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_north_clark_014_4",
-   "name": "Ellen Masterson",
+   "name": "Ellen White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +345,7 @@
   },
   {
    "id": "hh_1871_north_clark_014_5",
-   "name": "Abby Masterson",
+   "name": "Abby White",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

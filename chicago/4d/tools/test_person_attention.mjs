@@ -67,4 +67,30 @@ at.clear();
 assert.deepEqual(at.held, []);
 assert.ok(free.has('hogan') && free.has('murphy') && free.has('glessner'), 'everyone given back');
 
+// T-4322 (H37): a look alone asks the day engine with { look: true }, a card with { look: false };
+// one the day engine keeps in their chat (release.inTalk()) is not turned to the visitor; a card
+// opened for someone held by a look holds them again, as a card holds.
+{
+  let u = 0;
+  const asked = [], turned = [];
+  const talking = new Set(['frances']);
+  const hold = (id, o = {}) => {
+    asked.push([id, !!o.look]);
+    const release = () => asked.push([id, 'go']);
+    if (o.look && talking.has(id)) release.inTalk = () => talking.has(id);
+    return release;
+  };
+  const att = createPersonAttention({ attend: hold, face: (id) => turned.push(id), now: () => u });
+  att.update({ looked: 'frances', lookedM: 4 }); u += LOOK_HOLD_S + 0.05; att.update({ looked: 'frances', lookedM: 4 });
+  assert.deepEqual(asked, [['frances', true]], 'a look asks with look: true');
+  u += 0.25; att.update({ looked: 'frances', lookedM: 4 });
+  assert.deepEqual(turned, [], 'kept in her chat: not turned to the visitor');
+  talking.delete('frances');
+  u += 0.25; att.update({ looked: 'frances', lookedM: 4 });
+  assert.deepEqual(turned, ['frances'], 'her chat over, she is faced as before');
+  u += 0.25; att.update({ looked: 'frances', lookedM: 4, carded: 'frances' });
+  assert.deepEqual(asked, [['frances', true], ['frances', 'go'], ['frances', false]], 'a card opened for her: held again as a card holds');
+  att.clear();
+}
+
 console.log('test_person_attention: ok');

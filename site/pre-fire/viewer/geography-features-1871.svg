@@ -4,7 +4,7 @@
 <desc id="description">Source-pixel lines show watercourse centrelines, the outer lake edge, lagoon and park or cemetery outlines. Numbered circles mark retained bridge locations. These are generalized plan readings, not surveyed banks, bridge footprints or evidence of an exact October 1871 shoreline. The full original scan remains visible.</desc>
 <metadata id="provenance">{
   &quot;plan_path&quot;: &quot;chicago/4d/data/context/1871/plan.json&quot;,
-  &quot;plan_sha256&quot;: &quot;382261d7fe99b9e10728297c3997c49b5f507519001a8bab80662f5ebd1e284a&quot;,
+  &quot;plan_sha256&quot;: &quot;34aa9524b1b507dd71a530640d160f3966a3ca87222c90c834eaba075c39bb3e&quot;,
   &quot;raster_url&quot;: &quot;../maps/images/1870_mitchell_map.jpg&quot;,
   &quot;raster_sha256&quot;: &quot;7c9284f406e799c1e9968d737140218c089489bb7b1f3c7dcbeb5735b069219a&quot;,
   &quot;scene_date&quot;: &quot;1871-10-08&quot;,
@@ -105,8 +105,8 @@
 <path d="M 1239.9991,317.9989 L 1334.0006,317.9996 L 1366.9991,530.0 L 1269.999,530.0003 L 1239.9991,317.9989 Z" fill="none" stroke="#237542" stroke-width="4" stroke-dasharray="18 7"/>
 </g>
 <g id="feature-city_cemetery_remnants" class="feature park" role="group" aria-label="Old City Cemetery parcels: Park / cemetery outline"><title>Old City Cemetery parcels — Park / cemetery outline; retained source-pixel reading</title>
-<path d="M 1280,553 L 1375,553 L 1417,698 L 1335,698 L 1310,635 L 1294,590 L 1280,553 Z" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="18 7"/>
-<path d="M 1280,553 L 1375,553 L 1417,698 L 1335,698 L 1310,635 L 1294,590 L 1280,553 Z" fill="none" stroke="#237542" stroke-width="4" stroke-dasharray="18 7"/>
+<path d="M 1282.806,553.002 L 1375,553 L 1417,698 L 1345.628,698.003 L 1345.483,695.451 L 1344.802,691.907 L 1341.717,684.456 L 1322.772,642.19 L 1314.825,624.416 L 1301.85,595.575 L 1292.353,574.343 L 1282.806,553.002 Z" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="18 7"/>
+<path d="M 1282.806,553.002 L 1375,553 L 1417,698 L 1345.628,698.003 L 1345.483,695.451 L 1344.802,691.907 L 1341.717,684.456 L 1322.772,642.19 L 1314.825,624.416 L 1301.85,595.575 L 1292.353,574.343 L 1282.806,553.002 Z" fill="none" stroke="#237542" stroke-width="4" stroke-dasharray="18 7"/>
 </g>
 <g id="feature-union_park" class="feature park" role="group" aria-label="Union Park: Park / cemetery outline"><title>Union Park — Park / cemetery outline; retained source-pixel reading</title>
 <path d="M 619,1396 L 645,1396 L 694,1425 L 656,1464 L 619,1464 L 619,1396 Z" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="18 7"/>

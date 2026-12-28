@@ -248,8 +248,27 @@ const LIGHT_BODY = `
     if (cwGlass > 0.0) {
       vec3 cwNw = normalize(vCwN);
       float cwHit;
-      vec3 cwRefl = cwStreetRefl(vCwP, cwNw, irradiance + iblIrradiance, cwHit);
+      vec3 streetIrr = irradiance + iblIrradiance;
+      #if defined(CHI_WINDOW_GLASS) && NUM_DIR_LIGHTS > 0
+        // Sun on the opposite wall can brighten a shaded shop window.
+        if (uCwGlass) {
+          vec3 facing = mat3(viewMatrix) * -cwNw;
+          streetIrr += directionalLights[0].color * max(dot(facing, directionalLights[0].direction), 0.0);
+        }
+      #endif
+      vec3 cwRefl = cwStreetRefl(vCwP, cwNw, streetIrr, cwHit);
       float cwFr = 0.04 + 0.96 * pow(1.0 - clamp(dot(normalize(cameraPosition - vCwP), cwNw), 0.0, 1.0), 5.0);
+      #ifdef CHI_WINDOW_GLASS
+        if (uCwGlass) {
+          // T-4715. Both faces of a clear sheet return light. Sum successive
+          // internal bounces, then let only the remainder reach the room.
+          cwFr = 2.0 * cwFr / (1.0 + cwFr);
+          float pass = 1.0 - cwGlass * cwFr;
+          reflectedLight.indirectDiffuse *= pass;
+          reflectedLight.directDiffuse *= pass;
+          totalEmissiveRadiance *= pass;
+        }
+      #endif
       reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, cwRefl * cwFr, cwHit * cwGlass);
     }
     reflectedLight.indirectSpecular *= mix(1.0, cwAo, 0.6);
@@ -362,6 +381,22 @@ export const HOLD_OTHER = { in_m: -0.002, grow_m: 0.004, own_m: 0.5 };
  *  building's outline, the cut's outline (inset GROUND_CUT_INSET_M) grown back by this much. At the
  *  inset alone (then 5 cm) the base's top kept a band round the room, standing out past the skirting. */
 export const HOLD_FLAT_GROW_M = 0.002;
+/** T-4529 (a white line along the skirting again, in the Second Presbyterian and the Water Works): the
+ *  town's yard and ground sheets are pulled to the eye, by more the flatter they are seen, so the strip
+ *  just outside a held wall drew over its skirting's foot. They go this far beyond the outline too (m). */
+export const HOLD_GROUND_GROW_M = 0.2;
+/** Whether the point `q` is inside the cut a.xy, a.zw, b.xy, b.zw or within HOLD_GROUND_GROW_M of it
+ *  (GLSL, for the ground sheets' own materials: street-surfaces-1871.js, landmarks.js). */
+export const HOLD_GROUND_GLSL = `bool chiInHeld(vec4 a, vec4 b, vec2 q) {
+  float s = (a.z - a.x) * (b.y - a.w) - (a.w - a.y) * (b.x - a.z) >= 0.0 ? 1.0 : -1.0;
+  vec2 e1 = a.zw - a.xy, e2 = b.xy - a.zw, e3 = b.zw - b.xy, e4 = a.xy - b.zw;
+  vec4 d = s * vec4(
+    (e1.x * (q.y - a.y) - e1.y * (q.x - a.x)) / max(length(e1), 1e-4),
+    (e2.x * (q.y - a.w) - e2.y * (q.x - a.z)) / max(length(e2), 1e-4),
+    (e3.x * (q.y - b.y) - e3.y * (q.x - b.x)) / max(length(e3), 1e-4),
+    (e4.x * (q.y - b.w) - e4.y * (q.x - b.z)) / max(length(e4), 1e-4));
+  return min(min(d.x, d.y), min(d.z, d.w)) >= -${HOLD_GROUND_GROW_M.toFixed(3)};
+}`;
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
@@ -419,10 +454,25 @@ float cwWearAt(vec3 p) {
 /** T-4180: what a pane mirrors where its reflected ray meets the street: the fronts across it (about
  *  CW_ACROSS_M off, storeys of windows to a ragged cornice) or the roadway; hit 0 where it clears
  *  them (the sky, left to the environment). irr is the light the pane itself receives. */
+#ifdef CHI_WINDOW_GLASS
+uniform bool uCwGlass;
+#endif
 vec3 cwStreetRefl(vec3 p, vec3 n, vec3 irr, out float hit) {
   hit = 0.0;
   vec3 v = normalize(p - cameraPosition);
   vec3 r = reflect(v, n);
+  #ifdef CHI_WINDOW_GLASS
+    if (uCwGlass && abs(n.y) < 0.5) {
+      // Small, world-locked variations in sheet slope bend the reflected
+      // street, leaving the view through the glass and all geometry alone.
+      vec3 tangent = vec3(n.z, 0.0, -n.x);
+      float x = dot(p, tangent);
+      vec2 slope = sin(vec2(8.2 * x + 1.4 * p.y, 4.2 * p.y - 1.5 * x))
+                 + 0.27 * sin(vec2(21.0 * x - p.y, 15.0 * p.y + 3.1 * x));
+      float strength = 0.0035 * (1.0 - smoothstep(6.0, 18.0, distance(p, cameraPosition)));
+      r = reflect(v, normalize(n + strength * (slope.x * tangent + vec3(0.0, slope.y, 0.0))));
+    }
+  #endif
   float away = dot(r, n);
   if (away < 0.02 || abs(n.y) > 0.5) return vec3(0.0);
   float tf = ${CW_ACROSS_M.toFixed(1)} / max(away, 0.06);
@@ -448,6 +498,23 @@ vec3 cwStreetRefl(vec3 p, vec3 n, vec3 irr, out float hit) {
   float win = up < 4.0 ? step(0.08, fx) * step(0.25, fy) * step(fy, 0.92)
     : step(0.3, fx) * step(fx, 0.7) * step(0.25, fy) * step(fy, 0.85);
   vec3 c = mix(wall, vec3(0.012, 0.012, 0.014), win * 0.9);
+  #ifdef CHI_WINDOW_GLASS
+    if (uCwGlass) {
+      // Give the existing stand-in fronts a cornice, sills and recesses.
+      // Their rooms use the town's current lamp tint and occupancy share.
+      float sill = abs(fy - 0.23);
+      float trim = max(1.0 - smoothstep(0.008, 0.034, sill), smoothstep(top - 0.65, top - 0.3, up));
+      float jamb = min(fx, 1.0 - fx);
+      c *= 1.0 + 0.7 * trim - 0.42 * (1.0 - smoothstep(0.012, 0.055, jamb));
+      vec2 opening = floor(vec2(along / 2.5, up / 4.0));
+      float lit = 1.0 - step(uFrShare, frHash(vec3(opening, 31.0)));
+      // The clear openings of the opposing shopfronts are brighter than
+      // the whole-window average used for far buildings.
+      float roomLight = mix(0.24, ${FAR_GLOW.toFixed(3)}, step(4.0, up));
+      vec3 glow = uFrLamp * (uFrOn * uFrGlow * lit * win * roomLight);
+      return c * irr * RECIPROCAL_PI * 1.3 + glow;
+    }
+  #endif
   return c * irr * RECIPROCAL_PI * 1.3;
 }
 /** T-4144: what a pane shows: goods on shelves, a blind part way down, lace, or the dark room. */
@@ -836,6 +903,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
   if (!material || patched.has(material)) return material;
   patched.add(material);
   const front = !atlas && !parts;
+  const glass = parts && !!globalThis.__chicago4d?.streetRealism?.windowGlass;
   const prior = material.onBeforeCompile;
   const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
     ? String(material.customProgramCacheKey()) : (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile ? String(prior) : '');
@@ -847,6 +915,12 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
     shader.uniforms.uCwGrime = grime; shader.uniforms.uCwSoot = sootField; shader.uniforms.uCwSootBox = sootBox; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
     Object.assign(shader.uniforms, FR, closeUniforms());
+    if (glass) {
+      shader.fragmentShader = '#define CHI_WINDOW_GLASS\n' + shader.fragmentShader;
+      shader.uniforms.uCwGlass = { get value() {
+        return !shader.uniforms.uConfMode?.value && !renderer?.xr?.isPresenting;
+      } };
+    }
     shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldTop = holdCut.tops; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERT}${atlas ? FR_VERT_DECL : ''}`)
@@ -878,7 +952,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     }
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627-wall:${kind}${bump ? '' : ':flat'}|${FAKE_ROOMS_PATCH}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627-wall:${kind}${bump ? '' : ':flat'}|${FAKE_ROOMS_PATCH}${glass ? '|window-glass' : ''}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

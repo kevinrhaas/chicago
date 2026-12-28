@@ -34,7 +34,8 @@ import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
 import { comfortSigns, drawEntrance } from './entrances-1933.js';
-import { drawVillage } from './village-1933.js';
+import { drawOrientalVillage } from './oriental-village-1933.js';
+import { drawCircleSwing, drawMidwayRing, drawMidwaySheds, drawMidwayStands, drawShowAnnex } from './midway-south-1933.js';
 import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
 import { drawMiniature } from './miniature-1933.js';
@@ -43,6 +44,7 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
+import { drawViennaGarden } from './vienna-garden-1933.js';
 import { drawHollywoodStudios, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
@@ -50,6 +52,7 @@ import { drawEgyptian, drawEdison } from './egypt-edison-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 import { drawBelgian } from './belgian-village-1933.js';
 import { drawMoroccan } from './moroccan-village-1933.js';
+import { drawGettysburg, drawPantheon } from './midway-rotundas-1933.js';
 import { drawLunchRoom } from './lunch-rooms-1933.js';
 import { drawAdministrationFront } from './administration-1933.js';
 
@@ -86,7 +89,12 @@ const facades = new Map([
   ['south_guard_room', drawEntrance],
   ['south_gate_stand', drawEntrance],
   ['south_entrance', drawEntrance],
-  ['oriental_village_1933', drawVillage],
+  ['oriental_village_1933', drawOrientalVillage],
+  ['midway_sheds_1933', drawMidwaySheds],
+  ['midway_ring_1933', drawMidwayRing],
+  ['midway_show_annex_1933', drawShowAnnex],
+  ['circle_swing_1933', drawCircleSwing],
+  ['midway_drive_stands_1933', drawMidwayStands],
   ['rutledge_tavern_1933', drawLincoln],
   ['wigwam_1933', drawLincoln],
   ['sinclair_exhibit', drawSinclair],
@@ -142,6 +150,7 @@ const facades = new Map([
   ['chrysler_pool_1933', drawChryslerPool],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
+  ['vienna_garden_cafe', drawViennaGarden],
   ['hollywood_1933', drawHollywoodStudios],
   ['hollywood_beach_1933', drawHollywoodBeach],
   ['hollywood_shops_1933', drawHollywoodShops],
@@ -156,6 +165,8 @@ const facades = new Map([
   ['seminole_grounds_1933', drawSeminoleGrounds],
   ['belgian_village_1933', drawBelgian],
   ['moroccan_village_1933', drawMoroccan],
+  ['pantheon_guerre_1933', drawPantheon],
+  ['battle_gettysburg_1933', drawGettysburg],
   ['walgreen_luncheonette', drawLunchRoom],
   ['lagoon_lunch_room', drawLunchRoom],
 ]);
@@ -199,9 +210,9 @@ function periodDoor(u,y,pane) {
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
-async function openingAtlas(modern,portrait,covers,light) {
+async function openingAtlas(modern,portrait,covers,light,postal) {
   const dim=covers ? (light ? 1024 : 2048) : 256;
-  const w=covers ? dim : portrait ? 512 : 256, h=dim, bytes=new Uint8Array(w*h*4);
+  const w=postal ? 768 : covers ? dim : portrait ? 512 : 256, h=postal ? 512 : dim, bytes=new Uint8Array(w*h*4);
   const put=(x,y,v)=>{
     const k=(y*w+x)*4;
     bytes[k]=bytes[k+1]=bytes[k+2]=Math.max(0,Math.min(255,Math.floor(v)));
@@ -265,6 +276,7 @@ async function openingAtlas(modern,portrait,covers,light) {
     }
     await Promise.all(jobs);
   }
+  if(postal) (await import('./postal-atlas-1893.js')).paintPostalAtlas(bytes,w);
   const texture=new THREE.DataTexture(bytes,w,h);
   texture.repeat.set(256/w,256/h);
   texture.minFilter=THREE.LinearMipmapLinearFilter;
@@ -754,7 +766,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const register = halls && (await import('./fair-stairs-1893.js')).exteriorStairs;
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
-  const map=await openingAtlas(modern,portrait,covers,detail==='light');
+  const postal=!modern && districts.some(d=>d.buildings.some(b=>b.id==='us_government'));
+  const map=await openingAtlas(modern,portrait,covers,detail==='light',postal);
   // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
   const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});

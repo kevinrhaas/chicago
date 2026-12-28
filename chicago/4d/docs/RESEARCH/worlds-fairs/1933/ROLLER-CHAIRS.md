@@ -27,8 +27,7 @@ Page 144 gives 900 chairs and a rate of $1.40 per hour, while p. 195 gives
 $1 per hour for roller chairs and $1.40 for rickshaws. Lenox R. Lohr's
 [Fair Management, p. 183](https://archive.org/details/fairmanagement00lohrrich/page/182/mode/2up)
 recalls 950 chairs and 39 rickshaws in use during the fair. Those totals
-cover a broader period than July 1. The reconstruction offers one of each
-without assigning a price or a daily fleet count.
+cover a broader period than July 1. The two rideable hires have [fare notes](CHAIR-HIRE.md) that preserve the discrepancy. The three waiting chairs and eleven occupied chairs are separate from these hires. Their numbers are illustrative.
 
 ## Photographs and interpretation
 
@@ -42,7 +41,7 @@ particular hire.
 | [Roller Chair Depot Rental Area, item 306492781143](https://www.ebay.com/itm/306492781143) | Tall horizontally padded backs, open rail sides, broad footboards, small paired front wheels and flat shades on narrow struts. |
 | [Roller Chair Corral, item 306494204191](https://www.ebay.com/itm/306494204191) | In profile the rear discs are about twice the front wheel diameter. Light and dark discs appear together. |
 | [Firestone Singing Fountain, item 147726705295](https://www.ebay.com/itm/147726705295) | A partial rear view at the right edge shows a scalloped valance, rear handle and the dark numerals 607 on a light plate. |
-| [Joe Mangan and Bill Davis in a fair ricksha race, Historic Images, item 397575600504](https://www.ebay.com/itm/397575600504) | Two tall wire wheels, curved mudguards, a low footboard, two shafts and the crossbar at the runner's waist. The race vehicle provides a plausible profile. Routine passenger equipment may have differed. |
+| [Joe Mangan and Bill Davis in a fair ricksha race, Historic Images, item 397575600504](https://www.ebay.com/itm/397575600504) | Two tall wire wheels, curved mudguards, a low footboard, two shafts and the crossbar at the runner's waist. The race vehicle provides a plausible profile. The [1933 passenger photograph](CHAIR-HIRE.md) supplies the raised hood. |
 
 The guide uses “pushed” in the p. 195 passage about college attendants.
 The race photograph places the runner ahead of the rickshaw. Dimensions,
@@ -86,7 +85,7 @@ walks that is clear for 30 m, so no chair tours there.
 
 The count, the straights, the pace and the riders are reconstructed
 (L-1933-roller-chairs-in-use-4597). No source found says how many chairs were
-out at once or where they went. The eleven chairs are one draw call (5,212
+out at once or where they went. The eleven chairs are one draw call (4,820
 triangles each) and only those within 160 m of the visitor are drawn on Light
 detail, 240 m on Balanced and 320 m on Full. `tools/fair_crowd_1933.mjs` lays
 the straights and `tools/test_fair_strollers_1933.mjs` checks each one is on

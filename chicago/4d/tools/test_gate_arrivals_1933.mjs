@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
-import {gateStretches1933,gateArrivals1933,gateQueues1933,GATE_BOOTHS_1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
+import {gateStretches1933,gateArrivals1933,gateQueues1933,queuePlace1933,GATE_BOOTHS_1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
 import {EDGES} from '../renderers/web/js/edges-1933-data.js';
 
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
@@ -166,8 +166,9 @@ for(const p of standing){
   for(const q of standing)if(q!==p)assert.ok(Math.hypot(p.e-q.e,p.n-q.n)>.7,p.id+' on '+q.id);
 }
 for(const booth of ['west','east']){
-  const file=standing.filter(p=>p.queue===booth);
-  assert.ok(file.length>=4,booth+' queue');
+  // (T-4322: and the one more than the places, away at first, listed where they come up from.)
+  const file=standing.filter(p=>p.queue===booth&&p.line.index<p.line.slots.length);
+  assert.ok(file.length>=4&&standing.filter(p=>p.queue===booth).length===file.length+1,booth+' queue');
   const fp=walls.find(w=>w.id==='gate_23rd_booth_'+booth);
   assert.ok(fp&&inside(...GATE_BOOTHS_1933[booth],fp.pts),booth+' booth is where the queue thinks');
   assert.ok(Math.hypot(file[0].e-GATE_BOOTHS_1933[booth][0],file[0].n-GATE_BOOTHS_1933[booth][1])<2.2&&file[0].e>GATE_BOOTHS_1933[booth][0]+1.4,booth+' first buyer at the east window');
@@ -179,5 +180,42 @@ for(const booth of ['west','east']){
   }
 }
 assert.ok(standing.filter(p=>p.waiting!=null).length>=10);
+// T-4322 (People H37, round 11): the files move (queuePlace1933). Every place a buyer is walked to
+// (the file's places, off toward the turnstiles, coming up from the forecourt) is on the forecourt
+// and 0.3 m off every wall; coming up they stand 1 m clear of the arrivals' lines, and each walk
+// from one place to the next (the crowd walks it straight) keeps 0.3 m off every wall. Over the
+// first 60 s each booth serves two buyers at least, and each turn's places stand a body's width
+// from one another at every half second.
+const moving=standing.filter(p=>p.line);
+for(const booth of ['west','east']){
+  const line=moving.find(p=>p.queue===booth).line;
+  for(const [what,q] of [['leave',line.leave],['near',line.near],['come',line.come]]){
+    assert.ok(court.some(t=>inside(...q,t)),booth+' '+what+' off the forecourt');
+    for(const w of walls)assert.ok(!near(...q,w.pts,.3),booth+' '+what+' against '+w.id);
+    if(what!=='leave')for(const s of stretches)for(let i=1;i<s.path.length;i++)
+      assert.ok(!near(...q,[s.path[i-1],s.path[i]],1),booth+' '+what+' in the way of '+s.id);
+  }
+  const file=moving.filter(p=>p.queue===booth);
+  let served=0, steps=0;
+  const was=new Map();
+  for(let t=0;t<=60;t+=.5){
+    const now=file.map(p=>({p,q:queuePlace1933(p.line,t)}));
+    const shown=now.filter(x=>x.q.shown);
+    for(const a of shown)for(const b of shown)if(a!==b)assert.ok(Math.hypot(a.q.e-b.q.e,a.q.n-b.q.n)>.7,booth+' '+a.p.id+' on '+b.p.id+' at '+t);
+    for(const {p,q} of now){
+      const w=was.get(p);
+      if(w&&w.shown&&q.shown&&(w.e!==q.e||w.n!==q.n)){
+        const k=Math.ceil(Math.hypot(q.e-w.e,q.n-w.n)/.1);
+        for(let j=0;j<=k;j++){const e=w.e+(q.e-w.e)*j/k,n=w.n+(q.n-w.n)*j/k;for(const x of walls)assert.ok(!near(e,n,x.pts,.3),p.id+' walks into '+x.id+' at '+t);}
+        if(q.slot>=0&&w.slot>q.slot)steps++;
+        if(w.slot===0&&q.slot===-1)served++;
+      }
+      was.set(p,q);
+    }
+  }
+  assert.ok(served>=2,booth+' serves '+served+' in 60 s');
+  assert.ok(steps>=served*(file.length-2),booth+' steps up '+steps+' times');
+  console.log(booth,'queue:',served,'served and',steps,'steps up in 60 s');
+}
 console.log(people.length,'people at the 23rd Street gate,',standing.length,'standing in the forecourt,',checked,'positions checked');
 city.dispose();

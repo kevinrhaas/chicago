@@ -45,6 +45,8 @@ const STEP = 0.2;            // candidate spacing along a wall or over a floor
 const WINDOW_M = 0.3;        // no piece taller than a window's sill stands nearer it than this
 const SURFACE = 'surface';   // a piece a lamp may stand on
 const HEARTH_TAGS = new Set(['hearth', 'fireplace', 'stove', 'forge', 'copper']);
+const STOVEPIPE_M = 2.2;     // where a stove's pipe enters the wall, over the floor (models.json `pipe`, `elbow`)
+const PIPE_CLEAR_M = 0.25;   // and how far to the side of a window it is kept
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 
 /** The groups of a room kind, read through the kit's year and kind overrides. */
@@ -397,6 +399,12 @@ export function furnishPlan(plan, opts) {
   function blindsWindow(r, piece, c) {
     const v = [-c.u[1], c.u[0]];
     for (const p of portals) {
+      // T-4529: a stove's pipe turns back into the wall behind it (models.json `elbow`), never into a window
+      if (p.kind === 'window' && piece.offset_m > 0 && piece.tags?.includes('stove') && p.rooms.includes(r.id) && (p.sill_m ?? 0) < STOVEPIPE_M) {
+        const [s0, s1] = p.edge.map((q) => (q[0] - c.at[0]) * c.u[0] + (q[1] - c.at[1]) * c.u[1]).sort((x, y) => x - y);
+        const back = -((p.edge[0][0] - c.at[0]) * c.n[0] + (p.edge[0][1] - c.at[1]) * c.n[1]);
+        if (s0 < PIPE_CLEAR_M && s1 > -PIPE_CLEAR_M && back > 0 && back < c.d / 2 + piece.offset_m + 0.1) return true;
+      }
       if (p.kind !== 'window' || piece.window_ok || !p.rooms.includes(r.id) || !(piece.height > (p.sill_m ?? 0) - 0.02)) continue;
       for (let k = 0; k <= 4; k++) {
         const q = [p.edge[0][0] + (p.edge[1][0] - p.edge[0][0]) * k / 4, p.edge[0][1] + (p.edge[1][1] - p.edge[0][1]) * k / 4];
@@ -465,7 +473,9 @@ export function furnishPlan(plan, opts) {
     }
     for (const x of axes[0]) for (const z of axes[1]) {
       if (!put('dining_table', table, { at: [x, z], u, n, w, d, score: 0 })) continue;
-      for (let i = 0; i < chair.n; i++) if (!put('dining_chairs', chair)) break;
+      // T-4529: three to a side, each at its cover (hotel-public-decor.mjs laidTables), where they
+      // were drawn from all round the table and two could crowd one end
+      for (const c of aroundCandidates(r, pieces.get(chair.piece)).slice(0, chair.n)) put('dining_chairs', chair, c);
     }
   }
 

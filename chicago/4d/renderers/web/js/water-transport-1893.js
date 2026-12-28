@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { lettering } from './fair-signs-1893.js';
+import { drawLifeboat } from './lifeboat-1893.js';
 import { drawBoat, launchBoardingOffset, waterGlints } from './marine-landing-1893.js';
 
 const wood=0x976e46, oak=0x654933, stone=0xe3d6b9, cream=0xfff3d5, green=0x38514a;
@@ -106,6 +107,7 @@ function boardingPlace(g,site,level,out,light) {
     }
   }
   floor('float',c,d,9,low,.43,wood);
+  if(id==='womans_landing')out.decks.at(-1).moored=drawLifeboat(g,c,n,level,light);
   // The enclosed timber floats extend below the static waterline.
   for(const offset of [-.74,.74])
     box((c+d)/2+offset,level-.025,0,1.12,.72,17.8,oak);

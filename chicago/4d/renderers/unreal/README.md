@@ -13,19 +13,43 @@ and Windows have not been built or validated by this slice.
 
 - WASD: walk; mouse: look.
 - Space: jump.
-- R: restart at the scene's starting point.
-- Escape: quit.
+- E: open the card of the building you are looking at. Its name shows under the dot in the middle.
+- M: open the map and places.
+- Escape: close what is open. With nothing open it pauses. The pause screen lists every key and
+  holds the only ways to restart at the starting point and to quit.
+
+In the map, type to search; Up and Down pick a row, Enter opens its card, Page Up and
+Page Down scroll the card. North is always up and your arrow turns. "Whole field" and
+"Close up" change the view; click a building to choose it. The town goes on behind the map
+but takes no keys. Escape closes the card, then the map, and you are walking again. A card
+gives the place's grade, each fact with its own grade and sources, its citations, and
+whether its record is under review; it says so when a source is missing.
+
+"Jump there, no walking" stands you on open ground beside the place, facing it. It is a
+teleport and counts for no walking test; you land walking, with collision on. If this
+build has no open ground there it says so and leaves you where you are.
 
 The character has a walking collision capsule and camera, with no human mesh.
 The app starts in Chicago with no gameplay debug overlays. Solid terrain and
 buildings use triangle collision for this preview; water has no blocking collision.
-Rigid structures sit on the lowest of 25 terrain samples across their rotated
-footprint, matching the browser renderer. This fixes the fort palisade floating
-above the downhill side when it was anchored only at its origin.
+Each structure type states what it stands on (`Scripts/ground_contact.py`,
+`STANDS_ON`): buildings, stockades and camps stand at the lowest ground under the feet
+of their walls, the browser renderer's own rule; bridges and piers stand on the
+water plane. Until T-1473 the importer used the lowest of 25 points across the mesh's
+bounding box, which put the Green Tree Tavern 1.6 m in the ground.
+`tools/check_unreal_ground_contact.py` measures every wall and door against the
+heightfield, and `verify_scene.py` against the imported terrain. What is still past a
+limit, in the browser as well, is listed with its reason in `KNOWN`.
+The importer turns Nanite off: Interchange turns it on, and collision then used a
+fallback that kept 251 of the ground's 1,303,760 triangles, so the town stood on one
+surface and the walker on another, metres apart in places. Collision is two-sided,
+as the masters' materials are. The bridges, piers, fort parade and many a porch are wound
+face down, and the engine's walker slides over a face that points down as if falling, so
+the importer turns such floors up in its own copy of the GLB (`floors_up`).
 Structure bearings use explicitly named Unreal yaw; the garden fence stays upright
 at its 53-degree ground bearing. The verifier checks every structure for zero pitch
 and roll, and checks the garden fence world height remains below 1.5 metres.
-R returns to the start if you leave the useful walkable area.
+Restart, on the pause screen, returns you to the start if you leave the useful walkable area.
 
 ## Coverage
 
@@ -33,8 +57,11 @@ Included: the selected scene's committed terrain GLBs, structure GLBs, their
 imported materials, sidecar positions/orientations, first-person walking, daylight,
 and a small controls overlay.
 
-Missing: browser-generated streets, flora, props and enclosures; research cards,
-search, confidence visualization and time travel; a water-boundary gameplay policy;
+Included from `places/build_places.mjs`: the year's place data, the map, search and
+place cards. Not in the cards: people, businesses, pictures, liberties and open questions.
+
+Missing: browser-generated streets, flora, props and enclosures; routes to a place,
+the confidence view and time travel; a water-boundary gameplay policy;
 full renderer parity and bridge-route validation. `import_report.json` names skipped
 records and review-required records. Do not describe this as the full browser game
 ported to Unreal, or mark the historical scene released on this build's account.
@@ -105,3 +132,36 @@ spawn-route smoke check, not proof of every wall, bridge or river boundary.
 Read the per-second readings to distinguish a wall stopping motion from a failure
 to move. Also open the app normally to inspect materials and test mouse look,
 restart and quit. This switch is off for an ordinary double-click launch.
+
+## Place data and its tests
+
+```
+node places/build_places.mjs --all --out DIR     # derives its inputs, then one file a year
+node places/check_places.mjs DIR                 # against the raw records
+node places/check_places.mjs --self-test DIR     # and proof that the check catches a fault
+node places/capture_web_names.mjs --year 1904 --out web_1904.json   # needs a local server and Playwright
+node places/check_places.mjs DIR --year 1904 --web web_1904.json    # against the running web page
+```
+
+The builders put the year's file in `Content/ChicagoData`, and `Chicago4D.Build.cs` stages it.
+The native tests need no graphics:
+
+```
+UnrealEditor-Cmd Chicago4D.uproject /Engine/Maps/Entry -game -nullrhi -RenderOffScreen \
+  "-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False" \
+  -unattended -nosound -ExecCmds="Automation RunTests Chicago4D; Quit"
+```
+
+`-ChicagoPlacesTest=sauganash_hotel` on a real map, packaged or not, plays the whole path with real
+key events: open, search, card, jump, walk, Escape, pause, restart. It logs `CHICAGO_PLACES_TEST_RESULT`.
+
+On a Mac `-RenderOffScreen` still has the real mouse: a run that captures it freezes the pointer of
+whoever is there and turns with their hand. `-unattended` keeps the walker and the map off it once the
+level is up. A streamed run (`-unattended` with `-PixelStreamingURL=` or `-PixelStreamingConnectionURL=`)
+keeps off it too, but looks around with the mouse of the page; `ChicagoMouse.h` holds the rule. Known
+fault there: the first click can swing the view, and equal sweeps do not always turn it equally far. The
+engine takes the mouse at launch before all this, so every off-screen run of the app also needs:
+
+```
+"-ini:Input:[/Script/Engine.InputSettings]:DefaultViewportMouseCaptureMode=NoCapture,[/Script/Engine.InputSettings]:DefaultViewportMouseLockMode=DoNotLock,[/Script/Engine.InputSettings]:bCaptureMouseOnLaunch=False"
+```

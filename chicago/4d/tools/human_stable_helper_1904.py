@@ -39,6 +39,7 @@ from human_period_wardrobe import finish_edges
 from human_workwear_fit import _slab_points, garment_shell
 import human_gentleman_1904 as G
 import human_labourer_1835 as L
+import human_shell_legwear as LEGS
 from human_coachman_1904 import _lent
 
 BODY_SHA256 = 'ef5eb3ca282b29c482a67af4e3e50d1ed29a8055eed0230ee2a58ec36dddbba9'
@@ -90,8 +91,8 @@ def braces(body, bones, trouser_waist):
 
 
 def trousers(body, bones, height):
-    with _lent(L, trousers=TAILORING['trousers']):
-        out = L.trousers(body, bones, height)
+    with _lent(LEGS, trousers=TAILORING['trousers']):
+        out = LEGS.trousers(body, bones, height)
     out['name'] = 'work_trousers'; out['material'] = 'garment_lower__trousers_dark_1904'
     return out
 

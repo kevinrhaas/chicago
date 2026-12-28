@@ -2,6 +2,7 @@
 // the 1933 panorama, the Official View Book illustration and the Elmhurst
 // photograph of a North Entrance pylon (T-4574).
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { payTelephones } from './pay-telephones-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const cream='#fff4dd', ivory='#efe6cf', shade='#594f47', black='#24262b';
@@ -398,6 +399,98 @@ function stand({pts,height_m:h},datum,bottom,api) {
   });
 }
 
+// T-4665. Bartley, June p. 8, puts an information booth at every entrance.
+// Lohr p. 191 describes the reference book and three-part lost-property
+// receipt. The bay facing the plaza and its fittings are inferred (INFORMATION.md).
+function informationDesk(f,x,api,datum) {
+  const {xy,ledge}=f, write=signWriter(datum,api);
+  ledge(x-1.42,x+1.42,2.39,2.84,blue,.41,ivory);
+  write(f,'INFORMATION',x-1.31,2.49,.246,cream,{width:2.62,gap:.055,depth:.418,inlay:true});
+  ledge(x-.84,x+.84,.49,.79,blue,.052,ivory);
+  write(f,'LOST AND FOUND',x-.765,.568,.136,cream,{width:1.53,gap:.023,depth:.06,inlay:true});
+
+  // The front sill runs from the wall to .24 m into the plaza. A return
+  // inside the hatch leaves the rear .82 m clear for the attendant.
+  const frame=facadeFrame(datum,api);
+  const block=(a,b,back,front,low,high,tint,top=tint)=>{
+    frame(xy(x+a,back),xy(x+b,back)).ledge(0,b-a,low,high,tint,front-back,top);
+  };
+  block(-.52,.52,-.33,0,.9,.97,shade,ivory);
+  // Open reference book on the left, with two page blocks and a spine.
+  block(-.46,-.058,-.255,.034,.97,.986,'#563326');
+  for(const a of [-.449,-.253]){
+    block(a,a+.184,-.245,.024,.986,1.012,'#d2b57e',cream);
+    if(!api.light) for(let j=0;j<7;j++){
+      const d=-.21+j*.032;
+      block(a+.016,a+.157,d,d+.006,1.012,1.014,shade);
+    }
+  }
+  // A triplicate ticket set, with the copies fanned out on the writing pad.
+  block(.098,.428,-.21,.125,.97,.982,'#273836');
+  for(let j=0;j<3;j++){
+    const a=.124+j*.038, y=.982+j*.005;
+    block(a,a+.14,-.154,.072,y,y+.005,[gold,'#e2ad98',cream][j]);
+  }
+  if(!api.light){
+    block(.367,.379,-.156,.051,.982,.994,gold);
+    for(const d of [-.132,-.043,.013]) block(.22,.32,d,d+.007,.997,.999,blue);
+  }
+}
+
+// T-4673. Lohr pp. 205–208 describes the cashier's change fund,
+// numbered ticket issues and strip-folded stock. This is a handling
+// study, not a facsimile of a machine or of the July 1 overprint.
+function ticketDesk(f,x,api,datum) {
+  const {xy,ledge}=f;
+  const block=(a,b,back,front,lo,hi,tint,top=tint)=>{
+    solid([xy(x+a,back),xy(x+b,back),xy(x+b,front),xy(x+a,front)],
+      datum+lo,datum+hi,tint,top,api);
+  };
+  // Depth behind the face stays under .22 m. The window's central
+  // .44 m is kept flat for money, hands and tickets crossing the sill.
+  block(-.52,.52,-.217,0,.9,.97,shade,ivory);
+  const enamel='#244243', metal='#ae9260', paper='#f5e6c7';
+  // Cash box and compartments to the visitor's left.
+  block(-.472,-.233,-.188,.056,.97,1.024,enamel,black);
+  for (const d of [-.188,.042]) block(-.472,-.233,d,d+.014,1.024,1.062,enamel,metal);
+  for (const a of [-.472,-.36,-.247]) block(a,a+.014,-.174,.042,1.024,1.062,enamel,metal);
+  if(!api.light) for(const [a,d,h] of [[-.408,-.025,.022],[-.415,-.094,.015],[-.295,-.06,.028]]){
+    post(xy(x+a,d),.015,datum+1.024,datum+1.024+h,'#c4c1b9',api);
+  }
+  // Broad foot, narrower case and lip. A light slip emerging from
+  // the slot and an accordion stack alongside it carry no printing.
+  block(.226,.471,-.19,.093,.97,.995,black);
+  block(.23,.37,-.174,.069,.995,1.176,enamel);
+  block(.222,.378,-.18,.079,1.176,1.193,enamel,metal);
+  block(.245,.355,.069,.087,1.076,1.112,metal,black);
+  block(.258,.342,.087,.155,1.084,1.089,paper);
+  block(.388,.463,-.125,.045,.995,1.034,'#d8c8aa',paper);
+  if(!api.light) {
+    for(let i=0;i<5;i++){
+      const y=1.034+i*.006, edge=i%2?.028:.046;
+      block(.388,.463,-.125,edge,y,y+.006,i%2?paper:'#c5ae84',paper);
+    }
+    block(.252,.348,.069,.081,1.127,1.16,black);
+    // Hand lever pointing toward the cashier.
+    block(.274,.31,-.147,-.123,1.193,1.24,metal);
+    block(.256,.328,-.16,-.11,1.24,1.269,black);
+  }
+
+  // The guide (p. 145) supplies both prices and the age band.
+  // The board and its wording are conjectural. Keep it below the sill.
+  ledge(x-.554,x+.554,.457,.811,metal,.05);
+  ledge(x-.531,x+.531,.478,.79,blue,.056);
+  const glyphs={
+    3:[[[.08,.89],[.23,.973],[.61,.973],[.79,.81],[.79,.66],[.58,.51],[.31,.51]],
+       [[.58,.51],[.81,.365],[.81,.18],[.61,.034],[.23,.034],[.077,.121]]],
+    5:[[[.79,.96],[.13,.96],[.11,.54],[.59,.54],[.79,.41],[.79,.2],[.59,.04],[.26,.04],[.08,.16]]],
+  };
+  const write=signWriter(datum,api);
+  for(const [label,y] of [['ADULTS 50 CENTS',.663],['AGES 3-12 25 CENTS',.522]]){
+    write(f,label,x-.477,y,.088,cream,{width:.954,gap:.012,space:.047,depth:.061,inlay:true,glyphs});
+  }
+}
+
 // Sashes, pay trays, and the dark opening beneath the transom.
 function counter(f,tint,light,door,office=null) {
   const {open,api,datum,h,bottom}=office??{};
@@ -408,6 +501,8 @@ function counter(f,tint,light,door,office=null) {
   const staffed=open ? Math.max(0,Math.floor(bays/2)-1) : -1;
   if (open) {
     const x=.28+(staffed+.5)*step, a=x-.52, b=x+.52;
+    if (office.information) informationDesk(f,x,api,datum);
+    else ticketDesk(f,x,api,datum);
     const p=xy(a), q=xy(b), r=xy(b,-1.15), s=xy(a,-1.15);
     panel(0,a,bottom-datum,h,tint,0);
     panel(b,w,bottom-datum,h,tint,0);
@@ -483,7 +578,9 @@ function ticket(id,part,k,datum,bottom,api) {
   api.slab(pts,datum+h,cream);
   edges(pts,(a,b,i)=>{
     const f=frame(a,b), {w,panel,ledge}=f;
-    panel(0,w,0,.2,shade,.016);
+    // T-4712. One unstaffed face on the outer east arc, toward the plaza.
+    const phones=ring && k===3 && i===4;
+    if (!phones) panel(0,w,0,.2,shade,.016);
     panel(0,w,h-.29,h-.06,cream,.045);
     if ((ring && (i===5 || i===11)) || (!ring && w<2.5)) {
       panel(0,w,bottom-datum,h,tint,0);
@@ -492,8 +589,10 @@ function ticket(id,part,k,datum,bottom,api) {
     }
     const atEnd=viaduct && i===2;
     const lane=viaduct && (id==='entrance_31st_north' ? i===3 : i===1);
-    const open=(north && i===1) || (ring && k<3 && i===2) || lane;
-    counter(f,tint,api.light,!ring && i===1 && !lane,{open,api,datum,h,bottom});
+    const information=north && k===1 && i===2;
+    const open=information || (north && i===1) || (ring && k<3 && i===2) || lane;
+    if (phones) payTelephones(f,datum,bottom,h,tint,api);
+    else counter(f,tint,api.light,!ring && i===1 && !lane,{open,information,api,datum,h,bottom});
     if (ring) {
       ledge(0,w,h-.55,h-.28,cream,.69,ivory);
       panel(0,w,h-.77,h-.58,blue,.045);
@@ -511,7 +610,7 @@ function ticket(id,part,k,datum,bottom,api) {
         signWriter(datum,api)(sign,'TICKETS',w*.5-1.14,2.46,.31,cream);
       }
     }
-    if (!api.light) panel(0,w,.33,.41,ring ? blue : gold,.033);
+    if (!api.light && !phones) panel(0,w,.33,.41,ring ? blue : gold,.033);
   });
   if (ring) {
     // Each of the five long outer edges runs in reverse plan order.

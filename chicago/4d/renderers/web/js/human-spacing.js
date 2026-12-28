@@ -114,6 +114,8 @@ export const TEAM_MAX_M = 3.5;
 export const TEAM_AHEAD_M = 4;
 /** A walk's pace (m/s), for which side of a team a walker crossing its way reaches sooner. */
 const WALK_M_S = 1.3;
+// T-4701. Time constant of the drawn velocity estimate in settle().
+const DRAWN_VELOCITY_S = 0.12;
 /** T-4320: how far ahead (s) a drawn walker looks at where everyone will be, at what steps, and
  *  how far round them (m); the room kept in passing (centre to centre); the most a walker turns
  *  off their way to pass (degrees), how fast they turn to it (deg/s) and how fast their pace
@@ -121,6 +123,18 @@ const WALK_M_S = 1.3;
 export const LOOK_S = 2.4;
 /** The moments looked at, finer near: two passing at a walk each close 0.3 m in a tenth of a second. */
 const LOOK_AT_S = [0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 1.9, LOOK_S];
+/** T-4320: the step (s) a way back round is followed in, turning, between those moments. */
+const COURSE_STEP_S = 0.05;
+/** T-4320: turned this far (degrees) to one side, a way round the other is a turn back. */
+const BACK_DEG = 20;
+/** T-4320: slowed below this share of their pace, one giving way at a crossing is no longer coming on. */
+const YIELDED_K = 0.5;
+/** T-4320: a way on that turns no further than this (degrees) off theirs still takes them on. */
+const ON_DEG = 60;
+/** T-4320: what coming inside the visitor's room costs, against 10 for coming as near as anyone may. */
+const ROOM_COST = 5;
+/** T-4320: how fast waiting on someone going by counts, and how fast a wait is forgotten walking on. */
+const GOING_BY_K = 0.6, CALM_K = 0.25;
 export const LOOK_M = 7;
 export const PASS_M = MIN_M + 0.12;
 export const STEER_MAX_DEG = 90;
@@ -130,10 +144,6 @@ export const PACE_RATE_S = 1.6;
  *  (s) one waits, slowed right down, before pressing on (their slowing then counts for less). */
 export const PASS_MAX_M = TEAM_MAX_M;
 export const PATIENCE_S = 2;
-/** T-4320: how far along their walk (m) one looks for a standing team a way round would box them
- *  in against, and what such a lane costs (against a turn's 1.2 a quarter turn). */
-export const LANE_M = 6;
-const LANE_COST = 0.8;
 /** T-4320: a walker who looked ahead faces where their drawn body goes, not the way picked, when
  *  that is more than FOLLOW_DEG off it while going on at more than FOLLOW_M_S, and turns to it at
  *  twice STEER_RATE_DEG_S (a walk's turn, under humans.js's PATH_TURN_DEG_S). */
@@ -144,6 +154,8 @@ const ACROSS_DEG = 75;
 const PACES = [1, 0.75, 0.5, 0.25, 0];
 /** T-4320: how far along their walk one looks for a door they are to go in by (m). */
 const DOOR_AHEAD_M = [0.5, 1, 1.5, 2, 2.5];
+/** T-4320: into a standing team's body no further than this (m), one steps out by its nearest side. */
+const EDGED_M = 0.3;
 const D2R = Math.PI / 180;
 const CELL = 1;
 
@@ -152,6 +164,23 @@ function hashAngle(key) {
   for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return (h / 4294967296) * Math.PI * 2;
 }
+
+/**
+ * T-4322 (People H37): two of one party walking together (crowd.js, town-crowd-1871.js `party`):
+ * they keep their places beside and behind one another by their party's pace (group-pace.js), so
+ * neither steps aside nor steers round the other as round a stranger in their way (giveWay,
+ * anticipate); the push that keeps every pair MIN_M apart still holds between them.
+ */
+const together = (a, b) => a.party != null && a.party === b.party;
+/**
+ * T-4322 with T-4320: one of a party never takes a way aside that leaves the one of their party
+ * nearest them further than this across their way (m) and further than now. A way round someone
+ * crossing that only kept them level with the crosser (a step aside each moment as far as they had
+ * come) took one of two 3.2 m off to the side while the other walked on: past this they wait (or
+ * go behind) as the party does, and the party's one pace (crowd.js paceParties) waits with them.
+ * Three abreast are 1.56 m from first to last; the nearest one beside is 0.78.
+ */
+const PARTY_ASIDE_M = 1.2;
 
 /** Whether someone sees the figure now: drawn itself, or drawn in its place by the crowd while its
  *  body comes (crowd.js `crowdShown`, T-3553: settled at once there, it leapt up to MAX_M in view). */
@@ -186,6 +215,29 @@ function wayClearOf(teams, a, reach) {
   }
   return true;
 }
+// T-4698. ORCA's shared responsibility, applied to the existing discrete choices.
+// At closest approach the walkers each correct half of the predicted shortfall.
+// The inward velocity half-plane has a soft cost, never a command to step through
+// a wall. No imported solver. Positions and velocities are relative, in metres.
+export function sharedClearance(de, dn, a, b) {
+  const ve = a.we - b.we, vn = a.wn - b.wn;
+  const speed2 = ve * ve + vn * vn;
+  if (speed2 < 0.09) return null;
+  const t = (de * ve + dn * vn) / speed2;
+  if (!(t > 0.12 && t < 1.8)) return null;
+  const e = ve * t - de, n = vn * t - dn, miss = Math.hypot(e, n);
+  if (miss >= PASS_M) return null;
+  // Head on, both take their own right. Swapping a and b reverses the normal.
+  const ne = miss > 0.03 ? e / miss : vn / Math.sqrt(speed2);
+  const nn = miss > 0.03 ? n / miss : -ve / Math.sqrt(speed2);
+  // The drawn velocities lag a change of course. Reserve one filter time
+  // constant to see each other's correction, especially when another walker
+  // is already turning aside. Keep the short-range cap on the request.
+  const response = Math.max(t - DRAWN_VELOCITY_S, 0.35);
+  const half = (PASS_M - e * ne - n * nn) / (2 * response);
+  return { ne, nn, limit: a.we * ne + a.wn * nn + half, t };
+}
+
 /** Whether the figure may be moved at all. */
 const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated' || !!a.mounted;
 
@@ -263,7 +315,7 @@ export function wallClearance(walls) {
   };
 }
 
-export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
+export function createHumanSpacing({ humans, reciprocal = null, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
   const walls = wallsFrom(keepOut);
   const outsideWall = wallClearance(walls);
   /** T-4109: whether a body at (e, n) is in a team, or in a moving one's way. */
@@ -453,7 +505,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // T-4320: a drawn walker who looked ahead has already turned or slowed for the people.
       if (!a.h35?.active) for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
-          if (b === a) continue;
+          if (b === a || together(a, b)) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n;
           const ahead = de * fe + dn * fn, lat = de * re + dn * rn;
           if (ahead <= 0.05 || ahead > AHEAD_M || Math.abs(lat) >= MIN_M + 0.06) continue;
@@ -510,10 +562,14 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const m = a.h35;
       if (!m) continue;
       const p = where(a);
+      let stepE = 0, stepN = 0;
       if (dt > 0) {
-        const k = 1 - Math.exp(-dt / 0.12);
+        const k = 1 - Math.exp(-dt / DRAWN_VELOCITY_S);
         if (Math.hypot(p.e - m.de, p.n - m.dn) > 3) m.we = m.wn = 0;
-        else { m.we += ((p.e - m.de) / dt - m.we) * k; m.wn += ((p.n - m.dn) / dt - m.wn) * k; }
+        else {
+          stepE = (p.e - m.de) / dt; stepN = (p.n - m.dn) / dt;
+          m.we += (stepE - m.we) * k; m.wn += (stepN - m.wn) * k;
+        }
       }
       m.de = p.e; m.dn = p.n;
       // Facing: a walker's body turns toward where it is drawn going (its walk and this frame's step
@@ -523,15 +579,14 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let want = 0, follow = false;
       if (m.active) {
         want = m.th;
-        // T-4320: but where the body goes on well off the way picked (pressed apart from someone,
-        // drawn back out of a carriage it was walked into, a step aside quicker than the walk
-        // under it), it turns to where it goes: faced the way picked, it slid sideways (crossings
-        // #12, #41, #74). Not one held by their walk or stepped back out of a team's way: they
-        // turn first and step after (ACROSS_DEG), and are not going on.
-        if (walking(a) && !fixed(a) && Number.isFinite(a.heading)) {
+        // A sidestep can be almost over before the smoothed velocity used by other
+        // walkers catches up. Give this step equal weight for facing alone. Count
+        // sideways speed too, but leave a walker waiting or backing up facing ahead.
+        if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && !a.waitingFor) {
           const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
-          const lat = m.we * fn - m.wn * fe, fwd = m.we * fe + m.wn * fn;
-          if (fwd > FOLLOW_M_S && !a.waitingFor) {
+          const ve = (m.we + stepE) * 0.5, vn = (m.wn + stepN) * 0.5;
+          const lat = ve * fn - vn * fe, fwd = ve * fe + vn * fn;
+          if (fwd >= 0 && Math.hypot(lat, fwd) > FOLLOW_M_S) {
             const mot = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
             if (Math.abs(mot - m.th) > FOLLOW_DEG) { want = mot; follow = true; }
           }
@@ -568,29 +623,16 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     return !!q && (q.y != null || !!blockedAt?.(q.e, q.n));
   }
 
-  /**
-   * T-4320: whether a body walking straight on (along (fe, fn), their heading) `lat` m to the right
-   * of their walk runs into a STANDING team's body within `reach` m: a way round someone that boxes
-   * the walker in against a carriage at the kerb (crossing #23: passing the visitor on the road side
-   * of the walk with the household's carriage just ahead, they went on round it in the road and
-   * back into it). Straight on, not along the walk's later legs: followed round its turns, the
-   * lane changed which way round a talk across the walk one went and held them there (#50).
-   */
-  function laneShut(a, fe, fn, lat, reach) {
-    const r = BODY_R_M + 0.05, le = a.e + fn * lat, ln = a.n - fe * lat;
-    for (const b of teams.list) {
-      if (b.moving || !Number.isFinite(b.x0) || Math.hypot(b.e - a.e, b.n - a.n) > b.r + reach + Math.abs(lat)) continue;
-      for (let s = 0.3; s <= reach; s += 0.25) {
-        const de = le + fe * s - b.e, dn = ln + fn * s - b.n, x = b.c * de + b.s * dn, z = b.s * de - b.c * dn;
-        if (x >= b.x0 - r && x <= b.x1 + r && z >= b.z0 - r && z <= b.z1 + r) return true;
-      }
-    }
-    return false;
-  }
-
+  // T-4701. With three or fewer velocity samples per 120 ms interval,
+  // the shared turn can arrive too late. Use the original choices until
+  // a full response interval has elapsed at a finer cadence.
+  let recover = 0;
   function anticipate(list, dt, vis) {
     if (!(dt > 0)) return;
     const size = 3, grid = cells(list, size), reach = Math.ceil(LOOK_M / size);
+    if (reciprocal) recover = dt >= 0.04 ? 0.12 : Math.max(0, recover - dt);
+    const share = recover === 0 && reciprocal?.();
+    if (reciprocal) stats.reciprocal = 0;
     const push = new Map();
     for (const a of list) {
       const m = a.h35;
@@ -609,12 +651,21 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const pa = where(a);
       const ce = Math.floor(pa.e / size), cn = Math.floor(pa.n / size);
       const others = [];
+      // Preserve party, staged, door and team rules. Only solitaries on foot participate.
+      const planes = share && !onSill && !a.staged && !a.waitingFor && a.party == null ? [] : null;
+      let mate = null;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         for (const b of grid.get(cellKey(ce + i, cn + j)) ?? []) {
           if (b === a) continue;
           const pb = where(b), de = pb.e - pa.e, dn = pb.n - pa.n, d = Math.hypot(de, dn);
           if (d > LOOK_M) continue;
           const mb = b.h35;
+          // One of their own party is no stranger to pass (T-4322); where they will be in half a
+          // second is where this one keeps near (PARTY_ASIDE_M).
+          if (together(a, b)) {
+            if (!mate || d < mate.d) mate = { d, e: pb.e + (mb?.we ?? 0) * 0.5, n: pb.n + (mb?.wn ?? 0) * 0.5 };
+            continue;
+          }
           // One in a doorway (on its sill) goes on through it: those walking about it give way, and
           // anyone further off is passed once out of it (on the sill there is no room to turn); one
           // coming the other way through the same doorway is seen sooner, to wait for.
@@ -634,6 +685,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           // Where two ways cross, the one who reaches the crossing later gives way: the one first
           // goes on as if the other were not coming; the other sees them come on at their own pace.
           if (walking(b) && !fixed(b) && Number.isFinite(b.heading) && mb) {
+            if (planes && b.yields && b.party == null && !b.staged && !b.waitingFor && shownNow(b)) {
+              const plane = sharedClearance(de, dn, m, mb);
+              if (plane) planes.push(plane);
+            }
             const hb = b.heading * D2R, ge = Math.sin(hb), gn = Math.cos(hb);
             const x = fe * gn - fn * ge;
             if (Math.abs(x) > 0.4) {
@@ -641,7 +696,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
               const ta = (de * gn - dn * ge) / x / Math.max(0.3, v0), tb = (de * fn - dn * fe) / x / Math.max(0.3, vb0);
               if (ta > -0.3 && tb > -0.3 && ta < LOOK_S + 1 && tb < LOOK_S + 1) {
                 const first = Math.abs(ta - tb) > 0.15 ? ta < tb : a.id < b.id;
-                if (first && d > PASS_M) continue;
+                // The other gives way only while they come on: one who has slowed right down for
+                // this one (or anyone) is in the way where they stand, and is passed as anyone
+                // standing is. Gone on as if they were not there, one walked into a maid who had
+                // stopped to let them by (T-4320, crossing #50).
+                const coming = Math.hypot(mb.we, mb.wn) >= YIELDED_K * vb0;
+                if (first && d > PASS_M && coming) continue;
                 if (!first) { ve = ge * vb0; vn = gn * vb0; }
               }
             }
@@ -652,7 +712,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (vis) {
         const d = Math.hypot(vis.e - pa.e, vis.n - pa.n);
         // T-4614: with VISITOR_ROOM_M about them where there is room (the nearer, the dearer).
-        if (d < LOOK_M) others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, need: VISITOR_ROOM_M });
+        // Held, they ask for less of it the longer they have waited, down to VISITOR_M: with it dear
+        // whatever the wait, one stopped by the visitor among others stood there for good (T-4320).
+        if (d < LOOK_M) {
+          const must = VISITOR_M + 0.06, eased = Math.min(1, m.held / PATIENCE_S);
+          others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, must, need: VISITOR_ROOM_M - (VISITOR_ROOM_M - must) * eased });
+        }
       }
       const nearTeam = teams?.list?.some((b) => Math.hypot(b.e - pa.e, b.n - pa.n) < b.r + LOOK_M + Math.abs(b.v ?? 0) * LOOK_S);
       const off = Math.hypot(a.spaceE, a.spaceN);
@@ -671,20 +736,34 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       // own line before the door: a step aside there walks into its jamb.
       const door = !round && !baseBlocked && blockedAt && DOOR_AHEAD_M.some((x) => x <= left + 0.3 && blockedAt(a.e + fe * x, a.n + fn * x));
       const aim = round ? lat0 + round.e * re + round.n * rn : door ? 0 : null;
-      // T-4320: a lane that runs into a standing team ahead (no further than their walk goes) costs
-      // a way round taken into it; where they must walk round the team (`aim`), that rules.
-      const stillNear = aim == null && !a.staged && !onSill && teams?.list?.some((b) => !b.moving && Number.isFinite(b.x0) &&
-        Math.hypot(b.e - pa.e, b.n - pa.n) < b.r + LANE_M + PASS_MAX_M);
-      const shut = new Map();
-      const laneCost = (lat) => {
-        if (!stillNear) return 0;
-        const key = Math.round(lat * 10);
-        if (!shut.has(key)) shut.set(key, laneShut(a, fe, fn, key / 10, Math.min(LANE_M, left - 0.3)) ? LANE_COST : 0);
-        return shut.get(key);
+      const sharing = planes?.length && !nearTeam && !door && !baseBlocked && left > 2;
+      if (sharing) {
+        if (planes.length > 4) { planes.sort((a, b) => a.t - b.t); planes.length = 4; }
+        stats.reciprocal += planes.length;
+      }
+      let best = null, straight = 0, clear = false;
+      // Where a way picked takes them at each moment looked at, come round to as a body turns
+      // (STEER_RATE_DEG_S) from the turn they have now, at the pace picked. Taken as if at once, a
+      // way back round the other side of a knot of people standing looked clear, and the turn back
+      // swept them on at a walk through whoever stood between (T-4320, crossings #41 and #89).
+      const at = new Float64Array(LOOK_AT_S.length * 2);
+      const course = (th, s) => {
+        let e = pa.e, n = pa.n, t = 0, cth = m.th;
+        const v = v0 * s;
+        for (let k = 0; k < LOOK_AT_S.length; k++) {
+          while (t < LOOK_AT_S[k] - 1e-6) {
+            const step = Math.min(COURSE_STEP_S, LOOK_AT_S[k] - t);
+            const nth = cth + Math.max(-STEER_RATE_DEG_S * step, Math.min(STEER_RATE_DEG_S * step, th - cth));
+            const dir = h + (cth + nth) / 2 * D2R;
+            e += Math.sin(dir) * v * step; n += Math.cos(dir) * v * step;
+            cth = nth; t += step;
+          }
+          at[2 * k] = e; at[2 * k + 1] = n;
+        }
       };
-      let best = null, straight = 0;
+      // Across their way, where the nearest of their party will be in half a second (T-4322).
+      const mateLat = mate ? (mate.e - pa.e) * re + (mate.n - pa.n) * rn : null;
       for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
-        const dir = h + th * D2R, vce = Math.sin(dir) * v0 * s, vcn = Math.cos(dir) * v0 * s;
         // Their step aside after a second of it: back toward their way is better.
         const lat1 = a.spaceE * re + a.spaceN * rn + Math.sin(th * D2R) * v0 * s;
         // And within PASS_MAX_M (or just past the end of a standing team) after half a second: the
@@ -694,31 +773,54 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         // crossings #32 and #38).
         const latH = lat0 + Math.sin(th * D2R) * v0 * s * 0.5;
         if (Math.abs(latH) > Math.max(PASS_MAX_M, Math.abs(aim ?? 0) + 0.3) && Math.abs(latH) > Math.abs(lat0)) continue;
+        // One of a party: no further across their way from the nearest of it than PARTY_ASIDE_M
+        // (straight on, at any pace, is always left to them).
+        if (mateLat != null) {
+          const apart = Math.abs(mateLat - (latH - lat0));
+          if (apart > PARTY_ASIDE_M && apart > Math.abs(mateLat) + 1e-9) continue;
+        }
         // Held back a while, they press on: standing still costs more the longer it has gone on.
         let cost = 1.2 * Math.abs(th) / STEER_MAX_DEG + (1.2 + 2.5 * Math.min(1, m.held / PATIENCE_S)) * (1 - s)
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)
           + (aim == null ? 0.15 * Math.max(0, Math.abs(lat1) - 0.3) : 0.8 * Math.min(2, Math.abs(lat1 - aim)))
-          + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS))
-          + laneCost(lat1);
+          + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS));
         const arrive = s > 0 ? left / (v0 * s) : Infinity;
-        let hits = 0;
-        for (const t of LOOK_AT_S) {
-          const w = 1 / (0.5 + t);
+        // `room`: of the hits, what is only for coming inside the visitor's room, not for reaching them.
+        let hits = 0, bar = 0, room = 0;
+        // A way round the other side from the one they are turned to (a turn back through
+        // straight on) is followed as they would come round to it; any other, as if at once.
+        const back = th * m.th < 0 && Math.abs(m.th) >= BACK_DEG;
+        if (back) course(th, s);
+        const dir = h + th * D2R, vce = Math.sin(dir) * v0 * s, vcn = Math.cos(dir) * v0 * s;
+        for (let k = 0; k < LOOK_AT_S.length; k++) {
+          const t = LOOK_AT_S[k], w = 1 / (0.5 + t);
           if (t > arrive + 0.2) break;
-          const pe = pa.e + vce * t, pn = pa.n + vcn * t;
+          const pe = back ? at[2 * k] : pa.e + vce * t, pn = back ? at[2 * k + 1] : pa.n + vcn * t;
           for (const o of others) {
             const d = Math.hypot(pe - (o.e + o.ve * t), pn - (o.n + o.vn * t));
-            if (d < o.need) hits += (d < 2 * BODY_R_M ? 40 : 10) * (o.need - d) / o.need * w;
+            if (d >= o.need) continue;
+            if (o.must == null) { hits += (d < 2 * BODY_R_M ? 40 : 10) * (o.need - d) / o.need * w; continue; }
+            const near = ROOM_COST * (o.need - d) / o.need * w;
+            hits += near;
+            if (d < o.must) hits += 10 * (o.must - d) / o.must * w;
+            else room += near;
           }
           if (nearTeam && !a.staged && teams.within?.(pe, pn, t, BODY_R_M + 0.02)) hits += 25 * w;
           if (t <= 1.2) {
-            if (!baseBlocked && blockedAt?.(pe, pn)) cost += 30 * w;
-            if (walls.length && outsideWall(pe, pn)) cost += 30 * w;
-            if (hitsGoods(a, pe, pn)) cost += 20 * w;
+            if (!baseBlocked && blockedAt?.(pe, pn)) bar += 30 * w;
+            if (walls.length && outsideWall(pe, pn)) bar += 30 * w;
+            if (hitsGoods(a, pe, pn)) bar += 20 * w;
           }
         }
-        cost += hits;
+        // A tie-breaker for a busy crossing, bounded below the cost of a barrier.
+        if (sharing) {
+          let deficit = 0;
+          for (const q of planes) deficit += Math.max(0, q.limit - vce * q.ne - vcn * q.nn);
+          cost += Math.min(0.55, 1.6 * deficit);
+        }
+        cost += hits + bar;
         if (th === 0 && s === 1) straight = hits;
+        if (s >= 0.5 && Math.abs(th) <= ON_DEG && hits - room + bar < 1e-9) clear = true;
         if (!best || cost < best.cost) best = { cost, th, s };
       }
       best ??= { th: 0, s: 1 };
@@ -729,9 +831,17 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       m.s += Math.max(-PACE_RATE_S * dt, Math.min(PACE_RATE_S * dt, best.s - m.s));
       // Passing still (straight on would come too near someone), they hold the line they took.
       m.steering = Math.abs(m.th) > 0.5 || m.s < 0.99 || straight > 0.05;
-      // Waiting on someone still going by is no stand-off; waiting where nobody near is moving is.
+      // Waiting where nobody near is moving is a stand-off, and so is waiting with a way on clear of
+      // everyone (one within ON_DEG of theirs; the visitor's room is no bar to it): someone going by
+      // elsewhere is no reason to stand. (Held so, the maid stood at the end of a carriage just walked
+      // round, a way on past it clear, while people walked by on the far side of the walk: T-4320,
+      // crossing #50.) Waiting on someone going by wears on them slower (GOING_BY_K), but it does: on
+      // a busy walk there is always someone, and one waited there for as long as they came. One held
+      // by their walk for a team going by waits as before (whether that is a stand-off is its own
+      // question). Moving again, they are slow to forget it (CALM_K): forgotten at once, they took
+      // two steps, asked for all their room again and stopped.
       const goingBy = others.some((o) => Math.hypot(o.ve, o.vn) > 0.3 && Math.hypot(o.e - pa.e, o.n - pa.n) < 3);
-      m.held = m.s < 0.3 && !goingBy ? m.held + dt : Math.max(0, m.held - dt);
+      m.held = m.s < 0.3 && (!goingBy || !a.waitingFor) ? m.held + dt * (!goingBy || clear ? 1 : GOING_BY_K) : Math.max(0, m.held - dt * CALM_K);
       if (a.yields) { a.paceK = m.s * Math.cos(m.th * D2R); a.strideK = m.s; }
       // Held by their walk (a step into a team's way refused: humans.js keepOff), they wait where they
       // are, turning to the way picked (settle); a way well across their own (ACROSS_DEG) they step
@@ -755,6 +865,18 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const p = where(a);
       if (!into(p.e, p.n) || into(a.e, a.n)) continue;
       const off = Math.hypot(a.spaceE, a.spaceN), most = shownNow(a) ? SIDESTEP_M_S * dt : off;
+      // Only just into a standing team (walking round its end, say): out by its nearest side. Their
+      // own way may lie beyond it, and drawn back toward that from round a carriage's pole end, one
+      // was taken across the horses' heads into them (T-4320, crossing #23).
+      const out = blockedAt?.(p.e, p.n) ? null : teams?.outOf?.(p.e, p.n, BODY_R_M - 0.02)?.find((q) => q.d <= EDGED_M
+        && !into(q.e, q.n) && Math.hypot(q.e - a.e, q.n - a.n) <= PASS_MAX_M + EDGED_M);
+      if (out) {
+        const len = Math.min(1, most / Math.max(1e-6, out.d));
+        a.spaceE += (out.e - p.e) * len; a.spaceN += (out.n - p.n) * len;
+        a.place?.();
+        stats.moved++;
+        continue;
+      }
       const k = Math.max(0, off - most) / off;
       a.spaceE *= k; a.spaceN *= k;
       if (off - most <= 0) { a.spaceE = 0; a.spaceN = 0; }

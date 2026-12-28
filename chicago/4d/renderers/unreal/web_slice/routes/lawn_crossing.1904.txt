@@ -1,0 +1,12 @@
+# Across the Glessner House's lawn and back, at 120 frames a second.
+# The master models 20,000 blades of grass. When they were solid, a walker at this frame rate stopped
+# for good between lawn_east and lawn_west (2026-12-27); at 60 he slowed and got over.
+# Waypoints are local ENU metres, as in data/scenes/1904.json.
+# fps: 120
+# pace: 1.4
+# measure: lawn_east > lawn_back
+walk_before_the_porte, 1393.4, -3227.3
+porte_cochere, 1393.4, -3237.4
+lawn_east, 1366.66, -3237.59
+lawn_west, 1355.4, -3236.0
+lawn_back, 1372, -3233.0

@@ -368,7 +368,8 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5038, '85601e50472bea0ce7ac6b38cf257a3786a572c677a9c5eb8135328976571f0b'],
+    // The street back on its own line, with houses west of it to LaSalle Street (2026-12-26): only the houses move.
+    '1871 houses': [5045, '5804ab7cdb13c5f5647865df2aa219187cb378fc61a56224438037532211e5af'],
     '1871 works': [9918, '361a9274a1383d841e35475dfbd77cf8656e681269a45afdb3015636d28550b8'],
   });
 });

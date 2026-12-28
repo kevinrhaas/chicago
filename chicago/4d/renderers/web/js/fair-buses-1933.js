@@ -5,6 +5,7 @@ import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
 import {nearRange} from './reach-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { BUS_HITCH, BUS_WHEEL, busRim, busSteer } from './bus-wheel-1933.js';
 import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
@@ -18,10 +19,11 @@ const BUS_SURFACES=new Map([[navy,ENAMEL],[blue,ENAMEL],[ivory,ENAMEL],[iron,ENA
 function coachMesh(geometry,material) {
   const mesh=new THREE.SkinnedMesh(geometry,material);
   const parts=Array.from({length:5},()=>new THREE.Bone());
+  const wheel=new THREE.Bone();
   const [saloon,tractor,rear,near,far]=parts;
   mesh.add(saloon);
   saloon.add(tractor,rear);
-  tractor.position.x=4.18;
+  tractor.position.x=BUS_HITCH;
   rear.position.set(-5.51,.383,0);
   tractor.add(near,far);
   near.position.set(2.20,.475,-1.118);
@@ -30,6 +32,11 @@ function coachMesh(geometry,material) {
   parts.push(axle);
   saloon.add(axle);
   axle.position.set(3.44,.383,0);
+  // T-4390: the driver's wheel, turning on its column in the tractor's cab.
+  const [wx,wy,wz]=BUS_WHEEL.hub, column=new THREE.Vector3(BUS_WHEEL.axis[0],BUS_WHEEL.axis[2],-BUS_WHEEL.axis[1]);
+  parts.push(wheel);
+  tractor.add(wheel);
+  wheel.position.set(wx-BUS_HITCH,wz,-wy);
   mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(parts));
   geometry.addEventListener('dispose',()=>mesh.skeleton.dispose());
@@ -38,6 +45,7 @@ function coachMesh(geometry,material) {
   mesh.roll=(metres,turn)=>{
     rear.rotation.z=axle.rotation.z=-metres/.383;
     tractor.rotation.y=turn;
+    wheel.quaternion.setFromAxisAngle(column,busSteer(turn));
     for(const hub of [near,far])hub.rotation.set(0,turn*.72,-metres/.475,'YXZ');
   };
   return mesh;
@@ -115,50 +123,26 @@ function builder(light) {
       quad(mark(.235,.03*k),mark(.325,.03*k),mark(.325,-.03*k),mark(.235,-.03*k),silver);
     }
   }
-  // A seated operator travels with the tractor bone. Uniform, controls
-  // and driving position are interpretations at the scale of the cab.
-  function driver() {
-    const skin='#b77855', shirt='#b4c5d2', y=.405;
-    const section=(x,z,l,w,n=light?6:8)=>Array.from({length:n},(_,i)=>{
-      const a=i*2*Math.PI/n;
-      return [x+l*Math.cos(a),y+w*Math.sin(a),z];
-    });
-    hull([section(5.058,1.48,.135,.22),section(5.085,1.60,.128,.218),
-      section(5.09,1.669,.085,.089)],shirt);
-    hull([section(5.138,1.654,.069,.071),section(5.117,1.744,.113,.094),
-      section(5.117,1.837,.097,.089)],skin,(i,j)=>j>1&&j<(light?4:6)?'#49362b':skin);
-    hull([section(5.11,1.81,.115,.105),section(5.117,1.851,.124,.117),
-      section(5.127,1.905,.145,.125)],navy,i=>i?navy:iron);
-    hull([section(5.219,1.806,.076,.086),section(5.219,1.82,.076,.086)],iron);
-    for(const k of [-1,1]){
-      const detail=(x,d,z)=>[x,y+k*d,z];
-      const brow=[detail(5.222,.016,1.756),detail(light?5.196:5.205,.052,1.756),
-        detail(light?5.196:5.205,.052,1.765),detail(5.222,.016,1.768)];
-      quad(...(k>0?brow:brow.reverse()),'#42281f');
-      const nose=[detail(5.224,0,1.77),detail(5.246,0,1.72),detail(5.212,.017,1.719)];
-      tri(...(k>0?nose:nose.reverse()),skin);
-      const mouth=[detail(5.22,0,1.691),detail(5.209,.023,1.697),detail(5.221,0,1.698)];
-      tri(...(k>0?mouth:mouth.reverse()),'#753e34');
-      const collar=[detail(5.215,0,1.603),detail(5.202,.063,1.611),detail(5.17,.056,1.659)];
-      tri(...(k>0?collar:collar.reverse()),ivory);
-      hull([[5.065,.191,1.56,.061],[5.258,.235,1.51,.053],[5.454,.166,1.571,.039]]
-        .map(([x,d,h,r])=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>
-          [x,y+k*d+u*r,h+v*r])),shirt,i=>i?skin:shirt,skin);
-    }
-    box(5.255,y,1.864,.018,.036,.042,'#cb9d55');
-    box(5.485,y,1.562,.027,.37,.024,silver);
-    box(5.485,y,1.52,.038,.04,.119,iron);
+  // T-4390: the driver is a person of the shared layer (fair-riders-1933.js), seated at BUS_WHEEL.seat
+  // with both hands on this rim. The wheel turns on its own bone about its column; the controls and
+  // the driving position are interpretations at the scale of the cab.
+  function helm() {
+    const [x,y,z]=BUS_WHEEL.hub;
+    hull([0,.33].map(d=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>{
+      const [a,,c]=BUS_WHEEL.axis; return [x+a*d-c*v*.018,y+u*.018,z+c*d+a*v*.018];})),iron);
+    bone=6;
+    box(x,y,z-.005,.027,.37,.024,silver);
     // Closed rim tilted up from the steering column.
-    const steps=light?10:16;
+    const steps=light?14:24;
     const rim=Array.from({length:steps},(_,i)=>{
       const a=i*2*Math.PI/steps;
-      return [[.17,0],[.198,-.014],[.198,.014]].map(([r,d])=>
-        [5.485+r*.72*Math.sin(a)+d*.69,y+r*Math.cos(a),1.567+r*.69*Math.sin(a)-d*.72]);
+      return [[-.014,0],[.012,-.012],[.012,.012]].map(([r,d])=>busRim(a,BUS_WHEEL.r+r).map((v,k)=>v+d*BUS_WHEEL.axis[k]));
     });
     for(let i=0;i<steps;i++)for(let j=0;j<3;j++){
       const a=rim[i],b=rim[(i+1)%steps],k=(j+1)%3;
       quad(a[j],b[j],b[k],a[k],iron);
     }
+    bone=1;
   }
   function coach() {
     rigged=true;
@@ -274,11 +258,13 @@ function builder(light) {
     // upright radiator and individual bezels on either side.
     bone=1;
     body(blue,[[4.45,.72,.29,.87,.14],[4.55,.93,.27,1.1,.17],[4.77,1.09,.24,1.27,.20],
-      [5.47,1.15,.23,1.41,.15],[6.79,1.04,.22,1.29,.18],[7.1,.95,.24,1.26,.19],[7.3,.84,.27,1.23,.19],[7.42,.72,.31,1.2,.19]]);
+      [5.47,1.15,.23,1.41,.15],[5.72,1.129,.228,1.387,.156],[6.79,1.04,.22,1.29,.18],[7.1,.95,.24,1.26,.19],[7.3,.84,.27,1.23,.19],[7.42,.72,.31,1.2,.19]],
+      (r,i)=>i===2*(light?3:4)+3 && r>1 && r<4 ? false : blue);
     // The guide shows daylight through the split screen and arched side
     // lights. Model the framing around open apertures in both detail tiers.
     body(ivory,[[4.47,.82,1.06,1.47,.08],[4.7,.93,1.19,1.47,.04],
-      [5.42,.92,1.32,1.47,.04],[6.15,.89,1.32,1.47,.04]]);
+      [5.42,.92,1.32,1.47,.04],[5.72,.908,1.32,1.47,.04],[6.15,.89,1.32,1.47,.04]],
+      (r,i)=>i===2*(light?3:4)+3 && (r===1 || r===2) ? false : ivory);
     body(ivory,[[4.47,.82,1.45,1.74,.16],[4.71,.93,1.45,1.99,.13]]);
     body(ivory,[[4.7,.93,1.84,1.99,.11],[4.91,.94,1.94,2.04,.09],
       [5.42,.92,1.99,2.07,.07]]);
@@ -297,8 +283,13 @@ function builder(light) {
       hull([[5.385,.882,2.021],[6.13,.855,1.455]].map(([x,w,h])=>
         [[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>[x,w*j+u*.036,h+v*.051])),j?ivory:silver);
     }
-    box(5.3,0,1.475,1.17,1.81,.02,iron);
-    driver();
+    // T-4390: the cab is open inside its coaming, so the driver sits in it whole: walls and floor
+    // seen from within, a bench across it, and the dash his steering column goes down into.
+    hull([[4.7,.89],[5.42,.88],[5.72,.868]].map(([x,w])=>
+      [[x,w,1.47],[x,w,.6],[x,-w,.6],[x,-w,1.47]]),iron,(r,i)=>i===3?false:iron);
+    box(4.97,0,.965,.5,1.62,.25,leather);
+    box(4.76,0,1.27,.1,1.62,.42,leather);
+    helm();
     box(4.38,0,.48,.72,1.06,.25,iron);
     box(7.43,0,.79,.071,.72,.83,silver);
     box(7.475,0,.79,.04,.65,.77,tyre);
@@ -316,8 +307,7 @@ function builder(light) {
       }
     }
   }
-  function loading(label,side) {
-    const y=side*3.46;
+  function loading(label,y) {
     // The destination boards are interpretive. Both faces are readable.
     const x=-5.8;
     box(x,y,1.75,.105,.105,1.23,navy);
@@ -325,24 +315,44 @@ function builder(light) {
     box(x,y,2.54,.154,2.34,.71,navy);
     for(const k of [-1,1]) for(const [line,z,h,w] of [[label,2.56,.24,2.08],['BUS 10C',2.29,.17,1.14]])
       word({xy:(u,d)=>[x+k*(.078+d),y+k*u]},line,-w/2,z,h,ivory,{inlay:true,depth:.012,width:w,gap:.038});
-    // Dime turnstile and rope queue. Leave both ends of the queue open.
-    box(x,y,.57,.31,.27,1.14,blue);
-    box(x,y,1.14,.33,.31,.08,silver);
-    box(x,y,1.25,.16,.18,.18,iron);
+    // T-4685. A dime turnstile (Bartley, June p. 9). Estimated coin
+    // receiver on the approach side, above the sweep of the four arms.
+    box(x,y,.075,.41,.38,.15,iron);
+    box(x,y,.59,.31,.27,1.00,blue);
+    box(x,y,.94,.37,.33,.16,navy);
     for(const k of [-1,1]) {
-      box(x+.56*k,y,.94,1.12,.047,.052,silver);
-      box(x,y+.56*k,.94,.053,1.12,.048,silver);
+      box(x+.35*k,y,.94,.70,.047,.052,silver);
+      box(x,y+.35*k,.94,.053,.70,.048,silver);
     }
+    box(x,y,1.095,.35,.31,.066,silver);
+    box(x,y-.145,1.234,.30,.25,.25,navy);
+    box(x,y-.145,1.364,.32,.27,.03,silver);
+    box(x,y-.203,1.38,.048,.009,.003,tyre);
+    box(x,y-.276,1.246,.23,.018,.144,ivory);
+    word({xy:(u,d)=>[x+u,y-.285-d]},'10C',-.094,1.204,.081,navy,
+      {inlay:true,depth:.003,width:.188,gap:.012});
+    if(!light) {
+      box(x,y-.145,.51,.236,.028,.53,navy);
+      box(x+.073,y-.171,.646,.043,.027,.07,silver);
+      box(x+.073,y-.186,.647,.009,.005,.034,iron);
+    }
+    // The guide p. 143 shows slim dark posts, broad feet and a
+    // shallow droop between rope attachments beside the open coach.
     for(let i=0;i<=4;i++) {
       const t=-3.2+i*2;
-      box(t,y,.035,.3,.3,.07,iron);
-      box(t,y,.54,.058,.058,1.04,navy);
-      box(t,y,1.09,.084,.084,.082,silver);
-      if(i) for(const s of [-1,1]) {
-        const a=t-1,b=a+s;
-        hull([[a,.86],[b,1.04]].sort(([p],[q])=>p-q).map(([u,v])=>
-          [[u,y-.021,v+.019],[u,y-.021,v-.019],[u,y+.021,v-.019],[u,y+.021,v+.019]]),iron);
+      box(t,y,.022,.3,.3,.044,iron);
+      box(t,y,.543,.046,.046,1.01,iron);
+      box(t,y,1.048,.072,.072,.066,iron);
+      if(!light) {
+        box(t,y,.069,.105,.105,.05,iron);
+        box(t,y,1.008,.065,.065,.028,silver);
       }
+      if(!i)continue;
+      const steps=light?2:6;
+      hull(Array.from({length:steps+1},(_,j)=>{
+        const d=2*j/steps-1,u=t-1+d,v=.905+.102*d*d;
+        return [[u,y-.013,v+.013],[u,y-.013,v-.013],[u,y+.013,v-.013],[u,y+.013,v+.013]];
+      }),iron);
     }
   }
   function fence(length) {
@@ -366,6 +376,10 @@ function builder(light) {
   }
   return {coach,loading,fence,finish,quad};
 }
+
+/** The lanes' pull in the depth buffer (T-4719): stronger than the bands they are laid on, weaker
+ *  than the inner drive and the walks laid over them. */
+export const LANE_DEPTH_OFFSET=Object.freeze({factor:-1.1,units:-4});
 
 export function addFairBuses(result,ground,confidence,detail,doc) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
@@ -404,10 +418,12 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   }
   const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. The driver’s uniform, controls, paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
   const gate='In June the fair told visitors to use dime turnstiles. Southbound buses loaded to the right of the North Entrance. The island line departed to the east and ran by Adler Planetarium to the island end of Venetian Bridge. Signs, turnstile design and queue layout are interpretations.';
-  for(const [id,route,side] of [
-    ['terminal','SOUTH GATE',1],['loop','SOUTH GATE'],['bridge','ISLAND',-1],
-    ['adler','ISLAND'],['venetian','NORTH GATE',-1],['stadium','SOUTH GATE'],
-    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1],
+  // Stops face the boarding opening on the right (local −y). At the
+  // mainland termini keep the barrier outside the through promenade.
+  for(const [id,route,queueY,advance=0] of [
+    ['terminal','SOUTH GATE',-5.50,3],['loop','SOUTH GATE'],['bridge','ISLAND',-3.46],
+    ['adler','ISLAND'],['venetian','NORTH GATE',-3.46],['stadium','SOUTH GATE'],
+    ['transfer','SOUTH GATE',-3.46],['south','NORTH GATE',-5.35],
     // T-4575 (round-7 audit: "no Greyhound trailer buses"): six more of the guide's 60
     // coaches, starting at stops between the first eight (BUS-SERVICE.md).
     ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
@@ -415,8 +431,14 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   ]) {
     const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);
-    if(side) place(id+'_stop','Greyhound boarding · '+route,gate,e,n,b,'loading',[route,side],
-      [[-5.8,side*3.46,2.24,2.42,2.94],[.8,side*3.46,8.3,.3,1.14]]);
+    if(queueY) {
+      // Slide the North mainland queue along the coach to leave the
+      // plaza circuit clear of the fare stand. Keep the step in place.
+      const a=b*Math.PI/180;
+      place(id+'_stop','Greyhound boarding · '+route,gate,
+        e+advance*Math.sin(a),n+advance*Math.cos(a),b,'loading',[route,queueY],
+        [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
+    }
   }
   // Breaks at cross paths and beside existing lamps and benches.
   for(const [n,length] of [[-2552,19],[-2614,27],[-2676,31],[-2738,38]]) {
@@ -431,7 +453,16 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
     service.pave(lane.quad);
     // T-4571: the lanes take the asphalt aggregate, not the coaches' plain paint.
     const laneGeo=lane.finish(); laneGeo.getAttribute('aSurface33').array.fill(ASPHALT+2);
-    const piece=new THREE.Mesh(laneGeo,material);
+    // T-4719: the lanes lie 9 mm over Leif Eriksen Drive's band (pulled toward the eye by a factor of 1)
+    // and the parking fields (0.8), and under the inner drive (1.2) and the walks (2, WALK_DEPTH_OFFSET).
+    // Drawn in the coaches' unpulled paint they showed over the band only within some 12 m of the eye,
+    // a grey striped wedge cut off at the band's triangle edges that moved as one walked. Pulled between
+    // the layers under them and those over them, the order is the heights' at every distance.
+    const laneMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65,polygonOffset:true,
+      polygonOffsetFactor:LANE_DEPTH_OFFSET.factor,polygonOffsetUnits:LANE_DEPTH_OFFSET.units});
+    confidence?.patch(laneMaterial);
+    applySurface1933(laneMaterial,{project:'object',codes:true,layer:ENAMEL,light:detail==='light',rough:1});
+    const piece=new THREE.Mesh(laneGeo,laneMaterial);
     piece.name='context:fair:auto-liner-lanes';
     piece.receiveShadow=true;
     nearRange(piece,detail==='light'?400:700,{perAltitude:6});   // T-4609: paving 5 m wide, edge-on past this

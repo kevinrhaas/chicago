@@ -89,3 +89,32 @@ export function packGrain(base, w, h, strength, headroom) {
   }
   return data;
 }
+
+// T-4687. Use the same mask for colour, roughness and relief as in a linked
+// material graph. aChiPlankGap has a nonzero length only on walk boards.
+// Take the length BEFORE interpolation (its signs oppose across a board).
+export function wearPlanks(shader, graded) {
+  shader.vertexShader = 'varying vec3 vChiWear;\n' + shader.vertexShader.replace(
+    '#include <begin_vertex>', `#include <begin_vertex>
+    vChiWear = vec3(uv, step(.5, normal.y) * step(.001, dot(aChiPlankGap, aChiPlankGap)));`);
+  shader.fragmentShader = 'varying vec3 vChiWear;\n' + shader.fragmentShader
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+    // The existing metre coordinates follow the grain and differ per plank.
+    // A long rubbed patch, interrupted by the photographed grain's recesses.
+    vec2 chiBoard = vChiWear.xy;
+    float chiBuff = sin(chiBoard.x * 4.3 + sin(chiBoard.y * 13.0))
+                  + .45 * sin(chiBoard.x * 8.5 + chiBoard.y * 61.);
+    float chiBrush = smoothstep(-.92, .97, chiBuff) * vChiWear.z
+                   * (1. - smoothstep(6., 16., length(vViewPosition)))
+                   * (1. - smoothstep(.018, .05, length(fwidth(chiBoard))));
+    #ifdef USE_MAP
+      chiBrush *= smoothstep(.30, .65, sampledDiffuseColor.r);
+    #endif
+    ${graded ? 'chiBrush *= (1.0 - uConfMode);' : ''}
+    diffuseColor.rgb *= mix(vec3(1.), vec3(.93,.92,.91), chiBrush);
+    roughnessFactor *= 1. - .14 * chiBrush;`)
+    .replace('#include <normal_fragment_maps>', `
+    vec3 chiBoardFlat = normal;
+    #include <normal_fragment_maps>
+    if (chiBrush > 0.) normal = normalize(mix(normal, chiBoardFlat, .32 * chiBrush));`);
+}

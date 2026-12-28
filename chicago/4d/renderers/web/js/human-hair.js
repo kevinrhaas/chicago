@@ -50,6 +50,14 @@ export const CARDS = Object.freeze({
   cover: 2.6,            // card layers over any point of the cap
   shell_reach_m: .016,   // further than this from the cap, a strand hangs free
   cap_alpha_test: .25,   // the cap beneath the cards keeps its texture's faintest strands
+  // T-4297 (People H11), round 11: ...and, tinted to a photographed face's hair, is drawn the colour
+  // of the cards near their roots, its texture keeping only its outline (human-skin.js
+  // CHI_HAIR_SOLID): the cards' colour times mix(root shade, 1, cap_root). Its own strands,
+  // multiplied up to a photographed child's hair colour (fallback_gain, x8.6-17.7), ran from half
+  // to 2.6 times that colour (its lighter strands near white), and the thin strip of cap that
+  // shows beneath the cards' dark roots along the hairline read as "a pale dotted line along the
+  // hairline" (Isabella Cooper, every light; the MacBook check on Metal and in software).
+  cap_root: .4,
   root_mask: .3,         // T-4302: cards root wherever the cap's mask passes this (it was .5)
   sheen: .5,            // the cap's strand lobes, scaled: cards lie in layers, the cap is one sheet
 });
@@ -1436,6 +1444,7 @@ function bunToCrown(root, deg, knot = 1, puff = 0) {
 }
 
 const built = new WeakMap();   // source geometry -> Map(person key -> geometry)
+const solidCaps = new WeakMap();   // T-4297: a cap's material -> Map(colour -> its solid twin under cards)
 
 /**
  * Give one cloned figure its strand cards. Call after the body is cloned (and varied).
@@ -1619,12 +1628,35 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // Under the cards the cap is the scalp's colour: solid, not its own masked strands, so no
   // skin shows between the cards. (The far levels keep the cap as it was, alone.)
   if (entry.grown.scalp && hair.material?.alphaTest > CARDS.cap_alpha_test) hair.material.alphaTest = CARDS.cap_alpha_test;
+  // T-4297, round 11: a cap tinted to a photographed face's hair (fallback_gain, above) is, under
+  // the cards, the cards' colour near their roots (CARDS.cap_root), on a material of its own (the
+  // body's other wearers keep theirs) shared by everyone of this colour.
+  if (entry.grown.scalp && hair.material && hair.userData.chiPhotoHairTint && !hair.userData.chiCapSolid) {
+    // The cards' roots are drawn at strandMaterial's root shade (.5).
+    const was = hair.material, shade = .5 + .5 * CARDS.cap_root;
+    const rgb = colour.map(c => c * shade), key = rgb.map(c => c.toFixed(4)).join(',');
+    let byKey = solidCaps.get(was);
+    if (!byKey) solidCaps.set(was, byKey = new Map());
+    let solid = byKey.get(key);
+    if (!solid) {
+      solid = was.clone();
+      solid.onBeforeCompile = was.onBeforeCompile; solid.customProgramCacheKey = was.customProgramCacheKey;
+      // A patch of its own, not a define: a figure's later copies (human-closeup.js ownMaterial)
+      // carry its onBeforeCompile and program key, where a standard material's copy resets defines.
+      chainPatch(solid, 'chicago-cap-solid-v1', {}, shader => { shader.fragmentShader = '#define CHI_HAIR_SOLID\n' + shader.fragmentShader; });
+      solid.color.setRGB(...rgb, THREE.LinearSRGBColorSpace);
+      byKey.set(key, solid);
+    }
+    hair.parent.traverse(o => { if (o.isMesh && o.material === was) o.material = solid; });
+    hair.userData.chiCapSolid = { colour: rgb, shade };
+  }
   // T-3553: a cut over a body whose cap is darker than its own hair (`cap_tint`: William Grey's
   // sandy hair on the gentleman's dark cap; Sarah's greying light brown, worn as the cap itself)
   // lightens the cap toward the hair's colour (a number: that many times the colour; three numbers:
   // the cap's own texture multiplied by them), so no dark cap shows between the cards. Its own material, so the body's other wearers keep theirs.
   const tint = HAIR_CUTS[style.cut]?.cap_tint;
-  if (tint && (entry.grown.scalp || HAIR_CUTS[style.cut].scalp_cards === false) && hair.material && !hair.userData.capTinted) {
+  // (Under grown cards the solid cap above already takes the hair's colour.)
+  if (tint && (entry.grown.scalp || HAIR_CUTS[style.cut].scalp_cards === false) && hair.material && !hair.userData.capTinted && !hair.userData.chiCapSolid) {
     // The cap's own top knot and the patch a turned bun leaves (bunToCrown) share its material.
     const was = hair.material, tinted = was.clone();
     tinted.onBeforeCompile=was.onBeforeCompile;tinted.customProgramCacheKey=was.customProgramCacheKey;

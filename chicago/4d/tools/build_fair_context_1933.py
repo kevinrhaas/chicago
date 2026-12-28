@@ -353,11 +353,16 @@ def hall_of_science(inputs, registration, water):
     return {
         "id": "hall_of_science_1933", "label": "Hall of Science", "confidence": "reconstructed",
         "source_ids": [inputs["source_id"], inputs["guide_id"],
-                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933"],
+                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933",
+                       "century_progress_visitor_guide_june_1933", "lohr_fair_management_sky_ride"],
         "liberty": "L-1933-hall-of-science",
         "note": ("Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan "
                  "locates the wings. The 1933 fair guide describes a 176-foot carillon tower. "
-                 "The colors, relief and terrace details are approximate. Exterior only."),
+                 "The fair’s emergency hospital was here, according to the June visitor guide. "
+                 "Lohr describes three ambulances, one here and one each on the Midway and "
+                 "Northerly Island. The two outlying crews had direct telephone lines to the hospital. "
+                 "Patients needing further care went to city hospitals. The room and vehicle positions "
+                 "are unknown. The colors, relief and terrace details are approximate. Exterior only."),
         "footprints": footprints,
         "terrace_height_m": round(terrace["height_ft"] * 0.3048, 3),
     }
@@ -440,6 +445,10 @@ def wayfinding(runtime):
     for e, n in survey["cans"]:
         runtime["fair_furnishings"].append(["can", e, n, .8, 0, None, 0, 0])
 
+    # T-4712. Physical street boxes and water outlets, never district numbers.
+    for kind, e, n, height, bearing in survey["fire_equipment"]:
+        runtime["fair_furnishings"].append([kind, e, n, height, bearing, None, 0, 0])
+
     def board(key):
         target = targets[key]
         caption = {"label": target["label"]}
@@ -495,14 +504,14 @@ def main():
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
     # T-4600: the Belgian and Moroccan villages. The lawn furniture laid on their
     # plots while they stood bare gives way to them (compile_planting reads this).
-    from fair_villages_1933 import add_villages, village_courts, village_trees
+    from fair_villages_1933 import add_villages, bare_ground, village_courts, village_trees
     village_ground = add_villages(runtime, water)
     from fair_walks import compile_walks, drive_curbs
     drive = next(b for b in runtime["batches"] if b["id"] == "leif_eriksen")
     drive["curbs_cm"] = drive_curbs(drive["rows"], drive["width_m"])
     runtime["fair_walks"] = compile_walks("1933", runtime, water, courts=village_courts())
     from fair_planting import compile_planting
-    runtime["fair_furnishings"] = compile_planting("1933", runtime, water, cleared=village_ground) + village_trees()
+    runtime["fair_furnishings"] = compile_planting("1933", runtime, water, cleared=village_ground, bare=bare_ground()) + village_trees()
     wayfinding(runtime)
     from fair_grounds_1933 import compile_grounds  # T-4608: borders, hedges and groups between the halls
     compile_grounds(runtime, water)

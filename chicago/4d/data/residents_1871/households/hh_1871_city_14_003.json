@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_003",
  "scene": "1871",
- "name": "The Kennedy household at 162 Van Buren",
+ "name": "The Howard household at 198 Van Buren",
  "head": "hh_1871_city_14_003_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s14_t0455",
+   "place_or_structure_id": "context1871_core_0208_014_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Kennedy at 162 Van Buren (p. 499); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick E. Howard at 198 Van Buren (p. 449); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 499",
-   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Patrick, jr. laborer, r. 162 Van Buren. The rest of the household is reconstructed."
+   "locator": "p. 449",
+   "claim": "The head of the household as the alphabetical directory prints them: Howard Patrick E., bookagt, r. 198 Van Buren. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_003_1",
-   "name": "Patrick Kennedy",
+   "name": "Patrick E. Howard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 499: printed 'Kennedy Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 449: printed 'Howard Patrick E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 499)",
+     "value": "As Edwards' 1871 directory prints it (p. 449)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "162 Van Buren",
+     "value": "198 Van Buren",
      "grade": "attested"
     },
     {
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "The track by A Michigan Southern freight house",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 499",
-     "claim": "Kennedy Patrick, jr. laborer, r. 162 Van Buren"
+     "locator": "p. 449",
+     "claim": "Howard Patrick E., bookagt, r. 198 Van Buren"
     }
    ],
    "history": {
@@ -127,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Kennedy living at 162 Van Buren (p. 499). He was born about 1826 in County Limerick, Ireland and came to Chicago about 1867. On a working day he leaves home in the morning for work at the track by A Michigan Southern freight house. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick E. Howard living at 198 Van Buren (p. 449). He was born about 1826 in County Limerick, Ireland and came to Chicago about 1867. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_003_2",
-   "name": "Delia Kennedy",
+   "name": "Delia Howard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +202,7 @@
   },
   {
    "id": "hh_1871_city_14_003_3",
-   "name": "Matthew Kennedy",
+   "name": "Matthew Howard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +286,7 @@
   },
   {
    "id": "hh_1871_city_14_003_4",
-   "name": "Elizabeth Kennedy",
+   "name": "Elizabeth Howard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +355,7 @@
   },
   {
    "id": "hh_1871_city_14_003_5",
-   "name": "Peter Kennedy",
+   "name": "Peter Howard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -429,80 +424,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1860 in County Limerick, Ireland and came to Chicago about 1867."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_14_003_6",
-   "name": "Dennis Kennedy",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "10-10",
-    "low": 10,
-    "high": 10,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 10",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Limerick, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1861 in County Limerick, Ireland and came to Chicago about 1867."
     ]
    }
   }

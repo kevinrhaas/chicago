@@ -967,7 +967,7 @@ ${SKY_COMPOSITE_GLSL}
 				vec3 veilColor = uVeilTint * max( dot( gl_FragColor.rgb, veilLuma ) * ${VEIL_LIFT.toFixed(2)}, dot( uHazeColor, veilLuma ) );
 				gl_FragColor.rgb = mix( gl_FragColor.rgb, veilColor, uHazeVeil * ( 1.0 - 0.35 * smoothstep( 0.0, 0.7, direction.y ) ) );
 			}`);
-  if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
+  if (!sky.material.fragmentShader.includes('smoothstep( 0.0, uHazeBand, direction.y )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
   const hazeRGB = new THREE.Color();
   sky.onBeforeRender = (r, drawn) => {
     const u = sky.material.uniforms;
@@ -1141,6 +1141,9 @@ ${SKY_COMPOSITE_GLSL}
     envScene.add(groundDome);
     envScene.add(sky);
     const rt = pmrem.fromScene(envScene);
+    // Its blur's second target is only used while it bakes, and holds 6 MB of the graphics chip
+    // until the next bake (T-4009). three sets it up again for that one.
+    if (lowSpec) pmrem._pingPongRenderTarget?.dispose();
     skyParent.add(sky);
     sky.material.uniforms.showSunDisc.value = true;
     sky.material.uniforms.bakeTint.value.set(1, 1, 1);

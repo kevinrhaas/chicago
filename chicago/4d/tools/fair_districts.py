@@ -70,6 +70,16 @@ def compile_districts(year, context, water):
                     raise ValueError(f"{key} and {other} overlap")
             occupied[key] = footprint
             building = {k: item[k] for k in ("id", "label", "custom", "note") if k in item}
+            # Go to uses an optional [part, edge] frontage for a public
+            # service on an otherwise ambiguous entrance (23rd Street).
+            if "entry" in item:
+                entry = item["entry"]
+                if not (isinstance(entry, list) and len(entry) == 2
+                        and all(type(i) is int and i >= 0 for i in entry)
+                        and entry[0] < len(parts)
+                        and entry[1] < len(parts[entry[0]]["pts"])):
+                    raise ValueError(f"Invalid entrance edge for {key}")
+                building["entry"] = entry
             building.update(parts=parts, source_ids=ids, confidence="reconstructed")
             result["buildings"].append(building)
         districts.append(result)

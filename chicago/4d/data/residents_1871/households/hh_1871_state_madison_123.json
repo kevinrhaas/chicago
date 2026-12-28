@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_123",
  "scene": "1871",
- "name": "Christopher Behan's lodging at 137 Clark",
+ "name": "Jacob D. Brown's lodging at 13 Washington av.",
  "head": "hh_1871_state_madison_123_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_033_n_r09",
+   "place_or_structure_id": "context1871_core_0210_001_n_r03",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Christopher Behan at 137 Clark (p. 111); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob D. Brown at 13 Washington av. (p. 155); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 111",
-   "claim": "The head of the household as the alphabetical directory prints them: Behan Christopher, harnessmaker Boynton & Noyes, r. 137 Clark. The rest of the household is reconstructed."
+   "locator": "p. 155",
+   "claim": "The head of the household as the alphabetical directory prints them: Brown Jacob D., saloon, 700 W. Lake, r. 13 Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_123_1",
-   "name": "Christopher Behan",
+   "name": "Jacob D. Brown",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "harnessmaker",
+    "value": "saloon",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 111."
+    "note": "As Edwards' 1871 directory prints the calling, p. 155."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 111: printed 'Behan Christopher', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 155: printed 'Brown Jacob D.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 111)",
+     "value": "As Edwards' 1871 directory prints it (p. 155)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "137 Clark",
+     "value": "13 Washington av.",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Harnessmaker",
+     "value": "Saloon",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Boynton & Noyes, 91 Randolph",
-     "grade": "inferred"
+     "value": "700 W. Lake",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 111",
-     "claim": "Behan Christopher, harnessmaker Boynton & Noyes, r. 137 Clark"
+     "locator": "p. 155",
+     "claim": "Brown Jacob D., saloon, 700 W. Lake, r. 13 Washington av."
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Christopher Behan, harnessmaker, living at 137 Clark (p. 111). He was born about 1848 in Massachusetts. He works as a harnessmaker, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Boynton & Noyes, 91 Randolph (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Jacob D. Brown, saloon, living at 13 Washington av. (p. 155). He was born about 1848 in Massachusetts. He works as a saloon, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at 700 W. Lake (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

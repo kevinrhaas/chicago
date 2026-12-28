@@ -378,6 +378,7 @@ const COVERAGE = [
   ['renderers/web/js/working-bank.js', [2], 'the worked river bank and its landing aprons (T-1771)'],
   ['renderers/web/js/boats.js', [2], 'the boats on the river (T-0063)'],
   ['renderers/web/js/vessels.js', [2], 'the vessels on the river and the lake, their crews and circuits (T-3612)'],
+  ['renderers/web/js/pier-gang.js', [2], 'the men at work on the 1835 harbour piers (T-1407)'],
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
@@ -813,6 +814,10 @@ const COVERAGE = [
   // stop dated in the fire, or api.fire.set); the smoke body walks 1835 and never sets one.
   // tools/qa_city_fire_1871.mjs drives it at both viewports; tools/fire_1871.py holds the data.
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
+  // The same fire's four lights, dark in a phone's 1871 from the boot (T-4009): test_crash_guard.mjs.
+  ['renderers/web/js/fire-lights.js', NONE, 'the 1871 fire\'s lights, one set of programs on a phone: test_crash_guard.mjs, qa_city_fire_1871.mjs'],
+  // T-4009: a phone's built programs let go of their source: test_crash_guard.mjs, and every phone smoke draws with it.
+  ['renderers/web/js/shader-release.js', NONE, 'a phone\'s built programs let go of their source: test_crash_guard.mjs'],
   // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
   ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
   // T-4148: the Great Fire's smoke columns and burnt lots; city-fire.js alone imports it.

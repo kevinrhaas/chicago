@@ -277,7 +277,7 @@ async function addFairBackground(out, ground, confidence, meshes, detail) {
 async function fairLandmarkMeshes(spec, ground, confidence, detail, walk) {
   if (spec.id === 'administration_building_1893') {
     const { createAdministrationBuilding } = await import('./administration-building-1893.js');
-    return createAdministrationBuilding(spec, ground, confidence, detail);
+    return createAdministrationBuilding(spec, ground, confidence, detail, walk);
   }
   if (spec.id === 'hall_of_science_1933') {
     const { createHallOfScience } = await import('./hall-of-science-1933.js');
@@ -529,7 +529,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (landmark?.id==='hall_of_science_1933') {
     const {southAccess}=await import('./south-access-1933.js');
     const access=southAccess(ground,confidence,detail);
-    for(const {mesh,record} of access.pieces) {
+    const {coffeeShop}=await import('./coffee-shop-1933.js');
+    const coffee=coffeeShop(ground,confidence,detail);
+    const {carnival}=await import('./carnival-1933.js');
+    const garden=carnival(ground,confidence,detail,out.doc.fair_furnishings);
+    footprints.push(coffee.footprint,...garden.footprints);
+    for(const {mesh,record} of [...access.pieces,coffee,garden]) {
       out.group.add(mesh);
       meshes.push(mesh);
       southern.push(record);
@@ -754,10 +759,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     (out.decks ??= []).push(...landing.decks);
     out.fairBoats1893 = landing.boats; // T-4413 boats: fair-boats-helm-1893.js
     // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
+    // T-4407: from the day the calendar gives it; before that it stands still, and nobody boards.
     if (landing.sidewalk) {
-      const [{ movingSidewalkRun, FAST_M_S }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
+      const [{ movingSidewalkRun, FAST_M_S }, pierMod, { onView: runsOn }] = await Promise.all([import('./moving-sidewalk-1893.js'),
+        import('./landing-pier-1893.js'), import('./fair-calendar-1893.js')]);
       const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
-        slat: pierMod.sidewalkSlat, material: landing.sidewalk.material, light: landing.sidewalk.light });
+        slat: pierMod.sidewalkSlat, post: pierMod.sidewalkPost, material: landing.sidewalk.material, light: landing.sidewalk.light,
+        running: runsOn('moving_sidewalk_runs') });
       for (const mesh of run.meshes) {
         out.group.add(mesh);
         meshes.push(mesh);
@@ -769,7 +777,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       // T-4441: heard while it runs, from the stretch of its loop nearest the visitor (its benches never stop).
       const loopPts = run.service.routes[0].pts, floorY = run.service.cars()[0]?.y ?? 0;
       const stretch = loopPts.map(([e, n]) => ({ e, n, y: floorY, speed: FAST_M_S }));
-      (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
+      if (run.running) (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
     }
   }
   // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the
@@ -931,6 +939,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     const furnishings = furnishFair(quayRows, quayGround, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth, vergeFeet, out.doc.picnic_lunches);
+    if (historic) {
+      // T-4672. Plate 111 shows the seating on the public walk outside the lot.
+      const gate=out.doc.fair_districts?.flatMap(d=>d.buildings).find(b=>b.id==='midway_11');
+      if (gate) {
+        const {laplandChairs}=await import('./lapland-chairs-1893.js');
+        const seats=laplandChairs(gate.parts[0],ground,confidence,detail);
+        furnishings.meshes.push(seats.mesh);
+        furnishings.footprints.push(...seats.footprints);
+      }
+    }
     if (fairYear==='1933') {
       const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
       const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);
@@ -1007,6 +1025,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.fairTransit = fairTransit1933([...services]);
   } else if (historic && out.doc.fair_boats?.length) {
     // (the 1893 fair transit is made after the boats, below)
+    // T-4711. A60 is a transfer point, outside the passenger service.
+    const { medicalLanding } = await import('./medical-landing-1893.js');
+    const aid = medicalLanding(out.doc.fair_basin.water_m, detail, confidence);
+    out.group.add(aid.mesh);
+    meshes.push(aid.mesh);
+    pickable.set(aid.mesh, aid.site);
+    out.census.triangles += aid.mesh.geometry.index.count / 3;
+    (out.decks ??= []).push(...aid.decks);
+    footprints.push(...aid.footprints);
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
@@ -1036,11 +1063,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // ...and the gondolas row their round trips from their stages (gondolas-1893.js); each keeps clear of the others.
     const { gondolas1893 } = await import('./gondolas-1893.js');
     const level = out.doc.fair_basin.water_m;
+    const standingCraft = [...INLAND_CRAFT_1893, ...boats.decks.filter(d => d.moored).map(d => d.moored)];
     let gondolas = null;
     out.launches = launchCircuit1893({ pieces: boats.pieces, level, decks: boats.decks, ground,
-      craft: () => [...INLAND_CRAFT_1893, ...(gondolas?.hulls() ?? [])] });
+      craft: () => [...standingCraft, ...(gondolas?.hulls() ?? [])] });
     const launchHulls = () => out.launches.boats.map((b) => ({ id: b.car.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.L, beam: b.B }));
-    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: INLAND_CRAFT_1893,
+    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: standingCraft,
       movers: () => [...launchHulls(), ...gondolas.hulls()], material: boats.pieces[0].mesh.material });
     out.gondolas = gondolas.services;
     for (const st of gondolas.stages) {

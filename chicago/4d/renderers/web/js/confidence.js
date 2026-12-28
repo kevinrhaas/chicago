@@ -150,6 +150,13 @@ export function opaqueConfidenceRange(range, view) {
   return true;
 }
 
+// T-4311 (round 11): the mark the patch leaves in a vertex source it has written. A hook chain
+// may run it twice over one source: a copy of a patched material whose hook calls the
+// original's, then patched itself (cab-passenger.js pressOnCushion did, and Mr. Glessner's skin
+// failed to compile on 27 December, "'_confidence' : redefinition"). Seen, the second run
+// only binds its uniforms; the source is not written again.
+export const CONFIDENCE_MARK = '#define CHICAGO4D_CONFIDENCE';
+
 const VERTEX_DECL = /* glsl */`
 attribute float _confidence;
 varying float vConfidence;
@@ -344,6 +351,27 @@ export function programKeyOf(material) {
 }
 
 /**
+ * T-4311 (round 11): a copy of `material` whose program is the material's as it stands NOW, with
+ * `extend(shader, renderer)` run after it, and keyed `<its key now>|<tag>`. The hook and key are
+ * read here, once, as human-skin.js chain and the hair caps read theirs, not looked up again at
+ * compile time: a copy that called `material.onBeforeCompile` when compiled took on whatever
+ * was put on the material after it was copied (the confidence patch, when the assembly patched
+ * the original through Mr. Glessner's drawn teeth, which share his skin's material), while its
+ * key still answered for the material, so its program was written twice over and refused.
+ */
+export function cloneChained(material, extend, tag) {
+  const c = material.clone();
+  const prior = material.onBeforeCompile, key = programKeyOf(material);
+  const own = typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile ? prior : null;
+  c.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    own?.call(this, shader, renderer);
+    extend.call(this, shader, renderer);
+  };
+  c.customProgramCacheKey = () => `${key}|${tag}`;
+  return c;
+}
+
+/**
  * One uniforms object shared by every patched material, so flipping the view is
  * a single assignment no matter how many materials exist.
  */
@@ -360,6 +388,11 @@ export function createConfidenceView({
   patterns = true,
   prepareMaterial = null,
 } = {}) {
+  // T-4688. An alternative to the cinema grade, for the page's own screen and not a headset's.
+  // An environment capture draws into a target, which three never tone maps.
+  const neutral = (globalThis.__chicago4d?.streetRealism?.neutral ??
+      (new URLSearchParams(globalThis.location?.search ?? '').get('grade') === 'neutral'));
+  let ungraded = null; // the renderer's own tone mapping, while the neutral grade stands in for it
   const sceneHex = (level) => colors[level] ?? GRADE_COLORS[level].scene;
   const look = Object.fromEntries(GRADE_NAMES.map((level) => [level, { ...GRADE_LOOK[level], ...(looks[level] || {}) }]));
   const uniforms = {
@@ -421,8 +454,10 @@ export function createConfidenceView({
     const hook = (shader, renderer) => {
       if (typeof prior === 'function') prior(shader, renderer);
       Object.assign(shader.uniforms, uniforms);
+      // Already written by a patch beneath this one in the chain (CONFIDENCE_MARK): once only.
+      if (shader.vertexShader.includes(CONFIDENCE_MARK)) return;
 
-      const v = (packed ? PACKED_VERTEX_DECL : VERTEX_DECL) + shader.vertexShader.replace(
+      const v = `${CONFIDENCE_MARK}\n` + (packed ? PACKED_VERTEX_DECL : VERTEX_DECL) + shader.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>' + (packed
           ? `\n  ${packed.assign ?? `vConfidence = ${packed.read};`}\n` : VERTEX_ASSIGN),
@@ -882,6 +917,20 @@ export function createConfidenceView({
     },
 
     /**
+     * Put the neutral grade (T-4688) on the screen's renderer and leave it there. The tone mapping
+     * is part of every program's key, so main.js calls this before the first program is built and
+     * the evidence view keeps it: a grade set only around a draw left the boot's programs built for
+     * another one, and program-warm.js held the whole town back for the right ones (black on dev,
+     * 2026-12-28). Only a headset session, which is never offered the grade, draws without it.
+     */
+    gradeScreen(renderer) {
+      if (!neutral) return;
+      if (!renderer.xr?.isPresenting) {
+        if (renderer.toneMapping !== THREE.NeutralToneMapping) { ungraded = renderer.toneMapping; renderer.toneMapping = THREE.NeutralToneMapping; }
+      } else if (ungraded !== null) { renderer.toneMapping = ungraded; ungraded = null; }
+    },
+
+    /**
      * Draw the frame: `renderer.render(scene, camera)`, and — only while a grade is
      * ghosted with the view on — the ghost pass after it.
      *
@@ -902,6 +951,7 @@ export function createConfidenceView({
      * 2-4 ms over the plain one, and 120 frames puts it under 1 ms over.
      */
     render(renderer, scene, camera) {
+      this.gradeScreen(renderer);
       if (!this.ghosting) {
         if (builtFor) forgetGhost();
         renderer.render(scene, camera);

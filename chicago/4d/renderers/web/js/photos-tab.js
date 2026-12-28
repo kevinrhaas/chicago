@@ -227,6 +227,14 @@ function tile(doc, pics, p, { onSpot }) {
     li.append(b);
   } else if (p.view_note) {
     li.append(el(doc, 'p', 'ph-credit', p.view_note));
+    // A ground comparison never qualifies a photograph for From this spot.
+    if (p.walk_view && onSpot) {
+      const b = el(doc, 'button', 'ph-spot', t('photos.ground'));
+      b.type = 'button';
+      b.setAttribute('aria-label', t('photos.ground.label', { caption }));
+      b.addEventListener('click', () => onSpot(p));
+      li.append(b);
+    }
   }
   return li;
 }
@@ -257,7 +265,7 @@ function hero(doc, pics, p) {
   }
   open.append(img, el(doc, 'span', 'ph-year', year));
   const cap = el(doc, 'figcaption', 'ph-hero-cap');
-  const where = comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
+  const where = (p.walk_view && t('photos.ground')) || comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
   cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   const a = el(doc, 'a', 'ph-hero-full', t('photos.full'));
   a.href = full;
@@ -278,7 +286,7 @@ function hero(doc, pics, p) {
  * @param {object|null} o.doc  the scene's pictures file
  * @param {string} o.id  the structure
  * @param {number|string} o.sceneYear
- * @param {(p: object) => void} [o.onSpot]  From this spot, for a picture with a spot
+ * @param {(p: object) => void} [o.onSpot]  Historical viewpoint or visitor comparison
  * @param {string|null} [o.featured]  a picture's id to show large at the head (T-3436)
  */
 export function renderPhotos(pane, { doc: pics, id, sceneYear, onSpot = null, featured = null }) {

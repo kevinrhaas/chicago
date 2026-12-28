@@ -215,6 +215,13 @@ for (const [asset, cut] of Object.entries(EASE)) {
     const hem = Math.min(...before.map(p => p.y));
     hemSkirts(scene, { sceneId: Number(/_(1812|1835|1904)/.exec(asset)[1]) });
     const after = points(mesh);
+    // T-3553: a pair cut to a pattern in the export has its own rise, crotch seam and hanging legs
+    // (tools/test_human_fit_layers.mjs measures its fork): the panels must leave it as it was cut.
+    if (/^cut_/.test(mesh.userData.pattern ?? '')) {
+      for (const [i, v] of before.entries()) assert(v.distanceTo(after[i]) < .0001, mesh.name + ' is already cut to a pattern');
+      levels++;
+      continue;
+    }
     let drop = 0, seat = 0, fly = 0, crease = 0, instep = 0;
     for (const [i, v] of before.entries()) {
       const p = after[i], d = v.distanceTo(p);

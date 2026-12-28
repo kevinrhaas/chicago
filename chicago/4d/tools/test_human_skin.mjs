@@ -264,8 +264,9 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 // The wrapper must follow three's own definition, and the normal step the begin step.
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
-assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibFrom', 'chiFaceLibFromAt', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibMix', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
+assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibFrom', 'chiFaceLibFromAt', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibMix', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiFoldOn', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
   'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiPaint', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinLut', 'chiSkinPores', 'chiSkinRest', 'chiSkinSheen']);
+assert.equal(s.uniforms.chiFoldOn.value, 0, 'portrait folds default off without an eligible visit');
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
 // hue; the parting shaded in the light step. Every skin, every period: one program.
@@ -1282,7 +1283,7 @@ const dressedAt = buildSource.search(/dressSkin\(scene[,)]/);
 assert(clonedAt >= 0 && dressedAt > clonedAt, 'build() dresses its own clone inside the same method');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
-assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
+assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*(?:\/\/[^\n]*\n\s*fitEyeYaw\(scene,[^\n]*\);\s*)?shareSkeletons\(scene\);/.test(humans),
   'eye pivots and fitted blink targets wait for late tailoring and precede skeleton sharing');
 assert(/faces\.push\(hair\.face\)/.test(humans), 'brows and lashes move with the face');
 console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s and the shared skin table and pores, spliced at every anchor, chained key, rest pose in metres, every body: PASS');

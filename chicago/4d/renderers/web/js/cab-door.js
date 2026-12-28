@@ -191,6 +191,49 @@ export function doorSwing({ duration_s = 1.6 } = {}) {
 }
 const ease = f => f * f * (3 - 2 * f);
 
+/** A mesh's triangles in the vehicle's frame, as splitMesh reads them (positions, every other
+ * non-interleaved stream with normals turned into that frame, the index), and the matrices back
+ * to the mesh's own frame; null for a mesh with no plain position stream. */
+function meshArrays(mesh, toVehicle) {
+  const g = mesh.geometry, pos = g.getAttribute('position');
+  if (!pos || pos.isInterleavedBufferAttribute) return null;
+  const toLocal = new THREE.Matrix4().multiplyMatrices(toVehicle, mesh.matrixWorld);
+  const back = toLocal.clone().invert(), normalBack = new THREE.Matrix3().getNormalMatrix(back);
+  const normalTo = new THREE.Matrix3().getNormalMatrix(toLocal);
+  const v = new THREE.Vector3();
+  const position = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(toLocal); position.set([v.x, v.y, v.z], i * 3); }
+  const attributes = {};
+  for (const [name, attr] of Object.entries(g.attributes)) {
+    if (name === 'position' || attr.isInterleavedBufferAttribute) continue;
+    const array = new Float32Array(attr.count * attr.itemSize);
+    for (let i = 0; i < attr.count; i++) for (let k = 0; k < attr.itemSize; k++) array[i * attr.itemSize + k] = attr.getComponent(i, k);
+    if (name === 'normal') for (let i = 0; i < attr.count; i++) {
+      v.fromArray(array, i * 3).applyMatrix3(normalTo).normalize(); v.toArray(array, i * 3);
+    }
+    attributes[name] = { array, itemSize: attr.itemSize, normalized: attr.normalized };
+  }
+  return { position, attributes, index: g.index ? Uint32Array.from(g.index.array) : null, back, normalBack };
+}
+
+/** A BufferGeometry from splitMesh's { position, attributes, index }, its positions and normals
+ * turned back into a mesh's own frame when `frame` (meshArrays' answer) is given. */
+function partGeometry(part, frame) {
+  const v = new THREE.Vector3();
+  const out = new THREE.BufferGeometry();
+  const p = part.position.slice();
+  if (frame) for (let i = 0; i < p.length; i += 3) { v.fromArray(p, i).applyMatrix4(frame.back); v.toArray(p, i); }
+  out.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  for (const [name, a] of Object.entries(part.attributes)) {
+    const arr = Float32Array.from(a.array);
+    if (frame && name === 'normal') for (let i = 0; i < arr.length; i += 3) { v.fromArray(arr, i).applyMatrix3(frame.normalBack).normalize(); v.toArray(arr, i); }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
+  }
+  out.setIndex(new THREE.BufferAttribute(part.index instanceof Uint32Array ? part.index : Uint32Array.from(part.index), 1));
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
 /**
  * Cut the door out of a loaded brougham (`vehicle`, its GLB scene, before anything else
  * patches or batches it) per the row's `cab_door`, and hang it. Returns the door:
@@ -216,41 +259,12 @@ export function createCabDoor(vehicle, spec) {
   bodyNode.traverse(node => { if (node.isMesh && !node.isSkinnedMesh) meshes.push(node); });
   for (const mesh of meshes) {
     if (Array.isArray(mesh.material) || skip.test(mesh.material?.name ?? '')) continue;
-    const g = mesh.geometry, pos = g.getAttribute('position');
-    if (!pos || pos.isInterleavedBufferAttribute) continue;
-    const toLocal = new THREE.Matrix4().multiplyMatrices(toVehicle, mesh.matrixWorld);
-    const back = toLocal.clone().invert(), normalBack = new THREE.Matrix3().getNormalMatrix(back);
-    const normalTo = new THREE.Matrix3().getNormalMatrix(toLocal);
-    const v = new THREE.Vector3();
-    const position = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(toLocal); position.set([v.x, v.y, v.z], i * 3); }
-    const attributes = {};
-    for (const [name, attr] of Object.entries(g.attributes)) {
-      if (name === 'position' || attr.isInterleavedBufferAttribute) continue;
-      const array = new Float32Array(attr.count * attr.itemSize);
-      for (let i = 0; i < attr.count; i++) for (let k = 0; k < attr.itemSize; k++) array[i * attr.itemSize + k] = attr.getComponent(i, k);
-      if (name === 'normal') for (let i = 0; i < attr.count; i++) {
-        v.fromArray(array, i * 3).applyMatrix3(normalTo).normalize(); v.toArray(array, i * 3);
-      }
-      attributes[name] = { array, itemSize: attr.itemSize, normalized: attr.normalized };
-    }
-    const index = g.index ? Uint32Array.from(g.index.array) : null;
+    const read = meshArrays(mesh, toVehicle);
+    if (!read) continue;
+    const { position, attributes, index } = read;
     const split = splitMesh({ position, attributes, index }, regions);
     if (!split.leaf.index.length) continue;
-    const make = (part, local) => {
-      const out = new THREE.BufferGeometry();
-      const p = part.position.slice();
-      if (local) for (let i = 0; i < p.length; i += 3) { v.fromArray(p, i).applyMatrix4(back); v.toArray(p, i); }
-      out.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      for (const [name, a] of Object.entries(part.attributes)) {
-        const arr = Float32Array.from(a.array);
-        if (local && name === 'normal') for (let i = 0; i < arr.length; i += 3) { v.fromArray(arr, i).applyMatrix3(normalBack).normalize(); v.toArray(arr, i); }
-        out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
-      }
-      out.setIndex(new THREE.BufferAttribute(part.index, 1));
-      out.computeBoundingBox(); out.computeBoundingSphere();
-      return out;
-    };
+    const make = (part, local) => partGeometry(part, local ? read : null);
     const old = mesh.geometry;
     mesh.geometry = make(split.body, true);
     old.dispose();
@@ -293,4 +307,356 @@ export function createCabDoor(vehicle, spec) {
   };
   pose();
   return door;
+}
+
+/**
+ * T-4311 (the Brougham's corners, T-3553 P7: "Inside the Brougham the back corners show
+ * through to the outside"). The coach body is one painted shell drawn from outside only, so
+ * from the cab seat its back wall, above the squab and into the corners, is the far side of the
+ * shell and is culled: the street shows through. Each opaque body material (the door leaf's
+ * too) is drawn from both sides, so the inside of the shell is seen from the seat. The
+ * materials are this assembly's own (its own parse, and coachwork.js's own copies), so they are
+ * changed in place, keeping any shader patch on them; glass is left as it is.
+ *
+ * T-4311 round 9 (the independent review of dev, riders/glessner-brougham-passenger-*: "the
+ * door window is solid black so the passenger can't be seen, and a bright seam line crosses the
+ * cab body"; round 8 left "the Brougham interior shows the outside paint colour"). With the
+ * row's `cab_inside` (data/transport/driven/loops.json) three more things are done:
+ *
+ *  - the glazing: the dark panel in each rear quarter, beside the seat (brougham-v20's
+ *    `unidentified_dark_quarter_surface_reconstruction`, an opaque appearance study that left
+ *    glass, curtain or lining undecided: tools/transport/brougham/rear-quarter.json), is glazed
+ *    with the coach's own cabin glass (the door and front lights' material, thin and blended
+ *    after glass.js plainTransmissiveGlass), and the cab's inner wall behind it is cut away
+ *    within the quarter's own outline above the waist, so the quarter is a window: the seated
+ *    passenger is seen through it from the walk, and the street from the seat;
+ *  - the lining: the lacquered shell's faces that look into the cab (inside the glazing line,
+ *    facing the cab's middle) are drawn in the row's lining cloth instead of the outside paint,
+ *    and the shell's outside faces are drawn in the same cloth from behind (a back-face copy
+ *    in place of round 8's both-sides paint), so from the seat no panel shows the paint;
+ *  - the waist: the body's waist rail is a flat, upward-facing cap the full thickness of the
+ *    wall (26 mm, at sill_y_m), running under every window. Seen from the walk at a glancing
+ *    angle its clearcoat mirrors the bright sky by the horizon (Schlick ~0.4 at 79 degrees), so
+ *    it drew as a hard white hairline across the body. Its part inside the glazing line is the
+ *    inner sill (lining cloth, matte); its outer edge, outside the glass, is shaded with its
+ *    normals turned outward by bevel_deg instead of a knife-edge mirror. Round 11: at 45 degrees
+ *    (a moulding's) the normals swept from out to up across that edge and the panel's top row, so
+ *    some sliver of it caught the sun on the clear coat at any sun height, a one-pixel white line
+ *    under the quarter (Kevin's MacBook, 27 December); at 95, the default, it is shaded as the
+ *    panel face below it. The lining is buttoned cloth in the cab's enclosed light (liningCloth).
+ *
+ * Positions are read in the vehicle's frame (as createCabDoor reads them), so it works on the
+ * door leaf too, shut. Returns { materials, linings, glazed, opened_m2, unoutlined, dispose }; dispose puts
+ * every geometry, material and side back and frees what it made.
+ */
+export function showCabInside(scene, inside = null, match = /^surface_vehicle_body/) {
+  if (inside instanceof RegExp) { match = inside; inside = null; }
+  const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [], glassBack = [];
+  const done = new Set(), unmarked = [];
+  let glazed = 0, opened = 0;
+  const meshes = [];
+  scene?.traverse?.(node => {
+    if (node.isMesh && !node.isSkinnedMesh && !Array.isArray(node.material) && node.material && match.test(node.name)) meshes.push(node);
+  });
+  const lacquer = inside ? new RegExp(inside.lining_of ?? 'lacquer') : null;
+  if (inside) {
+    const S = cabInsideSpec(inside);
+    scene.updateMatrixWorld(true);
+    const toVehicle = new THREE.Matrix4().copy(scene.matrixWorld).invert();
+    // T-4311 round 10: the quarters take their own copy of the cabin glass, drawn from outside
+    // only (their faces all look outward). Seen past the passenger from the walk, the far
+    // quarter's pane was a second blended white layer with the sky mirrored on its inner face,
+    // and the street behind him read as a flat pale panel; now one pane lies on that line.
+    const cabin = meshes.find(m => /cabin_glass/.test(m.material.name))?.material ?? null;
+    const glass = cabin ? cabin.clone() : null;
+    if (glass) { glass.name = `${cabin.name}:quarter`; glass.side = THREE.FrontSide; made.push(glass); }
+    const quarters = meshes.filter(m => new RegExp(S.quarter_of).test(m.material.name));
+    // The quarter's own outline, each side's, in the side view (y, z), and the wall behind it.
+    const holes = [];
+    for (const q of quarters) {
+      const read = meshArrays(q, toVehicle);
+      if (!read) continue;
+      for (const sign of [1, -1]) {
+        const pts = [];
+        for (let i = 0; i < read.position.length; i += 3) if (read.position[i] * sign > 0) pts.push([read.position[i + 1], read.position[i + 2]]);
+        if (pts.length < 3) continue;
+        const [w0, w1] = S.wall_x_m;
+        holes.push(...doorRegions({ profile_yz_m: convexHull2(pts), regions: [{ x_m: sign > 0 ? [w0, w1] : [-w1, -w0], y_m: [S.sill_y_m + S.sill_clear_m, 9] }] }));
+      }
+      if (glass) { materialsBack.push([q, q.material]); q.material = glass; glazed++; }
+    }
+    // T-4311 round 12: the cab's glass drawn clear (cabGlassClear), so the lining behind it is seen.
+    // Off by default (`clear_glass`): the round's batch pictures (people review run 52173947603)
+    // drew the clear glass with an orange band of reflection over the street-side lights and a
+    // white rim round the seat's back that the old veil had hidden, and the grey behind Mr.
+    // Glessner (a house front through the far window) was unchanged, so it waits for a picture.
+    if (S.clear_glass) for (const m of new Set(meshes.map(o => o.material).filter(m => m.transparent && /glass/.test(m.name)))) {
+      glassBack.push([m, clearGlassState(m)]);
+      cabGlassClear(m, S.glass_transmission);
+    }
+    // T-4311 round 13: the seat's upholstery is the cab's inside too, seen only through its glass.
+    // Once round 12 took the two linings out of the use outline (use-outline.js outlineMeshes draws a
+    // thing's MAX_PARTS largest meshes), the upholstery (surface_vehicle_body_2, 1.17 m in bounding radius, next
+    // in size) took one of the freed places among the team's parts, and its silhouette test lit the
+    // rounded seat back beside Mr. Glessner with a lamp-white line down its edge and over its top
+    // (the round 12 recheck, riders/glessner-brougham-passenger-streetside; not in round 11's).
+    const inner = new RegExp(S.no_outline_of);
+    for (const m of meshes) if (inner.test(m.material.name) && !m.userData.noUseOutline) { m.userData.noUseOutline = true; unmarked.push(m); }
+    const G = S.glazing_x_m, box = { min: [-9, -9, -9], max: [9, 9, 9] };
+    const outside = [{ planes: [{ n: [1, 0, 0], d: -G }], box }, { planes: [{ n: [-1, 0, 0], d: -G }], box }];
+    // T-4311 round 11: each liner its own pair (the frame its pattern is laid in), one program.
+    const liningPair = (frame) => {
+      const front = new THREE.MeshStandardMaterial({ name: S.name, roughness: S.roughness, metalness: 0 });
+      front.color.setRGB(...S.lining_rgb, THREE.LinearSRGBColorSpace);
+      const behind = front.clone(); behind.side = THREE.BackSide;
+      for (const m of [front, behind]) liningCloth(m, S, frame);
+      made.push(front, behind);
+      return [front, behind];
+    };
+    const bevel = S.bevel_deg * Math.PI / 180;
+    for (const mesh of meshes) {
+      if (!lacquer.test(mesh.material.name)) continue;
+      const read = meshArrays(mesh, toVehicle);
+      if (!read) continue;
+      // The window: the inner wall within each quarter's outline, above the waist, cut away.
+      const cut = holes.length ? splitMesh(read, holes) : { body: read, cut: { area_leaf_m2: 0 } };
+      opened += cut.cut.area_leaf_m2 ?? 0;
+      // Faces through the glazing line (the waist cap, the reveals) split along it.
+      const at = splitMesh(cut.body, outside);
+      const inner = at.body, outer = at.leaf;
+      const nIn = inner.position.length / 3;
+      const names = Object.keys(inner.attributes);
+      const merged = { position: new Float32Array(inner.position.length + outer.position.length), attributes: {}, index: null };
+      merged.position.set(inner.position); merged.position.set(outer.position, inner.position.length);
+      for (const name of names) {
+        const a = inner.attributes[name], b = outer.attributes[name];
+        const arr = new Float32Array(a.array.length + (b?.array.length ?? 0));
+        arr.set(a.array); if (b) arr.set(b.array, a.array.length);
+        merged.attributes[name] = { array: arr, itemSize: a.itemSize };
+      }
+      const P = merged.position, N = merged.attributes.normal?.array ?? null;
+      const tri = [...inner.index, ...Array.from(outer.index, i => i + nIn)];
+      const facing = [], interiorIdx = [], exteriorIdx = [];
+      const c = [0, 0, 0], e1 = [0, 0, 0], e2 = [0, 0, 0];
+      for (let t = 0; t < tri.length; t += 3) {
+        const a = tri[t] * 3, b = tri[t + 1] * 3, d = tri[t + 2] * 3;
+        for (let k = 0; k < 3; k++) { c[k] = (P[a + k] + P[b + k] + P[d + k]) / 3; e1[k] = P[b + k] - P[a + k]; e2[k] = P[d + k] - P[a + k]; }
+        const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+        const len = Math.hypot(...n) || 1; n[0] /= len; n[1] /= len; n[2] /= len;
+        const outerFace = tri[t] >= nIn;
+        if (!outerFace && cabInterior(S, c, n)) interiorIdx.push(tri[t], tri[t + 1], tri[t + 2]);
+        else {
+          exteriorIdx.push(tri[t], tri[t + 1], tri[t + 2]);
+          // The waist cap's outer edge: a moulding's shading, turned outward, not a flat mirror.
+          if (outerFace && N && n[1] > .9 && Math.abs(c[1] - S.sill_y_m) < S.sill_band_m) facing.push(a, b, d);
+        }
+      }
+      if (N) for (const a of facing) {
+        const sign = Math.sign(P[a]) || 1;
+        N[a] = sign * Math.sin(bevel); N[a + 1] = Math.cos(bevel); N[a + 2] = 0;
+      }
+      // Round 11: the panel's own top row keeps vertices of its own on that edge, smoothed up
+      // toward the cap in the export (up to 42 degrees), so its top band swept from out to up
+      // too: any outside vertex on the waist line tilted above bevel_deg is laid at it, its
+      // bearing kept (the corners curve).
+      if (N) for (let a = nIn * 3; a < P.length; a += 3) {
+        if (Math.abs(P[a + 1] - S.sill_y_m) >= S.sill_band_m || N[a + 1] <= Math.cos(bevel)) continue;
+        const h = Math.hypot(N[a], N[a + 2]) || 1, sx = h > 1e-6 ? N[a] / h : Math.sign(P[a]) || 1, sz = h > 1e-6 ? N[a + 2] / h : 0;
+        N[a] = sx * Math.sin(bevel); N[a + 1] = Math.cos(bevel); N[a + 2] = sz * Math.sin(bevel);
+      }
+      const exterior = partGeometry({ ...merged, index: Uint32Array.from(exteriorIdx) }, read);
+      const lining = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(exterior.attributes)) lining.setAttribute(name, attr);
+      lining.setIndex(new THREE.BufferAttribute(Uint32Array.from([...interiorIdx, ...exteriorIdx]), 1));
+      lining.addGroup(0, interiorIdx.length, 0); lining.addGroup(interiorIdx.length, exteriorIdx.length, 1);
+      lining.computeBoundingBox(); lining.computeBoundingSphere();
+      geometries.push([mesh, mesh.geometry, exterior, lining]);
+      mesh.geometry = exterior;
+      const liner = new THREE.Mesh(lining, liningPair(read.back.clone().invert()));
+      liner.name = `${mesh.name}:lining`;
+      liner.castShadow = false; liner.receiveShadow = mesh.receiveShadow;
+      // Round 12: the lining is the cab's inside, no edge of the coach: the use outline (use-outline.js)
+      // drew its silhouette test on it, and the inner sill's crease (its normals turning from up to
+      // inward) lit as a lamp-white line along every window's lower edge whenever the team was the
+      // thing Interact names (the review's riders/glessner-brougham-passenger-* frames).
+      liner.userData.noUseOutline = true;
+      liner.userData.cabLining = { interior_triangles: interiorIdx.length / 3, exterior_triangles: exteriorIdx.length / 3, sill_faces: facing.length / 3 };
+      mesh.add(liner); linings.push(liner);
+      done.add(mesh.material);
+    }
+  }
+  for (const node of meshes) {
+    const m = node.material;
+    if (done.has(m) || restore.has(m) || m.transparent || m.visible === false || m.side === THREE.DoubleSide) continue;
+    if (lacquer?.test(m.name)) continue;
+    restore.set(m, m.side);
+    m.side = THREE.DoubleSide; m.needsUpdate = true;
+  }
+  return {
+    materials: restore.size + done.size, linings: linings.length, glazed, clear_glass: glassBack.length, opened_m2: opened,
+    unoutlined: unmarked.map(m => m.name),
+    dispose() {
+      for (const m of unmarked.splice(0)) delete m.userData.noUseOutline;
+      for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
+      restore.clear();
+      for (const liner of linings.splice(0)) liner.removeFromParent();
+      for (const [mesh, original, exterior, lining] of geometries.splice(0)) {
+        if (mesh.geometry === exterior) mesh.geometry = original;
+        exterior.dispose(); lining.dispose();
+      }
+      for (const [m, state] of glassBack.splice(0)) restoreGlassState(m, state);
+      for (const [mesh, material] of materialsBack.splice(0)) mesh.material = material;
+      for (const m of made.splice(0)) m.dispose();
+      done.clear();
+    },
+  };
+}
+
+/**
+ * T-4311 round 12 (the review of dev after round 11, riders/glessner-brougham-passenger-kerbside:
+ * "the inside panels behind him are flat, untextured grey"; Kevin's MacBook, h26-panels, the same).
+ * The cab's glass (glass.js plainTransmissiveGlass: the GLB's near-white transmissive glass drawn
+ * alpha-blended at 0.2) was a white sheet: a fifth of whatever lit the glass's own near-white
+ * colour was laid over everything seen through it, about 0.1 to 0.25 of white in linear light,
+ * so the dark lining behind it (drab cloth, a few hundredths) drew as one pale grey whatever its
+ * buttoning, and the passenger and street were washed. Clear glass scatters nothing: it lets
+ * through about `transmission` of the light behind it and adds only what its two faces reflect
+ * (Fresnel: about 4 % head-on, most of the sky at a glancing angle). So here the cab's glass has
+ * no diffuse colour, and is blended as reflection added over the scene behind dimmed by
+ * 1 - transmission (premultiplied: source x 1, destination x (1 - alpha)). Only this coach's own
+ * materials are changed (its own parse); dispose puts them back.
+ */
+export function cabGlassClear(material, transmission = 0.92) {
+  const t = Math.min(1, Math.max(0, Number.isFinite(transmission) ? transmission : 0.92));
+  material.color.setRGB(0, 0, 0);
+  material.opacity = 1 - t;
+  material.transparent = true;
+  material.depthWrite = false;
+  material.blending = THREE.CustomBlending;
+  material.blendEquation = THREE.AddEquation;
+  material.blendSrc = THREE.OneFactor;
+  material.blendDst = THREE.OneMinusSrcAlphaFactor;
+  material.blendSrcAlpha = THREE.OneFactor;
+  material.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  material.needsUpdate = true;
+  return material;
+}
+const GLASS_KEYS = ['opacity', 'transparent', 'depthWrite', 'blending', 'blendEquation', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha'];
+function clearGlassState(m) {
+  const state = { color: m.color.clone() };
+  for (const k of GLASS_KEYS) state[k] = m[k];
+  return state;
+}
+function restoreGlassState(m, state) {
+  m.color.copy(state.color);
+  for (const k of GLASS_KEYS) m[k] = state[k];
+  m.needsUpdate = true;
+}
+
+/** The row's `cab_inside`, checked, with its defaults. */
+export function cabInsideSpec(spec) {
+  const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
+    quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, clear_glass: false, no_outline_of: 'upholstery|leather', ...spec };
+  const finite = (...v) => v.every(Number.isFinite);
+  if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
+    || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
+    || !Array.isArray(S.axis_z_m) || !finite(...S.axis_z_m, S.axis_y_m) || !Array.isArray(S.box_y_m) || !Array.isArray(S.box_z_m)
+    || !Array.isArray(S.tuft_m) || S.tuft_m.length !== 2 || !S.tuft_m.every(n => n > 0)
+    || ![S.tuft_depth, S.tuft_crease, S.tuft_button, S.enclosed].every(n => Number.isFinite(n) && n >= 0 && n <= 1)
+    || !(S.wall_x_m[1] < S.glazing_x_m)) throw Error('cab inside: glazing_x_m, sill_y_m, axis and box, a lining colour and a wall band inside the glazing are required');
+  return S;
+}
+
+/** Whether a lacquered face (centroid c, unit normal n, vehicle frame) looks into the cab: inside
+ * the glazing line and the cab's box, and facing the cab's middle line (the axis at axis_y_m from
+ * axis_z_m[0] to [1]) by more than `facing` of its distance (the inner sill, flat under the
+ * windows, faces it by 0.16). */
+export function cabInterior(S, c, n) {
+  if (Math.abs(c[0]) >= S.glazing_x_m - 1e-5) return false;
+  if (c[1] < S.box_y_m[0] || c[1] > S.box_y_m[1] || c[2] < S.box_z_m[0] || c[2] > S.box_z_m[1]) return false;
+  const qz = Math.min(Math.max(c[2], S.axis_z_m[0]), S.axis_z_m[1]);
+  const v = [-c[0], S.axis_y_m - c[1], qz - c[2]], len = Math.hypot(...v) || 1;
+  return (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / len > (S.facing ?? 0.05);
+}
+
+/**
+ * T-4311 round 11 (the review of dev after round 10 and Kevin's MacBook, 27 December: "flat
+ * untextured grey slabs right behind him"). Those slabs were the cab's own lining (round 9's drab
+ * cloth): the far wall either side of its window and the pillar to the door, seen past Mr.
+ * Glessner through the near quarter. A plain colour on a flat wall, lit by the whole open sky as
+ * if it stood in the street, it read as a pale board. A brougham's lining was buttoned cloth, as
+ * its seat squab was. Here, with no texture (1904's phone memory is at its ceiling, coachwork.js)
+ * and in one program:
+ *
+ *  - on the walls (faces within 53 degrees of upright), the cloth is buttoned in a diamond
+ *    lattice `tuft_m` across and up (the vehicle's frame), each pad full in its middle and
+ *    drawn down to its button (`tuft_depth`), a crease along each line from button to button
+ *    (`tuft_crease`) and the button's own dimple (`tuft_button`); the roof and sills plain;
+ *  - inside a closed cab the sky reaches the lining only through its windows, so the light that
+ *    comes from all round (three's indirect diffuse and specular) is `enclosed` of the open
+ *    street's; the sun through a window still falls on it as before (shadowed by the body).
+ *
+ * `liningShade` is the albedo factor on the CPU, the same rule the shader draws (for a test).
+ * Reconstructed: the lining of the Glessners' brougham is not recorded (L-glessner-ride-3557).
+ */
+export function liningShade(p, n, S) {
+  const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+  if (ay > 0.6 * Math.hypot(ax, ay, az)) return 1;
+  const u = ax >= az ? p[2] : p[0], v = p[1];
+  const a = u / S.tuft_m[0] + v / S.tuft_m[1], b = u / S.tuft_m[0] - v / S.tuft_m[1];
+  const ga = a - Math.round(a), gb = b - Math.round(b);
+  const d = Math.hypot(ga, gb);
+  const t = Math.min(1, Math.max(0, d / 0.5)), pad = t * t * (3 - 2 * t);
+  const crease = Math.exp(-((Math.min(Math.abs(ga), Math.abs(gb)) / 0.05) ** 2));
+  const button = Math.exp(-((d / 0.07) ** 2));
+  return (1 - S.tuft_depth * (1 - pad)) * (1 - S.tuft_crease * crease) * (1 - S.tuft_button * button);
+}
+const LINING_KEY = 'chicago-cab-lining-v1';
+const LINING_VERTEX = `
+  vCabLiningP = ( cabLiningFrame * vec4( transformed, 1.0 ) ).xyz;
+  vCabLiningN = mat3( cabLiningFrame ) * objectNormal;`;
+const LINING_DECLARE = `
+uniform vec4 cabLiningTuft;   // across, up (m), depth, crease
+uniform vec2 cabLiningMore;   // button, enclosed
+varying vec3 vCabLiningP;
+varying vec3 vCabLiningN;
+`;
+const LINING_COLOR = `
+  {
+    vec3 cn = abs( vCabLiningN );
+    if ( cn.y <= 0.6 * length( cn ) ) {
+      float cu = cn.x >= cn.z ? vCabLiningP.z : vCabLiningP.x;
+      float ca = cu / cabLiningTuft.x + vCabLiningP.y / cabLiningTuft.y, cb = cu / cabLiningTuft.x - vCabLiningP.y / cabLiningTuft.y;
+      vec2 cg = vec2( ca - floor( ca + 0.5 ), cb - floor( cb + 0.5 ) );
+      float cd = length( cg );
+      float cpad = smoothstep( 0.0, 0.5, cd );
+      float ccrease = exp( -pow( min( abs( cg.x ), abs( cg.y ) ) / 0.05, 2.0 ) );
+      float cbutton = exp( -pow( cd / 0.07, 2.0 ) );
+      diffuseColor.rgb *= ( 1.0 - cabLiningTuft.z * ( 1.0 - cpad ) ) * ( 1.0 - cabLiningTuft.w * ccrease ) * ( 1.0 - cabLiningMore.x * cbutton );
+    }
+  }`;
+const LINING_LIGHT = `
+  reflectedLight.indirectDiffuse *= cabLiningMore.y;
+  reflectedLight.indirectSpecular *= cabLiningMore.y;`;
+/** The lining's cloth (see liningShade) on its material; `frame`: the liner's own frame to the vehicle's. */
+function liningCloth(material, S, frame) {
+  const uniforms = {
+    cabLiningFrame: { value: frame.clone() },
+    cabLiningTuft: { value: new THREE.Vector4(S.tuft_m[0], S.tuft_m[1], S.tuft_depth, S.tuft_crease) },
+    cabLiningMore: { value: new THREE.Vector2(S.tuft_button, S.enclosed) },
+  };
+  material.onBeforeCompile = (shader) => {
+    if (!['#include <color_fragment>', '#include <lights_fragment_end>'].every(a => shader.fragmentShader.includes(a))
+      || !shader.vertexShader.includes('#include <begin_vertex>')) return;
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'uniform mat4 cabLiningFrame;\nvarying vec3 vCabLiningP;\nvarying vec3 vCabLiningN;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${LINING_VERTEX}`);
+    shader.fragmentShader = LINING_DECLARE + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>${LINING_COLOR}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${LINING_LIGHT}`);
+  };
+  material.customProgramCacheKey = () => LINING_KEY;
+  material.userData.cabLining = uniforms;
+  return material;
 }

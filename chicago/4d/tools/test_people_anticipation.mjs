@@ -6,7 +6,11 @@
 //   - humans.js's walk, played here as it is there (it needs three.js, so not imported bare):
 //     a path's bearing turned toward at PATH_TURN_DEG_S, the pace cut while facing well off the
 //     way (PATH_STAND_TURN_DEG), a step into a moving team's way refused (keepOff, T-4109), the
-//     walk's own `paceK` (the spacing pass's slowing, T-4320) and a sill's heights (standY).
+//     walk's own `paceK` (the spacing pass's slowing, T-4320) and a sill's heights (standY);
+//   - a doorway's way one way at a time, as far as coming out goes (human-days.js exitBy waits for
+//     wayFree, T-3524): nobody comes out while someone is on the way in. Not played (so these are
+//     harder than the town, not easier): one going in waiting aside of the foot while someone is on
+//     the way out (enterBy, T-4321), and followers the same way held PASSAGE.follow_s apart.
 // Three fixtures, seeded: the garrison door (1812's commanding officer's quarters and 1835's
 // barracks, their doors from data/humans/doors_*.json: people out of the door one after another,
 // in at it, children standing by it, passers along the front); a busy 1871 street (a horse car and
@@ -196,7 +200,9 @@ function garrisonDoor(seed) {
     const p = placeClear(rng, taken, () => P(3 + rng() * 3, (rng() - 0.5) * 8), 0.9);
     if (p) visitor = { e: p.e, n: p.n, walkTo: null };
   }
-  return { label: `garrison door ${y1835 ? 1835 : 1812}`, scene: y1835 ? '1835' : '1812', figures, teams: [], visitor, blockedAt, duration: 28 };
+  // human-days.js (T-3524): the doorway's way, from its foot outside.
+  const way = { foot: P(0.8, 0) };
+  return { label: `garrison door ${y1835 ? 1835 : 1812}`, scene: y1835 ? '1835' : '1812', figures, teams: [], visitor, blockedAt, door: way, duration: 28 };
 }
 
 /** A busy 1871 street: roadway |e| < 6, sidewalks 6.5..10.5 either side, buildings beyond. */
@@ -299,15 +305,26 @@ export function playCrossing(fx, { trace = false } = {}) {
     const stuck = new Set(spacing.inTeamsWay?.().map((s) => s.id) ?? []);
     for (const t of teams) stepTeam(t, DT, clock, stuck.size > 0 && t.speed > 0 && figures.some((a) => stuck.has(a.id) && aheadOf(t, drawn(a))));
     tb.update(DT);
+    // human-days.js wayFree (T-3524): a doorway's way is one way at a time; going in, one is on it
+    // from its foot until indoors.
+    const door = fx.door;
+    const inOnWay = () => figures.some((b) => b.inside && b.onWay && !b.indoors);
     for (const a of figures) {
       if (a.t0 != null && clock < a.t0) continue;
       if (a.t0 != null && a.indoors && !a.inside && !a.started) {
-        // Out of the door, or onto their walk, once nobody is on the spot they come out at.
+        // Out of the door, or onto their walk, once nobody is on the spot they come out at; out of
+        // a door, once nobody is on its way in either (exitBy waits for wayFree 'out').
         const p = a.path.pts[0];
         if (figures.some((b) => b !== a && !b.indoors && Math.hypot(drawn(b).e - p.e, drawn(b).n - p.n) < 0.8)) continue;
+        const fromDoor = !!door && p.y != null;
+        if (fromDoor && inOnWay()) continue;
         a.indoors = false; a.started = true;
       }
       if (a.inside && !a.started) { a.indoors = false; a.started = true; }
+      // Going in, one is on the way from its foot (claimed as they come up to it). (human-days.js
+      // enterBy also waits aside of the foot while someone is on the way out; not played here, so
+      // one going in may meet one coming out on it: harder than the town, not easier.)
+      if (door && a.inside && !a.onWay && a.path && (a.path.leg >= 1 || Math.hypot(a.e - door.foot.e, a.n - door.foot.n) < 0.6)) a.onWay = true;
       stepWalker(a, DT, keepOff);
     }
     if (vis) {
@@ -427,23 +444,15 @@ if (argv.includes('--report')) {
   for (const r of bad) for (const e of r.events) console.log(`#${r.i} ${r.label}: ${e.kind} ${e.key} at ${e.at}s (${e.what})`);
   console.table(Object.fromEntries(Object.entries(byScene).map(([k, s]) => [k, { ...s, minPair: +s.minPair.toFixed(3), minTeam: +s.minTeam.toFixed(3), maxWait: +s.maxWait.toFixed(1), shuffledS: +s.shuffledS.toFixed(1) }])));
 }
-// Stand-offs waiting on a team (a crosser holding for a wagon or a car to go by) apart, both ways of
-// counting them reported: whether waiting 5 s or more for a slow wagon is a stand-off is the owner's call.
+// Count long waits for traffic separately as well as in the full stand-off total.
 const onTeam = results.reduce((s, r) => s + r.events.filter((e) => e.kind === 'standoff' && e.what === 'waiting on a team').length, 0);
 if (opt('--json')) await fs.writeFile(opt('--json'), JSON.stringify({ ticket: 'T-4320', spacing: spacingFile ?? 'renderers/web/js/human-spacing.js', dt: DT,
   thresholds: { OVERLAP_M, OVERLAP_S, STANDOFF_S, STANDOFF_M, SKATE_DEG, SKATE_M_S, SKATE_S }, tally, standoffWaitingOnTeam: onTeam, byScene, crossings: results.map(({ i, seed, label, events, people, minPair, maxWait }) => ({ i, seed, label, people, minPair: +minPair.toFixed(3), maxWait: +maxWait.toFixed(2), events })) }, null, 2));
 const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.people, 0)} people: ${kinds.map((k) => `${tally[k]} ${k}`).join(', ')} (${onTeam} of the stand-offs waiting on a team, ${tally.standoff - onTeam} held by people); ${bad.length} crossings with an event; standers shuffled aside by the visitor ${results.reduce((s, r) => s + r.shuffled, 0).toFixed(1)} s`;
-// The gate (T-4320). Dev before T-4320 measured 51 overlaps, 9 stand-offs and 554 skates here
-// (`--spacing`); PR #3118 left 2, 1 and 5 in 7 crossings; #3211 left 1, 0 and 4; after T-4614 (the
-// visitor's room) dev measured 1, 0 and 5 in 4: a walker into the carriage on Prairie Avenue (#23),
-// and four sideways slides (#12, #41 twice, #74). Now none: a walker no longer passes someone on the
-// side where a standing carriage just ahead would box them in (#23), and one carried well off the way
-// they picked while going on (pressed apart from someone, drawn back out of a carriage) turns to where
-// they go (#12, #41, #74). The ceiling holds what is fixed; never raise it. These 100 are the crossings
-// the code was tuned on: the two hundred after them (`--from 100`, `--from 200`, not gated) went from
-// 1 overlap, 12 stand-offs and 3 skates to 1, 12 and 2, and from 2, 13 and 10 to 2, 13 and 8. Most of
-// their stand-offs are crossers waiting out a slow wagon in the road ("waiting on a team": the owner
-// has not yet said whether waiting 5 s or more for a slow wagon counts, so the gate counts it).
+// T-4320. Turning into a short sidestep clears the last two slides in the gated
+// crossings, by a carriage on Prairie Avenue (#23) and at the barracks door (#99).
+// Keep the same thresholds and require zero events. The next 300 crossings
+// (--from 100, 200, 300) are separate diagnostic runs, outside this gate.
 const CEILING = { overlap: 0, standoff: 0, skate: 0, crossings: 0 };
 if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';

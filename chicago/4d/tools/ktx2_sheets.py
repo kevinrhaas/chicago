@@ -377,9 +377,54 @@ def grain_master(base: Image.Image) -> Image.Image:
     return im.convert('RGB')
 
 
+# These two packed maps show enough unresolved surface variation to warrant
+# adjusting their roughness. Their WebP fallback and level zero stay as authored.
+PREFILTER_ORL = {'wood_shingles_weathered', 'chicago_clay_brick_lime_mortar'}
+
+
+def filtered_mips(normal, levels):
+    """Add the normal variance lost within each mip footprint to roughness.
+
+    Filament tools/roughness-prefilter (Karis, 2018, Normal map filtering using
+    vMF, part 3). Pool the original unit vectors without re-normalizing the
+    intermediate averages. Only G changes, measured against the original mip
+    each time, never against the previous correction.
+    """
+    import numpy as np
+    n = np.asarray(normal, dtype=np.float64) / 127.5 - 1.
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    for image in levels:
+        w, h = image.size
+        if n.shape[:2] != (2 * h, 2 * w):
+            raise ValueError('expected square power-of-two ORL and normal maps at the same resolution')
+        n = n.reshape(h, 2, w, 2, 3).mean(axis=(1, 3))
+        r = np.clip(np.linalg.norm(n, axis=2), 1e-8, 1.)
+        # Twice the vMF variance, capped at 0.2 squared as in Filament.
+        extra = np.minimum(0.5 * (1. - r*r) / (r * (3. - r*r)), 0.04)
+        rgb = np.array(image.convert('RGB'))
+        rough = rgb[:, :, 1] / 255.
+        rgb[:, :, 1] = np.rint(255. * np.minimum(1., np.sqrt(rough*rough + extra)))
+        yield Image.fromarray(rgb)
+
+
+def orl_levels(exe, env, base, normal, tmp):
+    """Use ktx's exact wrap filter for the starting mip chain, before ETC1S."""
+    folder = tmp / (base.stem + '_levels')
+    raw = folder.with_suffix('.ktx2')
+    subprocess.run([exe, 'create', '--format', 'R8G8B8_UNORM', '--assign-oetf', 'linear',
+                    '--generate-mipmap', '--mipmap-wrap', 'wrap', str(base), str(raw)], check=True, env=env)
+    subprocess.run([exe, 'extract', '--all', str(raw), str(folder)], check=True, env=env)
+    mips = [folder / f'output_level{i}.png' for i in range(1, normal.width.bit_length())]
+    for path, image in zip(mips, filtered_mips(normal, (Image.open(p) for p in mips))):
+        image.save(path)
+    return [base, *mips]
+
+
 def masters_of(d: Path, sid: str, m: str):
     """The master PNGs a sheet is made from, for its statement's hashes."""
     names = ('orm', 'basecolor') if m == 'orl' else (m,)
+    if m == 'orl' and sid in PREFILTER_ORL:
+        names += ('normal_gl',)
     return [d / f'{sid}_{n}.png' for n in names]
 
 
@@ -387,7 +432,8 @@ def statement(d: Path, sid: str, m: str, mean_rough: float, size) -> dict:
     return {
         'sheet': f'{sid}_{m}.ktx2',
         'what': 'the wall (or shingle roof) relief\'s packed map: R = AO, G = roughness, B = 0.5 * L / mean(L) '
-                '(relief-pack.js packOrl), written bottom row first (tools/ktx2_sheets.py)',
+                '(relief-pack.js packOrl), written bottom row first (tools/ktx2_sheets.py)'
+                + (' with normal variance in G from mip 1' if sid in PREFILTER_ORL else ''),
         'px': list(size),
         'mean_roughness': round(mean_rough, 6),
         'masters': {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in masters_of(d, sid, m)},
@@ -414,12 +460,20 @@ def master(d: Path, sid: str, m: str, web: str, rows: str, tmp: Path) -> Path:
 def convert(exe, env, d, sid, m, web, rows, tmp):
     out = d / f'{sid}_{m}.ktx2'
     colour = m == 'basecolor'
+    base = master(d, sid, m, web, rows, tmp)
+    inputs, mip_flags = [base], ['--generate-mipmap', '--mipmap-wrap', 'wrap']
+    if m == 'orl' and sid in PREFILTER_ORL:
+        normal = sized(d, sid, 'normal_gl', f'{sid}_normal_gl.webp')
+        if rows == 'bottom':
+            normal = normal.transpose(Image.FLIP_TOP_BOTTOM)
+        inputs = orl_levels(exe, env, base, normal, tmp)
+        mip_flags = ['--levels', str(len(inputs))]
     args = [exe, 'create',
             '--format', 'R8G8B8_SRGB' if colour else 'R8G8B8_UNORM',
             '--assign-oetf', 'srgb' if colour else 'linear',
-            '--generate-mipmap', '--mipmap-wrap', 'wrap',
+            *mip_flags,
             *(ETC1S if colour or (sid, m) in FRONTAGE_ETC1S else ETC1S_DATA if m == 'orl' else UASTC),
-            str(master(d, sid, m, web, rows, tmp)), str(out)]
+            *map(str, inputs), str(out)]
     subprocess.run(args, check=True, env=env)
     return out
 
@@ -538,6 +592,17 @@ def rows_check(todo):
 
 def self_test():
     """fetch_pinned against a local server: 504s are waited out, a 404 and a wrong sha are not."""
+    # A flat normal leaves the authored roughness intact. Opposed normals
+    # reach the cap without accumulating across levels or changing R or B.
+    flat = Image.new('RGB', (4, 4), (127, 127, 255))
+    base = [Image.new('RGB', (n, n), (44, 128, 211)) for n in (2, 1)]
+    assert list(filtered_mips(flat, base)) == base
+    for y in range(4):
+        for x in range(4):
+            flat.putpixel((x, y), (255, 127, 128) if x % 2 else (0, 128, 127))
+    for level in filtered_mips(flat, base):
+        assert level.getextrema() == ((44, 44), (138, 138), (211, 211))
+    print('  ok  normal variance changes only roughness and respects the cap at each mip')
     import http.server
     import threading
     body = b'not really a .deb, but pinned all the same\n'

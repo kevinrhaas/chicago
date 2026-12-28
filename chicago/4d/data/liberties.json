@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1933,
+  "count": 1983,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -21100,7 +21100,7 @@
       "covers": [],
       "scope": {
         "enumeration": "residents.persons[transients]",
-        "count": 307
+        "count": 379
       },
       "recorded": "2026-09-19",
       "revised": null,
@@ -21111,7 +21111,7 @@
         },
         {
           "label": "Scope",
-          "text": "`residents.persons[transients]` — 307 people in 83 cards, re-derivable from the reconstruct transients 1835 tool --check. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented."
+          "text": "`residents.persons[transients]` — 379 people in 155 cards, of which **307** in 83 cards are this entry's and 72 are “The hands of the 1835 vessels and the gang on the harbour piers”'s ships' hands and harbour gang, restated whole for the reason “Eighty-seven men of the company the 1832 roll heads INDIAN are carded under the licence that carded the other company on the same page” gives; re-derivable from the reconstruct transients 1835 tool --check. 307 and not the 384 of the title: the point adopted is the whole crowd, and 77 of it is reserved for purchasers the Public Domain register names and is not minted here. The count a register may hold this entry to is the count of people this entry invented."
         },
         {
           "label": "Why",
@@ -21119,7 +21119,7 @@
         },
         {
           "label": "What is invented, exactly",
-          "text": "two things, and no more. (1) **The point.** 384 is the measured 1843 transient rate doubled because 1 July 1835 was a land-sale week and 1 August 1843 was not; the rate is Chicago's own enumerator's and the multiplier is ours. The alternative, 550, is the midpoint of the American's phrase — an editor's impression printed eighteen days before the scene and before the sale crowd arrived — and this project prefers a measured comparandum with one invented step to a rhetorical band read at its middle. Both sit inside the bracket; this is the lower. (2) **The equal deal.** No source in this corpus gives any of the six sleeping-place classes a share, and other work ranks none of them. An equal deal is the only apportionment that adds no ranking the record does not carry. Everything else is drawn: party size from the 1840 Chicago size histogram cut at eight, sex and age band from the 1840 free-white age columns, names from the invented pools and checked against every real name in the layer, each with the seed that redraws it. **What this deliberately does NOT do.** It mints **no crew**: other work records 4 to 6 hulls lying at Chicago from the Marine Journal of 4 July 1835 and no committed source gives a crew complement for an 1830s lake schooner, so the hulls carry nobody and other work is told what it is waiting for. It mints **no harbour-works gang**: the improvement was at work through 1835 and no source gives its strength in any month. It mints **no named land-sale purchaser and no traveller of business or of state**: the register names 105 purchasers and the Democrat of 1 July names Lewis Cass, and a drawn person may never stand in for a person a source names — 77 slots are reserved and left empty for exactly that reason. It names **no inn**: the four roofed classes resolve to the CLASS of place and not to a house, because the lodging places' beds belong to the lodging model and are dealt by other work, and a bed dealt twice is a bed invented once. It authors **no coordinate**: the two out-of-doors classes name the landing place, the one camp ground a committed source puts people on, as a *candidate* — other work owns where a camp stands and how large it is. And it writes **no lives at**: a visitor of the season kept no residence, and the town census counts a person as housed through that field, so writing one would have moved the resident count. **And one argument this entry records in order to refuse it.** The BUILT lodging places carry 320 surge beds — the gap between their ordinary night and their crowded one — against 307 minted visitors, which reads as a confirmation of the point adopted. It is not one. The town had 42 boarding houses and this reconstruction has built five; the programme's full surge is 764. The fit measures how far the structure band has got, and letting it choose a population would be reading this project's own incompleteness as evidence. **What it leaves open.** These cards are outside the households data and therefore outside the residents data, for the reason other work's re-admissions and other work's trade households are — and for one more of their own: a card in that directory is a card the manifest, the town census and every resident count read, and a visitor must move none of them. the town census data reports them on a row of its own, as Chicago's own enumerator printed `Transient persons` on a row of his own in 1843."
+          "text": "two things, and no more. (1) **The point.** 384 is the measured 1843 transient rate doubled because 1 July 1835 was a land-sale week and 1 August 1843 was not; the rate is Chicago's own enumerator's and the multiplier is ours. The alternative, 550, is the midpoint of the American's phrase — an editor's impression printed eighteen days before the scene and before the sale crowd arrived — and this project prefers a measured comparandum with one invented step to a rhetorical band read at its middle. Both sit inside the bracket; this is the lower. (2) **The equal deal.** No source in this corpus gives any of the six sleeping-place classes a share, and other work ranks none of them. An equal deal is the only apportionment that adds no ranking the record does not carry. Everything else is drawn: party size from the 1840 Chicago size histogram cut at eight, sex and age band from the 1840 free-white age columns, names from the invented pools and checked against every real name in the layer, each with the seed that redraws it. **What this deliberately does NOT do.** It mints **no crew**: other work records 4 to 6 hulls lying at Chicago from the Marine Journal of 4 July 1835 and no committed source gives a crew complement for an 1830s lake schooner, so the hulls carry nobody and other work is told what it is waiting for. It mints **no harbour-works gang**: the improvement was at work through 1835 and no source gives its strength in any month. It mints **no named land-sale purchaser and no traveller of business or of state**: the register names 105 purchasers and the Democrat of 1 July names Lewis Cass, and a drawn person may never stand in for a person a source names — 77 slots are reserved and left empty for exactly that reason. It names **no inn**: the four roofed classes resolve to the CLASS of place and not to a house, because the lodging places' beds belong to the lodging model and are dealt by other work, and a bed dealt twice is a bed invented once. It authors **no coordinate**: the two out-of-doors classes name the landing place, the one camp ground a committed source puts people on, as a *candidate* — other work owns where a camp stands and how large it is. And it writes **no lives at**: a visitor of the season kept no residence, and the town census counts a person as housed through that field, so writing one would have moved the resident count. **And one argument this entry records in order to refuse it.** The BUILT lodging places carry 320 surge beds — the gap between their ordinary night and their crowded one — against 307 minted visitors, which reads as a confirmation of the point adopted. It is not one. The town had 42 boarding houses and this reconstruction has built five; the programme's full surge is 764. The fit measures how far the structure band has got, and letting it choose a population would be reading this project's own incompleteness as evidence. **Resolved in part, 2026-12-26.** The crews and the harbour-works gang are seated now, on cited complements and beside this entry's 307 rather than out of them: see “The hands of the 1835 vessels and the gang on the harbour piers”. **What it leaves open.** These cards are outside the households data and therefore outside the residents data, for the reason other work's re-admissions and other work's trade households are — and for one more of their own: a card in that directory is a card the manifest, the town census and every resident count read, and a visitor must move none of them. the town census data reports them on a row of its own, as Chicago's own enumerator printed `Transient persons` on a row of his own in 1843."
         },
         {
           "label": "How to resolve",
@@ -21134,6 +21134,7 @@
         "T-1353",
         "T-1178",
         "T-1352",
+        "T-1407",
         "T-1372",
         "T-1371",
         "T-1214",
@@ -80592,7 +80593,7 @@
         },
         {
           "label": "How to resolve",
-          "text": "the two bodies re-exported with the cut modelled in (new derivation-chain entries), and this pass retired."
+          "text": "the two bodies re-exported with the cut modelled in (new derivation-chain entries), and this pass retired. (2026-12-27: the trousers of both are now cut in the export, “Trousers, a cartridge box and a trade blanket cut as such”; the pleats, up to 1.35 cm, the straps and Mahoney's sleeves are still this pass's.)"
         },
         {
           "label": "Review",
@@ -94584,6 +94585,10 @@
           "text": "in the core planting, 70 stems are dropped, 29 are shifted and 599 are planted smaller (median 0.65 of their size). That leaves 9,518 of 9,588. In the outer streets, 91 of 71,924 walk stems are dropped, 32 are shifted and 251 are planted smaller. At the owner's spot, the five trees before the ice company's depot and Henry Willets's works now clear their walls. No species, district density or source changes. The basis remains “The 1871 streetscape: fronts on the walk, lamps, telegraph poles, hitching posts, street trees and the Clark Street hack stand” and “The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards”."
         },
         {
+          "label": "Yard trees",
+          "text": "a yard tree now keeps 2.5 m from a named structure's walls too, and its crown off one that can be entered: 22 of the outer yards' trees go and two are planted smaller. One had stood in St. Michael's nave."
+        },
+        {
           "label": "How to resolve",
           "text": "a dated view or planting record of a block's trees and boxes could replace the general rule there."
         },
@@ -94593,6 +94598,7 @@
         }
       ],
       "work_refs": [
+        "T-4529",
         "T-4117"
       ]
     },
@@ -94797,7 +94803,7 @@
         },
         {
           "label": "Since done",
-          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work lays it along the cemetery's west front on a packed-earth roadbed instead, the cemetery's model unchanged (“North Clark Street's horse railway and the street itself laid along the old City Cemetery's front, and a roadbed of packed earth where a track runs off the drawn streets”)."
+          "text": "the North Chicago company's single track crossed the west side of the old City Cemetery's graves on the straight join the horse railways drew across the plan's break in North Clark Street; later work laid it along the cemetery's west front instead, and since 2026-12-26 it runs in North Clark Street on its own line, the graves moved east of it (“North Clark Street's horse railway and the street itself laid along the old City Cemetery's front, and a roadbed of packed earth where a track runs off the drawn streets”)."
         },
         {
           "label": "How to resolve",
@@ -96093,7 +96099,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants, which the plan's own reading note keeps \"east of the actual North Clark alignment\"), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`). **2026-12-25:** the owner, riding the line: \"the car drove through the building blocking the line\", \"no lines should be blocked by buildings\". The track along the front crossed ten house lots, because the plan still drew no street there. North Clark Street is now drawn along the front as an overlay (the plan data north clark street 1870 cemetery), 13 m wide with 2.5 m walks, its centre 9 m west of the parcel so its walk meets the cemetery; the track runs in it, and the 4.5 m offset is withdrawn. Seven houses facing it stand back up to 19 m on their own lots, and thirteen lots with no room behind are left open. The roadbed remains only at the corner of North Avenue and the three short joins."
+          "text": "the owner, 2026-12-12, having the leftovers of earlier work filed and worked, among them the horse-car track across the old City Cemetery's graves (PR 2854). The plan the city is drawn on breaks North Clark Street from North Avenue to past Menomonee Street along the cemetery's front, and the join across the break ran the single track straight over the graves. the lay horse railways 1871 tool now lays it along the cemetery parcel's west front (the plan data city cemetery remnants), 4.5 m out from it, and every run of track no drawn street lies under (there and at three short joins on State Street, Randolph Street and Archer Road) gets a roadbed of packed earth 7 m wide (`roadbed`). **2026-12-25:** the owner, riding the line: \"the car drove through the building blocking the line\", \"no lines should be blocked by buildings\". The track along the front crossed ten house lots, because the plan still drew no street there. North Clark Street is now drawn along the front as an overlay (the plan data north clark street 1870 cemetery), 13 m wide with 2.5 m walks, its centre 9 m west of the parcel so its walk meets the cemetery; the track runs in it, and the 4.5 m offset is withdrawn. Seven houses facing it stand back up to 19 m on their own lots, and thirteen lots with no room behind are left open. The roadbed remains only at the corner of North Avenue and the three short joins. **2026-12-26:** the owner, told that the street past the cemetery stood some 20 m west of its true line because the parcel's west edge had been read too far west: \"Yes fix it\". The parcel's west edge now follows the street's own east walk, 13.7 m east of the city's line of North Clark Street (the modern clip data), so the platted street draws itself on that line, 16 m wide between 4.2 m walks, and the overlay street and its set-back houses are withdrawn. The strip this frees west of the street is house lots. LaSalle Street runs on north of North Avenue until it meets Clark, as the 1870 map prints it, as the Board of Public Works' 1871 report paves it with wooden block (\"N. La Salle st\", \"Division st\" to \"N. Clark st\", warrant 1124, until now unplaced for want of the crossing), and as the directory's address of the LaSalle Street Primary School needs (\"Bet. LaSalle and Clark, north of North av.\"); the school now stands there, on the west side of Clark, and not in the cemetery. The surviving graves, the dead-house, five clumps of the small oaks and the Great Fire walk's cemetery stop move 82 m east with the edge; Ira Couch's tomb, whose place is known, does not move."
         },
         {
           "label": "What is attested",
@@ -96101,11 +96107,11 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "the street's line past the cemetery (the parcel's front moved 9 m out: the parcel's west edge was read about 20 m too far west off the 1870 map, so the street stands some 20 m west of its true line), its width and walks; the roadbed's width and tone."
+          "text": "that the city's line of the street in this reach is the one of 1871 (the parks and drives east of it changed; the street's west side is still built on it), its width and walks; which lots stand west of it; where the graves, the dead-house and the stop lie in the parcel; the roadbed's width and tone."
         },
         {
           "label": "How to resolve",
-          "text": "a survey of North Clark Street's line past the cemetery in 1870, or the cemetery parcel re-traced from Mitchell's 1870 sheet with its graves, its dead house and the Great Fire walk's stand moved east with it, would set the street and its track on their true line."
+          "text": "a survey or subdivision plat of North Clark Street between North Avenue and Wisconsin Street from before 1871, or a plan of the cemetery's lots as they stood that year."
         },
         {
           "label": "Review",
@@ -97075,7 +97081,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ. The States Building panel order, flag supports and terrace depth are inferred. Its arch backs stay closed. The glass tower setbacks, gold field, returns, joints, canopy and colors are estimates. The seat spacing, canopy colors, stage curb and scenery at Wings of a Century remain approximate. No July 1 performance or lighting is assumed. The date of the flower display is uncertain. Trellis spacing, the opposite pair, planting and colors are estimates. At Chrysler the intermediate step height, lettering around the north drum, door spacing and glazing colors remain inferred. The Federal Building entrance (the project's notes on federal views), General Exhibits sunshade and terrace rails (the project's notes on general exhibits views) and garden borders (the project's notes on garden views) follow the visible silhouettes. Groove counts, rail depths and clipping heights are estimates. The Electrical Court postcard does not distinguish the two seasons. The terrace stairs remain unresolved. The April insurance plan marks four ramps. The General Exhibits (the project's notes on general exhibits views) grades, direction and landing widths are estimates. The photographs leave the exact Hall of Religion garden (the project's notes on religion views) positions, the Adler mosaics (the project's notes on adler) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established. The Infant Incubators (the project's notes on incubators) occupy the corner indicated by Official Guide map 67 and pages 186 and 217. The Koss panorama and a close photograph bound the silhouette, clerestory and lettering. The split insurance sheets leave the diagonal entrance, footprint, height, ornaments, booths, paint shades and pennants approximate. The Paris funnels do not align precisely in this reconstruction. Nearby signposts and those at Sinclair, Miniature Village and the Avenue of Flags follow photographed examples. Their positions, colors and indistinct captions are estimates. The curb follows a smoothed line through the map joins."
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ. The States Building panel order, flag supports and terrace depth are inferred. Its arch backs stay closed. The glass tower setbacks, gold field, returns, joints, canopy and colors are estimates. The seat spacing, canopy colors, stage curb and scenery at Wings of a Century remain approximate. No July 1 performance or lighting is assumed. The date of the flower display is uncertain. Trellis spacing, the opposite pair, planting and colors are estimates. At Chrysler the intermediate step height, lettering around the north drum, door spacing and glazing colors remain inferred. The Federal Building entrance (the project's notes on federal views), General Exhibits sunshade and terrace rails (the project's notes on general exhibits views) and garden borders (the project's notes on garden views) follow the visible silhouettes. Groove counts, rail depths and clipping heights are estimates. The Electrical Court postcard does not distinguish the two seasons. The terrace stairs remain unresolved. The April insurance plan marks four ramps. The General Exhibits (the project's notes on general exhibits views) grades, direction and landing widths are estimates. The photographs leave the exact Hall of Religion garden (the project's notes on religion views) positions, the Adler mosaics (the project's notes on adler) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established. The Infant Incubators (the project's notes on incubators) occupy the corner indicated by Official Guide map 67 and pages 186 and 217. The Koss panorama and a close photograph bound the silhouette, clerestory and lettering. The split insurance sheets leave the diagonal entrance, footprint, height, ornaments, booths, paint shades and pennants approximate. The Paris funnels do not align precisely in this reconstruction. Nearby signposts and those at Sinclair, Miniature Village and the Avenue of Flags follow photographed examples. Their positions, colors and indistinct captions are estimates. The curb follows a smoothed line through the map joins. The Hall of Religion's two photographed flights and raised garden walk follow Newberry COP1353 and COP1164. The tower remains at the mapped position. The viaduct from General Exhibits to the south entrance of Science follows the 1933 guide, p. 30 and Sanborn sheet 2. Step dimensions, upper levels, the first court stair and access on July 1 remain estimates. Two captioned cards give the Adler month order. The third and fourth patterns from the west are partial readings. The remaining eight designs are unknown."
         },
         {
           "label": "How to resolve",
@@ -97114,7 +97120,9 @@
         "T-4364",
         "T-4369",
         "T-4384",
-        "T-4389"
+        "T-4389",
+        "T-4655",
+        "T-4657"
       ]
     },
     {
@@ -99264,7 +99272,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, the two places the visitor steps onto the Moving Sidewalk, and its running on the day (its first running day is uncertain). No timetable of any line is drawn."
+          "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, where the visitor steps onto the Moving Sidewalk, and its running on the day (both now in “Stepping onto the Moving Sidewalk, its first day and its fare”). No timetable of any line is drawn."
         },
         {
           "label": "How to resolve",
@@ -100906,6 +100914,40 @@
       ]
     },
     {
+      "id": "L-1893-midway-yards",
+      "title": "The ground behind the Midway fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Break the lawns inside the concession lines into working courts, narrow approaches and planting rows. Keep grass around the wheel approaches, the balloon and the crossing at Woodlawn."
+        },
+        {
+          "label": "Evidence",
+          "text": "The lot register (the project's notes on midway lots) compares Union News and Raymond and Whitcomb, the Heinze souvenir plan and Official Views plates 97, 98, 105, 110 and 111. The registered buildings, ride decks and surveyed walks take precedence over the plotted ground."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The limits and colour of worn earth, the aisles and nursery stock, the position and number of small stalls and awnings, and the open court inside an otherwise unlabelled west plot. An outline does not by itself establish a roof, a tenant or the surface on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated concession lease plan and photographs looking into the yards would identify the tenant, service ranges, planting rows and surfaces."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4641"
+      ]
+    },
+    {
       "id": "L-1893-lagoon-banks-4417",
       "title": "Willows and rushes on the lagoon shores",
       "section": "per_subject",
@@ -102015,6 +102057,74 @@
         {
           "label": "Recorded",
           "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4407"
+      ]
+    },
+    {
+      "id": "L-1893-moving-sidewalk-4407",
+      "title": "Stepping onto the Moving Sidewalk, its first day and its fare",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run the sidewalk from Monday, 3 July 1893, and leave it standing with nobody on it before then. The visitor steps through an opening in the queue rail onto the slow outer strip, crosses to the fast inner one and its benches, crosses back and steps off at an opening. Pack records one five-cent fare each time the visitor boards."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn, pp. 171–172 (three and six miles an hour; \"Fare, five cents\"); the Report of the President, printed p. 93 (outer platform at half speed, then the inner at full speed) and p. 313 (\"it was not operated until July\"); Official Views plate 83 (breaks in the queue rail, hand posts, benches)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The day in July it first ran; the 60 openings, 16.4 m apart and 3.5 m wide; the hand posts' size and spacing; the time a visitor takes to cross; who else rides and where they sit; that a fare is due at each boarding, with no collector drawn. Only the visitor steps on and off."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A newspaper notice of the opening day, the concession's own account, or a photograph of an opening in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4407"
+      ]
+    },
+    {
+      "id": "L-1893-columbus-decks-4407",
+      "title": "Aboard the Christopher Columbus: gangways, promenades, stairs and the pilot house",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "While she lies at the pier the Columbus runs four gangways out to four pier shelters, whose lakeside rail slides open. The visitor walks up one, comes out on the upper promenade, may walk both promenades and the stern stairs between them while she sails, may take the wheel at the pilot house and hand it back, and walks off by the gangway. A captain stands at the wheel and 32 passengers (16 on a phone) stand on the decks."
+        },
+        {
+          "label": "Evidence",
+          "text": "Scientific American, 13 May 1893 (four gangways a side, the 225 ft saloon, stairways in the turrets, the 257 ft upper promenade with the wheel house on it); Official Views plate 82 (crowded decks, the pilot house forward on the upper promenade, the landing shelters)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The gangways' places, slope and rails and the four seconds they take to slide; the gates in the shelter rails; the open stern stairs' line and rails and the openings in the deck above them; the wheel's size and stand; the captain and where every passenger stands (they stay aboard); the walk through the turret and saloon, which is passed in a fade because the inside is not drawn; the visitor's control of the ship."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The American Steel Barge Company's deck plans, or photographs of her decks and gangways in 1893."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
         }
       ],
       "work_refs": [
@@ -103669,19 +103779,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-19",
-      "revised": null,
+      "revised": "2026-12-28",
       "fields": [
         {
           "label": "Decision",
-          "text": "Adds 16 cuts of 4 to 8 standing coaches to the reconstructed Illinois Central yard tracks between 16th and 33rd Streets, for 33 cuts in all. Each stands on its own track, at least 3.6 m from any other track centre, off the 18th Street bridge, clear of the street crossings and at least 15 m from the electric's run. Train frequency is unchanged."
+          "text": "Adds 16 cuts of 4 to 8 standing coaches to the reconstructed Illinois Central yard tracks between 16th and 33rd Streets, for an initial 33 cuts. Each stands on its own track, at least 3.6 m from any other track centre, off the 18th Street bridge, clear of the street crossings and at least 15 m from the electric's run. Train frequency is unchanged. Fourteen more coaches in three groups west of Soldier Field bring the count to 36 groups."
         },
         {
           "label": "Evidence",
-          "text": "The Koss panorama shows the yards beside the fair filled with cars. No car count or placement is known (Panorama of A Century of Progress Exposition, Chicago, 1933; Sanborn. A Century of Progress International Exposition, Chicago, April 1933 for the fair edge)."
+          "text": "The Koss panorama shows the yards beside the fair filled with cars. No car count or placement is known (Panorama of A Century of Progress Exposition, Chicago, 1933; Sanborn. A Century of Progress International Exposition, Chicago, April 1933 for the fair edge). The north panorama shows strings of passenger cars beyond the stadium."
         },
         {
           "label": "What is reconstructed",
-          "text": "Every cut, its place and length, and the coaches' simplified form and paint."
+          "text": "Every cut, its place and length, and the coaches' simplified form and paint. The three groups use alternate sidings and imply no timetable."
         },
         {
           "label": "How to resolve",
@@ -103690,10 +103800,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-19."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-28."
         }
       ],
       "work_refs": [
-        "T-4436"
+        "T-4436",
+        "T-4707"
       ]
     },
     {
@@ -105368,6 +105483,10 @@
         {
           "label": "Review",
           "text": "Stand north of the Couch tomb at local E 557.4, N 2950 and face the name. Compare with the view south from above the graves in the research notes on cemeteries 1871."
+        },
+        {
+          "label": "Amended",
+          "text": "2026-12-26: five of the fifteen groups moved east with the graves when North Clark Street went back to its own line (“North Clark Street's horse railway and the street itself laid along the old City Cemetery's front, and a roadbed of packed earth where a track runs off the drawn streets”)."
         },
         {
           "label": "Recorded",
@@ -107926,7 +108045,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Which lights lie on the water, and each streak's length, width, colour and strength. Nothing between a light and the water is tested but the ground, hulls and decks that hide the streak itself."
+          "text": "Which lights lie on the water, and each streak's length, width, colour and strength. Nothing between a light and the water is tested but the ground, hulls and decks that hide the streak itself. The lower view on Official Guide scan 124 shows red and pale shafts reflected together. The positions and inward faces come from the Federal Building model. Their saturation and spread are estimates. The plate gives no July 1 lighting schedule."
         },
         {
           "label": "How to resolve",
@@ -107939,7 +108058,8 @@
       ],
       "work_refs": [
         "T-4444",
-        "T-4598"
+        "T-4598",
+        "T-4656"
       ]
     },
     {
@@ -108737,19 +108857,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-25",
-      "revised": null,
+      "revised": "2026-12-28",
       "fields": [
         {
           "label": "Decision",
-          "text": "The outer wall of the 1933 stadium is built in bays of about 12.8 m: three windows 1.3 m wide and 3.42 m high with metal grilles over a string course at 4.02 to 4.46 m, and in the base a pair of doors between two small lights, every opening cut 0.42 m deep. Each colonnade ends in an open pavilion 13 m long with four columns to a side, a pediment 1.45 m high standing on the 70 ft cornice, and a base 0.7 m forward with one framed window, one wide doorway and five discs. A frieze of triglyphs and discs, a green rail between the columns and low red tile roofs complete it. The same bays run round the curve and the west side."
+          "text": "The outer wall of the 1933 stadium is built in bays of about 12.8 m: three windows 1.3 m wide and 3.42 m high with metal grilles over a string course at 4.02 to 4.46 m, and in the base a pair of doors between two small lights, every opening cut 0.42 m deep. Each colonnade ends in an open pavilion 13 m long with four columns to a side, a pediment 1.45 m high standing on the 70 ft cornice, and a base 0.7 m forward with one framed window, one wide doorway and five discs. A frieze of triglyphs and discs, a green rail between the columns and low red tile roofs complete it. The same bays run round the curve and the west side. Two ranks of 32 columns flank each gallery. The open horseshoe carries 44 rows, 44 stair aisles, a crosswalk after row 18, three lower recesses, six south light frames and a cinder oval around grass."
         },
         {
           "label": "Evidence",
-          "text": "Kaufmann & Fabry. A Century of Progress, Chicago, 1933 shows the row of tall narrow windows in the bowl's wall and the south pavilion's open columns. Warren LeMay, Soldier Field, Lake Shore Drive, Chicago, 4 November 2023 shows the surviving 1924 east front and its south pavilion. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the outline and the 40 and 70 ft heights."
+          "text": "Kaufmann & Fabry. A Century of Progress, Chicago, 1933 shows the row of tall narrow windows in the bowl's wall and the south pavilion's open columns. Warren LeMay, Soldier Field, Lake Shore Drive, Chicago, 4 November 2023 shows the surviving 1924 east front and its south pavilion. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 gives the outline and the 40 and 70 ft heights. The 1932 Felix Mendelsohn aerial reproduced by the National Park Service shows the track, pale aisles and open north. Sanborn sheet 1 marks three cuts. The 1933 Koss view shows frames on the south rim."
         },
         {
           "label": "What is reconstructed",
-          "text": "Every dimension (scaled by eye against the 40 ft wall); the number of bays and columns; that the base's doors, small lights, globe lamps, rail and their green stood so in 1933; the same order on the west side and round the curve; the reading of 70 ft as the cornice; the tile roofs' pitch."
+          "text": "Every dimension (scaled by eye against the 40 ft wall); the number of bays and columns; that the base's doors, small lights, globe lamps, rail and their green stood so in 1933; the same order on the west side and round the curve; the reading of 70 ft as the cornice; the tile roofs' pitch. Row and aisle counts, individual bench and tread sizes, entrance depths, field wall openings, lights, turf cutting, colors and the nominal quarter-mile track. The July 1 field layout remains uncertain."
         },
         {
           "label": "How to resolve",
@@ -108758,10 +108878,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-25."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-28."
         }
       ],
       "work_refs": [
-        "T-4602"
+        "T-4602",
+        "T-4707"
       ]
     },
     {
@@ -109964,19 +110089,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-25",
-      "revised": null,
+      "revised": "2026-12-28",
       "fields": [
         {
           "label": "Decision",
-          "text": "The Czechoslovak hall's south wall is orange-buff in level courses with a dark ČESKOSLOVENSKO under its top, its west end above the low roof is a glazed grid, and its low room has a dark glass ribbon and a white canopy over terrace doors. The Swedish gallery carries the front's square windows, dark base and doors along the drive, with two service doors, a door at each end and clipped beds; the hall's flanks stay plain with sheathing joints. The lagoon end of the Italian hall stands on the ground with a glazed dining room and the side walls' two window bands, and the block behind it has service doors."
+          "text": "The Czechoslovak hall's south wall is orange-buff in level courses with a dark ČESKOSLOVENSKO under its top, its west end above the low roof is a glazed grid, and its low room has a dark glass ribbon and a white canopy over terrace doors. The Swedish gallery carries the front's square windows, dark base and doors along the drive, with two service doors, a door at each end and clipped beds; the hall's flanks stay plain with sheathing joints. The lagoon end of the Italian hall stands on the ground with a glazed dining room and the side walls' two window bands, and the block behind it has service doors. Glazing spans the Swedish hall. The Czechoslovak café has a curved cap and its upper west windows stand back from the bars."
         },
         {
           "label": "Evidence",
-          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (Library of Congress master, x 3,095–3,470, y 1,625–1,730) shows the Czechoslovak south wall, its line of letters, the glazed west end and the low room's banding, and the plain Swedish south wall. Allen D. Albert. Official View Book, A Century of Progress Exposition, PDF p. 26, gives the orange edge and the planting beside the Swedish gallery. A Century of Progress. Official Guide, Book of the Fair places an Italian restaurant with a view of the lagoon."
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (Library of Congress master, x 3,095–3,470, y 1,625–1,730) shows the Czechoslovak south wall, its line of letters, the glazed west end and the low room's banding, and the plain Swedish south wall. Allen D. Albert. Official View Book, A Century of Progress Exposition, PDF p. 26, gives the orange edge and the planting beside the Swedish gallery. A Century of Progress. Official Guide, Book of the Fair places an Italian restaurant with a view of the lagoon. Sheet 1 of Sanborn. A Century of Progress International Exposition, Chicago, April 1933 marks glass on the Swedish roof."
         },
         {
           "label": "What is reconstructed",
-          "text": "The wording of the south sign (its letters cannot be read), the wall's hue, doors and windows under the canopy, everything on the Swedish gallery and the whole ground floor of the Italian hall's rounded end."
+          "text": "The wording of the south sign (its letters cannot be read), the wall's hue, doors and windows under the canopy, everything on the Swedish gallery and the whole ground floor of the Italian hall's rounded end. Pane count and pitch, sheet seams, mullion and coping depths."
         },
         {
           "label": "How to resolve",
@@ -109985,10 +110110,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-25."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-28."
         }
       ],
       "work_refs": [
-        "T-4624"
+        "T-4624",
+        "T-4707"
       ]
     },
     {
@@ -112942,6 +113072,1628 @@
       ],
       "work_refs": [
         "T-4633"
+      ]
+    },
+    {
+      "id": "L-crews-gang-1835-1407",
+      "title": "The hands of the 1835 vessels and the gang on the harbour piers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "scope": {
+        "enumeration": "residents.persons[transients]",
+        "count": 379
+      },
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Seat 72 reconstructed men who came with a vessel or a public work: five hands aboard each of the five schooners the Marine Journal has in port on 1 July 1835, 19 for the unnamed steamboat, and 28 men on the federal piers. Each has a card of his own in the transients data, written by the reconstruct transients 1835 tool. The schooners' hands are drawn aboard them and the gang is drawn at work on the two piers."
+        },
+        {
+          "label": "Scope",
+          "text": "`residents.persons[transients]` — 379 people in 155 cards, of which **72** are this entry's and 307 are “The summer crowd of 1835 is minted at 384, and the six places it slept are dealt equally because no source ranks them”'s summer crowd. Restated whole for the reason “Eighty-seven men of the company the 1832 roll heads INDIAN are carded under the licence that carded the other company on the same page” gives. Re-derivable from the reconstruct transients 1835 tool --check."
+        },
+        {
+          "label": "Evidence",
+          "text": "A lake schooner's crew: Mansfield prints of the Comet, lost in the gale of 11 November 1835, \"The crew consisted of six sailors\" (J. B. Mansfield, ed. History of the Great Lakes). A lake steamboat's: Blois gives \"from 20 to 30\" hands to those \"running through the lakes\" (John T. Blois. Gazetteer of the State of Michigan, in Three Parts... and a…). The works: the Chief Engineer's report for 1835 has both piers building and complains of \"the difficulties attendant upon procuring supplies of materials and workmen\", and gives no number of men (American State Papers, Class V, Military Affairs, Volume V. Washington: Gales &…). The same department's estimate for one crib pier at Dunkirk in October 1836 prices 29 men under a superintendent: a foreman, a carpenter, two assistant carpenters and 25 labourers, with their boarding (American State Papers, Class V, Military Affairs, Volume VI)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every man, his name, age, face and dress. That these hulls carried the crews printed for others: six to a schooner, her master among them, and 20 to the steamboat, the floor of the range. That Chicago kept Dunkirk's gang: 29 is a floor, since two piers were building, and the money spent would keep about 72 men at Dunkirk's rates. How the gang divided between the piers (16 and 12), each man's post, the hours of 6 to noon and 1 to 6, and the work shown: sawing, hewing and spiking timber, carrying plank and stone. A named master, the steamboat's master and the works' foreman are counted and not drawn. In spring and autumn, when the hulls go unnamed, their hands are anonymous again. No boarding house or works yard is built for the gang; no source mentions one."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An enrolment, a shipping article or a passenger's count for any of these hulls; a payroll, a return of hands or a letter of the superintendent's for the Chicago works in 1835."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-1407"
+      ]
+    },
+    {
+      "id": "L-1871-interiors-round-four-4529",
+      "title": "Laid hotel tables, panelled doors, stovepipes and worn floors in the 1871 rooms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the tables of the Palmer House's dining and tea rooms, the Sherman House's ladies' ordinary and breakfast room, and the Tremont House's dining hall, ladies' ordinary and private dining room for a meal, as the Sherman's great dining room already is. Draw every street door's leaf, and the hotels' chamber doors, with stiles, rails and panels. Turn each stove's pipe back into the wall behind it. Draw a worn floor and the soot over a stove as soft dark marks. Hang the bracket lamps on the walls."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for any of these rooms. The rooms themselves rest on “Guests at the Palmer, Sherman and Tremont houses”, “What the hotels' offices, shops and tables hold” and the landmarks' own entries; the period kit already describes a box stove with \"its pipe to the wall\" and a cook stove with \"its pipe to the chimney\" (interiors/furniture/the period kit data)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cloths, covers, castors, dishes and sideboard service, and six chairs to a table; the number and proportions of a door's panels (four, or six in a leaf over 2.6 m); the height at which a pipe enters the wall and its collar; where a floor is worn or stained and how dark; which stretch of wall a bracket lamp hangs on. A stove stands clear of a window behind it because its pipe needs a wall."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph, inventory or description of one of these dining rooms, or a surviving door, from before the fire."
+        },
+        {
+          "label": "Review",
+          "text": "Walk into the Palmer House's dining room; look at the open street door from inside St. Michael's; look at the stove in the city clerk's office in the Court House."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4529"
+      ]
+    },
+    {
+      "id": "L-1933-staff-at-work-4390",
+      "title": "What the fair's staff do with their hands in 1933",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A counter cleaner draws a folded cloth along his counter or bends to a low café table. A piece of work man tears a piece of work at his window and holds it out. A food seller passes a packet over the counter and the buyer in front of him takes it, in step. The Flying Turns man looks along his platform and raises an arm to send the cars off. Guides and ushers point the way, police walk their beat, and the grounds sweepers keep the broom on the ground. All of them wear the uniform or cap of their work, where most had worn a black derby."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley's June visitor instructions, p. 8, and Lohr, pp. 193-197, describe the guides', the police and the maintenance crews' dress and hours (the research notes on worlds fairs); the Official Guide, p. 96, records women serving coffee at the Costa Rica exhibit. The posts themselves are those of the project's notes on fair ushers and the project's notes on fair vendors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every motion, its order and its timing; the cloth, the pieces of work and the packets; which man stands where; the caps and jackets of the operators, piece of work men, waiters and counter hands. No money changes hands, and nobody is a named person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated film or photograph of a counter, a piece of work window or a ride platform at the fair, or an operating manual of the concessions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4390"
+      ]
+    },
+    {
+      "id": "L-1933-vehicle-people-4390",
+      "title": "The people who ride the Sky Ride and drive the Greyhound coaches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Sky Ride's passengers and the Greyhound drivers are figures of the same kind as the visitors on the walks, with faces, summer dress and hats of 1933, seated, breathing and looking about. Three men and three women ride on the two decks. A driver sits on a bench in an open cab with both hands on a wheel that turns with the coach."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide, pp. 120-121 and 143-144, describes both services; its plate on p. 143 shows the low tractor and swept windscreen from outside. The Sky Ride's two decks and benches follow the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Who rides, how many, where they sit and what they wear; the drivers' uniform and complexions; the inside of the cab, its bench, dash and steering column; the angle of the wheel and the place of the hands on it. Farther off the same people are drawn in one still pose."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph taken inside a Sky Ride car in 1933, or one of an auto-liner's cab from the driver's side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-26."
+        }
+      ],
+      "work_refs": [
+        "T-4390"
+      ]
+    },
+    {
+      "id": "L-1933-midway-rotundas-4658",
+      "title": "The two round panorama buildings on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the Panthéon de la Guerre and the Battle of Gettysburg on the 1933 Midway where two 1933 pictures show them, although the April 1933 plan draws neither. Leave out seven of the plan's Oriental Village outlines that stand on the Gettysburg building's ground. Lead the lakeside path and the west village path round the new walls."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Koss panorama letters both buildings and shows their bands, signs and roofs (Panorama of A Century of Progress Exposition, Chicago, 1933). Postcard 18 looks down on the Gettysburg drum, its booth and its open forecourt (The Midway Amusement Center of “The Fair,” “A Century of Progress.” Postcard…). The Official Guide describes both and puts the Panthéon near Twenty-fifth Street (A Century of Progress. Official Guide, Book of the Fair). The plan is marked \"From Plans\" (Sanborn. A Century of Progress International Exposition, Chicago, April 1933). The measurements are in the note (the project's notes on rotundas)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour; the distance of the Panthéon from the camera, and so its size to about 1.5 percent; the doors, pay windows, porch and lamps of both; the whole entrance side of Gettysburg, which no picture shows; the sign over each door; the flags; the paving before the Panthéon; the lighting at night. A small sign on the Gettysburg wall cannot be read and is drawn as two dark strips. The paintings inside are not shown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A street photograph of either front, a plan of the concessions as built, or a dated colour view of the Midway in 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4658"
+      ]
+    },
+    {
+      "id": "L-1933-south-midway-4661",
+      "title": "The south Midway laid from its photographs instead of the April plan",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The fair's west fence and the Inner Drive” and “The fair's west fence: 6 m painted sheet panels, a pale capping and a frame on the fair's side” between the Belgian and Oriental Villages, and “The two round panorama buildings on the Midway”. The striped fence and the Inner Drive stand 5 to 24 m nearer the lake than the April 1933 plan draws them, with a wider drive, a second road and its fork to the west, white guard posts and open grass. The coaster's hills are set on the lines of sight to the photographed ones. The Oriental Village, its gates, courts, two large domes and tent move about 35 m to the south-east. A row of shops and stands, a swing ride, eight gabled sheds, a round building without a roof and a low dark-roofed building are added. The lamps, signposts, stands, trees, bus line and walks that stood on the moved ground move with it, and large trees leave the middle of the Midway."
+        },
+        {
+          "label": "Evidence",
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 and The Midway Amusement Center of “The Fair,” “A Century of Progress.” Postcard…, each read through a camera solved on landmarks (the research notes on worlds fairs). The fence's panels come out 5.9 m long all the way along the photographed stretch. A Century of Progress. Official Guide, Book of the Fair describes the village's bazaar, camels and tent. Sanborn. A Century of Progress International Exposition, Chicago, April 1933 is marked \"From Plans\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour; the village's north courts and every wall neither camera sees; the last bend of the second road; the inner ovals of the coaster, which follow the plan; the goods, awnings, flags and signs of the stands, whose words cannot be read; the number of swing cars; the use of the sheds and of the round building; the places of the people on the new paving; the lamps at night."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan of the concessions as built, an air photograph from above the Midway in 1933, or street photographs of the village and the stands."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4661"
+      ]
+    },
+    {
+      "id": "L-1933-travel-dome-4661",
+      "title": "Travel and Transport's tall folded wall inside its wide low base",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Replaces “Travel and Transport's folded wall, its towers on the ridges and its cables to the ground” and the Travel and Transport part of “Round things drawn round: the Travel and Transport drum, the Victory Monument, the children's whirl and small fittings”. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of earlier work are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. A Century of Progress. Official Guide, Book of the Fair gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. Travel and Transport Building, color plate in Popular Mechanics, June 1934…, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4634",
+        "T-4661"
+      ]
+    },
+    {
+      "id": "L-1893-orange-cider-4659",
+      "title": "Orange cider and lemonade by the North Lagoon",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place one faceted drinks kiosk beside the Government Building's western approach. Keep the popcorn and lemonade stand at the Terminal."
+        },
+        {
+          "label": "Evidence",
+          "text": "The owner’s photograph attributed to Atlas Obscura shows adjoining orange cider and lemonade signs, a projecting ledge, open bays, a glazed band and a flared roof. The dome and eagles suggest the Government Building shown on plate 54 of Official Views (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). Higinbotham’s concession accounts on pp. 489–90 confirm sales of these drinks (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The location and presence on July 1 are conjectural. The model places the hall too close for the photographed skyline. The octagonal plan, dimensions, rear opening, case and colors are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a dated second view or concession plan tying the serving faces and lawn boundary to fixed landmarks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4659"
+      ]
+    },
+    {
+      "id": "L-1933-venetian-counters-4660",
+      "title": "Taffy and flowers on the Venetian Bridge",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open two display bays to serve visitors from the bridge promenade."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1933 Official Guide on p. 188 lists Simpson Flower Shop and Harvey P. Spencer’s manufacture, display and sale of taffy on the Twenty-third Street Bridge (A Century of Progress. Official Guide, Book of the Fair)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The two bays, their order, the arrangement of the worktops, equipment, candy wrappers, flower varieties and colors are inferred. The listing does not establish the stock or operating hours on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the service side with a dated concourse photograph or a lease plan identifying individual tenants and their frontages."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4660"
+      ]
+    },
+    {
+      "id": "L-1893-counter-fronts-4662",
+      "title": "Old Vienna, Terminal Station and the Turkish Bazaar",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fit the sausage window to the court end of the Old Vienna gateway. Show the open popcorn hatch, lowered middle blind and closed lemonade shutter near Terminal Station. Dress the Turkish Bazaar opening with hanging textiles and merchandise."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 106–109 distinguish the sausage seller from the other Vienna concessions. Plate 38 shows the Terminal stand, and plate 102 shows a shop in the Turkish Bazaar (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Official Directory on pp. 193 and 204 identifies the Administration telegraph office and eight branch locations by host building, including the Ferris Wheel (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The exact courtyard wall, shop assignments, dimensions, colors and work areas are estimates. Part of the German lettering in Old Vienna is uncertain. The views show fair-season window states and merchandise. They do not establish July 1 service. The telegraph directions identify hosts only."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare another view showing the Vienna arch and sales opening together, a dated Terminal frontage, a Turkish Village shop plan and ground-floor telegraph layouts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4662"
+      ]
+    },
+    {
+      "id": "L-1933-mainland-shops-4663",
+      "title": "Coffee at the landing and photographs on the bridge",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Set a coffee and doughnut counter to the right of a visitor arriving on the mainland from the Venetian Bridge. Fit out two existing bridge shops with photographic equipment."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide on pp. 123–124, 186 and 217 describes the shop windows, Gordon’s two Movie-of-U stores and the walk past Maxwell House coffee and Mayflower doughnuts (A Century of Progress. Official Guide, Book of the Fair). A label and leader on the Koss panorama locate the coffee shop relative to the bridge and Havoline tower (Panorama of A Century of Progress Exposition, Chicago, 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The coffee shop plan, return counter, signs, colors, kitchen fittings and service door are estimates. The photographic bays, seat and lens arrangements, curtains, equipment casings and sample mounts are conjectural. The machinery and July 1 hours remain unknown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A bridge lease plan and a photograph of the mainland frontage would settle the bays and dimensions. A supplier drawing could identify the photographic equipment."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4663"
+      ]
+    },
+    {
+      "id": "L-1933-carnival-4663",
+      "title": "The free A&P concert garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place an open-air stage facing Belgian Village with a fan of seats, a sheltered boardwalk and a demonstration kitchen to the north."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide marks the stage and curve at number 70 between Streets of Paris and Heidelberg. Pages 103 and 218 describe the free entertainment, canopy and kitchen (A Century of Progress. Official Guide, Book of the Fair). The Koss panorama identifies the carnival behind the Belgian frontage (Panorama of A Century of Progress Exposition, Chicago, 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The schematic plan guides the orientation. Scale, exact position, stage scenery and lettering, seating, striped canvas, lanterns, paint and kitchen layout are estimates. Only part of the advertised seating is represented. No specific performance is assumed on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Seek a dated overhead photograph, seating diagram and kitchen plan showing the walk and delivery side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4663"
+      ]
+    },
+    {
+      "id": "L-1893-parcels-4664",
+      "title": "Public Comfort checkroom and register",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fit the station north of the Woman’s Building with a wall of 18-inch pigeonholes, numbered checks, a parcel counter and a visitor register beside the lunch tables."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Week at the Fair, p. 177, places the umbrella and parcel service here (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…). The Official Directory, pp. 183–184, describes staffed checkrooms, three-part tags, the collection fee, reception desks and free registration (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The five-by-five sample, arrangement, pieces of work, signs, luggage, ink and ruling are illustrative. The sources give neither the total capacity here nor the assignment of individual windows on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a station interior photograph, furnishing schedule or Bureau of Public Comfort floor plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
+      ]
+    },
+    {
+      "id": "L-1893-lifeboat-4664",
+      "title": "The watch at Woman’s Landing",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Moor a pulling boat beside the passenger float while keeping the steps and launch berth clear."
+        },
+        {
+          "label": "Evidence",
+          "text": "Higinbotham, pp. 233–234, records continuous lifeboat duty here (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Official Views, plate 45, establishes the stepped landing (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The boat cannot be identified on that plate. Its berth, hull, paint, oars, lines and gear are estimates. The report distinguishes evening and fireworks patrols elsewhere and gives no July 1 log."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a harbor patrol inventory and dated photograph showing a rescue boat at this float."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
+      ]
+    },
+    {
+      "id": "L-1893-pier-4664",
+      "title": "Admission on both sides of Casino Pier",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the directory’s nominal capacity of ten offices with twenty sales windows, a hundred entry wickets and a hundred exits. Keep passenger approaches separate from the idle gates."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 82 and 83 show the sheds, wire fronts and piece of work office (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Official Directory table on p. 171 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition) conflicts with Flinn’s twenty turnstiles on p. 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). The admissions report records both sides in use (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…, p. 358)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Dividing the gates between the shores and assigning offices to individual shelters are estimates. So are colors and unseen hardware. The table gives no count of operating lanes on July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the as-built admissions plan, equipment invoices and July 1 shifts with photographs from both sides."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4664"
+      ]
+    },
+    {
+      "id": "L-1933-information-4665",
+      "title": "Asking for help at the North Entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use one plaza-facing counter for information and lost property. Give it a reference book and three piece of work slips. Identify the receiving office under General Exhibits in Inspect."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley, June p. 8 (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…), places information booths at each entrance. The entrance illustration shows the booth range (Allen D. Albert. Official View Book, A Century of Progress Exposition). The Official Guide p. 145 describes the service (A Century of Progress. Official Guide, Book of the Fair). Lohr p. 191 records the reference book, triplicate piece of work and receiving office (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window, colors, sign text and desk arrangement are estimates. The sources give neither an office door nor a July 1 count of indoor booths."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Seek an assignment sheet and interior view showing the staff side of the entrance and the receiving office."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
+      ]
+    },
+    {
+      "id": "L-1933-sears-4665",
+      "title": "The service desks at Sears",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show parcel and wrap checking, room listings, telephone and telegraph service through the three pairs of doors."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Guide pp. 101 and 141 identifies these services at Sears (A Century of Progress. Official Guide, Book of the Fair). The Incubators photograph shows a direction to public telephones but gives no identifiable destination."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The views through the closed doors illustrate the services. Their positions, signs, instrument type, packages and materials are estimates. Sears is not identified as the destination of the arrow."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare an internal service plan and photographs of the rooms with telephone-company location records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
+      ]
+    },
+    {
+      "id": "L-1933-games-4665",
+      "title": "Serving players on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess the counters along both games lanes, leave room behind the shelves, hang the displays and add change trays and striped canvas hems."
+        },
+        {
+          "label": "Evidence",
+          "text": "The southward Midway photograph shows striped and scalloped canvas at nearby stands (Chicagology. The Midway and The Midway, looking south.). The guide lists game operators on pp. 184–186 and 188 (A Century of Progress. Official Guide, Book of the Fair). Sanborn sheet 3 marks the games buildings (Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The photograph does not identify a particular games counter. Using its shade type here, the working depths, fastenings, trays, coins and prize boxes are estimates. No fee or operator is assigned to a specific bay."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find dated front and side views with readable game names and a measured stall plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4665"
+      ]
+    },
+    {
+      "id": "L-1933-gameplay-4667",
+      "title": "A turn at a Midway game",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let the visitor play Hoop-la, Rollaball and Fish Pond at the modeled games counters. Give each bay an operator who responds to play."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide’s concession register lists Edward A. Hock and the three games on p. 186 (A Century of Progress. Official Guide, Book of the Fair). Sanborn sheet 3 places the games buildings on the Midway (Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Assignments to bays, clothing, working positions, shifts, gestures, dialogue, rules, target colors, equipment motion and the wrapped prize are illustrative. No admission fee, historical payout or identity of an individual worker is implied."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dated operator roster and game instructions with photographs showing counters, equipment, prices and prizes."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4667"
+      ]
+    },
+    {
+      "id": "L-1893-marine-service-4672",
+      "title": "Serving meals beside the lagoon",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Set a striped canopy above the corner of the Marine Café and place a serving window and a dish return behind the dining deck."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold’s plate 52 shows a dip in the striped shade and pale caps on the posts (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). A Week at the Fair p. 167 and Flinn p. 76 describe dining here (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…, John J. Flinn, compiler. Official Guide to the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The pass, tray, place settings, dish box, service route and paint are estimates. The guides disagree on the menu. The model assigns no delivery boat."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check an interior photograph or service plan for the route from kitchen to terrace."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4672"
+      ]
+    },
+    {
+      "id": "L-1893-lapland-4672",
+      "title": "Chairs at the village entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Turn a curved row of chairs toward the gate, leave a break in the low chain and set a second group against the wing. Move the inferred booth east of the entrance."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plate 111 shows the opposing rows, the chain and an opening (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). Library of Congress 2006680017 shows a stand on the western Midway."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The twenty-six seats, spacing, paint, exact booth position and presence on July 1 are estimates. The arrangement implies no rental fee."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a second dated view of the whole court with a concession plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4672"
+      ]
+    },
+    {
+      "id": "L-1893-childrens-4672",
+      "title": "Supervised arrival and roof garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the two north arches, a reception desk, grouped sash windows, two roof stair heads, a fenced garden and aviaries."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Directory p. 196 and facing plate describe and show the building (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). A Week at the Fair p. 154 describes the garden (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…). Flinn p. 164 describes hourly and daily care (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The model keeps the mapped perimeter and roof level. Printed dimensions differ. The desk position, window depths, frieze ornaments, wire mesh and rooftop planting are estimates. Visitors remain outside the nursery and off the roof."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dimensioned plan with roof and nursery photographs before opening a stair to visitors."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4672"
+      ]
+    },
+    {
+      "id": "L-1933-vienna-garden-4673",
+      "title": "A meal on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Rebuild the corner bar, divided glass hood, sign, rooftop room and finned mast. Place ten seats under five parasols with a break in the planted border."
+        },
+        {
+          "label": "Evidence",
+          "text": "The guide shows Victor Vienna Garden Cafe above a separate Mueller-Pabst interior on p. 134 and describes the garden on pp. 135 and 226 (A Century of Progress. Official Guide, Book of the Fair). The View Book illustration and April map help identify the site (Allen D. Albert. Official View Book, A Century of Progress Exposition, Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The west-facing location of the photographed elevation, dimensions, palette, mast position, rear walls and table settings are estimates. The number of seats in the full garden is unknown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dated oblique photograph showing the return wall and model homes with a garden seating plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4673"
+      ]
+    },
+    {
+      "id": "L-1933-admission-4673",
+      "title": "Buying a piece of work at the gate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a price board, folded paper stock, issuing machine, change box and a clear handoff space at each of the ten staffed piece of work windows."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide p. 145 gives the fifty-cent adult and twenty-five-cent child admission (A Century of Progress. Official Guide, Book of the Fair). Lohr describes the sale and handling of pieces of work (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). The panorama shows the entrance from a distance (Kaufmann & Fabry. A Century of Progress, Chicago, 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The equipment cases, lettering, materials, colors, stock positions and use of the same fittings at three gates are estimates. No dated piece of work design, re-entry privilege or additional collector position is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check a dated close view from inside the cashier’s booth against July piece of work stock and a gate plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4673"
+      ]
+    },
+    {
+      "id": "L-1933-incubator-gallery-4673",
+      "title": "The public side of the Infant Incubators",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open the short gallery under the awning. Visitors can pass the cashier and follow a rail along a row of glass cabinets. Keep clinical space private."
+        },
+        {
+          "label": "Evidence",
+          "text": "The guide separates the exhibit, incubator and nursery rooms (A Century of Progress. Official Guide, Book of the Fair). The April plan and Koss panorama locate the building (Sanborn. A Century of Progress International Exposition, Chicago, April 1933, Panorama of A Century of Progress Exposition, Chicago, 1933). The interior photograph linked in the project's notes on incubator gallery shows rails and seven cabinets."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The right entrance and left exit follow a proposal. Exact circulation, counter fittings, room depths, finishes and the number of cabinets operating on July 1 are unknown. No patient is depicted."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dated interior series and an as-built floor plan with the entrance photograph."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4673"
+      ]
+    },
+    {
+      "id": "L-pattern-cut-3553",
+      "title": "Trousers, a cartridge box and a trade blanket cut as such",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The figures' clothes are mostly the body's own surface pushed outward, so the trousers of Philip Peck, Patrick Mahoney and the 1812 private followed the groin, knee and calf, the private's cartridge box was a plain slab, and the red shirt of the Potawatomi woman of 1812 came through her blanket. Those pieces are now cut in the export: a rise, a crotch seam and two hanging legs (the human trouser pattern tool); a boarded box with an overhanging flap, a strap and a stud, and a tapered bayonet scabbard (the human soldier 1812 tool); a sheet laid from the neck over the shoulders with the arms down (the human women 1812 tool)."
+        },
+        {
+          "label": "Evidence",
+          "text": "No new source. The garments, their kinds and their colors are the ones the figures' recipes already cite (“1830s trouser cut and a white shirt on two townsmen's bodies”, “The 1812 private dressed as a regular: skirts below the coatee's and tape on his button holes”, “Original modular adult dress study”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension of the cuts: ease, the fork's drop, the width of the hems, Peck's fullness, the box's flap, strap and stud, how low the blanket hangs in front and behind, and that it hangs open in front. The box carries no badge, since none is sourced for the post."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Measured drawings of a surviving pair of 1830s trousers and of an infantry cartridge box of before 1812; an eyewitness description or picture of how the women of the camp wore their blankets in August."
+        },
+        {
+          "label": "Review",
+          "text": "node the human fit layers test, node the human tailor 1835 test, node the human regulars test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-gaslight-4679",
+      "title": "Gaslight on the fronts along the street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the optional Ultra lighting study, nearby gas lamps throw warm light on solid storefronts."
+        },
+        {
+          "label": "Evidence",
+          "text": "The lamp positions and heights follow the existing street furniture and its fire clock."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The nine metre reach, strength and falloff are visual estimates. The light fades with distance from the camera. Intervening objects cast no local shadows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare period photometry for the burners and glazing with contemporary descriptions of illumination at street level."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4679"
+      ]
+    },
+    {
+      "id": "L-1893-admission-4684",
+      "title": "From the seller to the turnstile",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give 36 street booths three bays apiece. Open 68 selling windows and show collection cans at 80 turnstiles. Put one open passbook by the 60th Street exits."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Directory counts gates and windows (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). The lantern slide shows the paneled base, return shutters and roof monitor (Sixtieth Street entrance, World's Columbian Exposition, 1893). The president’s report describes stock boxes, account books, collection cans and passes (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The division of openings between sellers, equipment, paper designs and passbook location are estimates. The 60th Street booth informed other gates. The records leave the pass lanes and the July date when the choppers were retired uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare July 1 station assignments, dated gate photographs and a surviving collector’s register."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1893-dispatch-4684",
+      "title": "Calling for rolling chairs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Equip the five example stations with a dispatch telephone, ledger, change dish and a price board. Give each parked chair a push bar, footboard and spoked wheels."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn p. 21 gives the hourly rates (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Higinbotham pp. 312–313 records a telephone network of 22 stations (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Plate 38 shows a chair and a separate refreshment booth near the Terminal (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The desk layout, telephone model, wheel construction, lettering and placements are estimates. The photographed refreshment booth does not locate a chair station."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare an office photograph with the company’s dispatch plan and station returns."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1893-libbey-4684",
+      "title": "The glass souvenir",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Bring the admission and souvenir counters, examples of cut glass and a view toward the furnace together near the Libbey entrance."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide describes a ten-cent visit including a glass souvenir (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). The concession report distinguishes the exhibitors (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). The front and furnace photographs are discussed in the project's notes on libbey vestibule."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The public path, display depth, handoff point, sample merchandise, wrapping, rail and furnace details are estimates. The displays compress the crystal room into a view from the entrance."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Match a dated floor plan and stock list to photographs looking inward from the Midway."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4684"
+      ]
+    },
+    {
+      "id": "L-1933-drinking-4685",
+      "title": "Around the fountain bowl",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Keep thirty circular fountains with fifteen drinking positions apiece. Show a pair of outlets, an exposed supply line and a cross handle at each position."
+        },
+        {
+          "label": "Evidence",
+          "text": "Lohr p. 249 counts the circular fountains (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). Bartley p. 8 mentions water in the exhibition halls (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…). A straight trough in the 1928 Halsey Taylor catalogue, p. 26, illustrates period fittings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The round supply line adapts a straight one. The supplier, controls, colors, mounting heights and spacing remain uncertain. The records do not establish whether the indoor fixtures were part of the same total."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a close photograph of the taps with an installation schedule listing the buildings and outdoor sites separately."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
+      ]
+    },
+    {
+      "id": "L-1933-bus-4685",
+      "title": "Joining the Greyhound queue",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place the five furnished queues on the boarding side of the coach. Mark the ten-cent fare on the coin receiver and hang ropes from flared posts."
+        },
+        {
+          "label": "Evidence",
+          "text": "Bartley describes dime turnstiles in June (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…). The Official Guide shows the queue posts on p. 143 and lists the fare on p. 195 (A Century of Progress. Official Guide, Book of the Fair). The April map locates the terminal and lane (Sanborn. A Century of Progress International Exposition, Chicago, April 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Queue positions and width, rope spacing, coin slot, lock, sign designs and materials are estimates. No shelter or precise July timetable is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check a close terminal photograph and station equipment plan against the boarding positions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
+      ]
+    },
+    {
+      "id": "L-1933-shuttle-4685",
+      "title": "Reading the landing from the lagoon",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the five shuttle stops names visible from the water and mark the fare on the approach. Place striped shade over the Enchanted Island float."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Official Guide lists five stops and separate round-trip prices (A Century of Progress. Official Guide, Book of the Fair). The View Book illustrates a striped landing with thin posts, a pennant and a red edge (Allen D. Albert. Official View Book, A Century of Progress Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The illustration cannot confirm the canopy on July 1. Its dimensions, paint, attachment to the float, rail profiles and lettering are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated shore and water views of the island landing with the launch operator’s construction plans."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4685"
+      ]
+    },
+    {
+      "id": "L-street-studies-4687",
+      "title": "Optional experiments in street appearance, motion and sound",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Evidence",
+          "text": "The individual buildings, trees, river, people and sound recordings keep their existing sources. These trials introduce no new historical observation, external model or recording."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Where boards wear smooth, the scale and orientation of grit, the response of a room to traffic and the choice of display curve. The timing of shoulders coming to rest, what an opposite frontage returns in a pane, and the direction of surface ripples near piers are estimates. So are the rounding of elm roots and forks, the thinning of smoke at a roof, light returned from nearby brick, forward haze and how walkers share a passing maneuver. The optical and acoustic studies approximate the physical effects for comparison. No simulation output establishes a dated color, flow velocity, weather observation, building interior or encounter."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Prefer dated finish surveys, descriptions of water conditions or weather, and measurements of surviving fabric or rooms where available. Compare the reconstruction to photographs and known dimensions at fixed viewpoints. Render controls alone cannot resolve historical uncertainty."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4687",
+        "T-4688",
+        "T-4689",
+        "T-4690",
+        "T-4691",
+        "T-4692",
+        "T-4693",
+        "T-4694",
+        "T-4695",
+        "T-4696",
+        "T-4697",
+        "T-4698"
+      ]
+    },
+    {
+      "id": "L-1893-terminal-4711",
+      "title": "Through the Public Comfort doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Join the two marked bays in the left wing of Terminal Station with a shallow waiting room. Visitors pass a blank register, an upright piano with a stool and six wicker chairs."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plate 36 shows the signs and pointed door heads (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). Higinbotham describes the Terminal waiting rooms, chairs and piano on p. 97 (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Handy describes free reception registers on p. 183 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The connection, room dimensions, open doors, wood finishes, desk, piano type, chair count and furniture arrangement are estimates. An open book illustrates the service without identifying a visitor."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a floor plan or interior view with both openings and the pier between them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1893-telegraph-4711",
+      "title": "Filing a telegram at Administration",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open a customer entrance in the inner return of the southeast pavilion. Give Western Union four counters and arrange 72 operator places in two banks with a central staff aisle."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy gives the pavilion, oak finish, counters and capacity on pp. 193 and 204 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Flinn lists the service on p. 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Official Views plates 23 and 25 show the exterior but obscure the base of the return (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The doorway, lettering, room division, nine rows, wickets, messenger door, keys, sounders and furniture are illustrative. Neither a staffing level nor a July 1 message is known."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Consult Western Union installation plans or an interior photograph and identify the public entrance in a close view of the court."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1893-transfer-4711",
+      "title": "Landing patients near Transportation",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Connect the north approach at Transportation to an unoccupied float with room between a canvas litter and a wheeled chair for a transfer."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy describes this landing and transfer on pp. 175–176 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Official Views plates 38, 39 and 45 suggest a chair, capped posts with twin rails and low timber landing (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The alignment, quay, ramp, float, equipment details and arrangement are estimates. The Directory describes the medical launch as both steam and electric. Its location at any moment on July 1 is unknown. No propulsion, boat or receiving door is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a medical service plan and launch record with an unobstructed photograph of the north bank."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4711"
+      ]
+    },
+    {
+      "id": "L-1933-hire-4712",
+      "title": "Shade for a rickshaw passenger",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the passenger rickshaw a bowed shade with scalloped cloth and an apron. Leave three empty chairs beside the north stop. Reserve the photographed number 607 for one chair."
+        },
+        {
+          "label": "Evidence",
+          "text": "The title photograph in Kaufmann & Fabry’s Official Pictures shows a passenger under a raised hood. The chair depot views and comparison are linked in the chair hire study. The Official Guide gives different chair rates on pp. 144 and 195 (A Century of Progress. Official Guide, Book of the Fair)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The cloth, brace spacing, wheel covers, placement and size of the waiting rank are estimates. The photographs do not establish the vehicles at these spots on July 1. The runner’s clothing differs from the passenger photograph. The guide lists a kiddy cab but leaves its appearance and operator unresolved."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find dated pictures of the two starting points, a vehicle specification and a July hiring tariff."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
+      ]
+    },
+    {
+      "id": "L-1933-fire-4712",
+      "title": "From a fire alarm arrow to a street box",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put an alarm and a hydrant on clear verges in each of two directions indicated by fair fingerposts. Face the large pumper connection toward the approach and turn the two smaller caps to the sides."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Incubators entrance view and Newberry 415868 show the arrows. Lohr describes dispatch districts, street boxes and three-outlet Chicago hydrants on pp. 188, 246–247 and 251 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The arrows give directions only. Both destinations, hydrant sites, July 1 installation, red paint, cabinet shape, handle, lettering, ironwork and chains are estimates. The twelve dispatch districts do not locate street boxes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the equipment against dated utility plans and close street photographs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
+      ]
+    },
+    {
+      "id": "L-1933-phones-4712",
+      "title": "Public telephones at the 23rd Street entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess two pay booths into the gate building facing the approach from Infant Incubators. Show a separate receiver, fixed transmitter and coin slots."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Incubators photograph shows the directional sign. Lohr confirms the service on pp. 167 and 246 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). The 1929 Western Electric catalogue on pp. 22 and 49 supplies period comparisons for the fittings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The arrow establishes a direction. The endpoint at this gate, installation date, pair of booths, painted sign, open doors, materials, manufacturer and instrument model are uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a telephone utility plan, equipment return or dated close photograph of the approach."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4712"
+      ]
+    },
+    {
+      "id": "L-1893-post-office-4716",
+      "title": "Looking through the postal windows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Connect the south entrance of the Government Building to three service windows in its southwest corner. Show the sorting cases beyond the counter and the stamp and envelope exhibits along the public aisle."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn identifies postal service and its location on pp. 120 and 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Handy describes the sorting display, eleven by nine foot stamp frame and five envelope displays on pp. 150–151 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Plate 54 supplies an exterior comparison (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The partitions, walk from the south door, service window arrangement, labels, materials and individual stamps and envelopes are estimates. The sorting cases illustrate work without showing a particular shift or delivery."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a floor plan of the southwest section and views showing which side of the distribution cases faced the public."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1893-comfort-phone-4716",
+      "title": "A telephone between the chairs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place a desk telephone and writing supplies at a ledge in the Terminal waiting room. Leave the approach to the chairs open."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn describes telephone access through Public Comfort on printed p. 163 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Handy describes the reception service and telephone exchange on pp. 183 and 204 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Plate 32 shows a separate exhibit (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Bell No. 1 photographs linked in the project's notes on comfort phone guide the instrument’s profile."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The model, position, writing supplies, desk and availability at the Terminal on July 1 are estimates. The display offers no fee, call or staffed booth."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find the bureau’s telephone installation list and an interior photograph of the waiting room."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1893-hose-4716",
+      "title": "Standpipe inside Machinery Hall",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a floor reel and a gallery reel supplied by the same vertical pipe, visible through the north entrance of Machinery Hall."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy describes automatic reels on the floors, galleries and roofs on p. 198 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Higinbotham describes the system and guard drills on pp. 46 and 264 (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Plate 22 shows the entrance (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bay, pipe route, reel and nozzle profiles, materials, turns of hose and finishes are estimates. Only the visible run to the ceiling is modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check engineering drawings of the standpipes against a north gallery interior view and a supplier catalogue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1933-bank-4717",
+      "title": "Counting receipts behind the guarded lights",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a verification desk, change rolls and a locked case through two windows beside the three closed doors at Administration. Give each entrance four narrow dark panes in a projecting frame."
+        },
+        {
+          "label": "Evidence",
+          "text": "The west front has three projecting heads and bent guards across the low windows (Entrance Administration Building, \"A Century of Progress.\" Photograph postcard…). The guide shows the entrance on p. 26 and restricts entry on p. 195 (A Century of Progress. Official Guide, Book of the Fair). Lohr describes cash verification and places the main bank here on pp. 205–206 and 210 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The two bays, glazing, ledger, lamp, rolls, chest, bar sections, transom projection and hardware are estimates. The nine branches mentioned in the later account have no assigned locations or July 1 schedule."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check a dated ground plan, a room inventory and a close side view of the entrance against the two northern bays."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
+      ]
+    },
+    {
+      "id": "L-1933-picnic-4717",
+      "title": "Shade for a group on the free lawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Suspend a canvas shade from each large lawn mast and place woven lunch carriers on six of the occupied picnic tables. Leave the paths to the water fountain and waste can open."
+        },
+        {
+          "label": "Evidence",
+          "text": "The guide invites groups to bring lunches beside the Scout camp on pp. 136 and 145 (A Century of Progress. Official Guide, Book of the Fair). Lohr describes broad stripes and the suspended pipe ring over eight benches on pp. 78 and 95 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). The Keystone view in the project's notes on picnic shows the open shore from a distance."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Canopy size, panel count, colours, rigging and precise locations are inferred. The lunch carriers illustrate how a visitor might have brought food. The distant view cannot resolve their construction or identify a particular group."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a dated ground-level photograph showing the mast connections and table settings near the camp."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
+      ]
+    },
+    {
+      "id": "L-1933-reading-room-4717",
+      "title": "A library facing Magic Mountain",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open a bay of the Enchanted Island arcade for a small reading room. Show low bookshelves, child-sized seating, an open book and a return desk under the striped awning."
+        },
+        {
+          "label": "Evidence",
+          "text": "The concession directory on printed p. 186 lists the Library of International Relations on Enchanted Island (A Century of Progress. Official Guide, Book of the Fair). The April plan fixes the arcade (Sanborn. A Century of Progress International Exposition, Chicago, April 1933). The island view on leaf 55 provides an exterior comparison (Allen D. Albert. Official View Book, A Century of Progress Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bay south of the mountain, sign, glazing, layout, book display, furniture and colours are estimates. The guide identifies the attraction without locating the room or dating its July 1 operation."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a concession lease identifying a bay number and a photograph of the reading room in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
+      ]
+    },
+    {
+      "id": "L-fair-parties-4721",
+      "title": "Fewer visible visitors on the fairgrounds",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw about half the visitors at both fairs, with most walkers in pairs or small parties. Retain staff, admission lines and the dated attendance records."
+        },
+        {
+          "label": "Evidence",
+          "text": "The attendance and visitor studies still govern the relative loads by day, hour and location. The owner requested a quieter display and fewer regular files of walkers on 2026-12-28."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The display share, party sizes, companions, gaps and individual courses are illustrative. The visible crowd is a sample and cannot be used to count admissions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Separate observations of groups in dated stereographs or sequences could refine the spacing. A single exposure cannot establish a walking trajectory."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4721"
       ]
     },
     {

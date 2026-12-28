@@ -103,3 +103,67 @@ for(const tier of ['light','full']){
   }
   console.log(tier,'Both Adler walks, twelve pools, four borders and Electrical Court arcs checked');
 }
+
+// T-4657. Opt in to the actual GPU comparison with --webgl. Render the
+// furnished pools out of order so using the instance ID for the month fails.
+if (process.argv.includes('--webgl')) {
+  const { chromium } = await import('playwright');
+  const { fileURLToPath } = await import('node:url');
+  const browser=await chromium.launch({
+    executablePath:process.env.PW_EXECUTABLE || process.env.CHROMIUM || undefined,
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']
+  });
+  try {
+    const page=await browser.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+    await page.route('http://adler.test/**',route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path==='/')return route.fulfill({contentType:'text/html',body:
+        '<script type="importmap">{"imports":{"three":"/vendor/three-0.185.1/three.module.js","three/addons/":"/vendor/three-0.185.1/addons/"}}</script>'});
+      return route.fulfill({path:fileURLToPath(new URL('../renderers/web'+path,import.meta.url))});
+    });
+    await page.goto('http://adler.test/');
+    const draws=await page.evaluate(async pools=>{
+      const T=await import('three');
+      const {furnishFair}=await import('/js/fair-furnishings.js');
+      const renderer=new T.WebGLRenderer(), gl=renderer.getContext();
+      const w=160,h=440,bytes=new Uint8Array(w*h*4),frames=[];
+      renderer.setSize(w,h);
+      const camera=new T.OrthographicCamera(-2.5,2.5,6.875,-6.875,.1,20);
+      for(const tier of ['full','light']){
+        const fair=furnishFair([...pools].reverse(),()=>0,null,tier,'1933',null);
+        const water=fair.meshes.find(m=>m.name.endsWith(':pool'));
+        const scene=new T.Scene();
+        scene.add(water,new T.AmbientLight(0xffffff,Math.PI));
+        for(const [,e,n,,yaw] of pools){
+          const angle=yaw*Math.PI/180;
+          camera.position.set(e,10,-n);
+          camera.up.set(Math.cos(angle),0,Math.sin(angle));
+          camera.lookAt(e,0,-n);
+          renderer.render(scene,camera);
+          gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+          if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Adler readback failed');
+          // Sample the green channel in local metres. Each pixel spans 31 mm.
+          const at=(x,y)=>bytes[4*(Math.floor(h/2+x*32)*w+Math.floor(w/2+y*32))+1];
+          frames.push([at(2.72,0),at(-2,.67),at(0,0),at(-2,1.24),
+                       at(2.91,.65),at(4.19,.65),at(5.47,.65)]);
+        }
+      }
+      renderer.dispose();
+      return frames;
+    },pools);
+    assert.deepEqual(errors,[]);
+    for(const i of [0,12]){
+      const [dec,nov,oct,sep,...unread]=draws.slice(i,i+12);
+      assert.ok(dec[0]>dec[1]+80,'pale snowflake and dark flank');
+      assert.ok(nov[2]<nov[1]-60,'November central trunk');
+      assert.ok(oct[3]<oct[2]-60,'October dark side rail');
+      for(const band of sep.slice(4))assert.ok(band<sep[2]-60,'September paired ribbons');
+      for(const field of unread)assert.ok(field.every(v=>v>130&&v<205),'unknown pattern repeated');
+    }
+    console.log('Adler Full and Light: four distinct mosaics and eight plain fields');
+  } finally {
+    await browser.close();
+  }
+}

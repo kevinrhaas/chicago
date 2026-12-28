@@ -16,9 +16,13 @@ web gave it, so a crowd is not in step.
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gltf_import  # noqa: E402
 
 SLICE = Path(os.environ['SLICE_DIR']).resolve()
 LEVEL = os.environ['SLICE_MAP']
@@ -44,6 +48,7 @@ for f in figures:
     task.automated = True
     task.save = True
     task.replace_existing = True
+    task.options = gltf_import.options()
     tools.import_asset_tasks([task])
     objs = [unreal.load_asset(p) for p in lib.list_assets(dest, recursive=True, include_folder=False)]
     meshes = [o for o in objs if isinstance(o, unreal.SkeletalMesh)]

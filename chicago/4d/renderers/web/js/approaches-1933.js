@@ -702,7 +702,11 @@ export function approaches(rail,ground,confidence,detail) {
     // clear of the street crossings, and 15 m or more from the electric's run.
     ...(rail.groups.length>12 ? [[2,4,4,8,6],[2,4,6,6,30],[5,3,1,8,6],[5,4,1,8,6],[6,3,0,5,6],
       [2,6,1,7,6],[2,6,3,5,30],[2,7,5,5,6],[5,5,1,6,6],[5,6,0,8,6],[5,6,2,6,30],[9,0,1,4,6],[9,0,3,4,6],
-      [11,3,2,8,6],[12,2,1,6,6],[11,5,1,8,6]].map(cut=>[...cut,true]) : [])]) {
+      [11,3,2,8,6],[12,2,1,6,6],[11,5,1,8,6],
+      // Opposite Soldier Field the Koss photograph shows parallel coach roofs
+      // west of the electric main. The east yard has 131 m of straight track
+      // here before the bend. Leave a track between the three estimated cuts.
+      [3,2,0,5,4],[3,2,2,5,8],[3,2,4,4,12]].map(cut=>[...cut,true]) : [])]) {
     const row=rail.groups[group];
     along(group,segment,(track+.5-row.count/2)*rail.pitch_m);
     const z=.087+.003*group+rail.rail_m[1],pitch=23.4;

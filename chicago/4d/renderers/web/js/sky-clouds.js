@@ -169,6 +169,9 @@ const MARCH_FS = /* glsl */`
   uniform float uAmbientK;
   uniform float uSunK;
   uniform float uDebug;
+  #ifdef CHI_CLOUD_RIMS
+    uniform float uCloudRims;
+  #endif
   uniform float uLightK;        // the sun's path is thinner than the view's (multiple scattering)
   uniform float uDetailK, uDetailScale, uShapeScale, uWeatherK, uMsK, uEdgeK;
   ${PANO_GLSL}
@@ -308,11 +311,22 @@ const MARCH_FS = /* glsl */`
         // Single scattering, then the light a thick cloud diffuses through itself: a
         // nearly white body reflects most of what falls on it, which a single bounce
         // would leave four or five times too dark.
-        vec3 sun = uSunRad * sv * (exp(-tau) * ph1 + 0.5 * exp(-tau * 0.5) * ph2
+        float through = exp(-tau * 0.5);
+        vec3 sun = uSunRad * sv * (exp(-tau) * ph1 + 0.5 * through * ph2
           + uMsK * mix(0.45, 1.0, hf) * (0.12 + 0.88 * exp(-tau * 0.12)) * (1.0 / (4.0 * CHI_PI)));
         // Powder: the sunward skin of a thick cloud is darker than its depth suggests.
         sun *= mix(1.0, 1.0 - exp(-sigma * 140.0), 0.5 * sat(1.0 - cosT));
         vec3 amb = mix(ambLow, ambTop, pow(hf, 0.6)) * uAmbientK;
+        #ifdef CHI_CLOUD_RIMS
+          // T-4710. The sun can reach a thin shoulder much more easily than a
+          // dense base. Reuse the optical depth along the six light samples.
+          // At low sun the long air path preferentially removes short wavelengths.
+          // Leave the dome's blue fill in the shade and let the exposed shoulder
+          // take the warm light. These are display estimates (L-sky-clouds-3900).
+          vec3 direct = mix(vec3(0.28), vec3(1.75, 1.09, 0.54), through);
+          sun *= mix(vec3(1.0), direct, uCloudRims);
+          amb *= 1.0 - uCloudRims * (0.38 - 0.21 * hf);
+        #endif
         vec3 S = (sun * uSunK + amb) * sigma;
         float a = exp(-sigma * ds);
         vec3 Sint = (S - S * a) / sigma;
@@ -699,10 +713,13 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, generateMipmaps: false,
   };
   const panos = [0, 1].map(() => new THREE.WebGLRenderTarget(quality.w, quality.h, panoOpts));
+  const rims = !lowSpec && !!globalThis.__chicago4d?.streetRealism?.cloudRims;
   const marchMat = new THREE.ShaderMaterial({
+    defines: rims ? { CHI_CLOUD_RIMS: 1 } : {},
     name: 'sky_clouds_march', vertexShader: FULLSCREEN_VS, fragmentShader: MARCH_FS,
     depthTest: false, depthWrite: false,
     uniforms: {
+      uCloudRims: { value: 0 },
       uNoise: { value: nt }, uSkyCube: { value: cubeRT.texture },
       uEye: { value: new THREE.Vector3() }, uField: { value: new THREE.Vector2() },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunRad: { value: new THREE.Vector3(1, 1, 1) },
@@ -834,6 +851,11 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
   function lightUniforms(eye) {
     const m = marchMat.uniforms;
     lit = lightNow();
+    // Fade in with the slant of sunlight. No change to moonlit or
+    // overcast skies, or the calibrated midday sky. The shadow pass
+    // and the transmittance used for the disc and stars stay intact.
+    m.uCloudRims.value = rims && lit === 'sun' && holeBase
+      ? smoothstep(-1, 3, sun.elevDeg) * (1 - smoothstep(7, 24, sun.elevDeg)) : 0;
     if (lit === 'moon') {
       // The Moon lights them as it lights the town: the night key's own colour and
       // strength (world.js applyGrade) against the noon sun's, in the sky's units. It

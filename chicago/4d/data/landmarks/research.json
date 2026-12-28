@@ -62575,19 +62575,23 @@
      "feather": 2.5,
      "pts": [
       [
-       485.5,
-       2776.0
-      ],
-      [
-       560.0,
+       536.0,
        2771.0
       ],
       [
-       626.0,
-       2786.0
+       580.0,
+       2768.0
       ],
       [
-       648.0,
+       640.0,
+       2783.0
+      ],
+      [
+       660.0,
+       2802.0
+      ],
+      [
+       656.0,
        2846.0
       ],
       [
@@ -62611,21 +62615,21 @@
        2997.0
       ],
       [
-       465.5,
-       2930.0
+       466.5,
+       2940.0
       ],
       [
-       465.5,
+       495.0,
        2872.0
       ],
       [
-       474.0,
+       513.5,
        2830.0
       ]
      ]
     }
    ],
-   "where": "the old City Cemetery north of North Avenue, east of the North Clark Street track: about the remaining graves, the dead-house, the Couch tomb and the small oaks",
+   "where": "the old City Cemetery north of North Avenue, east of North Clark Street: about the remaining graves, the dead-house, the Couch tomb and the small oaks",
    "surface": "thick grass and weeds gone rank among the graves, fading into the bare ground about it",
    "says": "By 1871 the city had been moving its dead out of the old cemetery for years, and the ground was being made over into Lincoln Park. What was left of it was mounds and headstones in thick grass, among small oaks.",
    "grade": "documented",

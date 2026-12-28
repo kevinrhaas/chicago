@@ -141,6 +141,9 @@ jobs:
         include:
           - year: '1835'
             viewport: self-test
+          # The owner's device lost its graphics in 1933 on 2026-12-28; no check had read the year.
+          - year: '1933'
+            viewport: mobile
           # The 1871 phone and the integrated-GPU desktop walked through the places the
           # owner's phone died downtown (measure_memory.mjs WALKS['downtown-1871']).
           - year: '1871'

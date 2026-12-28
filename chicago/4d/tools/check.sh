@@ -255,6 +255,9 @@ selftest "The brick-bond check refuses a bond with a course moved and a load loo
 step "Early masonry uses the recorded stack disposition, preserves native triangles and leaves mapped and 1904 materials alone (T-3341)" \
   node tools/test_masonry_surfaces.mjs
 
+step "Board and shingle roofs each run their own shader, so boards are not drawn black (T-4686)" \
+  node tools/test_roof_covering_shader.mjs
+
 step "A cheaper glass replaces only transmissive panes, and only when asked (T-2109)" \
   node tools/check_glass_modes.mjs
 
@@ -727,6 +730,8 @@ step "loading evidence refuses promoted or unrelated facts (T-1275)" \
   python3 tools/test_loading_content.py
 step "loading cards: seeded bags, dwell, stop and humor cap (T-1275)" \
   node tools/test_loading_content.mjs
+step "Unreal build machines: spending limits hold, every 1835 model is packed (T-3911)" \
+  python3 tools/test_unreal_cloud.py
 step "Restoration baseline waits for observed scene readiness; after capture stays immediate" \
   node tools/test_capture_restore_state.mjs
 # Real source geometry/UV/rig checks; stdlib, no Blender or browser here.
@@ -1064,7 +1069,7 @@ step "Nobody stands in anybody else's place: a talk in a ring, people standing t
   node tools/test_human_spacing.mjs
 step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
   node tools/test_team_bodies.mjs
-step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with no overlap, stand-off or sideways skating in any of them; nobody passes on the side where a standing carriage would box them in, and anyone pressed off their way turns to where they go (T-4320)" \
+step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with no overlaps, stand-offs or sideways skating (T-4320)" \
   node tools/test_people_anticipation.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
@@ -1122,12 +1127,25 @@ step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion erro
   node tools/qa_people_motion_cpu.mjs --check
 step "The browser motion recorder held in lockstep (virtual clock, seeded chance, every frame's bodies in before the next) records the same street three times frame for frame, whenever its bodies arrive; free-running it does not (T-4329)" \
   node tools/test_people_motion_lockstep.mjs
+step "The 1904 maid's fingers on her brush, broom and pail turn no faster than GRIP_SLEW a frame, walking and working at 30, 60 and 120 Hz, on a skipping clock and through level swaps; the old 41 deg little-finger flip put back into the real walk is caught at each frame (T-4329)" \
+  node tools/test_people_finger_grip.mjs
+step "Walkers shoved aside and turned by spacing keep a walk's stride and what is in their hands, and walk off their work on a level just swapped in with both feet on the walk; a newsboy set to run still runs (T-4322)" \
+  node tools/test_people_stride_parcel.mjs
+
+step "The 1904 maid's hands close round her broom handle as she sweeps, at LOD0 and LOD1: the fingers come over it, no finger or palm through it; the old open hand put back into the real sweep is caught (T-4329)" \
+  node tools/test_people_broom_grip.mjs
 starts_first step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
   node tools/test_human_waist.mjs
 step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to cheek, standing and striding, at every level; nothing else on them moves (T-3553)" \
   node tools/test_human_seat.mjs
+step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in the seat at any level, more of them seen than before; skirts all but clear of it; sitting down and up without a pop, the cloth back as drawn (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check
+step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front; no more of it in the legs than at the hip's fold (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --lap
+step "Sat on a seat, coat tails, coat backs and skirts lie on it within 15 mm and hang down its back edge, not standing out past it in the air (T-3553)" \
+  node tools/qa_human_seated_skirts.mjs --check --edge --town
 starts_first step "Collars, straps and crossbelts sit on the cloth beneath with clean edges, nothing through them standing, walking or turning the head, at every level (T-3553)" \
   node tools/test_human_collar.mjs
 starts_first step "A coat closes under the arm on every sleeved body and its back vent laps shut, standing and walking, at every level (T-3553)" \
@@ -1156,6 +1174,10 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
+  node tools/test_human_fit_layers.mjs
+step "Walking (the gait as well as the clip) and with the ankle turned, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
+  node tools/qa_human_heel_hems.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
@@ -1189,12 +1211,28 @@ step "A driver's plain garments read as cloth: weave, heather and sheen by shade
   node tools/test_fabric.mjs
 step "Every person's skin has pores, blood and a glow, hair a strand sheen and eyes a wet glint: shader patch, no texture (T-3400)" \
   node tools/test_human_skin.mjs
+step "Skin answers light as skin: diffusion adds no energy, index-1.4 specular, sky reflection at gain 1, roughness in band, red light through thin ears only (T-4297)" \
+  node tools/test_skin_calibration.mjs
+step "Figures do not stripe themselves in a stage's light: normal bias per shadow texel on the review stages, jet beads millimetres, the weave off at review range (T-4297/T-4309)" \
+  node tools/test_figure_shadow_acne.mjs
+step "One normal across the skin's neck seam, so no line in the light from chin to ear; no red light through a face in front of the ears, the ears keep theirs; Node only (T-4297/T-4298)" \
+  node tools/test_skin_light_edges.mjs
+step "The eye's inner corner a moist pink, not the socket's red paint; the eyes carry most of a look down and the lids follow; no pale outline at a photographed child's hairline; the neck the face's colour; Node only (T-4297/T-4298)" \
+  node tools/test_skin_eye_hair_r11.mjs
+step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
+  node tools/test_skin_eye_hair_r12.mjs
+step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
+  node tools/test_skin_eye_hair_r13.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
 step "A host's lips follow the timed sounds of a reviewed line: closures median under 50 ms and p95 under 90 ms on synthetic lines, seek, interrupt, language and silence, else the voice's level as before (T-4301)" \
   node tools/test_human_visemes.mjs
+step "A recorded line's lip closures found from its audio and words: three voiced stops in two voices within 50 ms median and 90 ms p95, and the host's jaw shuts on them where loudness alone missed half (T-4301)" \
+  node tools/test_lip_alignment.mjs
+step "The timed sounds shipped for the town's own recordings all read, and hosts and street talkers follow them; loudness for any other recording and with ?lips=loudness (T-4301)" \
+  node tools/test_lip_timings.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
 step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
@@ -1272,6 +1310,10 @@ step "A visitor climbs up beside any driver, takes and hands back the reins, and
   node tools/test_transport_boarding.mjs
 step "Ask the Glessner coachman for a ride: in beside Mr. Glessner, round the block, home to the coach house and out (T-3557)" \
   node tools/test_glessner_ride.mjs
+step "The Glessner brougham's rear quarters are glazed so Mr. Glessner is seen, its cab lined inside, its waist rail no bright seam (T-4311)" \
+  node tools/test_brougham_cab_glass.mjs
+step "The Glessner brougham stays while the visitor looks in at Mr. Glessner, seen from both sides; its quarters one pane from outside (T-4311)" \
+  node tools/test_brougham_passenger_sides.mjs
 step "Climb up and get down are drawn: the year's figure walks over, climbs by the hub and the rail and sits, its holds on the real vehicles, both sides, the eye watching (T-3560)" \
   node tools/test_board_climb.mjs
 step "Every person placed in town is named by the look tag, found, and followed beside them (T-3404)" \
@@ -1356,6 +1398,10 @@ selftest "…arched apertures preserve whole-stone relief without false joints" 
   python3 tools/test_glessner_block_clipping.py --self-test
 selftest "Scene bundle: one commit packed reproducibly; tampered, missing, extra, forged refused (T-2067)" \
   python3 tools/scene_bundle.py --self-test
+selftest "Year tiles: only changed units are imported; short, swapped, missing or forged exports refused (T-3910)" \
+  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test && node renderers/unreal/web_slice/test_texture_positions.mjs"
+step "On-demand Mac build: only a dev commit whose gate passed is picked; pending, failed and foreign ones refused (T-1472)" \
+  python3 renderers/unreal/web_slice/test_build_latest_app.py
 step "Glessner's west roof has one continuous envelope and a lower rear eave (T-1830)" \
   python3 tools/test_glessner_roof_envelope.py
 step "Glessner copper follows the low hood and both adjoining roof planes (T-2220)" \
@@ -1378,6 +1424,8 @@ step "Glessner stacks meet both roof pitches and retain deep open flues (T-2222)
   python3 tools/test_glessner_chimneys.py
 step "Print export makes one closed, solid, standing piece from a leaky render soup (T-3395)" \
   python3 tools/test_export_print_3mf.py
+step "The Unreal slice's surfaces, light, Nanite rule and doubled street strips (T-3907)" \
+  python3 tools/test_unreal_slice.py
 step "Glessner's curved stone staggers, its eave clears the gable and its pipe meets the roof (T-2470)" \
   python3 tools/test_glessner_north_tower.py
 step "Glessner's service openings stay whole and the stable roof meets the north range (T-2219)" \
@@ -10700,8 +10748,10 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 # T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
 # three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
 # seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
-# mapping. Added at the end to keep earlier steps in their --part k/N slots.
-starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+# mapping. Round 8: John's standing collar keeps room under his chin and the neck does not come
+# out through its top edge (CHIN, NECK), and an arm swung across a bib is counted apart from
+# the bodice under it (ACROSS). Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a standing collar keeps room under the chin; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
 # T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
 # bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
@@ -10773,11 +10823,12 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
   node tools/test_garment_weather_h43.mjs
 
 # T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
-# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
-# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
-# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
-# in their --part k/N slots.
-starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+# no WebGL, about 3-7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, the open margin outside its globe and no iris or globe
+# in front of the skin at LOD0/LOD1 across nine gaze targets and every lid (the varied lids seated
+# on their globes, the globes drawing back through a blink), poke-through ratchet, lash, spectacles
+# and hat clearance. Added at the end to keep earlier steps in their --part k/N slots.
+starts_first step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, open and shut margins outside the globe, no iris or globe in front of the lids across nine gaze targets and every lid, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
 # T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
@@ -11051,5 +11102,333 @@ step "1871 street walkers near the eye at Clark and Washington: after the fire a
 step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
   node tools/test_human_garment_riders.mjs
 
+# T-4322 (People H37, the open item after #3171): the 1871 street crowd's parties walk together.
+# town-crowd-1871.js sends some passers-by out as a party of two to four on one stretch between the
+# same doors, laid abreast and in ranks as the walk has room (group-pace.js partyFormation), and
+# crowd.js keeps each at one pace (paceParties), single file through the doors. On the real 1871
+# streets and doors in Node: Sunday at four before (all alone) and after, and a modelled 137 s on
+# State Street with the real crowd layer, stand-in whole figures and human-spacing.js, the parties
+# walked as every walker was (before) and kept (after). About 20 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "1871 street parties walk together: on a Sunday afternoon most downtown walk in parties of two to four, each out of one door and in at one at one pace, abreast as the walk has room; past State Street no party splits, members keep their places within 0.5 m (a third out before) and never one inside another (T-4322)" \
+  node tools/test_crowd_parties.mjs
+
+# T-4298 (People H12, round 9: the review of 2026-12-25 saw at 1 m, gaze left, the near eye's iris
+# flat black with a red sliver at its inner corner). The life layer turned every eye 28 degrees in
+# its head, driving every near face's iris under its inner corner (to 4.0 mm); each eye now turns only as
+# far as its own lids leave white at the corner (human-skin.js fitEyeYaw; the seat step above reads
+# the corners). Four real bodies at LOD0 and LOD1 played through the real human-life.js at 60 Hz
+# (CPU, about 1 s), looking far left, right, up and down: each eye within its fitted limits, both
+# together (no crossed or splayed gaze) and still reaching their range. Node evidence only, not a
+# visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyes turn only as far as their own lids allow: on four bodies at LOD0 and LOD1 looking far left, right, up and down through the life layer, each eye stays within its fitted sideways limit, the two turn together within 1.5 degrees and still reach 80 % of their range (T-4298)" \
+  node tools/test_human_eye_limits.mjs
+
+# T-4308 (People H22 round 9, the independent review of #3344 on dev): Kate the cook's apron bib
+# was a strapless sheet, thin rings stood out from both sides of her neckline (her neckband, a flat
+# ring rebuilt a centimetre off the cloth), and John's tie knot stood out from his collar on a turn.
+# On the real exports dressed by dress()'s own passes, rest, a wide turn each way and a deep breath
+# (CPU, about 10 s): the neckband on the neckline, the bib's straps on the bodice and under the
+# waistband, the knot under the collar's edge and keeping to it. Not a visual review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Kate the cook's neckband lies on her neckline (median 2.5 mm), her apron bib's two straps run over the shoulders on the bodice and under the waistband with nothing through, and John's tie knot sits under his collar's front edge and keeps to it through a turn and a breath (T-4308)" \
+  node tools/test_human_bib_collar_turn.mjs
+
+# T-4308 (People H22 round 10, the review of round 9 on dev): John's collar edge wavy under the
+# jaw as he turns, specks of Kate's dress through her bib straps, Mary's strap frills standing off
+# like wings, the 1812 private's crossbelt ends standing off at the waist. On the real exports
+# dressed by dress()'s own passes (CPU, about 15 s): John's collar not drawn down by the cuffs cut
+# in its mesh and its top edge within 1 mm rms of its own line, nothing of Kate's dress through her
+# straps at rest, on a turn and a breath, Mary's frills' outer edge near the cloth; the crossbelts
+# are recorded (still open). Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "John Glessner's standing collar keeps its cut top edge, smooth round the neck (1 mm rms off its own line), Kate the cook's dress never shows through her bib's straps through a turn and a breath, and Mary the maid's strap frills lie within 6.5 mm of her bodice (T-4308)" \
+  node tools/test_human_h22_edges.mjs
+
+# T-4301 (People H15): the timed sounds in data/lips/ themselves, as the page reads them. Under a
+# second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Lip timings on file: every recorded line in data/lips/ decodes and reads as a track, and the sets are the ones the page asks for (T-4301)" \
+  node tools/build_lip_timings.mjs --check
+
+# T-4322 (People H37), round 10: the people review's 1904 encounter (walking up to John Glessner as
+# he talks with Frances on their evening walk). Real human-days.js, group-talk.js and
+# person-attention.js with real HumanActor figures, 13 starts, then real human-actions.js on their
+# own LOD1 rigs (about 5 s): the visitor's look keeps their chat (no turning to the camera, nobody
+# walking off), every greeting aimed at the one greeted, no hat to the camera while they talk,
+# parting one at a time with a nod. Not a visual review. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Walked up to mid-conversation, John and Frances Glessner keep turned to each other (widest 3 degrees, was 127, and she walked off), greet each other face to face, never tip a hat to the camera, and part one at a time with a nod once the visitor looks away (T-4322)" \
+  node tools/test_group_encounter.mjs
+
+# T-4309 (People H24 round 10, the independent review of dev, 2026-12-27: moiré over a wool
+# pinstripe and a silk bodice). Every wave fabric.js draws (a twill's wale and harmonic, a plain
+# weave's diagonals, a woven stripe) read against the pixel footprint from 0.25 to 20 mm a pixel,
+# before and after, with fabric.js's own statements checked (under a second): none keeps weight at
+# or past Nyquist, and a stripe's folded harmonics stay under 5 % of its contrast. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "No wave of the cloth shader is drawn at or past half a cycle a pixel, the weave whole up close, and a pinstripe's, stripe's or windowpane's folded harmonics under 5 % of its contrast at every footprint (T-4309)" \
+  node tools/test_fabric_band_limit.mjs
+
+# T-4309 (People H24 round 10: a felt hat's banded crown and flat faces, a boot's flat toe). On
+# the shipped GLBs (CPU, about 2 s): every modelled hat wound inside out turned the right way (its
+# shadow's normal bias had pushed into the crown), and hats and shoes smoothed on lod0 only: the
+# angle between neighbouring faces down, no crack, the sole no lower, and no phone or shared tier
+# loading lod0. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "Modelled hats turned the right way out on every level, and hats and shoes smoothed on lod0 (crown and toe faces at most 0.6 and 0.7 of the angle apart, no crack, sole no lower), lod0 loaded by no phone or shared tier (T-4309)" \
+  node tools/test_human_shells.mjs
+
+# T-1473: the native Unreal importer bedded every building at the lowest ground under its bounding
+# box, which put the Green Tree 1.6 m in the ground. Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "no 1835 building stands in the ground or over it in the Unreal preview (T-1473)" \
+  python3 tools/check_unreal_ground_contact.py
+selftest "…and the old bounding-box rule, an origin anchor, and a town lowered or raised are each refused" \
+  python3 tools/check_unreal_ground_contact.py --self-test
+
+# T-1359: the detector that tells torn, black-barred and static frames of the streamed Unreal game
+# from fast camera motion, dark doorways and letterboxing, on made-up frames. Its browser half,
+# test_watch_stream.mjs, needs Google Chrome's H.264 and is run by hand. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Streamed Unreal frames: the bad-frame detector names black bars, black strips, tears, static, blank and misplaced blocks, and stays quiet on fast pans, a shallow roof edge and letterboxing (T-1359)" \
+  node renderers/unreal/streaming/test_frame_faults.mjs
+
+# T-4309 (People H24 round 11, the owner's MacBook check, 2026-12-27: wavy bands across wool, cotton
+# and silk at the same spacing on Metal 1x/2x and in software; a silk yoke's jet beads read as
+# holes; a wool pinstripe zigzagged on the lapels and ran as rings round the sleeves). On the
+# shipped GLBs and fabric.js's own statements (CPU, about 35 s), before and after: the weave's
+# period at the materials sheet's coat view and the false bands it leaves in the review's
+# 960-pixel previews and the Mac's montage cells, the flanks' crowded wale, the pattern's lay on
+# sleeves, coat bodies and lapels, and a jet bead's lit top. Node evidence only, not a visual
+# review. Added at the end to keep earlier steps in their --part k/N slots.
+step "Cloth reads as fine cloth: the weave leaves under 0.5 % false bands in any smaller copy of the materials sheet, sleeves' and lapels' stripes run along the garment with no coordinate jump, and a jet bead is lit on top, not a pit (T-4309)" \
+  node tools/test_fabric_weave_lay.mjs
+
+# T-4308 (People H22 round 11, the MacBook check of round 10 on dev): John Glessner's blotchy lapel
+# facings, the collar leaf tearing off them as he turns and his tie ending square on top of his
+# waistcoat; Kate's bib doubled along her waistband; Mary's frills out past her shoulders; the 1812
+# private's breast tape through his crossbelts. On the real exports dressed by dress()'s own passes
+# (CPU, about 15 s): the facing's normals even row to row, the leaf over the facing at rest, on a
+# turn and a breath, the tie under the waistcoat, the bib under the band, the frills within 24 mm
+# of the strap over the shoulder, the tape under the belts. Not a visual review. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facings shade evenly (normals kink 0.8 degrees at most, p95), his collar leaf stays over them as he turns and his tie goes in under his waistcoat; Kate the cook's bib goes under her waistband, Mary the maid's frills lie along her straps over the shoulder, the 1812 private's breast tape stays under his crossbelts (T-4308)" \
+  node tools/test_human_h22_round11.mjs
+
+# T-4322 (People H37), round 11: people who talk keep room. A household's walks out of one door
+# were written on one line, so the Fields and their neighbours passed through each other; days now
+# lay each walk on its own lane (0.85 m from the others' standing places and walks). The 1933 gate
+# ticket queues now move: the head is served, walks off, the line closes up and a newcomer joins.
+# Measured over 60 s with the real days, spacing and fair-people modules. Node only, about 2 s.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Couples and households keep at least 0.6 m (the Fields 0.75 m drawn), and the 1933 gate ticket queues serve heads, close up and take newcomers over 60 s (T-4322)" \
+  node tools/test_group_room.mjs
+
+# T-4311 (People H26 round 11, Kevin's MacBook on 27 December: Mr. Glessner in the brougham had
+# no skin, "'_confidence' : redefinition"). The shader source three would compile for a cab
+# passenger, built as the app builds it (pressOnCushion, his drawn teeth in the skin's material,
+# the assembly's confidence pass): each confidence declaration once, no program key shared by two
+# sources. Node evidence only. Added at the end to keep earlier steps in their --part k/N slots.
+step "A cab passenger's skin compiles: _confidence and vConfidence declared once however the confidence patch is chained, his teeth in the same pressed copy, no program key shared by two sources (T-4311)" \
+  node tools/test_cab_passenger_skin.mjs
+
+# T-4311 (People H26 round 11): behind Mr. Glessner the brougham's lining is buttoned cloth in the
+# cab's enclosed light, not a flat board, and the waist rail's edge under the rear quarter catches
+# no sun as a white line. Node evidence only (geometry, rays, the BRDF on the CPU). Added at the
+# end to keep earlier steps in their --part k/N slots.
+starts_first step "Behind Mr. Glessner the brougham's lining is buttoned cloth in the cab's own dimmer light, and no sun draws a white line along the rear quarter's lower edge, from either side (T-4311)" \
+  node tools/test_brougham_cab_lining.mjs
+
+step "The 1893 parcel counter has eighteen-inch pigeonholes and space for a visitor to write (T-4664)" \
+  node tools/test_comfort_check_1893.mjs
+
+step "The lifeboat at Woman’s Landing clears the stairs and passenger float and other boats recognize it (T-4664)" \
+  node tools/test_lifeboat_1893.mjs
+
+step "Visitors can reach all 20 Casino Pier windows and pass through all 36 shelters (T-4664)" \
+  node tools/test_pier_detail_1893.mjs
+
+step "The 1933 North Entrance has a plaza-facing information counter for reports of lost property (T-4665)" \
+  node tools/test_information_1933.mjs
+
+step "Visitors to the 1933 fair can see service desks through the doors of Sears (T-4665)" \
+  node tools/test_sears_services_1933.mjs
+
+step "Operators at all 24 Midway counters face the visitor and work clear of shelves (T-4667)" \
+  node tools/test_game_operators_1933.mjs
+
+step "The visitor can play Hoop-la, Rollaball and Fish Pond, win a prize, play again and leave (T-4667)" \
+  node tools/test_midway_games_1933.mjs
+
+# T-4311 (People H26 round 12): the brougham's cab glass is clear (no diffuse white of its own laid
+# over what is seen through it), so the lining's buttoning and Mr. Glessner show through it, and the
+# use outline no longer draws on the cab's lining (its sill drew a lamp-white line along every
+# window's lower edge). Node evidence only (materials, ray casts, an idealised light on the CPU).
+# About 8 minutes on a shared machine, hence starts_first. Added at the end to keep earlier steps in
+# their --part k/N slots.
+starts_first step "The brougham's cab glass can be drawn clear (off by default until a picture passes it): no white of its own over the lining, so the buttoning shows through it; the use outline leaves the cab's lining alone (T-4311)" \
+  node tools/test_brougham_cab_clear_glass.mjs
+
+# T-4308 (People H22 round 12, the round 11 review's pictures): the 1812 private's white breast lace
+# met his white crossbelts with no edge between them, his belts ended in mid-air over his cartridge
+# box, and John Glessner's coat seams stood off the cloth as strips along his shoulder's outline.
+# On the real exports dressed by dress()'s own passes, John with his person's variation (CPU): the
+# lace loops stop clear of the belts, the box's top stands over the belt's end on its side, the
+# seams' outer edges lie on the coat, the facing is duller. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "The 1812 private's breast lace stops clear of his crossbelts and his cartridge box's top stands over the belt's end; John Glessner's coat seams lie on the cloth along his shoulders (T-4308)" \
+  node tools/test_human_h22_round12.mjs
+
+# T-4322 (People H37), round 12: the people review of dev with round 11 (run 52130575776, 1871 State
+# Street on a Sunday) saw a party of near-identical walkers advancing in step and two oncoming walkers
+# looking at the camera; round 11 left 1835's household walks inside the knots at their doors. A
+# party's members now wear different bodies and begin their strides a third of a cycle apart; a
+# walker glances at the visitor briefly while still off and lets go before they meet; 1835's walks
+# keep room from the door knots' rings. Node only (real human-life.js on lod1 figures, the real 1871
+# streets and crowd layer, the 1835 days with street knots), about 4 s. Not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Parties of the 1871 street crowd wear different bodies and walk out of step, walkers glance at the visitor (no look over 1 s, none held as they pass, never both of a pair), and 1835's household walks keep 0.6 m from the knots at their doors (T-4322)" \
+  node tools/test_group_glance_step.mjs
+
+# T-4309 (People H24 round 12, the independent look at round 11's pictures, 2026-12-27: on the
+# black-lapel test the wool lapels had a pale mottled wash and the pinstripes kinked across them;
+# silk looked like plastic or latex). On the real exports dressed by dress()'s own passes and
+# fabric.js's own statements (CPU, about 20 s), before and after: a sack coat's lapel facing drawn
+# in its coat's wool rather than a tie's glossy silk, the facing and the lapel piece laid alike at
+# the notch, a silk's highlight taking its colour and drawn out across its thread. Node evidence
+# only, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "A sack coat's lapel facing is its coat's wool (no tie-silk highlight, 19x before), its stripes run on from the lapel piece with no turn or phase jump at the notch, and silk's highlight takes its colour and is drawn out across its thread, not round as a plastic's (T-4309)" \
+  node tools/test_fabric_r12_facing_silk.mjs
+
+step "1893 Marine Café pass, return and service aisle" \
+  node tools/test_marine_service_1893.mjs
+
+step "1893 Lapland public seats, gate and aisle" \
+  node tools/test_lapland_chairs_1893.mjs
+
+step "1893 Children’s Building reception and roof" \
+  node tools/test_childrens_building_1893.mjs
+
+step "1893 sale windows and collector equipment leave the exit passages clear" \
+  node tools/test_street_admissions_1893.mjs
+
+step "Rolling chair prices are visible from the approach at all five 1893 stations" \
+  node tools/test_chair_dispatch_1893.mjs
+
+step "1893 Libbey public aisle, display cases and furnace sightline" \
+  node tools/test_libbey_vestibule_1893.mjs
+
+step "Public Comfort at Terminal Station, a walk past the register, piano and wicker seating" \
+  node tools/test_terminal_room_1893.mjs
+
+step "Midway street alarms face the path and Chicago hydrants carry three hose connections" \
+  node tools/test_fire_protection_1933.mjs
+
+step "Rickshaw hood, passenger sightline and clear waiting chairs at the 1933 fair" \
+  node tools/test_roller_chairs_1933.mjs
+
+step "Western Union filing hall, four public counters and 72 operator places" \
+  node tools/test_telegraph_office_1893.mjs
+
+step "Medical transfer float, hand litter and chair clear of passenger boats" \
+  node tools/test_medical_landing_1893.mjs
+
+step "The 23rd Street pay booths show two receivers and two three-slot gauges" \
+  node tools/test_pay_telephones_1933.mjs
+
+step "Government post office, three service windows and public sorting gallery" \
+  node tools/test_postal_gallery_1893.mjs
+
+step "Administration receipts, guarded windows and closed doors on the 1933 west front" \
+  node tools/test_bank_1933.mjs
+
+step "Federal lawn pipe rings, shade clearance and picnic baskets" \
+  node tools/test_picnic_1933.mjs
+
+step "Terminal Station telephone, receiver, writing ledge and chair clearances" \
+  node tools/test_comfort_phone_1893.mjs
+
+step "Enchanted Island reading room, child seating and return desk" \
+  node tools/test_library_1933.mjs
+
+step "Machinery Hall gallery and ground floor hose reels on the standpipe" \
+  node tools/test_hose_reel_1893.mjs
+
+step "Victor Vienna Garden café bar, parasols, tables and walkways" \
+  node tools/test_vienna_garden_1933.mjs
+
+step "Ten staffed 1933 ticket windows, stock and handoff space" \
+  node tools/test_gate_tickets_1933.mjs
+
+step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
+  node tools/test_incubator_gallery_1933.mjs
+
+# T-4308 (People H22 round 13, the round 12 review's pictures, collars/john-turn-f03..f06 and Mary's
+# apron): a pale patch at the top of John Glessner's lapel on a turn, his shoulder seam crossing the
+# armhole in an X and ending in square nicks, Mary's frill standing out past her shoulders. On the
+# real exports dressed by dress()'s own passes (CPU): the facing's top third shaded within its bound
+# of its own posed surface in every pose, with the coat behind it; no shoulder seam on the arm's side
+# of the armhole, its ends narrowed; the frill close past the strap and on the bodice over the
+# shoulder. Not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facing is shaded as he stands and his shoulder seams stop at the armhole; Mary Reynolds' apron frill lies on her shoulder (T-4308)" \
+  node tools/test_human_h22_round13.mjs
+
+# T-4311 (People H26 round 13): the use outline (the lamp-white line round the team Interact names)
+# leaves the brougham's seat upholstery alone, as round 12 left its lining: with the linings out, the
+# upholstery took one of the outline's 12 places and lit a white edge down the seat back beside
+# Mr. Glessner. Node evidence only (the real coach GLBs, materials on the CPU). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "The use outline round the Glessner brougham draws no line on its seat inside the cab, seen through the glass (T-4311)" \
+  node tools/test_brougham_use_outline_seat.mjs
+
+step "1933 Soldier Field roofs, track and stairs from the field to both colonnades" \
+  node tools/test_soldier_steps_1933.mjs
+
+step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
+  node tools/test_stadium_pavilions_1933.mjs
+
+# T-4309 (People H24 round 13, the independent look at round 12's pictures, 2026-12-27: brass did
+# not read as metal, silk still read as plastic, the pinstripes still kinked). On the real exports
+# dressed by dress()'s own passes (CPU, about 30 s), before and after: each metal button's flat face
+# domed in its normals so it mirrors sky and ground, a dress silk's highlight lowered and broken by
+# its threads with a glow in its own colour (ties and lapel facings untouched), and a seam drawn
+# where the sleeve's pinstripes meet the body's. Node evidence only, not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
+  node tools/test_fabric_r13_silk_brass_stripes.mjs
+
+# T-4718 (owner's iPad, 2026-12-27, dev, 1933 fair, 1 July 9:15 am): two women in long navy dresses
+# on a fair bench showed their knee caps through holes in the skirt and their hands and wrists through
+# it at the lap. On the real exports dressed by dress()'s own passes for 1933 (the frock, the blouse
+# and skirt, a girl's frock; every level; `bench` held 2 s on the CPU, about 25 s): no leg skin over
+# the lap through the seated cloth (a knee's half-bend bone over the knee, human-skirt.js LAP_KNEE; the
+# coarse levels' leg skin under a skirt, human-hem.js UNDER_SEATED), the hands on the lap and none
+# under it (human-actions.js LAP_HANDS), and standing unchanged. Node only, not a visual review. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "Seated on a bench in a skirt, no knee comes through the cloth and the hands rest on the lap, at every level; standing unchanged (T-4718)" \
+  node tools/test_seated_skirt_breakthrough_t4718.mjs
+
+# T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
+# we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
+# centimetre apart are drawn in height order near the eye and in polygon-offset order from about 8 m on, so
+# a layer laid on another but pulled toward the eye less showed only in a band at the walker's feet. On the
+# real Light and Full 1933 cities (CPU, about 45 s), every opaque ground layer within 3 cm of another is put
+# to an iPad's depth sums at walking height: the Greyhound lanes over Leif Eriksen Drive's band and the
+# Burlington apron over the walk show through nowhere, and what else flips about the fair walks does not
+# grow. Node evidence, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
+  node tools/test_fair_walk_showthrough_t4719.mjs
+
 check_summary
 exit $CHECK_FAILED
+
+# T-4322 (People H37), round 13: the people review of dev with round 12 (run 52173947603, 1871 State
+# Street on a Sunday) still saw a pack of look-alike walkers: two parties of four of the street crowd
+# laid at one place on the west walk, walking through each other as one bunch of eight. And two at
+# one newspaper corner ended their walks 0.73 m apart (town-1871.js pointsAt clamped every walk end
+# past the block to its corner). Strangers going one way on the walk now keep behind one another
+# (crowd.js keepBehind), and a walk that would run past the block ends in the room there is. Node
+# only (the real 1871 streets, doors, people and crowd layer, 60 s at State and Madison; the town's
+# walk ends), about 7 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
+  node tools/test_group_keep_behind.mjs

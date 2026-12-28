@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_014",
  "scene": "1871",
- "name": "The Saunders household at 487 S. Halsted",
+ "name": "The Barker household at 498 S. Union",
  "head": "hh_1871_dekoven_014_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_023_s_09",
+   "place_or_structure_id": "context1871_curve_0227_l_035",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Saunders at 487 S. Halsted (p. 785); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard Barker at 498 S. Union (p. 97); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 785",
-   "claim": "The head of the household as the alphabetical directory prints them: Saunders Joseph, wks. Simon <fc Bro, r. 487 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 97",
+   "claim": "The head of the household as the alphabetical directory prints them: Barker Richard, Mrs, r. 498 S. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_014_1",
-   "name": "Joseph Saunders",
+   "name": "Richard Barker",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 785: printed 'Saunders Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 97: printed 'Barker Richard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 785)",
+     "value": "As Edwards' 1871 directory prints it (p. 97)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "487 S. Halsted",
+     "value": "498 S. Union",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 785",
-     "claim": "Saunders Joseph, wks. Simon <fc Bro, r. 487 S. Halsted"
+     "locator": "p. 97",
+     "claim": "Barker Richard, Mrs, r. 498 S. Union"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Saunders living at 487 S. Halsted (p. 785). He was born about 1839 in Norway and came to Chicago about 1861. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Richard Barker living at 498 S. Union (p. 97). He was born about 1839 in Norway and came to Chicago about 1861. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_014_2",
-   "name": "Hanna Saunders",
+   "name": "Hanna Barker",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Norway and came to Chicago about 1861. She keeps house for her husband Joseph and their family on the West Side near DeKoven Street. The family's church is Our Saviour's."
+     "She was born about 1844 in Norway and came to Chicago about 1861. She keeps house for her husband Richard and their family on the West Side near DeKoven Street. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_014_3",
-   "name": "Gunhild Saunders",
+   "name": "Gunhild Barker",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_dekoven_014_4",
-   "name": "Anders Saunders",
+   "name": "Anders Barker",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

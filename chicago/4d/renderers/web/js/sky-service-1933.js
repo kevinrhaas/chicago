@@ -1,3 +1,4 @@
+import { skySeats, SKY_CUSHION } from './sky-passengers-1933.js';
 // Lohr, Fair Management, pp. 173 and 232–233. A car comes off the haul
 // rope, rounds the back of the tower on rigid rails and takes the other
 // span. The dwell and acceleration times are inferred. See SKY-SERVICE.md.
@@ -64,7 +65,16 @@ export function skyService(west,east,span,ground,place) {
     }
   }
   update();
-  return {upperDeck:upperFloor-lowerFloor,stops,cars:()=>cars,update,
+  // T-4390: the riders' seats as the cars lie now (fair-riders-1933.js), each facing out over the side.
+  const riders=cars.map((car,i)=>skySeats(i+1).map((seat,j)=>({key:car.id+':'+j,kind:'rider',sex:seat.sex,look:seat.v,seat,car})));
+  function seated() {
+    return riders.flat().map(r=>{
+      const h=r.car.travel*Math.PI/180,fe=Math.sin(h),fn=Math.cos(h),{x,y,side,upper}=r.seat,{e,n,y:floor}=r.car.body;
+      return {key:r.key,kind:r.kind,sex:r.sex,look:r.look,e:e+x*fe-y*fn,n:n+x*fn+y*fe,
+        y:floor+(upper?upperFloor-lowerFloor:0)+SKY_CUSHION,heading:(r.car.travel-90*side+360)%360};
+    });
+  }
+  return {upperDeck:upperFloor-lowerFloor,stops,cars:()=>cars,seated,update,
     hold(id,on) {
       if(!on) holds.delete(id);
       // Keep dispatch spacing when a step-on or step-off animation

@@ -17,6 +17,7 @@ export default register('pack', {
   'use.posted': 'Read the Tribune item posted in town',
   'use.stops': 'Find a car stop',
   'spent': 'You pay the conductor five cents.',
+  'spent.sidewalk': 'You pay five cents: ride as long as you like.',
   'use.away': 'Not here. Read it in its own year.',
   privacy: 'Kept in this browser only. Nothing is sent anywhere.',
   'error.storage': 'This browser is not saving your pack. It lasts until you leave the page.',
@@ -57,6 +58,10 @@ export default register('pack', {
   'item.fare1871.title': 'Five cents for the horse cars',
   'item.fare1871.about': 'A horse-car ride, any distance: the city’s 1858 horse-railway ordinance set the fare at no more than five cents. The conductor takes it when you board a car. Five cents in your pocket, not a printed slip: no record read shows a rider being handed one.',
   'item.fare1871.where': 'Handed to you on arrival',
+
+  'item.fare1893.title': 'Five cents for the Moving Sidewalk',
+  'item.fare1893.about': 'One ride on the Great Landing Pier’s Moving Sidewalk, for as long as you like. Flinn’s Official Guide gives the fare as five cents. It is taken once, when you step on. Crossing to the benches costs nothing more.',
+  'item.fare1893.where': 'Handed to you on arrival',
 
   'item.map1904.title': 'Map of Chicago, 1904',
   'item.map1904.about': 'E. H. Talbot’s industry and railroad map of Chicago, 1904.',

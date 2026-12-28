@@ -131,4 +131,36 @@ for (const [a, b] of [[[-50, -60], [60, 70]], [[0, 0], [45, 30]], [[-120, 100], 
   ok(!X.clearSegment(C - 40, C, C + 40, C), 'the exact capsule test meets the block too');
 }
 
+// T-4009: on a phone the search's own arrays (16 of the grid's 23 bytes a cell) are made by the
+// first search, let go once none has used them for `scratchRestMs`, and made again by the next;
+// the grid stays built and every answer is the same.
+{
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const a = { e: -50, n: -60 }, b = { e: 60, n: 70 };
+  visitor.e = 0; visitor.n = 0; visitor.flying = false;
+  const P = make({ maxCells: 100000, windowCells: 40000, scratchRestMs: 40 });
+  ok(P.blockedAt(30, 30) && !P.blockedAt(0, 0), 'a point is answered');
+  ok(!P.stats.scratchMade, 'without the search arrays');
+  const first = JSON.stringify(P.plan(a, b).points);
+  ok(P.stats.scratchMade === 1, 'the first plan makes them');
+  await wait(25);
+  P.plan(a, b);
+  await wait(25);
+  ok(!P.stats.scratchRested, 'a plan inside the wait keeps them');
+  await wait(400);
+  ok(P.stats.scratchRested === 1 && P.built, 'idle, they are let go and the grid is kept');
+  const { buildMs } = P.stats;
+  ok(JSON.stringify(P.plan(a, b).points) === first && P.stats.scratchMade === 2, 'the next plan makes them again and is the same plan');
+  ok(P.stats.buildMs === buildMs && P.blockedAt(30, 30), 'with nothing rebuilt');
+  await wait(400);
+  visitor.e = 300; visitor.n = 300;
+  const c = { e: 280, n: 280 }, d = { e: 340, n: 330 };
+  ok(JSON.stringify(P.plan(c, d).points) === JSON.stringify(whole.plan(c, d).points), 'and a window moved after a rest plans as the whole grid does');
+  const later = await P.planLater(c, d);
+  ok(JSON.stringify(later.points) === JSON.stringify(whole.plan(c, d).points), 'a job too');
+  ok(!R.stats.scratchRested && !whole.stats.scratchRested, 'a computer keeps its arrays');
+  visitor.e = 0; visitor.n = 0;
+  await wait(400);
+}
+
 console.log(`test_route_window: PASS (${checks} checks)`);

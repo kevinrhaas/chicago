@@ -88,6 +88,58 @@ for(const detail of ['full','light']) {
  }
  assert.equal(coaches.length,14);
  assert.equal(stops.length,5);
+ // T-4685. The gate and rope belong on the side of the boarding step.
+ // Check the actual service destination against the stationary queue.
+ const {stops:destinations}=coaches.find(m=>m.fairService).fairService;
+ for(const gate of stops) {
+   const stop=destinations.find(s=>s.id+'_stop'===gate.name);
+   const local=(e,n)=>gate.worldToLocal(new THREE.Vector3(e,gate.position.y,-n));
+   const step=local(stop.e,stop.n);
+   const [fare,rope]=result.footprints.filter(r=>r.id.startsWith(gate.name+':'))
+     .map(r=>new THREE.Box3().setFromPoints(r.pts.map(p=>local(...p))));
+   assert.ok(rope.min.z>step.z+.34&&step.z>1.34+.34,gate.name+' boarding side');
+   assert.ok(rope.min.x<step.x&&rope.max.x>step.x,gate.name+' roped length');
+   // A clear step alone can leave the adjacent through walk blocked.
+   // Sample the surveyed lines against both the fare stand and rope.
+   const route={
+     greyhound_terminal_stop:['burnham','Museum terminal loop'],
+     greyhound_south_stop:['south','Pageant to South Entrance, inland walk']
+   }[gate.name];
+   if(route){
+     const [area,name]=route;
+     const file=new URL('data/traces/fairgrounds/1933/'+area+'-walks.json',root);
+     const {line}=JSON.parse(readFileSync(file)).features.find(w=>w.name===name);
+     for(let i=1;i<line.length;i++){
+       const a=local(...line[i-1]),b=local(...line[i]);
+       const count=Math.ceil(a.distanceTo(b)/.1);
+       for(let j=0;j<=count;j++){
+         const point=a.clone().lerp(b,j/count);
+         assert.ok(Math.min(fare.distanceToPoint(point),rope.distanceToPoint(point))>.39,
+           name+' needs shoulder clearance at '+point.toArray());
+       }
+     }
+   }
+   const opening=(fare.max.x+rope.min.x)/2;
+   assert.ok(opening-fare.max.x>.6,gate.name+' queue entry');
+   const down=new THREE.Raycaster();
+   function top(x,z) {
+     down.set(gate.localToWorld(new THREE.Vector3(x,1.8,z)),new THREE.Vector3(0,-1,0));
+     const hit=down.intersectObject(gate,false)[0];
+     return hit&&hit.point.y-gate.position.y;
+   }
+   const q=rope.getCenter(new THREE.Vector3()).z;
+   assert.ok(top(-5.8,q+.203)>1.38,gate.name+' coin slot');
+   for(let i=0;i<4;i++){
+     const t=-3.2+i*2;
+     assert.ok(top(t,q)>1.04&&Math.abs(top(t+1,q)-.918)<.004,gate.name+' sag');
+   }
+   for(const shoulder of [-.34,0,.34]){
+     for(let z=q+1.25;z>=step.z;z-=.05)
+       assert.equal(top(opening+shoulder,z),undefined,gate.name+' queue entry');
+     for(let x=opening;x<=step.x;x+=.05)
+       assert.equal(top(x,step.z+shoulder),undefined,gate.name+' walk to coach');
+   }
+ }
  assert.equal(new Set(coaches.map(p=>p.geometry)).size,1);
  assert.ok(coaches.some(b=>b.position.x<1920 && b.position.z<2340));
  assert.ok(coaches.some(b=>b.position.x>2000 && b.position.x<2090 && b.position.z<2310));

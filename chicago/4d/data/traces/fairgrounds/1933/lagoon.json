@@ -1668,13 +1668,14 @@
     {
       "id": "general_exhibits",
       "label": "General Exhibits Building",
-      "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. A fire insurance map marks four ramps. Their slopes and landing positions are estimates.",
+      "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. A fire insurance map marks four ramps. A viaduct linked the north end to the Hall of Science. The inclines, access stairs and landing positions are estimates. Lost and Found had an office in this building. Visitors could report a loss at any information booth. Anyone turning in an item at a booth kept one copy of the ticket. A messenger brought the item and two copies to the office. Its exact location is unknown.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
         "century_of_progress_1933_official_view_book",
         "kaufmann_fabry_century_progress_panorama_1933",
-        "chicagology_general_exhibits_1933"
+        "chicagology_general_exhibits_1933",
+        "lohr_fair_management_sky_ride"
       ],
       "parts": [
         {
@@ -3550,7 +3551,7 @@
     {
       "id": "hall_of_religion",
       "label": "Hall of Religion",
-      "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. Trees frame the deep entrance arch. Their positions are estimates. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
+      "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. Two flights lead up from the lagoon garden to the east terrace. Their dimensions and the planting positions are estimates. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -5144,12 +5145,14 @@
     },
     {
       "id": "gate_23rd_1933",
+      "entry": [3, 4],
       "label": "23rd Street entrance",
-      "note": "The 23rd Street viaduct brought streetcar passengers to this circular entrance. The April map shows five groups of booths with gaps between them. A 1933 panorama shows slender towers above the ring, but the viaduct hides parts of the gate. The tower count and heights are estimates.",
+      "note": "The 23rd Street viaduct brought streetcar passengers to this circular entrance. The April map shows five groups of booths with gaps between them. A 1933 panorama shows slender towers above the ring, but the viaduct hides parts of the gate. The tower count and heights are estimates. An arrow near Infant Incubators pointed toward public telephones. The two pay booths here illustrate the service. The photograph does not show where the phones stood.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "kaufmann_fabry_century_progress_panorama_1933"
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "lohr_fair_management_sky_ride"
       ],
       "parts": [
         {
@@ -8343,7 +8346,7 @@
     {
       "id": "enchanted_island",
       "label": "Enchanted Island",
-      "note": "Five acres between the lake and the lagoon belonged to children. They could slide down Magic Mountain, ride a miniature train or visit a fairy castle. The curved arcade follows the April plan, and period illustrations suggest the roof colors. The guide lists the miniature railroad. Its track, platform and train design are estimates.",
+      "note": "Five acres between the lake and the lagoon belonged to children. They could slide down Magic Mountain, ride a miniature train or visit a fairy castle. The curved arcade follows the April plan, and period illustrations suggest the roof colors. The guide lists the miniature railroad. Its track, platform and train design are estimates. The children’s library is listed in the guide. Look for it in the arcade south of Magic Mountain. Its exact location and furnishings are inferred.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -10349,7 +10352,7 @@
     {
       "id": "carlsons_restaurant",
       "label": "Restaurant at Carlson’s Amusements",
-      "note": "Midway visitors could stop for a meal at this narrow restaurant beside Carlson’s Amusements. The April plan shows a rounded end and marks the building at 12 feet. The model simplifies the curve. The map gives no restaurant name, menu or details of the street front.",
+      "note": "Midway visitors could stop for a meal at this narrow restaurant beside Carlson’s Amusements. The April plan shows a rounded end and marks the building at 12 feet. The model simplifies the curve. The map gives no restaurant name, menu or details of the street front. Set 11.5 m nearer the lake and 7 m farther north than the April 1933 plan draws it: the Koss panorama puts the fair’s fence where the plan has this building (docs/RESEARCH/worlds-fairs/1933/SOUTH-MIDWAY.md).",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -10358,46 +10361,46 @@
           "sheet": 3,
           "pixels": [
             [
-              2207,
-              6664
+              2181.01,
+              6579.56
             ],
             [
-              2241,
-              6623
+              2215.01,
+              6538.56
             ],
             [
-              2348,
-              6634
+              2322.01,
+              6549.56
             ],
             [
-              2345,
-              6674
+              2319.01,
+              6589.56
             ],
             [
-              2228,
-              6671
+              2202.01,
+              6586.56
             ]
           ],
           "pts": [
             [
-              2083.127,
-              -4181.078
+              2094.627,
+              -4174.078
             ],
             [
-              2090.456,
-              -4184.566
+              2101.956,
+              -4177.566
             ],
             [
-              2092.837,
-              -4200.783
+              2104.337,
+              -4193.783
             ],
             [
-              2086.816,
-              -4201.838
+              2098.316,
+              -4194.838
             ],
             [
-              2082.879,
-              -4184.443
+              2094.379,
+              -4177.443
             ]
           ],
           "height_m": 3.658,
@@ -10410,7 +10413,7 @@
     {
       "id": "carlsons_amenities",
       "label": "Washrooms at Carlson’s Amusements",
-      "note": "Public washrooms stood between the restaurant and Carlson’s small show building near the fairground fence. The April plan labels them “Toilets” and specifies plasterboard on wood framing. The model follows the 12-foot height, with the doors and windows placed by estimate.",
+      "note": "Public washrooms stood between the restaurant and Carlson’s small show building near the fairground fence. The April plan labels them “Toilets” and specifies plasterboard on wood framing. The model follows the 12-foot height, with the doors and windows placed by estimate. Set 11.5 m nearer the lake and 7 m farther north than the April 1933 plan draws it: the Koss panorama puts the fair’s fence where the plan has this building (docs/RESEARCH/worlds-fairs/1933/SOUTH-MIDWAY.md).",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -10419,38 +10422,38 @@
           "sheet": 3,
           "pixels": [
             [
-              2374.48,
-              6673.38
+              2353.33,
+              6569.86
             ],
             [
-              2529.89,
-              6686.98
+              2508.74,
+              6583.46
             ],
             [
-              2521.52,
-              6782.62
+              2500.37,
+              6679.1
             ],
             [
-              2366.11,
-              6769.02
+              2344.96,
+              6665.5
             ]
           ],
           "pts": [
             [
-              2088.011,
-              -4206.169
+              2102.511,
+              -4199.169
             ],
             [
-              2091.82,
-              -4229.635
+              2106.32,
+              -4222.635
             ],
             [
-              2077.379,
-              -4231.979
+              2091.879,
+              -4224.979
             ],
             [
-              2073.57,
-              -4208.513
+              2088.07,
+              -4201.513
             ]
           ],
           "height_m": 3.658,
@@ -10462,1179 +10465,55 @@
     },
     {
       "id": "carlsons_kiosk",
-      "label": "Kiosk at Carlson’s Amusements",
-      "note": "Carlson Amusement Enterprise advertised a Midway show and sold a statue called “American Girl.” An arrow on the April map points to this small building beside the washrooms. The 18-foot height comes from the plan. The arrangement of signs and sales counters remains uncertain.",
-      "source_ids": [
-        "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
-      ],
-      "parts": [
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2577.9,
-              6700.73
-            ],
-            [
-              2630.77,
-              6704.43
-            ],
-            [
-              2626.1,
-              6771.27
-            ],
-            [
-              2573.23,
-              6767.57
-            ]
-          ],
-          "pts": [
-            [
-              2091.586,
-              -4237.242
-            ],
-            [
-              2093.018,
-              -4245.19
-            ],
-            [
-              2082.97,
-              -4247.002
-            ],
-            [
-              2081.537,
-              -4239.054
-            ]
-          ],
-          "height_m": 5.486,
-          "style": "flat",
-          "wall": "#cfb899",
-          "roof": "#787c78"
-        }
-      ]
-    },
-    {
-      "id": "oriental_village_1933",
-      "label": "Oriental Village",
-      "note": "The fair advertised this free attraction as “Oriental Village.” Visitors browsed a bazaar, rode camels and saw performances in a lakeside tent. The April plan puts theaters and restaurants along the street. A period illustration suggests the domed gateway and colors.",
+      "label": "Carlson’s show building",
+      "note": "Carlson Amusement Enterprise advertised a Midway show and sold a statue called “American Girl.” An arrow on the April map points to a small building here. The Koss panorama shows a longer, lower one with a flat roof and a white wall along the fence, and the model follows the picture. The colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "century_of_progress_1933_official_view_book",
-        "kaufmann_fabry_century_progress_panorama_1933"
+        "koss_century_progress_panorama_1933"
       ],
       "parts": [
         {
           "sheet": 3,
           "pixels": [
             [
-              2531,
-              5864
+              2517.91,
+              6621.12
             ],
             [
-              2610,
-              5852
+              2672.83,
+              6602.84
             ],
             [
-              2648,
-              6044
+              2711.75,
+              6676.33
             ],
             [
-              2568,
-              6063
+              2549.92,
+              6713.85
             ]
           ],
           "pts": [
             [
-              2213.429,
-              -4198.991
+              2101.1,
+              -4225.4
             ],
             [
-              2218.159,
-              -4210.211
+              2109.6,
+              -4247.6
             ],
             [
-              2191.22,
-              -4223.012
+              2100.2,
+              -4256.1
             ],
             [
-              2185.419,
-              -4211.906
+              2088.6,
+              -4233.6
             ]
           ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#f2e9d0",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2675,
-              6012
-            ],
-            [
-              2777,
-              6053
-            ],
-            [
-              2850,
-              6017
-            ],
-            [
-              2868,
-              6053
-            ],
-            [
-              2789,
-              6085
-            ],
-            [
-              2668,
-              6045
-            ]
-          ],
-          "pts": [
-            [
-              2196.958,
-              -4225.803
-            ],
-            [
-              2194.719,
-              -4242.405
-            ],
-            [
-              2202.77,
-              -4251.84
-            ],
-            [
-              2198.126,
-              -4255.847
-            ],
-            [
-              2190.442,
-              -4245.375
-            ],
-            [
-              2191.821,
-              -4226.004
-            ]
-          ],
-          "height_m": 5.486,
+          "height_m": 4.3,
           "style": "flat",
-          "wall": "#cfb899",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2901,
-              5999
-            ],
-            [
-              3072,
-              5924
-            ],
-            [
-              3119,
-              5868
-            ],
-            [
-              3144,
-              5881
-            ],
-            [
-              3097,
-              5949
-            ],
-            [
-              2908,
-              6029
-            ]
-          ],
-          "pts": [
-            [
-              2207.338,
-              -4258.7
-            ],
-            [
-              2224.818,
-              -4281.152
-            ],
-            [
-              2234.85,
-              -4285.998
-            ],
-            [
-              2233.865,
-              -4290.178
-            ],
-            [
-              2222.061,
-              -4285.781
-            ],
-            [
-              2203.169,
-              -4260.857
-            ]
-          ],
-          "height_m": 3.658,
-          "style": "flat",
-          "wall": "#cfb899",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3114.96,
-              5673.81
-            ],
-            [
-              3133.09,
-              5767.07
-            ],
-            [
-              3189.04,
-              5756.19
-            ],
-            [
-              3170.91,
-              5662.93
-            ]
-          ],
-          "pts": [
-            [
-              2263.384,
-              -4278.132
-            ],
-            [
-              2250.286,
-              -4284.301
-            ],
-            [
-              2253.988,
-              -4292.159
-            ],
-            [
-              2267.085,
-              -4285.99
-            ]
-          ],
-          "height_m": 6.401,
-          "style": "tent",
-          "wall": "#f8dfad",
-          "roof": "#995340"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3180.32,
-              5654.38
-            ],
-            [
-              3198.45,
-              5747.63
-            ],
-            [
-              3239.68,
-              5739.62
-            ],
-            [
-              3221.55,
-              5646.37
-            ]
-          ],
-          "pts": [
-            [
-              2268.7,
-              -4287.06
-            ],
-            [
-              2255.605,
-              -4293.228
-            ],
-            [
-              2258.331,
-              -4299.019
-            ],
-            [
-              2271.427,
-              -4292.85
-            ]
-          ],
-          "height_m": 6.401,
-          "style": "tent",
-          "wall": "#f8dfad",
-          "roof": "#995340"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3242.89,
-              5638.05
-            ],
-            [
-              3261.01,
-              5731.3
-            ],
-            [
-              3309.11,
-              5721.95
-            ],
-            [
-              3290.99,
-              5628.7
-            ]
-          ],
-          "pts": [
-            [
-              2273.455,
-              -4295.691
-            ],
-            [
-              2260.359,
-              -4301.858
-            ],
-            [
-              2263.54,
-              -4308.613
-            ],
-            [
-              2276.637,
-              -4302.446
-            ]
-          ],
-          "height_m": 6.401,
-          "style": "tent",
-          "wall": "#f8dfad",
-          "roof": "#995340"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3126.72,
-              5779.99
-            ],
-            [
-              3301.04,
-              5749.26
-            ],
-            [
-              3315.28,
-              5830.01
-            ],
-            [
-              3140.96,
-              5860.74
-            ]
-          ],
-          "pts": [
-            [
-              2248.139,
-              -4283.844
-            ],
-            [
-              2259.204,
-              -4308.444
-            ],
-            [
-              2247.809,
-              -4313.57
-            ],
-            [
-              2236.744,
-              -4288.97
-            ]
-          ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#e9c099",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3318.81,
-              5837.79
-            ],
-            [
-              3353.54,
-              6034.75
-            ],
-            [
-              3311.19,
-              6042.21
-            ],
-            [
-              3276.46,
-              5845.25
-            ]
-          ],
-          "pts": [
-            [
-              2246.792,
-              -4314.383
-            ],
-            [
-              2218.998,
-              -4326.886
-            ],
-            [
-              2216.31,
-              -4320.909
-            ],
-            [
-              2244.105,
-              -4308.406
-            ]
-          ],
-          "height_m": 5.486,
-          "style": "flat",
-          "wall": "#cfb899",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3152,
-              6304
-            ],
-            [
-              3151,
-              6144
-            ],
-            [
-              3246,
-              5869
-            ],
-            [
-              3293,
-              6077
-            ],
-            [
-              3196,
-              6109
-            ],
-            [
-              3208,
-              6294
-            ]
-          ],
-          "pts": [
-            [
-              2171.68,
-              -4307.194
-            ],
-            [
-              2195.278,
-              -4301.057
-            ],
-            [
-              2239.456,
-              -4304.796
-            ],
-            [
-              2210.49,
-              -4319.525
-            ],
-            [
-              2202.132,
-              -4306.394
-            ],
-            [
-              2175.254,
-              -4315.092
-            ]
-          ],
-          "height_m": 3.658,
-          "style": "flat",
-          "wall": "#e9c099",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3150.08,
-              6250.3
-            ],
-            [
-              3200.8,
-              6244.97
-            ],
-            [
-              3205.92,
-              6293.7
-            ],
-            [
-              3155.2,
-              6299.03
-            ]
-          ],
-          "pts": [
-            [
-              2179.541,
-              -4304.901
-            ],
-            [
-              2182.227,
-              -4312.193
-            ],
-            [
-              2175.22,
-              -4314.774
-            ],
-            [
-              2172.534,
-              -4307.481
-            ]
-          ],
-          "height_m": 10.668,
-          "style": "tower",
-          "wall": "#f2e9d0",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2898.44,
-              6143.82
-            ],
-            [
-              3115.25,
-              6121.03
-            ],
-            [
-              3131.56,
-              6276.18
-            ],
-            [
-              2914.75,
-              6298.97
-            ]
-          ],
-          "pts": [
-            [
-              2185.85,
-              -4263.743
-            ],
-            [
-              2197.333,
-              -4294.916
-            ],
-            [
-              2175.025,
-              -4303.134
-            ],
-            [
-              2163.542,
-              -4271.96
-            ]
-          ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#f8dfad",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2776,
-              6181
-            ],
-            [
-              2816,
-              6169
-            ],
-            [
-              2822,
-              6210
-            ],
-            [
-              2854,
-              6208
-            ],
-            [
-              2871,
-              6322
-            ],
-            [
-              2796,
-              6333
-            ]
-          ],
-          "pts": [
-            [
-              2175.774,
-              -4247.048
-            ],
-            [
-              2179.044,
-              -4252.508
-            ],
-            [
-              2173.212,
-              -4254.929
-            ],
-            [
-              2174.706,
-              -4259.581
-            ],
-            [
-              2158.502,
-              -4266.36
-            ],
-            [
-              2154.07,
-              -4255.693
-            ]
-          ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#e9c099",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2580,
-              6211
-            ],
-            [
-              2642,
-              6202
-            ],
-            [
-              2648,
-              6245
-            ],
-            [
-              2660,
-              6243
-            ],
-            [
-              2677,
-              6335
-            ],
-            [
-              2599,
-              6351
-            ]
-          ],
-          "pts": [
-            [
-              2164.006,
-              -4219.219
-            ],
-            [
-              2167.656,
-              -4228.041
-            ],
-            [
-              2161.529,
-              -4230.536
-            ],
-            [
-              2162.273,
-              -4232.234
-            ],
-            [
-              2149.32,
-              -4238.189
-            ],
-            [
-              2144.037,
-              -4227.266
-            ]
-          ],
-          "height_m": 5.486,
-          "style": "flat",
-          "wall": "#e9c099",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2878.37,
-              6603.86
-            ],
-            [
-              2900.79,
-              6786.49
-            ],
-            [
-              2789.63,
-              6800.14
-            ],
-            [
-              2767.21,
-              6617.51
-            ]
-          ],
-          "pts": [
-            [
-              2117.143,
-              -4278.0
-            ],
-            [
-              2091.005,
-              -4288.148
-            ],
-            [
-              2084.827,
-              -4272.239
-            ],
-            [
-              2110.965,
-              -4262.091
-            ]
-          ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#e9c099",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3142.5,
-              6575.35
-            ],
-            [
-              3160.02,
-              6775.58
-            ],
-            [
-              3033.5,
-              6786.65
-            ],
-            [
-              3015.98,
-              6586.42
-            ]
-          ],
-          "pts": [
-            [
-              2131.242,
-              -4315.949
-            ],
-            [
-              2102.32,
-              -4326.032
-            ],
-            [
-              2095.949,
-              -4307.758
-            ],
-            [
-              2124.87,
-              -4297.674
-            ]
-          ],
-          "height_m": 6.706,
-          "style": "pavilion",
-          "wall": "#f8dfad",
-          "roof": "#8f4b34"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2850.58,
-              6518.56
-            ],
-            [
-              3214.84,
-              6473.84
-            ],
-            [
-              3221.42,
-              6527.44
-            ],
-            [
-              2857.16,
-              6572.16
-            ]
-          ],
-          "pts": [
-            [
-              2128.703,
-              -4270.702
-            ],
-            [
-              2148.945,
-              -4322.835
-            ],
-            [
-              2141.273,
-              -4325.813
-            ],
-            [
-              2121.032,
-              -4273.68
-            ]
-          ],
-          "height_m": 3.658,
-          "style": "flat",
-          "wall": "#cfb899",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2646.49,
-              6549.27
-            ],
-            [
-              2706.57,
-              6538.68
-            ],
-            [
-              2717.51,
-              6600.73
-            ],
-            [
-              2657.43,
-              6611.32
-            ]
-          ],
-          "pts": [
-            [
-              2116.526,
-              -4241.704
-            ],
-            [
-              2120.34,
-              -4250.182
-            ],
-            [
-              2111.584,
-              -4254.121
-            ],
-            [
-              2107.77,
-              -4245.642
-            ]
-          ],
-          "height_m": 10.668,
-          "style": "tower",
-          "wall": "#f2e9d0",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3167.81,
-              6483.37
-            ],
-            [
-              3229.05,
-              6473.67
-            ],
-            [
-              3242.19,
-              6556.63
-            ],
-            [
-              3180.95,
-              6566.33
-            ]
-          ],
-          "pts": [
-            [
-              2145.776,
-              -4316.244
-            ],
-            [
-              2149.502,
-              -4324.928
-            ],
-            [
-              2137.739,
-              -4329.974
-            ],
-            [
-              2134.014,
-              -4321.291
-            ]
-          ],
-          "height_m": 10.668,
-          "style": "tower",
-          "wall": "#f2e9d0",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2692.14,
-              6596.83
-            ],
-            [
-              2725.31,
-              6784.92
-            ],
-            [
-              2689.86,
-              6791.17
-            ],
-            [
-              2656.69,
-              6603.08
-            ]
-          ],
-          "pts": [
-            [
-              2111.21,
-              -4250.227
-            ],
-            [
-              2084.668,
-              -4262.168
-            ],
-            [
-              2082.417,
-              -4257.166
-            ],
-            [
-              2108.96,
-              -4245.225
-            ]
-          ],
-          "height_m": 4.267,
-          "style": "flat",
-          "wall": "#e9c099",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2753.37,
-              6593.18
-            ],
-            [
-              2769.37,
-              6707.06
-            ],
-            [
-              2742.63,
-              6710.82
-            ],
-            [
-              2726.63,
-              6596.94
-            ]
-          ],
-          "pts": [
-            [
-              2114.041,
-              -4259.135
-            ],
-            [
-              2097.818,
-              -4265.762
-            ],
-            [
-              2096.262,
-              -4261.953
-            ],
-            [
-              2112.485,
-              -4255.326
-            ]
-          ],
-          "height_m": 4.572,
-          "style": "flat",
-          "wall": "#f8dfad",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2789.37,
-              6593.18
-            ],
-            [
-              2805.37,
-              6707.06
-            ],
-            [
-              2778.63,
-              6710.82
-            ],
-            [
-              2762.63,
-              6596.94
-            ]
-          ],
-          "pts": [
-            [
-              2115.389,
-              -4264.453
-            ],
-            [
-              2099.166,
-              -4271.08
-            ],
-            [
-              2097.609,
-              -4267.271
-            ],
-            [
-              2113.832,
-              -4260.644
-            ]
-          ],
-          "height_m": 4.572,
-          "style": "flat",
-          "wall": "#f8dfad",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2900.37,
-              6593.18
-            ],
-            [
-              2916.37,
-              6707.06
-            ],
-            [
-              2889.63,
-              6710.82
-            ],
-            [
-              2873.63,
-              6596.94
-            ]
-          ],
-          "pts": [
-            [
-              2119.544,
-              -4280.85
-            ],
-            [
-              2103.321,
-              -4287.476
-            ],
-            [
-              2101.765,
-              -4283.667
-            ],
-            [
-              2117.988,
-              -4277.041
-            ]
-          ],
-          "height_m": 4.572,
-          "style": "flat",
-          "wall": "#f8dfad",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              2972.37,
-              6593.18
-            ],
-            [
-              2988.37,
-              6707.06
-            ],
-            [
-              2961.63,
-              6710.82
-            ],
-            [
-              2945.63,
-              6596.94
-            ]
-          ],
-          "pts": [
-            [
-              2122.239,
-              -4291.485
-            ],
-            [
-              2106.016,
-              -4298.112
-            ],
-            [
-              2104.46,
-              -4294.303
-            ],
-            [
-              2120.683,
-              -4287.676
-            ]
-          ],
-          "height_m": 4.572,
-          "style": "flat",
-          "wall": "#f8dfad",
-          "roof": "#787c78"
-        },
-        {
-          "sheet": 3,
-          "pixels": [
-            [
-              3175.37,
-              6593.18
-            ],
-            [
-              3191.37,
-              6707.06
-            ],
-            [
-              3164.63,
-              6710.82
-            ],
-            [
-              3148.63,
-              6596.94
-            ]
-          ],
-          "pts": [
-            [
-              2129.839,
-              -4321.472
-            ],
-            [
-              2113.616,
-              -4328.098
-            ],
-            [
-              2112.059,
-              -4324.289
-            ],
-            [
-              2128.282,
-              -4317.663
-            ]
-          ],
-          "height_m": 4.572,
-          "style": "flat",
-          "wall": "#f8dfad",
+          "wall": "#e4dcc8",
           "roof": "#787c78"
         }
       ]
@@ -11697,54 +10576,55 @@
     {
       "id": "edwards_rancho",
       "label": "Edwards’ Rancho",
-      "note": "E. W. Edwards ran a Midway sandwich and barbecue shop. The April map calls this building “Edwards’ Rancho” and specifies wood lath and plaster on wood framing. It shows a raised section within the low building. The outlines here simplify those changes in height.",
+      "note": "E. W. Edwards ran a Midway sandwich and barbecue shop. The April map calls this building “Edwards’ Rancho.” A 1933 postcard shows it as a pale flat-roofed building with beam ends along its walls, a few metres nearer the drive than on the map. The model follows the postcard. The counters and colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "loc_midway_amusement_1933"
       ],
       "parts": [
         {
           "sheet": 3,
           "pixels": [
             [
-              3378.88,
-              6061.94
+              3391.3,
+              6109.09
             ],
             [
-              3495.01,
-              6047.68
+              3507.44,
+              6094.83
             ],
             [
-              3505.12,
-              6130.06
+              3517.54,
+              6177.21
             ],
             [
-              3388.99,
-              6144.32
+              3401.41,
+              6191.47
             ]
           ],
           "pts": [
             [
-              2215.93,
-              -4331.647
+              2209.43,
+              -4335.247
             ],
             [
-              2222.384,
-              -4348.268
+              2215.884,
+              -4351.868
             ],
             [
-              2210.593,
-              -4352.845
+              2204.093,
+              -4356.445
             ],
             [
-              2204.14,
-              -4336.224
+              2197.64,
+              -4339.824
             ]
           ],
           "height_m": 3.658,
           "style": "gable",
-          "wall": "#cfb899",
-          "roof": "#8f4b34"
+          "wall": "#e6d9bf",
+          "roof": "#b7a684"
         }
       ]
     },
@@ -17976,6 +16856,10 @@
     {
       "label": "Proposed washrooms on the Hollywood parcel",
       "reason": "The April plan marks them proposed; no later evidence places them."
+    },
+    {
+      "label": "West side of the Oriental Village south of the gate",
+      "reason": "The April sheet is marked “From Plans.” Postcard 18 and the Koss panorama show the Battle of Gettysburg, open paving and a swing ride there, so seven of the sheet's outlines are left out. The ride still needs a plan."
     }
   ]
 }

@@ -23,7 +23,7 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 446.0,
+    "local_e": 528.0,
     "local_n": 2788.0,
     "rotation_deg": 359.29,
     "position_confidence": "inferred",
@@ -31,7 +31,7 @@
       "colbert_chamberlin_1871_great_conflagration",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Inside the 1871 plan's 'Old City Cemetery parcels' (data/context/1871/plan.json, from Mitchell's 1870 map), at its west side by North Clark Street, where the jaunt's families sit. The footprint's origin is local E 446.0 N 2788.0.",
+    "position_note": "Inside the 1871 plan's 'Old City Cemetery parcels' (data/context/1871/plan.json, from Mitchell's 1870 map), at its west side by North Clark Street, where the jaunt's families sit. The footprint's origin is local E 528.0 N 2788.0.",
     "symbolic_location": "The old City Cemetery, east of North Clark Street and north of North Avenue, at the south end of Lincoln Park.",
     "uncertainty_m": 20,
     "placement_provisional": false,

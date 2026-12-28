@@ -34,10 +34,16 @@
 //
 // Also (STRIPES): the direction a pattern's stripes run on each patterned neck, shirt and
 // apron piece, read from fabric.js's own pattern mapping (the arc round the body's upright
-// axis, `ru` in its shader, asserted unchanged): on a tie, a shirt front, an apron and trousers
-// they run lengthwise, as the dated plates show them (docs/RESEARCH/menswear-3553); on a sleeve
-// held out from the body in the bind pose they run ROUND the arm, which no plate shows. That is
-// recorded, not fixed here: fabric.js is pinned by the Charles coat admission.
+// axis, `rp` in its shader, asserted unchanged): on a tie, a shirt front, an apron and trousers
+// they run lengthwise, as the dated plates show them (docs/RESEARCH/menswear-3553). On a sleeve
+// held out from the body in the bind pose they ran ROUND the arm, which no plate shows, until
+// T-4309 round 11 laid a sleeve's pattern down the arm (fabric.js armOf); recorded here.
+//
+// Round 8: CHIN and NECK on a standing collar's top edge (the least room up to the jaw or chin
+// over it, how far the neck stands out through it), at rest and in every pose, against
+// CHIN_MIN_M and NECK_MAX_M or their record; and THROUGH counts only the cloth beneath that lay
+// near the place at rest (ACROSS_M), an arm swung across in front of a piece being counted
+// apart (ACROSS) and printed.
 //
 // What this does not do: draw anything. Whether a collar READS as a collar at 1.5 m, the period
 // comparison, and matched before/after views in motion are a human review on a real build
@@ -148,6 +154,15 @@ export const EPS_M = 0.0005, SEAT_M = 0.004, LIFT_M = 0.008, FOLD_DEG = 75, SHOU
 export const MIN_OVERLAP_M2 = 2e-4, MIN_SEATED = 8;
 /** Over rest, in any pose: added share of an overlap come through; share of a seated edge lifted; new sharp creases. */
 export const THROUGH_ADD = 0.05, LIFT_MAX = 0.25, FOLD_ADD = 40;
+/** Round 8 (CHIN, NECK): a standing collar's top edge against the head and neck above and inside
+ * it (human-collar.js JAW_COLLARS, human-trim.js CHIN and CHIN_FRONT), in every pose and at rest:
+ * CHIN, the least room from the top edge up to the skin over it where that skin is the jaw or
+ * chin (its face turned down to the edge); NECK, how far the neck's skin stands out through the
+ * top edge (a ray out from the collar's axis meets the skin's outer face beyond the edge). */
+export const JAW_PIECES = /^shirt_standing_collar$/;
+/** A face of the cloth beneath met in a pose that lay further than this from the piece's face at rest swung in from elsewhere (an arm across). */
+export const ACROSS_M = 0.04;
+export const CHIN_MIN_M = 0.0015, NECK_MAX_M = 0.001;
 
 // ---- geometry --------------------------------------------------------------------------------
 function geometryOnly(bytes) {
@@ -200,9 +215,11 @@ function grid(P, T, cell) {
   }
   return { map, key, cell, P, T };
 }
-/** Signed distances along d (|t| <= L) at which the ray o + t d meets the grid's triangles. */
+/** Signed distances along d (|t| <= L) at which the ray o + t d meets the grid's triangles (with
+ * `tri`, each hit's triangle, and `up`, its face's normal, three numbers a hit). */
 function hits(g, o, d, L) {
   const seen = new Set(), out = [], steps = Math.ceil((2 * L) / (g.cell * 0.5));
+  out.tri = []; out.up = [];   // per hit: its triangle, and its face's (unnormalised) normal
   for (let s = 0; s <= steps; s++) {
     const t = -L + (2 * L * s) / steps, l = g.map.get(g.key(Math.floor((o[0] + d[0] * t) / g.cell), Math.floor((o[1] + d[1] * t) / g.cell), Math.floor((o[2] + d[2] * t) / g.cell)));
     if (!l) continue;
@@ -215,7 +232,7 @@ function hits(g, o, d, L) {
       const sv = [o[0] - P[a], o[1] - P[a + 1], o[2] - P[a + 2]], u = (sv[0] * p[0] + sv[1] * p[1] + sv[2] * p[2]) / det; if (u < 0 || u > 1) continue;
       const q = [sv[1] * e1[2] - sv[2] * e1[1], sv[2] * e1[0] - sv[0] * e1[2], sv[0] * e1[1] - sv[1] * e1[0]], vv = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det; if (vv < 0 || u + vv > 1) continue;
       const r = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
-      if (r >= -L && r <= L) out.push(r);
+      if (r >= -L && r <= L) { out.push(r); out.tri.push(tri); out.up.push(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]); }
     }
   }
   return out;
@@ -290,7 +307,7 @@ function measure(fig, names, asset, anchor) {
     if (!trim[a] && !cloth[a]) continue;
     for (let b = 0; b < meshes.length; b++) {
       if (a === b || !cloth[b] || (!trim[a] && !trim[b])) continue;
-      const Pa = P[a], Ta = T[a], r = [], w = [];
+      const Pa = P[a], Ta = T[a], r = [], w = [], q = [];
       for (let t = 0; t < Ta.length / 3; t++) {
         const i0 = Ta[t * 3] * 3, i1 = Ta[t * 3 + 1] * 3, i2 = Ta[t * 3 + 2] * 3;
         const e1 = [0, 1, 2].map((c) => Pa[i1 + c] - Pa[i0 + c]), e2 = [0, 1, 2].map((c) => Pa[i2 + c] - Pa[i0 + c]);
@@ -298,11 +315,11 @@ function measure(fig, names, asset, anchor) {
         const o = [0, 1, 2].map((c) => (Pa[i0 + c] + Pa[i1 + c] + Pa[i2 + c]) / 3), d = out(o, `${a}:${t}`);
         if (!d) { r.push(null); continue; }
         const h = hits(G[b], o, d, 0.015);
-        if (!h.length) { r.push(null); continue; }
-        let best = h[0]; for (const x of h) if (Math.abs(x) < Math.abs(best)) best = x;
-        r.push(best);
+        if (!h.length) { r.push(null); q.push(-1); continue; }
+        let best = h[0], bt = h.tri[0]; h.forEach((x, k) => { if (Math.abs(x) < Math.abs(best)) { best = x; bt = h.tri[k]; } });
+        r.push(best); q.push(bt);
       }
-      samples.set(`${a},${b}`, { r, w });
+      samples.set(`${a},${b}`, { r, w, q });
     }
   }
   // edge gaps: each trimmed piece's cut edge, to the nearest surface inward (any cloth or skin)
@@ -340,7 +357,28 @@ function measure(fig, names, asset, anchor) {
     }
     folds.set(a, sharp);
   }
-  return { samples, gaps, folds };
+  // CHIN and NECK: a standing collar's top edge (its cut edge above the middle of its height)
+  const chin = new Map(), neck = new Map(), sk = meshes.indexOf(skin);
+  for (let a = 0; a < meshes.length; a++) {
+    if (!JAW_PIECES.test(names[a])) continue;
+    const W = weld[a], Pa = P[a], ys = W.boundary.map((g) => Pa[W.rep[g] * 3 + 1]), mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+    let ax = 0, az = 0; for (const g of W.boundary) { ax += Pa[W.rep[g] * 3]; az += Pa[W.rep[g] * 3 + 2]; } ax /= W.boundary.length; az /= W.boundary.length;
+    let room = Infinity, out = 0;
+    for (const g of W.boundary) {
+      const i = W.rep[g] * 3, o = [Pa[i], Pa[i + 1], Pa[i + 2]]; if (o[1] <= mid) continue;
+      // up: the nearest skin above (or just under, 3 mm) the edge; a face turned down is the jaw's underside
+      const up = hits(G[sk], o, [0, 1, 0], 0.06); let bu = Infinity, bk = -1;
+      up.forEach((x, k) => { if (x > -0.003 && Math.abs(x) < Math.abs(bu)) { bu = x; bk = k; } });
+      if (bk >= 0 && up.up[bk * 3 + 1] < 0) room = Math.min(room, bu);
+      // out from the collar's axis: the skin's outer face beyond the edge is the neck through it
+      const dx = o[0] - ax, dz = o[2] - az, l = Math.hypot(dx, dz) || 1, d = [dx / l, 0, dz / l];
+      const h = hits(G[sk], o, d, 0.015); let bt = Infinity, bj = -1;
+      h.forEach((x, k) => { if (Math.abs(x) < Math.abs(bt)) { bt = x; bj = k; } });
+      if (bj >= 0 && bt > 0 && h.up[bj * 3] * d[0] + h.up[bj * 3 + 2] * d[2] > 0) out = Math.max(out, bt);
+    }
+    chin.set(a, room); neck.set(a, out);
+  }
+  return { samples, gaps, folds, chin, neck, P, T };
 }
 let weld = [], nearShoulder = [];
 
@@ -386,18 +424,29 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
     if (area < MIN_OVERLAP_M2) continue;
     if (inside >= 0.5 * area) pairs.push([a, b]);
   }
-  // the share of the rest's overlap (by the piece's own area) where the other comes out through it
-  const share = ({ r, w }, keep) => { let n = 0, o = 0; r.forEach((x, i) => { if (!keep[i] || x === null) return; n += w[i]; if (x > EPS_M) o += w[i]; }); return n ? o / n : 0; };
+  // the share of the rest's overlap (by the piece's own area) where the other comes out through it.
+  // Round 8: only the other's cloth that lay near this place at rest counts (its face met in the
+  // pose was within ACROSS_M of the piece's face at rest). On a reach across the chest the maid's
+  // and the cook's own sleeves (their bodices' faces on the upper and lower arm, 10 cm and more
+  // away at rest) swung in a few millimetres in front of the bib's side and read as the bodice
+  // come out through it (Mary 6% at LOD1, Kate 7% at LOD2): that is an arm in front of the bib,
+  // not the bodice beneath it. It is counted apart (ACROSS) and printed, not judged.
+  const centre = (Pm, Tm, t) => [0, 1, 2].map((c) => (Pm[Tm[t * 3] * 3 + c] + Pm[Tm[t * 3 + 1] * 3 + c] + Pm[Tm[t * 3 + 2] * 3 + c]) / 3);
+  const cameIn = (a, i, b, tri) => { const p = centre(rest.P[a], rest.T[a], i), c = centre(rest.P[b], rest.T[b], tri); return Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) > ACROSS_M; };
+  const share = ({ r, w, q }, keep, ab = null, other = false) => { let n = 0, o = 0; r.forEach((x, i) => { if (!keep[i] || x === null) return; n += w[i]; if (x > EPS_M && (ab ? cameIn(ab[0], i, ab[1], q[i]) : false) === other) o += w[i]; }); return n ? o / n : 0; };
   const per = { lod, seen_at: SEEN.get(lod), poses: {} };
   for (const [pose, turns] of Object.entries(POSES)) {
     if (pose === 'rest') continue;
     fig.pose(turns);
-    const m = measure(fig, names, asset, anchor), row = { through: {}, lift: {}, folds: {} };
+    const m = measure(fig, names, asset, anchor), row = { through: {}, lift: {}, folds: {}, across: {}, chin: {}, neck: {} };
     for (const [a, b] of pairs) {
       const r0 = rest.samples.get(`${a},${b}`), keep = r0.r.map((x) => x !== null), r1 = m.samples.get(`${a},${b}`);
-      const s0 = share(r0, keep), s1 = share(r1, keep), add = Math.max(0, s1 - s0);
+      const s0 = share(r0, keep), s1 = share(r1, keep, [a, b]), add = Math.max(0, s1 - s0);
       row.through[`${names[a]} over ${names[b]}`] = +add.toFixed(4);
+      const x = share(r1, keep, [a, b], true); if (x > 0) row.across[`${names[b]} across ${names[a]}`] = +x.toFixed(4);
     }
+    for (const [a, v] of m.chin) row.chin[names[a]] = +v.toFixed(4);
+    for (const [a, v] of m.neck) row.neck[names[a]] = +v.toFixed(4);
     for (const [a, gap0] of rest.gaps) {
       const gap1 = m.gaps.get(a); let seated = 0, lifted = 0;
       gap0.forEach((g0, s) => { if (g0 > SEAT_M) return; seated++; if (gap1[s] > LIFT_M) lifted++; });
@@ -407,6 +456,7 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
     for (const [a, f0] of rest.folds) { let n = 0; for (const k of m.folds.get(a)) if (!f0.has(k)) n++; row.folds[names[a]] = n; }
     per.poses[pose] = row;
   }
+  per.poses.rest = { through: {}, lift: {}, folds: {}, across: {}, chin: Object.fromEntries([...rest.chin].map(([a, v]) => [names[a], +v.toFixed(4)])), neck: Object.fromEntries([...rest.neck].map(([a, v]) => [names[a], +v.toFixed(4)])) };
   // gate: the bounds over rest, and no worse than the baseline
   const base = baseline?.[asset]?.[`lod${lod}`];
   const worst = { through: {}, lift: {}, folds: {} };
@@ -416,35 +466,62 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
     const was = base?.[kind]?.[k];
     if (v > bound) check(was !== undefined && v <= was + (kind === 'folds' ? 2 : 0.01), `${role} LOD${lod} ${pose}: ${kind} ${k} ${v}${was !== undefined ? ` (recorded ${was})` : ''} over the bound ${bound}`);
   }
+  // CHIN (least room, rest and every pose) and NECK (most through); ACROSS is printed, not judged
+  worst.chin = {}; worst.neck = {}; worst.across = {};
+  for (const [pose, row] of Object.entries(per.poses)) {
+    for (const [k, v] of Object.entries(row.chin)) {
+      if (!(worst.chin[k] <= v)) worst.chin[k] = v;
+      const was = base?.chin?.[k];
+      if (v < CHIN_MIN_M) check(was !== undefined && v >= was - 0.0005, `${role} LOD${lod} ${pose}: chin ${k} ${(v * 1000).toFixed(1)} mm${was !== undefined ? ` (recorded ${(was * 1000).toFixed(1)})` : ''} under the bound ${CHIN_MIN_M * 1000} mm`);
+    }
+    for (const [k, v] of Object.entries(row.neck)) {
+      if (!(worst.neck[k] >= v)) worst.neck[k] = v;
+      const was = base?.neck?.[k];
+      if (v > NECK_MAX_M) check(was !== undefined && v <= was + 0.0005, `${role} LOD${lod} ${pose}: neck through ${k} ${(v * 1000).toFixed(1)} mm${was !== undefined ? ` (recorded ${(was * 1000).toFixed(1)})` : ''} over the bound ${NECK_MAX_M * 1000} mm`);
+    }
+    for (const [k, v] of Object.entries(row.across)) if (!(worst.across[k] >= v)) worst.across[k] = v;
+  }
   per.worst = worst;
   for (const kind of ['through', 'lift', 'folds']) for (const [k, was] of Object.entries(base?.[kind] ?? {})) {
     const v = worst[kind][k] ?? 0;
     if (v < was - (kind === 'folds' ? 4 : 0.02)) better.push(`${role} LOD${lod}: ${kind} ${k} ${v}, recorded ${was}`);
   }
+  for (const [k, was] of Object.entries(base?.chin ?? {})) if ((worst.chin[k] ?? Infinity) > was + 0.001) better.push(`${role} LOD${lod}: chin ${k} ${worst.chin[k]}, recorded ${was}`);
+  for (const [k, was] of Object.entries(base?.neck ?? {})) if ((worst.neck[k] ?? 0) < was - 0.001) better.push(`${role} LOD${lod}: neck ${k} ${worst.neck[k]}, recorded ${was}`);
   (results[asset] ??= {})[`lod${lod}`] = per;
   const over = (kind, bound) => Object.entries(worst[kind]).filter(([, v]) => v > bound).map(([k, v]) => `${k} ${v}`);
   const top = (kind) => Object.entries(worst[kind]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k, v]) => `${k} ${kind === 'folds' ? v : `${(v * 100).toFixed(1)}%`}`).join(', ');
-  lines.push(`${role} LOD${lod} (${SEEN.get(lod).join(', ')}): ${pairs.length} layered pairs; worst through ${top('through')}; lift ${top('lift')}; new creases ${top('folds')}` +
-    `${[...over('through', THROUGH_ADD), ...over('lift', LIFT_MAX), ...over('folds', FOLD_ADD)].length ? ` — OVER: ${[...over('through', THROUGH_ADD), ...over('lift', LIFT_MAX), ...over('folds', FOLD_ADD)].join('; ')}` : ''}`);
+  const mm = (v) => `${(v * 1000).toFixed(1)} mm`;
+  const jaw = Object.keys(worst.chin).map((k) => `; ${k} under the chin ${mm(worst.chin[k])} least, neck through it ${mm(worst.neck[k] ?? 0)} most`).join('');
+  const across = Object.entries(worst.across).filter(([, v]) => v > 0.02).map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`).join(', ');
+  const overs = [...over('through', THROUGH_ADD), ...over('lift', LIFT_MAX), ...over('folds', FOLD_ADD),
+    ...Object.entries(worst.chin).filter(([, v]) => v < CHIN_MIN_M).map(([k, v]) => `${k} chin ${v}`), ...Object.entries(worst.neck).filter(([, v]) => v > NECK_MAX_M).map(([k, v]) => `${k} neck ${v}`)];
+  lines.push(`${role} LOD${lod} (${SEEN.get(lod).join(', ')}): ${pairs.length} layered pairs; worst through ${top('through')}; lift ${top('lift')}; new creases ${top('folds')}${jaw}` +
+    `${across ? `; an arm across (not judged): ${across}` : ''}${overs.length ? ` — OVER: ${overs.join('; ')}` : ''}`);
 }
 
 // ---- stripes: which way a pattern runs, as fabric.js maps it ----------------------------------
 const fabric = await fs.readFile(new URL('fabric.js', web), 'utf8');
 assert(/float rad = max\( length\( p\.xz \), 0\.05 \* upm \);\s*vec2 ru = vec2\( atan\( p\.x, p\.z \) \* rad, p\.y \);\s*if \( an\.y > 0\.75 \) ru = p\.xz;/.test(fabric), 'fabric.js maps a pattern round the body (ru) as this test reads it');
+// T-4309 round 11: a pattern is laid by rp, round the body as ru is but down the arm on a sleeve
+// (fabric.js armOf: the arm held out level along x at bind, the stripe's coordinate the angle
+// round it), and q = rp / the repeat
+assert(/vec2 rp = vec2\( atan\( p\.x, p\.z \) \* rad, an\.y > 0\.75 \? p\.z : p\.y \);/.test(fabric) && /rp = vec2\( atan\( chiArm\.z, chiArm\.y \) \* max\( chiArmR, 0\.02 \* upm \), abs\( p\.x \) \);/.test(fabric) && /vec2 q = rp \/ max\( chiFinPat\.y, 1e-4 \);/.test(fabric), 'fabric.js lays a pattern round the body and down the arm (rp) as this test reads it');
 assert(/if \( kind < 1\.5 \) \{ cover = chiFinStripe\( q\.x/.test(fabric) && /else if \( kind < 7\.5 \) \{ cover = chiFinStripe\( q\.x, 0\.12/.test(fabric), 'fabric.js draws a stripe and a pin stripe across ru.x');
 /** For a piece at bind: the share of its area where the stripes (lines of constant ru.x) run
  * within 30 degrees of its length (the body's upright on the trunk and neck; the arm's line on
  * a sleeve), and the share where they run round it (within 30 degrees of square to it). */
-function stripes(m, lengthOf) {
+function stripes(m, lengthOf, arm = null) {
   const pos = m.geometry.attributes.position, v = new THREE.Vector3(), P = [];
   for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.bindMatrix); P.push(v.clone()); }
-  const ru = (p) => Math.atan2(p.x, p.z) * Math.max(Math.hypot(p.x, p.z), 0.05);
+  const ru = (p) => (arm?.on(p) ? Math.atan2(p.z - arm.z, p.y - arm.y) * Math.max(Math.hypot(p.y - arm.y, p.z - arm.z), 0.02)
+    : Math.atan2(p.x, p.z) * Math.max(Math.hypot(p.x, p.z), 0.05));
   const idx = m.geometry.index.array; let area = 0, along = 0, round = 0;
   for (let t = 0; t < idx.length / 3; t++) {
     const [a, b, c] = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]].map((i) => P[i]);
     const e1 = b.clone().sub(a), e2 = c.clone().sub(a), n = e1.clone().cross(e2), ar = n.length() / 2; if (ar < 1e-9) continue;
     n.normalize(); if (Math.abs(n.y) > 0.35) continue;   // the upright faces: a shoulder's slope or a hem's turn reads its stripe over it, not down it
-    const u0 = ru(a), u1 = ru(b) - u0, u2 = ru(c) - u0; if (Math.abs(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z)) > Math.PI) continue;
+    const u0 = ru(a), u1 = ru(b) - u0, u2 = ru(c) - u0; if (Math.abs(u1) > 0.05 || Math.abs(u2) > 0.05) continue;   // the seam where the angle wraps
     // gradient of ru in the face's plane; the stripe runs square to it, in the plane
     const d11 = e1.dot(e1), d12 = e1.dot(e2), d22 = e2.dot(e2), det = d11 * d22 - d12 * d12; if (Math.abs(det) < 1e-14) continue;
     const ga = (u1 * d22 - u2 * d12) / det, gb = (u2 * d11 - u1 * d12) / det, grad = e1.clone().multiplyScalar(ga).add(e2.clone().multiplyScalar(gb));
@@ -476,7 +553,8 @@ for (const [asset, piece, part] of [
   { const pos = sub.geometry.attributes.position, v = new THREE.Vector3(), idx = sub.geometry.index.array, keep = [];
     for (let t = 0; t < idx.length / 3; t++) { let ok = true; for (let c = 0; c < 3; c++) { v.fromBufferAttribute(pos, idx[t * 3 + c]).applyMatrix4(m.bindMatrix); if (!only(v)) ok = false; } if (ok) keep.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]); }
     sub.geometry.setIndex(keep); }
-  const r = stripes(sub, (p) => (sleeve(p) ? new THREE.Vector3(Math.sign(p.x) * Math.abs(armDir.x), armDir.y, armDir.z) : new THREE.Vector3(0, 1, 0)));
+  const arm = { y: sh.y, z: sh.z, on: (p) => sleeve(p) && Math.hypot(p.y - sh.y, p.z - sh.z) < 0.14 / 0.9 };
+  const r = stripes(sub, (p) => (sleeve(p) ? new THREE.Vector3(Math.sign(p.x) * Math.abs(armDir.x), armDir.y, armDir.z) : new THREE.Vector3(0, 1, 0)), arm);
   stripeRows.push({ asset, piece, part, ...r });
 }
 for (const s of stripeRows) {
@@ -500,9 +578,10 @@ if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ lods: Object.fromEntri
 if (writeBaseline) {
   const out = {};
   // only what is over its bound: the open defects this review starts from
-  const bound = { through: THROUGH_ADD, lift: LIFT_MAX, folds: FOLD_ADD };
-  for (const [asset, levels] of Object.entries(results)) for (const [lk, per] of Object.entries(levels)) for (const kind of Object.keys(bound)) for (const [k, v] of Object.entries(per.worst[kind])) {
-    if (v > bound[kind]) (((out[asset] ??= {})[lk] ??= {})[kind] ??= {})[k] = v;
+  const bound = { through: THROUGH_ADD, lift: LIFT_MAX, folds: FOLD_ADD, neck: NECK_MAX_M };
+  for (const [asset, levels] of Object.entries(results)) for (const [lk, per] of Object.entries(levels)) {
+    for (const kind of Object.keys(bound)) for (const [k, v] of Object.entries(per.worst[kind])) if (v > bound[kind]) (((out[asset] ??= {})[lk] ??= {})[kind] ??= {})[k] = v;
+    for (const [k, v] of Object.entries(per.worst.chin)) if (v < CHIN_MIN_M) (((out[asset] ??= {})[lk] ??= {}).chin ??= {})[k] = v;
   }
   await fs.writeFile(new URL('tools/neckwear_motion_baseline.json', here), `${JSON.stringify(out, null, 1)}\n`);
   console.log('wrote tools/neckwear_motion_baseline.json');
@@ -511,4 +590,4 @@ if (better.length) console.log(`better than recorded (refresh with --write-basel
 for (const f of fails) console.log(`FAIL ${f}`);
 assert.equal(fails.length, 0, `${fails.length} neckwear checks failed`);
 assert(!only && !stripesOnly, 'the gate runs every role (no --only or --stripes-only)');
-console.log(`H22: ${ROLES.length} roles at LOD ${LODS.join('/')} (1.5, 3 and 10 m on every tier), ${Object.keys(POSES).length - 1} poses: nothing comes through, lifts or creases past its bound or its record; stripes lengthwise on the trunk, ${(sleeveRow.round * 100).toFixed(0)}% round a shirt sleeve (fabric.js, pinned, recorded): PASS`);
+console.log(`H22: ${ROLES.length} roles at LOD ${LODS.join('/')} (1.5, 3 and 10 m on every tier), ${Object.keys(POSES).length - 1} poses: nothing comes through, lifts or creases past its bound or its record; stripes lengthwise on the trunk, ${(sleeveRow.along * 100).toFixed(0)}% down a shirt sleeve (fabric.js rp, T-4309 round 11): PASS`);

@@ -98,19 +98,46 @@ export function gateArrivals1933(){
 // rest trailing north clear of the arrivals' lines; and four knots of people
 // wait on the crushed stone for the rest of their party. Each is [east, north,
 // yaw] with yaw clockwise from north. Reconstructed (L-1933-gate-queues-4575).
+//
+// T-4322 (People H37, round 11; the Mac check of 2026-12-27: "in 60 s nobody is
+// served, steps up, leaves or joins"): the files move. The one at the window is
+// served for a while (SERVE_S, a sale and the change counted out), turns away
+// and goes off toward the turnstiles (`leave`, where they pass out of the
+// picture into the arrivals' stream); the rest step up one place each, the
+// nearest the window first and each a moment after the one ahead (STEP_S); and
+// one more comes up from the forecourt (`come`, then `near`) to the tail. Each
+// file has one buyer more than it has places, who is the one going off or
+// coming up. queuePlace1933 says where each stands at a moment (seconds), as a
+// place for the crowd to walk them to (crowd.js walks a stander from the place
+// they had to the new one). Who, how long and every place are reconstructed
+// (L-1933-gate-queues-4575); nothing is said.
 const QUEUES=[
-  ['west',[[1976.15,-3845.1],[1976.55,-3844.25],[1976.85,-3843.4],[1977.05,-3842.55],[1977.15,-3841.7],[1977.15,-3840.85],[1977.05,-3840.0]]],
-  ['east',[[1980.15,-3862.7],[1980.55,-3861.85],[1980.85,-3861.0],[1981.05,-3860.15],[1981.15,-3859.3]]],
+  ['west',[[1976.15,-3845.1],[1976.55,-3844.25],[1976.85,-3843.4],[1977.05,-3842.55],[1977.15,-3841.7],[1977.15,-3840.85],[1977.05,-3840.0]],
+    {leave:[1978.9,-3846.6],near:[1976.55,-3838.95],come:[1974.6,-3838.6]}],
+  ['east',[[1980.15,-3862.7],[1980.55,-3861.85],[1980.85,-3861.0],[1981.05,-3860.15],[1981.15,-3859.3]],
+    {leave:[1982.6,-3861.9],near:[1981.25,-3858.2],come:[1979.65,-3856.8]}],
 ];
 const WAITING=[[1957.2,-3858.4,3],[1972.6,-3871.6,2],[1958.4,-3877.2,4],[1973.6,-3831.6,3]];
 export const GATE_BOOTHS_1933={west:[1974.18,-3845.25],east:[1978.2,-3862.8]};
+/** T-4322: seconds at the window, in turn (each booth starts at its own place in the list). */
+export const SERVE_S=Object.freeze([18,24,15,27,20,22,16,25]);
+/** T-4322: one stepping up waits STEP_S.first_s, and each further back STEP_S.each_s more. */
+export const STEP_S=Object.freeze({first_s:.6,each_s:.55});
+/** T-4322: the one served is at `leave` for leave_s, then gone; the one coming is at `come` for
+ *  come_s, then at `near`, and takes the tail once the one there has stepped up (tail_s after). */
+export const QUEUE_MOVES=Object.freeze({leave_s:5,come_s:2.5,tail_s:2.2,min_tail_s:5.5});
+const face=(e,n,x,y)=>Math.round(Math.atan2(x-e,y-n)*180/Math.PI+360)%360;
 export function gateQueues1933(){
   const people=[], site='Twenty-third Street entrance';
-  const face=(e,n,x,y)=>Math.round(Math.atan2(x-e,y-n)*180/Math.PI+360)%360;
-  for(const [booth,file] of QUEUES)for(const [i,[e,n]] of file.entries()){
-    const [x,y]=i?file[i-1]:GATE_BOOTHS_1933[booth];
-    people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
-      sex:(i+booth.length)%3?'m':'f',dy:.05,e,n,yaw:face(e,n,x,y)});
+  for(const [b,[booth,file,moves]] of QUEUES.entries()){
+    const queue={booth,window:GATE_BOOTHS_1933[booth],slots:file,...moves,offset:b*3};
+    for(let i=0;i<=file.length;i++){
+      // The one more than the places (i = the file's length) is away at first: listed where they come from.
+      const [e,n]=i<file.length?file[i]:moves.come;
+      const [x,y]=i<file.length?(i?file[i-1]:GATE_BOOTHS_1933[booth]):file.at(-1);
+      people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
+        sex:(i+booth.length)%3?'m':'f',dy:.05,e,n,yaw:face(e,n,x,y),line:{...queue,index:i}});
+    }
   }
   for(const [k,[e,n,size]] of WAITING.entries())for(let i=0;i<size;i++){
     const t=k*1.3+i*2*Math.PI/size, x=r2(e+.66*Math.cos(t)), y=r2(n+.66*Math.sin(t));
@@ -118,4 +145,37 @@ export function gateQueues1933(){
       sex:(i+k)%2?'f':'m',dy:.05,e:x,n:y,yaw:face(x,y,e,n)});
   }
   return people;
+}
+
+/**
+ * T-4322: where one of a ticket queue (gateQueues1933's `line`) stands `t` seconds into the
+ * watch: { e, n, yaw, shown, slot } (slot: their place in the file, 0 at the window; -1 going
+ * off, -2 coming up; shown false while away). At t = 0 each stands where gateQueues1933 lists
+ * them. Seeded by the booth only: the same on every load.
+ */
+export function queuePlace1933(line,t){
+  const N=line.slots.length, M=N+1;
+  const serve=k=>SERVE_S[((k+line.offset)%SERVE_S.length+SERVE_S.length)%SERVE_S.length];
+  const tail=Math.max(QUEUE_MOVES.min_tail_s,STEP_S.first_s+STEP_S.each_s*(N-2)+QUEUE_MOVES.tail_s);
+  // The watch starts with everyone in place: past the steps and the coming up of the turn under way.
+  let u=Math.max(0,t)+tail+.1, k=0;
+  const cycle=SERVE_S.reduce((a,b)=>a+b,0);
+  k=Math.floor(u/cycle)*SERVE_S.length; u-=Math.floor(u/cycle)*cycle;
+  while(u>=serve(k)){u-=serve(k);k++;}
+  const c=((k+(N-line.index))%M+M)%M;
+  const place=(q,yaw,slot,shown=true)=>({e:q[0],n:q[1],yaw,shown,slot});
+  if(c===0){
+    // Served: off toward the turnstiles, then out of the picture.
+    const from=line.slots[0];
+    return place(line.leave,face(from[0],from[1],line.leave[0],line.leave[1]),-1,u<QUEUE_MOVES.leave_s);
+  }
+  if(c===1&&u<tail){
+    const q=u<QUEUE_MOVES.come_s?line.come:line.near, to=line.slots[N-1];
+    return place(q,face(q[0],q[1],to[0],to[1]),-2);
+  }
+  // In the file: at slot s, come up from s + 1 once their moment in this turn has come.
+  const s=N-c, moved=c===1||u>=STEP_S.first_s+STEP_S.each_s*s;
+  const slot=moved?s:s+1, [e,n]=line.slots[slot];
+  const [x,y]=slot?line.slots[slot-1]:line.window;
+  return place([e,n],face(e,n,x,y),slot);
 }

@@ -50,6 +50,40 @@ import * as THREE from 'three';
 import { seededRandom } from './driver-life.js';
 
 const DEG = Math.PI / 180;
+const MOMENTUM_TRIAL = new URLSearchParams(globalThis.location?.search).get('momentum') === '1';
+
+// T-4691. A one-axis version of inertialization (Holden, Motion-Matching).
+// Only the offset decays. A steady stride follows the authored pose exactly.
+// Project the outgoing pose to the switch, then damp the position error and
+// outgoing velocity. The first new sample supplies no incoming velocity.
+export function createTwistTransition() {
+  let previous = null, velocity = 0, mode = 0, x = 0, v = 0;
+  return (goal, dt, walking, turnRate, free) => {
+    if (!free || !Number.isFinite(goal) || dt > .1) {
+      previous = null;
+      velocity = x = v = 0;
+      return 0;
+    }
+    if (!(dt > 0)) return x;
+    // Hysteresis avoids continually restarting a transition on a bend.
+    const bending = Math.abs(turnRate) > (mode & 2 ? 14 : 36);
+    const next = (walking ? 1 : 0) | (bending ? 2 : 0);
+    if (previous !== null && next !== mode) {
+      x = clamp(previous + velocity * dt - goal, -.095, .095);
+      v = velocity;
+    } else if (x || v) {
+      const w = 23, decay = Math.exp(-w * dt), step = (v + w * x) * dt;
+      x = (x + step) * decay;
+      v = (v - w * step) * decay;
+      if (Math.abs(x) < .00001 && Math.abs(v) < .0001) x = v = 0;
+    }
+    mode = next;
+    const now = goal + x;
+    if (previous !== null) velocity = clamp((now - previous) / dt, -1.1, 1.1);
+    previous = now;
+    return x;
+  };
+}
 
 /** T-4314: how far the head (in all) and chest lead a turn still to come, as shares of it, up to
  *  `max` radians of turn, eased at `omega` (1/s). People turn the head toward a new way about a
@@ -80,6 +114,13 @@ export const MOMENTUM = Object.freeze({ pitch: 2.2, pitch_max: 4, roll: 0.6, rol
  *     curiosity (`curious`, a share drawn from their id), and by `crowd.share` of that when someone
  *     within `crowd.reach_m` began watching them in the last `crowd.beat_s`; a waiting group
  *     looked at them 53-73 % of the time each, all three at once 14 %.
+ *   - passing (T-4322, People H37, round 12: the review of 1871 State Street saw two oncoming
+ *     walkers looking straight at the camera): one walking past a stranger gives them a brief
+ *     glance while still some way off and then looks back to the way ahead (civil inattention), not
+ *     the long look of one standing. On the walk the visitor is looked at with chance `fresh` of
+ *     the standing chance's, only further off than `from_m`, for `hold_s`; a look still held
+ *     inside `from_m` is let go; and nobody joins a look someone near by began in the last
+ *     `crowd.beat_s` (one of a party walking together glances, not the whole party). Reconstructed.
  *   - blink: no two people within `reach_m` begin a blink within `beat_s` (blinks in step read as
  *     mechanical); one is put off at most `defer` times, so a crowd still blinks.
  */
@@ -88,6 +129,7 @@ export const GAZE = Object.freeze({
   dwell_s: 0.35,
   up_deg: 35,
   visitor: Object.freeze({ fresh: 0.75, rest_s: 6, curious: Object.freeze([0.5, 1]), crowd: Object.freeze({ beat_s: 3, reach_m: 4, share: 0.3 }) }),
+  passing: Object.freeze({ fresh: 0.3, from_m: 2.6, hold_s: Object.freeze([0.45, 1.0]) }),
   blink: Object.freeze({ beat_s: 0.15, reach_m: 4, defer: 2 }),
 });
 
@@ -107,6 +149,42 @@ const CORE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', '
 const LEGS = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
 const ARMS = ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'];
 const EYES = ['eye_l', 'eye_r'];
+// The eye-in-head limits (radians): sideways at most (each face its own, fitted: eyeYaw0), up and down.
+const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
+/**
+ * T-4298 (People H12), round 11: looking down, the eyes carry most of the look and the lids
+ * follow them. The head took all but 6 deg of any downward look (`tp - clamp(tp * .35, ±6)`), and
+ * the eyes stopped at 18 deg in the head, so a glance at the ground barely moved the irises in
+ * their lids ("the irises in 1m-gaze-down barely drop": the reviewer and the MacBook check, Metal
+ * and software alike). People look down mostly with their eyes (the eye-head split of a vertical
+ * gaze shift: the eyes take the first 10-20 deg and most of a larger one) and down to about 45
+ * deg in the head; the upper lid drops with the eye (lid-eye coordination). Now:
+ *   eyes      the first `free_deg` of a downward look as before (.35 of it), then `share` of the
+ *             rest, to `most_deg` in the head (up is unchanged: EYE_PITCH)
+ *   ground    a glance at the ground lands where the ground is a few metres ahead of a standing
+ *             (or walking) person: `ground_deg` (`walk_ground_deg`) below level
+ *   lids      the lids follow `lid` of the two eyes' pitch (radians summed), to `lid_most` of a blink
+ *             (was .35, to .2); looking up, as before
+ * Round 12 (the 3 m "open" frame: "upper lids cover about half of each iris, no pupil"): 32 deg in
+ * the head took each iris under the LOWER lid's margin as well, and .36 of a blink brought the
+ * upper one down to the pupil: straight on from 1 m, Mary Reynolds' eyes kept 41% of their level
+ * iris and 10% of their pupil (test_human_eye_seat down_iris_share, down_pupil_share). The lid
+ * margins of these heads let an eye go about 22 deg down before its iris passes under them, so
+ * the eyes stop there (the head takes the rest of a glance at the ground) and the lids follow
+ * .3 of it to .18 of a blink: 69% of the iris and 77% of the pupil stay in sight, the lids
+ * still drop with the eyes.
+ */
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 22, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .18 });
+/** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
+export function eyeShareOf(tp) {
+  if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);
+  const free = EYE_DOWN.free_deg * DEG, down = -tp;
+  return -Math.min(EYE_DOWN.most_deg * DEG, .35 * Math.min(down, free) + EYE_DOWN.share * Math.max(0, down - free));
+}
+function clampShare(x, a, b) { return Math.min(b, Math.max(a, x)); }
+// T-4298, round 9: while the eyes are held at their limit the head's spring is quickened, by one
+// more of its own rate for each `per` (radians) they fall short, to `most` more.
+const HEAD_CATCH = Object.freeze({ per: 3 * DEG, most: 1.5 });
 const OPTIONAL = [...LEGS, ...ARMS, ...EYES];
 
 /** What each behaviour state gets. `working` and `seated` keep their clip's body. */
@@ -490,6 +568,7 @@ function blinkCurve(t, dur = 0.2) {
  * first body is not the contract skeleton.
  */
 export function createHumanLife({ id = 'human', scene = null, age = null } = {}) {
+  const carryTwist = (globalThis.__chicago4d?.streetRealism?.momentum ?? MOMENTUM_TRIAL) ? createTwistTransition() : null;
   const rand = seededRandom(`life:${id}`);
   const between = (a, b) => a + (b - a) * rand();
 
@@ -560,6 +639,16 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const d = new THREE.Vector3(...f).transformDirection(next.matrix);
       eyeHome[name] = { yaw: Math.atan2(d.x, d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
     }
+    // T-4298, round 9: each eye's sideways limits fitted to its face (human-skin.js GAZE_FIT),
+    // else the old ±28°.
+    eyeYaw0 = {}; eyeShort = 0;
+    for (const name of EYES) {
+      const l = next.userData.chiEyeYawLimits?.[name];
+      eyeYaw0[name] = Array.isArray(l) && l.length === 2 && l.every(Number.isFinite) && l[0] <= 0 && l[1] >= 0
+        ? [Math.max(-EYE_YAW, l[0]), Math.min(EYE_YAW, l[1])] : [-EYE_YAW, EYE_YAW];
+    }
+    // The pair's own range: both turn together, so each way the nearer limit.
+    eyePair = [Math.max(...EYES.map(n => eyeYaw0[n][0])), Math.min(...EYES.map(n => eyeYaw0[n][1]))];
     // three's PropertyMixer writes a track only when its value changed, so a held
     // channel is not rewritten each frame: a bone still carrying last frame's output was
     // not touched by the clip and goes back to its base before this frame's layer.
@@ -569,13 +658,22 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     held.__pelvisPos = { base: pelvis.position.clone(), out: new THREE.Vector3(NaN, NaN, NaN) };
     // Measure each leg in the body frame. Preserve the person's own
     // proportions when the actor is scaled or changes level of detail.
+    // T-4322 (H37): from the body as it was made (its skin's bind pose, as human-gait.js restPose
+    // reads it), not as the clip has it now. A level swapped in mid-walk was measured in the walk
+    // clip's crouch: the hip 4 cm low (0.825 m for a boy whose hip stands at 0.867), and a held pose
+    // put on him (his papers, eased off as he walks) lifted both his feet 6-10 cm off the walk.
+    const bindToBody = skeleton?.bones?.[0] && !skeleton.bones[0].parent?.isBone ? sceneInvM.clone().multiply(skeleton.bones[0].matrixWorld).multiply(skeleton.boneInverses[0]) : null;
+    const rest = (name) => {
+      const i = bindToBody ? skeleton.bones.indexOf(found[name]) : -1;
+      return i >= 0 ? new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert().premultiply(bindToBody)) : at(name);
+    };
     legs = [];
     if (LEGS.every(name => found[name])) {
-      const pivot = at('pelvis');
+      const pivot = rest('pelvis');
       for (const side of ['l', 'r']) {
         const thigh = 'thigh_' + side, calf = 'calf_' + side, foot = 'foot_' + side;
-        const hip = at(thigh), knee = at(calf), offset = hip.clone().sub(pivot);
-        const upper = hip.distanceTo(knee), lower = knee.distanceTo(at(foot));
+        const hip = rest(thigh), knee = rest(calf), offset = hip.clone().sub(pivot);
+        const upper = hip.distanceTo(knee), lower = knee.distanceTo(rest(foot));
         if (upper < .001 || lower < .001) continue;
         legs.push({ thigh, calf, foot, upper, lower, x: -offset.dot(right), y: offset.dot(up),
           z: offset.dot(forward), dx: 0, dz: 0, lift: 0, drop: 0 });
@@ -584,11 +682,11 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const toParent = sceneInv.clone().multiply(pelvis.parent.getWorldQuaternion(new THREE.Quaternion())).invert();
     pelvisUpLocal = up.clone().applyQuaternion(toParent);
     pelvisRightLocal = right.clone().applyQuaternion(toParent);
-    legLen = found.thigh_l && found.foot_l ? at('thigh_l').distanceTo(at('foot_l')) : 0.86;
+    legLen = found.thigh_l && found.foot_l ? rest('thigh_l').distanceTo(rest('foot_l')) : 0.86;
     // T-3553: this body's own thigh, shin and ankle, for a posture's pelvis.
     if (found.thigh_l && found.calf_l && found.foot_l) {
-      hipY0 = at('thigh_l').y; thighLen = at('thigh_l').distanceTo(at('calf_l'));
-      shinLen = at('calf_l').distanceTo(at('foot_l')); ankleY = Math.max(0.04, at('foot_l').y);
+      hipY0 = rest('thigh_l').y; thighLen = rest('thigh_l').distanceTo(rest('calf_l'));
+      shinLen = rest('calf_l').distanceTo(rest('foot_l')); ankleY = Math.max(0.04, rest('foot_l').y);
     } else { hipY0 = legLen + 0.08; thighLen = legLen * 0.52; shinLen = legLen * 0.48; ankleY = 0.08; }
     pelvisUpScale = 1 / pelvis.parent.getWorldScale(new THREE.Vector3()).y;
     stanceScale = next.getWorldScale(new THREE.Vector3()).y * pelvisUpScale;
@@ -618,7 +716,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   const beat = { gazePicks: 0, gaze: '', shifts: 0, shift: '', waits: 0 };
   let legs = [], legLen = 0.86, pelvisUpScale = 1, stanceScale = 1;
   const gazeOrigin = new THREE.Vector3();
-  let eyeHome = {}, eyePaths = {}, lidFollow = 0;
+  let eyeHome = {}, eyePaths = {}, eyeYaw0 = {}, eyePair = [-EYE_YAW, EYE_YAW], eyeShort = 0, lidFollow = 0;
+  const looked = { eye_l: [0, 0], eye_r: [0, 0] };
   const aim = new THREE.Vector3(), ray = new THREE.Vector3();
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
   let pelvisUpLocal = new THREE.Vector3(0, 1, 0), pelvisRightLocal = new THREE.Vector3(-1, 0, 0);
@@ -825,12 +924,14 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     // at again the likelier the longer since (fully after GAZE.visitor.rest_s), never twice running,
     // and by each person their own amount, so a group does not all watch the visitor.
     const V = GAZE.visitor;
-    if (seen && seen.dist < mode.visitor_m && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
-      // One already watching near by makes another less likely to join in (V.crowd).
+    const P = GAZE.passing;
+    if (seen && seen.dist < mode.visitor_m && (!walking || seen.dist > P.from_m) && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
+      // One already watching near by makes another less likely to join in (V.crowd); on the walk,
+      // nobody joins in (GAZE.passing).
       const x = lastRoot?.position.x, z = lastRoot?.position.z;
-      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? V.crowd.share : 1;
-      if (rand() < V.fresh * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
-        gazeKind = 'visitor'; gazeHold = between(1.6, 4.2); lookedAtVisitor = 0;
+      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? (walking ? 0 : V.crowd.share) : 1;
+      if (rand() < V.fresh * (walking ? P.fresh : 1) * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
+        gazeKind = 'visitor'; gazeHold = walking ? between(...P.hold_s) : between(1.6, 4.2); lookedAtVisitor = 0;
         gestureBegun('gaze:visitor', x, z, life);
         return;
       }
@@ -838,13 +939,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const r = rand(), g = mode.gaze;
     if (walking) {
       if (r < 0.5) { gazeKind = 'ahead'; gazeTarget = { yaw: between(-5, 5) * DEG, pitch: between(-14, -4) * DEG }; gazeHold = between(1.5, 4); }
-      else if (r < 0.75) { gazeKind = 'ground'; gazeTarget = { yaw: between(-8, 8) * DEG, pitch: between(-26, -16) * DEG }; gazeHold = between(0.5, 1.2); }
+      else if (r < 0.75) { gazeKind = 'ground'; gazeTarget = { yaw: between(-8, 8) * DEG, pitch: between(...EYE_DOWN.walk_ground_deg) * DEG }; gazeHold = between(0.5, 1.2); }
       else { gazeKind = 'aside'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(18, 50) * g * DEG, pitch: between(-6, 6) * DEG }; gazeHold = between(0.6, 1.6); }
       return;
     }
     if (r < 0.32) { gazeKind = 'ahead'; gazeTarget = { yaw: between(-10, 10) * DEG, pitch: between(-5, 2) * DEG }; gazeHold = between(2, 5); }
     else if (r < 0.66) { gazeKind = 'aside'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(20, 65) * g * DEG, pitch: between(-6, 5) * DEG }; gazeHold = between(1, 3.2); }
-    else if (r < 0.84) { gazeKind = 'ground'; gazeTarget = { yaw: between(-20, 20) * g * DEG, pitch: between(-24, -12) * DEG }; gazeHold = between(0.8, 2.2); }
+    else if (r < 0.84) { gazeKind = 'ground'; gazeTarget = { yaw: between(-20, 20) * g * DEG, pitch: between(...EYE_DOWN.ground_deg) * DEG }; gazeHold = between(0.8, 2.2); }
     else { gazeKind = 'far'; const s = rand() < 0.5 ? -1 : 1; gazeTarget = { yaw: s * between(5, 35) * g * DEG, pitch: between(2, 9) * DEG }; gazeHold = between(1.5, 3.5); }
   };
 
@@ -970,6 +1071,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       gazeHold -= dt;
       // On the walk a glance away is short: the way ahead comes first.
       if (walking) { avert = false; if (gazeKind === 'away') gazeHold = Math.min(gazeHold, 0.5); }
+      // T-4322 (GAZE.passing): walking past, a look at the visitor is let go before they meet.
+      if (walking && gazeKind === 'visitor' && !attended && (!seen || seen.dist <= GAZE.passing.from_m)) gazeHold = Math.min(gazeHold, 0);
       if (avert && !attended) {
         // T-4299: a look let go (a talk's listener glancing away) goes a little aside and down from
         // what was looked at, not to a new look anywhere (a turn of the head to the visitor and,
@@ -1024,8 +1127,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const posturePitch = pose?.def.planted ? (pose.def.lean + pose.def.look) * DEG * pose.w * blend : 0;
       // The neck follows a glance without turning the nose all the way to
       // the target. Small shifts stay mostly in the eyes as the head catches up.
-      const headYaw = spring(gaze.yaw, ty - clamp(ty * .25, -8 * DEG, 8 * DEG), walking ? 5 : 4.2, dt);
-      const headPitch = spring(gaze.pitch, tp - clamp(tp * .35, -6 * DEG, 6 * DEG), walking ? 5 : 4.2, dt);
+      // T-4298, round 9: the eyes' share of a turn is at most half their own range that way (an
+      // eye that turns little leaves the head the more), and while the eyes are held at their
+      // limit the head turns faster (HEAD_CATCH) to bring the look back within them.
+      const share = clamp(ty * .25, -Math.min(8 * DEG, -eyePair[0] * .5), Math.min(8 * DEG, eyePair[1] * .5));
+      const headYaw = spring(gaze.yaw, ty - share, (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShort / HEAD_CATCH.per)), dt);
+      // T-4298, round 11: looking down, the eyes take most of it (EYE_DOWN).
+      const headPitch = spring(gaze.pitch, tp - eyeShareOf(tp), walking ? 5 : 4.2, dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
 
@@ -1123,6 +1231,12 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         twist = twist * own - k * pYaw;
         rollBack = -TRUNK.roll * pRoll;
       }
+      // The gait owns the hips. Carry only the residual rotation of the
+      // upper body in the figure's frame. Keep fixed grips and loads exact.
+      if (carryTwist) {
+        const freeWalk = !contact && !basket && !pose && !load.kg && (walking || state === 'standing');
+        twist += carryTwist(twist + pYaw, dt, walking, turnRate, freeWalk);
+      }
       const l = TRUNK.lean;
       // T-3553: a runner leans further into the pace (RUN_LEAN), by the gait's run share.
       const rr = gait ? clamp(fin(gait.run), 0, 1) : 0, vNow = gait ? fin(gait.speedNow, speed) : 0;
@@ -1202,10 +1316,10 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         aim.set(c * Math.sin(eyeYaw), Math.sin(eyePitch), c * Math.cos(eyeYaw)).addScaledVector(gazeOrigin, inverseRange);
         aim.y -= drop * inverseRange;
       }
-      let pitchSum = 0;
+      let pitchSum = 0, over = 0, under = 0;
       for (const name of EYES) {
         if (!bones[name]) continue;
-        const home = eyeHome[name], ax = axes[name];
+        const ax = axes[name];
         let yaw = eyeYaw - headYaw, pitch = eyePitch - headPitch;
         if (blend > .0001) {
           // Transform just this ray into the eye's posed frame. No update
@@ -1218,8 +1332,20 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
           yaw += (Math.atan2(x, z) - yaw) * blend;
           pitch += (Math.atan2(y, Math.hypot(x, z)) - pitch) * blend;
         }
-        yaw = clamp(yaw, -28 * DEG, 28 * DEG);
-        pitch = clamp(pitch, -18 * DEG, 18 * DEG);
+        const [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
+        over = Math.max(over, yaw - hi); under = Math.max(under, lo - yaw);
+        looked[name][0] = yaw; looked[name][1] = clamp(pitch, -EYE_DOWN.most_deg * DEG, EYE_PITCH);
+      }
+      // T-4298, round 9: both eyes held back together at the first one's limit, so the pair
+      // keeps its convergence (an eye stopped alone would cross or splay the gaze); each
+      // then within its own limits.
+      const keep = over > 0 && under <= 0 ? -over : under > 0 && over <= 0 ? under : 0;
+      // What the eyes could not take, the head takes sooner (next frame's headYaw).
+      eyeShort = Math.abs(keep);
+      for (const name of EYES) {
+        if (!bones[name]) continue;
+        const home = eyeHome[name], [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
+        const yaw = clamp(looked[name][0] + keep, lo, hi), pitch = looked[name][1];
         // Undo the fitted iris axis in reverse order. Simply subtracting
         // its yaw before pitching sends left and right rays to different depths.
         turn(name, yaw * calm, (pitch - (home?.pitch ?? 0)) * calm);
@@ -1228,7 +1354,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       }
       // Move the lids with the vertical eye motion, before age, emotion and
       // blink are composed. This is a fraction of the existing fitted target.
-      lidFollow = clamp(-pitchSum * .35, -.07, .20) * calm;
+      // T-4298, round 11: further down the upper lid follows the eye further (EYE_DOWN).
+      lidFollow = (pitchSum < 0 ? Math.min(EYE_DOWN.lid_most, -pitchSum * EYE_DOWN.lid) : Math.max(-.07, -pitchSum * .35)) * calm;
 
       // Blinks: irregular, sometimes doubled, and one when the gaze jumps.
       blinkNext -= dt;

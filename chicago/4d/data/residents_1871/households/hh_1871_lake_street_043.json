@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_043",
  "scene": "1871",
- "name": "Philip Breen's lodging at 56 Lake av.",
+ "name": "Frank A. Adams's lodging at 1 Clark",
  "head": "hh_1871_lake_street_043_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_005_n_r09",
+   "place_or_structure_id": "context1871_core_0052_042_n_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Philip Breen at 56 Lake av. (p. 146); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank A. Adams at 1 Clark (p. 68); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 146",
-   "claim": "The head of the household as the alphabetical directory prints them: Breen Philip, laborer, r. 56 Lake av.. The rest of the household is reconstructed."
+   "locator": "p. 68",
+   "claim": "The head of the household as the alphabetical directory prints them: Adams Frank A., clerk A. O. Fay, r. 1 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_043_1",
-   "name": "Philip Breen",
+   "name": "Frank A. Adams",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 146."
+    "note": "As Edwards' 1871 directory prints the calling, p. 68."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 146: printed 'Breen Philip', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 68: printed 'Adams Frank A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 146)",
+     "value": "As Edwards' 1871 directory prints it (p. 68)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "56 Lake av.",
+     "value": "1 Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A lumber yard",
+     "value": "A boot and shoe store at 441 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 146",
-     "claim": "Breen Philip, laborer, r. 56 Lake av."
+     "locator": "p. 68",
+     "claim": "Adams Frank A., clerk A. O. Fay, r. 1 Clark"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Philip Breen, laborer, living at 56 Lake av. (p. 146). He was born about 1849 in County Donegal, Ireland and came to Chicago about 1869. He works as a laborer, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Frank A. Adams, clerk, living at 1 Clark (p. 68). He was born about 1849 in County Donegal, Ireland and came to Chicago about 1869. He works as a clerk, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a boot and shoe store at 441 S. Canal. The family's church is Holy Family."
     ]
    }
   }

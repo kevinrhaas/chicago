@@ -43,7 +43,7 @@ export const WALL = { out: .55, top: .74, coping: .48, lip: .08, foot: .5 };
 
 /**
  * The floodlit fronts that face the lagoon: [east, north, light's height over the water, half
- * width], brightest first. Worked out from the surveyed footprints by tools/shore_fronts_1933.mjs
+ * width, optional XZ normal of the red face], brightest first. Worked out from the surveyed footprints by tools/shore_fronts_1933.mjs
  * (`--check` holds this table to them); the lit buildings are merged into district tiles in the
  * scene, so they cannot be read off it as the lamps are.
  */
@@ -51,10 +51,10 @@ export const WALL = { out: .55, top: .74, coping: .48, lip: .08, foot: .5 };
 export const FRONTS = [
   [2306.8, -3131.8, 18.7, 2.8],
   [2306.4, -3119.8, 18.9, 2.8],
-  [2348.3, -2741.1, 30.4, 3.1],
-  [2368.4, -2724.4, 30.4, 3.1],
+  [2348.3, -2741.1, 30.4, 3.1, 0.995, -0.102],
+  [2368.4, -2724.4, 30.4, 3.1, -0.285, 0.959],
   [2315.7, -3126.2, 12.8, 7.7],
-  [2371.4, -2751.8, 30.4, 3.1],
+  [2371.4, -2751.8, 30.4, 3.1, -0.523, -0.853],
   [2316.7, -3144.4, 13.2, 7.7],
   [2324.8, -3159.1, 13.2, 7.9],
   [2086.4, -2961.5, 7.7, 5.3],
@@ -284,6 +284,8 @@ function streakMesh(capacity, confidence, light) {
   geo.setIndex([0, 1, 2, 0, 2, 3]);
   const lamp = new T.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
   const hue = new T.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+  const redFace = new T.InstancedBufferAttribute(new Float32Array(capacity * 2), 2);
+  geo.setAttribute('aRedFace', redFace);
   geo.setAttribute('aLamp', lamp);
   geo.setAttribute('aHue', hue);
   geo.instanceCount = 0;
@@ -299,6 +301,7 @@ function streakMesh(capacity, confidence, light) {
     vertexShader: /* glsl */`
       attribute vec4 aLamp;
       attribute vec3 aHue;
+      attribute vec2 aRedFace;
       uniform float uWater, uPixel, uReach, uRipple;
       varying vec3 vHue;
       varying vec4 vPath;
@@ -317,10 +320,20 @@ function streakMesh(capacity, confidence, light) {
         float r=D-s, range=length(vec2(r,eye));
         // The picture of a light of this width, at this point on its way to the eye.
         float true_w=aLamp.w*r/D+.1;
+        // Official Guide, scan 124. The two inward faces seen from
+        // the west bank cast broken red columns beside the pale shaft.
+        // Allow some lateral scatter in the reflected flutes, tapering
+        // to zero at the light and the eye. Other fronts keep their width.
+        vec3 hue=aHue;
+        if(dot(aRedFace,aRedFace)>.5){
+          float red=smoothstep(0.,.44,dot(dir,aRedFace));
+          hue=mix(vec3(.61,.59,.54),vec3(1.,.034,.019),red);
+          true_w+=.047*s*r/D;
+        }
         float half_w=max(true_w,.85*uPixel*range);
         vec2 p=aLamp.xy+dir*s+side*(position.x*half_w);
         vAt=vec3(p,1.-smoothstep(.72*uReach,uReach,D));
-        vHue=aHue*(true_w/half_w);
+        vHue=hue*(true_w/half_w);
         vPath=vec4(position.x,s,r,eye);
         vHigh=h;
         gl_Position=projectionMatrix*viewMatrix*vec4(p.x,uWater+.03,p.y,1.);
@@ -359,14 +372,15 @@ function streakMesh(capacity, confidence, light) {
   let count = 0;
   /** Lay down lights: [{ e, n, h (m above the water), w (half width, m), rgb }]. */
   mesh.userData.add = (lights) => {
-    for (const { e, n, h, w = .34, rgb = [.8, .6, .33] } of lights) {
+    for (const { e, n, h, w = .34, rgb = [.8, .6, .33], nx = 0, nz = 0 } of lights) {
       if (count >= capacity) break;
       lamp.setXYZW(count, e, -n, h, w);
       hue.setXYZ(count, ...rgb);
+      redFace.setXY(count, nx, nz);
       count++;
     }
     geo.instanceCount = count;
-    lamp.needsUpdate = hue.needsUpdate = true;
+    lamp.needsUpdate = hue.needsUpdate = redFace.needsUpdate = true;
   };
   mesh.userData.count = () => count;
   mesh.onBeforeRender = (renderer, scene, camera) => {
@@ -530,7 +544,7 @@ export function lagoonShore(ground, confidence, detail, lights = []) {
   streaks.userData.add(lights);
   // The floodlit fronts lie on the water as broad pale columns, the nearer and taller first.
   const fronts = FRONTS.slice(0, full ? 40 : 24);
-  streaks.userData.add(fronts.map(([e, n, h, w]) => ({ e, n, h, w, rgb: [.2, .185, .155] })));
+  streaks.userData.add(fronts.map(([e, n, h, w, nx, nz]) => ({ e, n, h, w, nx, nz, rgb: [.2, .185, .155] })));
   wall.add(streaks);
 
   // The walk lamps, once: those within a short cast of either bank, nearest first.

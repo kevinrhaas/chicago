@@ -139,7 +139,8 @@ STATUSES = {
         "trade_attested_no_house_named", "no_ruling_on_the_trade",
         "in_service_in_another_household", *ATTESTED_NONE_OWED,
         "the_printed_count_is_held",
-        "the_mechanics_shops_are_over_their_count", "held_on_an_identity_question"),
+        "the_mechanics_shops_are_over_their_count", "held_on_an_identity_question",
+        "a_hand_of_a_vessel_in_port", "at_the_federal_harbour_works"),
     "no_trade_recorded": ("no_trade_recorded",),
 }
 
@@ -261,6 +262,13 @@ WORDS = {
         "raised for this person would be one more than the census printed. They follow "
         "the trade and no house is owed; which of the held houses they kept, clerked or "
         "partnered in is not drawn (T-1996).",
+    "a_hand_of_a_vessel_in_port":
+        "He works aboard the vessel he came in with, which is named above. A vessel is not a "
+        "house of trade in the town and he is not one of the town's own seamen, so no house "
+        "is owed (T-1407).",
+    "at_the_federal_harbour_works":
+        "He works on the two federal piers. The works are a public undertaking and not a "
+        "house of trade, so no house is owed (T-1407).",
     "no_trade_recorded":
         "No source records a trade for this person and no reconstruction stage has given "
         "them one. This is a statement about the evidence and not about the person: a "
@@ -434,6 +442,9 @@ def load() -> dict:
         "attested_houses": {row["person_id"]: row for row in attested},
         "buckets": buckets,
         "people": people,
+        "hands": {person["id"]: household["transient"] for name, household, person in people
+                  if name == "transients"
+                  and household["transient"].get("household_kind") in HANDS},
         "businesses": businesses,
         "register": register_rows(businesses),
         "seating": {row["person_id"]: row for row in seating.get("rows") or []},
@@ -518,6 +529,12 @@ FROM_SEATING = {
 }
 
 
+#: T-1407. The two kinds of transient card that say who employs the man on them: a crew's
+#: vessel and the harbour gang's works. `transients` is the only stage that writes them.
+HANDS = {"crew": "a_hand_of_a_vessel_in_port",
+         "works_gang": "at_the_federal_harbour_works"}
+
+
 def answer(person: dict, context: dict) -> dict:
     """The one answer this person gets, and where it came from. Pure over the committed
     files: no counter, no draw, no order — which is why the same card answers the same
@@ -534,6 +551,16 @@ def answer(person: dict, context: dict) -> dict:
             "reason": "named_by_a_source",
             "decided_by": "the card's own workplaces[], written by T-1432",
             "houses": [w.get("business_id") for w in workplaces if w.get("business_id")],
+        }
+
+    hand = (context.get("hands") or {}).get(person["id"])
+    if hand:
+        return {
+            "status": "at_a_trade_with_no_house_to_join",
+            "reason": HANDS[hand["household_kind"]],
+            "decided_by": f"1835_vessels_in_port.json#{hand['belongs_to']}, seated by "
+                          f"{hand['ticket']}",
+            "houses": [],
         }
 
     seat = context["seating"].get(person["id"])
@@ -807,7 +834,7 @@ def held_answer(person: dict, trade: str, data: dict) -> dict | None:
 def derive(data: dict) -> dict:
     floor = working_age_floor(data["model"])["floor"]
     context = {"seating": data["seating"], "rulings": data["rulings"],
-               "seating_ticket": data["seating_ticket"]}
+               "seating_ticket": data["seating_ticket"], "hands": data.get("hands")}
     register = data.get("register") or {}
     held = shops_held(data)
     rows = []
@@ -1086,6 +1113,12 @@ def verify(data: dict, coverage: dict, committed: dict) -> None:
                                 f"register's word ({reason}), and that record names "
                                 "nobody of the id. The register answer is the record's "
                                 "own row or it is nothing.")
+        if reason in HANDS.values() and (
+                HANDS.get((data["hands"].get(row["person_id"]) or {}).get("household_kind"))
+                != reason or row.get("houses")):
+            raise Fault(f"{row['person_id']} carries {reason!r}, and no card of the "
+                        "transients stage makes them a hand of a vessel or of the works. "
+                        "A resident's trade is answered by its ruling.")
         if reason == SHOPS_REASON:
             person = person_of.get(row["person_id"]) or {}
             klass = (data["rulings"].get(row.get("trade")) or {}).get("census_class")
@@ -1248,6 +1281,14 @@ def cmd_self_test() -> int:
             **data["rulings"]["domestic"], "premises": "own_premises"}}
         verify(bent, coverage, committed)
     _fires("the domestic ruling changing under T-1993's answer", ruling_moved)
+
+    def resident_seaman_aboard():
+        bent = json.loads(json.dumps(committed))
+        row = next(r for r in bent["rows"] if r["person_id"] not in data["hands"]
+                   and r["status"] == "at_a_trade_with_no_house_to_join")
+        row["reason"] = HANDS["crew"]
+        verify(data, coverage, bent)
+    _fires("a resident answered as a hand of a vessel in port", resident_seaman_aboard)
 
     def unreadable_band():
         band_bounds("middle-aged")

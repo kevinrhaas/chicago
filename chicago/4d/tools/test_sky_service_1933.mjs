@@ -65,17 +65,27 @@ for(const tier of ['full','light']) {
   // painted glass used to obscure the view along the ropes.
   near(service.upperDeck,2.395);
   assert.match(cars[0].name,/Brother Crawford/);
-  // Every seat group travels with its own shell, clear of both reserved seats.
+  // T-4390: the riders are people of the shared layer in seats the service names, each on a cushion
+  // of their own car, facing out, clear of the visitor's reserved bench on either deck.
   for (const mesh of rockets) {
-    const {aFairFinish:finish,position}=mesh.geometry.attributes;
-    let people=0;
-    for(let i=0;i<finish.count;i++) {
-      if (finish.getX(i)!==9) continue;
-      people++;
-      assert.ok(position.getX(i)<0 || position.getZ(i)<0,'empty outboard bench');
+    const finish=mesh.geometry.attributes.aFairFinish;
+    for(let i=0;i<finish.count;i++) assert.notEqual(finish.getX(i),9,'nobody is drawn into the coachwork');
+  }
+  const seated=service.seated();
+  assert.equal(new Set(seated.map(s=>s.key)).size,seated.length);
+  for(const [i,car] of cars.entries()) {
+    const aboard=seated.filter(s=>s.key.startsWith(car.id+':'));
+    assert.ok(aboard.length>=2 && aboard.length<=4,'passengers per car');
+    rockets[i].updateMatrixWorld(true);
+    for(const s of aboard) {
+      const at=rockets[i].worldToLocal(new THREE.Vector3(s.e,s.y,-s.n)), side=Math.sign(-at.z);
+      assert.ok(Math.abs(at.x)<2.9 && Math.abs(at.z)>.2 && Math.abs(at.z)<.45,'on the long seats');
+      assert.ok([-5.58,-3.185].some(floor=>Math.abs(at.y-floor-.4975)<.001),'on the cushion of a deck');
+      assert.ok(at.x<0 || at.z<0,'empty outboard bench');
+      const out=new THREE.Vector3(Math.sin(s.heading*Math.PI/180),0,-Math.cos(s.heading*Math.PI/180)).transformDirection(rockets[i].matrixWorld.clone().invert());
+      near(out.z,-side);
     }
-    // T-4598: the phone tier's riders are six-sided, not four; its pin moves from 1500 to 2500.
-    assert.ok(people>0 && people<=3*(tier==='light'?2500:3400),'passengers per car');
+    for(const s of aboard) for(const o of aboard) if(s!==o) assert.ok(Math.hypot(s.e-o.e,s.y-o.y,s.n-o.n)>.6,'a place each');
   }
   const cab=rockets[0];
   cab.updateMatrixWorld(true);

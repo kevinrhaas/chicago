@@ -604,6 +604,28 @@ for (const fail of [false, true]) {
   ok(crowd.createWarmer(null, {}).warm(mesh(mat('x'))) instanceof Promise, 'without a renderer the warm settles at once');
 }
 
+// T-4721: unequal legs must use the reversed distances after a turn.
+// Sample the walker through a whole lap in each direction.
+{
+  const humans = { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} }, shown: true };
+  const layer = crowd.createCrowd({ humans, scene: '1893', tier: 'full' });
+  const path = [[0,0],[2,.6],[7,1],[10,0]];
+  const row = {person:'bend', asset_id:'glessner_frances_m_1904', at:{e:0,n:0,heading_deg:70},
+    path, returnPath:[...path].reverse(), phase:0, pace:1, d:2, minute:600, far:true};
+  layer.addSource({ outdoors: () => [row] });
+  const camera = { position:new THREE.Vector3(5,1.6,6) };
+  let prev, returned=false;
+  for(let i=0; i<30*25; i++){
+    layer.update(1/30,camera);
+    const [p]=layer.near(5,0,40);
+    if(prev) ok(Math.hypot(p.e-prev.e,p.n-prev.n)<=1/30+.001,'steady through unequal return legs');
+    if(i>30*18 && p.e<.04) returned=true;
+    prev=p;
+  }
+  ok(returned,'returned along the bent promenade');
+  layer.dispose();
+}
+
 // ── T-3553 (owner, 2026-11-29): the near figures, as the crowd draws them while they wait ──
 {
   const acquired = [], released = [];
@@ -647,7 +669,7 @@ for (const fail of [false, true]) {
 // Follow a real fair visitor through both turns and repeated source reads.
 {
   const { createFairPeople } = await import('../renderers/web/js/fair-people-1893.js');
-  const fair = createFairPeople(() => 9.25);
+  const fair = createFairPeople(() => 9.25, {survey:true});
   const walks = fair.outdoors({ e: 3199, n: -11086 }, 10000, 1000).filter(o => o.path);
   const length = o => Math.hypot(o.path[1][0] - o.path[0][0], o.path[1][1] - o.path[0][1]);
   const woman = walks.filter(o => o.asset_id === 'glessner_frances_m_1904').sort((a, b) => length(a) - length(b))[0];
@@ -1295,6 +1317,32 @@ for (const fail of [false, true]) {
   ok(drawn('round') && drawn('stay'), 'no longer listed, they stay while they are looked at');
   look(false); run(6);
   ok(!drawn('round') && !drawn('stay'), 'and are gone once they are not');
+  layer.dispose();
+}
+
+// T-4322: and so for one walking as their whole figure: made behind the visitor and now walking in
+// front of them, they are looked for where the figure is, not where it was made.
+{
+  let actor = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: {}, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) { const b = this.path.pts.at(-1); this.n = Math.min(b.n, this.n + this.path.speed * dt); this.path.arrived = this.n >= b.n; },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [{ person: 'by', asset_id: 'dress_by', d: 14, activity: 'walk', far: true, phase: 0, at: { e: 2, n: -14, heading_deg: 0 }, path: [[2, -14], [2, 40]], open: [true, true], minute: 600, pace: 2, ends_m: 1.2 }];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  look(true);
+  for (let k = 0; k < 200 && !(actor?.n > 8); k++) run(0.1);
+  const made = actor;
+  ok(made && made.instance.placement.local_n < 0 && made.n > 8 && !made.disposed, `made whole behind the visitor, they walk by into view (${made?.instance.placement.local_n.toFixed(1)} to ${made?.n.toFixed(1)} m)`);
+  rows = [];
+  run(4);
+  ok(!made.disposed, 'no longer listed, their whole figure stays while it is looked at');
+  look(false); run(4);
+  ok(made.disposed, 'and goes once it is not');
   layer.dispose();
 }
 

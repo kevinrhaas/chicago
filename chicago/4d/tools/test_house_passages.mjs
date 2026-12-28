@@ -360,7 +360,8 @@ for (const { row, d } of fronts) {
   const [fu, fv] = d.plan.way[0];
   ok(near(e + fu * Math.cos(th) + fv * Math.sin(th), d.step.local_e, 0.02) && near(n - fu * Math.sin(th) + fv * Math.cos(th), d.step.local_n, 0.02),
     `${d.id}: one answering stands at the foot of its way`);
-  ok(leavesOf(plan).length === (plan.leaf.s[1] - plan.leaf.s[0] > 1.6 ? 2 : 1), `${d.id}: ${leavesOf(plan).length} leaf/leaves for ${(plan.leaf.s[1] - plan.leaf.s[0]).toFixed(2)} m`);
+  // (1638's 1.2 m double door is a pair by its photograph, derive_doors_scene.py gothic_front_door.)
+  ok(leavesOf(plan).length === (plan.leaf.s[1] - plan.leaf.s[0] > 1.6 || row.structure === 'shortall_gregory_house_1638_prairie_front' ? 2 : 1), `${d.id}: ${leavesOf(plan).length} leaf/leaves for ${(plan.leaf.s[1] - plan.leaf.s[0]).toFixed(2)} m`);
 }
 // One with a pair (Hibbard's double door) and one with a single leaf: lifted, hung and swung.
 for (const sid of ['house_1626_prairie', 'hibbard_house_1701_prairie']) {

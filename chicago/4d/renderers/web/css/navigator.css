@@ -192,16 +192,21 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 .nav-head:has(.nav-mute) { gap: 8px; padding-right: 14px; }
 .nav-date { flex: none; }
 
-/* ---- the contextual rail (T-2618): slide + glint in, slide out, both 240 ms ---- */
-.nav-app.is-entering { animation: nav-app-in .24s var(--ease-machine, ease) both; }
+/* Keep these times in step with nav-rail.js. A new key comes from the edge
+   that holds the rail. On a phone the rail runs along the bottom. */
+.navigator { --rail-offset: translateX(-8px); --screen-offset: translateX(-4px); }
+@media (max-width: 620px) {
+  .navigator { --rail-offset: translateY(5px); --screen-offset: translateY(3px); }
+}
+.nav-app.is-entering { animation: nav-app-in .24s var(--key-in) both; }
 .nav-app.is-entering::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 55%, transparent) 50%, transparent 70%);
-  background-size: 260% 100%; animation: nav-glint .24s linear both;
+  background-size: 260% 100%; animation: nav-glint .2s .04s var(--key-in) both;
 }
-.nav-app.is-leaving { animation: nav-app-out .24s var(--ease-machine, ease) both; pointer-events: none; }
-@keyframes nav-app-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-@keyframes nav-app-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-12px); } }
+.nav-app.is-leaving { animation: nav-app-out var(--key-exit) var(--key-out) both; pointer-events: none; }
+@keyframes nav-app-in { from { opacity: 0; transform: var(--rail-offset); } }
+@keyframes nav-app-out { to { opacity: 0; transform: var(--rail-offset); } }
 @keyframes nav-glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 /* A lamp-amber dot: an app's own badge (What's new unread on Settings). T-3629: a contextual
    app's first appearance keeps its slide and glint but no dot, so a first visit does not open
@@ -213,20 +218,21 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 /* The Confidence view's icon glows while the view is on. */
 .nav-app.is-glowing { color: var(--lamp, #F3A43B); box-shadow: 0 0 12px color-mix(in srgb, var(--lamp, #F3A43B) 45%, transparent); }
 
-/* ---- switching apps: the 160 ms tube warm-up, or a crossfade with reduced motion ---- */
+/* Keep the tube's sweep near the head. The text stays legible and the
+   highlight never travels past the scrollport or changes its scroll height. */
 .nav-screen { position: relative; }
 .nav-screen[hidden] { display: none; }
-.nav-screen.is-warming { animation: nav-warm .16s steps(4, end) both; }
+.nav-screen.is-warming { animation: nav-warm .16s var(--key-in) both; }
 .nav-screen.is-warming::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent) 60%, transparent);
-  animation: nav-sweep .16s linear both;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(12%, 36px); pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 12%, transparent) 60%, transparent);
+  animation: nav-sweep .16s var(--key-in) both;
 }
-.nav-code.is-warming { animation: nav-flicker .16s steps(2, end) both; }
+.nav-code.is-warming { animation: nav-code-in .16s var(--key-in) both; }
 .nav-screen.is-fading { animation: nav-fade .16s ease both; }
-@keyframes nav-warm { 0% { opacity: .2; filter: brightness(1.8); } 60% { opacity: .85; } 100% { opacity: 1; filter: none; } }
-@keyframes nav-sweep { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
-@keyframes nav-flicker { 0%, 50% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes nav-warm { from { opacity: .72; transform: var(--screen-offset); } }
+@keyframes nav-sweep { from { transform: translateY(-50%); } to { transform: translateY(130%); opacity: 0; } }
+@keyframes nav-code-in { from { opacity: .7; } }
 @keyframes nav-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Jump (SCR 08). */
@@ -374,6 +380,9 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
     max-width: calc(100vw - 20px);
     transition: width .28s var(--ease-detent, ease);
   }
+  /* Reveal the screen at its reading width so lines don't wrap and unwrap
+     while the 58px rail is expanding. The case clips the unrevealed part. */
+  .navigator[data-detent="open"] .nav-body { width: 398px; }
   .navigator[data-detent="rail"] { width: 58px; }
   .navigator[data-detent="rail"] .nav-head > :not(.nav-lamp):not(.nav-label):not(.nav-dock-year),
   .navigator[data-detent="rail"] .nav-screen { display: none; }

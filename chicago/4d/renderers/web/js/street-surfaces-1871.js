@@ -59,7 +59,7 @@ import { onesAttribute } from './shared-ones.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { splitLongEdges } from './split-long-edges.js';
-import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';
+import { holdCutState, HOLD_CUT_MAX, HOLD_GROUND_GLSL } from './city-weather-1871.js';
 import { seasonUniforms } from './season.js';
 import { puddleGround } from './rain-wet.js';
 import { grimeTexture as wearTile } from './weathering.js';
@@ -807,6 +807,7 @@ function addYardPatches(material, lots = null) {
         '#include <common>',
         `uniform vec4 uYdHold[${HOLD_CUT_MAX * 2}]; uniform float uYdHoldY[${HOLD_CUT_MAX}]; uniform float uYdHoldN;`,
         'varying vec3 vYdW;',
+        HOLD_GROUND_GLSL,
       ].join('\n'))
       .replace('#include <clipping_planes_fragment>', [
         '#include <clipping_planes_fragment>',
@@ -814,12 +815,7 @@ function addYardPatches(material, lots = null) {
         `  for ( int i = 0; i < ${HOLD_CUT_MAX}; i ++ ) {`,
         '    if ( float( i ) >= uYdHoldN ) break;',
         '    if ( abs( vYdW.y - uYdHoldY[ i ] ) > 1.0 ) continue;',
-        '    vec4 a = uYdHold[ 2 * i ]; vec4 b = uYdHold[ 2 * i + 1 ]; vec2 q = vYdW.xz;',
-        '    float k1 = ( a.z - a.x ) * ( q.y - a.y ) - ( a.w - a.y ) * ( q.x - a.x );',
-        '    float k2 = ( b.x - a.z ) * ( q.y - a.w ) - ( b.y - a.w ) * ( q.x - a.z );',
-        '    float k3 = ( b.z - b.x ) * ( q.y - b.y ) - ( b.w - b.y ) * ( q.x - b.x );',
-        '    float k4 = ( a.x - b.z ) * ( q.y - b.w ) - ( a.y - b.w ) * ( q.x - b.z );',
-        '    if ( ( k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0 ) || ( k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0 ) ) discard;',
+        '    if ( chiInHeld( uYdHold[ 2 * i ], uYdHold[ 2 * i + 1 ], vYdW.xz ) ) discard;',
         '  }',
         '}',
       ].join('\n'));
@@ -892,7 +888,7 @@ function addYardPatches(material, lots = null) {
       '#endif',
     ].join('\n'));
   };
-  material.customProgramCacheKey = () => `yard-4643-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
+  material.customProgramCacheKey = () => `yard-4643-hold-4529:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 

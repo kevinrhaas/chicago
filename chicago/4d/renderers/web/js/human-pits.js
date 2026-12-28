@@ -24,10 +24,14 @@
  * Then the skin over each shoulder is given its corrective under a close-cut coat (CAP, People H25;
  * kept on the geometry and laid on per person by sinkShoulders).
  *
+ * And (T-3553 round 13, HEEL) the back of each shoe tucks in under the hem of trousers cut to a pattern.
+ *
  * Runs once per loaded body at every level, after layOver and before bindLayers and cullHidden.
- * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }] } on root.userData.chicagoPits.
+ * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }], heels?: [{ mesh, points, max }] }
+ * on root.userData.chicagoPits.
  */
 import { kit, layerRank, HIDEABLE } from './human-drape.js';
+import { shapedAsWorn, patternCut } from './human-pattern.js';
 
 /** Points along each clip the figure is posed at. */
 export const POSES = 4;
@@ -91,6 +95,157 @@ function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
   }
 }
 
+/** T-3553 round 13 (HEEL): the shoe under the hem of trousers cut to a pattern (human-pattern.js,
+ * #3403). Mid-stride the foot rolls and the shoe's back, rigid on the foot and hidden under the trouser
+ * leg standing, swings out through the back of the leg above the hem, which hangs from the calf: a small
+ * dark nick at the heel (the far levels most, whose leg has two rows between the calf and the hem;
+ * tools/qa_human_heel_hems.mjs). Every shoe point hidden under the leg at bind (a level ray out from the
+ * leg's axis through it meets the leg's cloth within `hidden`) is posed through the walk at `phases`
+ * points, the idle and the ankle turned through `ankle` (the gait's range, round 13 pictures); wherever
+ * it comes within `margin` of the cloth or out past it, it moves in toward
+ * the leg's axis that far, carried back through its own bones, by at most `most`. Only points the cloth
+ * covers at bind move, so the shoe as seen below the hem keeps its shape; the cloth that rides the foot
+ * (the hem at the instep, the 1835 straps) is not counted, so the shoe is never taken in under them. */
+export const HEEL = Object.freeze({ phases: 16, margin: 0.004, most: 0.03, hidden: 0.08, rounds: 2,
+  // The ankle turned as far as the town turns it, about the standing pose: [pitch, turn, roll]
+  // degrees. The gait (human-gait.js) strikes toes-up and rolls over the ball, turns the leg over a
+  // planted foot and toes out; a figure walking in place holds its feet to the ground over the clip.
+  ankle: Object.freeze([-35, -20, 20, 35].flatMap((p) => [[0, 0], [15, 12], [-15, -12], [15, -12], [-15, 12]].map(([t, r]) => Object.freeze([p, t, r])))
+    .concat([[0, 20, 0], [0, -20, 0], [0, 0, 15], [0, 0, -15]].map(Object.freeze))) });
+const FOOT = /^(foot|ball)_([lr])$/, SHANK = /^(calf|thigh|foot|ball)_([lr])$/;
+function tuckHeels(root, sk, clips, THREE) {
+  const legs = [], shoes = [];
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry?.index || !o.geometry.attributes.skinWeight || o.skeleton?.bones.some((b, i) => sk.bones[i] !== b)) return;
+    const n = o.material?.name ?? '';
+    if (patternCut(o) && /^garment_lower__/.test(n)) legs.push(o); else if (/^footwear__/.test(n)) shoes.push(o);
+  });
+  if (!legs.length || !shoes.length) return null;
+  const bones = sk.bones, names = bones.map((b) => b.name), at = (n) => names.indexOf(n);
+  const ix = { l: [at('calf_l'), at('foot_l')], r: [at('calf_r'), at('foot_r')] };
+  if (Object.values(ix).flat().some((i) => i < 0)) return null;
+  const keep = bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+  const restore = () => { bones.forEach((b, i) => { b.position.copy(keep[i][0]); b.quaternion.copy(keep[i][1]); b.scale.copy(keep[i][2]); }); root.updateMatrixWorld(true); };
+  const byName = new Map(bones.map((b) => [b.name, b])), poses = [];
+  const joint = (i) => new THREE.Vector3().setFromMatrixPosition(bones[i].matrixWorld);
+  const snap = (side = null) => poses.push({ side, mats: bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).elements.slice()),
+    axis: { l: ix.l.map(joint), r: ix.r.map(joint) } });
+  for (const clip of clips) {
+    const walk = /(^|_)walk/i.test(clip.name); if (!walk && !/(^|_)idle/i.test(clip.name)) continue;
+    const tracks = clip.tracks.map((t) => { const dot = t.name.lastIndexOf('.'), bone = byName.get(t.name.slice(0, dot)), prop = t.name.slice(dot + 1); return bone && /^(position|quaternion|scale)$/.test(prop) ? { bone, prop, it: t.createInterpolant() } : null; }).filter(Boolean);
+    if (!tracks.length) continue;
+    const n = walk ? HEEL.phases : 1;
+    for (let k = 0; k < n; k++) {
+      restore();
+      for (const { bone, prop, it } of tracks) bone[prop].fromArray(it.evaluate(k / n * clip.duration));
+      root.updateMatrixWorld(true);
+      snap();
+    }
+  }
+  if (!poses.length) return null;
+  // And the ankle turned through HEEL.ankle on each side, about the rest pose (the gait's own range, which
+  // the baked clip's flat-foot shuffle never reaches): the foot about its own joint, in the world's frame.
+  restore();
+  const across = joint(ix.l[1]).sub(joint(ix.r[1])).normalize(), DEG = Math.PI / 180;
+  for (const side of ['l', 'r']) {
+    const foot = bones[ix[side][1]], down = joint(ix[side][1]).sub(joint(ix[side][0])).normalize();
+    const fwd = new THREE.Vector3().crossVectors(across, down).normalize(), qa = new THREE.Quaternion(), qp = new THREE.Quaternion();
+    for (const [pitch, turn, roll] of HEEL.ankle) {
+      restore();
+      const qw = new THREE.Quaternion().setFromAxisAngle(across, pitch * DEG).multiply(qa.setFromAxisAngle(down, turn * DEG)).multiply(new THREE.Quaternion().setFromAxisAngle(fwd, roll * DEG));
+      foot.parent.getWorldQuaternion(qp);
+      foot.quaternion.premultiply(qp.clone().invert().multiply(qw).multiply(qp));
+      root.updateMatrixWorld(true);
+      snap(side);
+    }
+  }
+  restore();
+  const bindJoint = (i) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
+  const bindAxis = { l: ix.l.map(bindJoint), r: ix.r.map(bindJoint) };
+  const L = kit.weldMeshes(legs), S = kit.weldMeshes(shoes);
+  // Each welded point's bones (its first member's), and its side (the leg bone it is weighted to most).
+  const skin = (W) => Array.from({ length: W.G }, (_, g) => {
+    const [part, i] = W.members[g][0], si = part.mesh.geometry.attributes.skinIndex, sw = part.mesh.geometry.attributes.skinWeight, b = [], w = [];
+    let foot = 0, lw = 0, rw = 0;
+    for (let q = 0; q < 4; q++) { const x = sw.getComponent(i, q); if (!(x > 0)) continue; const j = si.getComponent(i, q), m = SHANK.exec(names[j]); b.push(j); w.push(x); if (FOOT.test(names[j])) foot += x; if (m) { if (m[2] === 'l') lw += x; else rw += x; } }
+    return { b, w, foot, side: lw > rw && lw > 0.3 ? 'l' : rw > lw && rw > 0.3 ? 'r' : null };
+  });
+  const LS = skin(L), SS = skin(S);
+  // The leg's cloth that does not ride the foot (the hem at the instep and the straps do).
+  const tris = []; for (let t = 0; t < L.tris.length; t += 3) if (![0, 1, 2].every((k) => LS[L.tris[t + k]].foot > 0.95)) tris.push(L.tris[t], L.tris[t + 1], L.tris[t + 2]);
+  const T = Int32Array.from(tris); if (!T.length) return null;
+  // (a pose that turns one ankle is cast against that leg alone: the other's points are not posed in it)
+  const TS = Object.fromEntries(['l', 'r'].map((sd) => { const o = []; for (let t = 0; t < T.length; t += 3) if ([0, 1, 2].every((k) => (LS[T[t + k]].side ?? sd) === sd)) o.push(T[t], T[t + 1], T[t + 2]); return [sd, Int32Array.from(o)]; }));
+  const blend = (sk1, M) => { M.fill(0); for (let q = 0; q < sk1.b.length; q++) { const e = sk1.mats[sk1.b[q]], f = sk1.w[q]; for (let k = 0; k < 16; k++) M[k] += f * e[k]; } return M; };
+  const apply = (M, x, y, z, o) => { o[0] = M[0] * x + M[4] * y + M[8] * z + M[12]; o[1] = M[1] * x + M[5] * y + M[9] * z + M[13]; o[2] = M[2] * x + M[6] * y + M[10] * z + M[14]; return o; };
+  // Where on its leg's axis a point lies, and the level way out from there through it.
+  const radial = (A, p) => {
+    const ax = A[1].clone().sub(A[0]), len = ax.length(); ax.divideScalar(len);
+    const t = Math.min(1.3 * len, Math.max(0, p.clone().sub(A[0]).dot(ax))), c = A[0].clone().addScaledVector(ax, t), r = p.clone().sub(c);
+    return { c, r, d: r.length() };
+  };
+  const bindCast = kit.triangleGrid(L.P, T, 0.03), p = new THREE.Vector3();
+  const hidden = [];
+  for (let g = 0; g < S.G; g++) {
+    const side = SS[g].side; if (!side) continue;
+    p.fromArray(S.P, g * 3); const q = radial(bindAxis[side], p); if (!(q.d > 1e-4)) continue;
+    const u = q.r.clone().divideScalar(q.d);
+    if (Number.isFinite(bindCast(p.x, p.y, p.z, u.x, u.y, u.z, HEEL.hidden))) hidden.push(g);
+  }
+  if (!hidden.length) return null;
+  const M = new Float64Array(16), o = [0, 0, 0], m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), moved = new Map();
+  const PL = new Float64Array(L.P.length);
+  for (let round = 0; round < HEEL.rounds; round++) {
+    const want = new Map();
+    for (const pose of poses) {
+      for (let g = 0; g < L.G; g++) { if (pose.side && LS[g].side && LS[g].side !== pose.side) continue; blend({ ...LS[g], mats: pose.mats }, M); apply(M, L.P[g * 3], L.P[g * 3 + 1], L.P[g * 3 + 2], o); PL[g * 3] = o[0]; PL[g * 3 + 1] = o[1]; PL[g * 3 + 2] = o[2]; }
+      const cast = kit.triangleGrid(PL, pose.side ? TS[pose.side] : T, 0.03);
+      for (const g of hidden) {
+        const sg = SS[g]; if (pose.side && sg.side !== pose.side) continue; blend({ ...sg, mats: pose.mats }, M);
+        apply(M, S.P[g * 3], S.P[g * 3 + 1], S.P[g * 3 + 2], o); p.set(o[0], o[1], o[2]);
+        const q = radial(pose.axis[sg.side], p); if (!(q.d > 1e-4)) continue;
+        const u = q.r.clone().divideScalar(q.d), dt = cast(q.c.x, q.c.y, q.c.z, u.x, u.y, u.z, q.d + 0.1);
+        if (!Number.isFinite(dt)) continue;
+        const excess = q.d - (dt - HEEL.margin); if (!(excess > 0)) continue;
+        // Carried back to bind through the point's own blend of bones.
+        m4.fromArray(M); m4.elements[3] = m4.elements[7] = m4.elements[11] = 0; m4.elements[15] = 1;
+        m3.setFromMatrix4(m4).invert();
+        const back = u.multiplyScalar(-Math.min(excess, 0.6 * q.d)).applyMatrix3(m3);
+        if (!(back.length() <= (want.get(g)?.length() ?? 0))) want.set(g, back);
+      }
+    }
+    if (!want.size) break;
+    for (const [g, v] of want) {
+      const total = (moved.get(g) ?? new THREE.Vector3()).clone().add(v);
+      if (total.length() > HEEL.most) total.setLength(HEEL.most);
+      const before = moved.get(g) ?? new THREE.Vector3();
+      S.P[g * 3] += total.x - before.x; S.P[g * 3 + 1] += total.y - before.y; S.P[g * 3 + 2] += total.z - before.z;
+      moved.set(g, total);
+    }
+  }
+  if (!moved.size) return null;
+  // Write back, with normals from the shoe round them.
+  const N = kit.graphNormals(S.P, S.tris, S.G), out = [];
+  const v = new THREE.Vector3();
+  for (const mesh of shoes) {
+    const pos = mesh.geometry.attributes.position, nrm = mesh.geometry.attributes.normal;
+    const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
+    const clampN = pos.normalized ? (x) => Math.max(-1, Math.min(1, x)) : (x) => x;
+    let n = 0, max = 0;
+    for (const [g, d] of moved) for (const [part, i] of S.members[g]) {
+      if (part.mesh !== mesh) continue;
+      v.set(S.P[g * 3], S.P[g * 3 + 1], S.P[g * 3 + 2]).applyMatrix4(Binv); pos.setXYZ(i, clampN(v.x), clampN(v.y), clampN(v.z));
+      if (nrm) { v.set(N[g * 3], N[g * 3 + 1], N[g * 3 + 2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
+      n++; max = Math.max(max, d.length());
+    }
+    if (!n) continue;
+    pos.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
+    mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox();
+    out.push({ mesh: mesh.name, points: n, max: +max.toFixed(4) });
+  }
+  return out.length ? out : null;
+}
+
 /** Bone matrices (bone world × bone inverse) in each sampled pose, and each bone's mean place. */
 function posesOf(root, skeleton, clips, THREE) {
   const mats = [], joints = new Map(), v = new THREE.Vector3();
@@ -115,6 +270,98 @@ function posesOf(root, skeleton, clips, THREE) {
   restore();
   for (const j of joints.values()) j.divideScalar(Math.max(1, mats.length));
   return { mats, joints };
+}
+
+/** People H22 round 13 (T-4308): a lapel's silk facing shaded as the figure wears it. Drawn in Node
+ * with the stage's sun and sky, the top of John Glessner's facing showed the pale wedge the round 12
+ * review saw (collars/john-turn-f03, f05) with no shadow and no cloth texture. At bind (the T pose)
+ * its shading normals lie within 7 degrees of its own surface (p50, top third); in every pose, even
+ * standing, 21 (p95 27 to 31): toward the gorge the facing carries the coat's weights under it, its
+ * outer edge a third the upper arm's and a fifth the neck's, so with the arms down the strip turns
+ * across while each point's normal turns with its own blend of bones only. Evening the weights
+ * across instead took the coat out through the facing (up to 10 mm). So the points and weights stay,
+ * and each point's normal is set, in each sampled pose (posesOf), to its bind normal carried by the
+ * turn of the facing's own surface there, then carried back to bind through that point's own blend of
+ * bones, averaged over the poses: the normal the page skins is then the bind one, turned as the
+ * cloth under it turned. (geometry.userData.chicagoFacing, human-trim.js cutLapels.) */
+function poseFacings(root, poses, THREE) {
+  const out = [];
+  root.traverse((o) => {
+    const f = o.isSkinnedMesh ? o.geometry?.userData?.chicagoFacing : null;
+    const g = o.geometry, nrm = g?.attributes.normal, idx = g?.index?.array;
+    if (!f || !nrm || !idx || !poses.length) return;
+    const { first, count } = f, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (!(count > 0) || first + count > pos.count) return;
+    const B = o.bindMatrix, nB = new THREE.Matrix3().getNormalMatrix(B), nBack = new THREE.Matrix3().getNormalMatrix(B.clone().invert()), v = new THREE.Vector3();
+    const P = new Float64Array(count * 3), N = new Float64Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      v.fromBufferAttribute(pos, first + i).applyMatrix4(B); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+      v.fromBufferAttribute(nrm, first + i).applyMatrix3(nB).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
+    }
+    const tris = [];
+    for (let t = 0; t + 2 < idx.length; t += 3) {
+      const a = idx[t] - first, b = idx[t + 1] - first, c = idx[t + 2] - first;
+      if (a >= 0 && b >= 0 && c >= 0 && a < count && b < count && c < count) tris.push(a, b, c);
+    }
+    const normals = (Q) => {
+      const G = new Float64Array(count * 3);
+      for (let t = 0; t < tris.length; t += 3) {
+        const a = tris[t] * 3, b = tris[t + 1] * 3, c = tris[t + 2] * 3;
+        const ux = Q[b] - Q[a], uy = Q[b + 1] - Q[a + 1], uz = Q[b + 2] - Q[a + 2], wx = Q[c] - Q[a], wy = Q[c + 1] - Q[a + 1], wz = Q[c + 2] - Q[a + 2];
+        const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        for (const k of [a, b, c]) { G[k] += nx; G[k + 1] += ny; G[k + 2] += nz; }
+      }
+      for (let i = 0; i < count; i++) { const l = Math.hypot(G[i * 3], G[i * 3 + 1], G[i * 3 + 2]) || 1; G[i * 3] /= l; G[i * 3 + 1] /= l; G[i * 3 + 2] /= l; }
+      return G;
+    };
+    const Gb = normals(P), acc = new Float64Array(count * 3), M = new Float64Array(12 * count), Q = new Float64Array(count * 3);
+    const m3 = new THREE.Matrix3(), q = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (const Bm of poses) {
+      M.fill(0);
+      for (let i = 0; i < count; i++) {
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(first + i, k); if (!(w > 0)) continue;
+          const e = Bm[si.getComponent(first + i, k)];
+          for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) M[i * 12 + c * 3 + r] += w * e[c * 4 + r];
+        }
+        const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], o12 = i * 12;
+        for (let r = 0; r < 3; r++) Q[i * 3 + r] = M[o12 + r] * x + M[o12 + 3 + r] * y + M[o12 + 6 + r] * z + M[o12 + 9 + r];
+      }
+      const Gp = normals(Q);
+      for (let i = 0; i < count; i++) {
+        q.setFromUnitVectors(a.set(Gb[i * 3], Gb[i * 3 + 1], Gb[i * 3 + 2]), b.set(Gp[i * 3], Gp[i * 3 + 1], Gp[i * 3 + 2]));
+        v.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).applyQuaternion(q);
+        const o12 = i * 12;
+        m3.set(M[o12], M[o12 + 3], M[o12 + 6], M[o12 + 1], M[o12 + 4], M[o12 + 7], M[o12 + 2], M[o12 + 5], M[o12 + 8]);
+        if (Math.abs(m3.determinant()) < 1e-9) { acc[i * 3] += N[i * 3]; acc[i * 3 + 1] += N[i * 3 + 1]; acc[i * 3 + 2] += N[i * 3 + 2]; continue; }
+        v.applyMatrix3(m3.invert()).normalize();
+        acc[i * 3] += v.x; acc[i * 3 + 1] += v.y; acc[i * 3 + 2] += v.z;
+      }
+    }
+    // The turn evened over the facing as its shading was (`passes`, human-trim.js evenFacing): each
+    // point's own surface normal, posed and at bind, carries the grid's small steps, and unevened they
+    // kinked the shading row to row.
+    const D = new Float64Array(count * 3), nb = Array.from({ length: count }, () => new Set());
+    for (let t = 0; t < tris.length; t += 3) for (let k = 0; k < 3; k++) { nb[tris[t + k]].add(tris[t + (k + 1) % 3]); nb[tris[t + (k + 1) % 3]].add(tris[t + k]); }
+    for (let i = 0; i < count; i++) { v.set(acc[i * 3], acc[i * 3 + 1], acc[i * 3 + 2]).normalize(); D[i * 3] = v.x - N[i * 3]; D[i * 3 + 1] = v.y - N[i * 3 + 1]; D[i * 3 + 2] = v.z - N[i * 3 + 2]; }
+    for (let it = 0; it < (f.passes ?? 0); it++) {
+      const E = Float64Array.from(D);
+      for (let i = 0; i < count; i++) {
+        if (!nb[i].size) continue;
+        let x = 0, y = 0, z = 0; for (const j of nb[i]) { x += E[j * 3]; y += E[j * 3 + 1]; z += E[j * 3 + 2]; }
+        const k = nb[i].size; D[i * 3] = 0.5 * E[i * 3] + 0.5 * x / k; D[i * 3 + 1] = 0.5 * E[i * 3 + 1] + 0.5 * y / k; D[i * 3 + 2] = 0.5 * E[i * 3 + 2] + 0.5 * z / k;
+      }
+    }
+    let turned = 0;
+    for (let i = 0; i < count; i++) {
+      v.set(N[i * 3] + D[i * 3], N[i * 3 + 1] + D[i * 3 + 1], N[i * 3 + 2] + D[i * 3 + 2]).normalize();
+      turned = Math.max(turned, Math.acos(Math.max(-1, Math.min(1, v.x * N[i * 3] + v.y * N[i * 3 + 1] + v.z * N[i * 3 + 2]))) * 180 / Math.PI);
+      v.applyMatrix3(nBack).normalize(); nrm.setXYZ(first + i, v.x, v.y, v.z);
+    }
+    nrm.needsUpdate = true;
+    out.push({ mesh: o.name, points: count, turned: +turned.toFixed(1) });
+  });
+  return out;
 }
 
 /** People H25 (T-4310): the skin over the shoulder sinks in under a sleeved coat. With the arms
@@ -212,7 +459,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
   if (!root || !THREE || !clips.length) return report;
   const meshes = [];
   root.traverse((o) => {
-    if (!o.isSkinnedMesh || !o.geometry?.index || !o.geometry.attributes.skinWeight) return;
+    if (!o.isSkinnedMesh || shapedAsWorn(o) || !o.geometry?.index || !o.geometry.attributes.skinWeight) return;
     if (o.material?.name === 'skin' || (LOOK.test(o.material?.name ?? '') && layerRank(o) >= 1)) meshes.push(o);
   });
   if (!meshes.length) return report;
@@ -220,6 +467,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
   const { mats: poses, joints } = posesOf(root, sk, clips, THREE);
   const J = (n) => joints.get(n);
   const spine = J('spine_03'), neck = J('neck_01'), pelvis = J('pelvis'), shoulders = { l: J('upperarm_l'), r: J('upperarm_r') };
+  const faced = poseFacings(root, poses, THREE); if (faced.length) report.faced = faced;
   if (!poses.length || !spine || !neck || !pelvis || !shoulders.l || !shoulders.r) return report;
   const up = neck.clone().sub(pelvis).normalize(), scale = shoulders.l.distanceTo(shoulders.r) / ADULT_SHOULDERS_M;
   // level, from each shoulder joint in towards the spine
@@ -244,7 +492,11 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
     // T-4545. A full sleeve set into a fitted bodice already rolls in
     // at its seam. A coat-depth tuck pinches it through the chest.
-    const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit ? .26 : 1);
+    // T-3553 round 9: and a piece worn over such a bodice (the Potawatomi woman's trade blanket over
+    // her calico shirt) is tucked no deeper than the bodice under it, or the full tuck took the
+    // blanket in through the shirt in front of the arm (tools/test_human_fit_layers.mjs).
+    const overFitted = meshes.some((m) => m !== mesh && m.geometry.userData.bodiceFit && layerRank(m) < layerRank(mesh));
+    const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit || overFitted ? .26 : 1);
     const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
     let max = 0;
     yield;
@@ -316,6 +568,9 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const sunk = sinkShoulderSkin(body, coats, armOf, THREE);
     if (sunk.points) report.sunk = [{ mesh: body.name, ...sunk }];
   }
+  yield;
+  const heels = tuckHeels(root, sk, clips, THREE);
+  if (heels) report.heels = heels;
   root.userData.chicagoPits = report;
   return report;
 }

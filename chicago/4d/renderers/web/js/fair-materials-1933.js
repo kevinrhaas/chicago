@@ -323,6 +323,9 @@ async function scannedFinish(original) {
 // Passenger benches and the two floor coverings take a dull grain.
 // T-4605. The Sky Ride's landing slabs and leg piers: as bare metal they mirrored the blue sky.
 const skySlab=pigments([0xbcb3a0,0xc5bdae,0xb9b3a4]);
+const stadiumTimber=pigments([0x886744,0x816347,0x917351,0x846648,0x684932,0x654f3a,0x73583d]);
+const stadiumTile=pigments([0x704337,0x8b533b]);
+const stadiumTurf=pigments([0x687c43,0x63783e,0x687b40,0x63773d]);
 const skyCabin=pigments([0x64382a,0x975038,0x84452d,0x655f56,0xb57656]);
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
@@ -338,7 +341,8 @@ const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d,
   0x573a2e,0x6a4636,0x7f5642,0x94674d,0xa5775a,0xb58869,0xc39a7b,0xcfaa8c]); // the eight tones, T-4604
 const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
   0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59,
-  0x4c5657,0xc6c6bf,0xb48046,0x373e40,0xd2a65a,0x764432,0xd2d5ce,0x959f9d,0xa8a99a,0xd9c59d]);
+  0x4c5657,0xc6c6bf,0xb48046,0x373e40,0xd2a65a,0x764432,0xd2d5ce,0x959f9d,0xa8a99a,0xd9c59d,
+  0x34457f,0xc3d0da,0xb4b9b7,0x6b5a4a]); // the last four are the Travel and Transport dome's steel, T-4661
 const planks=pigments([0xba966b,0xb59065]); // Dance Ship
 // Painted Owens-Illinois glass bricks scatter reflections. Keep their
 // mortar and clear doorway glazing separate. Role 15 preserves their
@@ -403,6 +407,8 @@ const villageFinish=[
   [CANVAS,pigments([0x9c3b2e,0xc08a35,0x38566f,0x6f7f4a,0x7a2f3b,0xd9c9a0,0xeadfc4,0x262225,0xd8a92f,0xa5332b])],
 ];
 const villageLayer=paint=>villageFinish.find(([,set])=>set.has(paint))?.[0] ?? PLASTER;
+// The Oriental Village's show tent and the sheet metal of its domes.
+const showCanvas=pigments([0xddcfa8,0xc2a673]), domeMetal=pigments([0xc39337,0x8a6431]);
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
@@ -411,7 +417,8 @@ const plaster=new Set(['florida_tropical_house','streets_paris','infant_incubato
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
   'design_for_living','home_planning_residence',
   'midway_miniature_village','heidelberg_1933','sinclair_exhibit',
-  'edwards_rancho','fishers_restaurant','glessner_walk_1933']);
+  'edwards_rancho','fishers_restaurant','glessner_walk_1933','pantheon_guerre_1933','battle_gettysburg_1933',
+  'midway_sheds_1933','midway_ring_1933','midway_show_annex_1933','circle_swing_1933','midway_drive_stands_1933']);
 
 // Use the existing paint assignments so the lamp covers, illuminated
 // letters and translucent inserts light independently of the structure.
@@ -470,7 +477,8 @@ const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_s
   'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
   'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933',
-  'belgian_village_1933','moroccan_village_1933']);
+  'belgian_village_1933','moroccan_village_1933','pantheon_guerre_1933','battle_gettysburg_1933',
+  'midway_sheds_1933','midway_ring_1933','midway_show_annex_1933','circle_swing_1933','midway_drive_stands_1933']);
 // T-4635. The Walgreen store and the restaurant by the diorama, their letters as lamps.
 for(const id of ['walgreen_luncheonette','lagoon_lunch_room'])midway.add(id);
 // T-4624. Egypt's temple, the Edison Memorial and the Cactus Pergola take the same evening wash.
@@ -669,6 +677,9 @@ function assign(geometry,records) {
       // The matte bristle layer also gives the painted parasols their
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
+      else if (id==='soldier_field' && stadiumTimber.has(paint)) layer=WOOD;
+      else if (id==='soldier_field' && stadiumTile.has(paint)) layer=SHINGLE;
+      else if (id==='soldier_field' && stadiumTurf.has(paint)) layer=MURAL;
       else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
       else if (id==='sky_ride_1933' && skySlab.has(paint)) layer=CONCRETE;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
@@ -708,6 +719,8 @@ function assign(geometry,records) {
       else if (id==='hollywood_1933' && hollywoodGlass.has(paint)) layer=GLASS;
       else if (id==='hollywood_1933' && hollywoodTimber.has(paint)) layer=top-low>1 && Math.abs(up)<.5 ? WOOD+16 : WOOD;
       else if (id==='hollywood_1933' && hollywoodCanvas.has(paint)) layer=CANVAS;
+      else if (id==='oriental_village_1933' && showCanvas.has(paint)) layer=CANVAS;
+      else if (id==='oriental_village_1933' && domeMetal.has(paint)) layer=METAL;
       else if (villages.has(id)) {
         // Boards stand upright on posts, doors and framing; tiles only slope.
         const named=villageLayer(paint), h=top-low;
@@ -794,8 +807,14 @@ function assign(geometry,records) {
 }
 
 const vertex=/* glsl */`
+#ifdef FAIR_PAIR // both in one, on a phone (compact-city-1933.js)
+attribute vec4 aFairPair;
+#define aFairFinish aFairPair.xy
+#define aFairFrame aFairPair.zw
+#else
 attribute vec2 aFairFinish;
 attribute vec2 aFairFrame;
+#endif
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;

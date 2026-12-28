@@ -55,7 +55,7 @@
     "met_mount_1841_cider_making",
     "met_weir_1842_the_wood_sawyer"
   ],
-  "basis": "Original shirt, braces and waistcoat shells offset from the cleared adult body's own surface, a neckerchief lofted round its neck, trousers on the shared workwear shell, a slouch hat seated round the skull and closed boots round the feet, cut after the working dress the reference pictures show (T-3450). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
+  "basis": "Original shirt, braces and waistcoat shells offset from the cleared adult body's own surface, a neckerchief lofted round its neck, trousers cut to a pattern (T-3553), a slouch hat seated round the skull and closed boots round the feet, cut after the working dress the reference pictures show (T-3450). Seams, ease, lengths and colours are reconstructed. Complete source anatomy remains unchanged beneath clothing.",
   "source_scope": "William Sidney Mount's Raffle (1837, Met) shows a young working man in his shirtsleeves, waistcoat, knotted neckerchief and broad soft felt hat; Mount's Cider Making (1840-41, Met) shows working men whole in shirtsleeves, waistcoats, braces and full brown trousers; Charles E. Weir's Wood Sawyer (1842, Met) a town labourer at work with his waistcoat open. None is of Chicago or of Mahoney, two are from the early 1840s; no pixels or traced shapes enter the asset.",
   "colors_linear_rgba": {
     "skin": [
@@ -191,11 +191,24 @@
         "opening_half_width_top": 0.102
       },
       "trousers": {
-        "ease": 0.013,
-        "waist_height_fraction": 0.585,
-        "cuff_radius_ratio": 0.92,
-        "added_section_ease": 0.014,
-        "thigh_transition_fraction": 0.65,
+        "waist_height_fraction": 0.6,
+        "waist_ease": 0.01,
+        "seam_dip": 0.03,
+        "settle": 0.17,
+        "hem_forward": 0.012,
+        "columns": 22,
+        "inseam": 9,
+        "rise_rows": 11,
+        "leg_rows": 36,
+        "relax": 12,
+        "skin_smooth": 6,
+        "clear": 0.008,
+        "ease": 0.02,
+        "fork_drop": 0.045,
+        "full": 0.012,
+        "hem_radius": 0.096,
+        "follow": 0.0,
+        "shoe": 0.02,
         "hem_front_y": 0.068,
         "hem_back_y": 0.036
       },
@@ -272,7 +285,7 @@
             "met_mount_1841_cider_making",
             "met_weir_1842_the_wood_sawyer"
           ],
-          "source_scope": "Cider Making shows full brown trousers to the instep on working men; the Wood Sawyer dark ones. Cut on the shared workwear shell; length and colour reconstructed.",
+          "source_scope": "Cider Making shows full brown trousers to the instep on working men; the Wood Sawyer dark ones. Cut to a pattern (T-3553); length and colour reconstructed.",
           "liberty": "L-human-modular-dress-1789"
         }
       },

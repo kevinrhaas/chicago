@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_047",
  "scene": "1871",
- "name": "The Warner household at 89 S. Jefferson",
+ "name": "The Meyer household at 174 W. Randolph",
  "head": "hh_1871_west_madison_047_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s6_t1259",
+   "place_or_structure_id": "context1871_sanborn_s6_t0024",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Warner at 89 S. Jefferson (p. 925); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Meyer at 174 W. Randolph (p. 624); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 925",
-   "claim": "The head of the household as the alphabetical directory prints them: Warner Andrew, laborer, r. 89 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 624",
+   "claim": "The head of the household as the alphabetical directory prints them: Meyer George, laborer, r. 174 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_047_1",
-   "name": "Andrew Warner",
+   "name": "George Meyer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 925."
+    "note": "As Edwards' 1871 directory prints the calling, p. 624."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,23 +81,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 624: printed 'Meyer George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 925)",
+     "value": "As Edwards' 1871 directory prints it (p. 624)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "89 S. Jefferson",
+     "value": "174 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 925",
-     "claim": "Warner Andrew, laborer, r. 89 S. Jefferson"
+     "locator": "p. 624",
+     "claim": "Meyer George, laborer, r. 174 W. Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Warner, laborer, living at 89 S. Jefferson (p. 925). He was born about 1828 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Meyer, laborer, living at 174 W. Randolph (p. 624). He was born about 1828 in the Rhine Province of Prussia and came to Chicago about 1869. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_047_2",
-   "name": "Theresa Warner",
+   "name": "Theresa Meyer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in the Rhine Province of Prussia and came to Chicago about 1869. She keeps house for her husband Andrew and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1834 in the Rhine Province of Prussia and came to Chicago about 1869. She keeps house for her husband George and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_047_3",
-   "name": "Sophia Warner",
+   "name": "Sophia Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_west_madison_047_4",
-   "name": "Friederike Warner",
+   "name": "Friederike Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_west_madison_047_5",
-   "name": "Joseph Warner",
+   "name": "Joseph Meyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -440,7 +440,7 @@
   },
   {
    "id": "hh_1871_west_madison_047_6",
-   "name": "Emilie Warner",
+   "name": "Emilie Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

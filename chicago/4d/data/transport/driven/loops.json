@@ -3197,6 +3197,46 @@
         -0.62
       ],
       "cab_eye_m": 0.74,
+      "cab_cushion": {
+        "top_m": 1.086,
+        "x_m": [
+          -0.46,
+          0.46
+        ],
+        "z_m": [
+          -0.918,
+          -0.545
+        ],
+        "depth_m": 0.24,
+        "basis": "T-4311: the cab seat's cushion in the coach's frame (brougham-v20-near.glb, read by ray): its top 1.086 m, from the squab (z -0.918) to its rounded front edge (z -0.545), 0.46 m either side of the middle, short of the seat's side boards; the seat box's bottom is 0.246 m under its top. A passenger's points over it and under its top are lifted onto it (cab-passenger.js cushionPoint). Reconstructed: how far it gave is not recorded.",
+        "liberty": "L-glessner-ride-3557"
+      },
+      "cab_inside": {
+        "glazing_x_m": 0.602,
+        "sill_y_m": 1.4538,
+        "axis_y_m": 1.55,
+        "axis_z_m": [
+          -0.95,
+          0.15
+        ],
+        "box_y_m": [
+          0.6,
+          2.17
+        ],
+        "box_z_m": [
+          -1.113,
+          0.56
+        ],
+        "lining_rgb": [
+          0.13,
+          0.105,
+          0.075
+        ],
+        "roughness": 0.92,
+        "bevel_deg": 95,
+        "basis": "T-4311 round 9, measured on brougham-v20-near.glb and -mid.glb in the coach's frame (tools/test_brougham_cab_glass.mjs): the quarter panel stands at x ±0.602 m, the waist rail's flat cap at y 1.4538 m across the wall (x 0.585 to 0.611 m). Each rear quarter is glazed with the coach's own cabin glass and the inner wall behind it opened within the quarter's outline above the waist; the shell's inward faces and its back faces are drawn in a drab cloth lining; the cap's part outside the glass is shaded as a rounded moulding (normals 45 degrees outward). Reconstructed: the 1893 Studebaker plate does not settle whether this quarter was glazed, curtained or blind (tools/transport/brougham/rear-quarter.json), nor the lining; drab or blue cloth were the usual brougham linings of the period. Round 11 (Kevin's MacBook and the review of dev, 27 December: a bright hard line along the quarter's lower edge): the 45 degree moulding swept the shading normal from straight out to 45 degrees up across the cap's outer edge and the panel's top row, so at any sun height some sliver of it caught the sun on the clear coat, a one-pixel white line the length of the quarter (tools/test_brougham_cab_lining.mjs); the cap's outer edge is now shaded as the panel face below it (bevel_deg 95, the panel's own outward normal), and the lining is buttoned cloth in a cab's enclosed light (cab-door.js liningCloth).",
+        "liberty": "L-glessner-ride-3557"
+      },
       "cab_via_local_m": [
         [
           -1.4,

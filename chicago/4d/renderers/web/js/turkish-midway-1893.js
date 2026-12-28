@@ -540,38 +540,157 @@ function mosque(k) {
   spin(u,z,[[14.85,1.41],[14.96,1.41]],wood);
 }
 
-// Official Views 102 looks straight over a textile counter. The upper
-// lights, roundels and fringe frame the shop, with a hanging on each
-// side. Its placement on the court and the textile colors are estimates.
+// T-4662. The textile shop in Official Views 102. The hanging at right
+// hides the end of the name. Keep the fragment that the photograph shows.
+// The outer table legs and rugs stay behind the existing line at z=1.28.
 function constantinople(k,x) {
-  const {box,panel,eye,face,bar,light}=k;
-  box(x-2.54,x+2.54,1.72,2.45,3.88,4.84,wood);
-  k.text('CONSTANTINOPLE.',x,4.148,1.68,4.65,.43,chalk);
-  panel(x-2.24,x+2.24,1.84,3.14,3.91,glass);
-  for(let i=-6;i<=6;i++){
-    const u=x+i*.34;
-    panel(u-.027,u+.027,1.81,3.14,3.91,pale);
+  const {box,panel,eye,face,bar,light,lid,spin}=k;
+  const claret='#752c34',indigo='#243654',turquoise='#478587',brass='#bc8443';
+  box(x-2.12,x+2.12,1.72,2.45,3.54,4.36,wood);
+  panel(x-2.1,x+2.1,1.704,3.573,4.326,dark);
+  k.text('ELIA SOUHAMI SADULLAH & C',x,3.914,1.678,3.445,.277,chalk,'roman');
+  k.text('CONSTANTINOPLE.',x,3.633,1.681,2.21,.203,chalk);
+  for(let i=-2;i<=2;i++)eye(x+.145*i,4.261+.014*i*i,1.635,.084,i%2?gold:pale);
+  panel(x-2.32,x+2.32,1.84,3.035,3.559,'#92a5a2');
+  for(let i=-8;i<=8;i++){
+    const u=x+i*.28;
+    box(u-.016,u+.016,1.79,1.871,3.03,3.555,wood);
   }
-  box(x-2.22,x+2.22,1.72,1.95,2.37,3.16,blue);
+  // Two rows on the valance, a chain of eleven large crescents and
+  // a shallower field of scattered motifs above. Individual tassels.
+  box(x-1.35,x+1.35,1.72,1.95,2.409,3.061,indigo);
+  for(const h of [2.44,2.475,2.778,3.028])panel(x-1.35,x+1.35,1.709,h,h+.016,gold);
   for(let i=-5;i<=5;i++){
-    const u=x+i*.32;
-    eye(u,2.64,1.69,.134,gold);
-    if(!light)eye(u,2.64,1.67,.088,ivory);
-    for(const v of [u-.08,u+.08])
-      face(buff,[v,2.15,1.71],[v+.05,2.4,1.71],[v-.05,2.4,1.71]);
+    const u=x+i*.236;
+    eye(u,2.64,1.697,.115,gold);
+    eye(u,2.64,1.689,.097,claret);
+    eye(u,2.64,1.682,.078,ivory);
+    eye(u+.026,2.64,1.67,.064,indigo);
+    if(!light){
+      eye(u,2.92,1.695,.036,gold);
+      eye(u+.11,2.826,1.693,.024,ivory);
+    }
+    for(const v of light?[u]:[u-.083,u,u+.083]){
+      const y=2.304+.023*cos(v*37);
+      bar(v,y+.03,v,2.42,1.711,.012,buff);
+      face(gold,[v-.024,y,1.706],[v+.024,y,1.706],[v,2.377,1.706]);
+    }
+  }
+  // A vertical loom pattern broken up by folds, diamond medallions
+  // and a narrow contrasting border.
+  function hanging(u,y,h,z,w,t,accent) {
+    const lo=u-w/2,hi=u+w/2;
+    const shift=a=>z+.023*sin(a*PI*8);
+    const n=light?4:16;
+    for(let j=0;j<n;j++) {
+      const a=j/n,b=(j+1)/n;
+      face(t,[lo+w*a,y,shift(a)],[lo+w*b,y,shift(b)],[lo+w*b,h,z],[lo+w*a,h,z]);
+    }
+    for(const p of [lo+.041,hi-.041])panel(p-.019,p+.019,z-.029,y,h,accent);
+    for(const v of [y+.045,h-.052])panel(lo,hi,z-.03,v,v+.026,accent);
+    const count=Math.max(1,Math.round((h-y)/w));
+    for(let j=0;j<count;j++){
+      const v=y+(h-y)*(j+.5)/count;
+      for(const s of light?[1]:[1,.71,.4]){
+        const a=w*.34*s,b=(h-y)/count*.39*s,d=z-.042+.01*s;
+        face(s===.71?t:s===1?accent:gold,[u-a,v,d],[u,v-b,d],[u+a,v,d],[u,v+b,d]);
+      }
+    }
+    if(!light)for(let j=0;j<count;j++){
+      const v=y+(h-y)*(j+.5)/count;
+      for(const side of [-1,1]){
+        const edge=u+side*w*.342;
+        for(const dy of [-.28,.28]){
+          const c=v+dy*(h-y)/count;
+          const a=w*.046,b=(h-y)/count*.081;
+          face(accent,[edge-a,c,z-.037],[edge,c-b,z-.037],
+            [edge+a,c,z-.037],[edge,c+b,z-.037]);
+        }
+      }
+    }
+    if(!light)for(let i=1;i<16;i++){
+      const v=lo+w*i/16,d=shift(i/16);
+      bar(v,y-.06+.01*cos(31*v),v,y+.012,d-.01,.012,pale);
+    }
   }
   for(const sign of [-1,1]){
-    const u=x+sign*2.06;
-    // Gather the fabric between the transom and counter.
-    face(red,[u-.19,1.48,1.41],[u+.19,1.48,1.41],[u+.51,3.97,1.63],[u-.51,3.97,1.63]);
-    for(const t of [-1,1]){
-      const v=u+t*.51;
-      bar(u+.19*t,1.46,v,3.97,1.39,.039,buff);
-      bar(u+.19*t,1.46,v,.23,1.39,.039,buff);
+    const u=x+sign*2.042;
+    panel(u-.25,u+.25,1.664,.1,3.56,dark);
+    hanging(u,.31,2.96,1.568,.66,sign<0?indigo:claret,sign<0?gold:buff);
+    eye(u,3.39,1.518,.24,brass);
+    eye(u,3.39,1.501,.203,gold);
+    for(const dir of [-1,1]){
+      bar(u,3.071,u+dir*.277,3.743,1.493,.031,nut);
+      for(const dy of [-.064,.064])eye(u+.068*dir,3.39+dy,1.481,.022,dark);
     }
-    face(red,[u-.51,.23,1.42],[u+.51,.23,1.42],[u+.19,1.48,1.41],[u-.19,1.48,1.41]);
-    eye(u,3.46,1.4,.19,gold);
-    panel(u-.23,u+.23,1.36,1.4,1.5,pale);
+    // The ends of the overhead drapery fall across the sign corners.
+    for(let i=0;i<6;i++){
+      const l=u-.282+i*.105,r=l+.105;
+      const y=3.824+.11*sin(i*1.6+sign);
+      face(i%2?claret:red,[l,y,1.46],[r,y-.104,1.46],[r,4.91,1.86],[l,4.91,1.86]);
+      bar(l,y,r,y-.104,1.442,.035,buff);
+    }
+  }
+  for(let j=0;j<14;j++){
+    const l=x-1.68+j*.24,r=l+.24;
+    const hem=u=>4.48-.185*sin(PI*Math.abs(u-x)/1.68);
+    const y=hem(l),v=hem(r);
+    face(j%2?teal:turquoise,[l,y,1.58],[r,v,1.58],[r,4.91,1.86],[l,4.91,1.86]);
+    bar(l,y,r,v,1.566,.042,gold);
+    if(!light)eye((l+r)/2,(y+v)/2+.104,1.589,.029,gold);
+  }
+  eye(x,4.632,1.56,.29,brass);
+  eye(x,4.632,1.532,.247,buff);
+
+  // The raised back shelf leaves a staff aisle between it and the
+  // display counter. Rounded vessels stand on the shelf and on rugs.
+  function vase(u,z,y,s,t){
+    spin(u,z,[[y,.064*s],[y+.04*s,.051*s],[y+.14*s,.105*s],
+      [y+.225*s,.041*s],[y+.29*s,.041*s],[y+.31*s,.055*s,gold],
+      [y+.31*s,.033*s,dark]],t,light?6:10);
+  }
+  box(x-2.35,x+2.35,3.54,4.146,.046,1.391,dark,nut);
+  box(x-2.35,x+2.35,3.68,4.146,1.873,1.919,nut);
+  for(let i=-6;i<=6;i++){
+    const u=x+i*.289;
+    panel(u-.139,u+.139,3.99,1.39,2.993,i%2?dark:indigo);
+    vase(u,3.831,1.919,.78+.37*cos(i*1.17),i%3?brass:turquoise);
+    if(!light&&Math.abs(i)>2)vase(u,3.734,1.391,.95,i%2?red:gold);
+  }
+  box(x-1.68,x+1.68,1.862,2.57,.046,1.135,nut,wood);
+  for(const [dx,t,y,w] of [[-1.31,buff,.54,.67],[-.616,claret,.72,.659],[.232,indigo,.698,.956],[1.223,turquoise,.528,.968]]){
+    const u=x+dx;
+    hanging(u,y,1.155,1.816,w,t,t===buff?red:pale);
+    lid(u-w/2,u+w/2,1.799,2.486,1.155,t);
+  }
+  for(const [dx,s] of [[-1.14,.7],[-.843,1.06],[-.546,.54],[.22,.84],[1.023,.68]]){
+    vase(x+dx,2.022,1.155,s,dx>0?brass:teal);
+  }
+  // Three low tables at different heights. The larger middle table
+  // carries a folded rug. Frame legs remain visible below the hems.
+  for(const [dx,s,h] of [[-.864,.246,.669],[.035,.279,.76],[.96,.172,.608]]){
+    const u=x+dx,z=1.289;
+    box(u-s,u+s,z,z+.506,h-.136,h,wood,nut);
+    for(const a of [u-s+.031,u+s-.031])for(const b of [z+.018,z+.409])
+      box(a-.031,a+.031,b,b+.062,.046,h-.134,wood);
+    for(const v of [h-.123,h-.028])panel(u-s,u+s,z-.007,v,v+.015,pale);
+    if(!light)for(let i=-2;i<=2;i++)eye(u+s*i*.351,h-.075,z-.009,.023,buff);
+    if(dx<0)vase(u,1.536,h,1.048,gold);
+    else if(dx>.5)spin(u,1.535,[[h,.067],[h+.078,.064],[h+.177,.164],[h+.18,.14,dark]],brass,light?8:12);
+    else {
+      lid(u-.474,u+.474,1.329,1.801,h+.025,claret);
+      hanging(u,.303,h+.026,1.333,.93,claret,pale);
+      // A raised fold runs from the rear counter down to the table.
+      panel(u-.38,u+.38,1.793,h,1.146,claret);
+      // A projecting fold hangs over the right edge.
+      const fold=u+.567;
+      box(fold-.143,fold+.143,1.337,1.876,.046,1.134,wood);
+      panel(fold-.148,fold+.148,1.295,.565,1.149,indigo);
+      for(const v of [.602,.633,1.093])panel(fold-.148,fold+.148,1.292,v,v+.017,buff);
+      eye(fold,.887,1.286,.096,gold);
+      eye(fold,.887,1.28,.068,red);
+      lid(fold-.148,fold+.148,1.295,1.81,1.149,indigo);
+    }
   }
 }
 
@@ -592,7 +711,7 @@ function bazaar(k){
     panel(a+.12,b-.12,4.14,.046,3.41,black);
     for(const u of [a+.31,b-.31])box(u-.19,u+.19,1.32,4.17,.046,3.75,wood);
     for(const u of [x-.92,x+.92])opening(u,2.381,h-2.98,h-.65,1.18);
-    if(special)constantinople(k,x);
+    if(special){constantinople(k,x);continue;}
     else if(j%4===2)bay(k,x,2.39,3.98);
     else shade(k,x,2.365,b-a-.33,2.87,3.78,1.62,light?9:15);
     box(a+.5,b-.5,1.32,2.38,.046,1.066,nut,wood);
@@ -613,10 +732,6 @@ function bazaar(k){
         for(const s of [-1,1]){
           bar(u,2.71,u+.29*s,2.22,3.95,.047,buff);
           bar(u+.29*s,2.22,u,1.74,3.95,.047,gold);
-        }
-        if(special)for(let n=-6;n<=6;n++){
-          const v=u+.069*n;
-          panel(v-.013,v+.013,1.285,y-.083,y+.012,buff);
         }
       }
     }

@@ -114,6 +114,33 @@ vec3 toSRGB(vec3 c) { c = max(c, vec3(0.0)); return mix(c * 12.92, 1.055 * pow(c
 // Occlusion at half size: R = how much of the sky the point sees (1 = all of it).
 const AO_FRAGMENT = /* glsl */ `${COMMON}
 uniform vec2 uHalf;
+uniform vec3 uSunView;
+uniform float uContact;
+uniform mat4 uProjection;
+// T-4678. Eight short tests toward the sun, as in Filament's directional
+// contact shadows. Fade near the edge where the occluder can leave the frame.
+// Use the spare green channel of both existing half-size occlusion targets.
+float contactVisibility(vec3 P, vec3 n) {
+  float lit = max(0.0, dot(n, uSunView));
+  float k = uContact * smoothstep(0.08, 0.4, lit) * (1.0 - smoothstep(6.0, 14.0, -P.z));
+  if (k <= 0.0) return 1.0;
+  for (int i = 1; i <= 8; i++) {
+    float t = 0.035 * float(i);
+    vec3 q = P + n * 0.012 + uSunView * t;
+    vec4 clip = uProjection * vec4(q, 1.0);
+    if (clip.w <= 0.0) break;
+    vec2 uv = 0.5 + 0.5 * clip.xy / clip.w;
+    vec2 edge = min(uv, 1.0 - uv);
+    float margin = min(edge.x, edge.y);
+    if (margin <= 0.0) break;
+    vec3 hit = viewAt(uv);
+    float gap = hit.z - q.z;
+    if (gap > 0.008 && gap < 0.09 && dot(hit - P, n) > 0.009) {
+      return 1.0 - 0.38 * k * smoothstep(0.0, 0.04, margin) * (1.0 - smoothstep(0.12, 0.29, t));
+    }
+  }
+  return 1.0;
+}
 uniform float uRadius, uIntensity, uBias, uProjScale, uFadeNear, uFadeFar;
 out vec4 outColor;
 #define SAMPLES ${ULTRA.aoSamples}
@@ -145,7 +172,7 @@ void main() {
   }
   float ao = 1.0 - clamp(sum * uIntensity / float(SAMPLES), 0.0, 1.0);
   ao = mix(ao, 1.0, smoothstep(uFadeNear, uFadeFar, depth));
-  outColor = vec4(ao, ao, ao, 1.0);
+  outColor = vec4(ao, contactVisibility(P, n), ao, 1.0);
 }
 `;
 
@@ -158,16 +185,17 @@ out vec4 outColor;
 void main() {
   vec2 uv = gl_FragCoord.xy / uHalf;
   float zc = -viewAt(uv).z;
-  float sum = 0.0, wsum = 0.0;
+  vec2 sum = vec2(0.0);
+  float wsum = 0.0;
   for (int i = -4; i <= 4; i++) {
     vec2 suv = uv + uDir * float(i) / uHalf;
     float z = -viewAt(suv).z;
     float w = exp(-float(i * i) / 8.0) * exp(-abs(z - zc) * 12.0 / max(zc, 0.5));
-    sum += texture(tAO, suv).r * w;
+    sum += texture(tAO, suv).rg * w;
     wsum += w;
   }
-  float ao = sum / max(wsum, 1e-4);
-  outColor = vec4(ao, ao, ao, 1.0);
+  vec2 visible = sum / max(wsum, 1e-4);
+  outColor = vec4(visible, visible.r, 1.0);
 }
 `;
 
@@ -175,6 +203,7 @@ void main() {
 const COMPOSITE_FRAGMENT = /* glsl */ `${COMMON}
 uniform sampler2D tFrame;
 uniform sampler2D tAO;
+uniform bool uIndirect, uCinema;
 uniform float uGlass, uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
 uniform mat4 uProj, uViewInv;
 out vec4 outColor;
@@ -193,13 +222,22 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uFull;
   if (uShow > 1.5 && uShow < 2.5) { outColor = vec4(src.a < 0.3 ? vec3(1.0, 0.0, 0.0) : src.rgb * 0.5, 1.0); return; }
   if (uShow > 0.5 && uShow < 1.5) { float s = texture(tAO, uv).r; outColor = vec4(s, s, s, 1.0); return; }
+  vec2 visibility = texture(tAO, uv).rg;
+  if (src.a > 0.95) lin *= visibility.g;
   if (uAO > 0.0) {
-    float ao = texture(tAO, uv).r;
+    float ao = visibility.r;
     // Multi-bounce (Jimenez 2016): the shade tinted by the colour it falls on.
     vec3 alb = clamp(lin, 0.0, 1.0);
     vec3 A = 2.0404 * alb - 0.3324, B = -4.7951 * alb + 0.6417, C = 2.7552 * alb + 0.6903;
     vec3 aoc = max(vec3(ao), ((ao * A + B) * ao + C) * ao);
-    lin *= mix(vec3(1.0), aoc, uAO);
+    // T-4677. Only sky fill gets contact darkening on marked architecture.
+    // Tags below .95 include water, windows and antialiased silhouettes.
+    float share = 1.0;
+    if (uIndirect) {
+      if (abs(src.a - 0.5) < 0.003) share = 0.0;
+      else if (src.a > 0.95) share = clamp((src.a * 255.0 - 245.0) * 0.1, 0.0, 1.0);
+    }
+    lin *= mix(vec3(1.0), aoc, uAO * share);
   }
   // T-4507. Tagged opaque panes write 0.5. Reflect only
   // geometry actually visible in the frame. Misses, borders and distant
@@ -296,7 +334,16 @@ void main() {
       } else if (uShow > 2.5) { outColor = vec4(1.0, F, 0.0, 1.0); return; }
     }
   }
-  outColor = vec4(toSRGB(lin), 1.0);
+  vec3 display = toSRGB(lin);
+  // T-4682: a reversible display grade for captures. A shallow S-curve,
+  // slightly cooler shadows and warmer highlights. Black and white stay put.
+  if (uCinema && uShow == 0.0) {
+    vec3 c = clamp(display, 0.0, 1.0);
+    float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 tint = mix(vec3(-0.05, 0.01, 0.12), vec3(0.14, 0.04, -0.10), smoothstep(0.16, 0.78, y));
+    display = mix(c, smoothstep(vec3(0.0), vec3(1.0), c), 0.23) + c * (1.0 - c) * tint;
+  }
+  outColor = vec4(display, 1.0);
 }
 `;
 
@@ -304,7 +351,7 @@ void main() {
  * Make the Ultra passes for `renderer`. Nothing is allocated until the first `begin`, and
  * `release` lets every target go (Ultra switched off, or the detail stepped down).
  */
-export function createUltra(renderer, { multisample = true, prairieLight = false } = {}) {
+export function createUltra(renderer, { multisample = true, prairieLight = false, optics = null } = {}) {
   const draw = renderer.render.bind(renderer);
   const size = new THREE.Vector2();
   const geometry = new THREE.BufferGeometry();
@@ -325,6 +372,8 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     return { material, stage };
   };
   const ao = pass('ultra-ao', AO_FRAGMENT, {
+    uSunView: { value: new THREE.Vector3() }, uContact: { value: 0 },
+    uProjection: { value: new THREE.Matrix4() },
     uHalf: half, uRadius: { value: ULTRA.aoRadiusM }, uIntensity: { value: ULTRA.aoIntensity },
     uBias: { value: ULTRA.aoBias }, uProjScale: { value: 1 },
     uFadeNear: { value: ULTRA.aoFadeM[0] }, uFadeFar: { value: ULTRA.aoFadeM[1] },
@@ -332,8 +381,10 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   const blurDir = { value: new THREE.Vector2(1, 0) };
   const blurAO = { value: null };
   const blur = pass('ultra-ao-blur', BLUR_FRAGMENT, { uHalf: half, uDir: blurDir, tAO: blurAO });
-  const composite = pass('ultra-composite', COMPOSITE_FRAGMENT, {
+  const composite = pass('ultra-composite', optics ? optics.shader(COMPOSITE_FRAGMENT) : COMPOSITE_FRAGMENT, {
+    ...optics?.uniforms,
     tFrame: { value: null }, tAO: { value: null },
+    uIndirect: { value: false }, uCinema: { value: false },
     uGlass: { value: prairieLight ? 1 : 0 },
     uAO: { value: ULTRA.aoStrength }, uSSR: { value: ULTRA.ssrStrength }, uMaxDist: { value: ULTRA.ssrMaxM },
     uTime: { value: 0 }, uShow: { value: 0 }, uRipple: { value: 1 }, uJit: { value: 1 }, uProj: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
@@ -347,6 +398,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   function release() {
     for (const t of [frame, aoA, aoB]) t?.dispose();
     frame?.depthTexture?.dispose();
+    optics?.release();
     frame = aoA = aoB = null;
     ULTRA_WATER.value = 0;
     stats.w = stats.h = stats.bytes = 0;
@@ -375,7 +427,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     common.uFull.value.set(w, h);
     half.value.set(hw, hh);
     stats.w = w; stats.h = h;
-    stats.bytes = w * h * (4 + 4) * (multisample ? 5 : 1) + hw * hh * 8;
+    stats.bytes = w * h * (4 + 4) * (multisample ? 5 : 1) + hw * hh * 8 + (optics?.bytes ?? 0);
   }
 
   /** Before the town is drawn: draw it into Ultra's frame. Returns whether it did. */
@@ -392,12 +444,21 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   }
 
   /** After it: the shade, the reflections, and the frame onto the canvas. */
-  function end(camera, seconds = performance.now() / 1000) {
+  function end(camera, seconds = performance.now() / 1000, look = null) {
     if (!frame) return false;
     ULTRA_WATER.value = 0;
+    const contact = ao.material.uniforms;
+    contact.uContact.value = look?.sun ? THREE.MathUtils.clamp(look.daylight ?? 0, 0, 1) : 0;
+    if (contact.uContact.value > 0) {
+      contact.uSunView.value.copy(look.sun.position).sub(look.sun.target.position).transformDirection(camera.matrixWorldInverse);
+      contact.uProjection.value.copy(camera.projectionMatrix);
+    }
     common.uProjInv.value.copy(camera.projectionMatrixInverse);
     composite.material.uniforms.uProj.value.copy(camera.projectionMatrix);
     composite.material.uniforms.uViewInv.value.copy(camera.matrixWorld);
+    composite.material.uniforms.uCinema.value = !!look?.cinema;
+    composite.material.uniforms.uIndirect.value = !!look?.indirect;
+    optics?.update(camera, look);
     composite.material.uniforms.uTime.value = seconds % 1000;
     // Pixels a metre spans at a metre's distance: the projection's vertical scale times half the height.
     ao.material.uniforms.uProjScale.value = camera.projectionMatrix.elements[5] * frame.height * 0.5;

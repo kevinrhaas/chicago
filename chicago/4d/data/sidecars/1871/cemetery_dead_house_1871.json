@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 488.0,
+    "local_e": 570.0,
     "local_n": 2799.0,
     "rotation_deg": 359.29,
     "position_confidence": "reconstructed",
     "position_sources": [
       "colbert_chamberlin_1871_great_conflagration"
     ],
-    "position_note": "Where it stood is not known; it is set in the graves near the jaunt's stop, in view of the families there. The footprint's origin is local E 488.0 N 2799.0.",
+    "position_note": "Where it stood is not known; it is set in the graves near the jaunt's stop, in view of the families there. The footprint's origin is local E 570.0 N 2799.0.",
     "symbolic_location": "In the old City Cemetery, near North Clark Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

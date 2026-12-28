@@ -24,7 +24,7 @@
  * comes and goes from the listing only at distance, where crowd.js fades them in time; one the
  * visitor walks toward is never dropped (the share only rises as they come nearer).
  *
- * WHERE THEY WALK. Each visitor walks a straight stretch of the paving through their place, to and
+ * WHERE THEY WALK. Each visitor gets a clear stretch near their place, with room to bend, to and
  * fro (crowd.js returnPath), never off the paving, out of the fair's bounds, or through a lamp,
  * bench, kiosk, urn, flower bed or balustrade (fair_furnishings); where no stretch of WALK_MIN_M is
  * clear they stand, looking about. A party walks together (a shared phase and pace, side by side).
@@ -45,6 +45,7 @@
  * id (human-wear.js, human-wear-1893.js).
  */
 
+import { VISITOR_SHARE, bow } from './fair-parties.js';
 import { crowdAt, presenceAt, outdoorShare, GUARDS_OUT } from './fair-attendance-1893.js';
 import { pavingData } from './paving-data.js';
 import { dress1893 } from './human-wear-1893.js';
@@ -295,7 +296,11 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
   }
   const numbers = crowdAt(day, 12);
   // People out of doors per weighed square metre at the day's busiest hour (crowd at peak).
-  const perM2 = weighed > 0 ? numbers.peak / weighed : 0;
+  const peakPerM2 = weighed > 0 ? numbers.peak / weighed : 0;
+  // The old scatter added a companion for about one in four places.
+  // Now most travel together. Budget people, including both members.
+  const partyRate = .68;
+  const perM2 = peakPerM2 * VISITOR_SHARE * 1.25 / (1 + partyRate);
   const peakShare = (() => { let m = 0; for (let t = 8; t <= 23; t += 0.25) m = Math.max(m, presenceAt(t) * outdoorShare(t)); return m || 1; })();
   const guardsPerM2 = weighed > 0 ? GUARDS_OUT / weighed : 0;
   const cells = new Map();
@@ -397,8 +402,8 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
   function person(id, e, n, rnd, alt = 0) {
     const x = rnd();
     // About one in seven a child with a grown-up; the rest about evenly men and women.
-    const party = rnd() < 0.3;
-    const child = party && rnd() < 0.35;
+    const party = rnd() < partyRate;
+    const child = party && rnd() < 0.24;
     const sex = rnd() < 0.5 ? 'f' : 'm';
     const own = sex === 'f' ? WOMEN : MEN, other = sex === 'f' ? MEN : WOMEN;
     const [asset, dress] = own[(Math.floor(rnd() * own.length) + alt) % own.length];
@@ -412,9 +417,43 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
       phase: rnd(), post: rnd() < 0.4, heading: rnd() * 360, path: undefined };
   }
 
+  // A second pass takes place once per listed outing. Reuse its results
+  // on a camera pan. A tight walk can still use its original clear line.
+  function clear(path) {
+    for (let i = 1; i < path.length; i++) {
+      const [x,y] = path[i-1], dx = path[i][0]-x, dy = path[i][1]-y;
+      const steps = Math.ceil(Math.hypot(dx,dy)/STEP_M);
+      for (let j = i===1 ? 0 : 1; j <= steps; j++) {
+        const e = x+dx*j/steps, n = y+dy*j/steps;
+        if (!insideFair(e,n) || !paving.at(e,n) || solids.blocks(e,n)) return false;
+      }
+    }
+    return true;
+  }
+  function outing(p) {
+    const line = stretchOf(p);
+    if (!line || p.role !== 'visitor') return line;
+    const [a,b] = line, dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy);
+    const rnd = stream(hash('course:'+p.id));
+    const bend = (.32+.67*rnd()) * Math.min(1,length/18) * (rnd()<.5 ? -1 : 1);
+    const curve = bow(a,b,bend,bend*(rnd()-.5));
+    const path = clear(curve) ? curve : line;
+    if (p.companion) {
+      const offset = (.74+.27*rnd()) * (rnd()<.5 ? -1 : 1);
+      for (const d of [offset,-offset]) {
+        const side = path.map(([x,y])=>[x+dy*d/length,y-dx*d/length]);
+        if (!clear(side)) continue;
+        p.side = side;
+        p.lag = .12+.53*rnd();
+        break;
+      }
+    }
+    return path;
+  }
+
   /** The listing rows for one person (and their companion), crowd.js's shape. */
   function rows(p, d, minute) {
-    if (p.path === undefined) p.path = p.post ? null : stretchOf(p);
+    if (p.path === undefined) p.path = p.post ? null : outing(p);
     // `drawnFar`: not yet listed, they are the far layer's (specks, below), so are nobody new.
     const base = { far: true, wholeNear: true, drawnFar: true, minute, d };
     const out = [];
@@ -426,17 +465,16 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
       // Keep both legs stable across reads, including for a companion. The
       // renderer uses their identity to distinguish a turn from a new walk.
       const [[a, b], [c, e]] = p.path;
-      const walk = { activity: 'walk', kind: 'stroll', path: p.path, returnPath: p.reverse ??= [p.path[1], p.path[0]], pace: p.pace, phase: p.phase,
+      const walk = { activity: 'walk', kind: 'stroll', path: p.path, returnPath: p.reverse ??= [...p.path].reverse(), pace: p.pace, phase: p.phase,
         at: { e: a, n: b, heading_deg: Math.atan2(c - a, e - b) * 180 / Math.PI } };
+      if (p.side) walk.party = {id:p.id, order:0, behind:0};
       out.push(row(p.id, p.asset, p.dress, walk));
-      if (p.companion) {
-        // Side by side, a little to the right, on a stretch of its own that keeps to the paving.
-        const L = Math.hypot(c - a, e - b) || 1, re = (e - b) / L * 0.72, rn = -(c - a) / L * 0.72;
-        const side = p.side ??= [[a + re, b + rn], [c + re, e + rn]];
-        const clear = (() => { for (let k = 0, K = Math.ceil(L / STEP_M); k <= K; k++) { const s = Math.min(1, k / K), x = side[0][0] + (side[1][0] - side[0][0]) * s, y = side[0][1] + (side[1][1] - side[0][1]) * s;
-          if (!insideFair(x, y) || !paving.at(x, y) || solids.blocks(x, y)) return false; } return true; })();
-        if (clear) out.push(row(`${p.id}-with`, p.companion[0], p.companion[1], { ...walk, path: side, returnPath: p.sideReverse ??= [side[1], side[0]],
-          at: { ...walk.at, e: side[0][0], n: side[0][1] } }));
+      if (p.side) {
+        const side = p.side;
+        out.push(row(p.id+'-with', p.companion[0], p.companion[1], { ...walk,
+          party:{id:p.id, order:1, behind:p.lag},
+          path:side, returnPath:p.sideReverse ??= [...side].reverse(),
+          at:{...walk.at, e:side[0][0], n:side[0][1]} }));
       }
     } else {
       out.push(row(p.id, p.asset, p.dress, { activity: 'stand', at: { e: p.e, n: p.n, heading_deg: p.heading }, ...(p.role === 'guard' ? { task: null } : {}) }));
@@ -468,11 +506,11 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
       let total = 0;
       const per = paving.tris.map(({ t, w, area }) => {
         const e = (t[0] + t[2] + t[4]) / 3, n = (t[1] + t[3] + t[5]) / 3;
-        const k = insideFair(e, n) ? area * w * densityAt(e, n) * perM2 : 0;
+        const k = insideFair(e, n) ? area * w * densityAt(e, n) * peakPerM2 * VISITOR_SHARE : 0;
         total += k;
         return k;
       });
-      const each = Math.max(1, total / Math.max(1, max));
+      const each = Math.max(1, total / Math.max(1, max * VISITOR_SHARE));
       const rnd = stream(hash(`specks:${day}`));
       const out = { e: [], n: [], here: [], deal: [], tone: [] };
       paving.tris.forEach(({ t }, i) => {
@@ -517,11 +555,12 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
         if (!cell.open) continue;
         deal(cell, 0);
         const dmid = Math.max(dmin, Math.hypot((cx + 0.5) * CELL_M - v.e, (cy + 0.5) * CELL_M - v.n) - CELL_M * 0.35);
-        near.push({ cell, dmin, dmid, n: estimate(cell) * share * 1.25 });
+        near.push({ cell, dmin, dmid, n: estimate(cell) * share * (1 + partyRate) });
       }
       // How far everyone is listed (RICH): as many as the device's limit holds, the guards and a
-      // party's second row counted in (estimate's 1.25).
-      const budget = Math.max(0, Math.floor(limit * 0.8));
+      // party's second row counted in (partyRate).
+      const guards = near.reduce((sum,c)=>sum+c.cell.guards.length,0);
+      const budget = Math.floor(limit * .8 * VISITOR_SHARE + guards * (1 - VISITOR_SHARE));
       const count = (r) => { let t = 0; for (const c of near) t += c.n * (c.dmid <= r ? 1 : (r / c.dmid) ** 2) + c.cell.guards.length; return t; };
       let lo = RICH_MIN_M, hi = Math.max(RICH_MIN_M, within);
       if (count(hi) <= budget) lo = hi;
@@ -548,7 +587,12 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
         }
       }
       out.sort((a, b) => a.d - b.d);
-      if (out.length > limit) out.length = limit;
+      // Do not refill freed slots with the next rows in the distance.
+      const cap = Math.min(limit, Math.ceil(limit*VISITOR_SHARE) + guards);
+      if (out.length > cap) {
+        out.length = cap;
+        if (out.at(-1)?.party?.order === 0) out.pop();
+      }
       stats.listed = out.length;
       stats.outdoors = Math.round(numbers.peak * share);
       // Let go of what is far behind.
