@@ -6,6 +6,8 @@ In 1835 on the 32-bit desktop, collecting a background building pick took over 7
 
 A 32-bit Chrome visit to 1904 on an Intel UHD 630 recovered at lower detail after a display reset during startup. Windows logged a driver timeout. The exact trigger is unknown. On that browser width, the initial 1904 layer uploads now target at most 4 MiB of geometry per piece and yield to paint between pieces. A single larger mesh still travels whole. The Windows release check remembers a lost world canvas across an automatic reload.
 
+In 1904 the Pullman brougham could fail to appear if Henry Windish stepped outside before his carriage loaded. A generated seat may now take over the matching household resident. The original actor returns when the carriage releases him. Other identity mismatches still fail.
+
 The people renderer selects the adjacent detail level when a quick approach crosses several thresholds. Clothing and skin preparation build only the mesh data each step needs. Street labels change without repeatedly laying out the map controls.
 
 On weak desktop profiles without multisampling, the reduced-resolution sharpening pass smooths high-contrast diagonal steps. It reuses the five existing samples. The source geometry, full-resolution captures and scene population stay intact.

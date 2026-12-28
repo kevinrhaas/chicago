@@ -6,6 +6,8 @@ Keep timing vegetation readbacks separately from building selection. Recheck the
 
 Repeat cold starts of 1904 on 32-bit Chrome. Count display resets before the first frame as failures even if the town comes back at a lower detail level.
 
+On Prairie, check the Pullman carriage both before and after its coachman steps outside. Follow the resident card through the transfer and the return.
+
 Measure the first walk separately from a return along the same route. Check nearby people before and after their clothing finishes loading, the curb at Prairie and East Eighteenth, and oblique views of windows. Track frame gaps alongside load time and the peak virtual memory of 32-bit Chrome.
 
 ## Walking in company at the fairs (T-4721)
