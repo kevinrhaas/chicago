@@ -20,6 +20,7 @@ import unreal
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
 HOME, DOME_M = JOB['root'] + '/frame', 60000
 SIZE = 2048              # of a side of the cube: a view of 90 degrees 1920 wide has a pixel of the picture for each of its own
+CLEAR = 30000            # cd/m2: what the picture holds at the sun's place in clear air (1812: 42,000); behind a cloud it is under 20,000
 LIGHT_SIZE = 256         # of the sky light's own picture, which has no sun in it: the sun is a light of its own
 lib, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools()
 actors, levels = unreal.get_editor_subsystem(unreal.EditorActorSubsystem), unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -27,7 +28,7 @@ actors, levels = unreal.get_editor_subsystem(unreal.EditorActorSubsystem), unrea
 
 def caught(name, size, beam, at, disc):
     """The sky seen from the start, as a cube picture of its own. Nothing that stands in the year is in it."""
-    drawn_as = beam.get_editor_property('atmosphere_sun_disk_color_scale')
+    drawn_as = beam.get_editor_property('atmosphere_sun_disk_color_scale').copy()      # without copy() it follows the light, and black is put back
     beam.set_editor_property('atmosphere_sun_disk_color_scale', drawn_as if disc else unreal.LinearColor(0, 0, 0, 1))
     target = tools.create_asset('RT_Year_Sky', HOME, unreal.TextureRenderTargetCube, unreal.TextureRenderTargetCubeFactoryNew())
     target.set_editor_property('hdr', True)
@@ -61,7 +62,7 @@ def caught(name, size, beam, at, disc):
     return picture
 
 
-def dome_look(picture):
+def dome_look(picture, sun_shows):
     look = tools.create_asset('M_Year_Sky', HOME, unreal.Material, unreal.MaterialFactoryNew())
     for k, v in (('shading_model', unreal.MaterialShadingModel.MSM_UNLIT), ('two_sided', True), ('is_sky', True)):
         look.set_editor_property(k, v)
@@ -71,7 +72,18 @@ def dome_look(picture):
     for k, v in (('texture', picture), ('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR), ('parameter_name', 'Sky')):
         seen.set_editor_property(k, v)
     joined = [mel.connect_material_expressions(here, '', way, 'A'), mel.connect_material_expressions(eye, '', way, 'B'),
-              mel.connect_material_expressions(way, '', seen, 'UVs'), mel.connect_material_property(seen, 'RGB', unreal.MaterialProperty.MP_EMISSIVE_COLOR)]
+              mel.connect_material_expressions(way, '', seen, 'UVs')]
+    light = seen
+    if sun_shows:      # the picture cannot hold the light of the sun's disc: where it stands in clear air the engine's own is added, and glows
+        disc, light = mel.create_material_expression(look, unreal.MaterialExpressionSkyAtmosphereLightDiskLuminance, -400, 300), mel.create_material_expression(look, unreal.MaterialExpressionCustom, -100, 100)
+        pins = [unreal.CustomInput() for _ in range(2)]
+        for pin, name in zip(pins, ('Sky', 'Disc')):
+            pin.set_editor_property('input_name', name)
+        for k, v in (('code', f'return Sky + (max(Sky.r, max(Sky.g, Sky.b)) > {CLEAR} ? Disc : 0);'),
+                     ('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3), ('inputs', pins)):
+            light.set_editor_property(k, v)
+        joined += [mel.connect_material_expressions(seen, 'RGB', light, 'Sky'), mel.connect_material_expressions(disc, '', light, 'Disc')]
+    joined.append(mel.connect_material_property(light, '' if sun_shows else 'RGB', unreal.MaterialProperty.MP_EMISSIVE_COLOR))
     if not all(joined):
         raise RuntimeError(f"the dome's surface did not go together: {joined}")
     mel.recompile_material(look)
@@ -86,7 +98,7 @@ def run():
     beam, hides = sun.light_component, JOB['sky_rule']['hides_sun']
     at = start.get_actor_location()
     seen, soft = caught('T_Year_Sky', SIZE, beam, at, True), caught('T_Year_SkyLight', LIGHT_SIZE, beam, at, False)
-    look = dome_look(seen)
+    look = dome_look(seen, not hides)
     dome = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
     dome.set_actor_label('Year_SkyDome')
     dome.set_folder_path(sun.get_folder_path())

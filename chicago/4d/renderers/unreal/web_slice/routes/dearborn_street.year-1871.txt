@@ -1,0 +1,6 @@
+# T-4675: 1871's Dearborn Street from the Tribune's corner south, and a stretch back: 850 m over four tiles' edges,
+# through the thick of the town, where the most tiles are loaded at once.
+north, 706, -480
+middle, 706, -880
+south, 706, -1280
+back, 706, -1230
