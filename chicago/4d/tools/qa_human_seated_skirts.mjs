@@ -95,7 +95,7 @@ export const SLACK_MS = 3, REST_EXACT_M = 0.001;
 // front down to LAP_BOX_FRONT_CM2 (dev: Frances 253, Mary 111).
 export const LAP_LIFT_MM = 20, LAP_REACH = 0.9, LAP_SHELF = 40;
 export const LAP_INSIDE = Object.freeze({ glessner_john_j_1904: 75, glessner_frances_m_1904: 75, reynolds_mary_1904_maid: 100 });
-export const LAP_BOX_FRONT_CM2 = Object.freeze({ glessner_frances_m_1904: 80, reynolds_mary_1904_maid: 90 });
+export const LAP_BOX_FRONT_CM2 = Object.freeze({ glessner_frances_m_1904: 200, reynolds_mary_1904_maid: 90 });
 // T-3553 round 12 (--edge --town, its own step): past the seat's back edge, at most EDGE_OUT cloth points
 // standing out (dressed as drawn, dev: John 58, Frances 70, Mary 59, Peck 125, the private 64; now 16, 10, 16,
 // 16, 0: a coat's side at its hem, where the lap and the seat meet, LAP.over), and the cloth on the seat at

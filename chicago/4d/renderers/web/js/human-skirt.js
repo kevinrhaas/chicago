@@ -207,7 +207,7 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 //   lies on along the seat rather than falling past the edge, so a coat's side at its hem, going forward
 //   with the thigh and back on the seat at once, lies on the seat instead of cutting down through it.
 // Reconstructed: how far cloth lies off a thigh and how a skirt falls from it is not recorded.
-export const LAP = Object.freeze({ z: Object.freeze([-0.065, -0.035]), slope: 1, margin: 0.01, drop: 0.4, edge: 0.03, over: 0.1, spread: 0.3, out: 0.04, wide: 0.26 });
+export const LAP = Object.freeze({ z: Object.freeze([-0.065, -0.035]), slope: 1, margin: 0.01, drop: 0.4, edge: 0.03, over: 0.1 });
 const SEAT_LAY_M = 0.2;
 export const SEAT_DEG = Object.freeze([30, 25]); // thigh raise onto a seat: the drape starts, and goes back
 export const SEAT_BLEND_S = 0.7; // over this (the legs take about a second to sit)
@@ -593,14 +593,14 @@ function* makeBindingSteps(scene, found) {
     const s = new THREE.Bone(); s.name = `skirt_${name}_${k}`; s.matrixAutoUpdate = false; seatRoot.add(s); list.push(s);
   }
   // T-3553 round 11: the lap's lowering bones (LAP), the thighs and the shins, posed with them while sitting.
-  const lap = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'calf_l_out', 'calf_r_out'].map((n) => { const s = new THREE.Bone(); s.name = `skirt_lap_${n}`; s.matrixAutoUpdate = false; seatRoot.add(s); return s; });
+  const lap = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map((n) => { const s = new THREE.Bone(); s.name = `skirt_lap_${n}`; s.matrixAutoUpdate = false; seatRoot.add(s); return s; });
   pelvis.add(seatRoot);
   seatRoot.updateMatrixWorld(true);
 
   // Each driven mesh: its own skin weights on the panels, and a skeleton with them.
   const own = [];
   for (const m of meshes) {
-    const opts = { waist, hem, lay, drop, lap, Fw, Lf, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
+    const opts = { waist, hem, lay, drop, lap, Fw, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
     own.push(yield* rebindSteps(m, opts));
   }
   yield;
@@ -841,7 +841,7 @@ function girthAt(g, u) {
 }
 
 /** One garment on the panels: its own skin weights and a skeleton with the panel bones. */
-function* rebindSteps(m, { waist, hem, lay, drop, lap, Fw, Lf, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
+function* rebindSteps(m, { waist, hem, lay, drop, lap, Fw, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
   const { mesh, F, legW, n, Ipm } = m;
   const src = mesh.geometry, osk = mesh.skeleton, nb = osk.bones.length;
   const total = nb + 4 * N_PANELS + lap.length;
@@ -894,10 +894,8 @@ function* rebindSteps(m, { waist, hem, lay, drop, lap, Fw, Lf, P, Q, yTop, len, 
     // The lap's (T-3553 round 11): posed as their thigh or shin, their inverse that bone's own after a step
     // of LAP.drop back at rest (the pelvis frame's -Fw), so a share of one lowers the cloth that share of it.
     ...lap.map((b) => {
-      // T-3553 round 13: the shins' `_out` pair also steps out to its own side by LAP.spread (lapOut).
-      const out = /_out$/.test(b.name) ? (/_l_out$/.test(b.name) ? 1 : -1) * LAP.spread : 0;
-      const back = new THREE.Matrix4().copy(Ipm).invert().multiply(new THREE.Matrix4().makeTranslation(-LAP.drop * Fw.x + out * Lf.x, -LAP.drop * Fw.y + out * Lf.y, -LAP.drop * Fw.z + out * Lf.z)).multiply(Ipm);
-      return osk.boneInverses[m.mIndex.get(b.name.slice('skirt_lap_'.length).replace(/_out$/, ''))].clone().multiply(back);
+      const back = new THREE.Matrix4().copy(Ipm).invert().multiply(new THREE.Matrix4().makeTranslation(-LAP.drop * Fw.x, -LAP.drop * Fw.y, -LAP.drop * Fw.z)).multiply(Ipm);
+      return osk.boneInverses[m.mIndex.get(b.name.slice('skirt_lap_'.length))].clone().multiply(back);
     })];
   const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem, ...lay, ...drop, ...lap], [...osk.boneInverses, ...inv]);
   const out = { mesh, geometry: g, skeleton, origGeometry: src, origSkeleton: osk, shared: false, Ipm, mIndex: m.mIndex, seat: null };
@@ -970,8 +968,7 @@ function seatWeights(b, o, plan) {
   const ids = [], ws = [];
   const off = b.offset, { yFold, L } = plan, band = SEAT.band;
   const [z0, z1] = LAP.z, [c0, c1] = SEAT.crease;
-  const aproned = b.own.some((q) => APRON.test(q.mesh.name ?? ''));
-  const lapI = Object.fromEntries(['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'calf_l_out', 'calf_r_out'].map((n, k) => [n, nb + 4 * N_PANELS + k]));
+  const lapI = { thigh_l: nb + 4 * N_PANELS, thigh_r: nb + 4 * N_PANELS + 1, calf_l: nb + 4 * N_PANELS + 2, calf_r: nb + 4 * N_PANELS + 3 };
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
     const X = f[0], y = f[1], Z = f[2];
@@ -996,13 +993,8 @@ function seatWeights(b, o, plan) {
           if (!(share > 0)) continue;
           const dT = lapDrop(b, th, y, side) / LAP.drop, dC = c > 0 ? lapDrop(b, th, b.kneeY, side) / LAP.drop : 0;
           const wT = fr * t * (1 - c) * share, wC = fr * t * c * share;
-          // T-3553 round 13 (LAP.spread): below the knee, what falls off the leg's outer side to the seat
-          // goes out to that side as it falls, over the seat's side, instead of hanging in at the knee.
-          // Not under an apron (round 13 pictures: the skirt came out past the apron's sides), so a
-          // figure that wears one keeps all its cloth to the lap.
-          const oC = c > 0 && dC > 0 && !aproned ? lapOut(b, th, b.kneeY, side, dC) : 0;
-          ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`], lapI[`calf_${side}_out`]);
-          ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC * (1 - oC), wC * dC * oC);
+          ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`]);
+          ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC);
         }
       }
       if (fr < 1) {
@@ -1040,25 +1032,6 @@ function lapDrop(b, th, y, side) {
   const r = girthAt(b.girth[side].thigh, u);
   const lie = Math.max(-SEAT.under + SEAT.cloth, a < r ? Math.sqrt(r * r - a * a) : -(a - r) * LAP.slope) + LAP.margin;
   return clamp(f - lie, 0, LAP.drop);
-}
-
-/**
- * T-3553 round 13 (LAP.spread, LAP.wide): how much of what the lap lowers at angle `th` round the body
- * and height `y` on the `side` leg (lowered `d` of LAP.drop) also steps out to that side by LAP.spread
- * (0 to 1): none over the thigh or inside it, and outside it (from LAP.out past its outer side) as much
- * as takes the skirt's side out to LAP.wide from the middle (a seat's half width: it hangs over the seat's
- * side, not in at the knee), the same for all of it, so a skirt already that full does not go further.
- */
-const APRON = /apron|pinafore/; // an apron is a flat front panel on the lap: a figure wearing one does not spread
-function lapOut(b, th, y, side, d) {
-  const rIn = b.innerAt(th, clamp(y, b.yHem, b.yTop));
-  if (!Number.isFinite(rIn)) return 0;
-  const leg = b.legF[side], u = clamp((y - leg.hip[1]) / (leg.knee[1] - leg.hip[1]), 0, 1), sgn = side === 'l' ? 1 : -1;
-  const X = Math.sin(th) * rIn * sgn, a = X - (leg.hip[0] + (leg.knee[0] - leg.hip[0]) * u) * sgn;
-  // One step for all of that side (what the skirt's widest point there lacks of LAP.wide), never more for
-  // the cloth nearer in: a step that grew inward would gather the side into one fold (round 13 pictures).
-  const rSide = b.innerAt(sgn * Math.PI / 2, clamp(y, b.yHem, b.yTop)), wide = Number.isFinite(rSide) ? rSide : X;
-  return smooth((a - girthAt(b.girth[side].thigh, u)) / LAP.out) * clamp((LAP.wide - wide) / (LAP.spread * d), 0, 1);
 }
 
 function useBell(o, bell) {
@@ -1658,7 +1631,6 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const k = s === 'l' ? 0 : 1;
       chain(b.bones.thigh[s], b.lap[k].matrix); b.lap[k].matrixWorldNeedsUpdate = true;
       chain(b.bones.calf[s], b.lap[2 + k].matrix); b.lap[2 + k].matrixWorldNeedsUpdate = true;
-      b.lap[4 + k].matrix.copy(b.lap[2 + k].matrix); b.lap[4 + k].matrixWorldNeedsUpdate = true;
     }
     b.pelvis.updateWorldMatrix(true, false);
     sInv.copy(b.pelvis.matrixWorld).invert();

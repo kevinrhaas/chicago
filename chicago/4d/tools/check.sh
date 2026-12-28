@@ -1140,7 +1140,7 @@ step "Trousers, breeches, pantaloons and overalls bridge the seat from cheek to 
   node tools/test_human_seat.mjs
 step "Sat on a seat, coat skirts and tails lie on it and hang behind it, none in the seat at any level, more of them seen than before; skirts all but clear of it; sitting down and up without a pop, the cloth back as drawn (T-3553)" \
   node tools/qa_human_seated_skirts.mjs --check
-step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front and, below the knee, out over its sides; no more of it in the legs than at the hip's fold (T-3553)" \
+step "Sat on a seat, the coat or skirt over the thighs lies on them to near the knee (no shelf over the lap, none standing out level at the hip), its sides down the thigh to the seat, a long skirt falling from the knees over the seat box's front; no more of it in the legs than at the hip's fold (T-3553)" \
   node tools/qa_human_seated_skirts.mjs --check --lap
 step "Sat on a seat, coat tails, coat backs and skirts lie on it within 15 mm and hang down its back edge, not standing out past it in the air (T-3553)" \
   node tools/qa_human_seated_skirts.mjs --check --edge --town
@@ -1174,7 +1174,7 @@ step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows th
   node tools/test_human_drape.mjs
 step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
   node tools/test_human_fit_layers.mjs
-step "Walking, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
+step "Walking (the gait as well as the clip) and with the ankle turned, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
   node tools/qa_human_heel_hems.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
