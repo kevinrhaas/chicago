@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4379, ts: '2026-12-28T20:34:14.444Z', date: 'Dec 28, 2026, 2:34 PM CT', title: 'Smaller graphics uploads when opening 1904 in 32-bit Chrome', kind: 'improvement',
+    items: [
+      'The loading screen gets a chance to update between smaller groups of buildings and scenery. The town keeps the same models and textures.',
+    ] },
   { v: 4378, ts: '2026-12-28T20:13:27.382Z', date: 'Dec 28, 2026, 2:13 PM CT', title: 'Early access offers the Mac preview year by year', kind: 'feature',
     items: [
       'People with the preview see one download for each year that has an app, with its version and size.',
