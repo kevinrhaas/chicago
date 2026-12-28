@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { postalGallery } from './postal-gallery-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 import { featherWing, limbForm, smoothProfile, turnedForm } from './round-profile-1893.js';
 // US Government Building. Werner's Columbian Gallery shows the west
 // portal from the lagoon. The shorter fronts have paired square turrets.
-export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair }) {
+export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair, decks, walkEdges }) {
   const [hall,longHall,cross,drum,lantern,...corners]=record.parts;
   const [se,ne,nw,sw]=hall.pts;
   const stone=hall.wall, warm=longHall.wall, roof=cross.roof, shade='#b4a891';
@@ -365,9 +366,16 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     }
     mast(x,z,.076,21.37,25.39,gold);
   }
-  function shortFront(f) {
+  // T-4716. Open only the central light in the south front, through
+  // both recessed backing walls. The high transom stays in its bay.
+  function entranceWall(f,half,near,far,h,open,cap) {
+    if(open) for(const [a,b] of [[-half,-1.46],[1.46,half]])
+      f.box(a,b,near,far,floor,3.28,warm);
+    f.box(-half,half,near,far,open?3.28:floor,h,warm,cap);
+  }
+  function shortFront(f,open) {
     const r=shortHalf-.26;
-    f.box(-r,r,1.72,6.38,floor,16,warm,roof);
+    entranceWall(f,r,1.72,6.38,16,open,roof);
     for(const s of signs) {
       const u=s<0?-r:6.21, v=s<0?-6.21:r;
       cornerFront(f,u,v,15.83);
@@ -375,7 +383,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       towerlet(f,s*8.11);
     }
     f.box(-6.21,6.21,.34,2.19,14.82,17.7,stone);
-    f.glazed(-1.69,1.69,1.64,.36,5.47,true);
+    f.glazed(-1.69,1.69,1.64,open?3.28:.36,5.47,true);
     f.glazed(-1.69,1.69,1.63,5.51,7.59);
     f.panel(-1.75,1.75,1.55,5.29,5.62,warm);
     for(const s of signs) {
@@ -542,7 +550,10 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
   const outer=17.24;
   // The four roofs meet over the centre with the same footprint as the
   // shell. Recess the core to keep it clear of the front lights.
-  walls([[-w+1.42,-l+1.46],[w-1.42,-l+1.46],[w-1.42,l-1.46],[-w+1.42,l-1.46]],floor,deck,shade,hall.roof);
+  const core=[[-w+1.42,-l+1.46],[w-1.42,-l+1.46],[w-1.42,l-1.46],[-w+1.42,l-1.46]];
+  walls(core,3.28,deck,shade,hall.roof);
+  const base=[ [1.46,-l+1.46],...core.slice(1),core[0],[-1.46,-l+1.46] ];
+  for(let i=1;i<base.length;i++) strip(at(...base[i-1]),at(...base[i]),bottom,datum+3.28,shade);
   for(const s of signs) {
     const side=s<0?west:eastFace, end=s<0?south:northFace;
     for(const k of signs) {
@@ -560,7 +571,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     }
     const wide=front(s*longEnd,0,0,s), small=front(0,s*shortEnd,-s,0);
     wide.box(-longHalf+.25,longHalf-.25,5.74,7.58,floor,cross.height_m,warm,roof);
-    small.box(-shortHalf+.27,shortHalf-.27,5.82,7.1,floor,longHall.height_m,warm,roof);
+    entranceWall(small,shortHalf-.27,5.82,7.1,longHall.height_m,s<0,roof);
     if (!light) for (const k of signs) {
       const ret=front(k*shortHalf,s*shortEnd,0,k);
       ret.box(-s*k*2.52-2.16,-s*k*2.52+2.16,.22,.82,floor,14.12,stone);
@@ -580,7 +591,8 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       for (const y of [1.04,7.58,12.17,21.99]) wideReturn.box(c-2.47,c+2.47,.03,.7,y,y+.47,ivory);
     }
     lagoonEntrance(wide);
-    shortFront(small);
+    shortFront(small,s<0);
+    if(s<0) postalGallery(record,datum,floor,small,shortEnd-l,{light,at,face,decks,walkEdges});
   }
   // Low roofs on the two intersecting halls behind the parapets.
   for (const s of signs) {
