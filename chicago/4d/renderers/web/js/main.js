@@ -2895,6 +2895,7 @@ async function boot() {
 
   const roughSurfaceLighting = createRoughSurfaceLighting();
   const confidence = createConfidenceView({ prepareMaterial: roughSurfaceLighting.prepare });
+  confidence.gradeScreen(renderer); // before the first program is built: its key reads the tone mapping
   // T-2981: public and frame statistics read the same current view/tier policy.
   const currentBudget = () => renderBudget(BUDGET, detailLevel, confidence.ghosting);
   Object.defineProperty(api, 'budget', { get: currentBudget });
