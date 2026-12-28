@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const base = new URL('../',import.meta.url);
 const browser = await chromium.launch({
-  executablePath:process.env.CHROMIUM_PATH || undefined,
+  executablePath:process.env.PW_EXECUTABLE || process.env.CHROMIUM_PATH || undefined,
   args:['--enable-unsafe-swiftshader']
 });
 try {
