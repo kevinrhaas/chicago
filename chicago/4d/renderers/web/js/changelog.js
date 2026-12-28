@@ -1,4 +1,37 @@
 export const CHANGELOG = [ // newest first
+  { v: 4350, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Street parties walk naturally and passers-by only glance', kind: 'fix',
+    items: [
+      'In 1871, people walking together are dressed differently and no longer step in time.',
+      'Passers-by give you a brief glance and look away before you meet, instead of staring.',
+      'In 1835, children playing near home keep clear of the neighbours talking at the door.',
+    ] },
+  { v: 4349, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'The Glessner brougham\'s windows are clear glass', kind: 'fix',
+    items: [
+      'Looking into the brougham, its glass no longer lays a pale white sheet over Mr. Glessner and the cab\'s buttoned lining.',
+      'No bright line runs along the bottom of its windows when the carriage is the thing you can use.',
+    ] },
+  { v: 4348, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Coat lapels read as wool, silk as silk', kind: 'fix',
+    items: [
+      'A sack coat\'s lapel facings are its own wool, without a pale glossy wash, and pinstripes run straight across them.',
+      'Silk\'s sheen takes the silk\'s colour and spreads across the thread, as silk\'s does, not plastic\'s.',
+    ] },
+  { v: 4347, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Crossbelts, cartridge box and coat seams sit cleanly', kind: 'fix',
+    items: [
+      'The 1812 private\'s white breast lace stops short of his white crossbelts instead of running into them.',
+      'His cartridge box now meets the end of the belt that carries it.',
+      'John Glessner\'s coat seams lie on the cloth, so his shoulder outline no longer looks torn.',
+    ] },
+  { v: 4346, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Eyes look down with the pupil showing; brows less shiny', kind: 'fix',
+    items: [
+      'Looking at the ground, people turn their heads more and their eyes less, so the lids no longer hide the pupil.',
+      'The inner corner of the eye is a pale pink instead of a red patch.',
+      'A photographed face\'s lamp-lit brow is toned down under the hairline, and the eyes catch the sky\'s light.',
+    ] },
+  { v: 4345, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Seated coat tails rest on the seat and hang down', kind: 'fix',
+    items: [
+      'Seated, coat tails, coat backs and long skirts now lie on the seat and fall down its back edge.',
+      'They no longer float above the seat or stick out past it like a shelf.',
+    ] },
   { v: 4344, ts: '2026-12-28T00:45:24.962Z', date: 'Dec 27, 2026, 6:45 PM CT', title: 'Steadier Navigator tabs and guided turns', kind: 'polish',
     items: [
       'Navigator text stays readable as you switch tabs, even when you tap back quickly.',
