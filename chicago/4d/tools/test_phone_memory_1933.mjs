@@ -97,6 +97,51 @@ assert.ok(whole > 100e6, `the city held ${whole} bytes`);
 assert.ok(before.taps.filter(Boolean).length > sites.length, 'the taps meet buildings');
 assert.ok(before.walks.some(([e], i) => Math.hypot(e - (scene.anchors[i - 1] ?? scene.spawn).local_e) > 5), 'and the walks go somewhere');
 
+// --- Stored compactly before the first draw (compact-city-1933.js): every triangle keeps its place,
+// its corners' values and its grade, and a tap, a walk and the map answer as they did.
+assert.ok(main.search(/contextCity = await packCity\(prepareCity\(/) < main.search(/scene3d\.add\(contextCity\.group\)/)
+  && /await packCity\(prepareCity\(next\.contextCity\)\)/.test(main), 'main.js compacts the city before it is drawn, at boot and on a new detail level');
+const { compactCity1933 } = await import('../renderers/web/js/compact-city-1933.js');
+const drawn = new Map(), far = new Map();
+city.group.traverse((o) => {
+  if (!o.isMesh) return;
+  // (the old attributes let their arrays go: hold the arrays themselves)
+  const attributes = Object.fromEntries(Object.entries(o.geometry.attributes).map(([name, a]) => [name, a.isInterleavedBufferAttribute
+    || a.isInstancedBufferAttribute ? a : new THREE.BufferAttribute(a.array, a.itemSize, a.normalized)]));
+  drawn.set(o, { attributes, index: o.geometry.index });
+  if (o.userData.farPieces) far.set(o, Uint32Array.from(o.userData.farPieces.index.array));
+});
+const stats = await compactCity1933(city.group);
+const packed = heldBytes();
+assert.ok(packed < whole * .6, `the city is ${(packed / 1048576).toFixed(0)} of ${(whole / 1048576).toFixed(0)} MB`);
+let corners = 0, paired = 0;
+const PAIR = { aFairFinish: 0, aFairFrame: 2 }, slack = { normal: 1 / 253, color: 1 / 131069 };
+for (const [mesh, was] of drawn) {
+  const g = mesh.geometry, index = g.index?.array, oldIndex = was.index?.array;
+  const n = was.index?.count ?? was.attributes.position.count;
+  assert.equal(g.index?.count ?? g.attributes.position.count, n, `${mesh.name}: the same corners drawn`);
+  const pairs = [[index, oldIndex, n]];
+  if (far.has(mesh)) pairs.push([mesh.userData.farPieces.index.array, far.get(mesh), far.get(mesh).length]);
+  for (const [name, a] of Object.entries(was.attributes)) {
+    if (a.array === g.attributes[name]?.array && index === oldIndex) continue;
+    const b = g.attributes[name] ?? g.attributes.aFairPair, at = g.attributes[name] ? 0 : PAIR[name];
+    if (b === g.attributes.aFairPair) paired++;
+    for (const [to, from, count] of pairs) for (let i = 0; i < count; i++) for (let k = 0; k < a.itemSize; k++) {
+      const x = a.getComponent(from ? from[i] : i, k), y = b.getComponent(to ? to[i] : i, at + k);
+      if (x !== y && !(Math.abs(x - y) <= (slack[name] ?? 0))) assert.fail(`${mesh.name} ${name}: corner ${i} was ${x}, is ${y}`);
+    }
+  }
+  corners += n;
+  const read = [mesh.material].flat().every((m) => Boolean(m.defines?.FAIR_PAIR) === Boolean(g.attributes.aFairPair));
+  assert.ok(read, `${mesh.name}: the shader reads the finish where it is stored`);
+}
+assert.ok(paired > 100 && stats.shared > 1e6, `${paired} finishes paired, ${stats.shared} corners shared`);
+assert.deepEqual(taps(), before.taps, 'the same taps on the compact city');
+assert.deepEqual(walks(), before.walks, 'the same walks on it');
+assert.equal(map(), before.map, 'the same map of it');
+console.log(`1933 compact: ${(whole / 1048576).toFixed(0)} to ${(packed / 1048576).toFixed(0)} MB, ${corners} corners compared, ${stats.shared} shared`);
+drawn.clear();
+
 // --- The upload, as three does it: the bytes copied to a buffer, which is left bound for the hook.
 const gl = {
   ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, COPY_READ_BUFFER: 3, ARRAY_BUFFER_BINDING: 11, ELEMENT_ARRAY_BUFFER_BINDING: 12,

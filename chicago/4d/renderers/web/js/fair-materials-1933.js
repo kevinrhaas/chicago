@@ -807,8 +807,14 @@ function assign(geometry,records) {
 }
 
 const vertex=/* glsl */`
+#ifdef FAIR_PAIR // both in one, on a phone (compact-city-1933.js)
+attribute vec4 aFairPair;
+#define aFairFinish aFairPair.xy
+#define aFairFrame aFairPair.zw
+#else
 attribute vec2 aFairFinish;
 attribute vec2 aFairFrame;
+#endif
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
