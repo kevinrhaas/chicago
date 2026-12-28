@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 4361, ts: '2026-12-28T05:49:46.575Z', date: 'Dec 27, 2026, 11:49 PM CT', title: 'Every year draws again on strong computers', kind: 'fix',
+    items: [
+      'The scene had turned black behind the menus at Full detail. The town, sky and people are back.',
+    ] },
+  { v: 4360, ts: '2026-12-28T05:49:46.575Z', date: 'Dec 27, 2026, 11:49 PM CT', title: '1933 needs less memory on phones and tablets', kind: 'fix',
+    items: [
+      'The fair\'s buildings take half the graphics memory they did on a phone or tablet, with the same picture.',
+      'This is meant to stop 1933 losing its picture during a long walk.',
+    ] },
   { v: 4359, ts: '2026-12-28T03:58:48.107Z', date: 'Dec 27, 2026, 9:58 PM CT', title: 'Climb Soldier Field’s stands at the 1933 fair', kind: 'feature',
     items: [
       'Follow the track, climb between wooden benches and look out from the colonnades toward the exhibition halls and railway yards.',

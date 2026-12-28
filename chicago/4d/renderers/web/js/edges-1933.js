@@ -226,20 +226,28 @@ function surface(name,positions,span,tint,confidence,order) {
   return mesh;
 }
 
+// One picture for every surface laid in it: five of them were 1.4 MB each on the graphics chip.
+const pictures=new Map();
 async function texture(mesh,dir,tint) {
   if(typeof document==='undefined') return;
   const {resolveBases}=await import('./scene-loader.js');
   const file=dir.slice(dir.lastIndexOf('/')+1)+'_basecolor_web.jpg';
   const url=new URL('textures/prairie_1904_'+dir+'/'+file,resolveBases().assetBase);
-  const map=await new THREE.TextureLoader().loadAsync(url.href).catch(()=>null);
-  if(!map) return;
+  if(!pictures.has(url.href)) pictures.set(url.href,{users:0,map:new THREE.TextureLoader().loadAsync(url.href).catch(()=>null)});
+  const picture=pictures.get(url.href);
+  picture.users++;
+  const map=await picture.map;
+  if(!map) { pictures.delete(url.href); return; } // (asked for again next time)
   map.colorSpace=THREE.SRGBColorSpace;
   map.wrapS=map.wrapT=THREE.RepeatWrapping;
   map.anisotropy=4;
   mesh.material.color.set(tint);
   mesh.material.map=map;
   mesh.material.needsUpdate=true;
-  mesh.material.addEventListener('dispose',()=>map.dispose());
+  mesh.material.addEventListener('dispose',function gone() {
+    this.removeEventListener('dispose',gone);
+    if(--picture.users===0) { map.dispose(); if(pictures.get(url.href)===picture) pictures.delete(url.href); }
+  });
 }
 
 /** One parked car at the origin, length along local y, front toward +y. The parts in
