@@ -267,3 +267,30 @@ The web also darkens a flower's head in its shader; here the heads of 1835 are p
 The first picture of a run is lit by a sky without clouds, so `year_stills.py` throws it away. A
 visitor does not see that: in the packaged 1904 slice, shade starts a little too bright and
 settles within about two seconds (measured once, on one Mac).
+
+## Surfaces the web adds in its shaders
+
+A glTF holds a colour and a picture. Much of what a visitor sees near by, the web adds in shader code. These
+are built again as Unreal materials; the numbers, pictures and rules are the web's own files, read or run at
+import, and a number that has moved stops the import.
+
+- **Ground baked from above** (`ground_grain.py`): the grit of a road and the blades of the prairie, two tiles
+  of 1.6 m, as light, dark and relief. Which of the two a place wears goes by its colour: a green at 0.92 of its
+  red or less is bare, at 1.06 or more is grass. Those two bounds are set by eye.
+- **The town's turf of 1835** (`ground_grain.py`): the web's 2 m sheet of cropped blades, over the grass where the
+  web's own zone finder puts the town. The baked picture holds the web's mean, so the sheet goes on as a share of it.
+- **Walls, roofs and chimneys of the building models** (`web_relief.py`): clapboard, hewn logs, shingles, roof
+  boards, brick and clay at their real size, with relief, roughness and how much sky a joint sees. `wall-grain.js`
+  says, building by building, how much of the wood shows through the paint, `masonry-surfaces.js` which chimney is
+  brick and which clay. Only 1812 and 1835 have such walls. Many are wound inwards, so the normal is turned to the eye.
+- **The 1893 fair's and downtown's paving** (`web_paving.py`): dust, grit, single stones and the tread of the crowd.
+- **Strips that run out** (names with `_softedge_`): the corner's share of the strip, as a grain that successive frames smooth out.
+  A still picture magnified shows the grain.
+- **glTF's `normalTexture.scale` and `occlusionTexture`**, which the year's surfaces used to drop: 1904's
+  streets, walks and yards and the railway's ballast have both.
+
+Not carried: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's grit;
+the brick sheet's bricks swapped about and tinted one by one; the prairie's gold and green runners; the soot,
+rain and mud of 1871's walls (`city-weather-1871.js`); its river's murk and waves (`river-water-1871.js`: Unreal's
+water is one flat, opaque colour, on which a building's shadow has a hard edge); the walks, hedges, house
+fronts and wall finishes of 1933.
