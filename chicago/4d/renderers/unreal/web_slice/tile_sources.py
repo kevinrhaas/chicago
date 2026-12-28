@@ -128,6 +128,10 @@ class Check:
     def has(self, path):
         return os.path.exists(os.path.join(self.data, path))
 
+    def doc_kind(self, record):
+        k = (record.get('attributes') or {}).get('kind')
+        return k.get('value') if isinstance(k, dict) else k
+
     def row(self, layer, what, source, tiles, why=None):
         """`why`: {reason: count}, which must make up the difference."""
         why = {k: v for k, v in (why or {}).items() if v}
@@ -186,21 +190,41 @@ def burnt(c):
     return lambda e, n: bool(z) and inside(z, e, n)
 
 
+def scene_day(c):
+    return c.doc(f'scenes/{c.year}.json')['target_date']
+
+
 def structures(c):
-    ids, why = set(), collections.Counter()
+    ids, record = set(), {}
     for p in glob.glob(os.path.join(c.data, 'sidecars', c.year, '*.json')):
         s = json.load(open(p))
         if not isinstance(s, dict) or not s.get('asset') or 'placement' not in s:
             continue
         ids.add(s['id'])
+        record[s['id']] = s
     listed = c.doc(f'scenes/{c.year}.json').get('structure_ids')
     if listed:
         ids &= set(listed)
-    lost = sorted(ids - c.t.structures)
-    drawn = [i for i in lost if (slug('fort-gates') in c.t.mesh and 'gate' in i)]
-    c.row('structures', 'buildings with a model', len(ids), len(ids & c.t.structures), {'drawn by the fort-gates layer': len(drawn)})
-    if len(lost) > len(drawn):
-        c.rows[-1]['first_missing'] = [i for i in lost if i not in drawn][:12]
+    # Some do not stand on the scene's own day: one that does all the same makes the count come out wrong.
+    day, away, why = scene_day(c), {}, collections.Counter()
+    pieces = {x['id'] for x in c.t.m['notes'].get('namedBuildings', {}).get('from_the_webs_drawing', [])}
+    merged = c.t.points('structures', '^$')
+    ruined = [x['id'] for x in c.doc('fire/1871_saturday.json')['structures']['ruined']] if c.year == '1871' else []
+    for i in ids:
+        r = record[i].get('documented_range') or {}
+        if i in ruined:
+            away[i] = "burnt in Saturday night's fire (the ruins are a layer that is not tiled)"
+        elif r.get('drawn_only_within') and not (r.get('from') or day) <= day <= (r.get('to') or day):
+            away[i] = 'does not stand on the day of the scene'
+        elif c.doc_kind(record[i]) == 'parade' and i not in c.t.structures and i not in pieces:
+            away[i] = 'only its earth is in the model, and the yards layer lays that as ground'
+        elif i in pieces and near(merged, [[record[i]['placement']['local_e'], record[i]['placement']['local_n']]], 60).any():
+            away[i] = "carried from the web's drawing: its model has shut gates or an earth slab that the web leaves out"
+    c.row('structures', 'buildings with a model', len(ids), len(ids & c.t.structures), collections.Counter(away.values()))
+    wrong = sorted((ids - c.t.structures - set(away)) | (c.t.structures & set(away)))
+    if wrong:
+        c.rows[-1]['first_missing'] = wrong[:12]
+    c.row('structures', 'models that stand and the year does not name', 0, len(c.t.structures - ids))
 
 
 def trees(c):
@@ -475,6 +499,36 @@ def parts(root, key, want):
             yield layer, mat, r[q].reshape(-1, 3, 3).astype(float)
 
 
+def triangles(root, m):
+    """Triangles by layer as they lie in the files: the merged meshes, and every placed piece in its nearest shape."""
+    got, near = collections.Counter(), {k: v['levels'][0]['triangles'] for k, v in m['prototypes'].items()}
+    layers = {slug(l): l for t in m['tiles'].values() for l in t['layers']}
+    for key in m['tiles']:
+        p = os.path.join(root, 'tiles', key, 'tile.glb')
+        if os.path.exists(p):
+            with open(p, 'rb') as f:
+                head = f.read(20)
+                g = json.loads(f.read(struct.unpack('<I', head[12:16])[0]))
+            for me in g.get('meshes', []):
+                got[layers[me['name'].partition('__')[0]]] += sum(g['accessors'][pr['indices']]['count'] // 3 for pr in me['primitives'])
+        p = os.path.join(root, 'tiles', key, 'instances.json')
+        if os.path.exists(p):
+            for g in json.load(open(p))['instances']:
+                got[g['layer']] += near[g['prototype']] * len(g['rows'])
+    return got
+
+
+def against_the_web(got, web):
+    """Each layer's triangles in the files against what the web draws of it, as three.js counted it (`notes.triangles`:
+    less what is left out for a named reason, more what is added or cut at a tile's edge). (layer, in the web, wanted, in the files)"""
+    rows = []
+    for layer in sorted(set(got) | set(web)):
+        r = web.get(layer)
+        want = None if r is None else r['web'] - sum(r['not_carried'].values()) + sum(r['added'].values()) + r.get('cut_at_tile_lines', 0)
+        rows.append((layer, r and r['web'], want, got[layer]))
+    return rows
+
+
 PAVING = re.compile(r'(1871_(?:dirt|setts|woodblock|samuels|plank|timber|charred|yard)|street_grid_\w+?|context_grounds|context_ground_ways)_[0-9a-f]{12}(?:__\d+)?$')
 
 
@@ -528,6 +582,7 @@ def main():
     ap.add_argument('export')
     ap.add_argument('--source', required=True)
     ap.add_argument('--json')
+    ap.add_argument('--drawn', help='the MANIFEST.json whose count of the web\'s triangles to use, for an export that has none of its own')
     a = ap.parse_args()
     t = Tiles(a.export)
     c = Check(t, os.path.join(a.source, 'data'), str(t.m['scene']['id'] if isinstance(t.m['scene'], dict) else t.m['scene']))
@@ -536,15 +591,23 @@ def main():
     laid, through, where = ground_through(a.export, t.m['tiles'])
     paved, same, pairs = one_height(a.export, t.m['tiles'])
     bad = [r for r in c.rows if r['unexplained']]
+    web = json.load(open(a.drawn))['notes']['triangles'] if a.drawn else t.m['notes'].get('triangles')
+    if web is None:
+        sys.exit('this export has no count of the triangles the web draws: export it again, or name one with --drawn')
+    shapes = against_the_web(triangles(a.export, t.m), web)
+    wrong = [r for r in shapes if r[2] is None or abs(r[3] - r[2]) > 0.5]
     for r in c.rows:
         print(f"{r['layer']:18}{r['what'][:52]:53}{r['in_source']:>8}{r['in_tiles']:>8}  " + '; '.join(f'{v} {k}' for k, v in r['reasons'].items())
               + (f"  UNEXPLAINED {r['unexplained']} {r.get('first_missing', '')}" if r['unexplained'] else '') + (f"  [{r['note']}]" if 'note' in r else ''))
     print(f"{c.year}: {len(c.rows)} kinds of record, {len(bad)} with a difference nobody has explained")
     print(f"{c.year}: the bare ground shows through what is laid on it at {through} of {laid} points" + (f' ({100 * through / laid:.1f}%): ' + str(sorted(where, key=where.get)[-5:]) if through else ''))
     print(f"{c.year}: two pavings lie at one height at {same} of {paved} points" + (': ' + '; '.join(f'{x} and {y}, {n}' for (x, y), n in pairs.most_common(5)) if same else ''))
+    for layer, drawn, want, have in wrong:
+        print(f'{c.year}: {layer} has {have} triangles, and the web draws ' + ('no such layer' if want is None else f'{want:.0f} of what is carried'))
+    print(f"{c.year}: {len(shapes)} layers, {sum(r[3] for r in shapes)} triangles, {len(wrong)} layers unlike the web's own drawing")
     if a.json:
-        json.dump({'year': c.year, 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
-    sys.exit(1 if bad or through or same > 1e-4 * paved else 0)
+        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
+    sys.exit(1 if bad or wrong or through or same > 1e-4 * paved else 0)
 
 
 if __name__ == '__main__':
