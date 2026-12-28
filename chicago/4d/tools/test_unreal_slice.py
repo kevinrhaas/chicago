@@ -2,6 +2,7 @@
 """The Unreal web slice's rules that need no engine: surfaces, light, Nanite, doubled street strips, pairs."""
 import json
 import math
+import re
 import sys
 import struct
 import tempfile
@@ -12,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
 import ground_grain  # noqa: E402
+import run_tiles  # noqa: E402
 import slice_rules as rules  # noqa: E402
+import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_relief  # noqa: E402
 
@@ -126,10 +129,25 @@ class YearSky(unittest.TestCase):
 
 class YearPlants(unittest.TestCase):
     def test_every_plant_of_the_years_lets_light_through(self):
-        for name in ('railway_tufts_0', 'railway-tufts', 'plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0', 'timber_leaves_0'):
+        for name in ('railway_tufts_0', 'railway-tufts', 'plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0'):
             self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Leaves', True), name)
-        for name in ('fence_lath_0', 'timber_0', 'signboard_timber_0', 'house_number_gilt_0', 'garden_beds_town_0'):
+        for name in ('fence_lath_0', 'signboard_timber_0', 'house_number_gilt_0', 'garden_beds_town_0'):
             self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Mask', True), name)
+
+    def test_a_near_tree_has_leaves_and_wood_on_one_sheet(self):
+        self.assertEqual(rules.year_surface('timber_75298cc9e75d', 'M_Default_Mask_DS'), ('Tree', True))
+        self.assertEqual(rules.year_surface('timber_leaves_054cfd0f03f9', 'M_Default_Mask_DS'), ('Crown', True))
+        made = (ROOT / 'renderers/unreal/web_slice/tile_materials.py').read_text()
+        for name in re.findall(r"KINDS\['(?:Tree|Crown)', True\] = make\('(\w+)'", made):
+            self.assertIn('Leaves', name)      # or import_masters.py lets the crown thin out with the distance
+        self.assertEqual(made.count("make('M_Year_Leaves_"), 2)
+        web = ROOT / 'renderers/web/js'
+        self.assertIn('const GRID = 4;', (web / 'tree-surface.js').read_text())
+        fields = {int(n) for n in re.findall(r'treeAtlasUV\((\d+)', (web / 'trees.js').read_text())}
+        self.assertEqual(fields, {14, 15})      # the trunk's bark and the plain white; leaves name their field by a variable
+        for n in fields:
+            self.assertGreaterEqual(n % 4 / 4, rules.TREE_WOOD[0])
+            self.assertEqual(1 - n // 4 / 4, rules.TREE_WOOD[1])
 
     def test_a_strip_that_runs_out_has_a_soft_edge(self):
         for was in ('M_Default_Mask', 'M_Default_Mask_DS'):
@@ -294,6 +312,46 @@ class WebRelief(unittest.TestCase):
         self.assertEqual((early['cabin__x']['chimney']['sheet'], early['shop__x']['chimney']['sheet']), ('clay', 'brick'))
         self.assertNotIn('brick', early['shop__x'])      # it brings its own picture
         self.assertNotIn('chimney', {**late['cabin__x'], **late['shop__x']})
+
+
+class HouseFronts(unittest.TestCase):
+    """The painted fronts of 1904 and 1933 are the web's own shaders, word by word (web_fronts.py)."""
+    def test_nothing_of_the_webs_language_is_left(self):
+        for code in (web_fronts.fronts_04(), web_fronts.fronts_33()):
+            for a, b in ('{}', '()', '[]'):
+                self.assertEqual(code.count(a), code.count(b))
+            self.assertIsNone(re.search(r'\b(vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|texture2D)\b|[`$]', code))
+            self.assertEqual(len(re.findall(r'\bGlass = ', code)), 2)      # none at first, then the panes
+
+    def test_the_webs_own_numbers_come_through(self):
+        web = (web_fronts.WEB / 'context.js').read_text()
+        for line in ('float storeyWant = kind > 2.5 && kind < 3.5 ? 3.9 : kind > 3.5 ? 99.0 : 3.4;', 'float ww = kind > 2.5 && kind < 3.5 ? 1.05 : kind > 3.5 ? 0.6 : 0.48;'):
+            self.assertIn(line, web)
+            self.assertIn(line, web_fronts.fronts_04())
+
+    def test_a_line_that_moved_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'context.js'
+            f.write_text((web_fronts.WEB / 'context.js').read_text().replace('diffuseColor.rgb = mix(far, c, crisp);', 'diffuseColor.rgb = c;'))
+            with self.assertRaises(ValueError):
+                web_fronts.fronts_04(f)
+
+    def test_which_walls_wear_them(self):
+        self.assertEqual(rules.year_surface('context_facade_ffffff', 'M_Default_Opaque')[0], 'Front1904')
+        self.assertEqual(rules.year_surface('fair_wall33_03df13f02d80', 'M_Default_Opaque')[0], 'Front1933')
+        self.assertEqual(rules.year_surface('context_flat_ffffff', 'M_Default_Opaque')[0], 'Opaque')      # cornices stay plain
+
+    def test_a_changed_front_renews_its_walls_and_the_surfaces_alone(self):
+        def units():
+            kinds = {n: [rules.year_surface(n, w)[0] for w in ('Opaque', '_Mask')] for n in ('context_facade_ffffff', 'context_flat_ffffff')}
+            return {n for n, k in kinds.items() if 'Front1904' in k}
+        self.assertEqual(units(), {'context_facade_ffffff'})
+        before, real = run_tiles.fronts_rule(), web_fronts.fronts_04
+        try:
+            web_fronts.fronts_04 = lambda: real() + ' '
+            self.assertNotEqual(run_tiles.fronts_rule(), before)
+        finally:
+            web_fronts.fronts_04 = real
 
 
 class TownTurf(unittest.TestCase):
