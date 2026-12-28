@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4363, ts: '2026-12-28T08:05:22.503Z', date: 'Dec 28, 2026, 2:05 AM CT', title: 'Evening clouds, moving sunlight and rougher bark', kind: 'improvement',
+    items: [
+      'Walk up to an elm to see pale ridges and darker grooves in the bark.',
+      'Watch sunlight break across the moving waves on the 1871 river.',
+      'At sunset, thin cloud edges catch warm light above cooler shadows.',
+    ] },
+  { v: 4362, ts: '2026-12-28T08:05:22.503Z', date: 'Dec 28, 2026, 2:05 AM CT', title: 'Inside the fair’s waiting room and telegraph office', kind: 'feature',
+    items: [
+      'In 1893, walk through Terminal Station’s Public Comfort room, visit the four Western Union counters and follow the medical landing to the lagoon.',
+      'In 1933, find the pay phones at 23rd Street, look for the Midway alarm boxes and ride under a rickshaw’s scalloped shade.',
+    ] },
   { v: 4361, ts: '2026-12-28T05:49:46.575Z', date: 'Dec 27, 2026, 11:49 PM CT', title: 'Every year draws again on strong computers', kind: 'fix',
     items: [
       'The scene had turned black behind the menus at Full detail. The town, sky and people are back.',

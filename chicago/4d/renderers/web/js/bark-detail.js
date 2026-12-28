@@ -5,7 +5,9 @@ import { WET_UNIFORMS } from './rain-wet.js';
 // Modulate the species atlas with a photograph's fine relief. Stem-local
 // metres keep grain stationary while the branch bends. No texture work on
 // distant timber, the flat flower texel, or a device without the sheet.
-export function patchBark(material, grain) {
+export function patchBark(material, grain, {
+  barkRelief = globalThis.__chicago4d?.streetRealism?.barkRelief, confidence = null,
+} = {}) {
   if (!grain) return;
   const prior = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
@@ -14,6 +16,9 @@ export function patchBark(material, grain) {
     Object.assign(shader.uniforms, { barkGrain: { value: grain },
       barkRain: WET_UNIFORMS.chiWetP,
       barkIce: seasonUniforms.uChiGlaze });
+    if (barkRelief) shader.uniforms.chiBarkDetail = { get value() {
+      return !confidence?.enabled && !renderer?.xr?.isPresenting;
+    } };
     shader.vertexShader = '#define CHI_BARK_LOAD\nvarying vec3 stemLocal; varying float chiPetal, chiBarkLoad;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
@@ -28,6 +33,7 @@ export function patchBark(material, grain) {
       uniform sampler2D barkGrain;
       uniform vec4 barkRain;
       uniform float barkIce;
+      ${barkRelief ? 'uniform bool chiBarkDetail;' : ''}
     ` + shader.fragmentShader.replace('#include <normal_fragment_maps>', `
       vec3 barkSmooth = normal;
       #include <normal_fragment_maps>
@@ -84,6 +90,29 @@ export function patchBark(material, grain) {
           vec3 crustose = mix(vec3(.25,.265,.195),vec3(.133,.15,.097),smoothstep(.76,.82,islands));
           colour = mix(colour,crustose,.48*lichen*closeWood*rough);
           colour = mix(colour,vec3(.043,.077,.019)*(.49+1.4*ridge),moss*.79*closeWood*rough);
+          ${barkRelief ? `
+          // T-4708. Compare each ridge with the bark around it, not a
+          // single threshold for the whole tree. The same fourth mip
+          // follows the wood through the wind and across the UV seam.
+          // Pale, weathered ridges scatter more sky light than cracks.
+          if (chiBarkDetail && rough > .5 && distanceWood < 6.) {
+            vec3 local = textureLod(barkGrain, st, 4.).rgb;
+            float heightDelta = ridge - dot(local, luma);
+            float hollow = smoothstep(.015,.16,-heightDelta);
+            float lip = smoothstep(.005,.135,heightDelta);
+            float damp = clamp(barkRain.x + .3*base, 0., 1.);
+            vec3 dry = vec3(1.49,1.57,1.68);
+            vec3 fresh = vec3(1.26,1.12,.94);
+            vec3 edge = mix(dry, fresh, damp);
+            // Keep the species' palette. Restore some of the photograph's
+            // local hue on pale and olive patches without tinting shadows.
+            vec3 hue = clamp(1.+3.5*(photo-ridge),vec3(.79),vec3(1.22));
+            vec3 patina = mix(vec3(.91,1.,1.18),hue,.62);
+            vec3 tint = mix(patina,edge,lip) * (1.-.46*hollow);
+            float weight = (1.-smoothstep(2.5,6.,distanceWood))*detail;
+            colour *= mix(vec3(1.),tint,weight);
+          }
+          ` : ''}
           // Soil clings higher on the upward-facing toes of mature
           // roots. Reuse the bark samples so the edge breaks up along
           // fissures and stays fixed as the light moves.
@@ -113,6 +142,6 @@ export function patchBark(material, grain) {
       #endif
     `);
   };
-  material.customProgramCacheKey = () => key+'|grain-contour';
+  material.customProgramCacheKey = () => key+'|grain-contour'+(barkRelief?'|bark-relief':'');
   patchLeafLight(material, { mask: 'chiPetal' });
 }

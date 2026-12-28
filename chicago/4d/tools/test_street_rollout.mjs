@@ -8,8 +8,14 @@ const none = p => assert.ok(Object.values(p).every(v => v === false));
 for (const year of years) {
   const p = pick(year);
   assert.ok(Object.isFrozen(p));
-  for (const name of ['plankWear','hexGrit','rootDetail','momentum','roomEcho','neutral','softSmoke','sunHaze'])
+  for (const name of ['plankWear','hexGrit','rootDetail','barkRelief','cloudRims','momentum','roomEcho','neutral','softSmoke','sunHaze'])
     assert.equal(p[name],true,name);
+  assert.equal(p.riverGlint, year === '1871');
+  for (const flag of ['barkRelief', 'riverGlint', 'cloudRims']) {
+    const only = pick(year, 'realism=0&' + flag + '=1');
+    assert.equal(only[flag], flag !== 'riverGlint' || year === '1871');
+    none(Object.fromEntries(Object.entries(only).filter(([key]) => key !== flag)));
+  }
   assert.equal(p.pierFlow, year === '1871');
   assert.equal(p.brickBounce, year === '1871');
   assert.equal(p.paneRefl, year === '1904');
