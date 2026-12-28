@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1962,
+  "count": 1963,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -113958,6 +113958,47 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-street-studies-4687",
+      "title": "Optional experiments in street appearance, motion and sound",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Evidence",
+          "text": "The individual buildings, trees, river, people and sound recordings keep their existing sources. These trials introduce no new historical observation, external model or recording."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Where boards wear smooth, the scale and orientation of grit, the response of a room to traffic and the choice of display curve. The timing of shoulders coming to rest, what an opposite frontage returns in a pane, and the direction of surface ripples near piers are estimates. So are the rounding of elm roots and forks, the thinning of smoke at a roof, light returned from nearby brick, forward haze and how walkers share a passing maneuver. The optical and acoustic studies approximate the physical effects for comparison. No simulation output establishes a dated color, flow velocity, weather observation, building interior or encounter."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Prefer dated finish surveys, descriptions of water conditions or weather, and measurements of surviving fabric or rooms where available. Compare the reconstruction to photographs and known dimensions at fixed viewpoints. Render controls alone cannot resolve historical uncertainty."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-27."
+        }
+      ],
+      "work_refs": [
+        "T-4687",
+        "T-4688",
+        "T-4689",
+        "T-4690",
+        "T-4691",
+        "T-4692",
+        "T-4693",
+        "T-4694",
+        "T-4695",
+        "T-4696",
+        "T-4697",
+        "T-4698"
       ]
     },
     {
