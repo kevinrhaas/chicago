@@ -253,7 +253,9 @@ test('walls darken where they meet the street and in recesses; glass mirrors the
     assert.match(f, /cwAo = [^\n]*CW_AO|cwAo = [^\n]*0\.58, 1\.0, smoothstep\(0\.0, 1\.2/);
     // after three's own ambient occlusion, before the totals
     assert.match(f, /#include <aomap_fragment>\s*#if defined\( STANDARD \) && defined\( RE_IndirectDiffuse \)[\s\S]*reflectedLight\.indirectDiffuse \*= cwAo \* mix\([^\n]*;[\s\S]*vec3 totalDiffuse/);
-    assert.match(f, /cwStreetRefl\(vCwP, cwNw, irradiance \+ iblIrradiance, cwHit\)/);
+    // The reflected street starts with ambient light before detailed shop glass can add sunlight.
+    assert.match(f, /vec3 streetIrr = irradiance \+ iblIrradiance;/);
+    assert.match(f, /cwStreetRefl\(vCwP, cwNw, streetIrr, cwHit\)/);
     // nothing clamps the glass: a lamplit room and a white street still show (the owner's rule)
     assert.doesNotMatch(f, /min\(\s*outgoingLight|clamp\(\s*outgoingLight/);
   }
