@@ -1,3 +1,9 @@
+## Walking on low-power PCs
+
+The people renderer selects the adjacent detail level when a quick approach crosses several thresholds. Clothing and skin preparation build only the mesh data each step needs. Street labels change without repeatedly laying out the map controls.
+
+On weak desktop profiles without multisampling, the reduced-resolution sharpening pass smooths high-contrast diagonal steps. It reuses the five existing samples. The source geometry, full-resolution captures and scene population stay intact.
+
 ## Walking in company at the fairs (T-4721)
 
 In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.

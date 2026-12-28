@@ -16,7 +16,7 @@ const here = new URL('../', import.meta.url);
 const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', here).href;
 const data = (src) => `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`;
 const source = (await fs.readFile(new URL('renderers/web/js/sharpen.js', here), 'utf8')).replace("from 'three'", `from '${threeURL}'`);
-const { sharpenWanted, rcasAmount, SHARPEN } = await import(data(source));
+const { createSharpen, sharpenWanted, rcasAmount, SHARPEN } = await import(data(source));
 const { resolveSharpen, SHARPEN_DEFAULT } = await import(new URL('renderers/web/js/graphics-settings.js', here).href);
 
 let passed = 0;
@@ -47,6 +47,16 @@ ok('RCAS strength in FSR\'s stops: 0 is the most, each stop halves it, none belo
   assert.equal(rcasAmount(1), 0.5);
   assert.equal(rcasAmount(-1), 1);
   assert.ok(SHARPEN.stops >= 0 && SHARPEN.stops <= 1);
+});
+ok('edge smoothing is opt-in and reuses the five existing frame samples', () => {
+  const renderer = { render() {} };
+  const standard = createSharpen(renderer).material;
+  const smooth = createSharpen(renderer, { smoothEdges: true }).material;
+  assert.equal(standard.defines.SMOOTH_EDGES, undefined);
+  assert.equal(smooth.defines.SMOOTH_EDGES, 1);
+  assert.equal(smooth.fragmentShader, standard.fragmentShader);
+  assert.equal(smooth.fragmentShader.match(/= tap\(/g)?.length, 5);
+  assert.deepEqual(Object.keys(smooth.uniforms), Object.keys(standard.uniforms));
 });
 ok('the shader keeps RCAS\'s limiter and denoise, and the module credits AMD FidelityFX (MIT)', () => {
   assert.match(source, /RCAS_LIMIT \(0\.25 - \(1\.0 \/ 16\.0\)\)/);

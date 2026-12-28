@@ -72,6 +72,31 @@ async function modURL(file) {
 const js = async (name) => import(await modURL(new URL(`renderers/web/js/${name}`, here)));
 const D = await js('human-drape.js'), F = await js('human-fair.js'), T = await js('human-trim.js'), L = await js('human-layover.js'), PT = await js('human-pits.js');
 
+// A duplicated vertex at a UV seam and a collapsed triangle. Body smoothing
+// sums neighbours in order, and skinning reads the first member of a weld.
+{
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0,  1, 0, 0,  0, 1, 0,  1, 1, 0,  1, 0, 0,
+  ], 3));
+  geometry.setIndex([0, 1, 2, 2, 4, 3, 1, 4, 0]);
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  const full = D.kit.weldMeshes([mesh]);
+  assert.equal(full.G, 4);
+  for (const mode of ['points', 'field', 'surface']) {
+    const w = D.kit.weldMeshes([mesh], mode);
+    assert.deepEqual(w.P, full.P);
+    assert.deepEqual(w.parts[0].group, full.parts[0].group);
+    if (mode !== 'points') assert.deepEqual(w.tris, full.tris);
+    if (mode === 'field') {
+      assert.deepEqual(w.nb, full.nb);
+      assert.deepEqual(w.first, full.members.map(m => m[0][1]));
+    }
+    assert.equal(w.edgeNb, undefined);
+    assert.equal(w.members, undefined);
+  }
+}
+
 // T-3847: fitted cloth softens small chest points without moving its cut edges,
 // crossing the body, or editing the shared source geometry. A flat cloth panel
 // with two anatomical-scale points makes the former unsmoothed result fail.

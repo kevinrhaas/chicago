@@ -117,4 +117,33 @@ const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8');
   assert.match(css, /\[data-ring-idle\] \{\s*display: inline-grid !important; opacity: \.38/, 'a context key can show dimmed');
 }
 
+// An attribute write, even an identical value, schedules the ring's layout.
+// Repaint the address as on a walk, then actually turn the readout off and on.
+{
+  const source = read('js/navigation.js');
+  const body = name => source.match(new RegExp('  function ' + name + '\\([\\s\\S]*?\\n  }'))[0];
+  const writes = [];
+  const key = {
+    getAttribute() { return writes.at(-1); },
+    setAttribute(name, value) { assert.equal(name, 'aria-pressed'); writes.push(value); },
+  };
+  const address = { textContent: '' };
+  const updateStreet = new Function('streetToggle', 'streetHistoric', `
+    let streetVisible, eraState;
+    const streetReadout = null, streetModern = null, streetApproach = null;
+    const modern = null, streetState = null, year = 1904;
+    ${body('setReadout')}
+    ${body('setLabel')}
+    ${body('paintStreet')}
+    return (visible, place) => { streetVisible = visible; eraState = { place }; paintStreet(); };
+  `)(key, address);
+  updateStreet(true, 'Prairie');
+  updateStreet(true, 'Eighteenth');
+  assert.equal(address.textContent, 'Eighteenth');
+  updateStreet(false);
+  updateStreet(false);
+  updateStreet(true, 'Prairie');
+  assert.deepEqual(writes, ['true', 'false', 'true']);
+}
+
 console.log('instrument ring: the list, its slots, its words and the page hold (T-3939)');

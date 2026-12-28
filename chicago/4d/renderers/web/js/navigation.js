@@ -988,15 +988,24 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     return fullOpen;
   }
 
+  // These readouts update as often as the camera. Leave unchanged DOM nodes alone.
+  function setReadout(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  function setLabel(el, text) {
+    if (el && el.getAttribute('aria-label') !== text) el.setAttribute('aria-label', text);
+  }
+
   function update({ e = 0, n = 0, bearingDeg = 0 } = {}) {
     const b = normalBearing(bearingDeg);
     player = { e, n, bearingDeg: b };
     // T-2626: the needle is the instrument ring's heading tick, turned about its centre.
     if (needle) needle.style.transform = `rotate(${b}deg)`;
-    if (direction) direction.textContent = cardinal(b);
-    if (bearingLabel) bearingLabel.textContent = `${String(Math.round(b) % 360).padStart(3, '0')}°`;
-    if (compass) compass.setAttribute('aria-label', `Heading ${cardinal(b)}, ${Math.round(b)} degrees`);
-    if (overview) overview.setAttribute('aria-label',
+    setReadout(direction, cardinal(b));
+    setReadout(bearingLabel, `${String(Math.round(b) % 360).padStart(3, '0')}°`);
+    setLabel(compass, `Heading ${cardinal(b)}, ${Math.round(b)} degrees`);
+    if (overview) setLabel(overview,
       `Overview map. Position east ${formatDistance(e, units)}, north ${formatDistance(n, units)}; heading ${cardinal(b)}.`);
 
     if (Math.hypot(e - lastStreet.e, n - lastStreet.n) > 0.35
@@ -1025,20 +1034,24 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   function paintStreet() {
     const show = streetVisible;
     streetReadout?.toggleAttribute('hidden', !show);
-    streetToggle?.setAttribute('aria-pressed', String(show));
+    // The instrument ring watches aria-pressed. Writing the same value still
+    // queues a layout on each street update, including when walking straight.
+    if (streetToggle && streetToggle.getAttribute('aria-pressed') !== String(show)) {
+      streetToggle.setAttribute('aria-pressed', String(show));
+    }
     if (!show) return;
     const era = eraState?.address ?? eraState?.place ?? (eraWhere?.empty ? 'no streets yet' : 'no street here');
     // Until today's streets have loaded, a dash rather than a claim that there are none.
     const today = modern ? todayText(todayState) : '—';
-    if (streetHistoric) streetHistoric.textContent = era;
-    if (streetModern) streetModern.textContent = today;
+    setReadout(streetHistoric, era);
+    setReadout(streetModern, today);
 
     const upcoming = streetState?.mode === 'on' ? streetState.upcoming : null;
     if (streetApproach) {
       const text = upcoming
         ? `Approaching ${upcoming.street.name_1835} · ${formatDistance(upcoming.ahead_m, units)}`
         : '';
-      streetApproach.textContent = text;
+      setReadout(streetApproach, text);
       streetApproach.toggleAttribute('hidden', !text);
     }
     // A street record may carry no modern name: `market_north` does, because N Wacker
@@ -1048,7 +1061,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     const approachLabel = upcoming
       ? `. Approaching ${upcoming.street.name_1835}${upcomingModern ? `, today ${upcomingModern}` : ''}, in ${formatDistance(upcoming.ahead_m, units)}.`
       : '';
-    streetReadout?.setAttribute('aria-label',
+    setLabel(streetReadout,
       `In ${year}: ${era}. Today: ${today}${approachLabel}`);
   }
 
