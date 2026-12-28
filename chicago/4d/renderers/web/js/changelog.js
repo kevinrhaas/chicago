@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4381, ts: '2026-12-28T22:18:08.912Z', date: 'Dec 28, 2026, 4:18 PM CT', title: 'A shorter wait to enter 1871', kind: 'improvement',
+    items: [
+      'People check nearby buildings when choosing where to walk or stand.',
+      'On 32-bit desktop browsers, the Great Fire waits until needed to prepare its extra lights.',
+    ] },
   { v: 4380, ts: '2026-12-28T21:06:03.651Z', date: 'Dec 28, 2026, 3:06 PM CT', title: 'Lighter building labels while walking in 32-bit Chrome', kind: 'improvement',
     items: [
       'As you walk, the label previews the building ahead. Stop to see the exact target, or click it directly at any time.',
