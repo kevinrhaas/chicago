@@ -11320,5 +11320,13 @@ step "Ten staffed 1933 ticket windows, stock and handoff space" \
 step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
   node tools/test_incubator_gallery_1933.mjs
 
+# T-4311 (People H26 round 13): the use outline (the lamp-white line round the team Interact names)
+# leaves the brougham's seat upholstery alone, as round 12 left its lining: with the linings out, the
+# upholstery took one of the outline's 12 places and lit a white edge down the seat back beside
+# Mr. Glessner. Node evidence only (the real coach GLBs, materials on the CPU). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "The use outline round the Glessner brougham draws no line on its seat inside the cab, seen through the glass (T-4311)" \
+  node tools/test_brougham_use_outline_seat.mjs
+
 check_summary
 exit $CHECK_FAILED
