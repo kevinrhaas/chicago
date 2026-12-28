@@ -1360,6 +1360,10 @@ export async function createStreetFurniture({
   });
   const haloGeo = new THREE.BufferGeometry();
   haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
+  // T-4679: read the same heights, colour and fire changes as the visible 1871 lanterns.
+  if (String(sceneId) === '1871') out.gasSource = {
+    positions: haloPos, colour: GAS_LIGHT, get revision() { return haloGeo.attributes.position.version; },
+  };
   const haloMat = new THREE.PointsMaterial({
     map: glowTex, size: 1.1, sizeAttenuation: true, color: GAS.clone(), blending: THREE.AdditiveBlending,
     depthWrite: false, transparent: true, fog: true,

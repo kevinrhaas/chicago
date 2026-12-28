@@ -1,3 +1,7 @@
+## Navigator and guided turns (T-4683)
+
+Keep the Navigator readable during a switch and let visitors interrupt guided turns. Use the same walker pivot for Nearby and the Field Check. Check both rail positions, rapid selections and the Motion setting in Display when changing these controls.
+
 ## Furnishing a Place
 
 The Places library starts with twelve floor-standing pieces from Interiors alongside the five original models. Check new additions against the gallery thumbnail, floor contact and walking clearance before expanding the selection. See [Furnish a Place](../README.md#furnish-a-place).

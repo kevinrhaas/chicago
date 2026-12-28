@@ -108,11 +108,24 @@ def frame_digest() -> str:
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
 WALKABLE = ['terrain', 'streets', 'street-grid', 'frontage', 'wharves', 'working_bank', 'yard-ground', 'enclosures', 'context',
             'context:1871', 'railway', 'horse-railways-1871', 'tunnels-1871', 'coach-house']
+# Made solid after whole years were imported. Such a layer is in the stamp of the tiles that hold it, or a
+# project from before would keep it hollow: add new ones here. `structures` is a building carried from the
+# web's drawing, because its model has parts the web leaves out; `fort-gates` are the shut leaves of its gates.
+SOLID_SINCE = ['structures', 'fort-gates']
+WALKABLE += SOLID_SINCE
 SURFACES = 'surfaces/all'   # the materials every other unit's instances hang from
 
 
 def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[str, str]:
     units = dict(tb.importable(m, importer, options, frame_digest()))
+    for k, t in m['tiles'].items():
+        if now := sorted({r['layer'] for r in t.get('meshes', [])} & set(SOLID_SINCE)):
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'solid', now])
+        # A shape's own file does not tell a tile how to place it: how far it is drawn, its shadow and whether it
+        # stops a walker are set where it stands, so they belong to the tile's stamp too.
+        if placed := {p: [(q := m['prototypes'].get(p, {})).get('gone_beyond_m'), q.get('casts_shadow', True), q.get('solid', False), len(q.get('levels', []))]
+                      for u in t['uses'] if u.startswith('prototypes/') for p in [Path(u).stem]}:
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'placed', placed])
     soft = soft_rule()
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:

@@ -180,6 +180,14 @@ const applies = (s, p) => { try { return !s.when || !!s.when(p); } catch { retur
 
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
+/** A glance across north takes less time than turning all the way around.
+ * Leave a visitor already facing the subject alone, including their pitch. */
+export function tourTurnSeconds(from, to, reduce) {
+  const degrees = angle(from, to);
+  if (degrees < 2) return null;
+  return reduce ? 0 : 0.28 + 0.68 * degrees / 180;
+}
+
 export function createTour({ probe = () => ({}), render = () => {}, onFinish = () => {},
   act = () => {}, now = () => Date.now(),
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })() } = {}) {

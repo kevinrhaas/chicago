@@ -54860,6 +54860,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Review:** `node tools/test_human_fit_layers.mjs`, `node tools/test_human_tailor_1835.mjs`, `node tools/test_human_regulars.mjs`.
 **Recorded:** 2026-12-27.
 
+### L-1871-gaslight-4679 — Gaslight on the fronts along the street
+
+**Decision:** In the optional Ultra lighting study, nearby gas lamps throw warm light on solid storefronts.
+**Evidence:** The lamp positions and heights follow the existing street furniture and its fire clock.
+**What is reconstructed:** The nine metre reach, strength and falloff are visual estimates. The light fades with distance from the camera. Intervening objects cast no local shadows.
+**How to resolve:** Compare period photometry for the burners and glazing with contemporary descriptions of illumination at street level.
+**Ticket:** T-4679.
+**Recorded:** 2026-12-27.
+
 ### L-street-studies-4687 — Optional experiments in street appearance, motion and sound
 **Evidence:** The individual buildings, trees, river, people and sound recordings keep their existing sources. These trials introduce no new historical observation, external model or recording.
 **What is reconstructed:** Where boards wear smooth, the scale and orientation of grit, the response of a room to traffic and the choice of display curve. The timing of shoulders coming to rest, what an opposite frontage returns in a pane, and the direction of surface ripples near piers are estimates. So are the rounding of elm roots and forks, the thinning of smoke at a roof, light returned from nearby brick, forward haze and how walkers share a passing maneuver. The optical and acoustic studies approximate the physical effects for comparison. No simulation output establishes a dated color, flow velocity, weather observation, building interior or encounter.

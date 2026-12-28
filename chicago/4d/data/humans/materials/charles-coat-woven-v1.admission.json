@@ -52,8 +52,8 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "16eb4637ea56e01b2ffd8edc2635e5c5b1fbd39abfa09cb5c3c3064aac2e0d08",
-    "renderers/web/js/human-looks.js": "599fc852491d552a73f6b9146a8c84280e4f6090db49731449de8cc14799fdf8"
+    "renderers/web/js/fabric.js": "026c2580e48416f2fe8fd793cab3216a76d88d038b180f5a1612161b6e4ff3e5",
+    "renderers/web/js/human-looks.js": "9fef317be35346c35c018458bddc4d41680d99e7278fb1ba4a0af47f8ae4377b"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
   "implementation_binding_basis": "Captured from the actual full integrated reproduction, whose four output bytes equal the previously validated children. Expected output hashes were not changed.",
@@ -112,6 +112,16 @@
       "ticket": "T-4309",
       "date": "2026-12-27",
       "basis": "fabric.js round 11 makes the weave finer (wool wale 1.7 mm to 0.71 mm, cotton 2.12 mm to 0.99 mm), lowers its relief and halves its colour weight, lays it in three planes so it cannot beat against itself, runs stripes along sleeves and lapel roll lines, gives jet beads a lit crown, and caps wool roughness at .74. Charles's coat uses the wool profile, so his cloth shows a finer, quieter weave than before; the recipe, colours and admission evidence are otherwise unchanged."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-27",
+      "basis": "fabric.js round 12 draws a man's lapel facing in his coat's own wool instead of his tie's silk, keeps a stripe's phase continuous across the lapel notch, tints silk's highlight with the silk's own colour and draws it out across the thread, and human-looks.js lets a season name the facing. Charles's coat names no facing and is wool, not silk, so its cloth draws as before; the recipe, colours and admission evidence are unchanged."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-27",
+      "basis": "fabric.js round 12, after the batch pictures: the silk highlight's tint and its drawing out across the thread are set back to a plastic's round, untinted highlight. Charles's coat is wool, not silk, so its cloth draws as before; the recipe, colours and admission evidence are unchanged."
     }
   ]
 }
