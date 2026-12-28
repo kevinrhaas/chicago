@@ -2665,6 +2665,14 @@ async function boot() {
   const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined', optics });
   const gaslight = YEAR === '1871' && device.ultraEligible && params.get('gaslight') === '1'
     ? (await import('./gaslight-1871.js')).createGaslight() : null;
+  /** A memory-saving device's 1933, stored compactly before it is first drawn (`?compact=0`: as built). */
+  async function packCity(city) {
+    if (!lowMem || String(YEAR) !== '1933' || !city?.group || params.get('compact') === '0') return city;
+    // (a dropped line leaves the city as it was built)
+    const { compactCity1933 } = await import('./compact-city-1933.js').catch(() => ({}));
+    if (compactCity1933) api.compactCity = await compactCity1933(city.group, bootCheckpoint);
+    return city;
+  }
   function prepareCity(city) {
     if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
     gaslight?.prepare(city.group);
@@ -3268,7 +3276,7 @@ async function boot() {
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
-  let contextCity = prepareCity(await buildCityContext(detailLevel, layerProblems('context')));
+  let contextCity = await packCity(prepareCity(await buildCityContext(detailLevel, layerProblems('context'))));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   if (YEAR === '1933') {
@@ -4932,7 +4940,7 @@ async function boot() {
             trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
-          prepareCity(next.contextCity);
+          await packCity(prepareCity(next.contextCity));
           next.contextCity.group.visible = contextCity.group.visible;
         }
         next.flora = await createFlora({
