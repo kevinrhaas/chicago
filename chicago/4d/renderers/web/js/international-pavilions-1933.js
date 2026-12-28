@@ -99,6 +99,75 @@ function hedge(ctx,f,l,r,part) {
   api.walkEdges(part,[f.xy(l),f.xy(l,.9),f.xy(r,.9),f.xy(r)]);
 }
 
+// The stadium overlooks the low gallery, the café and the Czech hall.
+// Carry their coping around the traced corners, including the café curve.
+// The Koss view resolves the pale Czech edge. The returns, the sheet
+// joints and the continuation of the Swedish eave colour are inferred.
+function roofEdge({datum,api,frame},{pts,height_m},cap,joint) {
+  const y=datum+height_m;
+  const edges=pts.map((a,i)=>frame(a,pts[(i+1)%pts.length]));
+  const inset=edges.map((edge,i)=>{
+    const prev=edges[(i+edges.length-1)%edges.length];
+    // Intersect the two parallel offsets using the sum of inward normals.
+    const a=pts[i],u=edge.xy(0,-1),v=prev.xy(prev.w,-1);
+    const dx=u[0]+v[0]-2*a[0],dn=u[1]+v[1]-2*a[1];
+    const scale=.44/(dx*dx+dn*dn);
+    return [a[0]+dx*scale,a[1]+dn*scale];
+  });
+  edges.forEach((edge,i)=>{
+    const j=(i+1)%pts.length,a=pts[i],b=pts[j],c=inset[j],d=inset[i];
+    api.strip(a,b,y,y+.11,cap);
+    api.slab([a,b,c,d],y+.11,cap);
+    api.strip(c,d,y,y+.11,slate);
+  });
+  // Stop the laps where the café narrows at its return.
+  const [a,b]=pts,c=pts.at(-2),d=pts.at(-1);
+  const n=Math.round(edges[0].w/(api.light?3.66:1.83));
+  const along=(p,q,t)=>[p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])];
+  for(let i=1;i<n;i++) {
+    const l=(i-.026)/n,r=(i+.026)/n;
+    api.slab([along(a,b,l),along(a,b,r),along(d,c,r),along(d,c,l)],y+.026,joint);
+  }
+}
+
+// GL. RF. on Sweden's 30-foot block (Sanborn sheet 1). Keep the thin,
+// straight eave in the guide photograph, p. 93. The shallow fall, backing
+// colours and bar spacing inside its perimeter are a reconstruction.
+function glassRoof({api,datum},{w,xy},h) {
+  const at=(x,d)=>xy(x,-d),eave=datum+h+.075;
+  const x0=1.12,x1=w-1.12,near=1,far=15.75,mid=(near+far)/2;
+  const y=d=>eave+.17*(1-Math.abs(d-mid)/(mid-near));
+  const patch=(l,r,a,b,tint)=>api.strip(at(l,a),at(r,a),y(a),y(b),tint,at(r,b),at(l,b));
+  const side=(l,r,d)=>api.strip(at(l,d),at(r,d),datum+h,eave,slate);
+  side(x0,x1,near);
+  side(x1,x0,far);
+  for(const [x,a,b] of [[x1,near,far],[x0,far,near]]) {
+    api.strip(at(x,a),at(x,b),datum+h,eave,slate);
+    api.vertex(at(x,a),eave,slate);
+    api.vertex(at(x,b),eave,slate);
+    api.vertex(at(x,mid),y(mid),slate);
+  }
+  // Use one continuous surface. Adjacent panes and bars meet edge to
+  // edge, so the grid stays legible from the stands without depth shimmer.
+  const dx=(x1-x0)/8,dz=(far-near)/8;
+  const margin=row=>row===0||row===8 ? .12 : row===4 ? .091 : .033;
+  for(let j=0;j<8;j++) {
+    const z=near+j*dz,z1=z+dz;
+    const a=z+margin(j),b=z1-margin(j+1);
+    patch(x0,x1,z,a,silver);
+    patch(x0,x1,b,z1,silver);
+    patch(x0,x0+.09,a,b,slate);
+    for(let i=0;i<8;i++) {
+      const l=x0+i*dx,r=l+dx;
+      // Use the shared reflective glazing pigments, including at night.
+      const tint=j<4 ? (i%3 ? '#638699' : '#638698') : (i%3 ? '#86adbc' : '#738e9c');
+      const edge=r-(i===7 ? .09 : .046);
+      patch(l+(i===0 ? .09 : .046),edge,a,b,tint);
+      patch(edge,i===7 ? x1 : r+.046,a,b,i===7 ? slate : silver);
+    }
+  }
+}
+
 function sweden(ctx) {
   const {record,datum,api,frame,word,shell}=ctx;
   const [gallery,hall]=record.parts;
@@ -204,15 +273,8 @@ function sweden(ctx) {
     api.walkEdges(hall,[a,post.xy(.11,.11),post.xy(.11),post.xy(0),a]);
   }
 
-  // GL. RF. on the 30-foot block of the April map. Pane layout estimated.
-  api.slab([xy(1.12,-1),xy(w-1.12,-1),xy(w-1.12,-15.75),xy(1.12,-15.75)],
-           datum+h+.015,sky);
-  if (!light) {
-    for (let i=1;i<8;i++) {
-      const x=1.12+i*(w-2.24)/8;
-      api.slab([xy(x,-1),xy(x+.06,-1),xy(x+.06,-15.75),xy(x,-15.75)],datum+h+.04,silver);
-    }
-  }
+  glassRoof(ctx,front,h);
+  roofEdge(ctx,gallery,slate,'#929ea2');
 }
 
 function czechoslovakia(ctx) {
@@ -276,6 +338,7 @@ function czechoslovakia(ctx) {
     f.ledge(a,f.w,4.08,4.25,ivory,.39,silver);
   }
   czechBack(ctx,hall,cafe);
+  for(const part of [cafe,hall]) roofEdge(ctx,part,ivory,'#8f4135');
   const entry=frame(cafe.pts[0],cafe.pts[1]);
   doubleDoors(entry,1.45,2.22,.05,2.78,light);
   entry.ledge(0,2.9,2.78,2.99,ivory,1.13,silver);
@@ -304,9 +367,21 @@ function czechBack(ctx,hall,cafe) {
   }
   const west=frame(hall.pts[1],hall.pts[2]),lo=low+.12,hi=h-.3,n=8;
   west.panel(0,west.w,lo,hi,ivory,.02);
-  for(let i=0;i<n;i++) for(let j=0;j<3;j++) {
-    const x=i*west.w/n,y=lo+j*(hi-lo)/3;
-    west.panel(x+.06,x+west.w/n-.06,y+.06,y+(hi-lo)/3-.06,pane,.034);
+  // Frame the Koss photograph's pale west grid in relief. The sill
+  // bridges the coping of the adjoining low room.
+  west.ledge(0,west.w,lo-.09,lo+.05,ivory,.29,silver);
+  for(let j=0;j<3;j++) {
+    const y=lo+j*(hi-lo)/3;
+    if(j) west.ledge(0,west.w,y-.045,y+.045,ivory,.117,silver);
+    for(let i=0;i<n;i++) {
+      const x=i*west.w/n;
+      west.panel(x+.06,x+west.w/n-.06,y+.06,y+(hi-lo)/3-.06,
+        j===2 ? '#86adbc' : j===1 ? '#638699' : glass,.034);
+    }
+  }
+  for(let i=1;i<n;i++) {
+    const x=i*west.w/n;
+    west.ledge(x-.045,x+.045,lo,hi,ivory,.152,silver);
   }
   west.ledge(0,west.w,h-.27,h,ivory,.19,silver);
   // The low room: three walls to the south.

@@ -1,4 +1,7 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { drawTrack } from './soldier-track-1933.js';
+import { drawBanks } from './soldier-bowl-1933.js';
+import { stadiumWalk } from './soldier-steps-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 /** The 1933 concrete horseshoe. Sanborn image 1 supplies the outline, heights and
  * colonnade limits. The outer wall and colonnades follow the surviving 1924 front and the
@@ -6,7 +9,7 @@ import { smoothRuns } from './smooth-normals.js';
  * One opaque batch. The pitch stays open all the way to the north end. */
 import * as THREE from 'three';
 
-export function createCustom(building, ground, confidence, detail) {
+export function createCustom(building, ground, confidence, detail, context) {
   const [bowl, ...colonnades] = building.parts;
   const light = detail === 'light';
   const position = [], color = [], paint = new THREE.Color();
@@ -200,32 +203,69 @@ export function createCustom(building, ground, confidence, detail) {
   const half = bowl.pts.length / 2;
   const inside = bowl.pts.slice(1, half + 1);
   const outside = [bowl.pts[0], ...bowl.pts.slice(half + 1).reverse()];
-  const levels = light ? 7 : 15;
   const top = bowl.height_m;
-  for (let j = 1; j < half; ++j) {
-    const from = k => mix(inside[j - 1], outside[j - 1], k);
-    const to = k => mix(inside[j], outside[j], k);
-    let bottom = floor;
-    for (let row = 0; row < levels; ++row) {
-      const lo = row / levels, hi = (row + 1) / levels;
-      const y = 1.219 + (top - 1.219) * row / (levels - 1);
-      wall(from(lo), to(lo), bottom, y, row === 0 ? stone : under);
-      lid(from(lo), to(lo), to(hi), from(hi), y, row % 2 ? baseStone : trim);
-      if (j === 1) wall(from(hi), from(lo), floor, y, stone);
-      if (j === half - 1) wall(to(lo), to(hi), floor, y, stone);
-      bottom = y;
-    }
-    // Rear of the stands. The upper rim is separated by a narrow reveal.
-    const a = to(1), b = from(1);
-    arcade(a, b, { hidden: covered });
+  const walk = stadiumWalk(building,context,rise);
+  // The 1933 balloon photograph shows small dark openings under the
+  // spectators. Use the same reveals as the outer wall, under a cap.
+  function apron(a,b,y) {
+    const bay=run(a,b), n=Math.floor(bay.length/2.75);
+    const cuts=Array.from({length:n},(_,i)=>{
+      const x=bay.length*(i+.5)/n;
+      return {l:x-.37,r:x+.37,lo:.4,hi:.88};
+    });
+    pierced(bay,0,bay.length,-1.2,y,cuts,0xb4a892,true);
+    bay.bar(0,bay.length,y-.13,y,.09,trim,lightStone);
   }
+
+  // Small open steel lamp frames on the parapet, as seen looking
+  // north in 1932 and 1933. The fixtures are unlit in the day scene.
+  function floodlights() {
+    for (const j of [3,7,11,15,19,23]) {
+      const {at,length}=run(outside[j-1],outside[j]);
+      const pt=(x,z)=>at(length/2+x,z);
+      const steel=0x454746;
+      const rail=(x,w,z,d,h,t,c)=>{
+        const a=pt(x-w/2,z+d/2),b=pt(x+w/2,z+d/2);
+        const f=pt(x+w/2,z-d/2),g=pt(x-w/2,z-d/2);
+        box([a,b,f,g],top+h,top+h+t,c);
+        lid(g,f,b,a,top+h,c);
+      };
+      for (const side of [-1,1]) {
+        rail(side*.82,.115,.16,.13,.82,5.2,steel);
+        for (let k=0;k<3;k++){
+          // Diagonal braces seen from the field and the street.
+          const a=pt(side*.82,.16+side*.01),b=pt(-side*.82,.16+side*.01);
+          const lo=top+.85+k*1.72;
+          for(const [u,v,y,h] of [[a,b,lo,lo+1.65],[b,a,lo+1.65,lo]]){
+            for(const [p,z] of [[u,y],[v,h],[v,h+.09],[u,y],[v,h+.09],[u,y+.09]]) vertex(p,z,steel);
+          }
+        }
+      }
+      for(let k=1;k<=3;k++) rail(0,1.82,.16,.14,.78+k*1.72,.1,steel);
+      rail(0,3.15,.14,.62,5.96,1.15,steel);
+      for(let col=-2;col<=2;col++)for(let row=0;row<2;row++){
+        const x=.62*col, y=top+6.26+.53*row;
+        const corner=i=>[pt(x+.225*Math.cos(i*Math.PI/4),.48),y+.225*Math.sin(i*Math.PI/4)];
+        for(let i=0;i<8;i++){
+          vertex(pt(x,.54),y,0xe2d9ba);
+          vertex(...corner(i),0xa7a89e);
+          vertex(...corner(i+1),0xa7a89e);
+        }
+      }
+    }
+  }
+  floodlights();
+  drawTrack(inside,{lid,wall,vertex});
+  drawBanks(inside,outside,top,{walk,wall,lid,covered,apron});
+  for (let j = 1; j < half; ++j) arcade(outside[j],outside[j-1],{hidden:covered});
   // T-4602. The colonnades, to the surviving east front: an open pavilion of four
   // columns to a side at each end under a pediment, a double rank between, a frieze
   // of triglyphs and discs, and a low tiled roof. The 1933 panorama shows the
   // pavilion's open columns and pale cornice. Sanborn's 70 feet is taken as the
   // cornice; the pediments stand on it. Column counts and mouldings are estimates.
-  const tile = 0x9c5a45;
-  for (const { pts: [a, b, c, d], height_m: height } of colonnades) {
+  const tile = 0x704337;
+  for (const part of colonnades) {
+    const { pts: [a, b, c, d], height_m: height } = part;
     const at = (u, v) => mix(mix(a, d, u), mix(b, c, u), v);
     const block = (l, r, front, back, base, y, tint, cap) =>
       box([at(l, front), at(l, back), at(r, back), at(r, front)], base, y, tint, cap);
@@ -242,11 +282,13 @@ export function createCustom(building, ground, confidence, detail) {
       if ((s === front[0] && t === front[1]) || (s === front[1] && t === front[0])) continue;
       wall(s, t, floor, top, baseStone);
     }
-    lid(a, b, c, d, top, trim);
+
     const long = len(...front), deep = len(a, b), side = 13 / long; // pavilion's share of the length
     arcade(front[0], front[1], { pavilion: 13 });
-    block(0, 1, 0, 1, top, top + .6, lightStone);
-    const base = top + .6, neck = height - 2.62, cap = height - 2.28;
+    block(0, 1, 0, 1, top, top + .2, lightStone);
+    walk.floor([a,b,c,d],top+.2);
+    walk.wall([front[0],front[1]], part);
+    const base = top + .2, neck = height - 2.62, cap = height - 2.28;
     // Round shafts (T-4447), alternately lit and shaded so the flutes read.
     const sides = light ? 8 : 16;
     const column = (u, v) => {
@@ -254,6 +296,8 @@ export function createCustom(building, ground, confidence, detail) {
       const foot = r => Array.from({ length: sides }, (_, j) =>
         [e + r * Math.cos(2 * Math.PI * j / sides), n + r * Math.sin(2 * Math.PI * j / sides)]);
       const rings = [[foot(.8), base], [foot(.64), neck], [foot(.92), cap - .06]];
+      const footRing = rings[0][0].filter((_, k) => light || k % 2 === 0);
+      walk.wall([...footRing, footRing[0]], part);
       shafts.push([position.length / 3, position.length / 3 + sides * 12, 40]);
       for (let i = 1; i < rings.length; i++) for (let j = 0; j < sides; ++j) {
         const k = (j + 1) % sides, [lo, y0] = rings[i - 1], [hi, y1] = rings[i];
@@ -269,7 +313,7 @@ export function createCustom(building, ground, confidence, detail) {
       for (const t of [.075, .33, .67, .925]) for (const v of [.06, .94]) column(place(t), v);
       for (const v of [.3, .7]) column(place(end ? .925 : .075), v);
     }
-    const count = Math.round(long * (1 - 2 * side) / 3.45);
+    const count = 32 - 2 * 4; // NPS double file of 32, including the two pavilion fronts.
     for (let i = 0; i < count; i++) for (const v of [.1, .9]) column(side + (i + .5) * (1 - 2 * side) / count, v);
     // Architrave, frieze and cornice: the slab's soffit shows between the ranks.
     const beam = (l, r, f0, f1, spread) => {
@@ -308,22 +352,44 @@ export function createCustom(building, ground, confidence, detail) {
     const far = o => run(s, t).at(o, -deep);
     order(far(0), along(0), 0);
     order(along(1), far(long), 0);
+    // Repeat the order on the face seen from the stands.
+    const inward = eastward ? [b,c] : [d,a];
+    const inner = run(...inward);
+    order(inner.at(side*inner.length),inner.at((1-side)*inner.length),-.045*deep);
+    order(inner.at(0),inner.at(side*inner.length),0);
+    order(inner.at((1-side)*inner.length),inner.at(inner.length),0);
     // The green rail between the columns.
     const rail = run(along(side, -.1 * deep), along(1 - side, -.1 * deep));
     for (const y of [.14, .92]) rail.face(0, rail.length, base + y, base + y + .09, 0, leaf);
     for (let x = .2; x < rail.length; x += light ? 1.15 : .575) rail.face(x - .035, x + .035, base + .1, base + 1, -.01, leaf);
     // Low roofs: one ridge along the colonnade, and a pediment over each pavilion.
     const ridge = .5, high = height + 1.45;
+    // Walk around the perimeter, eave to eave, then back along the
+    // ridge. The old crossed diagonal left a half-slope open to the sky.
     const slope = (l, r, f, b, y0, y1, tint) => {
-      vertex(l, y0, tint); vertex(r, y0, tint); vertex(b, y1, tint);
-      vertex(l, y0, tint); vertex(b, y1, tint); vertex(f, y1, tint);
+      vertex(l, y0, tint); vertex(r, y0, tint); vertex(f, y1, tint);
+      vertex(l, y0, tint); vertex(f, y1, tint); vertex(b, y1, tint);
+    };
+    const coping = (a,b,y) => {
+      const {at,length} = run(a,b);
+      const lo=at(0,.13), hi=at(length,.13);
+      slope(lo,hi,b,a,y-.025,y+.105,0x8b533b);
+      slope(at(length,-.13),at(0,-.13),a,b,y-.025,y+.105,0x8b533b);
     };
     const [m0, m1] = [at(side, ridge), at(1 - side, ridge)];
     slope(at(1 - side, 0), at(side, 0), m0, m1, height, high - .25, tile);
     slope(at(side, 1), at(1 - side, 1), m1, m0, height, high - .25, tile);
+    coping(m0,m1,high-.25);
+    // The long roof dies against the gables. Close both junctions.
+    for (const [u,first] of [[side,true],[1-side,false]]) {
+      vertex(at(u,first?0:1),height,tile);
+      vertex(at(u,first?1:0),height,tile);
+      vertex(at(u,ridge),high-.25,tile);
+    }
     for (const [l, r] of [[0, side], [1 - side, 1]]) {
       const h = (l + r) / 2, x = .7 / long, z = .7 / deep;
       const F = at(h, -z), B = at(h, 1 + z);
+      coping(F,B,high);
       slope(at(l - x, -z), at(l - x, 1 + z), B, F, height, high, tile);
       slope(at(r + x, 1 + z), at(r + x, -z), F, B, height, high, tile);
       for (const [u, v, w, inset] of [[r, l, F, z], [l, r, B, -z]]) {

@@ -323,6 +323,9 @@ async function scannedFinish(original) {
 // Passenger benches and the two floor coverings take a dull grain.
 // T-4605. The Sky Ride's landing slabs and leg piers: as bare metal they mirrored the blue sky.
 const skySlab=pigments([0xbcb3a0,0xc5bdae,0xb9b3a4]);
+const stadiumTimber=pigments([0x886744,0x816347,0x917351,0x846648,0x684932,0x654f3a,0x73583d]);
+const stadiumTile=pigments([0x704337,0x8b533b]);
+const stadiumTurf=pigments([0x687c43,0x63783e,0x687b40,0x63773d]);
 const skyCabin=pigments([0x64382a,0x975038,0x84452d,0x655f56,0xb57656]);
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
@@ -674,6 +677,9 @@ function assign(geometry,records) {
       // The matte bristle layer also gives the painted parasols their
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
+      else if (id==='soldier_field' && stadiumTimber.has(paint)) layer=WOOD;
+      else if (id==='soldier_field' && stadiumTile.has(paint)) layer=SHINGLE;
+      else if (id==='soldier_field' && stadiumTurf.has(paint)) layer=MURAL;
       else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
       else if (id==='sky_ride_1933' && skySlab.has(paint)) layer=CONCRETE;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;

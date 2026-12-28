@@ -52190,12 +52190,13 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 
 ### L-1933-yard-cuts-4436 — More standing coaches in the yards beside the fair
 
-**Decision:** Adds 16 cuts of 4 to 8 standing coaches to the reconstructed Illinois Central yard tracks between 16th and 33rd Streets, for 33 cuts in all. Each stands on its own track, at least 3.6 m from any other track centre, off the 18th Street bridge, clear of the street crossings and at least 15 m from the electric's run. Train frequency is unchanged.
-**Evidence:** The Koss panorama shows the yards beside the fair filled with cars. No car count or placement is known (koss_century_progress_panorama_1933; sanborn_1933_century_progress for the fair edge).
-**What is reconstructed:** Every cut, its place and length, and the coaches' simplified form and paint.
+**Decision:** Adds 16 cuts of 4 to 8 standing coaches to the reconstructed Illinois Central yard tracks between 16th and 33rd Streets, for an initial 33 cuts. Each stands on its own track, at least 3.6 m from any other track centre, off the 18th Street bridge, clear of the street crossings and at least 15 m from the electric's run. Train frequency is unchanged. Fourteen more coaches in three groups west of Soldier Field bring the count to 36 groups.
+**Evidence:** The Koss panorama shows the yards beside the fair filled with cars. No car count or placement is known (koss_century_progress_panorama_1933; sanborn_1933_century_progress for the fair edge). The north panorama shows strings of passenger cars beyond the stadium.
+**What is reconstructed:** Every cut, its place and length, and the coaches' simplified form and paint. The three groups use alternate sidings and imply no timetable.
 **How to resolve:** A dated 1933 aerial of the Illinois Central yards from 16th to 31st Street.
-**Ticket:** T-4436.
+**Ticket:** T-4436, T-4707.
 **Recorded:** 2026-12-19.
+**Revised:** 2026-12-28.
 
 ### L-1933-footbridge-underside-4436 — The 18th Street footbridge deck and underside
 
@@ -53524,12 +53525,13 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 
 ### L-1933-soldier-field-front-4602 — Soldier Field's outer front carried from its surviving east side round the whole bowl
 
-**Decision:** The outer wall of the 1933 stadium is built in bays of about 12.8 m: three windows 1.3 m wide and 3.42 m high with metal grilles over a string course at 4.02 to 4.46 m, and in the base a pair of doors between two small lights, every opening cut 0.42 m deep. Each colonnade ends in an open pavilion 13 m long with four columns to a side, a pediment 1.45 m high standing on the 70 ft cornice, and a base 0.7 m forward with one framed window, one wide doorway and five discs. A frieze of triglyphs and discs, a green rail between the columns and low red tile roofs complete it. The same bays run round the curve and the west side.
-**Evidence:** kaufmann_fabry_century_progress_panorama_1933 shows the row of tall narrow windows in the bowl's wall and the south pavilion's open columns. commons_soldier_field_2023 shows the surviving 1924 east front and its south pavilion. sanborn_1933_century_progress gives the outline and the 40 and 70 ft heights.
-**What is reconstructed:** Every dimension (scaled by eye against the 40 ft wall); the number of bays and columns; that the base's doors, small lights, globe lamps, rail and their green stood so in 1933; the same order on the west side and round the curve; the reading of 70 ft as the cornice; the tile roofs' pitch.
+**Decision:** The outer wall of the 1933 stadium is built in bays of about 12.8 m: three windows 1.3 m wide and 3.42 m high with metal grilles over a string course at 4.02 to 4.46 m, and in the base a pair of doors between two small lights, every opening cut 0.42 m deep. Each colonnade ends in an open pavilion 13 m long with four columns to a side, a pediment 1.45 m high standing on the 70 ft cornice, and a base 0.7 m forward with one framed window, one wide doorway and five discs. A frieze of triglyphs and discs, a green rail between the columns and low red tile roofs complete it. The same bays run round the curve and the west side. Two ranks of 32 columns flank each gallery. The open horseshoe carries 44 rows, 44 stair aisles, a crosswalk after row 18, three lower recesses, six south light frames and a cinder oval around grass.
+**Evidence:** kaufmann_fabry_century_progress_panorama_1933 shows the row of tall narrow windows in the bowl's wall and the south pavilion's open columns. commons_soldier_field_2023 shows the surviving 1924 east front and its south pavilion. sanborn_1933_century_progress gives the outline and the 40 and 70 ft heights. The 1932 Felix Mendelsohn aerial reproduced by the National Park Service shows the track, pale aisles and open north. Sanborn sheet 1 marks three cuts. The 1933 Koss view shows frames on the south rim.
+**What is reconstructed:** Every dimension (scaled by eye against the 40 ft wall); the number of bays and columns; that the base's doors, small lights, globe lamps, rail and their green stood so in 1933; the same order on the west side and round the curve; the reading of 70 ft as the cornice; the tile roofs' pitch. Row and aisle counts, individual bench and tread sizes, entrance depths, field wall openings, lights, turf cutting, colors and the nominal quarter-mile track. The July 1 field layout remains uncertain.
 **How to resolve:** Holabird and Roche's 1924 elevations, or a dated 1930s photograph of the east front.
-**Ticket:** T-4602.
+**Ticket:** T-4602, T-4707.
 **Recorded:** 2026-12-25.
+**Revised:** 2026-12-28.
 
 ### L-1933-general-rear-4602 — The railroad side and rounded end of General Exhibits
 
@@ -53848,12 +53850,13 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 
 ### L-1933-pavilion-backs-4624 — The backs of the Czechoslovak, Swedish and Italian pavilions
 
-**Decision:** The Czechoslovak hall's south wall is orange-buff in level courses with a dark ČESKOSLOVENSKO under its top, its west end above the low roof is a glazed grid, and its low room has a dark glass ribbon and a white canopy over terrace doors. The Swedish gallery carries the front's square windows, dark base and doors along the drive, with two service doors, a door at each end and clipped beds; the hall's flanks stay plain with sheathing joints. The lagoon end of the Italian hall stands on the ground with a glazed dining room and the side walls' two window bands, and the block behind it has service doors.
-**Evidence:** koss_century_progress_panorama_1933 (Library of Congress master, x 3,095–3,470, y 1,625–1,730) shows the Czechoslovak south wall, its line of letters, the glazed west end and the low room's banding, and the plain Swedish south wall. century_of_progress_1933_official_view_book, PDF p. 26, gives the orange edge and the planting beside the Swedish gallery. century_of_progress_1933_official_guide places an Italian restaurant with a view of the lagoon.
-**What is reconstructed:** The wording of the south sign (its letters cannot be read), the wall's hue, doors and windows under the canopy, everything on the Swedish gallery and the whole ground floor of the Italian hall's rounded end.
+**Decision:** The Czechoslovak hall's south wall is orange-buff in level courses with a dark ČESKOSLOVENSKO under its top, its west end above the low roof is a glazed grid, and its low room has a dark glass ribbon and a white canopy over terrace doors. The Swedish gallery carries the front's square windows, dark base and doors along the drive, with two service doors, a door at each end and clipped beds; the hall's flanks stay plain with sheathing joints. The lagoon end of the Italian hall stands on the ground with a glazed dining room and the side walls' two window bands, and the block behind it has service doors. Glazing spans the Swedish hall. The Czechoslovak café has a curved cap and its upper west windows stand back from the bars.
+**Evidence:** koss_century_progress_panorama_1933 (Library of Congress master, x 3,095–3,470, y 1,625–1,730) shows the Czechoslovak south wall, its line of letters, the glazed west end and the low room's banding, and the plain Swedish south wall. century_of_progress_1933_official_view_book, PDF p. 26, gives the orange edge and the planting beside the Swedish gallery. century_of_progress_1933_official_guide places an Italian restaurant with a view of the lagoon. Sheet 1 of sanborn_1933_century_progress marks glass on the Swedish roof.
+**What is reconstructed:** The wording of the south sign (its letters cannot be read), the wall's hue, doors and windows under the canopy, everything on the Swedish gallery and the whole ground floor of the Italian hall's rounded end. Pane count and pitch, sheet seams, mullion and coping depths.
 **How to resolve:** A photograph of the pavilions from the west or from the lagoon, or their elevations.
-**Ticket:** T-4624
+**Ticket:** T-4624, T-4707.
 **Recorded:** 2026-12-25.
+**Revised:** 2026-12-28.
 
 ### L-1933-paris-outer-walls-4624 — Scenic house fronts on the outer walls of the Streets of Paris
 
