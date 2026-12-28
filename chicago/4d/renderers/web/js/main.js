@@ -10792,7 +10792,13 @@ async function boot() {
     }
     return best;
   };
+  // The Intel UHD 630 can spend over 700 ms reading even a signalled
+  // pixel buffer on a walk. Use the touch probe for a moving preview on
+  // 32-bit desktops. A stop, an explicit request and a tap still pick exactly.
   target = createTarget({
+    pickMoving: browser32 && !coarse
+      ? () => nearestRecord([buildings, api.interiorEntry].map(layer => layer?.pickAtBox?.(null, camera)))
+      : null,
     pick: () => nearestRecord(probed().map((layer) => (coarse ? layer?.pickAtBox?.(null, camera) : layer?.pickAt?.(null, camera)))),
     pickAsync: coarse ? null
       : () => Promise.all(probed().map((layer) => layer?.pickAtAsync?.(null, camera) ?? null)).then(nearestRecord),
@@ -13500,7 +13506,7 @@ async function boot() {
     hud.setAltitude(st.altitude);
     navigation.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg });
     api.todayView?.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg, pitchDeg: st.pitch * 180 / Math.PI });
-    if (!gateOpen) { target?.tick(performance.now()); navigatorUi?.update(); townReader?.tick(frameDt); }
+    if (!gateOpen) { target?.tick(performance.now(), api.player.moving); navigatorUi?.update(); townReader?.tick(frameDt); }
 
     // Wall-clock, not the clamped dt: a clamped dt reports a healthy 20 fps on
     // a machine that is actually drawing three frames a second.

@@ -1,5 +1,7 @@
 ## Walking on low-power PCs
 
+Keep timing vegetation readbacks separately from building selection. Recheck the label after stopping beside a fence or a shop front and verify the object selected by a click.
+
 Repeat cold starts of 1904 on 32-bit Chrome. Count display resets before the first frame as failures even if the town comes back at a lower detail level.
 
 Measure the first walk separately from a return along the same route. Check nearby people before and after their clothing finishes loading, the curb at Prairie and East Eighteenth, and oblique views of windows. Track frame gaps alongside load time and the peak virtual memory of 32-bit Chrome.
