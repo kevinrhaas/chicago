@@ -100,6 +100,8 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     'rail_display_toilets','south_gate_services'].sort();
   for (const query of ['restroom','bathrooms','washrooms','toilet','comfort station'])
     assert.deepEqual(find(query), toilets, query);
+  assert.deepEqual(find('fair bank'), ['administration_1933']);
+  for (const term of ['library', 'reading room']) assert.ok(find(term).includes('enchanted_island'));
   assert.deepEqual(find('picnic'), ['picnic_grounds_1933']);
   assert.equal(find('drinking water').length, 5);
   const eating = find('eating areas');

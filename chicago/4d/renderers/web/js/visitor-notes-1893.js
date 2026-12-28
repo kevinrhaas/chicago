@@ -20,7 +20,7 @@ add('hygeia_cooling_plant', 'A pipeline carried spring water from southern Wisco
 // Flinn pp. 19–22, 103 and 165. The star and dagger distinguish free and
 // five-cent facilities. Leave the price out where the guide gives no symbol.
 add('womans_building', 'Free toilets were under the southeast stairs for women and the southwest stairs for men. The garden café was on the third floor at the south end.', guide);
-add('us_government', 'Visitors found free toilets at both the east and west entrances.', guide);
+add('us_government', 'Visitors found free toilets at both the east and west entrances. The southwest corner held a working post office. Enter through the south doors and turn left for stamps, registry and money orders. The aisle and window arrangement are estimates.', guide, directory);
 add('agriculture_hall', 'Five-cent toilets flanked the north door, women’s to the east and men’s to the west. The annex also offered free toilets. The lunch counter was in the southeast corner of the main hall.', guide);
 add('agricultural_implements', 'Both north corners of the Agriculture Annex had free and five-cent toilets.', guide);
 for (const id of ['anthropology', 'forestry_building']) {
@@ -66,7 +66,7 @@ for (const [id, location] of [
 // pp. 97–98 and 469. The 56th Street bicycle gate is a different place.
 add('north_entrance', 'Cyclists arriving at 56th Street had checkrooms and toilets for women and men. Their exact location at the gate is uncertain.', week, plan);
 add('comfort_bicycle', 'This triangular Public Comfort station north of the Woman’s Building had a restaurant. The bureau offered lunch counters and tables for visitors who brought their own food. Visitors could check parcels, coats and umbrellas. Reception staff answered questions and visitors could record their names and home and temporary addresses for free. The exact layout is inferred. Toilets here are likely but unconfirmed.', report, directory, week);
-add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch. Walk in under PUBLIC to see the register and piano. The room layout is an estimate.', guide, report, directory);
+add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch. Walk in under PUBLIC to see the register and piano. The bureau offered telephone service. The instrument’s location here and the room layout are estimates.', guide, report, directory);
 add('exposition_casino', 'The Public Comfort station downstairs had toilets. Visitors could check parcels at the Casino. The bureau also offered lunch tables. The upstairs restaurant went into receivership early in the fair. Service on July 1 is uncertain.', week, directory, report);
 
 // Flinn pp. 19–20, 66 and 163, Week pp. 104 and 168, report pp. 92–93.

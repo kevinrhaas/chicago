@@ -1,3 +1,9 @@
+## Postal service and places to rest at the fairs (T-4716, T-4717)
+
+In 1893, enter the Government Building from the south. Turn left to compare the [post office](RESEARCH/worlds-fairs/1893/POST-OFFICE.md) windows and the framed stamp collection. Look between the wicker chairs at Terminal Station for the [telephone](RESEARCH/worlds-fairs/1893/COMFORT-PHONE.md). From the Machinery Hall north portico, follow the [standpipe](RESEARCH/worlds-fairs/1893/HOSE-REEL.md) from floor to gallery.
+
+In 1933, search for **library** and follow the striped arcade south of Magic Mountain to the [children’s reading room](RESEARCH/worlds-fairs/1933/LIBRARY.md). Search for **fair bank** and look through the two windows left of the three closed doors at [Administration](RESEARCH/worlds-fairs/1933/BANK.md). Visit the [free picnic grounds](RESEARCH/worlds-fairs/1933/PICNIC.md) to see the pipe rings supporting the canvas above groups of eight benches.
+
 ## Soldier Field at the 1933 fair (T-4707)
 
 Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
