@@ -7,6 +7,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -24,6 +25,14 @@ def assets(root=ROOT):
     return sorted(found), scene['terrain_epoch']
 
 
+def script_files(root=ROOT):
+    """What the import and verify scripts read by name: record files, and modules from tools/."""
+    code = '\n'.join(p.read_text() for p in sorted((root/'renderers/unreal/Scripts').glob('*.py')))
+    records = set(re.findall(r"'(data/[\w./-]+\.json)'", code))
+    modules = {f'tools/{m}.py' for m in re.findall(r'^\s*(?:from|import) (\w+)', code, re.M)}
+    return sorted(records | {m for m in modules if (root/m).exists()})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--list', action='store_true')
@@ -38,8 +47,7 @@ def main():
         return
     if not args.out or not args.places or not (args.places/'places_1835.json').exists():
         parser.error('--list, or --out with --places holding places_1835.json')
-    paths = ['data/scenes/1835.json', f'data/terrain/epochs/{epoch}', 'data/sidecars/1835', 'renderers/unreal',
-             'tools/heightfield.py']
+    paths = [f'data/terrain/epochs/{epoch}', 'data/sidecars/1835', 'renderers/unreal'] + script_files()
     with tarfile.open(args.out, 'w:gz', compresslevel=1) as tar:
         for path in paths + [f'assets/{m}' for m in models]:
             tar.add(ROOT/path, arcname=f'4d/{path}')

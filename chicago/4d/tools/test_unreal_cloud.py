@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 CLOUD = ROOT/'renderers/unreal/cloud'
@@ -47,11 +48,12 @@ assert len(models) > 100
 missing = [m for m in models if not (ROOT/'assets'/m).exists()]
 assert not missing, f'the 1835 scene names models that are not here: {missing[:5]}'
 
-# What the import script loads from the repository's tools has to travel with it.
-imports = (ROOT/'renderers/unreal/Scripts/import_scene.py').read_text()
-packed = (CLOUD/'pack_source.py').read_text()
-for module in re.findall(r'^from (\w+) import', imports, re.M):
-    assert not (ROOT/f'tools/{module}.py').exists() or f'tools/{module}.py' in packed, f'tools/{module}.py is not packed'
+# What the import and verify scripts read by name has to travel with them.
+sys.path.insert(0, str(CLOUD))
+import pack_source
+needed = pack_source.script_files()
+for name in ('data/scenes/1835.json', 'data/enclosures/town_entrance_aprons.json', 'tools/heightfield.py'):
+    assert name in needed, f'{name} is not packed'
 
 project = {'Plugins': [{'Name': 'PythonScriptPlugin', 'Enabled': True}, {'Name': 'PixelStreaming', 'Enabled': False}]}
 assert native.with_plugin(project, 'PixelStreaming2')['Plugins'] == [
