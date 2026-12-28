@@ -167,6 +167,11 @@ next((cut / 'tiles').glob('*/tile.glb')).write_bytes(b'glTF')
 r, err = bring(exp=cut)
 check('an export with a cut-short file is refused', r is None and 'not whole' in err and rt.tree(PROJ, '1835') == now, err.strip()[-120:])
 
+# one ground: the web's coarse base under it is left out, or its long triangles stand over a bank and what is laid on it
+sheets = m['notes'].get('ground') or {}
+check('the ground is drawn once at every place', sheets.get('points', 0) > 1000 and not sheets['twice'] and sheets['widest_m'] < 0.01 and sheets['over_field_m'] < 0.25, str(sheets))
+r = subprocess.run([*a.wrap, 'node', str(HERE / 'export_tiles.mjs'), '--year', '1835', '--tiles', '0,0,1,0', '--layers', 'terrain', '--sabotage', 'base', '--source', str(SRC), '--out', str(W / 'ground-twice')], capture_output=True, text=True)
+check('an export with a second ground over the first is refused', r.returncode and 'drawn at two heights' in r.stdout + r.stderr and not (W / 'ground-twice/MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'two heights' in x), 'no such refusal')[-200:])
 out, r = boxes('boxes')
 box = tb.load(out) if r.returncode == 0 else None
 got = ts.triangles(out, box) if box else {}
