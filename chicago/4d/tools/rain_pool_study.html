@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rain on an earth road</title>
+<style>body{background:#1e292e;color:#faf7ef;font:16px system-ui}a{color:#9cdbef;margin-right:1em}canvas{display:block;max-width:100%;height:auto!important;margin:1rem 0}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js","three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+<h1>Rain on an earth road</h1>
+<p>Isolated test layout. The road uses the street renderer’s grit, grain and wetness code. Booksellers’ Row stands in for a street edge. The environment is a fixed overcast sky.</p>
+<nav><a href="?poolSurface=0">Before</a><a href="?">Rain</a><a href="?still">After rain</a><a href="?dry">Dry</a><a href="?confidence">Confidence</a><a href="?close">Detail</a></nav>
+<canvas></canvas>
+<pre></pre>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gritTilePixels, GRIT_TILE_M, GRIT_TILE_PX } from '../renderers/web/js/ground-strip-mask.js';
+import { createConfidenceView } from '../renderers/web/js/confidence.js';
+import { installRainWet, createWetness, puddleGround, keepDry } from '../renderers/web/js/rain-wet.js';
+
+const opt = new URLSearchParams(location.search);
+// Exercise just the boot policy here, without claiming a phone measurement.
+if (opt.has('touch')) window.__chicago4d = {device:{touch:true,ultraEligible:false},bootDetail:'full'};
+const renderer = new T.WebGLRenderer({ canvas:document.querySelector('canvas'), preserveDrawingBuffer:true, antialias:true });
+renderer.setSize(960,600);
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .85;
+const problems = [];
+installRainWet(problems);
+const weather = createWetness();
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(43,1.6,.05,130);
+const view = createConfidenceView();
+// Analytic test lighting, without a live capture or a photograph.
+const dome = new T.Scene();
+const sky = new T.SphereGeometry(30,48,48), v = sky.attributes.position, rgb = [];
+for (let i = 0; i < v.count; i++) {
+  const h = v.getY(i) / 30;
+  const c = new T.Color(.11,.091,.072).lerp(new T.Color(.76,.96,1.12), T.MathUtils.smoothstep(h,-.05,.1));
+  c.lerp(new T.Color(.34,.4,.5), T.MathUtils.smoothstep(h,.1,1));
+  rgb.push(c.r,c.g,c.b);
+}
+sky.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+dome.add(new T.Mesh(sky,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true})));
+const pmrem = new T.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(dome,0,.1,60,{size:128}).texture;
+pmrem.dispose();
+scene.background = new T.Color(0xafbdc8);
+scene.fog = new T.FogExp2(scene.background,.045);
+const sun = new T.DirectionalLight(0xfff0d8,.88);
+sun.position.set(1,1.1,2);
+scene.add(sun);
+const {scene:row} = await new GLTFLoader().loadAsync('../assets/gltf/booksellers_row_1871__row_1869_1871.glb');
+row.rotation.y = Math.PI/2;
+const box = new T.Box3().setFromObject(row);
+row.position.set(-(box.min.x+box.max.x)/2,-box.min.y,-box.max.z-5);
+scene.add(row);
+const pixels=gritTilePixels(), size=GRIT_TILE_PX;
+const gritCanvas=document.createElement('canvas');
+gritCanvas.width=gritCanvas.height=size;
+gritCanvas.getContext('2d').putImageData(new ImageData(pixels,size,size),0,0);
+const grit=new T.CanvasTexture(gritCanvas);
+grit.wrapS=grit.wrapT=T.RepeatWrapping;
+grit.anisotropy=4;
+const road=new T.MeshStandardMaterial();
+puddleGround(road);
+// Reuse the actual GLSL strings. Avoid booting the rest of the city.
+const source=await (await fetch('../renderers/web/js/streets.js')).text();
+const glsl=name=>source.split('const '+name+' = /* glsl */`')[1].split('`;')[0];
+road.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{
+    uGrit:{value:grit},uGritM:{value:GRIT_TILE_M},
+    uGritMean:{value:pixels.filter((_,i)=>i%4===0).reduce((a,b)=>a+b,0)/size/size/255},
+    uDirtLane:{value:new T.Color(0x8e8068)},uDirtRest:{value:new T.Color(0x716551)},
+    uSod:{value:new T.Color(0x625c44)},uMud:{value:new T.Color(0x40362c)},
+  });
+  s.vertexShader='varying vec4 vRoad,vRoadEnds; varying vec2 vRoadUv; varying vec3 vRoadWorld;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vRoad=vec4(8.,.7,.9,.37);vRoadEnds=vec4(0.);vRoadWorld=position;vRoadUv=vec2(.5+.125*position.x,position.z+8.);`);
+  s.fragmentShader=glsl('ROAD_HEAD')+s.fragmentShader
+    .replace('#include <map_fragment>',glsl('ROAD_FRAGMENT'))
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=chiRough;')
+    .replace('#include <normal_fragment_maps>',glsl('ROAD_NORMAL'));
+
+};
+const plane = new T.PlaneGeometry(100,100).rotateX(-Math.PI/2);
+plane.setAttribute('_confidence',new T.Float32BufferAttribute([2,2,2,2],1));
+view.patch(road);
+if (opt.has('shelter')) {
+  keepDry(road);
+  row.visible = false;  // The unsheltered shop fronts would still darken.
+}
+scene.add(new T.Mesh(plane,road));
+window.draw = (time=.38, wet=1, rain=1, confidence=false, close=false) => {
+  if (close) {
+    camera.position.set(-5.1,.66,4.35);
+    camera.lookAt(-7.1,0,3.8);
+  } else {
+    camera.position.set(-4,1.2,6.3);
+    camera.lookAt(-9,0,.2);
+  }
+  weather.set({ wet, rain, puddles:wet, snap:true });
+  weather.update(0);
+  weather.uniforms.chiWetP.value.z = time;
+  view.set(confidence);
+  view.render(renderer,scene,camera);
+  const {calls,triangles} = renderer.info.render;
+  return { calls, triangles, textures:renderer.info.memory.textures, problems };
+};
+window.study = draw(.38,opt.has('dry')?0:1,opt.has('still')?0:1,opt.has('confidence'),opt.has('close'));
+document.querySelector('pre').textContent = JSON.stringify(window.study);
+</script>

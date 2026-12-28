@@ -52,6 +52,8 @@ From `4d/`, run `node tools/test_museum_campus_1933.mjs` to check the registered
 
 ## Soldier Field's outer front (T-4602)
 
+For the updated roofs, stands, yard view and track see [Soldier Field from above and on foot](SOLDIER-FIELD.md).
+
 The stadium's outer wall used to carry flat dark panels. Two pictures now set its order.
 
 * In the [1933 Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) (`kaufmann_fabry_century_progress_panorama_1933`) the bowl's wall, at the left edge, carries one regular row of tall narrow windows high in a pale wall. An open pavilion of columns closes the south end of the colonnade.

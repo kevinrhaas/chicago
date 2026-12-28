@@ -1251,6 +1251,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   // says why it is uniform and why the offset is the structure's own origin.
   // So everything that reads batch positions reads them through the instance
   // matrix (backingTriangles, picking, the census), never through `placements`.
+  // T-4692. Read the opposite fronts while their geometry is still in metres,
+  // before quantization and release. Only for this frontage on an enabled visit.
+  let paneStudy = null;
+  if (!lowSpec && registry.has('glessner_house') &&
+      (globalThis.__chicago4d?.streetRealism?.paneRefl ??
+      (new URLSearchParams(globalThis.location?.search).get('paneRefl') === '1'))) {
+    const { reflectPrairie } = await import('./prairie-reflection.js');
+    paneStudy = reflectPrairie(groups, placements, confidence);
+  }
   const geometriesOf = new Map();
   for (const [, bucket] of groups) {
     for (const { record, geo } of bucket.entries) {
@@ -2192,6 +2201,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     },
 
     dispose() {
+      paneStudy?.dispose();
       for (const b of batches) {
         b.dispose?.();
         b.geometry.dispose();

@@ -318,6 +318,69 @@ export function fireBudget(tier = 'full') {
       : { flames: 240, smoke: 420, sparks: 320, octaves: 4, spacing: 1 };
 }
 
+// T-4695. A translucent quad should thin as the space between it and the
+// roof narrows. Read only an independent snapshot, never the attached depth.
+// One depth blit per visible batch, no second scene draw. The snapshot dies
+// with the Ultra frame (including resize) or the fire, whichever comes first.
+function smokeDepth() {
+  let source, copy, src, dst;
+  const map = { value: null }, range = { value: new THREE.Vector2() };
+  function release() {
+    source?.removeEventListener('dispose', release);
+    copy?.dispose();
+    source = copy = src = dst = map.value = null;
+  }
+  function capture(renderer, scene, camera) {
+    range.value.set(0, 0);
+    const frame = renderer.getRenderTarget();
+    if (!this.count || !frame?.isXRRenderTarget || frame.depthTexture?.type !== THREE.FloatType ||
+        !camera.isPerspectiveCamera || renderer.xr.isPresenting || renderer.capabilities.logarithmicDepthBuffer ||
+        renderer.capabilities.reversedDepthBuffer || frame.width * frame.height > 4194304) {
+      if (source) release();
+      return;
+    }
+    const gl = renderer.getContext();
+    const { width: w, height: h } = frame;
+    if (source !== frame) {
+      release();
+      source = frame;
+      source.addEventListener('dispose', release);
+      // R8 is an unused attachment. The captured depth uses four bytes/pixel.
+      copy = new THREE.WebGLRenderTarget(w, h, { format: THREE.RedFormat,
+        depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType) });
+      src = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+      try {
+        renderer.setRenderTarget(copy);
+        dst = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+      } finally { renderer.setRenderTarget(frame); }
+      map.value = copy.depthTexture;
+    }
+    // setRenderTarget binds FRAMEBUFFER (both read and draw). Temporarily
+    // redirect only the draw side and restore it before Three resumes.
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dst);
+    try {
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    } finally { gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, src); }
+    range.value.set(camera.near, camera.far);
+  }
+  function patch(shader) {
+    shader.uniforms.smokeSceneZ = map;
+    shader.uniforms.smokeClip = range;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform highp sampler2D smokeSceneZ;
+        uniform vec2 smokeClip;`)
+      .replace('#include <alphatest_fragment>', `
+        if (smokeClip.x > 0.0) {
+          float d = texelFetch(smokeSceneZ, ivec2(gl_FragCoord.xy), 0).x;
+          float z = smokeClip.x * smokeClip.y / mix(smokeClip.y, smokeClip.x, d);
+          diffuseColor.a *= smoothstep(0.0, 0.65, z - 1.0 / gl_FragCoord.w);
+        }
+        #include <alphatest_fragment>`);
+  }
+  return { release, capture, patch };
+}
+
 /**
  * The fire as drawn, under `parent`. Each frame: `flame(x, y, z, w, h, heat, seed)` for every
  * flame burning (world metres, the flame's foot), `smoke(at, opts)` and `sparks(at, n)` to throw
@@ -330,7 +393,7 @@ export function fireBudget(tier = 'full') {
  * `sparkMinPx` is the least a spark is drawn across, in pixels (1, as it always was; the Great
  * Fire's embers, seen from a street off, are held to more so they read: city-fire.js).
  */
-export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1, layers = 1, halo = false } = {}) {
+export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1, layers = 1, halo = false, softSmoke = false } = {}) {
   const budget = given ?? fireBudget(tier);
   const wind = windDir.clone().normalize();
   const group = new THREE.Group(); group.name = 'fort-fire'; parent?.add?.(group);
@@ -381,6 +444,7 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
 
   // Smoke: lit cards (the town's own sun and sky light them), sorted far to near each frame.
   const sheet = smokeSheet();
+  const soft = softSmoke ? smokeDepth() : null;
   const smokeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, depthWrite: false,
     alphaMap: null, map: sheet, side: THREE.DoubleSide });
   smokeMat.name = 'fort_fire_smoke';
@@ -396,8 +460,9 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
       // A billow is round: lit as a ball is, so the sun picks out its top and its edge.
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec2 o = vSph.xy; float z = sqrt(max(0.05, 1.0 - dot(o, o))); normal = normalize(vec3(o * 0.85, z)); }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.36, 0.08) * vPuff.y * 1.3 * clamp(0.5 - 0.5 * vSph.y, 0.0, 1.0) * diffuseColor.a;');
+    soft?.patch(shader);
   };
-  smokeMat.customProgramCacheKey = () => 'fort_fire_smoke_v2';
+  smokeMat.customProgramCacheKey = () => soft ? 'fort_fire_smoke_soft1' : 'fort_fire_smoke_v2';
   const quad = new THREE.PlaneGeometry(1, 1);
   const iPuff = new THREE.InstancedBufferAttribute(new Float32Array(budget.smoke * 4), 4).setUsage(THREE.DynamicDrawUsage);
   quad.setAttribute('iPuff', iPuff);
@@ -407,6 +472,7 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
   smoke.instanceColor.setUsage(THREE.DynamicDrawUsage);
   smoke.count = 0; smoke.frustumCulled = false; smoke.renderOrder = 6; smoke.name = 'fort-fire:smoke';
   smoke.castShadow = false; smoke.receiveShadow = false;
+  if (soft) smoke.onBeforeRender = soft.capture;
   group.add(smoke);
   const puffs = [];
 
@@ -547,6 +613,7 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
     get counts() { return { flames: flameCount, smoke: smoke.count, sparks: sg.drawRange.count, glows: glowCount }; },
     clear() { flameList.length = 0; puffs.length = 0; sparkList.length = 0; glowCount = 0; fg.instanceCount = 0; smoke.count = 0; sg.setDrawRange(0, 0); glows.count = 0; },
     dispose() {
+      soft?.release();
       group.removeFromParent();
       for (const o of [fg, quad, sg, glowGeo, card]) o.dispose();
       for (const o of [flameMat, smokeMat, sparkMat, glowMat]) o.dispose();

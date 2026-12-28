@@ -1,3 +1,7 @@
+## Soldier Field at the 1933 fair (T-4707)
+
+Both tiers now show the stadium’s open colonnades under complete pitched roofs, individual benches, stair aisles, the track and its grass infield. Visitors can walk from the field to either gallery. The adjacent Swedish and Czechoslovak roofs and the westward view over the rail yard have more detail. See [the comparison and evidence](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md) for measured heights, estimates and the limits of the walking tests.
+
 ## Visitor services at the two fairs (T-4684, T-4685)
 
 In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.

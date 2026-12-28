@@ -1680,7 +1680,8 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   // used to catch a narrow crest in just one vertex, leaving a triangular
   // fin from the trunk to the soil. Gather the shoulders towards that crest
   // as they turn down into the ground, keeping the same 16 vertices.
-  const count = 16, step = 2 * Math.PI / count;
+  let count = 16;
+  const step = 2 * Math.PI / count;
   const peak = Math.floor(rnd()*4);
   const knots = Array.from({length: 4}, () => ({
     turn: (rnd()-.5)*.29, length: .51+.49*rnd(), curl: (rnd()-.5)*.19,
@@ -1690,7 +1691,7 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   const bearing = Math.atan2(top.u[2], top.u[0]);
   // Keep only this small frame once the batch releases its geometry.
   buf.rootFoot = { bearing: bearing-peak*step, radius };
-  const rows = [[], [], []], crests = [];
+  let rows = [[], [], []], crests = [];
   for (let row = 0; row < rows.length; row++) {
     for (let s = 0; s < count; s++) {
       const slot = (s-peak+count+2)%count;
@@ -1716,6 +1717,22 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       rows[row].push([p[0]*k, y, p[2]*k]);
     }
   }
+  if (flare.rounded) {
+    // T-4694. Refine all three rings together. A convex stencil stays inside
+    // the planting circle even on a leaning stem. Pull the hollows inward
+    // before relaxing the shoulders so a constrained root still has relief.
+    const refine = (row, blend) => row.flatMap((p, j) => {
+      const left = row[(j + count - 1) % count], right = row[(j + 1) % count];
+      return [blend(p, blend(left, right, .5), .22), blend(p, right, .5)];
+    });
+    rows = rows.map((row, i) => refine(row.map(([x, y, z], j) => {
+      const scale = 1 + [.34, .21, .065][i] * crests[j] - [.06, .13, .04][i] * (1 - crests[j]);
+      const k = Math.min(scale, limit / Math.max(1e-6, Math.hypot(x, z)));
+      return [k * x, y, k * z];
+    }), (a, b, t) => add(mul(a, 1 - t), mul(b, t))));
+    crests = refine(crests, lerp);
+    count *= 2;
+  }
   const start = buf.count;
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -1727,8 +1744,12 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       const normal = norm(cross(around, slope));
       const valley = (1 - crests[j]) * (i === 1 ? .29 : .1);
       const occlusion = (.39 + .18 * i + .07 * normal[1]) * (1 - valley);
+      // Follow the height along the trunk, including the first shared ring.
+      // A fixed UV interval across uneven shoulders folds grain at the toes.
+      const v = flare.rounded ? top.v * clamp01((p[1] + .18) / (top.p[1] + .18))
+        : .04 + .15 * i + .048 * crests[j];
       buf.vert(p, normal, mul(tint, occlusion),
-        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i + .048 * crests[j]),
+        atlasUV(BARK_GRID, barkTile, s / count, v),
         i === 2 ? flexOf(p) : 0);
     }
   }
@@ -1764,7 +1785,7 @@ function joinRings(buf, a, m, b, n) {
 /** A load-bearing limb swells as it leaves the parent. One cross-section
  * just past its foot turns the bark up into the crotch, without changing
  * any of the skeleton's attachment points or downstream leaf seeds. */
-function branchCollar(b) {
+function branchCollar(b, rounded = false) {
   const r = b.rad[0];
   const v = sub(b.pts[1], b.pts[0]);
   const d = len(v);
@@ -1772,6 +1793,14 @@ function branchCollar(b) {
   const f = Math.min(.54, 2.4 * r / d);
   const p = add(b.pts[0], mul(v, f));
   p[1] -= r * .24 * Math.hypot(v[0], v[2]) / d;
+  // Add the lower lip of a load-bearing limb only on the close elm.
+  // Preserve the first and last attachment and the angle of the leader.
+  if (rounded && r > .075 && f * d >= 1.6 * r) {
+    const lip = add(b.pts[0], mul(sub(p, b.pts[0]), .62));
+    lip[1] -= .08 * r;
+    return { ...b, pts: [b.pts[0], lip, p, ...b.pts.slice(1)],
+      rad: [.76 * r, lerp(r, b.rad[1], .62 * f) * 1.16, lerp(r, b.rad[1], f) * 1.11, ...b.rad.slice(1)] };
+  }
   // The first ring sits inside the parent. An oversized open end
   // protrudes like a saw cut, especially on the slim 1871 elms.
   return { ...b, pts: [b.pts[0], p, ...b.pts.slice(1)],
@@ -2743,8 +2772,10 @@ function crownLeaders(groups, drawnWood, radius) {
   }
 }
 
+const rootDetail = new URLSearchParams(globalThis.location?.search ?? '').get('rootDetail') === '1';
+
 function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false, rootLimit = 0, season = null } = {}) {
+  coarse = false, fullSprays = false, rootLimit = 0, season = null, roundedRoots = globalThis.__chicago4d?.streetRealism?.rootDetail ?? rootDetail } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
@@ -2783,6 +2814,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     blade: {rosa_garden:1,hydrangea_arborescens:2,pelargonium_bed:3}[spec.arch ?? spec.speciesId]
       ?? {ulmus:4,populus:5,quercus:6,salix:7,acer:8}[(spec.arch ?? spec.speciesId ?? '').split('_')[0]] };
   const closeWood = rootLimit > 0 && !!leaves.sprays;
+  const rounded = roundedRoots && closeWood && spec.arch === 'ulmus_americana_vase';
   const rooted = lod === 'near' && !coarse && sk.H > 3 && !arch.core && !spec.dead;
   // Coppiced trees share a root stock. Grow it on the stoutest stem only.
   let stem = null;
@@ -2890,7 +2922,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       joined = b.leader;
       // Keep the elm's seven-sided leading limb. Blend the ten-sided
       // trunk straight into its collar, sharing the last ring all round.
-      const limb = branchCollar(joined);
+      const limb = branchCollar(joined, rounded);
       const rad = [...b.rad, ...limb.rad.slice(1)];
       rad[b.pts.length-1] *= 1.08;
       drawnB = { order: 0, forkRing: b.pts.length-1, limbSides: sides[1],
@@ -2904,10 +2936,10 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     }
     const ground = spec.sinkM ?? .2;
     const flare = b === stem && b.pts.length > 2 && b.pts[1][1] > ground + .12
-      ? { radius: .5 * sk.dbh * woodK, limit: rootLimit, ground, seed } : null;
+      ? { radius: .5 * sk.dbh * woodK, limit: rootLimit, ground, seed, rounded } : null;
     // As in the mid crown, keep a faintly legible stroke where the
     // thinnest bare twig would otherwise break up into isolated pixels.
-    const limb = rooted && b.order === 1 ? branchCollar(drawnB)
+    const limb = rooted && b.order === 1 ? branchCollar(drawnB, rounded)
       : rooted && !wintry && leafCover <= 0 && b.order > 1
       ? { ...drawnB, rad: drawnB.rad.map(r => Math.max(.008,r)) } : drawnB;
     // Taper each terminal branch under the canopy. These levels
