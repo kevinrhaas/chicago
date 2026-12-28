@@ -101,6 +101,20 @@ ok('what is never drawn is named with the five places stood at', notes.fair.undr
 ok('it counts the people it left out', Object.values(notes.fair.people).reduce((n, r) => n + r.figures, 0) === 5);
 ok('and tells the account of them, and of every bench', told.less === 5 * drawn(new THREE.Mesh(body())) + 12 && told.web === told.less + 200 * 12, `${told.web} drawn, ${told.less} people`);
 ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not drawn with the eye beside it/.test(k)) && !meshed.some(([n]) => n === 'context:fair:shut'));
+/* a garden's pieces, each once and close */
+{
+  const M = new THREE.Matrix4(), G = 'context:fair:furnishing:', spots = [[0, 0, 0], [300, 9, 0]], flowers = spots.flatMap(([x, y, z]) => Array.from({ length: 30 }, (_, i) => [x + i, y, z, i < 15 ? 'annual' : 'rose']));
+  const make = (name, n) => { const m = inst(G + name, new THREE.BoxGeometry(1, 1, 1), plain(), n); m.count = 0; return m; }, far = make('flowerbed', 2), soil = make('flowerbed:soil', 2), middle = make('plants:middle', 60), annual = make('plants:annual', 30), rose = make('plants:rose', 30), meshes = [far, soil, middle, annual, rose];
+  const deal = (blind) => { const all = new Map(meshes.map((m) => [m, new F.Dealt(m)])); return [all, (x, z, y) => {
+    for (const m of meshes) m.count = 0; const put = (m, p) => m.setMatrixAt(m.count++, M.makeTranslation(...p)), off = ([a, b, c]) => Math.hypot(a - x, b - (y ?? 0), c - z);
+    for (const p of spots) { const near = off(p) < 40; put(near ? soil : far, p); if (near) for (const f of flowers.filter((q) => Math.abs(q[0] - p[0]) < 30)) put(off(f) < 6 && f !== blind ? (f[3] === 'rose' ? rose : annual) : middle, f.slice(0, 3)); }
+    for (const [m, d] of all) { m.instanceMatrix.needsUpdate = true; d.look({ x, z }, 400); } }]; };
+  const [all, stand] = deal(); stand(9000, 0); const done = F.gardens(() => all, stand);
+  ok('a bed and its flowers are met in their close shapes, one of them high on a roof', all.get(soil).seen.size === 2 && all.get(annual).seen.size === 30 && all.get(rose).seen.size === 30, `${all.get(soil).seen.size}, ${all.get(annual).seen.size}, ${all.get(rose).seen.size}`);
+  ok('and their far shapes are named as not needed', done.size === 2 && done.get(far) === 2 && done.get(middle) === 60);
+  const [some, look] = deal(flowers[7]); look(9000, 0); ok('a flower that never comes close stops it', throws(() => F.gardens(() => some, look), /plants:middle: 60 pieces, 59 met in a close shape, 0 in two, 1 in none/));
+}
+
 /* two shapes of one thing, and the lists the page packs as it draws */
 {
   const { ReachField } = await import(pathToFileURL(path.join(WEB, 'js/reach-1933.js')).href), box = (h) => new THREE.BoxGeometry(1, h, 1), M = new THREE.Matrix4();
