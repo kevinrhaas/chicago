@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Chicago 4D • Sun through an elm</title>
+<style>body{margin:0;background:#ede8dc;color:#16313c;font:16px system-ui}canvas{width:min(100%,1120px);display:block}button{padding:9px;margin:9px}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<button id="before">Original</button><button id="after">Crown light</button>
+<script type="module">
+import * as T from 'three';
+import {buildTreeTemplate} from '../renderers/web/js/tree-model.js';
+import {patchLeafLight} from '../renderers/web/js/leaf-light.js';
+import {patchBlade,patchLeafSoft} from '../renderers/web/js/leaf-soft.js';
+import {patchTreeWind} from '../renderers/web/js/tree-surface.js';
+import {createConfidenceView} from '../renderers/web/js/confidence.js';
+import {LEAF_SKY} from '../renderers/web/js/time-of-day.js';
+
+const renderer = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(960,600,false);
+document.body.append(renderer.domElement);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFShadowMap;
+const scene = new T.Scene();
+scene.background=new T.Color(0xb6d6ec);
+const camera = new T.PerspectiveCamera(38,1.6,.1,180);
+const sun = new T.DirectionalLight(0xffedc8,3.25);
+sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.normalBias=.035;
+sun.target.position.set(0,12,0);
+const sky = new T.HemisphereLight(0xeaf5ff,0xe0bc93,1.42);
+scene.add(sun,sun.target,sky);
+const loader=new T.TextureLoader();
+const [leaf,bark,barkN]=await Promise.all(['leaf_atlas','bark_basecolor','bark_normal'].map(n=>loader.loadAsync('../assets/textures/trees/'+n+'.webp')));
+leaf.colorSpace=bark.colorSpace=T.SRGBColorSpace;
+leaf.anisotropy=8;
+const confidence=createConfidenceView(), clock={value:0};
+// Palette and parkway form from trees.js and street-trees.js. Fixed layout,
+// light and camera for a shader comparison, no historical location implied.
+const spec={speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',conf:.5,
+  h:[17,23],dbh:[.45,.70],spreadK:.85,boleK:.48,puffs:8,lean:.05,
+  dark:0x34502b,light:0x6f8b46,bark:0x4e4638};
+const tree=buildTreeTemplate(spec,22,'near',{fullSprays:true,rootLimit:.39});
+const material=(crownLight,lowSpec=false)=>{
+  const m=new T.MeshStandardMaterial({vertexColors:true,map:leaf,bumpMap:lowSpec?null:leaf,
+    bumpScale:.012,roughness:lowSpec?.78:.74,side:T.DoubleSide,alphaTest:.38});
+  patchTreeWind(m,clock,{leaves:true});
+  patchBlade(m);
+  patchLeafLight(m,{mask:'chiMembrane',lowSpec,crownLight,confidence});
+  patchLeafSoft(m,{lowSpec});
+  confidence.patch(m);
+  return m;
+};
+const mats=[material(false),material(true),material(false,true),material(true,true)];
+const trunk=new T.MeshStandardMaterial({vertexColors:true,map:bark,normalMap:barkN,roughness:.94});
+patchTreeWind(trunk,clock);
+const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:leaf,alphaTest:.38,side:T.DoubleSide});
+patchTreeWind(depth,clock,{leaves:true});patchBlade(depth);
+const stand=(g,m)=>{
+  const o=new T.BatchedMesh(1,g.attributes.position.count,g.index.count,m);
+  o.addInstance(o.addGeometry(g));
+  o.castShadow=o.receiveShadow=true;
+  scene.add(o);
+  return o;
+};
+stand(tree.wood,trunk);
+const leaves=stand(tree.leaves,mats[0]); leaves.customDepthMaterial=depth;
+const draw=(on,{low=false,grade=false,night=false,reverse=false,close=false}={})=>{
+  confidence.set(grade);
+  leaves.material=mats[Number(on)+2*Number(low)];
+  sun.position.set(reverse?18:-18,26,-12);
+  LEAF_SKY.value=night?.004:.22;
+  sun.intensity=night?0:3.25;
+  sky.intensity=night?.08:1.42;
+  camera.position.set(0,close?9:6,close?13:26);
+  camera.lookAt(close?-3:0,tree.height*(close?.75:.744),0);
+  renderer.render(scene,camera);
+  const error=renderer.getContext().getError();
+  if(error)throw Error('WebGL '+error);
+  const {calls,triangles}=renderer.info.render;
+  return {calls,triangles,textures:renderer.info.memory.textures};
+};
+window.draw=draw;
+for(const id of ['before','after'])document.getElementById(id).onclick=()=>draw(id==='after');
+window.study=draw(true);
+</script>
