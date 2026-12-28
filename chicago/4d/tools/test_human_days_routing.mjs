@@ -7,7 +7,39 @@ import { createRouter } from '../renderers/web/js/route.js';
 import { createInteractions } from '../renderers/web/js/interact.js';
 
 const source = await fs.readFile(process.argv[2] ?? new URL('../renderers/web/js/human-days.js', import.meta.url), 'utf8');
-const { createHumanDays, createDayRouter, clearWayOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { createHumanDays, createDayRouter, clearWayOf, standOutOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+// In 1871 the cached short-leg candidates must give precisely the same
+// answer as the full scan. Include negative cells, margins, long crossings,
+// points, a live wall, ground and a barrier outside the building list.
+{
+  const footprints = [];
+  for (let e = -96; e <= 96; e += 16) for (let n = -96; n <= 96; n += 16) {
+    footprints.push({ pts: [[e, n], [e + 6, n], [e + 6, n + 8], [e, n + 8]] });
+  }
+  const gate = { pts: [[150, 0], [161, 0], [161, 10]], walls: [] };
+  footprints.push(gate, { ground: true, pts: [[0, 0], [15, 0], [15, 15]] });
+  const barriers = { clearLeg: (_, b) => b.e !== 27 };
+  const full = clearWayOf(footprints, { barriers });
+  const fast = clearWayOf(footprints, { barriers, fixedPolygons: true });
+  const stand = standOutOf(footprints);
+  const quickStand = standOutOf(footprints, { fixedPolygons: true });
+  for (const e of [-96.5, -33, -32, -1, 0, 6.49, 6.5, 14, 27, 31.99, 32, 48, 97]) {
+    for (const n of [-64, -15, -1, 0, 3, 8.5, 35, 97]) {
+      const a = { e, n };
+      assert.deepEqual(quickStand(a), stand(a));
+      for (const d of [-170, -17, -1, 0, 1, 15, 17, 170]) {
+        const b = { e: e + d, n: n - d / 4 };
+        assert.equal(fast(a, b), full(a, b));
+      }
+    }
+  }
+  const a = { e: 10, n: 12 }, b = { e: 14, n: 12 };
+  assert.equal(fast(a, b), true);
+  gate.walls.push({ a: [12, 10], b: [12, 14] });
+  assert.equal(fast(a, b), false);
+  assert.equal(fast(a, b), full(a, b));
+}
+
 const home = 'test_home';
 const wall = { id: 'test_wall', pts: [[4, -3], [6, -3], [6, 3], [4, 3]] };
 const door = { id: 'test_home:front', step: { local_e: 0, local_n: 0 },

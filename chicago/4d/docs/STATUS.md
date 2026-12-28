@@ -1,5 +1,7 @@
 ## Walking on low-power PCs
 
+The first 1871 frame spent about 51 seconds in pedestrian route clearance on the UHD 630 PC. Short legs and standing places now share the same clearance rules with a smaller list of nearby fixed building polygons. Long legs still use the whole list. On 32-bit desktops the Great Fire creates its extra lights on demand. This avoids building the heavier daytime programs and can shift shader work to the first fire view. The phone keeps its single set of programs.
+
 In 1835 on the 32-bit desktop, collecting a background building pick took over 700 ms on two walks. During movement the target label now previews the nearest building or room object using the touch lookup. At rest the regular probe checks the exact surface, including fences and frontage. An explicit lookup checks immediately. Direct taps keep their existing path.
 
 A 32-bit Chrome visit to 1904 on an Intel UHD 630 recovered at lower detail after a display reset during startup. Windows logged a driver timeout. The exact trigger is unknown. On that browser width, the initial 1904 layer uploads now target at most 4 MiB of geometry per piece and yield to paint between pieces. A single larger mesh still travels whole. The Windows release check remembers a lost world canvas across an automatic reload.
