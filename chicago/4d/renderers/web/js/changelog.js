@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4344, ts: '2026-12-28T00:45:24.962Z', date: 'Dec 27, 2026, 6:45 PM CT', title: 'Steadier Navigator tabs and guided turns', kind: 'polish',
+    items: [
+      'Navigator text stays readable as you switch tabs, even when you tap back quickly.',
+      'Nearby actions open together and stay still when the choices change.',
+      'The tour takes less time for a small turn, lets you look away, and follows your Motion setting.',
+    ] },
   { v: 4343, ts: '2026-12-28T00:05:51.461Z', date: 'Dec 27, 2026, 6:05 PM CT', title: 'Board roofs are weathered grey again', kind: 'fix',
     items: [
       'In 1812 and 1835 the board roofs on sheds and barns no longer appear black.',
