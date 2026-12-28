@@ -4,7 +4,7 @@
  *
  *   node tools/publish_preview.mjs --platform mac --version 0.1.0 \
  *       --app ~/Chicago4D/slice-app-1904-v2-out/Mac/Chicago4D.app \
- *       --sha <the dev commit it was built from> --notes "1904 Glessner corner, with people" [--signed] [--apply]
+ *       --year 1904 --sha <the dev commit it was built from> --notes "1904 Glessner corner, with people" [--signed] [--apply]
  *
  * With --zip <file> --zip-sha256 <its checksum> in place of --app it sends that file as it is, so that
  * people get the very ZIP that was unpacked and walked (build_latest_app.py): zipping an app again
@@ -18,6 +18,7 @@
  *
  * Runs as the owner's own Google account (gcloud, already signed in on his Mac): an IAM
  * principal, which the Firestore rules do not bind, writes the builds row no page can write.
+ * People see one download for each --year, its newest build; a new build of a year takes the old one's place.
  * A build already listed under the same id is never overwritten (`--withdraw <id>` hides one;
  * a new version is a new id). The bucket is never public: the download function hands out
  * hour-long links (firebase/functions/preview.js).
@@ -38,17 +39,17 @@ export const buildId = (platform, version) => `${platform}-${version}`;
 export const fileName = (platform, version) => `4D-Chicago-preview-${version}-${platform === 'pc' ? 'PC' : 'Mac'}.zip`;
 export const objectPath = (platform, version) => `${platform}/${version}/${fileName(platform, version)}`;
 /** The Firestore fields of a builds row (the server's time is added as `at`). */
-export function buildFields({ platform, version, sha = '', bytes, sha256, signed = false, notes = '' }) {
+export function buildFields({ platform, version, year = '1904', sha = '', bytes, sha256, signed = false, notes = '' }) {
   const S = (v) => ({ stringValue: String(v) });
   return {
-    platform: S(platform), version: S(version), sha: S(String(sha).slice(0, 40)), file: S(objectPath(platform, version)),
+    platform: S(platform), version: S(version), year: S(year), sha: S(String(sha).slice(0, 40)), file: S(objectPath(platform, version)),
     bytes: { integerValue: String(Math.round(bytes)) }, sha256: S(sha256), signed: { booleanValue: !!signed },
     notes: S(String(notes).slice(0, 200)), withdrawn: { booleanValue: false },
   };
 }
 /** Arguments, checked. → { ok, a, why } */
 export function parseArgs(argv) {
-  const a = { platform: '', version: '', app: '', zip: '', 'zip-sha256': '', sha: '', notes: '', signed: false, apply: false, withdraw: '' };
+  const a = { platform: '', version: '', year: '', app: '', zip: '', 'zip-sha256': '', sha: '', notes: '', signed: false, apply: false, withdraw: '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (k === 'signed' || k === 'apply') a[k] = true;
@@ -58,6 +59,7 @@ export function parseArgs(argv) {
   if (a.withdraw) return /^(mac|pc)-[0-9A-Za-z.-]+$/.test(a.withdraw) ? { ok: true, a } : { ok: false, a, why: 'withdraw a build id like mac-0.1.0' };
   if (!['mac', 'pc'].includes(a.platform)) return { ok: false, a, why: '--platform mac or pc' };
   if (!VERSION_RE.test(a.version)) return { ok: false, a, why: '--version like 0.1.0' };
+  if (!/^\d{4}$/.test(a.year)) return { ok: false, a, why: '--year the year the app shows, like 1904' };
   if (a.zip) {
     if (a.app) return { ok: false, a, why: '--app or --zip, not both' };
     if (!/\.zip$/.test(a.zip)) return { ok: false, a, why: '--zip a .zip file' };

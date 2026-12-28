@@ -167,7 +167,7 @@ handed out to people let in from a waitlist, never from the public site.
   tested ZIP as it is (`--zip` with its `--zip-sha256`), takes its
   SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
   `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
-  one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
+  one. Each build names the year it shows (`--year`); the page offers the newest build of every year. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
 - **One-time setup (owner's gcloud, project chicago-61643):** the bucket, private with uniform
   access (`gcloud storage buckets create gs://chicago-4d-preview --location=us-central1
   --uniform-bucket-level-access --public-access-prevention`); the functions' service account

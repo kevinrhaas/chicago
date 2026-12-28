@@ -7,7 +7,7 @@
  *   previewlist/<email>  a player without the preview who asked for it: { email, name, platform
  *                        ('mac' | 'pc' | 'both'), device, site, at }. Letting them in grants the
  *                        `preview` right (access/<email>) and removes the row in one commit.
- *   builds/<id>          a published build (tools/publish_preview.mjs): { platform, version, sha,
+ *   builds/<id>          a published build (tools/publish_preview.mjs): { platform, version, year, sha,
  *                        file, bytes, sha256, signed, notes, withdrawn, at }. Read by people with
  *                        the preview and by staff; no page writes one.
  *   downloads/<id>       one hour-long link handed out by the chicagoDownload function: { uid,
@@ -59,12 +59,14 @@ export function askWrite(r, { email, name = '', platform = 'both', device = '', 
   };
 }
 
+/** The first builds were all of 1904 and do not say so. */
+export const FIRST_YEAR = '1904';
 /** A build row as the pages use it. */
 export function cleanBuild(d = {}) {
   return {
     id: String(d.id || ''), platform: PLATFORMS.includes(d.platform) ? d.platform : '', version: String(d.version || ''),
     sha: String(d.sha || '').slice(0, 40), file: String(d.file || ''), bytes: Number(d.bytes) || 0, sha256: String(d.sha256 || ''),
-    signed: d.signed === true, notes: String(d.notes || ''), withdrawn: d.withdrawn === true, at: String(d.at || ''),
+    signed: d.signed === true, notes: String(d.notes || ''), year: /^\d{4}$/.test(d.year) ? String(d.year) : FIRST_YEAR, withdrawn: d.withdrawn === true, at: String(d.at || ''),
   };
 }
 /** The newest build that is not withdrawn, for each platform: { mac, pc } (null when none). */
@@ -74,6 +76,15 @@ export function latestBuilds(builds = []) {
     if (!b.platform || b.withdrawn) continue;
     if (!out[b.platform] || b.at > out[b.platform].at) out[b.platform] = b;
   }
+  return out;
+}
+/** The newest build of each year for each platform, earliest year first: { mac: [...], pc: [...] } (T-3956). */
+export function yearBuilds(builds = []) {
+  const out = { mac: [], pc: [] };
+  for (const b of builds.map(cleanBuild).sort((x, y) => y.at.localeCompare(x.at))) {
+    if (b.platform && !b.withdrawn && !out[b.platform].some((o) => o.year === b.year)) out[b.platform].push(b);
+  }
+  for (const list of Object.values(out)) list.sort((x, y) => x.year - y.year);
   return out;
 }
 /** 734003200 → "700 MB"; 1.6e9 → "1.5 GB". */
