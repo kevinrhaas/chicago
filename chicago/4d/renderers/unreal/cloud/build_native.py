@@ -78,7 +78,7 @@ def main():
     build, uat = engine/target['build'], engine/target['uat']
     if editor is None:
         parser.error(f"No Unreal Editor for {args.platform} in {engine}")
-    for required in (build, uat, source/'data/scenes/1835.json'):
+    for required in (build, uat, source/'data/scenes/1835.json', source/'places/places_1835.json'):
         if not required.exists():
             parser.error(f'Missing prerequisite: {required}')
     version = json.loads((engine/'Engine/Build/Build.version').read_text())
@@ -92,7 +92,8 @@ def main():
     project.mkdir(parents=True)
     for name in ('Source', 'Config', 'Scripts'):
         shutil.copytree(template/name, project/name)
-    (project/'Content').mkdir()
+    # The map and place cards read this year file; Chicago4D.Build.cs stages it.
+    shutil.copytree(source/'places', project/'Content/ChicagoData')
     uproject = project/'Chicago4D.uproject'
     data = json.loads((template/'Chicago4D.uproject').read_text())
     uproject.write_text(json.dumps(with_plugin(data, plugin) if plugin else data, indent=2)+'\n')
@@ -116,7 +117,9 @@ def main():
             raise SystemExit(f'{label} failed with code {done.returncode}')
         return log.read_text(errors='replace')
 
-    headless = ['-unattended', '-nullrhi', '-nosplash', '-stdout']
+    # A crashed unattended editor otherwise sends its logs to Epic.
+    no_crash_reports = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
+    headless = ['-unattended', '-nullrhi', '-nosplash', '-stdout', no_crash_reports]
     if from_source:
         for tool in ('ShaderCompileWorker', 'UnrealPak'):
             run(tool, [build, tool, args.platform, 'Development', '-waitmutex'])
@@ -131,7 +134,8 @@ def main():
         raise SystemExit('Scene verification did not finish.')
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', f'-platform={args.platform}',
                     '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-package', '-archive',
-                    f'-archivedirectory={archive}', '-unattended', '-utf8output'])
+                    f'-archivedirectory={archive}', '-unattended', '-utf8output',
+                    f'-AdditionalCookerOptions={no_crash_reports}'])
     app = archive/target['staged']
     launcher, binary = app/target['launcher'], app/target['binary']
     for made in (launcher, binary):

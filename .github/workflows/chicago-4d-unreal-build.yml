@@ -119,7 +119,8 @@ jobs:
             gcloud storage ls -l "$BUCKET/engine/" "$BUCKET/source/" || true
             echo "::error::Epic's zip is not in $BUCKET/$from/ yet."; exit 1; }
           python3 "$CLOUD/pack_source.py" --list | git sparse-checkout add --stdin
-          python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz"
+          node chicago/4d/renderers/unreal/places/build_places.mjs --year 1835 --out "$RUNNER_TEMP/places"
+          python3 "$CLOUD/pack_source.py" --out "$RUNNER_TEMP/source.tgz" --places "$RUNNER_TEMP/places"
           name="unreal-$ACTION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; out="$BUCKET/builds/$name"
           gcloud storage cp "$RUNNER_TEMP/source.tgz" "$out/source.tgz"
           ledger="$RUNNER_TEMP/ledger.json"
