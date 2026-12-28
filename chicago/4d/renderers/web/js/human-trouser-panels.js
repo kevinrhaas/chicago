@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 import { EASE } from './human-ease.js';
+import { patternCut } from './human-pattern.js';
 
 const work = Object.entries(EASE).filter(([, cut]) => cut.fullness);
 const ramp = (x, a, b) => THREE.MathUtils.smoothstep((x - a) / (b - a), 0, 1);
@@ -61,7 +62,7 @@ function cutLegs(mesh, fullness) {
 
 export function fitTrouserPanels(root) {
   root.traverse(mesh => {
-    if (!mesh.isSkinnedMesh || !mesh.geometry.index || mesh.geometry.userData.trouserPanels) return;
+    if (!mesh.isSkinnedMesh || !mesh.geometry.index || mesh.geometry.userData.trouserPanels || patternCut(mesh)) return;
     const name = mesh.name.replace(/_lod\d+$/, '');
     for (const [asset, cut] of work) {
       if (name === asset + '_' + cut.trousers) cutLegs(mesh, cut.fullness);

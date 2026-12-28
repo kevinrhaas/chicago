@@ -81,9 +81,25 @@ for (const row of rows) {
   // Chained beneath a later hook (confidence.js), the key names both.
   const any = meshes.find(m => m.material.userData.chicago4d_coachwork.role === 'panels').material;
   const before = any.customProgramCacheKey();
-  assert(before.endsWith('|chicago-coachwork-v1'));
+  assert(before.endsWith('|chicago-coachwork-v2'));
+  // Check the physical GLB path too. The upper varnish has to read the same
+  // wear as the paint, after the glTF coat is read and before either light.
+  const physical = { ...shader(), fragmentShader: THREE.ShaderLib.physical.fragmentShader };
+  any.onBeforeCompile(physical);
+  const code = physical.fragmentShader;
+  const coat = code.indexOf('material.clearcoat *=');
+  assert(coat > code.indexOf('#include <lights_physical_fragment>') && coat < code.indexOf('#include <lights_fragment_begin>'));
+  assert(code.slice(coat).includes('material.clearcoatRoughness + chiCoach.z * 0.32 + chiCoachRough'));
+  assert(code.includes('#ifdef USE_CLEARCOAT'), 'ordinary materials keep their existing response');
   work.dispose();
   assert(meshes.every(m => m.material === loaded.get(m)), `${row.id}: dispose gives back the loaded materials`);
+  const light = applyCoachwork(scene, row.vehicle_finish, { weatherClearcoat: false });
+  const panel = meshes.find(m => m.material.userData.chicago4d_coachwork.role === 'panels').material;
+  const plain = shader();
+  panel.onBeforeCompile(plain);
+  assert(panel.customProgramCacheKey().endsWith('|chicago-coachwork-v1'));
+  assert(!plain.fragmentShader.includes('material.clearcoat *='), 'no extra work on the lighter coach');
+  light.dispose();
   console.log(`${row.id}: ${meshes.length} meshes their own, panels/timber/gear/trim painted, glass and the inside clean, disposed cleanly`);
 }
 assert.equal(keys.size, 1, 'one program for every coach');

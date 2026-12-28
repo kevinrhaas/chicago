@@ -6540,13 +6540,13 @@
     },
     {
       "file": "assets/humans/mahoney_patrick_1835.lod0.glb",
-      "sha256": "e29c00c775362ec226a834bbd640855ecc3c1488516a5621502152f40e9b8065",
+      "sha256": "bf595cb303eb4570799cd5eb4ed6c0a9a3d2a2d953f63c10580876891de6209b",
       "lod": 0,
       "derivative_of": null,
-      "bytes": 9190180,
+      "bytes": 9258508,
       "meshopt": false,
-      "triangles": 46212,
-      "vertices": 33343,
+      "triangles": 48619,
+      "vertices": 34379,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -6592,8 +6592,8 @@
       "rest_height_m": 1.787,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 185.8,
-        "mobile": 192.4
+        "desktop": 70.9,
+        "mobile": 67.6
       },
       "frame_ms_median": {
         "desktop": 0.1,
@@ -6678,19 +6678,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "46212 tris, 12 draws"
+          "got": "48619 tris, 12 draws"
         }
       ]
     },
     {
       "file": "assets/humans/mahoney_patrick_1835.lod1.glb",
-      "sha256": "fc0c18b1a9cef09fa2414d4ca3198c739bd50e536791d0fceb4da037dd3990f4",
+      "sha256": "775233078b1386baea76f912fb7bb90c0cd5083d389088321834a24b044e163d",
       "lod": 1,
       "derivative_of": null,
-      "bytes": 8312832,
+      "bytes": 8365044,
       "meshopt": false,
-      "triangles": 28094,
-      "vertices": 20400,
+      "triangles": 29538,
+      "vertices": 21237,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -6736,8 +6736,8 @@
       "rest_height_m": 1.787,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 181.4,
-        "mobile": 247.8
+        "desktop": 56.1,
+        "mobile": 55.7
       },
       "frame_ms_median": {
         "desktop": 0.1,
@@ -6822,19 +6822,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "28094 tris, 12 draws"
+          "got": "29538 tris, 12 draws"
         }
       ]
     },
     {
       "file": "assets/humans/mahoney_patrick_1835.lod2.glb",
-      "sha256": "20e7ce9487124406b6bb3eff4222f5ef2bbd147a8cd4206cd01d47ab25b6db53",
+      "sha256": "ef427b73738c0ac541c759fedc85ec01180ca375671f7618edab368e3e284800",
       "lod": 2,
       "derivative_of": null,
-      "bytes": 7591544,
+      "bytes": 7635292,
       "meshopt": false,
-      "triangles": 13811,
-      "vertices": 10442,
+      "triangles": 14485,
+      "vertices": 11205,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -6876,12 +6876,12 @@
       "rest_height_m": 1.7872,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 187,
-        "mobile": 261.5
+        "desktop": 1982.7,
+        "mobile": 1981.5
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.2
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -6947,19 +6947,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13811 tris, 12 draws"
+          "got": "14485 tris, 12 draws"
         }
       ]
     },
     {
       "file": "assets/humans/mahoney_patrick_1835.lod3.glb",
-      "sha256": "83015e2445d9e9a12844829d2e6684b9e4772867e6278652bd01ab7e52d3b435",
+      "sha256": "a56c55cc209384e1ca9547381caa505bca231e68de29a8cecd6d1d2916a09520",
       "lod": 3,
       "derivative_of": null,
-      "bytes": 7269668,
+      "bytes": 7293424,
       "meshopt": false,
-      "triangles": 6652,
-      "vertices": 5079,
+      "triangles": 6942,
+      "vertices": 5502,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -7001,12 +7001,12 @@
       "rest_height_m": 1.7872,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 150.9,
-        "mobile": 249.8
+        "desktop": 55.5,
+        "mobile": 54.3
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -7072,7 +7072,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6652 tris, 12 draws"
+          "got": "6942 tris, 12 draws"
         }
       ]
     },
@@ -9240,13 +9240,13 @@
     },
     {
       "file": "assets/humans/peck_philip_1835.lod0.glb",
-      "sha256": "0c3a6e97f0c7a7638de6ec2d39022e62e466413bf92791e687af8ac478e71164",
+      "sha256": "5993db593c0f5754d5acf8716e3a3370c5c730977d1275f7330ca7e37c6868f4",
       "lod": 0,
       "derivative_of": null,
-      "bytes": 9196068,
+      "bytes": 9230080,
       "meshopt": false,
-      "triangles": 46323,
-      "vertices": 33320,
+      "triangles": 47714,
+      "vertices": 33813,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -9292,12 +9292,12 @@
       "rest_height_m": 1.83,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 169,
-        "mobile": 251.6
+        "desktop": 63.5,
+        "mobile": 64
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -9378,19 +9378,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "46323 tris, 17 draws"
+          "got": "47714 tris, 17 draws"
         }
       ]
     },
     {
       "file": "assets/humans/peck_philip_1835.lod1.glb",
-      "sha256": "e9759eddab3a86df54d439ecef6ae8bb0030995173e1fea341240876b4572fbb",
+      "sha256": "8a79540ebfd0fd639479592c4f300f766a74accc2f07cbf50fb3d277169c4285",
       "lod": 1,
       "derivative_of": null,
-      "bytes": 8344812,
+      "bytes": 8375068,
       "meshopt": false,
-      "triangles": 28159,
-      "vertices": 20884,
+      "triangles": 28994,
+      "vertices": 21369,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -9436,12 +9436,12 @@
       "rest_height_m": 1.83,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 174.1,
-        "mobile": 254.2
+        "desktop": 62.8,
+        "mobile": 61.4
       },
       "frame_ms_median": {
         "desktop": 0.1,
-        "mobile": 0.1
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -9522,19 +9522,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "28159 tris, 17 draws"
+          "got": "28994 tris, 17 draws"
         }
       ]
     },
     {
       "file": "assets/humans/peck_philip_1835.lod2.glb",
-      "sha256": "9e01b507e7fa9a74f5b316ba619684908562a66793b584ebc6e1d74943bd4dc0",
+      "sha256": "a0ede4e84f73c34c066b557d0bebe26f744cefacaa6b2ae10ff2b0cb9d388c77",
       "lod": 2,
       "derivative_of": null,
-      "bytes": 7618276,
+      "bytes": 7643948,
       "meshopt": false,
-      "triangles": 13836,
-      "vertices": 10830,
+      "triangles": 14226,
+      "vertices": 11278,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -9576,12 +9576,12 @@
       "rest_height_m": 1.8299,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 160.6,
-        "mobile": 289.5
+        "desktop": 66.1,
+        "mobile": 67.8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -9647,19 +9647,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13836 tris, 17 draws"
+          "got": "14226 tris, 17 draws"
         }
       ]
     },
     {
       "file": "assets/humans/peck_philip_1835.lod3.glb",
-      "sha256": "f86acd3685f6d19fad0274bf7b7efc13f51669d1b10ee1912f3ceb68a1434aea",
+      "sha256": "5f280900464ceea2f52742fcf955223809e3c1dfacbaa9d213810d3428fa84cf",
       "lod": 3,
       "derivative_of": null,
-      "bytes": 7280440,
+      "bytes": 7292760,
       "meshopt": false,
-      "triangles": 6665,
-      "vertices": 5162,
+      "triangles": 6833,
+      "vertices": 5379,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -9701,12 +9701,12 @@
       "rest_height_m": 1.8298,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 143.5,
-        "mobile": 191
+        "desktop": 50,
+        "mobile": 52.3
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -9772,7 +9772,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6665 tris, 17 draws"
+          "got": "6833 tris, 17 draws"
         }
       ]
     },
@@ -11392,13 +11392,13 @@
     },
     {
       "file": "assets/humans/potawatomi_woman_1812.lod0.glb",
-      "sha256": "3fce7ea47cdf3069fbad907539001eb3c86ffe5462caaec2a1cc68dc20fab8d3",
+      "sha256": "4a2c923b69b43694f6385b1b9e59bf1961327cc1c57cf3dd627c5bf4798e323c",
       "lod": 0,
       "derivative_of": null,
-      "bytes": 8899380,
+      "bytes": 8810176,
       "meshopt": false,
-      "triangles": 44115,
-      "vertices": 30902,
+      "triangles": 43066,
+      "vertices": 29307,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -11444,12 +11444,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 183.8,
-        "mobile": 166.4
+        "desktop": 58.4,
+        "mobile": 60.3
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -11530,19 +11530,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "44115 tris, 13 draws"
+          "got": "43066 tris, 13 draws"
         }
       ]
     },
     {
       "file": "assets/humans/potawatomi_woman_1812.lod1.glb",
-      "sha256": "4e790b76f9ab5206445ff526d0c2eb823e610b233410392fdbecef37883053cb",
+      "sha256": "2d81be5463f6327299718df12d1ff8f563c789a344af112ea54bcedeb8ca163e",
       "lod": 1,
       "derivative_of": null,
-      "bytes": 8101104,
+      "bytes": 8058620,
       "meshopt": false,
-      "triangles": 26837,
-      "vertices": 19409,
+      "triangles": 26208,
+      "vertices": 18664,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -11588,12 +11588,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 184.5,
-        "mobile": 158.4
+        "desktop": 57.3,
+        "mobile": 58.8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -11674,19 +11674,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "26837 tris, 13 draws"
+          "got": "26208 tris, 13 draws"
         }
       ]
     },
     {
       "file": "assets/humans/potawatomi_woman_1812.lod2.glb",
-      "sha256": "4651f3966d14ac4ef8d0a34a7b58b941f6ad35dbb54ac2254d13b5d4ef95e2ca",
+      "sha256": "8e82beb75895b58870767aea74383c04ea8c72f6f82470a0c0692ac4b2441dbd",
       "lod": 2,
       "derivative_of": null,
-      "bytes": 7406696,
+      "bytes": 7377500,
       "meshopt": false,
-      "triangles": 13222,
-      "vertices": 10016,
+      "triangles": 12928,
+      "vertices": 9488,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -11728,12 +11728,12 @@
       "rest_height_m": 1.6532,
       "soles_y_m": -0.0001,
       "load_ms": {
-        "desktop": 155,
-        "mobile": 172.3
+        "desktop": 51.6,
+        "mobile": 52.3
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -11799,19 +11799,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13222 tris, 13 draws"
+          "got": "12928 tris, 13 draws"
         }
       ]
     },
     {
       "file": "assets/humans/potawatomi_woman_1812.lod3.glb",
-      "sha256": "5bdae688355e6c60b18e30ab0bae5da3d6fb6b2de5b0a4c9f8375d5fc6843f7a",
+      "sha256": "375d2e07ad27862bcbd1c2d8aed28a6099cedf67ea399dc40e393149cfb49216",
       "lod": 3,
       "derivative_of": null,
-      "bytes": 7095112,
+      "bytes": 7084148,
       "meshopt": false,
-      "triangles": 6402,
-      "vertices": 4812,
+      "triangles": 6277,
+      "vertices": 4615,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -11853,12 +11853,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 144.3,
-        "mobile": 169.7
+        "desktop": 52,
+        "mobile": 53.1
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -11924,19 +11924,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6402 tris, 13 draws"
+          "got": "6277 tris, 13 draws"
         }
       ]
     },
     {
       "file": "assets/humans/private_first_infantry_1812.lod0.glb",
-      "sha256": "f87ca04f92a489ea8eda6c8f071d6f3518c7bbe631303686d5626ecf334a5b5f",
+      "sha256": "381cd7e33a6c5205865be2eb68ac6d7408c09a5cfc5265cded00c1779bba0a16",
       "lod": 0,
       "derivative_of": null,
-      "bytes": 9197464,
+      "bytes": 9212536,
       "meshopt": false,
-      "triangles": 44914,
-      "vertices": 33396,
+      "triangles": 46471,
+      "vertices": 33503,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -11982,11 +11982,11 @@
       "rest_height_m": 1.939,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 168.1,
-        "mobile": 193.7
+        "desktop": 66.1,
+        "mobile": 65
       },
       "frame_ms_median": {
-        "desktop": 0.1,
+        "desktop": 0,
         "mobile": 0.1
       },
       "verdicts": [
@@ -12068,19 +12068,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "44914 tris, 18 draws"
+          "got": "46471 tris, 18 draws"
         }
       ]
     },
     {
       "file": "assets/humans/private_first_infantry_1812.lod1.glb",
-      "sha256": "a315f0d6f3e3fb0449c40bbcecb3cd8352144888add1ca2d2c09fc13a24ab3cf",
+      "sha256": "5b6f6056d3085a3ec6c24cfa2d7bf044920caaff3e4ea2c72baa0a54ada945f3",
       "lod": 1,
       "derivative_of": null,
-      "bytes": 8342548,
+      "bytes": 8377156,
       "meshopt": false,
-      "triangles": 27310,
-      "vertices": 20821,
+      "triangles": 28561,
+      "vertices": 21339,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -12126,12 +12126,12 @@
       "rest_height_m": 1.9306,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 169.1,
-        "mobile": 159.4
+        "desktop": 64.4,
+        "mobile": 65.3
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -12212,19 +12212,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "27310 tris, 18 draws"
+          "got": "28561 tris, 18 draws"
         }
       ]
     },
     {
       "file": "assets/humans/private_first_infantry_1812.lod2.glb",
-      "sha256": "6628db03985b706cfb3b47545e48c831ae8fd6f78c0947f03ec7a44d231d4bbc",
+      "sha256": "8f29c8790011a8ed663c360d364acb6f10bab298e59cfd2c89afb1dfba5ad270",
       "lod": 2,
       "derivative_of": null,
-      "bytes": 7606828,
+      "bytes": 7630580,
       "meshopt": false,
-      "triangles": 13442,
-      "vertices": 10581,
+      "triangles": 13879,
+      "vertices": 10984,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -12266,12 +12266,12 @@
       "rest_height_m": 1.9302,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 203.5,
-        "mobile": 175.2
+        "desktop": 59,
+        "mobile": 56.4
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -12337,19 +12337,19 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13442 tris, 18 draws"
+          "got": "13879 tris, 18 draws"
         }
       ]
     },
     {
       "file": "assets/humans/private_first_infantry_1812.lod3.glb",
-      "sha256": "be392436daf8ac957731e15aa58ae65571ebdc3e926d06e3ec5fe8cf602869c5",
+      "sha256": "1cc6d31c19ed2df9522ed2d4bda1d52f16ea9998277c39e15a1cdc3a9992a6ea",
       "lod": 3,
       "derivative_of": null,
-      "bytes": 7279064,
+      "bytes": 7288836,
       "meshopt": false,
-      "triangles": 6489,
-      "vertices": 5082,
+      "triangles": 6676,
+      "vertices": 5245,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -12391,12 +12391,12 @@
       "rest_height_m": 1.9303,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 159,
-        "mobile": 172.1
+        "desktop": 60.9,
+        "mobile": 59
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -12462,7 +12462,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6489 tris, 18 draws"
+          "got": "6676 tris, 18 draws"
         }
       ]
     },
@@ -23748,13 +23748,13 @@
     },
     {
       "file": "assets/humans/web/mahoney_patrick_1835.lod0.glb",
-      "sha256": "db880c7f33b04e16f529bf2154c4b14efbca901d75e54127ee09ffe04400b086",
+      "sha256": "ee62837498e48c882edca072990c6c31f593cc7f3be1de60447cf77a7d22fcb2",
       "lod": 0,
       "derivative_of": "assets/humans/mahoney_patrick_1835.lod0.glb",
-      "bytes": 4574100,
+      "bytes": 4586936,
       "meshopt": true,
-      "triangles": 46212,
-      "vertices": 33343,
+      "triangles": 48619,
+      "vertices": 34379,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -23800,12 +23800,12 @@
       "rest_height_m": 1.7869,
       "soles_y_m": 0.0001,
       "load_ms": {
-        "desktop": 109.3,
-        "mobile": 123.1
+        "desktop": 37.1,
+        "mobile": 36
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -23886,7 +23886,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "46212 tris, 12 draws"
+          "got": "48619 tris, 12 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -23896,19 +23896,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "46212 tris"
+          "got": "48619 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/mahoney_patrick_1835.lod1.glb",
-      "sha256": "b4c981905a5a312873501e0bba804fd90800bee17e049b987a610de987b16602",
+      "sha256": "f7e6cc11fdba2f8fd32d00d92304aa06b6ada22e11b143488e65967e0a10c4a7",
       "lod": 1,
       "derivative_of": "assets/humans/mahoney_patrick_1835.lod1.glb",
-      "bytes": 1645160,
+      "bytes": 1654000,
       "meshopt": true,
-      "triangles": 28094,
-      "vertices": 20400,
+      "triangles": 29538,
+      "vertices": 21237,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -23954,12 +23954,12 @@
       "rest_height_m": 1.787,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 46.6,
-        "mobile": 48.6
+        "desktop": 14.6,
+        "mobile": 15.6
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -24040,7 +24040,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "28094 tris, 12 draws"
+          "got": "29538 tris, 12 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -24050,19 +24050,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "28094 tris"
+          "got": "29538 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/mahoney_patrick_1835.lod2.glb",
-      "sha256": "be51eda94e403e24a49a297fe641bf3ca1c327ca491b73113b880cb491cff90a",
+      "sha256": "743a4ec91cd56f662b437c6a3c17ba3ee8b13ec11420062764776cffbdd05b5c",
       "lod": 2,
       "derivative_of": "assets/humans/mahoney_patrick_1835.lod2.glb",
-      "bytes": 653220,
+      "bytes": 662512,
       "meshopt": true,
-      "triangles": 13811,
-      "vertices": 10442,
+      "triangles": 14485,
+      "vertices": 11205,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -24104,8 +24104,8 @@
       "rest_height_m": 1.7873,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 27.2,
-        "mobile": 38.1
+        "desktop": 7.8,
+        "mobile": 8.4
       },
       "frame_ms_median": {
         "desktop": 0.1,
@@ -24175,7 +24175,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13811 tris, 12 draws"
+          "got": "14485 tris, 12 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -24185,19 +24185,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "13811 tris"
+          "got": "14485 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/mahoney_patrick_1835.lod3.glb",
-      "sha256": "e3447cf66b530cdffd0fdac59829d7bc2020b63ea597170a1b05f3c498ba7d64",
+      "sha256": "d361e75f2e5bfcf7ae001858c32902a822990e75242e12cfc11e3d8499dd575b",
       "lod": 3,
       "derivative_of": "assets/humans/mahoney_patrick_1835.lod3.glb",
-      "bytes": 315724,
+      "bytes": 322184,
       "meshopt": true,
-      "triangles": 6652,
-      "vertices": 5079,
+      "triangles": 6942,
+      "vertices": 5502,
       "draw_calls": 12,
       "materials": 12,
       "textures": [
@@ -24239,12 +24239,12 @@
       "rest_height_m": 1.7872,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 26.6,
-        "mobile": 20.3
+        "desktop": 7.7,
+        "mobile": 7.8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -24310,7 +24310,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6652 tris, 12 draws"
+          "got": "6942 tris, 12 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -24320,7 +24320,7 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "6652 tris"
+          "got": "6942 tris"
         }
       ]
     },
@@ -26648,13 +26648,13 @@
     },
     {
       "file": "assets/humans/web/peck_philip_1835.lod0.glb",
-      "sha256": "c9870d61b248c0ca61cde1cb2e50e711f8366403dcb4e8f5cc4153dc1f6ce1e6",
+      "sha256": "e9a827567331a743e4925ced7a15f42a3f993b58d1cc56a2f894dd41676c4680",
       "lod": 0,
       "derivative_of": "assets/humans/peck_philip_1835.lod0.glb",
-      "bytes": 4588976,
+      "bytes": 4594312,
       "meshopt": true,
-      "triangles": 46323,
-      "vertices": 33320,
+      "triangles": 47714,
+      "vertices": 33813,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -26700,11 +26700,11 @@
       "rest_height_m": 1.83,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 103.9,
-        "mobile": 152.4
+        "desktop": 38.4,
+        "mobile": 37.6
       },
       "frame_ms_median": {
-        "desktop": 0.1,
+        "desktop": 0,
         "mobile": 0.1
       },
       "verdicts": [
@@ -26786,7 +26786,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "46323 tris, 17 draws"
+          "got": "47714 tris, 17 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -26796,19 +26796,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "46323 tris"
+          "got": "47714 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/peck_philip_1835.lod1.glb",
-      "sha256": "83eabce40b65e5a963ced7499745c6335f8f759116e6f2a34a9c8dc3f0851ef6",
+      "sha256": "b73c4e20460209946654dd677bbf8e433120d074d7f540eea2c573fda14c7d9d",
       "lod": 1,
       "derivative_of": "assets/humans/peck_philip_1835.lod1.glb",
-      "bytes": 1671664,
+      "bytes": 1674992,
       "meshopt": true,
-      "triangles": 28159,
-      "vertices": 20884,
+      "triangles": 28994,
+      "vertices": 21369,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -26854,12 +26854,12 @@
       "rest_height_m": 1.83,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 58.6,
-        "mobile": 95.4
+        "desktop": 14.4,
+        "mobile": 16.7
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -26940,7 +26940,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "28159 tris, 17 draws"
+          "got": "28994 tris, 17 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -26950,19 +26950,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "28159 tris"
+          "got": "28994 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/peck_philip_1835.lod2.glb",
-      "sha256": "0354d01eecb785caad5613bbe7603309115baacf7dec92b03cbe4b7e1f6fe34a",
+      "sha256": "52f7dabe5fb6163fb164e152edcc3fd2a9813062cbfd08efcb1da0903910afd0",
       "lod": 2,
       "derivative_of": "assets/humans/peck_philip_1835.lod2.glb",
-      "bytes": 679372,
+      "bytes": 684264,
       "meshopt": true,
-      "triangles": 13836,
-      "vertices": 10830,
+      "triangles": 14226,
+      "vertices": 11278,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -27004,12 +27004,12 @@
       "rest_height_m": 1.8299,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 36.4,
-        "mobile": 41.7
+        "desktop": 9.5,
+        "mobile": 8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -27075,7 +27075,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13836 tris, 17 draws"
+          "got": "14226 tris, 17 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -27085,19 +27085,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "13836 tris"
+          "got": "14226 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/peck_philip_1835.lod3.glb",
-      "sha256": "7d4a7f1f394c6569fec62bc83bef877057c837b706e34382cd28481e92092fff",
+      "sha256": "712ec635be5600baa78a04fab7494973cf53d322e2cbb83e7ba062c104301914",
       "lod": 3,
       "derivative_of": "assets/humans/peck_philip_1835.lod3.glb",
-      "bytes": 337832,
+      "bytes": 341568,
       "meshopt": true,
-      "triangles": 6665,
-      "vertices": 5162,
+      "triangles": 6833,
+      "vertices": 5379,
       "draw_calls": 17,
       "materials": 13,
       "textures": [
@@ -27139,12 +27139,12 @@
       "rest_height_m": 1.8298,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 20.8,
-        "mobile": 71
+        "desktop": 6.5,
+        "mobile": 6.6
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -27210,7 +27210,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6665 tris, 17 draws"
+          "got": "6833 tris, 17 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -27220,7 +27220,7 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "6665 tris"
+          "got": "6833 tris"
         }
       ]
     },
@@ -28960,13 +28960,13 @@
     },
     {
       "file": "assets/humans/web/potawatomi_woman_1812.lod0.glb",
-      "sha256": "08df3be73dac924242d4db68936855c7a10806fc9dbd41d859831ccf6fff04e4",
+      "sha256": "4667d10d486eb0398bed88cb0eb5868822ca04f794d33f448906661378e7207d",
       "lod": 0,
       "derivative_of": "assets/humans/potawatomi_woman_1812.lod0.glb",
-      "bytes": 4402336,
+      "bytes": 4385064,
       "meshopt": true,
-      "triangles": 44115,
-      "vertices": 30902,
+      "triangles": 43066,
+      "vertices": 29307,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -29012,12 +29012,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 110.7,
-        "mobile": 140.7
+        "desktop": 37,
+        "mobile": 37.1
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29098,7 +29098,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "44115 tris, 13 draws"
+          "got": "43066 tris, 13 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29108,19 +29108,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "44115 tris"
+          "got": "43066 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/potawatomi_woman_1812.lod1.glb",
-      "sha256": "c6acc43fde779b5427477abf85c44d6a4d28dd84b354c030161df6585873b604",
+      "sha256": "769cefebd92f55b451b457d3e995bbf86b31e6659bf6dcb00f93077444442e78",
       "lod": 1,
       "derivative_of": "assets/humans/potawatomi_woman_1812.lod1.glb",
-      "bytes": 1599060,
+      "bytes": 1591124,
       "meshopt": true,
-      "triangles": 26837,
-      "vertices": 19409,
+      "triangles": 26208,
+      "vertices": 18664,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -29166,12 +29166,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 52.4,
-        "mobile": 55.9
+        "desktop": 12.4,
+        "mobile": 17.5
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29252,7 +29252,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "26837 tris, 13 draws"
+          "got": "26208 tris, 13 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29262,19 +29262,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "26837 tris"
+          "got": "26208 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/potawatomi_woman_1812.lod2.glb",
-      "sha256": "a91d15806e973f80043b5d61758c3a3e5eae9953cdefdec502275876699814b8",
+      "sha256": "2bf933c3c67097a219b2c776ee7aea94c064fbb0e1bd36b12156850e7fdd068e",
       "lod": 2,
       "derivative_of": "assets/humans/potawatomi_woman_1812.lod2.glb",
-      "bytes": 644420,
+      "bytes": 637632,
       "meshopt": true,
-      "triangles": 13222,
-      "vertices": 10016,
+      "triangles": 12928,
+      "vertices": 9488,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -29316,12 +29316,12 @@
       "rest_height_m": 1.6532,
       "soles_y_m": -0.0001,
       "load_ms": {
-        "desktop": 27.1,
-        "mobile": 44.2
+        "desktop": 8.6,
+        "mobile": 9.5
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29387,7 +29387,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13222 tris, 13 draws"
+          "got": "12928 tris, 13 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29397,19 +29397,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "13222 tris"
+          "got": "12928 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/potawatomi_woman_1812.lod3.glb",
-      "sha256": "51159c8dd0cd7f55aa9fb7f02f3c63272efe0381c9069cd5835d3ae06db0ffa6",
+      "sha256": "4c9dd76a029350b1d7f76e16b19ec1cc15953da39c260b449927cda4f62014e3",
       "lod": 3,
       "derivative_of": "assets/humans/potawatomi_woman_1812.lod3.glb",
-      "bytes": 319368,
+      "bytes": 316360,
       "meshopt": true,
-      "triangles": 6402,
-      "vertices": 4812,
+      "triangles": 6277,
+      "vertices": 4615,
       "draw_calls": 13,
       "materials": 12,
       "textures": [
@@ -29451,12 +29451,12 @@
       "rest_height_m": 1.6531,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 18.9,
-        "mobile": 19.6
+        "desktop": 8.9,
+        "mobile": 9.1
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.2
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29522,7 +29522,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6402 tris, 13 draws"
+          "got": "6277 tris, 13 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29532,19 +29532,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "6402 tris"
+          "got": "6277 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/private_first_infantry_1812.lod0.glb",
-      "sha256": "bf5de031de4276a607d603f99f9df9db93e35c35b5cd95cae025f98555b172c3",
+      "sha256": "4a17a3eff0c52f3fc03a2d2baee0a7282ef43630df8350413612ec9648ed2331",
       "lod": 0,
       "derivative_of": "assets/humans/private_first_infantry_1812.lod0.glb",
-      "bytes": 4589652,
+      "bytes": 4589324,
       "meshopt": true,
-      "triangles": 44914,
-      "vertices": 33396,
+      "triangles": 46471,
+      "vertices": 33503,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -29590,11 +29590,11 @@
       "rest_height_m": 1.939,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 109.2,
-        "mobile": 129.8
+        "desktop": 37.6,
+        "mobile": 37.8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
+        "desktop": 0,
         "mobile": 0.1
       },
       "verdicts": [
@@ -29676,7 +29676,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "44914 tris, 18 draws"
+          "got": "46471 tris, 18 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29686,19 +29686,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "44914 tris"
+          "got": "46471 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/private_first_infantry_1812.lod1.glb",
-      "sha256": "7ca9870669b6dae49c1426162dd32e08bc9fa268c99eb03253b89bcdf3773ff5",
+      "sha256": "53e582e82eda695bf501a41416ddf0eb0b580dd3a2fa4d7f9cc8a0fc8d285510",
       "lod": 1,
       "derivative_of": "assets/humans/private_first_infantry_1812.lod1.glb",
-      "bytes": 1672800,
+      "bytes": 1675588,
       "meshopt": true,
-      "triangles": 27310,
-      "vertices": 20821,
+      "triangles": 28561,
+      "vertices": 21339,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -29744,12 +29744,12 @@
       "rest_height_m": 1.9306,
       "soles_y_m": -0.0001,
       "load_ms": {
-        "desktop": 45.3,
-        "mobile": 54.8
+        "desktop": 14.2,
+        "mobile": 13.2
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29830,7 +29830,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "27310 tris, 18 draws"
+          "got": "28561 tris, 18 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29840,19 +29840,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "27310 tris"
+          "got": "28561 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/private_first_infantry_1812.lod2.glb",
-      "sha256": "c81b8cb48fe33c83c9fc3bfef1f48dc0e36f9d516ccd02e858d825bbf8fc5eac",
+      "sha256": "d11b2da803ab2471d7343dec2606ffbd834bb37f4b97cfd14f363931ee175ab5",
       "lod": 2,
       "derivative_of": "assets/humans/private_first_infantry_1812.lod2.glb",
-      "bytes": 680468,
+      "bytes": 685088,
       "meshopt": true,
-      "triangles": 13442,
-      "vertices": 10581,
+      "triangles": 13879,
+      "vertices": 10984,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -29894,12 +29894,12 @@
       "rest_height_m": 1.9302,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 39,
-        "mobile": 31.3
+        "desktop": 11.5,
+        "mobile": 11.2
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -29965,7 +29965,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "13442 tris, 18 draws"
+          "got": "13879 tris, 18 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -29975,19 +29975,19 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "13442 tris"
+          "got": "13879 tris"
         }
       ]
     },
     {
       "file": "assets/humans/web/private_first_infantry_1812.lod3.glb",
-      "sha256": "c63f79ae95a01b6723fe3c5c58825722fce602ea679d2b7ba455f5fc9e9e4dd7",
+      "sha256": "522f4666dc12c152774e0175e927b565605084a4872be7b40c5b2f85c18ceb11",
       "lod": 3,
       "derivative_of": "assets/humans/private_first_infantry_1812.lod3.glb",
-      "bytes": 341616,
+      "bytes": 344580,
       "meshopt": true,
-      "triangles": 6489,
-      "vertices": 5082,
+      "triangles": 6676,
+      "vertices": 5245,
       "draw_calls": 18,
       "materials": 15,
       "textures": [
@@ -30029,12 +30029,12 @@
       "rest_height_m": 1.9303,
       "soles_y_m": 0,
       "load_ms": {
-        "desktop": 22.5,
-        "mobile": 21.6
+        "desktop": 6.8,
+        "mobile": 6.8
       },
       "frame_ms_median": {
-        "desktop": 0.1,
-        "mobile": 0.1
+        "desktop": 0,
+        "mobile": 0
       },
       "verdicts": [
         {
@@ -30100,7 +30100,7 @@
         {
           "check": "the same at 390x780",
           "ok": true,
-          "got": "6489 tris, 18 draws"
+          "got": "6676 tris, 18 draws"
         },
         {
           "check": "decoded frame matches its master",
@@ -30110,7 +30110,7 @@
         {
           "check": "same triangles, joints, morphs and clips as its master",
           "ok": true,
-          "got": "6489 tris"
+          "got": "6676 tris"
         }
       ]
     },

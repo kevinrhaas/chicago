@@ -77,6 +77,11 @@ const lighting = THREE.ShaderChunk.lights_fragment_begin.replace(sunLine, (wide)
   #endif
 `);
 
+// T-4677. The top eleven alpha bytes remain above the pane hit threshold (.95).
+// Untagged geometry writes 255. Estimate the indirect fraction before tone
+// mapping so the composite can preserve direct light without another target.
+export const indirectMask = { value: false };
+
 /** The renderer keys programs by shadow count. The one-sun program stays
  * the ordinary one, including when Ultra is switched off during a walk. */
 export function prairieLighting(shader, material) {
@@ -87,6 +92,19 @@ export function prairieLighting(shader, material) {
     // Water occupies [0, .25], ordinary opaque surfaces write 1.
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
       '#include <opaque_fragment>\n gl_FragColor.a = 0.5;');
+  } else if (material.isMeshStandardMaterial && !material.transparent && !material.transmission) {
+    shader.uniforms ??= {};
+    shader.uniforms.uChiIndirectMask = indirectMask;
+    shader.fragmentShader = 'uniform bool uChiIndirectMask;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>', `#include <opaque_fragment>
+      #if defined(OPAQUE) && !defined(CHICAGO_GHOST_PASS)
+        if (uChiIndirectMask) {
+          vec3 skyShare = reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular;
+          vec3 y = vec3(0.2126, 0.7152, 0.0722);
+          float share = clamp(dot(skyShare, y) / max(0.0001, dot(outgoingLight, y)), 0.0, 1.0);
+          gl_FragColor.a = (245.0 + 10.0 * share) / 255.0;
+        }
+      #endif`);
   }
 }
 

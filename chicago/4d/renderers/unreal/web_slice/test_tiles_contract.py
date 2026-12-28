@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_tiles as rt  # noqa: E402
+import tile_sources as ts  # noqa: E402
 import tiles_bundle as tb  # noqa: E402
 
 p = argparse.ArgumentParser()
@@ -47,6 +48,13 @@ def export(source, tiles):
     if r.returncode:
         sys.exit(r.stdout + r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def boxes(name, *more, kind='boxes'):
+    """An export of the page with a layer of plain boxes added to it (tile_capture.js --fixture)."""
+    out = W / name
+    r = subprocess.run([*a.wrap, 'node', str(HERE / 'export_tiles.mjs'), '--year', '1835', '--settle', '12', '--source', str(SRC), '--layers', f'fixture-{kind}', '--fixture', kind, '--out', str(out), *more], capture_output=True, text=True)
+    return out, r
 
 
 def bring(source=SRC, exp=EXP, *more, engine=a.engine, wrap=a.wrap):
@@ -109,6 +117,8 @@ if not first:
     sys.exit(1)
 look1 = commandlet(LOOK)
 m = tb.load(EXP)
+shown = ((m['scene'].get('shown') or {}).get('weather') or {}).get('cloud')
+check("the year stands under the export's own weather", shown and (first['daylight']['sky'], first['daylight']['sky_from']) == (shown, 'the export'), f"{shown}; {first['daylight']}")
 check('no actor stands twice', all(len(v) == 1 for v in ours(look1).values()), f'{len(ours(look1))} actors')
 check('every placed piece is in the level', sum(r[2] for v in ours(look1).values() for r in v) == sum(sum(t['instances'].values()) for t in m['tiles'].values()))
 before = rt.tree(PROJ, '1835')
@@ -123,6 +133,17 @@ rt.frame_digest = lambda: 'another light'
 other = rt.wanted_units(whole, 'one', {}, True)
 rt.frame_digest = hers
 check("a change of light is the frame's alone", [u for u in units if units[u] != other[u]] == ['frame/year'])
+hers, holds = rt.SOLID_SINCE, {f'tiles/{k}' for k, v in whole['tiles'].items() if 'terrain' in {r['layer'] for r in v['meshes']}}
+rt.SOLID_SINCE = [*hers, 'terrain']
+other = rt.wanted_units(whole, 'one', {}, True)
+rt.SOLID_SINCE = hers
+check('a layer made solid brings in the tiles that hold it, and no more', holds and {u for u in units if units[u] != other[u]} == holds)
+shape = next(p for t in whole['tiles'].values() for p in sorted(t['uses']) if p.startswith('prototypes/'))
+farther = json.loads(json.dumps(whole))
+farther['prototypes'][Path(shape).stem]['gone_beyond_m'] = 4321
+other = rt.wanted_units(farther, 'one', {}, True)
+check('a shape drawn farther off brings in itself and the tiles that hold it, and no more',
+      {u for u in units if units[u] != other[u]} == {shape.removesuffix('.glb')} | {f'tiles/{k}' for k, v in whole['tiles'].items() if shape in v['uses']})
 
 # 3: a person's own work, in the year's folder and in its level
 mine = PROJ / 'Content/WebSlice/1835/tiles/e0_n0/my_notes.uasset'
@@ -139,6 +160,36 @@ next((cut / 'tiles').glob('*/tile.glb')).write_bytes(b'glTF')
 r, err = bring(exp=cut)
 check('an export with a cut-short file is refused', r is None and 'not whole' in err and rt.tree(PROJ, '1835') == now, err.strip()[-120:])
 
+out, r = boxes('boxes')
+box = tb.load(out) if r.returncode == 0 else None
+got = ts.triangles(out, box) if box else {}
+check('a box of one material keeps its six sides', got == {'fixture-boxes': 60}, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(got)}, for five boxes of 12")
+out, r = boxes('boxes-one-side', '--sabotage', 'sides')
+check('an export that loses the sides of a box is refused', r.returncode and 'triangles differ from what the web draws' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'triangles differ' in x), 'no such refusal')[-160:])
+out, r = boxes('steps', kind='steps')
+box = tb.load(out) if r.returncode == 0 else None
+got = ts.triangles(out, box) if box else {}
+check('a short piece between two steps of the walk is found', got == {'fixture-steps': 120} and box['notes']['readBeside']['fixture-steps']['met_only_when_stood_in'] > 0, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(got)}, {box['notes']['readBeside']['fixture-steps']}")
+out, r = boxes('steps-passed-by', '--sabotage', 'steps', kind='steps')
+check('an export that leaves out a piece nobody stood beside is refused', r.returncode and 'nobody stood beside it' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'nobody stood' in x), 'no such refusal')[-160:])
+out, r = boxes('model-late', '--sabotage', 'model')
+check('a page that opened without a model is opened again', r.returncode == 0 and 'opened again' in r.stdout and (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'opened again' in x or 'REFUSED' in x), 'nothing said')[-200:])
+out, r = boxes('model-gone', '--sabotage', 'model-gone')
+check('a model that never arrives is named and refused', r.returncode and 'did not arrive' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'REFUSED' in x), 'no such refusal')[-200:])
+out, r = boxes('colours', kind='colours')
+box = tb.load(out) if r.returncode == 0 else None
+grey = {} if box is None else {m.rsplit('_', 1)[0]: ts.mean_colour(out, m) for m in box['materials']}
+check('a colour kept as linear light is written as sRGB, and one in sRGB stays', set(grey) == {'fixture_srgb', 'fixture_linear'} and all(abs(v - 124) <= 1 for c in grey.values() for v in c) and box['notes']['linearColours'] == ['fixture_linear'], (r.stdout + r.stderr)[-200:] if box is None else f"{grey}, {box['notes']['linearColours']}")
+out, r = boxes('levels', kind='levels')
+box = tb.load(out) if r.returncode == 0 else None
+check('a piece with a near and a far shape is carried in its near one', bool(box) and ts.triangles(out, box) == {'fixture-levels': 80}, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(ts.triangles(out, box))}")
+out, r = boxes('levels-from-above', '--sabotage', 'levels', kind='levels')
+check('one that only a walker sees near is not called undrawn', r.returncode and 'beside a walker' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'walker' in x), 'no such refusal')[-200:])
+out, r = boxes('walk', kind='walk')
+box = tb.load(out) if r.returncode == 0 else None
+check('a walk laid 4,000 repeats out is brought near nought', bool(box) and ts.triangles(out, box) == {'fixture-walk': 400} and not ts.stretched(out, box), (r.stdout + r.stderr)[-200:] if box is None else f"{ts.stretched(out, box)}")
+out, r = boxes('walk-far', '--sabotage', 'positions', kind='walk')
+check('an export that leaves it there is refused', r.returncode and 'too far from nought' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'too far' in x), 'no such refusal')[-200:])
 clone = W / 'source'
 rt.clone(SRC, clone)
 rows = [(k, s) for k in m['tiles'] for s in tb.placements(EXP, k)['structures']]

@@ -38,7 +38,8 @@ from pathlib import Path
 
 from human_dress_components import need, digest, empty
 from human_period_wardrobe import finish_edges
-from human_workwear_fit import _clip, garment_shell
+from human_trouser_pattern import PATTERN, cut_trousers, waistband
+from human_workwear_fit import _clip
 import human_gentleman_1904 as G
 import human_merchant_1835 as M
 
@@ -58,10 +59,14 @@ TAILORING = dict(
     tails=dict(hem_y=.700, ease=.020, edge_top_deg=96., edge_hem_deg=138., vent_deg=3., segments=20, rows=10),
     buttons=dict(radius=.0075, count=8, below_collar=.030, above_waist=.022, standoff=.0025, sides=10),
     crossbelts=dict(width=.052, shoulder_x=.092, hip_x=.150, top_below_neck=.020, offsets=(.0028, .0042)),
-    cartridge_box=dict(width=.17, height=.11, depth=.055, x=-.105, below_waist=.045, off_back=.012),
-    scabbard=dict(width=.034, thickness=.012, length=.34, below_waist=.012, off_side=.020, back_z=-.045, tilt_deg=14.),
-    overalls=dict(ease=.012, waist_height_fraction=.585, band_ease=.013, band_below_waist=.03, band_above_coat_seam=.016, cuff_radius_ratio=.92, added_section_ease=.012,
-                  thigh_transition_fraction=.65, hem_front_y=.064, hem_back_y=.032),
+    cartridge_box=dict(width=.17, height=.11, depth=.058, x=-.105, below_waist=.045, off_back=.012, corner=.010,
+                       flap_lap=.004, flap_thickness=.0032, flap_bend=.013, flap_drop=.82, flap_belly=.003,
+                       flap_curve=.014, strap_width=.022),
+    scabbard=dict(width=.034, thickness=.018, length=.34, below_waist=.012, off_side=.020, back_z=-.045, tilt_deg=14.),
+    overalls=dict(band_above_coat_seam=0.016, band_depth=0.038, band_stand=0.002,
+                  waist_ease=0.004, seam_dip=0.03, settle=0.17, hem_forward=0.012, columns=22, inseam=7, rise_rows=11,
+                  leg_rows=30, relax=12, skin_smooth=6, clear=0.004, ease=0.009, fork_drop=0.026, full=0.0,
+                  hem_radius=0.062, follow=0.65, shoe=0.019, hem_front_y=0.064, hem_back_y=0.032),
     cap=dict(seat_below_top=.078, ease=.007, height=.175, flare=1.03, peak=.050, peak_droop=.016, plume_height=.13,
              plume_radius=.019, plume_deg=-24., thickness=.004),
 )
@@ -280,24 +285,107 @@ def crossbelts(coat_mesh, bones, waist):
     return merged
 
 
-def _box(out, centre, size, rot_x_deg, weights):
-    """An axis-aligned box (rotated about x), closed, with its own UVs."""
-    cx, cy, cz = centre; sx, sy, sz = (s/2 for s in size)
-    a = math.radians(rot_x_deg); ca, sa = math.cos(a), math.sin(a)
-    corners = []
-    for dx in (-sx, sx):
-        for dy in (-sy, sy):
-            for dz in (-sz, sz):
-                y, z = dy*ca-dz*sa, dy*sa+dz*ca
-                corners.append([cx+dx, cy+y, cz+z])
-    quads = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-    for q in quads:
-        base = len(out['positions_m'])
-        for j, i in enumerate(q):
-            out['positions_m'].append(list(corners[i])); out['uvs'].append([(0., 1., 1., 0.)[j], (0., 0., 1., 1.)[j]])
-            out['weights'].append(dict(weights))
-        for f in ([base, base+1, base+2], [base, base+2, base+3]):
-            out['triangles'].append(f); out['corner_uvs'].append([out['uvs'][i] for i in f])
+def _loft(out, rings, uvs, weights, close_ends, strip=False):
+    """Closed rings joined in order (each ring the same count, turning the same way), the end
+    rings capped flat with corners of their own when asked (as a folded strip when the ring is a
+    line there and back). One smooth surface between the caps."""
+    base = len(out['positions_m']); n = len(rings[0])
+    for ring, uv in zip(rings, uvs):
+        for p, q in zip(ring, uv):
+            out['positions_m'].append(list(p)); out['uvs'].append(list(q)); out['weights'].append(dict(weights))
+    def tri(*f):
+        out['triangles'].append(list(f)); out['corner_uvs'].append([list(out['uvs'][i]) for i in f])
+    for i in range(len(rings)-1):
+        for k in range(n):
+            a, b = base+i*n+k, base+i*n+(k+1) % n
+            tri(a, b, b+n); tri(a, b+n, a+n)
+    if close_ends:
+        for ring, front in ((rings[0], True), (rings[-1], False)):
+            c = len(out['positions_m']); mid = [sum(p[j] for p in ring)/n for j in range(3)]
+            for p in [mid]+list(ring):
+                out['positions_m'].append(list(p)); out['weights'].append(dict(weights))
+                out['uvs'].append([.5+(p[0]-mid[0])*4, .5+(p[1]-mid[1]+p[2]-mid[2])*4])
+            if strip:
+                for k in range(n//2-1):
+                    a, b, d, e = c+1+k, c+2+k, c+n-1-k, c+n-k
+                    for f in ((a, b, d), (a, d, e)):
+                        tri(*f[::-1]) if front else tri(*f)
+                continue
+            for k in range(n):
+                a, b = c+1+k, c+1+(k+1) % n
+                tri(c, b, a) if front else tri(c, a, b)
+
+
+def _outline(hx, hy, r, corner):
+    """A level rectangle with rounded corners about (0, 0), `corner` steps to each quarter turn."""
+    pts = []
+    for sx, sy, a0 in ((1, 1, 0.), (-1, 1, 90.), (-1, -1, 180.), (1, -1, 270.)):
+        for k in range(corner+1):
+            a = math.radians(a0+90.*k/corner)
+            pts.append((sx*(hx-r)+r*math.cos(a), sy*(hy-r)+r*math.sin(a)))
+    return pts
+
+
+def cartridge_box(out, centre, t, weights):
+    """The box as a leather worker makes it (T-3553), behind the back (its flap toward -z): a
+    boarded body with rounded corners, and over it a stout flap, one piece from the top of the
+    back edge over the top and down the face, wider than the body at both ends, its lower edge
+    dipping in a shallow curve, held by a narrow strap that runs on under the box."""
+    cx, cy, cz = centre; hx, hy, hz = t['width']/2, t['height']/2, t['depth']/2
+    lap, th = t['flap_lap'], t['flap_thickness']
+    # The body: inside the flap at its ends and its face, with eased front and back edges.
+    bx, by, top = hx-lap-th, hy-th-.001, th+.001
+    face, back = hz-th-.0015, hz
+    rings, uvs = [], []
+    for z, inset in ((back, .003), (back-.003, 0.), (-face+.004, 0.), (-face, .004)):
+        pts = _outline(bx-inset, by-inset, t['corner'], 3)
+        rings.append([[cx+x, cy-top/2+y, cz+z] for x, y in pts]); uvs.append([[.5+x*4, .5+y*4+z*2] for x, y in pts])
+    _loft(out, rings, uvs, weights, True)
+    # The flap: its line from the back edge over the top and down the face, swept across.
+    bend = t['flap_bend']; line = [(hz, hy)]
+    for k in range(5):
+        a = math.radians(90.*k/4); line.append((-hz+bend-bend*math.sin(a), hy-bend+bend*math.cos(a)))
+    drop = t['flap_drop']*t['height']
+    line += [(-hz-t['flap_belly']*math.sin(math.pi*f), hy-bend-(drop-bend)*f) for f in (.3, .6, .85, 1.)]
+    n = len(line); across = 10; rings, uvs = [], []
+    for j in range(across+1):
+        x = -hx+2*hx*j/across; u = abs(x)/hx; ring = []; uv = []
+        for side, off in ((0, 0.), (1, th)):
+            seq = list(range(n)) if side == 0 else list(range(n))[::-1]
+            for i in seq:
+                z, y = line[i]; a, b = line[max(0, i-1)], line[min(n-1, i+1)]
+                l = math.hypot(b[0]-a[0], b[1]-a[1]); nz, ny = (b[1]-a[1])/l, -(b[0]-a[0])/l
+                f = max(0., i-5)/(n-6)
+                yy = y+t['flap_curve']*u*u*f       # the lower edge rises to its ends
+                ring.append([cx+x, cy+yy-ny*off, cz+z-nz*off]); uv.append([.5+x*4, .2+.055*i+.02*side])
+        rings.append(ring[::-1]); uvs.append(uv[::-1])
+    _loft(out, rings, uvs, weights, True, strip=True)
+    # The strap from under the flap's middle, down the face and in under the box.
+    w = t['strap_width']/2; low = cy-hy; edge = cy+line[-1][1]
+    path = [(-hz-.0012, edge+.030), (-hz-.0022, edge+.004), (-hz-.0012, edge-.006), (-hz+.0005, low+.010), (-hz+.006, low-.0015), (hz-.020, low-.0015)]
+    rings, uvs = [], []
+    for z, y in path:
+        i = path.index((z, y)); a, b = path[max(0, i-1)], path[min(len(path)-1, i+1)]
+        l = math.hypot(b[0]-a[0], b[1]-a[1]); nz, ny = (b[1]-a[1])/l*.0016, -(b[0]-a[0])/l*.0016
+        rings.append([[cx-w, y+ny, cz+z+nz], [cx+w, y+ny, cz+z+nz], [cx+w, y-ny, cz+z-nz], [cx-w, y-ny, cz+z-nz]])
+        uvs.append([[.42, .1*i], [.50, .1*i], [.52, .1*i], [.60, .1*i]])
+    _loft(out, rings, uvs, weights, True)
+    # The stud it buttons on.
+    st = [[[cx+r*math.cos(2*math.pi*k/8), edge+.012+r*math.sin(2*math.pi*k/8), cz-hz-d] for k in range(8)]
+          for r, d in ((.0052, .003), (.0052, .0052), (.0030, .0066))]
+    _loft(out, st, [[[.5+.02*math.cos(k), .5+.02*math.sin(k)] for k in range(8)]]*3, weights, True)
+
+
+def scabbard(out, centre, t, weights):
+    """The bayonet's scabbard: a three-square blade's leather sheath, tapering to a rounded tip."""
+    cx, cy, cz = centre; a = math.radians(t['tilt_deg']); ca, sa = math.cos(a), math.sin(a); L = t['length']; rings, uvs = [], []
+    for f, g in ((0., 1.), (.03, 1.06), (.09, 1.06), (.12, .94), (.55, .74), (.93, .46), (.985, .34), (1., .12)):
+        ring = []
+        for k in range(8):
+            b = 2*math.pi*k/8; x, z, y = t['thickness']/2*g**.5*math.cos(b), t['width']/2*g*math.sin(b), L*(.5-f)
+            ring.append([cx+x, cy+y*ca-z*sa, cz+y*sa+z*ca])
+        rings.append(ring); uvs.append([[k/8, f] for k in range(8)])
+    _loft(out, rings, uvs, weights, True)
 
 
 def cartridge_box_and_scabbard(body, bones, waist):
@@ -310,47 +398,29 @@ def cartridge_box_and_scabbard(body, bones, waist):
     back = min(p[2] for p in P if abs(p[1]-by) < .06 and abs(p[0]-tb['x']) < tb['width']/2 and p[2] < 0)
     tails_ease = TAILORING['tails']['ease']
     bz = back-tails_ease-tb['off_back']-tb['depth']/2
-    _box(out, (tb['x'], by, bz), (tb['width'], tb['height'], tb['depth']), 0., {'pelvis': 1.})
+    cartridge_box(out, (tb['x'], by, bz), tb, {'pelvis': 1.})
     sy = waist-ts['below_waist']-ts['length']/2
     side = max(p[0] for p in P if abs(p[1]-(waist-.08)) < .05 and abs(p[2]-ts['back_z']) < .08 and p[0] > 0)
     sx = side+tails_ease+ts['off_side']+ts['thickness']/2
-    _box(out, (sx, sy, ts['back_z']), (ts['thickness'], ts['length'], ts['width']), ts['tilt_deg'], {'pelvis': 1.})
+    scabbard(out, (sx, sy, ts['back_z']), ts, {'pelvis': 1.})
+    out['pattern'] = PATTERN
     out['receipt'] = dict(garment='cartridge box and bayonet scabbard', box_centre_m=[tb['x'], by, bz],
                           scabbard_centre_m=[sx, sy, ts['back_z']], skinning='pelvis, rigid')
     return out
 
 
-def overalls(body, bones, height):
-    """White linen overalls on the shared workwear shell, to the instep (the merchant's cut)."""
-    t = TAILORING['overalls']
-    recipe = dict(waist_height_fraction=t['waist_height_fraction'], shirt_hem_fraction=.565,
-                  workwear_tailoring_v5=dict(waistcoat_closed_front_torso_fraction=.4,
-                                             trouser_cuff_radius_ratio=t['cuff_radius_ratio'],
-                                             trouser_added_section_ease_m=t['added_section_ease'],
-                                             trouser_thigh_transition_fraction=t['thigh_transition_fraction']))
-    out = garment_shell(body['meshes'][0], 'trousers', t['ease'], recipe, bones, height)
-    out = G._lengthen_hems(out, bones, t)
-    out = finish_edges(out, .0015)
-    out['name'] = 'linen_overalls'; out['material'] = 'garment_lower__overalls_linen_1812'
-    for k in ('source_basis', 'source_triangle_indices'):
-        out.pop(k, None)
-    return out
-
-
-def overalls_waistband(body, bones, height, coat_seam):
-    """The overalls rise high to the waist, under the short-fronted coat: the shared trouser
-    shell stops where the legs' skin ends, so a band of the body's own surface, offset just
-    beyond it, carries them up under the coat's waist seam."""
-    t = TAILORING['overalls']
-    neck = bones['neck_01']['head_m'][1]
-    lo = t['waist_height_fraction']*height-t['band_below_waist']; hi = coat_seam+t['band_above_coat_seam']
-    fields = [lambda v: v['p'][1]-lo, lambda v: hi-v['p'][1], lambda v: .35-G._arm_mass(v),
-              lambda v: .235-v['p'][0], lambda v: .235+v['p'][0]]
-    out = G._poly_shell(body, bones, 'overalls_waistband', 'garment_lower__overalls_linen_1812', fields, t['band_ease'],
-                        [(lo, hi)], neck, None)
-    out = finish_edges(out, .0015)
-    out['receipt'] = dict(garment='overalls, waist band', bottom_y_m=lo, top_y_m=hi, ease_m=t['band_ease'])
-    return out
+def overalls(body, bones, coat_seam):
+    """White linen overalls cut to a pattern (T-3553): close, not skin tight. They rise to the
+    waist under the short-fronted coat, span the groin and the seat, hang from the thigh and keep
+    a little of the leg on the way down to the instep. Returns them and their waistband, which
+    closes the waist under the coat's seam."""
+    t = TAILORING['overalls']; top = coat_seam+t['band_above_coat_seam']
+    raw = cut_trousers(body, bones, t, 'linen_overalls', 'garment_lower__overalls_linen_1812', top)
+    band = waistband(raw, t['columns'], t['band_depth'], t['band_stand'], 'overalls_waistband', raw['material'])
+    out = finish_edges(raw, .0015); out['pattern'] = PATTERN
+    band = finish_edges(band, .0015); band['pattern'] = PATTERN
+    band['receipt'] = dict(garment='overalls, waist band', top_y_m=top, bottom_y_m=top-t['band_depth'])
+    return out, band
 
 
 def cap(body, bones, lod=0):
@@ -463,8 +533,7 @@ def construct(body):
                     garment='coat tails, cut away in front, to mid-thigh')
     hat, plume = cap(body, bones)
     parts = [stock, collar, finish_edges(blue, .0018), finish_edges(red, .0018), tails, buttons(blue, bones, waist),
-             crossbelts(blue, bones, waist), cartridge_box_and_scabbard(body, bones, waist), overalls(body, bones, height),
-             overalls_waistband(body, bones, height, waist),
+             crossbelts(blue, bones, waist), cartridge_box_and_scabbard(body, bones, waist), *overalls(body, bones, waist),
              hat, plume]
     for m in parts:
         m.pop('_normals', None)

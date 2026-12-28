@@ -102,6 +102,8 @@ export const PARTY_MEAN = Object.freeze({
   sunday: SUNDAY_STROLL * meanOf(PARTY_SIZES.stroll) + (1 - SUNDAY_STROLL) * meanOf(PARTY_SIZES.church),
   weekday: meanOf(PARTY_SIZES.errand),
 });
+/** T-4322, round 12: draws again for a party member whose body another of the party wears. */
+export const PARTY_REDRAW = 8;
 /** How many go out together, for a draw `r` (0-1) of the sizes of `table`. Pure. */
 export function partySize(r, table) {
   let acc = 0;
@@ -484,7 +486,18 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         // T-4322: alone, or two to four together (PARTY_SIZES), each in their own dress.
         const size = !parties ? 1 : partySize(r(SALT.party), PARTY_SIZES[kind === 'stroll' ? 'stroll' : sunday ? 'church' : 'errand']);
         const whos = [who];
-        for (let j = 1; j < size; j++) whos.push(wearers[Math.floor(r(SALT.member + j) * wearers.length)]);
+        // T-4322 (People H37, round 12: the review saw a party on State Street of near-identical
+        // walkers in the same sweaters and trousers): those walking together are not dressed alike.
+        // Each further member is drawn again (up to PARTY_REDRAW times) while their body is one
+        // another of the party already wears.
+        for (let j = 1; j < size; j++) {
+          let w = null;
+          for (let k = 0; k <= PARTY_REDRAW; k++) {
+            w = wearers[Math.floor(r(SALT.member + j + 8 * k) * wearers.length)];
+            if (!whos.some((x) => x.asset_id === w.asset_id)) break;
+          }
+          whos.push(w);
+        }
         const range = PACES[kind];
         let pace = range[0] + (range[1] - range[0]) * r(SALT.pace);
         // (A party walks at its child's pace.)

@@ -1,0 +1,14 @@
+# Up the avenue, across it at the crossing north of the Goodman house, then over the lanes of the yard and back.
+# The lanes lie 2 to 7 mm over their ground (2026-12-27).
+# Waypoints are local ENU metres, as in data/scenes/1904.json.
+# fps: 120
+# pace: 1.4
+# measure: avenue_west > yard_back
+avenue_south, 1402, -3200
+avenue_north, 1402, -2958
+avenue_west, 1389.5, -2953
+avenue_east, 1408.5, -2953
+yard_gate, 1411, -2940
+yard_east, 1411, -2916
+yard_west, 1373, -2916
+yard_back, 1411, -2914

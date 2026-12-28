@@ -163,6 +163,11 @@ def check_site(year, site, target):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
                     require(site, "kaufmann_fabry_century_progress_panorama_1933")
+                elif (year, key, source, when) == ("1933", "hall_of_science_1933", "lohr_fair_management_sky_ride", "1952"):
+                    # T-4673. Lohr pp. 189–190 covers ambulance operations across
+                    # both seasons. Bartley p. 8 places the hospital here in June
+                    # 1933. Neither fixes an entrance or parking bay. See EMERGENCY-CARE.md.
+                    require(site, PLANS[year][0], GUIDES[year], "century_progress_visitor_guide_june_1933")
                 elif (year, key, source, when) == ("1933", "general_exhibits", "lohr_fair_management_sky_ride", "1952"):
                     # T-4665. Lohr p. 191 identifies the receiving office and
                     # triplicate ticket only. The 1933 guide p. 145 corroborates

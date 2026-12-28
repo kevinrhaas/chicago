@@ -50,6 +50,40 @@ import * as THREE from 'three';
 import { seededRandom } from './driver-life.js';
 
 const DEG = Math.PI / 180;
+const MOMENTUM_TRIAL = new URLSearchParams(globalThis.location?.search).get('momentum') === '1';
+
+// T-4691. A one-axis version of inertialization (Holden, Motion-Matching).
+// Only the offset decays. A steady stride follows the authored pose exactly.
+// Project the outgoing pose to the switch, then damp the position error and
+// outgoing velocity. The first new sample supplies no incoming velocity.
+export function createTwistTransition() {
+  let previous = null, velocity = 0, mode = 0, x = 0, v = 0;
+  return (goal, dt, walking, turnRate, free) => {
+    if (!free || !Number.isFinite(goal) || dt > .1) {
+      previous = null;
+      velocity = x = v = 0;
+      return 0;
+    }
+    if (!(dt > 0)) return x;
+    // Hysteresis avoids continually restarting a transition on a bend.
+    const bending = Math.abs(turnRate) > (mode & 2 ? 14 : 36);
+    const next = (walking ? 1 : 0) | (bending ? 2 : 0);
+    if (previous !== null && next !== mode) {
+      x = clamp(previous + velocity * dt - goal, -.095, .095);
+      v = velocity;
+    } else if (x || v) {
+      const w = 23, decay = Math.exp(-w * dt), step = (v + w * x) * dt;
+      x = (x + step) * decay;
+      v = (v - w * step) * decay;
+      if (Math.abs(x) < .00001 && Math.abs(v) < .0001) x = v = 0;
+    }
+    mode = next;
+    const now = goal + x;
+    if (previous !== null) velocity = clamp((now - previous) / dt, -1.1, 1.1);
+    previous = now;
+    return x;
+  };
+}
 
 /** T-4314: how far the head (in all) and chest lead a turn still to come, as shares of it, up to
  *  `max` radians of turn, eased at `omega` (1/s). People turn the head toward a new way about a
@@ -80,6 +114,13 @@ export const MOMENTUM = Object.freeze({ pitch: 2.2, pitch_max: 4, roll: 0.6, rol
  *     curiosity (`curious`, a share drawn from their id), and by `crowd.share` of that when someone
  *     within `crowd.reach_m` began watching them in the last `crowd.beat_s`; a waiting group
  *     looked at them 53-73 % of the time each, all three at once 14 %.
+ *   - passing (T-4322, People H37, round 12: the review of 1871 State Street saw two oncoming
+ *     walkers looking straight at the camera): one walking past a stranger gives them a brief
+ *     glance while still some way off and then looks back to the way ahead (civil inattention), not
+ *     the long look of one standing. On the walk the visitor is looked at with chance `fresh` of
+ *     the standing chance's, only further off than `from_m`, for `hold_s`; a look still held
+ *     inside `from_m` is let go; and nobody joins a look someone near by began in the last
+ *     `crowd.beat_s` (one of a party walking together glances, not the whole party). Reconstructed.
  *   - blink: no two people within `reach_m` begin a blink within `beat_s` (blinks in step read as
  *     mechanical); one is put off at most `defer` times, so a crowd still blinks.
  */
@@ -88,6 +129,7 @@ export const GAZE = Object.freeze({
   dwell_s: 0.35,
   up_deg: 35,
   visitor: Object.freeze({ fresh: 0.75, rest_s: 6, curious: Object.freeze([0.5, 1]), crowd: Object.freeze({ beat_s: 3, reach_m: 4, share: 0.3 }) }),
+  passing: Object.freeze({ fresh: 0.3, from_m: 2.6, hold_s: Object.freeze([0.45, 1.0]) }),
   blink: Object.freeze({ beat_s: 0.15, reach_m: 4, defer: 2 }),
 });
 
@@ -123,8 +165,16 @@ const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
  *             (or walking) person: `ground_deg` (`walk_ground_deg`) below level
  *   lids      the lids follow `lid` of the two eyes' pitch (radians summed), to `lid_most` of a blink
  *             (was .35, to .2); looking up, as before
+ * Round 12 (the 3 m "open" frame: "upper lids cover about half of each iris, no pupil"): 32 deg in
+ * the head took each iris under the LOWER lid's margin as well, and .36 of a blink brought the
+ * upper one down to the pupil: straight on from 1 m, Mary Reynolds' eyes kept 41% of their level
+ * iris and 10% of their pupil (test_human_eye_seat down_iris_share, down_pupil_share). The lid
+ * margins of these heads let an eye go about 22 deg down before its iris passes under them, so
+ * the eyes stop there (the head takes the rest of a glance at the ground) and the lids follow
+ * .3 of it to .18 of a blink: 69% of the iris and 77% of the pupil stay in sight, the lids
+ * still drop with the eyes.
  */
-export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 32, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .4, lid_most: .36 });
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 22, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .18 });
 /** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
 export function eyeShareOf(tp) {
   if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);
@@ -518,6 +568,7 @@ function blinkCurve(t, dur = 0.2) {
  * first body is not the contract skeleton.
  */
 export function createHumanLife({ id = 'human', scene = null, age = null } = {}) {
+  const carryTwist = (globalThis.__chicago4d?.streetRealism?.momentum ?? MOMENTUM_TRIAL) ? createTwistTransition() : null;
   const rand = seededRandom(`life:${id}`);
   const between = (a, b) => a + (b - a) * rand();
 
@@ -873,12 +924,14 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     // at again the likelier the longer since (fully after GAZE.visitor.rest_s), never twice running,
     // and by each person their own amount, so a group does not all watch the visitor.
     const V = GAZE.visitor;
-    if (seen && seen.dist < mode.visitor_m && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
-      // One already watching near by makes another less likely to join in (V.crowd).
+    const P = GAZE.passing;
+    if (seen && seen.dist < mode.visitor_m && (!walking || seen.dist > P.from_m) && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
+      // One already watching near by makes another less likely to join in (V.crowd); on the walk,
+      // nobody joins in (GAZE.passing).
       const x = lastRoot?.position.x, z = lastRoot?.position.z;
-      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? V.crowd.share : 1;
-      if (rand() < V.fresh * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
-        gazeKind = 'visitor'; gazeHold = between(1.6, 4.2); lookedAtVisitor = 0;
+      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? (walking ? 0 : V.crowd.share) : 1;
+      if (rand() < V.fresh * (walking ? P.fresh : 1) * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
+        gazeKind = 'visitor'; gazeHold = walking ? between(...P.hold_s) : between(1.6, 4.2); lookedAtVisitor = 0;
         gestureBegun('gaze:visitor', x, z, life);
         return;
       }
@@ -1018,6 +1071,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       gazeHold -= dt;
       // On the walk a glance away is short: the way ahead comes first.
       if (walking) { avert = false; if (gazeKind === 'away') gazeHold = Math.min(gazeHold, 0.5); }
+      // T-4322 (GAZE.passing): walking past, a look at the visitor is let go before they meet.
+      if (walking && gazeKind === 'visitor' && !attended && (!seen || seen.dist <= GAZE.passing.from_m)) gazeHold = Math.min(gazeHold, 0);
       if (avert && !attended) {
         // T-4299: a look let go (a talk's listener glancing away) goes a little aside and down from
         // what was looked at, not to a new look anywhere (a turn of the head to the visitor and,
@@ -1175,6 +1230,12 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         const c = TRUNK.counter, k = clamp((c.at0 + c.perMS * speed) * (bearing?.counter ?? 1), c.min, c.max);
         twist = twist * own - k * pYaw;
         rollBack = -TRUNK.roll * pRoll;
+      }
+      // The gait owns the hips. Carry only the residual rotation of the
+      // upper body in the figure's frame. Keep fixed grips and loads exact.
+      if (carryTwist) {
+        const freeWalk = !contact && !basket && !pose && !load.kg && (walking || state === 'standing');
+        twist += carryTwist(twist + pYaw, dt, walking, turnRate, freeWalk);
       }
       const l = TRUNK.lean;
       // T-3553: a runner leans further into the pace (RUN_LEAN), by the gait's run share.

@@ -208,14 +208,36 @@
         "ease": 0.011
       },
       "blanket": {
-        "ease": 0.034,
+        "ease": 0.016,
         "hem_below_spine02": 0.09,
-        "top_below_neck01": 0.012,
-        "front_gap": 0.065,
-        "sleeve_to_x": 0.33,
-        "smooth": 40,
-        "smooth_floor": 0.012,
-        "gap": 0.006
+        "top_below_neck01": -0.006,
+        "front_deg": 24.0,
+        "smooth": 5,
+        "centre_z": -0.02,
+        "above_elbow": 0.03,
+        "back_from_deg": 95.0,
+        "back_span_deg": 70.0,
+        "columns": 61,
+        "rows": 26,
+        "relax": 6,
+        "fold": 0.007,
+        "folds": 9.0,
+        "skin_spread": 18,
+        "arm_lets_go": 0.09,
+        "arm_poses": [
+          [
+            72.0,
+            0.0
+          ],
+          [
+            72.0,
+            26.0
+          ],
+          [
+            72.0,
+            -20.0
+          ]
+        ]
       },
       "brooches": {
         "count": 3,

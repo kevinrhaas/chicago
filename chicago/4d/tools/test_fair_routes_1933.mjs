@@ -83,6 +83,18 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
     }
     return null;
   }
+  // T-4685. Follow each published drinking-water approach to within
+  // arm's reach of the apron. Walk back from the actual stopping point.
+  const waterStops=JSON.parse(await readFile(new URL('goto/1933.json',dataBase)))
+    .places.filter(p=>p.id.startsWith('water_'));
+  assert.equal(waterStops.length,5);
+  for(const {id,e,n,of:[x,y]} of waterStops){
+    const scale=1.32/Math.hypot(e-x,n-y);
+    const target=[x+(e-x)*scale,y+(n-y)*scale];
+    assert.equal(walk([[e,n],target]),null,detail+' approach '+id);
+    assert.ok(Math.hypot(state.e-x,state.n-y)<1.52,id+' reach the rim');
+    assert.equal(walk([[state.e,state.n],[e,n]]),null,detail+' return '+id);
+  }
   // The guide's walk from the bridge. Stop at the public side of the front
   // and return counters, then rejoin the promenade and walk back to the deck.
   const coffee = 'maxwell_house_coffee_1933';

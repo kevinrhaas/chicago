@@ -615,7 +615,8 @@ def build(args):
             for component in dress['meshes']:
                 if component['name']=='closed_low_shoes':
                     continue # Native per-LOD source-foot shoe below preserves sole support.
-                object_mesh(f"{asset}_{component['name']}_lod{lod}",component['positions_m'],component['triangles'],component['uvs'],component['weights'],component['material'],col,ratio,corner_uvs=component['corner_uvs'],flat_face_indices=component.get('flat_face_indices',()))
+                made=object_mesh(f"{asset}_{component['name']}_lod{lod}",component['positions_m'],component['triangles'],component['uvs'],component['weights'],component['material'],col,ratio,corner_uvs=component['corner_uvs'],flat_face_indices=component.get('flat_face_indices',()))
+                if component.get('pattern'):made.data['pattern']=component['pattern'] # T-3553: glTF mesh extras; the browser leaves a pattern-cut piece's shape alone.
                 if lod==0:print(json.dumps({'source_dress_component':component.get('receipt',{})}),flush=True)
         # Actual source foot sections bound this reconstructed closed shoe.
         # No body skin is hidden. All sole points survive at every LOD; the

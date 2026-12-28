@@ -668,7 +668,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // The playtest of 2026-12-05 at the Court House: "no smoke or embers". An ember a street off
     // is a few centimetres at a hundred metres, under a pixel: held to two (points; no new draw).
     // T-4148: each flame several sheets of fire (and, above a phone, the light it throws).
-    fx = createFireFx(group, { budget, wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2, layers: budget.layers, halo: budget.halo });
+    fx = createFireFx(group, { budget,
+      softSmoke: (globalThis.__chicago4d?.streetRealism?.softSmoke ??
+      (new URLSearchParams(globalThis.location?.search ?? '').get('softSmoke') === '1')),
+      wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2, layers: budget.layers, halo: budget.halo });
     fx.group.name = 'city-fire:near';
     // T-4148: the smoke goes up in columns bent down the gale (they replace the plume's big
     // lit puffs, which read as round discs), and the burnt lots lie black behind the front.

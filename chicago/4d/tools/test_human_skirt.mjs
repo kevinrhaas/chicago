@@ -550,7 +550,7 @@ for (const [asset] of HANGING) {
     const twinOf = (m) => meshNamed(twin, new RegExp(`^${m.name}$`));
     const gap = (meshes) => { let d = 0; for (const m of meshes) { const a = skinned(m), b = skinned(twinOf(m)); for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); } return d; };
     for (let i = 0; i < 30; i++) { step(r, sk, 1 / 30, { state: 'standing' }); twin.mixer.update(1 / 30); twin.root.updateMatrixWorld(true); }
-    const dev = gap(found.driven);
+    const dev = gap(found.driven); if (process.env.WHERE) console.log(asset, lod, found.driven.map((m) => [m.name, (gap([m])*1000).toFixed(2)].join(' ')).join('; '));
     assert(dev < 0.001, `${asset} LOD${lod}: standing, the asset (${(dev * 1000).toFixed(3)} mm)`);
     const rests = new Map(found.hanging.map(h => [h, restOf(r, h)]));
     let least = Infinity, asIs = Infinity, tubes = 0;

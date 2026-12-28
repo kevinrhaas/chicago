@@ -882,7 +882,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   leafMat.userData.treeLeafFlutter = leafFlutter;
   patchWind(leafMat, uWind, { leaves: leafFlutter });
   patchBlade(leafMat);
-  patchLeafLight(leafMat, { lowSpec, mask: 'chiMembrane' });
+  patchLeafLight(leafMat, { lowSpec, mask: 'chiMembrane', confidence });
   patchLeafSoft(leafMat, { lowSpec });   // T-4147: no edge-on streaks, soft leaf rims
   if (fade) { patchFade(woodMat); patchFade(leafMat); }
   confidence?.patch(woodMat);

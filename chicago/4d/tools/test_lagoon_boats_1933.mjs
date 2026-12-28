@@ -66,6 +66,35 @@ for(const tier of ['full','light']){
         if(y>1.78&&y<2.1)service++;
       }
       assert.ok(title>90&&service>90,record.id+' boarding sign');
+      // T-4685. The reverse carries two painted lines for arrivals.
+      // Keep gondola hire distinct and the striped shelter unique to the island.
+      let upper=0,lower=0;
+      for(let i=0;i<position.count;i++){
+        const z=position.getZ(i), y=position.getY(i);
+        if(z<6.775||z>6.81||position.getX(i)<-4.05||position.getX(i)>-1.55)continue;
+        if(y>2.2&&y<2.62)upper++;
+        if(y>1.76&&y<2.17)lower++;
+      }
+      assert.ok(gate?upper+lower===0:upper>60&&lower>60,record.id+' landing name');
+      if(!gate){
+        assert.match(record.note,/15 cents per stop.*35 cents.*50 cents.*15 and 25 cents/);
+        for(const x of [-.99,.99]){
+          const from=mesh.localToWorld(new T.Vector3(x,2,12.5));
+          const hit=new T.Raycaster(from,new T.Vector3(0,-1,0),0,1).intersectObject(mesh)[0];
+          assert.ok(hit&&Math.abs(hit.point.y-water-1.5435)<.002,record.id+' handhold');
+        }
+      }
+      const island=record.id==='lagoon_landing_enchanted';
+      assert.equal(record.source_ids.includes('century_of_progress_1933_official_view_book'),island);
+      for(let i=0;i<(island?28:1);i++){
+        const x=island?14.4*((i+.7)/28-.5):0;
+        const from=mesh.localToWorld(new T.Vector3(x,1.9,9.3));
+        const hit=new T.Raycaster(from,new T.Vector3(0,1,0),0,2).intersectObject(mesh)[0];
+        if(!island){assert.ok(!hit,record.id+' remains open');continue;}
+        assert.ok(hit&&hit.point.y-water>3.18,'shelter height');
+        const c=new T.Color().fromBufferAttribute(mesh.geometry.attributes.color,hit.face.a);
+        assert.equal(c.getHex(),i%2?0xb7462b:0xf2e6c5,'striped canvas');
+      }
     }
   }
   // T-4436: the third excursion launch (one draw) adds 572 triangles on light, 925 on full.

@@ -353,11 +353,16 @@ def hall_of_science(inputs, registration, water):
     return {
         "id": "hall_of_science_1933", "label": "Hall of Science", "confidence": "reconstructed",
         "source_ids": [inputs["source_id"], inputs["guide_id"],
-                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933"],
+                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933",
+                       "century_progress_visitor_guide_june_1933", "lohr_fair_management_sky_ride"],
         "liberty": "L-1933-hall-of-science",
         "note": ("Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan "
                  "locates the wings. The 1933 fair guide describes a 176-foot carillon tower. "
-                 "The colors, relief and terrace details are approximate. Exterior only."),
+                 "The fair’s emergency hospital was here, according to the June visitor guide. "
+                 "Lohr describes three ambulances, one here and one each on the Midway and "
+                 "Northerly Island. The two outlying crews had direct telephone lines to the hospital. "
+                 "Patients needing further care went to city hospitals. The room and vehicle positions "
+                 "are unknown. The colors, relief and terrace details are approximate. Exterior only."),
         "footprints": footprints,
         "terrace_height_m": round(terrace["height_ft"] * 0.3048, 3),
     }

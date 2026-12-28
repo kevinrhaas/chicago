@@ -14,6 +14,7 @@ Environment: TILES_JOB. The job's `dress` names the units to go over. Only packa
 year are saved, by name; the engine's own assets are read and never changed.
 """
 import json
+import math
 import os
 import sys
 import time
@@ -23,6 +24,9 @@ import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slice_rules as rules  # noqa: E402
+import ground_grain  # noqa: E402
+import web_relief  # noqa: E402
+import web_paving  # noqa: E402
 
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
 HOME = f"{JOB['root']}/surfaces"
@@ -33,10 +37,131 @@ result = {'packages': [], 'dressed': {}, 'errors': []}
 WHITE = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_White_srgb')
 WHITE_LINEAR = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_White_Linear')
 FLAT = unreal.load_asset('/InterchangeAssets/gltf/Textures/T_Generic_N')
+# --- What a leaf does with light. One rule for crowns, reeds, grass and seed heads (T-3910).
+# These three, and rules.LEAF_THROUGH, are tuned until four views stood near the web's; none is measured from a real leaf.
+LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it is lit from: what goes through is not also sent back
+LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
+# Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
+# its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
+LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10
+# A baked ground whose green is this much of its red is taken for grass: nothing at the first, all at the second. Set by eye.
+GREEN_GROUND = (0.92, 1.06)
+DITHER = '/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA'
 P, S, B = unreal.MaterialProperty, unreal.MaterialSamplerType, unreal.BlendMode
 
 
-def make(name, blend, two_sided, water=False, leaves=False):
+def grained(tiles, node, join, custom, colour):
+    """The ground's colour under the web's grit, or its blades where the ground is green, and its relief in the world's frame (ground_grain.py)."""
+    here, plain = node('WorldPosition', -1700, 4000), node('TruncateLWC', -1500, 4000)
+    join(here, '', plain, '')
+    seen = {}
+    for i, (k, t) in enumerate((k, tiles[k]) for k in ('grass', 'grit')):
+        # The top row of the web's picture lies north, and Unreal's y runs south.
+        at = custom(f"return P.xy / {100 * t['metres']};", -1300, 4000 + 200 * i, 'CMOT_FLOAT2', P=(plain, ''))
+        e = node('TextureSample', -1100, 4000 + 200 * i, texture=t['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR)
+        join(at, '', e, 'UVs')
+        seen[k.capitalize()] = (e, 'RGB')
+    green = custom(f'return smoothstep({GREEN_GROUND[0]}, {GREEN_GROUND[1]}, C.g / max(C.r, 0.0001));', -900, 4000, 'CMOT_FLOAT1', C=(colour, ''))
+    g, b = tiles['grit'], tiles['grass']
+    town, slope = '', ''
+    if turf := tiles.get('turf'):      # the web's town: its turf stands in for the prairie's blades (ground_grain.py)
+        two = 'CMOT_FLOAT2'
+        say = {k: ', '.join(f'{v:.6f}' for v in turf[k]) for k in ('dark', 'light')}
+        on = custom(f"float4 Box = float4({', '.join(str(v) for v in turf['mask']['box'])});\n" + ground_grain.TURF_MASK_AT, -1300, 4600, two, P=(plain, ''))
+        at = custom(f"float Metres = {turf['metres']};\n" + ground_grain.TURF_AT, -1300, 4800, two, P=(plain, ''))
+        mask = node('TextureSample', -1100, 4600, texture=turf['mask']['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR, mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=0)
+        tile = node('TextureSample', -1100, 4800, texture=turf['asset'], sampler_type=S.SAMPLERTYPE_LINEAR_COLOR)
+        join(on, '', mask, 'UVs')
+        join(at, '', tile, 'UVs')
+        here_ = custom(ground_grain.TURF_HERE, -900, 4600, 'CMOT_FLOAT1', P=(plain, ''), At=(on, ''), M=(mask, 'R'))
+        blade = custom(f"float Mean = {turf['mean']}; float3 Dark = float3({say['dark']}), Light = float3({say['light']});\n" + ground_grain.TURF_SHOWN, -900, 4800, 'CMOT_FLOAT3',
+                       P=(plain, ''), T=(tile, 'RGB'))
+        seen.update(Turf=(tile, 'RGB'), Town=(here_, ''))
+        town, slope = 'K = lerp(K, Blade, Town * Green);\n', 'XY = lerp(XY, Turf.gb * 2 - 1, Town * Green);\n'
+    shown = custom(f"float3 K = lerp(lerp(1, Grit.r / {g['mean']}, {g['tone']}), lerp(1, Grass.r / {b['mean']}, {b['tone']}), Green);\n{town}return C * K;", -700, 4000, 'CMOT_FLOAT3',
+                   C=(colour, ''), Green=(green, ''), **seen, **({'Blade': (blade, '')} if town else {}))
+    lie = custom(f"float2 XY = lerp((Grit.gb * 2 - 1) * {g['relief']}, (Grass.gb * 2 - 1) * {b['relief']}, Green);\n{slope}"
+                 'float3 E = normalize(float3(1, 0, 0) - N * N.x), No = normalize(float3(0, -1, 0) + N * N.y);\nreturn normalize(E * XY.x + No * XY.y + N * Side);',
+                 -700, 4200, 'CMOT_FLOAT3', N=(node('VertexNormalWS', -900, 4300), ''), Side=(node('TwoSidedSign', -900, 4400), ''), Green=(green, ''), **seen)
+    return shown, lie
+
+
+def boarded(sheets, node, join, custom, colour):
+    """The boards, logs or shingles of the web over a wall's colour (web_relief.py). Which sheet, how large and how strong is said on each instance."""
+    first = next(iter(sheets.values()))
+    here, plain, n = node('WorldPosition', -1700, 5000), node('TruncateLWC', -1500, 5000), node('VertexNormalWS', -1500, 5100)
+    join(here, '', plain, '')
+    size, up, tone = (node('ScalarParameter', -1500, 5200 + 100 * i, parameter_name=k, default_value=v) for i, (k, v) in enumerate((('ReliefTile', first['tile_m']), ('ReliefUpright', 0.0), ('ReliefTone', 0.0))))
+    at = custom(web_relief.PLACE, -1200, 5000, 'CMOT_FLOAT2', P=(plain, ''), N=(n, ''), Tile=(size, ''), Upright=(up, ''))
+
+    def seen(k, kind, y, **more):
+        e = node('TextureSampleParameter2D', -900, y, parameter_name=f'Relief{k}', texture=first['assets'][k], sampler_type=kind, **more)
+        join(at, '', e, 'UVs')
+        return e
+    whole = dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=16)      # the last, single pixel is the sheet's mean
+    c, cm = seen('Colour', S.SAMPLERTYPE_COLOR, 5000), seen('Colour', S.SAMPLERTYPE_COLOR, 5250, **whole)
+    r, rm = seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5500), seen('Packed', S.SAMPLERTYPE_LINEAR_COLOR, 5750, **whole)
+    shown = custom(web_relief.TONE, -500, 5000, 'CMOT_FLOAT3', C=(colour, ''), S=(c, 'RGB'), M=(cm, 'RGB'), Tone=(tone, ''))
+    lie = custom(web_relief.LIE, -500, 6000, 'CMOT_FLOAT3', P=(plain, ''), N=(n, ''), S=(seen('Normal', S.SAMPLERTYPE_NORMAL, 6000), 'RGB'), Upright=(up, ''), Side=(node('TwoSidedSign', -900, 6200), ''))
+    return shown, lie, (r, rm)
+
+
+def tile_picture(name, file, srgb=False, packing='TC_VECTOR_DISPLACEMENTMAP'):
+    """A tile of the web as it is: linear, not compressed, going on without an edge."""
+    path = f'{HOME}/{name}'
+    if not lib.does_asset_exist(path):
+        t = unreal.AssetImportTask()
+        for k, v in dict(filename=file, destination_path=HOME, destination_name=name, automated=True, save=False, replace_existing=True).items():
+            t.set_editor_property(k, v)
+        tools.import_asset_tasks([t])
+    got = unreal.load_asset(path)
+    if got is None:
+        result['errors'].append(f'{file} did not become a texture')
+        return WHITE_LINEAR
+    for k, v in (('srgb', srgb), ('compression_settings', getattr(unreal.TextureCompressionSettings, packing))):
+        got.set_editor_property(k, v)
+    return got
+
+
+def paved(r, node, join, custom, picture, uv):
+    """The World's Fair's paving over its picture (web_paving.py): {dust, grit, change, tread}, `change` the colour's factor; each is (expression, its output)."""
+    half = node('Constant', -1500, 2500, r=0.5)
+
+    def fourth(turn, y):
+        e = node('Subtract', -700, y)
+        join(picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, y, at=custom('return ' + web_paving.turned(turn) + ';', -1300, y, 'CMOT_FLOAT2', UV=(uv, ''))), 'A', e, 'A')
+        join(half, '', e, 'B')
+        return e, ''
+    dust, grit = fourth(r['dust_turn'], 2500), fourth(r['grit_turn'], 2750)
+    size, strength = (node('ScalarParameter', -1700, 3000 + 100 * i, parameter_name=n, default_value=0.0) for i, n in enumerate(('StoneM', 'StoneK')))
+    here = node('WorldPosition', -1700, 3250)
+    # Twelve kilometres from the origin a plain number holds a millimetre, an eighth of a grain of sand. So the
+    # stones are counted from the exact position, and only what is left within one turn of the pattern goes on.
+    turn = custom(f'return max(StoneM, 0.001) * {100 * web_paving.CELLS}.0;', -1500, 3100, 'CMOT_FLOAT1', StoneM=(size, ''))
+    share, left, cell = node('Divide', -1300, 3200), node('Frac', -1150, 3200), node('Multiply', -1000, 3200)
+    join(here, '', share, 'A')
+    join(turn, '', share, 'B')
+    join(share, '', left, '')
+    join(left, '', cell, 'A')
+    join(node('Constant', -1150, 3300, r=float(web_paving.CELLS)), '', cell, 'B')
+    plain = node('TruncateLWC', -1500, 3400)
+    join(here, '', plain, '')
+    near = node('WorldPosition', -1700, 3550, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+    across, down = node('DDX', -1500, 3500), node('DDY', -1500, 3600)
+    join(near, '', across, '')
+    join(near, '', down, '')
+    pixel = custom('return (abs(X.xy) + abs(Y.xy)) * 0.01;', -1300, 3550, 'CMOT_FLOAT2', X=(across, ''), Y=(down, ''))
+    # Unreal's x is east and its y is south, in centimetres
+    ground = custom('return float2(P.x, -P.y) * 0.01;', -1300, 3400, 'CMOT_FLOAT2', P=(plain, ''))
+    flat = custom('return P.xy;', -850, 3200, 'CMOT_FLOAT2', P=(cell, ''))
+    worked = custom(web_paving.code(r), -600, 3000, 'CMOT_FLOAT4', EN=(ground, ''), Cell=(flat, ''), Px=(pixel, ''), Dust=dust, Grit=grit, StoneM=(size, ''), StoneK=(strength, ''))
+    change, tread = (node('ComponentMask', -400, 3000 + 100 * i, r=not i, g=not i, b=not i, a=bool(i)) for i in range(2))
+    join(worked, '', change, '')
+    join(worked, '', tread, '')
+    return {'dust': dust, 'grit': grit, 'change': (change, ''), 'tread': (tread, '')}
+
+
+def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -60,9 +185,32 @@ def make(name, blend, two_sided, water=False, leaves=False):
         join(b, bo, e, 'B')
         return e
 
-    def picture(param, default, sampler, y):
-        """A texture parameter under Interchange's <param>_OffsetScale (xy offset, zw scale)."""
+    def custom(code, x, y, out, **pins):
+        """HLSL with named inputs; each is (expression, its output)."""
+        e = node('Custom', x, y, code=code, output_type=getattr(unreal.CustomMaterialOutputType, out))
+        named = []
+        for k in pins:
+            i = unreal.CustomInput()
+            i.set_editor_property('input_name', k)
+            named.append(i)
+        e.set_editor_property('inputs', named)
+        for k, (a, o) in pins.items():
+            join(a, o, e, k)
+        return e
+
+    def picture(param, default, sampler, y, at=None, second=False):
+        """A texture parameter under Interchange's <param>_OffsetScale (xy offset, zw scale), or `at` other coordinates.
+        `second` also reads <param>_TexCoord, 1 for the shape's second set of coordinates."""
+        if at is not None:
+            t = node('TextureSampleParameter2D', -950, y, parameter_name=param, texture=default, sampler_type=sampler)
+            join(at, '', t, 'UVs')
+            return t
         uv = node('TextureCoordinate', -1700, y)
+        if second:
+            one, uv = uv, node('LinearInterpolate', -1500, y)
+            join(one, '', uv, 'A')
+            join(node('TextureCoordinate', -1700, y - 90, coordinate_index=1), '', uv, 'B')
+            join(node('ScalarParameter', -1700, y - 180, parameter_name=param + '_TexCoord', default_value=0.0), '', uv, 'Alpha')
         os_ = node('VectorParameter', -1700, y + 90, parameter_name=param + '_OffsetScale', default_value=unreal.LinearColor(0, 0, 1, 1))
         off = node('ComponentMask', -1450, y + 60, r=True, g=True, b=False, a=False)
         scale = node('ComponentMask', -1450, y + 150, r=False, g=False, b=True, a=True)
@@ -73,8 +221,10 @@ def make(name, blend, two_sided, water=False, leaves=False):
         join(off, '', add, 'B')
         t = node('TextureSampleParameter2D', -950, y, parameter_name=param, texture=default, sampler_type=sampler)
         join(add, '', t, 'UVs')
+        placed[param] = add
         return t
 
+    placed = {}      # where on its picture each texture parameter is read
     factor = node('VectorParameter', -950, 260, parameter_name='BaseColorFactor', default_value=unreal.LinearColor(1, 1, 1, 1))
     tint = node('PerInstanceCustomData3Vector', -950, -300, data_index=0, const_default_value=unreal.LinearColor(1, 1, 1, 1))
     own = times(node('VertexColor', -950, -180), '', tint, '', -650, -200)
@@ -84,29 +234,129 @@ def make(name, blend, two_sided, water=False, leaves=False):
     else:
         base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
-        MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
+        if street:
+            worked = paved(street, node, join, custom, picture, placed['BaseColorTexture'])
+            colour = times(colour, '', *worked['change'], -300, 0)
+        kept = times(colour, '', node('Constant', -400, 100, r=LEAF_KEEPS), '', -200, 50) if leaves else colour
+        MEL.connect_material_property(kept, '', P.MP_BASE_COLOR)
         if leaves:   # sun comes through a leaf, yellower than it went in, as in materials.py
             m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-            through = node('VectorParameter', -400, 350, parameter_name='LeafThrough', default_value=unreal.LinearColor(0.62, 0.70, 0.26, 1))
-            MEL.connect_material_property(times(colour, '', through, '', -150, 250), '', P.MP_SUBSURFACE_COLOR)
+            # rules.passed_through: the leaf's tint where the colour is green, a petal's own elsewhere
+            red, grn, blu = (node('ComponentMask', -900, 1900 + 80 * i, **{c: c == k for c in 'rgba'}) for i, k in enumerate('rgb'))
+            for n in (red, grn, blu):
+                join(colour, '', n, '')
+            most, floor, over, less, much, green = (node(c, -700 + 110 * i, 1950) for i, c in enumerate(('Max', 'Max', 'Divide', 'Subtract', 'Multiply', 'Saturate')))
+            join(red, '', most, 'A')
+            join(blu, '', most, 'B')
+            join(most, '', floor, 'A')
+            join(node('Constant', -700, 2100, r=1e-4), '', floor, 'B')
+            join(grn, '', over, 'A')
+            join(floor, '', over, 'B')
+            join(over, '', less, 'A')
+            join(node('Constant', -450, 2100, r=1.0), '', less, 'B')
+            join(less, '', much, 'A')
+            join(node('Constant', -300, 2100, r=rules.GREEN_FROM), '', much, 'B')
+            join(much, '', green, '')
+            through = node('LinearInterpolate', 0, 1950)
+            join(node('Constant3Vector', -150, 2150, constant=unreal.LinearColor(*rules.PETAL_THROUGH, 1)), '', through, 'A')
+            join(node('Constant3Vector', -150, 2250, constant=unreal.LinearColor(*rules.LEAF_THROUGH, 1)), '', through, 'B')
+            join(green, '', through, 'Alpha')
+            passed = times(colour, '', through, '', -150, 250)
+            MEL.connect_material_property(passed, '', P.MP_SUBSURFACE_COLOR)
+            MEL.connect_material_property(node('ScalarParameter', -150, 420, parameter_name='LeafDepth', default_value=LEAF_DEPTH), '', P.MP_OPACITY)
+            # Daylight handed on from leaf to leaf. Lumen follows it to the first leaf only and leaves the inside of a crown black.
+            up = node('Add', -650, 1500)
+            join(node('PixelNormalWS', -850, 1450), '', up, 'A')
+            join(node('Constant3Vector', -850, 1550, constant=unreal.LinearColor(0, 0, 1, 1)), '', up, 'B')
+            sky = node('SkyLightEnvMapSample', -450, 1500)
+            join(up, '', sky, 'Direction')
+            join(node('Constant', -650, 1620, r=1.0), '', sky, 'Roughness')
+            sun = times(node('AtmosphericLightColor', -650, 1700), '', node('Constant', -650, 1800, r=1 / (4 * math.pi)), '', -450, 1700)   # lux from one side, as the mean over all sides
+            day = node('Add', -300, 1600)
+            join(sky, '', day, 'A')
+            join(sun, '', day, 'B')
+            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=LEAF_WITHIN)
+            within = times(times(day, '', share, '', -150, 1600), '', passed, '', -50, 1450)
+        if relief:
+            colour, lie, rough = boarded(relief, node, join, custom, colour)
+            MEL.connect_material_property(rough[0], 'R', P.MP_AMBIENT_OCCLUSION)      # a joint sees less of the sky: under a dull one that is what draws it
+            MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
+        if ground:
+            colour, lie = grained(ground, node, join, custom, colour)
+            MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
         if blend != B.BLEND_OPAQUE:
-            MEL.connect_material_property(times(base, 'A', factor, 'A', -400, 200), '', P.MP_OPACITY_MASK if blend == B.BLEND_MASKED else P.MP_OPACITY)
+            shows = times(base, 'A', factor, 'A', -400, 200)
+            if soft:      # the corner's own share, as grain that the frames after one another smooth out
+                share, grain = times(shows, '', node('VertexColor', -650, 150), 'A', -300, 200), node('MaterialFunctionCall', -200, 200)
+                if not grain.set_material_function(unreal.load_asset(DITHER)):
+                    result['errors'].append(f'{name}: {DITHER} is not there')
+                join(share, '', grain, 'Alpha Threshold')
+                shows = grain
+            MEL.connect_material_property(shows, '', P.MP_OPACITY_MASK if blend == B.BLEND_MASKED else P.MP_OPACITY)
         mr = picture('MetallicRoughnessTexture', WHITE_LINEAR, S.SAMPLERTYPE_LINEAR_COLOR, 500)
         for param, out, prop, default, y in (('RoughnessFactor', 'G', P.MP_ROUGHNESS, 1.0, 500), ('MetallicFactor', 'B', P.MP_METALLIC, 0.0, 700)):
             k = node('ScalarParameter', -700, y + 80, parameter_name=param, default_value=default)
-            MEL.connect_material_property(times(mr, out, k, '', -400, y), '', prop)
-        MEL.connect_material_property(picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950), 'RGB', P.MP_NORMAL)
+            got = times(mr, out, k, '', -400, y)
+            if street and prop == P.MP_ROUGHNESS:
+                got = custom(web_paving.rough_code(street), -200, y, 'CMOT_FLOAT1', Rough=(got, ''), Dust=worked['dust'], Grit=worked['grit'], Trod=worked['tread'])
+            if relief and prop == P.MP_ROUGHNESS:
+                got = custom(web_relief.ROUGH, -200, y, 'CMOT_FLOAT1', R=(got, ''), S=(rough[0], 'G'), M=(rough[1], 'G'))
+            MEL.connect_material_property(got, '', prop)
+        if ground or relief:
+            m.set_editor_property('tangent_space_normal', False)
+            MEL.connect_material_property(lie, '', P.MP_NORMAL)
+        else:
+            lies = node('LinearInterpolate', -500, 950)      # glTF's strength of a relief: 0 is flat, 1 the picture as it is
+            join(node('Constant3Vector', -700, 900, constant=unreal.LinearColor(0, 0, 1, 1)), '', lies, 'A')
+            join(picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950), 'RGB', lies, 'B')
+            join(node('ScalarParameter', -700, 1050, parameter_name='NormalScale', default_value=1.0), '', lies, 'Alpha')
+            MEL.connect_material_property(lies, '', P.MP_NORMAL)
+        if not (relief or ground or leaves):      # how much of the sky a joint or a hollow sees: the web's paving and ballast bring a picture of it
+            sees = node('LinearInterpolate', -500, 1150)
+            join(node('Constant', -700, 1120, r=1.0), '', sees, 'A')
+            join(picture('OcclusionTexture', WHITE_LINEAR, S.SAMPLERTYPE_LINEAR_COLOR, 1150, second=True), 'R', sees, 'B')
+            join(node('ScalarParameter', -700, 1250, parameter_name='OcclusionStrength', default_value=1.0), '', sees, 'Alpha')
+            MEL.connect_material_property(sees, '', P.MP_AMBIENT_OCCLUSION)
+        if matt:
+            MEL.connect_material_property(node('Constant', -400, 850, r=0.0), '', P.MP_SPECULAR)
         glow = node('VectorParameter', -950, 1300, parameter_name='EmissiveFactor', default_value=unreal.LinearColor(0, 0, 0, 1))
+        if leaves:
+            total = node('Add', 100, 1350)
+            join(glow, '', total, 'A')
+            join(within, '', total, 'B')
+            glow = total
         MEL.connect_material_property(glow, '', P.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     return m
 
 
-KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds)
-         for k, b in (('Opaque', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
-WATER = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
-LEAVES = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
-MINE = {m.get_path_name() for m in (*KINDS.values(), WATER, LEAVES)}
+KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds, matt=k == 'Matt')
+         for k, b in (('Opaque', B.BLEND_OPAQUE), ('Matt', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
+KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
+KINDS['Leaves', True] = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
+for ds_ in (False, True):
+    KINDS['SoftEdge', ds_] = make(f"M_Year_SoftEdge{'_DS' if ds_ else ''}", B.BLEND_MASKED, ds_, soft=True)
+GRAIN = JOB.get('ground_grain') or {}
+for k_, t_ in GRAIN.items():
+    t_['asset'] = tile_picture(f'T_Ground_{k_}', t_['file'])
+    if 'mask' in t_:
+        t_['mask']['asset'] = tile_picture(f'T_Ground_{k_}_mask', t_['mask']['file'])
+if GRAIN:
+    for k_, b_ in (('Ground', B.BLEND_OPAQUE), ('GroundMask', B.BLEND_MASKED)):
+        for ds_ in (False, True):
+            KINDS[k_, ds_] = make(f"M_Year_{k_.replace('Mask', '_Mask')}{'_DS' if ds_ else ''}", b_, ds_, ground=GRAIN)
+RELIEF, WORN = JOB.get('relief_sheets') or {}, JOB.get('relief_worn') or {}
+for k_, r_ in RELIEF.items():
+    r_['assets'] = {w_: tile_picture(f'T_Relief_{k_}_{w_}', f_, w_ == 'Colour', {'Colour': 'TC_DEFAULT', 'Normal': 'TC_NORMALMAP', 'Packed': 'TC_DEFAULT'}[w_]) for w_, f_ in r_['files'].items()}
+if RELIEF:
+    for ds_ in (False, True):
+        KINDS['Relief', ds_] = make(f"M_Year_Relief{'_DS' if ds_ else ''}", B.BLEND_OPAQUE, ds_, relief=RELIEF)
+PAVINGS = json.loads((Path(JOB['export']) / 'MANIFEST.json').read_text())['materials'] if JOB.get('export') else {}
+STREET = web_paving.read() if any('paving' in m for m in PAVINGS.values()) else None
+if STREET:
+    KINDS['FairStreet', False] = make('M_Year_FairStreet', B.BLEND_OPAQUE, False, street=STREET)
+    KINDS['FairStreet', True] = make('M_Year_FairStreet_DS', B.BLEND_OPAQUE, True, street=STREET)
+MINE = {m.get_path_name() for m in KINDS.values()}
 
 
 def save(objects):
@@ -116,7 +366,7 @@ def save(objects):
     return sorted(packages)
 
 
-result['packages'] = save([*KINDS.values(), WATER, LEAVES])
+result['packages'] = save([*(t['asset'] for t in GRAIN.values()), *(t['mask']['asset'] for t in GRAIN.values() if 'mask' in t), *(t for r in RELIEF.values() for t in r['assets'].values()), *KINDS.values()])
 for unit in JOB['dress']:
     kind, name = unit.split('/', 1)
     done = []
@@ -131,15 +381,26 @@ for unit in JOB['dress']:
             continue
         if parent.get_path_name() in MINE:
             continue
-        was = parent.get_name()
-        two = was.endswith('_DS')
-        look = WATER if name.startswith('water_surface') else LEAVES if '_Mask' in was and rules.is_leaf(name) else KINDS[('Mask' if '_Mask' in was else 'Blend' if '_Blend' in was else 'Opaque', two)]
+        kind_two = rules.year_surface(mi.get_name() if kind == 'tiles' and GRAIN else name, parent.get_name())
+        wears = WORN.get(name, {}).get(mi.get_name()) if kind == 'masters' and kind_two[0] == 'Opaque' else None
+        if wears:
+            kind_two = ('Relief', kind_two[1])
+        look = KINDS[kind_two]
         MEL.set_material_instance_parent(mi, look)
         # Said on the instance too: one that does not override it showed leaf cards edge-on only.
         over = mi.get_editor_property('base_property_overrides')
         over.set_editor_property('override_two_sided', True)
-        over.set_editor_property('two_sided', two or look in (WATER, LEAVES))
+        over.set_editor_property('two_sided', kind_two[1])
         mi.set_editor_property('base_property_overrides', over)
+        if kind_two[0] == 'FairStreet':
+            for k, v in zip(('StoneM', 'StoneK'), web_paving.stone(STREET, PAVINGS[name]['paving'])):
+                MEL.set_material_instance_scalar_parameter_value(mi, k, v)
+        if wears:
+            sheet = RELIEF[wears['sheet']]
+            for k, v in (('ReliefTile', sheet['tile_m']), ('ReliefTone', wears['tone']), ('ReliefUpright', float(wears['upright']))):
+                MEL.set_material_instance_scalar_parameter_value(mi, k, v)
+            for k, v in sheet['assets'].items():
+                MEL.set_material_instance_texture_parameter_value(mi, f'Relief{k}', v)
         MEL.update_material_instance(mi)
         done.append(mi)
         result['dressed'][look.get_name()] = result['dressed'].get(look.get_name(), 0) + 1

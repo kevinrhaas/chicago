@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Portrait study · T-4706</title>
+<style>body{background:#242a32;color:white;font:16px system-ui;margin:0}canvas{display:block;max-width:100%;height:auto}p{margin:1em}</style>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<body>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from '../renderers/web/vendor/three-0.185.1/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../renderers/web/vendor/three-0.185.1/addons/libs/meshopt_decoder.module.js';
+import { dressSkin,readyFigureSource } from '../renderers/web/js/human-skin.js';
+import { loadSkinPores } from '../renderers/web/js/skin-light.js';
+const q = new URLSearchParams(location.search);
+const id = q.get('person') === 'Otis' ? 'bardwell_otis_1835' : 'glessner_frances_m_1904';
+const renderer = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(960,720,false);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(32, 960/720, .01,20);
+const phone = q.has('touch');
+window.__chicago4d = {
+  device:{ ultraEligible:!phone, touch:phone }, bootDetail:'full',
+  renderer, confidence:{ enabled:q.has('evidence') }
+};
+// This fixture uses the actual skin program and pores in fixed lighting.
+// evidence and touch simulate only those policy inputs, not a device.
+if (!await loadSkinPores(new URL('../assets/',location.href))) throw Error('Skin pores unavailable');
+scene.background = new T.Color(0x4f5b60);
+const sun = new T.DirectionalLight(0xffeedb,2.2);
+sun.position.set(-4,3,3);
+scene.add(sun,new T.HemisphereLight(0xf6fbff,0xd9b18b,1.65));
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../assets/humans/web/'+id+'.lod0.glb');
+const model = gltf.scene;
+scene.add(model);
+model.updateMatrixWorld(true);
+readyFigureSource(model);
+dressSkin(model,{year:id.slice(-4)});
+const mixer=new T.AnimationMixer(model);
+mixer.clipAction(gltf.animations.find(a=>a.name==='idle')).play();
+mixer.update(0);
+model.updateMatrixWorld(true);
+function position(name) {return model.getObjectByName(name).getWorldPosition(new T.Vector3())}
+const eyes=position('eye_l').lerp(position('eye_r'),.5);
+camera.position.copy(eyes).add(new T.Vector3(.14,.015,q.has('far')?4:.55));
+camera.lookAt(eyes.add(new T.Vector3(0,-.022,0)));
+renderer.render(scene,camera);
+let bytes=0;
+model.traverse(o=>{if(o.geometry?.attributes.chiFold)bytes+=o.geometry.attributes.chiFold.array.byteLength;});
+window.study={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,bytes};
+const p=document.createElement('p');
+p.textContent=id+' | Reconstructed appearance in a test light. No archival likeness claimed. '+JSON.stringify(window.study);
+document.body.appendChild(p);
+</script></body></html>

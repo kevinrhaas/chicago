@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- T-4681. Serve chicago/4d over HTTP, open tools/coachwork_study.html.
+     Optional ?coach=otis|pullman|armour|glessner and ?view=side.
+     The inactive varnish path is the original v1 shader. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>1904 carriage varnish study</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../renderers/web/vendor/three-0.185.1/three.module.js",
+          "three/addons/": "../renderers/web/vendor/three-0.185.1/addons/"
+        }
+      }
+    </script>
+    <style>
+      body {
+        max-width: 1602px;
+        margin: 0 auto;
+        background: #15232c;
+        color: #f6f7fc;
+        font-family: Arial, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        letter-spacing: 1px;
+        padding: 20px 24px;
+        gap: 20px;
+        font-size: 17px;
+        color: #b6c5ca;
+      }
+      header b {
+        font-family: Georgia, serif;
+        font-size: 27px;
+        font-weight: 400;
+        letter-spacing: 0.1px;
+        color: white;
+        margin-right: auto;
+      }
+      section {
+        display: flex;
+        gap: 2px;
+      }
+      figure {
+        position: relative;
+        margin: 0;
+        min-width: 0;
+        flex: 1;
+      }
+      h2 {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        font-size: 19px;
+        margin: 0;
+        background: #182532d9;
+        border-radius: 4px;
+        padding: 10px 14px;
+      }
+      img {
+        display: block;
+        width: 100%;
+      }
+      footer {
+        padding: 14px 24px 18px;
+        font-size: 18px;
+        color: #e5eaf0;
+      }
+      @media (max-width: 700px) {
+        section { flex-direction: column; }
+        header { flex-wrap: wrap; gap: 6px; }
+        h2 { font-size: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Prairie Avenue · 1904</b>
+      <span><span id="coach">ARMOUR</span> BROUGHAM &nbsp; / &nbsp; MATERIAL STUDY</span>
+    </header>
+    <section>
+      <figure>
+        <h2>Before</h2>
+        <img id="a" alt="Carriage with its original varnish" />
+      </figure>
+      <figure>
+        <h2>After</h2>
+        <img id="b" alt="Carriage with the worn finish applied to the varnish" />
+      </figure>
+    </section>
+    <footer>
+      Look at the rear panel. Worn varnish spreads the reflection over a wider area. Both views use the
+      same camera and studio lighting.
+    </footer>
+    <script type="module">
+      import * as T from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { plainTransmissiveGlass } from '../renderers/web/js/glass.js';
+      import { applyCoachwork } from '../renderers/web/js/coachwork.js';
+      const root = '../renderers/web/';
+      const loops = await (await fetch('../data/transport/driven/loops.json')).json();
+      const rows = loops.rows.filter((r) => r.scene === '1904');
+      const query = new URLSearchParams(location.search);
+      const row =
+        rows.find((r) => r.vehicle_finish.seed.split('-')[0] === query.get('coach')) ??
+        rows.find((r) => r.vehicle_finish.seed === 'armour-brougham-1904');
+      document.getElementById('coach').textContent = row.vehicle_finish.seed.split('-')[0].toUpperCase();
+      const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(800, 620);
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.95;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFShadowMap;
+      const sky = new T.Scene();
+      sky.background = new T.Color(0.8, 1, 1.3);
+      const block = (x, y, z, w, h, d, color) => {
+        const box = new T.Mesh(
+          new T.BoxGeometry(w, h, d),
+          new T.MeshBasicMaterial({ color: new T.Color(...color), side: T.DoubleSide }),
+        );
+        box.position.set(x, y, z);
+        sky.add(box);
+      };
+      block(0, -3, 0, 36, 1, 36, [0.21, 0.18, 0.135]);
+      for (let j = -3; j <= 3; ++j) {
+        block(6, 0.1, j * 3, 0.4, 5, j % 2 ? 1.9 : 2.75, [0.16, 0.12, 0.08]);
+        block(-7, 0.1, j * 3, 0.4, 6, 2, [0.12, 0.16, 0.11]);
+      }
+      block(6, 1, 0, 0.4, 2, 1, [4, 4, 4]);
+      block(-2, 0, 8, 9, 6, 0.5, [0.2, 0.155, 0.13]);
+      block(-2, 0.5, -8, 10, 5, 0.5, [0.21, 0.2, 0.18]);
+      const env = new T.PMREMGenerator(renderer).fromScene(sky, 0.015, 0.1, 40);
+      const scene = new T.Scene();
+      scene.background = new T.Color('#bcc3ca');
+      scene.environment = env.texture;
+      scene.environmentIntensity = 1.15;
+      const sun = new T.DirectionalLight(0xffebce, 3.1);
+      sun.position.set(5, 3.6, 3);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.normalBias = 0.003;
+      sun.shadow.bias = -0.00012;
+      sun.shadow.camera.far = 25;
+      scene.add(sun);
+      const floor = new T.Mesh(
+        new T.PlaneGeometry(180, 180),
+        new T.MeshStandardMaterial({ color: 0x978975, roughness: 1 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      const model = (await new GLTFLoader().loadAsync(root + row.vehicle_file)).scene;
+      plainTransmissiveGlass(model);
+      model.traverse((o) => {
+        if (o.isMesh) o.castShadow = o.receiveShadow = true;
+      });
+      scene.add(model);
+      const camera = new T.PerspectiveCamera(32, 800 / 620, 0.01, 120);
+      window.renderPair = async ({
+        x = 2.5,
+        y = 1.3,
+        z = -4.95,
+        tx = 0,
+        ty = 1.08,
+        tz = -0.42,
+        light = [-3, 1.3, -5],
+        fresh = false,
+        coarse = false,
+      } = {}) => {
+        camera.position.set(x, y, z);
+        camera.lookAt(tx, ty, tz);
+        sun.position.fromArray(light);
+        const stats = [];
+        let finish = row.vehicle_finish;
+        if (fresh) finish = { ...finish, dust: 0, scuffs: 0, gloss: 1 };
+        for (const id of ['a', 'b']) {
+          const work = applyCoachwork(model, finish, {
+            wheelRadius_m: row.wheel_radii_m[0],
+            weatherClearcoat: id === 'b' && !coarse,
+          });
+          renderer.render(scene, camera);
+          const img = document.getElementById(id);
+          img.src = renderer.domElement.toDataURL();
+          await img.decode();
+          stats.push({
+            calls: renderer.info.render.calls,
+            triangles: renderer.info.render.triangles,
+            textures: renderer.info.memory.textures,
+            programs: renderer.info.programs.length,
+          });
+          work.dispose();
+        }
+        return { stats, equal: document.getElementById('a').src === document.getElementById('b').src };
+      };
+      window.done = await renderPair(
+        query.get('view') === 'side'
+          ? { x: 4.65, y: 1.35, z: -3.2, ty: 1.11, tz: -0.24, light: [5, 3.6, 3] }
+          : {},
+      );
+    </script>
+  </body>
+</html>

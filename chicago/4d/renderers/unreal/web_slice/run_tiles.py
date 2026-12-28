@@ -36,6 +36,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import slice_rules  # noqa: E402
+import web_paving  # noqa: E402
+import web_relief  # noqa: E402
+import ground_grain  # noqa: E402
 import tile_floors  # noqa: E402
 import tiles_bundle as tb  # noqa: E402
 from run_slice import ENGINE_INI, UPROJECT  # noqa: E402  one viewer project, one set of settings
@@ -100,6 +103,23 @@ def soft_rule() -> str:
                          for (f, t), name in zip(text.items(), ('is_soft', 'let_through'))])
 
 
+def paving_rule() -> str:
+    """The 1893 fair's pavings: how they are built here, and the web's file that holds their numbers."""
+    return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE)])
+
+
+def grain_rule(year) -> str:
+    """The grain on a tile's own ground: how it is built here, the web's two tiles, how strongly it shows them, and the town's turf in a year that has one."""
+    return tb.digest_of([tb.sha256(HERE / 'ground_grain.py'), ground_grain.numbers(),
+                         *(tb.sha256(f) for f in (*(ground_grain.WEB / n for n in ('ground-strip-mask.js', 'grass-grain.js')), *ground_grain.turf_files(year)))])
+
+
+def relief_of(m: dict, units) -> dict:
+    """The sheets a building's walls and roof wear, by the web's own rule, for the masters among `units`."""
+    files = {tb.master_name(p): HERE.parents[2] / p for p in m['masters']}
+    return web_relief.worn({u[8:]: files[u[8:]] for u in units if u.startswith('masters/')}, m['scene']['id'])
+
+
 def frame_digest() -> str:
     """What only the unit frame/year is made by."""
     return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'slice_rules.py')])
@@ -108,17 +128,36 @@ def frame_digest() -> str:
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
 WALKABLE = ['terrain', 'streets', 'street-grid', 'frontage', 'wharves', 'working_bank', 'yard-ground', 'enclosures', 'context',
             'context:1871', 'railway', 'horse-railways-1871', 'tunnels-1871', 'coach-house']
+# Made solid after whole years were imported. Such a layer is in the stamp of the tiles that hold it, or a
+# project from before would keep it hollow: add new ones here. `structures` is a building carried from the
+# web's drawing, because its model has parts the web leaves out; `fort-gates` are the shut leaves of its gates.
+SOLID_SINCE = ['structures', 'fort-gates']
+WALKABLE += SOLID_SINCE
 SURFACES = 'surfaces/all'   # the materials every other unit's instances hang from
 
 
 def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[str, str]:
     units = dict(tb.importable(m, importer, options, frame_digest()))
+    for k, t in m['tiles'].items():
+        if now := sorted({r['layer'] for r in t.get('meshes', [])} & set(SOLID_SINCE)):
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'solid', now])
+        # A shape's own file does not tell a tile how to place it: how far it is drawn, its shadow and whether it
+        # stops a walker are set where it stands, so they belong to the tile's stamp too.
+        if placed := {p: [(q := m['prototypes'].get(p, {})).get('gone_beyond_m'), q.get('casts_shadow', True), q.get('solid', False), len(q.get('levels', []))]
+                      for u in t['uses'] if u.startswith('prototypes/') for p in [Path(u).stem]}:
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'placed', placed])
     soft = soft_rule()
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
-        units[SURFACES] = importer
-        for u in [u for u in units if u.startswith('materials/') and slice_rules.is_leaf(u[10:])]:
-            units[u] = tb.digest_of([units[u], 'leaves'])      # tile_materials.py goes by the same rule
+        grain = grain_rule(m['scene']['id'])
+        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0]])
+        units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
+        sheets = tb.digest_of([tb.sha256(HERE / 'web_relief.py'), web_relief.sheets()])
+        units.update({f'masters/{k}': tb.digest_of([units[f'masters/{k}'], sheets, worn]) for k, worn in relief_of(m, units).items()})
+        for u in [u for u in units if u.startswith('materials/')]:      # tile_materials.py goes by the same rule
+            kinds = [slice_rules.year_surface(u[10:], w)[0] for w in ('Opaque', '_Mask')]
+            if kinds != ['Opaque', 'Mask']:
+                units[u] = tb.digest_of([units[u], kinds, *([paving_rule()] if 'FairStreet' in kinds else [])])
     return units
 
 
@@ -242,7 +281,8 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
     if not units and not new:
         return
     out = job_dir / 'surfaces.json'
-    (job_dir / 'job2.json').write_text(json.dumps({**job, 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
+    grain = ground_grain.write(job_dir / 'grain', year=m['scene']['id'])
+    (job_dir / 'job2.json').write_text(json.dumps({**job, 'ground_grain': grain, 'relief_sheets': web_relief.sheets(), 'relief_worn': relief_of(m, units), 'dress': sorted(units), 'surfaces_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'tile_materials.py', job_dir / 'job2.json', log.with_name(log.stem + '.surfaces.log'))
     if not out.is_file():
         raise Kept(f'the surfaces were not finished (exit {code}); see {log.stem}.surfaces.log')
@@ -306,7 +346,7 @@ def update(a) -> dict:
         raise Kept(f"{level} is gone but actors of it are still there: put the level back, or remove them")
     job_dir = staging / 'job'
     job_dir.mkdir()
-    job = {'export': str(export), 'source': str(source), 'year': year, 'root': f'/Game/WebSlice/{year}', 'level': level, **options,
+    job = {'export': str(export), 'source': str(source), 'year': year, 'sky': slice_rules.sky_of(m['scene'])[0], 'root': f'/Game/WebSlice/{year}', 'level': level, **options,
            'own_level': fresh or all(f in owned for f in package_files(project, level)),
            'import': plan['import'], 'masters': {f'masters/{tb.master_name(p)}': p for p in m['masters']},
            'master_names': {p: tb.master_name(p) for p in m['masters']}, 'result': str(job_dir / 'result.json')}
@@ -397,7 +437,11 @@ def main() -> int:
             (project / 'ChicagoYears.uproject').write_text(json.dumps(UPROJECT, indent=2) + '\n')
             (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
         with alone(project):
-            print(json.dumps(update(a)))
+            done = update(a)
+        day = done.get('daylight') or {}
+        if str(day.get('sky_from', '')).startswith('nothing'):
+            print(f"WARNING: {done['year']} stands under a {day['sky']} sky by default, from {day['sky_from']}. Export it again.", file=sys.stderr)
+        print(json.dumps(done))
         return 0
     except Kept as e:
         print(f'NOT IMPORTED, the project is as it was: {e}', file=sys.stderr)

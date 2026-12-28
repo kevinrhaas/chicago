@@ -327,7 +327,7 @@ const angleOff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 // ---- main.js goToTarget: a standing figure, and a card's own address -------------------
 {
-  const source = await readFile(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  const source = (await readFile(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   // From T-3573's outingLoop and meetAtDoor (someone at home: to their door, and out they come).
   const begin = source.indexOf('  /**\n   * T-3573: the walk round a house');
   const end = source.indexOf('  /** The future welcome picker', begin);

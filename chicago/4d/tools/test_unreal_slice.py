@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The Unreal web slice's rules that need no engine: surfaces, light, Nanite, doubled street strips, pairs."""
 import json
+import math
 import sys
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
+import ground_grain  # noqa: E402
 import slice_rules as rules  # noqa: E402
+import web_paving  # noqa: E402
+import web_relief  # noqa: E402
 
 try:
     import numpy as np
@@ -60,6 +65,9 @@ class Surfaces(unittest.TestCase):
     def test_names(self):
         self.assertTrue(rules.is_leaf('timber-leaves') and rules.is_leaf('glessner_vines'))
         self.assertFalse(rules.is_leaf('door_leaf'))
+        # The marsh of 1835: blades and seed heads let the sun through, stems and flower heads do not.
+        for name, thin in (('flora_leaf_fb16c96bea46', True), ('flora_sward_6068d5005851', True), ('flora_mask_a90b347bf640', True), ('flora-sward', True), ('flora_solid_2e74830fca62', False), ('street_grid_parkway_grass_plat', False)):
+            self.assertEqual(rules.is_leaf(name), thin, name)
         self.assertTrue(rules.is_lawn('street-grid-parkway-grass_plat'))
         self.assertFalse(rules.is_lawn('turf_blade_dark'))
         self.assertTrue(rules.is_glass_name('k12_glass'))
@@ -101,6 +109,48 @@ class Light(unittest.TestCase):
 
     def test_elevation_from_the_stamp(self):
         self.assertAlmostEqual(rules.sun_elevation({'sun': [0.3651, 0.8906, 0.2713]}), 62.94, 1)
+
+
+class YearSky(unittest.TestCase):
+    def test_a_fair_sky_nobody_recorded_says_so(self):
+        for scene in ({}, {'shown': None}, {'shown': {'weather': None}}, {'shown': {'weather': {'cloud': 'hail'}}}):
+            named, sky, said_by = rules.sky_of(scene)
+            self.assertEqual((named, sky), ('fair', rules.SKIES['fair']))
+            self.assertTrue(said_by.startswith('nothing'))
+        self.assertEqual(rules.sky_of({'shown': {'weather': {'cloud': 'fair'}}})[2], 'the export')
+
+    def test_only_a_closed_sky_hides_the_sun(self):
+        self.assertEqual([k for k, v in rules.SKIES.items() if v['hides_sun']], ['overcast'])
+        self.assertTrue(all(v['cover'] < rules.SKIES['overcast']['cover'] for k, v in rules.SKIES.items() if k != 'overcast'))
+
+
+class YearPlants(unittest.TestCase):
+    def test_every_plant_of_the_years_lets_light_through(self):
+        for name in ('railway_tufts_0', 'railway-tufts', 'plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0', 'timber_leaves_0'):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Leaves', True), name)
+        for name in ('fence_lath_0', 'timber_0', 'signboard_timber_0', 'house_number_gilt_0', 'garden_beds_town_0'):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Mask', True), name)
+
+    def test_a_strip_that_runs_out_has_a_soft_edge(self):
+        for was in ('M_Default_Mask', 'M_Default_Mask_DS'):
+            self.assertEqual(rules.year_surface('railway_cinders_softedge_0123456789ab', was), ('SoftEdge', was.endswith('_DS')))
+        self.assertEqual(rules.year_surface('railway_cinders_0123456789ab', 'M_Default')[0], 'Opaque')
+
+    def test_heads_wear_no_gloss_and_leaves_let_light_through(self):
+        for name, was, want in (('flora_solid_2e74830fca62', 'M_Default_DS', ('Matt', True)), ('flora_sward_6068d5005851', 'M_Default_Mask_DS', ('Leaves', True)),
+                                ('oak-boards_1', 'M_Default', ('Opaque', False)), ('oak-boards_1', 'M_Default_Mask', ('Mask', False)),
+                                ('glass_1', 'M_Default_Blend_DS', ('Blend', True)), ('water_surface_1', 'M_Default', ('Water', True))):
+            self.assertEqual(rules.year_surface(name, was), want)
+
+    def test_a_petal_and_a_head_keep_their_hue(self):
+        for c in ((0.42, 0.22, 0.08), (0.9, 0.67, 0.5), (0.2, 0.2, 0.2)):       # colours of the 1835 export's flowers and heads
+            out = rules.passed_through(*c)
+            for a, b in zip(out, c):
+                self.assertAlmostEqual(a / out[0], b / c[0], places=6)
+
+    def test_a_green_leaf_sends_on_a_yellower_light(self):
+        r, g, b = rules.passed_through(0.1, 0.2, 0.05)
+        self.assertGreater(r / b, 0.1 / 0.05)
 
 
 class Nanite(unittest.TestCase):
@@ -150,6 +200,111 @@ class Pairs(unittest.TestCase):
             self.assertEqual(pair.size, (320, 90 + compose_pair.BAR))
             self.assertGreater(pair.getpixel((80, 100))[0], 150)
             self.assertGreater(pair.getpixel((240, 100))[2], 150)
+
+
+class FairPaving(unittest.TestCase):
+    """The 1893 pavings take every number from the web's own file (web_paving.py)."""
+    def test_the_numbers_are_the_web_files_own(self):
+        r, js = web_paving.read(), web_paving.SOURCE.read_text()
+        self.assertEqual(set(r['stone_m']), {'asphalt', 'macadam', 'gravel', 'worn'})
+        for k, v in r['stone_m'].items():
+            self.assertIn(f'{k}: {v}', js)
+        self.assertEqual(len(r['trod']), js.count('{ id: '))
+        self.assertTrue(all(0 < share <= 1 for _, share in r['trod']))
+        self.assertEqual(web_paving.stone(r, 'path'), (0.0, 0.0))        # laid without stones or tread
+
+    def test_the_shader_is_whole_and_in_unreals_words(self):
+        code = web_paving.code(web_paving.read())
+        self.assertEqual(code.count('{'), code.count('}'))
+        self.assertEqual(code.count('('), code.count(')'))
+        for glsl in ('vec2', 'vec3', 'fract(', 'mix(', '$', '`', 'float2(0.0)', 'diffuseColor'):
+            self.assertNotIn(glsl, code)
+
+    def test_a_number_that_has_moved_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'fair-paving-1893.js'
+            f.write_text(web_paving.SOURCE.read_text().replace('grit*.54', 'grit*GRIT'))
+            with self.assertRaises(ValueError):
+                web_paving.read(f)
+
+    def test_a_street_of_the_fair_wears_it(self):
+        self.assertEqual(rules.year_surface('fair_street_2a31a572f375', 'M_Default_Opaque'), ('FairStreet', False))
+        self.assertEqual(rules.year_surface('street-grid-walk', 'M_Default_Opaque'), ('Opaque', False))
+
+
+class GroundGrain(unittest.TestCase):
+    """The fine grain on a tile's own ground comes out of the web's functions, at the web's strength."""
+
+    def test_the_strengths_are_read_from_the_shaders(self):
+        import ground_grain
+        n = ground_grain.numbers()
+        self.assertEqual(sorted(n), ['grass', 'grit'])
+        for one in n.values():
+            self.assertTrue(0 < one['tone'] < 1 and 0 < one['relief'] <= 1, one)
+
+    def test_a_number_that_moved_stops_the_import(self):
+        import ground_grain
+        with tempfile.TemporaryDirectory() as d:
+            for f in ('streets.js', 'terrain.js'):
+                (Path(d) / f).write_text((ground_grain.WEB / f).read_text().replace('chiGrain, mix(', 'chiGrain, mox('))
+            with self.assertRaisesRegex(ValueError, 'streets.js.*0 times'):
+                ground_grain.numbers(d)
+
+    def test_a_tiles_ground_has_its_own_surface(self):
+        for was, want in (('MI_Opaque', 'Ground'), ('MI_Mask', 'GroundMask')):
+            self.assertEqual(rules.year_surface('streets__drape_e0_n0_baked_from_above', was)[0], want)
+        self.assertNotIn('Ground', rules.year_surface('ground_e0_n0_baked_from_above', 'MI_Blend')[0])
+        self.assertNotIn('Ground', rules.year_surface('ground_sill_timber_1', 'MI_Opaque')[0])
+
+
+class WebRelief(unittest.TestCase):
+    """Walls and roofs take their boards, logs and shingles by the web's own rule (web_relief.py)."""
+
+    def test_the_sheets_are_the_webs(self):
+        s = web_relief.sheets()
+        self.assertEqual(set(s), {'clapboard', 'hewn_log', 'roof_shingle', 'roof_board', 'brick', 'clay'})
+        self.assertTrue(all(1 < v['tile_m'] < 10 for v in s.values()))
+        self.assertEqual((s['roof_shingle']['tone'], s['roof_board']['tone']), (1.0, 0.0))      # the board roof has no tone in its sheet
+
+    def test_paint_hides_the_wood_and_a_post_stands_up(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / '1835').mkdir()
+            for name, r in (('bare', {'archetype': 'frame_dwelling'}), ('white', {'archetype': 'frame_dwelling', 'reconstruction': {'finish_key': 'white_paint'}}),
+                            ('fort', {'archetype': 'palisade'}), ('mill', {'archetype': 'windmill'})):
+                (Path(d) / f'1835/{name}.json').write_text(json.dumps(r))
+            got = web_relief.worn(dict.fromkeys(['bare__x', 'white__x', 'fort__x', 'mill__x', 'none__x']), 1835, data=d)
+        self.assertGreater(got['bare__x']['wall']['tone'], got['white__x']['wall']['tone'])
+        self.assertTrue(got['fort__x']['log']['upright'])
+        self.assertEqual(set(got['mill__x']), {'roof_shingle', 'roof_board'})
+        self.assertEqual(set(got['none__x']), {'roof_shingle', 'roof_board'})
+
+    def test_an_early_chimney_is_brick_or_clay_and_a_later_one_is_left_alone(self):
+        def model(path, *surfaces):
+            head = json.dumps({'materials': [{'name': n, 'pbrMetallicRoughness': {'baseColorTexture': {}} if own else {}} for n, own in surfaces]}).encode()
+            path.write_bytes(b'glTF' + struct.pack('<IIII', 2, 20 + len(head), len(head), 0x4E4F534A) + head)
+            return path
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for year in ('1835', '1904'):
+                (d / year).mkdir()
+                for name, r in (('cabin', {'archetype': 'log_dwelling'}), ('shop', {'archetype': 'frame_dwelling'})):
+                    (d / f'{year}/{name}.json').write_text(json.dumps(r))
+            files = {'cabin__x': model(d / 'a.glb', ('chimney', False)), 'shop__x': model(d / 'b.glb', ('chimney', False), ('brick', True))}
+            early, late = (web_relief.worn(files, y, data=d) for y in (1835, 1904))
+        self.assertEqual((early['cabin__x']['chimney']['sheet'], early['shop__x']['chimney']['sheet']), ('clay', 'brick'))
+        self.assertNotIn('brick', early['shop__x'])      # it brings its own picture
+        self.assertNotIn('chimney', {**late['cabin__x'], **late['shop__x']})
+
+
+class TownTurf(unittest.TestCase):
+    def test_only_1835_has_a_town_of_short_turf(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = ground_grain.turf(Path(d), 1835)
+            self.assertIsNone(ground_grain.turf(Path(d), 1904))
+            self.assertTrue(Path(t['file']).is_file() and Path(t['mask']['file']).is_file())
+        self.assertTrue(0.2 < t['mean'] < 0.6 and all(a < b for a, b in zip(t['dark'], t['light'])))
+        self.assertTrue(ground_grain.turf_files(1835))
+        self.assertEqual(ground_grain.turf_files(1904), [])
 
 
 if __name__ == '__main__':

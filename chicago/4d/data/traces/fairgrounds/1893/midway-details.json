@@ -130,6 +130,7 @@
     "The low post and wire borders use short rope segments. The paired peaks at Cottage Grove and low hipped booths at the east end follow references 11 and 12. Their exact positions are estimates. The generic booths at 67th Street are inferred from the 60th Street gate.",
     "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances.",
     "The boarding courts use the six platform positions on each side reported by the Chicago Tribune on June 18. The surrounding booths and flagpoles move clear of these stair runs. Their placements, heights, colours, and a second arched canopy are inferred.",
+    "The inferred kiosk east of the Lapland entrance leaves the approach between the two groups of chairs open, as in Official Views plate 111. The photograph of the western stands does not fix its position.",
     "MIDWAY-LOTS.md records the yard finishes. The little stands by the western plots and the awnings near Dahomey interpret the photographs. Their exact positions, number, colors and the nursery stock are estimates."
   ],
   "sites": [
@@ -2982,8 +2983,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 2867.42,
-      "n": -11129.7,
+      "e": 2880.4,
+      "n": -11132.5,
       "height": 3.33,
       "yaw": 0,
       "ref": 10,

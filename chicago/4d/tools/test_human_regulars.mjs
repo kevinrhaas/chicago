@@ -344,7 +344,9 @@ for (const lod of [0, 1, 2, 3]) {
     assert.equal(R.fitRegulars(gltf.scene, { sceneId: '1812' }), null, `LOD${lod}: a second call does nothing`);
     meshesOf(gltf.scene).forEach((m, k) => { assert.equal(m.geometry.attributes.position.count, held[k][0]); assert.deepEqual(m.geometry.attributes.position.array, held[k][1], `LOD${lod} ${m.name}: a second call moved it`); });
     assert(report && report.loops === ys.length && report.tails > 0.1, `LOD${lod}: report ${JSON.stringify(report)}`);
-    check(report.overalls?.moved > 0, `LOD${lod}: the overalls not taken in (report ${JSON.stringify(report)})`);
+    // T-3553: a pair cut to a pattern in the export is close already (CLOSE_MAX above holds it) and is not taken in again.
+    if (/^cut_/.test(pieceOf(drawn.scene, 'linen_overalls').userData.pattern ?? '')) check(!report.overalls, `LOD${lod}: a pattern-cut pair was taken in again`);
+    else check(report.overalls?.moved > 0, `LOD${lod}: the overalls not taken in (report ${JSON.stringify(report)})`);
     // The 1835 garrison keeps the coatee; a store with no scene dresses the 1812 private.
     for (const [sceneId, applies] of [['1835', false], ['1904', false], ['1812', true], [null, true]]) {
       const g = await load(ASSET, lod); before(g.scene);

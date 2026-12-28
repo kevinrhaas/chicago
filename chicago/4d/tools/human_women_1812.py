@@ -52,6 +52,7 @@ import math
 from pathlib import Path
 
 from human_dress_components import need, digest, empty, bodice, blouse, leg_follow
+from human_trouser_pattern import PATTERN_WORN, _hull, _reach
 from human_workwear_fit import _clip, _slab_points
 from human_period_wardrobe import finish_edges
 from human_lady_1904 import _section, _ray_radius
@@ -99,8 +100,9 @@ TAILORING = {
         peplum=dict(length=.15, ease=.008, flare=.022, front_gap_deg=1., rows=6),
         selvage=dict(height=.032, lift=.0016, rows=2),
         leggings=dict(bottom_y=.11, above_skirt_hem=.07, ease=.011),
-        blanket=dict(ease=.034, hem_below_spine02=.09, top_below_neck01=.012, front_gap=.065, sleeve_to_x=.33,
-                     smooth=40, smooth_floor=.012, gap=.006),
+        blanket=dict(ease=.016, hem_below_spine02=.09, top_below_neck01=-.006, front_deg=24., smooth=5, centre_z=-.020,
+                     above_elbow=.030, back_from_deg=95., back_span_deg=70., columns=61, rows=26, relax=6, fold=.007, folds=9.,
+                     skin_spread=18, arm_lets_go=.09, arm_poses=((72., 0.), (72., 26.), (72., -20.))),
         brooches=dict(count=3, radius=.0085, first_below_neck01=.045, spacing=.034, standoff=.002, sides=10),
     ),
 }
@@ -647,108 +649,175 @@ def leggings(body, bones, t, skirt_hem, material):
     return out
 
 
-def lay_over(mesh, unders, gap, reach=.08, cell=.03, cycles=4, relax=12):
-    """Move each point of `mesh` out along its own normal until it lies `gap` outside the
-    triangles of the garments `unders` it would meet within `reach` (a ray each way from the
-    point), so a shell cut off the body sits over fuller garments beneath it; then relax the
-    shell (Laplacian, `relax` steps; its cut edges along themselves) so heavy cloth spans
-    the step it was pushed over instead of moulding to it, and push again, `cycles` times. Returns the points the
-    last push still had to move."""
-    P, N = mesh['positions_m'], mesh['_normals']
-    bins = {}
-    for f in (f for u in unders for f in ([[u['positions_m'][i] for i in t] for t in u['triangles']])):
-        a, b, c = f
-        lo = [int(math.floor(min(a[k], b[k], c[k])/cell)) for k in range(3)]
-        hi = [int(math.floor(max(a[k], b[k], c[k])/cell)) for k in range(3)]
-        for x in range(lo[0], hi[0]+1):
-            for y in range(lo[1], hi[1]+1):
-                for z in range(lo[2], hi[2]+1):
-                    bins.setdefault((x, y, z), []).append((a, b, c))
-    def sub(u, v): return [u[0]-v[0], u[1]-v[1], u[2]-v[2]]
-    def dot(u, v): return u[0]*v[0]+u[1]*v[1]+u[2]*v[2]
-    def cross(u, v): return [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
-    def push():
-        moved = 0
-        for i, p in enumerate(P):
-            n = N[i]; o = [p[k]-reach*n[k] for k in range(3)]
-            seen, cand = set(), []
-            for j in range(9):
-                q = [o[k]+n[k]*2*reach*j/8 for k in range(3)]
-                key = tuple(int(math.floor(q[k]/cell)) for k in range(3))
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
-                        for dz in (-1, 0, 1):
-                            kk = (key[0]+dx, key[1]+dy, key[2]+dz)
-                            if kk not in seen:
-                                seen.add(kk); cand += bins.get(kk, [])
-            best = None
-            for a, b, c in cand:
-                e1, e2 = sub(b, a), sub(c, a)
-                h = cross(n, e2); det = dot(e1, h)
-                if abs(det) < 1e-12:
-                    continue
-                s = sub(o, a); u = dot(s, h)/det
-                if u < 0 or u > 1:
-                    continue
-                qv = cross(s, e1); v = dot(n, qv)/det
-                if v < 0 or u+v > 1:
-                    continue
-                tt = dot(e2, qv)/det
-                if 0 <= tt <= 2*reach and (best is None or tt > best):
-                    best = tt
-            if best is not None and best-reach+gap > 0:
-                d = best-reach+gap
-                P[i] = [p[k]+d*n[k] for k in range(3)]; moved += 1
-        return moved
-    nbr = [set() for _ in P]
-    edges = {}
-    for f in mesh['triangles']:
-        for a, b in zip(f, f[1:]+f[:1]):
-            nbr[a].add(b); nbr[b].add(a)
-            key = (min(a, b), max(a, b)); edges[key] = edges.get(key, 0)+1
-    boundary = {i for (a, b), c in edges.items() if c == 1 for i in (a, b)}
-    along = {i: set() for i in boundary}
-    for (a, b), c in edges.items():
-        if c == 1:
-            along[a].add(b); along[b].add(a)
-    moved = push()
-    for _ in range(cycles):
-        for _ in range(relax):
-            cur = [list(p) for p in P]
-            for i in range(len(P)):
-                # An edge relaxes along itself only, so the cut line smooths without shrinking.
-                ring = (along[i] if len(along[i]) == 2 else ()) if i in boundary else nbr[i]
-                if not ring:
-                    continue
-                avg = [math.fsum(cur[j][k] for j in ring)/len(ring) for k in range(3)]
-                P[i] = [cur[i][k]+.5*(avg[k]-cur[i][k]) for k in range(3)]
-        moved = push()
-    return moved
+def _ease(t):
+    t = max(0., min(1., t)); return t*t*(3-2*t)
+
+
+def _arm_pose(bones, down, swing):
+    """The figure with its arms lowered `down` degrees from the rest pose and swung `swing` forward,
+    as a function from a vertex's skin to (matrix, offset): the browser's own linear blend."""
+    parts = {}
+    for side, sign in (('l', 1), ('r', -1)):
+        h = bones['upperarm_'+side]['head_m']; a, b = math.radians(-sign*down), math.radians(-swing)
+        ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
+        # about +z (down), then about +x (the swing)
+        R = [[ca, -sa, 0.], [cb*sa, cb*ca, -sb], [sb*sa, sb*ca, cb]]
+        parts[side] = (R, [h[i]-math.fsum(R[i][j]*h[j] for j in range(3)) for i in range(3)])
+    eye = ([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]], [0., 0., 0.])
+    def of(w):
+        M = [[0.]*3 for _ in range(3)]; o = [0.]*3
+        for b, v in w.items():
+            arm = b.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))
+            R, q = parts[b[-1]] if arm else eye
+            for i in range(3):
+                o[i] += v*q[i]
+                for j in range(3):
+                    M[i][j] += v*R[i][j]
+        return M, o
+    return of
+
+
+def _inverse(M, v):
+    a, b, c = M; cr = lambda p, q: [p[1]*q[2]-p[2]*q[1], p[2]*q[0]-p[0]*q[2], p[0]*q[1]-p[1]*q[0]]
+    bc, ca, ab = cr(b, c), cr(c, a), cr(a, b); d = math.fsum(a[i]*bc[i] for i in range(3))
+    return [(bc[i]*v[0]+ca[i]*v[1]+ab[i]*v[2])/d for i in range(3)] if abs(d) > .2 else None
+
 
 def blanket(body, bones, t, material, under):
-    """A trade blanket round the shoulders: a thick shell off the body's own surface from the
-    foot of the neck over the shoulders and upper arms and down the back and sides to the
-    hip, open down the front where its edges are held, smoothed as heavy wool bridges the
-    hollows; skinned as the body beneath, so it comes down with the arms."""
-    neck = bones['neck_01']['head_m'][1]; spine = bones['spine_02']['head_m'][1]; cz = bones['spine_03']['head_m'][2]
-    lo, hi = spine-t['hem_below_spine02'], neck-t['top_below_neck01']
-    reach = t['sleeve_to_x']
-    fields = [lambda v: v['p'][1]-lo, lambda v: hi-v['p'][1], lambda v: reach-abs(v['p'][0])]
-    def pieces(poly):
-        back = _clip(poly, lambda v: cz-v['p'][2])
-        front = _clip(poly, lambda v: v['p'][2]-cz)
-        left = _clip(front, lambda v: v['p'][0]-t['front_gap'])
-        right = _clip(front, lambda v: -v['p'][0]-t['front_gap'])
-        return [back, left, right]
-    out = G._poly_shell(body, bones, 'trade_blanket', material, fields, t['ease'], [(lo, 9.)], neck, pieces,
-                        smooth=(t['smooth'], t['smooth_floor']))
-    loose = G._armpit_ease(out, body, bones, .012)
-    laid = lay_over(out, under, t['gap'])
-    out.pop('_normals', None)
-    out = finish_edges(out, .002)
-    out['receipt'] = dict(garment='trade blanket round the shoulders', hem_y_m=lo, top_y_m=hi, front_gap_m=t['front_gap'],
-                          to_x_m=reach, ease_m=t['ease'], armpit_points_eased=loose, laid_over_points=laid)
+    """A trade blanket round the shoulders, cut as a sheet and not as a coat (T-3553): it lies from
+    the foot of the neck over the shoulders and falls straight from the widest thing under it, to
+    above the elbows at the sides and in front, where the forearms come out from under it, and to
+    the hip behind; open down the front, with soft folds that deepen to the hem.
+
+    It is shaped over the shirt with the arms down and swinging, the way it is worn, and then
+    carried back to the rest pose (arms out) through its own skin weights, so the browser's blend
+    brings it down to exactly this shape."""
+    neck = bones['neck_01']['head_m'][1]; low = bones['spine_02']['head_m'][1]-t['hem_below_spine02']; top = neck-t['top_below_neck01']
+    P = [(p, w) for m in under for p, w in zip(m['positions_m'], m['weights'])]
+    P += [(p, w) for p, w in zip(body['meshes'][0]['positions_m'], body['meshes'][0]['weights']) if top-.12 < p[1] < neck+.02]
+    fore = ('lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+    clouds = []; worn = None
+    for down, swing in t['arm_poses']:
+        of = _arm_pose(bones, down, swing); cloud = []
+        for p, w in P:
+            if math.fsum(v for b, v in w.items() if b.startswith(fore)) > .35:
+                continue
+            M, o = of(w); cloud.append(([math.fsum(M[r][c]*p[c] for c in range(3))+o[r] for r in range(3)], w))
+        clouds.append(cloud); worn = worn or (cloud, of)
+    elbow = min(math.fsum(M[1][c]*bones['lowerarm_l']['head_m'][c] for c in range(3))+o[1]
+                for M, o in (_arm_pose(bones, *q)({'upperarm_l': 1.}) for q in t['arm_poses'][:1]))
+    cz = t['centre_z']; ease = t['ease']; n = t['columns']; rows = t['rows']; step = .008
+    ys = [top-step*i for i in range(int((top-low)/step)+2)]
+    ring = [(ease*math.cos(2*math.pi*q/10), ease*math.sin(2*math.pi*q/10)) for q in range(10)]
+    hulls = []
+    for y in ys:
+        cut_ = [(p[0], p[2]) for c in clouds for p, _ in c if abs(p[1]-(y-ease*.35)) < step*1.6]
+        hulls.append(_hull([(x+a, z+b) for x, z in _hull(cut_) for a, b in ring]) if len(cut_) > 2 else hulls[-1])
+    def hem(a):
+        # a: 0 in front, pi behind. Above the elbow round to the back of the arm, then down to the hip.
+        f = _ease((a-t['back_from_deg']*math.pi/180)/(t['back_span_deg']*math.pi/180)); f = f if a <= math.pi else 0.
+        return (elbow+t['above_elbow'])*(1-f)+low*f
+    out = empty('trade_blanket', material); X = []; uv = []
+    # Each column's angle from the front is the same all the way down but for the front opening,
+    # so the hem and the two front edges are single curves; its distance out never comes in again.
+    ang = [math.pi-(math.pi-t['front_deg']*math.pi/180)*abs(-1+2*k/(n-1)) for k in range(n)]
+    side = [1 if 2*k > n-1 else -1 for k in range(n)]
+    R = []
+    for k in range(n):
+        d = (math.sin(ang[k])*side[k], math.cos(ang[k])); r = 0.; row = []
+        for h in hulls:
+            r = max(r, _reach(h, (0., cz), d)); row.append(r)
+        R.append(row)
+    for _ in range(t['smooth']):            # cloth has no steps: evened along and across, never below the hang
+        cur = [list(r) for r in R]
+        for k in range(n):
+            for q in range(len(ys)):
+                a, b = cur[max(0, k-1)][q], cur[min(n-1, k+1)][q]; c, d = cur[k][max(0, q-1)], cur[k][min(len(ys)-1, q+1)]
+                R[k][q] = .5*cur[k][q]+.125*(a+b+c+d)
+    for k in range(n):
+        s_ = -1+2*k/(n-1); end = hem(ang[k]); path = []
+        for q, y in enumerate(ys):
+            fall = max(0., (top-y)/(top-low)); wave = t['fold']*fall*math.cos(s_*math.pi*t['folds'])*(1-abs(s_)**6)
+            r = R[k][q]+wave; here = [math.sin(ang[k])*side[k]*r, y, cz+math.cos(ang[k])*r]
+            if y < end:                     # cut exactly at the hem
+                a = path[-1]; u = (a[1]-end)/(a[1]-y); path.append([a[c]+(here[c]-a[c])*u for c in range(3)]); break
+            path.append(here)
+        length = [0.]
+        for a_, b_ in zip(path, path[1:]):
+            length.append(length[-1]+math.dist(a_, b_))
+        for j in range(rows):
+            want = length[-1]*j/(rows-1); q = 0
+            while q < len(length)-2 and length[q+1] < want:
+                q += 1
+            u = (want-length[q])/max(1e-9, length[q+1]-length[q])
+            X.append([path[q][c]+(path[q+1][c]-path[q][c])*u for c in range(3)]); uv.append([.04+.9*k/(n-1), .06+.42*want])
+    at = lambda k, j: k*rows+j
+    for k in range(n-1):
+        for j in range(rows-1):
+            a, b, c, d = at(k, j), at(k, j+1), at(k+1, j+1), at(k+1, j)
+            for f in ([a, c, b], [a, d, c]):
+                out['triangles'].append(f); out['corner_uvs'].append([list(uv[i]) for i in f])
+    near = [set() for _ in X]
+    for f in out['triangles']:
+        for a, b in zip(f, f[1:]+f[:1]):
+            near[a].add(b); near[b].add(a)
+    for _ in range(t['relax']):
+        cur = [list(x) for x in X]
+        for k in range(1, n-1):
+            for j in range(1, rows-1):
+                i = at(k, j); X[i] = [cur[i][c]+.5*(math.fsum(cur[q][c] for q in near[i])/len(near[i])-cur[i][c]) for c in range(3)]
+    out['positions_m'] = X; out['uvs'] = uv; out['weights'] = [{} for _ in X]
+    cloud, of = worn; under_ = [dict(positions_m=[p for p, _ in cloud], weights=[w for _, w in cloud])]
+    _skin_like(out, under_, 0)
+    # What hangs behind, below the elbow, hangs from the back: an arm brought forward does not drag it along.
+    for i, w in enumerate(out['weights']):
+        behind = _ease((-(X[i][2]-cz))/.06); drop = _ease((elbow+t['arm_lets_go']-X[i][1])/t['arm_lets_go'])
+        keep = 1-behind*drop; arm = math.fsum(v for b, v in w.items() if b.startswith('upperarm') or b.startswith(fore))
+        if keep < 1 and 0 < arm:
+            w = {b: v*(keep if b.startswith('upperarm') or b.startswith(fore) else 1.) for b, v in w.items()}
+            w['spine_02'] = w.get('spine_02', 0.)+arm*(1-keep); out['weights'][i] = w
+    _skin_like(out, None, t['skin_spread'])
+    for i, w in enumerate(out['weights']):
+        M, o = of(w); back = _inverse(M, [X[i][c]-o[c] for c in range(3)])
+        need(back is not None, 'the blanket cannot be carried back to the rest pose'); out['positions_m'][i] = back
+    out = finish_edges(out, .002); out['pattern'] = PATTERN_WORN
+    out['receipt'] = dict(garment='trade blanket round the shoulders', cut='a sheet hung over the shirt with the arms down', hem_y_m=low,
+                          side_hem_y_m=elbow+t['above_elbow'], top_y_m=top, front_deg=t['front_deg'], ease_m=ease)
     return out
+
+
+def _skin_like(mesh, unders, spread):
+    """Skin a shell as the cloth it lies on (the nearest points of it), spread over the shell;
+    with nothing under it, its own weights are only spread."""
+    cell = .04; key = lambda p: (int(p[0]//cell), int(p[1]//cell), int(p[2]//cell)); grid = {}
+    for m in unders or ():
+        for p, w in zip(m['positions_m'], m['weights']):
+            grid.setdefault(key(p), []).append((p, w))
+    ring = [set() for _ in mesh['positions_m']]
+    for f in mesh['triangles']:
+        for a, b in zip(f, f[1:]+f[:1]):
+            ring[a].add(b); ring[b].add(a)
+    W = []
+    for p, own in zip(mesh['positions_m'], mesh['weights']):
+        c = key(p); near = sorted(((math.dist(q, p), id(w), w) for a in (-1, 0, 1) for b in (-1, 0, 1) for d in (-1, 0, 1)
+                                   for q, w in grid.get((c[0]+a, c[1]+b, c[2]+d), ())), key=lambda q: q[:2])[:6]
+        mix = {}; total = 0.
+        for d, _, w in near:
+            g = 1/(d*d+1e-5); total += g
+            for b, v in w.items():
+                mix[b] = mix.get(b, 0.)+g*v
+        W.append({b: v/total for b, v in mix.items()} if near else dict(own))
+    for _ in range(spread):
+        cur = W; W = []
+        for i, w in enumerate(cur):
+            mix = {b: .5*v for b, v in w.items()}
+            for j in sorted(ring[i]):
+                for b, v in cur[j].items():
+                    mix[b] = mix.get(b, 0.)+.5*v/len(ring[i])
+            W.append(mix)
+    for i, w in enumerate(W):
+        best = sorted(((b, v) for b, v in w.items() if v > 1e-4), key=lambda q: (-q[1], q[0]))[:4]
+        total = math.fsum(v for _, v in best); mesh['weights'][i] = {b: v/total for b, v in best}
 
 
 def brooches(shirt, bones, t, material):
