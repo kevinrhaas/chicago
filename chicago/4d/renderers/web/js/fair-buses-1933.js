@@ -377,6 +377,10 @@ function builder(light) {
   return {coach,loading,fence,finish,quad};
 }
 
+/** The lanes' pull in the depth buffer (T-4719): stronger than the bands they are laid on, weaker
+ *  than the inner drive and the walks laid over them. */
+export const LANE_DEPTH_OFFSET=Object.freeze({factor:-1.1,units:-4});
+
 export function addFairBuses(result,ground,confidence,detail,doc) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
   confidence?.patch(material);
@@ -449,7 +453,16 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
     service.pave(lane.quad);
     // T-4571: the lanes take the asphalt aggregate, not the coaches' plain paint.
     const laneGeo=lane.finish(); laneGeo.getAttribute('aSurface33').array.fill(ASPHALT+2);
-    const piece=new THREE.Mesh(laneGeo,material);
+    // T-4719: the lanes lie 9 mm over Leif Eriksen Drive's band (pulled toward the eye by a factor of 1)
+    // and the parking fields (0.8), and under the inner drive (1.2) and the walks (2, WALK_DEPTH_OFFSET).
+    // Drawn in the coaches' unpulled paint they showed over the band only within some 12 m of the eye,
+    // a grey striped wedge cut off at the band's triangle edges that moved as one walked. Pulled between
+    // the layers under them and those over them, the order is the heights' at every distance.
+    const laneMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65,polygonOffset:true,
+      polygonOffsetFactor:LANE_DEPTH_OFFSET.factor,polygonOffsetUnits:LANE_DEPTH_OFFSET.units});
+    confidence?.patch(laneMaterial);
+    applySurface1933(laneMaterial,{project:'object',codes:true,layer:ENAMEL,light:detail==='light',rough:1});
+    const piece=new THREE.Mesh(laneGeo,laneMaterial);
     piece.name='context:fair:auto-liner-lanes';
     piece.receiveShadow=true;
     nearRange(piece,detail==='light'?400:700,{perAltitude:6});   // T-4609: paving 5 m wide, edge-on past this

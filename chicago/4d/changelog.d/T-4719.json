@@ -1,0 +1,8 @@
+{
+  "title": "1933 fair paving no longer flickers through as you walk",
+  "kind": "fix",
+  "items": [
+    "The Greyhound lanes on Leif Eriksen Drive show at every distance, not only at your feet.",
+    "The Burlington apron by the locomotive lies under the walk instead of flashing over it."
+  ]
+}
