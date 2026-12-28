@@ -24,38 +24,64 @@ case "$to:$link" in */source/*:*5.8.2*) ;; */source/*) echo 'That source link is
 part="$to.part"
 get() { printf 'url = "%s"\n' "$link" | curl -fL --config - "$@"; }
 
+# Bytes FIRST to LAST, on standard output. Epic's server closes a connection after some 150 MB, so
+# they come 64 MB at a time through a file, and one that is cut off goes on from the byte it reached.
+bytes() {
+  local at=$1 last=$2 end size stuck=0 slice
+  slice=$(mktemp "$work/slice.XXXX")
+  while [ $at -le "$last" ]; do
+    end=$((at + slice_size - 1)); [ $end -le "$last" ] || end=$last
+    get -sS --speed-limit 1000 --speed-time 60 -r "$at-$end" > "$slice" 2> "$work/error"
+    size=$(stat -c %s "$slice")
+    if [ "$size" -gt 0 ] && [ "$size" -le $((end - at + 1)) ]; then
+      cat "$slice" || break
+      at=$((at + size)); stuck=0; echo "$size" >> "$work/copied"
+    else
+      stuck=$((stuck + 1)); [ $stuck -lt 6 ] || break
+      sleep $((stuck * ${WAIT:-3}))
+    fi
+  done
+  rm -f "$slice"
+}
+
 # One piece of the file, skipped when an earlier run already stored it whole.
 piece() {
   local n=$1 first=$(($1 * step)) last=$((($1 + 1) * step - 1)) name
   [ $last -lt "$total" ] || last=$((total - 1))
   name="$part-$total-$(printf %02d "$n")"
-  for try in 1 2 3; do
-    if grep -q "^ *$((last - first + 1)) .*$name\$" "$have"; then echo "Piece $((n + 1)) of $count is stored."; return 0; fi
-    get -sS -r "$first-$last" | gcloud storage cp - "$name" 2>/dev/null
-    gcloud storage ls -l "$name" >> "$have" 2>/dev/null
+  if grep -q "^ *$((last - first + 1)) .*$name\$" "$have"; then echo $((last - first + 1)) >> "$work/copied"; return; fi
+  bytes "$first" "$last" | gcloud storage cp - "$name" 2>/dev/null
+  gcloud storage ls -l "$name" >> "$have" 2>/dev/null
+}
+
+progress() {
+  while sleep "${EVERY:-20}"; do
+    awk -v t="$total" -v now="$(date +%H:%M)" '{s += $1} END {printf "%s  %.1f%% of %.1f GB copied\n", now, 100 * s / t, t / 1e9}' "$work/copied"
   done
-  return 1
 }
 
 echo "Copying $what. Keep this tab open."
-# Epic's server hands out ranges, so its large file goes in pieces, four at a time, and a run that was
+# Epic's server hands out ranges, so its large file goes in pieces, six at a time, and a run that was
 # cut off carries on from the pieces it stored. GitHub's does not, and its smaller file goes in one.
 total=$(get -sS -r 0-0 -D - -o /dev/null | tr -d '\r' | sed -n 's/^[Cc]ontent-[Rr]ange: bytes 0-0\///p' | tail -1)
 if [ "${total:-0}" -gt 0 ] 2>/dev/null; then
   step=${STEP:-1342177280}; [ $((total / step)) -lt 32 ] || step=$((total / 32 + 1))   # Google joins 32 at most
-  count=$(((total + step - 1) / step)); have=$(mktemp)
+  count=$(((total + step - 1) / step)); slice_size=${SLICE:-67108864}
+  work=$(mktemp -d); have=$work/have; : > "$work/copied"; trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$work"' EXIT
   gcloud storage ls -l "$part-$total-*" > "$have" 2>/dev/null
-  running=0; names=()
+  progress & ticker=$!
+  pieces=(); names=()
   for ((n = 0; n < count; n++)); do
     names+=("$part-$total-$(printf %02d "$n")")
-    [ $running -lt 4 ] || { wait -n; running=$((running - 1)); }
-    piece "$n" & running=$((running + 1))
+    while [ "$(jobs -rp | grep -vcx "$ticker")" -ge 6 ]; do sleep 0.2; done
+    piece "$n" & pieces+=($!)
   done
-  wait
+  wait "${pieces[@]}"; kill "$ticker"
+  grep -q 'error: 40' "$work/error" 2>/dev/null && echo 'The link has expired.'
   for name in "${names[@]}"; do
     grep -q "$name\$" "$have" || { echo 'Some pieces did not arrive. Get a fresh link and run this again: it carries on where it stopped.'; exit 1; }
   done
-  got=$(sort -u "$have" | awk -v p="$part-$total-" 'index($0, p) {size[$NF] = $1} END {for (k in size) sum += size[k]; printf "%.0f", sum}')
+  got=$(awk -v p="$part-$total-" 'index($0, p) {size[$NF] = $1} END {for (k in size) sum += size[k]; printf "%.0f", sum}' "$have")
   [ "$got" = "$total" ] || { echo 'Some pieces are not whole. Get a fresh link and run this again: it carries on where it stopped.'; exit 1; }
   gcloud storage objects compose "${names[@]}" "$part" || exit 1
   gcloud storage rm "${names[@]}" >/dev/null 2>&1

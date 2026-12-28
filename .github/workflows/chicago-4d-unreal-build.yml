@@ -90,7 +90,7 @@ jobs:
         run: |
           url=https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/PowerShell-7.4.6-win-x64.zip
           curl -fsSL "$url" | sha256sum
-          printf '%s\nyes\n' "$url" | BUCKET="$BUCKET/copy-test" STEP=20000000 bash "$CLOUD/copy_from_link.sh"
+          printf '%s\nyes\n' "$url" | BUCKET="$BUCKET/copy-test" STEP=20000000 SLICE=3000000 EVERY=1 bash "$CLOUD/copy_from_link.sh"
           gcloud storage cat "$BUCKET/copy-test/engine/*.zip" | sha256sum
           gcloud storage ls -l "$BUCKET/copy-test/**"
           gcloud storage rm "$BUCKET/copy-test/**"
