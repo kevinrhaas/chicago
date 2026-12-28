@@ -20,6 +20,7 @@ import slice_rules as rules  # noqa: E402
 import web_fronts  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
+import web_leaves  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 
@@ -505,6 +506,27 @@ class TownTurf(unittest.TestCase):
         self.assertEqual(ground_grain.turf_files(1904), [])
 
 
+class YearApp(unittest.TestCase):
+    """build_year_app.py takes a year only as the importer left it."""
+    def test_a_changed_missing_or_partial_year_is_refused(self):
+        import build_year_app as app
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertIn('never imported', app.year_problems(root, '1835')[1][0])
+            (root / 'ChicagoTiles').mkdir()
+            (root / 'a.uasset').write_bytes(b'a')
+            (root / 'map.umap').write_bytes(b'm')
+            files = {n: app.sha256(root / n) for n in ('a.uasset', 'map.umap')}
+            ledger = {'level_files': {'map.umap': files['map.umap']}, 'units': {'tiles/outer': {'files': {'a.uasset': files['a.uasset']}}}}
+            (root / 'ChicagoTiles/1835.json').write_text(json.dumps(ledger))
+            self.assertEqual(app.year_problems(root, '1835')[1], [])
+            (root / 'a.uasset').write_bytes(b'b')
+            self.assertIn('a.uasset', app.year_problems(root, '1835')[1][0])
+            ledger['units'] = {'tiles/e0_n0': {'files': {}}}
+            (root / 'ChicagoTiles/1835.json').write_text(json.dumps(ledger))
+            self.assertIn('in part only', app.year_problems(root, '1835')[1][0])
+
+
 class WaterTest(unittest.TestCase):
     """The river and the lake take their colour, waves and share of sky from the web's own files (web_water.py)."""
 
@@ -524,6 +546,30 @@ class WaterTest(unittest.TestCase):
             f.write_text(web_water.RIVER.read_text().replace('chiRivSky *= mix(0.1, 0.62, uRivDay)', 'chiRivSky *= uRivDay'))
             with self.assertRaises(ValueError):
                 web_water.read(True, (web_water.LAKE, f, web_water.WIND))
+
+
+class LeavesTest(unittest.TestCase):
+    """A grown tree's far tufts and near blades are unpacked by the web's own shader text (web_leaves.py)."""
+
+    def test_the_texts_are_hlsl(self):
+        r = web_leaves.read()
+        for text in r.values():
+            for word in (' vec2(', 'mix(', 'fract(', 'discard', 'gl_', 'fwidth', '#', '${', '`'):
+                self.assertNotIn(word, text)
+            self.assertEqual((text.count('{'), text.count('(')), (text.count('}'), text.count(')')))
+        self.assertIn('uv.x > 1.5', r['seat'])
+        self.assertIn('nick', r['leaf'])
+        self.assertIn('family', r['leaf'])
+
+    def test_leaves_written_otherwise_stop_the_import(self):
+        whole = web_leaves.SOURCE.read_text()
+        for line in ('chiCutTuft = true;', 'if (uv.x > 1.5) {', 'if (vMapUv.x < -.5) {', 'fwidth(t)'):
+            with self.subTest(line), tempfile.TemporaryDirectory() as d:
+                f = Path(d) / 'leaf-soft.js'
+                self.assertIn(line, whole)
+                f.write_text(whole.replace(line, 'x'))
+                with self.assertRaises(ValueError):
+                    web_leaves.read(f)
 
 
 if __name__ == '__main__':

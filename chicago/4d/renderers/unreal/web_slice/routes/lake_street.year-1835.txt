@@ -1,0 +1,7 @@
+# T-4675: 1835's Lake Street from the store's corner east to the river's bend, and a stretch back:
+# 830 m over five tiles' edges, so tiles load ahead of the walker and unload behind.
+start, 107, -110.5
+clark, 300, -110.5
+dearborn, 500, -110.5
+east_end, 750, -110.5
+back, 563, -110.5

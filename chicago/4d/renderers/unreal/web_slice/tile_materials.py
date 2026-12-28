@@ -29,6 +29,7 @@ import web_relief  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_photos  # noqa: E402
+import web_leaves  # noqa: E402
 import web_water  # noqa: E402
 
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
@@ -242,6 +243,34 @@ def watered(r, node, join, custom, colour, ripple):
     return body, (e, 'Lie'), (e, 'Rough'), (e, 'Spec')
 
 
+def unpacked(node, join, custom, picture):
+    """A grown tree's leaves (web_leaves.py): the picture, with the tufts and blades the web packs into its coordinate."""
+    said = web_leaves.read()
+    seat = node('VertexInterpolator', -1500, 0)
+    join(custom(said['seat'], -1700, 0, 'CMOT_FLOAT4', uv=(node('TextureCoordinate', -1900, 0), '')), '', seat, '')
+    at, tuft = (node('ComponentMask', -1300, 120 * i, **{c: c in k for c in 'rgba'}) for i, k in enumerate(('rg', 'ba')))
+    join(seat, '', at, '')
+    join(seat, '', tuft, '')
+    seen = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0, at)
+    along = node('ComponentMask', -1300, 260, r=False, g=True, b=False, a=False)
+    join(at, '', along, '')
+    steps = [node(c, -1150, 240 + 80 * i) for i, c in enumerate(('DDX', 'DDY'))]
+    for s in steps:
+        join(along, '', s, '')
+    wide = custom('return abs(X) + abs(Y);', -1000, 260, 'CMOT_FLOAT1', X=(steps[0], ''), Y=(steps[1], ''))
+    whole = custom(said['leaf'], -750, 0, 'CMOT_FLOAT4', Seen=(seen, 'RGBA'), vMapUv=(at, ''), chiTuft=(tuft, ''), Wide=(wide, ''), Front=(node('TwoSidedSign', -1000, 380), ''))
+    return Parts(whole, node, join)
+
+
+class Parts:
+    """One four-part value, read like a picture's outputs."""
+
+    def __init__(self, whole, node, join):
+        self.of = {'RGB': node('ComponentMask', -600, 0, r=True, g=True, b=True, a=False), 'A': node('ComponentMask', -600, 100, r=False, g=False, b=False, a=True)}
+        for e in self.of.values():
+            join(whole, '', e, '')
+
+
 def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
@@ -257,6 +286,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         return e
 
     def join(a, out, b, pin):
+        a, out = (a.of[out], '') if isinstance(a, Parts) else (a, out)
         if not MEL.connect_material_expressions(a, out, b, pin):
             result['errors'].append(f'{name}: {a.get_class().get_name()}.{out} does not join {pin}')
 
@@ -315,7 +345,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         for got, prop in (((colour, ''), P.MP_BASE_COLOR), (lie, P.MP_NORMAL), (rough, P.MP_ROUGHNESS), (spec, P.MP_SPECULAR)):
             MEL.connect_material_property(*got, prop)
     else:
-        base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0)
+        base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0) if not crown or tree else unpacked(node, join, custom, picture)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
         if front:
             colour, pane = fronted(front, node, join, custom, colour)

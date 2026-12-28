@@ -157,6 +157,17 @@ export function fitted(q, p, [hi, wi]) {
   for (let v = 0; v < p.length; v += 3) { const d = Math.hypot((q[v] - w * (p[v] * c + p[v + 2] * s2)) * wi, (q[v + 1] - h * p[v + 1]) * hi, (q[v + 2] - w * (p[v + 2] * c - p[v] * s2)) * wi); sum2 += d; worst = Math.max(worst, d); }
   return { mean: sum2 / (p.length / 3), worst, h, w, turn: a2 };
 }
+/**
+ * How much of flora.js's own light through a blade (`chiExtra`) a corner sends on: the sky it sees, squared, and what each kind of
+ * surface keeps of that. import_plants.py reads it from the corner's alpha, as the root of its share of GLOW_MOST. Woody parts send none on.
+ * Left out: the brighter rim of a wild petal, and the small bounce of the sky between blades.
+ */
+export const GLOW_MOST = 8;
+function glows(z, sees, lift) {
+  if (z < -0.5) return 0;
+  const open = Math.min(2.3, Math.max(0, sees)) ** 2 * (z > 3.05 && z < 3.5 ? 0.68 : 1) * (z >= 0.5 && z < 2.5 ? 0.68 : 1) * (z >= 4.5 ? 0.12 : 1);
+  return open * Math.max(...lift);
+}
 /** A plant as shared shape: its triangles by the surface they wear. */
 export function partsOf(d, n, i, q, wear, bloom) {
   const parts = new Map(), P = unit(d, i, n, q); turn.makeRotationY(-q.flora[3]); inv.copy(q.matrix).invert();
@@ -165,7 +176,7 @@ export function partsOf(d, n, i, q, wear, bloom) {
     const area = new THREE.Vector3().crossVectors(new THREE.Vector3(...ay).sub(new THREE.Vector3(...ax)), new THREE.Vector3(...az).sub(new THREE.Vector3(...ax))).length(); if (!(area > 1e-9)) continue;   // folded away by the season
     const [w, uv, gain = [1, 1, 1]] = wears(z, d[at(v) + 12], d[at(v) + 13], bloom); if (!parts.has(w)) parts.set(w, { P: [], N: [], UV: [], C: [], I: [] }); const t = parts.get(w);
     for (let c2 = 0; c2 < 3; c2++) { const k = at(v + c2); t.I.push(t.P.length / 3); t.P.push(...P.slice((v + c2) * 3, (v + c2) * 3 + 3)); V.set(d[k + 3], d[k + 4], d[k + 5]).transformDirection(inv).transformDirection(turn); t.N.push(V.x, V.y, V.z); t.UV.push(...uv(d[k + 9], d[k + 10]));
-      const stem = (z < -1.5 ? [0.105, 0.16, 0.048] : z < -0.5 ? [0.19, 0.135, 0.075] : null)?.map((c) => c * (0.48 + d[k + 14])), lift = typeof gain === 'function' ? gain(d[k + 9], d[k + 10]) : gain; for (let c3 = 0; c3 < 3; c3++) t.C.push(Math.round(65535 * Math.min(1, Math.max(0, (stem ? stem[c3] : d[k + 6 + c3]) / Math.max(1e-3, q.colour[c3]) * lift[c3] / 1.6)))); t.C.push(65535); }
+      const stem = (z < -1.5 ? [0.105, 0.16, 0.048] : z < -0.5 ? [0.19, 0.135, 0.075] : null)?.map((c) => c * (0.48 + d[k + 14])), lift = typeof gain === 'function' ? gain(d[k + 9], d[k + 10]) : gain; for (let c3 = 0; c3 < 3; c3++) t.C.push(Math.round(65535 * Math.min(1, Math.max(0, (stem ? stem[c3] : d[k + 6 + c3]) / Math.max(1e-3, q.colour[c3]) * lift[c3] / 1.6)))); t.C.push(Math.round(65535 * Math.sqrt(Math.min(1, glows(z, d[k + 14], lift) / GLOW_MOST)))); }
   }
   return [...parts].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([w, t]) => ({ mat: wear[w], d: { P: new Float32Array(t.P), N: new Float32Array(t.N), UV: new Float32Array(t.UV), UV1: null, C: new Uint16Array(t.C), I: new Uint32Array(t.I) } }));
 }

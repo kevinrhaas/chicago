@@ -342,6 +342,14 @@ drops those without area. Some 10,000 to 13,000 of them are the far water of `ou
 the eye, and where a ring leaves the water's rectangle it folds flat. The others are the web's own too: 30,585 in the
 streets of 1835 and 72 in the fort gates of 1812.
 
+## A year as a Mac app
+
+`build_year_app.py` packages an imported year with the native walker: `--tiles-project` is the project `run_tiles.py` wrote, `--year`
+the scene. All seven scenes go this way (1812, 1835, 1871, 1893, 1893_downtown, 1904, 1933). It copies the native project and the
+year's content, checks every file against the importer's ledger, cooks, zips and walks. Its receipt holds the commit, the size
+of the app and of the zip with its checksum, frame times and memory. A year needs a route of 800 m or more in
+`routes/<name>.year-<year>.txt`, across tile edges. A receipt is not leave to publish: each app needs the owner's word.
+
 ## Light and weather
 
 The sun stands where the scene's own hour puts it (`tile_frame.py`, `slice_rules.daylight`). The
@@ -388,6 +396,23 @@ light, and look dark brown. Seed heads and stalks have no gloss, as in the web.
 Trees differ from reeds and grass, as in the web's `leaf-light.js`: what their leaves hand on of the sky's light keeps
 the leaf's own hue. A near tree or bush of 1812 and 1835 has bark and leaves on one sheet (`tree-surface.js`), and light
 passes only through the leaves. Taken for wood altogether, 1835's willow was black.
+
+The web packs two shapes of leaf into the picture coordinate of a grown tree: from 170 m two-sided tufts (`U` from 2), and
+within 14 m single blades (`U` under -0.5). `M_Year_Leaves_Crown` unpacks both with the text of the web's `leaf-soft.js`
+(`web_leaves.py`, which stops when that file is written otherwise). Read as plain coordinates, the far trees of 1812, 1835 and
+a few of 1904 stood bare in play; stills did not show it, because they drew the finest level at every distance, and no longer do.
+Not carried: a blade's own number (its holes, lean and teeth vary with it), its raised veins and its thinner tissue, and the
+web's `foliageMipmaps`, which keep each kind of leaf as dense in a small picture as in a large one.
+
+The ground plants of 1812 and 1835 (T-4699) wear a surface of their own, `M_Year_Sward`, made with their holder by
+`import_plants.py`. It has flora.js's two lights: what a matt blade sends back, and `chiExtra`, the light through and round a
+thin blade, which on the web is several times the first and makes a sunlit prairie bright. How much of it a corner sends
+on is the root of its share of `GLOW_MOST` in the corner's alpha (`flora_corridor.js`, `glows`). The web gives this light no
+shade, under a tree or a cloud, and neither does Unreal. Left out are the brighter rim of a wild petal and a small bounce
+of the sky between blades. An export from before says nothing of it (no `plants.glow_most`), and its plants keep the
+year's leaves. Unreal takes 0.55 of this light (`GLOW_SHARE`), a number set by pictures and not measured from a leaf: whole,
+it glared where the eye opens to the shade. In linear green the plants now stand at 1.25 times the web's on 1812's sunlit
+prairie, 2.2 times under its trees and 1.8 times on 1835's river bank under cloud, where the bare road beside them is at 2.2.
 
 Open: 1871's leaves stand at about a third of the web's brightness. The web multiplies that year's
 sky by six, which its scene file calls a grade and not a measurement, and that is not copied here.

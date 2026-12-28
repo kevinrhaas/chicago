@@ -130,6 +130,29 @@ def import_problems(slice_dir):
     return out
 
 
+def settings(project, level, year):
+    """The native project's settings, turned to one level of web tiles or of a web slice."""
+    eng = (project / 'Config/DefaultEngine.ini').read_text()
+    eng = re.sub(r'GameDefaultMap=.*', f'GameDefaultMap={level}', eng)
+    eng = re.sub(r'EditorStartupMap=.*', f'EditorStartupMap={level}', eng)
+    # The slice's exposure is in EV100 (import_web_slice.py: 12.5-14.5), which Unreal reads as EV100
+    # only with the extended luminance range on; without it the packaged app read the numbers as
+    # plain luminance and washed the town out white (owner's 1835 app, 2026-12-01). The render
+    # project has it from its template; the native project did not.
+    eng += '\n[/Script/Engine.RendererSettings]\nr.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True\n'
+    # A preview build shows no engine debug text (the VSM queue warning covered the walker's HUD).
+    eng += '\n[/Script/Engine.Engine]\nbEnableOnScreenDebugMessages=False\n'
+    eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\nr.Shadow.Virtual.AllowScreenOverflowMessages=0\n'
+    # Lumen's stored light, for a sunlit hour (run_slice.py ENGINE_INI): without it noon is clipped and
+    # the engine says so in red across the view.
+    eng += 'r.EyeAdaptation.CachedLightingPreExposure=8\n'
+    (project / 'Config/DefaultEngine.ini').write_text(eng)
+    game = (project / 'Config/DefaultGame.ini').read_text()
+    game = re.sub(r'ProjectName=.*', f'ProjectName=Chicago {year}', game)
+    game = re.sub(r'\+MapsToCook=\(FilePath=".*"\)', f'+MapsToCook=(FilePath="{level}")', game)
+    (project / 'Config/DefaultGame.ini').write_text(game)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--engine', type=Path, required=True)
@@ -171,25 +194,7 @@ def main():
               'materials.py', 'slice_rules.py', 'gltf_import.py'):
         shutil.copy2(HERE / f, scripts / f)
 
-    eng = (project / 'Config/DefaultEngine.ini').read_text()
-    eng = re.sub(r'GameDefaultMap=.*', f'GameDefaultMap={level}', eng)
-    eng = re.sub(r'EditorStartupMap=.*', f'EditorStartupMap={level}', eng)
-    # The slice's exposure is in EV100 (import_web_slice.py: 12.5-14.5), which Unreal reads as EV100
-    # only with the extended luminance range on; without it the packaged app read the numbers as
-    # plain luminance and washed the town out white (owner's 1835 app, 2026-12-01). The render
-    # project has it from its template; the native project did not.
-    eng += '\n[/Script/Engine.RendererSettings]\nr.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True\n'
-    # A preview build shows no engine debug text (the VSM queue warning covered the walker's HUD).
-    eng += '\n[/Script/Engine.Engine]\nbEnableOnScreenDebugMessages=False\n'
-    eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\nr.Shadow.Virtual.AllowScreenOverflowMessages=0\n'
-    # Lumen's stored light, for a sunlit hour (run_slice.py ENGINE_INI): without it noon is clipped and
-    # the engine says so in red across the view.
-    eng += 'r.EyeAdaptation.CachedLightingPreExposure=8\n'
-    (project / 'Config/DefaultEngine.ini').write_text(eng)
-    game = (project / 'Config/DefaultGame.ini').read_text()
-    game = re.sub(r'ProjectName=.*', f'ProjectName=Chicago {year}', game)
-    game = re.sub(r'\+MapsToCook=\(FilePath=".*"\)', f'+MapsToCook=(FilePath="{level}")', game)
-    (project / 'Config/DefaultGame.ini').write_text(game)
+    settings(project, level, year)
 
     # write_ground_pbr lives with the render runner; the app reads the same file.
     import run_slice  # noqa: E402  (same directory)
