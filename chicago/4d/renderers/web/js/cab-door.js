@@ -346,13 +346,13 @@ export function createCabDoor(vehicle, spec) {
  *    panel face below it. The lining is buttoned cloth in the cab's enclosed light (liningCloth).
  *
  * Positions are read in the vehicle's frame (as createCabDoor reads them), so it works on the
- * door leaf too, shut. Returns { materials, linings, glazed, opened_m2, dispose }; dispose puts
+ * door leaf too, shut. Returns { materials, linings, glazed, opened_m2, unoutlined, dispose }; dispose puts
  * every geometry, material and side back and frees what it made.
  */
 export function showCabInside(scene, inside = null, match = /^surface_vehicle_body/) {
   if (inside instanceof RegExp) { match = inside; inside = null; }
   const restore = new Map(), geometries = [], materialsBack = [], made = [], linings = [], glassBack = [];
-  const done = new Set();
+  const done = new Set(), unmarked = [];
   let glazed = 0, opened = 0;
   const meshes = [];
   scene?.traverse?.(node => {
@@ -394,6 +394,14 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
       glassBack.push([m, clearGlassState(m)]);
       cabGlassClear(m, S.glass_transmission);
     }
+    // T-4311 round 13: the seat's upholstery is the cab's inside too, seen only through its glass.
+    // Once round 12 took the two linings out of the use outline (use-outline.js outlineMeshes draws a
+    // thing's MAX_PARTS largest meshes), the upholstery (surface_vehicle_body_2, 1.17 m in bounding radius, next
+    // in size) took one of the freed places among the team's parts, and its silhouette test lit the
+    // rounded seat back beside Mr. Glessner with a lamp-white line down its edge and over its top
+    // (the round 12 recheck, riders/glessner-brougham-passenger-streetside; not in round 11's).
+    const inner = new RegExp(S.no_outline_of);
+    for (const m of meshes) if (inner.test(m.material.name) && !m.userData.noUseOutline) { m.userData.noUseOutline = true; unmarked.push(m); }
     const G = S.glazing_x_m, box = { min: [-9, -9, -9], max: [9, 9, 9] };
     const outside = [{ planes: [{ n: [1, 0, 0], d: -G }], box }, { planes: [{ n: [-1, 0, 0], d: -G }], box }];
     // T-4311 round 11: each liner its own pair (the frame its pattern is laid in), one program.
@@ -486,7 +494,9 @@ export function showCabInside(scene, inside = null, match = /^surface_vehicle_bo
   }
   return {
     materials: restore.size + done.size, linings: linings.length, glazed, clear_glass: glassBack.length, opened_m2: opened,
+    unoutlined: unmarked.map(m => m.name),
     dispose() {
+      for (const m of unmarked.splice(0)) delete m.userData.noUseOutline;
       for (const [m, side] of restore) { m.side = side; m.needsUpdate = true; }
       restore.clear();
       for (const liner of linings.splice(0)) liner.removeFromParent();
@@ -547,7 +557,7 @@ function restoreGlassState(m, state) {
 export function cabInsideSpec(spec) {
   const S = { lining_rgb: [0.13, 0.105, 0.075], roughness: 0.92, name: 'unattested_drab_cloth_lining_reconstruction',
     quarter_of: 'quarter_surface', wall_x_m: [0.565, 0.598], sill_clear_m: 0.0015, sill_band_m: 0.003, bevel_deg: 95,
-    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, clear_glass: false, ...spec };
+    tuft_m: [0.1, 0.12], tuft_depth: 0.38, tuft_crease: 0.22, tuft_button: 0.35, enclosed: 0.45, glass_transmission: 0.92, clear_glass: false, no_outline_of: 'upholstery|leather', ...spec };
   const finite = (...v) => v.every(Number.isFinite);
   if (!finite(S.glazing_x_m, S.sill_y_m, S.bevel_deg, S.roughness) || !(S.glazing_x_m > 0)
     || !Array.isArray(S.lining_rgb) || S.lining_rgb.length !== 3 || !S.lining_rgb.every(n => n >= 0 && n <= 1)
