@@ -769,6 +769,19 @@ const SKIN_NORMAL = `
 // Light into skin (T-3553, skin-light.js): per channel, part of the diffuse is the skin's own
 // spread of light for this angle and this curvature, lit from the smooth normal (red most of
 // all, so pores read in the highlight and not as grit). Specular keeps the relief.
+/**
+ * T-4297 (People H11), round 13: "the backlight shot still reads as front-lit" (round 10-12 reviews,
+ * skin/potawatomi_woman-backlight). How far the sun stands behind a person and the sky's fill are
+ * the owner's to set; how skin answers a light behind it is ours. Drawn with the sun alone from
+ * behind (round 12's diag-backlight-*-sunonly), the face was a flat silhouette, ours and a plain
+ * material's alike: no rim. Skin's vellus hair and its top layer scatter light from behind forward,
+ * a glow along the edges that face away from the viewer (the rim of every backlit portrait).
+ * Added to the sun's (and a lamp's) direct light, so their shadow holds it: `gain` of the Lambert
+ * light times (light behind the viewer's line)^2, times (1 - facing the viewer)^`power`, times the
+ * light wrapped `wrap` past the terminator. With the light on the viewer's side it is nothing.
+ * At gain .5 and power 3 (picture run 52216216705) the rim showed only with the sun alone.
+ */
+export const BACK_FUZZ = Object.freeze({ gain: 1.2, power: 2.5, wrap: 0.5 });
 const SKIN_LIGHT = `
 void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -779,6 +792,12 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
   // H11: light through thin skin lit from behind (skin-light.js TRANSMISSION): an ear's rim, red.
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * chiSkinThrough( chiSkinK ) * ( saturate( ${glsl(TRANSMISSION.wrap)} - nS ) * into ) * ( 1.0 - chiSkinSolid );
+  // T-4297, round 13: lit from behind, the skin's fine hair sends light on toward the eye along the
+  // silhouette (BACK_FUZZ); nothing when the light is on the viewer's side.
+  float chiBack = saturate( - dot( geometryViewDir, directLight.direction ) );
+  float chiGraze = pow( 1.0 - saturate( dot( chiSkinN0, geometryViewDir ) ), ${glsl(BACK_FUZZ.power)} );
+  float chiWrap = saturate( ( nS + ${glsl(BACK_FUZZ.wrap)} ) / ${glsl(1 + BACK_FUZZ.wrap)} );
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( PI * ${glsl(BACK_FUZZ.gain)} * chiBack * chiBack * chiGraze * chiWrap ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinLip ) * ( 1.0 - chiSkinPaint );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
@@ -805,6 +824,17 @@ const SKIN_FUZZ = `
     reflectedLight.directSpecular *= 1.0 - 0.6 * chiSkinCrease;
   }`;
 
+/**
+ * T-4297 (People H11), round 13: "the dotted, hard hairline" (Isabella Cooper, every light, rounds
+ * 10-12). Under grown cards a photographed child's cap is one colour (CHI_HAIR_SOLID) and its
+ * texture gives only its outline, alpha-tested at CARDS.cap_alpha_test: at 1 m the outline is the
+ * texture's own strand teeth, a ragged edge stepping 2.2 pixels from one column to the next across
+ * her forehead (tools/test_skin_eye_hair_r13.mjs), with the forehead's skin showing between them as
+ * pale dots. Its alpha is read `bias` mip levels coarser, so the outline is the shape the hair
+ * makes, the hairline where it was. At 2 (a box over 4x4 texels; picture run 52216216705) the
+ * temples' strand teeth spread into dark spikes over her forehead; 1.5 keeps them.
+ */
+export const CAP_EDGE = Object.freeze({ bias: 1.5 });
 const HAIR_DECLARE = `
 uniform vec4 chiHair; // primary, secondary, shift, roughness floor
 ${NOISE}
@@ -818,6 +848,11 @@ const HAIR_COLOR = `
     // its own texture keeping only its outline (human-hair.js CARDS.cap_root).
     #ifdef CHI_HAIR_SOLID
     diffuseColor.rgb = diffuse;
+    // T-4297, round 13: and its outline read a few mip levels down (CAP_EDGE), so the hairline is
+    // the outline of the hair and not the texture's ragged teeth and pin-holes.
+    #ifdef USE_MAP
+    diffuseColor.a = opacity * texture2D( map, vMapUv, ${glsl(CAP_EDGE.bias)} ).a;
+    #endif
     #endif
     // Strand to strand, a little lighter and darker: across the strands, never along them.
     chiHairTint = diffuseColor.rgb;

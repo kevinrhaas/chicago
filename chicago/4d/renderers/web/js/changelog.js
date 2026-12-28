@@ -1,4 +1,33 @@
 export const CHANGELOG = [ // newest first
+  { v: 4369, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: '1871 walkers no longer all stop by the corner', kind: 'fix',
+    items: [
+      'People who stroll to the end of a block no longer all stop at the same spot by the corner.',
+    ] },
+  { v: 4368, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: 'No white line on the Glessner brougham\'s seat', kind: 'fix',
+    items: [
+      'The outline round a carriage you can use no longer draws on the seat inside its cab.',
+    ] },
+  { v: 4367, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: 'Brass buttons shine like metal, silk looks woven', kind: 'fix',
+    items: [
+      'Brass and gilt buttons are rounded in their shading, so they mirror sky and ground like polished metal.',
+      'Silk dresses show a softer sheen in their own colour, broken by the thread, not a plastic shine.',
+      'Pinstriped coats show a sleeve seam where the stripes change direction at the shoulder.',
+    ] },
+  { v: 4366, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: 'Lapels, shoulder seams and apron frills lie right', kind: 'fix',
+    items: [
+      'John Glessner\'s lapel no longer shows a pale patch near his collar when he turns.',
+      'His coat\'s shoulder seams stop at the armhole and fade out at their ends, so his shoulder no longer looks torn.',
+      'Mary Reynolds\' apron frills lie on her shoulders instead of standing out past them.',
+    ] },
+  { v: 4365, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: 'Softer hairlines; backlit skin glows', kind: 'fix',
+    items: [
+      'A child\'s hairline is drawn with a smoother edge, fewer pale specks along it.',
+      'Skin lit from behind shows a faint warm rim along the silhouette.',
+    ] },
+  { v: 4364, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: 'Heels stay under the trouser leg as people walk', kind: 'fix',
+    items: [
+      'Walking men in cut trousers or gaiters no longer show a dark nick of shoe through the back of the trouser leg above the hem.',
+    ] },
   { v: 4363, ts: '2026-12-28T08:05:22.503Z', date: 'Dec 28, 2026, 2:05 AM CT', title: 'Evening clouds, moving sunlight and rougher bark', kind: 'improvement',
     items: [
       'Walk up to an elm to see pale ridges and darker grooves in the bark.',

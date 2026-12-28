@@ -730,6 +730,8 @@ step "loading evidence refuses promoted or unrelated facts (T-1275)" \
   python3 tools/test_loading_content.py
 step "loading cards: seeded bags, dwell, stop and humor cap (T-1275)" \
   node tools/test_loading_content.mjs
+step "Unreal build machines: spending limits hold, every 1835 model is packed (T-3911)" \
+  python3 tools/test_unreal_cloud.py
 step "Restoration baseline waits for observed scene readiness; after capture stays immediate" \
   node tools/test_capture_restore_state.mjs
 # Real source geometry/UV/rig checks; stdlib, no Blender or browser here.
@@ -1174,6 +1176,8 @@ step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows th
   node tools/test_human_drape.mjs
 step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
   node tools/test_human_fit_layers.mjs
+step "Walking (the gait as well as the clip) and with the ankle turned, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
+  node tools/qa_human_heel_hems.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
@@ -1217,6 +1221,8 @@ step "The eye's inner corner a moist pink, not the socket's red paint; the eyes 
   node tools/test_skin_eye_hair_r11.mjs
 step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r12.mjs
+step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
+  node tools/test_skin_eye_hair_r13.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
@@ -11338,11 +11344,51 @@ step "Ten staffed 1933 ticket windows, stock and handoff space" \
 step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
   node tools/test_incubator_gallery_1933.mjs
 
+# T-4308 (People H22 round 13, the round 12 review's pictures, collars/john-turn-f03..f06 and Mary's
+# apron): a pale patch at the top of John Glessner's lapel on a turn, his shoulder seam crossing the
+# armhole in an X and ending in square nicks, Mary's frill standing out past her shoulders. On the
+# real exports dressed by dress()'s own passes (CPU): the facing's top third shaded within its bound
+# of its own posed surface in every pose, with the coat behind it; no shoulder seam on the arm's side
+# of the armhole, its ends narrowed; the frill close past the strap and on the bodice over the
+# shoulder. Not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facing is shaded as he stands and his shoulder seams stop at the armhole; Mary Reynolds' apron frill lies on her shoulder (T-4308)" \
+  node tools/test_human_h22_round13.mjs
+
+# T-4311 (People H26 round 13): the use outline (the lamp-white line round the team Interact names)
+# leaves the brougham's seat upholstery alone, as round 12 left its lining: with the linings out, the
+# upholstery took one of the outline's 12 places and lit a white edge down the seat back beside
+# Mr. Glessner. Node evidence only (the real coach GLBs, materials on the CPU). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "The use outline round the Glessner brougham draws no line on its seat inside the cab, seen through the glass (T-4311)" \
+  node tools/test_brougham_use_outline_seat.mjs
+
 step "1933 Soldier Field roofs, track and stairs from the field to both colonnades" \
   node tools/test_soldier_steps_1933.mjs
 
 step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
   node tools/test_stadium_pavilions_1933.mjs
 
+# T-4309 (People H24 round 13, the independent look at round 12's pictures, 2026-12-27: brass did
+# not read as metal, silk still read as plastic, the pinstripes still kinked). On the real exports
+# dressed by dress()'s own passes (CPU, about 30 s), before and after: each metal button's flat face
+# domed in its normals so it mirrors sky and ground, a dress silk's highlight lowered and broken by
+# its threads with a glow in its own colour (ties and lapel facings untouched), and a seam drawn
+# where the sleeve's pinstripes meet the body's. Node evidence only, not a visual review. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
+  node tools/test_fabric_r13_silk_brass_stripes.mjs
+
 check_summary
 exit $CHECK_FAILED
+
+# T-4322 (People H37), round 13: the people review of dev with round 12 (run 52173947603, 1871 State
+# Street on a Sunday) still saw a pack of look-alike walkers: two parties of four of the street crowd
+# laid at one place on the west walk, walking through each other as one bunch of eight. And two at
+# one newspaper corner ended their walks 0.73 m apart (town-1871.js pointsAt clamped every walk end
+# past the block to its corner). Strangers going one way on the walk now keep behind one another
+# (crowd.js keepBehind), and a walk that would run past the block ends in the room there is. Node
+# only (the real 1871 streets, doors, people and crowd layer, 60 s at State and Madison; the town's
+# walk ends), about 7 s. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
+  node tools/test_group_keep_behind.mjs

@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "026c2580e48416f2fe8fd793cab3216a76d88d038b180f5a1612161b6e4ff3e5",
+    "renderers/web/js/fabric.js": "a8abed839890d8a0607ef1376c86e70e7becedc9c0685c92338c78b125173436",
     "renderers/web/js/human-looks.js": "9fef317be35346c35c018458bddc4d41680d99e7278fb1ba4a0af47f8ae4377b"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -122,6 +122,11 @@
       "ticket": "T-4309",
       "date": "2026-12-27",
       "basis": "fabric.js round 12, after the batch pictures: the silk highlight's tint and its drawing out across the thread are set back to a plastic's round, untinted highlight. Charles's coat is wool, not silk, so its cloth draws as before; the recipe, colours and admission evidence are unchanged."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-28",
+      "basis": "fabric.js round 13: a dress silk's highlight is lowered and broken along its threads, brass buttons are domed so they mirror sky and ground, and on patterned wool a sunk seam line is drawn where a sleeve's stripes meet the body's. Lapel facings, ties and stocks draw no silk change. The coat's recipe, colours and admission evidence are unchanged."
     }
   ]
 }

@@ -1,0 +1,53 @@
+{
+  "source_commit": "cf9adb31988284915382ed7a4b515d68aa07baf7",
+  "platform": "Linux",
+  "engine": "5.8.2",
+  "configuration": "Development",
+  "pixel_streaming": "PixelStreaming2",
+  "binary_sha256": "e978b72c9dae506cc1513604674ca5e9054619c63cc613058705837eca94924c",
+  "scene_verification": {
+    "imported_mesh_actors": 766,
+    "solid_and_water_collision_profiles": "pass",
+    "native_body_free_pawn": "pass",
+    "player_start_count": 1,
+    "upright_structure_rotations": "pass",
+    "ground_triangles": 1303760,
+    "deck_points_that_hold": {
+      "dearborn_street_drawbridge": 20,
+      "lasalle_slough_crossing": 25,
+      "north_branch_bridge": 25,
+      "north_pier": 10,
+      "north_water_slough_crossing": 22,
+      "slough_log_bridge": 25,
+      "south_branch_raft_bridge": 25,
+      "south_pier": 25
+    },
+    "ground_contact": {
+      "structures": 756,
+      "known_faults_shared_with_web": 8,
+      "worst_uphill_bedding_m": 1.4006065744784992
+    },
+    "garden_fence": [
+      {
+        "id": "fort_dearborn_garrison_garden",
+        "yaw_deg": 53.000000000000014,
+        "world_height_cm": 113.53333568572998
+      }
+    ],
+    "source_commit": "cf9adb31988284915382ed7a4b515d68aa07baf7",
+    "play_test": "Required separately"
+  },
+  "walk_test": "PASS",
+  "walk_test_mode": "no graphics card (-nullrhi); drawing is not checked",
+  "minutes": {
+    "editor-build": 0.9,
+    "import": 3.7,
+    "verify": 0.4,
+    "package": 12.4,
+    "walk": 0.4
+  },
+  "imported": 766,
+  "skipped": 1,
+  "package": "gs://chicago-stream-unreal/builds/unreal-linux-52229568551-1/Chicago1835-Linux.tar.zst (private)",
+  "machine": "c3d-standard-16 Spot, us-central1-a"
+}
