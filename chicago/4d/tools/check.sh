@@ -11335,6 +11335,24 @@ step "Medical transfer float, hand litter and chair clear of passenger boats" \
 step "The 23rd Street pay booths show two receivers and two three-slot gauges" \
   node tools/test_pay_telephones_1933.mjs
 
+step "Government post office, three service windows and public sorting gallery" \
+  node tools/test_postal_gallery_1893.mjs
+
+step "Administration receipts, guarded windows and closed doors on the 1933 west front" \
+  node tools/test_bank_1933.mjs
+
+step "Federal lawn pipe rings, shade clearance and picnic baskets" \
+  node tools/test_picnic_1933.mjs
+
+step "Terminal Station telephone, receiver, writing ledge and chair clearances" \
+  node tools/test_comfort_phone_1893.mjs
+
+step "Enchanted Island reading room, child seating and return desk" \
+  node tools/test_library_1933.mjs
+
+step "Machinery Hall gallery and ground floor hose reels on the standpipe" \
+  node tools/test_hose_reel_1893.mjs
+
 step "Victor Vienna Garden café bar, parasols, tables and walkways" \
   node tools/test_vienna_garden_1933.mjs
 
@@ -11377,6 +11395,17 @@ step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
 # the end to keep earlier steps in their --part k/N slots.
 step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
   node tools/test_fabric_r13_silk_brass_stripes.mjs
+
+# T-4718 (owner's iPad, 2026-12-27, dev, 1933 fair, 1 July 9:15 am): two women in long navy dresses
+# on a fair bench showed their knee caps through holes in the skirt and their hands and wrists through
+# it at the lap. On the real exports dressed by dress()'s own passes for 1933 (the frock, the blouse
+# and skirt, a girl's frock; every level; `bench` held 2 s on the CPU, about 25 s): no leg skin over
+# the lap through the seated cloth (a knee's half-bend bone over the knee, human-skirt.js LAP_KNEE; the
+# coarse levels' leg skin under a skirt, human-hem.js UNDER_SEATED), the hands on the lap and none
+# under it (human-actions.js LAP_HANDS), and standing unchanged. Node only, not a visual review. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "Seated on a bench in a skirt, no knee comes through the cloth and the hands rest on the lap, at every level; standing unchanged (T-4718)" \
+  node tools/test_seated_skirt_breakthrough_t4718.mjs
 
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a

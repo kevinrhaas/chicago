@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4370, ts: '2026-12-28T12:43:47.544Z', date: 'Dec 28, 2026, 6:43 AM CT', title: 'From the post office to the children’s library', kind: 'feature',
+    items: [
+      'In 1893, walk into the Government post office, see the telephone at Terminal Station and spot both hose reels at Machinery Hall.',
+      'In 1933, step into the island library, see the bank desk through the Administration windows and picnic under striped canvas.',
+    ] },
   { v: 4369, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: '1871 walkers no longer all stop by the corner', kind: 'fix',
     items: [
       'People who stroll to the end of a block no longer all stop at the same spot by the corner.',

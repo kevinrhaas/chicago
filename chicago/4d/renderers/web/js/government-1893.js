@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { postalGallery } from './postal-gallery-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 import { featherWing, limbForm, smoothProfile, turnedForm } from './round-profile-1893.js';
 // US Government Building. Werner's Columbian Gallery shows the west
 // portal from the lagoon. The shorter fronts have paired square turrets.
-export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair }) {
+export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair, decks, walkEdges }) {
   const [hall,longHall,cross,drum,lantern,...corners]=record.parts;
   const [se,ne,nw,sw]=hall.pts;
   const stone=hall.wall, warm=longHall.wall, roof=cross.roof, shade='#b4a891';
@@ -57,6 +58,14 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     function box(u,v,d,f,y,h,color,cap=color) {
       walls([uv(u,d),uv(v,d),uv(v,f),uv(u,f)],y,h,color,cap);
     }
+    // A relief sits against a closed wall. Omit the buried back, and
+    // the top of a pilaster where it meets the course above.
+    function relief(u,v,d,f,y,h,color,top=true) {
+      panel(u,v,d,y,h,color);
+      strip(at(...uv(v,d)),at(...uv(v,f)),datum+y,datum+h,color);
+      strip(at(...uv(u,f)),at(...uv(u,d)),datum+y,datum+h,color);
+      if(top) slab([uv(u,d),uv(v,d),uv(v,f),uv(u,f)].map(q=>at(...q)),datum+h,color);
+    }
     function glazed(u,v,d,y,h,door=false) {
       const q=at(...uv(u,d)),r=at(...uv(v,d)),color=door?'#886e55':sash;
       const left=(door?113:1)/256,right=left+109/256;
@@ -68,15 +77,17 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       const n=whole?2*steps:steps;
       const pt=(i,t)=>p(u+t*Math.cos(i*pi/steps),y+t*Math.sin(i*pi/steps),d);
       for(let i=0;i<n;i++) {
-        if(fill) face(fill,p(u,y,d),pt(i,r),pt(i+1,r));
+        // Triangulate from the first point on the rim. This preserves
+        // the outline without a redundant centre vertex at the spring.
+        if(fill && i>0 && (!whole || i<n-1)) face(fill,pt(0,r),pt(i,r),pt(i+1,r));
         face(trim,pt(i+1,r),pt(i,r),pt(i,r+thick),pt(i+1,r+thick));
       }
     }
     function bullseye(x,y,d,r) {
       if (light) {
-        for(let i=0;i<6;i++) {
+        for(let i=1;i<5;i++) {
           const point=a=>p(x+r*Math.cos(a),y+r*Math.sin(a),d);
-          face(pane,p(x,y,d),point(i*pi/3),point((i+1)*pi/3));
+          face(pane,point(0),point(i*pi/3),point((i+1)*pi/3));
         }
         return;
       }
@@ -84,12 +95,12 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       panel(x-.06,x+.06,d-.022,y-r,y+r,shade);
       panel(x-r,x+r,d-.024,y-.052,y+.052,shade);
     }
-    return {uv,p,panel,box,glazed,arch,bullseye};
+    return {uv,p,panel,box,relief,glazed,arch,bullseye};
   }
 
   function cornice(f,u,v,h) {
-    if (!light) f.box(u,v,.15,1.54,h-.89,h-.34,stone);
-    f.box(u,v,.03,1.62,h-.34,h,ivory);
+    if (!light) f.relief(u,v,.15,1.54,h-.89,h-.34,stone,false);
+    f.relief(u,v,.03,1.62,h-.34,h,ivory);
     if (!light) {
       f.panel(u,v,.11,h-.84,h-.65,shade);
       const n=Math.ceil((v-u)/1.08);
@@ -131,23 +142,23 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
   function gallery(f,u,v,count) {
     const bay=(v-u)/count;
     f.box(u,v,.82,2.16,floor,15.61,stone);
-    f.box(u,v,.22,1.18,floor,1.57,warm);
+    f.relief(u,v,.22,1.18,floor,1.57,warm);
     f.panel(u,v,.19,1.13,1.44,ivory);
-    f.box(u,v,.23,1.17,7.6,8.1,ivory);
+    f.relief(u,v,.23,1.17,7.6,8.1,ivory);
     cornice(f,u,v,14.02);
     f.panel(u,v,.72,14.28,15.43,shade);
     f.panel(u,v,.58,15.45,15.82,ivory);
     for (let j=0;j<count;j++) {
       const a=u+j*bay;
       lights(f,a+bay/2,.72,bay-1.18,8.29,9.69,7.6);
-      f.box(a,a+.72,.23,.97,1.39,14.12,stone);
+      f.relief(a,a+.72,.23,.97,1.39,14.12,stone,false);
       if (!light) {
-        f.box(a-.09,a+.81,.13,1.02,1.44,2.03,ivory);
-        f.box(a-.08,a+.8,.12,1.12,12.66,13.18,ivory);
+        f.relief(a-.09,a+.81,.13,1.02,1.44,2.03,ivory);
+        f.relief(a-.08,a+.8,.12,1.12,12.66,13.18,ivory);
         f.panel(a+.15,a+.57,.17,2.17,12.55,warm);
-        f.box(a-.05,a+.77,.13,.97,7.44,8.26,ivory);
+        f.relief(a-.05,a+.77,.13,.97,7.44,8.26,ivory);
       }
-      f.box(a,a+.85,.29,1,13.86,16.23,ivory);
+      f.relief(a,a+.85,.29,1,13.86,16.23,ivory);
       if(!light) {
         f.panel(a-.04,a+.81,.18,12.37,13.14,warm);
         for(let k=0;k<8;k++) {
@@ -160,8 +171,8 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
   function medallionBay(f,u,v,height) {
     const x=(u+v)/2,r=(v-u)*.245;
     f.box(u,v,.31,2.09,floor,height,stone);
-    f.box(u,v,.04,1.05,floor,1.4,warm);
-    f.box(u,v,.09,1.05,7.57,8.18,ivory);
+    f.relief(u,v,.04,1.05,floor,1.4,warm);
+    f.relief(u,v,.09,1.05,7.57,8.18,ivory);
     f.bullseye(x,6.27,.22,r*.61);
     f.glazed(x-r,x+r,.21,1.52,4.93);
     f.glazed(x-r,x+r,.19,8.52,11.85);
@@ -169,7 +180,6 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     f.panel(x-r-.16,x+r+.16,.115,4.82,5.13,ivory);
     f.panel(x-.089,x+.089,.12,1.54,4.91,warm);
     if(!light) f.panel(x-.084,x+.084,.11,8.54,12.45,warm);
-    cornice(f,u,v,14);
   }
   function cornerFront(f,u,v,h) {
     u+=.51; v-=.51;
@@ -178,10 +188,11 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     medallionBay(f,v-wing,v,h);
     const a=u+wing,b=v-wing;
     f.box(a,b,.62,1.8,floor,h,stone);
-    f.box(a,b,.24,1.77,floor,1.45,warm);
-    f.box(a,b,.23,1.72,7.55,8.15,ivory);
+    f.relief(a,b,.24,1.77,floor,1.45,warm);
+    f.relief(a,b,.23,1.72,7.55,8.15,ivory);
     lights(f,(a+b)/2,.51,b-a-.85,8.37,9.6,7.51);
-    cornice(f,a,b,14);
+    // A continuous moulding spans the three adjoining bays.
+    cornice(f,u,v,14);
     f.panel(a,b,.36,14.45,16.41,warm);
     if (!light) for(let i=0;i<6;i++) {
       const center=a+(i+.5)*(b-a)/6;
@@ -300,15 +311,15 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     for(const s of signs) {
       const u=s<0?-span:r, v=s<0?-r:span, mid=(u+v)/2;
       f.box(u,v,.41,5.96,floor,h-.24,stone);
-      f.box(u,v,.07,1.56,floor,1.28,warm);
-      f.box(u,v,.12,1.56,12.17,12.88,ivory);
+      f.relief(u,v,.07,1.56,floor,1.28,warm);
+      f.relief(u,v,.12,1.56,12.17,12.88,ivory);
       f.glazed(mid-1.9,mid+1.9,.34,1.57,7.19);
       f.panel(mid-.16,mid+.16,.2,1.54,7.27,ivory);
       f.bullseye(mid,9.79,.29,1.47);
       f.glazed(mid-1.85,mid+1.85,.31,14.36,18.35);
       f.arch(mid,.29,18.33,1.84,pane,rim,.24);
       f.panel(mid-.12,mid+.12,.19,14.27,19.99,ivory);
-      for (const e of [u+.51,v-.51]) f.box(e-.33,e+.33,.14,.67,1.3,h-1.31,ivory);
+      for (const e of [u+.51,v-.51]) f.relief(e-.33,e+.33,.14,.67,1.3,h-1.31,ivory);
       f.box(u+.41,v-.41,.51,4.82,h,26.15,warm);
       if(!light) {
         f.box(u+.18,v-.18,.35,4.97,25.83,26.31,stone);
@@ -365,9 +376,16 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     }
     mast(x,z,.076,21.37,25.39,gold);
   }
-  function shortFront(f) {
+  // T-4716. Open only the central light in the south front, through
+  // both recessed backing walls. The high transom stays in its bay.
+  function entranceWall(f,half,near,far,h,open,cap) {
+    if(open) for(const [a,b] of [[-half,-1.46],[1.46,half]])
+      f.box(a,b,near,far,floor,3.28,warm);
+    f.box(-half,half,near,far,open?3.28:floor,h,warm,cap);
+  }
+  function shortFront(f,open) {
     const r=shortHalf-.26;
-    f.box(-r,r,1.72,6.38,floor,16,warm,roof);
+    entranceWall(f,r,1.72,6.38,16,open,roof);
     for(const s of signs) {
       const u=s<0?-r:6.21, v=s<0?-6.21:r;
       cornerFront(f,u,v,15.83);
@@ -375,7 +393,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       towerlet(f,s*8.11);
     }
     f.box(-6.21,6.21,.34,2.19,14.82,17.7,stone);
-    f.glazed(-1.69,1.69,1.64,.36,5.47,true);
+    f.glazed(-1.69,1.69,1.64,open?3.28:.36,5.47,true);
     f.glazed(-1.69,1.69,1.63,5.51,7.59);
     f.panel(-1.75,1.75,1.55,5.29,5.62,warm);
     for(const s of signs) {
@@ -449,7 +467,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       const [x,z]=plan[i], [a,b]=plan[(i+1)%count];
       const len=Math.hypot(a-x,b-z);
       const f=front(x,z,(a-x)/len,(b-z)/len);
-      f.box(-.27,.28,-.46,.24,15.482,30.435,rim);
+      f.relief(-.27,.28,-.46,.24,15.482,30.435,rim);
       for(const s of signs) {
         const center=len/2+s*1.19;
         f.glazed(center-.92,center+.92,-.075,16.557,26.686);
@@ -458,7 +476,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       }
       if(!light) {
         f.panel(.39,len-.39,-.18,28.919,29.429,shade);
-        f.box(-.39,.39,-.61,.3,28.271,29.346,ivory);
+        f.relief(-.39,.39,-.61,.3,28.271,29.346,ivory);
       }
     }
     walls(scaled(1.042),29.966,31.0,rim,ivory);
@@ -511,7 +529,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
   function connector(f,u,v) {
     const step=(v-u)/6;
     f.box(u,v,.54,1.52,floor,11.19,stone);
-    f.box(u,v,.29,1.72,floor,1.33,warm);
+    f.relief(u,v,.29,1.72,floor,1.33,warm);
     for(let j=0;j<6;j++) {
       const x=u+step*(j+.5), r=step*.36;
       f.glazed(x-r,x+r,.41,1.52,7.08);
@@ -542,7 +560,10 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
   const outer=17.24;
   // The four roofs meet over the centre with the same footprint as the
   // shell. Recess the core to keep it clear of the front lights.
-  walls([[-w+1.42,-l+1.46],[w-1.42,-l+1.46],[w-1.42,l-1.46],[-w+1.42,l-1.46]],floor,deck,shade,hall.roof);
+  const core=[[-w+1.42,-l+1.46],[w-1.42,-l+1.46],[w-1.42,l-1.46],[-w+1.42,l-1.46]];
+  walls(core,3.28,deck,shade,hall.roof);
+  const base=[ [1.46,-l+1.46],...core.slice(1),core[0],[-1.46,-l+1.46] ];
+  for(let i=1;i<base.length;i++) strip(at(...base[i-1]),at(...base[i]),bottom,datum+3.28,shade);
   for(const s of signs) {
     const side=s<0?west:eastFace, end=s<0?south:northFace;
     for(const k of signs) {
@@ -560,7 +581,7 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     }
     const wide=front(s*longEnd,0,0,s), small=front(0,s*shortEnd,-s,0);
     wide.box(-longHalf+.25,longHalf-.25,5.74,7.58,floor,cross.height_m,warm,roof);
-    small.box(-shortHalf+.27,shortHalf-.27,5.82,7.1,floor,longHall.height_m,warm,roof);
+    entranceWall(small,shortHalf-.27,5.82,7.1,longHall.height_m,s<0,roof);
     if (!light) for (const k of signs) {
       const ret=front(k*shortHalf,s*shortEnd,0,k);
       ret.box(-s*k*2.52-2.16,-s*k*2.52+2.16,.22,.82,floor,14.12,stone);
@@ -570,17 +591,18 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       ret.arch(center,.11,11.86,.95,pane,ivory,.22,7);
       ret.bullseye(center,6.25,.12,.74);
       ret.bullseye(center,16.7,.09,1.14);
-      for (const y of [1.04,7.58,13.46]) ret.box(center-2.07,center+2.07,.03,.7,y,y+.38,ivory);
+      for (const y of [1.04,7.58,13.46]) ret.relief(center-2.07,center+2.07,.03,.7,y,y+.38,ivory);
       const wideReturn=front(s*longEnd,k*longHalf,-k,0);
       const c=k*s*3.04;
       wideReturn.glazed(c-1.24,c+1.24,.09,1.52,6.65);
       wideReturn.bullseye(c,9.75,.13,1.13);
       wideReturn.glazed(c-1.21,c+1.21,.09,14.53,18.14);
       wideReturn.arch(c,.09,18.13,1.21,pane,ivory,.19,7);
-      for (const y of [1.04,7.58,12.17,21.99]) wideReturn.box(c-2.47,c+2.47,.03,.7,y,y+.47,ivory);
+      for (const y of [1.04,7.58,12.17,21.99]) wideReturn.relief(c-2.47,c+2.47,.03,.7,y,y+.47,ivory);
     }
     lagoonEntrance(wide);
-    shortFront(small);
+    shortFront(small,s<0);
+    if(s<0) postalGallery(record,datum,floor,small,shortEnd-l,{light,at,face,decks,walkEdges,vertex});
   }
   // Low roofs on the two intersecting halls behind the parapets.
   for (const s of signs) {

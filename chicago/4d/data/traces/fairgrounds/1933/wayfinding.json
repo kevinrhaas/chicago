@@ -55,6 +55,8 @@
     {"terms":"Oasis","sites":["oriental_village_1933"]},
     {"terms":"Pantheon of War panorama cyclorama","sites":["pantheon_guerre_1933"]},
     {"terms":"panorama cyclorama Civil War","sites":["battle_gettysburg_1933"]},
+    {"terms":"fair bank receipts depository cash room","sites":["administration_1933"]},
+    {"terms":"children’s library reading room books","sites":["enchanted_island"]},
     {"terms":"Harvey Toy Town Tavern","sites":["enchanted_island"]},
     {"terms":"La Rotonde Le Select Du Dome De La Paix","sites":["streets_paris"]},
     {"terms":"terrace seating Lido parasols","sites":["time_fortune_terraces_1933"]},

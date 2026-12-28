@@ -316,6 +316,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const {fairDoors1933}=await import('../renderers/web/js/fair-doors-1933.js');
       const {things}=fairDoors1933(city.doc,()=>walker.state);
       const look=id=>things.find(t=>t.structureId===id).actions.outside.find(a=>a.id==='look_in').said;
+      assert.match(look('administration_1933'),/special permission.*main bank.*estimates/);
+      assert.match(look('enchanted_island'),/LIBRARY.*location is an estimate/);
       assert.match(look('infant_incubators_1933'),/viewing rail.*care rooms stay closed/);
       assert.match(look('sears_roebuck'),/parcel checks/);
       assert.match(look('hall_of_science_1933'),/emergency hospital/);

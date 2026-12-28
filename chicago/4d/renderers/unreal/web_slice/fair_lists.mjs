@@ -54,7 +54,7 @@ if (SCENE !== '1893_downtown') {
   globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => nothing }) };
   const { createFairDistricts } = await import(web('js/fair-districts.js')), { Vector3 } = await import('three'), v = new Vector3(), own = new Map();
   const field = await measured(SCENE === '1933' ? 'e1933_burnham_park' : 'e1893_jackson_park'), packed = (c) => Buffer.from(Int32Array.from([...c].flatMap((k) => k.split(',').map(Number))).buffer).toString('base64');
-  const { pieces, services } = await createFairDistricts(doc.fair_districts, field, null, 'full', nothing, nothing);
+  const raised = [], { pieces, services } = await createFairDistricts(doc.fair_districts, field, null, 'full', nothing, raised);
   for (const { piece, pick } of [...pieces, ...services.flatMap(({ meshes, record, service }) => (service ? [] : meshes.map((piece) => ({ piece, pick: () => record }))))]) {
     piece.updateMatrixWorld(true);
     piece.traverse((m) => {
@@ -67,6 +67,16 @@ if (SCENE !== '1893_downtown') {
         own.get(id).add([v.x, v.y, v.z].map((x) => Math.round(100 * x)).join());
       }
     });
+  }
+  if (SCENE === '1933') {
+    // The gardens' pieces in their close shapes: stand beside each, as the page does. {name of the shape: [[e, n], ...]}
+    const { createFairFlowers } = await import(web('js/fair-flowers-1933.js')), { meshes, update } = createFairFlowers(doc.fair_furnishings, field, null, 'full', raised);
+    const FAR = new Set(['planter', 'planter:pedestal', 'urn:pedestal', 'vine', 'flowerbed', 'plants:middle']), part = 'context:fair:furnishing:', close = new Map(), known = new Map();
+    const look = () => { for (const m of meshes) for (let i = 0; i < m.count; i++) { const p = [...m.instanceMatrix.array.subarray(16 * i, 16 * i + 16)], name = m.name.slice(part.length), k = p.map((x) => x.toFixed(3)).join(); if (FAR.has(name)) known.set(k, p); else close.set(k, [name, p[12], -p[14]]); } };
+    look(); for (let before = -1; before !== close.size;) { before = close.size; for (const [k, p] of [...known]) if (!close.has(k)) { update(0, { position: new Vector3(p[12] + 5000, p[13], p[14]) }); update(0, { position: new Vector3(p[12], p[13] + 1.7, p[14]) }); look(); } }
+    const room = meshes.filter((m) => FAR.has(m.name.slice(part.length))).reduce((n, m) => n + m.instanceMatrix.count, 0);   // each piece has its place kept in its far shape's list
+    if (close.size !== room) throw new Error(`${room} garden pieces, ${close.size} met close by`);
+    lists.garden = {}; for (const [name, e, n] of close.values()) (lists.garden[name] ??= []).push([e, n]);
   }
   lists.buildings = Object.fromEntries([...own].map(([id, c]) => [id, packed(c)]));
   // The streets as the web lays them, which is what the points where the ground shows over the paving are held to.
