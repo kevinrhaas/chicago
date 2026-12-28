@@ -149,9 +149,11 @@ class CaughtSky(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertTrue(self.picture(d, (0, 0, 0, 0))['wrong'])
 
-    def test_every_sky_says_whether_it_is_caught(self):
-        self.assertTrue(all(isinstance(s['caught'], bool) for s in rules.SKIES.values()))
-        self.assertTrue(rules.SKIES['overcast']['caught'])
+    def test_a_sky_with_clouds_is_caught_in_every_year(self):
+        self.assertEqual({k: s['caught'] for k, s in rules.SKIES.items()}, {'clear': False, 'fair': True, 'broken': True, 'overcast': True})
+        for year in ('1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'):
+            for cloud in ('fair', 'broken', 'overcast'):
+                self.assertTrue(rules.sky_of({'id': year, 'shown': {'weather': {'cloud': cloud}}})[1]['caught'], (year, cloud))
 
     def test_the_frame_is_renewed_with_the_step_that_catches_it(self):
         said, real = run_tiles.frame_digest(), run_tiles.tb.sha256

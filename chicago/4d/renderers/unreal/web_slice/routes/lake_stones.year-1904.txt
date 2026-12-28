@@ -1,0 +1,8 @@
+# T-4675: from the Glessner corner down Eighteenth Street to the lake side, along the stone blocks to the south, and a
+# stretch back: 840 m over four tiles' edges. The stones are 7 m to the walker's left.
+corner, 1402, -3208
+lake_side, 1556, -3210
+stones_north, 1616, -3410
+stones_bend, 1637, -3460
+stones_south, 1696, -3660
+back, 1637, -3460

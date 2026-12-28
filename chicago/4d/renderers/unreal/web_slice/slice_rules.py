@@ -217,11 +217,12 @@ def daylight(elevation_deg, offset=0.0):
 # --- The whole years' sky (T-1474); the slices keep `daylight` alone ----------
 # Cover and density of the engine's cloud surface for each sky weather.js can name, set by eye
 # against the web's own pictures of 1812 to 1904. `clear` is no scene's yet and was never drawn.
-# `caught`: the sky is drawn once, at the import, into a picture on a dome (tile_sky.py); the others march their clouds in every frame.
+# `caught`: the sky is drawn once, at the import, into a picture on a dome (tile_sky.py). Marched in every frame, a broken sky's clouds
+# took 19 of 30 ms by 1904's lake. A clear one is marched until somebody has seen it drawn.
 SKIES = {
     'clear': {'cover': -0.35, 'density': 0.008, 'hides_sun': False, 'caught': False},
-    'fair': {'cover': -0.2, 'density': 0.008, 'hides_sun': False, 'caught': False},
-    'broken': {'cover': 0.0, 'density': 0.008, 'hides_sun': False, 'caught': False},
+    'fair': {'cover': -0.2, 'density': 0.008, 'hides_sun': False, 'caught': True},
+    'broken': {'cover': 0.0, 'density': 0.008, 'hides_sun': False, 'caught': True},
     'overcast': {'cover': 0.5, 'density': 0.012, 'hides_sun': True, 'caught': True},
 }
 # Skylight over the engine's own. Measured on a grey plate in the open, a fair sky gave 15 percent
@@ -236,9 +237,8 @@ def sky_of(scene):
 
     An export that says none gets a fair sky, and the import says that nobody recorded it."""
     said = ((scene.get('shown') or {}).get('weather') or {}).get('cloud')
-    if said in SKIES:
-        return said, SKIES[said], 'the export'
-    return 'fair', SKIES['fair'], f"nothing: the export names {'no weather' if said is None else f'a sky unknown here, {said!r}'}"
+    kind, by = (said, 'the export') if said in SKIES else ('fair', f"nothing: the export names {'no weather' if said is None else f'a sky unknown here, {said!r}'}")
+    return kind, SKIES[kind], by
 
 
 def sun_elevation(pose):
