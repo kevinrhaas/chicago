@@ -6262,6 +6262,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_brougham_cab_clear_glass.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_brougham_cab_lining.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6611,6 +6615,10 @@
       "wrote_ignored": []
     },
     "tools/test_fabric_band_limit.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fabric_r12_facing_silk.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7022,6 +7030,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_glance_step.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_group_talk.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7359,6 +7371,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_h22_round11.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_h22_round12.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8943,6 +8959,10 @@
       "wrote_ignored": []
     },
     "tools/test_skin_eye_hair_r11.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_skin_eye_hair_r12.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

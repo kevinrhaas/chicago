@@ -34,6 +34,8 @@
 //   glasses   spectacles: wire and lens clear of the globe and of every lash, all looks
 //   corner    T-4298, round 9: the white left between the iris and each end of the opening,
 //             straight on, the lids open as set for the look, yaw swept to the face's limits
+//   down      T-4298, round 12: looking down to the eyes' limit, the lids following, how much of the
+//             level look's iris and pupil is still in sight straight on (LOD0, 1 m)
 //   hats      no hat vertex inside a globe or within reach of a lash
 //   retract   how far each globe draws back through a blink (human-skin.js eyeRetraction), so
 //             a lid on its linear blink target stays outside it; the lids are posed through
@@ -70,7 +72,8 @@ const DEG = Math.PI / 180;
 // The life layer's eye-in-head limits (human-life.js apply: clamp ±28°, 18° up) and its lid
 // follow (lidFollow = clamp(-pitchSum * .35, -.07, .20)); the expression's lid clamp
 // (human-expression.js composeBlink: -.22 .. .65). T-4298, round 11: down to EYE_DOWN.most_deg
-// (32°), the lids following .4 of it to .36 (human-life.js EYE_DOWN; read from it, not copied).
+// (32°), the lids following .4 of it to .36 (human-life.js EYE_DOWN; read from it, not copied);
+// round 12: down to 22°, the lids following .3 of it to .18.
 const EYE = Object.freeze({ yaw: 28, pitch: 18, down: EYE_DOWN.most_deg, follow: .35, follow_down: EYE_DOWN.lid, follow_lo: -.07, follow_hi: EYE_DOWN.lid_most, lid_lo: -.22, lid_hi: .65 });
 // T-4298, round 9: each face's own sideways limits (human-skin.js GAZE_FIT, chiEyeYawLimits; the
 // life layer holds both eyes back together, so the pair turns as far as its nearer limit allows).
@@ -117,14 +120,21 @@ const GATE = Object.freeze({
     // T-4298, round 11: looking down to EYE_DOWN.most_deg (32 deg), the upper lid following the eye
     // to .36 of a blink covers the iris's top across the whole opening, as a lid does looking down;
     // read apart from looking up (above; now +0.45 mm at worst), a ratchet on the measured worst
-    // (-4.73 mm, glessner_john_j/lod1 eye_l yaw -8.3).
-    corner_down_min_m: -.005,
+    // (-4.73 mm, glessner_john_j/lod1 eye_l yaw -8.3). Round 12 (22 deg, .18 of a blink): -1.48 mm.
+    corner_down_min_m: -.0016,
+    // T-4298, round 12: looking down to EYE_DOWN.most_deg with the lids following, straight on from
+    // 1 m at LOD0, the share of the level look's iris and pupil still in sight (the 3 m "open"
+    // frame: "upper lids cover about half of each iris, no pupil"). Round 11: 0.36 of the iris
+    // (rc_flynn_mary) and none of the pupil (bisson_mrs); round 12: 0.63 and 0.64 (rc_flynn_mary).
+    down_iris_share_min: .6,
+    down_pupil_share_min: .6,
   },
   // LOD2 and LOD3 lid margins are a few long edges; their sag is lifted only to BLINK.sag_cm (LOD3 1.05 mm, was 1.21).
   // T-4298, round 11: an eye 32 deg down (EYE_DOWN) stands 1.21 mm (iris) and 1.34 mm (globe) proud of
   // LOD3's few long lid edges (adams_george, yaw -8), drawn from 60 m (25 m on Light), where a pixel
   // is 1.4 cm or more: a ratchet, a tenth of a pixel (was 1.1 and 1.2 mm looking down 18 deg).
-  far: { seat_m: .0004, iris_clip_m: .0013, globe_clip_m: .0014, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
+  // Round 12, 22 deg down: 1.00 mm (iris) and 1.15 mm (globe), gathering_1812_far_west_004/lod3.
+  far: { seat_m: .0004, iris_clip_m: .0011, globe_clip_m: .0012, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
 });
 
 const loader = await gltfLoader();
@@ -454,11 +464,12 @@ function raster(E, S, name, cam, open) {
     const ch = ' .#sip';
     for (let y = H - 1; y >= 0; y -= 2) { let line = ''; for (let x = 0; x < W; x++) line += inside(x + x0 + .5, y + y0 + .5) && !kind[y * W + x] ? '?' : ch[kind[y * W + x]]; console.log(line); }
   }
-  const tally = { eye: 0, back: 0, empty: 0, pupil: 0, opening: 0, over: 0 };
+  const tally = { eye: 0, back: 0, empty: 0, pupil: 0, iris: 0, opening: 0, over: 0 };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = kind[y * W + x];
     if (k >= 3) tally.eye++;
     if (k === 5) tally.pupil++;
+    if (k === 4) tally.iris++;
     // Poke-through: the eye drawn in front of the lid's own outer skin, within 3 mm of it (the
     // socket's skin behind an open eye lies further back than that).
     if (k >= 3 && skinKind[y * W + x] === 1 && skinDepth[y * W + x] - depth[y * W + x] < .003) tally.over++;
@@ -519,7 +530,7 @@ function cornerSweep(E, actor, lo, hi, fig) {
 const report = { ticket: 'T-4298', gates: GATE, eye_limits: EYE, view: VIEW, figures: [] };
 const fresh = () => ({ retract_m: 0, seat_m: 0, iris_clip_m: 0, globe_clip_m: 0, leak_open: 0, leak_shut: 0, shut_eye: 0, poke_samples: 0, shut_gap_m: 0, lash_in_globe_m: 0, lash_root_m: 0,
   glasses_m: Infinity, hat_globe_m: Infinity, contact_open_m: [Infinity, -Infinity], contact_shut_m: [Infinity, -Infinity], iris_proud_m: -Infinity,
-  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_down_m: Infinity, corner_floor_m: Infinity });
+  pupil_behind_m: -Infinity, pupil_hidden: 0, corner_m: Infinity, corner_nasal_m: Infinity, corner_temporal_m: Infinity, corner_tilted_m: Infinity, corner_down_m: Infinity, corner_floor_m: Infinity, down_iris_share: Infinity, down_pupil_share: Infinity });
 // The levels a face is read closely at (LOD0, LOD1) and the far ones, each its own worst; the
 // CI fixture body (c4d_fixture: no shipped person wears it) is read and reported, never gated.
 const WORST = { near: fresh(), far: fresh(), fixture: fresh() }, WHERE = { near: {}, far: {}, fixture: {} };
@@ -649,6 +660,9 @@ for (const who of people) {
             leaks.kinds.back += t.back; leaks.kinds.empty += t.empty; leaks.over = Math.max(leaks.over, t.over);
             if (n > leaks.worstN) { leaks.worstN = n; leaks.worstView = `${dist} m, view ${vy}/${vp}`; }
             if (look.lid === 'open' && vy === 0 && vp === 0 && look.yaw === 0 && look.pitch === 0) leaks.pupil_min = Math.min(leaks.pupil_min, t.pupil);
+            // T-4298, round 12: straight on from the nearest distance, how much of the iris and pupil
+            // the open lids leave in sight, level and looking down (read against each other below).
+            if (look.lid === 'open' && vy === 0 && vp === 0 && look.yaw === 0 && dist === VIEW.distances[lod][0]) r.front = { iris: t.iris, pupil: t.pupil };
           }
           r.leak_samples = look.lid === 'shut' ? leaks.shut : leaks.open;
           r.poke_samples = leaks.over;   // the most in any one view
@@ -702,6 +716,21 @@ for (const who of people) {
       fig.looks.push(row);
       if (process.env.EYE_SEAT_DEBUG) console.log(tag, (performance.now() - t0).toFixed(0), 'ms', JSON.stringify(row));
     }
+    // T-4298, round 12: looking down to EYE.down with the lids following (lidFollow), the share of
+    // the level look's iris and pupil still in sight straight on (LOD0, 1 m). Round 11's lid
+    // follow (.4 of the eyes' pitch, to .36 of a blink) left about half of each iris and no pupil.
+    if (lod === 0) {
+      const at = pitch => fig.looks.find(l => l.lid === 'open' && l.yaw === 0 && l.pitch === pitch);
+      const level = at(0), down = at(-EYE.down);
+      if (level && down) for (const name of Object.keys(level.eyes)) {
+        const a = level.eyes[name]?.front, b = down.eyes[name]?.front;
+        if (!a?.iris || !b) continue;
+        const iris = b.iris / a.iris, pupil = a.pupil ? b.pupil / a.pupil : 1;
+        (fig.down_share ??= {})[name] = { iris: +iris.toFixed(3), pupil: +pupil.toFixed(3) };
+        note('down_iris_share', iris, `${label} ${name}`, Math.min);
+        note('down_pupil_share', pupil, `${label} ${name}`, Math.min);
+      }
+    }
     actor.dispose();
     console.log(`${label}: ${fig.looks.length} looks, lashes ${E.lashes.length}, spectacles ${fig.spectacles}, hats ${E.hats.length}, blinks ${E.blinks}`);
   }
@@ -729,6 +758,8 @@ for (const [band, gate] of Object.entries(GATE)) {
     if (limit !== undefined && Number.isFinite(w[key]) && w[key] < limit - 1e-9)
       fail.push(`${band} corner white ${mm(w[key])} mm < ${mm(limit)} (${what}; ${at(key)}; nasal ${at('corner_nasal_m')}, temporal ${at('corner_temporal_m')})`);
   }
+  for (const [key, limit] of [['down_iris_share', gate.down_iris_share_min], ['down_pupil_share', gate.down_pupil_share_min]])
+    if (limit !== undefined && Number.isFinite(w[key]) && w[key] < limit - 1e-9) fail.push(`${band} looking down ${EYE.down} deg: ${key} ${w[key].toFixed(3)} < ${limit} (${at(key)})`);
   if (gate.glasses_min_m !== undefined && w.glasses_m < gate.glasses_min_m) fail.push(`${band} spectacles ${mm(w.glasses_m)} mm from an eye or lash (${at('glasses_m')})`);
   if (gate.hat_min_m !== undefined && w.hat_globe_m < gate.hat_min_m) fail.push(`${band} a hat ${mm(w.hat_globe_m)} mm from a globe (${at('hat_globe_m')})`);
 }
@@ -737,6 +768,7 @@ if (!picked.length) {
   const near = report.figures.filter(f => f.band === 'near');
   assert(near.filter(f => f.blinks).length >= 60, `blinking faces read at LOD0 and LOD1: ${near.filter(f => f.blinks).length}`);
   assert(near.some(f => f.lashes) && near.some(f => f.spectacles) && near.some(f => f.hats), 'lashes, spectacles and hats are all read');
+  assert(near.filter(f => f.down_share).length >= 30, `the look down read straight on at LOD0: ${near.filter(f => f.down_share).length} faces`);
   const lined = near.filter(f => f.lid_lines);
   assert(lined.length >= near.length * .9, `the lids' lines are read on the near faces: ${lined.length} of ${near.length}`);
   for (const f of lined) assert(f.lid_lines.upper >= .22 && f.lid_lines.upper <= .62 && f.lid_lines.lower <= -.2 && f.lid_lines.lower >= -.62 && f.lid_lines.upper - f.lid_lines.lower > .5,

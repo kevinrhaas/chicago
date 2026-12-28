@@ -277,7 +277,7 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
     // The lapels' facings are silk on a frock coat and the coat's own cloth on a sack coat or a
     // working coat (they were in the tie's mesh, and went with it when the tie was set aside).
     if (chosen) {
-      if (working || hidden(B.skirts)) out.colours[FACING] = out.colours[B.coat] ?? B.coatRgb;
+      if (working || hidden(B.skirts)) { out.colours[FACING] = out.colours[B.coat] ?? B.coatRgb; out.facing = 'coat'; }
       return { dress: tidy(out), words };
     }
     const servant = /_c1900_/.test(key);
@@ -315,6 +315,9 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
     if (cloth.spec) out.finery[B.coat] = cloth.spec;
     out.colours[FACING] = frock ? [0.012, 0.012, 0.014] : coat;
     if (!frock && cloth.spec) out.finery[FACING] = cloth.spec;
+    // T-4309 round 12: and drawn so (fabric.js wearCloths): a sack coat's lapel in its coat's wool,
+    // not the frock coat's silk (the round-11 review: "the wool lapels have a pale, mottled wash").
+    out.facing = frock ? 'silk' : 'coat';
     if (uniform) words.push(uniform);
     else if (minimal || modern) words.push(`${an(family)} ${frock ? 'frock coat' : modern ? 'suit' : 'sack coat'}${cloth.words ? ` ${cloth.words}` : ''}`);
     else if (cloth.words) words.push(`the coat ${cloth.words}`);
@@ -472,7 +475,7 @@ export function tailorDress(dress, ctx = {}) {
     const d = dealSuit(dressInSeason(dress, s), { ...ctx, asset, season: s });
     if (!d) continue;
     out.seasons[s] = { colours: d.dress.colours ?? {}, hide: d.dress.hide ?? [], pieces: d.dress.pieces ?? {}, finery: d.dress.finery ?? {},
-      hat: d.dress.hat ?? null, worn: d.dress.worn ?? dress.worn, tailored: d.words };
+      hat: d.dress.hat ?? null, worn: d.dress.worn ?? dress.worn, tailored: d.words, ...(d.dress.facing ? { facing: d.dress.facing } : {}) };
   }
   return out;
 }

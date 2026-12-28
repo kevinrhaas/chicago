@@ -44,6 +44,15 @@ export function buildingsDrawn(buildings) {
   }
   return drawn;
 }
+/** Why a building has no piece in that draw, for the refusal: never loaded, switched off, or shrunk to nothing. */
+export function notDrawnBecause(buildings, id) {
+  const M = new THREE.Matrix4(), said = (buildings?.problems ?? []).filter((p) => String(p).includes(id)); let pieces = 0, off = 0, nil = 0, dark = 0;
+  for (const b of buildings?.batches ?? []) {
+    let up = b; while (up && up.visible) up = up.parent;
+    (b.userData.batchIndex ?? []).forEach((o, i) => { if (o !== id) return; pieces++; if (up) dark++; else if (!b.getVisibleAt(i)) off++; else if (Math.abs(b.getMatrixAt(i, M).determinant()) <= 1e-12) nil++; });
+  }
+  return `${pieces} pieces in the page, ${dark} in a batch that is off, ${off} switched off, ${nil} shrunk to nothing${said.length ? `; the page says: ${said.slice(0, 3).join(' / ')}` : ''}`;
+}
 /** How many triangles a committed model holds, as its nodes place them. */
 export async function modelTriangles(asset) {
   const b = await (await fetch(`/assets/${asset}`)).arrayBuffer(), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, new DataView(b).getUint32(12, true))));
@@ -97,4 +106,29 @@ export function stepsLayer({ local_e: e, local_n: n }, y) {
   for (let i = 0; i < 8; i++) { const o = new THREE.InstancedMesh(box, mat, 1), x = e + 63 + 110 * i; o.name = `step-piece-${i}`; o.setMatrixAt(0, M.makeTranslation(x, y + 1, -n)); o.count = 0; o.visible = false; o.frustumCulled = false; group.add(o); pieces.push([o, x]); }
   group.userData.steps = (eye) => { for (const [o, x] of pieces) { const d = Math.hypot(eye.position.x - x, eye.position.z + n); if (d < 90) o.count = 1; o.visible = d < 40; } };
   return group;
+}
+
+/** The contract test's plank walk (--fixture walk): 200 pieces whose picture is laid 4,000 repeats from nought. 400 triangles. */
+export function walkLayer({ local_e: e, local_n: n }, y) {
+  const group = new THREE.Group(), g = new THREE.PlaneGeometry(100, 2, 200, 1), uv = g.attributes.uv; group.name = 'fixture-walk'; g.rotateX(-Math.PI / 2);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 4000 + uv.getX(i) * 100, 900 + uv.getY(i) * 2);
+  const c = document.createElement('canvas'); c.width = c.height = 8; const q = c.getContext('2d'); q.fillStyle = '#987'; q.fillRect(0, 0, 8, 8); q.fillStyle = '#432'; q.fillRect(0, 0, 1, 8);
+  const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace;
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'fixture-planks', map })); o.position.set(e, y + 1, -n); group.add(o); return group;
+}
+
+/** The contract test's heap (--fixture levels): a near shape within 60 m of the eye and a far one beyond, looked at from 120 m up as 1871's town is. 80 triangles near, 20 far. */
+export function levelsLayer({ local_e: e, local_n: n }, y) {
+  const group = new THREE.Group(), lod = new THREE.LOD(), mat = new THREE.MeshStandardMaterial({ name: 'fixture' }); group.name = 'fixture-levels';
+  [[1, 0, 'near'], [0, 60, 'far']].forEach(([detail, d, name]) => { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(2, detail), mat); o.name = `heap-${name}`; lod.addLevel(o, d); });
+  lod.position.set(e, y + 1, -n); group.add(lod); group.userData.up = 120; group.userData.steps = (eye) => { group.updateMatrixWorld(true); lod.update(eye); }; return group;
+}
+
+/** The contract test's two colours (--fixture colours): one grey as the web keeps it in sRGB (124) and as linear light (51 of 255). Both are 124 in a glTF. 4 triangles. */
+export function coloursLayer({ local_e: e, local_n: n }, y) {
+  const group = new THREE.Group(); group.name = 'fixture-colours';
+  [['srgb', 124, THREE.SRGBColorSpace], ['linear', 51, THREE.NoColorSpace]].forEach(([name, v, space], i) => {
+    const map = new THREE.DataTexture(new Uint8Array(64).map((_, k) => (k % 4 === 3 ? 255 : v)), 4, 4); map.colorSpace = space; map.needsUpdate = true;
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshStandardMaterial({ name: `fixture-${name}`, map })); o.position.set(e + 3 * i, y + 1, -n); group.add(o);
+  }); return group;
 }
