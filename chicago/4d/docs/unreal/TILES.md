@@ -371,14 +371,17 @@ clouds into its picture every 16th frame, and those frames took about 16 ms long
 1920x1080). Whatever changes the hour, the weather or the clouds in a running level must call Recapture
 Sky on `SkyLight` (`USkyLightComponent::RecaptureSky`, also a Blueprint node); nothing does so yet.
 
-**A closed sky is drawn once, at the import** (`tile_sky.py`), into a cube picture on a dome, as the web marches its
+**A sky with clouds is drawn once, at the import** (`tile_sky.py`), into a cube picture on a dome, as the web marches its
 clouds once into a picture (`sky-clouds.js`). Marched in every frame, 1835's took 11.2 ms of 20.9, and 2.3 more for the
 shadow of the deck on the ground (M5 Max, 1920x1080, standing on Lake Street). The sky light takes a second, smaller picture
 without the sun. Under a deck that hides the sun, the sun lights the air and nothing that stands in the year. The step
 draws off screen, so that import needs a graphics chip, and it is part of `frame/year`: another hour, day or
 weather in the export catches another sky. `sky_picture.py` refuses a black one. A level whose hour changes while it runs would need
-its own step: the live clouds are still in it, switched off (`Year_Clouds`). Which skies are caught says `caught` in `slice_rules.SKIES`.
-The clouds stand still and do not shift against each other for one who flies.
+its own step: the live clouds are still in it, switched off (`Year_Clouds`). Which skies are caught says `caught` in `slice_rules.SKIES`:
+all but a clear one, which no year has. The live clouds of a broken sky took 19 of 30 ms by 1904's lake (editor binary, 1920x1080).
+**The clouds stand still, where the web's drift slowly with the wind**, and they do not shift against each other for one who flies.
+The picture cannot hold the light of the sun's disc, so unless the sky is closed the dome adds the engine's own where the picture
+has the sun in clear air.
 
 Not measured, or not checked:
 
