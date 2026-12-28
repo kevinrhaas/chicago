@@ -347,7 +347,7 @@ export function dressCloth(root, dress) {
  * season it does not name wears the record as it stands. Returns the record itself where
  * nothing changes, so a figure without seasons is dressed exactly as before.
  */
-export const DRESS_SEASON_KEYS = Object.freeze(['colours', 'hide', 'pieces', 'hat', 'finery', 'worn']);
+export const DRESS_SEASON_KEYS = Object.freeze(['colours', 'hide', 'pieces', 'hat', 'finery', 'worn', 'facing']);
 export function dressInSeason(dress, season) {
   const over = dress?.seasons?.[season];
   if (!over || typeof over !== 'object') return dress;

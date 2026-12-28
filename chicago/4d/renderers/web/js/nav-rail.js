@@ -41,11 +41,9 @@
  * Jaunts, Go to, Roam, People, Map, Log book, Pack, Guide and Settings in the simple Navigator,
  * and Inspect and Confidence in Expert mode; an app off the rail never takes a place). On a phone
  * the tab bar packs them tighter (navigator.css). Apps whose `when` turns true slide in
- * (240 ms, with a glint) in their order — contextual ones sit under Jaunts — and
- * the first time a contextual app ever appears it carries a lamp-amber dot until it
- * is opened (remembered per visitor; storage refused, it is simply shown again).
- * Opening an app switches the screen with a 160 ms "tube warm-up" (a scanline sweep
- * and a header flicker); with reduced motion, a plain crossfade. `ctx` is whatever
+ * (240 ms, with a glint) in their order and leave in 160 ms.
+ * Opening an app switches the screen with a gentle 160 ms sweep and a steady
+ * header. Reduced motion skips the sweep. `ctx` is whatever
  * the device's `context()` returns at that moment, so an app reads the page through
  * it and never imports main.js.
  */
@@ -55,6 +53,7 @@ import { reducedMotion } from './motion.js';
 
 export const MAX_ICONS = 12;
 export const SLIDE_MS = 240;
+export const EXIT_MS = 160;
 export const WARM_MS = 160;
 const SEEN_KEY = 'chicago4d.navigator.seen';
 
@@ -206,7 +205,7 @@ export function createRail({
     const screens = ['panel', 'load', 'mount'].filter((k) => app[k]);
     const bad = app.panel && app.load ? true : screens.length > 2 || (!screens.length && !app.launch) || (app.load && app.mount);
     if (bad) throw new Error(`navigator.register: ${app.id} needs one of panel, load or mount, or a launch`);
-    const s = { app, button: makeButton(app), shown: !app.when, leaveAt: null, panel: null, mounted: false, module: null, loading: null };
+    const s = { app, button: makeButton(app), shown: !app.when, leaveAt: null, slideId: 0, panel: null, mounted: false, module: null, loading: null };
     apps.set(app.id, s);
     place();
     syncTabStop();
@@ -227,20 +226,22 @@ export function createRail({
 
   function slide(s, on) {
     const b = s.button;
+    // A target can disappear and return before the previous slide finishes.
+    const slideId = ++s.slideId;
     b.classList.remove('is-entering', 'is-leaving');
     if (offRail(s.app)) { b.hidden = true; return; }
     if (on) {
       b.hidden = false;
       if (!reduced()) {
         b.classList.add('is-entering');
-        wait(() => b.classList.remove('is-entering'), SLIDE_MS);
+        wait(() => { if (s.slideId === slideId) b.classList.remove('is-entering'); }, SLIDE_MS);
       }
       if (s.app.when && !seen.has(s.app.id)) { b.classList.add('is-new'); describe(s); }
     } else if (reduced()) {
       b.hidden = true;
     } else {
       b.classList.add('is-leaving');
-      wait(() => { if (!s.shown) { b.hidden = true; b.classList.remove('is-leaving'); } }, SLIDE_MS);
+      wait(() => { if (s.slideId === slideId) { b.hidden = true; b.classList.remove('is-leaving'); } }, EXIT_MS);
     }
   }
 
@@ -430,12 +431,22 @@ export function createRail({
     next.focus?.();
   });
 
+  // The code is shared by all screens. Retire both parts together, even on a
+  // quick A → B → A, and never let an old timer clear the new screen's class.
+  let finishWarm = null;
   function warm(panel) {
+    finishWarm?.();
     const cls = reduced() ? 'is-fading' : 'is-warming';
-    panel.classList.remove('is-warming', 'is-fading');
     panel.classList.add(cls);
     codeEl?.classList?.add(cls);
-    wait(() => { panel.classList.remove(cls); codeEl?.classList?.remove(cls); }, WARM_MS);
+    const finish = () => {
+      if (finishWarm !== finish) return;
+      panel.classList.remove(cls);
+      codeEl?.classList?.remove(cls);
+      finishWarm = null;
+    };
+    finishWarm = finish;
+    wait(finish, WARM_MS);
   }
 
   return {
