@@ -210,9 +210,9 @@ function periodDoor(u,y,pane) {
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
-async function openingAtlas(modern,portrait,covers,light) {
+async function openingAtlas(modern,portrait,covers,light,postal) {
   const dim=covers ? (light ? 1024 : 2048) : 256;
-  const w=covers ? dim : portrait ? 512 : 256, h=dim, bytes=new Uint8Array(w*h*4);
+  const w=postal ? 768 : covers ? dim : portrait ? 512 : 256, h=postal ? 512 : dim, bytes=new Uint8Array(w*h*4);
   const put=(x,y,v)=>{
     const k=(y*w+x)*4;
     bytes[k]=bytes[k+1]=bytes[k+2]=Math.max(0,Math.min(255,Math.floor(v)));
@@ -276,6 +276,7 @@ async function openingAtlas(modern,portrait,covers,light) {
     }
     await Promise.all(jobs);
   }
+  if(postal) (await import('./postal-atlas-1893.js')).paintPostalAtlas(bytes,w);
   const texture=new THREE.DataTexture(bytes,w,h);
   texture.repeat.set(256/w,256/h);
   texture.minFilter=THREE.LinearMipmapLinearFilter;
@@ -765,7 +766,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const register = halls && (await import('./fair-stairs-1893.js')).exteriorStairs;
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
-  const map=await openingAtlas(modern,portrait,covers,detail==='light');
+  const postal=!modern && districts.some(d=>d.buildings.some(b=>b.id==='us_government'));
+  const map=await openingAtlas(modern,portrait,covers,detail==='light',postal);
   // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
   const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});

@@ -19,3 +19,5 @@ The direction board, choice of door, passage and partition locations, display co
 ## Checks
 
 Run `node tools/test_postal_gallery_1893.mjs` in the project directory for the walk there and back, both shoulders, the staff boundary, all three windows, sorting sightlines and the six frames at both detail levels. For a close comparison use E 4727.24, N −11272.78 and an eye height of 1.68 metres above the gallery floor. Look toward the Registry sign with a 64° vertical field of view.
+
+The lettered signs and small paper exhibits share the district window texture. The cases, rails, ledger and grilles retain their own geometry. The complete Government Building measures 26,219 triangles in Full and 10,819 in Light under `node tools/test_round_profile_1893.mjs`.

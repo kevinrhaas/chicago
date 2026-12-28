@@ -44,6 +44,13 @@ for(const detail of ['full','light']){
     assert.ok(Math.abs(v-h)<.004,'surface at '+[x,z]+' was '+v+', expected '+h);
   }
   assert.ok(!hit([0,.9,2],[0,.9,6]),'ceiling crosses the transom');
+  // Check front-face visibility from inside the gallery, including the
+  // return toward the exit and the soffit above a visitor in the passage.
+  for(const [a,b] of [
+    [[-8,9,2],[-8,8.55,2]], [[2.5,10,2],[3,10,2]],
+    [[-40.5,11,2],[-41.1,11,2]], [[0,5,2],[0,5,3.1]],
+    [[.4,12.6,2.2],[.4,13.02,2.2]], [[-8.7,12.6,2],[-8.7,12.975,2]]
+  ])assert.ok(hit(a,b),'missing interior face from '+a+' to '+b);
   // Public writing ledges, the three differently equipped windows, and
   // the sorting table and slots visible beyond the grille.
   for (const x of [-34-14/3,-34,-34+14/3]){
