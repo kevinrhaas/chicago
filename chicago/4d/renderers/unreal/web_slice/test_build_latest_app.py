@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -257,6 +258,26 @@ class Walks(unittest.TestCase):
         self.assertFalse(W.parse_log('LogInit: the app died')['passed'])
         self.assertFalse(W.parse_log('LogTemp: Display: CHICAGO_WALK_TEST_RESULT FAIL stuck 3.00 m short of x')['passed'])
         self.assertTrue(W.parse_log('LogTemp: Display: CHICAGO_WALK_TEST_RESULT PASS')['passed'])
+
+    def test_an_app_starts_with_the_settings_against_the_engines_crash(self):
+        """2026-12-28: 1871's app stopped in play in a race of the engine's own. Both settings are in the config of every packaged
+        app, whatever its level, no later line takes them back, and a walk with an app that lacks one is a failed walk."""
+        with tempfile.TemporaryDirectory() as t:
+            shutil.copytree(HERE.parent / 'Config', Path(t) / 'Config')
+            S.settings(Path(t), '/Game/WebSlice/1871/Maps/Year1871', '1871')
+            text, section, last = (Path(t) / 'Config/DefaultEngine.ini').read_text(), None, {}
+            for line in text.splitlines():
+                section = line if line.startswith('[') else section
+                k, _, v = line.partition('=')
+                if k in W.CRASH_SETTINGS:
+                    self.assertEqual(section, '[SystemSettings]', k)
+                    last[k] = v
+            self.assertEqual(last, W.CRASH_SETTINGS)
+        said = [f'[x][  0]LogConfig: Set CVar [[{k}:{v}]]' for k, v in W.CRASH_SETTINGS.items()]
+        self.assertEqual(W.crash_settings_missing('\n'.join(said)), [])
+        self.assertEqual(W.crash_settings_missing(said[0]), ['r.RDG.ParallelExecute'])
+        self.assertEqual(W.crash_settings_missing('\n'.join([*said, 'LogConfig: Set CVar [[r.RDG.ParallelExecute:2]]'])), ['r.RDG.ParallelExecute'])
+        self.assertEqual(len(W.crash_settings_missing('')), 2)
 
     def test_a_solid_blade_of_grass_is_told_from_one_that_lets_a_walker_through(self):
         import numpy as np

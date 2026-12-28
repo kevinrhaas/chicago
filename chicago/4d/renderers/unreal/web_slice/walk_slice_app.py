@@ -59,6 +59,12 @@ def parse_log(text):
     return out
 
 
+def crash_settings_missing(text):
+    """The settings against the engine's crash that a packaged app did not start with: the last value it says it set counts."""
+    said = dict(re.findall(r'Set CVar \[\[([\w.]+):([^\]\s]*)', text))
+    return [k for k, v in CRASH_SETTINGS.items() if said.get(k) != v]
+
+
 def the_mac():
     def sysctl(k):
         return subprocess.run(['sysctl', '-n', k], capture_output=True, text=True).stdout.strip()
@@ -72,6 +78,8 @@ STARTUP_CRASHES = []
 NO_MOUSE = ('-ini:Input:[/Script/Engine.InputSettings]:DefaultViewportMouseCaptureMode=NoCapture,'
             '[/Script/Engine.InputSettings]:DefaultViewportMouseLockMode=DoNotLock,'
             '[/Script/Engine.InputSettings]:bCaptureMouseOnLaunch=False')
+# Without these two the engine can crash in play (Config/DefaultEngine.ini says why). It writes every setting it reads to its log.
+CRASH_SETTINGS = {'r.RDG.ParallelDestruction': '0', 'r.RDG.ParallelExecute': '1'}
 MOUSE_TAKEN = 'HighPrecisionMouseMode Enabled'      # the engine's own line when it takes the pointer
 # The engine says this once -LogCmds has reached that category. Without it the line above cannot appear,
 # so its absence would prove nothing.
@@ -203,6 +211,8 @@ def main():
         code, text = run_app(app, out / 'walk-timed.log', [route, '-ExecCmds=t.MaxFPS 0,r.VSync 0',
                                                            *(['-benchmark', f'-fps={fps}'] if fps else [])], 900)
         report['timed'] = dict(parse_log(text), exit=code, resolution='%dx%d' % RES, capped=False)
+        if crash_settings_missing(text):
+            report['timed'].update(passed=False, result=f"FAIL the app started without {', '.join(crash_settings_missing(text))}: the engine can crash in play")
         if fps:         # the clock is not the Mac's, so its frame times say nothing about speed
             report['timed'].pop('frames', None)
             report['timed']['fixed_fps'] = fps
