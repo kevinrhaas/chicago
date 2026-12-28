@@ -11378,6 +11378,17 @@ step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
 step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
   node tools/test_fabric_r13_silk_brass_stripes.mjs
 
+# T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
+# we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
+# centimetre apart are drawn in height order near the eye and in polygon-offset order from about 8 m on, so
+# a layer laid on another but pulled toward the eye less showed only in a band at the walker's feet. On the
+# real Light and Full 1933 cities (CPU, about 45 s), every opaque ground layer within 3 cm of another is put
+# to an iPad's depth sums at walking height: the Greyhound lanes over Leif Eriksen Drive's band and the
+# Burlington apron over the walk show through nowhere, and what else flips about the fair walks does not
+# grow. Node evidence, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
+  node tools/test_fair_walk_showthrough_t4719.mjs
+
 check_summary
 exit $CHECK_FAILED
 
