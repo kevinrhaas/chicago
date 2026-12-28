@@ -121,6 +121,11 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     for k, t in m['tiles'].items():
         if now := sorted({r['layer'] for r in t.get('meshes', [])} & set(SOLID_SINCE)):
             units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'solid', now])
+        # A shape's own file does not tell a tile how to place it: how far it is drawn, its shadow and whether it
+        # stops a walker are set where it stands, so they belong to the tile's stamp too.
+        if placed := {p: [(q := m['prototypes'].get(p, {})).get('gone_beyond_m'), q.get('casts_shadow', True), q.get('solid', False), len(q.get('levels', []))]
+                      for u in t['uses'] if u.startswith('prototypes/') for p in [Path(u).stem]}:
+            units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'placed', placed])
     soft = soft_rule()
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:

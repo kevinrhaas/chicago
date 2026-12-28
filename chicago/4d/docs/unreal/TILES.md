@@ -65,9 +65,7 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   uses both. A piece of any other layer that was hidden when read is looked at from beside as well
   (`notes.hidden`), and one that is drawn then stops the export. Ties are drawn to 650 m and weeds to 240 m,
   as in the web. The lake's stones are drawn to 330 m on purpose: the web stops at 110 m, where a stone
-  is still four pixels wide. What that costs is not yet timed. **Known fault:** over 1871's town the eye
-  stands 120 m up. The web shows 77 finer coal heaps (102,480 triangles) only to a walker within about 60 m,
-  so `notes.readBeside` calls them undrawn, wrongly: the heaps stand here in their coarser shape. What the city deals freshly round the walker himself
+  is still four pixels wide. What that costs is not yet timed. What the city deals freshly round the walker himself
   (close goods, sign close-ups, neighbours' fronts) is left out and named, and so is what the
   clock moves.
 - **What the page holds only near its visitor.** Some layers fill a small pool of meshes with
@@ -96,6 +94,26 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   pieces showed it. A mesh that is packed again round the eye is counted as it was read, so the
   records still have to say that nothing is missing. `--fixture boxes` adds a layer of plain
   boxes, and `--sabotage sides` brings the fault back; the contract test uses both.
+- **A picture's positions lie near nought.** The web lays many pictures by metres across the whole
+  town, up to 4,374 repeats out, and Unreal keeps 16 bits of a position: it lost a quarter of a repeat
+  there, and verges, planks and track beds became stripes. `texture_positions.js` moves each
+  group of triangles by a whole number of repeats of every picture on it, along the axes that repeat, so nothing
+  looks different and nothing is stored twice as large. A triangle that still lies farther out than 32 repeats
+  and its own length stops the export, and `tile_sources.py` looks again in the files. The second set of
+  positions is left alone. `--fixture walk` and `--sabotage positions` test it.
+- **Of a near and a far shape, the near one is carried.** The eye above 1871's town stood too high to be
+  shown the finer coal heaps, and the record called them undrawn. Where the web gives a piece shapes by
+  distance (three's `LOD`), the nearest is taken. A piece the high eye never meets is looked for once more
+  from a walker's height, and one that only the walker sees stops the export. `--fixture levels` tests it.
+- **A base colour is written as sRGB.** glTF defines it so, and Unreal decodes it so. The web keeps some
+  colour pictures as linear light; they were written as they lay and came out too dark in Unreal. They
+  are encoded now, and `notes.linearColours` names the materials.
+- **"Ready" is not enough.** The page asks for a building's model twice, a quarter of a second apart, and then
+  goes on without the building and calls itself ready. The exporter asks the page for every model and every
+  picture that did not arrive, opens it again if there is one (three times at most) and says what it
+  opened it for. A model that is not in the source tree at all stops it at once: Git leaves out Glessner
+  House's large ones, and a new worktree needs `tools/recover_glessner_v4.py --materialize` first. After the settling time it waits until no file is still on its way, two minutes at most, and a file that
+  never came stops the export. `--sabotage model` loses a model once and `--sabotage model-gone` for good.
 - **A named building stands only if the web draws it** at the scene's day and hour. The register
   also holds what is gone by then: 1871's Lull & Holmes planing mill burnt the night before. The triangles of
   each building's model are held against the web's as well. Where the web leaves part of a model
@@ -158,6 +176,8 @@ that picture: the stored file stays. The receipt counts them (`pictures_kept_but
 2. The same export twice starts no editor and writes no file.
 3. A unit (a material, prototype, master, tile, or the year's light and spawn) is imported
    when its stamp changed, also under a name it had before.
+   How far off a shape is drawn, its shadow and whether it stops a walker are set where it
+   stands, so a change of these brings in every tile that holds it.
 4. Only files the ledger lists as the importer's are replaced or removed. Anything else in
    the year's folders is kept and checked to be byte for byte the same.
 5. The import runs in a staging copy. The project's level is swapped for it only when every
@@ -208,3 +228,9 @@ that was there before. `verify_tiles.py` reads a level back and holds it against
 export, which `tile_sources.py` has held against the records and the web's own triangles; `measure_year.py` takes frame time and memory;
 `year_stills.py` draws a year from the eyes the web's own stills were taken from. Assets are
 under `/Game/WebSlice/<year>`, so `materials.py` finds them as it finds a slice's.
+
+Two differences a read-back shows are not faults. The level holds 10,120 to 12,832 fewer triangles
+than the export, all in the far water of `outer`: the web draws it as rings round the eye, and where
+a ring leaves the water's rectangle it folds flat, into triangles with two corners at one place, which
+Unreal drops. And where the measured field ends (the lake, the field's edge) the export records a ground
+height of 0 to compare with, though the ground is drawn at its own height there and stands there in the level.

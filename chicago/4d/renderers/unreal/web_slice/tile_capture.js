@@ -16,7 +16,8 @@
  * Files go back over POST /__tiles/put/<name>; the node side decides what to write.
  */
 import * as THREE from 'three';
-import { triangleCounter, buildingsDrawn, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer } from '/__tiles/web_drawing.js';
+import { stepOf, nearNought, strayed } from '/__tiles/texture_positions.js';
+import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer } from '/__tiles/web_drawing.js';
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -25,6 +26,13 @@ const sha = async (...parts) => {
   const all = new Uint8Array(bufs.reduce((n, b) => n + b.length, 0));
   let at = 0; for (const b of bufs) { all.set(b, at); at += b.length; }
   return hex(await crypto.subtle.digest('SHA-256', all));
+};
+/** How far each axis of a material's pictures moves without a change to be seen (texture_positions.js); null: it may not. */
+const stepsOf = (mat) => {
+  const j = mat.json ?? {}, p = j.pbrMetallicRoughness ?? {}, laid = [p.baseColorTexture, p.metallicRoughnessTexture, j.normalTexture, j.occlusionTexture].filter((e) => e && !e.texCoord);
+  if (!laid.length) return null;
+  const on = [0, 1].map((c) => laid.map((e) => ({ scale: e.extensions?.KHR_texture_transform.scale[c] ?? 1, wrap: mat.textures[e.index][c ? 'wrapT' : 'wrapS'] })));
+  return { move: on.map(stepOf), judge: on.map((p) => { const r = p.filter((q) => q.wrap !== 33071).map((q) => Math.abs(q.scale)); return r.length ? { scale: Math.max(...r) } : null; }) };
 };
 const slug = (s) => String(s || 'mat').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'mat';
 /** Hand a file over in parts: Playwright hears of each request as one text, and a text ends at 512 MB. */
@@ -141,21 +149,23 @@ function materialPort(renderer, notes) {
   const pixels = new Map(), byUuid = new Map(), byId = new Map();
 
   /** The pixels a visitor's GPU samples, power-of-two (Unreal streams only those), at most 2048. */
-  async function read(t) {
-    if (pixels.has(t.uuid)) return pixels.get(t.uuid);
+  async function read(t, colour = false) {
+    // glTF holds a base colour as sRGB. The web keeps some as linear light: those are encoded here as well.
+    const linear = colour && t.colorSpace !== THREE.SRGBColorSpace, held = t.uuid + (linear ? ':colour' : '');
+    if (pixels.has(held)) return pixels.get(held);
     const w0 = t.image?.width || t.source?.data?.width, h0 = t.image?.height || t.source?.data?.height;
     let out = null;
     if (w0 && h0 && !t.isDataArrayTexture && !t.isData3DTexture && !t.isCubeTexture && !t.isCompressedArrayTexture) {
       const pot = (v) => Math.min(2048, 2 ** Math.round(Math.log2(Math.max(1, v))));
       const w = pot(w0), h = pot(h0), rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: false });
-      readQuad.material.uniforms.map.value = t; readQuad.material.uniforms.srgb.value = t.colorSpace === THREE.SRGBColorSpace ? 1 : 0;
+      readQuad.material.uniforms.map.value = t; readQuad.material.uniforms.srgb.value = linear || t.colorSpace === THREE.SRGBColorSpace ? 1 : 0;
       const prev = renderer.getRenderTarget();
       renderer.setRenderTarget(rt); renderer.render(readScene, readCam); renderer.setRenderTarget(prev);
       const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); rt.dispose();
       let opaque = true; for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) { opaque = false; break; }
       out = { w, h, px, opaque, hash: await sha(`${w}x${h}`, px) };
     } else notes.texturesDropped = (notes.texturesDropped || 0) + 1;
-    pixels.set(t.uuid, out);
+    pixels.set(held, out);
     return out;
   }
   const wrapOf = (w) => (w === THREE.RepeatWrapping ? 10497 : w === THREE.MirroredRepeatWrapping ? 33648 : 33071);
@@ -168,8 +178,8 @@ function materialPort(renderer, notes) {
     if (byUuid.has(key)) return byUuid.get(key);
     if (Object.hasOwn(m, 'onBeforeCompile')) notes.shaderPatched.add(m.name || m.type);
     const textures = [];
-    const slot = async (t) => {
-      const p = t && await read(t); if (!p) return null;
+    const slot = async (t, colour = false) => {
+      const p = t && await read(t, colour); if (!p) return null;
       const e = { index: textures.length, ...(t.channel ? { texCoord: t.channel } : {}) };
       // The river's ripple scrolls with the clock (terrain.js): read it where it starts.
       const [ox, oy] = forceName === 'water_surface' ? [0, 0] : [t.offset.x, t.offset.y];
@@ -182,7 +192,7 @@ function materialPort(renderer, notes) {
     const c = m.color ?? new THREE.Color(1, 1, 1);
     const json = { pbrMetallicRoughness: { baseColorFactor: [r6(c.r), r6(c.g), r6(c.b), seeThrough ? r6(m.opacity ?? 1) : 1],
       metallicFactor: r6(m.metalness ?? 0), roughnessFactor: r6(m.roughness ?? (m.type === 'MeshBasicMaterial' ? 1 : 0.9)) } };
-    const map = await slot(m.map); if (map) json.pbrMetallicRoughness.baseColorTexture = map;
+    const map = await slot(m.map, true); if (map) json.pbrMetallicRoughness.baseColorTexture = map;
     const rough = await slot(m.roughnessMap); if (rough) json.pbrMetallicRoughness.metallicRoughnessTexture = rough;
     const nrm = await slot(m.normalMap); if (nrm) json.normalTexture = { ...nrm, scale: r6(m.normalScale?.x ?? 1) };
     const ao = await slot(m.aoMap); if (ao) json.occlusionTexture = ao;
@@ -191,6 +201,7 @@ function materialPort(renderer, notes) {
     else if (m.alphaTest > 0) { json.alphaMode = 'MASK'; json.alphaCutoff = r6(m.alphaTest); }
     if (m.side !== THREE.FrontSide) json.doubleSided = true;
     const label = slug(forceName ?? m.name ?? m.type);
+    if (m.map && m.map.colorSpace !== THREE.SRGBColorSpace) (notes.linearColours ??= new Set()).add(label);
     const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
     const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours,
       channels: new Set([m.map, m.roughnessMap, m.normalMap, m.aoMap].filter(Boolean).map((t) => t.channel ?? 0)) };
@@ -448,9 +459,16 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
 
   /* -- prototypes and their placements -- */
   const prototypes = new Map(), hidden = [];
+  /** A mesh as it is written: its pictures' positions near nought, or a refusal. */
+  const settled = (what, mat, d) => {
+    const steps = d.UV && stepsOf(mat); if (!steps) return d;
+    const out = sabotage === 'positions' ? d : nearNought(d, steps.move), bad = strayed(out, steps.judge); if (out !== d) notes.texturePositions = (notes.texturePositions || 0) + d.I.length / 3;
+    if (bad) unsettled.set(`${what} (${mat.id})`, (unsettled.get(`${what} (${mat.id})`) || 0) + bad); return out;
+  }, unsettled = new Map();
   const ident = new THREE.Matrix4();
   /** levels: [{ distance_m, parts: [{ mat, d }] }]: one mesh per detail level, one slot per material. */
   async function prototype(kind, levels, gone = null, solid = false) {
+    levels = levels.map((l) => ({ ...l, parts: l.parts.map((p) => ({ ...p, d: settled(kind, p.mat, p.d) })) }));
     const bits = [];
     for (const l of levels) for (const p of l.parts) bits.push(p.mat.id, p.d.P, p.d.N, p.d.UV ?? '', p.d.C ?? '', p.d.I);
     const id = `${slug(kind)}_${(await sha(JSON.stringify([levels.map((l) => l.distance_m), gone, ...(solid ? ['solid'] : [])]), ...bits)).slice(0, 12)}`;
@@ -681,12 +699,15 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     const shown = (o) => { for (let p = o; p && p !== scene; p = p.parent) if (!p.visible) return false; return true; };
     // Finer goods, boards and neighbours' fronts are dealt round the walker himself, some in place of
     // what is here: from above, the whole of the coarser drawing stands. The fronts want him close.
+    // A piece in a near and a far shape (three's LOD): the near one is carried, at whatever height the eye stands.
+    const lods = [], farShape = new Set(); if (sabotage !== 'levels') top.traverse((o) => { if (o.isLOD && o.levels.length > 1) { lods.push(o); o.levels.slice(1).forEach((l) => l.object.traverse((q) => farShape.add(q))); } });
+    const look = () => { eye.updateMatrixWorld(true); update(eye); for (const l of lods) l.levels.forEach((v, i) => { v.object.visible = i === 0; }); };
     const dealt = (o) => o.userData.contextTier === 'neighbourhood' || o.userData.nearLevel || o.userData.closeups || /sign-closeups/.test(o.name || '');
-    const front = (o) => /:fronts:/.test(o.name || ''), passes = a.contextCity?.group === top ? [[120, (o) => !front(o)], [1.7, front]] : [[1.7, () => true]];
+    const front = (o) => /:fronts:/.test(o.name || ''), passes = a.contextCity?.group === top ? [[120, (o) => !front(o)], [1.7, front]] : [[top.userData.up ?? 1.7, () => true]];
     for (const [up, take] of passes) for (const [, [x, z]] of [...spots].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
       const part = [];
       if (up < 100 && passes.length > 1 && ![...boxes].some(([o, b]) => take(o) && Math.floor((b.min.x + b.max.x) / 2 / CELL) === Math.floor(x / CELL) && Math.floor((b.min.z + b.max.z) / 2 / CELL) === Math.floor(z / CELL))) continue;
-      eye.position.set(x, a.terrain.groundHeight(x, -z) + up, z); eye.updateMatrixWorld(true); update(eye);
+      eye.position.set(x, a.terrain.groundHeight(x, -z) + up, z); look();
       top.traverse((o) => {
         if (!o.isMesh || read.has(o) || !take(o) || dealt(o) || !shown(o)) return; if (!boxes.has(o)) boxes.set(o, boxOf(o)); const b = boxes.get(o), key = keyOf(o, b); b.getCenter(c); glimpsed.set(key, { o, b, up });
         const here = Math.floor(c.x / CELL) === Math.floor(x / CELL) && Math.floor(c.z / CELL) === Math.floor(z / CELL);
@@ -701,23 +722,27 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // where the eye stood and what was drawn there in its place.
     const undrawn = {}; let late = 0, never = 0;
     // What moves is left out by name. A layer may make a piece only when the eye comes near, so the search goes on until it finds nothing new.
-    const moves = (o) => STILL_PART[layer] && !STILL_PART[layer].test(o.name || ''), search = () => { const n = glimpsed.size; top.traverse((o) => { if (!o.isMesh || read.has(o) || dealt(o) || moves(o) || !o.geometry.attributes.position) return; const b = boxes.get(o) ?? boxOf(o), up = passes.find(([, take]) => take(o))?.[0]; if (!glimpsed.has(keyOf(o, b))) glimpsed.set(keyOf(o, b), { o, b, up }); }); return glimpsed.size > n; }; search();
+    const moves = (o) => STILL_PART[layer] && !STILL_PART[layer].test(o.name || ''), search = () => { const n = glimpsed.size; top.traverse((o) => { if (!o.isMesh || read.has(o) || farShape.has(o) || dealt(o) || moves(o) || !o.geometry.attributes.position) return; const b = boxes.get(o) ?? boxOf(o), up = passes.find(([, take]) => take(o))?.[0]; if (!glimpsed.has(keyOf(o, b))) glimpsed.set(keyOf(o, b), { o, b, up }); }); return glimpsed.size > n; }; search();
     const leave = (o, why, n, more) => { never++; omit(`${layer}: ${why}`); tell.web(layer, n); tell.less(layer, why, n); const k = undrawn[why] ??= { pieces: 0, triangles: 0, list: [] }; k.pieces++; k.triangles += n; k.list.push({ piece: o.name || 'mesh', triangles: n, ...more }); };
     const plain = (o) => (o.name || 'mesh').replace(/[-\d,.]+/g, '#'), near2 = (v) => Math.round(v * 100) / 100;
     if (sabotage !== 'steps') do for (const [key, { o: was, b, up }] of glimpsed) {
       if (met.has(key) || read.has(was) || moves(was)) continue; let o = was; const stood = [], there = new Set(); b.getCenter(c);
       const where = b.isEmpty() || !Number.isFinite(b.min.x + b.max.x) || up == null ? [] : [[c.x, c.z], [c.x, b.min.z], [c.x, b.max.z], [b.min.x, c.z], [b.max.x, c.z]];
       if (!where.length) continue;
-      for (const [x, z] of where) {
-        eye.position.set(x, a.terrain.groundHeight(x, -z) + up, z); eye.updateMatrixWorld(true); update(eye); stood.push([near2(x), near2(-z), up]);
+      // An eye high above may be too far from a piece that a walker sees: he is asked too, and what only he sees stops the export.
+      let walker = false;
+      for (const [x, z, h] of [...where.map((w) => [...w, up]), ...(up > 100 ? where.map((w) => [...w, 1.7]) : [])]) {
+        eye.position.set(x, a.terrain.groundHeight(x, -z) + h, z); look(); stood.push([near2(x), near2(-z), h]);
         const shape = new THREE.Box3(); top.traverse((q) => { if (!q.isMesh || !shown(q) || !q.geometry.attributes.position || (q.isInstancedMesh && !q.count)) return; if (!boxes.has(q)) boxes.set(q, boxOf(q)); shape.copy(boxes.get(q)); if (q !== was && keyOf(q, shape) === key) o = q; else if (shape.intersectsBox(b)) there.add(plain(q)); });
         if (!shown(o) || (o.isInstancedMesh && !o.count)) continue;
+        if (h !== up) { walker = true; break; }
         o.selectHouses?.({ intersectsSphere: () => true }, eye.position, Infinity); o.selectBridges?.(null, eye.position); read.add(o); met.add(key); late++; top.updateMatrixWorld(true); await meshLayer(layer, top, [o]); break;
       }
-      if (!met.has(key)) { read.add(was); met.add(key); leave(was, `${plain(was)} (not drawn with the eye beside it)`, drawn(was), { stood, drawn_there: [...there].sort().slice(0, 12) }); }
+      if (walker) { read.add(was); met.add(key); tell.web(layer, drawn(was)); const k = `${layer}: ${plain(was)}, drawn beside a walker and not from above`; unlike.set(k, (unlike.get(k) || 0) - drawn(was)); }
+      else if (!met.has(key)) { read.add(was); met.add(key); leave(was, `${plain(was)} (not drawn with the eye beside it)`, drawn(was), { stood, drawn_there: [...there].sort().slice(0, 12) }); }
     } while (search());
     top.traverse((o) => {
-      if (o.isMesh && !read.has(o) && o.geometry.attributes.position && !met.has(keyOf(o, boxes.get(o) ?? boxOf(o)))) { if (moves(o)) { omit(`${layer}: what moves`); tell.web(layer, drawn(o)); tell.less(layer, 'what moves', drawn(o)); } else if (dealt(o)) leave(o, `${plain(o)} (dealt round the walker)`, drawn(o)); else if (!drawn(o)) omit(`${layer}: ${plain(o)} (empty)`); else { tell.web(layer, drawn(o)); unlike.set(`${layer}: ${plain(o)}, left out and nobody stood beside it`, (unlike.get(`${layer}: ${plain(o)}, left out and nobody stood beside it`) || 0) - drawn(o)); } }
+      if (o.isMesh && !read.has(o) && o.geometry.attributes.position && !met.has(keyOf(o, boxes.get(o) ?? boxOf(o)))) { if (moves(o)) { omit(`${layer}: what moves`); tell.web(layer, drawn(o)); tell.less(layer, 'what moves', drawn(o)); } else if (farShape.has(o)) { omit(`${layer}: the far shape of what is carried in its near one`); tell.web(layer, drawn(o)); tell.less(layer, 'the far shape of what is carried in its near one', drawn(o)); } else if (dealt(o)) leave(o, `${plain(o)} (dealt round the walker)`, drawn(o)); else if (!drawn(o)) omit(`${layer}: ${plain(o)} (empty)`); else { tell.web(layer, drawn(o)); unlike.set(`${layer}: ${plain(o)}, left out and nobody stood beside it`, (unlike.get(`${layer}: ${plain(o)}, left out and nobody stood beside it`) || 0) - drawn(o)); } }
       else if (o.isPoints || o.isLine || o.isSprite) omit(`${layer}: ${o.type}`);
     });
     (notes.readBeside ??= {})[layer] = { places: spots.size, meshes: read.size - never, met_only_when_stood_in: late, never_drawn_there: never, undrawn };
@@ -894,7 +919,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   const burntNow = await burntBlocks({ a, standAt }), shownNow = buildingsDrawn(a.buildings), structures = [], hiddenNow = [], unexplained = [];
   for (const [id, rec] of a.registry) {
     const m = a.buildings?.matrixOf?.(id), asset = rec.sidecar?.asset; if (!m || !asset || rec.drawnBy) { if (!rec.drawnBy) unexplained.push(`${id} has no ${asset ? 'place' : 'model'}`); continue; }
-    if (!shownNow.has(id)) { const why = whyHidden(id, rec, { day: a.world.sunDate, ruined: burntNow?.structures?.ruined ?? [] }); if (why) hiddenNow.push({ id, why }); else unexplained.push(`${id} is not drawn by the web`); continue; }
+    if (!shownNow.has(id)) { const why = whyHidden(id, rec, { day: a.world.sunDate, ruined: burntNow?.structures?.ruined ?? [] }); if (why) hiddenNow.push({ id, why }); else unexplained.push(`${id} is not drawn by the web (${notDrawnBecause(a.buildings, id)})`); continue; }
     structures.push({ id, asset, matrix: Array.from(m.elements), grade: rec.sidecar.grade ?? null, review_required: !!rec.sidecar.review_required });
   }
   const doors = [], fromWeb = [];
@@ -923,7 +948,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   const seen = new Set(), draws = (top) => { let n = 0; top.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) n++; }); return n; };
   notes.layersEmpty = [...new Set(scene.children.filter((c) => !c.isLight && !draws(c)).map((c) => c.name || c.type))].sort();
   notes.layersDrawn = [...new Set(scene.children.filter(draws).map((c) => c.name || c.type))].sort();
-  if (fixture === 'steps') scene.add(stepsLayer(spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); else if (fixture) { scene.add(boxesLayer(spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); } if (fixture) scene.updateMatrixWorld(true);
+  if (fixture) { scene.add({ boxes: boxesLayer, steps: stepsLayer, walk: walkLayer, levels: levelsLayer, colours: coloursLayer }[fixture](spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); scene.updateMatrixWorld(true); }
   for (const top of [...scene.children]) {
     const layer = top.name || top.type;
     if (NOT_TILED.has(layer) || NOT_TILED_LIKE.test(layer) || top.isLight || (ONLY_LAYERS && !ONLY_LAYERS.includes(layer))) { if (draws(top)) notes.layersSkipped.push(layer); continue; }
@@ -1005,6 +1030,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // One mesh per layer and material, parts in the order of their own hashes.
     const names = new Map(), rows = [];
     for (const g of [...t.draws.values()].sort((p, q) => (p.layer + p.mat.id < q.layer + q.mat.id ? -1 : 1))) {
+      if (g.own == null) g.parts = g.parts.map((p) => settled(g.layer, g.mat, p));
       const parts = []; for (const p of g.parts) parts.push([await sha(p.P, p.N, p.UV ?? '', p.UV1 ?? '', p.C ?? '', p.I), p]);
       parts.sort((p, q) => (p[0] < q[0] ? -1 : 1));
       const mid = g.own != null ? own[g.own].name : g.mat.id; let list = [], verts = 0, tris = 0;
@@ -1043,9 +1069,10 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     await put(`materials/${id}.glb`, writeGlb({ ...swatches([m.json]), textures: tex }));
     out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length };
   }
+  if (unsettled.size) throw new Error(`a picture's positions lie too far from nought for Unreal's 16 bits, and it does not repeat by a whole number: ${[...unsettled].map(([k, n]) => `${k}: ${n} triangles`).sort().join('; ')}`);
   mark('library');
   const crowns = await import('/renderers/web/js/tree-instances.js').then((x) => x.liveCrowns?.().length).catch(() => null);
-  notes.liveCrowns = crowns; notes.shaderPatched = [...notes.shaderPatched].sort(); notes.layersSkipped.sort(); notes.baked = bake.count; notes.ms = marks; notes.rounded = rounded;
+  notes.liveCrowns = crowns; notes.shaderPatched = [...notes.shaderPatched].sort(); notes.linearColours = [...(notes.linearColours ?? [])].sort(); notes.layersSkipped.sort(); notes.baked = bake.count; notes.ms = marks; notes.rounded = rounded;
   out.layers = [...seen].sort();
   // Toward the sun, and named places with the height the web stands a visitor at.
   out.sun = a.world?.direction?.toArray?.().map(r5) ?? null;
