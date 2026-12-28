@@ -36,6 +36,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import slice_rules  # noqa: E402
+import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
@@ -108,6 +109,11 @@ def paving_rule() -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_paving.py'), tb.sha256(web_paving.SOURCE)])
 
 
+def fronts_rule() -> str:
+    """The painted house fronts: how the web's code is turned, and what it is turned into today."""
+    return tb.digest_of([tb.sha256(HERE / 'web_fronts.py'), web_fronts.fronts_04(), web_fronts.fronts_33()])
+
+
 def grain_rule(year) -> str:
     """The grain on a tile's own ground: how it is built here, the web's two tiles, how strongly it shows them, and the town's turf in a year that has one."""
     return tb.digest_of([tb.sha256(HERE / 'ground_grain.py'), ground_grain.numbers(),
@@ -150,14 +156,16 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
         grain = grain_rule(m['scene']['id'])
-        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0]])
+        kinds = {u: [slice_rules.year_surface(u[10:], w)[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values())) if any(k in v for v in kinds.values())}
+        # A surface is built once, so what one is built from belongs to the stamp of them all.
+        units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
         units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
         sheets = tb.digest_of([tb.sha256(HERE / 'web_relief.py'), web_relief.sheets()])
         units.update({f'masters/{k}': tb.digest_of([units[f'masters/{k}'], sheets, worn]) for k, worn in relief_of(m, units).items()})
-        for u in [u for u in units if u.startswith('materials/')]:      # tile_materials.py goes by the same rule
-            kinds = [slice_rules.year_surface(u[10:], w)[0] for w in ('Opaque', '_Mask')]
-            if kinds != ['Opaque', 'Mask']:
-                units[u] = tb.digest_of([units[u], kinds, *([paving_rule()] if 'FairStreet' in kinds else [])])
+        for u, two in kinds.items():
+            if two != ['Opaque', 'Mask']:
+                units[u] = tb.digest_of([units[u], two, *(rules[k] for k in two if k in rules)])
     return units
 
 

@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slice_rules as rules  # noqa: E402
 import ground_grain  # noqa: E402
 import web_relief  # noqa: E402
+import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
@@ -43,6 +44,7 @@ LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it i
 LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
 # Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
 # its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
+LEAF_ON_TREE = 0.6                   # of LEAF_WITHIN, for a near tree or bush: its crown is open, and Lumen reaches most of it
 LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10
 # A baked ground whose green is this much of its red is taken for grass: nothing at the first, all at the second. Set by eye.
 GREEN_GROUND = (0.92, 1.06)
@@ -123,6 +125,27 @@ def tile_picture(name, file, srgb=False, packing='TC_VECTOR_DISPLACEMENTMAP'):
     return got
 
 
+def fronted(year, node, join, custom, colour):
+    """The painted front of a stand-in house over its wall's colour (web_fronts.py): (colour, how much of it is a pane)."""
+    first, second = node('TextureCoordinate', -1100, 7100), node('TextureCoordinate', -1100, 7200, coordinate_index=1)
+    if year == '1904':
+        def field(start, how_many, unset):
+            parts = [node('PerInstanceCustomData', -1500, 7300 + 90 * (start + i), data_index=start + i, const_default_value=unset) for i in range(how_many)]
+            return custom(f"return float{how_many}({', '.join('ABCD'[:how_many])});", -1100, 7300 + 90 * start, f'CMOT_FLOAT{how_many}', **{k: (p, '') for k, p in zip('ABCD', parts)})
+        both = custom(web_fronts.fronts_04(), -700, 7000, 'CMOT_FLOAT4', Colour=(colour, ''), UV=(first, ''), Which=(second, ''),
+                      Style=(field(3, 4, 5.0), ''), Size=(field(7, 3, 1.0), ''))      # a style of 5 is the web's word for a house without a painted front
+    else:
+        near = node('WorldPosition', -1700, 7000, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+        here, plain = node('WorldPosition', -1700, 7300), node('TruncateLWC', -1500, 7300)
+        join(here, '', plain, '')
+        both = custom(web_fronts.fronts_33(), -700, 7000, 'CMOT_FLOAT4', Colour=(colour, ''), Packed=(node('VertexColor', -1100, 7000), 'A'), UV=(first, ''), Half=(second, ''),
+                      P=(near, ''), N=(node('VertexNormalWS', -1100, 7400), ''), EN=(custom('return P.xy / 100;', -1100, 7300, 'CMOT_FLOAT2', P=(plain, '')), ''))
+    seen, pane = node('ComponentMask', -450, 7000, r=True, g=True, b=True, a=False), node('ComponentMask', -450, 7100, r=False, g=False, b=False, a=True)
+    join(both, '', seen, '')
+    join(both, '', pane, '')
+    return seen, pane
+
+
 def paved(r, node, join, custom, picture, uv):
     """The World's Fair's paving over its picture (web_paving.py): {dust, grit, change, tread}, `change` the colour's factor; each is (expression, its output)."""
     half = node('Constant', -1500, 2500, r=0.5)
@@ -161,7 +184,7 @@ def paved(r, node, join, custom, picture, uv):
     return {'dust': dust, 'grit': grit, 'change': (change, ''), 'tread': (tread, '')}
 
 
-def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False):
+def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -234,10 +257,19 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
     else:
         base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
+        if front:
+            colour, pane = fronted(front, node, join, custom, colour)
         if street:
             worked = paved(street, node, join, custom, picture, placed['BaseColorTexture'])
             colour = times(colour, '', *worked['change'], -300, 0)
-        kept = times(colour, '', node('Constant', -400, 100, r=LEAF_KEEPS), '', -200, 50) if leaves else colour
+        leafy = custom(f'return C.x > {rules.TREE_WOOD[0]} && C.y < {rules.TREE_WOOD[1]} ? 0 : 1;', -600, 120, 'CMOT_FLOAT1', C=(node('TextureCoordinate', -800, 120), '')) if tree else None
+        keeps = node('Constant', -400, 100, r=LEAF_KEEPS)
+        if tree:      # the trunk on a tree's sheet is wood and sends all its light back
+            wood, keeps = keeps, node('LinearInterpolate', -300, 100)
+            join(node('Constant', -400, 160, r=1.0), '', keeps, 'A')
+            join(wood, '', keeps, 'B')
+            join(leafy, '', keeps, 'Alpha')
+        kept = times(colour, '', keeps, '', -200, 50) if leaves else colour
         MEL.connect_material_property(kept, '', P.MP_BASE_COLOR)
         if leaves:   # sun comes through a leaf, yellower than it went in, as in materials.py
             m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
@@ -262,6 +294,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             join(node('Constant3Vector', -150, 2250, constant=unreal.LinearColor(*rules.LEAF_THROUGH, 1)), '', through, 'B')
             join(green, '', through, 'Alpha')
             passed = times(colour, '', through, '', -150, 250)
+            passed = times(passed, '', leafy, '', -50, 250) if tree else passed
             MEL.connect_material_property(passed, '', P.MP_SUBSURFACE_COLOR)
             MEL.connect_material_property(node('ScalarParameter', -150, 420, parameter_name='LeafDepth', default_value=LEAF_DEPTH), '', P.MP_OPACITY)
             # Daylight handed on from leaf to leaf. Lumen follows it to the first leaf only and leaves the inside of a crown black.
@@ -276,7 +309,11 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             join(sky, '', day, 'A')
             join(sun, '', day, 'B')
             share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=LEAF_WITHIN)
-            within = times(times(day, '', share, '', -150, 1600), '', passed, '', -50, 1450)
+            # In a crown only the sun's beam is yellowed; the sky's light keeps the leaf's own hue. Reeds and grass get much more
+            # of the beam on the web (leaf-light.js, `lowSpec`), under a dull sky too, so what they hand on stays yellowed.
+            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=(LEAF_ON_TREE if tree else 1.0) * sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))), '', -150, 1750)
+            hands = times(hands, '', leafy, '', -100, 1750) if tree else hands
+            within = times(times(day, '', share, '', -150, 1600), '', hands, '', -50, 1450)
         if relief:
             colour, lie, rough = boarded(relief, node, join, custom, colour)
             MEL.connect_material_property(rough[0], 'R', P.MP_AMBIENT_OCCLUSION)      # a joint sees less of the sky: under a dull one that is what draws it
@@ -297,6 +334,11 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         for param, out, prop, default, y in (('RoughnessFactor', 'G', P.MP_ROUGHNESS, 1.0, 500), ('MetallicFactor', 'B', P.MP_METALLIC, 0.0, 700)):
             k = node('ScalarParameter', -700, y + 80, parameter_name=param, default_value=default)
             got = times(mr, out, k, '', -400, y)
+            if front and prop == P.MP_ROUGHNESS:      # the pane is smooth and mirrors the sky; the web paints it dark and matte
+                wall, got = got, node('LinearInterpolate', -300, y)
+                join(wall, '', got, 'A')
+                join(node('Constant', -450, y + 60, r=web_fronts.GLASS_ROUGH), '', got, 'B')
+                join(pane, '', got, 'Alpha')
             if street and prop == P.MP_ROUGHNESS:
                 got = custom(web_paving.rough_code(street), -200, y, 'CMOT_FLOAT1', Rough=(got, ''), Dust=worked['dust'], Grit=worked['grit'], Trod=worked['tread'])
             if relief and prop == P.MP_ROUGHNESS:
@@ -334,6 +376,9 @@ KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds, matt=k == 'Mat
          for k, b in (('Opaque', B.BLEND_OPAQUE), ('Matt', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
 KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
 KINDS['Leaves', True] = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
+# `Leaves` stays in both names: import_masters.py `set_nanite` keeps the area of leaf cards by it.
+KINDS['Tree', True] = make('M_Year_Leaves_Tree', B.BLEND_MASKED, True, leaves=True, crown=True, tree=True)
+KINDS['Crown', True] = make('M_Year_Leaves_Crown', B.BLEND_MASKED, True, leaves=True, crown=True)
 for ds_ in (False, True):
     KINDS['SoftEdge', ds_] = make(f"M_Year_SoftEdge{'_DS' if ds_ else ''}", B.BLEND_MASKED, ds_, soft=True)
 GRAIN = JOB.get('ground_grain') or {}
@@ -356,6 +401,10 @@ STREET = web_paving.read() if any('paving' in m for m in PAVINGS.values()) else 
 if STREET:
     KINDS['FairStreet', False] = make('M_Year_FairStreet', B.BLEND_OPAQUE, False, street=STREET)
     KINDS['FairStreet', True] = make('M_Year_FairStreet_DS', B.BLEND_OPAQUE, True, street=STREET)
+for start_, kind_ in rules.FRONTS.items():
+    if any(k_.startswith(start_) for k_ in PAVINGS):
+        for ds_ in (False, True):
+            KINDS[kind_, ds_] = make(f"M_Year_{kind_}{'_DS' if ds_ else ''}", B.BLEND_OPAQUE, ds_, front=kind_[5:])
 MINE = {m.get_path_name() for m in KINDS.values()}
 
 

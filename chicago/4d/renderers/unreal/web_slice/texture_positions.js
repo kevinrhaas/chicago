@@ -35,7 +35,7 @@ const farthest = (uv, axes) => { let m = 0; for (let i = 0; i < uv.length; i++) 
 export function nearNought(d, axes) {
   const uv = d.UV; if (!uv || farthest(uv, axes) <= NEAR) return d;
   const cell = axes.map((a) => (a ? a.step * Math.max(1, Math.round(TOGETHER / (a.step * a.scale))) : 0));
-  const size = { P: 3, N: 3, UV: 2, UV1: 2, C: 4 }, made = new Map(), from = [], shift = [], I = new Uint32Array(d.I.length);
+  const size = { P: 3, N: 3, UV: 2, UV1: 2, UV2: 2, UV3: 2, C: 4 }, made = new Map(), from = [], shift = [], I = new Uint32Array(d.I.length);
   for (let t = 0; t < d.I.length; t += 3) {
     const by = [0, 1].map((c) => (cell[c] ? Math.round((uv[d.I[t] * 2 + c] + uv[d.I[t + 1] * 2 + c] + uv[d.I[t + 2] * 2 + c]) / 3 / cell[c]) : 0));
     for (let q = t; q < t + 3; q++) {

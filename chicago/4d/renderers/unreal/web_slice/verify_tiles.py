@@ -7,11 +7,12 @@ Editor commandlet, no renderer, changes nothing:
 
 It loads every actor of /Game/WebSlice/<year>/Maps/Year<year> and reports, per layer, the
 triangles and placed pieces the level really holds against what the web scene drew and the
-manifest recorded; the height a trace finds at each tile's ground points and at the named
-places against the web's own height; and where each tree's root stands over that ground.
+manifest recorded; the height a trace finds at each tile's ground points against the ground the
+web draws there, and at the named places against the web's own height; and where each tree's root stands over that ground.
 """
 import json
 import os
+import struct
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,7 @@ EXPORT = Path(os.environ['TILES_EXPORT'])
 M = json.loads((EXPORT / 'MANIFEST.json').read_text())
 YEAR = M['scene']['id']
 t0 = time.time()
+fronts = {'in_level': [], 'in_files': []}
 unreal.load_module('StaticMeshEditor')
 sections = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -88,6 +90,9 @@ for a in everyone:
             s['instances'] += n
             s['instance_triangles'] += n * tris
             s['components'] += 1
+            if c.get_editor_property('num_custom_data_floats') > 3:   # a stand-in house's front is drawn from its own numbers
+                k, d = c.get_editor_property('num_custom_data_floats'), c.get_editor_property('per_instance_sm_custom_data')
+                fronts['in_level'].extend(tuple(d[i * k:(i + 1) * k]) for i in range(n))
         else:
             s = slot(tags[4])
             s['mesh_actors'] += 1
@@ -119,11 +124,45 @@ def spread(rows):
     return {'points': len(d), 'max_m': round(d[-1], 4), 'median_m': round(d[len(d) // 2], 4), 'over_5cm': sum(x > 0.05 for x in d)} if d else {'points': 0}
 
 
-probes, missed = [], []
+def drawn_ground(key):
+    """The ground a tile's own file draws, as a height at a place: water and what is laid on the ground left out."""
+    raw, t = (EXPORT / 'tiles' / key / 'tile.glb').read_bytes(), M['tiles'][key]
+    n = struct.unpack_from('<I', raw, 12)[0]
+    doc, data = json.loads(raw[20:20 + n]), 28 + n
+    mine = {r['name'] for r in t['meshes'] if r['layer'] == 'terrain' and not r['material'].startswith('water_surface')}
+
+    def numbers(i):
+        a = doc['accessors'][i]
+        kind, width = {5126: ('f', 3), 5125: ('I', 1), 5123: ('H', 1)}[a['componentType']]
+        return struct.unpack_from(f"<{a['count'] * width}{kind}", raw, data + doc['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0))
+    faces = []
+    for q in (q for mesh in doc['meshes'] if mesh['name'] in mine for q in mesh['primitives']):
+        at, order = numbers(q['attributes']['POSITION']), numbers(q['indices'])
+        faces += [[at[3 * i:3 * i + 3] for i in order[k:k + 3]] for k in range(0, len(order), 3)]
+
+    def height(e, n_):
+        x, z, found = e - t['origin'][0], -n_ - t['origin'][2], []
+        for a, b, c in faces:
+            d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+            if abs(d) > 1e-12:
+                u, v = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d
+                if min(u, v, 1 - u - v) >= -1e-6:
+                    found.append(u * a[1] + v * b[1] + (1 - u - v) * c[1])
+        return max(found) if found else None
+    return height
+
+
+# The level is held against the ground the web draws. Its height function is compared too, and is not the same thing:
+# on a bank the drawn ground is coarser, and outside the measured ground the function answers 0 while the lake's bed goes on.
+field = json.loads((Path(__file__).resolve().parents[3] / f"data/terrain/epochs/{M['scene']['terrain_epoch']}/heightfield.json").read_text())
+probes, missed, asked = [], [], []
 for key, t in M['tiles'].items():
+    height = drawn_ground(key) if t.get('ground_probe') else None
     for e, n, h in t.get('ground_probe') or []:
-        z = trace(e, n, rest)
-        (missed if z is None else probes).append([e, n, h] if z is None else (z - h, e, n))
+        z, drawn = trace(e, n, rest), height(e, n)
+        (missed if z is None or drawn is None else probes).append([e, n, h] if z is None or drawn is None else (z - drawn, e, n))
+        if z is not None:
+            asked.append((z - h, 0 <= e - field['origin_e'] <= (field['cols'] - 1) * field['cell_m'] and 0 <= n - field['origin_n'] <= (field['rows'] - 1) * field['cell_m']))
 places = [{**p, 'trace': trace(p['e'], p['n'], [])} for p in M['scene']['places']]
 roots = {}
 for key in M['tiles']:
@@ -131,6 +170,8 @@ for key in M['tiles']:
     if p.is_file():
         d = json.loads(p.read_text())
         for i in d['instances']:
+            if len(i['rows'][0]) > 13:
+                fronts['in_files'].extend(tuple(struct.unpack('<f', struct.pack('<f', v))[0] for v in r[10:]) for r in i['rows'])
             if i['layer'] in ('trees', 'street-trees', 'gardens', 'flora'):
                 for r in i['rows'][:: max(1, len(i['rows']) // (2 if i['layer'] != 'flora' else 200))]:
                     z = trace(d['origin'][0] + r[0], -(d['origin'][2] + r[2]), rest)
@@ -146,7 +187,9 @@ out = {'year': YEAR, 'payload_digest': M['payload_digest'], 'actors': len(descs)
        'duplicate_labels': sorted(k for k, n in names.items() if n > 1)[:20], 'without_mesh_or_material': bare[:20], 'solid': solid, 'soft_plants': soft, 'ground_and_laid': laid, 'streaming_grid': grid, 'layers': layers,
        'manifest': {k: {'triangles': v[0], 'instances': v[1]} for k, v in sorted(want.items())}, 'web_scene': M['totals']['web_scene'],
        'ground': {**spread([p[0] for p in probes]), 'no_hit': len(missed), 'worst': sorted(probes, key=lambda p: -abs(p[0]))[:5]},
+       'web_height_function': {**spread([d for d, _ in asked]), 'outside_the_measured_ground': sum(not i for _, i in asked), 'over_5cm_outside_it': sum(not i and abs(d) > 0.05 for d, i in asked)},
        'places': places, 'roots_over_ground': {k: {**spread(v), 'lowest_m': round(min(v), 3), 'highest_m': round(max(v), 3)} for k, v in sorted(roots.items())},
+       'house_fronts': {**{k: len(v) for k, v in fronts.items()}, 'as_in_the_files': sorted(fronts['in_level']) == sorted(fronts['in_files'])},
        'seconds': round(time.time() - t0, 1)}
 Path(os.environ['TILES_REPORT']).write_text(json.dumps(out, indent=1))
 unreal.log_warning('CHICAGO_TILES_VERIFIED ' + json.dumps({k: out[k] for k in ('actors', 'ours', 'others', 'solid', 'soft_plants', 'ground_and_laid', 'ground', 'places')}))
