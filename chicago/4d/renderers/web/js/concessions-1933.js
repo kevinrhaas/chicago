@@ -6,6 +6,7 @@ import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { addIslandRailway } from './island-railway-1933.js';
 import { firestoneWall } from './firestone-1933.js';
+import { readingRoom } from './library-1933.js';
 import { enchantedPlay1933 } from './enchanted-play-1933.js';
 import { drawFortDearborn } from './fort-dearborn-1933.js';
 
@@ -508,9 +509,15 @@ function playground(parts,datum,bottom,api) {
       continue;
     }
     if (i<7) { api.draw({...p,roof:'#eab44d'},datum,bottom); continue; }
-    block(p.pts,bottom,datum+h,i%2?'#b84e35':'#275783','#eeb644',api);
-    edges(p.pts,(a,b)=>{
+    const wall=i%2?'#b84e35':'#275783';
+    slab(p.pts,datum+h,'#eeb644');
+    edges(p.pts,(a,b,j)=>{
       const f=frame(a,b);
+      if(i===12 && j===2) {
+        readingRoom(p,f,datum,bottom,api);
+        return;
+      }
+      strip(a,b,bottom,datum+h,wall);
       if (f.w<7) return;
       f.panel(.26,f.w-.26,.66,3.2,glass,.06);
       const count=Math.round(f.w/(light?1:.56));

@@ -11335,6 +11335,24 @@ step "Medical transfer float, hand litter and chair clear of passenger boats" \
 step "The 23rd Street pay booths show two receivers and two three-slot gauges" \
   node tools/test_pay_telephones_1933.mjs
 
+step "Government post office, three service windows and public sorting gallery" \
+  node tools/test_postal_gallery_1893.mjs
+
+step "Administration receipts, guarded windows and closed doors on the 1933 west front" \
+  node tools/test_bank_1933.mjs
+
+step "Federal lawn pipe rings, shade clearance and picnic baskets" \
+  node tools/test_picnic_1933.mjs
+
+step "Terminal Station telephone, receiver, writing ledge and chair clearances" \
+  node tools/test_comfort_phone_1893.mjs
+
+step "Enchanted Island reading room, child seating and return desk" \
+  node tools/test_library_1933.mjs
+
+step "Machinery Hall gallery and ground floor hose reels on the standpipe" \
+  node tools/test_hose_reel_1893.mjs
+
 step "Victor Vienna Garden café bar, parasols, tables and walkways" \
   node tools/test_vienna_garden_1933.mjs
 
