@@ -14,6 +14,7 @@ thing more: that the bare ground does not show through it. Needs numpy.
 """
 import io, argparse, collections, glob, json, os, re, struct, sys
 import numpy as np
+from tile_sources_fairs import fairs, flat, shape
 
 slug = lambda s: re.sub(r'[^A-Za-z0-9]+', '_', s).strip('_')[:40]
 
@@ -555,6 +556,64 @@ def stretched(root, m):
     return +bad
 
 
+def lies_folded(root, m):
+    """Surfaces and shared shapes of which more than half the triangles have no area: only the web's shader opens those. {name: (without area, all)}"""
+    n, dead = collections.Counter(), collections.Counter()
+    for key in m['tiles']:
+        for _, mat, t in parts(root, key, lambda layer, mat: True):
+            n[mat] += len(t)
+            dead[mat] += flat(t)
+    for k in m['prototypes']:
+        t = shape(os.path.join(root, 'prototypes', k + '.glb'))
+        n[k], dead[k] = len(t), flat(t)
+    return {k: (dead[k], n[k]) for k in n if dead[k] * 2 > n[k]}
+
+
+def fronts(root, m):
+    """The numbers a stand-in house's painted front is drawn from: ([kind, frame, seed, lot, width, height, depth] a house,
+    those whose size is not their own, and what is wrong with the shapes they stand as)."""
+    told, off, bare = [], [], []
+    shapes = set()
+    for key in m['tiles']:
+        p = os.path.join(root, 'tiles', key, 'instances.json')
+        for i in json.load(open(p))['instances'] if os.path.exists(p) else []:
+            for r in i['rows'] if len(i['rows'][0]) > 13 else []:
+                shapes.add(i['prototype'])
+                told.append(r[13:])
+                if len(r) != 20 or max(abs(a - b) for a, b in zip(r[7:10], r[17:20])) > 1e-4:
+                    off.append(r[13:])
+    for k in sorted(shapes):
+        b = open(os.path.join(root, 'prototypes', k + '.glb'), 'rb').read()
+        n = struct.unpack('<I', b[12:16])[0]
+        g = json.loads(b[20:20 + n])
+        for pr in (pr for me in g['meshes'] for pr in me['primitives']):
+            uv = {}
+            for c in ('TEXCOORD_0', 'TEXCOORD_1'):
+                if c in pr['attributes']:
+                    a = g['accessors'][pr['attributes'][c]]
+                    v = g['bufferViews'][a['bufferView']]
+                    uv[c] = np.ndarray((a['count'], 2), '<f4', b, 28 + n + v.get('byteOffset', 0) + a.get('byteOffset', 0), (v.get('byteStride', 8), 4))
+            if len(uv) < 2 or not g['materials'][pr['material']]['name'].startswith('context_facade') or np.abs(uv['TEXCOORD_0'][:, 0]).max() > .5 or not set(np.unique(uv['TEXCOORD_1'])) <= {0.0, 1.0}:
+                bare.append(k)
+    return told, off, bare
+
+
+def soft_edges(root, m):
+    """Triangles in the files that run out to nothing, as the web's strips on the ground do at their edges."""
+    n, soft = 0, {k for k, v in m['materials'].items() if v.get('soft_edges')}
+    for path in filter(os.path.exists, [os.path.join(root, 'tiles', k, 'tile.glb') for k in m['tiles']] + [os.path.join(root, 'prototypes', k + '.glb') for k in m['prototypes']]) if soft else ():
+        b = open(path, 'rb').read()
+        at = 28 + struct.unpack('<I', b[12:16])[0]
+        g = json.loads(b[20:at - 8])
+        for pr in (pr for me in g.get('meshes', []) for pr in me['primitives'] if g['materials'][pr['material']]['name'] in soft):
+            a, i = g['accessors'][pr['attributes']['COLOR_0']], g['accessors'][pr['indices']]
+            v, w = g['bufferViews'][a['bufferView']], g['bufferViews'][i['bufferView']]
+            c = np.ndarray((a['count'], 4), '<u2', b, at + v.get('byteOffset', 0) + a.get('byteOffset', 0), (v.get('byteStride', 8), 2))
+            t = c[np.frombuffer(b, {5125: '<u4', 5123: '<u2'}[i['componentType']], i['count'], at + w.get('byteOffset', 0) + i.get('byteOffset', 0))].reshape(-1, 3, 4)
+            n += int((t[:, :, 3].min(1) < 65535).sum())
+    return n
+
+
 def mean_colour(root, mat):
     """The mean red, green and blue of a material's base colour picture, as it is written."""
     from PIL import Image
@@ -577,7 +636,7 @@ def against_the_web(got, web):
     return rows
 
 
-PAVING = re.compile(r'(1871_(?:dirt|setts|woodblock|samuels|plank|timber|charred|yard)|street_grid_\w+?|context_grounds|context_ground_ways)_[0-9a-f]{12}(?:__\d+)?$')
+PAVING = re.compile(r'(1871_(?:dirt|setts|woodblock|samuels|plank|timber|charred|yard)|street_grid_\w+?|context_grounds|context_ground_ways)(?:_softedge)?_[0-9a-f]{12}(?:__\d+)?$')
 
 
 def one_height(root, keys):
@@ -636,6 +695,7 @@ def main():
     c = Check(t, os.path.join(a.source, 'data'), str(t.m['scene']['id'] if isinstance(t.m['scene'], dict) else t.m['scene']))
     for part in (structures, trees, furniture, vehicles, vessels, gardens, lots, yards, town):
         part(c)
+    fairs(c, parts, inside, models)
     laid, through, where = ground_through(a.export, t.m['tiles'])
     paved, same, pairs = one_height(a.export, t.m['tiles'])
     bad = [r for r in c.rows if r['unexplained']]
@@ -644,6 +704,7 @@ def main():
         sys.exit('this export has no count of the triangles the web draws: export it again, or name one with --drawn')
     shapes = against_the_web(triangles(a.export, t.m), web)
     stripes = stretched(a.export, t.m)
+    faded, soft = sum((t.m['notes'].get('softEdges') or {}).values()), soft_edges(a.export, t.m)
     wrong = [r for r in shapes if r[2] is None or abs(r[3] - r[2]) > 0.5]
     for r in c.rows:
         print(f"{r['layer']:18}{r['what'][:52]:53}{r['in_source']:>8}{r['in_tiles']:>8}  " + '; '.join(f'{v} {k}' for k, v in r['reasons'].items())
@@ -655,9 +716,17 @@ def main():
         print(f'{c.year}: {layer} has {have} triangles, and the web draws ' + ('no such layer' if want is None else f'{want:.0f} of what is carried'))
     print(f"{c.year}: {len(shapes)} layers, {sum(r[3] for r in shapes)} triangles, {len(wrong)} layers unlike the web's own drawing")
     print(f"{c.year}: {sum(stripes.values())} triangles hold their picture too far from nought for Unreal" + (': ' + '; '.join(f'{k}, {n}' for k, n in stripes.most_common(12)) if stripes else ''))
+    folded = lies_folded(a.export, t.m)
+    print(f"{c.year}: {len(folded)} shapes lie folded flat" + ''.join(f'; {k}, {d} of {n}' for k, (d, n) in sorted(folded.items())[:12]))
+    # A triangle cut at a tile's edge counts once for each piece, so there may be more in the files.
+    hard = 0 if t.m['partial'] else max(0, faded - soft)
+    print(f"{c.year}: {soft} triangles run out to a soft edge" + (f', and the web fades {hard} more' if hard else ''))
+    painted, (told, off, bare) = sum((t.m['notes'].get('paintedFronts') or {}).values()), fronts(a.export, t.m)
+    blank = len(off) + len(bare) + (0 if t.m['partial'] else abs(painted - len(told)))
+    print(f"{c.year}: {len(told)} house walls carry the numbers of their painted fronts, of {painted} the web paints" + (f'; {len(off)} with another size, shapes without their corners: {bare}' if off or bare else ''))
     if a.json:
-        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'pictures_too_far_from_nought': stripes, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
-    sys.exit(1 if bad or wrong or stripes or through or same > 1e-4 * paved else 0)
+        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'pictures_too_far_from_nought': stripes, 'soft_edges': soft, 'painted_fronts': len(told), 'folded': folded, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
+    sys.exit(1 if bad or wrong or stripes or hard or blank or folded or through or same > 1e-4 * paved else 0)
 
 
 if __name__ == '__main__':

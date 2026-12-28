@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three';
 import { stepOf, nearNought, strayed } from '/__tiles/texture_positions.js';
-import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer } from '/__tiles/web_drawing.js';
+import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer, edgesLayer, housesLayer } from '/__tiles/web_drawing.js';
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -107,6 +107,7 @@ export function writeGlb({ meshes = [], materials = [], textures = [], extras = 
       if (p.N) attributes.NORMAL = accessor(p.N, 3, 'VEC3', 5126, 34962);
       if (p.UV) attributes.TEXCOORD_0 = accessor(p.UV, 2, 'VEC2', 5126, 34962);
       if (p.UV1) attributes.TEXCOORD_1 = accessor(p.UV1, 2, 'VEC2', 5126, 34962);
+      if (p.UV2) { attributes.TEXCOORD_2 = accessor(p.UV2, 2, 'VEC2', 5126, 34962); attributes.TEXCOORD_3 = accessor(p.UV3, 2, 'VEC2', 5126, 34962); }
       if (p.C) attributes.COLOR_0 = accessor(p.C, 4, 'VEC4', 5123, 34962, { normalized: true });
       used.add(p.material);
       return { attributes, indices: accessor(p.I, 1, 'SCALAR', 5125, 34963), material: p.material };
@@ -173,8 +174,8 @@ function materialPort(renderer, notes) {
 
   /** A web material as glTF: { id, json, textures }. The id is its content, so a changed
    *  material is a new one and an unchanged one is never written or imported again. */
-  async function port(m, vertexColours, forceName = null) {
-    const key = m.uuid + (vertexColours ? ':vc' : '') + (forceName ?? '');
+  async function port(m, vertexColours, forceName = null, fades = false) {
+    const key = m.uuid + (vertexColours ? ':vc' : '') + (forceName ?? '') + (fades ? ':fades' : '');
     if (byUuid.has(key)) return byUuid.get(key);
     if (Object.hasOwn(m, 'onBeforeCompile')) notes.shaderPatched.add(m.name || m.type);
     const textures = [];
@@ -188,7 +189,7 @@ function materialPort(renderer, notes) {
       return e;
     };
     // The web flags many solid surfaces `transparent` only so they can fade in.
-    const seeThrough = m.transparent && ((m.opacity ?? 1) < 0.99 || (m.transmission ?? 0) > 0 || !!m.alphaMap);
+    const seeThrough = m.transparent && ((m.opacity ?? 1) < 0.99 || (m.transmission ?? 0) > 0 || !!m.alphaMap || !!m.userData.seeThroughPicture);   // the last: tile_capture_fairs.js softShade
     const c = m.color ?? new THREE.Color(1, 1, 1);
     const json = { pbrMetallicRoughness: { baseColorFactor: [r6(c.r), r6(c.g), r6(c.b), seeThrough ? r6(m.opacity ?? 1) : 1],
       metallicFactor: r6(m.metalness ?? 0), roughnessFactor: r6(m.roughness ?? (m.type === 'MeshBasicMaterial' ? 1 : 0.9)) } };
@@ -199,11 +200,12 @@ function materialPort(renderer, notes) {
     if (m.emissive && (m.emissiveIntensity ?? 0) > 0 && m.emissive.getHex()) json.emissiveFactor = m.emissive.toArray().map((v) => r6(Math.min(1, v * m.emissiveIntensity)));
     if (seeThrough) json.alphaMode = 'BLEND';
     else if (m.alphaTest > 0) { json.alphaMode = 'MASK'; json.alphaCutoff = r6(m.alphaTest); }
+    if (fades) { json.alphaMode = 'MASK'; json.alphaCutoff = 0.5; }   // tile_materials.py gives it the dithered edge
     if (m.side !== THREE.FrontSide) json.doubleSided = true;
-    const label = slug(forceName ?? m.name ?? m.type);
+    const label = slug(forceName ?? m.name ?? m.type) + (fades ? '_softedge' : '');
     if (m.map && m.map.colorSpace !== THREE.SRGBColorSpace) (notes.linearColours ??= new Set()).add(label);
     const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
-    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours,
+    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades,
       channels: new Set([m.map, m.roughnessMap, m.normalMap, m.aoMap].filter(Boolean).map((t) => t.channel ?? 0)) };
     byId.set(id, out); byUuid.set(key, out);
     return out;
@@ -251,8 +253,8 @@ function positionsOf(g) {
 }
 
 const u16 = (v) => Math.max(0, Math.min(65535, Math.round(v * 65535)));
-/** One draw's triangles, moved by `M`: { P, N, UV, UV1, C, I } (compact, indexed). */
-export function readDraw(mesh, M, material, { range = null, group = null, tint = null, uv1 = false, notes = null } = {}) {
+/** One draw's triangles, moved by `M`: { P, N, UV, UV1, C, I } (compact, indexed), and UV2 and UV3 where a coded surface has four numbers more. */
+export function readDraw(mesh, M, material, { range = null, group = null, tint = null, uv1 = false, notes = null, front = false } = {}) {
   const g = mesh.geometry, pos = positionsOf(g); if (!pos) return null;
   const idx = g.index?.array ?? null, total = idx ? g.index.count : pos.count;
   let s = 0, e = total;
@@ -279,17 +281,24 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
   }
   const pair = (a) => { if (!a) return null; const o = new Float32Array(n * 2); for (let i = 0; i < n; i++) { o[i * 2] = a.getX(order[i]); o[i * 2 + 1] = a.getY(order[i]); } return o; };
-  const ca = material.vertexColors ? g.attributes.color : null;
+  // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
+  const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && material.transparent;
   let C = null;
+  const face = g.attributes.aFairFamily;   // the World's Fair's kind of surface, a byte a vertex (tile_capture_fairs.js)
   if (ca || tint) {
     C = new Uint16Array(n * 4);
     for (let i = 0; i < n; i++) {
       const r = (ca ? ca.getX(order[i]) : 1) * (tint?.[0] ?? 1), gg = (ca ? ca.getY(order[i]) : 1) * (tint?.[1] ?? 1), b = (ca ? ca.getZ(order[i]) : 1) * (tint?.[2] ?? 1);
       if (notes && (r > 1.0001 || gg > 1.0001 || b > 1.0001)) notes.coloursClamped = (notes.coloursClamped || 0) + 1;
-      C[i * 4] = u16(r); C[i * 4 + 1] = u16(gg); C[i * 4 + 2] = u16(b); C[i * 4 + 3] = 65535;
+      C[i * 4] = u16(r); C[i * 4 + 1] = u16(gg); C[i * 4 + 2] = u16(b); C[i * 4 + 3] = face ? face.getX(order[i]) * 257 : alpha ? u16(ca.getW(order[i])) : 65535;
     }
   }
-  return { P, N, UV: pair(g.attributes.uv), UV1: uv1 ? pair(g.attributes.uv1) : null, C, I };
+  if (front) {   // a stand-in house's painted wall (paintedFronts): the numbers its shader reads at a corner, as they are before the house is sized
+    const at = new Float32Array(n * 2), wall = new Float32Array(n * 2), f = g.attributes.aFacade;
+    order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
+    return { P, N, UV: at, UV1: wall, C, I };
+  }
+  return { P, N, UV: pair(g.attributes.uv), UV1: uv1 ? pair(g.attributes.uv1) : null, C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
 }
 
 /**
@@ -314,7 +323,7 @@ export function laidOn(d, grounds, near_by = () => true, { least = 0.002, near =
     if ((i1 - i0 + 1) * (j1 - j0 + 1) > grid.size) { for (const [k, l] of grid) { const [i, j] = k.split(',').map(Number); if (i >= i0 && i <= i1 && j >= j0 && j <= j1) l.push(T); } } else for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) grid.get(`${i},${j}`)?.push(T);
   }
   const top = (x, z, y) => { let h = null; for (const T of grid.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) ?? []) { const w = flat(T, x, z); if (Math.min(...w) < -1e-6) continue; const q = mix(w, ys(T)); if (Math.abs(q - y) < near && (h === null || q > h)) h = q; } return h; };
-  const keys = ['N', 'UV', 'UV1', 'C'].filter((k) => d[k]), size = Object.fromEntries(keys.map((k) => [k, d[k].length / (d.P.length / 3)]));
+  const keys = ['N', 'UV', 'UV1', 'UV2', 'UV3', 'C'].filter((k) => d[k]), size = Object.fromEntries(keys.map((k) => [k, d[k].length / (d.P.length / 3)]));
   const out = { P: [], I: [], ...Object.fromEntries(keys.map((k) => [k, []])) }, seen = new Map(), stats = { cut: 0, raised: 0 };
   const put = (x, y, z, w, t) => {
     const own = keys.map((k) => { const s = size[k], v = Array.from({ length: s }, (_, i) => mix(w, [0, 1, 2].map((c) => d[k][d.I[t + c] * s + i]))); return k === 'N' ? v.map((q) => q / (Math.hypot(...v) || 1)) : k === 'C' ? v.map(Math.round) : v; });
@@ -359,7 +368,7 @@ function subset(d, tris) {
   const map = new Int32Array(d.P.length / 3).fill(-1); let used = 0; const I = new Uint32Array(tris.length * 3);
   for (let k = 0; k < tris.length; k++) for (let c = 0; c < 3; c++) { const q = d.I[tris[k] * 3 + c]; if (map[q] < 0) map[q] = used++; I[k * 3 + c] = map[q]; }
   const take = (a, s, T) => { if (!a) return null; const o = new T(used * s); for (let q = 0; q < map.length; q++) if (map[q] >= 0) for (let c = 0; c < s; c++) o[map[q] * s + c] = a[q * s + c]; return o; };
-  return { P: take(d.P, 3, Float32Array), N: take(d.N, 3, Float32Array), UV: take(d.UV, 2, Float32Array), UV1: take(d.UV1, 2, Float32Array), C: take(d.C, 4, Uint16Array), I };
+  return { P: take(d.P, 3, Float32Array), N: take(d.N, 3, Float32Array), UV: take(d.UV, 2, Float32Array), UV1: take(d.UV1, 2, Float32Array), C: take(d.C, 4, Uint16Array), I, ...(d.UV2 ? { UV2: take(d.UV2, 2, Float32Array), UV3: take(d.UV3, 2, Float32Array) } : {}) };
 }
 
 /** Cut a triangle soup's big triangles along the tile lines, so a lake is not one tile's. */
@@ -376,11 +385,13 @@ function cutToGrid(d, T, minSpan) {
 
 /* ----------------------------------------------------------------- capture */
 
-export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 1024, structuresFromMasters = true, layers: ONLY_LAYERS = null, corridor = null, sabotage = null, fixture = null, stored = [], spawn }) {
+export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 1024, structuresFromMasters = true, layers: ONLY_LAYERS = null, corridor = null, sabotage = null, fixture = null, stored = [], spawn, fair = null }) {
   await hold();
   const a = window.__chicago4d, scene = a.scene3d, renderer = a.renderer;
   const t0 = performance.now(), marks = {}, mark = (k) => { marks[k] = Math.round(performance.now() - t0); };
   const again = new Set(stored), rounded = {};
+  // The fairs are read by their own rules (tile_capture_fairs.js), which no other year loads.
+  const fairs = fair ? await import('/__tiles/tile_capture_fairs.js') : null;
   const notes = { shaderPatched: new Set(), omitted: {}, layersSkipped: [], baked: [] };
   const omit = (k, n = 1) => { notes.omitted[k] = (notes.omitted[k] || 0) + n; };
   const materialsOf = materialPort(renderer, notes), { port, byId } = materialsOf;
@@ -407,14 +418,54 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     part: async (layer, name, work) => { const b = tell.owed(layer) - readOf(layer); await work(); const d = b - tell.owed(layer) + readOf(layer); if (Math.abs(d) > 0.01) { const k = `${layer}: ${(name || 'mesh').replace(/[-\d,.]+/g, '#')}`; unlike.set(k, (unlike.get(k) || 0) + d); } },
   };
 
+  /**
+   * The stand-in houses (context.js) keep their cornice folded into the wall head, and the vertex shader steps it out by
+   * each house's own height, in metres. What moves is opened house by house and filed under its tile; the walls stay one
+   * shared, solid shape. Returns that shape.
+   */
+  /* The web paints windows, doors and storeys on those walls in the shader (context.js FACADE_FRAGMENT), from four numbers
+   * a house (aStyle: its kind, frame and flat top, a seed, the width of a lot) and its size in metres. Each placement
+   * carries them after its tint, as the web holds them and unrounded: the seed goes through a hash. The corners of the
+   * shared wall carry the rest (readDraw), and the material a name of its own. A kind above 4.5 is painted with nothing. */
+  function paintedFronts(o) {
+    const { aStyle: st, aFacade: f, normal } = o.geometry.attributes; if (!st?.isInstancedBufferAttribute || !f || f.isInstancedBufferAttribute || !normal) return null;
+    let wall = false, kind = false; for (let i = 0; i < f.count && !wall; i++) wall = f.getX(i) > 0; for (let i = 0; i < o.count && !kind; i++) kind = st.getX(i) < 4.5;
+    if (!wall || !kind || sabotage === 'blank') return null;
+    const own = new THREE.Matrix4(), v = new THREE.Vector3(); (notes.paintedFronts ??= {})[o.name || 'mesh'] = o.count;
+    return (i) => { o.getMatrixAt(i, own); return [st.getX(i), st.getY(i), st.getZ(i), st.getW(i), ...[0, 1, 2].map((c) => Math.fround(v.setFromMatrixColumn(own, c).length()))]; };
+  }
+  async function openCornices(layer, o, src, mat, opt, plain) {
+    const { standInHouses } = await import('/__tiles/tile_capture_fairs.js'), whole = standInHouses(o, a.renderer), g = o.geometry, at = g.index?.array, moves = [], stays = [];
+    for (const k of ['aFairFamily', 'uv', 'uv1']) whole.geometry.deleteAttribute(k);   // the painted walls' numbers: no surface reads them yet
+    const per = plain.I.length / 3; for (let t = 0; t < per; t++) ([0, 1, 2].some((c) => { const v = at ? at[t * 3 + c] : t * 3 + c; return g.attributes.aCorn.getZ(v) || g.attributes.aCorn.getW(v); }) ? moves : stays).push(t);
+    if (!moves.length) return plain;
+    const d = readDraw(whole, whole.matrixWorld, src, { ...opt, group: null, front: false }); if (d.I.length / 3 !== per * o.count) throw new Error(`${layer} ${o.name}: ${d.I.length / 3} triangles opened of ${per * o.count}`);
+    const cornices = subset(d, Array.from({ length: o.count }, (_, i) => moves.map((t) => i * per + t)).flat()); lookFolded(`${layer} ${o.name}`, [cornices]);
+    file(layer, mat, cornices); (notes.openedByShader ??= {})[`${layer}: ${o.name}`] = { houses: o.count, triangles: moves.length * o.count }; whole.geometry.dispose();
+    return stays.length ? subset(plain, stays) : null;
+  }
   /** File one draw's triangles under their tiles, by centroid; big ones are cut to the grid. */
+  /**
+   * A draw as its parts: { mat, d } each. The web lets a strip on the ground run out over its last corners
+   * (1904's cinders, verges and beds over 0.25 to 1.2 m). Only the triangles that do so get a surface that
+   * reads it; the middle of the strip stays an ordinary solid one.
+   */
+  async function partsOf(layer, src, mat, d) {
+    if (!d) return []; if (!d.C || d.coded || mat.json?.alphaMode === 'BLEND') return [{ mat, d }];   // coded: a kind of surface stands there, not an opacity
+    const thin = [], full = [], less = (t) => [0, 1, 2].some((c) => d.C[d.I[t * 3 + c] * 4 + 3] < 65200);
+    for (let t = 0; t < d.I.length / 3; t++) (less(t) ? thin : full).push(t);
+    if (!thin.length) return [{ mat, d }];
+    if (mat.json?.alphaMode === 'MASK') { for (let i = 3; i < d.C.length; i += 4) d.C[i] = 65535; return [{ mat, d }]; }   // cut out by its picture
+    const k = `${layer}: ${slug(src.name || src.type)}`; (notes.softEdges ??= {})[k] = (notes.softEdges[k] || 0) + thin.length;
+    return [...(full.length ? [{ mat, d: subset(d, full) }] : []), { mat: await port(src, true, null, true), d: subset(d, thin) }];
+  }
   function file(layer, mat, d) {
     if (!d) return;
     count(layer, 'triangles', d.I.length / 3); let given = 0;
     const give = (k, part) => {
       given += part.I.length / 3;
       if (!wanted(k)) return;
-      const [ox, oz] = originOf(k), t = tileOf(k), mk = `${layer}|${mat.id}|${d.UV ? 'u' : ''}${d.UV1 ? 'v' : ''}${d.C ? 'c' : ''}`;
+      const [ox, oz] = originOf(k), t = tileOf(k), mk = `${layer}|${mat.id}|${d.UV ? 'u' : ''}${d.UV1 ? 'v' : ''}${d.UV2 ? 'w' : ''}${d.C ? 'c' : ''}`;
       const P = part.P === d.P ? new Float32Array(part.P) : part.P;
       for (let i = 0; i < P.length; i += 3) { P[i] -= ox; P[i + 2] -= oz; }
       if (!t.draws.has(mk)) t.draws.set(mk, { layer, mat, parts: [] });
@@ -434,8 +485,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     if (!only) rowOf(layer).cut_at_tile_lines = (rowOf(layer).cut_at_tile_lines || 0) + given - d.I.length / 3;
   }
   function clipBig(d, list) {
-    const S = 3 + 3 + 2 + 2 + 4, out = new Map();
-    const vert = (q) => { const v = new Float64Array(S); for (let c = 0; c < 3; c++) { v[c] = d.P[q * 3 + c]; v[3 + c] = d.N[q * 3 + c]; } for (let c = 0; c < 2; c++) { if (d.UV) v[6 + c] = d.UV[q * 2 + c]; if (d.UV1) v[8 + c] = d.UV1[q * 2 + c]; } if (d.C) for (let c = 0; c < 4; c++) v[10 + c] = d.C[q * 4 + c]; return v; };
+    const S = 3 + 3 + 2 + 2 + 4 + 4, out = new Map();
+    const vert = (q) => { const v = new Float64Array(S); for (let c = 0; c < 3; c++) { v[c] = d.P[q * 3 + c]; v[3 + c] = d.N[q * 3 + c]; } for (let c = 0; c < 2; c++) { if (d.UV) v[6 + c] = d.UV[q * 2 + c]; if (d.UV1) v[8 + c] = d.UV1[q * 2 + c]; if (d.UV2) { v[14 + c] = d.UV2[q * 2 + c]; v[16 + c] = d.UV3[q * 2 + c]; } } if (d.C) for (let c = 0; c < 4; c++) v[10 + c] = d.C[q * 4 + c]; return v; };
     const cut = (poly, axis, at, above) => { const r = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], dp = above ? p[axis] - at : at - p[axis], dq = above ? q[axis] - at : at - q[axis]; if (dp >= 0) r.push(p); if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) { const f = dp / (dp - dq); const v = new Float64Array(S); for (let c = 0; c < S; c++) v[c] = p[c] + (q[c] - p[c]) * f; v[axis] = at; r.push(v); } } return r; };
     const emit = (k, poly) => { if (poly.length < 3 || !wanted(k)) return; if (!out.has(k)) out.set(k, { v: [], n: 0, I: [] }); const o = out.get(k), b = o.n; for (const p of poly) { o.v.push(p); o.n++; } for (let i = 1; i + 1 < poly.length; i++) o.I.push(b, b + i, b + i + 1); };
     const X0 = bounds.i0 * T, X1 = (bounds.i1 + 1) * T, Z0 = -(bounds.j1 + 1) * T, Z1 = -bounds.j0 * T;
@@ -451,8 +502,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       }
     }
     return [...out].map(([k, o]) => {
-      const n = o.n, r = { P: new Float32Array(n * 3), N: new Float32Array(n * 3), UV: d.UV ? new Float32Array(n * 2) : null, UV1: d.UV1 ? new Float32Array(n * 2) : null, C: d.C ? new Uint16Array(n * 4) : null, I: Uint32Array.from(o.I) };
-      o.v.forEach((v, i) => { for (let c = 0; c < 3; c++) { r.P[i * 3 + c] = v[c]; r.N[i * 3 + c] = v[3 + c]; } for (let c = 0; c < 2; c++) { if (r.UV) r.UV[i * 2 + c] = v[6 + c]; if (r.UV1) r.UV1[i * 2 + c] = v[8 + c]; } if (r.C) for (let c = 0; c < 4; c++) r.C[i * 4 + c] = Math.round(v[10 + c]); });
+      const n = o.n, r = { P: new Float32Array(n * 3), N: new Float32Array(n * 3), UV: d.UV ? new Float32Array(n * 2) : null, UV1: d.UV1 ? new Float32Array(n * 2) : null, C: d.C ? new Uint16Array(n * 4) : null, I: Uint32Array.from(o.I), ...(d.UV2 ? { UV2: new Float32Array(n * 2), UV3: new Float32Array(n * 2) } : {}) };
+      o.v.forEach((v, i) => { for (let c = 0; c < 3; c++) { r.P[i * 3 + c] = v[c]; r.N[i * 3 + c] = v[3 + c]; } for (let c = 0; c < 2; c++) { if (r.UV) r.UV[i * 2 + c] = v[6 + c]; if (r.UV1) r.UV1[i * 2 + c] = v[8 + c]; if (r.UV2) { r.UV2[i * 2 + c] = v[14 + c]; r.UV3[i * 2 + c] = v[16 + c]; } } if (r.C) for (let c = 0; c < 4; c++) r.C[i * 4 + c] = Math.round(v[10 + c]); });
       return [k, r];
     });
   }
@@ -467,7 +518,18 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }, unsettled = new Map();
   const ident = new THREE.Matrix4();
   /** levels: [{ distance_m, parts: [{ mat, d }] }]: one mesh per detail level, one slot per material. */
+  /** Triangle counts agree when a shader opens a shape that the page holds folded flat, and an engine then draws none of it. */
+  const folded = new Map();
+  function lookFolded(name, parts) {
+    let all = 0, flat = 0;
+    for (const { I, P: p } of parts) for (let t = 0; t < I.length; t += 3) {
+      all++; const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+      const l = Math.max(Math.hypot(...u), Math.hypot(...v)) ** 2; if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) <= 1e-7 * l) flat++;
+    }
+    if (flat * 2 > all) folded.set(name.trim(), `${flat} of ${all}`);
+  }
   async function prototype(kind, levels, gone = null, solid = false) {
+    for (const l of levels) lookFolded(kind, l.parts.map((p) => p.d));
     levels = levels.map((l) => ({ ...l, parts: l.parts.map((p) => ({ ...p, d: settled(kind, p.mat, p.d) })) }));
     const bits = [];
     for (const l of levels) for (const p of l.parts) bits.push(p.mat.id, p.d.P, p.d.N, p.d.UV ?? '', p.d.C ?? '', p.d.I);
@@ -477,14 +539,14 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
   const r5 = (v) => Math.round(v * 1e5) / 1e5 || 0, r7 = (v) => Math.round(v * 1e7) / 1e7 || 0;
-  function place(layer, id, M, tint = null) {
+  function place(layer, id, M, tint = null, own = null) {
     M.decompose(_p, _q, _s);
     const k = keyAt(_p.x, _p.z); const pr = prototypes.get(id);
     count(layer, 'instances', 1); count(layer, 'instance_triangles', pr.levels[0].parts.reduce((n, p) => n + p.d.I.length / 3, 0));
     if (!wanted(k)) return;
     const [ox, oz] = originOf(k), t = tileOf(k), sign = _q.w < 0 ? -1 : 1;
     const row = [r5(_p.x - ox), r5(_p.y), r5(_p.z - oz), r7(_q.x * sign), r7(_q.y * sign), r7(_q.z * sign), r7(_q.w * sign), r7(_s.x), r7(_s.y), r7(_s.z)];
-    if (tint) row.push(...tint.map(r5));
+    if (tint || own) row.push(...(tint ?? [1, 1, 1]).map(r5)); if (own) row.push(...own);
     const ik = `${layer}|${id}`; if (!t.instances.has(ik)) t.instances.set(ik, { layer, prototype: id, rows: [] });
     t.instances.get(ik).rows.push(row); pr.count++;
   }
@@ -506,7 +568,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     const z = burntZone; return (e, n) => { let into = false; if (z) for (let i = 0, j = z.length - 1; i < z.length; j = i++) if ((z[i][1] > n) !== (z[j][1] > n) && e < (z[j][0] - z[i][0]) * (n - z[i][1]) / (z[j][1] - z[i][1]) + z[i][0]) into = !into; return into; };
   };
   async function treesLayer(layer, top) {
-    const file = await fetch(`/data/street_trees/${document.location.search.match(/year=(\d+)/)[1]}.json`); if (!file.ok) return meshLayer(layer, top);
+    const file = await fetch(`/data/street_trees/${document.location.search.match(/year=([^&]+)/)[1]}.json`); if (!file.ok) return meshLayer(layer, top);
     const doc = await file.json(), { decodeOuter } = await import('/renderers/web/js/street-canopy.js');
     const outer = decodeOuter(doc.outer_trees), boxes = top.getObjectByName('street-tree-boxes'), rest = []; if (!outer.length && !boxes) return meshLayer(layer, top);
     const grown = top.children.find((o) => o.children.some((c) => /-shade-wood$/.test(c.name || ''))), sw = grown.children.find((c) => /-shade-wood$/.test(c.name || ''));
@@ -792,7 +854,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     notes.lots = { lots: lots.stats.lots, fences: lots.stats.fences, items: lots.stats.items, grounds: lots.stats.grounds, dealt: got };
   }
   /** The surrounding city's facades: a building wears another row of its picture (city-context.js aFacade). */
-  const facadeOf = (o) => { const f = o.geometry.attributes.aFacade; return f ? (i) => { const from = f.getX(i), to = f.getY(i); return from === to ? null : [from, to]; } : null; };
+  const facadeOf = (o) => { const f = o.geometry.attributes.aFacade; return f?.isInstancedBufferAttribute ? (i) => { const from = f.getX(i), to = f.getY(i); return from === to ? null : [from, to]; } : null; };
   const refaced = (d, row) => { if (!d?.UV || !row) return d; const UV = new Float32Array(d.UV); for (let i = 1; i < UV.length; i += 2) if (Math.floor(d.UV[i] * 8) === row[0]) UV[i] += (row[1] - row[0]) / 8; return { ...d, UV }; };
   /** What the web lays in one surface and tells apart by the order it draws in, an engine tells
    *  apart by depth. In metres, by that order (street-surfaces-1871.js, landmarks.js): a working
@@ -851,10 +913,11 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           if (uses.get(g) > 1 && !drape && !terrain) {
             if (!ids.has(g)) {
               const chain = eye?.levels.get(o.name + g) ?? [{ distance_m: 0, gid: g }];
-              ids.set(g, await prototype(`${layer} ${(o.name || '').split(':').pop()}`, chain.map((l) => ({ distance_m: l.distance_m, parts: [{ mat, d: read(l.gid, ident, null) }].filter((p) => p.d) })).filter((l) => l.parts.length), chain.gone_m ?? null));
+              const levels = []; for (const l of chain) { const parts = await partsOf(layer, o.material, mat, read(l.gid, ident, null)); if (parts.length) levels.push({ distance_m: l.distance_m, parts }); }
+              ids.set(g, await prototype(`${layer} ${(o.name || '').split(':').pop()}`, levels, chain.gone_m ?? null));
             }
             place(layer, ids.get(g), M, tint);
-          } else file(layer, mat, bareDrape(read(g, M, tint), drape));
+          } else for (const p of await partsOf(layer, o.material, mat, bareDrape(read(g, M, tint), drape))) file(layer, p.mat, p.d);
         }
         return;
       }
@@ -868,19 +931,20 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       for (let gi = 0; gi < groups.length; gi++) {
         const src = mats[groups[gi]?.materialIndex ?? 0]; if (!src || src.visible === false) continue;
         if (!/^Mesh(Standard|Physical|Lambert|Phong|Basic|Toon)Material$/.test(src.type)) { omit(`${layer}: ${src.type}`); tell.less(layer, `drawn wholly in its shader (${src.type})`, (groups[gi]?.count / 3 || whole / (o.count ?? 1)) * (o.count ?? 1)); continue; }
-        const mat = drape ? { id: 'drape', channels: new Set() } : terrain && !water ? { id: /base/.test(o.name) ? 'ground_base' : 'ground', channels: new Set() } : await port(src, src.vertexColors, water ? 'water_surface' : null);
-        const opt = { group: groups[gi], uv1: uvNeeds(mat), notes };
+        const front = many && !drape && !terrain ? paintedFronts(o) : null, mat = drape ? { id: 'drape', channels: new Set() } : terrain && !water ? { id: /base/.test(o.name) ? 'ground_base' : 'ground', channels: new Set() } : await port(src, src.vertexColors, water ? 'water_surface' : null);
+        const opt = { group: groups[gi], uv1: uvNeeds(mat), notes, front: !!front }, wall = front ? await port(src, src.vertexColors, 'context_facade') : mat;
         if (many) {
-          const face = facadeOf(o), ids = new Map(), c = new THREE.Color(), plain = readDraw(o, ident, src, opt), reach = RAILWAY_GONE_M.find(([name]) => name.test(o.name || ''))?.[1] ?? null;
-          const idFor = async (row) => { const k = `${row}`; if (!ids.has(k)) ids.set(k, await prototype(`${layer} ${(o.name || 'item').replace(/^context:/, '').replace(/:near$/, '').replace(/^(railway-[a-z]+)-z\d+/, '$1')}${reach ? ` to ${reach} m` : ''}`, [{ distance_m: 0, parts: [{ mat, d: refaced(plain, row) }].filter((p) => p.d) }], reach, o.userData.buildingCount > 0)); return ids.get(k); };
-          for (let i = 0; i < o.count; i++) { const id = await idFor(face?.(i) ?? null); o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); if (o.instanceColor) o.getColorAt(i, c); place(layer, id, M, o.instanceColor ? [c.r, c.g, c.b] : null); }
+          const face = facadeOf(o), ids = new Map(), c = new THREE.Color(), shape = readDraw(o, ident, src, opt), plain = o.geometry.attributes.aCorn && sabotage !== 'folded' ? await openCornices(layer, o, src, mat, opt, shape) : shape, reach = RAILWAY_GONE_M.find(([name]) => name.test(o.name || ''))?.[1] ?? null;
+          const idFor = async (row) => { const k = `${row}`; if (!ids.has(k)) ids.set(k, await prototype(`${layer} ${(o.name || 'item').replace(/^context:/, '').replace(/:near$/, '').replace(/^(railway-[a-z]+)-z\d+/, '$1')}${reach ? ` to ${reach} m` : ''}`, [{ distance_m: 0, parts: await partsOf(layer, src, wall, refaced(plain, row)) }], reach, o.userData.buildingCount > 0)); return ids.get(k); };
+          for (let i = 0; i < o.count; i++) { const id = await idFor(face?.(i) ?? null); o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); if (o.instanceColor) o.getColorAt(i, c); place(layer, id, M, o.instanceColor ? [c.r, c.g, c.b] : null, front?.(i)); }
         } else {
           if (o.isInstancedMesh) { o.getMatrixAt(0, M); M.premultiply(o.matrixWorld); } else M.copy(o.matrixWorld);
           if (!drape && !terrain) M.elements[13] += laidOver(o, src);
           let d = bareDrape(readDraw(o, M, drape || (terrain && !water) ? { vertexColors: false } : src, opt), drape);
           const n0 = d ? d.I.length / 3 : 0; if (src.name === 'context-ground-ways') { d = d && laidOn(d, workingGrounds(), (T) => T.some((p) => keyAt(p[0], p[2]) !== 'outer')); tell.more(layer, 'lanes cut to follow the ground', d ? d.I.length / 3 - n0 : 0); }
           if (mat.id === 'ground_base') { d = pastField(d); tell.less(layer, 'the coarse base under the measured ground', n0 - (d ? d.I.length / 3 : 0)); }
-          file(layer, mat, d);
+          if (d) lookFolded(`${layer} ${o.name || src.name || ''}`, [d]);
+          for (const p of await partsOf(layer, src, mat, d)) file(layer, p.mat, p.d);
         }
       }
     });
@@ -948,12 +1012,12 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   const seen = new Set(), draws = (top) => { let n = 0; top.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) n++; }); return n; };
   notes.layersEmpty = [...new Set(scene.children.filter((c) => !c.isLight && !draws(c)).map((c) => c.name || c.type))].sort();
   notes.layersDrawn = [...new Set(scene.children.filter(draws).map((c) => c.name || c.type))].sort();
-  if (fixture) { scene.add({ boxes: boxesLayer, steps: stepsLayer, walk: walkLayer, levels: levelsLayer, colours: coloursLayer }[fixture](spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); scene.updateMatrixWorld(true); }
+  if (fixture) { scene.add({ boxes: boxesLayer, steps: stepsLayer, walk: walkLayer, levels: levelsLayer, colours: coloursLayer, edges: edgesLayer, houses: housesLayer }[fixture](spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); scene.updateMatrixWorld(true); }
   for (const top of [...scene.children]) {
     const layer = top.name || top.type;
-    if (NOT_TILED.has(layer) || NOT_TILED_LIKE.test(layer) || top.isLight || (ONLY_LAYERS && !ONLY_LAYERS.includes(layer))) { if (draws(top)) notes.layersSkipped.push(layer); continue; }
+    if (NOT_TILED.has(layer) || fairs?.PEOPLE_LAYERS.has(layer) || NOT_TILED_LIKE.test(layer) || top.isLight || (ONLY_LAYERS && !ONLY_LAYERS.includes(layer))) { if (draws(top)) notes.layersSkipped.push(layer); continue; }
     if (!top.visible) { notes.layersSkipped.push(`${layer} (hidden)`); continue; }
-    seen.add(layer); const update = byDistance(top); if (update) await besideLayer(layer, top, update); else if (a.lots1871?.group === top) await lotsLayer(layer, top); else if (a.streetTrees?.group === top) await treesLayer(layer, top); else if (a.streetFurniture?.group === top) await furnitureLayer(layer, top); else if (a.parkedTransport?.group === top) await vehiclesLayer(layer, vehicles ?? []); else await meshLayer(layer, top); mark(layer);
+    seen.add(layer); const update = byDistance(top); if (fairs && a.contextCity?.group === top) await fairs.fairLayer(layer, top, { a, scene, port, prototype, place, readDraw, omit, notes, meshLayer, uvNeeds, keyAt, tell, drawn, ...fair }); else if (update) await besideLayer(layer, top, update); else if (a.lots1871?.group === top) await lotsLayer(layer, top); else if (a.streetTrees?.group === top) await treesLayer(layer, top); else if (a.streetFurniture?.group === top) await furnitureLayer(layer, top); else if (a.parkedTransport?.group === top) await vehiclesLayer(layer, vehicles ?? []); else await meshLayer(layer, top); mark(layer);
   }
 
   // What was hidden when its layer was read: is it drawn with the eye beside it? Boats lie at their berths here, so a boat is stood at where she is.
@@ -1031,7 +1095,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     const names = new Map(), rows = [];
     for (const g of [...t.draws.values()].sort((p, q) => (p.layer + p.mat.id < q.layer + q.mat.id ? -1 : 1))) {
       if (g.own == null) g.parts = g.parts.map((p) => settled(g.layer, g.mat, p));
-      const parts = []; for (const p of g.parts) parts.push([await sha(p.P, p.N, p.UV ?? '', p.UV1 ?? '', p.C ?? '', p.I), p]);
+      const parts = []; for (const p of g.parts) parts.push([await sha(p.P, p.N, p.UV ?? '', p.UV1 ?? '', p.C ?? '', p.I, ...(p.UV2 ? [p.UV2, p.UV3] : [])), p]);
       parts.sort((p, q) => (p[0] < q[0] ? -1 : 1));
       const mid = g.own != null ? own[g.own].name : g.mat.id; let list = [], verts = 0, tris = 0;
       const flush = () => { if (!list.length) return; const m = joinParts(list); let name = `${slug(g.layer)}__${mid}`; const n = names.get(name) || 0; names.set(name, n + 1); if (n) name += `__${n}`; meshes.push({ name, primitives: [{ ...m, material: mid }] }); rows.push({ name, layer: g.layer, material: mid, vertices: m.P.length / 3, triangles: m.I.length / 3 }); list = []; verts = 0; };
@@ -1056,6 +1120,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       await put(`tiles/${k}/instances.json`, enc.encode(JSON.stringify({ frame: 'renderer world minus origin: x east, y up, z south, metres; [x,y,z, qx,qy,qz,qw, sx,sy,sz(, r,g,b)]', origin: [ox, 0, oz], instances: inst, structures: t.structures })));
     }
     if (plants.has(k)) await put(`tiles/${k}/flora.json`, enc.encode(JSON.stringify({ note: 'one row a plant: what the web dealt, and the shared shape it stands as here', scene_date_layer: 'flora.js, 1 July noon', plants: plants.get(k).sort((p, q) => p.e - q.e || p.n - q.n || (p.set < q.set ? -1 : 1)) })));
+    if (notes.fair?.liberties[k]) rec.liberties = notes.fair.liberties[k];
     out.tiles[k] = rec; tiles.delete(k);
   }
   mark('tiles');
@@ -1067,8 +1132,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     const tex = []; for (let i = 0; i < m.textures.length; i++) tex.push({ name: `${id}_t${i}`, png: await encodePng(m.textures[i]), wrapS: m.textures[i].wrapS, wrapT: m.textures[i].wrapT });
     await put(`materials/${id}.glb`, writeGlb({ ...swatches([m.json]), textures: tex }));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...notes.fair?.recipes[id] };
   }
+  if (folded.size) throw new Error(`more than half of the triangles have no area, so only the web's shader opens the shape, and nothing here says how: ${[...folded].map(([k, n]) => `${k}, ${n}`).sort().join('; ')}`);
   if (unsettled.size) throw new Error(`a picture's positions lie too far from nought for Unreal's 16 bits, and it does not repeat by a whole number: ${[...unsettled].map(([k, n]) => `${k}: ${n} triangles`).sort().join('; ')}`);
   mark('library');
   const crowns = await import('/renderers/web/js/tree-instances.js').then((x) => x.liveCrowns?.().length).catch(() => null);
@@ -1090,9 +1156,9 @@ function swatches(materials) {
 function joinParts(list) {
   if (list.length === 1) return list[0];
   const nv = list.reduce((n, p) => n + p.P.length / 3, 0), ni = list.reduce((n, p) => n + p.I.length, 0), f = list[0];
-  const out = { P: new Float32Array(nv * 3), N: new Float32Array(nv * 3), UV: f.UV && new Float32Array(nv * 2), UV1: f.UV1 && new Float32Array(nv * 2), C: f.C && new Uint16Array(nv * 4), I: new Uint32Array(ni) };
+  const out = { P: new Float32Array(nv * 3), N: new Float32Array(nv * 3), UV: f.UV && new Float32Array(nv * 2), UV1: f.UV1 && new Float32Array(nv * 2), C: f.C && new Uint16Array(nv * 4), I: new Uint32Array(ni), ...(f.UV2 ? { UV2: new Float32Array(nv * 2), UV3: new Float32Array(nv * 2) } : {}) };
   let v = 0, i = 0;
-  for (const p of list) { out.P.set(p.P, v * 3); out.N.set(p.N, v * 3); if (out.UV) out.UV.set(p.UV, v * 2); if (out.UV1) out.UV1.set(p.UV1, v * 2); if (out.C) out.C.set(p.C, v * 4); for (let k = 0; k < p.I.length; k++) out.I[i + k] = p.I[k] + v; v += p.P.length / 3; i += p.I.length; }
+  for (const p of list) { out.P.set(p.P, v * 3); out.N.set(p.N, v * 3); if (out.UV) out.UV.set(p.UV, v * 2); if (out.UV1) out.UV1.set(p.UV1, v * 2); if (out.UV2) { out.UV2.set(p.UV2, v * 2); out.UV3.set(p.UV3, v * 2); } if (out.C) out.C.set(p.C, v * 4); for (let k = 0; k < p.I.length; k++) out.I[i + k] = p.I[k] + v; v += p.P.length / 3; i += p.I.length; }
   return out;
 }
 
