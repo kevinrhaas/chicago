@@ -11320,5 +11320,15 @@ step "Ten staffed 1933 ticket windows, stock and handoff space" \
 step "1933 Infant Incubators cashiers, public gallery and nursery separation" \
   node tools/test_incubator_gallery_1933.mjs
 
+# T-4308 (People H22 round 13, the round 12 review's pictures, collars/john-turn-f03..f06 and Mary's
+# apron): a pale patch at the top of John Glessner's lapel on a turn, his shoulder seam crossing the
+# armhole in an X and ending in square nicks, Mary's frill standing out past her shoulders. On the
+# real exports dressed by dress()'s own passes (CPU): the facing's top third shaded within its bound
+# of its own posed surface in every pose, with the coat behind it; no shoulder seam on the arm's side
+# of the armhole, its ends narrowed; the frill close past the strap and on the bodice over the
+# shoulder. Not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
+step "John Glessner's lapel facing is shaded as he stands and his shoulder seams stop at the armhole; Mary Reynolds' apron frill lies on her shoulder (T-4308)" \
+  node tools/test_human_h22_round13.mjs
+
 check_summary
 exit $CHECK_FAILED

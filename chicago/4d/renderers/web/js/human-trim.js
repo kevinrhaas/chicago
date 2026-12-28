@@ -407,7 +407,14 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
  * 0.5 mm off his posed coat, 437 of 568 before, 103 after). Its two faces turn no more sharply than
  * a walk's armpit allows (tools/test_human_drape.mjs, the coachman's folds). */
 export const SEAMED = /(frock_coat_body|coat_body|tailcoat_body)_lod0$/;
-export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.75, step: 0.008, gap: 0.03, edge: -0.0005 });
+export const SEAM = Object.freeze({ half: 0.0016, lift: 0.0009, sink: 0.0004, tilt: 0.45, step: 0.008, gap: 0.03, edge: -0.0005, taper: 2, tip: 0.15 });
+/* People H22 round 13 (the round 12 review, john-turn-f05/f06: the shoulder still "torn"): drawn on
+ * the build server, the shoulder seam ran on over the armhole onto the sleeve head, so the two crossed
+ * in an X on top of the shoulder, and each open seam stopped in a square end whose groove showed as a
+ * dark nick. A ray seam now stops where it reaches the armhole (the coat's skin half the arm's,
+ * ARMHOLE.level, as the armhole itself is found), each open end narrows and sinks into the cloth
+ * over `taper` rows (to `tip` of its width, never a sliver), and the groove's faces turn `tilt` 0.45
+ * (was 0.75): on a black coat a pressed seam is a faint line, not a cut. */
 /** Front buttons of a frock coat, silk-covered like its facings: down the closing from the
  * lapels' break to the waist seam. */
 export const FRONT_BUTTONS = Object.freeze({ coat: /frock_coat_body(_lod\d+)?$/, lapels: /frock_coat_lapels(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
@@ -490,9 +497,10 @@ function groove(S, pts, A, closed = false) {
     const nl = unit([n[0] - C.tilt * sv[0], n[1] - C.tilt * sv[1], n[2] - C.tilt * sv[2]]), nr = unit([n[0] + C.tilt * sv[0], n[1] + C.tilt * sv[1], n[2] + C.tilt * sv[2]]);
     // Four points a row: outer left, inner left, inner right, outer right (inner pair shares a place).
     const lift = (k) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k];
-    const ol = lift(C.edge), mid = lift(C.lift - C.sink), or = lift(C.edge);
+    const e = closed ? 1 : C.tip + (1 - C.tip) * smooth01(Math.min(i, m - 1 - i) / C.taper);
+    const ol = lift(C.edge), mid = lift(C.edge + (C.lift - C.sink - C.edge) * e), or = lift(C.edge);
     const sk = [], sw = []; S.skinAt(p, sk, sw);
-    for (const [q, nn, off] of [[ol, nl, C.half], [mid, nl, 0], [mid, nr, 0], [or, nr, -C.half]]) {
+    for (const [q, nn, off] of [[ol, nl, C.half * e], [mid, nl, 0], [mid, nr, 0], [or, nr, -C.half * e]]) {
       P.push(q[0] + sv[0] * off, q[1] + sv[1] * off, q[2] + sv[2] * off); N.push(...nn);
       SI.push(...sk); SW.push(...sw); if (here) S.uv(here.v, UV); else UV.push(0, 0);
     }
@@ -513,13 +521,18 @@ function evenStep(r, step) {
 /** Armholes: where the coat's cloth turns from the body's to the arm's (its skin half the arm's),
  * a closed line round each shoulder, evened along itself and laid back on the cloth. */
 export const ARMHOLE = Object.freeze({ arm: /^(upperarm|lowerarm|hand)/, level: 0.5, even: 24, min: 0.25 });
-function armholes(S, coat) {
+/** Each welded point's skin on one side's arm (its upper arm, forearm and hand), by side (1 left, -1 right). */
+function armWeights(S, coat) {
   const W = S.W, part = W.parts[0], geo = coat.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = coat.skeleton?.bones ?? [];
   const memberOf = new Int32Array(W.G).fill(-1); for (let i = 0; i < part.group.length; i++) if (memberOf[part.group[i]] < 0) memberOf[part.group[i]] = i;
   const armOf = (side) => { const a = new Float64Array(W.G), sfx = side > 0 ? '_l' : '_r'; for (let g = 0; g < W.G; g++) { const v = memberOf[g]; if (v < 0) continue; for (let k = 0; k < 4; k++) { const b = bones[si.getComponent(v, k)]; if (b && ARMHOLE.arm.test(b.name) && b.name.endsWith(sfx)) a[g] += sw.getComponent(v, k); } } return a; };
+  return { 1: armOf(1), [-1]: armOf(-1) };
+}
+function armholes(S, coat, arms = armWeights(S, coat)) {
+  const W = S.W;
   const out = [];
   for (const side of [1, -1]) {
-    const a = armOf(side), L = ARMHOLE.level, seg = new Map(), pt = new Map();
+    const a = arms[side], L = ARMHOLE.level, seg = new Map(), pt = new Map();
     const cut = (i, j) => { const k = i < j ? `${i}_${j}` : `${j}_${i}`; if (!pt.has(k)) { const f = (L - a[i]) / (a[j] - a[i]); pt.set(k, [0, 1, 2].map((d) => W.P[i * 3 + d] + (W.P[j * 3 + d] - W.P[i * 3 + d]) * f)); } return k; };
     for (let t = 0; t < W.tris.length; t += 3) {
       const v = [W.tris[t], W.tris[t + 1], W.tris[t + 2]], ks = [];
@@ -546,20 +559,22 @@ function armholes(S, coat) {
 }
 
 function buildSeams(coat, body) {
-  const S = surfaceOf(coat), J = bindJoints(body), C = SEAM;
+  const S = surfaceOf(coat), J = bindJoints(body), C = SEAM, arms = armWeights(S, coat);
   const A = { P: [], N: [], UV: [], SI: [], SW: [], index: [] };
-  let seams = 0;
+  // (round 13) a ray seam's hit on the arm's side of an armhole is no hit: the seam stops there
+  const onArm = (h) => { const at = S.at(h); return !!at && Math.max(arms[1][at.g], arms[-1][at.g]) >= ARMHOLE.level; };
+  let seams = 0; const rows = [];
   for (const path of seamRays(J, S)) {
     // Hits, then a resample at an even step along the cloth.
     const hits = [];
-    for (const [o, d] of path) { const h = S.hit(o, d); hits.push(h); }
+    for (const [o, d] of path) { const h = S.hit(o, d); hits.push(h && !onArm(h) ? h : null); }
     const runs = []; let run = [];
     for (const h of hits) { if (h && (!run.length || Math.hypot(h[0] - run.at(-1)[0], h[1] - run.at(-1)[1], h[2] - run.at(-1)[2]) < C.gap)) run.push(h); else { if (run.length > 3) runs.push(run); run = h ? [h] : []; } }
     if (run.length > 3) runs.push(run);
-    for (const r of runs) { const pts = evenStep(r, C.step); if (pts.length < 3) continue; groove(S, pts, A); seams++; }
+    for (const r of runs) { const pts = evenStep(r, C.step); if (pts.length < 3) continue; groove(S, pts, A); seams++; rows.push(pts.length); }
   }
   const ray = A.P.length / 3;
-  for (const { pts, closed } of armholes(S, coat)) if (pts.length >= 8) { groove(S, pts, A, closed); seams++; }
+  for (const { pts, closed } of armholes(S, coat, arms)) if (pts.length >= 8) { groove(S, pts, A, closed); seams++; }
   const { P, N, UV, SI, SW, index } = A;
   if (!index.length) return null;
   // Face outward: the triangles' winding toward their normals.
@@ -567,7 +582,7 @@ function buildSeams(coat, body) {
   let agree = 0; for (let t = 0; t < index.length; t += 3) { const i0 = index[t] * 3, i1 = index[t + 1] * 3, i2 = index[t + 2] * 3; const f = cross([Pa[i1] - Pa[i0], Pa[i1 + 1] - Pa[i0 + 1], Pa[i1 + 2] - Pa[i0 + 2]], [Pa[i2] - Pa[i0], Pa[i2 + 1] - Pa[i0 + 1], Pa[i2 + 2] - Pa[i0 + 2]]); agree += Math.sign(f[0] * N[i0] + f[1] * N[i0 + 1] + f[2] * N[i0 + 2]); }
   if (agree < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
   appendGeometry(coat, { P: Pa, N: Float64Array.from(N), UV, SI, SW, index });
-  return { seams, points: Pa.length / 3, armholes: Pa.length / 3 - ray };
+  return { seams, points: Pa.length / 3, armholes: Pa.length / 3 - ray, rows };
 }
 
 function buildFrontButtons(coat, lapels, silk, lod, brk0 = null, C = FRONT_BUTTONS) {
@@ -1003,7 +1018,10 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
   };
   const L = finish(lap), F = leaf.index.length && lapels ? finish(leaf) : null;
   if (F) seatLeaf(L, F);
+  const faceFrom = silk.geometry.attributes.position.count;
   appendGeometry(silk, L, true);
+  // round 13: the facing's points, shaded as worn once the poses are known (human-pits.js poseFacings)
+  silk.geometry.userData.chicagoFacing = { first: faceFrom, count: L.P.length / 3, passes: Math.round(C.pressNormals * rows / C.rows[0]) };
   if (F) {
     for (const end of tops) end.first += lapels.geometry.attributes.position.count;
     appendGeometry(lapels, F);
@@ -1572,7 +1590,15 @@ function strapBib(bib, bodice, skirt, band, body, lod) {
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
   width: 0.04, stand: 0.004, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.003, 0.0025, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90], even: 0.025, shoulder: 0.5, flat: [0.3, 0.8, 0.03] });
+  span: [-135, 90], even: 0.025, shoulder: 0.3, ramp: 0.5, flat: [0.3, 0.8, 0.03] });
+/* People H22 round 13 (the round 12 review, mary-apron-bib-front and -three-quarter: the frill still
+ * stands out past her shoulders and off the far one): over the top of the shoulder the strip narrows
+ * to `shoulder` 0.3 of its width (was 0.5) and its outer edge no longer stands off there (its
+ * `stand` eased out by the same measure of the cloth facing up), so it lies on the shoulder along the
+ * strap. The sewn edge eases onto the bodice over the same width as before (`ramp` 0.5 of the full
+ * width there), not over half of the narrower strip: a steeper ease folded the strip along itself
+ * on a raised arm (59 new creases at the near level against the bound of 40; 25 with the ease kept).
+ * The weights are as round 11 left them (round 12's outer-edge weights folded it on a reach). */
 /** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
  * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
 function evenWeights(SI, SW, base, K, cols, step, sigma) { evenGrid(SI, SW, base, K, cols, cols, 1, step, sigma); }
@@ -1664,10 +1690,10 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
         const q = [p[0] + d[0] * v * w, p[1] + d[1] * v * w, p[2] + d[2] * v * w];
         const hit = S.hit([q[0] + n[0] * 0.06, q[1] + n[1] * 0.06, q[2] + n[2] * 0.06], [-n[0], -n[1], -n[2]], 0.12);
         const at = hit ? S.at(hit) : null, nn = at ? at.n : n, foot = hit ?? q;
-        const h = C.gap[Math.min(lod, 3)] + C.stand * vv ** 1.5 + C.depth[Math.min(lod, 3)] * wave * (0.1 + 0.45 * vv);
+        const h = C.gap[Math.min(lod, 3)] + C.stand * vv ** 1.5 * (1 - up) + C.depth[Math.min(lod, 3)] * wave * (0.1 + 0.45 * vv);
         // Sew the tuck into the strap, easing back onto the bodice by
         // half width. The two pieces can otherwise part on a turn.
-        const seam = smooth01(1 - 2 * vv);
+        const seam = smooth01(1 - 2 * vv * (1 - (1 - C.shoulder) * up) / (1 - (1 - C.ramp) * up));
         for (let j = 0; j < 3; j++) foot[j] += seam * (q[j] - foot[j]);
         F.push({ foot, nn, h: h * (1 - seam) });
         S.skinAt(foot, SI, SW);

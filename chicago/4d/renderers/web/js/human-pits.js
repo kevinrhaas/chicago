@@ -118,6 +118,98 @@ function posesOf(root, skeleton, clips, THREE) {
   return { mats, joints };
 }
 
+/** People H22 round 13 (T-4308): a lapel's silk facing shaded as the figure wears it. Drawn in Node
+ * with the stage's sun and sky, the top of John Glessner's facing showed the pale wedge the round 12
+ * review saw (collars/john-turn-f03, f05) with no shadow and no cloth texture. At bind (the T pose)
+ * its shading normals lie within 7 degrees of its own surface (p50, top third); in every pose, even
+ * standing, 21 (p95 27 to 31): toward the gorge the facing carries the coat's weights under it, its
+ * outer edge a third the upper arm's and a fifth the neck's, so with the arms down the strip turns
+ * across while each point's normal turns with its own blend of bones only. Evening the weights
+ * across instead took the coat out through the facing (up to 10 mm). So the points and weights stay,
+ * and each point's normal is set, in each sampled pose (posesOf), to its bind normal carried by the
+ * turn of the facing's own surface there, then carried back to bind through that point's own blend of
+ * bones, averaged over the poses: the normal the page skins is then the bind one, turned as the
+ * cloth under it turned. (geometry.userData.chicagoFacing, human-trim.js cutLapels.) */
+function poseFacings(root, poses, THREE) {
+  const out = [];
+  root.traverse((o) => {
+    const f = o.isSkinnedMesh ? o.geometry?.userData?.chicagoFacing : null;
+    const g = o.geometry, nrm = g?.attributes.normal, idx = g?.index?.array;
+    if (!f || !nrm || !idx || !poses.length) return;
+    const { first, count } = f, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (!(count > 0) || first + count > pos.count) return;
+    const B = o.bindMatrix, nB = new THREE.Matrix3().getNormalMatrix(B), nBack = new THREE.Matrix3().getNormalMatrix(B.clone().invert()), v = new THREE.Vector3();
+    const P = new Float64Array(count * 3), N = new Float64Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      v.fromBufferAttribute(pos, first + i).applyMatrix4(B); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+      v.fromBufferAttribute(nrm, first + i).applyMatrix3(nB).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
+    }
+    const tris = [];
+    for (let t = 0; t + 2 < idx.length; t += 3) {
+      const a = idx[t] - first, b = idx[t + 1] - first, c = idx[t + 2] - first;
+      if (a >= 0 && b >= 0 && c >= 0 && a < count && b < count && c < count) tris.push(a, b, c);
+    }
+    const normals = (Q) => {
+      const G = new Float64Array(count * 3);
+      for (let t = 0; t < tris.length; t += 3) {
+        const a = tris[t] * 3, b = tris[t + 1] * 3, c = tris[t + 2] * 3;
+        const ux = Q[b] - Q[a], uy = Q[b + 1] - Q[a + 1], uz = Q[b + 2] - Q[a + 2], wx = Q[c] - Q[a], wy = Q[c + 1] - Q[a + 1], wz = Q[c + 2] - Q[a + 2];
+        const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        for (const k of [a, b, c]) { G[k] += nx; G[k + 1] += ny; G[k + 2] += nz; }
+      }
+      for (let i = 0; i < count; i++) { const l = Math.hypot(G[i * 3], G[i * 3 + 1], G[i * 3 + 2]) || 1; G[i * 3] /= l; G[i * 3 + 1] /= l; G[i * 3 + 2] /= l; }
+      return G;
+    };
+    const Gb = normals(P), acc = new Float64Array(count * 3), M = new Float64Array(12 * count), Q = new Float64Array(count * 3);
+    const m3 = new THREE.Matrix3(), q = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (const Bm of poses) {
+      M.fill(0);
+      for (let i = 0; i < count; i++) {
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(first + i, k); if (!(w > 0)) continue;
+          const e = Bm[si.getComponent(first + i, k)];
+          for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) M[i * 12 + c * 3 + r] += w * e[c * 4 + r];
+        }
+        const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], o12 = i * 12;
+        for (let r = 0; r < 3; r++) Q[i * 3 + r] = M[o12 + r] * x + M[o12 + 3 + r] * y + M[o12 + 6 + r] * z + M[o12 + 9 + r];
+      }
+      const Gp = normals(Q);
+      for (let i = 0; i < count; i++) {
+        q.setFromUnitVectors(a.set(Gb[i * 3], Gb[i * 3 + 1], Gb[i * 3 + 2]), b.set(Gp[i * 3], Gp[i * 3 + 1], Gp[i * 3 + 2]));
+        v.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).applyQuaternion(q);
+        const o12 = i * 12;
+        m3.set(M[o12], M[o12 + 3], M[o12 + 6], M[o12 + 1], M[o12 + 4], M[o12 + 7], M[o12 + 2], M[o12 + 5], M[o12 + 8]);
+        if (Math.abs(m3.determinant()) < 1e-9) { acc[i * 3] += N[i * 3]; acc[i * 3 + 1] += N[i * 3 + 1]; acc[i * 3 + 2] += N[i * 3 + 2]; continue; }
+        v.applyMatrix3(m3.invert()).normalize();
+        acc[i * 3] += v.x; acc[i * 3 + 1] += v.y; acc[i * 3 + 2] += v.z;
+      }
+    }
+    // The turn evened over the facing as its shading was (`passes`, human-trim.js evenFacing): each
+    // point's own surface normal, posed and at bind, carries the grid's small steps, and unevened they
+    // kinked the shading row to row.
+    const D = new Float64Array(count * 3), nb = Array.from({ length: count }, () => new Set());
+    for (let t = 0; t < tris.length; t += 3) for (let k = 0; k < 3; k++) { nb[tris[t + k]].add(tris[t + (k + 1) % 3]); nb[tris[t + (k + 1) % 3]].add(tris[t + k]); }
+    for (let i = 0; i < count; i++) { v.set(acc[i * 3], acc[i * 3 + 1], acc[i * 3 + 2]).normalize(); D[i * 3] = v.x - N[i * 3]; D[i * 3 + 1] = v.y - N[i * 3 + 1]; D[i * 3 + 2] = v.z - N[i * 3 + 2]; }
+    for (let it = 0; it < (f.passes ?? 0); it++) {
+      const E = Float64Array.from(D);
+      for (let i = 0; i < count; i++) {
+        if (!nb[i].size) continue;
+        let x = 0, y = 0, z = 0; for (const j of nb[i]) { x += E[j * 3]; y += E[j * 3 + 1]; z += E[j * 3 + 2]; }
+        const k = nb[i].size; D[i * 3] = 0.5 * E[i * 3] + 0.5 * x / k; D[i * 3 + 1] = 0.5 * E[i * 3 + 1] + 0.5 * y / k; D[i * 3 + 2] = 0.5 * E[i * 3 + 2] + 0.5 * z / k;
+      }
+    }
+    let turned = 0;
+    for (let i = 0; i < count; i++) {
+      v.set(N[i * 3] + D[i * 3], N[i * 3 + 1] + D[i * 3 + 1], N[i * 3 + 2] + D[i * 3 + 2]).normalize();
+      turned = Math.max(turned, Math.acos(Math.max(-1, Math.min(1, v.x * N[i * 3] + v.y * N[i * 3 + 1] + v.z * N[i * 3 + 2]))) * 180 / Math.PI);
+      v.applyMatrix3(nBack).normalize(); nrm.setXYZ(first + i, v.x, v.y, v.z);
+    }
+    nrm.needsUpdate = true;
+    out.push({ mesh: o.name, points: count, turned: +turned.toFixed(1) });
+  });
+  return out;
+}
+
 /** People H25 (T-4310): the skin over the shoulder sinks in under a sleeved coat. With the arms
  * raised out to the side the shoulder's linear blend draws the coat's shoulder in faster than the
  * top of the upper arm, and the body's skin, 4 to 5 cm under the coat at bind with nearly the
@@ -221,6 +313,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
   const { mats: poses, joints } = posesOf(root, sk, clips, THREE);
   const J = (n) => joints.get(n);
   const spine = J('spine_03'), neck = J('neck_01'), pelvis = J('pelvis'), shoulders = { l: J('upperarm_l'), r: J('upperarm_r') };
+  const faced = poseFacings(root, poses, THREE); if (faced.length) report.faced = faced;
   if (!poses.length || !spine || !neck || !pelvis || !shoulders.l || !shoulders.r) return report;
   const up = neck.clone().sub(pelvis).normalize(), scale = shoulders.l.distanceTo(shoulders.r) / ADULT_SHOULDERS_M;
   // level, from each shoulder joint in towards the spine
