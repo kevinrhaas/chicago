@@ -31,10 +31,12 @@
  * the GPU to finish the frame, so every 500 ms of walking was a stalled frame. A look
  * waits for its answer before the next is asked, and an answer that lands after the
  * eye was told to look again (`invalidate`, `clear`, or an asked `current()`) is
- * dropped. `current()` after `invalidate()` still asks `pick()` at once: an asked
+ * dropped. The optional `pickMoving` provides a cheap preview on a walking tick.
+ * The first eligible stationary tick refines it even without another pose change.
+ * `current()` after `invalidate()` still asks `pick()` at once: an asked
  * question is answered now, a rhythm is not.
  */
-export function createTarget({ pick, pickAsync = null, pose, reach = 150, interval = 500, moveM = 0.5, turnDeg = 3 } = {}) {
+export function createTarget({ pick, pickAsync = null, pickMoving = null, pose, reach = 150, interval = 500, moveM = 0.5, turnDeg = 3 } = {}) {
   if (typeof pick !== 'function' || typeof pose !== 'function') throw new Error('createTarget needs pick() and pose()');
   let current = null;
   let lastAt = -Infinity;
@@ -42,6 +44,7 @@ export function createTarget({ pick, pickAsync = null, pose, reach = 150, interv
   let dirty = true;
   let waiting = null; // the look in flight, while one is
   let latest = null; // the look whose answer will be heard
+  let preview = false; // an inexpensive moving look still needs an exact answer
   const listeners = new Map(); // fn → { within, seen }
   const near = (t, within) => (t && t.distance <= within ? t : null);
 
@@ -85,14 +88,21 @@ export function createTarget({ pick, pickAsync = null, pose, reach = 150, interv
   }
 
   /** Called once a frame (main.js) while the visitor is in the town. */
-  function tick(now) {
+  function tick(now, moving = false) {
     if (!listeners.size) return current;
     if (now - lastAt < interval || waiting) return current;
     const p = pose();
-    if (!dirty && !moved(p)) return current;
+    const quick = moving && !!pickMoving;
+    if (!dirty && !moved(p) && !(preview && !quick)) return current;
     lastAt = now;
     lastPose = { ...p };
     dirty = false;
+    preview = quick;
+    if (quick) {
+      let hit = null;
+      try { hit = pickMoving(); } catch { /* no target */ }
+      return hear(hit);
+    }
     return pickAsync ? lookLater() : look();
   }
 
@@ -102,7 +112,7 @@ export function createTarget({ pick, pickAsync = null, pose, reach = 150, interv
      *  (with `pickAsync`, a moved eye's look is heard when it lands; a told one is looked at now). */
     current(within = reach) {
       const p = pose();
-      if (dirty || (moved(p) && !pickAsync)) { lastPose = { ...p }; dirty = false; look(); }
+      if (dirty || preview || (moved(p) && !pickAsync)) { lastPose = { ...p }; dirty = preview = false; look(); }
       else if (moved(p) && !waiting) { lastPose = { ...p }; lookLater(); }
       return near(current, within);
     },
@@ -114,7 +124,7 @@ export function createTarget({ pick, pickAsync = null, pose, reach = 150, interv
     /** The world moved under the eye (a teleport, a scene change): look again next tick. */
     invalidate() { dirty = true; lastAt = -Infinity; latest = null; },
     /** Forget the answer without telling anyone (the visitor left the town). */
-    clear() { current = null; lastPose = null; dirty = true; latest = null; },
+    clear() { current = null; lastPose = null; dirty = true; preview = false; latest = null; },
     get reach() { return reach; },
   };
 }
