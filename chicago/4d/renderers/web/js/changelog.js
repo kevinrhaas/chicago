@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4373, ts: '2026-12-28T14:47:24.660Z', date: 'Dec 28, 2026, 8:47 AM CT', title: '1933 fair paving no longer flickers through as you walk', kind: 'fix',
+    items: [
+      'The Greyhound lanes on Leif Eriksen Drive show at every distance, not only at your feet.',
+      'The Burlington apron by the locomotive lies under the walk instead of flashing over it.',
+    ] },
   { v: 4372, ts: '2026-12-28T14:29:37.083Z', date: 'Dec 28, 2026, 8:29 AM CT', title: 'Wind in the flags and light along the street', kind: 'improvement',
     items: [
       'Flags hang in folds when the wind drops and stream out when it rises.',
