@@ -779,8 +779,9 @@ const SKIN_NORMAL = `
  * Added to the sun's (and a lamp's) direct light, so their shadow holds it: `gain` of the Lambert
  * light times (light behind the viewer's line)^2, times (1 - facing the viewer)^`power`, times the
  * light wrapped `wrap` past the terminator. With the light on the viewer's side it is nothing.
+ * At gain .5 and power 3 (picture run 52216216705) the rim showed only with the sun alone.
  */
-export const BACK_FUZZ = Object.freeze({ gain: 0.5, power: 3, wrap: 0.5 });
+export const BACK_FUZZ = Object.freeze({ gain: 1.2, power: 2.5, wrap: 0.5 });
 const SKIN_LIGHT = `
 void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -829,10 +830,11 @@ const SKIN_FUZZ = `
  * texture gives only its outline, alpha-tested at CARDS.cap_alpha_test: at 1 m the outline is the
  * texture's own strand teeth, a ragged edge stepping 2.2 pixels from one column to the next across
  * her forehead (tools/test_skin_eye_hair_r13.mjs), with the forehead's skin showing between them as
- * pale dots. Its alpha is read `bias` mip levels coarser (a box over 4x4 texels at 2), so the
- * outline is the shape the hair makes: 1.4 pixels a column, the hairline where it was.
+ * pale dots. Its alpha is read `bias` mip levels coarser, so the outline is the shape the hair
+ * makes, the hairline where it was. At 2 (a box over 4x4 texels; picture run 52216216705) the
+ * temples' strand teeth spread into dark spikes over her forehead; 1.5 keeps them.
  */
-export const CAP_EDGE = Object.freeze({ bias: 2 });
+export const CAP_EDGE = Object.freeze({ bias: 1.5 });
 const HAIR_DECLARE = `
 uniform vec4 chiHair; // primary, secondary, shift, roughness floor
 ${NOISE}

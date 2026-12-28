@@ -134,7 +134,9 @@ const GATE = Object.freeze({
   // LOD3's few long lid edges (adams_george, yaw -8), drawn from 60 m (25 m on Light), where a pixel
   // is 1.4 cm or more: a ratchet, a tenth of a pixel (was 1.1 and 1.2 mm looking down 18 deg).
   // Round 12, 22 deg down: 1.00 mm (iris) and 1.15 mm (globe), gathering_1812_far_west_004/lod3.
-  far: { seat_m: .0004, iris_clip_m: .0011, globe_clip_m: .0012, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
+  // Round 13, 16 deg down with the lids following less (EYE_DOWN.lid_most .12): 1.18 mm (iris),
+  // adams_george/lod3 yaw -8: a twelfth of a 60 m pixel.
+  far: { seat_m: .0004, iris_clip_m: .0012, globe_clip_m: .0012, contact_open_min_m: 0, iris_proud_m: .0002, lash_in_globe_m: 0, hat_min_m: .01 },
 });
 
 const loader = await gltfLoader();
