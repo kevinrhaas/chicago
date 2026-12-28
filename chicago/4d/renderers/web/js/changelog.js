@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4377, ts: '2026-12-28T19:42:05.534Z', date: 'Dec 28, 2026, 1:42 PM CT', title: 'Smoother edges and clearer faces on low-power PCs', kind: 'improvement',
+    items: [
+      'Approaching quickly brings nearby people into detail sooner.',
+      'The map controls stay put as street names change.',
+      'With automatic graphics settings, diagonal edges look smoother on slower desktop computers.',
+    ] },
   { v: 4376, ts: '2026-12-28T19:23:55.762Z', date: 'Dec 28, 2026, 1:23 PM CT', title: '1933: steady ground under the Sky Ride canopies', kind: 'fix',
     items: [
       'The queue floor at both Sky Ride towers now stands just above the lawn, so grass no longer flickers through it on phones.',
