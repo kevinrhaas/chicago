@@ -1,0 +1,7 @@
+{
+  "title": "1871 walkers no longer all stop by the corner",
+  "kind": "fix",
+  "items": [
+    "People who stroll to the end of a block no longer all stop at the same spot by the corner."
+  ]
+}
