@@ -62,8 +62,9 @@ progress() {
 
 echo "Copying $what. Keep this tab open."
 # Epic's server hands out ranges, so its large file goes in pieces, six at a time, and a run that was
-# cut off carries on from the pieces it stored. GitHub's does not, and its smaller file goes in one.
-total=$(get -sS -r 0-0 -D - -o /dev/null | tr -d '\r' | sed -n 's/^[Cc]ontent-[Rr]ange: bytes 0-0\///p' | tail -1)
+# cut off carries on from the pieces it stored. GitHub's does not: it would send the whole file for this
+# question, hence the time limit, and that smaller file goes in one with curl's own counter showing.
+total=$(get -sS --max-time 20 -r 0-0 -D - -o /dev/null 2>/dev/null | tr -d '\r' | sed -n 's/^[Cc]ontent-[Rr]ange: bytes 0-0\///p' | tail -1)
 if [ "${total:-0}" -gt 0 ] 2>/dev/null; then
   step=${STEP:-1342177280}; [ $((total / step)) -lt 32 ] || step=$((total / 32 + 1))   # Google joins 32 at most
   count=$(((total + step - 1) / step)); slice_size=${SLICE:-67108864}
@@ -85,7 +86,7 @@ if [ "${total:-0}" -gt 0 ] 2>/dev/null; then
   [ "$got" = "$total" ] || { echo 'Some pieces are not whole. Get a fresh link and run this again: it carries on where it stopped.'; exit 1; }
   gcloud storage objects compose "${names[@]}" "$part" || exit 1
   gcloud storage rm "${names[@]}" >/dev/null 2>&1
-elif ! get --progress-bar | gcloud storage cp - "$part"; then
+elif ! get | gcloud storage cp - "$part" 2>"${TMPDIR:-/tmp}/copy-error"; then
   gcloud storage rm "$part" >/dev/null 2>&1
   echo 'The copy failed. The link may have expired: get a fresh one and run this again.'; exit 1
 fi

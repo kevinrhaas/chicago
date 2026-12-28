@@ -92,6 +92,7 @@ jobs:
           curl -fsSL "$url" | sha256sum
           printf '%s\nyes\n' "$url" | BUCKET="$BUCKET/copy-test" STEP=20000000 SLICE=3000000 EVERY=1 bash "$CLOUD/copy_from_link.sh"
           gcloud storage cat "$BUCKET/copy-test/engine/*.zip" | sha256sum
+          printf '%s\nyes\n' https://codeload.github.com/PowerShell/PowerShell/zip/refs/tags/v7.4.6 | BUCKET="$BUCKET/copy-test/archive" bash "$CLOUD/copy_from_link.sh"
           gcloud storage ls -l "$BUCKET/copy-test/**"
           gcloud storage rm "$BUCKET/copy-test/**"
       - name: Rent the machine
