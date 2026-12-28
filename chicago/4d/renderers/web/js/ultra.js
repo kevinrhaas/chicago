@@ -351,7 +351,7 @@ void main() {
  * Make the Ultra passes for `renderer`. Nothing is allocated until the first `begin`, and
  * `release` lets every target go (Ultra switched off, or the detail stepped down).
  */
-export function createUltra(renderer, { multisample = true, prairieLight = false } = {}) {
+export function createUltra(renderer, { multisample = true, prairieLight = false, optics = null } = {}) {
   const draw = renderer.render.bind(renderer);
   const size = new THREE.Vector2();
   const geometry = new THREE.BufferGeometry();
@@ -381,7 +381,8 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   const blurDir = { value: new THREE.Vector2(1, 0) };
   const blurAO = { value: null };
   const blur = pass('ultra-ao-blur', BLUR_FRAGMENT, { uHalf: half, uDir: blurDir, tAO: blurAO });
-  const composite = pass('ultra-composite', COMPOSITE_FRAGMENT, {
+  const composite = pass('ultra-composite', optics ? optics.shader(COMPOSITE_FRAGMENT) : COMPOSITE_FRAGMENT, {
+    ...optics?.uniforms,
     tFrame: { value: null }, tAO: { value: null },
     uIndirect: { value: false }, uCinema: { value: false },
     uGlass: { value: prairieLight ? 1 : 0 },
@@ -397,6 +398,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   function release() {
     for (const t of [frame, aoA, aoB]) t?.dispose();
     frame?.depthTexture?.dispose();
+    optics?.release();
     frame = aoA = aoB = null;
     ULTRA_WATER.value = 0;
     stats.w = stats.h = stats.bytes = 0;
@@ -425,7 +427,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     common.uFull.value.set(w, h);
     half.value.set(hw, hh);
     stats.w = w; stats.h = h;
-    stats.bytes = w * h * (4 + 4) * (multisample ? 5 : 1) + hw * hh * 8;
+    stats.bytes = w * h * (4 + 4) * (multisample ? 5 : 1) + hw * hh * 8 + (optics?.bytes ?? 0);
   }
 
   /** Before the town is drawn: draw it into Ultra's frame. Returns whether it did. */
@@ -456,6 +458,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     composite.material.uniforms.uViewInv.value.copy(camera.matrixWorld);
     composite.material.uniforms.uCinema.value = !!look?.cinema;
     composite.material.uniforms.uIndirect.value = !!look?.indirect;
+    optics?.update(camera, look);
     composite.material.uniforms.uTime.value = seconds % 1000;
     // Pixels a metre spans at a metre's distance: the projection's vertical scale times half the height.
     ao.material.uniforms.uProjScale.value = camera.projectionMatrix.elements[5] * frame.height * 0.5;

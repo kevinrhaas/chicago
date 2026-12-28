@@ -71,7 +71,7 @@ for (const sceneId of ['1893','1933']) {
       const link=new URL(ref.url);
       assert.equal(link.protocol,'https:');
       assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
-        'upload.wikimedia.org','chicagology.com','calisphere.org','neonatology.net'].includes(link.hostname));
+        'upload.wikimedia.org','chicagology.com','calisphere.org','neonatology.net','www.nps.gov'].includes(link.hostname));
       if (link.hostname==='collections.carli.illinois.edu') {
         const year = /\/(416852|417065|417028|417071|415152)$/.test(link.pathname) ? [1933,1933] :
           /\/(1131|1133)$/.test(link.pathname) ? [1932,1932] : [1933,1934];
@@ -96,6 +96,7 @@ for (const sceneId of ['1893','1933']) {
     for(const id of ['north_bridge_1933','science_bridge_1933','venetian_bridge_1933'])
       assert.ok(records.get(id).references.length,id+' has no linked view');
     assert.deepEqual(pictures.fairReferences.pageant_grandstand.find(x=>x.id.endsWith('keystone-pageant')).years,[1930,1940]);
+    assert.deepEqual(pictures.fairReferences.soldier_field.find(x=>x.id.endsWith('nps-soldier')).years,[1932,1932]);
   }
   const gapCount=rows.filter(r=>r.kind==='gap').length;
   const linkCount=rows.filter(r=>r.kind==='external').length;

@@ -1,3 +1,7 @@
+## Soldier Field at the 1933 fair (T-4707)
+
+A dated athletic layout or construction section could settle the row count, aisle breaks, light banks and track dimensions. Check the July 1 programme and field photographs before adding temporary seating, tents or markings. A section through the lower gates would establish how they connected to the street. See [the reconstruction](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md).
+
 ## Visitor services at the two fairs (T-4684, T-4685)
 
 Look for station returns to locate the rolling chair company’s 22 offices. Check the 1893 gate positions against a staffing plan and compare the Libbey displays with a floor plan. For 1933, compare the fountain count with plumbing schedules. Seek dated views of the Soldier Field stop and the canopy at Enchanted Island.

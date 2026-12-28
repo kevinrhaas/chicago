@@ -86,8 +86,35 @@ for(const detail of ['full','light']) {
     }
   }
   // Fourteen cuts in the yards and three at Central Station's platforms (T-4424), and
-  // sixteen more on the yard tracks beside the fair (T-4436).
-  assert.equal(footprints.filter(f=>f.id.startsWith('ic_coaches_')).length,33);
+  // sixteen beside the fair (T-4436) and three across from Soldier Field.
+  const cuts=footprints.filter(f=>f.id.startsWith('ic_coaches_'));
+  assert.equal(cuts.length,36);
+  const eastYard=cuts.filter(f=>f.pts.every(([e,n])=>e>1420&&e<1470&&n<-2665&&n>-2795));
+  assert.equal(eastYard.length,3);
+  // Cast onto the *rendered* rails under both trucks. An overlong cut
+  // straddling the eased bend at the south end would miss the railheads.
+  const rail=city.rail_yards,down=new THREE.Vector3(0,-1,0);
+  const offsets=[];
+  let cars=0;
+  for(const {pts,top} of eastYard) {
+    const [l,r,,opposite]=pts.map(p=>new THREE.Vector2(...p));
+    const start=l.clone().lerp(opposite,.5),side=opposite.sub(l).normalize();
+    const axis=r.sub(l),length=axis.length();
+    axis.normalize();
+    offsets.push(side.dot(start));
+    for(let x=11.7;x<length;x+=23.4) {
+      cars++;
+      for(const truck of [-7.58,7.58]) for(const sign of [-1,1]) {
+        const p=start.clone().addScaledVector(axis,x+truck).addScaledVector(side,sign*(rail.gauge_m+rail.rail_m[0])/2);
+        const ray=new THREE.Raycaster(new THREE.Vector3(p.x,top,-p.y),down);
+        const hit=ray.intersectObject(main[2])[0];
+        assert.ok(hit&&Math.abs(hit.distance-4.43)<.01,'coach trucks on level rails beside Soldier Field');
+      }
+    }
+  }
+  assert.equal(cars,14);
+  offsets.sort((a,b)=>a-b);
+  for(let i=1;i<offsets.length;i++)assert.ok(Math.abs(offsets[i]-offsets[i-1]-2*rail.pitch_m)<.01);
   assert.ok(footprints.every(f=>!f.id.startsWith('loop_')));
   assert.equal(decks.length,1);
   const [a,b,,d]=decks[0].pts;
