@@ -24,11 +24,14 @@
  * Then the skin over each shoulder is given its corrective under a close-cut coat (CAP, People H25;
  * kept on the geometry and laid on per person by sinkShoulders).
  *
+ * And (T-3553 round 13, HEEL) the back of each shoe tucks in under the hem of trousers cut to a pattern.
+ *
  * Runs once per loaded body at every level, after layOver and before bindLayers and cullHidden.
- * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }] } on root.userData.chicagoPits.
+ * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }], heels?: [{ mesh, points, max }] }
+ * on root.userData.chicagoPits.
  */
 import { kit, layerRank, HIDEABLE } from './human-drape.js';
-import { shapedAsWorn } from './human-pattern.js';
+import { shapedAsWorn, patternCut } from './human-pattern.js';
 
 /** Points along each clip the figure is posed at. */
 export const POSES = 4;
@@ -90,6 +93,132 @@ function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
     p.applyMatrix4(back).sub(before);
     p.addScaledVector(normal, -Math.min(0, p.dot(normal))).add(before).toArray(W.P, 3 * g);
   }
+}
+
+/** T-3553 round 13 (HEEL): the shoe under the hem of trousers cut to a pattern (human-pattern.js,
+ * #3403). Mid-stride the foot rolls and the shoe's back, rigid on the foot and hidden under the trouser
+ * leg standing, swings out through the back of the leg above the hem, which hangs from the calf: a small
+ * dark nick at the heel (the far levels most, whose leg has two rows between the calf and the hem;
+ * tools/qa_human_heel_hems.mjs). Every shoe point hidden under the leg at bind (a level ray out from the
+ * leg's axis through it meets the leg's cloth within `hidden`) is posed through the walk at `phases`
+ * points and the idle; wherever it comes within `margin` of the cloth or out past it, it moves in toward
+ * the leg's axis that far, carried back through its own bones, by at most `most`. Only points the cloth
+ * covers at bind move, so the shoe as seen below the hem keeps its shape; the cloth that rides the foot
+ * (the hem at the instep, the 1835 straps) is not counted, so the shoe is never taken in under them. */
+export const HEEL = Object.freeze({ phases: 16, margin: 0.004, most: 0.03, hidden: 0.08, rounds: 2 });
+const FOOT = /^(foot|ball)_([lr])$/, SHANK = /^(calf|thigh|foot|ball)_([lr])$/;
+function tuckHeels(root, sk, clips, THREE) {
+  const legs = [], shoes = [];
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry?.index || !o.geometry.attributes.skinWeight || o.skeleton?.bones.some((b, i) => sk.bones[i] !== b)) return;
+    const n = o.material?.name ?? '';
+    if (patternCut(o) && /^garment_lower__/.test(n)) legs.push(o); else if (/^footwear__/.test(n)) shoes.push(o);
+  });
+  if (!legs.length || !shoes.length) return null;
+  const bones = sk.bones, names = bones.map((b) => b.name), at = (n) => names.indexOf(n);
+  const ix = { l: [at('calf_l'), at('foot_l')], r: [at('calf_r'), at('foot_r')] };
+  if (Object.values(ix).flat().some((i) => i < 0)) return null;
+  const keep = bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+  const restore = () => { bones.forEach((b, i) => { b.position.copy(keep[i][0]); b.quaternion.copy(keep[i][1]); b.scale.copy(keep[i][2]); }); root.updateMatrixWorld(true); };
+  const byName = new Map(bones.map((b) => [b.name, b])), poses = [];
+  for (const clip of clips) {
+    const walk = /(^|_)walk/i.test(clip.name); if (!walk && !/(^|_)idle/i.test(clip.name)) continue;
+    const tracks = clip.tracks.map((t) => { const dot = t.name.lastIndexOf('.'), bone = byName.get(t.name.slice(0, dot)), prop = t.name.slice(dot + 1); return bone && /^(position|quaternion|scale)$/.test(prop) ? { bone, prop, it: t.createInterpolant() } : null; }).filter(Boolean);
+    if (!tracks.length) continue;
+    const n = walk ? HEEL.phases : 1;
+    for (let k = 0; k < n; k++) {
+      restore();
+      for (const { bone, prop, it } of tracks) bone[prop].fromArray(it.evaluate(k / n * clip.duration));
+      root.updateMatrixWorld(true);
+      const mats = bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).elements.slice());
+      const joint = (i) => new THREE.Vector3().setFromMatrixPosition(bones[i].matrixWorld);
+      poses.push({ mats, axis: { l: ix.l.map(joint), r: ix.r.map(joint) } });
+    }
+  }
+  restore();
+  if (!poses.length) return null;
+  const bindJoint = (i) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
+  const bindAxis = { l: ix.l.map(bindJoint), r: ix.r.map(bindJoint) };
+  const L = kit.weldMeshes(legs), S = kit.weldMeshes(shoes);
+  // Each welded point's bones (its first member's), and its side (the leg bone it is weighted to most).
+  const skin = (W) => Array.from({ length: W.G }, (_, g) => {
+    const [part, i] = W.members[g][0], si = part.mesh.geometry.attributes.skinIndex, sw = part.mesh.geometry.attributes.skinWeight, b = [], w = [];
+    let foot = 0, lw = 0, rw = 0;
+    for (let q = 0; q < 4; q++) { const x = sw.getComponent(i, q); if (!(x > 0)) continue; const j = si.getComponent(i, q), m = SHANK.exec(names[j]); b.push(j); w.push(x); if (FOOT.test(names[j])) foot += x; if (m) { if (m[2] === 'l') lw += x; else rw += x; } }
+    return { b, w, foot, side: lw > rw && lw > 0.3 ? 'l' : rw > lw && rw > 0.3 ? 'r' : null };
+  });
+  const LS = skin(L), SS = skin(S);
+  // The leg's cloth that does not ride the foot (the hem at the instep and the straps do).
+  const tris = []; for (let t = 0; t < L.tris.length; t += 3) if (![0, 1, 2].every((k) => LS[L.tris[t + k]].foot > 0.95)) tris.push(L.tris[t], L.tris[t + 1], L.tris[t + 2]);
+  const T = Int32Array.from(tris); if (!T.length) return null;
+  const blend = (sk1, M) => { M.fill(0); for (let q = 0; q < sk1.b.length; q++) { const e = sk1.mats[sk1.b[q]], f = sk1.w[q]; for (let k = 0; k < 16; k++) M[k] += f * e[k]; } return M; };
+  const apply = (M, x, y, z, o) => { o[0] = M[0] * x + M[4] * y + M[8] * z + M[12]; o[1] = M[1] * x + M[5] * y + M[9] * z + M[13]; o[2] = M[2] * x + M[6] * y + M[10] * z + M[14]; return o; };
+  // Where on its leg's axis a point lies, and the level way out from there through it.
+  const radial = (A, p) => {
+    const ax = A[1].clone().sub(A[0]), len = ax.length(); ax.divideScalar(len);
+    const t = Math.min(1.3 * len, Math.max(0, p.clone().sub(A[0]).dot(ax))), c = A[0].clone().addScaledVector(ax, t), r = p.clone().sub(c);
+    return { c, r, d: r.length() };
+  };
+  const bindCast = kit.triangleGrid(L.P, T, 0.03), p = new THREE.Vector3();
+  const hidden = [];
+  for (let g = 0; g < S.G; g++) {
+    const side = SS[g].side; if (!side) continue;
+    p.fromArray(S.P, g * 3); const q = radial(bindAxis[side], p); if (!(q.d > 1e-4)) continue;
+    const u = q.r.clone().divideScalar(q.d);
+    if (Number.isFinite(bindCast(p.x, p.y, p.z, u.x, u.y, u.z, HEEL.hidden))) hidden.push(g);
+  }
+  if (!hidden.length) return null;
+  const M = new Float64Array(16), o = [0, 0, 0], m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), moved = new Map();
+  const PL = new Float64Array(L.P.length);
+  for (let round = 0; round < HEEL.rounds; round++) {
+    const want = new Map();
+    for (const pose of poses) {
+      for (let g = 0; g < L.G; g++) { blend({ ...LS[g], mats: pose.mats }, M); apply(M, L.P[g * 3], L.P[g * 3 + 1], L.P[g * 3 + 2], o); PL[g * 3] = o[0]; PL[g * 3 + 1] = o[1]; PL[g * 3 + 2] = o[2]; }
+      const cast = kit.triangleGrid(PL, T, 0.03);
+      for (const g of hidden) {
+        const sg = SS[g]; blend({ ...sg, mats: pose.mats }, M);
+        apply(M, S.P[g * 3], S.P[g * 3 + 1], S.P[g * 3 + 2], o); p.set(o[0], o[1], o[2]);
+        const q = radial(pose.axis[sg.side], p); if (!(q.d > 1e-4)) continue;
+        const u = q.r.clone().divideScalar(q.d), dt = cast(q.c.x, q.c.y, q.c.z, u.x, u.y, u.z, q.d + 0.1);
+        if (!Number.isFinite(dt)) continue;
+        const excess = q.d - (dt - HEEL.margin); if (!(excess > 0)) continue;
+        // Carried back to bind through the point's own blend of bones.
+        m4.fromArray(M); m4.elements[3] = m4.elements[7] = m4.elements[11] = 0; m4.elements[15] = 1;
+        m3.setFromMatrix4(m4).invert();
+        const back = u.multiplyScalar(-Math.min(excess, 0.6 * q.d)).applyMatrix3(m3);
+        if (!(back.length() <= (want.get(g)?.length() ?? 0))) want.set(g, back);
+      }
+    }
+    if (!want.size) break;
+    for (const [g, v] of want) {
+      const total = (moved.get(g) ?? new THREE.Vector3()).clone().add(v);
+      if (total.length() > HEEL.most) total.setLength(HEEL.most);
+      const before = moved.get(g) ?? new THREE.Vector3();
+      S.P[g * 3] += total.x - before.x; S.P[g * 3 + 1] += total.y - before.y; S.P[g * 3 + 2] += total.z - before.z;
+      moved.set(g, total);
+    }
+  }
+  if (!moved.size) return null;
+  // Write back, with normals from the shoe round them.
+  const N = kit.graphNormals(S.P, S.tris, S.G), out = [];
+  const v = new THREE.Vector3();
+  for (const mesh of shoes) {
+    const pos = mesh.geometry.attributes.position, nrm = mesh.geometry.attributes.normal;
+    const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
+    const clampN = pos.normalized ? (x) => Math.max(-1, Math.min(1, x)) : (x) => x;
+    let n = 0, max = 0;
+    for (const [g, d] of moved) for (const [part, i] of S.members[g]) {
+      if (part.mesh !== mesh) continue;
+      v.set(S.P[g * 3], S.P[g * 3 + 1], S.P[g * 3 + 2]).applyMatrix4(Binv); pos.setXYZ(i, clampN(v.x), clampN(v.y), clampN(v.z));
+      if (nrm) { v.set(N[g * 3], N[g * 3 + 1], N[g * 3 + 2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
+      n++; max = Math.max(max, d.length());
+    }
+    if (!n) continue;
+    pos.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
+    mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox();
+    out.push({ mesh: mesh.name, points: n, max: +max.toFixed(4) });
+  }
+  return out.length ? out : null;
 }
 
 /** Bone matrices (bone world × bone inverse) in each sampled pose, and each bone's mean place. */
@@ -321,6 +450,9 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const sunk = sinkShoulderSkin(body, coats, armOf, THREE);
     if (sunk.points) report.sunk = [{ mesh: body.name, ...sunk }];
   }
+  yield;
+  const heels = tuckHeels(root, sk, clips, THREE);
+  if (heels) report.heels = heels;
   root.userData.chicagoPits = report;
   return report;
 }
