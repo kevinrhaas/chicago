@@ -1,3 +1,7 @@
+## Visitor services at the two fairs (T-4684, T-4685)
+
+Look for station returns to locate the rolling chair company’s 22 offices. Check the 1893 gate positions against a staffing plan and compare the Libbey displays with a floor plan. For 1933, compare the fountain count with plumbing schedules. Seek dated views of the Soldier Field stop and the canopy at Enchanted Island.
+
 ## Navigator and guided turns (T-4683)
 
 Keep the Navigator readable during a switch and let visitors interrupt guided turns. Use the same walker pivot for Nearby and the Field Check. Check both rail positions, rapid selections and the Motion setting in Display when changing these controls.
