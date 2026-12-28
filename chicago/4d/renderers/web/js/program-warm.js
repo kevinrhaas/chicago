@@ -243,6 +243,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const compiling = new WeakSet(); // objects whose compile is in flight
   let camera = worldCamera, flushing = false;
   let worldTarget = null;   // the render target the world's held draws were drawn into
+  let worldTone = null;     // and the tone mapping they were drawn under: a view may set its own for the draw alone
   let worldLights = null;   // the world's lights state, as three last stamped a world draw's material
 
   const owns = (object, material) => object.material === material
@@ -363,13 +364,20 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (!ok) counters.failed += 1;
     };
     let job;
-    // Built for the target the world draws into (a program's key reads it), as the shadows are.
+    // Built for the target the world draws into (a program's key reads it), as the shadows are, and
+    // under the tone mapping it draws with. Built under another, the program is the wrong one again:
+    // every draw is held for ever and the town stays black (dev, 2026-12-28, the neutral grade).
     const before = renderer.getRenderTarget?.() ?? null, face = renderer.getActiveCubeFace?.() ?? 0, mip = renderer.getActiveMipmapLevel?.() ?? 0;
     const retarget = before !== worldTarget && typeof renderer.setRenderTarget === 'function';
+    const tone = renderer.toneMapping;
     try {
       if (retarget) renderer.setRenderTarget(worldTarget);
+      renderer.toneMapping = worldTone;
       job = renderer.compileAsync(root, camera, scene);
-    } catch { done(false); return; } finally { if (retarget) renderer.setRenderTarget(before, face, mip); }
+    } catch { done(false); return; } finally {
+      renderer.toneMapping = tone;
+      if (retarget) renderer.setRenderTarget(before, face, mip);
+    }
     job.then(() => done(true), () => done(false));
   }
 
@@ -409,6 +417,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       try {
         clone = m.clone();
         clone.onBeforeCompile = m.onBeforeCompile;
+        if (m.defines) clone.defines = { ...m.defines }; // three's depth materials do not copy them (tree-cards.js)
         if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) clone.customProgramCacheKey = m.customProgramCacheKey;
       } catch { clone = null; }
       check = { clone, program: null, since: performance.now(), ready: !clone, stand: null };
@@ -482,7 +491,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (since === undefined) waiting.set(material, now);
       if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)) {
         counters.deferredDraws += 1;
-        camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null;
+        camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null; worldTone = renderer.toneMapping;
         if (!compiling.has(object)) queued.add(object);
         // After this render returns: compile() resets the render state a draw is using.
         if (!flushing) { flushing = true; queueMicrotask(flush); }

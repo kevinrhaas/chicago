@@ -120,6 +120,13 @@ def is_contact_patch(label):
 YEAR_PLANTS = ('railway_tufts', 'plant_crops', 'plant_flowers', 'plant_shrub', 'plant_weeds', 'hedge_near', 'fair_hedge33_sprays')
 
 
+# The web's sheet for near trees has four by four fields. Bark and plain white are the last two (trees.js: 14 and
+# 15), so what lies right of the first number and above the second is wood, and light does not pass through it.
+TREE_WOOD = (0.5, 0.25)
+# Stand-in houses whose fronts the web paints in a shader (web_fronts.py): the material's name -> its surface.
+FRONTS = {'context_facade_': 'Front1904', 'fair_wall33_': 'Front1933'}
+
+
 def year_surface(name, was):
     """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent."""
     two = was.endswith('_DS')
@@ -130,10 +137,15 @@ def year_surface(name, was):
     if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
         return 'SoftEdge', two
     if '_Mask' in was:
+        if name.startswith('timber_'):      # trees: crowns by themselves, or trunk, twigs and leaves on one sheet (tree-surface.js)
+            return 'Crown' if is_leaf(name) else 'Tree', True
         plant = is_leaf(name) or name.replace('-', '_').startswith(YEAR_PLANTS)
         return ('Leaves', True) if plant else ('Mask', two)
     if '_Blend' in was:
         return 'Blend', two
+    for start, kind in FRONTS.items():
+        if name.startswith(start):
+            return kind, two
     if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py
         return 'FairStreet', two
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With

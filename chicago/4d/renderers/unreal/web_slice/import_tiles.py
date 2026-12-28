@@ -349,11 +349,11 @@ def instanced(actor, mesh, rows, hierarchical, gone_m, shades=True, stops=False)
     if gone_m:
         comp.set_cull_distances(0, int(gone_m * 100))
     comp.add_instances([unreal.Transform(cm(*r[0:3]), turned(r[3:7]).rotator(), unreal.Vector(r[7], r[9], r[8])) for r in rows], False, False)
-    if len(rows[0]) > 10:   # the web's own tint of each piece, for a material to read
-        comp.set_num_custom_data_floats(3)
+    if len(rows[0]) > 10:   # the web's own tint of each piece, and what paints a stand-in house's front, for a material to read
+        comp.set_num_custom_data_floats(len(rows[0]) - 10)
         for i, r in enumerate(rows):
-            for c in range(3):
-                comp.set_custom_data_value(i, c, r[10 + c], False)
+            for c, v in enumerate(r[10:]):
+                comp.set_custom_data_value(i, c, v, False)
     return comp
 
 

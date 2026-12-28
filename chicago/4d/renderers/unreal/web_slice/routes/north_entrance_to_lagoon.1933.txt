@@ -1,0 +1,14 @@
+# From where the web stands a visitor inside the North Entrance, down the Avenue of Flags, and across to the
+# mainland bank of the lagoon (T-3910).
+# Waypoints are local ENU metres, as in data/scenes/1933.json; the way keeps 0.6 m from everything drawn.
+# fps: 120
+# pace: 1.4
+# measure: spawn > lagoon_bank
+spawn, 1968.5, -2212
+plaza, 1970.62, -2242.7
+avenue_of_flags, 1985.12, -2264.9
+avenue_bend, 1990.4, -2271
+avenue_south, 2005.88, -2302
+avenue_end, 2006.62, -2325
+bank_walk, 2050.88, -2364.2
+lagoon_bank, 2054.85, -2366

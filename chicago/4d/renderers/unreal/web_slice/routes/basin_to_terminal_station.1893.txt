@@ -1,0 +1,10 @@
+# From where the web stands a visitor at the west end of the Grand Basin, across the court between Machinery Hall
+# and Mines and Mining, towards the Terminal Railway Station (T-3910).
+# Waypoints are local ENU metres, as in data/scenes/1893.json; the way keeps 0.6 m from everything drawn.
+# fps: 120
+# pace: 1.4
+# measure: spawn > station_front
+spawn, 4800, -11901.89
+court, 4748.62, -11941.12
+station_plaza, 4663.38, -12022.62
+station_front, 4660.12, -12029.88

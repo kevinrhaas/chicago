@@ -180,6 +180,24 @@ out, r = boxes('colours', kind='colours')
 box = tb.load(out) if r.returncode == 0 else None
 grey = {} if box is None else {m.rsplit('_', 1)[0]: ts.mean_colour(out, m) for m in box['materials']}
 check('a colour kept as linear light is written as sRGB, and one in sRGB stays', set(grey) == {'fixture_srgb', 'fixture_linear'} and all(abs(v - 124) <= 1 for c in grey.values() for v in c) and box['notes']['linearColours'] == ['fixture_linear'], (r.stdout + r.stderr)[-200:] if box is None else f"{grey}, {box['notes']['linearColours']}")
+out, r = boxes('houses', kind='houses')
+box = tb.load(out) if r.returncode == 0 else None
+# two houses, 10 m wide, 8 and 20 m high: the band stands 0.05 of the height out from each wall, and the shared walls stay as they were
+top = [] if box is None else sorted({round(float(ts.np.ptp(t[..., 0])), 2) for t in ts.np.concatenate([t for k in box['tiles'] for _, _, t in ts.parts(out, k, lambda layer, mat: True)]) if ts.np.ptp(t[:, 1]) < .01})
+check("a stand-in house has the cornice the web's shader gives it by its height", bool(box) and ts.triangles(out, box) == {'fixture-houses': 52} and not ts.lies_folded(out, box) and {10.8, 12.0} <= set(top) and top[-1] == 12.0 and [ts.shape(out / 'prototypes' / f'{k}.glb').shape[0] for k in box['prototypes']] == [8],
+      (r.stdout + r.stderr)[-200:] if box is None else f'roofs {top} m wide, {dict(ts.triangles(out, box))}')
+# what the web's shader paints their fronts from: kind, frame, seed and lot as they are, the size in metres, and the corners of the shared wall
+told = ts.fronts(out, box) if box else None
+check("a stand-in house carries the numbers its painted front is drawn from", bool(box) and sorted(told[0]) == [[1, 3, ts.np.float32(.1), ts.np.float32(7.6), 10, 8, 6], [5, 0, 0, 0, 10, 20, 6]] and not told[1] and not told[2], str(told))
+out, r = boxes('houses-blank', '--sabotage', 'blank', kind='houses')
+box = tb.load(out) if r.returncode == 0 else None
+check('without them no wall is called painted', bool(box) and ts.fronts(out, box) == ([], [], []) and not any(k.startswith('context_facade') for k in box['materials']), (r.stdout + r.stderr)[-200:])
+out, r = boxes('houses-folded', '--sabotage', 'folded', kind='houses')
+check('a shape that only the shader opens is refused while it lies folded', r.returncode and 'have no area' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'no area' in x), 'no such refusal')[-200:])
+out, r = boxes('edges', kind='edges')
+box = tb.load(out) if r.returncode == 0 else None
+check('a strip keeps the soft edge the web gives it, and a solid middle', bool(box) and ts.triangles(out, box) == {'fixture-edges': 8} and ts.soft_edges(out, box) == 4 and sorted(v.get('soft_edges', False) for v in box['materials'].values()) == [False, True],
+      (r.stdout + r.stderr)[-200:] if box is None else f"{ts.soft_edges(out, box)} faded of {dict(ts.triangles(out, box))}")
 out, r = boxes('levels', kind='levels')
 box = tb.load(out) if r.returncode == 0 else None
 check('a piece with a near and a far shape is carried in its near one', bool(box) and ts.triangles(out, box) == {'fixture-levels': 80}, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(ts.triangles(out, box))}")
