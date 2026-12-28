@@ -79,8 +79,10 @@ def fixed_fps(path):
 
 
 def anchor_problems(route, source, year, tolerance=0.05):
-    """A waypoint named for an anchor in data/scenes/<year>.json stands where the anchor stands."""
-    scene = json.loads((Path(source) / 'data/scenes' / f'{year}.json').read_text())
+    """A waypoint named for an anchor in data/scenes/<year>.json stands where the anchor stands.
+
+    A walk through a whole year is named year-1835 and keeps to the same scene as 1835's slice."""
+    scene = json.loads((Path(source) / 'data/scenes' / f'{year.removeprefix("year-")}.json').read_text())
     anchors = {a['id']: (a['local_e'], a['local_n'], a.get('yaw_deg')) for a in scene['anchors']}
     bad, named = [], 0
     for name, e, n, _, face in route:
