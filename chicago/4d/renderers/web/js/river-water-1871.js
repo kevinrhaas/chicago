@@ -104,6 +104,8 @@ export function patchRiverWater(material, { windFrom = 225, clouds = true, dayli
   const uRivT = { value: 0 };
   const flow = (globalThis.__chicago4d?.streetRealism?.pierFlow ??
       (new URLSearchParams(globalThis.location?.search).get('pierFlow') === '1'));
+  const glint = globalThis.__chicago4d?.streetRealism?.riverGlint ??
+    (new URLSearchParams(globalThis.location?.search).get('riverGlint') === '1');
   const pivot = flow ? { value: new THREE.Vector4() } : null;
   const strength = { value: 0 };
   let lastPlan = null, found = false;
@@ -126,6 +128,63 @@ export function patchRiverWater(material, { windFrom = 225, clouds = true, dayli
     }
     // terrain.js declares vChiWorld, uSky, uCloudGain and chiCloudRefl; this needs them.
     if (!shader.fragmentShader.includes('varying vec3 vChiWorld') || !shader.fragmentShader.includes('chiCloudRefl')) return;
+    // T-4709. The sky reflection already followed the waves, but the direct sun
+    // lay on a repeating normal map. Compute the same slope once before lighting
+    // so the existing shadowed BRDF sees those moving facets too. Keep the
+    // original late path where the visit does not request the effect.
+    const anchor = '#include <normal_fragment_maps>';
+    const early = glint && shader.fragmentShader.includes(anchor);
+    const surface = /* glsl */`
+    vec2 chiRivEN = vec2(vChiWorld.x, -vChiWorld.z);
+    float chiRivM = smoothstep(-6.0, 24.0, chiRivWest(chiRivEN));
+    chiRivM = max(chiRivM, chiRivPlume(chiRivEN));
+    // the lagoon and the basin are the shore work's
+    chiRivM *= 1.0 - step(${LAGOON[0].toFixed(1)}, chiRivEN.x) * step(chiRivEN.x, ${LAGOON[1].toFixed(1)}) * step(chiRivEN.y, ${LAGOON[2].toFixed(1)});
+    // derivatives first, in uniform control flow
+    float chiRivPx = length(fwidth(vChiWorld.xz));
+    vec2 chiRivP = vec2(0.0);
+    vec3 chiRivN = vec3(0.0, 1.0, 0.0);
+    float chiRivGlint = 1.0;
+    if (chiRivM > 0.002) {
+      // the waves' field warped a little, so their crossings never settle into a lattice
+      vec2 p = vChiWorld.xz + (vec2(chiRivNoise(vChiWorld.xz / 7.0), chiRivNoise(vChiWorld.xz / 7.0 + 17.0)) - 0.5) * 3.0;
+      // patches of rougher and calmer water, drifting downwind (cat's paws)
+      float gust = chiRivNoise((p - uRivWind * uRivT * 0.9) / 26.0) * 0.65 + chiRivNoise((p + uRivWind.yx * uRivT * 0.4) / 9.0) * 0.35;
+      gust = 0.45 + 0.9 * smoothstep(0.25, 0.8, gust);
+      vec2 sl = chiRivWave(p, 7.3, 0.055, 0.0, chiRivPx)
+        + chiRivWave(p, 3.9, 0.06, 0.5, chiRivPx)
+        + chiRivWave(p, 2.3, 0.07, -0.45, chiRivPx)
+        + chiRivWave(p, 1.3, 0.07, 0.9, chiRivPx)
+        + chiRivWave(p, 0.71, 0.06, -0.8, chiRivPx)
+        + chiRivWave(p, 0.43, 0.05, 0.25, chiRivPx);
+      sl *= gust;
+      ${flow ? 'sl += chiPierSlope(vChiWorld.xz, chiRivPx);' : ''}
+      // and the material's own fine ripple map near the eye
+      sl += 0.35 * (1.0 - smoothstep(15.0, 80.0, length(cameraPosition - vChiWorld))) * inverseTransformDirection(normal, viewMatrix).xz;
+      chiRivP = p;
+      chiRivN = normalize(vec3(-sl.x, 1.0, -sl.y));
+      chiRivGlint = 0.55 + 0.45 * clamp(1.0 - length(sl) * 6.0, 0.0, 1.0);
+    }
+`;
+    if (early) {
+      shader.uniforms.uRivGlintOn = { get value() {
+        return uRivCloud.value && !confidence?.enabled ? 1 : 0;
+      } };
+      shader.fragmentShader = 'uniform float uRivGlintOn;\n' + shader.fragmentShader.replace(anchor, /* glsl */`
+    ${anchor}
+    ${surface}
+    if (uRivGlintOn > 0.5 && chiRivM > 0.002 && uRivDay > 0.0) {
+      // A wider lobe stands in for the unresolved ripples further out. Ease
+      // back to the original lake response near the plume's edge and at dusk.
+      float influence = chiRivM * uRivDay * (1.0 - smoothstep(0.65, 2.0, chiRivPx));
+      vec3 waveNormal = mat3(viewMatrix) * chiRivN;
+      normal = normalize(mix(normal, waveNormal, 0.89 * influence));
+      float width = 0.195 + 0.155 * smoothstep(0.025, 0.65, chiRivPx);
+      roughnessFactor = mix(roughnessFactor, max(roughnessFactor, width), influence);
+      chiRivGlint = mix(chiRivGlint, 0.84, influence);
+    }
+`);
+    }
     shader.fragmentShader = `uniform float uRivT;
 uniform vec2 uRivWind;
 uniform float uRivCloud;
@@ -188,38 +247,15 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
 }
 ` + shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`
   {
-    vec2 chiRivEN = vec2(vChiWorld.x, -vChiWorld.z);
-    float chiRivM = smoothstep(-6.0, 24.0, chiRivWest(chiRivEN));
-    chiRivM = max(chiRivM, chiRivPlume(chiRivEN));
-    // the lagoon and the basin are the shore work's
-    chiRivM *= 1.0 - step(${LAGOON[0].toFixed(1)}, chiRivEN.x) * step(chiRivEN.x, ${LAGOON[1].toFixed(1)}) * step(chiRivEN.y, ${LAGOON[2].toFixed(1)});
+    ${early ? '' : surface}
     // T-4174: Ultra's reflections take the river at a third of the lake's weight (ultra.js).
     chiUltraW = mix(chiUltraW, ${ULTRA.riverWeight.toFixed(2)}, chiRivM);
-    // derivatives first, in uniform control flow
-    float chiRivPx = length(fwidth(vChiWorld.xz));
     if (chiRivM > 0.002) {
       vec3 chiRivV = normalize(cameraPosition - vChiWorld);
-      // the waves' field warped a little, so their crossings never settle into a lattice
-      vec2 p = vChiWorld.xz + (vec2(chiRivNoise(vChiWorld.xz / 7.0), chiRivNoise(vChiWorld.xz / 7.0 + 17.0)) - 0.5) * 3.0;
-      // patches of rougher and calmer water, drifting downwind (cat's paws)
-      float gust = chiRivNoise((p - uRivWind * uRivT * 0.9) / 26.0) * 0.65 + chiRivNoise((p + uRivWind.yx * uRivT * 0.4) / 9.0) * 0.35;
-      gust = 0.45 + 0.9 * smoothstep(0.25, 0.8, gust);
-      vec2 sl = chiRivWave(p, 7.3, 0.055, 0.0, chiRivPx)
-        + chiRivWave(p, 3.9, 0.06, 0.5, chiRivPx)
-        + chiRivWave(p, 2.3, 0.07, -0.45, chiRivPx)
-        + chiRivWave(p, 1.3, 0.07, 0.9, chiRivPx)
-        + chiRivWave(p, 0.71, 0.06, -0.8, chiRivPx)
-        + chiRivWave(p, 0.43, 0.05, 0.25, chiRivPx);
-      sl *= gust;
-      ${flow ? 'sl += chiPierSlope(vChiWorld.xz, chiRivPx);' : ''}
-      // and the material's own fine ripple map near the eye
-      sl += 0.35 * (1.0 - smoothstep(15.0, 80.0, length(cameraPosition - vChiWorld))) * inverseTransformDirection(normal, viewMatrix).xz;
-      // far off, where the waves themselves are calmed away, their sum is a grazing-angle roughness
       float chiRivFar = smoothstep(2.0, 12.0, chiRivPx);
-      vec3 chiRivN = normalize(vec3(-sl.x, 1.0, -sl.y));
       // the murk, lit as the water is: the body's light taken to a brown, opaque river
       vec3 chiRivMurk = vec3(0.088, 0.068, 0.036) / max(vec3(0.047, 0.067, 0.039), vec3(1e-3));
-      vec3 chiRivBody = totalDiffuse * chiRivMurk * (0.9 + 0.2 * chiRivNoise(p / 3.1));
+      vec3 chiRivBody = totalDiffuse * chiRivMurk * (0.9 + 0.2 * chiRivNoise(chiRivP / 3.1));
       // the sky and its clouds off each facet; one tilted down toward the bank takes the bank's dark
       vec3 chiRivRd = reflect(-chiRivV, chiRivN);
       float chiRivUp = chiRivRd.y;
@@ -236,8 +272,6 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
       vec3 chiRivRefl = mix(chiRivBody * 0.45, chiRivSky, chiRivBank);
       float chiRivF = 0.03 + 0.97 * pow(1.0 - clamp(dot(chiRivV, chiRivN), 0.0, 1.0), 5.0);
       chiRivF = min(chiRivF, mix(0.28, 0.24, chiRivFar));
-      // the sun's glint stays the material's own, broken by the waves where they tilt it away
-      float chiRivGlint = 0.55 + 0.45 * clamp(1.0 - length(sl) * 6.0, 0.0, 1.0);
       // the material's own specular is the sun's (or moon's) glint and a mirror of the environment:
       // keep the glint, broken by the waves, and only a little of the mirror
       vec3 chiRivSpec = reflectedLight.directSpecular * chiRivGlint * mix(0.5, 1.0, uRivDay) + reflectedLight.indirectSpecular * (0.2 * mix(0.25, 1.0, uRivDay));
@@ -249,7 +283,7 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
 `);
   };
   const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? material.customProgramCacheKey.bind(material) : null;
-  material.customProgramCacheKey = () => `${priorKey ? priorKey() : ''}|river-1871${flow ? '|pier-flow' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey ? priorKey() : ''}|river-1871${flow ? '|pier-flow' : ''}${glint ? '|river-glint' : ''}`;
   material.needsUpdate = true;
   const handle = {
     uniform: uRivT,
