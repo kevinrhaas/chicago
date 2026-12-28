@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4376, ts: '2026-12-28T19:23:55.762Z', date: 'Dec 28, 2026, 1:23 PM CT', title: '1933: steady ground under the Sky Ride canopies', kind: 'fix',
+    items: [
+      'The queue floor at both Sky Ride towers now stands just above the lawn, so grass no longer flickers through it on phones.',
+    ] },
   { v: 4375, ts: '2026-12-28T17:38:07.648Z', date: 'Dec 28, 2026, 11:38 AM CT', title: 'Walkers turn with their steps', kind: 'fix',
     items: [
       'On Prairie Avenue, a walker edging past a carriage turns with the sidestep.',
