@@ -11302,6 +11302,15 @@ step "1893 Lapland public seats, gate and aisle" \
 step "1893 Children’s Building reception and roof" \
   node tools/test_childrens_building_1893.mjs
 
+step "1893 sale windows and collector equipment leave the exit passages clear" \
+  node tools/test_street_admissions_1893.mjs
+
+step "Rolling chair prices are visible from the approach at all five 1893 stations" \
+  node tools/test_chair_dispatch_1893.mjs
+
+step "1893 Libbey public aisle, display cases and furnace sightline" \
+  node tools/test_libbey_vestibule_1893.mjs
+
 step "Victor Vienna Garden café bar, parasols, tables and walkways" \
   node tools/test_vienna_garden_1933.mjs
 

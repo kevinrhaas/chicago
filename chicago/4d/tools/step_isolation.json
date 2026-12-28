@@ -6326,6 +6326,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chair_dispatch_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_changelog_entry_gate.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8094,6 +8098,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_libbey_vestibule_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_license.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9107,6 +9115,10 @@
       "wrote_ignored": []
     },
     "tools/test_stream_starter.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_admissions_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

@@ -1,3 +1,9 @@
+## Visitor services at the two fairs (T-4684, T-4685)
+
+In 1893, look through the three bays of a [60th Street booth](RESEARCH/worlds-fairs/1893/STREET-ADMISSIONS.md). Five [chair stands](RESEARCH/worlds-fairs/1893/CHAIR-DISPATCH.md) display the July rates and a dispatch telephone. The [Libbey vestibule](RESEARCH/worlds-fairs/1893/LIBBEY-VESTIBULE.md) opens a view of glassware and the furnace. Its counters and short aisle are estimates. The transactions are static.
+
+In 1933, the [drinking fountains](RESEARCH/worlds-fairs/1933/DRINKING-FITTINGS.md) have paired outlets and cross handles based on a period catalogue. The [Greyhound queues](RESEARCH/worlds-fairs/1933/BUS-BOARDING.md) face the boarding openings at five stops. From a [lagoon shuttle](RESEARCH/worlds-fairs/1933/SHUTTLE-FLOATS.md), read the landing names and look for the illustrated canopy at Enchanted Island. Its presence on July 1 remains uncertain.
+
 ## Navigator and guided turns (T-4683)
 
 The Navigator keeps its text visible through a short sweep. Contextual keys enter from the rail and leave in 160 ms. The nearby menu moves once when it opens, even if its rows change. The Field Check uses the walker's interruptible pivot, taking 0.28–0.96 seconds according to the angle or turning immediately with Motion set to Reduce. The [LottieFiles motion guide](https://github.com/LottieFiles/motion-design-skill) informed the timing and easing.
