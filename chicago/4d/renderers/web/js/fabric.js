@@ -175,7 +175,7 @@ export const SILK_LOOK = Object.freeze({ tint: 0, finery: 1.6, heather: .75, alo
  * A dress silk's degree (chiSilkDeg) is its finery silk, or 1 for a silk the record names (SILK);
  * a tie's, a stock's or a lapel facing's silk (NECK_SILK) is 0: none of this is drawn on them.
  */
-export const SILK_SHEEN = Object.freeze({ lustre: 2.2, rough: .6, glow: 0, grain: 0, grain_mm: 4, grain_along_mm: 40 });
+export const SILK_SHEEN = Object.freeze({ lustre: .9, rough: .3, glow: .8, grain: .6, grain_mm: 4, grain_along_mm: 40 });
 /**
  * T-4309 round 9 (an independent reviewer, 2026-12-26: "Silk yoke shows glossy black holes"): jet
  * beading's bead. The trim drew its beads in cells a fifth of the band's half-width along and half
@@ -213,9 +213,15 @@ export const JET = Object.freeze({
  *   edge      a face that turns along the stripes' own way across (a lapel's or a collar's cut edge,
  *             the wall of its notch, a fold turned square to the cloth's face) shows the stripes
  *             drawn out into long bars at a slant; past this share (|n . across|) they fade to their
- *             mean there, as a cloth's thickness shows no stripe (0: off).
+ *             mean there, as a cloth's thickness shows no stripe (0: off);
+ *   fold      the lay is flat (a lapel's) or round an axis (the body's, a sleeve's), but the mesh
+ *             folds over on itself at a notch, a gorge and a roll (wool-r13-lapel-pieces: the facing
+ *             turns under the collar there), and a stripe followed the fold across, a Z of stripe at
+ *             each notch; where the cloth's face turns faster than this (radians a pixel, its bind
+ *             normal's fwidth) the stripes fade to their mean, ending at the fold and going on past
+ *             it as cloth folded over would show them (0: off).
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: 0, edge: 0 });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: .5, fold: .03 });
 /**
  * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
  * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
@@ -348,7 +354,7 @@ export function clothFor(material) {
  * with a white glint. Drawn as the metals they are, at the garrison's metalness (human-garrison.js),
  * their exported colour and roughness kept. A livery's horn-coloured buttons (human-wear.js) are not
  * metal. A value, not a program: no texture, no shader, nothing for memory. */
-export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9, roughness: .35, dome_deg: 0, dome_reach: .03 });
+export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9, roughness: .35, dome_deg: 50, dome_reach: .03 });
 export function metalFor(material) {
   if (!material?.isMeshStandardMaterial || !METAL.name.test(material.name ?? '')) return null;
   material.metalness = Math.max(material.metalness ?? 0, METAL.metalness);
@@ -361,9 +367,9 @@ export function metalFor(material) {
  * sky in its top and the ground in its foot, the sun as a point. The bodies' buttons are short
  * eight-sided discs whose face is all but flat (Peck's: its normals lean at most 10 degrees off the
  * button's axis at the rim), so each face mirrored one patch of sky and drew as one flat yellow:
- * paint. A struck button is domed. Each small piece of a metal mesh (a button: under `dome_reach`
- * bind units from its middle) has its face's normals leaned out from its axis, in proportion to the
- * distance from its middle, to `dome_deg` at the rim; its sides and edges keep theirs. The positions
+ * paint. A struck button is domed. Each small piece of a metal mesh (a button: a disc under
+ * `dome_reach` bind units from its middle, round, and three times as wide as it is deep) has its
+ * face's normals leaned out from its axis, in proportion to the distance from its middle, to `dome_deg` at the rim; its sides and edges keep theirs. The positions
  * do not move (its outline is the export's). Once a geometry, in place, before it is drawn; a
  * geometry whose arrays have gone to the GPU is left as it is. Returns the pieces domed.
  */
@@ -376,29 +382,56 @@ export function domeMetal(mesh, deg = METAL.dome_deg) {
   const n = pos.count, idx = g.index, par = Int32Array.from({ length: n }, (_, i) => i);
   const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a; };
-  const tri = idx ? idx.count : n;
-  for (let t = 0; t + 2 < tri; t += 3) { const a = idx ? idx.getX(t) : t; join(a, idx ? idx.getX(t + 1) : t + 1); join(a, idx ? idx.getX(t + 2) : t + 2); }
+  const tri = idx ? idx.count : n, vi = (t) => (idx ? idx.getX(t) : t);
+  for (let t = 0; t + 2 < tri; t += 3) { join(vi(t), vi(t + 1)); join(vi(t), vi(t + 2)); }
   const at = new Map();
   for (let i = 0; i < n; i++) { const k = `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`; if (at.has(k)) join(at.get(k), i); else at.set(k, i); }
+  // each piece's faces: their normal and area
+  const P = (i) => [pos.getX(i), pos.getY(i), pos.getZ(i)];
   const pieces = new Map();
-  for (let i = 0; i < n; i++) { const r = find(i); (pieces.get(r) ?? pieces.set(r, []).get(r)).push(i); }
-  const lean = deg * Math.PI / 180, capCos = Math.cos(40 * Math.PI / 180);
+  for (let t = 0; t + 2 < tri; t += 3) {
+    const ids = [vi(t), vi(t + 1), vi(t + 2)], [a, b, c] = ids.map(P);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x);
+    if (!(l > 0)) continue;
+    const r = find(ids[0]);
+    (pieces.get(r) ?? pieces.set(r, []).get(r)).push({ ids, n: x.map((q) => q / l), area: l / 2 });
+  }
+  const lean = deg * Math.PI / 180, near = Math.cos(30 * Math.PI / 180), capCos = Math.cos(40 * Math.PI / 180);
   let count = 0;
-  for (const ids of pieces.values()) {
-    const c = [0, 0, 0], ax = [0, 0, 0];
-    for (const i of ids) { c[0] += pos.getX(i); c[1] += pos.getY(i); c[2] += pos.getZ(i); ax[0] += nrm.getX(i); ax[1] += nrm.getY(i); ax[2] += nrm.getZ(i); }
-    for (let k = 0; k < 3; k++) c[k] /= ids.length;
-    let L = Math.hypot(...ax); if (!(L > 1e-6)) continue;
-    let a = ax.map((v) => v / L);
-    const cap = ids.filter((i) => nrm.getX(i) * a[0] + nrm.getY(i) * a[1] + nrm.getZ(i) * a[2] > capCos);
-    if (cap.length < 3) continue;
-    const b = [0, 0, 0]; for (const i of cap) { b[0] += nrm.getX(i); b[1] += nrm.getY(i); b[2] += nrm.getZ(i); }
-    L = Math.hypot(...b); a = b.map((v) => v / L);
-    const radial = (i) => { const d = [pos.getX(i) - c[0], pos.getY(i) - c[1], pos.getZ(i) - c[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
-    let R = 0; for (const i of ids) R = Math.max(R, Math.hypot(...radial(i)));
-    if (!(R > 1e-6) || R > METAL.dome_reach) continue;
-    for (const i of cap) {
-      const d = radial(i), r = Math.hypot(...d), t = lean * Math.min(1, r / R), s = r > 1e-9 ? Math.sin(t) / r : 0, co = Math.cos(t);
+  for (const faces of pieces.values()) {
+    // its face: the largest set of faces that look one way (a button's face is most of its area;
+    // a ring or a ferrule has none, and is left as it is)
+    let best = null, bestArea = 0, total = 0;
+    for (const f of faces) {
+      total += f.area;
+      let s = 0; for (const h of faces) if (f.n[0] * h.n[0] + f.n[1] * h.n[1] + f.n[2] * h.n[2] > near) s += h.area;
+      if (s > bestArea) { bestArea = s; best = f; }
+    }
+    if (!best || bestArea < .45 * total) continue;
+    const face = faces.filter((h) => best.n[0] * h.n[0] + best.n[1] * h.n[1] + best.n[2] * h.n[2] > near);
+    const ax = [0, 0, 0]; for (const h of face) for (let k = 0; k < 3; k++) ax[k] += h.n[k] * h.area;
+    const L = Math.hypot(...ax), a = ax.map((q) => q / L);
+    const capSet = new Set(), all = new Set();
+    for (const h of faces) for (const i of h.ids) all.add(i);
+    for (const h of face) for (const i of h.ids) if (nrm.getX(i) * a[0] + nrm.getY(i) * a[1] + nrm.getZ(i) * a[2] > capCos) capSet.add(i);
+    if (capSet.size < 3) continue;
+    // its middle: the mean of the face's own points; the radius, the face's farthest from it
+    const c = [0, 0, 0]; for (const i of capSet) { const q = P(i); for (let k = 0; k < 3; k++) c[k] += q[k] / capSet.size; }
+    const radial = (i) => { const q = P(i), d = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
+    let R = 0, h0 = Infinity, h1 = -Infinity;
+    for (const i of all) { R = Math.max(R, Math.hypot(...radial(i))); const q = P(i), h = (q[0] - c[0]) * a[0] + (q[1] - c[1]) * a[1] + (q[2] - c[2]) * a[2]; h0 = Math.min(h0, h); h1 = Math.max(h1, h); }
+    // a button: a disc no wider than dome_reach, at least three times as wide as it is deep
+    if (!(R > 1e-6) || R > METAL.dome_reach || 2 * R < 3 * (h1 - h0)) continue;
+    // and round: its face's spread as even one way across as the other (a plate or a bar is not)
+    const C = [0, 0, 0, 0, 0, 0];
+    for (const i of capSet) { const d = radial(i); C[0] += d[0] * d[0]; C[1] += d[1] * d[1]; C[2] += d[2] * d[2]; C[3] += d[0] * d[1]; C[4] += d[0] * d[2]; C[5] += d[1] * d[2]; }
+    const tr = C[0] + C[1] + C[2], q2 = C[0] * C[1] + C[0] * C[2] + C[1] * C[2] - C[3] * C[3] - C[4] * C[4] - C[5] * C[5];
+    const disc = Math.sqrt(Math.max(0, tr * tr / 4 - q2)), big = tr / 2 + disc, small = tr / 2 - disc;   // the two in its plane (the third is ~0)
+    if (!(small > .3 * big)) continue;
+    let Rc = 0; for (const i of capSet) Rc = Math.max(Rc, Math.hypot(...radial(i)));
+    for (const i of capSet) {
+      const d = radial(i), r = Math.hypot(...d), t = lean * Math.min(1, r / Math.max(Rc, 1e-9)), s = r > 1e-9 ? Math.sin(t) / r : 0, co = Math.cos(t);
       nrm.setXYZ(i, a[0] * co + d[0] * s, a[1] * co + d[1] * s, a[2] * co + d[2] * s);
     }
     count++;
@@ -437,7 +470,7 @@ uniform vec4 chiFinBand[ 4 ]; // centre y, half width (bind units), kind, a seco
 uniform vec3 chiFinBandRgb[ 4 ];
 uniform vec4 chiSilkLook;     // T-4309 round 13 (SILK_SHEEN): finery lustre, finery roughness drop, glow, grain
 uniform float chiSilkDeg;     // how much of a dress silk it is (glow and grain); 0 a wool, a tie
-uniform vec4 chiFinOpt;       // T-4309 round 13 (LAY): a sleeve's seam's depth, the edge fade's onset
+uniform vec4 chiFinOpt;       // T-4309 round 13 (LAY): a sleeve's seam's depth, the edge fade's onset, the fold fade's onset
 float chiSilkGrain = 0.5;     // the threads' streaks on the highlight, 0..1 (0.5: none)
 varying vec3 vChiFabricP;
 varying vec3 vChiFabricN;
@@ -651,6 +684,7 @@ const COLOR = `
     }
     if ( chiFinLay[ 0 ].w > 0.5 ) { chiAcross = vec3( chiFinLay[ 0 ].x * ( p.x < 0.0 ? -1.0 : 1.0 ), chiFinLay[ 0 ].y, chiFinLay[ 0 ].z ); chiSeam = 0.0; }
     float chiEdge = abs( dot( normalize( vChiFabricN ), normalize( chiAcross + vec3( 1e-6 ) ) ) );
+    float chiFold = length( fwidth( normalize( vChiFabricN ) ) );
     vec3 base = diffuseColor.rgb;
     float kind = chiFinPat.x;
     if ( kind > 0.5 ) {
@@ -685,6 +719,7 @@ const COLOR = `
         cover = clamp( max( a, b ) + 0.3 * c * clamp( 1.6 - fw * 18.0, 0.0, 1.0 ), 0.0, 1.0 ); mean = 0.28;
       }
       if ( chiFinOpt.y > 0.0 ) fade *= 1.0 - smoothstep( chiFinOpt.y, chiFinOpt.y + 0.2, chiEdge );
+      if ( chiFinOpt.z > 0.0 ) fade *= 1.0 - smoothstep( chiFinOpt.z, chiFinOpt.z * 2.0, chiFold );
       cover = mix( mean, cover, fade ) * chiFinPat.z;
       // A damask is the cloth's own colour, figured by its weave: lighter, and glossier.
       if ( kind > 4.5 && kind < 5.5 ) { diffuseColor.rgb = mix( base, chiFinPatRgb, cover ); chiFinGloss += cover * 0.35; }
@@ -926,7 +961,7 @@ export function patchFabric(material) {
     chiFinLay: { value: [0, 1].map((i) => new THREE.Vector4(...(material.userData?.chiLay?.[i] ?? [0, 0, 0, 0]))) },
     chiSilkLook: { value: new THREE.Vector4(SILK_SHEEN.lustre, SILK_SHEEN.rough, SILK_SHEEN.glow, SILK_SHEEN.grain) },
     chiSilkDeg: { value: finSilk > 0 ? finSilk : cloth === SILK ? 1 : 0 },
-    chiFinOpt: { value: new THREE.Vector4(LAY.seam, LAY.edge, 0, 0) },
+    chiFinOpt: { value: new THREE.Vector4(LAY.seam, LAY.edge, LAY.fold, 0) },
   };
   uniformsOf.set(material, uniforms);
   material.onBeforeCompile = (shader, renderer) => {
