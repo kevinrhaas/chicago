@@ -173,8 +173,20 @@ const EYE_YAW = 28 * DEG, EYE_PITCH = 18 * DEG;
  * the eyes stop there (the head takes the rest of a glance at the ground) and the lids follow
  * .3 of it to .18 of a blink: 69% of the iris and 77% of the pupil stay in sight, the lids
  * still drop with the eyes.
+ * Round 13 (round 12's pictures: "at 3 m the lids still cover 40-50% of the eye, half a pupil
+ * shows; the iris reads as a slot"): that frame is a glance at the ground seen from level, the
+ * head pitched 16 deg down and the eyes 15-17 deg further. Drawn as that camera sees it
+ * (tools/test_skin_eye_hair_r13.mjs, Mary Reynolds at 3 m), the iris kept 55% of what it shows
+ * looking level, its drawn height 0.61 of its level height, and 14% of the pupil went under the
+ * lower lid: an eye 17 deg down in these heads carries its pupil to the lower lid's margin, and
+ * the blink that brings the upper lid down with it lifts the lower lid too. The eyes now stop at
+ * `most_deg` 16 (the head takes the rest of a glance at the ground) and the lids follow to
+ * `lid_most` .12 of a blink: over four such glances the whole pupil stays in sight, the iris keeps
+ * 55% and 0.69 of its level height (the rest is the glance seen from above: a lid drawn over a
+ * downcast eye). While the eyes are held at `most_deg` the head tips faster (HEAD_CATCH), so a
+ * hold on a face below keeps its eyeline (test_human_gaze_scenes, group at 60 Hz 1.63 deg).
  */
-export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 22, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .18 });
+export const EYE_DOWN = Object.freeze({ free_deg: 10, share: .85, most_deg: 16, ground_deg: Object.freeze([-44, -28]), walk_ground_deg: Object.freeze([-34, -20]), lid: .3, lid_most: .12 });
 /** How much of a look `tp` (radians, + up) the eyes take in the head: the head takes the rest. */
 export function eyeShareOf(tp) {
   if (!(tp < 0)) return clampShare(tp * .35, 0, 6 * DEG);
@@ -641,7 +653,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     }
     // T-4298, round 9: each eye's sideways limits fitted to its face (human-skin.js GAZE_FIT),
     // else the old ±28°.
-    eyeYaw0 = {}; eyeShort = 0;
+    eyeYaw0 = {}; eyeShort = 0; eyeShortDown = 0;
     for (const name of EYES) {
       const l = next.userData.chiEyeYawLimits?.[name];
       eyeYaw0[name] = Array.isArray(l) && l.length === 2 && l.every(Number.isFinite) && l[0] <= 0 && l[1] >= 0
@@ -716,7 +728,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   const beat = { gazePicks: 0, gaze: '', shifts: 0, shift: '', waits: 0 };
   let legs = [], legLen = 0.86, pelvisUpScale = 1, stanceScale = 1;
   const gazeOrigin = new THREE.Vector3();
-  let eyeHome = {}, eyePaths = {}, eyeYaw0 = {}, eyePair = [-EYE_YAW, EYE_YAW], eyeShort = 0, lidFollow = 0;
+  let eyeHome = {}, eyePaths = {}, eyeYaw0 = {}, eyePair = [-EYE_YAW, EYE_YAW], eyeShort = 0, eyeShortDown = 0, lidFollow = 0;
   const looked = { eye_l: [0, 0], eye_r: [0, 0] };
   const aim = new THREE.Vector3(), ray = new THREE.Vector3();
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
@@ -1132,8 +1144,9 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // limit the head turns faster (HEAD_CATCH) to bring the look back within them.
       const share = clamp(ty * .25, -Math.min(8 * DEG, -eyePair[0] * .5), Math.min(8 * DEG, eyePair[1] * .5));
       const headYaw = spring(gaze.yaw, ty - share, (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShort / HEAD_CATCH.per)), dt);
-      // T-4298, round 11: looking down, the eyes take most of it (EYE_DOWN).
-      const headPitch = spring(gaze.pitch, tp - eyeShareOf(tp), walking ? 5 : 4.2, dt);
+      // T-4298, round 11: looking down, the eyes take most of it (EYE_DOWN). Round 13: while the
+      // eyes are held at EYE_DOWN.most_deg the head tips faster, as it turns (HEAD_CATCH).
+      const headPitch = spring(gaze.pitch, tp - eyeShareOf(tp), (walking ? 5 : 4.2) * (1 + Math.min(HEAD_CATCH.most, eyeShortDown / HEAD_CATCH.per)), dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
 
@@ -1316,7 +1329,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         aim.set(c * Math.sin(eyeYaw), Math.sin(eyePitch), c * Math.cos(eyeYaw)).addScaledVector(gazeOrigin, inverseRange);
         aim.y -= drop * inverseRange;
       }
-      let pitchSum = 0, over = 0, under = 0;
+      let pitchSum = 0, over = 0, under = 0, below = 0;
       for (const name of EYES) {
         if (!bones[name]) continue;
         const ax = axes[name];
@@ -1334,6 +1347,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         }
         const [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];
         over = Math.max(over, yaw - hi); under = Math.max(under, lo - yaw);
+        below = Math.max(below, -EYE_DOWN.most_deg * DEG - pitch);
         looked[name][0] = yaw; looked[name][1] = clamp(pitch, -EYE_DOWN.most_deg * DEG, EYE_PITCH);
       }
       // T-4298, round 9: both eyes held back together at the first one's limit, so the pair
@@ -1341,7 +1355,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // then within its own limits.
       const keep = over > 0 && under <= 0 ? -over : under > 0 && over <= 0 ? under : 0;
       // What the eyes could not take, the head takes sooner (next frame's headYaw).
-      eyeShort = Math.abs(keep);
+      eyeShort = Math.abs(keep); eyeShortDown = below;
       for (const name of EYES) {
         if (!bones[name]) continue;
         const home = eyeHome[name], [lo, hi] = eyeYaw0[name] ?? [-EYE_YAW, EYE_YAW];

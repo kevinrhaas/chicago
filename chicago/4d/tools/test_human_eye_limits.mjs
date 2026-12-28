@@ -63,7 +63,9 @@ export const LIMITS = Object.freeze({
   // carries the eyes at least `down_reach_deg` down in the head (was 6 deg: the head took the rest).
   // Round 12: down to 22 deg (past it the iris went under the lower lid's margin; see
   // test_human_eye_seat down_iris_share), the look 35 deg down still carrying the eyes 18 deg or more.
-  down_deg: 23, down_reach_deg: 18,
+  // Round 13: down to 16 deg (at 3 m the lower lid still cut the pupil glancing at the ground;
+  // test_skin_eye_hair_r13), the look 35 deg down carrying the eyes 15 deg or more.
+  down_deg: 17, down_reach_deg: 15,
   apart_deg: 1.5,      // the two eyes' yaws apart, at 10 m (convergence 0.35 deg)
   reach: .8,           // each eye reaches at least this share of its range towards each side
 });

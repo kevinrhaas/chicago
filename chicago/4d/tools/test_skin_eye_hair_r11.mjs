@@ -293,7 +293,9 @@ const lining = () => EYE_SOCKET.lining.slice();
   }
   const mid = rows[3];
   // Round 12: the eyes stop at EYE_DOWN.most_deg (22 deg), past which the iris went under the lower lid.
-  assert(mid.eyes_deg[1] >= 18 && mid.eyes_deg[1] <= EYE_DOWN.most_deg, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (18-${EYE_DOWN.most_deg})`);
+  // Round 13: 16 deg (at 3 m the lower lid still cut the pupil at 22); the head takes the rest.
+  const midLeast = Math.min(18, EYE_DOWN.most_deg - 2);
+  assert(mid.eyes_deg[1] >= midLeast && mid.eyes_deg[1] <= EYE_DOWN.most_deg, `a standing glance at the ground: eyes ${mid.eyes_deg[1]} deg down in the head (${midLeast}-${EYE_DOWN.most_deg})`);
   // The review's predicate for its gaze-down shot (people_review_shots.mjs): the head past -9 deg.
   assert(rows[2].head_deg[1] < -9, `the shallowest standing ground glance still tips the head past -9 deg (${rows[2].head_deg[1]})`);
   assert(Math.abs(eyeShareOf(10 * DEG) - 3.5 * DEG) < 1e-9 && Math.abs(eyeShareOf(30 * DEG) - 6 * DEG) < 1e-9, 'looking up unchanged');
