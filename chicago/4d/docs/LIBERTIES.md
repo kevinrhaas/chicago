@@ -54922,3 +54922,10 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare dated shore and water views of the island landing with the launch operator’s construction plans.
 **Ticket:** T-4685.
 **Recorded:** 2026-12-27.
+
+### L-street-studies-4687 — Optional experiments in street appearance, motion and sound
+**Evidence:** The individual buildings, trees, river, people and sound recordings keep their existing sources. These trials introduce no new historical observation, external model or recording.
+**What is reconstructed:** Where boards wear smooth, the scale and orientation of grit, the response of a room to traffic and the choice of display curve. The timing of shoulders coming to rest, what an opposite frontage returns in a pane, and the direction of surface ripples near piers are estimates. So are the rounding of elm roots and forks, the thinning of smoke at a roof, light returned from nearby brick, forward haze and how walkers share a passing maneuver. The optical and acoustic studies approximate the physical effects for comparison. No simulation output establishes a dated color, flow velocity, weather observation, building interior or encounter.
+**How to resolve:** Prefer dated finish surveys, descriptions of water conditions or weather, and measurements of surviving fabric or rooms where available. Compare the reconstruction to photographs and known dimensions at fixed viewpoints. Render controls alone cannot resolve historical uncertainty.
+**Ticket:** T-4687, T-4688, T-4689, T-4690, T-4691, T-4692, T-4693, T-4694, T-4695, T-4696, T-4697, T-4698.
+**Recorded:** 2026-12-27.

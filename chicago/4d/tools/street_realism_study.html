@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Street realism studies</title>
+<script type="importmap">{"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js"}}</script>
+<style>body{margin:0;background:#27333a;color:white;font:16px system-ui}canvas{display:block;max-width:100%}p{margin:1em}</style>
+<body>
+<script type="module">
+import * as T from 'three';
+import { reflectPrairie } from '../renderers/web/js/prairie-reflection.js';
+import { cheapenGlass, writePaneAttributes } from '../renderers/web/js/glass.js';
+import { patchRiverWater } from '../renderers/web/js/river-water-1871.js';
+const q = new URLSearchParams(location.search);
+const canvas = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+canvas.setSize(800,450);
+document.body.appendChild(canvas.domElement);
+const camera = new T.PerspectiveCamera(43,800/450,.01,180);
+const scene = new T.Scene();
+scene.background = new T.Color(0x98b3c5);
+const sun = new T.DirectionalLight(0xffefdc,2.8);
+sun.position.set(4,6,2);
+scene.add(sun,new T.HemisphereLight(0xfff9ea,0x839080,1.2));
+function box(x,y,z,w,h,d,m) {
+  const geo=new T.BoxGeometry(w,h,d);
+  const mesh=new T.Mesh(geo,m);
+  mesh.position.set(x,y,z); scene.add(mesh);return mesh;
+}
+if (q.get('study')==='river') {
+  const material=new T.MeshStandardMaterial({color:0x3e4a38,roughness:.17});
+  material.onBeforeCompile = shader=>{
+    shader.vertexShader='varying vec3 vChiWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvChiWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    shader.fragmentShader=`varying vec3 vChiWorld;
+      const float uCloudGain=0.0,uCloudReflK=0.0;
+      const vec3 uSky=vec3(.56,.68,.81);
+      vec4 chiCloudRefl(vec3 d){return vec4(0,0,0,1);}
+      vec3 chiMoonRefl(vec3 d){return vec3(0);}
+      `+shader.fragmentShader.replace('#include <opaque_fragment>','float chiUltraW=1.0;\n#include <opaque_fragment>');
+  };
+  const doc={bridges:[{id:'clark',center:[0,0]}],walk_decks:[{id:'clark',kind:'bridge',axis_endpoints:[[0,-50],[0,50]]}]};
+  const river=patchRiverWater(material,{city:()=>({doc})});
+  const sheet = new T.Mesh(new T.PlaneGeometry(150,150), material);
+  sheet.rotation.x=-Math.PI/2;scene.add(sheet);
+  const pier=new T.Mesh(new T.CylinderGeometry(5,5,4,40),new T.MeshStandardMaterial({color:0x69554b}));
+  scene.add(pier);
+  camera.position.set(-12,5,11);camera.lookAt(-3,0,1);
+  const seconds = Number(q.get('time') ?? 3.4);
+  for (let i=0; i<Math.min(3600,seconds)*60; ++i) river.update(1/60);
+} else {
+  const glass=cheapenGlass(new T.MeshPhysicalMaterial({transmission:1,color:0x859497,roughness:.09}),'dark');
+  const frame=new T.MeshStandardMaterial({color:0x8c6449});
+  const wall=new T.MeshStandardMaterial({color:0xb0a38c});
+  box(1389.78,6,3225,.3,13,22,wall);
+  for (let i=-1;i<=1;i++) {
+    box(1390,5,3225+i*2.3,.24,3.7,2.16,frame);
+    const pane=box(1390.14,5,3225+i*2.3,.035,3.46,1.96,glass);
+    writePaneAttributes(pane.geometry);
+  }
+  // Analytic opposite walls and window reveals make a repeatable depth test.
+  const places=new Map(),entries=[];
+  const add=(x,y,z,w,h,d,base)=>{
+    const id='front'+entries.length;
+    places.set(id,new T.Matrix4().makeTranslation(x,y,z));
+    entries.push({record:{id},geo:new T.BoxGeometry(w,h,d),base,factors:[1,1,1]});
+  };
+  for (let i=-3;i<=3;i++) {
+    const z=3225+i*12;
+    add(1421,6,z,8,12,10,[.44,.16,.075]);
+    add(1420.5,12,z,8.1,.5,10.5,[.53,.43,.35]);
+    for(let j=-1;j<=1;j++)for(let k=0;k<3;k++){
+      add(1417,2+k*3.6,z+j*3,.3,2.3,1.5,[.032,.04,.052]);
+      add(1416.8,3.25+k*3.6,z+j*3,.4,.42,2,[.5,.45,.39]);
+    }
+  }
+  const groups=new Map([['glass',{material:glass,entries:[{record:{id:'glessner_house'}}]}],['wall',{material:wall,entries}]]);
+  if(q.get('paneRefl')==='1')reflectPrairie(groups,places,{});
+  camera.position.set(1395.7,5.3,3225+Number(q.get('shift')??.65));camera.lookAt(1390,5,3225);
+}
+canvas.render(scene,camera);
+const text = document.createElement('p');
+text.textContent='Isolated shader study with synthetic geometry and fixed lighting. '+canvas.info.render.calls+' draws, '+canvas.info.render.triangles+' triangles.';
+document.body.appendChild(text);
+window.result=canvas.info.render;
+</script></body></html>

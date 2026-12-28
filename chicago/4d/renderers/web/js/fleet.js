@@ -216,7 +216,7 @@ export function createFleet({
   group.name = 'fleet-1871';
   let tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
   // T-4145: the river and the harbour the port lies in, as water and not a mirror (river-water-1871.js).
-  const river = patchRiverWater(terrain?.water?.material, { windFrom: doc.wind?.from_bearing ?? 225, clouds: tier !== 'light', daylight: vesselLight });
+  const river = patchRiverWater(terrain?.water?.material, { windFrom: doc.wind?.from_bearing ?? 225, clouds: tier !== 'light', daylight: vesselLight, city, confidence });
   // T-4187 (Kevin 2026-12-13: "Changing Detail still needs a reload before ships pick it up"): a
   // Detail change takes the new reach, cap and far edge at once, but eases the hulls' share of each
   // detail over RETIER_S, so no hull leaves the near set, or the far draw, at a stroke.
