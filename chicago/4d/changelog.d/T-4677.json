@@ -1,9 +1,0 @@
-{
-  "title": "Three optional lighting tests in Ultra",
-  "kind": "feature",
-  "items": [
-    "Add indirectAO=1 to the address to keep direct light on façades and window glow in shaded recesses.",
-    "Try contacts=1 for short shadows near wheels and street details.",
-    "Try grade=cinema for warmer highlights and cooler shadows in captures."
-  ]
-}

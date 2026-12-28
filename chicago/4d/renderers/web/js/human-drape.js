@@ -28,6 +28,7 @@
  * not a measurement (liberty L-drape-3553).
  */
 import * as THREE from 'three';
+import { patternCut } from './human-pattern.js';
 
 /** Draped kinds, by material name. `ease` is the stand-off (metres) where nothing gathers or
  * covers it (`easeArm` over the arms, for full sleeves); `gather` names the openings drawn snug (collar, cuff, waist, knee); `ramp` is how
@@ -549,8 +550,12 @@ export function* drapeGarmentsSteps(root) {
         over: nearest([...laterCasts.filter((o) => o.layer > 2).map((o) => o.cast), ...fixedCasts.filter((c, k) => c && k + 1 > 2)]),
       };
     }
-    yield* drapeOne(grp.W, grp.kind, B, underCast, overCast, outside);
-    writeBack(grp.W, graphNormals(grp.W.shadeP ?? grp.W.P, grp.W.tris, grp.W.G));
+    // T-3553: cloth cut to a pattern hangs already. It keeps its place among the layers (the passes
+    // after this one go by what is draped) and its shape.
+    if (!grp.meshes.every(patternCut)) {
+      yield* drapeOne(grp.W, grp.kind, B, underCast, overCast, outside);
+      writeBack(grp.W, graphNormals(grp.W.shadeP ?? grp.W.P, grp.W.tris, grp.W.G));
+    }
     doneCasts.push(triangleGrid(grp.W.P, grp.W.tris, 0.03));
     report.draped.push({ kind: grp.kind.kind, material: grp.meshes[0].material.name, meshes: grp.meshes.map((m) => m.name), points: grp.W.G });
   }
@@ -878,6 +883,7 @@ export const SEWN_M = 0.015, SEWN_FADE_M = 0.03, SEWN_SPREAD_M = 0.025;
 const bindsUnder = (m) => {
   const r = layerRank(m);
   if (!(r >= 1 && r < 4)) return false;
+  if (patternCut(m) && r === 2) return false;   // T-3553: a cut pair's seat goes with the legs, not with a coat's tails (seated, it was pulled down with them)
   if (kindOf(m)) return true;
   if (!/^(garment_(upper|lower|outer)|accessory)__/.test(m.material?.name ?? '')) return false;
   return +(/_lod(\d+)$/.exec(m.name ?? '')?.[1] ?? 0) >= BIND_ALL_LOD;

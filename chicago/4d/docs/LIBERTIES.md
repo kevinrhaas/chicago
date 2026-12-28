@@ -46185,7 +46185,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 ### L-tailor-1835-3553 — 1830s trouser cut and a white shirt on two townsmen's bodies
 
 **Decision:** the owner, 2026-11-17: *"yes do tailoring fixes"*, on T-3553's catalogue review, which laid Philip F. W. Peck and Patrick Mahoney beside their period pictures: Peck's trousers were straight, without pleats or foot straps; Mahoney's shirt read beige-grey and his sleeves ran smooth to a plain wrist. **What is reconstructed.** At load (`renderers/web/js/human-tailor-1835.js`) `peck_philip_1835`'s trousers take fullness at the front of the hips (up to 3 cm, tapering away down the thigh), three folded pleats each side (up to 1.2 cm, rising from the fly side and dropping toward the hip), a taper to the ankle (about 63% of the width under the knee at LOD0) and a strap of the trousers' cloth 3 cm wide under each shoe, appended into the trousers' own mesh; `mahoney_patrick_1835`'s shirt is drawn warm white linen (sRGB 233, 228, 213, from 158, 147, 125) and its sleeves are gathered into a 3.5 cm wristband with folds, appended into the shirt's own mesh. No mesh, material or texture is added. The cut follows the pictures of the review: the Met's coat and trousers of about 1833 (`met_ci_1833_tailcoat_and_trousers`), Mount's *The Raffle* (1837, `met_mount_1837_the_raffle`) and *Cider Making* (1841, `met_mount_1841_cider_making`) and Weir's *The Wood Sawyer* (1842, `met_weir_1842_the_wood_sawyer`). No record says these two men wore exactly this; the pleat count, strap width and band depth are chosen values. A strap of the shoes' black leather was tried in round 4 and could not be seen on the black shoe, so the cloth strap is kept. The cut reaches everyone who wears these two bodies (70 townsmen on Peck's, about 950 townspeople, the driven-loop drivers and the vessel crews on Mahoney's); the white only those drawn without a shirt colour of their own.
-**How to resolve:** the two bodies re-exported with the cut modelled in (new derivation-chain entries, T-1790/T-2804), and this pass retired.
+**How to resolve:** the two bodies re-exported with the cut modelled in (new derivation-chain entries, T-1790/T-2804), and this pass retired. (2026-12-27: the trousers of both are now cut in the export, L-pattern-cut-3553; the pleats, up to 1.35 cm, the straps and Mahoney's sleeves are still this pass's.)
 **Ticket:** T-3553.
 **Review:** `renderers/web/js/human-tailor-1835.js`, `tools/test_human_tailor_1835.mjs`, `data/people_match/subjects/peck_philip_1835.match.json`, `data/people_match/subjects/mahoney_patrick_1835.match.json`.
 **Recorded:** 2026-11-17 (T-3553).
@@ -54848,6 +54848,16 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **What is reconstructed:** The right entrance and left exit follow a proposal. Exact circulation, counter fittings, room depths, finishes and the number of cabinets operating on July 1 are unknown. No patient is depicted.
 **How to resolve:** Compare a dated interior series and an as-built floor plan with the entrance photograph.
 **Ticket:** T-4673.
+**Recorded:** 2026-12-27.
+
+### L-pattern-cut-3553 — Trousers, a cartridge box and a trade blanket cut as such
+
+**Decision:** The figures' clothes are mostly the body's own surface pushed outward, so the trousers of Philip Peck, Patrick Mahoney and the 1812 private followed the groin, knee and calf, the private's cartridge box was a plain slab, and the red shirt of the Potawatomi woman of 1812 came through her blanket. Those pieces are now cut in the export: a rise, a crotch seam and two hanging legs (`tools/human_trouser_pattern.py`); a boarded box with an overhanging flap, a strap and a stud, and a tapered bayonet scabbard (`tools/human_soldier_1812.py`); a sheet laid from the neck over the shoulders with the arms down (`tools/human_women_1812.py`).
+**Evidence:** No new source. The garments, their kinds and their colors are the ones the figures' recipes already cite (L-tailor-1835-3553, L-regulars-3553, L-human-modular-dress-1789).
+**What is reconstructed:** Every dimension of the cuts: ease, the fork's drop, the width of the hems, Peck's fullness, the box's flap, strap and stud, how low the blanket hangs in front and behind, and that it hangs open in front. The box carries no badge, since none is sourced for the post.
+**How to resolve:** Measured drawings of a surviving pair of 1830s trousers and of an infantry cartridge box of before 1812; an eyewitness description or picture of how the women of the camp wore their blankets in August.
+**Ticket:** T-3553.
+**Review:** `node tools/test_human_fit_layers.mjs`, `node tools/test_human_tailor_1835.mjs`, `node tools/test_human_regulars.mjs`.
 **Recorded:** 2026-12-27.
 
 ### L-1871-gaslight-4679 — Gaslight on the fronts along the street

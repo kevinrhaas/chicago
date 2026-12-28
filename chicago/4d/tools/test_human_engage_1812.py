@@ -13,6 +13,7 @@ import unittest
 sys.dont_write_bytecode = True
 import human_gentleman_1904 as G
 import human_labourer_1835 as L
+import human_shell_legwear as LEGS
 import human_engage_1812 as E
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,7 +77,7 @@ class Engage(unittest.TestCase):
 
     def test_shirt_and_trousers_are_the_labourers_cut(self):
         self.assertEqual(E.TAILORING['shirt'], L.TAILORING['shirt'])
-        self.assertEqual(E.TAILORING['trousers'], L.TAILORING['trousers'])
+        self.assertEqual(E.TAILORING['trousers'], LEGS.TAILORING['trousers'])
         self.assertEqual(self.recipe['engage_components']['tailoring']['shirt'], json.loads(json.dumps(L.TAILORING['shirt'])))
 
     def test_the_sash_lies_over_shirt_and_trousers(self):

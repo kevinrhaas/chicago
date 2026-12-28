@@ -6,7 +6,8 @@ views.json is a list of {name, position [x, y, z], direction [x, y, z], hfov_deg
 renderer's world (x east, y up, z south, metres). Writes <out>/<name>.png. It works on a copy of
 the project (a clone, so it costs no disk), so neither the level nor the project is changed: the
 cameras belong to a level sequence there. Drawn by Movie Render Queue, which waits for tiles,
-shaders and pictures. A mesh distance field still being built is not waited for.
+shaders and pictures. A mesh distance field still being built is not waited for. The first picture
+of a run is thrown away: Lumen still lights it by a sky without clouds, and its shade is far too dark.
 """
 import json
 import math
@@ -83,13 +84,13 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     try:
         subprocess.run(['cp', '-cR', str(project), str(copy)], check=True)
-        (copy / 'stills.json').write_text(json.dumps({'views': views, 'out': str(copy / 'Stills')}))
+        (copy / 'stills.json').write_text(json.dumps({'views': views[:1] + views, 'out': str(copy / 'Stills')}))
         editor = str(Path(a.engine) / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor')
         up = str(next(copy.glob('*.uproject')))
         level = f'/Game/WebSlice/{a.year}/Maps/Year{a.year}'
         for step, cmd in (('shot', ['-run=pythonscript', f'-script={Path(__file__).resolve()}', '-nullrhi']),
                           ('draw', [level, '-game', '-LevelSequence=/Game/WebSlice/Stills/Stills', '-MoviePipelineConfig=/Game/WebSlice/Stills/Stills_Render',
-                                    '-windowed', f'-ResX={W}', f'-ResY={H}', '-RenderOffScreen', '-NoLoadingScreen', NO_MOUSE])):
+                                    '-windowed', f'-ResX={W}', f'-ResY={H}', '-RenderOffScreen', '-NoLoadingScreen', '-dpcvars=r.TextureStreaming=0', NO_MOUSE])):
             log = out / f'{step}-{a.year}.log'
             with open(out / f'{step}-{a.year}.out', 'w') as f:
                 code = subprocess.run([editor, up, *cmd, '-unattended', '-nosplash', '-nosound', QUIET, f'-abslog={log}'],
@@ -98,9 +99,9 @@ def main():
             if code and step == 'shot':
                 raise SystemExit(f'the shot could not be made; see {log}')
         drawn = sorted((copy / 'Stills').glob('still_*.png'))
-        if len(drawn) != len(views):
-            raise SystemExit(f'{len(drawn)} stills for {len(views)} views; see {out}')
-        for v, png in zip(views, drawn):
+        if len(drawn) != len(views) + 1:
+            raise SystemExit(f'{len(drawn)} stills for {len(views)} views and the one thrown away; see {out}')
+        for v, png in zip(views, drawn[1:]):
             shutil.copy2(png, out / f"{v['name']}.png")
             print(out / f"{v['name']}.png")
     finally:

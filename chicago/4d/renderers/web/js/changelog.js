@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 4343, ts: '2026-12-28T00:05:51.461Z', date: 'Dec 27, 2026, 6:05 PM CT', title: 'Board roofs are weathered grey again', kind: 'fix',
+    items: [
+      'In 1812 and 1835 the board roofs on sheds and barns no longer appear black.',
+    ] },
+  { v: 4342, ts: '2026-12-27T22:15:30.952Z', date: 'Dec 27, 2026, 4:15 PM CT', title: 'Better-cut trousers, a real cartridge box, a proper blanket', kind: 'fix',
+    items: [
+      'Philip Peck\'s, Patrick Mahoney\'s and the 1812 soldiers\' trousers hang straight instead of tracing the leg.',
+      'The soldiers\' cartridge box has a flap, strap and stud.',
+      'The Potawatomi woman\'s blanket hangs from her shoulders, and her red shirt no longer shows through.',
+    ] },
+  { v: 4341, ts: '2026-12-27T20:58:55.073Z', date: 'Dec 27, 2026, 2:58 PM CT', title: 'Three optional lighting tests in Ultra', kind: 'feature',
+    items: [
+      'Add indirectAO=1 to the address to keep direct light on façades and window glow in shaded recesses.',
+      'Try contacts=1 for short shadows near wheels and street details.',
+      'Try grade=cinema for warmer highlights and cooler shadows in captures.',
+    ] },
   { v: 4340, ts: '2026-12-27T19:49:20.219Z', date: 'Dec 27, 2026, 1:49 PM CT', title: 'Seating, service windows and a viewing gallery at the fairs', kind: 'feature',
     items: [
       'In 1893, find the reception desk at the Children’s Building, walk between the chairs facing Lapland Village and see the Marine Café serving window.',

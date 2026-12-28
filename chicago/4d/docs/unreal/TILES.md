@@ -55,8 +55,19 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   hides them with a depth offset that geometry cannot carry.
 - **Layers that choose by distance** (the surrounding city, the railway, the horse cars'
   rails) are read with the eye stood beside each part in turn, by the web's own update: what
-  is kept is what the web draws to a visitor there. Its far stand-ins are never read.
-  `notes.readBeside` has the counts. What the city deals freshly round the walker himself
+  is kept is what the web draws to a visitor there. Its far stand-ins are never read. The walk
+  goes in steps, so each piece it did not meet then has the eye stood in its middle and at its
+  four sides. Only a piece that the web does not draw even then may be left out, and
+  `notes.readBeside` names it, with its triangles, where the eye stood and what was drawn there
+  in its place. Exports made before this lost the ties, weeds and rails of whole stretches of track and
+  the stones along the lake (1904: 35 stretches of 57), and called them undrawn. `--fixture steps` adds
+  short pieces between two steps, and `--sabotage steps` brings the fault back; the contract test
+  uses both. A piece of any other layer that was hidden when read is looked at from beside as well
+  (`notes.hidden`), and one that is drawn then stops the export. Ties are drawn to 650 m and weeds to 240 m,
+  as in the web. The lake's stones are drawn to 330 m on purpose: the web stops at 110 m, where a stone
+  is still four pixels wide. What that costs is not yet timed. **Known fault:** over 1871's town the eye
+  stands 120 m up. The web shows 77 finer coal heaps (102,480 triangles) only to a walker within about 60 m,
+  so `notes.readBeside` calls them undrawn, wrongly: the heaps stand here in their coarser shape. What the city deals freshly round the walker himself
   (close goods, sign close-ups, neighbours' fronts) is left out and named, and so is what the
   clock moves.
 - **What the page holds only near its visitor.** Some layers fill a small pool of meshes with
@@ -73,19 +84,28 @@ the code that draws a layer is the code that exports it, and nothing is placed h
 - **`tile_sources.py <export> --source <chicago/4d>`** counts, for each kind of record, how many the
   year's files hold and how many stand in the tiles at the place the file gives, and names the
   reason for each that does not. It reads neither the page nor the exporter's own counts, and
-  fails on a difference with no reason. Run it on each whole export. It counts pieces and not
-  triangles: a piece that stands with sides missing, or whole where the web draws it otherwise,
-  passes. Nothing here yet holds a layer's triangles against the web's drawing.
-- **Known faults**, found by such a comparison after these exports were made:
-  - 1871: a mesh with one material whose shape is split into groups is read from its first group
-    only, so a box has one side of six. 190 meshes of the railway (crib headers and piles, deck
-    stringers, braces, caps and piers, bumpers, switch targets, turntable: 83,464 of 330,864
-    triangles stand) and 28 of the tunnels (192 of 576). No mesh of the other three years.
-  - 1871: the Lull & Holmes planing mill stands whole. It burnt the night before, and the web draws
-    its ruin.
-  - 1812 and 1835: a fort's parade carries a flat slab of earth from its model, where the web lays
-    trodden ground; and a fort's gates stand twice, shut in the model and shut as the web hangs them.
-  - 1812: the first fort's covered way has four passages that stand open in the web, and are shut here.
+  fails on a difference with no reason. Run it on each whole export. It also adds up the
+  triangles that lie in the files, layer by layer, and holds them against the count below
+  (`--drawn <MANIFEST.json>` lends that count to an export that has none).
+- **Every layer carries the triangles the web draws.** `web_drawing.js` draws each mesh alone with
+  three.js and reads three.js's own counter, not the exporter's. A layer must carry that many, or
+  the difference has a name in `notes.triangles`: left out (a far stand-in, what is dealt round
+  the walker, the ground's coarse base) or added (lanes cut to follow the ground, a triangle cut at
+  a tile's edge). With no name, the export stops. Exports made before this lost five of the six
+  sides of 1871's railway timbers, whose box has one material and six groups, and no count of
+  pieces showed it. A mesh that is packed again round the eye is counted as it was read, so the
+  records still have to say that nothing is missing. `--fixture boxes` adds a layer of plain
+  boxes, and `--sabotage sides` brings the fault back; the contract test uses both.
+- **A named building stands only if the web draws it** at the scene's day and hour. The register
+  also holds what is gone by then: 1871's Lull & Holmes planing mill burnt the night before. The triangles of
+  each building's model are held against the web's as well. Where the web leaves part of a model
+  out, the building is carried from the web's drawing (`from_the_webs_drawing`): the forts' gates,
+  which another layer hangs, shut; the four open passages of the first fort's covered way; the parade's
+  slab of earth, laid as ground. The covered way can be walked no worse than in the web, which holds its
+  visitor out of each of the four runs: here he goes up from the bank to the terrace, and going down is
+  stopped by the cross-beam of the next gateway. A house door that a visitor can open stands shut, as he finds it, and
+  does not open here (`doors_shut_that_open_in_the_web`: 70 buildings in 1904). A difference with
+  no reason stops the export. `notes.namedBuildings` has the lists.
 - **Roads that overlap** (1904's crossings) lie within a millimetre of each other, and the web
   draws the higher-ranked one last. Here each is raised 5 mm for each level it has. 1871's setts,
   wood block, walks, working grounds and lanes are raised a few millimetres in the web's order too
@@ -185,6 +205,6 @@ of one actor, tagged `ChicagoTiles`, `year:`, `unit:` and the layer; a building 
 `structure:<id>`, its grade, and `review_required` where the record does. (`touches_removal` is a household's flag, and no household is carried.)
 Streaming cells are the tiles (200 m, loaded within 1,200 m; `--loading-range`), also in a level
 that was there before. `verify_tiles.py` reads a level back and holds it against the
-export, whose pieces (not their triangles) `tile_sources.py` has counted against the records; `measure_year.py` takes frame time and memory;
+export, which `tile_sources.py` has held against the records and the web's own triangles; `measure_year.py` takes frame time and memory;
 `year_stills.py` draws a year from the eyes the web's own stills were taken from. Assets are
 under `/Game/WebSlice/<year>`, so `materials.py` finds them as it finds a slice's.

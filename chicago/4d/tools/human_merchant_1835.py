@@ -39,7 +39,8 @@ import math
 from pathlib import Path
 
 from human_dress_components import need, digest, empty
-from human_workwear_fit import _slab_points, garment_shell
+from human_trouser_pattern import PATTERN, cut_trousers
+from human_workwear_fit import _slab_points
 from human_period_wardrobe import finish_edges
 import human_gentleman_1904 as G
 from human_maid_1904 import _two_sided
@@ -61,8 +62,10 @@ TAILORING = dict(
               roll_above_spine02=.120, v_half_width_top=.088, lapel_width=.060, lapel_notch=.78, lapel_top_above_neck=-.028),
     tails=dict(hem_y=.530, ease=.020, edge_top_deg=74., edge_hem_deg=124., vent_deg=3., segments=24, rows=14),
     buttons=dict(radius=.0085, rows=3, spacing=.045, x=.066, below_roll=.018, standoff=.0025, sides=10),
-    trousers=dict(ease=.011, waist_height_fraction=.585, cuff_radius_ratio=.92, added_section_ease=.012,
-                  thigh_transition_fraction=.65, hem_front_y=.062, hem_back_y=.030),
+    trousers=dict(waist_height_fraction=0.6, waist_ease=0.006, seam_dip=0.03, settle=0.17, hem_forward=0.012,
+                  columns=22, inseam=7, rise_rows=11, leg_rows=30, relax=12, skin_smooth=6, clear=0.008, ease=0.011,
+                  fork_drop=0.04, full=0.040, full_from=0.092, full_by=0.13, hem_radius=0.060, follow=0.0, shoe=0.02, hem_front_y=0.062,
+                  hem_back_y=0.03),
     top_hat=dict(seat_below_top=.084, ease=.007, crown_height=.160, crown_flare=1.08, brim_side=.038, brim_fore=.052,
                  brim_curl=.022, thickness=.004),
 )
@@ -412,18 +415,10 @@ def buttons(coat, roll):
 
 
 def trousers(body, bones, height):
+    """Full trousers cut to a pattern (T-3553): full over the hips and thighs, tapering to the shoe."""
     t = TAILORING['trousers']
-    recipe = dict(waist_height_fraction=t['waist_height_fraction'], shirt_hem_fraction=.565,
-                  workwear_tailoring_v5=dict(waistcoat_closed_front_torso_fraction=.4,
-                                             trouser_cuff_radius_ratio=t['cuff_radius_ratio'],
-                                             trouser_added_section_ease_m=t['added_section_ease'],
-                                             trouser_thigh_transition_fraction=t['thigh_transition_fraction']))
-    out = garment_shell(body['meshes'][0], 'trousers', t['ease'], recipe, bones, height)
-    out = G._lengthen_hems(out, bones, t)
-    out = finish_edges(out, .0015)
-    out['name'] = 'full_trousers'; out['material'] = 'garment_lower__trousers_stone_1835'
-    for k in ('source_basis', 'source_triangle_indices'):
-        out.pop(k, None)
+    out = cut_trousers(body, bones, t, 'full_trousers', 'garment_lower__trousers_stone_1835', t['waist_height_fraction']*height)
+    out = finish_edges(out, .0015); out['pattern'] = PATTERN
     return out
 
 

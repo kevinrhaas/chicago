@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_tiles as rt  # noqa: E402
+import tile_sources as ts  # noqa: E402
 import tiles_bundle as tb  # noqa: E402
 
 p = argparse.ArgumentParser()
@@ -47,6 +48,13 @@ def export(source, tiles):
     if r.returncode:
         sys.exit(r.stdout + r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def boxes(name, *more, kind='boxes'):
+    """An export of the page with a layer of plain boxes added to it (tile_capture.js --fixture)."""
+    out = W / name
+    r = subprocess.run([*a.wrap, 'node', str(HERE / 'export_tiles.mjs'), '--year', '1835', '--settle', '12', '--source', str(SRC), '--layers', f'fixture-{kind}', '--fixture', kind, '--out', str(out), *more], capture_output=True, text=True)
+    return out, r
 
 
 def bring(source=SRC, exp=EXP, *more, engine=a.engine, wrap=a.wrap):
@@ -123,6 +131,11 @@ rt.frame_digest = lambda: 'another light'
 other = rt.wanted_units(whole, 'one', {}, True)
 rt.frame_digest = hers
 check("a change of light is the frame's alone", [u for u in units if units[u] != other[u]] == ['frame/year'])
+hers, holds = rt.SOLID_SINCE, {f'tiles/{k}' for k, v in whole['tiles'].items() if 'terrain' in {r['layer'] for r in v['meshes']}}
+rt.SOLID_SINCE = [*hers, 'terrain']
+other = rt.wanted_units(whole, 'one', {}, True)
+rt.SOLID_SINCE = hers
+check('a layer made solid brings in the tiles that hold it, and no more', holds and {u for u in units if units[u] != other[u]} == holds)
 
 # 3: a person's own work, in the year's folder and in its level
 mine = PROJ / 'Content/WebSlice/1835/tiles/e0_n0/my_notes.uasset'
@@ -139,6 +152,18 @@ next((cut / 'tiles').glob('*/tile.glb')).write_bytes(b'glTF')
 r, err = bring(exp=cut)
 check('an export with a cut-short file is refused', r is None and 'not whole' in err and rt.tree(PROJ, '1835') == now, err.strip()[-120:])
 
+out, r = boxes('boxes')
+box = tb.load(out) if r.returncode == 0 else None
+got = ts.triangles(out, box) if box else {}
+check('a box of one material keeps its six sides', got == {'fixture-boxes': 60}, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(got)}, for five boxes of 12")
+out, r = boxes('boxes-one-side', '--sabotage', 'sides')
+check('an export that loses the sides of a box is refused', r.returncode and 'triangles differ from what the web draws' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'triangles differ' in x), 'no such refusal')[-160:])
+out, r = boxes('steps', kind='steps')
+box = tb.load(out) if r.returncode == 0 else None
+got = ts.triangles(out, box) if box else {}
+check('a short piece between two steps of the walk is found', got == {'fixture-steps': 120} and box['notes']['readBeside']['fixture-steps']['met_only_when_stood_in'] > 0, (r.stdout + r.stderr)[-200:] if box is None else f"{dict(got)}, {box['notes']['readBeside']['fixture-steps']}")
+out, r = boxes('steps-passed-by', '--sabotage', 'steps', kind='steps')
+check('an export that leaves out a piece nobody stood beside is refused', r.returncode and 'nobody stood beside it' in r.stdout + r.stderr and not (out / 'MANIFEST.json').exists(), next((x for x in (r.stdout + r.stderr).splitlines() if 'nobody stood' in x), 'no such refusal')[-160:])
 clone = W / 'source'
 rt.clone(SRC, clone)
 rows = [(k, s) for k in m['tiles'] for s in tb.placements(EXP, k)['structures']]
