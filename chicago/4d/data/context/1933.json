@@ -13077,7 +13077,11 @@
         {
           "id": "gate_23rd_1933",
           "label": "23rd Street entrance",
-          "note": "The 23rd Street viaduct brought streetcar passengers to this circular entrance. The April map shows five groups of booths with gaps between them. A 1933 panorama shows slender towers above the ring, but the viaduct hides parts of the gate. The tower count and heights are estimates.",
+          "note": "The 23rd Street viaduct brought streetcar passengers to this circular entrance. The April map shows five groups of booths with gaps between them. A 1933 panorama shows slender towers above the ring, but the viaduct hides parts of the gate. The tower count and heights are estimates. An arrow near Infant Incubators pointed toward public telephones. The two pay booths here illustrate the service. The photograph does not show where the phones stood.",
+          "entry": [
+            3,
+            4
+          ],
           "parts": [
             {
               "pts": [
@@ -13363,7 +13367,8 @@
           "source_ids": [
             "sanborn_1933_century_progress",
             "century_of_progress_1933_official_guide",
-            "kaufmann_fabry_century_progress_panorama_1933"
+            "kaufmann_fabry_century_progress_panorama_1933",
+            "lohr_fair_management_sky_ride"
           ],
           "confidence": "reconstructed"
         },
@@ -61271,6 +61276,46 @@
       -2315.76,
       0.8,
       0,
+      null,
+      0,
+      0
+    ],
+    [
+      "street_alarm",
+      2116,
+      -3808.2,
+      1.64,
+      70,
+      null,
+      0,
+      0
+    ],
+    [
+      "hydrant",
+      2117.5,
+      -3812,
+      1,
+      70,
+      null,
+      0,
+      0
+    ],
+    [
+      "street_alarm",
+      2235.25,
+      -4458.2,
+      1.64,
+      183,
+      null,
+      0,
+      0
+    ],
+    [
+      "hydrant",
+      2231.5,
+      -4458,
+      1,
+      183,
       null,
       0,
       0

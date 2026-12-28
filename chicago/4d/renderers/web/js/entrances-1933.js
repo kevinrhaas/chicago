@@ -2,6 +2,7 @@
 // the 1933 panorama, the Official View Book illustration and the Elmhurst
 // photograph of a North Entrance pylon (T-4574).
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { payTelephones } from './pay-telephones-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const cream='#fff4dd', ivory='#efe6cf', shade='#594f47', black='#24262b';
@@ -577,7 +578,9 @@ function ticket(id,part,k,datum,bottom,api) {
   api.slab(pts,datum+h,cream);
   edges(pts,(a,b,i)=>{
     const f=frame(a,b), {w,panel,ledge}=f;
-    panel(0,w,0,.2,shade,.016);
+    // T-4712. One unstaffed face on the outer east arc, toward the plaza.
+    const phones=ring && k===3 && i===4;
+    if (!phones) panel(0,w,0,.2,shade,.016);
     panel(0,w,h-.29,h-.06,cream,.045);
     if ((ring && (i===5 || i===11)) || (!ring && w<2.5)) {
       panel(0,w,bottom-datum,h,tint,0);
@@ -588,7 +591,8 @@ function ticket(id,part,k,datum,bottom,api) {
     const lane=viaduct && (id==='entrance_31st_north' ? i===3 : i===1);
     const information=north && k===1 && i===2;
     const open=information || (north && i===1) || (ring && k<3 && i===2) || lane;
-    counter(f,tint,api.light,!ring && i===1 && !lane,{open,information,api,datum,h,bottom});
+    if (phones) payTelephones(f,datum,bottom,h,tint,api);
+    else counter(f,tint,api.light,!ring && i===1 && !lane,{open,information,api,datum,h,bottom});
     if (ring) {
       ledge(0,w,h-.55,h-.28,cream,.69,ivory);
       panel(0,w,h-.77,h-.58,blue,.045);
@@ -606,7 +610,7 @@ function ticket(id,part,k,datum,bottom,api) {
         signWriter(datum,api)(sign,'TICKETS',w*.5-1.14,2.46,.31,cream);
       }
     }
-    if (!api.light) panel(0,w,.33,.41,ring ? blue : gold,.033);
+    if (!api.light && !phones) panel(0,w,.33,.41,ring ? blue : gold,.033);
   });
   if (ring) {
     // Each of the five long outer edges runs in reverse plan order.

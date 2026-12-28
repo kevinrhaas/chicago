@@ -66,7 +66,7 @@ for (const [id, location] of [
 // pp. 97–98 and 469. The 56th Street bicycle gate is a different place.
 add('north_entrance', 'Cyclists arriving at 56th Street had checkrooms and toilets for women and men. Their exact location at the gate is uncertain.', week, plan);
 add('comfort_bicycle', 'This triangular Public Comfort station north of the Woman’s Building had a restaurant. The bureau offered lunch counters and tables for visitors who brought their own food. Visitors could check parcels, coats and umbrellas. Reception staff answered questions and visitors could record their names and home and temporary addresses for free. The exact layout is inferred. Toilets here are likely but unconfirmed.', report, directory, week);
-add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch.', guide, report, directory);
+add('fair_railway_terminal', 'The station had free and five-cent toilets. The Public Comfort rooms held wicker chairs and a piano. The bureau provided tables for visitors bringing lunch. Walk in under PUBLIC to see the register and piano. The room layout is an estimate.', guide, report, directory);
 add('exposition_casino', 'The Public Comfort station downstairs had toilets. Visitors could check parcels at the Casino. The bureau also offered lunch tables. The upstairs restaurant went into receivership early in the fair. Service on July 1 is uncertain.', week, directory, report);
 
 // Flinn pp. 19–20, 66 and 163, Week pp. 104 and 168, report pp. 92–93.
@@ -111,10 +111,17 @@ for (const [id, count] of [
 }
 addDirectoryNote('forestry_building', 'Visitors could leave a parcel here and collect it at the railway station with a colored transfer check.');
 
+// T-4711, A43, A59–60. Directory pp. 175–176, Flinn p. 165 and the
+// president's report p. 197. The two accounts of a third station differ.
+// Do not equate the fire and guard stations or Army exhibit with a ward.
+add('service_building', 'The free Emergency Hospital took up a quarter of the Service Building. Downstairs were four wards, two waiting rooms, a drug room and a diet kitchen. Nurses and physicians slept upstairs. Patients could not stay overnight. Two ambulances waited nearby. The hospital, aid stations and medical boat could reach one another by telephone.', directory, report);
+addDirectoryNote('transportation_building', 'The Medical Bureau launch used the north end of this building as its main landing. Attendants carried patients to the Emergency Hospital in the Service Building by chair or litter. The Directory assigns 17 stretchers to Transportation.');
+addDirectoryNote('machinery_hall', 'An emergency station with an ambulance stood between this hall and Terminal Station. Another served the east end of the Midway. Flinn lists a third near the southeast lagoon. The Directory instead describes two land stations and a medical launch.');
+
 // T-4662. Official Directory pp. 193 and 204. Of the eighteen branches
 // only these eight are located by host. A branch at the Wheel is not
 // evidence for a counter in the power house or a particular ticket booth.
-add('administration_building_1893', 'Visitors could file a telegram on the ground floor of the southeast pavilion. Western Union had four counters in an oak room with desks for 72 operators. Postal Telegraph also had space on this floor.', directory, guide);
+add('administration_building_1893', 'Visitors could file a telegram on the ground floor of the southeast pavilion. Western Union had four counters in an oak room with desks for 72 operators. Postal Telegraph also had space on this floor. Walk toward the Grand Basin and look right for the reconstructed Western Union entrance.', directory, guide);
 add('ferris_wheel', 'Visitors could send a telegram from a Western Union branch at the Ferris Wheel. The directory does not specify which side of the wheel.', directory);
 for (const id of ['manufactures_liberal_arts', 'electricity_building', 'machinery_hall',
   'exposition_casino', 'agriculture_hall', 'fair_railway_terminal']) {

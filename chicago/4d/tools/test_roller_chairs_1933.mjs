@@ -47,6 +47,26 @@ for(const tier of ['full','light']){
   const result={pieces:[]};
   const records=addChairService(result,field.sample,null,tier);
   assert.equal(records.length,2);
+  // T-4712. The waiting chairs stay separate from the occupied tours
+  // and the boardable hires. Check the wheels against the drive itself.
+  const rank=result.pieces.find(p=>p.piece.name==='daggett_chair_rank_1933');
+  assert.ok(rank && !rank.piece.fairService);
+  assert.match(rank.pick().note,/75 cents a day/);
+  assert.match(rank.pick().note,/operator or pickup point/);
+  assert.equal(result.footprints.length,3);
+  for(const fp of result.footprints) {
+    for(const [e,n] of fp.pts)paved(e,n);
+    const [[e0,n0],[e1],[,n1]]=fp.pts;
+    const g=rank.piece.geometry.attributes.position;
+    let top=-Infinity,low=Infinity;
+    for(let i=0;i<g.count;i++) {
+      if(g.getX(i)<e0||g.getX(i)>e1||-g.getZ(i)<n0||-g.getZ(i)>n1)continue;
+      low=Math.min(low,g.getY(i));
+      top=Math.max(top,g.getY(i));
+    }
+    assert.ok(Math.abs(field.sample(e0,n0)+drive.lift_m-low)<.004,'tyres on paving');
+    assert.ok(top<=fp.top+.002 && top-low>1.5,'shade within footprint height');
+  }
   // T-4597: the chairs in use. Each tours with a seated rider in the seat and
   // a student one push-bar's length behind, and both move with it.
   {
@@ -83,6 +103,26 @@ for(const tier of ['full','light']){
     const [body,...wheels]=meshes,service=body.fairService,[car]=service.cars();
     assert.equal(wheels.length,car.word==='rickshaw'?2:4);
     assert.equal(car.seated,true);
+    assert.match(record.note,/\$1\.40/);
+    if(car.word==='rickshaw'){
+      // Arched and raised toward the leading bow. The moving sightline
+      // probe below also checks the passenger can see out under it.
+      body.updateMatrixWorld();
+      const roof=(x,z)=>{
+        const ray=new THREE.Raycaster(body.localToWorld(new THREE.Vector3(x,1.28,z)),new THREE.Vector3(0,1,0));
+        const hit=ray.intersectObject(body)[0];
+        assert.ok(hit,'canopy overhead');
+        return hit.point.y-body.position.y;
+      };
+      const crown=roof(0,-.49);
+      assert.ok(crown>1.75 && crown<=car.height);
+      assert.ok(crown-roof(0,.31)>.11 && crown-roof(.44,-.49)>.08);
+    }else{
+      assert.match(record.note,/\$1 per hour/);
+      const stop=service.stops[0];
+      for(const {pts} of result.footprints)
+        for(const [e,n] of pts)assert.ok(e<stop.e-.8 && Math.hypot(e-stop.e,n-stop.n)>1.6,'north halt clear');
+    }
     for(const mesh of meshes)
       for(const [key,attr] of Object.entries(mesh.geometry.attributes))
         assert.ok(attr.array.every(Number.isFinite),mesh.name+' '+key);
@@ -158,6 +198,15 @@ for(const tier of ['full','light']){
       const side=Math.hypot(ce-body.position.x,cn+body.position.z);
       assert.ok(side>.6&&side<1.2,`beside the chair: ${side.toFixed(2)} m`);
       service.driver.give(car.id);
+      // Mid-route release hands the hire back to its attendant, who
+      // completes the outing and then waits instead of setting out empty.
+      service.riding(car.id,false);
+      assert.ok(service.attendant().bar);
+      service.update(200);
+      assert.equal(car.stop,a);
+      service.update(200);
+      assert.equal(car.stop,a);
+      assert.equal(car.speed,0);
       assert.equal(service.attendant(null,0)===null || service.attendant({e:1e6,n:1e6},10)===null,true,'out of reach: none');
       console.log(tier,car.word,'has its',car.word==='rickshaw'?'runner':'student','walking beside',side.toFixed(2),'m while the visitor pushes');
     }

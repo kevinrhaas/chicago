@@ -135,7 +135,7 @@ function checkVerges(city) {
   // T-4503. Test the signs on the actual verges, including both faces.
   const buildings=city.doc.fair_districts.flatMap(d=>d.buildings);
   const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
-  assert.equal(hosts.length,81);
+  assert.equal(hosts.length,82);
   const serviceNote = id => city.fairRecord(id).sidecar.research_note;
   for (const [id, count] of Object.entries({
     palace_fine_arts: 12, manufactures_liberal_arts: 8, electricity_building: 4,
@@ -144,6 +144,11 @@ function checkVerges(city) {
     assert.ok(serviceNote(id).includes(`lists ${count} parcel checkrooms here`), id);
     assert.match(serviceNote(id), /ten cents.*at pickup/);
   }
+  assert.match(serviceNote('service_building'), /Emergency Hospital.*four wards.*slept upstairs.*overnight.*ambulances.*telephone/);
+  assert.match(serviceNote('transportation_building'), /Golden Door.*north end.*chair or litter.*17 stretchers/);
+  assert.match(serviceNote('machinery_hall'), /ambulance.*Midway.*Flinn.*two land stations.*medical launch.*Western Union/);
+  for (const id of ['army_hospital','ducker_hospital','terminal_fire_guard'])
+    assert.doesNotMatch(serviceNote(id), /Emergency Hospital/);
   assert.match(serviceNote('forestry_building'), /railway station.*colored transfer check/);
   assert.match(serviceNote('comfort_bicycle'), /home and temporary addresses for free/);
   assert.doesNotMatch(serviceNote('exposition_casino'), /\d+ parcel checkrooms/);

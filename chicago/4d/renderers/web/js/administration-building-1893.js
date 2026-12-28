@@ -3,6 +3,7 @@
 // plates 23 and 25 show the arched sashes, rounded corner bays and panelled dome.
 // Repeat those exterior motifs on the unseen sides. The depth of the staff mouldings is inferred.
 import * as THREE from 'three';
+import { telegraphOffice } from './telegraph-office-1893.js';
 import { skin, limb } from './peristyle-figures-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
@@ -37,7 +38,8 @@ export function administrationLampLines(spec) {
   return lines;
 }
 
-export function createAdministrationBuilding(spec, ground, confidence, detail) {
+export function createAdministrationBuilding(spec, ground, confidence, detail, walk) {
+  const groundLevel = Math.min(...spec.footprints[0].pts.map(([e, n]) => ground(e, n)));
   const light = detail === 'light';
   const dimensions = spec.dimensions_m;
   const half = spec.span_m / 2;
@@ -194,7 +196,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       }
     }
   }
-  function arch(x, base, z, w, height, entry = false) {
+  function arch(x, base, z, w, height, entry = false, office = false) {
     const r = w/2, h = height - r, y = base + h, frame = entry ? .78 : .38;
     const divisions = light ? 8 : 12;
     // Plate 23. The sash sits behind the moulded arch. Turn the
@@ -320,6 +322,11 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       else block(x, base - .12, z + .215, w + .85, .45, .52, trim, true);
       // The sill of each tall sash spans two narrow basement lights
       // flanking a broad one (plate 23, right pavilion).
+      if (office) {
+        telegraphOffice(spec, walk, groundLevel - .04, x, z - .08,
+          {block, panel, facet, course, light, cornice, plaster, recess});
+        return;
+      }
       panel(x, 1.49, z + .18, w, 1.91, recess);
       for (const k of [-1, 1]) panel(x + k*w*.24, 1.49, z + .22, .34, 1.91, plaster);
     }
@@ -449,8 +456,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   for (let face = 0; face < 4; face++) {
     turn(face*quarter);
     const center = half - wing/2;
-    block(center, parapet/2, center, wing, parapet, wing, plaster);
-    block(center, 1.4, center, wing + .4, 2.8, wing + .4, cornice);
+    // Omit the north return of the southeast pavilion here. Its doorway
+    // and remaining wall are built together under the return arch.
+    block(center, parapet/2, center, wing, parapet, wing, plaster, face === 0);
+    block(center, 1.4, center, wing + .4, 2.8, wing + .4, cornice, face === 0);
     block(center, parapet - 1.1, center, wing + 1.2, .7, wing + 1.2, trim);
     block(center, parapet - 1.75, center, wing + .8, .6, wing + .8, cornice);
     block(center, parapet - 2.39, center, wing + .34, .23, wing + .34, shade);
@@ -508,7 +517,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       for (let j = 0; j < 16; j += light ? 2 : 1) {
         panel(side*(half - 1.12), 3.8 + j*.86, wing - half + .028, 2.24, .096, shade);
       }
-      arch(side*(half + core)/2, 3.1, -(half - wing) + .08, 7.32, 13.4);
+      arch(side*(half + core)/2, 3.1, -(half - wing) + .08, 7.32, 13.4, false, face === 1 && side === -1);
       turn(face*quarter);
     }
     arch(0, .28, core + .08, dimensions.entrance, dimensions.entrance, true);
@@ -814,7 +823,6 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:administration-building-1893';
   mesh.rotation.y = -THREE.MathUtils.degToRad(spec.bearing_deg);
-  const groundLevel = Math.min(...spec.footprints[0].pts.map(([e, n]) => ground(e, n)));
   mesh.position.set(spec.e, groundLevel - 0.04, -spec.n);
   mesh.receiveShadow = true;
   return [mesh];

@@ -277,7 +277,7 @@ async function addFairBackground(out, ground, confidence, meshes, detail) {
 async function fairLandmarkMeshes(spec, ground, confidence, detail, walk) {
   if (spec.id === 'administration_building_1893') {
     const { createAdministrationBuilding } = await import('./administration-building-1893.js');
-    return createAdministrationBuilding(spec, ground, confidence, detail);
+    return createAdministrationBuilding(spec, ground, confidence, detail, walk);
   }
   if (spec.id === 'hall_of_science_1933') {
     const { createHallOfScience } = await import('./hall-of-science-1933.js');
@@ -1025,6 +1025,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.fairTransit = fairTransit1933([...services]);
   } else if (historic && out.doc.fair_boats?.length) {
     // (the 1893 fair transit is made after the boats, below)
+    // T-4711. A60 is a transfer point, outside the passenger service.
+    const { medicalLanding } = await import('./medical-landing-1893.js');
+    const aid = medicalLanding(out.doc.fair_basin.water_m, detail, confidence);
+    out.group.add(aid.mesh);
+    meshes.push(aid.mesh);
+    pickable.set(aid.mesh, aid.site);
+    out.census.triangles += aid.mesh.geometry.index.count / 3;
+    (out.decks ??= []).push(...aid.decks);
+    footprints.push(...aid.footprints);
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;

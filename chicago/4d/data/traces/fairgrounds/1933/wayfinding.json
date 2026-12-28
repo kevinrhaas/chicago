@@ -6,6 +6,7 @@
     "Comfort fronts give the numbered edge facing the approach on each traced Sanborn outline, starting at zero. Navy boards follow the photographed TOILETS arrows near Infant Incubators. Their locations, wording on the buildings, colors and trim are estimates. Midway washrooms already carry a sign.",
     "The Official Guide on pp. 136 and 145 puts free picnic facilities lakeward of the Federal Building. Visitor positions face reconstructed furnishings in lawns-details.json. Search terms are modern synonyms. The additional dining and picnic arrows are inferred.",
     "The 1933 Official Guide, pp. 133–136 and 218, names dining venues inside exhibits. Search returns the host buildings. Page 104 describes parasols and seats on the Time-Fortune terraces without naming a restaurant.",
+    "Lohr, Fair Management, printed pages 188, 246–247 and 251, distinguishes physical street boxes from phantom dispatch zones and specifies Chicago hydrants. The two street alarms follow photographed arrows at Infant Incubators and Miniature Village. Hydrants face the same two walks. All four placements, heights and bearings are reconstructed. See FIRE-PROTECTION.md.",
     "Signs indicate the general direction along the walk. Bearings run clockwise from north. Cans and posts stand on verges at the edges of paved walks. Locations and numbers are inferred. See WAYFINDING.md for the placement method and photographic controls."
   ],
   "source_ids": [
@@ -46,6 +47,7 @@
     {"terms":"cafeteria rooftop lunchroom","sites":["sears_roebuck"]},
     {"terms":"emergency hospital medical care","sites":["hall_of_science_1933","sears_roebuck"]},
     {"terms":"first aid ambulance receiving hospital","sites":["hall_of_science_1933"]},
+    {"terms":"public telephones phone pay phone payphone booths","sites":["gate_23rd_1933"]},
     {"terms":"telephone telegraph parcel check wraps lodging","sites":["sears_roebuck"]},
     {"terms":"lost and found lost property","sites":["general_exhibits"]},
     {"terms":"Crown Grill Walgreen Triangle","sites":["hall_of_science_1933"]},
@@ -234,6 +236,12 @@
     {"e":2740.74,"n":-6161.87,"stacks":[{"bearing":336,"targets":["rail_display_toilets","travel_and_transport"]},{"bearing":151,"targets":["domestic_animals","south_entrance"]}]},
     {"e":2838.94,"n":-6297.12,"stacks":[{"bearing":332,"targets":["domestic_animals","travel_rail_exhibit_1933"]},{"bearing":158,"targets":["south_gate_services","south_entrance"]}]},
     {"e":2884.48,"n":-6425.68,"stacks":[{"bearing":335,"targets":["domestic_animals","travel_and_transport"]}]}
+  ],
+  "fire_equipment": [
+    ["street_alarm", 2116, -3808.2, 1.64, 70],
+    ["hydrant", 2117.5, -3812, 1, 70],
+    ["street_alarm", 2235.25, -4458.2, 1.64, 183],
+    ["hydrant", 2231.5, -4458, 1, 183]
   ],
   "cans": [
     [2115.81,-3806.32],

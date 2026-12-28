@@ -83,10 +83,34 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
     }
     return null;
   }
+  // T-4712. Approach the two street boxes and pumper caps from the
+  // adjacent walk. Check the return trip and the hose outlets on each side.
+  for(const [kind,e,n,,yaw] of city.doc.fair_furnishings){
+    if(kind!=='street_alarm' && kind!=='hydrant')continue;
+    for(const angle of kind==='hydrant'?[yaw-90,yaw,yaw+90]:[yaw]){
+      const t=angle*Math.PI/180;
+      const at=r=>[e+r*Math.sin(t),n+r*Math.cos(t)];
+      const start=at(angle===yaw?3:1.35);
+      assert.equal(walk([start,at(.72)]),null,detail+' reach '+kind);
+      assert(Math.hypot(state.e-e,state.n-n)<.92);
+      assert.equal(walk([[state.e,state.n],start]),null,detail+' leave '+kind);
+    }
+  }
+  // The default gate arrival used to face the opposite bank of booths.
+  // Start at the published position, approach the pay booths and return.
+  const stops=JSON.parse(await readFile(new URL('goto/1933.json',dataBase))).places;
+  const phone=stops.find(p=>p.id==='gate_23rd_1933');
+  assert.match(phone.keywords,/public telephones/);
+  assert.match(city.fairRecord(phone.id).sidecar.research_note,/pay booths.*does not show/);
+  assert.ok(Math.hypot(phone.of[0]-2071.335,phone.of[1]+3810.332)<.02);
+  assert.ok(Math.abs(phone.yaw_deg-266.1)<1);
+  const approach=[[phone.e,phone.n],[2074.53,-3810.115],[2072.35,-3810.26]];
+  assert.equal(walk(approach),null,detail+' approach public telephones');
+  assert.equal(walk([[state.e,state.n],...approach.slice(0,2).reverse()]),null,detail+' leave pay booths');
+
   // T-4685. Follow each published drinking-water approach to within
   // arm's reach of the apron. Walk back from the actual stopping point.
-  const waterStops=JSON.parse(await readFile(new URL('goto/1933.json',dataBase)))
-    .places.filter(p=>p.id.startsWith('water_'));
+  const waterStops=stops.filter(p=>p.id.startsWith('water_'));
   assert.equal(waterStops.length,5);
   for(const {id,e,n,of:[x,y]} of waterStops){
     const scale=1.32/Math.hypot(e-x,n-y);
@@ -129,8 +153,7 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
   }
   // The north entrance is now the public start. Exercise the stepped
   // Time-Fortune aisle separately from the old Hall court arrival test.
-  const arrival = JSON.parse(await readFile(new URL('goto/1933.json', dataBase))).places
-    .find(p => p.id === 'time_fortune_terraces_1933');
+  const arrival = stops.find(p => p.id === 'time_fortune_terraces_1933');
   walker.teleport({local_e:arrival.e,local_n:arrival.n,yaw_deg:arrival.yaw_deg});
   assert.ok(dry(state.e,state.n) && Math.hypot(state.e-arrival.e,state.n-arrival.n)<.01);
   const aisle=[[2030.889,-3222.838],[2030.142,-3191.847]];
