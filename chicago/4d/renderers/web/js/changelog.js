@@ -1,4 +1,34 @@
 export const CHANGELOG = [ // newest first
+  { v: 4358, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'Sunlit walls, worn timber and smoother stops', kind: 'improvement',
+    items: [
+      'At Full detail on capable computers, look for wear on sidewalks, reflections in glass and softer stops as people walk.',
+      'In the fair crossing trial, walkers allow time to turn.',
+      'Earth roads keep their grain without repeating the same patch.',
+      'In Ultra, shaded brick throws less color across Lake Street.',
+    ] },
+  { v: 4357, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'A walker stops and a window catches the street', kind: 'improvement',
+    items: [
+      'Try a smoother turn of the shoulders as a walker stops.',
+      'Look for the opposite houses in the Glessner windows by day.',
+      'Watch the current divide at the Clark Street bridge in 1871.',
+    ] },
+  { v: 4356, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'Street surfaces, brighter colors and room echoes', kind: 'improvement',
+    items: [
+      'The boardwalk trial gives worn grain a softer sheen. Another breaks up patches of grit on roads.',
+      'Compare a different treatment of bright colors in sunlight.',
+      'Hear passing traffic linger briefly in a room or tunnel.',
+    ] },
+  { v: 4355, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'Reflected brick light, distant haze and crowded crossings', kind: 'improvement',
+    items: [
+      'A street lighting trial brings a trace of brick color into the shade.',
+      'Look toward the sun to compare the haze on distant buildings.',
+      'At the 1893 fair, try a different way for walkers to share a crossing.',
+    ] },
+  { v: 4354, ts: '2026-12-28T03:13:56.732Z', date: 'Dec 27, 2026, 9:13 PM CT', title: 'Elm roots and smoke at the roofline', kind: 'improvement',
+    items: [
+      'Up close, the elm trial rounds the roots and the shoulders of heavy branches.',
+      'In the Great Fire trial, smoke thins where it meets a roof.',
+    ] },
   { v: 4353, ts: '2026-12-28T03:11:31.708Z', date: 'Dec 27, 2026, 9:11 PM CT', title: 'Rain on the road and sunlight through the elms', kind: 'improvement',
     items: [
       'Watch raindrops ripple across puddles that cover the road grit.',
