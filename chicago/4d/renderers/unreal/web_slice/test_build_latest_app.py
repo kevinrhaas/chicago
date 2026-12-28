@@ -303,8 +303,8 @@ class Walks(unittest.TestCase):
             if r.stem.startswith('glessner_'):       # every place on that walk is one the house's tour anchors
                 self.assertGreater(named, 0)
             self.assertEqual(sum(not p.startswith('#') for p in C.inline(r).split(';')), len(way))
-            measure = re.search(r'measure:([^;]+)', C.inline(r)).group(1).split('>')
-            self.assertTrue({m.strip() for m in measure} <= {w[0] for w in way})
+            measure = re.search(r'measure:([^;]+)', C.inline(r))     # without one the walker times the whole route
+            self.assertTrue({m.strip() for m in (measure.group(1).split('>') if measure else [])} <= {w[0] for w in way})
             if not named:
                 continue
             for wrong in ((way[0][1] + 1, way[0][2], 0, way[0][4]), (way[0][1], way[0][2], 0, 12.0)):    # moved; turned
