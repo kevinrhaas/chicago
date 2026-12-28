@@ -115,6 +115,17 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   const [some, look] = deal(flowers[7]); look(9000, 0); ok('a flower that never comes close stops it', throws(() => F.gardens(() => some, look), /plants:middle: 60 pieces, 59 met in a close shape, 0 in two, 1 in none/));
 }
 
+/* a colour that reaches only a part of its piece */
+{
+  const pot = inst('context:fair:furnishing:planter:clay', new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), plain(), 1), share = [0, 0, 0, 0, 0, 0, 0, 0, 0.56, 0.92, 0.97, 1]; pot.setColorAt(0, new THREE.Color(1, 0.5, 0));
+  ok('a shape without the mask is not cut', F.cutByMask(pot) === null);
+  pot.geometry.setAttribute('garden', new THREE.BufferAttribute(new Float32Array(share.flatMap((v) => [v, 0, 0, 0, v, 0, 0, 0, v, 0, 0, 0])), 4)); const cuts = F.cutByMask(pot);
+  ok('a pot is cut into itself and its petals, near shares together', cuts.map((q) => `${q.mask}:${q.triangles}:${q.geometry.index.count}`).join() === '0:8:24,0.56:1:3,0.96:3:9', JSON.stringify(cuts.map((q) => [q.mask, q.triangles])));
+  pot.geometry.userData.numbers33 = true; ok('a cut keeps what is noted on its shape', F.cutByMask(pot).every((q) => q.geometry.userData.numbers33));
+  ok('the pot takes nothing of the colour, a petal its share', F.mixed([1, 0.5, 0], 0) === null && F.mixed([1, 0.5, 0], 0.56).map((v) => Math.round(v * 100)).join() === '100,72,44');
+  pot.geometry.attributes.garden.setX(1, 1); ok('a colour that ends within a triangle stops it', throws(() => F.cutByMask(pot), /ends within a triangle/));
+}
+
 /* two shapes of one thing, and the lists the page packs as it draws */
 {
   const { ReachField } = await import(pathToFileURL(path.join(WEB, 'js/reach-1933.js')).href), box = (h) => new THREE.BoxGeometry(1, h, 1), M = new THREE.Matrix4();

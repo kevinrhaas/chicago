@@ -335,10 +335,10 @@ def gardens(c, roofs, web):
     cell, want, own = lambda e, n: (int(e // .5), int(n // .5)), collections.defaultdict(list), 0
     for name, at in web.items():
         for p in at:
-            if roofs.has(p):
-                want[(name, *cell(*p))].append(p)
+            if roofs.has(p[:2]):
+                want[(name, *cell(*p[:2]))].append(p)
                 own += 1
-    laid = [(k, p) for (_, k), v in c.t.inst.items() if GARDEN.search(k) for p in v]
+    laid = [(k, p) for (_, k), v in c.t.inst.items() if GARDEN.search(k) and ':tinted_' not in k for p in v]
     held = 0
     for k, p in laid:
         name, (i, j) = k.split('furnishing:')[1], cell(p[0], p[1])
@@ -348,6 +348,60 @@ def gardens(c, roofs, web):
             held += 1
     c.row('context', 'garden pieces of the web, each in its close shape', own, held)
     c.row('context', 'garden pieces of the tiles, each at a place of its own', len(laid), held)
+
+
+def painted(c):
+    """{name of a piece's shape: {share of its own colour: [triangles, [[e, n, r, g, b], ...]]}}, as the tiles have them."""
+    out, m = collections.defaultdict(dict), c.t.m
+    for key in m['tiles']:
+        p = os.path.join(c.t.root, 'tiles', key, 'instances.json')
+        if key == 'outer' or not os.path.exists(p):
+            continue
+        i, j = map(int, re.match(r'e(-?\d+)_n(-?\d+)$', key).groups())
+        t = m['grid']['tile_m']
+        for g in json.load(open(p))['instances']:
+            q = m['prototypes'][g['prototype']]
+            own = re.search(r'(furnishing|city-traffic):(.*?)(:tinted_(\d+))?$', q['kind'])
+            if not own:
+                continue
+            cut = out[own[2]].setdefault(int(own[4] or 0) / 1000, [q['levels'][0]['triangles'], []])
+            cut[1] += [[r[0] + (i + .5) * t, (j + .5) * t - r[2], *(r[10:13] or [1, 1, 1])] for r in g['rows']]
+    return out
+
+
+def petals(c, roofs, garden, masks, tiles):
+    """A flower's colour reaches its petals and nothing else (fair-flowers-1933.js: mix(1, colour, share), a share a corner).
+    `masks`: {shape: {share: triangles}}, `garden` with each piece's colour. Cuts may gather shares within .04 of their own."""
+    faces = right = pieces = good = 0
+    for name, by in masks.items():
+        at, cuts = [p for p in garden[name] if roofs.has(p[:2])], tiles.get(name, {})
+        if not at:
+            continue
+        want = collections.Counter()
+        for share, n in by.items():
+            faces += n
+            own = [q for q in cuts if abs(q - float(share)) <= .0405 and (q == 0) == (float(share) == 0)]
+            want[min(own, key=lambda q: abs(q - float(share))) if own else None] += n
+        right += sum(n for q, n in want.items() if q is not None and cuts[q][0] == n)
+        for q in {q for q in want if q is not None}:
+            spots = collections.defaultdict(list)
+            for r in cuts[q][1]:
+                spots[int(r[0] // .5), int(r[1] // .5)].append(r)
+            for e, n, *colour in at:
+                i, j = int(e // .5), int(n // .5)
+                near = [r for a in (-1, 0, 1) for b in (-1, 0, 1) for r in spots.get((i + a, j + b), ()) if math.hypot(r[0] - e, r[1] - n) < .02]
+                good += any(max(abs(x - (1 - q + q * y)) for x, y in zip(r[2:], colour)) < .001 for r in near)
+        pieces += len(at) * max(1, len(want))
+    c.row('context', "triangles of the garden's shapes that take the flower's colour as the web gives it", faces, right)
+    c.row('context', "cuts of the garden's pieces, each in the web's own colour", pieces, good)
+
+
+def cars(c, tiles):
+    """A car's paint is on its body alone (city-traffic-1933.js): the rest of it, tyres and trim, stands beside it uncoloured."""
+    for name, cuts in sorted(tiles.items()):
+        if re.match(r'(bus|coupe|sedan|truck)$', name):
+            plain, body = cuts.get(0, [0, []]), cuts.get(1, [0, []])
+            c.row('context', f'driving cars whose paint ends at the body: {name}', len(plain[1]), len(body[1]) if plain[0] and body[0] and all(r[2:] == [1, 1, 1] for r in plain[1]) else 0)
 
 
 def boats(c, roofs, rows, routes, moving):
@@ -533,6 +587,9 @@ def fair_1933(c, roofs, inside, models):
     fronts(c, roofs, d['background_massing']['masses'], web['lot_m'])
     furnishings(c, roofs, d['fair_furnishings'], web['furnishings'])
     gardens(c, roofs, web['garden'])
+    tiles = painted(c)
+    petals(c, roofs, web['garden'], web['masks'], tiles)
+    cars(c, tiles)
     c.stand('context', 'direction posts', [r for r in d['fair_directions'] if roofs.has((r['e'], r['n']))], .5)
     f = d['south_fabric']
     fences(c, roofs, 'fences of the South Side', f['fences'], 'south-fabric:fences', 'shorter than half a metre: the web draws none (south-fabric-1933.js)')

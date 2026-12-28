@@ -1,0 +1,8 @@
+# T-1474: from the road's edge, round the west end of Hogan's store, over the worn yard
+# ground, into the reeds of the river bank and back out. No plant may stop a walker.
+road_edge, 103.5, -106
+past_the_store, 103.5, -89
+yard, 112, -80
+reeds_edge, 116.7, -59
+in_the_reeds, 116.5, -50
+back_out, 116.7, -59

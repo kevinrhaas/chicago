@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // T-3910: a repeating picture's positions near nought look the same and keep every triangle in its place.
-import { stepOf, nearNought, strayed } from './texture_positions.js';
+import { stepOf, nearNought, strayed, toHorizon } from './texture_positions.js';
 let bad = 0; const check = (what, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}`); if (!ok) bad++; };
 const R = 10497, M = 33648, CLAMP = 33071;
 check('a plain repeat moves by one', stepOf([{ scale: 1, wrap: R }]).step === 1);
@@ -25,4 +25,19 @@ check('a mesh already near nought is the same object', nearNought(o, [one, one])
 const u = nearNought(d, [null, one]); check('an axis that does not repeat stays', u.UV[u.I[0] * 2] === d.UV[0]);
 const close = { step: 1 / 0.833333, scale: 0.833333 }, w = nearNought(d, [close, close]);
 check('a scaled picture lies on the same place of itself', [...d.I].every((v, q) => [0, 1].every((c) => { const off = (d.UV[v * 2 + c] - w.UV[w.I[q] * 2 + c]) * 0.833333; return Math.abs(off - Math.round(off)) < 1e-3; })) && strayed(w, [close, close]) === 0);
+// A sheet of 200 by 400 m, one side 2 m high, carried to the horizon.
+const sheet = { P: [], N: [], UV: [], I: [] };
+for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) { sheet.P.push(x * 100 - 50, z ? 0 : 2, z * 200); sheet.N.push(0, 1, 0); sheet.UV.push(x / 2, z / 2); }
+for (let z = 0; z < 2; z++) for (let x = 0; x < 2; x++) { const v = z * 3 + x; sheet.I.push(v, v + 3, v + 1, v + 1, v + 3, v + 4); }
+const carried = (heights) => {
+  const P = Float32Array.from(sheet.P); heights.forEach((y, i) => { P[i * 3 + 1] = y; });
+  const h = toHorizon({ P, N: Float32Array.from(sheet.N), UV: Float32Array.from(sheet.UV), I: Uint32Array.from(sheet.I) }); let area = 0, over = 0;
+  for (let t = 0; t < h.I.length; t += 3) { const [p, q, r] = [0, 1, 2].map((c) => h.I[t + c] * 3), up = (h.P[q + 2] - h.P[p + 2]) * (h.P[r] - h.P[p]) - (h.P[q] - h.P[p]) * (h.P[r + 2] - h.P[p + 2]); area += up / 2; if (up <= 0) over++; }
+  return { h, over, area }; };
+const whole = 400e3 * 800e3 - 200 * 400, near = (x, want) => Math.abs(x - want) < 1e6;
+const hills = carried([2, 2, 2, 0, 0, 0, 0, 0, 0]), lake = carried([0, 0, 0, 0, 0, 0, 0, 0, 0]), shore = carried([1, 1, 1, 1, 1, -3, 1, 1, -3]);
+check('the way to the horizon closes round the sheet, faces up and leaves the sheet itself free', hills.over === 0 && near(hills.area, whole));
+check('it keeps the height of the rim it starts from', Math.max(...hills.h.P.filter((_, i) => i % 3 === 1)) === 2 && Math.min(...hills.h.P.filter((_, i) => i % 3 === 1)) === 0);
+check('a level sheet goes on from its four corners', lake.over === 0 && near(lake.area, whole) && lake.h.I.length < hills.h.I.length);
+check('ground under water at the rim is not carried', shore.over === 0 && shore.area < whole * 0.9 && Math.min(...shore.h.P.filter((_, i) => i % 3 === 1)) === -3);
 process.exit(bad ? 1 : 0);

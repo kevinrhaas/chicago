@@ -65,6 +65,7 @@ def shot():
     game = cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
     game.cinematic_quality_settings = True
     game.flush_streaming_managers = True
+    game.set_editor_property('disable_hlods', False)   # what stands beyond the loaded tiles is their far form
     game.texture_streaming = unreal.MoviePipelineTextureStreamingMethod.FULLY_LOAD
     lib.save_loaded_asset(cfg)
     unreal.log_warning('CHICAGO_STILLS_READY')

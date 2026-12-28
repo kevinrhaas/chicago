@@ -72,11 +72,13 @@ if (SCENE !== '1893_downtown') {
     // The gardens' pieces in their close shapes: stand beside each, as the page does. {name of the shape: [[e, n], ...]}
     const { createFairFlowers } = await import(web('js/fair-flowers-1933.js')), { meshes, update } = createFairFlowers(doc.fair_furnishings, field, null, 'full', raised);
     const FAR = new Set(['planter', 'planter:pedestal', 'urn:pedestal', 'vine', 'flowerbed', 'plants:middle']), part = 'context:fair:furnishing:', close = new Map(), known = new Map();
-    const look = () => { for (const m of meshes) for (let i = 0; i < m.count; i++) { const p = [...m.instanceMatrix.array.subarray(16 * i, 16 * i + 16)], name = m.name.slice(part.length), k = p.map((x) => x.toFixed(3)).join(); if (FAR.has(name)) known.set(k, p); else close.set(k, [name, p[12], -p[14]]); } };
+    const look = () => { for (const m of meshes) for (let i = 0; i < m.count; i++) { const p = [...m.instanceMatrix.array.subarray(16 * i, 16 * i + 16)], name = m.name.slice(part.length), k = p.map((x) => x.toFixed(3)).join(); if (FAR.has(name)) known.set(k, p); else close.set(k, [name, p[12], -p[14], ...m.instanceColor.array.subarray(3 * i, 3 * i + 3)]); } };
     look(); for (let before = -1; before !== close.size;) { before = close.size; for (const [k, p] of [...known]) if (!close.has(k)) { update(0, { position: new Vector3(p[12] + 5000, p[13], p[14]) }); update(0, { position: new Vector3(p[12], p[13] + 1.7, p[14]) }); look(); } }
     const room = meshes.filter((m) => FAR.has(m.name.slice(part.length))).reduce((n, m) => n + m.instanceMatrix.count, 0);   // each piece has its place kept in its far shape's list
     if (close.size !== room) throw new Error(`${room} garden pieces, ${close.size} met close by`);
-    lists.garden = {}; for (const [name, e, n] of close.values()) (lists.garden[name] ??= []).push([e, n]);
+    lists.garden = {}; for (const [name, ...at] of close.values()) (lists.garden[name] ??= []).push(at);
+    // How much of its own colour each triangle of a shape takes: {shape: {share: triangles}}. The shader reads it off the first of the corner's `garden`.
+    lists.masks = Object.fromEntries(meshes.filter((m) => lists.garden[m.name.slice(part.length)]).map((m) => { const g = m.geometry.attributes.garden, by = {}; for (let i = 0; i < g.count; i += 3) { const v = g.getX(i).toFixed(3); by[v] = (by[v] ?? 0) + 1; } return [m.name.slice(part.length), by]; }));
   }
   lists.buildings = Object.fromEntries([...own].map(([id, c]) => [id, packed(c)]));
   // The streets as the web lays them, which is what the points where the ground shows over the paving are held to.

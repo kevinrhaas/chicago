@@ -29,6 +29,7 @@ import web_relief  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_photos  # noqa: E402
+import web_water  # noqa: E402
 
 JOB = json.loads(Path(os.environ['TILES_JOB']).read_text())
 HOME = f"{JOB['root']}/surfaces"
@@ -212,6 +213,35 @@ def photographed(r, node, join, custom, colour):
     return first, (e, 'Lie'), (e, 'Keep'), (e, 'Wet')
 
 
+def watered(r, node, join, custom, colour, ripple):
+    """The web's river and lake (web_water.py): colour, how it lies, how rough it is and how much it mirrors; each but the first (expression, its output)."""
+    here, plain = node('WorldPosition', -1700, 9000), node('TruncateLWC', -1500, 9000)
+    join(here, '', plain, '')
+    near = node('WorldPosition', -1700, 9200, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+    across, down = node('DDX', -1500, 9200), node('DDY', -1500, 9300)
+    join(near, '', across, '')
+    join(near, '', down, '')
+    pins = {'At': custom('return P.xzy * 0.01;', -1200, 9000, 'CMOT_FLOAT3', P=(plain, '')),      # Unreal's x is east and its y south, in centimetres
+            'V': custom('return V.xzy;', -1200, 9100, 'CMOT_FLOAT3', V=(node('CameraVectorWS', -1500, 9100), '')),
+            'Px': custom('return length(abs(X.xy) + abs(Y.xy)) * 0.01;', -1200, 9200, 'CMOT_FLOAT1', X=(across, ''), Y=(down, '')),
+            'Far': custom('return length(P) * 0.01;', -1200, 9300, 'CMOT_FLOAT1', P=(near, '')),
+            'Fine': custom('return float2(N.x, -N.y) * K;', -700, 9400, 'CMOT_FLOAT2', N=(ripple, 'RGB'), K=(node('ScalarParameter', -900, 9500, parameter_name='NormalScale', default_value=1.0), '')),
+            'Body': custom('return C.rgb;', -700, 9500, 'CMOT_FLOAT3', C=(colour, '')),
+            'Sun': custom('return L.xzy;', -700, 9550, 'CMOT_FLOAT3', L=(node('AtmosphericLightVector', -900, 9550), '')),
+            'Rough0': node('ScalarParameter', -900, 9600, parameter_name='RoughnessFactor', default_value=0.17), 'T': node('Time', -900, 9700)}
+    e = custom(web_water.code(r), -400, 9000, 'CMOT_FLOAT3', **{k: (v, '') for k, v in pins.items()})
+    more = []
+    for k, t in (('Lie', 'CMOT_FLOAT3'), ('Rough', 'CMOT_FLOAT1'), ('Spec', 'CMOT_FLOAT1')):
+        o = unreal.CustomOutput()
+        o.set_editor_property('output_name', k)
+        o.set_editor_property('output_type', getattr(unreal.CustomMaterialOutputType, t))
+        more.append(o)
+    e.set_editor_property('additional_outputs', more)
+    body = node('ComponentMask', -200, 9000, r=True, g=True, b=True, a=False)
+    join(e, 'return', body, '')
+    return body, (e, 'Lie'), (e, 'Rough'), (e, 'Spec')
+
+
 def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
@@ -280,8 +310,10 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
     tint = node('PerInstanceCustomData3Vector', -950, -300, data_index=0, const_default_value=unreal.LinearColor(1, 1, 1, 1))
     own = times(node('VertexColor', -950, -180), '', tint, '', -650, -200)
     if water:
-        MEL.connect_material_property(factor, '', P.MP_BASE_COLOR)
-        MEL.connect_material_property(node('Constant', -600, 200, r=0.06), '', P.MP_ROUGHNESS)
+        colour, lie, rough, spec = watered(water, node, join, custom, factor, picture('NormalTexture', FLAT, S.SAMPLERTYPE_NORMAL, 950))
+        m.set_editor_property('tangent_space_normal', False)
+        for got, prop in (((colour, ''), P.MP_BASE_COLOR), (lie, P.MP_NORMAL), (rough, P.MP_ROUGHNESS), (spec, P.MP_SPECULAR)):
+            MEL.connect_material_property(*got, prop)
     else:
         base = picture('BaseColorTexture', WHITE, S.SAMPLERTYPE_COLOR, 0)
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
@@ -406,7 +438,7 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
 
 KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds, matt=k == 'Matt')
          for k, b in (('Opaque', B.BLEND_OPAQUE), ('Matt', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
-KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=True)
+KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=web_water.read(str(JOB['year']) == '1871'))      # the web's `river-water-1871.js`
 KINDS['Leaves', True] = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
 # `Leaves` stays in both names: import_masters.py `set_nanite` keeps the area of leaf cards by it.
 KINDS['Tree', True] = make('M_Year_Leaves_Tree', B.BLEND_MASKED, True, leaves=True, crown=True, tree=True)
