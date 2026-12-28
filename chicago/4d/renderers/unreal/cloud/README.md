@@ -2,8 +2,9 @@
 
 `build_native.py` does on Linux and Windows what `../build_mac.py` does on a Mac. The workflow
 `chicago-4d-unreal-build.yml` runs it on a Google machine that exists only for the build.
-Neither build has run yet; both machines passed a rehearsal without the engine on 2026-12-27
-(`{"action": "linux", "rehearse": true}`, a few cents).
+The Linux build first passed on 2026-12-28 (`../receipts/linux-cf9adb319.json`): about 40 minutes and
+15 cents, with Pixel Streaming in the package. The Windows build has not run; its machine passed a
+rehearsal without the engine (`{"action": "windows", "rehearse": true}`, a few cents).
 
 1. The owner starts Epic's ready-made Linux engine 5.8.2 download at unrealengine.com/linux with his
    own Epic sign-in, copies the download's link, and gives it to `copy_from_link.sh` in Google Cloud
