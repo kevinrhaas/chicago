@@ -138,7 +138,8 @@ for (const [x, , z] of basinLamps) {
   assert.ok(L.HALL_GLOW.window < 0.3 && L.HALL_GLOW.rise > 0 && L.HALL_GLOW.bays > 0);
   const src = await readFile(new URL('../renderers/web/js/fair-lighting-1893.js', import.meta.url), 'utf8');
   const walks = await readFile(new URL('../renderers/web/js/fair-walks.js', import.meta.url), 'utf8');
-  const walkOffset = Math.min(...[...walks.matchAll(/polygonOffsetFactor:\s*(-?[\d.]+)/g)].map((m) => +m[1]));
+  // T-4719: the walks take their offset from WALK_DEPTH_OFFSET, so read its factor too.
+  const walkOffset = Math.min(...[...walks.matchAll(/(?:polygonOffsetFactor|\bfactor):\s*(-?[\d.]+)/g)].map((m) => +m[1]));
   assert.ok(Number.isFinite(walkOffset) && L.ARC_POOL.offset < walkOffset, `the pool (${L.ARC_POOL.offset}) is drawn over the walk (${walkOffset})`);
   assert.match(src, /polygonOffsetFactor: ARC_POOL\.offset/);
   assert.match(src, /roofUp/);
