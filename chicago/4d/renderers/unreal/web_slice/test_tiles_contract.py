@@ -117,6 +117,8 @@ if not first:
     sys.exit(1)
 look1 = commandlet(LOOK)
 m = tb.load(EXP)
+shown = ((m['scene'].get('shown') or {}).get('weather') or {}).get('cloud')
+check("the year stands under the export's own weather", shown and (first['daylight']['sky'], first['daylight']['sky_from']) == (shown, 'the export'), f"{shown}; {first['daylight']}")
 check('no actor stands twice', all(len(v) == 1 for v in ours(look1).values()), f'{len(ours(look1))} actors')
 check('every placed piece is in the level', sum(r[2] for v in ours(look1).values() for r in v) == sum(sum(t['instances'].values()) for t in m['tiles'].values()))
 before = rt.tree(PROJ, '1835')

@@ -200,14 +200,8 @@ street wound face down solid, but the engine's walker slides over it and never l
 the committed-only import (`Scripts/ground_contact.py` `floors_up`: only under a material that
 draws both sides). 1835 has 138,679 such faces in its streets and 99,044 in its masters.
 
-The light follows the scene's own hour (`tile_frame.py`, with `slice_rules.daylight` and the
-slices' local exposure). It is stamped apart: a change of light brings in the unit
-`frame/year` alone. Nanite stays off: its fallback mesh had kept 251
-of 1.3 million ground triangles for collision.
-
-Sunlight comes through the leaves by the same rule as in a slice (`slice_rules.is_leaf`), in a
-material of its own. Open: crowns seen from below are still about a third as bright as in the web
-(1904, Prairie Avenue).
+The light is stamped apart: a change of light brings in the unit `frame/year` alone. Nanite
+stays off: its fallback mesh had kept 251 of 1.3 million ground triangles for collision.
 
 Every triangle of a master is solid, except its plants: grass blades, wall vines and glasshouse
 leaves are taken out of collision by the slices' own rule (`slice_rules.is_soft`,
@@ -234,3 +228,42 @@ than the export, all in the far water of `outer`: the web draws it as rings roun
 a ring leaves the water's rectangle it folds flat, into triangles with two corners at one place, which
 Unreal drops. And where the measured field ends (the lake, the field's edge) the export records a ground
 height of 0 to compare with, though the ground is drawn at its own height there and stands there in the level.
+
+## Light and weather
+
+The sun stands where the scene's own hour puts it (`tile_frame.py`, `slice_rules.daylight`). The
+sky is the one the web shows on that day (`weather.js`: a dated record, or else that month's
+climate), carried as `scene.shown.weather`: 1812 and 1871 fair, 1904 broken cloud, 1835 overcast.
+An export without it gets a fair sky. The import then warns, and its `daylight` says `sky_from: nothing`.
+
+Skylight is 1.3 times the engine's own, for every year and every height of the sun. On a grey plate
+in the open, shade gets 19% of the light on level ground in 1812 (sun at 43 degrees), 24% in 1904
+(63 degrees) and 34% in 1871 (15 degrees). NBS Building Science Series 152 calls a sky clear up to
+about 20%. Under an overcast no sun comes through, and the camera stays as it is on a clear day: the web
+holds one exposure in all weathers, so a dull day looks dull.
+
+The sky light catches the sky once, when the level opens. Refreshed all the time, as before, it drew the
+clouds into its picture every 16th frame, and those frames took about 16 ms longer (1904, M5 Max,
+1920x1080). Whatever changes the hour, the weather or the clouds in a running level must call Recapture
+Sky on `SkyLight` (`USkyLightComponent::RecaptureSky`, also a Blueprint node); nothing does so yet.
+
+Not measured, or not checked:
+
+- The cover and density of each kind of cloud are set by eye against the web.
+  A `clear` sky was never drawn.
+- What a leaf keeps, passes on and hands to the inside of a crown is tuned at four views.
+
+Light comes through leaves, reeds and grass (`slice_rules.is_leaf`), yellower where the leaf is
+green; a petal passes on its own colour. Under a closed sky the inside of a crown or a stand of reeds
+gets six times the share it gets on a clear day. That stands for something the web does and the sky does
+not: it sends its full sun through every blade in all weathers, which is half of all the light on
+1835's reeds. Its cattail heads are orange for the same reason; here they have the same colour and less
+light, and look dark brown. Seed heads and stalks have no gloss, as in the web.
+
+Open: 1871's leaves stand at about a third of the web's brightness. The web multiplies that year's
+sky by six, which its scene file calls a grade and not a measurement, and that is not copied here.
+The web also darkens a flower's head in its shader; here the heads of 1835 are paler than there.
+
+The first picture of a run is lit by a sky without clouds, so `year_stills.py` throws it away. A
+visitor does not see that: in the packaged 1904 slice, shade starts a little too bright and
+settles within about two seconds (measured once, on one Mac).
