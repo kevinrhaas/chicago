@@ -207,6 +207,12 @@ export const SEAT_REACH = Object.freeze({ bench: 0.28, bench_feet: 0.28, sit: In
 //   lies on along the seat rather than falling past the edge, so a coat's side at its hem, going forward
 //   with the thigh and back on the seat at once, lies on the seat instead of cutting down through it.
 // Reconstructed: how far cloth lies off a thigh and how a skirt falls from it is not recorded.
+// T-4718: the knee's band (seatWeights): where the cloth has no row within SEAT.knee below the knee, the
+// band reaches down to its first row below (up to `reach`), centred `shift` of that gap under the knee, so
+// that row rides up over the knee's front (fully once the gap is `ease` past SEAT.knee); the cloth on the
+// knee's half-bend bone stands `clear` further off the leg than the lap's.
+// `front`, `side`: the rows looked at are those in front of the knee (Z over `front`) within `side` of it across.
+export const LAP_KNEE = Object.freeze({ reach: 0.12, shift: 1.4, ease: 0.01, front: 0.15, side: 0.06, clear: 0.02 });
 export const LAP = Object.freeze({ z: Object.freeze([-0.065, -0.035]), slope: 1, margin: 0.01, drop: 0.4, edge: 0.03, over: 0.1 });
 const SEAT_LAY_M = 0.2;
 export const SEAT_DEG = Object.freeze([30, 25]); // thigh raise onto a seat: the drape starts, and goes back
@@ -593,7 +599,19 @@ function* makeBindingSteps(scene, found) {
     const s = new THREE.Bone(); s.name = `skirt_${name}_${k}`; s.matrixAutoUpdate = false; seatRoot.add(s); list.push(s);
   }
   // T-3553 round 11: the lap's lowering bones (LAP), the thighs and the shins, posed with them while sitting.
-  const lap = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map((n) => { const s = new THREE.Bone(); s.name = `skirt_lap_${n}`; s.matrixAutoUpdate = false; seatRoot.add(s); return s; });
+  // T-4718: and each knee's, half the bend between the thigh and the shin (LAP_KNEE), lowered and as drawn.
+  const lap = [...['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'knee_l', 'knee_r'].map((n) => [n, true]), ['knee_l', false], ['knee_r', false]].map(([n, low]) => {
+    const s = new THREE.Bone(); s.name = `skirt_lap_${n}${low ? '' : '_bare'}`; s.matrixAutoUpdate = false;
+    s.userData.lap = { of: n.replace('knee', 'calf'), low }; seatRoot.add(s); return s;
+  });
+  // T-4718: each shin's bind turn in its thigh, for the knee's half-bend bone (the shin's parent must be its thigh).
+  const kneeQ0 = {};
+  for (const s of SIDES) {
+    if (bone(`calf_${s}`).parent !== bone(`thigh_${s}`)) continue;
+    const q = new THREE.Quaternion();
+    new THREE.Matrix4().copy(sk.boneInverses[index.get(`thigh_${s}`)]).multiply(sk.boneInverses[index.get(`calf_${s}`)].clone().invert()).decompose(new THREE.Vector3(), q, new THREE.Vector3());
+    kneeQ0[s] = q;
+  }
   pelvis.add(seatRoot);
   seatRoot.updateMatrixWorld(true);
 
@@ -656,7 +674,7 @@ function* makeBindingSteps(scene, found) {
   }
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
-    seatRoot, lay, drop, lap, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
+    seatRoot, lay, drop, lap, kneeQ0, theta, kneeY, radiusAt: (t, y) => lookAngle(rMean, t, y), seat: null,
     innerAt: (t, y) => lookAngle(rMin, t, y), legF: { l: { hip: toF(hip.l, [0, 0, 0]), knee: toF(knee.l, [0, 0, 0]) }, r: { hip: toF(hip.r, [0, 0, 0]), knee: toF(knee.r, [0, 0, 0]) } },
     O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
     rayK, rayGain, raySin, rayCos, rowAllow, inset, panelPr, panelQr, panelCos0, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
@@ -893,9 +911,11 @@ function* rebindSteps(m, { waist, hem, lay, drop, lap, Fw, P, Q, yTop, len, wA, 
     ...lay.map(() => Ipm.clone()), ...drop.map(() => Ipm.clone()),
     // The lap's (T-3553 round 11): posed as their thigh or shin, their inverse that bone's own after a step
     // of LAP.drop back at rest (the pelvis frame's -Fw), so a share of one lowers the cloth that share of it.
+    // T-4718: a knee's half-bend bone is bound as its shin (it is the shin at rest), lowered or as drawn.
     ...lap.map((b) => {
       const back = new THREE.Matrix4().copy(Ipm).invert().multiply(new THREE.Matrix4().makeTranslation(-LAP.drop * Fw.x, -LAP.drop * Fw.y, -LAP.drop * Fw.z)).multiply(Ipm);
-      return osk.boneInverses[m.mIndex.get(b.name.slice('skirt_lap_'.length))].clone().multiply(back);
+      const inv = osk.boneInverses[m.mIndex.get(b.userData.lap.of)].clone();
+      return b.userData.lap.low ? inv.multiply(back) : inv;
     })];
   const skeleton = new THREE.Skeleton([...osk.bones, ...waist, ...hem, ...lay, ...drop, ...lap], [...osk.boneInverses, ...inv]);
   const out = { mesh, geometry: g, skeleton, origGeometry: src, origSkeleton: osk, shared: false, Ipm, mIndex: m.mIndex, seat: null };
@@ -968,7 +988,28 @@ function seatWeights(b, o, plan) {
   const ids = [], ws = [];
   const off = b.offset, { yFold, L } = plan, band = SEAT.band;
   const [z0, z1] = LAP.z, [c0, c1] = SEAT.crease;
-  const lapI = { thigh_l: nb + 4 * N_PANELS, thigh_r: nb + 4 * N_PANELS + 1, calf_l: nb + 4 * N_PANELS + 2, calf_r: nb + 4 * N_PANELS + 3 };
+  const L0 = nb + 4 * N_PANELS;
+  const lapI = { thigh_l: L0, thigh_r: L0 + 1, calf_l: L0 + 2, calf_r: L0 + 3, knee_l: L0 + 4, knee_r: L0 + 5, knee_bare_l: L0 + 6, knee_bare_r: L0 + 7 };
+  // T-4718 (LAP_KNEE): the knee's band, where the cloth goes from the thigh over the knee to the shin. A
+  // coarse level's cloth may have no row in SEAT.knee of the knee: its first row below lies on the shin
+  // and the cloth went straight from there to the next row up the thigh, under the bent knee. There the
+  // band reaches down to that row and is centred under it, so that row rides up onto the knee's front.
+  // Only a skirt that reaches past the knee goes over it (a girl's frock stops at the knee: as before).
+  const kneeBand = { long: b.yHem < b.kneeY - SEAT.knee };
+  for (const side of SIDES) {
+    const kx = b.legF[side].knee[0];
+    let below = -Infinity;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
+      if (f[2] > LAP_KNEE.front && Math.abs(f[0] - kx) < LAP_KNEE.side && f[1] < b.kneeY && f[1] > below) below = f[1];
+    }
+    const gap = kneeBand.long && b.kneeY - below <= LAP_KNEE.reach ? b.kneeY - below : 0, over = clamp((gap - SEAT.knee) / LAP_KNEE.ease, 0, 1);
+    // T-4718: and below the knee the cloth is lowered no more than over the knee's front: between the
+    // knees the lap falls to the seat, and the shins' cloth went back as far, behind the shins.
+    const kz = b.legF[side].knee[2], thK = Math.atan2(kx, Math.max(kz, 0) + b.innerAt(Math.atan2(kx, 1), b.kneeY));
+    const front = kneeBand.long ? lapDrop(b, thK, b.kneeY, side) : Infinity;
+    kneeBand[side] = { w: SEAT.knee + (gap - SEAT.knee) * over, y: b.kneeY - LAP_KNEE.shift * gap * over, front };
+  }
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(M); toFrame(b, v, f);
     const X = f[0], y = f[1], Z = f[2];
@@ -987,14 +1028,21 @@ function seatWeights(b, o, plan) {
       const th = Math.atan2(X, Z), fr = smooth((Z - z0) / (z1 - z0));
       if (fr > 0) {
         // On the lap (T-3553 round 11, LAP): each thigh, and each shin below the knee, lowered onto it.
-        const t = smooth((c0 - y) / (c0 - c1)), c = smooth((b.kneeY + SEAT.knee - y) / (2 * SEAT.knee)), wl = smooth((X + 0.05) / 0.1);
+        const t = smooth((c0 - y) / (c0 - c1)), wl = smooth((X + 0.05) / 0.1);
         pelvisPart(fr * (1 - t));
         for (const [side, share] of [['l', wl], ['r', 1 - wl]]) {
           if (!(share > 0)) continue;
-          const dT = lapDrop(b, th, y, side) / LAP.drop, dC = c > 0 ? lapDrop(b, th, b.kneeY, side) / LAP.drop : 0;
-          const wT = fr * t * (1 - c) * share, wC = fr * t * c * share;
-          ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`]);
-          ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC);
+          const kb0 = kneeBand[side], c = smooth((kb0.y + kb0.w - y) / (2 * kb0.w));
+          const dT = lapDrop(b, th, y, side) / LAP.drop, dC = c > 0 ? Math.min(lapDrop(b, th, b.kneeY, side), kneeBand[side].front) / LAP.drop : 0;
+          // T-4718 (LAP_KNEE): over the knee the cloth goes from the thigh to the shin by the knee's
+          // half-bend bone, not straight across: two bones blended straight across a bend of 80-odd
+          // degrees draw a chord inside it, 26% of the way in at the middle, and the bent knee (and on
+          // the coarse levels the leg's skin left under the cloth there) came through the skirt.
+          const knee = kneeBand.long && !!b.kneeQ0[side], kb = knee ? 1 - Math.abs(2 * c - 1) : 0;
+          const wT = fr * t * (knee ? Math.max(0, 1 - 2 * c) : 1 - c) * share, wK = fr * t * kb * share, wC = fr * t * (knee ? Math.max(0, 2 * c - 1) : c) * share;
+          const dK = Math.max(0, dC - LAP_KNEE.clear / LAP.drop);
+          ids.push(bi(`thigh_${side}`), lapI[`thigh_${side}`], bi(`calf_${side}`), lapI[`calf_${side}`], lapI[`knee_bare_${side}`], lapI[`knee_${side}`]);
+          ws.push(wT * (1 - dT), wT * dT, wC * (1 - dC), wC * dC, wK * (1 - dK), wK * dK);
         }
       }
       if (fr < 1) {
@@ -1617,6 +1665,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const sInv = new THREE.Matrix4(), sG = new THREE.Matrix4(), sT = new THREE.Matrix4(), sRot = new THREE.Matrix4(), sS = new THREE.Matrix4();
   const upL = new THREE.Vector3(), backL = new THREE.Vector3(), down0 = new THREE.Vector3(), pk = new THREE.Vector3(), pv = new THREE.Vector3(), ek = new THREE.Vector3(), dk = new THREE.Vector3();
   const qLay = new THREE.Quaternion(), qDrop = new THREE.Quaternion(), sS2 = new THREE.Matrix4();
+  const kQ = new THREE.Quaternion(), kM = new THREE.Matrix4(), kT = new THREE.Matrix4();
   /** `out` = I + (k - 1) a a^T: a squash by k along the unit axis `a` (T-3553 round 12). */
   function squash(out, a, k) {
     const e = k - 1;
@@ -1631,6 +1680,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const k = s === 'l' ? 0 : 1;
       chain(b.bones.thigh[s], b.lap[k].matrix); b.lap[k].matrixWorldNeedsUpdate = true;
       chain(b.bones.calf[s], b.lap[2 + k].matrix); b.lap[2 + k].matrixWorldNeedsUpdate = true;
+      // T-4718: the knee's half-bend bone: the thigh, then the shin's place in it turned half way from its
+      // bind turn to its turn now (LAP_KNEE), lowered and as drawn alike. A shin not on its thigh: the shin.
+      const calf = b.bones.calf[s], q0 = b.kneeQ0[s];
+      if (q0) {
+        kQ.copy(q0).slerp(calf.quaternion, 0.5);
+        kM.compose(calf.position, kQ, calf.scale).premultiply(chain(b.bones.thigh[s], kT));
+      } else kM.copy(b.lap[2 + k].matrix);
+      b.lap[4 + k].matrix.copy(kM); b.lap[6 + k].matrix.copy(kM);
+      b.lap[4 + k].matrixWorldNeedsUpdate = true; b.lap[6 + k].matrixWorldNeedsUpdate = true;
     }
     b.pelvis.updateWorldMatrix(true, false);
     sInv.copy(b.pelvis.matrixWorld).invert();

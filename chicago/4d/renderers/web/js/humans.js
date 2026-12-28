@@ -43,7 +43,7 @@ import { createHumanExpression, createExpressionPool, setUltraExpressionBudget }
 import { createHumanGait, RUN as GAIT_RUN } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
 import { createHumanGarments } from './human-garments.js';
-import { createHumanSkirt } from './human-skirt.js';
+import { createHumanSkirt, SEAT_REACH } from './human-skirt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
@@ -3814,7 +3814,7 @@ export class HumanActor {
       const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null, posed: false },
         life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false, basket: false },
         face: { near: false, distance: 0, mouth: null },
-        hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
+        hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false, lap: 0 },
         skirt: { state: '', root: null, gait: null, seat: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
@@ -3872,6 +3872,9 @@ export class HumanActor {
         const h = P.hands; h.state = this.state; h.root = this.root; h.viewer = cameraPosition; h.gait = gait; h.sink = this.life?.sink ?? 0; h.posed = posed;
         h.plant = this.planted(); h.task = this.taskHands();
         h.cloth = this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null; h.grasp = this.distance < CLOTH_HANDS_M * pixelScale;
+        // T-4718: sat on a seat in a skirt, the free hands rest on the lap (human-actions.js LAP_HANDS).
+        const sat = this.posture && !this.posture.task && !this.posture.motion && SEAT_REACH[this.posture.kind] > 0;
+        h.lap = sat && this.skirt?.bound ? posed : 0;
         this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
         if (this.actions.takeNod()) {
           this.life?.nod(); this.emotion.greet();
