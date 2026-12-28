@@ -683,7 +683,13 @@ export function chooseHumanLod(distance, tier = 'full', current = -1, { policy =
     // back in needs it short of the band by the same margin.
     const edge = bands[Math.min(current, lod)];
     const margin = edge * LOD_HYSTERESIS;
-    if (lod > current ? distance < edge + margin : distance > edge - margin) lod = current;
+    if (lod > current) {
+      if (distance < edge + margin) lod = current;
+    } else if (distance > edge - margin) {
+      // Approaching quickly can skip bands. Only the adjacent coarser level
+      // belongs in this margin, even if the last built body is farther away.
+      lod++;
+    }
   }
   return clamp(lod);
 }

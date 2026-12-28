@@ -1,3 +1,7 @@
+## Walking on low-power PCs
+
+Measure the first walk separately from a return along the same route. Check nearby people before and after their clothing finishes loading, the curb at Prairie and East Eighteenth, and oblique views of windows. Track frame gaps alongside load time and the peak virtual memory of 32-bit Chrome.
+
 ## Walking in company at the fairs (T-4721)
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.

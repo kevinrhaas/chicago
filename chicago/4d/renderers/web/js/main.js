@@ -2619,7 +2619,7 @@ async function boot() {
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state), stager: detailStager });
   // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
-  const sharpen = createSharpen(renderer);
+  const sharpen = createSharpen(renderer, { smoothEdges: weakDesktop && !multisample });
   let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
   // T-4174: Ultra (ultra.js) — ambient occlusion, reflections on water and a finer sun shadow map
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
