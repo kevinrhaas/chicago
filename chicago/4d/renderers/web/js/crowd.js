@@ -308,6 +308,17 @@ export const RUN_FROM_M_S = 2.4;
 export const LOOP_FADE_S = 1.2;
 /** T-4322: one of a party further than this (m) from where the rest have their place walks alone. */
 export const PARTY_JOIN_M = 12;
+/**
+ * T-4322 (People H37, round 13: the review saw a pack of walkers on 1871 State Street, two parties
+ * of four laid on one stretch of the walk walking through each other as one bunch of eight). One
+ * walking alone or a party that comes up behind strangers going the same way on the walk keeps
+ * behind them (`keepBehind`): within `lane_m` across of one of them and `ahead_m` before, it walks at
+ * their pace, `follow_m` back (less, slower: `slow` of their pace inside it). One laid inside
+ * another party at a cut (the first read, a jump, a new hour) steps back there before it is drawn
+ * walking. Read to `reach_m` from the eye (the middle tier's far edge); nearer whole figures step round
+ * one another as well (human-spacing.js).
+ */
+export const KEEP_BEHIND = Object.freeze({ lane_m: 0.7, ahead_m: 2.6, follow_m: 1.3, slow: 0.45, same_way: 0.6, reach_m: 110, cell_m: 2.4, settle_s: 0.6 });
 /** T-3553: seconds a walker to and fro takes to turn round at an end, at the end of its pause there. */
 export const TURN_S = 0.9;
 /**
@@ -1852,6 +1863,96 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
    * further than PARTY_JOIN_M from the rest of their party (listed late, at the edge of a read) walks
    * alone rather than holding the others back.
    */
+  /**
+   * T-4322 (round 13): who walks behind whom (KEEP_BEHIND). Each walker on a way (alone, or a
+   * party as one) that has strangers going its way just before it on the walk is given their pace
+   * (`followV`, less inside `follow_m`); one just laid at a cut inside another party (`settle`)
+   * is put back along its way out of them instead. Once a frame, before anyone is moved.
+   */
+  function keepBehind() {
+    const K = KEEP_BEHIND, units = new Map(), grid = new Map();
+    const cellOf = (e, n) => `${Math.floor(e / K.cell_m)},${Math.floor(n / K.cell_m)}`;
+    for (const p of people.values()) {
+      p.followV = null; p.followK = 1;
+      if (!p.route || p.gone || p.unseen || p.pivot > 0 || p.sAt == null || !(p.d < K.reach_m) || !Number.isFinite(p.e) || !Number.isFinite(p.heading)) continue;
+      const id = p.party?.id && parties.has(p.party.id) ? p.party.id : `1:${p.key}`;
+      let u = units.get(id);
+      if (!u) units.set(id, u = { id, ms: [], e: 0, n: 0, whole: false, settle: false });
+      const r = (p.heading * Math.PI) / 180;
+      p.kbE = Math.sin(r); p.kbN = Math.cos(r);
+      u.ms.push(p); u.e += p.e; u.n += p.n;
+      if (p.walker) u.whole = true;
+      // (Laid at a cut: open to being put back for its first moments, till its party has formed.)
+      // (A frame or two on, once its party stands in its places.)
+      if (p.settle) { p.settleAt ??= clock; if (clock - p.settleAt > K.settle_s) p.settle = false; else { u.settle = true; u.settled = clock - p.settleAt >= 0.1; } }
+      const c = cellOf(p.e, p.n);
+      (grid.get(c) ?? grid.set(c, []).get(c)).push(p);
+    }
+    for (const u of units.values()) { u.e /= u.ms.length; u.n /= u.ms.length; u.v = u.ms[0].pace ?? PACE_M_S; }
+    // Strangers on one another's lane, going the same way: for each unit, each other unit near it,
+    // how far before it (the least, `gap`) and behind it (the most, `last`) any of them is.
+    const meets = new Map();
+    for (const u of units.values()) {
+      for (const p of u.ms) {
+        const i0 = Math.floor(p.e / K.cell_m), j0 = Math.floor(p.n / K.cell_m);
+        for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const q of grid.get(`${i},${j}`) ?? []) {
+          const qid = q.party?.id && parties.has(q.party.id) ? q.party.id : `1:${q.key}`;
+          if (qid === u.id || p.kbE * q.kbE + p.kbN * q.kbN < K.same_way) continue;
+          const de = q.e - p.e, dn = q.n - p.n, along = de * p.kbE + dn * p.kbN, across = Math.abs(de * p.kbN - dn * p.kbE);
+          if (across >= K.lane_m || along >= K.ahead_m || along <= -K.ahead_m) continue;
+          const o = units.get(qid);
+          if (!o) continue;
+          let m = meets.get(u.id);
+          if (!m) meets.set(u.id, m = new Map());
+          const was = m.get(qid);
+          if (!was) m.set(qid, { o, gap: along, last: along, dir: [p.kbE, p.kbN] });
+          else { was.gap = Math.min(was.gap, along); was.last = Math.max(was.last, along); }
+        }
+      }
+    }
+    // Of two, the one further on leads; where they are in among each other (each has one of the
+    // other before and behind it), the fewer give way (one alone steps back out of a party).
+    const before = new Map();
+    for (const [uid, m] of meets) {
+      const u = units.get(uid);
+      for (const { o, gap, last, dir } of m.values()) {
+        const ahead = (o.e - u.e) * dir[0] + (o.n - u.n) * dir[1] > 0;
+        const among = gap < 0 && last > 0;
+        const follows = among && o.ms.length !== u.ms.length ? u.ms.length < o.ms.length : ahead;
+        if (!follows) continue;
+        const was = before.get(uid);
+        if (!was || gap < was.gap) before.set(uid, { o, gap });
+      }
+    }
+    // Their paces, the one in front first (a file of three keeps the first's).
+    const done = new Set();
+    const paceOf = (u, depth = 0) => {
+      if (done.has(u.id) || depth > 6) return u.v;
+      done.add(u.id);
+      const b = before.get(u.id);
+      if (!b) return u.v;
+      const lead = paceOf(b.o, depth + 1);
+      const k = b.gap <= 0 ? K.slow : b.gap < K.follow_m ? K.slow + (1 - K.slow) * (b.gap / K.follow_m) : 1;
+      u.cap = Math.min(u.v, lead * k);
+      if (u.cap < u.v - 1e-6) u.v = u.cap; else u.cap = null;
+      return u.v;
+    };
+    for (const u of units.values()) paceOf(u);
+    for (const u of units.values()) {
+      const b = before.get(u.id);
+      // Laid inside them at a cut, before anyone saw it walk: back along its way, out of them.
+      if (b && u.settle && u.settled && !u.whole && b.gap < K.follow_m) {
+        const back = K.follow_m - b.gap;
+        if (u.ms.every((p) => p.s >= back)) { for (const p of u.ms) { p.s -= back; p.leg = 0; p.settle = false; } u.cap = null; }
+      }
+      for (const p of u.ms) {
+        if (u.cap == null) continue;
+        p.followV = u.cap;
+        p.followK = Math.min(1, u.cap / Math.max(1e-3, p.pace ?? PACE_M_S));
+      }
+    }
+  }
+
   function paceParties() {
     for (const g of parties.values()) {
       let ref = 0, n = 0, w = 1;
@@ -1876,7 +1977,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const close = rows.filter((r) => Math.abs(r.along + r.gap - mid) <= PARTY_JOIN_M);
       for (const r of rows) r.p.partyV = null;
       if (close.length < 2) continue;
-      const v = partySpeeds(close, close[0].p.pace ?? PACE_M_S);
+      // (T-4322 round 13: behind strangers on the walk, at their pace: keepBehind.)
+      const v = partySpeeds(close, Math.min(close[0].p.pace ?? PACE_M_S, close[0].p.followV ?? Infinity));
       close.forEach((r, i) => {
         r.p.partyV = v[i];
         const path = r.p.walker?.actor?.path;
@@ -2152,6 +2254,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setRoute(p, way.path);
     p.returnPath = way.returnPath; p.housed = way.housed; p.open = way.open; p.next = null;
     p.s = along || p.returnPath ? p.phase * p.cum[p.cum.length - 1] : at;
+    // T-4322 (round 13): laid along their way at a cut: put back out of a party there (keepBehind).
+    p.settle = !!along; p.settleAt = null;
     if (along) p.unseen = false;
     else if ((p.returnPath && !way.drawnFar) || p.open?.[0]) hide(p);
   }
@@ -2185,7 +2289,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // endpoint until the same angular limits as the drawn body allow it away.
     if (p.pivot > 0) p.pivot = Math.max(0, p.pivot - Math.min(TURN_DEG_S * step, TURN_FRAME_DEG));
     // T-4322: one of a party goes at the party's pace (paceParties: spacing's slowing is in it).
-    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * (p.partyV ?? p.pace * (p.spacing?.paceK ?? 1));
+    // T-4322 (round 13): one alone behind strangers on the walk goes at their pace (keepBehind).
+    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * (p.partyV ?? Math.min(p.pace * (p.spacing?.paceK ?? 1), p.followV ?? Infinity));
     if (p.s >= len) {
       if (p.returnPath === p.route) {
         // Round, up one walk and down the other: on past the join, no turn.
@@ -2447,7 +2552,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone,
         door: !!(p.going?.door || p.leadDoor),
         // T-4322 (round 12): where in their stride they are (0-1; null before it is first set).
-        cycle: Number.isFinite(p.cycle) ? r(p.cycle, 3) : null }));
+        cycle: Number.isFinite(p.cycle) ? r(p.cycle, 3) : null,
+        // T-4322 (round 13): the pace of strangers before them they keep to (keepBehind; null: their own).
+        follow: p.followV == null ? null : r(p.followV, 2) }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
@@ -2753,6 +2860,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       drawNo++;
       let standIns = 0;
       standInCache.clear();
+      if (!still) keepBehind();
       if (parties.size && !still) paceParties();
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.card >= 1 && p.v === p.tv && !p.handing && !p.walker && p.reveal == null) { p.lag = (p.lag ?? 0) + step; continue; }
@@ -2949,7 +3057,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const pace = p.pace ?? PACE_M_S;
         const running = pace >= RUN_FROM_M_S && b.body.runFrames > 0;
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : b.body.walkStride * p.look.scale;
-        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (p.spacing?.strideK ?? 1) * (step + (p.lag ?? 0))) / stride : 0)) % 1;
+        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (p.spacing?.strideK ?? 1) * (p.followK ?? 1) * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
         if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;
