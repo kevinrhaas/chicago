@@ -55043,7 +55043,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 
 ### L-fair-parties-4721 — Fewer visible visitors on the fairgrounds
 
-**Decision:** Draw about half the visitors at both fairs, with most walkers in pairs or small parties. Retain staff, ticket service and the dated attendance records.
+**Decision:** Draw about half the visitors at both fairs, with most walkers in pairs or small parties. Retain staff, admission lines and the dated attendance records.
 **Evidence:** The attendance and visitor studies still govern the relative loads by day, hour and location. The owner requested a quieter display and fewer regular files of walkers on 2026-12-28.
 **What is reconstructed:** The display share, party sizes, companions, gaps and individual courses are illustrative. The visible crowd is a sample and cannot be used to count admissions.
 **How to resolve:** Separate observations of groups in dated stereographs or sequences could refine the spacing. A single exposure cannot establish a walking trajectory.
