@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4353, ts: '2026-12-28T03:11:31.708Z', date: 'Dec 27, 2026, 9:11 PM CT', title: 'Rain on the road and sunlight through the elms', kind: 'improvement',
+    items: [
+      'Watch raindrops ripple across puddles that cover the road grit.',
+      'As the sun moves, one side of a tree warms while branches inside stay cool.',
+      'Up close, soft shadows give faces more depth around the eyes, nose and mouth.',
+    ] },
   { v: 4352, ts: '2026-12-28T02:25:21.384Z', date: 'Dec 27, 2026, 8:25 PM CT', title: 'Fairground ticket booths, glass souvenirs and lagoon landings', kind: 'feature',
     items: [
       'In 1893, visit the 60th Street ticket booths, compare rolling chair rates and walk between shelves of cut glass at Libbey.',
