@@ -2654,8 +2654,11 @@ async function boot() {
   const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
   let streetMode = lighting;
   const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined' });
+  const gaslight = YEAR === '1871' && device.ultraEligible && params.get('gaslight') === '1'
+    ? (await import('./gaslight-1871.js')).createGaslight() : null;
   function prepareCity(city) {
     if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
+    gaslight?.prepare(city.group);
     return city;
   }
   const ultraShadow = (level) => ultraOn && level === 'full';
@@ -13402,6 +13405,7 @@ async function boot() {
       // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
       world.streetShadows(streetMode !== 'original' && ultraFrame);
+      gaslight?.update(streetFurniture, camera.position, ultraFrame && !confidence.enabled);
       try {
         indirectMask.value = !!ultraFrame && streetLook.indirect && !confidence.enabled && streetMode !== 'original';
         confidence.render(renderer, scene3d, camera);
