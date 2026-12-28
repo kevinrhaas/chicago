@@ -204,13 +204,23 @@ function materialPort(renderer, notes) {
     if (m.side !== THREE.FrontSide) json.doubleSided = true;
     const label = slug(forceName ?? m.name ?? m.type) + (fades ? '_softedge' : '');
     if (m.map && m.map.colorSpace !== THREE.SRGBColorSpace) (notes.linearColours ??= new Set()).add(label);
-    const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
-    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades,
+    const photo = photoOf(m);
+    const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours, ...(photo ? [photo] : [])]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
+    const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades, photo,
       channels: new Set([m.map, m.roughnessMap, m.normalMap, m.aoMap].filter(Boolean).map((t) => t.channel ?? 0)) };
     byId.set(id, out); byUuid.set(key, out);
     return out;
   }
   return { port, read, byId };
+}
+
+/** What a photographed surface (photo-surfaces-1871.js) was given: the size of its photographs, their relief and the soot. It says so in its
+ *  program's key only. Which photograph a corner wears is `aPhoto`, -1 for none. Null for any other material. */
+export function photoOf(m) {
+  if (!Object.hasOwn(m, 'customProgramCacheKey')) return null;
+  const k = String(m.customProgramCacheKey()), at = k.indexOf('chicago4d-photo-3951'); if (at < 0) return null;
+  const got = /^[^:|]*:([\d.]+):([01]):([01])(?=\||$)/.exec(k.slice(at)); if (!got) throw new Error(`${m.name || m.type}: the photographs' key reads ${k.slice(at, at + 60)}`);
+  return { scale: Number(got[1]), bump: got[2] === '1', soot: got[3] === '1' };
 }
 
 /** How far two readings of an unchanged picture may be apart, in 255ths a channel. The graphics card
@@ -280,7 +290,9 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     }
     for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
   }
-  const pair = (a) => { if (!a) return null; const o = new Float32Array(n * 2); for (let i = 0; i < n; i++) { o[i * 2] = a.getX(order[i]); o[i * 2 + 1] = a.getY(order[i]); } return o; };
+  let photo = null; const pair = (a) => { if (!a) return null; const o = new Float32Array(n * 2); for (let i = 0; i < n; i++) { o[i * 2] = a.getX(order[i]); o[i * 2 + 1] = a.getY(order[i]); } return o; };
+  // A photographed surface: which photograph a corner wears. A file cannot have a second set without a first, so that is nought where there is none.
+  if (uv1 === 'photo') { const f = g.attributes.aPhoto; uv1 = false; photo = new Float32Array(n * 2); for (let i = 0; i < n; i++) photo[i * 2] = f ? f.getX(order[i]) : -1; }
   // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
   const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && material.transparent;
   let C = null;
@@ -298,7 +310,7 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
     order.forEach((q, i) => { const x = Math.abs(na.getX(q)) > 0.5; at.set([x ? pos.getZ(q) : pos.getX(q), pos.getY(q)], i * 2); wall.set([x ? 1 : 0, f.getX(q)], i * 2); });
     return { P, N, UV: at, UV1: wall, C, I };
   }
-  return { P, N, UV: pair(g.attributes.uv), UV1: uv1 ? pair(g.attributes.uv1) : null, C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
+  return { P, N, UV: pair(g.attributes.uv) ?? (photo && new Float32Array(n * 2)), UV1: photo ?? (uv1 ? pair(g.attributes.uv1) : null), C, I, ...(face ? { coded: true } : {}), ...(face && g.attributes.uv2 ? { UV2: pair(g.attributes.uv2), UV3: pair(g.attributes.uv3) } : {}) };
 }
 
 /**
@@ -735,7 +747,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
 
   /* -- one top-level layer -- */
-  const uvNeeds = (mat) => mat.channels.has(1);
+  const uvNeeds = (mat) => { if (mat.photo && mat.channels.has(1)) throw new Error(`${mat.id} has a second set of picture positions: its photographs' number has no place`); return mat.photo ? 'photo' : mat.channels.has(1); };
   /**
    * Layers that choose each part by the visitor's distance, and make some only when he comes near:
    * the eye is stood beside every part in turn and the web's own update asked what it draws there.
@@ -1132,7 +1144,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
     const tex = []; for (let i = 0; i < m.textures.length; i++) tex.push({ name: `${id}_t${i}`, png: await encodePng(m.textures[i]), wrapS: m.textures[i].wrapS, wrapT: m.textures[i].wrapT });
     await put(`materials/${id}.glb`, writeGlb({ ...swatches([m.json]), textures: tex }));
-    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...notes.fair?.recipes[id] };
+    out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...notes.fair?.recipes[id] };
   }
   if (folded.size) throw new Error(`more than half of the triangles have no area, so only the web's shader opens the shape, and nothing here says how: ${[...folded].map(([k, n]) => `${k}, ${n}`).sort().join('; ')}`);
   if (unsettled.size) throw new Error(`a picture's positions lie too far from nought for Unreal's 16 bits, and it does not repeat by a whole number: ${[...unsettled].map(([k, n]) => `${k}: ${n} triangles`).sort().join('; ')}`);

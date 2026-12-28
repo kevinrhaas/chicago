@@ -133,5 +133,16 @@ ok('each house carries its own seed and unit', seen(right, [19 / 3, 0]) == [0, 0
 ok('two houses with their seeds exchanged do not pass', seen(right[::-1], [19 / 3, 0]) == [2, 48])
 ok('nor a unit of the wrong width', seen(right, [7.6, 0]) == [1, 24])
 ok('nor an export without them', seen([], []) == [2, 0])
+# Two pots of 1933: one a clay pot, one a bowl on a pedestal.
+def planted(*laid):
+    c = Check()
+    c.t.inst = {('context', f'context fair:furnishing:{k}'): np.array(at, float) for k, at in laid}
+    F.gardens(c, F.Roofs(c, parts), {'planter:clay': [[50, 40]], 'planter:bowl': [[90, 40]]})
+    return [r['missing'] for r in c.rows]
+clay, bowl = ('planter:clay', [[50, 40, 0]]), ('planter:bowl', [[90, 40, 0]])
+ok('a garden with each pot once passes', planted(clay, bowl) == [0, 0], planted(clay, bowl))
+ok('a pot with its far shape in the same place does not', planted(clay, bowl, ('planter', [[50, 40, 0]])) == [0, 1])
+ok('nor a pot in its far shape alone', planted(bowl, ('planter', [[50, 40, 0]])) == [1, 1])
+ok('nor the same shape twice in one place', planted(('planter:clay', [[50, 40, 0]] * 2), bowl) == [0, 1])
 print(f'{len(bad)} FAILED' if bad else 'all passed')
 sys.exit(bool(bad))
