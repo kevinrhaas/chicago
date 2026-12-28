@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4375, ts: '2026-12-28T17:38:07.648Z', date: 'Dec 28, 2026, 11:38 AM CT', title: 'Walkers turn with their steps', kind: 'fix',
+    items: [
+      'On Prairie Avenue, a walker edging past a carriage turns with the sidestep.',
+      'At the 1835 barracks, people leaving the doorway face the turn sooner.',
+    ] },
   { v: 4374, ts: '2026-12-28T16:22:27.120Z', date: 'Dec 28, 2026, 10:22 AM CT', title: 'More room to stroll at both Chicago fairs', kind: 'improvement',
     items: [
       'About half as many visitors appear in 1893 and 1933. Watch pairs and small groups drift along the promenades at uneven intervals.',
