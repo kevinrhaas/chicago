@@ -1174,6 +1174,8 @@ step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows th
   node tools/test_human_drape.mjs
 step "No shirt shows through the Potawatomi woman's blanket more than drawn, the trousers' front bridges the fork with no V into the groin, and the soldier's cartridge box hangs from the belt laid to the back, standing, walking and seated, at every level (T-3553)" \
   node tools/test_human_fit_layers.mjs
+step "Walking (the gait as well as the clip) and with the ankle turned, no shoe comes out through the back of a pattern-cut trouser leg above its hem at any level: Philip Peck, the 1812 private and Patrick Mahoney, from behind and either side of it (T-3553)" \
+  node tools/qa_human_heel_hems.mjs
 step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
   node tools/test_1812_shoulder_cloth.mjs
 step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
