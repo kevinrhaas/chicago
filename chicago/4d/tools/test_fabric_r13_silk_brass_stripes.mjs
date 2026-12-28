@@ -5,8 +5,8 @@
  *
  *  1. "brass does not read as metal" (materials/brass.jpg, Lieut. Allen's gilt buttons under the
  *     town's sky): a metal shows what it mirrors. On the real exports, each metal button's face:
- *     how far its normals lean off the button's axis at the rim, before and after fabric.js
- *     domeMetal, and the spread of what it mirrors of the materials sheet's town sky (?sky=town: blue
+ *     dressed by the page's own passes, how far its normals lean off the button's axis at the rim,
+ *     before and after fabric.js domeMetal, and the spread of what it mirrors of the materials sheet's town sky (?sky=town: blue
  *     above, a pale horizon, brown ground; luminance, unblurred) seen from the sheet's coat view;
  *     every other metal piece (a sword's mounts) left as it is.
  *  2. "the silk still reads as plastic" (materials/silk.jpg, Mrs. Armour's figured silk bodice, its
@@ -14,9 +14,9 @@
  *     there, three's GGX as drawn with fabric.js's lustre and roughness, before (round 12's
  *     2.2 and .6) and after (SILK_SHEEN); the glow in its own colour and the grain's depth.
  *  3. "stripe kinks still show" (materials/wool.jpg, W. W. Kimball's pinstripe sack coat): on the
- *     dressed coat, the share of each piece's face whose own turn runs along the stripes' way across
- *     (where the stripes draw out into long slanted bars, faded after: LAY.edge), and where the
- *     sleeve's lay meets the body's (a seam drawn there after: LAY.seam).
+ *     dressed coat, the share of each piece an edge or a fold fade would take (tried on picture run
+ *     2, no gain, left off), and the sleeve seam drawn where the sleeve's lay meets the body's
+ *     (LAY.seam).
  *
  * Node evidence only: no GPU, no browser picture. `--json <file>` writes every number.
  */
@@ -128,7 +128,7 @@ function blurred(r) {
 const VIEW = norm([Math.sin(16 * Math.PI / 180), 0.06, Math.cos(16 * Math.PI / 180)]);
 /** Each button-sized piece's face: the most its normals lean off its own axis, and the spread (10th
  *  to 90th percentile over its area, normals interpolated as drawn) of the sky luminance it mirrors. */
-function buttonFaces(mesh) {
+function buttonFaces(mesh, picked = null) {
   const g = mesh.geometry, pos = g.attributes.position, nrm = g.attributes.normal, idx = g.index;
   const n = pos.count, par = Int32Array.from({ length: n }, (_, i) => i);
   const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
@@ -142,15 +142,21 @@ function buttonFaces(mesh) {
     const ids = [vi(t), vi(t + 1), vi(t + 2)], [A, B, C] = ids.map(P);
     const x = [(B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])];
     const l = Math.hypot(...x); if (!(l > 0)) continue;
-    const r = find(ids[0]); (byPiece.get(r) ?? byPiece.set(r, []).get(r)).push({ ids, n: x.map((v) => v / l), area: l / 2 });
+    const vn = norm([0, 1, 2].map((c) => ids.reduce((q, i) => q + N(i)[c], 0)));   // which way it looks: its corners' normals, as domeMetal reads it
+    const r = find(ids[0]); (byPiece.get(r) ?? byPiece.set(r, []).get(r)).push({ ids, n: vn, area: l / 2 });
   }
   const res = [];
-  for (const faces of byPiece.values()) {
+  // the faces measured, and each one's axis, chosen before domeMetal and kept after it
+  const chosen = picked ?? [];
+  if (!picked) for (const faces of byPiece.values()) {
     // the face: the faces turned within 30 degrees of the piece's front (+z, the bind pose's)
     const face = faces.filter((f) => f.n[2] > Math.cos(30 * Math.PI / 180));
     const area = face.reduce((s, f) => s + f.area, 0), total = faces.reduce((s, f) => s + f.area, 0);
-    if (!face.length || area < 0.45 * total) continue;
-    const ax = norm(face.reduce((s, f) => s.map((v, k) => v + f.n[k] * f.area), [0, 0, 0]));
+    if (!face.length || area < 0.3 * total) continue;
+    chosen.push({ face: face.map((f) => ({ ids: f.ids, area: f.area })), ax: norm(face.reduce((s, f) => s.map((v, k) => v + f.n[k] * f.area), [0, 0, 0])) });
+  }
+  res.picked = chosen;
+  for (const { face, ax } of chosen) {
     let lean = 0; const samples = [];
     for (const f of face) {
       for (const i of f.ids) lean = Math.max(lean, Math.acos(Math.min(1, dot(N(i), ax))));
@@ -169,19 +175,23 @@ function buttonFaces(mesh) {
 }
 const METALS = [['peck_philip_1835', 'accessory__gilt_buttons'], ['trader_1812', 'accessory__gilt_buttons_1810'], ['officer_first_infantry_1812', 'accessory__brass_1812']];
 for (const [asset, matName] of METALS) for (const lod of [0, 1, 2, 3]) {
-  let g; try { g = await load(asset, lod); } catch { continue; }
+  // dressed by the page's own passes first, as the page draws it: they move a button's points with
+  // the cloth under it and bend its face (round 12's lesson: a swatch's ideal disc passed while the
+  // picture failed)
+  let g; try { g = dress(await load(asset, lod), asset); } catch (e) { if (lod === 0) throw e; continue; }
   const meshes = []; g.scene.traverse((o) => { if (o.isMesh && o.material?.name === matName) meshes.push(o); });
   for (const mesh of meshes) {
     const before = buttonFaces(mesh), nBefore = mesh.geometry.attributes.normal.array.slice();
     const pieces = F.domeMetal(mesh), again = F.domeMetal(mesh);
-    const after = buttonFaces(mesh);
+    const after = buttonFaces(mesh, before.picked);
     const pos = mesh.geometry.attributes.position;
     const row = { asset, lod, mesh: mesh.name, pieces_domed: pieces, faces: before.length,
       lean_deg: [Math.max(...before.map((b) => b.lean_deg)), Math.max(...after.map((b) => b.lean_deg))].map((v) => +v.toFixed(1)),
       mirrored_range: [before, after].map((L) => +(L.reduce((s, b) => s + b.spread, 0) / Math.max(L.length, 1)).toFixed(3)),
       mirrored_height_deg: [before, after].map((L) => +(L.reduce((s, b) => s + b.height, 0) / Math.max(L.length, 1)).toFixed(1)) };
     out.brass.push(row);
-    console.log(`1. ${asset} lod${lod} ${mesh.name.replace(`${asset}_`, '')}: ${pieces} of ${before.length} faces domed; rim lean ${row.lean_deg[0]} -> ${row.lean_deg[1]} deg; what it mirrors spans ${row.mirrored_height_deg[0]} -> ${row.mirrored_height_deg[1]} deg of the sky's height (10-90% of its area), luminance spread ${row.mirrored_range[0]} -> ${row.mirrored_range[1]}`);
+    if (!/buttons/.test(matName)) console.log(`1. ${asset} lod${lod} ${mesh.name.replace(`${asset}_`, '')} (no button): ${pieces} piece${pieces === 1 ? '' : 's'} domed`);
+    else console.log(`1. ${asset} lod${lod} ${mesh.name.replace(`${asset}_`, '')}: ${pieces} of ${before.length} faces domed; rim lean ${row.lean_deg[0]} -> ${row.lean_deg[1]} deg; what it mirrors spans ${row.mirrored_height_deg[0]} -> ${row.mirrored_height_deg[1]} deg of the sky's height (10-90% of its area), luminance spread ${row.mirrored_range[0]} -> ${row.mirrored_range[1]}`);
     assert.equal(again, 0, 'domed once a geometry');
     if (/buttons/.test(matName)) {
       assert(pieces >= 1 && pieces >= after.length, `${asset} lod${lod}: every button domed`);
@@ -241,14 +251,17 @@ out.silk.neck_silk_unchanged = true;
 // The dressed coat (the page's dress(), tailorMenswear()), its pieces in their bind pose as the shader
 // reads them (vChiFabricP, vChiFabricN). For each piece: how fast its face turns (each triangle's
 // greatest angle between its corners' normals over its longest side), as a share of its area where
-// that passes LAY.fold at the sheet's lapel view (22 degrees over 600 px at 0.62 m: 0.40 mm a pixel)
-// and its coat view (1.25 m: 0.81 mm), stripes faded to their mean there; and for the body (laid by
-// arc round the upright axis) the share whose face turns along the stripes' way across past LAY.edge.
+// that passes a fold onset at the sheet's lapel view (22 degrees over 600 px at 0.62 m: 0.40 mm a
+// pixel) and its coat view (1.25 m: 0.81 mm), and for the body (laid by arc round the upright axis,
+// or round the arm's line) the share whose face turns along the stripes' way across past an edge
+// onset. The onsets are picture run 2's (fold .03, edge .5); both changed nothing to see, so LAY
+// leaves them off (0) and only the seam is drawn: these shares say how little of each piece they took.
 {
   const g = dress(await load('glessner_john_j_1904', 0), 'glessner_john_j_1904');
   const PIECES = ['frock_coat_body', 'frock_coat_lapels', 'lapel_silk', 'sack_skirts'];
   const PX = { lapel: 2 * 0.62 * Math.tan(11 * Math.PI / 180) / 600 * 1000, coat: 2 * 1.25 * Math.tan(11 * Math.PI / 180) / 600 * 1000 };
-  out.stripes = { lay: { seam: F.LAY.seam, edge: F.LAY.edge, fold: F.LAY.fold }, mm_per_px: { lapel: +PX.lapel.toFixed(2), coat: +PX.coat.toFixed(2) }, pieces: {} };
+  const FOLD = 0.03, EDGE = 0.5;   // picture run 2's onsets
+  out.stripes = { lay: { seam: F.LAY.seam, edge: F.LAY.edge, fold: F.LAY.fold }, tried: { fold: FOLD, edge: EDGE }, mm_per_px: { lapel: +PX.lapel.toFixed(2), coat: +PX.coat.toFixed(2) }, pieces: {} };
   g.scene.traverse((o) => {
     if (!o.isMesh) return; const k = PIECES.find((p) => o.name.includes(p)); if (!k) return;
     const geo = o.geometry, pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index;
@@ -264,13 +277,13 @@ out.silk.neck_silk_unchanged = true;
       const turn = Math.max(Math.acos(Math.min(1, dot(na, nb))), Math.acos(Math.min(1, dot(nb, nc))), Math.acos(Math.min(1, dot(nc, na))));
       const perMm = turn / Math.max(Math.max(...e) * 1000, 1e-3);
       total += area;
-      for (const v of ['lapel', 'coat']) { const r = perMm * PX[v]; if (r > F.LAY.fold) share[v][0] += area; if (r > 2 * F.LAY.fold) share[v][1] += area; }
+      for (const v of ['lapel', 'coat']) { const r = perMm * PX[v]; if (r > FOLD) share[v][0] += area; if (r > 2 * FOLD) share[v][1] += area; }
       if (k === 'frock_coat_body') {
         // the shader's own way across: round the body, or round the arm's line on the sleeve (armOf)
         const m = [0, 1, 2].map((c) => (A[c] + B[c] + C[c]) / 3), n = norm(x);
         const d = arm && [Math.abs(m[0]) - arm[0], m[1] - arm[1], m[2] - arm[2]];
         const across = norm(arm && d[0] > 0 && Math.hypot(d[1], d[2]) < F.LAY.armReach ? [0, -d[2], d[1]] : [m[2], 0, -m[0]]);
-        if (Math.abs(dot(n, across)) > F.LAY.edge) edge += area;
+        if (Math.abs(dot(n, across)) > EDGE) edge += area;
       }
     }
     const row = out.stripes.pieces[k] ?? (out.stripes.pieces[k] = { area_m2: 0, fold_lapel: 0, fold_lapel_full: 0, fold_coat: 0, fold_coat_full: 0, edge: 0 });
@@ -279,14 +292,15 @@ out.silk.neck_silk_unchanged = true;
   for (const [k, r] of Object.entries(out.stripes.pieces)) {
     for (const f of ['fold_lapel', 'fold_lapel_full', 'fold_coat', 'fold_coat_full', 'edge']) r[f] = +(r[f] / r.area_m2).toFixed(4);
     r.area_m2 = +r.area_m2.toFixed(4);
-    console.log(`3. Kimball's ${k}: ${(r.fold_lapel * 100).toFixed(1)}% of its face turns faster than LAY.fold at the lapel view (${(r.fold_lapel_full * 100).toFixed(1)}% faded whole), ${(r.fold_coat * 100).toFixed(1)}% at the coat view${k === 'frock_coat_body' ? `; ${(r.edge * 100).toFixed(1)}% turned along the stripes' way across past LAY.edge` : ''}`);
+    console.log(`3. Kimball's ${k}: ${(r.fold_lapel * 100).toFixed(1)}% of its face turns faster than the tried fold onset at the lapel view (${(r.fold_lapel_full * 100).toFixed(1)}% faded whole), ${(r.fold_coat * 100).toFixed(1)}% at the coat view${k === 'frock_coat_body' ? `; ${(r.edge * 100).toFixed(1)}% turned along the stripes' way across past the tried edge onset` : ''}`);
   }
   const P3 = out.stripes.pieces;
   assert(P3.lapel_silk && P3.frock_coat_body, 'the facing and the body are there');
   assert(P3.lapel_silk.fold_lapel > 0, 'the facing folds over somewhere (its notch): the stripes fade there');
   for (const [k, r] of Object.entries(P3)) assert(r.fold_lapel < 0.15 && r.fold_coat < 0.25, `${k}: the fold fade leaves the stripes on the rest of the piece (${r.fold_lapel}, ${r.fold_coat})`);
   assert(P3.frock_coat_body.edge < 0.2, `the edge fade takes only faces turned square to the stripes (${P3.frock_coat_body.edge})`);
-  assert(F.LAY.seam > 0 && F.LAY.edge > 0 && F.LAY.fold > 0, 'seam, edge and fold are on');
+  assert(F.LAY.seam > 0, 'the sleeve seam is drawn');
+  assert.equal(F.LAY.edge, 0, 'edge fade off (no gain on picture run 2)'); assert.equal(F.LAY.fold, 0, 'fold fade off (no gain on picture run 2)');
 }
 
 if (jsonOut) await fs.writeFile(jsonOut, `${JSON.stringify(out, null, 1)}\n`);

@@ -220,8 +220,11 @@ export const JET = Object.freeze({
  *             each notch; where the cloth's face turns faster than this (radians a pixel, its bind
  *             normal's fwidth) the stripes fade to their mean, ending at the fold and going on past
  *             it as cloth folded over would show them (0: off).
+ * Round 13's picture run 2 (52220657005, materials/wool-r13-lapel*, wool-r13-coat*): the seam reads
+ * as a set-in sleeve's seam where the raw break showed; edge (.5) and fold (.015 to .06) changed
+ * nothing to see, the notch's Z among it, so both are left off.
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: .5, fold: .03 });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0 });
 /**
  * T-4309 round 10 (an independent reviewer, 2026-12-27, on build-server pictures of dev: "moiré
  * across the wool pinstripe and the silk"): how fine a wave of the cloth may be drawn. Every wave
@@ -368,10 +371,14 @@ export function metalFor(material) {
  * eight-sided discs whose face is all but flat (Peck's: its normals lean at most 10 degrees off the
  * button's axis at the rim), so each face mirrored one patch of sky and drew as one flat yellow:
  * paint. A struck button is domed. Each small piece of a metal mesh (a button: a disc under
- * `dome_reach` bind units from its middle, round, and three times as wide as it is deep) has its
- * face's normals leaned out from its axis, in proportion to the distance from its middle, to `dome_deg` at the rim; its sides and edges keep theirs. The positions
- * do not move (its outline is the export's). Once a geometry, in place, before it is drawn; a
- * geometry whose arrays have gone to the GPU is left as it is. Returns the pieces domed.
+ * `dome_reach` bind units from its middle, round, its two faces most of its area, and at least
+ * twice as wide as it is deep) has each face's normals leaned out from its axis, in proportion to
+ * the distance from its middle, to `dome_deg` at the rim; its sides and edges keep theirs. Which way
+ * a face looks is read off its corners' normals, not its points: the page's dressing passes move a
+ * button's points with the cloth under it and bend its face 10-30 degrees (Peck's, dressed: run 2
+ * of round 13 drew them still flat when this read the points), but leave its normals as cut. The
+ * positions do not move. Once a geometry, in place, before it is drawn; a geometry whose arrays
+ * have gone to the GPU is left as it is. Returns the pieces domed.
  */
 const domed = new WeakSet();
 export function domeMetal(mesh, deg = METAL.dome_deg) {
@@ -394,8 +401,11 @@ export function domeMetal(mesh, deg = METAL.dome_deg) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x);
     if (!(l > 0)) continue;
-    const r = find(ids[0]);
-    (pieces.get(r) ?? pieces.set(r, []).get(r)).push({ ids, n: x.map((q) => q / l), area: l / 2 });
+    // which way a face looks: its corners' own normals (the dressing passes move a button's points
+    // with the cloth under it, bending its face 10-30 degrees, but leave its normals as cut)
+    const m = [0, 0, 0]; for (const i of ids) { m[0] += nrm.getX(i); m[1] += nrm.getY(i); m[2] += nrm.getZ(i); }
+    const ml = Math.hypot(...m), r = find(ids[0]);
+    (pieces.get(r) ?? pieces.set(r, []).get(r)).push({ ids, n: ml > 0 ? m.map((q) => q / ml) : x.map((q) => q / l), area: l / 2 });
   }
   const lean = deg * Math.PI / 180, near = Math.cos(30 * Math.PI / 180), capCos = Math.cos(40 * Math.PI / 180);
   let count = 0;
@@ -405,34 +415,43 @@ export function domeMetal(mesh, deg = METAL.dome_deg) {
     let best = null, bestArea = 0, total = 0;
     for (const f of faces) {
       total += f.area;
-      let s = 0; for (const h of faces) if (f.n[0] * h.n[0] + f.n[1] * h.n[1] + f.n[2] * h.n[2] > near) s += h.area;
+      let s = 0; for (const h of faces) if (Math.abs(f.n[0] * h.n[0] + f.n[1] * h.n[1] + f.n[2] * h.n[2]) > near) s += h.area;
       if (s > bestArea) { bestArea = s; best = f; }
     }
-    if (!best || bestArea < .45 * total) continue;
+    // a disc's two faces, front and back, are most of its area (its rim a thin band)
+    if (!best || bestArea < .55 * total) continue;
     const face = faces.filter((h) => best.n[0] * h.n[0] + best.n[1] * h.n[1] + best.n[2] * h.n[2] > near);
     const ax = [0, 0, 0]; for (const h of face) for (let k = 0; k < 3; k++) ax[k] += h.n[k] * h.area;
-    const L = Math.hypot(...ax), a = ax.map((q) => q / L);
-    const capSet = new Set(), all = new Set();
-    for (const h of faces) for (const i of h.ids) all.add(i);
-    for (const h of face) for (const i of h.ids) if (nrm.getX(i) * a[0] + nrm.getY(i) * a[1] + nrm.getZ(i) * a[2] > capCos) capSet.add(i);
-    if (capSet.size < 3) continue;
-    // its middle: the mean of the face's own points; the radius, the face's farthest from it
-    const c = [0, 0, 0]; for (const i of capSet) { const q = P(i); for (let k = 0; k < 3; k++) c[k] += q[k] / capSet.size; }
+    const L = Math.hypot(...ax); if (!(L > 0)) continue;
+    const a = ax.map((q) => q / L);
+    const all = new Set(); for (const h of faces) for (const i of h.ids) all.add(i);
+    // its two caps: the points whose normals look along the axis, one way and the other
+    const caps = [1, -1].map((sg) => { const set = new Set(); for (const i of all) if (sg * (nrm.getX(i) * a[0] + nrm.getY(i) * a[1] + nrm.getZ(i) * a[2]) > capCos) set.add(i); return { sg, set }; });
+    if (caps[0].set.size < 3) continue;
+    // its middle: the mean of the front cap's own points; the radius, the piece's farthest from the axis
+    const c = [0, 0, 0]; for (const i of caps[0].set) { const q = P(i); for (let k = 0; k < 3; k++) c[k] += q[k] / caps[0].set.size; }
     const radial = (i) => { const q = P(i), d = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
     let R = 0, h0 = Infinity, h1 = -Infinity;
     for (const i of all) { R = Math.max(R, Math.hypot(...radial(i))); const q = P(i), h = (q[0] - c[0]) * a[0] + (q[1] - c[1]) * a[1] + (q[2] - c[2]) * a[2]; h0 = Math.min(h0, h); h1 = Math.max(h1, h); }
-    // a button: a disc no wider than dome_reach, at least three times as wide as it is deep
-    if (!(R > 1e-6) || R > METAL.dome_reach || 2 * R < 3 * (h1 - h0)) continue;
+    // a button: a disc no wider than dome_reach, at least twice as wide as it is deep (dressed, a
+    // 1.5 mm button bent over the chest spans some 7 mm along its axis)
+    if (!(R > 1e-6) || R > METAL.dome_reach || R < h1 - h0) continue;
     // and round: its face's spread as even one way across as the other (a plate or a bar is not)
     const C = [0, 0, 0, 0, 0, 0];
-    for (const i of capSet) { const d = radial(i); C[0] += d[0] * d[0]; C[1] += d[1] * d[1]; C[2] += d[2] * d[2]; C[3] += d[0] * d[1]; C[4] += d[0] * d[2]; C[5] += d[1] * d[2]; }
+    for (const i of caps[0].set) { const d = radial(i); C[0] += d[0] * d[0]; C[1] += d[1] * d[1]; C[2] += d[2] * d[2]; C[3] += d[0] * d[1]; C[4] += d[0] * d[2]; C[5] += d[1] * d[2]; }
     const tr = C[0] + C[1] + C[2], q2 = C[0] * C[1] + C[0] * C[2] + C[1] * C[2] - C[3] * C[3] - C[4] * C[4] - C[5] * C[5];
     const disc = Math.sqrt(Math.max(0, tr * tr / 4 - q2)), big = tr / 2 + disc, small = tr / 2 - disc;   // the two in its plane (the third is ~0)
     if (!(small > .3 * big)) continue;
-    let Rc = 0; for (const i of capSet) Rc = Math.max(Rc, Math.hypot(...radial(i)));
-    for (const i of capSet) {
-      const d = radial(i), r = Math.hypot(...d), t = lean * Math.min(1, r / Math.max(Rc, 1e-9)), s = r > 1e-9 ? Math.sin(t) / r : 0, co = Math.cos(t);
-      nrm.setXYZ(i, a[0] * co + d[0] * s, a[1] * co + d[1] * s, a[2] * co + d[2] * s);
+    // each cap's normals lean out from the axis with the distance from its middle, to `lean` at its rim
+    for (const { sg, set } of caps) {
+      if (set.size < 3) continue;
+      const ca = [0, 0, 0]; for (const i of set) { const q = P(i); for (let k = 0; k < 3; k++) ca[k] += q[k] / set.size; }
+      const rad = (i) => { const q = P(i), d = [q[0] - ca[0], q[1] - ca[1], q[2] - ca[2]], h = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [d[0] - a[0] * h, d[1] - a[1] * h, d[2] - a[2] * h]; };
+      let Rc = 0; for (const i of set) Rc = Math.max(Rc, Math.hypot(...rad(i)));
+      for (const i of set) {
+        const d = rad(i), r = Math.hypot(...d), t = lean * Math.min(1, r / Math.max(Rc, 1e-9)), s = r > 1e-9 ? Math.sin(t) / r : 0, co = Math.cos(t);
+        nrm.setXYZ(i, sg * a[0] * co + d[0] * s, sg * a[1] * co + d[1] * s, sg * a[2] * co + d[2] * s);
+      }
     }
     count++;
   }
