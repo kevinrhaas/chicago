@@ -55,3 +55,34 @@ export function strayed(d, axes) {
   for (let t = 0; t < d.I.length; t += 3) if ([0, 1].some((c) => { if (!axes[c]) return false; const v = [0, 1, 2].map((q) => d.UV[d.I[t + q] * 2 + c] * axes[c].scale), lo = Math.min(...v), hi = Math.max(...v); return Math.max(-lo, hi) > NEAR + hi - lo; })) n++;
   return n;
 }
+
+/**
+ * From the rim of a sheet out to the horizon, in the rim's own colour and height: past the web's own sheets there is
+ * only its haze, and from a height Unreal showed bare sky there, below the horizon. 200 km: the horizon seen from
+ * 600 m is 87 km off. The rim is stretched away from the sheet's middle, in rings, so that the corners close and no
+ * piece is a needle. A level sheet (the lake) needs only its four corners; ground that lies under the water at the
+ * rim is left out, or the two shine through each other far off.
+ */
+export function toHorizon(d, far = 200_000) {
+  const sizes = { P: 3, N: 3, UV: 2, UV1: 2, C: 4, UV2: 2, UV3: 2 }, keys = Object.keys(sizes).filter((k) => d[k]), P = d.P, box = [Infinity, -Infinity, Infinity, -Infinity]; let low = Infinity, high = -Infinity;
+  for (let i = 0; i < P.length; i += 3) { box[0] = Math.min(box[0], P[i]); box[1] = Math.max(box[1], P[i]); box[2] = Math.min(box[2], P[i + 2]); box[3] = Math.max(box[3], P[i + 2]); low = Math.min(low, P[i + 1]); high = Math.max(high, P[i + 1]); }
+  const mx = (box[0] + box[1]) / 2, mz = (box[2] + box[3]) / 2, by = far / Math.min(box[1] - mx, box[3] - mz), level = high - low < 0.01, rings = [1]; while (rings.at(-1) * 2.5 < by) rings.push(rings.at(-1) * 2.5); rings.push(by);
+  const side = (v) => [Math.abs(P[v * 3] - box[0]) < 0.5, Math.abs(P[v * 3] - box[1]) < 0.5, Math.abs(P[v * 3 + 2] - box[2]) < 0.5, Math.abs(P[v * 3 + 2] - box[3]) < 0.5];
+  const out = Object.fromEntries(keys.map((k) => [k, []])), I = [], met = new Map();
+  const point = (v, ring, at = null) => { const id = `${at ?? v} ${ring}`; if (met.has(id)) return met.get(id);
+    for (const k of keys) out[k].push(...d[k].subarray(v * sizes[k], (v + 1) * sizes[k])); const n = met.size, x = at ? at[0] : P[v * 3], z = at ? at[1] : P[v * 3 + 2];
+    out.P[n * 3] = mx + (x - mx) * rings[ring]; out.P[n * 3 + 2] = mz + (z - mz) * rings[ring];
+    if (d.UV) for (const c of [0, 1]) out.UV[n * 2 + c] = 0.5 + (out.UV[n * 2 + c] - 0.5) * 0.99;   // off the picture's very edge
+    met.set(id, n); return n; };
+  const carry = (a, b, atA, atB) => { for (let r = 0; r + 1 < rings.length; r++) { const a0 = point(a, r, atA), b0 = point(b, r, atB), a1 = point(a, r + 1, atA), b1 = point(b, r + 1, atB); I.push(b0, a0, a1, b0, a1, b1); } };
+  if (level) {      // the sheet's corners, the way its own triangles go round it
+    const v = d.I[0], c = [[box[0], box[2]], [box[0], box[3]], [box[1], box[3]], [box[1], box[2]]];
+    c.forEach((at, i) => carry(v, v, at, c[(i + 1) % 4]));
+  } else for (let t = 0; t < d.I.length; t += 3) for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) {
+    const a = d.I[t + i], b = d.I[t + j], A = side(a), B = side(b); if (![0, 1, 2, 3].some((q) => A[q] && B[q])) continue;
+    if (Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2]) < 1e-3 || Math.max(P[a * 3 + 1], P[b * 3 + 1]) < -0.5) continue;
+    carry(a, b);
+  }
+  if (!I.length) throw new Error('a sheet without a rim: nothing to carry to the horizon');
+  return { UV: null, UV1: null, C: null, ...Object.fromEntries(keys.map((k) => [k, new d[k].constructor(out[k])])), I: Uint32Array.from(I) };
+}

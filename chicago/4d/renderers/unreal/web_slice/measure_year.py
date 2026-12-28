@@ -164,6 +164,7 @@ def main():
     ap.add_argument('--shots', action='store_true')
     ap.add_argument('--fields', action='store_true')
     ap.add_argument('--fields-off', action='store_true')
+    ap.add_argument('--also', action='append', default=[], help='one more argument for the engine, such as --also=-ChicagoPlantsCheck=30')
     a = ap.parse_args()
     if bool(a.walk) == bool(a.fields):
         ap.error('one of --walk and --fields')
@@ -195,7 +196,7 @@ def run(a, project):
     cmd = [str(Path(a.engine) / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'), str(up),
            f'/Game/WebSlice/{a.year}/Maps/Year{a.year}', '-game', '-RenderOffScreen', '-unattended', '-nosound', '-nosplash',
            f'-ResX={w}', f'-ResY={h}', '-windowed', '-ForceRes', '-NoVSync', f'-csvCaptureFrames={a.frames}', '-ExitAfterCsvProfiling',
-           '-ExecCmds=t.MaxFPS 0,r.VSync 0', QUIET, NO_MOUSE]
+           '-ExecCmds=t.MaxFPS 0,r.VSync 0', QUIET, NO_MOUSE, *a.also]
     if a.fields:
         cmd += ['-LogCmds=LogDistanceField Log', '-csvExecCmds=' + f'r{a.frames // 15}:r.DistanceFields.LogAtlasStats 2']
     if a.fields_off:

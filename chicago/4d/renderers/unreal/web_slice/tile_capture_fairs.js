@@ -125,6 +125,21 @@ export function gardens(all, stand) {
   return done;
 }
 
+/** Where the web's shader lets a piece's own colour reach only a part of it (a flower's petals: fair-flowers-1933.js; a car's
+ *  body: city-traffic-1933.js), each corner says how much. An importer knows one colour a piece, so the shape is cut by that
+ *  number, and each cut is placed in the piece's colour mixed as the shader mixes it: [{ mask, geometry, triangles }], the
+ *  uncoloured rest first. Numbers within MIX of each other share a cut. Null: the colour reaches everything. */
+const MIX = 0.08;
+export function cutByMask(o) {
+  const g = o.geometry, own = /:furnishing:/.test(o.name) ? g.attributes.garden : /:city-traffic:/.test(o.name) ? g.attributes.paint : null; if (!own || !o.instanceColor) return null;
+  const ix = g.index?.array ?? Array.from({ length: g.attributes.position.count }, (_, i) => i), at = (i) => Math.round(own.getX(i) * 1000) / 1000, by = new Map();
+  for (let t = 0; t < ix.length; t += 3) { const m = at(ix[t]); if (m !== at(ix[t + 1]) || m !== at(ix[t + 2])) throw new Error(`${o.name}: its colour ends within a triangle`); if (!by.has(m)) by.set(m, []); by.get(m).push(ix[t], ix[t + 1], ix[t + 2]); }
+  const cuts = []; for (const m of [...by.keys()].sort((p, q) => p - q)) { const c = cuts[cuts.length - 1]; if (c && c.from > 0 && m - c.from <= MIX) { c.to = m; c.I.push(...by.get(m)); } else cuts.push({ from: m, to: m, I: [...by.get(m)] }); }
+  return cuts.map(({ from, to, I }) => { const geometry = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) geometry.setAttribute(k, v); geometry.setIndex(I); geometry.userData = { ...g.userData }; return { mask: Math.round((from + to) * 500) / 1000, geometry, triangles: I.length / 3 }; });
+}
+/** The shader's mix(vec3(1.), colour, mask); none where nothing of it is left. */
+export const mixed = (tint, mask) => (tint && mask ? tint.map((v) => 1 - mask + mask * v) : null);
+
 /** A strip's whole list against what one eye beside it was given: [triangles in all, triangles met by standing beside each piece]. */
 export function stripWhole(o, eyes) {
   const g = o.geometry, all = (g.index ? g.index.count : g.attributes.position.count) / 3, near = o.userData.nearRange;
@@ -292,7 +307,7 @@ const CELL = 45;
 /** `context` of a fair, with tile_capture.js's own helpers in `h`. */
 export async function fairLayer(layer, top, { a, scene, port, prototype, place, readDraw, omit, notes, meshLayer, uvNeeds, keyAt, tell, drawn, day, eyes: more = [] }) {
   a.contextCity.makeNearGroups?.(); top.updateMatrixWorld(true);
-  const out = { people: {}, moving: {}, strips: {}, dealt: {}, liberties: {}, places: 0, meshes: 0, recipes: {}, pairs: [], alone: [], closeOnly: {}, lists: {}, undrawn: {}, opened: {}, soft: [] };
+  const out = { people: {}, moving: {}, strips: {}, dealt: {}, liberties: {}, places: 0, meshes: 0, recipes: {}, pairs: [], alone: [], closeOnly: {}, masked: {}, lists: {}, undrawn: {}, opened: {}, soft: [] };
   const meshes = [], ident = new THREE.Matrix4(), c = new THREE.Vector3(), box = new THREE.Box3();
   top.traverse((o) => {
     if (o.isPoints || o.isLine || o.isSprite) { omit(`${layer}: ${o.type}`); return; }
@@ -424,8 +439,12 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
     await tell.part(layer, name, async () => {
     // The web draws each of them once, in the close shape when one stands by it: the same shape alone, as three.js counts it.
     tell.web(layer, rows.length * drawn(new THREE.Mesh(...shapes[0][1]), { one: true }));
+    const cuts = cutByMask(o); if (cuts && shapes.length > 1) throw new Error(`${name}: its colour reaches a part of it, and it has a far shape`);
+    if (cuts) out.masked[name] = cuts.map((q) => [q.mask, q.triangles]);
+    for (const cut of cuts ?? [null]) {
     const chain = [];
-    for (const [distance_m, [geometry, src]] of shapes) {
+    for (const [distance_m, [whole, src]] of shapes) {
+      const geometry = cut?.geometry ?? whole;
       if (Array.isArray(src)) throw new Error(`${name}: an instanced mesh of several materials`);
       if (!/^Mesh(Standard|Physical|Lambert|Phong|Basic|Toon)Material$/.test(src.type)) { omit(`${layer}: ${name.replace(/[-\d,.]+/g, "#")} (${src.type})`); if (!distance_m) tell.less(layer, `${name.replace(/[-\d,.]+/g, '#')}: drawn wholly in its shader (${src.type})`, rows.length * drawn(new THREE.Mesh(geometry, src), { one: true })); continue; }
       const mat = await port(src, src.vertexColors); if (out.recipes[mat.id]) faceKinds(geometry, out.recipes[mat.id]);
@@ -433,8 +452,9 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
       const part = readDraw({ geometry }, ident, src, { uv1: uvNeeds(mat), notes }); if (part) chain.push({ distance_m, parts: [{ mat, d: part }] });
     }
     if (!chain.length) return; chain[0].distance_m = 0;
-    const id = await prototype(`${layer} ${name.replace(/^context:/, '').replace(/:(near|front)$/, '')}`, chain);
-    for (const { M: m, tint } of rows) place(layer, id, M.fromArray(m).premultiply(o.matrixWorld), tint);
+    const id = await prototype(`${layer} ${name.replace(/^context:/, '').replace(/:(near|front)$/, '')}${cut?.mask ? `:tinted_${Math.round(cut.mask * 1000)}` : ''}`, chain);
+    for (const { M: m, tint } of rows) place(layer, id, M.fromArray(m).premultiply(o.matrixWorld), cut ? mixed(tint, cut.mask) : tint);
+    }
     });
   }
   /* -- parked cars: each paint a shape of its own, because a car's paint is not its tyres' and glass's -- */

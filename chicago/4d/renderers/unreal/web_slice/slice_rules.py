@@ -151,7 +151,7 @@ def year_surface(name, was, record=None):
         return ('PhotoGround' if name.startswith('context_ground') else 'Photo'), two
     if name.startswith('water_surface'):
         return 'Water', True
-    if name.endswith('_baked_from_above') and '_Blend' not in was:      # a tile's own ground, ground_grain.py
+    if name.endswith('_baked_from_above') and '_Blend' not in was and not name.startswith('burnt_'):      # a tile's own ground, ground_grain.py
         return 'GroundMask' if '_Mask' in was else 'Ground', two
     if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
         return 'SoftEdge', two

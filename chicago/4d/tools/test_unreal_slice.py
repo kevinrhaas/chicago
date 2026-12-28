@@ -20,6 +20,7 @@ import slice_rules as rules  # noqa: E402
 import web_fronts  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
+import web_water  # noqa: E402
 import web_relief  # noqa: E402
 
 try:
@@ -502,6 +503,27 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(0.2 < t['mean'] < 0.6 and all(a < b for a, b in zip(t['dark'], t['light'])))
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
+
+
+class WaterTest(unittest.TestCase):
+    """The river and the lake take their colour, waves and share of sky from the web's own files (web_water.py)."""
+
+    def test_the_river_is_1871s_alone(self):
+        r = web_water.read(True)
+        self.assertEqual((len(r['each']), r['mirror'], r['wind']), (6, [4.0, 0.7], 225.0))
+        code, lake = web_water.code(r), web_water.code(web_water.read(False))
+        for word in ('vec2(', 'mix(', 'fract(', '${', 'fwidth'):
+            self.assertNotIn(word, code)
+        self.assertIn('chiRivPlume', code)
+        self.assertNotIn('chiRiv', lake)
+        self.assertEqual(code.count('{'), code.count('}'))
+
+    def test_a_river_written_otherwise_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'river.js'
+            f.write_text(web_water.RIVER.read_text().replace('chiRivSky *= mix(0.1, 0.62, uRivDay)', 'chiRivSky *= uRivDay'))
+            with self.assertRaises(ValueError):
+                web_water.read(True, (web_water.LAKE, f, web_water.WIND))
 
 
 if __name__ == '__main__':

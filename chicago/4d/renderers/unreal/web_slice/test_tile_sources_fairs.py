@@ -144,5 +144,16 @@ ok('a garden with each pot once passes', planted(clay, bowl) == [0, 0], planted(
 ok('a pot with its far shape in the same place does not', planted(clay, bowl, ('planter', [[50, 40, 0]])) == [0, 1])
 ok('nor a pot in its far shape alone', planted(bowl, ('planter', [[50, 40, 0]])) == [1, 1])
 ok('nor the same shape twice in one place', planted(('planter:clay', [[50, 40, 0]] * 2), bowl) == [0, 1])
+# A clay pot of 8 triangles with 4 of petals, in a town that has one, its flower red.
+red, web_pots = [.8, .1, .2], {'planter:clay': [[50, 40, .8, .1, .2]]}
+def in_flower(cuts):
+    c = Check()
+    F.petals(c, F.Roofs(c, parts), web_pots, {'planter:clay': {'0.000': 8, '1.000': 3, '0.940': 1}}, {'planter:clay': cuts})
+    return [r['missing'] for r in c.rows]
+petal = [1 - .97 + .97 * v for v in red]
+ok('red petals over a clay pot pass', in_flower({0: [8, [[50, 40, 1, 1, 1]]], .97: [4, [[50, 40, *petal]]]}) == [0, 0])
+ok('a pot red all over does not', in_flower({0: [12, [[50, 40, *red]]]}) == [12, 2], in_flower({0: [12, [[50, 40, *red]]]}))
+ok('nor petals of the wrong red', in_flower({0: [8, [[50, 40, 1, 1, 1]]], .97: [4, [[50, 40, *red]]]}) == [0, 1])
+ok('nor a cut that took a part of the pot along', in_flower({0: [7, [[50, 40, 1, 1, 1]]], .97: [5, [[50, 40, *petal]]]}) == [12, 0])
 print(f'{len(bad)} FAILED' if bad else 'all passed')
 sys.exit(bool(bad))

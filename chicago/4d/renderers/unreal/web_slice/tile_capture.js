@@ -16,8 +16,9 @@
  * Files go back over POST /__tiles/put/<name>; the node side decides what to write.
  */
 import * as THREE from 'three';
-import { stepOf, nearNought, strayed } from '/__tiles/texture_positions.js';
+import { stepOf, nearNought, strayed, toHorizon } from '/__tiles/texture_positions.js';
 import { triangleCounter, buildingsDrawn, notDrawnBecause, modelTriangles, whyLess, whyHidden, burntBlocks, boxesLayer, stepsLayer, walkLayer, levelsLayer, coloursLayer, edgesLayer, housesLayer } from '/__tiles/web_drawing.js';
+import { ruinsLayer, chars, cutBox, charBaker, evenLight } from '/__tiles/still_layers.js';
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -62,7 +63,7 @@ const NOT_TILED = new Set(['sun', 'Object3D', 'sky', 'night-stars', 'night-moon'
   'figure_contact', 'humans', 'crowd', 'riding', 'town-transport', 'traffic-cards', 'name-cards', 'use-outline',
   'plant-visitors', 'house-doors', 'flora', 'DirectionalLight', 'HemisphereLight', 'AmbientLight',
   // Moved by the clock, or dealt round a visitor from their own records: named in `unsupported`.
-  'Grandstand audiences', 'stack-smoke-1871', 'town-animals-1871', 'saturday-fire', 'fleet-1871', 'trek_goal_light']);
+  'Grandstand audiences', 'stack-smoke-1871', 'town-animals-1871', 'fleet-1871', 'trek_goal_light']);
 /** Rooms are the visitor's, one at a time. */
 const NOT_TILED_LIKE = /^interior:/;
 /** Layers that move, but for the part that lies still. */
@@ -77,6 +78,7 @@ const EVERY_CHUNK = new Set(['enclosures', 'yard', 'frontage', 'signage', 'wharv
 const RAILWAY_GONE_M = [[/^railway-ties-z/, 650], [/^railway-tufts-z/, 240], [/^railway-rocks-z/, 330]];
 /** Layers draped on the ground whose colour is shader work, baked from above with the ground. */
 const DRAPED = new Set(['streets', 'yard-ground', 'working_bank']);
+const ON_THE_YARDS = new Set(['garden-beds:town']);
 const DRAPE_LIFT_M = 0.04;   // the web's polygon offset, as geometry
 
 /* -------------------------------------------------------------- GLB writer */
@@ -214,6 +216,8 @@ function materialPort(renderer, notes) {
   return { port, read, byId };
 }
 
+/** The working yards and lanes: their shader frays them where a corner's fourth number falls under 1, though the web does not call them see-through (landmarks.js, groundMaterial). */
+const FRAYS = /^context-ground/;
 /** What a photographed surface (photo-surfaces-1871.js) was given: the size of its photographs, their relief and the soot. It says so in its
  *  program's key only. Which photograph a corner wears is `aPhoto`, -1 for none. Null for any other material. */
 export function photoOf(m) {
@@ -294,7 +298,7 @@ export function readDraw(mesh, M, material, { range = null, group = null, tint =
   // A photographed surface: which photograph a corner wears. A file cannot have a second set without a first, so that is nought where there is none.
   if (uv1 === 'photo') { const f = g.attributes.aPhoto; uv1 = false; photo = new Float32Array(n * 2); for (let i = 0; i < n; i++) photo[i * 2] = f ? f.getX(order[i]) : -1; }
   // The fourth number of a corner's colour is how much of a see-through surface is there: the soft edge of a strip on the ground.
-  const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && material.transparent;
+  const ca = material.vertexColors ? g.attributes.color : null, alpha = ca?.itemSize === 4 && (material.transparent || FRAYS.test(material.name || ''));
   let C = null;
   const face = g.attributes.aFairFamily;   // the World's Fair's kind of surface, a byte a vertex (tile_capture_fairs.js)
   if (ca || tint) {
@@ -397,7 +401,7 @@ function cutToGrid(d, T, minSpan) {
 
 /* ----------------------------------------------------------------- capture */
 
-export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 1024, structuresFromMasters = true, layers: ONLY_LAYERS = null, corridor = null, sabotage = null, fixture = null, stored = [], spawn, fair = null }) {
+export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 1024, structuresFromMasters = true, layers: ONLY_LAYERS = null, corridors = null, sabotage = null, fixture = null, stored = [], spawn, fair = null }) {
   await hold();
   const a = window.__chicago4d, scene = a.scene3d, renderer = a.renderer;
   const t0 = performance.now(), marks = {}, mark = (k) => { marks[k] = Math.round(performance.now() - t0); };
@@ -463,7 +467,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
    * reads it; the middle of the strip stays an ordinary solid one.
    */
   async function partsOf(layer, src, mat, d) {
-    if (!d) return []; if (!d.C || d.coded || mat.json?.alphaMode === 'BLEND') return [{ mat, d }];   // coded: a kind of surface stands there, not an opacity
+    if (!d) return []; if (!d.C || d.coded || mat.json?.alphaMode === 'BLEND' || (mat.photo && FRAYS.test(src.name || ''))) return [{ mat, d }];   // coded: a kind of surface stands there, not an opacity
     const thin = [], full = [], less = (t) => [0, 1, 2].some((c) => d.C[d.I[t * 3 + c] * 4 + 3] < 65200);
     for (let t = 0; t < d.I.length / 3; t++) (less(t) ? thin : full).push(t);
     if (!thin.length) return [{ mat, d }];
@@ -877,6 +881,20 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   const LAID = [[0.2, 0.0015], [0.5, 0.003], [1, 0.0015], [10.01, 0.00125], [10.02, 0.0025], [10.2, 0.0015], [10.3, 0.0015]];
   const laidOver = (o, src) => 0.005 * (o.userData.roadLevel || 0) + (/^(1871_|context-ground)/.test(src?.name || '') ? LAID.find(([order]) => Math.abs(order - o.renderOrder) < 1e-6)?.[1] ?? 0 : 0);
   const workingGrounds = () => { const out = [], M = new THREE.Matrix4(); scene.traverse((q) => { if (!q.isMesh || q.material?.name !== 'context-grounds') return; M.copy(q.matrixWorld); M.elements[13] += laidOver(q, q.material); const d = readDraw(q, M, q.material); if (d) out.push(d); }); if (!out.length) throw new Error('lanes, and no working ground under them'); return out; };
+  /** The ground of the yards as it is filed, for what the web draws after it and nearer by a depth offset
+   *  (the beds of the town's kitchen gardens, gardens.js): an engine needs those to lie on it. */
+  let yardSheets = null;
+  const yardGrounds = () => {
+    if (yardSheets) return yardSheets;
+    yardSheets = []; const at = new THREE.Matrix4(), take = (o, range = null) => { const d = bareDrape(readDraw(o, at, { vertexColors: false }, { range }), true); if (d) yardSheets.push(d); };
+    scene.children.find((c) => c.name === 'yard-ground')?.traverse((o) => {
+      if (!o.isMesh) return; if (o.isInstancedMesh) throw new Error("the yards' ground is drawn in another way than it was");
+      if (!o.isBatchedMesh) { at.copy(o.matrixWorld); take(o); return; }
+      for (let i = 0; i < o._instanceInfo.length; i++) if (o._instanceInfo[i].active && o.getVisibleAt(i)) { o.getMatrixAt(i, at); at.premultiply(o.matrixWorld); take(o, o.getGeometryRangeAt(o.getGeometryIdAt(i))); }
+    });
+    if (!yardSheets.length) throw new Error("the yards' ground was not found");
+    return yardSheets;
+  };
   async function meshLayer(layer, top, part = null) {
     const woods = []; if (!part) top.traverse((o) => { if (o.children.some((c) => /-shade-wood$/.test(c.name || ''))) woods.push(o); });
     for (const w of woods) await wood(layer, w);
@@ -929,7 +947,11 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
               ids.set(g, await prototype(`${layer} ${(o.name || '').split(':').pop()}`, levels, chain.gone_m ?? null));
             }
             place(layer, ids.get(g), M, tint);
-          } else for (const p of await partsOf(layer, o.material, mat, bareDrape(read(g, M, tint), drape))) file(layer, p.mat, p.d);
+          } else {
+            let d = bareDrape(read(g, M, tint), drape);
+            if (d && ON_THE_YARDS.has(o.material.name)) { const n = d.I.length / 3; d = laidOn(d, yardGrounds()); tell.more(layer, 'garden beds cut to lie on the yards', d.I.length / 3 - n); }
+            for (const p of await partsOf(layer, o.material, mat, d)) file(layer, p.mat, p.d);
+          }
         }
         return;
       }
@@ -955,6 +977,11 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           let d = bareDrape(readDraw(o, M, drape || (terrain && !water) ? { vertexColors: false } : src, opt), drape);
           const n0 = d ? d.I.length / 3 : 0; if (src.name === 'context-ground-ways') { d = d && laidOn(d, workingGrounds(), (T) => T.some((p) => keyAt(p[0], p[2]) !== 'outer')); tell.more(layer, 'lanes cut to follow the ground', d ? d.I.length / 3 - n0 : 0); }
           if (mat.id === 'ground_base') { d = pastField(d); tell.less(layer, 'the coarse base under the measured ground', n0 - (d ? d.I.length / 3 : 0)); }
+          if (terrain && !water && d) { const n1 = d.I.length / 3; d = noRidge(d); if (d.I.length / 3 < n1) tell.less(layer, 'a ridge a few metres wide that ran 2.5 km out into the lake', n1 - d.I.length / 3); }
+          if (d && charBox && mat.id !== 'drape' && !terrain && chars(src)) {
+            const n1 = d.I.length / 3, { inside, outside } = cutBox(d, charBox);
+            if (inside) { tell.more(layer, "cut round Saturday's fire", inside.I.length / 3 + (outside?.I.length ?? 0) / 3 - n1); inside.UV = inside.UV1 = inside.C = null; charred.add(o); file(layer, { id: 'burnt', channels: new Set() }, inside); d = outside; }
+          }
           if (d) lookFolded(`${layer} ${o.name || src.name || ''}`, [d]);
           for (const p of await partsOf(layer, src, mat, d)) file(layer, p.mat, p.d);
         }
@@ -962,6 +989,20 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     });
   }
   /** The coarse 15 m base stands in for the ground past the measured field: keep it only there. */
+  /** Where the measured field ends on a shore cell, the coarse base draws that cell out to its own rim: a thin wall
+   *  of ground standing in the open lake (1835, n -2,160). The web's haze hides it; from a height it is a dark line here. */
+  function noRidge(d) {
+    const I = [], P = d.P, len = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+    for (let t = 0; t < d.I.length; t += 3) {
+      const [a, b, c] = d.I.subarray(t, t + 3), l = Math.max(len(a, b), len(b, c), len(c, a)), h = [a, b, c].map((v) => P[v * 3 + 1]);
+      if (l > 800 && Math.max(...h) > 0 && Math.min(...h) < 0 && Math.min(P[a * 3], P[b * 3], P[c * 3]) >= 1500) {
+        const s = (len(a, b) + len(b, c) + len(c, a)) / 2, high = 2 * Math.sqrt(Math.max(0, s * (s - len(a, b)) * (s - len(b, c)) * (s - len(c, a)))) / l;
+        if (high < 30) continue;
+      }
+      I.push(a, b, c);
+    }
+    return I.length === d.I.length ? d : { ...d, I: Uint32Array.from(I) };
+  }
   function pastField(d) {
     const box = a.terrain.heightfield?.meta?.box_local_enu_m; if (!d || !box) return d;
     const keep = [];
@@ -992,7 +1033,10 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
 
   /* -- structures: the committed masters stand where the web stands them -- */
   // One that the web hides at the scene's day and hour is left out for a reason with a name, or the export stops.
+  /** Streets charred by Saturday's fire (1871) wear a picture of their own, drawn from above: the box round its zone, a little wider than the web's soft edge. */
+  let charBox = null; const charred = new Set();
   const burntNow = await burntBlocks({ a, standAt }), shownNow = buildingsDrawn(a.buildings), structures = [], hiddenNow = [], unexplained = [];
+  if (burntNow) { await burntAt(); const e = burntZone.map((p) => p[0]), n = burntZone.map((p) => p[1]); charBox = [Math.min(...e) - 12, -Math.max(...n) - 12, Math.max(...e) + 12, -Math.min(...n) + 12]; }
   for (const [id, rec] of a.registry) {
     const m = a.buildings?.matrixOf?.(id), asset = rec.sidecar?.asset; if (!m || !asset || rec.drawnBy) { if (!rec.drawnBy) unexplained.push(`${id} has no ${asset ? 'place' : 'model'}`); continue; }
     if (!shownNow.has(id)) { const why = whyHidden(id, rec, { day: a.world.sunDate, ruined: burntNow?.structures?.ruined ?? [] }); if (why) hiddenNow.push({ id, why }); else unexplained.push(`${id} is not drawn by the web (${notDrawnBecause(a.buildings, id)})`); continue; }
@@ -1024,10 +1068,12 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   const seen = new Set(), draws = (top) => { let n = 0; top.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) n++; }); return n; };
   notes.layersEmpty = [...new Set(scene.children.filter((c) => !c.isLight && !draws(c)).map((c) => c.name || c.type))].sort();
   notes.layersDrawn = [...new Set(scene.children.filter(draws).map((c) => c.name || c.type))].sort();
+  const still = { meshLayer, omit, notes };
   if (fixture) { scene.add({ boxes: boxesLayer, steps: stepsLayer, walk: walkLayer, levels: levelsLayer, colours: coloursLayer, edges: edgesLayer, houses: housesLayer }[fixture](spawn, a.terrain.groundHeight(spawn.local_e, spawn.local_n))); scene.updateMatrixWorld(true); }
   for (const top of [...scene.children]) {
     const layer = top.name || top.type;
     if (NOT_TILED.has(layer) || fairs?.PEOPLE_LAYERS.has(layer) || NOT_TILED_LIKE.test(layer) || top.isLight || (ONLY_LAYERS && !ONLY_LAYERS.includes(layer))) { if (draws(top)) notes.layersSkipped.push(layer); continue; }
+    if (layer === 'saturday-fire') { if (burntNow) { seen.add(layer); await ruinsLayer(layer, top, { ...still, burnt: burntNow }); } else notes.layersSkipped.push(`${layer} (hidden)`); continue; }
     if (!top.visible) { notes.layersSkipped.push(`${layer} (hidden)`); continue; }
     seen.add(layer); const update = byDistance(top); if (fairs && a.contextCity?.group === top) await fairs.fairLayer(layer, top, { a, scene, port, prototype, place, readDraw, omit, notes, meshLayer, uvNeeds, keyAt, tell, drawn, ...fair }); else if (update) await besideLayer(layer, top, update); else if (a.lots1871?.group === top) await lotsLayer(layer, top); else if (a.streetTrees?.group === top) await treesLayer(layer, top); else if (a.streetFurniture?.group === top) await furnitureLayer(layer, top); else if (a.parkedTransport?.group === top) await vehiclesLayer(layer, vehicles ?? []); else await meshLayer(layer, top); mark(layer);
   }
@@ -1046,10 +1092,10 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
 
   /* -- the sward, along one walk only: it is dealt round a visitor, never over a town -- */
   let plants = new Map();
-  if (corridor) { const { captureFlora } = await import('/__tiles/flora_corridor.js'); plants = await captureFlora({ a, corridor, port: materialsOf, sha, prototype, place, keyAt, notes, slug }); seen.add('flora'); mark('flora'); }
+  if (corridors) { const { captureFlora } = await import('/__tiles/flora_corridor.js'); plants = await captureFlora({ a, corridors, port: materialsOf, sha, prototype, place, keyAt, notes, slug }); seen.add('flora'); mark('flora'); }
 
   /* -- the ground from above -- */
-  const bake = groundBaker({ a, scene, renderer, N: bakePx, sabotage });
+  const bake = groundBaker({ a, scene, renderer, N: bakePx, sabotage }), bakeChar = charred.size ? charBaker({ scene, renderer, sha, meshes: charred, margin: MARGIN }) : null;
   /** Has the web itself cut the ground away here, for a layer that draws its own surface (terrain.js applyCut, applyPassCut)? */
   const cutBy = []; a.terrain.group.traverse((o) => { for (const m of [].concat(o.material ?? [])) if (m.userData?.cut && !cutBy.includes(m.userData)) cutBy.push(m.userData); });
   const cutAway = (x, z) => cutBy.some(({ cut, passCut }) => {
@@ -1086,13 +1132,13 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // One picture for the ground and what is laid on it: the ground's own triangles stand a few
     // centimetres above a road's in places (1835: 11% of it), and must not show there. The web hides
     // them with a depth offset, which geometry has no form of.
-    const drapes = [...new Set(groundish.filter((q) => q.mat.id === 'drape').map((q) => q.layer))].sort(), role = drapes.length ? 'drape' : 'ground';
-    for (const g of groundish) {
-      let i = own.findIndex((m) => m.role === role);
+    const drapes = [...new Set(groundish.filter((q) => q.mat.id === 'drape').map((q) => q.layer))].sort(), laid = drapes.length ? 'drape' : 'ground';
+    for (const g of [...groundish, ...[...t.draws.values()].filter((q) => q.mat.id === 'burnt')]) {
+      const burnt = g.mat.id === 'burnt', role = burnt ? 'burnt' : laid; let i = own.findIndex((m) => m.role === role);
       if (i < 0) {
-        const img = await bake(rect, drapes.length ? drapes : null), bare = groundish.filter((q) => q.mat.id !== 'drape');
-        for (const layer of drapes) judge(k, layer, img, groundish.filter((q) => q.layer === layer), rect);
-        if (bare.length) judge(k, 'ground', img, bare, rect);
+        const img = burnt ? await bakeChar(rect) : await bake(rect, drapes.length ? drapes : null), bare = groundish.filter((q) => q.mat.id !== 'drape');
+        if (burnt) judge(k, 'burnt', img, [g], rect); else for (const layer of drapes) judge(k, layer, img, groundish.filter((q) => q.layer === layer), rect);
+        if (!burnt && bare.length) judge(k, 'ground', img, bare, rect);
         i = own.push({ role, name: `${role}_${k.replace(/-/g, 'm')}_baked_from_above`, hash: img.hash }) - 1;
         const old = again.has(k) && await sameButRounded(img, `/__tiles/stored/tiles/${k}/ground.glb`, `${own[i].name}_t0`);
         if (old) { img.px = old.px; if (old.off) rounded[`${k} ${role}`] = old.off; }
@@ -1113,6 +1159,10 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       const flush = () => { if (!list.length) return; const m = joinParts(list); let name = `${slug(g.layer)}__${mid}`; const n = names.get(name) || 0; names.set(name, n + 1); if (n) name += `__${n}`; meshes.push({ name, primitives: [{ ...m, material: mid }] }); rows.push({ name, layer: g.layer, material: mid, vertices: m.P.length / 3, triangles: m.I.length / 3 }); list = []; verts = 0; };
       for (const [, p] of parts) { if (verts + p.P.length / 3 > 1_000_000) flush(); list.push(p); verts += p.P.length / 3; tris += p.I.length / 3; }
       flush();
+      if (k === 'outer' && g.layer === 'terrain' && (g.own != null || g.mat.id.startsWith('water_surface'))) {   // out to the horizon
+        const far = toHorizon(joinParts(g.parts)), name = `horizon__${mid}`; meshes.push({ name, primitives: [{ ...far, material: mid }] });
+        rows.push({ name, layer: 'horizon', material: mid, vertices: far.P.length / 3, triangles: far.I.length / 3 }); t.layerCounts.horizon = (t.layerCounts.horizon || 0) + far.I.length / 3;
+      }
       if (g.own == null) materials.set(g.mat.id, g.mat);
       t.layerCounts[g.layer] = (t.layerCounts[g.layer] || 0) + tris;
     }
@@ -1142,8 +1192,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora /.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0) })) };
   }
   for (const [id, m] of [...materials].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
-    const tex = []; for (let i = 0; i < m.textures.length; i++) tex.push({ name: `${id}_t${i}`, png: await encodePng(m.textures[i]), wrapS: m.textures[i].wrapS, wrapT: m.textures[i].wrapT });
-    await put(`materials/${id}.glb`, writeGlb({ ...swatches([m.json]), textures: tex }));
+    await put(`materials/${id}.glb`, await materialFile(m));
     out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...notes.fair?.recipes[id] };
   }
   if (folded.size) throw new Error(`more than half of the triangles have no area, so only the web's shader opens the shape, and nothing here says how: ${[...folded].map(([k, n]) => `${k}, ${n}`).sort().join('; ')}`);
@@ -1160,6 +1209,12 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
 }
 
 const MARGIN = 4 / 1024;
+/** One shared material as its own file. */
+async function materialFile(m) {
+  const tex = []; for (let i = 0; i < m.textures.length; i++) tex.push({ name: `${m.id}_t${i}`, png: await encodePng(m.textures[i]), wrapS: m.textures[i].wrapS, wrapT: m.textures[i].wrapT });
+  return writeGlb({ ...swatches([m.json]), textures: tex });
+}
+export { materialPort, materialFile, put, sha, slug };   // for plants_year.js
 /** Interchange imports a material only where a mesh wears it: a 1 cm swatch for each. */
 function swatches(materials) {
   return { materials, meshes: materials.map((m, i) => ({ name: `swatch_${m.name}`, primitives: [{ material: i,
@@ -1187,7 +1242,7 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     for (const c of scene.children) if (!show.has(c) && !c.isLight) hide(c);
     a.terrain.updateGroundReach({ x: rect.x, y: 40, z: rect.z });
     terrain.traverse((o) => { if (/water/i.test(o.name || '')) hide(o); });
-    const fog = scene.fog, bg = scene.background; scene.fog = null; scene.background = null;
+    const fog = scene.fog, bg = scene.background, relight = evenLight(scene); scene.fog = null; scene.background = null;
     const s = rect.span * (1 + 2 * MARGIN), cam = new THREE.OrthographicCamera(-s / 2, s / 2, s / 2, -s / 2, 0.5, 400);
     cam.position.set(rect.x, 40, rect.z); cam.up.set(0, 0, -1); cam.lookAt(rect.x, 0, rect.z); cam.updateMatrixWorld(true);
     const read = () => { const px = new Float32Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px); return px; };
@@ -1206,6 +1261,7 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     for (const c of scene.children) if (show.has(c)) { if (c !== terrain) hide(c); else c.traverse((o) => { if (o.isMesh && !/water/i.test(o.name || '')) { swapped.push([o, o.material]); o.material = white; } }); }
     const light = draw();
     for (const [o, m] of swapped) o.material = m;
+    relight();
     renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); for (const o of hidden) o.visible = true; scene.fog = fog; scene.background = bg;
     const px = new Uint8Array(N * N * 4); let opaque = true;
     for (let i = 0; i < N * N; i++) {

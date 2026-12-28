@@ -259,6 +259,10 @@ for u in tiles:
         dress(u, o, own)
         if row['layer'] in WALKABLE and not row['material'].startswith('water_surface'):
             solid(o)
+        if row['layer'] == 'horizon':      # no simplified shape for a sheet 400 km wide
+            built = meshes_sys.get_lod_build_settings(o, 0)
+            built.set_editor_property('distance_field_resolution_scale', 0.0)
+            meshes_sys.set_lod_build_settings(o, 0, built)
         tile_meshes[u].append((row, o))
     save(u, list(own.values()) + assets_in(folder(u), unreal.Texture) + [o for _, o in tile_meshes[u]])
 lap('tile_meshes', t)
@@ -342,6 +346,8 @@ def instanced(actor, mesh, rows, hierarchical, gone_m, shades=True, stops=False)
     cls = unreal.HierarchicalInstancedStaticMeshComponent if hierarchical else unreal.InstancedStaticMeshComponent
     made, _ = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=handle, new_class=cls))
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_associated_object(subobjects.k2_find_subobject_data_from_handle(made))
+    for part in (actor.root_component, comp):      # nothing here moves: a piece that might gets no far form, and its shadow is drawn anew every frame
+        part.set_editor_property('mobility', unreal.ComponentMobility.STATIC)
     comp.set_static_mesh(mesh)
     comp.set_collision_profile_name('BlockAll' if stops else 'NoCollision')
     if not shades:
@@ -366,6 +372,9 @@ for u in tiles:
         a.static_mesh_component.set_collision_profile_name('BlockAll' if row['layer'] in WALKABLE and not water else 'NoCollision')
         if water or row['material'].endswith('_baked_from_above'):   # as on the web: a road lies a few centimetres over the ground, and its edge would draw a black line there
             a.static_mesh_component.set_editor_property('cast_shadow', False)
+        if row['layer'] == 'horizon':   # 200 km of ground and lake: to look at, and nothing else is reckoned from it
+            for k, v in {'affect_dynamic_indirect_lighting': False, 'affect_distance_field_lighting': False, 'visible_in_ray_tracing': False}.items():
+                a.static_mesh_component.set_editor_property(k, v)
         made.append(a)
     path = EXPORT / u / 'instances.json'
     rows = json.loads(path.read_text()) if path.is_file() else {'instances': [], 'structures': []}
@@ -379,7 +388,8 @@ for u in tiles:
                 error(u, f"prototype {i['prototype']} is not in the project")
                 continue
             p = M['prototypes'][i['prototype']]
-            comp = instanced(a, mesh, i['rows'], len(p['levels']) > 1, p.get('gone_beyond_m'), p.get('casts_shadow', True), p.get('solid', False))
+            # Plants are small and many: the graphics chip picks their level one by one, and no tree of clusters is kept for them.
+            comp = instanced(a, mesh, i['rows'], len(p['levels']) > 1 and i['layer'] != 'flora', p.get('gone_beyond_m'), p.get('casts_shadow', True), p.get('solid', False))
             counted[i['layer']] = counted.get(i['layer'], 0) + comp.get_instance_count()
         made.append(a)
     stood = 0
