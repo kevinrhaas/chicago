@@ -125,11 +125,17 @@ def year_surface(name, was):
     two = was.endswith('_DS')
     if name.startswith('water_surface'):
         return 'Water', True
+    if name.endswith('_baked_from_above') and '_Blend' not in was:      # a tile's own ground, ground_grain.py
+        return 'GroundMask' if '_Mask' in was else 'Ground', two
+    if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
+        return 'SoftEdge', two
     if '_Mask' in was:
         plant = is_leaf(name) or name.replace('-', '_').startswith(YEAR_PLANTS)
         return ('Leaves', True) if plant else ('Mask', two)
     if '_Blend' in was:
         return 'Blend', two
+    if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py
+        return 'FairStreet', two
     # Seed heads, stalks and flower eyes: the web draws them without gloss (flora.js, Lambert). With
     # the usual gloss a dull sky lay as a grey film on a cattail's dark brown.
     return ('Matt' if name.replace('-', '_').startswith('flora_solid') else 'Opaque'), two
