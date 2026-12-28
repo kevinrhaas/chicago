@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4351, ts: '2026-12-28T01:38:01.293Z', date: 'Dec 27, 2026, 7:38 PM CT', title: 'Gaslit storefronts, shingle highlights and worn carriage varnish', kind: 'improvement',
+    items: [
+      'Try gaslight=1 with Ultra in 1871 to see nearby lamps light the storefronts at night.',
+      'Distant brick and shingles in 1835 have slightly softer highlights.',
+      'Dust and wear soften reflections in the varnish on Prairie Avenue carriages.',
+    ] },
   { v: 4350, ts: '2026-12-28T01:09:13.922Z', date: 'Dec 27, 2026, 7:09 PM CT', title: 'Street parties walk naturally and passers-by only glance', kind: 'fix',
     items: [
       'In 1871, people walking together are dressed differently and no longer step in time.',
