@@ -50,9 +50,11 @@ function inside(e, n, pts) {
   return hit;
 }
 
-// T-4673. Only the Incubators have a public gallery here. The medical
+// T-4673, T-4717. Direct visitors to the walkable rooms. The medical
 // records locate services by building, never a specific receiving door.
 const insideNotes = new Map([
+  ['administration_1933', 'Entry required special permission. From the west steps, look through the two windows left of the doors. The fair kept its main bank here. The counting desk and its location are estimates.'],
+  ['enchanted_island', 'Walk south around Magic Mountain to the striped awning marked LIBRARY. The guide places a reading room on the island. Its exact location is an estimate.'],
   ['infant_incubators_1933', 'Face the awning from the plaza. Enter on the right, follow the viewing rail and leave on the left. The care rooms stay closed.'],
   ['hall_of_science_1933', 'The fair’s emergency hospital was inside. Ambulance crews on the Midway and island could call it directly. The rooms are not modelled.'],
   ['sears_roebuck', 'Look through the doors for telephones, lodging information and parcel checks. The guide also lists a hospital here. Its rooms are not modelled.'],

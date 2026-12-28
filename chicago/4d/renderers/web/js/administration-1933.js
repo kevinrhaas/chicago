@@ -3,9 +3,36 @@
  * windows sunk between splayed silver fins, a stepped lip and panelled band
  * over them, a blue wall each side with a tall light pylon, and three doors.
  * The bays are fitted to the card across the traced width. See BURNHAM.md. */
+import { bankRoom } from './bank-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 
 const white='#fff8e6', silver='#e3e7e2', ash='#a9b2b2', dark='#243849', shade='#383738', chrome='#bfc8c5';
+
+// T-4717. Newberry NL11DE7G shows three nested bent pipes at each
+// side light. Each short inner leg meets the landing independently.
+function tubeGuard(x,xy,datum,{vertex,light}) {
+  const n=light?4:6, steps=light?2:3;
+  for(let j=0;j<3;j++) {
+    const end=x+.18+j*.32, y=.48+j*.3, r=.092;
+    const spine=[[x-.83,y,0]];
+    for(let i=0;i<=steps;i++) {
+      const a=Math.PI*i/(2*steps);
+      spine.push([end-r+r*Math.sin(a),y-r+r*Math.cos(a),a]);
+    }
+    spine.push([end,.19,Math.PI/2]);
+    function point([u,h,a],i) {
+      const b=2*Math.PI*i/n;
+      const rise=.027*Math.cos(b);
+      vertex(xy(u+rise*Math.sin(a),.08+.027*Math.sin(b)),datum+h+rise*Math.cos(a),
+        rise<0?ash:white);
+    }
+    for(let i=1;i<spine.length;i++) for(let k=0;k<n;k++) {
+      const a=spine[i-1], b=spine[i];
+      point(a,k); point(a,k+1); point(b,k+1);
+      point(a,k); point(b,k+1); point(b,k);
+    }
+  }
+}
 
 export function drawAdministrationFront(record,datum,bottom,api) {
   const {strip,slab,vertex,light}=api, frame=facadeFrame(datum,api);
@@ -37,13 +64,14 @@ export function drawAdministrationFront(record,datum,bottom,api) {
       strip(s>0?xy(u,0):xy(u,-deep),s>0?xy(u,-deep):xy(u,0),bottom,datum+lip,silver);
     panel(l,r,bottom-datum,.02,ash,-.02);
     slab([xy(l),xy(r),xy(r,-deep),xy(l,-deep)],datum+.19,'#cac6b9');
+    if(api.glazing) bankRoom(f,api,datum,l+.5*pitch,l+1.5*pitch);
     for(let i=0;i<bays;i++) {
       const x=l+pitch*(i+.5), door=i>1&&i<5;
       ledge(x-.26,x+.26,lip+.42,h-.25,white,.05,ash);
       for(const u of [-pitch/2+.1,-.42,.42,pitch/2-.1])
         if(!light || Math.abs(u)<1) ledge(x+u-.035,x+u+.035,lip+.42,h-.25,chrome,.04,ash);
       // The sash, deep between the fins, with its cross bars.
-      panel(x-slot,x+slot,.19,lip,'#22303a',-deep+.02);
+      panel(x-slot,x+slot,i<2&&api.glazing?2.45:.19,lip,'#22303a',-deep+.02);
       for(let y=2.45;y<lip-.4;y+=2.2) panel(x-slot,x+slot,y,y+.07,chrome,-deep+.05);
       if(!light) for(const u of [-slot+.04,slot-.04]) panel(x+u-.03,x+u+.03,.19,lip,chrome,-deep+.05);
       if(door) {
@@ -53,19 +81,24 @@ export function drawAdministrationFront(record,datum,bottom,api) {
         for(const u of [0,d/2-.05,d-.1]) face.ledge(u,u+.1,.19,2.45,white,.06,ash);
         for(const s of [0,1]) {
           const u=.12+s*(d/2-.05);
-          face.panel(u,u+d/2-.19,.45,2.3,'#456271',.02);
+          face.panel(u,u+d/2-.19,.45,2.3,'#2c3940',.02);
           face.panel(u,u+d/2-.19,.19,.5,white,.04);
-          for(const y of light ? [1.3] : [1.0,1.5,2.0]) face.panel(u,u+d/2-.19,y,y+.045,white,.04);
+          for(const y of light ? [1.3] : [1.0,1.5,2.0]) face.panel(u,u+d/2-.19,y,y+.028,chrome,.04);
           face.panel(d/2+(s?.08:-.12),d/2+(s?.12:-.08),1.05,1.45,'#b7924e',.09);
         }
-        face.ledge(-.06,d+.06,2.45,3.2,ash,.34,silver);
-        for(let k=0;k<4;k++) face.panel(.05+k*(d-.02)/4,.05+k*(d-.02)/4+.31,2.54,3.1,'#39474b',.35);
-        face.ledge(-.09,d+.09,3.2,3.3,white,.4,ash);
+        // Newberry NL11DE7G. Four dark lights fill nearly the whole
+        // projecting head. Its deep reveal casts a shadow onto the leaves.
+        face.ledge(-.06,d+.06,2.45,3.28,chrome,.74,shade);
+        for(let k=0;k<4;k++) {
+          const u=(d+.1)*k/4-.05;
+          face.panel(u+.022,u+(d+.1)/4-.022,2.49,3.25,dark,.747);
+        }
+        face.ledge(-.085,d+.085,3.28,3.32,silver,.78,ash);
         for(const [u,s] of [[0,-1],[d,1]]) strip(s<0?face.xy(u,-.6):face.xy(u,0),s<0?face.xy(u,0):face.xy(u,-.6),datum+.19,datum+3.2,silver);
       } else {
         // Bent tube guards across the foot of the other four openings.
-        for(const y of [.5,.78,1.06]) ledge(x-.72,x+.72,y,y+.055,white,.12,ash);
-        for(const u of [-.72,.67]) ledge(x+u,x+u+.05,.19,1.11,white,.12,ash);
+        tubeGuard(x,xy,datum,api);
+        ledge(x-.86,x-.8,.19,1.11,white,.11,ash);
         panel(x-.8,x+.8,.19,.42,shade,-.5);
       }
     }

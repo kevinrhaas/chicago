@@ -36,8 +36,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import slice_rules  # noqa: E402
+import sky_picture  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
+import web_photos  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
 import tile_floors  # noqa: E402
@@ -47,8 +49,8 @@ from run_slice import ENGINE_INI, UPROJECT  # noqa: E402  one viewer project, on
 # No crash report leaves the machine, and no reporter stays behind holding a core.
 QUIET = '-ini:EditorSettings:[/Script/UnrealEd.CrashReportsPrivacySettings]:bSendUnattendedBugReports=False'
 # Distance fields are derived from a mesh and never saved in it: the project's own editor or cook
-# makes them. Making them here took most of an import, and changing a mesh while its field was
-# being made once stopped the editor for good.
+# makes them. Making them during an import took most of it, and changing a mesh while its field was
+# being made once stopped the editor for good. So they are made last, by a run that changes nothing: finish_shapes.
 NO_FIELDS = '-ini:Engine:[/Script/Engine.RendererSettings]:r.GenerateMeshDistanceFields=False'
 LEDGER_SCHEMA = 'chicago4d-tiles-ledger/1'
 
@@ -111,7 +113,13 @@ def paving_rule() -> str:
 
 def fronts_rule() -> str:
     """The painted house fronts: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_fronts.py'), web_fronts.fronts_04(), web_fronts.fronts_33()])
+    return tb.digest_of([tb.sha256(HERE / 'web_fronts.py'), web_fronts.fronts_04(), web_fronts.fronts_33(capped=False), web_fronts.fronts_33()])
+
+
+def photos_rule() -> str:
+    """The photographed walls and grounds: how the web's code is turned, what it is turned into today, and the photographs."""
+    r = web_photos.read()
+    return tb.digest_of([tb.sha256(HERE / 'web_photos.py'), tb.sha256(web_photos.STRIP), *(web_photos.code(r, g) for g in (None, False, True))])
 
 
 def grain_rule(year) -> str:
@@ -128,7 +136,7 @@ def relief_of(m: dict, units) -> dict:
 
 def frame_digest() -> str:
     """What only the unit frame/year is made by."""
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'slice_rules.py')])
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py')])
 
 
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
@@ -156,8 +164,10 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
         grain = grain_rule(m['scene']['id'])
-        kinds = {u: [slice_rules.year_surface(u[10:], w)[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values())) if any(k in v for v in kinds.values())}
+        kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule)) if any(k in v for v in kinds.values())}
+        if slice_rules.numbered(m['materials']):
+            rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.
         units[SURFACES] = tb.digest_of([importer, grain, tb.sha256(HERE / 'web_relief.py'), slice_rules.sky_of(m['scene'])[0], *([rules] if rules else [])])
         units.update({u: tb.digest_of([d, grain]) for u, d in units.items() if u.startswith('tiles/')})
@@ -169,10 +179,10 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
     return units
 
 
-def commandlet(a, staging: Path, script: str, job: Path, log: Path) -> int:
+def commandlet(a, staging: Path, script: str, job: Path, log: Path, draws: bool = False, shapes: bool = False) -> int:
     editor = a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
-    cmd = [*a.wrap, str(editor), str(staging / 'Staging.uproject'), '-run=pythonscript', f'-script={HERE / script}',
-           '-unattended', '-nullrhi', '-nosplash', '-nosound', QUIET, NO_FIELDS]
+    cmd = [*a.wrap, str(editor), str(next(staging.glob('*.uproject'))), '-run=pythonscript', f'-script={HERE / script}',
+           '-unattended', *(['-AllowCommandletRendering', '-RenderOffScreen'] if draws else ['-nullrhi']), '-nosplash', '-nosound', QUIET, *([] if shapes else [NO_FIELDS])]
     with open(log, 'w') as out:
         return subprocess.run(cmd, env=dict(os.environ, TILES_JOB=str(job)), stdout=out, stderr=subprocess.STDOUT).returncode
 
@@ -306,6 +316,56 @@ def dress(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: 
         res['units'][SURFACES] = {'packages': got['packages']}
 
 
+def catch_sky(a, m: dict, plan: dict, res: dict, staging: Path, job: dict, job_dir: Path, log: Path) -> None:
+    """The last run: a sky that is caught once is drawn here, off screen, and its files are the frame's own."""
+    rule = slice_rules.sky_of(m['scene'])[1]
+    if 'frame/year' not in plan['import'] or not rule['caught']:
+        return
+    out = job_dir / 'sky.json'
+    (job_dir / 'job3.json').write_text(json.dumps({**job, 'sky_rule': rule, 'sky_result': str(out)}, indent=1))
+    code = commandlet(a, staging, 'tile_sky.py', job_dir / 'job3.json', log.with_name(log.stem + '.sky.log'), draws=True)
+    if not out.is_file():
+        raise Kept(f'the sky was not finished (exit {code}); see {log.stem}.sky.log')
+    got = json.loads(out.read_text())
+    if got['error']:
+        raise Kept(f"the sky could not be caught: {got['error']}")
+    said = [sky_picture.look(job_dir / f'{n}.hdr') for n in ('T_Year_Sky', 'T_Year_SkyLight')]
+    if bad := [s for s in said if s['wrong']]:
+        raise Kept(f'the caught sky is no sky: {bad}')
+    missing = [p for p in got['packages'] if not package_files(staging, p)]
+    if missing or not got['packages']:
+        raise Kept(f'the sky was not saved: {missing}')
+    frame = res['units']['frame/year']
+    frame['packages'] = sorted({*frame['packages'], *got['packages']})
+    res['seconds']['sky'], res['sky'] = got['seconds'], said
+
+
+def finish_shapes(a, project: Path, year: str, log: Path) -> dict:
+    """After the import stands: what the engine derives from each mesh is made now, not in a visitor's first minutes.
+    It goes into the engine's own cache, by a mesh's content. An editor adds settings to a project it opens, so it
+    opens a copy that is thrown away. A failure is told and the import stays."""
+    copy = project.parent / f'{project.name}.shapes-{year}'
+    shutil.rmtree(copy, ignore_errors=True)
+    try:
+        for d in year_dirs(year):
+            if (project / d).is_dir():
+                clone(project / d, copy / d)
+        (copy / 'Config').mkdir(parents=True)
+        (copy / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
+        (copy / 'Shapes.uproject').write_text(json.dumps(UPROJECT))
+        said, job = copy / 'said.json', copy / 'job.json'
+        job.write_text(json.dumps({'root': f'/Game/WebSlice/{year}', 'result': str(said)}))
+        code = commandlet(a, copy, 'tile_shapes.py', job, log.with_name(log.stem + '.shapes.log'), shapes=True)
+        if not said.is_file():
+            return {'finished': False, 'why': f'exit {code}; see {log.stem}.shapes.log'}
+        got = json.loads(said.read_text())
+    except OSError as e:
+        return {'finished': False, 'why': str(e)}
+    finally:
+        shutil.rmtree(copy, ignore_errors=True)
+    return {'finished': got['on'] and got['done'] == got['meshes'], **got}
+
+
 def update(a) -> dict:
     t0 = time.time()
     importer = importer_digest(a.surfaces)
@@ -382,6 +442,7 @@ def update(a) -> dict:
             dress(a, m, plan, res, staging, job, job_dir, log)
             if engine_pipelines(a.engine) != shared:
                 raise Kept('ENGINE FILES CHANGED while the surfaces were made: tell everyone who shares this engine')
+        catch_sky(a, m, plan, res, staging, job, job_dir, log)
         for f, sha in theirs.items():
             if not (staging / f).is_file() or tb.sha256(staging / f) != sha:
                 raise Kept(f'{f} is not this importer\'s and would have been changed')
@@ -403,9 +464,10 @@ def update(a) -> dict:
             shutil.rmtree(staging, ignore_errors=True)
         raise
     shutil.rmtree(staging, ignore_errors=True)
-    return {**summary, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces')},
+    shapes = finish_shapes(a, project, year, log) if any(u.startswith(('prototypes/', 'masters/', 'tiles/')) for u in plan['import']) else None
+    return {**summary, 'shapes': shapes, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces')},
             'dressed': res.get('dressed'), 'floors_turned_up': {k: sum(r['turned'] for u, r in floors.items() if u.startswith(k)) for k in ('masters', 'tiles')},
-            'daylight': res.get('daylight'), 'settings_as_ours': (project / 'Config/DefaultEngine.ini').read_text() == ENGINE_INI,
+            'daylight': res.get('daylight'), 'caught_sky': res.get('sky'), 'settings_as_ours': (project / 'Config/DefaultEngine.ini').read_text() == ENGINE_INI,
             'not_ours_kept': len(theirs), 'streaming': res.get('streaming'), 'editor_seconds': editor_s, 'phases': res['seconds'],
             'content_mb': round(sum(s for s, _ in tree(project, year).values()) / 1e6), 'files': len(tree(project, year)), 'seconds': round(time.time() - t0, 1), 'log': str(log)}
 

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1976,
+  "count": 1982,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -114456,6 +114456,210 @@
       ],
       "work_refs": [
         "T-4712"
+      ]
+    },
+    {
+      "id": "L-1893-post-office-4716",
+      "title": "Looking through the postal windows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Connect the south entrance of the Government Building to three service windows in its southwest corner. Show the sorting cases beyond the counter and the stamp and envelope exhibits along the public aisle."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn identifies postal service and its location on pp. 120 and 172 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Handy describes the sorting display, eleven by nine foot stamp frame and five envelope displays on pp. 150–151 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Plate 54 supplies an exterior comparison (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The partitions, walk from the south door, service window arrangement, labels, materials and individual stamps and envelopes are estimates. The sorting cases illustrate work without showing a particular shift or delivery."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a floor plan of the southwest section and views showing which side of the distribution cases faced the public."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1893-comfort-phone-4716",
+      "title": "A telephone between the chairs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place a desk telephone and writing supplies at a ledge in the Terminal waiting room. Leave the approach to the chairs open."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn describes telephone access through Public Comfort on printed p. 163 (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition). Handy describes the reception service and telephone exchange on pp. 183 and 204 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Plate 32 shows a separate exhibit (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…). The Bell No. 1 photographs linked in the project's notes on comfort phone guide the instrument’s profile."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The model, position, writing supplies, desk and availability at the Terminal on July 1 are estimates. The display offers no fee, call or staffed booth."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find the bureau’s telephone installation list and an interior photograph of the waiting room."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1893-hose-4716",
+      "title": "Standpipe inside Machinery Hall",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a floor reel and a gallery reel supplied by the same vertical pipe, visible through the north entrance of Machinery Hall."
+        },
+        {
+          "label": "Evidence",
+          "text": "Handy describes automatic reels on the floors, galleries and roofs on p. 198 (Moses P. Handy, ed. Official Directory of the World's Columbian Exposition). Higinbotham describes the system and guard drills on pp. 46 and 264 (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…). Plate 22 shows the entrance (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bay, pipe route, reel and nozzle profiles, materials, turns of hose and finishes are estimates. Only the visible run to the ceiling is modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check engineering drawings of the standpipes against a north gallery interior view and a supplier catalogue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4716"
+      ]
+    },
+    {
+      "id": "L-1933-bank-4717",
+      "title": "Counting receipts behind the guarded lights",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a verification desk, change rolls and a locked case through two windows beside the three closed doors at Administration. Give each entrance four narrow dark panes in a projecting frame."
+        },
+        {
+          "label": "Evidence",
+          "text": "The west front has three projecting heads and bent guards across the low windows (Entrance Administration Building, \"A Century of Progress.\" Photograph postcard…). The guide shows the entrance on p. 26 and restricts entry on p. 195 (A Century of Progress. Official Guide, Book of the Fair). Lohr describes cash verification and places the main bank here on pp. 205–206 and 210 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The two bays, glazing, ledger, lamp, rolls, chest, bar sections, transom projection and hardware are estimates. The nine branches mentioned in the later account have no assigned locations or July 1 schedule."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check a dated ground plan, a room inventory and a close side view of the entrance against the two northern bays."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
+      ]
+    },
+    {
+      "id": "L-1933-picnic-4717",
+      "title": "Shade for a group on the free lawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Suspend a canvas shade from each large lawn mast and place woven lunch carriers on six of the occupied picnic tables. Leave the paths to the water fountain and waste can open."
+        },
+        {
+          "label": "Evidence",
+          "text": "The guide invites groups to bring lunches beside the Scout camp on pp. 136 and 145 (A Century of Progress. Official Guide, Book of the Fair). Lohr describes broad stripes and the suspended pipe ring over eight benches on pp. 78 and 95 (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). The Keystone view in the project's notes on picnic shows the open shore from a distance."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Canopy size, panel count, colours, rigging and precise locations are inferred. The lunch carriers illustrate how a visitor might have brought food. The distant view cannot resolve their construction or identify a particular group."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a dated ground-level photograph showing the mast connections and table settings near the camp."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
+      ]
+    },
+    {
+      "id": "L-1933-reading-room-4717",
+      "title": "A library facing Magic Mountain",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open a bay of the Enchanted Island arcade for a small reading room. Show low bookshelves, child-sized seating, an open book and a return desk under the striped awning."
+        },
+        {
+          "label": "Evidence",
+          "text": "The concession directory on printed p. 186 lists the Library of International Relations on Enchanted Island (A Century of Progress. Official Guide, Book of the Fair). The April plan fixes the arcade (Sanborn. A Century of Progress International Exposition, Chicago, April 1933). The island view on leaf 55 provides an exterior comparison (Allen D. Albert. Official View Book, A Century of Progress Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bay south of the mountain, sign, glazing, layout, book display, furniture and colours are estimates. The guide identifies the attraction without locating the room or dating its July 1 operation."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a concession lease identifying a bay number and a photograph of the reading room in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-28."
+        }
+      ],
+      "work_refs": [
+        "T-4717"
       ]
     },
     {

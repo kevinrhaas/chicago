@@ -1,3 +1,7 @@
+## Postal service and places to rest at the fairs (T-4716, T-4717)
+
+For 1893, look for a plan of the southwest Post Office exhibit, a Bureau of Public Comfort equipment list and a close view of Machinery Hall’s gallery water supply. For 1933, check a concession lease for the library’s bay, a room schedule for the bank and a photograph taken on the picnic lawn for the canvas pattern and suspended fittings.
+
 ## Soldier Field at the 1933 fair (T-4707)
 
 A dated athletic layout or construction section could settle the row count, aisle breaks, light banks and track dimensions. Check the July 1 programme and field photographs before adding temporary seating, tents or markings. A section through the lower gates would establish how they connected to the street. See [the reconstruction](RESEARCH/worlds-fairs/1933/SOLDIER-FIELD.md).

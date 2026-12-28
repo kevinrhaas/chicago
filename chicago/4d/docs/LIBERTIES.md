@@ -54986,3 +54986,57 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Look for a telephone utility plan, equipment return or dated close photograph of the approach.
 **Ticket:** T-4712.
 **Recorded:** 2026-12-28.
+
+### L-1893-post-office-4716 — Looking through the postal windows
+
+**Decision:** Connect the south entrance of the Government Building to three service windows in its southwest corner. Show the sorting cases beyond the counter and the stamp and envelope exhibits along the public aisle.
+**Evidence:** Flinn identifies postal service and its location on pp. 120 and 172 (flinn_1893_official_guide). Handy describes the sorting display, eleven by nine foot stamp frame and five envelope displays on pp. 150–151 (official_directory_columbian_1893). Plate 54 supplies an exterior comparison (official_views_columbian_1893).
+**What is reconstructed:** The partitions, walk from the south door, service window arrangement, labels, materials and individual stamps and envelopes are estimates. The sorting cases illustrate work without showing a particular shift or delivery.
+**How to resolve:** Find a floor plan of the southwest section and views showing which side of the distribution cases faced the public.
+**Ticket:** T-4716.
+**Recorded:** 2026-12-28.
+
+### L-1893-comfort-phone-4716 — A telephone between the chairs
+
+**Decision:** Place a desk telephone and writing supplies at a ledge in the Terminal waiting room. Leave the approach to the chairs open.
+**Evidence:** Flinn describes telephone access through Public Comfort on printed p. 163 (flinn_1893_official_guide). Handy describes the reception service and telephone exchange on pp. 183 and 204 (official_directory_columbian_1893). Plate 32 shows a separate exhibit (official_views_columbian_1893). The Bell No. 1 photographs linked in COMFORT-PHONE.md guide the instrument’s profile.
+**What is reconstructed:** The model, position, writing supplies, desk and availability at the Terminal on July 1 are estimates. The display offers no fee, call or staffed booth.
+**How to resolve:** Find the bureau’s telephone installation list and an interior photograph of the waiting room.
+**Ticket:** T-4716.
+**Recorded:** 2026-12-28.
+
+### L-1893-hose-4716 — Standpipe inside Machinery Hall
+
+**Decision:** Show a floor reel and a gallery reel supplied by the same vertical pipe, visible through the north entrance of Machinery Hall.
+**Evidence:** Handy describes automatic reels on the floors, galleries and roofs on p. 198 (official_directory_columbian_1893). Higinbotham describes the system and guard drills on pp. 46 and 264 (higinbotham_1898_fair_report). Plate 22 shows the entrance (official_views_columbian_1893).
+**What is reconstructed:** The bay, pipe route, reel and nozzle profiles, materials, turns of hose and finishes are estimates. Only the visible run to the ceiling is modelled.
+**How to resolve:** Check engineering drawings of the standpipes against a north gallery interior view and a supplier catalogue.
+**Ticket:** T-4716.
+**Recorded:** 2026-12-28.
+
+### L-1933-bank-4717 — Counting receipts behind the guarded lights
+
+**Decision:** Show a verification desk, change rolls and a locked case through two windows beside the three closed doors at Administration. Give each entrance four narrow dark panes in a projecting frame.
+**Evidence:** The west front has three projecting heads and bent guards across the low windows (newberry_administration_1933). The guide shows the entrance on p. 26 and restricts entry on p. 195 (century_of_progress_1933_official_guide). Lohr describes cash verification and places the main bank here on pp. 205–206 and 210 (lohr_fair_management_sky_ride).
+**What is reconstructed:** The two bays, glazing, ledger, lamp, rolls, chest, bar sections, transom projection and hardware are estimates. The nine branches mentioned in the later account have no assigned locations or July 1 schedule.
+**How to resolve:** Check a dated ground plan, a room inventory and a close side view of the entrance against the two northern bays.
+**Ticket:** T-4717.
+**Recorded:** 2026-12-28.
+
+### L-1933-picnic-4717 — Shade for a group on the free lawn
+
+**Decision:** Suspend a canvas shade from each large lawn mast and place woven lunch carriers on six of the occupied picnic tables. Leave the paths to the water fountain and waste can open.
+**Evidence:** The guide invites groups to bring lunches beside the Scout camp on pp. 136 and 145 (century_of_progress_1933_official_guide). Lohr describes broad stripes and the suspended pipe ring over eight benches on pp. 78 and 95 (lohr_fair_management_sky_ride). The Keystone view in PICNIC.md shows the open shore from a distance.
+**What is reconstructed:** Canopy size, panel count, colours, rigging and precise locations are inferred. The lunch carriers illustrate how a visitor might have brought food. The distant view cannot resolve their construction or identify a particular group.
+**How to resolve:** Locate a dated ground-level photograph showing the mast connections and table settings near the camp.
+**Ticket:** T-4717.
+**Recorded:** 2026-12-28.
+
+### L-1933-reading-room-4717 — A library facing Magic Mountain
+
+**Decision:** Open a bay of the Enchanted Island arcade for a small reading room. Show low bookshelves, child-sized seating, an open book and a return desk under the striped awning.
+**Evidence:** The concession directory on printed p. 186 lists the Library of International Relations on Enchanted Island (century_of_progress_1933_official_guide). The April plan fixes the arcade (sanborn_1933_century_progress). The island view on leaf 55 provides an exterior comparison (century_of_progress_1933_official_view_book).
+**What is reconstructed:** The bay south of the mountain, sign, glazing, layout, book display, furniture and colours are estimates. The guide identifies the attraction without locating the room or dating its July 1 operation.
+**How to resolve:** Look for a concession lease identifying a bay number and a photograph of the reading room in use.
+**Ticket:** T-4717.
+**Recorded:** 2026-12-28.
