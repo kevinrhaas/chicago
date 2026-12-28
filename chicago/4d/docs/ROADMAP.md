@@ -1,3 +1,7 @@
+## Walking in company at the fairs (T-4721)
+
+Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
+
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
 For 1893, look for a plan of the southwest Post Office exhibit, a Bureau of Public Comfort equipment list and a close view of Machinery Hall’s gallery water supply. For 1933, check a concession lease for the library’s bay, a room schedule for the bank and a photograph taken on the picnic lawn for the canvas pattern and suspended fittings.

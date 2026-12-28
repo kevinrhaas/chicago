@@ -604,6 +604,28 @@ for (const fail of [false, true]) {
   ok(crowd.createWarmer(null, {}).warm(mesh(mat('x'))) instanceof Promise, 'without a renderer the warm settles at once');
 }
 
+// T-4721: unequal legs must use the reversed distances after a turn.
+// Sample the walker through a whole lap in each direction.
+{
+  const humans = { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} }, shown: true };
+  const layer = crowd.createCrowd({ humans, scene: '1893', tier: 'full' });
+  const path = [[0,0],[2,.6],[7,1],[10,0]];
+  const row = {person:'bend', asset_id:'glessner_frances_m_1904', at:{e:0,n:0,heading_deg:70},
+    path, returnPath:[...path].reverse(), phase:0, pace:1, d:2, minute:600, far:true};
+  layer.addSource({ outdoors: () => [row] });
+  const camera = { position:new THREE.Vector3(5,1.6,6) };
+  let prev, returned=false;
+  for(let i=0; i<30*25; i++){
+    layer.update(1/30,camera);
+    const [p]=layer.near(5,0,40);
+    if(prev) ok(Math.hypot(p.e-prev.e,p.n-prev.n)<=1/30+.001,'steady through unequal return legs');
+    if(i>30*18 && p.e<.04) returned=true;
+    prev=p;
+  }
+  ok(returned,'returned along the bent promenade');
+  layer.dispose();
+}
+
 // ── T-3553 (owner, 2026-11-29): the near figures, as the crowd draws them while they wait ──
 {
   const acquired = [], released = [];
@@ -647,7 +669,7 @@ for (const fail of [false, true]) {
 // Follow a real fair visitor through both turns and repeated source reads.
 {
   const { createFairPeople } = await import('../renderers/web/js/fair-people-1893.js');
-  const fair = createFairPeople(() => 9.25);
+  const fair = createFairPeople(() => 9.25, {survey:true});
   const walks = fair.outdoors({ e: 3199, n: -11086 }, 10000, 1000).filter(o => o.path);
   const length = o => Math.hypot(o.path[1][0] - o.path[0][0], o.path[1][1] - o.path[0][1]);
   const woman = walks.filter(o => o.asset_id === 'glessner_frances_m_1904').sort((a, b) => length(a) - length(b))[0];

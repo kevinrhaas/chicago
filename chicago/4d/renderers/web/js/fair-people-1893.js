@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { VISITOR_SHARE, chance } from './fair-parties.js';
 import * as THREE from 'three';
 
 // A lightly attended July 1 scene. See FAIR-PEOPLE.md.
@@ -293,7 +294,7 @@ function fairSight({ e, n, heading }) {
   return null;
 }
 
-export function createFairPeople(hour) {
+export function createFairPeople(hour, {survey=false}={}) {
   const people = [];
   function add(key, role, [asset_id, dress], at, detail = {}) {
     people.push({ person:'fair1893-'+key, asset_id, role, at, far:true, wholeNear:true,
@@ -326,6 +327,9 @@ export function createFairPeople(hour) {
     const length = Math.hypot(x-e,y-n);
     const parts = Math.ceil(length/85);
     for(let j=0;j<parts;j++){
+      // Keep all posts and waiting families. Thin the additional solo
+      // walks here, independently of the much larger day crowd.
+      if (!survey && chance('lane:'+i+':'+j) >= VISITOR_SHARE) continue;
       const point = t => [e+(x-e)*t/parts,n+(y-n)*t/parts];
       const path = [point(j),point(j+1)];
       const [east,north] = path[0];
