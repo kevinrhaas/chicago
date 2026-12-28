@@ -11370,5 +11370,5 @@ exit $CHECK_FAILED
 # only (the real 1871 streets, doors, people and crowd layer, 60 s at State and Madison; the town's
 # walk ends), about 7 s. Not a visual review. Added at the end to keep earlier steps in their
 # --part k/N slots.
-step "Strangers walking one way on 1871 State Street keep behind one another (no pack of two parties walking through each other, no overlap; parties still together), and walk ends that ran past a block are spread before its corner (T-4322)" \
+step "1871 walk ends that ran past a block are spread before its corner, not piled at it (T-4322)" \
   node tools/test_group_keep_behind.mjs
