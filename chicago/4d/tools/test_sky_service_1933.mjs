@@ -16,6 +16,7 @@ export function resolve(s,c,next){
 const THREE=await import('three');
 const {WALK}=await import('../renderers/web/js/travel-settings.js');
 const {createCustom}=await import('../renderers/web/js/sky-ride-1933.js');
+const {WALK_LIFT}=await import('../renderers/web/js/fair-walks.js');
 const data=f=>JSON.parse(readFileSync(new URL('../data/'+f+'.json',import.meta.url)));
 const scene=data('scenes/1933'),field=await loadHeightfield(scene.terrain_epoch);
 const doc=data('context/1933');
@@ -60,6 +61,17 @@ for(const tier of ['full','light']) {
     }
     for(const [,x,y] of doc.fair_furnishings)assert.ok(Math.hypot(x-e,y-n)>1.5);
     assert.equal(cars.filter(c=>c.stop===stop).length,1);
+  }
+  // The queue's floor stands clear of the lawn it is laid on and under the walk beside it. Its top was
+  // once at the lawn's own height, and on a phone the two showed through each other in patches.
+  const [west,east]=centres, de=(east[0]-west[0])/span, dn=(east[1]-west[1])/span;
+  towers.updateMatrixWorld(true);
+  for(const [i,[x,y]] of centres.entries()) for(const u of [-7,-2.3,2.4,7]) for(const v of [3.7,6.1,8.7,11]) {
+    const d=i?-1:1, e=x+d*(u*de-v*dn), n=y+d*(u*dn+v*de), ground=field.sample(e,n);
+    const hit=new THREE.Raycaster(new THREE.Vector3(e,ground+.5,-n),new THREE.Vector3(0,-1,0),0,2).intersectObject(towers)[0];
+    assert.ok(hit,'a floor under the canopy');
+    const lift=hit.point.y-ground;
+    assert.ok(lift>.04 && lift<WALK_LIFT,'the floor stands '+lift.toFixed(3)+' m over the lawn');
   }
   // Check both decks from inside the real car. A solid end plate behind
   // painted glass used to obscure the view along the ropes.
