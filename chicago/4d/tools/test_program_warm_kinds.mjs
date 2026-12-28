@@ -87,6 +87,28 @@ ok(warm.counters.deferredDraws === deferredTone + 1, 'a material last built for 
 await settle(); frame(plain);
 ok(drawn.at(-1) === plain && warm.counters.gaveUp === 0, 'and drawn once built for the screen');
 
+// dev, 2026-12-28: every year drew black. The neutral grade set the tone mapping around the
+// world's draw alone, so a held draw's program was built after it under the old one, was wrong
+// again at the next frame, and no draw was ever let through or given up on.
+const graded = (...meshes) => { r.toneMapping = 7; try { frame(...meshes); } finally { r.toneMapping = 4; } };
+drawn.length = 0;
+graded(plain); await settle();
+ok(drawn.length === 0 && built.get(shared).toneMapping === 7 && r.toneMapping === 4,
+  'a draw held under a tone mapping of its own is built under that one, and the renderer keeps its own');
+graded(plain);
+ok(drawn.at(-1) === plain, 'and is drawn the next frame, not held for ever');
+
+// A depth material's defines reach the copy its program is built from (the tree cards' CHI_CARDS).
+{
+  const stands = [], plainCompile = r.compile;
+  r.compile = (root) => { root.traverse((o) => stands.push(o.material)); return new Set(); };
+  r.getRenderTarget = () => ({}); r.setRenderTarget = () => {};
+  const depth = new THREE.MeshDepthMaterial(); depth.defines = { CHI_CARDS: 3 }; depth.onBeforeCompile = () => {};
+  r.renderBufferDirect(cam, null, plain.geometry, depth, plain); await settle();
+  ok(stands.at(-1)?.defines?.CHI_CARDS === 3, "a shadow's program is built with its depth material's defines");
+  r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
+}
+
 // A person waits past the 4 s give-up while their program still links; anything else does not.
 const realNow = performance.now.bind(performance);
 let clock = realNow();
