@@ -967,7 +967,7 @@ ${SKY_COMPOSITE_GLSL}
 				vec3 veilColor = uVeilTint * max( dot( gl_FragColor.rgb, veilLuma ) * ${VEIL_LIFT.toFixed(2)}, dot( uHazeColor, veilLuma ) );
 				gl_FragColor.rgb = mix( gl_FragColor.rgb, veilColor, uHazeVeil * ( 1.0 - 0.35 * smoothstep( 0.0, 0.7, direction.y ) ) );
 			}`);
-  if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
+  if (!sky.material.fragmentShader.includes('smoothstep( 0.0, uHazeBand, direction.y )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
   const hazeRGB = new THREE.Color();
   sky.onBeforeRender = (r, drawn) => {
     const u = sky.material.uniforms;
