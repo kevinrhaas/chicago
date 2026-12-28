@@ -1393,7 +1393,7 @@ selftest "…arched apertures preserve whole-stone relief without false joints" 
 selftest "Scene bundle: one commit packed reproducibly; tampered, missing, extra, forged refused (T-2067)" \
   python3 tools/scene_bundle.py --self-test
 selftest "Year tiles: only changed units are imported; short, swapped, missing or forged exports refused (T-3910)" \
-  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test"
+  bash -c "python3 renderers/unreal/web_slice/tiles_bundle.py --self-test && python3 renderers/unreal/web_slice/tile_floors.py && node renderers/unreal/web_slice/scene_day.mjs --self-test && node renderers/unreal/web_slice/test_texture_positions.mjs"
 step "On-demand Mac build: only a dev commit whose gate passed is picked; pending, failed and foreign ones refused (T-1472)" \
   python3 renderers/unreal/web_slice/test_build_latest_app.py
 step "Glessner's west roof has one continuous envelope and a lower rear eave (T-1830)" \

@@ -55,7 +55,7 @@ if (walk && (walk.length !== 5 || !walk.every(Number.isFinite))) { console.error
 const scene = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${YEAR}.json`), 'utf8'));
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'scene_day.mjs', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -85,6 +85,7 @@ const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
 const safe = /^(tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)$/;
+let victim = null, opened = 0;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url.startsWith('/__tiles/stored/')) {   // the last export's own pictures, to tell a change from rounding
@@ -102,13 +103,15 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|web_drawing|flora_corridor)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|web_drawing|texture_positions|flora_corridor)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
+  if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);
   if (file.startsWith(ROOT + path.sep) && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
   const rel = path.relative(ROOT, file);
   if (!fs.existsSync(file)) { absent.add(rel); res.writeHead(404).end(); return; }
+  if (/^model/.test(sabotage ?? '') && /^assets\/.*\.glb$/.test(rel) && (victim ??= rel) === rel && (sabotage === 'model-gone' || opened < 2)) { res.destroy(); return; }   // --sabotage model, model-gone
   read.add(rel); res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(file).pipe(res);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -123,6 +126,7 @@ const fail = async (m) => { console.error('EXPORT REFUSED:', m); fs.rmSync(STAGE
 const rss = () => { try { return execFileSync('ps', ['-axo', 'rss=,ppid=,args='], { maxBuffer: 1 << 26 }).toString().split('\n').filter((l) => /--type=(renderer|gpu-process)/.test(l) && l.includes('ms-playwright')).map((l) => Number(l.trim().split(/\s+/)[0]) / 1024).reduce((a, b) => Math.max(a, b), 0); } catch { return 0; } };
 let peak = 0; const watch = setInterval(() => { peak = Math.max(peak, rss()); }, 2000);
 try {
+  const openedAgain = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('crash', () => fail(`the page crashed after ${secs()} s, the largest browser process at ${Math.round(peak)} MB`));
   // Full detail, and the scene's own season and hour: no season is asked for, so the page takes its date's.
@@ -131,14 +135,33 @@ try {
   // (program-warm.js), and a bake from above came back without its streets.
   // device=strong: the page otherwise times the GPU for a second, and on a busy Mac it took itself
   // for a weak computer: half-size pictures, and no wood on the woodpiles.
-  await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${YEAR}&device=${sabotage === 'weak' ? 'weak' : 'strong'}&keep-geometry=1&residency=0&readback=0${sabotage === 'warm' ? '' : '&warm=0'}`);
-  await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
-  const err = await page.evaluate(() => window.__chicago4d.error && String(window.__chicago4d.error)); if (err) await fail(err);
+  // The page calls itself ready without a model that did not arrive: it asks twice, a quarter of a second apart, and goes on
+  // without the building. It is opened again then, and the export says why.
+  const open = new Map(), own = `http://127.0.0.1:${server.address().port}/`, name = (q) => decodeURIComponent(q.url().slice(own.length).split('?')[0]); let dropped = new Set();
+  page.on('request', (q) => { if (q.url().startsWith(own)) open.set(q, Date.now()); });
+  page.on('requestfinished', (q) => { open.delete(q); dropped.delete(name(q)); }); page.on('requestfailed', (q) => { if (open.delete(q)) dropped.add(name(q)); });
+  for (let n = 1; ; n++) {
+    open.clear(); dropped = new Set();
+    await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${YEAR}&device=${sabotage === 'weak' ? 'weak' : 'strong'}&keep-geometry=1&residency=0&readback=0${sabotage === 'warm' ? '' : '&warm=0'}`);
+    await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 900_000 });
+    const err = await page.evaluate(() => window.__chicago4d.error && String(window.__chicago4d.error)); if (err) await fail(err);
+    const lost = await page.evaluate(() => [...window.__chicago4d.registry].flatMap(([id, r]) => (r.loadFailed ? [`${id}: its model did not arrive (${r.loadFailed})`] : r.texturesLost?.length ? [`${id}: ${r.texturesLost.length} of its pictures did not arrive (${r.texturesWhy?.[0] ?? 'no reason given'})`] : [])));
+    if (!lost.length) break;
+    const nowhere = [...absent].filter((f) => /^assets\/.*\.glb$/.test(f));   // no use in asking again
+    if (nowhere.length) await fail(`${nowhere.join(', ')} is not in this source tree. Git leaves Glessner House's large models out: tools/recover_glessner_v4.py --materialize puts them together`);
+    if (n === 3) await fail(`the page was opened ${n} times and is still without ${lost.length} thing(s): ${lost.slice(0, 5).join('; ')}`);
+    console.log(`opened again, because the page was ready without ${lost.length} thing(s): ${lost.slice(0, 5).join('; ')}`); openedAgain.push(...lost);
+  }
   const choice = await page.evaluate(() => window.__chicago4d.device?.choice ?? null);
   if (choice?.textures !== 'full' || choice.lowMemory) await fail(`the page chose less than full detail for this computer: ${JSON.stringify(choice)}`);
   await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
   await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
   await page.waitForTimeout(Number(args.settle ?? 20) * 1000);
+  // Layers go on loading after "ready": nothing is read while a file is still on its way.
+  const since = Date.now(), was = [...open.keys()].map(name); let still = 0;
+  while (still < 4) { await page.waitForTimeout(250); still = open.size ? 0 : still + 1; if (Date.now() - since > 120_000) await fail(`after two minutes the page still waits for ${[...open.keys()].map(name).slice(0, 5).join(', ')}`); }
+  if (was.length) console.log(`waited ${Math.round((Date.now() - since) / 100) / 10} s more for ${was.length} file(s): ${was.slice(0, 5).join(', ')}`);
+  if (dropped.size) await fail(`${dropped.size} file(s) the page asked for never arrived: ${[...dropped].slice(0, 5).join(', ')}`);
   const shown = await page.evaluate(() => { const a = window.__chicago4d, w = a.weather?.current; return { date: a.world.sunDate, season: a.season?.current ?? null, season_date: a.season?.date ?? null, hour: a.timeOfDay?.current?.hhmm ?? null, sun: a.world.direction.toArray(),
     weather: w ? { cloud: w.cloud, precip: w.precip, haze: w.haze, basis: w.basis, record: w.record?.id ?? null, wind_mps: w.windMps, wind_from: w.windFrom } : null }; });
   const wrongDay = dayFaults(scene, shown); if (wrongDay.length) await fail(`not the scene's own day: ${wrongDay.join('; ')}`);
@@ -200,7 +223,7 @@ try {
   fs.writeFileSync(manifestPath + '.tmp', JSON.stringify(manifest, null, 1) + '\n'); fs.renameSync(manifestPath + '.tmp', manifestPath);
   peak = Math.max(peak, rss());
   // Times, sizes and the clock are a receipt, never part of the export's identity.
-  const receipt = { year: YEAR, tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
+  const receipt = { year: YEAR, ...(openedAgain.length ? { opened_again_without: openedAgain } : {}), tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
   fs.writeFileSync(args.receipt ? path.resolve(args.receipt) : `${OUT}.receipt.json`, JSON.stringify(receipt, null, 1));
   console.log(JSON.stringify(receipt));
 } catch (e) { await fail(e.stack || e.message); }
