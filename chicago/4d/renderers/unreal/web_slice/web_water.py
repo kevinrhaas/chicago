@@ -7,7 +7,8 @@ the lake's long swells, are read from those files and turned into HLSL word by w
 What differs, because Unreal mirrors the real bank and sky and the web only a sky colour: the share the web's formula
 gives to its mirror picture is what the surface reflects here, set through the specular value; and waves too small for
 a pixel make the surface rougher by the slope they had, where the web takes a middle colour. Not carried: the park's
-lagoon and the ponds of 1871, the waters of the two fairs, the Moon.
+lagoon and the ponds of 1871, the waters of the two fairs, the Moon, the current round the piers (PIER_FLOW). The web's
+moving sunlight (riverGlint) needs nothing here: Unreal lights the same waves already.
 """
 import json
 import re
@@ -49,12 +50,14 @@ def read(river, sources=(LAKE, RIVER, WIND)):
              **{f'PLUME_BOX[{i}].toFixed(1)': f'{v:.1f}' for i, v in enumerate(box)}, **{f'LAGOON[{i}].toFixed(1)': f'{v:.1f}' for i, v in enumerate(lagoon)},
              'NORTH_PIER.e1.toFixed(1)': f"{pier['e1']:.1f}", '(NORTH_PIER.n - 5).toFixed(1)': f"{pier['n'] - 5:.1f}", '(NORTH_PIER.n + 5).toFixed(1)': f"{pier['n'] + 5:.1f}",
              **{f'BREAKWATER.{k}.toFixed(1)': f'{v:.1f}' for k, v in wall.items()}, '(BREAKWATER.e1 - BREAKWATER.e0).toFixed(1)': f"{wall['e1'] - wall['e0']:.1f}",
-             'ULTRA.riverWeight.toFixed(2)': '1.0'}
+             'ULTRA.riverWeight.toFixed(2)': '1.0', 'flow': False, "flow ? PIER_FLOW : ''": ''}
 
     def text(opens, what):
         if brown.count(opens) != 1:
             raise ValueError(f'river-water-1871.js: {what} is written otherwise now')
         return spelled(brown, brown.index(opens) + len(opens) - 1, known, f'river-water-1871.js: {what}')[0]
+    # the web lays the waves before its light or, without moving sunlight, here: the same text either way
+    known["early ? '' : surface"] = text('const surface = /* glsl */`', 'its waves')
     tools, body = text('shader.fragmentShader = `', 'its functions'), text("shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`", 'its colour')
     tools = tools.split('uniform float uRivDay;')[1]
     line = one(tools, r'(const vec2 chiRivShore\[\d+\] = vec2\[\d+\]\(.*?\);)\n', 'river-water-1871.js: the shoreline')
@@ -63,7 +66,7 @@ def read(river, sources=(LAKE, RIVER, WIND)):
     if tools.count(head) != 1:
         raise ValueError('river-water-1871.js: chiRivWest is written otherwise now')
     r['tools'] = tools.replace(head, f"{head}\nstatic {re.sub(r'vec2.[0-9]+..(?=vec2)', '{', line)[:-2]}}};")
-    r['where'] = between(body, 'vec2 chiRivEN = ', '// T-4174', 'river-water-1871.js: where the river is')
+    r['where'] = between(body, 'vec2 chiRivEN = ', '// derivatives first', 'river-water-1871.js: where the river is')
     r['ruffled'] = between(body, 'vec2 p = vChiWorld.xz', "// and the material's own", 'river-water-1871.js: the ripples')
     r['each'] = [(float(a), float(b)) for a, b in re.findall(rf'chiRivWave\(p, ({NUM}), ({NUM}), {NUM}, chiRivPx\)', r['ruffled'])]
     r['fade'] = [float(v) for v in one(brown, rf'fade = 1\.0 - smoothstep\(lambda \* ({NUM}), lambda \* ({NUM}), px\)', 'river-water-1871.js: how a wave fades')]
@@ -72,7 +75,7 @@ def read(river, sources=(LAKE, RIVER, WIND)):
     three = rf'vec3\(({NUM}), ({NUM}), ({NUM})\)'
     murk = [float(v) for v in one(body, rf'chiRivMurk = {three} / max\({three}', 'river-water-1871.js: the brown')]
     r['murk'] = [a / b for a, b in zip(murk[:3], murk[3:])]
-    r['uneven'] = [float(v) for v in one(body, rf'chiRivMurk \* \(({NUM}) \+ ({NUM}) \* chiRivNoise\(p / 3\.1\)\)', 'river-water-1871.js: the uneven brown')]
+    r['uneven'] = [float(v) for v in one(body, rf'chiRivMurk \* \(({NUM}) \+ ({NUM}) \* chiRivNoise\(chiRivP / 3\.1\)\)', 'river-water-1871.js: the uneven brown')]
     r['day'] = float(one(body, rf'chiRivSky \*= mix\({NUM}, ({NUM}), uRivDay\)', 'river-water-1871.js: the sky it gives back'))
     r['bank'] = float(one(body, rf'chiRivBank = mix\(chiRivBank, ({NUM}), chiRivFar\)', 'river-water-1871.js: the far bank'))
     r['edge'] = [float(v) for v in one(body, rf'float chiRivF = ({NUM}) \+ ({NUM}) \* pow\(.*?, ({NUM})\);\s*chiRivF = min\(chiRivF, mix\(({NUM}), ({NUM}), chiRivFar\)\)', 'river-water-1871.js: its share of sky')]
