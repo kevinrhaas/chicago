@@ -1219,7 +1219,7 @@ step "The eye's inner corner a moist pink, not the socket's red paint; the eyes 
   node tools/test_skin_eye_hair_r11.mjs
 step "The photograph's lamp-lit brow taken back under a child's hairline; the eye's corner a pale pink; looking down the lids leave the pupil; the review stage's sky glints in the cornea; Node only (T-4297/T-4298)" \
   node tools/test_skin_eye_hair_r12.mjs
-step "Glancing at the ground at 3 m the whole pupil shows (the eyes stop at 16 deg, the head takes the rest); a child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297/T-4298)" \
+step "A child's solid cap drawn with a smoother outline; skin lit from behind glows at its silhouette; Node only (T-4297)" \
   node tools/test_skin_eye_hair_r13.mjs
 step "Where a person's hair stands out of their skin the near levels draw it finer: the body's rows kept, closed across seams, freed with its source (T-3553)" \
   node tools/test_human_fine.mjs

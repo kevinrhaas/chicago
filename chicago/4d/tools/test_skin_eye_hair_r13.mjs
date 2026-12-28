@@ -6,14 +6,8 @@
  *
  *   node tools/test_skin_eye_hair_r13.mjs [--json <file>]
  *
- *  1. THE OPEN EYE AT 3 M (H12). "At 3 m the lids still cover 40-50% of the eye, half a pupil shows;
- *     the iris reads as a slot" (eyes/3m-open). That frame's moment was a glance at the ground
- *     (the life layer's gaze 'ground', the head 16 deg down, the eyes 15-17 deg further), drawn from
- *     level. Here Mary Reynolds is stepped on her own clock to four such glances, each drawn from that
- *     camera (3 m, 10 deg off her heading, 4 cm over the head bone, a 5 degree lens, 1920 x 1200),
- *     skin and eyes in one depth raster: the iris and pupil in sight against the same eye with no
- *     skin, and the drawn iris's height against her level look's. Round 12 (eyes to 22 deg, lids to
- *     .18 of a blink) measured 0.546 of the iris, 0.861 of the pupil, 0.605 of the level height.
+ *  1. (Taken back: the open eye at 3 m. Holding the eyes at 16 deg down tipped every head further
+ *     down glancing at the ground, on the batch pictures; EYE_DOWN stays as round 12 set it.)
  *  2. THE HAIRLINE (H11). "A dotted, hard hairline" (Isabella Cooper, every light). Her solid cap's
  *     outline over her forehead at 1 m (the skin review's camera): how far the alpha-tested edge
  *     steps from one pixel column to the next, read at the texture's own level and CAP_EDGE.bias
@@ -194,74 +188,9 @@ const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a)));
     && SK.STRAND_GLSL.HAIR_COLOR.indexOf('texture2D( map, vMapUv') > SK.STRAND_GLSL.HAIR_COLOR.indexOf('#ifdef CHI_HAIR_SOLID'), 'a solid cap reads its outline CAP_EDGE.bias levels down');
 }
 
-// ---- 1. The open eye at 3 m (H12): a glance at the ground, drawn from the review's camera.
-{
-  const [asset, id, year] = ['reynolds_mary_1904_maid', 'hi_pa1904_glessner_john_j_c1900_mary_reynolds_1904', '1904'];
-  const rec = JSON.parse(await fs.readFile(new URL(`data/humans/instances/${year}/${id}.json`, root)));
-  const bytes = geometryOnly(await read(`${asset}.lod0.glb`));
-  const assets = { async acquire() { return loader.parseAsync(bytes.slice(0), ''); }, release() {}, async variation() { return variation; }, dispose() {} };
-  const layer = HL.createHumanLayer({ assets, tier: 'full', heightAt: () => 0 });
-  const cam = new THREE.PerspectiveCamera(5, 1.6, 0.05, 400); cam.position.set(0, 1.68, 3); cam.lookAt(0, 1.2, 0); cam.updateMatrixWorld(true);
-  const actor = layer.add({ id, scene: year, person_id: rec.person_id, appearance: { asset_id: asset }, lod: { policy: 'fixed', fixed: 0 },
-    placement: { local_e: 0, local_n: 0, heading_deg: 90, anchor: 'terrain' }, animation: { clip: rec.animation?.clip ?? 'idle', loop: true, phase: rec.animation?.phase ?? 0 },
-    behaviour: { state: 'standing' }, display: 'shown', contract_version: 1, interaction: { selectable: false, radius_m: 0, opens: 'none' } }, { person: null });
-  for (let i = 0; i < 300 && !actor.body; i++) { layer.update(0, cam, null, 0); await settle(); }
-  assert(actor.body, 'Mary built');
-  layer.update(0, cam, null, 0);
-  const headP = () => { actor.root.updateMatrixWorld(true); return actor.body.scene.getObjectByName('head').getWorldPosition(new THREE.Vector3()); };
-  const heading = () => { const f = new THREE.Vector3(0, 0, 1).transformDirection(actor.root.matrixWorld); return ((Math.atan2(f.x, -f.z) / DEG) + 360) % 360; };
-  // people_match_stage.html shoot: the camera eye_above_head_m over the head bone, distance_m away over the ground.
-  const place = () => {
-    const h = headP(), b = (heading() + 10) * DEG;
-    cam.position.set(h.x + Math.sin(b) * 3, h.y + .04, h.z - Math.cos(b) * 3); cam.up.set(0, 1, 0); cam.lookAt(h.x, h.y + .04, h.z); cam.updateMatrixWorld(true);
-  };
-  const step = () => layer.update(1 / 60, cam, null, 1 / 60);
-  for (let t = 0; t < 2; t += 1 / 60) step();
-  place();
-  const W = 1920, H = 1200;
-  const drawn = () => {
-    const S = surfaces(actor.body.scene);
-    const skin = S.filter(s => /^skin($|__)/.test(s.mat.name)), eyes = S.filter(s => /^eyes__/.test(s.mat.name));
-    cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-    const CM = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), v4 = new THREE.Vector4();
-    const project = (P, i) => { v4.set(P[3 * i], P[3 * i + 1], P[3 * i + 2], 1).applyMatrix4(CM); return v4.w <= 1e-4 ? null : [(v4.x / v4.w * .5 + .5) * W, (1 - (v4.y / v4.w * .5 + .5)) * H, v4.z / v4.w * .5 + .5, v4.w]; };
-    const both = list => list.map(s => ({ ...s, mat: { side: THREE.DoubleSide, name: s.mat.name } }));
-    const all = raster(W, H, project, both([...skin, ...eyes])), bare = raster(W, H, project, both(eyes));
-    const count = (r, re) => { let n = 0; for (let o = 0; o < W * H; o++) if (r.id[o] >= 0 && re.test(S[r.id[o]].mat.name)) n++; return n; };
-    let y0 = 1e9, y1 = -1;   // the drawn iris's height, the eye on the frame's left
-    for (let o = 0; o < W * H; o++) if (all.id[o] >= 0 && o % W < W / 2 && /__(iris|pupil)$/.test(S[all.id[o]].mat.name)) { const y = (o / W) | 0; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return { iris: count(all, /__iris$/) / count(bare, /__iris$/), pupil: count(all, /__pupil$/) / count(bare, /__pupil$/), height: y1 - y0 + 1 };
-  };
-  const scan = (pred, maxS) => { for (let t = 0; t < maxS; t += 1 / 60) { step(); const s = actor.life?.snapshot?.(); if (pred(s)) return s; } return null; };
-  const level = scan(s => s && s.blink < .05 && Math.abs(s.pitch_deg) < 5 && Math.abs(s.yaw_deg) < 8, 60);
-  assert(level, 'a level, open look');
-  place();
-  const L = drawn();
-  // Four glances at the ground, each drawn once settled into it (the moment differs from run to run of
-  // the life layer, so no one glance is the measure).
-  const glances = [];
-  for (let k = 0; k < 12 && glances.length < 4; k++) {
-    scan(s => s && s.gaze === 'ground' && s.blink < .05 && s.pitch_deg < -12, 120);
-    for (let j = 0; j < 20; j++) step();   // settled into it
-    const s = actor.life.snapshot();
-    if (s.gaze !== 'ground' || s.blink >= .05) continue;
-    place();
-    const G = drawn(), lidW = actor.body.faces[0].morphTargetInfluences[actor.body.faces[0].morphTargetDictionary.eyeBlinkLeft];
-    const head = new THREE.Euler().setFromQuaternion(actor.body.scene.getObjectByName('head').quaternion).x / DEG;
-    glances.push({ head_pitch_deg: +head.toFixed(1), lid_weight: r4(lidW), iris: r4(G.iris), pupil: r4(G.pupil), height_px: G.height, height_of_level: r4(G.height / L.height) });
-  }
-  assert(glances.length >= 3, `glances at the ground, eyes open (${glances.length})`);
-  const mean = k => r4(glances.reduce((a, g) => a + g[k], 0) / glances.length), least = k => Math.min(...glances.map(g => g[k]));
-  // Round 12 (EYE_DOWN 22 deg, lids .18), one such glance, the same camera (a probe of this section).
-  const before = { iris: .546, pupil: .861, height_of_level: .605, most_deg: 22, lid_most: .18 };
-  const row = { level: { iris: r4(L.iris), pupil: r4(L.pupil), height_px: L.height }, glances, mean: { iris: mean('iris'), pupil: mean('pupil'), height_of_level: mean('height_of_level') }, before };
-  out.open_eye_3m = row;
-  console.log(`Mary at 3 m glancing at the ground (${glances.length} glances, head ${least('head_pitch_deg')}..${Math.max(...glances.map(g => g.head_pitch_deg))} deg): pupil in sight ${before.pupil} -> ${row.mean.pupil} (least ${least('pupil')}), iris ${before.iris} -> ${row.mean.iris}, drawn height ${before.height_of_level} -> ${row.mean.height_of_level} of her level look's (level: iris ${row.level.iris}, pupil ${row.level.pupil})`);
-  assert(least('lid_weight') >= 0 && Math.max(...glances.map(g => g.lid_weight)) <= EYE_DOWN.lid_most + 1e-6, `the lids follow to at most ${EYE_DOWN.lid_most} of a blink`);
-  assert(least('pupil') >= .98, `the whole pupil in sight at every glance (least ${least('pupil')}; round 12 ${before.pupil})`);
-  assert(row.mean.iris >= before.iris && row.mean.height_of_level >= before.height_of_level + .03, `the iris no less in sight (${row.mean.iris}) and taller (${row.mean.height_of_level} of level; round 12 ${before.iris}, ${before.height_of_level})`);
-  assert(L.pupil >= .9 && L.iris >= .6, `looking level: iris ${r4(L.iris)}, pupil ${r4(L.pupil)}`);
-}
+// ---- 1. (Round 13's open eye at 3 m was taken back after the batch pictures: holding the eyes
+// at 16 deg made the head tip further down at every glance at the ground, Peck walking and Mary
+// standing among them. EYE_DOWN stays as round 12 set it.)
 
 // ---- 2. The hairline (H11): the solid cap's outline over the forehead.
 {
@@ -338,5 +267,5 @@ const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a)));
 
 out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
 if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(out, null, 1));
-console.log(`skin and eyes (H11/H12 round 13, T-4297/T-4298): the pupil in sight glancing down at 3 m, a smoother hairline, a rim when lit from behind, ${out.seconds} s: PASS (Node only)`);
+console.log(`skin (H11 round 13, T-4297): a smoother hairline, a rim when lit from behind, ${out.seconds} s: PASS (Node only)`);
 process.exit(0);
