@@ -687,14 +687,27 @@ export function surfaceGrid(points, cell = 0.03) {
   }
   const ny = ymax - ymin + 1, nz = zmax - zmin + 1, size = (xmax - xmin + 1) * ny * nz;
   if (!n || size > 150000 || !Number.isFinite(size)) return pointGrid(points, 3, cell);
+  // One occupancy word per (x,y) column skips the empty cells between a
+  // skirt and the legs. Deeper surfaces and sparse grids still visit all z.
+  const masks = nz <= 32 ? new Uint32Array((xmax - xmin + 1) * ny) : null;
   const Index = n < KEY_SPAN ? Uint16Array : Uint32Array, head = new Index(size), next = new Index(n);
   for (let v = n - 1; v >= 0; v--) {
     const x = Math.floor(points[3 * v] / cell), y = Math.floor(points[3 * v + 1] / cell), z = Math.floor(points[3 * v + 2] / cell);
-    const k = ((x - xmin) * ny + y - ymin) * nz + z - zmin;
+    const row = (x - xmin) * ny + y - ymin;
+    const k = row * nz + z - zmin;
+    if (masks) masks[row] |= 1 << (z - zmin);
     next[v] = head[k]; head[k] = v + 1;
   }
-  return { points, dim: 3, cell, xmin, ymin, zmin, xmax, ymax, zmax, next,
+  return { points, dim: 3, cell, xmin, ymin, zmin, xmax, ymax, zmax, next, head, ny, nz, masks,
     first(x, y, z) { return head[((x - xmin) * ny + y - ymin) * nz + z - zmin] - 1; } };
+}
+
+// Columns are at most 32 cells with masks, or only the requested interval
+// (at most 13 cells) without them. Take the lowest set bit first so cells
+// feed the tie break and cloth weights in the original x, y, z order.
+function depthMask(first, last, origin) {
+  if (first > last) return 0;
+  return (-1 << (first - origin)) & (0xffffffff >>> (31 - (last - origin)));
 }
 
 /** T-3572, T-4325: nearest in three dimensions. A known point (the previous query's
@@ -704,7 +717,7 @@ export function surfaceGrid(points, cell = 0.03) {
  * Keep nearest's six-cell cutoff and full scan in input order on a miss. */
 export function nearestBounded(grid, query, bound2) {
   if (grid.dim !== 3) return nearest(grid, query);
-  const { points, cell, next, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
+  const { points, cell, next, head, ny, nz, masks, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
     xmax = Infinity, ymax = Infinity, zmax = Infinity } = grid;
   const n = query.length / 3, out = new Uint32Array(n), reach2 = (5 * cell) ** 2;
   const gap2 = (index, q) => { const lo = index * cell, hi = lo + cell, d = q < lo ? lo - q : q > hi ? q - hi : 0; return d * d; };
@@ -718,15 +731,21 @@ export function nearestBounded(grid, query, bound2) {
     let limit = bound < reach2 ? bound + bound * 1e-6 + 1e-12 : Infinity;
     let best = -1, bd = Infinity, bestRing = Infinity;
     const r = Math.min(6, 1 + Math.floor(Math.sqrt(limit) / cell));
+    const z0 = Math.max(zmin, cz - r), z1 = Math.min(zmax, cz + r);
+    const origin = masks ? zmin : z0, range = depthMask(z0, z1, origin);
     for (let i = Math.max(xmin, cx - r), u = Math.min(xmax, cx + r); i <= u; i++) {
       const dx = gap2(i, qx);
       if (dx > limit) continue;
       for (let j = Math.max(ymin, cy - r), w = Math.min(ymax, cy + r); j <= w; j++) {
+        const row = head ? (i - xmin) * ny + j - ymin : 0;
+        let bits = masks ? masks[row] & range : range;
+        if (!bits) continue;
         const dxy = dx + gap2(j, qy);
         if (dxy > limit) continue;
-        for (let k = Math.max(zmin, cz - r), t = Math.min(zmax, cz + r); k <= t; k++) {
+        for (; bits; bits &= bits - 1) {
+          const k = origin + 31 - Math.clz32(bits & -bits);
           if (dxy + gap2(k, qz) > limit) continue;
-          for (let v = grid.first(i, j, k); v >= 0; v = next[v] - 1) {
+          for (let v = head ? head[row * nz + k - zmin] - 1 : grid.first(i, j, k); v >= 0; v = next[v] - 1) {
             const x = points[v * 3] - qx, y = points[v * 3 + 1] - qy, z = points[v * 3 + 2] - qz;
             const s = x * x + y * y + z * z;
             if (s > bd) continue;
@@ -801,7 +820,9 @@ function vertexNormals(pos, index, n) {
     const ux = pos[b * 3] - ax, uy = pos[b * 3 + 1] - ay, uz = pos[b * 3 + 2] - az;
     const vx = pos[c * 3] - ax, vy = pos[c * 3 + 1] - ay, vz = pos[c * 3 + 2] - az;
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    for (const v of [a, b, c]) { N[v * 3] += nx; N[v * 3 + 1] += ny; N[v * 3 + 2] += nz; }
+    N[a * 3] += nx; N[a * 3 + 1] += ny; N[a * 3 + 2] += nz;
+    N[b * 3] += nx; N[b * 3 + 1] += ny; N[b * 3 + 2] += nz;
+    N[c * 3] += nx; N[c * 3 + 1] += ny; N[c * 3 + 2] += nz;
   }
   for (let v = 0; v < n; v++) {
     const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]) || 1;
@@ -944,13 +965,15 @@ const fits = new WeakMap();   // source geometry -> { kit, q, at, ... }
 const sameQ = (a, b) => !!a && !!b && a.s === b.s && a.t[0] === b.t[0] && a.t[1] === b.t[1] && a.t[2] === b.t[2];
 
 /** The body's delta under each point, weighted over the skin within CARRY_M (a cloth hem does not
- * ripple with the vertices it happens to sit nearest): the weights, one table per source. */
+ * ripple with the vertices it happens to sit nearest): the weights, one table per source.
+ * T-4325: the 25 mm ball fits inside one ring of 30 mm cells. A hit also
+ * settles the nearest query. Only points outside it need a wider search. */
 function* carryTable(grid, ref, bind, n) {
-  const { points, cell, next, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
+  const { points, cell, next, head, ny, nz, masks, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
     xmax = Infinity, ymax = Infinity, zmax = Infinity } = grid;
   const r = Math.ceil(CARRY_M / cell);
   const sig2 = (CARRY_M / 2) ** 2;
-  const off = new Uint32Array(n + 1);
+  const off = new Uint32Array(n + 1), near = new Uint32Array(n), missed = [];
   let t = performance.now();
   let cap = Math.max(64, n * 8), idx = new Uint32Array(cap), wts = new Float64Array(cap), k = 0;
   for (let p = 0; p < n; p++) {
@@ -958,22 +981,39 @@ function* carryTable(grid, ref, bind, n) {
     const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
     const x1 = Math.max(xmin, cx - r), y1 = Math.max(ymin, cy - r), z1 = Math.max(zmin, cz - r);
     const x2 = Math.min(xmax, cx + r), y2 = Math.min(ymax, cy + r), z2 = Math.min(zmax, cz + r);
-    for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) for (let l = z1; l <= z2; l++) {
-      for (let v = grid.first(i, j, l); v >= 0; v = next[v] - 1) {
-        const dx = points[v * 3] - x, dy = points[v * 3 + 1] - y, dz = points[v * 3 + 2] - z, s = dx * dx + dy * dy + dz * dz;
-        if (s > CARRY_M * CARRY_M) continue;
-        if (k === cap) {
-          cap *= 2;
-          const i2 = new Uint32Array(cap); i2.set(idx); idx = i2;
-          const w2 = new Float64Array(cap); w2.set(wts); wts = w2;
+    let best = -1, dist = Infinity, ring = Infinity;
+    const origin = masks ? zmin : z1, range = depthMask(z1, z2, origin);
+    for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) {
+      const row = head ? (i - xmin) * ny + j - ymin : 0;
+      for (let bits = masks ? masks[row] & range : range; bits; bits &= bits - 1) {
+        const l = origin + 31 - Math.clz32(bits & -bits);
+        for (let v = head ? head[row * nz + l - zmin] - 1 : grid.first(i, j, l); v >= 0; v = next[v] - 1) {
+          const dx = points[v * 3] - x, dy = points[v * 3 + 1] - y, dz = points[v * 3 + 2] - z, s = dx * dx + dy * dy + dz * dz;
+          if (s > CARRY_M * CARRY_M) continue;
+          if (s <= dist) {
+            const shell = Math.max(Math.abs(i - cx), Math.abs(j - cy), Math.abs(l - cz));
+            if (s < dist || shell < ring) { best = v; dist = s; ring = shell; }
+          }
+          if (k === cap) {
+            cap *= 2;
+            const i2 = new Uint32Array(cap); i2.set(idx); idx = i2;
+            const w2 = new Float64Array(cap); w2.set(wts); wts = w2;
+          }
+          idx[k] = ref[v]; wts[k] = Math.exp(-s / sig2); k++;
         }
-        idx[k] = ref[v]; wts[k] = Math.exp(-s / sig2); k++;
       }
     }
+    if (best === -1) missed.push(p); else near[p] = best;
     off[p + 1] = k;
     if ((p + 1) % NEAREST_CHUNK === 0 && performance.now() - t > NEAREST_SLICE_MS) { yield SLICE; t = performance.now(); }
   }
-  return { off, idx: idx.slice(0, k), wts: wts.slice(0, k) };
+  if (missed.length) {
+    const queries = new Float32Array(missed.length * 3);
+    for (let i = 0; i < missed.length; i++) for (let c = 0; c < 3; c++) queries[3 * i + c] = bind[3 * missed[i] + c];
+    const matches = yield* nearestSteps(grid, queries);
+    for (let i = 0; i < missed.length; i++) near[missed[i]] = matches[i];
+  }
+  return { near, off, idx: idx.slice(0, k), wts: wts.slice(0, k) };
 }
 
 /** Point `p`'s carried delta from its table; with no skin in reach, its nearest vertex's. */
@@ -1065,7 +1105,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
       a.fromArray(before, i * 3); b.fromArray(after, i * 3);
       v.set(nrm.getX(i), nrm.getY(i), nrm.getZ(i)).normalize();
       if (a.lengthSq() > 0.5 && b.lengthSq() > 0.5) v.applyQuaternion(turn.setFromUnitVectors(a, b));
-      v.toArray(nv, i * 3);
+      nv[3 * i] = v.x; nv[3 * i + 1] = v.y; nv[3 * i + 2] = v.z;
     }
     softenBodiceNormals(src, nv);
     g.setAttribute('normal', quantised(nrm, nv));
@@ -1095,7 +1135,8 @@ function addSmile(g, src, S, out, n, raw = null) {
       a.fromArray(A, i * 3); b.fromArray(B, i * 3);
       if (!nrm || a.lengthSq() < 0.5 || b.lengthSq() < 0.5 || a.distanceToSquared(b) < 1e-10) continue;
       v.set(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
-      w.copy(v).applyQuaternion(turn.setFromUnitVectors(a, b)).sub(v).toArray(D, i * 3);
+      w.copy(v).applyQuaternion(turn.setFromUnitVectors(a, b)).sub(v);
+      D[3 * i] = w.x; D[3 * i + 1] = w.y; D[3 * i + 2] = w.z;
     }
     next.normal = [...ma.normal, Object.assign(new THREE.BufferAttribute(D, 3), { name: SMILE })];
   }
@@ -1340,11 +1381,13 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     let fit = fits.get(src);
     if (!fit || fit.pre !== pre || !sameQ(fit.q, q)) {
       const at = meshPositions(mesh, q);
-      const near = yield* nearestSteps(preGrid, at.bind);
-      fit = { kit, q, at, pre, near, carry: null, rawNormals: null };
+      const carry = eyes ? null : yield* carryTable(preGrid, pre.ref, at.bind, at.n);
+      const near = carry ? carry.near : yield* nearestSteps(preGrid, at.bind);
+      fit = { kit, q, at, pre, near, carry, rawNormals: null };
       fits.set(src, fit);
       yield SLICE;
     }
+    // A geometry first bound as eyes may later be used with another material.
     if (!eyes && !fit.carry) {
       fit.carry = yield* carryTable(preGrid, pre.ref, fit.at.bind, fit.at.n);
       yield SLICE;
@@ -1366,8 +1409,8 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       const moving = [], dv = [0, 0, 0];
       // A collar worn lower takes the delta of the neck it now stands on, not of the chin above.
       const low = variation.collar ? loweredCollar(mesh.name ?? '', at, variation.collar, pre) : null;
-      const sat = low ? yield* nearestSteps(preGrid, low.bind) : near;
       const carry = low ? yield* carryTable(preGrid, pre.ref, low.bind, at.n) : fit.carry;
+      const sat = carry.near;
       for (let i = 0; i < at.n; i++) {
         carriedFromTable(carry, d, i, pre.ref, sat[i], dv);
         let any = !!low;

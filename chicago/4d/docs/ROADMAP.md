@@ -1,6 +1,6 @@
-## Street draw order and the Great Fire
+## First visits and repeat walks (T-4325)
 
-Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
+Time the first six seconds of walking separately from the return on Lake Street and Prairie Avenue. Track arrival of each close model, the wait after its source becomes ready, and the first use of large colour maps. Keep the full crowd and drawing buffer. Compare view and shadow draw counts and matched pixels, including a turn back toward a person whose shadow remained in sight. The outstanding targets include a 3 ms people p95 and full-detail frame pacing on a 120 Hz Mac.
 
 ## Busy streets and tree shadows (T-4325, T-4668)
 
@@ -9,6 +9,10 @@ Keep measuring the cold approach and the return separately on 1871 Lake Street a
 ## Holding the iPhone steady in Window mode (T-4751)
 
 On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
+
+## Street draw order and the Great Fire
+
+Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
 
 ## Walking on low-power PCs
 

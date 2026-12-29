@@ -31,6 +31,7 @@
  * beneath keep drawing, so a hidden cell costs nothing but its memory.
  */
 import * as THREE from 'three';
+import { StreetMesh } from './fixed-street-matrices.js';
 import { onesAttribute } from './shared-ones.js';
 import { gateBoxes } from './gates.js';
 import { compactStreams } from './compact-streams.js';
@@ -1802,7 +1803,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     for (const [name, b] of Object.entries(cell.buffers)) {
       const material = materials.get(name);
       if (!material || !b.vertices) continue;
-      const mesh = new THREE.Mesh(b.geometry(name === 'parts'), material);
+      const mesh = new StreetMesh(b.geometry(name === 'parts'), material);
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
       mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };

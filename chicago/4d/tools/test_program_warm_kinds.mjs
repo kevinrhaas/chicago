@@ -222,6 +222,9 @@ ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the fr
   const town = new THREE.Scene();
   const card = new THREE.MeshStandardMaterial();
   card.defines.CHI_CARDS = 3;
+  let serializations = 0;
+  const groundTex = { toJSON() { serializations++; return 'encoded'; } };
+  card.userData.groundTex = groundTex;
   const tree = new THREE.Mesh(plain.geometry, card);
   town.add(tree);
   const copies = [];
@@ -230,12 +233,36 @@ ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the fr
     return new Set();
   } }, { scene: town, camera: cam });
   await burner.prewarmLights([new THREE.PointLight()]);
+  ok(serializations === 0 && copies[0]?.userData !== card.userData &&
+    copies[0]?.userData?.groundTex === groundTex && card.userData.groundTex === groundTex,
+    'fire program copies share a texture without serializing it or replacing daylight metadata');
   await burner.rekey(new Map([[card, { objects: [tree], change(m) { m.defines.FIRE = 1; } }]]), { copiesOnly: true });
   ok(copies.length === 2 && copies.every(m => m.defines.CHI_CARDS === 3),
     'both extra lights and rekeyed standard materials keep the tree-card array size');
   ok(copies[1].defines.FIRE === 1 && !card.defines.FIRE && !copies[0].defines.FIRE,
     'changing one stand-in leaves daylight and the other stand-in alone');
   burner.dispose();
+}
+
+// T-4325. Leave the street while fire-light copies are being prepared.
+{
+  const town = new THREE.Scene(), material = new THREE.MeshStandardMaterial();
+  town.add(new THREE.Mesh(plain.geometry, material), new THREE.Mesh(plain.geometry, material));
+  let released = 0, compiled = 0, now = 0;
+  const burner = warmBeforeDraw({ ...r, compile() { compiled++; return new Set(); } }, { scene: town, camera: cam });
+  material.clone = () => {
+    const copy = new THREE.MeshStandardMaterial();
+    copy.addEventListener('dispose', () => released++);
+    now += 12;
+    queueMicrotask(() => burner.dispose());
+    return copy;
+  };
+  const clock = globalThis.performance;
+  try {
+    globalThis.performance = { now: () => now };
+    await burner.prewarmLights([new THREE.PointLight()]);
+  } finally { globalThis.performance = clock; }
+  ok(released === 1 && compiled === 0, 'changing scenes during a fire copy pause releases unfinished work without compiling it');
 }
 
 // the same material on a skinned mesh: held back, built, then drawn — and the plain one never waits
