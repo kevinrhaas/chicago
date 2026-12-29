@@ -20,7 +20,9 @@ The thirteen additional entries in `data/traces/fairgrounds/1893/prairie-models.
 | `house_1634_prairie` and `house_1636_prairie` | West lots 19 and 20 form a three-storey masonry pair with a longer rear on the northern unit. The street trim remains conjectural. |
 | `forsyth_house_1635_prairie` | East lot 6 south of the attached row shows a two-storey masonry house. Its 1886 outline controls the draft. The construction note in `data/structures/forsyth_house_1635_prairie.json` cites Tribune advertisements of April 20, 1886 and March 19, 1893 describing brick. A July 28, 1895 lease report describes frame construction. Both early maps favor masonry. |
 
-## Exclusions
+## Exclusions from the initial pass
+
+The [follow-up review](PRAIRIE-EARLIER-FRONTS.md) adds a reconstructed Spalding exterior at 1637. It treats the earlier forms at 1600, 1613, 1615, 1619 and 1702 separately.
 
 - The atlas marks three levels on the west corner at 1600. The later model has two. The station lot lacks a separate house at 1601. The next west-side number drawn after 1600 is 1608, leaving 1604 unresolved.
 - East lot 7 shows a two-storey pair at 1613 and 1615. Each 1904 model has four floors. The earlier building on lot 12 at 1619 has three levels and the later model has a four-storey bow. Resolve the replacement dates first.

@@ -146,23 +146,23 @@ export async function walkStairs(loaded,city) {
     const sill = door ? door.plan.sill : manual[2];
     placedTrip(id,way,sill,.65);
   }
-  assert.equal(climbed.size,68,'measured entrance grids in the downtown district');
+  assert.equal(climbed.size,69,'measured entrance grids in the downtown district');
   for (const [id,[u,v,x,y,h]] of Object.entries(approaches)) {
     assert.ok(!climbed.has(id),id+' already has a 1904 flight');
     placedTrip(id,[[u,v],[x,y]],h,.12);
   }
-  assert.equal(climbed.size,128);
+  assert.equal(climbed.size,129);
   assert.equal(loaded.stairRows.length,climbed.size);
   assert.deepEqual(new Set(loaded.stairRows.map(r=>r.structure)),climbed);
   // Verify the exclusions against the register, not the generated grid list.
   assert.deepEqual(new Set([...registry.keys()].filter(id => !climbed.has(id))),new Set([
     'house_1703_indiana','house_1836_calumet','house_1910_calumet','house_1917_indiana',
     'house_2009_indiana','house_2114_calumet','first_presbyterian_church_2029_indiana',
-    'corner_block_2133_indiana','glessner_house',
+    'corner_block_2133_indiana','glessner_house','marshall_field_house_1905_prairie_conservatory',
   ]));
-  // The six houses with no loan keep their own timber stair geometry.
+  // The houses with no loan keep their own stair geometry.
   // Walk from a metre off the lowest tread to the porch and back.
-  assert.equal(city.doc.prairie_houses.length,6);
+  assert.equal(city.doc.prairie_houses.length,11);
   for (const house of city.doc.prairie_houses) {
     const stair = city.decks.find(d => d.id===house.id+':stoop');
     assert.equal(stair?.kind,'step',house.id);
@@ -175,7 +175,7 @@ export async function walkStairs(loaded,city) {
     const grade = Math.min(...house.pts.map(p => terrain.surfaceHeight(...p)));
     roundTrip(house.id,[start,top],grade+house.base,.1);
   }
-  console.log(registry.size,'models checked,',climbed.size,'exterior grids and 6 timber stoops walked both ways');
+  console.log(registry.size,'models checked,',climbed.size,'exterior grids and',city.doc.prairie_houses.length,'other stoops walked both ways');
 }
 
 if (import.meta.url===pathToFileURL(process.argv[1]).href) {

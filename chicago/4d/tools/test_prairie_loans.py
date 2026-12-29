@@ -118,7 +118,7 @@ def main():
     index = read(f"sidecars/{SCENE}/index.json")
     loans = index["context_models"]
     dated = [read(row["sidecar"]) for row in index["structures"]]
-    assert len(loans) == 133
+    assert len(loans) == 135
     assert len(dated) == 4 and {sc["id"] for sc in dated} == set(read(f"scenes/{SCENE}.json")["structure_ids"])
     assert index["scene"] == context["id"] == SCENE
     assert index["target_date"] == context["date"] == "1893-07-01"
@@ -142,7 +142,8 @@ def main():
             check_rail(sc, source, walks)
             address, _, suffix = sc["model_reuse"]["address"].partition(" ")
             avenue = {"": "prairie", "Indiana": "indiana", "Calumet": "calumet",
-                      "East 20th": "e20th", "East 22nd": "e22nd"}[suffix]
+                      "East 20th": "e20th", "East 22nd": "e22nd",
+                      "Prairie Avenue conservatory": "prairie"}[suffix]
             replacements[key] = key
             if not suffix:
                 replacements["prairie_1893_address_" + address] = key
@@ -169,18 +170,27 @@ def main():
 
     # The original fronts remain in the document as a fallback when a GLB
     # fails to load. Every suppressed shell should match one replacement,
-    # including 15 address-only estimates with different IDs.
-    assert len(context["prairie_houses"]) == 58
+    # including 16 address-only estimates with different IDs.
+    assert len(context["prairie_houses"]) == 64
     retained = {}
     for house in context["prairie_houses"]:
         key, p = house["id"], Polygon(house["pts"])
+        if key == "marshall_field_house_1905_prairie":
+            # The glasshouse rests 2 m above grade. The same stone bow
+            # must support it when only the parent GLB fails to load.
+            glass = bodies[key + "_conservatory"]
+            pedestal = placed(Polygon(house["plinth"]), dict(local_e=house["e"], local_n=house["n"],
+                                                             rotation_deg=house["rotation_deg"]))
+            assert house["base"] == 2 and glass.hausdorff_distance(pedestal) < .001
+            assert glass.distance(p) < .001
         if key in replacements:
             q = bodies[replacements[key]]
             assert p.intersection(q).area > .99 * max(p.area, q.area), key
         else:
             retained[key] = p
     assert set(retained) == {"sears_meeker_house_1815_prairie",
-                             *(f"prairie_1893_address_{n}" for n in (1600, 1619, 1637, 2003, 2120))}
+                             *(f"prairie_1893_address_{n}" for n in (1600, 1619, 2003, 2120)),
+                             *(f"prairie_1893_earlier_{n}" for n in (1613, 1615, 1702, 1919, 2013, 2126))}
     for (key, p), (other, q) in combinations(plans.items(), 2):
         check_clear(key, p, other, q)
     # Any subset of exteriors can be present while loading. A neighboring

@@ -56,8 +56,8 @@ export async function loadPrairie() {
     const terrain = {surfaceHeight:field.sample, walkHeight:field.sample,
       isWater:(e,n) => !field.contains(e,n) || field.sample(e,n)<=field.meta.water_surface_m};
     const buildings = await createBuildings({registry, terrain, confidence:createConfidenceView()});
-    assert.equal(buildings.roll.indexed, 137);
-    assert.equal(buildings.roll.standing, 137, buildings.roll.missing.join(', '));
+    assert.equal(buildings.roll.indexed, 139);
+    assert.equal(buildings.roll.standing, 139, buildings.roll.missing.join(', '));
     assert.deepEqual(buildings.problems.filter(x => x.includes('GLB is phase')), []);
     const footprints = footprintsFrom(registry);
     const doors = await read('humans/doors_1904');
@@ -76,7 +76,8 @@ export async function makeDistrict({terrain, registry, footprints, buildings}, d
 
 const retained = [
   'sears_meeker_house_1815_prairie',
-  ...[1600,1619,1637,2003,2120].map(n => 'prairie_1893_address_'+n),
+  ...[1613,1615,1702,1919,2013,2126].map(n => 'prairie_1893_earlier_'+n),
+  ...[1600,1619,2003,2120].map(n => 'prairie_1893_address_'+n),
 ];
 
 // Pick every recessed carriage entrance
@@ -143,8 +144,8 @@ async function test() {
   const {scene, registry, buildings} = loaded;
   const index = await read('sidecars/'+sceneId+'/index');
   const {models} = await read('traces/fairgrounds/1893/prairie-models');
-  assert.equal(models.length, 133);
-  assert.equal(index.context_models.length, 133);
+  assert.equal(models.length, 135);
+  assert.equal(index.context_models.length, 135);
   assert.equal(index.structures.length, 4);
   assert.deepEqual(new Set(scene.structure_ids), new Set(index.structures.map(s => s.id)));
   assert.equal(scene.target_date, '1893-07-01');
@@ -180,6 +181,27 @@ async function test() {
     assert.ok(box.size.every(n => n>0 && Number.isFinite(n)),id);
     // A winding plan need not occupy its bounding-box centre. Probe
     // the centre and the four quarters for a roof owned by this record.
+    // The conservatory stands on the Field house's stone bow, inside
+    // the taller house's bounding box. A vertical box probe sees the
+    // parent roof. Check the actual glass roof and the exposed south face.
+    if (id==='marshall_field_house_1905_prairie_conservatory') {
+      const place = buildings.matrixOf(id);
+      // Sample the panes either side of the central glazing seam.
+      for (const x of [-1,1]) for (const eye of [[x,18,1.5],[x,4,6]]) {
+        const aim = new THREE.Vector3(x,4,1.5).applyMatrix4(place);
+        camera.up.set(0,eye[1]===4 ? 1 : 0,eye[1]===4 ? 0 : -1);
+        camera.position.set(...eye).applyMatrix4(place);
+        camera.lookAt(aim);
+        camera.updateMatrixWorld();
+        const roof = buildings.pickAtRaycast({x:0,y:0},camera);
+        assert.equal(roof?.id,id);
+        assert.equal(roof.record,record);
+        const coarse = buildings.pickAtBox({x:0,y:0},camera);
+        assert.ok([id,'marshall_field_house_1905_prairie'].includes(coarse?.id),coarse?.id);
+      }
+      camera.up.set(0,0,-1);
+      continue;
+    }
     let hit;
     for (const [u,v] of [[.5,.5],[.25,.25],[.25,.75],[.75,.25],[.75,.75]]) {
       const target = new THREE.Vector3(box.min[0]+u*box.size[0],0,box.min[2]+v*box.size[2])
@@ -200,7 +222,7 @@ async function test() {
     }
   }
   const {prairie_houses:houses} = await read('context/'+sceneId);
-  assert.equal(houses.length,58);
+  assert.equal(houses.length,64);
   const placed = placedPrairieModels(registry,buildings.missing);
   assert.ok([...registry.keys()].every(id => placed.has(id)));
   assert.deepEqual(houses.filter(h => !placed.has(h.id)).map(h => h.id).sort(),[...retained].sort());
@@ -218,6 +240,7 @@ async function test() {
   const copy = new Map(registry);
   const alter = (id,patch) => copy.set(id,{...registry.get(id),...patch});
   alter('house_1609_prairie',{gltf:null,loadFailed:'fixture'});
+  alter('marshall_field_house_1905_prairie',{gltf:null,loadFailed:'fixture'});
   alter('house_1611_prairie',{gltf:null,sourceReleased:true});
   // Missing models cannot leave invisible new stair decks or cutaways.
   // A later shared floor at the same address takes precedence over the supplement.
@@ -230,9 +253,9 @@ async function test() {
   assert.deepEqual(trial.filter(r => r.structure==='house_1619_indiana'),
     [{structure:'house_1619_indiana',floor:{fixture:true}}]);
   const fallback = await makeDistrict({...loaded,registry:copy},'light',new Set(['house_1608_prairie']));
-  checkShells(fallback,houses,[...retained,'house_1609_prairie','prairie_1893_address_1608'],loaded.terrain);
+  checkShells(fallback,houses,[...retained,'marshall_field_house_1905_prairie','house_1609_prairie','prairie_1893_address_1608'],loaded.terrain);
   fallback.dispose();
-  console.log('137 structures picked, 52 duplicate shells suppressed, 6 retained, 2 failure fallbacks restored');
+  console.log('139 structures picked, 53 duplicate shells suppressed, 11 retained, 3 failure fallbacks restored');
 }
 
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await test();

@@ -205,6 +205,11 @@ const blocks = {
     ['east_57th_storefront_massing:10',4182,-10627,270,6],
   ],
   '1893_downtown': [
+    ['downtown_1893_front_2_6_n_2_0',1025,-806,156.72,16,'adams',55],
+    ['downtown_1893_pettibone',752,-803.5,204.79,26,'adams',71],
+    ['downtown_1893_front_0_7_e_9_0',827,-1061,331.42,20,'north',56],
+    ['prairie_1893_earlier_1615',1399,-2996,69.93,12,'pair',43],
+    ['prairie_1893_earlier_1702',1401,-3094,271.38,12,'west',48],
     ['downtown_1893_venetian','venetian_washington'],
     ['south_1893_haven_school','haven_school','south_wabash:walk:17:east'],
     ['south_1893_indiana_west_carleton','carleton_flats','prairie_indiana:walk:28:return:1'],
@@ -317,6 +322,7 @@ async function capture({pose, save, night}) {
   const meshes = contextCity.group.children.filter(m => {
     if (!m.visible) return false;
     if (id.startsWith('south_1893_')) return m.name.startsWith('context:south-1893:');
+    if (id.startsWith('prairie_1893_')) return m.name === 'prairie-1893:' + id;
     if (id.startsWith('downtown_1893_')) return m.name.startsWith('context:downtown-1893:');
     if (id.startsWith('east_57th_storefront_massing:')) return m.name === 'context:fair:shops_57th_1893';
     return (!furnishing && m.name.startsWith('context:fair:district:')) || m.name === prefix ||

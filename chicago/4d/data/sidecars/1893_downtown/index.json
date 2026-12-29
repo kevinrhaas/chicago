@@ -1139,6 +1139,69 @@
       ]
     },
     {
+      "id": "spalding_house_1637_prairie",
+      "name": "1637 Prairie Avenue",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/spalding_house_1637_prairie__as_mapped_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "as_mapped_1904",
+        "address": "1637"
+      },
+      "archetype": "k01_frontage",
+      "placement": {
+        "local_e": 1431.387,
+        "local_n": -3053.109,
+        "rotation_deg": 179.603,
+        "vertical_anchor": "ground",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            11.0,
+            0.0
+          ],
+          [
+            11.0,
+            13.1
+          ],
+          [
+            0.0,
+            13.1
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "robinson_1886_chicago_plate_10",
+          "greeley_carlson_1891_92_volume_1",
+          "chicago_blue_book_1893",
+          "chicago_blue_book_1894",
+          "glessner_blog_1637_spalding_remodel_engraving"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "East lots 7 and 8 carry one brick house in 1886. The 1891–92 atlas shows two floors and the southern part of the front standing forward as in the Spalding engraving. Both directories support this address. The remodel date is uncertain. The bay, roof, garden wall and later rear range remain estimates.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "robinson_1886_chicago_plate_10",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "chicago_blue_book_1894",
+        "glessner_blog_1637_spalding_remodel_engraving"
+      ]
+    },
+    {
       "id": "house_1637_indiana",
       "name": "1637 Indiana",
       "phase": "reconstructed_1893",
@@ -3720,6 +3783,91 @@
         "inter_ocean_1887_01_02_prairie_avenue_homes",
         "sanborn_1911_chicago_v3_sheet_28",
         "chicago_tribune_1898_01_09_residence_district"
+      ]
+    },
+    {
+      "id": "marshall_field_house_1905_prairie_conservatory",
+      "name": "1905 Prairie Avenue conservatory",
+      "phase": "reconstructed_1893",
+      "asset": "gltf/marshall_field_house_1905_prairie_conservatory__as_mapped_1904.glb",
+      "scene": "1893_downtown",
+      "target_date": "1893-07-01",
+      "model_reuse": {
+        "scene": "1904",
+        "phase": "as_mapped_1904",
+        "address": "1905 Prairie Avenue conservatory"
+      },
+      "archetype": "k13_conservatories",
+      "placement": {
+        "local_e": 1431.842,
+        "local_n": -3373.512,
+        "rotation_deg": 359.444,
+        "vertical_anchor": "terrain",
+        "walk_surface_m": null
+      },
+      "footprint": {
+        "polygon": [
+          [
+            4.29,
+            0.0
+          ],
+          [
+            3.728,
+            -0.957
+          ],
+          [
+            2.98,
+            -1.726
+          ],
+          [
+            2.077,
+            -2.307
+          ],
+          [
+            1.066,
+            -2.668
+          ],
+          [
+            0.0,
+            -2.79
+          ],
+          [
+            -1.066,
+            -2.668
+          ],
+          [
+            -2.077,
+            -2.307
+          ],
+          [
+            -2.98,
+            -1.726
+          ],
+          [
+            -3.728,
+            -0.957
+          ],
+          [
+            -4.29,
+            0.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "rand_mcnally_pictorial_chicago_1893_field",
+          "sanborn_1911_chicago_v3_sheet_28"
+        ]
+      },
+      "grade": {
+        "value": "reconstructed",
+        "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
+      },
+      "history": "Rand McNally’s 1893 plate shows a rounded conservatory on the south wall of the Field house. The later Sanborn survey identifies a greenhouse in this position. The curved glass, roof bars and colors are reconstructed.",
+      "attributes": {},
+      "residents": [],
+      "citation_ids": [
+        "rand_mcnally_pictorial_chicago_1893_field",
+        "sanborn_1911_chicago_v3_sheet_28"
       ]
     },
     {
@@ -7958,6 +8106,21 @@
       "citation": "'Residence for Hugh J. McBirney, Chicago. Burling & Whitehouse, Architects.' Plate, The Inland Architect and News Record (Chicago), vol. 14 no. 8, January 1890. Photograph of the newly finished house. Reproduced on chicagology.com, Prairie Avenue, the 1625 S. Prairie page (uncaptioned); the Art Institute of Chicago's Ryerson & Burnham Archives hold the plate (Archival Image Collection, catalogued at 1736 S. Prairie).",
       "url": "https://chicagology.com/chicagostreets/prairieavenue/1625prairie/"
     },
+    "chicago_blue_book_1893": {
+      "source_id": "chicago_blue_book_1893",
+      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1893. Chicago: The Chicago Directory Company.",
+      "url": "https://archive.org/details/chicagobluebooko1893chic"
+    },
+    "chicago_blue_book_1894": {
+      "source_id": "chicago_blue_book_1894",
+      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1894. Chicago: The Chicago Directory Company.",
+      "url": "https://archive.org/details/chicagobluebooko1894chic"
+    },
+    "glessner_blog_1637_spalding_remodel_engraving": {
+      "source_id": "glessner_blog_1637_spalding_remodel_engraving",
+      "citation": "[The Grosvenor house, 1637 S. Prairie Avenue, as remodeled by Jesse Spalding.] Line engraving of the house from the north-west across Prairie Avenue; unknown illustrator, source publication not named, undated (after the Spalding remodelling, probably 1880s-1890s). Reproduced by the Glessner House Museum, 'The Early History of Prairie Avenue - Part IV', The Story of a House (blog), 7 July 2020.",
+      "url": "https://glessnerhouse.blogspot.com/2020/07/the-early-history-of-prairie-avenue.html"
+    },
     "rand_mcnally_1893_views_prairie_east_1701_1815": {
       "source_id": "rand_mcnally_1893_views_prairie_east_1701_1815",
       "citation": "'Prairie Avenue (Looking North East).' Street-front drawing of the east side of Prairie Avenue from 1701 to 1815, p. 233 in Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago (Chicago: Rand, McNally & Co., 1893); artist not named.",
@@ -8107,11 +8270,6 @@
       "source_id": "rand_mcnally_1893_views_prairie_east_1823_1945",
       "citation": "'Prairie Avenue (Looking North East) (Between 18th & 20th Streets).' Street-front drawing on p. 269 in Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago (Chicago, 1893).",
       "url": "https://archive.org/details/randmcnallycosbi00lawr/page/269/mode/1up"
-    },
-    "chicago_blue_book_1893": {
-      "source_id": "chicago_blue_book_1893",
-      "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1893. Chicago: The Chicago Directory Company.",
-      "url": "https://archive.org/details/chicagobluebooko1893chic"
     },
     "chicagology_1936_prairie_exterior_photo": {
       "source_id": "chicagology_1936_prairie_exterior_photo",

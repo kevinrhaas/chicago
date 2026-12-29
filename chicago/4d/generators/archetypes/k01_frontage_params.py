@@ -7325,10 +7325,12 @@ def _cant_corner(cc, depth, width, openings, bays, rainwater, chimneys, *, const
     T-3261: or on a brick house (1905's south-west corner, the 1893 plate's: blank brick in
     both storeys under the bracketed timber cornice, the largest dormer over it). There the
     face is laid in the side walls' brick on the front's belts, `blank: true` leaves it with
-    no window column, and the cornice may be the timber one, its brackets carried round it."""
+    no window column, and the cornice may be the timber one, its brackets carried round it.
+    T-4754: `basement_light: true` adds one round light below that blank face, in the stone
+    basement, using the front lights' dimensions."""
     if not cc:
         return {}
-    if not isinstance(cc, dict) or not {"corner", "cut_m"} <= set(cc) <= {"corner", "cut_m", "blank", "strips"} \
+    if not isinstance(cc, dict) or not {"corner", "cut_m"} <= set(cc) <= {"corner", "cut_m", "blank", "strips", "basement_light"} \
             or cc["corner"] not in ROUND_CORNERS or cc.get("blank", True) is not True:
         raise ParamError(f"cant_corner takes corner ({' or '.join(ROUND_CORNERS)}) and cut_m, and blank: true "
                          f"for a face with no window column, not {cc}")
@@ -7399,6 +7401,18 @@ def _cant_corner(cc, depth, width, openings, bays, rainwater, chimneys, *, const
     # basement's light under them, each with a pier either side of it (T-3261: unless it is blank)
     L = c * math.sqrt(2.0)
     mid = round(L / 2, 4)
+    # T-4754: an unpierced brick face above the water table can have a light in
+    # the stone below. Borrow the dimensions and round head of the front lights.
+    if "basement_light" in cc:
+        if cc["basement_light"] is not True or not cc.get("blank") or "base_top_m" not in out \
+                or not basement or basement.get("head") != "round":
+            raise ParamError("cant_corner.basement_light needs a blank face over stone and round front lights")
+        w = float(basement["width_m"])
+        h = float(basement["height_m"])
+        sill = float(basement.get("sill_m", 0.0))
+        if w + 2 * CANT_PIER_M > L or sill + h > out["base_top_m"] - 0.15:
+            raise ParamError("cant_corner.basement_light leaves too little stone at the pier or above its head")
+        openings.append(Opening(ROUND_PLAIN, CANT_WALL, mid, sill, w, h, False, plain=True))
     if cc.get("blank"):
         out["blank"] = True
         sash, basement = (), None

@@ -47,9 +47,16 @@ class PeriodModelTests(unittest.TestCase):
         assets = {r["id"]: r["asset"] for r in home["structures"]}
         web = load("assets/manifest.web.json")["masters"]
         models = self.index["context_models"]
-        self.assertEqual(133, len(models))
+        self.assertEqual(135, len(models))
         self.assertEqual([r["id"] for r in self.rows], [m["id"] for m in models])
         ids = {m["id"] for m in models}
+        self.assertIn("spalding_house_1637_prairie", ids)
+        self.assertIn("marshall_field_house_1905_prairie_conservatory", ids)
+        self.assertTrue(ids.isdisjoint({
+            "house_1613_prairie", "house_1615_prairie", "glessner_lee_house_1700_prairie",
+            "george_glessner_house_1706_prairie", "marshall_field_jr_house_1919_prairie",
+            "reid_house_2013_prairie", "robbins_house_2126_prairie",
+        }))
         self.assertEqual(len(models), len(ids))
         self.assertTrue(ids.isdisjoint(self.scene["structure_ids"]))
         self.assertTrue(ids.issubset(self.index["excluded_by_scope"]))

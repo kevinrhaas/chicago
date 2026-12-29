@@ -7512,9 +7512,11 @@ def build(params, structure_id: str):
         # T-3271: on a brick front over a stone basement its brick stands on the basement's
         # stone, run round the face from grade to the front's stone top as a side_base is
         cb = p.cant_corner.get("base_top_m")
+        lights = tuple((o.s_m - o.width_m / 2, o.s_m + o.width_m / 2, o.sill_m, o.head_m)
+                       for o in p.openings if cb and o.wall == k01_frontage_params.CANT_WALL and o.sill_m < cb)
         walls[k01_frontage_params.CANT_WALL] = (side, (u0, 0.0, -v0), _unit((u1 - u0, 0.0, v0 - v1)),
                                                 p.cant_corner["face_m"], p.front_thickness_m,
-                                                tuple(belts) + (((0.0, cb, 0.03, ()),) if cb else ()))
+                                                tuple(belts) + (((0.0, cb, 0.03, lights),) if cb else ()))
     gaps = {cid: [bay["span_m"] for bay in p.bays if bay["wall"] == cid]
                  + [w["host_span_m"] for w in p.rear_wings if w["host_wall"] == cid]
                  + ([p.rear_section["host_span_m"]] if p.rear_section and p.rear_section["host_wall"] == cid else [])
