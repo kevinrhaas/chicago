@@ -187,9 +187,10 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   own `aStyle` (kind, frame and flat top, seed, width of a lot; nothing is painted above kind 4.5) and the house's width, height
   and depth in metres, all unrounded. `tile_sources.py` counts them and `verify_tiles.py` reads them back from the level.
   The surface that draws from them belongs to `tile_materials.py`.
-- **Not right yet: the weeds by the rails.** 1904's tufts along the lake (`railway-tufts`, 202,160) stand darker and thicker than on
-  the web. They already wear the leaf surface with its passed-on light, so it is not the light 1812's grass had lacked. The web
-  lights both faces of such a card by a normal that points up; ours turns with the face. Whether that is all of it needs a trial.
+- **The weeds by the rails.** 1904's tufts (`railway-tufts`, 202,160) are crossed cards whose normal points up on both faces, so the
+  web lights them as it lights the ground they stand on, and it draws no shadow of them. Here they had worn the leaf surface,
+  whose normal turns with the face that is seen: most of them stood nearly black. They have a surface of their own,
+  `M_Year_Mask_Card`, that keeps the normal up, and cast no shadow.
 - **Soft edges.** The web lets a strip on the ground run out over its last corners, by their opacity:
   the cinders, verges, beds and made ground of a railway, so 1871 (367,048 triangles) and 1904 (208,472). Those triangles get a material of their own,
   `<name>_softedge_<digest>`, with `soft_edges` in the manifest and the opacity in the fourth
@@ -353,6 +354,15 @@ drops those without area. Some 10,000 to 13,000 of them are the far water of `ou
 the eye, and where a ring leaves the water's rectangle it folds flat. The others are the web's own too: 30,585 in the
 streets of 1835 and 72 in the fort gates of 1812.
 
+**A year keeps its ground plants, or says so.** They are packed for one version of the web's code. An export after a change on the web
+cannot take the old packing: it is written, names the reason and ends with exit 3. Pack them again (`--plants 5`), or say
+`--drop-plants`. The import refuses an export without plants when the level has them, unless it is told `--drop-plants` too.
+On 28 December 2026 both had let 1835 lose its plants without a failure.
+
+**What is kept is not touched.** The steps of an import write some shared files again, such as the pictures of the boards, though the
+unit they belong to is kept. The same picture then had other bytes than the ledger names, and `build_year_app.py` refused the
+year. A kept unit now gets its own files back before the swap (`kept_files_put_back`).
+
 ## A year as a Mac app
 
 `build_year_app.py` packages an imported year with the native walker: `--tiles-project` is the project `run_tiles.py` wrote, `--year`
@@ -360,6 +370,10 @@ the scene. All seven scenes go this way (1812, 1835, 1871, 1893, 1893_downtown, 
 year's content, checks every file against the importer's ledger, cooks, zips and walks. Its receipt holds the commit, the size
 of the app and of the zip with its checksum, frame times and memory. A year needs a route of 800 m or more in
 `routes/<name>.year-<year>.txt`, across tile edges. A receipt is not leave to publish: each app needs the owner's word.
+
+**A line that is not in the app.** Stills made in the import project (`year_stills.py`) show a thin dark line along the edge of 1835's
+track by the river, where the track lies 5 to 6 cm over the ground. The packaged app does not draw it from the same place. Which
+setting of the import project does is not known.
 
 **A crash in the engine, and two settings against it.** On 28 December 2026 the 1871 app stopped in play with `Assertion failed:
 UploadDataProxy == nullptr`. It is a race in Unreal 5.8.2: the last frame's render graph is taken down on a worker thread, where

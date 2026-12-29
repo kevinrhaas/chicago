@@ -120,9 +120,12 @@ def is_contact_patch(label):
     return layer in ('street-trees', 'front-yards', 'back-yards', 'trees') and '__MeshBasicMaterial_' in '__' + rest
 
 
-# Plants of the whole years whose names do not say "leaf": the weeds of the railway lands (railway.js) and
-# what grows in 1871's yards and in 1933's hedges. Not in `is_leaf`: the slices use that, and theirs were not drawn again.
-YEAR_PLANTS = ('railway_tufts', 'plant_crops', 'plant_flowers', 'plant_shrub', 'plant_weeds', 'hedge_near', 'fair_hedge33_sprays')
+# Plants of the whole years whose names do not say "leaf": what grows in 1871's yards and in 1933's hedges. Not in `is_leaf`: the slices use that, and theirs were not drawn again.
+YEAR_PLANTS = ('plant_crops', 'plant_flowers', 'plant_shrub', 'plant_weeds', 'hedge_near', 'fair_hedge33_sprays')
+
+# The weeds of the railway lands (railway.js) are crossed cards whose normal points up on both faces, and matt: the web
+# lights them as it lights the ground they stand on, passes no light through them, and draws no shadow of them.
+YEAR_CARDS = ('railway_tufts',)
 
 
 # The web's sheet for near trees has four by four fields. Bark and plain white are the last two (trees.js: 14 and
@@ -158,6 +161,8 @@ def year_surface(name, was, record=None):
     if '_Mask' in was:
         if name.startswith('timber_'):      # trees: crowns by themselves, or trunk, twigs and leaves on one sheet (tree-surface.js)
             return 'Crown' if is_leaf(name) else 'Tree', True
+        if name.replace('-', '_').startswith(YEAR_CARDS):
+            return 'Card', True
         plant = is_leaf(name) or name.replace('-', '_').startswith(YEAR_PLANTS)
         return ('Leaves', True) if plant else ('Mask', two)
     if '_Blend' in was:

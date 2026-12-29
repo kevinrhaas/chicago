@@ -440,6 +440,16 @@ def plant(a, m: dict, plan: dict, res: dict, export: Path, staging: Path, job: d
     res['seconds']['plants'] = got['seconds']
 
 
+def as_it_was(project: Path, staging: Path, units: dict) -> list[str]:
+    """A unit that is kept keeps its own files. The steps of a run write some of them again, such as the pictures all surfaces share:
+    the same picture in other bytes, which then are not what the ledger says, and build_year_app.py refuses the year (2026-12-28)."""
+    back = [f for r in units.values() for f in r['files'] if (project / f).is_file() and (not (staging / f).is_file() or tb.sha256(staging / f) != tb.sha256(project / f))]
+    for f in back:
+        (staging / f).unlink(missing_ok=True)
+        clone(project / f, staging / f)
+    return back
+
+
 def update(a) -> dict:
     t0 = time.time()
     importer = importer_digest(a.surfaces)
@@ -465,6 +475,8 @@ def update(a) -> dict:
     summary = {'year': year, 'payload_digest': m['payload_digest'], 'import': len(plan['import']), 'retire': len(plan['retire']), 'keep': len(plan['keep'])}
     if not plan['import'] and not plan['retire']:
         return {**summary, 'unchanged': True, 'seconds': round(time.time() - t0, 1)}
+    if PLANTS in plan['retire'] and not a.drop_plants and not a.plan:
+        raise Kept(f"the level has {ledger['units'][PLANTS].get('shapes')} shapes of ground plants and this export has none: pack them (export_tiles.mjs --plants), or say --drop-plants")
     if a.plan:
         return {**summary, 'units': plan['import'][:200], 'retired': plan['retire'][:200]}
 
@@ -521,6 +533,7 @@ def update(a) -> dict:
         if engine_pipelines(a.engine) != shared:
             raise Kept('ENGINE FILES CHANGED while the plants were imported: tell everyone who shares this engine')
         far_form(a, m, plan, res, staging, job, job_dir, log)
+        back = as_it_was(project, staging, {u: had[u] for u in plan['keep']})
         for f, sha in theirs.items():
             if not (staging / f).is_file() or tb.sha256(staging / f) != sha:
                 raise Kept(f'{f} is not this importer\'s and would have been changed')
@@ -546,7 +559,7 @@ def update(a) -> dict:
     return {**summary, 'shapes': shapes, 'imported_units': {k: sum(u.startswith(k) for u in plan['import']) for k in ('materials', 'prototypes', 'masters', 'tiles', 'frame', 'surfaces', 'plants')},
             'dressed': res.get('dressed'), 'floors_turned_up': {k: sum(r['turned'] for u, r in floors.items() if u.startswith(k)) for k in ('masters', 'tiles')},
             'daylight': res.get('daylight'), 'caught_sky': res.get('sky'), 'far': res.get('far'), 'settings_as_ours': (project / 'Config/DefaultEngine.ini').read_text() == ENGINE_INI,
-            'not_ours_kept': len(theirs), 'streaming': res.get('streaming'), 'editor_seconds': editor_s, 'phases': res['seconds'],
+            'not_ours_kept': len(theirs), 'kept_files_put_back': len(back), 'streaming': res.get('streaming'), 'editor_seconds': editor_s, 'phases': res['seconds'],
             'content_mb': round(sum(s for s, _ in tree(project, year).values()) / 1e6), 'files': len(tree(project, year)), 'seconds': round(time.time() - t0, 1), 'log': str(log)}
 
 
@@ -559,6 +572,7 @@ def main() -> int:
     p.add_argument('--year')
     p.add_argument('--plan', action='store_true', help='say what would change and stop')
     p.add_argument('--allow-partial', action='store_true')
+    p.add_argument('--drop-plants', action='store_true', help='take the ground plants out of a level that has them, when the export has none')
     p.add_argument('--rollback', action='store_true')
     p.add_argument('--loading-range', type=float, default=1200, help='metres round the visitor kept loaded')
     p.add_argument('--game-mode', help="a class path for the level's game mode, e.g. the native walker's")
