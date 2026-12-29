@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4390, ts: '2026-12-29T09:05:59.148Z', date: 'Dec 29, 2026, 3:05 AM CT', title: 'Steadier crossings and sharper detail on foot', kind: 'improvement',
+    items: [
+      'In 1835, cross the split logs of the North Branch bridge, then watch people step onto the newly cleared Tremont House landing.',
+      'Step up onto Prairie Avenue in 1893. At the fair, look for individual planks and the Grand Hotel’s carved trim.',
+      'Walk the 1904 alleys without slipping through walls. In 1933, fairgoers keep their features as they turn.',
+    ] },
   { v: 4389, ts: '2026-12-29T08:51:48.723Z', date: 'Dec 29, 2026, 2:51 AM CT', title: 'Walk 1893 Chicago’s shopfronts and Prairie Avenue houses', kind: 'improvement',
     items: [
       'Explore the hotels on State and the shops along Adams. Select a building to see which addresses and businesses appear in period records.',
