@@ -50,6 +50,37 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 frame(plain); await settle(); frame(plain);
 ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the frame, then drawn');
 
+// The live town keeps its original shaders. Only temporary copies receive
+// the burning street shaders, which are released with the warmer.
+{
+  const { fireStreetVariants } = await import('../renderers/web/js/city-fire.js');
+  const near = new THREE.InstancedMesh(plain.geometry, new THREE.MeshStandardMaterial(), 1);
+  near.setColorAt(0, new THREE.Color());
+  near.userData = { contextTier: 'near', rows: [] };
+  const far = new THREE.Mesh(plain.geometry, new THREE.MeshStandardMaterial());
+  far.name = 'landmarks:1871:1,-2';
+  far.userData = { contextTier: 'far', ranges: [] };
+  const town = new THREE.Group();
+  town.add(near, far, near.clone(), new THREE.Mesh());
+  const variants = fireStreetVariants({ group: town });
+  ok(variants.size === 2 && variants.has(near.material) && variants.has(far.material), 'one copy per street material');
+  const originals = [...variants.keys()].map(m => m.onBeforeCompile);
+  const copies = [];
+  let released = 0;
+  const burner = warmBeforeDraw({ ...r, compile(root) {
+    root.traverse(o => {
+      copies.push(o.material);
+      o.material.addEventListener('dispose', () => released++);
+    });
+    return new Set();
+  } }, { scene, camera: cam });
+  await burner.rekey(variants, { copiesOnly: true });
+  ok(copies.length === 2 && copies.every((m, i) => m.onBeforeCompile !== originals[i]), 'fire shaders on stand-ins');
+  ok([...variants.keys()].every((m, i) => m.onBeforeCompile === originals[i]), 'the daylight materials have not changed');
+  burner.dispose();
+  ok(released === 2, 'both copies released');
+}
+
 // the same material on a skinned mesh: held back, built, then drawn — and the plain one never waits
 const deferredBefore = warm.counters.deferredDraws;
 frame(plain, skinned);
@@ -106,6 +137,15 @@ ok(drawn.at(-1) === plain, 'and is drawn the next frame, not held for ever');
   const depth = new THREE.MeshDepthMaterial(); depth.defines = { CHI_CARDS: 3 }; depth.onBeforeCompile = () => {};
   r.renderBufferDirect(cam, null, plain.geometry, depth, plain); await settle();
   ok(stands.at(-1)?.defines?.CHI_CARDS === 3, "a shadow's program is built with its depth material's defines");
+  const day = stands.length;
+  depth.customProgramCacheKey = () => 'city-fire-named-depth';
+  depth.needsUpdate = true;
+  r.renderBufferDirect(cam, null, plain.geometry, depth, plain); await settle();
+  ok(stands.length === day + 1 && stands.at(-1).customProgramCacheKey() === 'city-fire-named-depth',
+    'a depth material changed in place for the fire warms its new shader');
+  depth.needsUpdate = true;
+  r.renderBufferDirect(cam, null, plain.geometry, depth, plain); await settle();
+  ok(stands.length === day + 1, 'the same shader key reuses the warmed shadow');
   r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
 }
 

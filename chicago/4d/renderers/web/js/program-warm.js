@@ -162,7 +162,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
 
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
-  const heldCopies = [];          // prewarmLights' material copies, holding their programs
+  const heldCopies = [];          // material copies keeping the fire programs available
   /** Compile stand-ins a few at a time, the frame let through between; resolves once all are linked. */
   async function compileSliced(stand, target) {
     const pending = new Set();
@@ -407,7 +407,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const lightsOnly = { traverseVisible(cb) { for (const l of lights) cb(l); } };
   const builtIn = (m) => m.onBeforeCompile === Object.getPrototypeOf(m).onBeforeCompile
     && !Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey');
-  const shadowSignature = (o, m) => [m.type, builtIn(m) ? '' : m.uuid, m.side, m.map ? m.map.channel : -1,
+  // Ignition rewrites a building's existing depth material in place. Its
+  // daytime shader being ready says nothing about the burnt shell shader.
+  const shadowSignature = (o, m) => [m.type, builtIn(m) ? '' : m.uuid,
+    builtIn(m) ? '' : m.customProgramCacheKey(), m.side, m.map ? m.map.channel : -1,
     m.alphaTest > 0 ? 1 : 0, m.alphaMap ? m.alphaMap.channel : -1, m.displacementMap ? 1 : 0,
     m.clipShadows ? m.clippingPlanes?.length ?? 0 : 0, m.depthPacking ?? -1, m.wireframe ? 1 : 0,
     o.isBatchedMesh ? (o._colorsTexture ? 2 : 1) : 0,
@@ -416,7 +419,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     o.geometry?.morphAttributes?.color?.length ?? 0].join('|');
   function shadowCheckFor(o, m) {
     const seen = shadowSeen.get(o);
-    if (seen && seen.material === m && seen.side === m.side && seen.map === m.map && seen.alphaTest === m.alphaTest) return seen.check;
+    if (seen && seen.material === m && seen.version === m.version
+      && seen.side === m.side && seen.map === m.map && seen.alphaTest === m.alphaTest) return seen.check;
     const sig = shadowSignature(o, m);
     let check = shadowChecks.get(sig);
     if (!check) {
@@ -431,7 +435,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (clone) { check.stand = Object.create(o, { material: { value: clone, writable: true } }); shadowQueue.push(check); }
       shadowChecks.set(sig, check);
     }
-    shadowSeen.set(o, { material: m, side: m.side, map: m.map, alphaTest: m.alphaTest, check });
+    shadowSeen.set(o, { material: m, version: m.version, side: m.side, map: m.map, alphaTest: m.alphaTest, check });
     return check;
   }
   /**
@@ -583,9 +587,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
      * the changed material will ask for), the copies' programs are built off the frame as the
      * objects would draw them, and only then is each change made to the material itself: its
      * next draw finds its program built. A material that cannot be copied is changed with the
-     * rest, as before this. Resolves once every change is made.
+     * rest, as before this. Resolves once every change is made. With copiesOnly,
+     * leave the original materials unchanged until the fire applies its own patch.
      */
-    async rekey(changes) {
+    async rekey(changes, { copiesOnly = false } = {}) {
       const stand = [], copies = [];
       for (const [m, c] of changes) {
         let copy;
@@ -613,7 +618,17 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
           traverseVisible: { value(cb) { for (const l of lit) cb(l); } },
           traverse: { value(cb) { for (const l of lit) cb(l); } },
         });
-        await compileSliced(stand, target);
+        if (copiesOnly) {
+          // A later fire may be minutes away. Hold the copies for this scene
+          // and link just one new material at a time alongside the walk.
+          const layer = { traverse(cb) { for (const o of stand) cb(o); } };
+          await compileInTurn(renderer, layer, camera, target, { width: 1 });
+        } else await compileSliced(stand, target);
+      }
+      if (copiesOnly) {
+        if (primeStop) { for (const copy of copies) copy.dispose?.(); }
+        else heldCopies.push(...copies);
+        return;
       }
       for (const [m, c] of changes) { try { c.change(m); } catch { /* as it would have failed before */ } }
       // The copies hold the built programs until the materials themselves have drawn with them
@@ -702,6 +717,12 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       // the welcome. The links still run off the frame; this resolves once every one is ready.
       await compileSliced(stand, target);
     },
-    dispose() { primeStop = true; if (primeTimer !== null) clearTimeout(primeTimer); if (readTimer !== null) clearTimeout(readTimer); if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
+    dispose() {
+      primeStop = true;
+      if (primeTimer !== null) clearTimeout(primeTimer);
+      if (readTimer !== null) clearTimeout(readTimer);
+      for (const copy of heldCopies.splice(0)) copy.dispose?.();
+      if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw;
+    },
   };
 }
