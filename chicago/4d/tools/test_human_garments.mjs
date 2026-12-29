@@ -16,6 +16,7 @@ const hooks = registerHooks({ resolve(id, context, next) {
 } });
 const THREE = await import('three');
 const { HumanActor } = await import('../renderers/web/js/humans.js');
+const { createHumanGarments } = await import('../renderers/web/js/human-garments.js');
 const { createHumanSkirt } = await import('../renderers/web/js/human-skirt.js');
 const { kit } = await import('../renderers/web/js/human-drape.js');
 const { frameOf } = await import('../renderers/web/js/human-frockcoat.js');
@@ -136,6 +137,36 @@ function checkKnees(actor, source, mixer, walk) {
       'knee relief fades with the rest of the cloth');
 }
 
+// T-4325. Compare the direct calculation on street clothes to the full
+// transform in the same moving pose. A detached skin fixed at identity
+// has the same map back to world as an identity-bound attached skin.
+function checkPose(actor, source, mixer, walk) {
+  const meshes = [...source.keys()], reference = [];
+  const identity = new THREE.Matrix4();
+  for (const m of meshes) assert(m.bindMode === THREE.AttachedBindMode && m.bindMatrix.equals(identity));
+  for (const detached of [false, true]) {
+    const cloth = createHumanGarments(actor.body.scene);
+    let index = 0;
+    for (let i = 0; i < 9; i++) {
+      mixer.setTime(walk.duration * .043 * i);
+      // Switch both ways on an existing surface, not just on first use.
+      for (const m of meshes) {
+        const full = detached && i >= 2 && i < 7;
+        m.bindMode = full ? THREE.DetachedBindMode : THREE.AttachedBindMode;
+        m.matrixWorldAutoUpdate = !full;
+        if (full) m.matrixWorld.identity();
+      }
+      cloth.step(1 / 120, actor.root);
+      for (const m of meshes) for (const key of ['position', 'normal']) {
+        const live = m.geometry.attributes[key].array;
+        if (detached) assert.deepEqual(live, reference[index++], m.name + ' world pose ' + key);
+        else reference.push(live.slice());
+      }
+    }
+    cloth.dispose();
+  }
+}
+
 const loader = await gltfLoader();
 const { outfits } = JSON.parse(await readFile(new URL('data/humans/visitor_person.json', root)));
 const pool = new Set();
@@ -248,5 +279,6 @@ for (const [year, sex, id] of [
   actor.moveGarments(1 / 60, 9);
   assert(!actor.garments && !pool.size, 'leaving range releases the slot and the private surfaces');
   skirt?.dispose();
+  checkPose(actor, source, mixer, walk);
 }
 console.log('PASS six years of animated garment meshes, ' + pieces + ' pieces, knee flexion, shared assets, seating, teleport and distance budget');

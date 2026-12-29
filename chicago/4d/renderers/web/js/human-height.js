@@ -24,10 +24,40 @@ const meshVertex = THREE.Mesh.prototype.getVertexPosition;
 const v = new THREE.Vector3(), base = new THREE.Vector4(), out = new THREE.Vector4();
 const skinIndex = new THREE.Vector4(), skinWeight = new THREE.Vector4(), box = new THREE.Box3();
 
+// T-4325. The portable rigs carry four byte bone indices and four byte
+// weights per vertex. Read only the indices with nonzero weight. Keep the
+// generic readers for interleaved, custom and non-byte attributes.
+const buffer = THREE.BufferAttribute.prototype;
+function packedByte(a, normalized) {
+  return a && Object.getPrototypeOf(a) === buffer && a.itemSize === 4 && a.array?.constructor === Uint8Array &&
+    a.normalized === normalized && a.getX === buffer.getX && a.getY === buffer.getY && a.getZ === buffer.getZ && a.getW === buffer.getW;
+}
+
 /** SkinnedMesh box or sphere over vertices [from, to), into `target` (left as it was before `from`). */
 function skinnedBound(mesh, target, from, to, bones) {
   const g = mesh.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
   const bind = mesh.bindMatrix, unbind = mesh.bindMatrixInverse;
+  if (packedByte(si, false) && packedByte(sw, true) && si.array.length >= 4 * to && sw.array.length >= 4 * to) {
+    const indices = si.array, weights = sw.array;
+    for (let i = from; i < to; i++) {
+      meshVertex.call(mesh, i, v);
+      base.set(v.x, v.y, v.z, 1).applyMatrix4(bind);
+      // Vector4.applyMatrix4 and Vector3.addScaledVector in the same
+      // component order. Only xyz are accumulated. Keep the bind transform
+      // and divide each byte as BufferAttribute does.
+      const { x, y, z, w } = base;
+      let vx = 0, vy = 0, vz = 0;
+      for (let k = i * 4, end = k + 4; k < end; k++) {
+        if (weights[k] === 0) continue;
+        const m = bones(indices[k]).elements, weight = weights[k] / 255;
+        vx += (m[0] * x + m[4] * y + m[8] * z + m[12] * w) * weight;
+        vy += (m[1] * x + m[5] * y + m[9] * z + m[13] * w) * weight;
+        vz += (m[2] * x + m[6] * y + m[10] * z + m[14] * w) * weight;
+      }
+      target.expandByPoint(v.set(vx, vy, vz).applyMatrix4(unbind));
+    }
+    return;
+  }
   for (let i = from; i < to; i++) {
     meshVertex.call(mesh, i, v);   // position and any morph, as Mesh.getVertexPosition
     // SkinnedMesh.applyBoneTransform, with each bone's matrix made once for the mesh.

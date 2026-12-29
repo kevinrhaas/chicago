@@ -11411,6 +11411,10 @@ step "The fair boats keep continuous hulls and fittings at both detail levels (T
 step "Seated on a bench in a skirt, no knee comes through the cloth and the hands rest on the lap, at every level; standing unchanged (T-4718)" \
   node tools/test_seated_skirt_breakthrough_t4718.mjs
 
+step "Fort Dearborn gate hardware follows the swinging leaves in 1812 and 1835 (T-4766)" node tools/test_fort_gate_hardware.mjs
+step "Near rails retain the recorded dimensions and meet the ties in 1871 and 1904 (T-4767)" node tools/test_rail_profile.mjs
+step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node tools/test_fair_fittings.mjs
+
 # T-4719 (the owner, on an iPad, 1933 dev, 2026-12-27: "a second walk surface shows through the paving as
 # we walk", on Leif Eriksen Drive by Chrysler Motors and at the Burlington locomotive). Two flat layers a
 # centimetre apart are drawn in height order near the eye and in polygon-offset order from about 8 m on, so

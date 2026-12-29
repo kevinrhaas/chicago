@@ -51,6 +51,23 @@ const paths = tracks.map((t) => {
 });
 const decks = D.buildDecks({ tracks, paths, spec: rail, terrain: { surfaceHeight: () => -2 }, maps: new Map() });
 const cribs = D.buildCribs({ edge: rail.crib_edge, maps: new Map() });
+// T-4325. Both layers keep their transforms as the pile geometry changes.
+// A moving parent or explicit local edit must still reach the rendered mesh.
+for (const {group,meshes} of [decks,cribs]) {
+  const pile = meshes.find(m => m.userData.fineGeometry);
+  need(meshes.every(m=>!m.matrixAutoUpdate), group.name + ' has unfixed cells');
+  group.updateMatrixWorld(true);
+  group.position.x = 50;
+  group.updateMatrixWorld(true);
+  need(pile.matrixWorld.elements[12] === 50, group.name + ' missed parent movement');
+  pile.position.x = 3;
+  pile.updateMatrix();
+  group.updateMatrixWorld(false);
+  need(pile.matrixWorld.elements[12] === 53, group.name + ' missed a local change');
+  pile.position.x = group.position.x = 0;
+  pile.updateMatrix();
+  group.updateMatrixWorld(true);
+}
 const sidesOf = (g) => {
   // a cylinder's wall: its corners at its foot, the seam's doubled one and a lid's centre apart
   const p = g.attributes.position; let low = Infinity; for (let k = 0; k < p.count; k++) low = Math.min(low, p.getY(k));

@@ -741,6 +741,20 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   ga.forEach((g, i) => { for (const att of ['position', 'normal']) assert.deepEqual(g.attributes[att].array, gb[i].attributes[att].array, `${asset} lod${lod}: ${att} of mesh ${i} as a first fit gives`); });
   assert.equal(again.scale.x, fresh.scale.x);
 }
+// T-4325. Same body asset, same vertex count, but a different last patch
+// of UVs: the kit match of the first wearer cannot vouch for this one.
+{
+  const assetId = 'bardwell_otis_1835';
+  const first = await figure(assetId, 2), second = await figure(assetId, 2);
+  const p = V.personVariation({ kit, key: 't4325_uv', assetId });
+  assert(V.applyVariation(first, kit, p));
+  second.traverse(o => {
+    if (!o.isSkinnedMesh || o.material?.name.split('__')[0] !== 'skin') return;
+    const uv = o.geometry.attributes.uv;
+    for (let i = Math.floor(uv.count * 0.98); i < uv.count; i++) uv.setY(i, 0);
+  });
+  assert.equal(V.applyVariation(second, kit, p), null, 'a different body UV layout is checked against the kit again');
+}
 // ...and nearestBounded is nearest, ties included, on a lattice with doubled points.
 { const rand = V.seededRandom('t3572'), lattice = () => Math.round((rand() - 0.5) * 60) * 0.004;
   const pts = new Float32Array(3000 * 3);
@@ -786,6 +800,13 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
     assert.deepEqual(V.nearestBounded(compact, probe), V.nearest(V.pointGrid(line, 3, 1), probe),
       `same ties, clipped depth range and outside scan in a column of depth ${depth}`);
   }
+  // A miss beyond six shells uses source order for ties across cells.
+  // The prior query picks the later vertex, which lies in the earlier cell.
+  const remote = new Float32Array(300 * 3).fill(2);
+  remote.set([1, 0, 0, -1, 0, 0]);
+  const probes = [-1, 0, 0, 0, 0, -10, 3, 3, 10];
+  assert.deepEqual([...V.nearestBounded(V.surfaceGrid(remote, .125), probes)], [1, 0, 2],
+    'an outside query keeps input order even when the previous match and cell order disagree');
   const wide = V.surfaceGrid([-100, -100, -100, 100, 100, 100]);
   assert(wide.map instanceof Map, 'a large extent retains sparse storage');
   assert.deepEqual([...V.nearestBounded(wide, [100, 100, 100, 0, 0, 0])], [1, 0], 'sparse links and full scan on a miss');

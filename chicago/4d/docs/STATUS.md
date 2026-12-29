@@ -1,3 +1,9 @@
+## Fair cards and trailer captions (T-4784)
+
+The six launch cards show Open. Jump shows Open on destinations and Here on the current year. The fair cards keep their single local launch action. Their previous development label no longer appears in the teacher handout.
+
+The main trailer has 31 date and subject captions, including separate labels for the 1890s photograph and the 1904 view of George Pullman’s house. The caption pass re-encodes the picture while preserving all 2,337 frame times and 4,564 audio packets. The fast montage keeps its existing list of subjects. Website film tags pair dates with buildings, places and events.
+
 ## Trailers and Peristyle lighting (T-4756)
 
 The 1893 Peristyle used one rectangle of lights at the height of the central attic. Both wings now use the cornice below the parapet, just over eight metres lower. The gate and wing lights share their datum and plan axes with the masonry. The illumination test checks each bulb against the trim in both detail modes. The fireworks cameras were re-filmed after the fix.
@@ -11,6 +17,10 @@ At the fort wharf the planting mask now clears the skiff’s turning circle and 
 The first walk on Prairie Avenue used to submit whole figures behind the eye, even when none of their parts could reach the picture. The street layer now checks a generous moving volume separately for the eye and the sun. The first pose still supplies the original sorting centre. A fixed-camera Metal comparison with those checks enabled and disabled produced identical pixels at five stops. Route checks for horse teams use the same ground samples, with time left for the browser to draw between groups of readings.
 
 Close bodies reuse garment searches, eye calculations and per-pose skinning work. A temporary body arriving near the close-up threshold no longer restarts a pending close build. If the close source is ready before work on the temporary body starts, the queue goes straight to the close body. Calling the Glessner carriage while the street loads shares the same route checks and builds each team once. The fire-light rehearsal avoids encoding texture images while copying material metadata. The initial Lake Street tests still left some close models waiting. Full detail on the Mac still exceeds 8.33 ms per frame. The crowd limits, detail bands and drawing resolution are unchanged.
+
+## Shared crowd textures on Lake Street (T-4325)
+
+The first 1871 walk showed new people sending the same 2048-pixel sheets to Metal again. Each repeat cost 30–67 ms in the trace. A new sampler now keeps the pixel version of an unchanged sheet. The confirming walk still paid for the first upload of each sheet. Fitting clothes and hair, finding the limits of posed bodies and updating moving cloth also take less work. The figures, seams, pedestrian limits and walking detail settings are unchanged. The Mac still misses the 8.33 ms frame budget.
 
 ## Busy streets and tree shadows (T-4325, T-4668)
 

@@ -88,7 +88,7 @@ function encodedRecord(view, mimeType, imageLoader, asBlob) {
  * `{ stats }`, which counts images decoded and images shared, for the tools that
  * measure it.
  */
-export function shareImageSources(loader, { keepEncoded = false, encodedAsBlobs = false } = {}) {
+export function shareImageSources(loader, { keepEncoded = false, encodedAsBlobs = false, staticTexture = null } = {}) {
   const byKey = new Map();
   const stats = { decoded: 0, shared: 0 };
   loader.register((parser) => {
@@ -132,6 +132,18 @@ export function shareImageSources(loader, { keepEncoded = false, encodedAsBlobs 
         const texture = await original;
         const entry = shared.get(texture.image);
         if (entry && !held.has(texture.image)) { held.add(texture.image); entry.users++; }
+        // T-4325. Texture.copy marks both the new sampler and its Source
+        // dirty. For a shared human atlas that re-uploaded the same 2048²
+        // bitmap whenever another pedestrian arrived. Let copy mark the new
+        // texture's own empty Source, then attach the unchanged shared one.
+        // This leaves real pixel updates intact, even one pending mid-load.
+        // Three still uploads on first use, a new sampler or context restore.
+        if (staticTexture && texture.constructor === staticTexture && texture.source) {
+          const clone = new staticTexture();
+          clone.copy(Object.create(texture, { source: { value: clone.source } }));
+          clone.source = texture.source;
+          return clone;
+        }
         return texture.clone();
       });
       parser.sourceCache[sourceIndex] = promise;

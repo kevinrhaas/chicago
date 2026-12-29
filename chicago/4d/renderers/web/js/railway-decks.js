@@ -17,6 +17,7 @@
  * The forms and sizes are reconstructed (docs/LIBERTIES.md L-1871-railways-3944).
  */
 import * as THREE from 'three';
+import { fixedStreetMatrices, StreetMesh, StreetInstances } from './fixed-street-matrices.js';
 
 const wx = (e) => e;
 const wz = (n) => -n;
@@ -244,7 +245,7 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
       geos.push(g);
     }
     for (const [key, items] of byCell(list, at)) {
-      const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+      const mesh = new StreetInstances(geo, mat, items.length);
       items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); });
       mesh.computeBoundingSphere();
       mesh.name = `${name}:${key}`; mesh.castShadow = true; mesh.receiveShadow = true;
@@ -286,6 +287,9 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   // T-4009: the lists are in the instance matrices now; `update` shares this scope, so let go.
   for (const list of [piles, caps, braces, stringers, piers]) list.length = 0;
   census.walkDecks = walkDecks.length;
+  // T-4325. The same fixed piers and piles stand behind both levels of
+  // detail. Swapping their geometry leaves the cells' transforms in place.
+  fixedStreetMatrices(group);
   return {
     group, census, meshes, walkDecks,
     update(camera, tier) { updateCells(meshes, camera, tier); },
@@ -422,7 +426,7 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
     if (b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(b.pos.length / 3).fill(1), 1));
     g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, m);
+    const mesh = new StreetMesh(g, m);
     mesh.name = name; mesh.receiveShadow = true; mesh.castShadow = false;
     mesh.userData.cellKind = name.split(':')[0];
     group.add(mesh); meshes.push(mesh); geos.push(g);
@@ -452,7 +456,7 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
       geos.push(g);
     }
     for (const [key, items] of byCell(list, (it) => [it.e, it.n])) {
-      const mesh = new THREE.InstancedMesh(geo, m, items.length);
+      const mesh = new StreetInstances(geo, m, items.length);
       items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); if (colour) mesh.setColorAt(k, colour(it)); });
       mesh.computeBoundingSphere();
       mesh.name = `${name}:${key}`; mesh.castShadow = false; mesh.receiveShadow = true;
@@ -481,6 +485,7 @@ export function buildCribs({ edge, maps, confidence = null, earth = null }) {
   census.piles = piles.length; census.headers = headers.length; census.riprap = rocks.length;
   census.cells = cellCount;
   headers.length = 0; piles.length = 0; rocks.length = 0;
+  fixedStreetMatrices(group);
   return {
     group, census, meshes,
     update(camera, tier) { updateCells(meshes, camera, tier); },
