@@ -929,7 +929,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           const g = gidOf(i); if (g < 0) { omit(`${layer}: no near level`); continue; }
           live.push(i); uses.set(g, (uses.get(g) || 0) + 1);
         }
-        const mat = drape || terrain ? { id: drape ? 'drape' : 'ground', channels: new Set() } : await port(o.material, true);
+        const base = terrain && /base/.test(o.name);
+        const mat = drape || terrain ? { id: drape ? 'drape' : base ? 'ground_base' : 'ground', channels: new Set() } : await port(o.material, true);
         {
           // The batch as this takes it: each piece in its near shape, all of the ground, and no building that stands as its model.
           const as = []; for (let i = 0; i < info.length; i++) if (info[i].active) { const at = [i, o.getVisibleAt(i), o.getGeometryIdAt(i)], g = gidOf(i), model = !!stand?.has(o.userData.batchIndex?.[i]); as.push(at); o.setVisibleAt(i, !model && g >= 0 && (terrain || !!eye || at[1])); if (g >= 0 && g !== at[2]) o.setGeometryIdAt(i, g); }
@@ -950,6 +951,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           } else {
             let d = bareDrape(read(g, M, tint), drape);
             if (d && ON_THE_YARDS.has(o.material.name)) { const n = d.I.length / 3; d = laidOn(d, yardGrounds()); tell.more(layer, 'garden beds cut to lie on the yards', d.I.length / 3 - n); }
+            if (base) d = underField(layer, d);
             for (const p of await partsOf(layer, o.material, mat, d)) file(layer, p.mat, p.d);
           }
         }
@@ -976,7 +978,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           if (!drape && !terrain) M.elements[13] += laidOver(o, src);
           let d = bareDrape(readDraw(o, M, drape || (terrain && !water) ? { vertexColors: false } : src, opt), drape);
           const n0 = d ? d.I.length / 3 : 0; if (src.name === 'context-ground-ways') { d = d && laidOn(d, workingGrounds(), (T) => T.some((p) => keyAt(p[0], p[2]) !== 'outer')); tell.more(layer, 'lanes cut to follow the ground', d ? d.I.length / 3 - n0 : 0); }
-          if (mat.id === 'ground_base') { d = pastField(d); tell.less(layer, 'the coarse base under the measured ground', n0 - (d ? d.I.length / 3 : 0)); }
+          if (mat.id === 'ground_base') d = underField(layer, d);
           if (terrain && !water && d) { const n1 = d.I.length / 3; d = noRidge(d); if (d.I.length / 3 < n1) tell.less(layer, 'a ridge a few metres wide that ran 2.5 km out into the lake', n1 - d.I.length / 3); }
           if (d && charBox && mat.id !== 'drape' && !terrain && chars(src)) {
             const n1 = d.I.length / 3, { inside, outside } = cutBox(d, charBox);
@@ -1002,6 +1004,35 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
       I.push(a, b, c);
     }
     return I.length === d.I.length ? d : { ...d, I: Uint32Array.from(I) };
+  }
+  /** The web cuts its coarse base away wherever it draws the measured ground (terrain.js, NEAR_HOLE_MARGIN_M), in its shader.
+   *  Here all the measured ground is drawn, so none of the base under it is: its 15 m triangles stand metres above a bank.
+   *  The web hands the base over as one mesh, or cut into a batch: both come through here. */
+  function underField(layer, d) {
+    if (!d || sabotage === 'base') return d;
+    const n = d.I.length / 3, left = pastField(d); tell.less(layer, 'the coarse base under the measured ground', n - (left ? left.I.length / 3 : 0)); return left;
+  }
+  /** One ground: on a 5 m grid of the tile (its shapes are filed from its middle), places where the ground is drawn at two heights, or higher than the web's height field says.
+   *  Whatever the web lays on its ground (roads, yards, the stone face at the lake) is drowned by a second sheet over it. */
+  function groundSheets(parts, k) {
+    const G = 5, N = Math.floor(T / G), [ox, oz] = originOf(k), at = (i) => (i + 0.53) * G - T / 2, lo = new Float64Array(N * N).fill(Infinity), hi = new Float64Array(N * N).fill(-Infinity);
+    for (const { P, I } of parts) for (let t = 0; t < I.length; t += 3) {
+      const [p, q, r] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], xs = [P[p], P[q], P[r]], zs = [P[p + 2], P[q + 2], P[r + 2]], det = (zs[1] - zs[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (zs[0] - zs[2]);
+      if (Math.abs(det) < 1e-9) continue;
+      const from = (v) => Math.max(0, Math.ceil((Math.min(...v) + T / 2) / G - 0.53)), to = (v) => Math.min(N - 1, Math.floor((Math.max(...v) + T / 2) / G - 0.53));
+      for (let i = from(xs); i <= to(xs); i++) for (let j = from(zs); j <= to(zs); j++) {
+        const x = at(i), z = at(j), u = ((zs[1] - zs[2]) * (x - xs[2]) + (xs[2] - xs[1]) * (z - zs[2])) / det, v = ((zs[2] - zs[0]) * (x - xs[2]) + (xs[0] - xs[2]) * (z - zs[2])) / det;
+        if (Math.min(u, v, 1 - u - v) < 0) continue;
+        const y = u * P[p + 1] + v * P[q + 1] + (1 - u - v) * P[r + 1], c = i * N + j; lo[c] = Math.min(lo[c], y); hi[c] = Math.max(hi[c], y);
+      }
+    }
+    const out = { points: 0, twice: 0, widest_m: 0, over_field_m: 0, at: null }, box = a.terrain.heightfield?.meta?.box_local_enu_m;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const c = i * N + j, e = ox + at(i), n = -(oz + at(j)); if (hi[c] === -Infinity) continue;
+      out.points++; const wide = hi[c] - lo[c]; if (wide > 0.01) out.twice++; if (wide > out.widest_m) { out.widest_m = wide; out.at = [Math.round(e), Math.round(n)]; }
+      if (box && e > box.e[0] && e < box.e[1] && n > box.n[0] && n < box.n[1]) out.over_field_m = Math.max(out.over_field_m, hi[c] - a.terrain.groundHeight(e, n));
+    }
+    return out;
   }
   function pastField(d) {
     const box = a.terrain.heightfield?.meta?.box_local_enu_m; if (!d || !box) return d;
@@ -1132,6 +1163,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // One picture for the ground and what is laid on it: the ground's own triangles stand a few
     // centimetres above a road's in places (1835: 11% of it), and must not show there. The web hides
     // them with a depth offset, which geometry has no form of.
+    if (k !== 'outer') { const g = groundSheets(groundish.filter((q) => q.mat.id !== 'drape').flatMap((q) => q.parts), k), all = (notes.ground ??= { points: 0, twice: 0, widest_m: 0, over_field_m: 0, at: null, tiles: 0 });
+      all.points += g.points; all.twice += g.twice; if (g.twice) all.tiles++; if (g.widest_m > all.widest_m) { all.widest_m = r5(g.widest_m); all.at = g.at; } all.over_field_m = Math.max(all.over_field_m, r5(g.over_field_m)); }
     const drapes = [...new Set(groundish.filter((q) => q.mat.id === 'drape').map((q) => q.layer))].sort(), laid = drapes.length ? 'drape' : 'ground';
     for (const g of [...groundish, ...[...t.draws.values()].filter((q) => q.mat.id === 'burnt')]) {
       const burnt = g.mat.id === 'burnt', role = burnt ? 'burnt' : laid; let i = own.findIndex((m) => m.role === role);
@@ -1195,6 +1228,8 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     await put(`materials/${id}.glb`, await materialFile(m));
     out.materials[id] = { vertex_colours: m.vertexColours, textures: m.textures.length, ...(m.fades ? { soft_edges: true } : {}), ...(m.photo ? { photo: m.photo, numbers: "TEXCOORD_1.x the photograph's layer, -1 for none" } : {}), ...notes.fair?.recipes[id] };
   }
+  if (notes.ground && !notes.ground.points && (!ONLY_LAYERS || ONLY_LAYERS.includes('terrain'))) throw new Error('the check of the ground found no ground in any tile');
+  if (notes.ground?.twice) throw new Error(`the ground is drawn at two heights at ${notes.ground.twice} of ${notes.ground.points} places in ${notes.ground.tiles} tiles, up to ${notes.ground.widest_m} m apart at e ${notes.ground.at[0]}, n ${notes.ground.at[1]}: it would stand above what the web lays on it`);
   if (folded.size) throw new Error(`more than half of the triangles have no area, so only the web's shader opens the shape, and nothing here says how: ${[...folded].map(([k, n]) => `${k}, ${n}`).sort().join('; ')}`);
   if (unsettled.size) throw new Error(`a picture's positions lie too far from nought for Unreal's 16 bits, and it does not repeat by a whole number: ${[...unsettled].map(([k, n]) => `${k}: ${n} triangles`).sort().join('; ')}`);
   mark('library');
@@ -1241,7 +1276,8 @@ function groundBaker({ a, scene, renderer, N, sabotage }) {
     const hidden = []; const hide = (o) => { if (o.visible) { hidden.push(o); o.visible = false; } };
     for (const c of scene.children) if (!show.has(c) && !c.isLight) hide(c);
     a.terrain.updateGroundReach({ x: rect.x, y: 40, z: rect.z });
-    terrain.traverse((o) => { if (/water/i.test(o.name || '')) hide(o); });
+    // Nor the base: the white picture has no shader to cut it away, and the eye here stands over the measured ground.
+    terrain.traverse((o) => { if (/water|base/i.test(o.name || '')) hide(o); });
     const fog = scene.fog, bg = scene.background, relight = evenLight(scene); scene.fog = null; scene.background = null;
     const s = rect.span * (1 + 2 * MARGIN), cam = new THREE.OrthographicCamera(-s / 2, s / 2, s / 2, -s / 2, 0.5, 400);
     cam.position.set(rect.x, 40, rect.z); cam.up.set(0, 0, -1); cam.lookAt(rect.x, 0, rect.z); cam.updateMatrixWorld(true);
