@@ -17579,6 +17579,7 @@ from sec. 2062's own rule.
 lawn, none of which any source places on this corner in 1904. The likeliest alternatives are
 limestone flags for the walk (an avenue walked since the 1870s), a concrete or white-oak curb, and,
 on the cross streets' older macadam, a plank curb.
+**Walk edges:** The exposed profile of a curb, the rounding at its edge and the shading of the face are interpretations of how the walk meets the roadway. The alignment follows the existing street grid.
 **How to resolve:** a special-assessment ordinance for sidewalks or curbing on these streets
 1880–1904 read in full (the Council prints only titles), the Board of Local Improvements' own
 ordinance files, a dated photograph before 1905, or Glessner House's records of its frontage.
@@ -21993,6 +21994,7 @@ use in the 1830s; the blue body and red gear is the remembered freight-wagon liv
 The tones are bounded by values this project already ships (the fences' 0x8d8272, the old goods
 tone 0x8a7a5f, the board face's own mean), and every share, width and dimension above is ours.
 The record's own sizes (`barrel_*`, `crate_size_m`, `wagon_body_m`, `cart_m`) are unchanged.
+**Cooperage:** The seams between head boards, the shape of the stave edges and how far the hoops stand above the wood are estimates. The existing cask dimensions bound the fittings.
 **How to resolve:** any inventory, advertisement or view that names a shop's casks or a wagon's
 colour in 1835 Chicago replaces the deal for that object.
 **Recorded:** 2026-10-05 (T-2121).
@@ -46285,6 +46287,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 ### L-1871-street-surfaces — What the 1871 streets are made of: wood block, boulders and dirt, under raised plank walks
 
 **Decision:** T-3685 surfaces each 1871 street from the Board of Public Works' Tenth Annual Report, for the year to 31 March 1871 (`chicago_public_works_1871`), read into `data/context/1871/paving_1871.json`. **Attested:** the stretches its warrant table (pp. 25-27) and its text (pp. 22-23: Clark Street from the river to Polk Street and Lake Street from the river to Clark, "completely worn out in many places"; Lake Street from Clark to Wabash, relaid) name as wooden-block paved, drawn as Nicholson wood block wherever both ends meet the drawn network (`surface_basis` "report_1871"); and the city's totals by division, in lineal feet of wooden block (North 66,195, South 105,385, West 129,533; p. 37) and of boulders (North 1,250, South 19,900; p. 37). **Reconstructed:** the report does not list by street the 37 miles of wood block laid before April 1870, so the rest of each division's wood block is drawn on its principal thoroughfares, the widest named streets first and nearest the Court House among equals, until that division's figure is reached (`principal_thoroughfare`); its boulder pavement is drawn on the named streets within 45 m of the river, nearest the water first, up to each division's figure (`river_street`); every other street is dirt (`unpaved`), as the report's own count implies: about 87 of the city's 534 miles of streets were improved (p. 22, and the totals beside the lineal feet: 87.72 of 533.99 miles). The fill follows the Board's own rule, "to recommend only the pavement of the main or principal thoroughfares" (p. 22). Stretches whose ends are lots, railways or parks, or lie off the drawn network, are listed in `paving.unlocated` and not drawn. The walks are raised plank walks a step (15 cm) above the roadway with a kerb board along the street and risers at their ends, and where a walk is cut by a dirt street in the town, planks are laid across that street on the walk's line. The textures (end-grain blocks in courses with tar joints, rounded boulders, packed earth with wheel ruts, boards laid across the walk) are painted in the browser from a seeded generator, bounded by period photographs of Lake and La Salle streets (late 1860s) and the Court House cupola views (about 1858), not copied from them; their tones, the kerb and step heights, the plank widths and which corners have crossings are reconstructed.
+**Plank edges:** Where the raised walks meet the street, the construction and finish of the visible edges are inferred from the height and width of the existing walks.
 **How to resolve:** a street-by-street list of pre-1870 paving (the Board's earlier annual reports) would replace the principal-thoroughfare fill; the boulder and block-stone streets, and the macadam, gravel and cinder streets the report counts by division, could then be placed from the same reports.
 **Ticket:** T-3685.
 **Review:** `generators/city_1871_emit.py` (`surface_plan`, `infrastructure`), `data/context/1871/paving_1871.json`, `renderers/web/js/street-surfaces-1871.js`, `tools/check_city_1871.py`.
@@ -50818,6 +50821,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges.
 **Evidence:** The existing plant lists, planting plans, dated tree and garden recipes and fair furnishings supply the locations, species where identified, heights, colours and seasons. No new planting records were added.
 **What is reconstructed:** Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory.
+**Fairground shrubs:** The shape of each clump, the arrangement of leaves and the growth near the ground are reconstructed within the existing planting areas. These details do not identify individual specimens in the 1893 or 1933 gardens.
 **How to resolve:** Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds.
 **Recorded:** 2026-12-14.
 
