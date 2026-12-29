@@ -1,4 +1,14 @@
+## Holding the iPhone steady in Window mode (T-4751)
+
+A slight tilt across level in landscape could turn the view almost halfway around. Window now uses the first reliable iPhone compass reading on entry and after Recenter to line up the motion sensors with grid north. A sideways drag still adjusts the alignment. An inaccurate first reading or gradual sensor drift can leave the view misaligned.
+
+A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both landscape orientations kept their direction after the change and followed a full turn. These checks used the camera and walker with synthetic sensor and location events. Physical testing at the 1933 fairgrounds remains open.
+
 ## Walking on low-power PCs
+
+In 1871 the upload passes now keep the Great Fire's four dark lights with the other lights. Hiding their group made the loader build shaders the street could never use. On the UHD 630 this reduced the number of programs read during startup from 227 to 137.
+
+On a desktop running 32-bit Chrome, arriving figures use the same shader link budget as the town. Each shadow refresh admits at most two new skinned variants per batch. A background read for vegetation, crowds or hover picking can wait for the latest frame to finish on the GPU, up to 450 ms from the original request. A tap still reads immediately. The first walk can still pause while the driver finishes a new shader.
 
 The Great Fire changes existing building depth materials in place. Shadow preparation now checks their program keys again after a material update. On a 32-bit desktop, 1871 also prepares the street and landmark fire shaders on copies after arrival. In a UHD 630 test the longest individual draw fell from 4.0 seconds to 760 ms. The switch itself still took about eight seconds.
 
@@ -19,6 +29,10 @@ On weak desktop profiles without multisampling, the reduced-resolution sharpenin
 In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Sidewalks and fences in 1933 (T-4750)
+
+The South Side lot builder now fits yard fences, outbuildings, porches and trees around public walks. Both sidewalks pass under the 31st Street viaduct. The Northern States kiosk and the Hollywood canopy supports leave the walking line open. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
 
 ## Walks at the 1933 fair (T-4720)
 

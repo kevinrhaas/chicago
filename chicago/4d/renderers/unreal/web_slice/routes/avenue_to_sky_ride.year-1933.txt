@@ -1,0 +1,17 @@
+# T-4675: 1933, from the North Entrance down the Avenue of Flags to the lagoon's bank, along it and south past the
+# Sky Ride's west tower: 900 m over five tiles' edges, through the thick of the fair.
+entrance, 1970.62, -2242.7
+court, 1985.12, -2264.9
+flags, 1990.4, -2271
+avenue, 2005.88, -2302
+avenue_middle, 2006.62, -2325
+avenue_end, 2050.88, -2364.2
+bank, 2055.12, -2365.88
+bank_bend, 2053.12, -2401.62
+bank_south, 2049.38, -2461.88
+lagoon, 2013.88, -2557.38
+lagoon_south, 1987.38, -2720.62
+before_the_tower, 1942.62, -2861.12
+sky_ride_west_tower, 1891.12, -2931.88
+south_of_the_tower, 1883.62, -2991.62
+end, 1880.12, -3059.88

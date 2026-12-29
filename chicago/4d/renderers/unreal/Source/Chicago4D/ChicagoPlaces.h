@@ -90,8 +90,12 @@ namespace ChicagoPlaces {
 	FString Cardinal(double Bearing);
 	/** "340 ft NNE", the web's units and words; "here" within 4 m. */
 	FString Distance(const FVector2D& From, const FVector2D& To);
-	/** The year file a level shows: Slice1904, Slice1893_downtown, Chicago1835_Preview. */
+	/** The scene a level shows, read from its own name: Slice1904, Year1893_downtown, Chicago1835_Preview. Empty when it names no year. */
 	FString SceneForLevel(const FString& LevelName);
+	/** The year to write on the screen: the scene's first four digits, as the web shortens it (1893 for 1893_downtown). */
+	inline FString YearShown(const FString& LevelName) { return SceneForLevel(LevelName).Left(4); }
+	/** Read the places of the year a level shows, and log which year that is and how many there are (web_slice/walk_slice_app.py holds the app to it). */
+	bool LoadForLevel(const FString& LevelName, FChicagoPlaceBook& Book, FString& OutError);
 	bool InRing(const TArray<FVector2D>& Ring, const FVector2D& P);
 
 	/** Somewhere to stand for a place: outside every footprint, off the water, and where Probe

@@ -286,7 +286,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -2697,7 +2697,7 @@ async function boot() {
   }
   // T-2572: a tap on the plank walks, fences and yard goods is answered by a
   // one-pixel id pass on this renderer, so a phone need not keep their triangles.
-  setPickRenderer(renderer);
+  setPickRenderer(renderer, paceGpu ? deferGpuRead : null);
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
@@ -2726,6 +2726,7 @@ async function boot() {
   renderer.domElement.addEventListener('webglcontextlost', () => {
     visualClockReset = true;
     contextPaused = true;
+    if (paceGpu) clearFrameEnd(renderer.getContext());
     renderer.setAnimationLoop(null);
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
@@ -5509,7 +5510,11 @@ async function boot() {
     groundHeight: (e, n) => figureGround(e, n),
     // T-3439: a figure's new distance level is compiled off the frame (parallel compile)
     // before it is drawn, so walking up to someone is not a stall on her skin's programs.
-    prepare: (object) => renderer.compileAsync(object, camera, scene3d),
+    // A single new coat can start ten links while the walker is moving.
+    // Give each incoming figure the same link budget as a boot layer.
+    prepare: (object) => paceGpu
+      ? compileInTurn(renderer, object, camera, scene3d, { width: linkWidth })
+      : renderer.compileAsync(object, camera, scene3d),
     maxTextureSize: renderer.capabilities.maxTextureSize,
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
@@ -13669,6 +13674,10 @@ async function boot() {
       else if (!governor.shouldDraw(t)) return;
       applyGovernor();
       tick();
+      // Include the shadow and material compiles queued by this draw.
+      if (paceGpu && !renderer.xr.isPresenting) queueMicrotask(() => {
+        if (!contextPaused) markFrameEnd(renderer.getContext());
+      });
       governor.frameDrawn(t, cameraMoved() || weakOverlook(), { carried: visitorCarried });
       frameFaults.ok();
     } catch (err) {

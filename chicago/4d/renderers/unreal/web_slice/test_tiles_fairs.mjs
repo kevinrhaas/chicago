@@ -159,4 +159,36 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('a shop is read in its close shape', read.some(([n, a, b]) => /shops/.test(n) && a === 0 && b === 24), JSON.stringify(read));
   const tyre = F.painted(car.geometry, car.geometry.attributes.paint, [1, 0, 0]).attributes.color.array; ok('paint is on the body and not on the tyres', tyre.slice(0, 6).join() === '1,1,1,1,0,0', tyre.slice(0, 6).join());
 }
+
+/* 1933's South Side: what its shaders read at a corner, and the small pieces written out one by one */
+{
+  const [H, C, B, D] = await Promise.all(['south-halls', 'south-churches', 'south-hospitals', 'south-landmarks'].map((f) => import(pathToFileURL(path.join(WEB, `js/${f}-1933.js`)).href)));
+  ok('the four files of the South Side are read', [H, C, B, D].every((f) => Object.keys(f).length));
+  const hall33 = F.recipeOf(keyed('x|over:south-halls-1|close')), church33 = F.recipeOf(keyed('x|over:south-church-1933|close')), steps33 = F.recipeOf(keyed('x|surface-1933-2: LAYER 1|south-steps-1|close'));
+  ok('each goes by its own name first', hall33.name === 'fair_hall33' && church33.name === 'fair_church33' && steps33.name.startsWith('fair_steps33_surface33_'), steps33.name);
+  const box = () => new THREE.BoxGeometry(1, 1, 1), set = (g, k, size, f) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(24 * size).map((_, i) => f(Math.floor(i / size), i % size)), size));
+  const g = set(set(box(), 'aHall', 4, (i, c) => (c ? i + c / 10 : 5)), 'aCell', 3, (i, c) => 100 + i + c / 10); F.southNumbers(g, plain(), hall33.record);
+  const at = (k, i) => [g.attributes[k].getX(i), g.attributes[k].getY(i)].map((v) => Math.round(v * 10) / 10).join();
+  ok("a hall's corner keeps its seven numbers", g.attributes.aFairFamily.getX(7) === 5 && at('uv', 7) === '107,107.1' && at('uv1', 7) === '7.1,7.2' && at('uv2', 7) === '7.3,107.2', hall33.record.numbers);
+  ok('a hall without them stops it', throws(() => F.southNumbers(box(), plain(), F.recipeOf(keyed('south-halls-1')).record), /carry no aHall, aCell/));
+  const c = () => { const q = box(); for (const k of ['uv', 'uv1']) q.deleteAttribute(k); return set(set(q, 'aSurf', 4, () => 2), 'aWin', 4, () => 1); };
+  ok('and so does a church whose course is no longer said', throws(() => F.southNumbers(c(), plain(), church33.record), /its shader has no uCourse/));
+  const m = named(new THREE.InstancedMesh(box(), plain(), 2)), rows = [[3, 0.6, 1, 10, 0, 5], [2, 1.2, 1, 40, 0, 5]].map(([x, y, z, e, u, n]) => ({ M: new THREE.Matrix4().makeTranslation(e, u, n).scale(new THREE.Vector3(x, y, z)).elements, tint: [0.5, 1, 1] }));
+  m.geometry.translate(0, 0.5, 0); const w = F.pieceByPiece(m, rows, 'fair_steps33'), W = w.attributes; w.computeBoundingBox();
+  ok('steps are written out where they stand, with the metres up the flight', W.position.count === 72 && Math.max(...[...W.uv.array].filter((_, i) => i % 2 === 0)).toFixed(2) === '1.20' && w.boundingBox.min.x === 8.5 && w.boundingBox.max.x === 41 && W.color.getX(3) === 0.5, JSON.stringify(w.boundingBox));
+}
+
+/* what the web's shaders change is carried, or named as missing */
+{
+  const { judge, table } = await import('./web_shaders.mjs'), rules = { 'halls.js': [{ name: '^hall', as: 'Hall1933' }], 'soot.js': [{ gap: 'no soot' }], 'night.js': [{ gone: 'by day' }], 'both.js': [{ name: '^hall', as: 'Front1933' }] };
+  const good = judge({ hall_1: { files: ['halls.js', 'night.js'], m2: 10.4 }, wall_2: { files: ['soot.js'], m2: 7 } }, rules);
+  ok('a surface that is carried is promised, a gap has its area', !good.unknown.length && good.claims.hall_1 === 'Hall1933' && good.gaps['soot.js']['no soot'] === 7 && good.files['halls.js']['as Hall1933'].m2 === 10, JSON.stringify(good));
+  ok('a web file nobody spoke of is unknown', /new\.js changes wall_2 \(7 m2\)/.test(judge({ wall_2: { files: ['new.js'], m2: 7 } }, rules).unknown.join()));
+  ok('and so is a material its row leaves out', judge({ wall_2: { files: ['halls.js'], m2: 7 } }, rules).unknown.length === 1);
+  { const said = judge({ water_surface_1: { files: ['terrain.js'], m2: 5 }, 'baked from above: terrain': { files: ['terrain.js'], m2: 9 }, 'baked from above: streets': { files: ['new.js'], m2: 3 } }, table());
+    ok('a ground baked from above is asked too, and its far prairie is a gap', Object.values(said.gaps['terrain.js']).join() === '9' && said.claims.water_surface_1 === 'Water' && said.unknown.length === 1, said); }
+  ok('nor can one material be promised two surfaces', /promised two/.test(judge({ hall_1: { files: ['halls.js', 'both.js'], m2: 1 } }, rules).unknown.join()));
+  const rows = Object.entries(table()).flatMap(([f, r]) => r.map((x) => [f, x])), odd = rows.filter(([, x]) => ['as', 'by', 'gone', 'gap'].filter((k) => x[k]).length !== 1 || Object.keys(x).some((k) => !['name', 'as', 'by', 'gone', 'gap'].includes(k)));
+  ok('every row of the table says one thing', rows.length > 0 && !odd.length, JSON.stringify(odd.slice(0, 3)));
+}
 console.log(bad.length ? `${bad.length} FAILED` : 'all passed'); process.exit(bad.length ? 1 : 0);

@@ -10,7 +10,7 @@ so the film is smooth however long a frame takes to draw; it is never used for t
 The packaged app is sandboxed and can save nothing here, so the film is made with a throwaway copy
 of it signed without the sandbox: the same binary and the same cooked town. The copy is deleted.
 Writes walk.json (result, waypoints, distances, frame times, the Mac), the raw logs and walk.mp4.
-Exit 0 only when every walk passed.
+Exit 0 only when every walk passed and the app shows the route's own year, with that year's places on its map.
 """
 import argparse
 import json
@@ -27,6 +27,7 @@ import time
 from check_walk_route import fixed_fps, inline
 from measure_year import footprint
 
+HERE = Path(__file__).resolve().parent
 RES = (1600, 900)
 FILM_RES, FILM_FPS = (1280, 720), 24          # each frame is a PNG the app writes: about 5 a second at 1600x900
 
@@ -38,7 +39,7 @@ def fields(line):
 def parse_log(text):
     """What the walker said. Nothing found is a failed walk, never a passed one."""
     lines = [l.split('LogTemp: Display: ', 1)[-1].strip() for l in text.splitlines() if 'CHICAGO_WALK' in l]
-    out = {'result': 'FAIL no result line: the app did not finish the walk', 'waypoints': [], 'positions': []}
+    out = {'result': 'FAIL no result line: the app did not finish the walk', 'waypoints': [], 'positions': [], 'long_frames': []}
     for l in lines:
         if l.startswith('CHICAGO_WALK_TEST_RESULT '):
             out['result'] = l.split(' ', 1)[1]
@@ -48,6 +49,9 @@ def parse_log(text):
         elif l.startswith('CHICAGO_WALK_AT '):
             f = fields(l)
             out['positions'].append([float(f[k]) for k in ('second', 'e', 'n', 'z', 'walked', 'speed', 'frame_ms')])
+        elif l.startswith('CHICAGO_WALK_LONG_FRAME '):      # over 40 ms: when, where, and how far from the edge of a 200 m tile
+            f = {k: float(v) for k, v in fields(l).items()}
+            out['long_frames'].append({**f, 'to_tile_edge_m': round(min(min(f[k] % 200, 200 - f[k] % 200) for k in 'en'), 1)})
         elif l.startswith('CHICAGO_WALK_FRAMES '):
             out['frames'] = {k: float(v) for k, v in fields(l).items()}
         elif l.startswith('CHICAGO_WALK_ROUTE_SUMMARY '):
@@ -63,6 +67,23 @@ def crash_settings_missing(text):
     """The settings against the engine's crash that a packaged app did not start with: the last value it says it set counts."""
     said = dict(re.findall(r'Set CVar \[\[([\w.]+):([^\]\s]*)', text))
     return [k for k, v in CRASH_SETTINGS.items() if said.get(k) != v]
+
+
+def route_year(route):
+    """The scene a route belongs to, by its file's name: x.1904.txt, x.year-1893_downtown.txt."""
+    named = re.search(r'\.(?:year-)?(\d{4}(?:_[a-z]+)?)\.txt$', route.name)
+    return named.group(1) if named else None
+
+
+def wrong_year(text, year, web_has_places):
+    """Why the app does not show the year it is walked for: what it says it read when the map would open."""
+    said = [fields(l) for l in text.splitlines() if 'CHICAGO_PLACES level=' in l]
+    if not said:
+        return 'the app does not say which year it shows'
+    last = said[-1]
+    if (last.get('scene'), last.get('shown')) != (year, year[:4]):
+        return f"the app shows {last.get('shown', 'no year')} and has the places of {last.get('scene', 'no year')}, not of {year}"
+    return f'the map has no places, and the web has some in {year}' if web_has_places and not int(last.get('places', 0)) else ''
 
 
 def the_mac():
@@ -198,6 +219,10 @@ def main():
     p.add_argument('--film', action='store_true')
     p.add_argument('--film-only', action='store_true', help='skip the timed run')
     a = p.parse_args()
+    year = route_year(a.route)
+    if not year:
+        p.error(f'{a.route.name}: a route is named for its year, <name>.<year>.txt or <name>.year-<year>.txt')
+    on_web = any((HERE.parents[2] / 'data/sidecars' / year).glob('*.json'))
     out = a.out.expanduser().resolve()
     app = a.app.expanduser().resolve()
     if out.exists():
@@ -213,6 +238,10 @@ def main():
         report['timed'] = dict(parse_log(text), exit=code, resolution='%dx%d' % RES, capped=False)
         if crash_settings_missing(text):
             report['timed'].update(passed=False, result=f"FAIL the app started without {', '.join(crash_settings_missing(text))}: the engine can crash in play")
+        said = re.findall(r'CHICAGO_PLACES (level=.*)', text)
+        report['timed']['places'] = fields(said[-1]) if said else {}
+        if wrong_year(text, year, on_web):
+            report['timed'].update(passed=False, result='FAIL ' + wrong_year(text, year, on_web))
         if fps:         # the clock is not the Mac's, so its frame times say nothing about speed
             report['timed'].pop('frames', None)
             report['timed']['fixed_fps'] = fps

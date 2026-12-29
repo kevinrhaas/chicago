@@ -55059,6 +55059,15 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4720.
 **Recorded:** 2026-12-28.
 
+### L-1933-sidewalk-clearance-4750 — Fitting yards and fair furnishings around public walks
+
+**Decision:** End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts.
+**Evidence:** The street section follows the earlier study of chicago_revised_municipal_code_1905, sections 2062, 2072 and 2077. The survey (usgs_jackson_park_quadrangle_1929) and the later aerial (ilhap_cook_1938_bwq_8_55) constrain the blocks. The fair plan (sanborn_1933_century_progress) and district traces constrain the approaches. See [the clearance review](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+**What is reconstructed:** Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. The queue proposals are research leads only.
+**How to resolve:** Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions.
+**Ticket:** T-4750.
+**Recorded:** 2026-12-29.
+
 ### L-1893-prairie-earlier-fronts-4754 — Prairie Avenue houses before their later additions and replacements
 
 **Decision:** Show the earlier houses at 1613, 1615, 1702, 1919, 2013 and 2126 Prairie Avenue on July 1. Revise the fronts at 1600, 1619, 1815, 2003 and 2120. Use the 1904 Spalding exterior at 1637 and the Field conservatory at 1905. Keep the projecting stone base on the simpler Field front in case the house model fails to load.

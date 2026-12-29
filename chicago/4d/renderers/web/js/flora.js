@@ -47,6 +47,7 @@
  */
 
 import * as THREE from 'three';
+import { deferGpuRead } from './program-warm.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
 import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
@@ -2307,7 +2308,7 @@ export async function createFlora({
           if (this.landed) return true;
           if (carryJob !== this || !this.fence) return false; // `take` deals it again
           const got = gl.clientWaitSync(this.fence, 0, 0);
-          if (got === gl.TIMEOUT_EXPIRED) return false;
+          if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) return false;
           gl.deleteSync(this.fence);
           this.fence = null;
           if (got === gl.WAIT_FAILED) { this.take(); return true; }
@@ -2850,7 +2851,9 @@ export async function createFlora({
       const collect = () => {
         if (ticket !== reading) { gl.deleteSync(fence); stats.stale++; return; }
         const got = gl.clientWaitSync(fence, 0, 0);
-        if (got === gl.TIMEOUT_EXPIRED) { setTimeout(collect, 4); return; }
+        if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) {
+          setTimeout(collect, 4); return;
+        }
         gl.deleteSync(fence);
         waiting = false;
         if (got === gl.WAIT_FAILED) { stats.failed++; return; }

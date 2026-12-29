@@ -49,6 +49,7 @@
  * colours (liberty L-crowd-3555), never a colour the dress does not have.
  */
 import * as THREE from 'three';
+import { deferGpuRead } from './program-warm.js';
 import { crowdBodySteps, restoreCrowdBody, buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S, SEAT_HIP_M } from './crowd-body.js';
 import { POSTURES } from './human-life.js';
 import { enuToWorld } from './terrain.js';
@@ -630,6 +631,7 @@ function readLater(gl, width, px) {
       const state = gl.clientWaitSync(fence, 0, 0);
       if (state === gl.TIMEOUT_EXPIRED && performance.now() - since < 30000) { setTimeout(probe, 8); return; }
       if (state !== gl.ALREADY_SIGNALED && state !== gl.CONDITION_SATISFIED) { done(false); return; }
+      if (deferGpuRead(gl, since)) { setTimeout(probe, 8); return; }
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
       gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px);
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);

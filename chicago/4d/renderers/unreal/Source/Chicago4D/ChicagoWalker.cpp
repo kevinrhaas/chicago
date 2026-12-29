@@ -11,6 +11,7 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -27,7 +28,12 @@ void AChicagoWalker::BeginPlay() {
  Super::BeginPlay();
  bWalkTest = FParse::Param(FCommandLine::Get(), TEXT("ChicagoWalkTest"));
  TestStart = GetActorLocation();
- if (bWalkTest) { TraceSolid(); LoadRoute(); }
+ if (bWalkTest) {
+  // The same reading the map does on M, so that a walk says which year the app shows and whether it has its places.
+  FChicagoPlaceBook Book; FString Error;
+  ChicagoPlaces::LoadForLevel(UGameplayStatics::GetCurrentLevelName(this), Book, Error);
+  TraceSolid(); LoadRoute();
+ }
  // Game-only input would freeze the pointer of whoever is at the Mac in a test or a streamed run.
  if(ChicagoMouse::Whose() != EChicagoMouse::Here) return;
  if(APlayerController* PC=Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor=false; }
@@ -130,6 +136,10 @@ void AChicagoWalker::FollowRoute(float DeltaSeconds) {
  const float Moved = FVector::Dist2D(At, LastAt);
  LastAt = At; Walked += Moved;
  if (bMeasuring) { MeasuredWalk += Moved; MeasuredSeconds += DeltaSeconds; if (Ms > 0.f) FrameMs.Add(Ms); }
+ // A long frame says when and where it was: a film's fixed steps all take long and say nothing.
+ if (Ms > 40.f && !FApp::UseFixedTimeStep())
+  UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_LONG_FRAME ms=%.2f e=%.2f n=%.2f seconds=%.2f walked=%.2f measuring=%d"),
+   Ms, At.X / 100.0, -At.Y / 100.0, TestSeconds, Walked / 100.f, bMeasuring ? 1 : 0);
  const bool bGround = GetCharacterMovement()->IsMovingOnGround();
  if (bGround) { LowestZ = FMath::Min(LowestZ, At.Z); HighestZ = FMath::Max(HighestZ, At.Z); }
 
@@ -212,10 +222,8 @@ void AChicagoWalker::Quit() { UKismetSystemLibrary::QuitGame(this,Cast<APlayerCo
 void AChicagoHUD::DrawHUD() {
  Super::DrawHUD(); if(!Canvas) return;
  DrawRect(FLinearColor(0,0,0,0.65f),12,12,590,62);
- // A web-slice level is named Slice<year> (web_slice/build_slice_app.py); the 1835 preview map is not.
- FString Year = UGameplayStatics::GetCurrentLevelName(this).Right(4);
- if (!Year.IsNumeric()) Year = TEXT("1835");
- DrawText(FString::Printf(TEXT("CHICAGO %s | Development preview"), *Year),FLinearColor::White,24,20,GEngine->GetSmallFont(),1.2f);
+ const FString Year = ChicagoPlaces::YearShown(UGameplayStatics::GetCurrentLevelName(this));
+ DrawText(FString::Printf(TEXT("CHICAGO %s| Development preview"), *(Year.IsEmpty() ? Year : Year + TEXT(" "))),FLinearColor::White,24,20,GEngine->GetSmallFont(),1.2f);
  DrawText(TEXT("WASD: walk   Mouse: look   Space: jump   E: inspect   M: map   Esc: pause"),FLinearColor::White,24,47,GEngine->GetSmallFont());
 }
 AChicagoGameMode::AChicagoGameMode() { DefaultPawnClass=AChicagoWalker::StaticClass(); HUDClass=AChicagoHUD::StaticClass(); }

@@ -1,4 +1,10 @@
+## Holding the iPhone steady in Window mode (T-4751)
+
+On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
+
 ## Walking on low-power PCs
+
+On the UHD 630, compare a first walk with the return route in 1812, 1835, both 1893 scenes and 1933. Include pauses between turns and check how quickly a person close to the camera gains detail. In 1871 record startup time and the program count separately so a warm driver cache cannot hide a second set of lighting shaders.
 
 Retest 1871 by entering the fire immediately and after a daylight walk. Check both the first view and the next street turn. Compare the time spent setting the fire clock with the time to draw the changed buildings.
 
@@ -16,9 +22,13 @@ Measure the first walk separately from a return along the same route. Check near
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
 
+## Sidewalks and fences in 1933 (T-4750)
+
+Compare the Soldier Field express lane, the North and 31st Street admission lanes and the Adler waiting area with dated views. Locate the GE auditorium door and the Wings of a Century box office before staging their queues. Keep exits and through walks clear. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+
 ## Walks at the 1933 fair (T-4720)
 
-Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. Verify the reconstructed fence crossing the sidewalk near east 1424, north −4100 against the parcel boundary. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
 
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
