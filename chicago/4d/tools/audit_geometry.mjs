@@ -19,6 +19,64 @@ const radians = d => d * Math.PI / 180;
 const mm = m => Math.round(m * 1000);
 const dot = ([x, y], [a, b]) => x * a + y * b;
 
+// Clearance of a fixed point from the rotating rectangle in the door's
+// (depth, along) plane. Include thickness, both leaves and both endpoints.
+// The arc travelled by the furthest corner in HALF a sample bounds any missed
+// dip. A positive lower bound guarantees clearance of this point only.
+function sweep(plan, point) {
+  const a = Math.abs(radians(plan.openDeg ?? DOOR_OPEN_DEG));
+  const depth = plan.leaf.front - plan.leaf.back;
+  const count = Math.max(1, Math.ceil(a / radians(0.25)));
+  const leaves = leavesOf(plan);
+  let min = Infinity, bound = Infinity;
+  for (const k of leaves.keys()) {
+    for (let i = 0; i <= count; i++) {
+      const { hinge, dir, face, width } = leafPose(plan, i / count, k);
+      const rel = [point[0] - hinge[0], point[1] - hinge[1]];
+      const x = dot(rel, dir), y = dot(rel, face);
+      const gap = Math.hypot(Math.max(0, -x, x - width), Math.max(0, -y, y - depth));
+      min = Math.min(min, gap);
+      bound = Math.min(bound, gap - Math.hypot(width, depth) * a / (2 * count));
+    }
+  }
+  assert(Number.isFinite(bound) && depth >= 0, 'invalid leaf geometry');
+  return { min, bound };
+}
+
+// human-days.js waits at way[way.door]. The generic "step" is a map
+// reference that may sit inside a swing, not where the actor waits.
+function waitPoint(plan) {
+  const way = passagePlan(plan);
+  const { u, v } = way[way.door];
+  const xy = [u - plan.origin[0], v - plan.origin[1]];
+  return [dot(xy, plan.outward), dot(xy, plan.along)];
+}
+
+function doors(year) {
+  const result = { approaches: 0, plans: 0, planar: 0, leaves: 0, review: [] };
+  let closest = Infinity;
+  for (const { doors } of read('humans/doors_' + year + '.json').structures) {
+    for (const { id, leaf, step, outward_deg, plan } of doors) {
+      const a = radians(outward_deg);
+      const d = dot([step.local_e - leaf.local_e, step.local_n - leaf.local_n], [Math.sin(a), Math.cos(a)]);
+      assert(Number.isFinite(d) && d > 0, id + ': step must be outside the door');
+      result.approaches++;
+      if (!plan || plan.leafless) continue; // In particular, 1835 supplies approach points only.
+      result.plans++;
+      if (plan.leaf.front === plan.leaf.back) result.planar++;
+      result.leaves += leavesOf(plan).length;
+      const { min, bound } = sweep(plan, waitPoint(plan));
+      if (bound <= 0) result.review.push({ id, reason: min === 0 ? 'waiting point inside sweep' : 'unresolved gap' });
+      if (bound < closest) {
+        closest = bound;
+        result.nearestWait = { id, sampledGapMm: mm(min), lowerBoundMm: Math.max(0, Math.floor(bound * 1000)) };
+      }
+    }
+  }
+  assert(result.approaches && (year === 1835 || result.plans), year + ': no approaches or plans');
+  return result;
+}
+
 // The renderer adds lift_m to a common walk grade. Test vertically stacked
 // boxes at the same centre, including the projecting battens. Bounding boxes
 // can overlap without solid penetration. Do not call this a collision.
@@ -96,6 +154,14 @@ if (process.argv.includes('--self-test')) {
   const top = { ...base, id: 'upper', lift_m: .54 };
   assert.deepEqual(freight([base, top]).review, [{ id: 'upper', base: 'support', gapMm: 40 }]);
   assert.equal(freight([top]).review[0].reason, 'no centred base');
+  const plan = { leaf: { s: [-1, 1], back: 0, front: 0.05 }, hinge: 'left' };
+  assert(sweep(plan, [0.3, 0]).bound > 0);
+  assert.equal(sweep({ ...plan, openDeg: 0 }, [0.04, 0]).min, 0); // thickness, not a line
+  assert.deepEqual(waitPoint({ ...plan, way: [[4,7], [3,7]], origin: [2,7],
+    jambs: [-1,1], outward: [1,0], along: [0,1] }), [1,0]);
+  assert.equal(sweep(plan, [-1, 0]).min, 0); // mid-swing, clear at both endpoints
+  assert.equal(sweep({ ...plan, openDeg: -95 }, [1, 0]).min, 0);
+  assert.equal(sweep({ ...plan, pair: true }, [-0.5, 0.75]).min, 0);
   const box = [[0,0],[0,1],[2,0],[2,1]];
   const shifted = d => box.map(([x,y]) => [x+d,y]);
   assert.equal(overlap(box, shifted(2)), 0);
@@ -104,8 +170,8 @@ if (process.argv.includes('--self-test')) {
   console.log('Geometry self-test passed');
 } else {
   const report = {
-    1871: freight(),
-    1893: ['full', 'light'].map(t => benches(1893, t)),
+    1812: doors(1812), 1835: doors(1835), 1871: freight(),
+    1893: ['full', 'light'].map(t => benches(1893, t)), 1904: doors(1904),
     1933: ['full', 'light'].map(t => benches(1933, t)),
   };
   console.log(JSON.stringify(report, null, 2));
