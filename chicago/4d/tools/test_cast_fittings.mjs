@@ -65,7 +65,13 @@ for (const year of [1871, 1904]) {
 
   const m = fire_hydrant.model_m;
   const { near, far } = hydrantGeometry(m);
-  vertices(far, 36);
+  const distant = vertices(far, 18);
+  assert.equal(distant.length, 54, 'six quads and six bonnet triangles');
+  for (const [y, radius] of [[0, .45 * m.foot_d_m], [m.band_at_m + .05, m.barrel_d_m / 2], [m.height_m, 0]]) {
+    const ring = distant.filter(v => Math.abs(v[1] - y) < 1e-6);
+    assert.ok(ring.length && ring.every(([x, , z]) => Math.abs(Math.hypot(x, z) - radius) < 1e-6),
+      year + ': distant hydrant profile');
+  }
   const v = vertices(near, 896), r = m.barrel_d_m / 2;
   const nozzle = v.filter(([, y]) => Math.abs(y - m.nozzles_at_m) < .055);
   for (const side of [-1, 1]) {

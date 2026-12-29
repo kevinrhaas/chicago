@@ -361,8 +361,10 @@ export function hydrantGeometry(m) {
     }),
   ]);
   const far = merge([
-    at(new THREE.CylinderGeometry(r, foot * 0.9, domeY, 6), domeY / 2),
-    at(new THREE.ConeGeometry(r, H - domeY, 6), (H + domeY) / 2),
+    // T-4765. Both shoulder disks are internal. The foot sits at grade, as
+    // on the near model. Only the six outer panels and bonnet need faces.
+    at(new THREE.CylinderGeometry(r, foot * 0.9, domeY, 6, 1, true), domeY / 2),
+    at(new THREE.ConeGeometry(r, H - domeY, 6, 1, true), (H + domeY) / 2),
   ]);
   return { near, far };
 }
