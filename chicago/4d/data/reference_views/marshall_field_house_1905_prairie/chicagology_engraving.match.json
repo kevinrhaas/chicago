@@ -2,7 +2,7 @@
   "structure_id": "marshall_field_house_1905_prairie",
   "view": "chicagology_engraving",
   "glb": "assets/gltf/marshall_field_house_1905_prairie__as_mapped_1904.glb",
-  "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c",
+  "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20",
   "camera_sha256": "3aa166905924f486e963fbc22a910f9a14db85e3d6906bfdbdfce7211707b466",
   "photo_sha256": "fb24ea4c06c3265ac7bb9c2a6231a0b365f08d55e0131d0f410651fc0d01e03c",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c"
+      "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20"
     },
     {
       "structure_id": "marshall_field_house_1905_prairie_conservatory",
@@ -45,7 +45,7 @@
       "glb_sha256": "14f854e7e58de5534ca29a6512cc2bcd646b50be483b509ecc3f4934f873b11f"
     }
   ],
-  "group_sha256": "d3a754d58dee7a173d2342c8093defac199ba7356b9b55fdc4717ccc5069a5fe",
+  "group_sha256": "0707be994d2fe8a87a4ca7911ced8d05412e14ed46f2125741fc35679aadbb2f",
   "side_by_side": "docs/RESEARCH/photo-match/marshall_field_house_1905_prairie/chicagology_engraving-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -87,7 +87,7 @@
     },
     {
       "status": "fixed",
-      "what": "T-4754. The drawing shows a run of arched basement lights below the diagonal wall and the glass bow. The model now has a round head on the diagonal, a foreshortened opening on the return and multiple lights below the curved glazing. The engraving confirms the run. Camera perspective and the exact spacing are better constrained by the photographs."
+      "what": "T-4754. The drawing shows a run of arched basement lights below the diagonal wall and the glass bow. The model now has a round head on the diagonal, a foreshortened opening on the return and multiple lights below the curved glazing. The engraving confirms the run. Camera perspective and the exact spacing are better constrained by the photographs. After the K08 refinement the two openings visible beneath the glass in this view still read as arched lights set into the stone."
     },
     {
       "status": "within tolerance",

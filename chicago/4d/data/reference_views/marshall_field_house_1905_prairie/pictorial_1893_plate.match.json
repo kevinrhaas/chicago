@@ -2,7 +2,7 @@
   "structure_id": "marshall_field_house_1905_prairie",
   "view": "pictorial_1893_plate",
   "glb": "assets/gltf/marshall_field_house_1905_prairie__as_mapped_1904.glb",
-  "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c",
+  "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20",
   "camera_sha256": "32b4e00eab030946f8c514ed718358cff628b0943d2d3b676aafd05a04f0801c",
   "photo_sha256": "d49b47b1f31f50b0ce0d4e99b234d0ae9c80f42c57cab75f8338ed0396d397dd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c"
+      "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20"
     },
     {
       "structure_id": "marshall_field_house_1905_prairie_conservatory",
@@ -45,7 +45,7 @@
       "glb_sha256": "14f854e7e58de5534ca29a6512cc2bcd646b50be483b509ecc3f4934f873b11f"
     }
   ],
-  "group_sha256": "d3a754d58dee7a173d2342c8093defac199ba7356b9b55fdc4717ccc5069a5fe",
+  "group_sha256": "0707be994d2fe8a87a4ca7911ced8d05412e14ed46f2125741fc35679aadbb2f",
   "side_by_side": "docs/RESEARCH/photo-match/marshall_field_house_1905_prairie/pictorial_1893_plate-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -167,7 +167,7 @@
     },
     {
       "status": "fixed",
-      "what": "T-4754. The plate shows arched heads in the pale basement directly below the blank diagonal wall, under the first return sash and around the base of the glass bow. All three areas now read as pierced stone above the fence. The four equally spaced lights on the curved base reconstruct the run from its visible part. Foreshortening obscures the full count."
+      "what": "T-4754. The plate shows arched heads in the pale basement directly below the blank diagonal wall, under the first return sash and around the base of the glass bow. All three areas now read as pierced stone above the fence. The four equally spaced lights on the curved base reconstruct the run from its visible part. Foreshortening obscures the full count. Rechecked at the finer K08 subdivision. The arch crowns and sills follow the same curve beneath the glazed bow, with no shift in the window spacing."
     },
     {
       "status": "within tolerance",

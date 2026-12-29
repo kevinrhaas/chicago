@@ -2,7 +2,7 @@
   "structure_id": "marshall_field_house_1905_prairie",
   "view": "chicagology_923_photo",
   "glb": "assets/gltf/marshall_field_house_1905_prairie__as_mapped_1904.glb",
-  "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c",
+  "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20",
   "camera_sha256": "900263f898b0801fdcc26794446f448c165c324f4ece05ab31d6d79e98c77548",
   "photo_sha256": "de5ec221368f99f6ae1fb4918204849e199566266c2f8bdb158e35204d9a494d",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "7a9c4fa5eec1dadde79bdc56069261a32be20a92c13dd87189a10a7c5f20152c"
+      "glb_sha256": "d22e219071b91ba3e3d0c3abf3654357f39b2eca63556ba61efa08246de26b20"
     },
     {
       "structure_id": "marshall_field_house_1905_prairie_conservatory",
@@ -45,7 +45,7 @@
       "glb_sha256": "14f854e7e58de5534ca29a6512cc2bcd646b50be483b509ecc3f4934f873b11f"
     }
   ],
-  "group_sha256": "d3a754d58dee7a173d2342c8093defac199ba7356b9b55fdc4717ccc5069a5fe",
+  "group_sha256": "0707be994d2fe8a87a4ca7911ced8d05412e14ed46f2125741fc35679aadbb2f",
   "side_by_side": "docs/RESEARCH/photo-match/marshall_field_house_1905_prairie/chicagology_923_photo-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -115,7 +115,7 @@
     },
     {
       "status": "fixed",
-      "what": "T-4754. The last front light, the light behind the lamp post on the diagonal face and the one under the first side sash now follow the three round heads at about x 640, 770 and 940 px in the photograph. The tree and fence obscure part of the bow and the far end of the basement. The spacing around the curve is inferred from the visible heads and the 1893 plate."
+      "what": "T-4754. The last front light, the light behind the lamp post on the diagonal face and the one under the first side sash now follow the three round heads at about x 640, 770 and 940 px in the photograph. The tree and fence obscure part of the bow and the far end of the basement. The spacing around the curve is inferred from the visible heads and the 1893 plate. Rechecked the K08 change at full image size. The three heads visible around the bow in the render retain their spacing and their profile behind the ironwork."
     },
     {
       "status": "within tolerance",

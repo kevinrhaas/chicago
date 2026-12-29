@@ -1991,7 +1991,18 @@ class Bay:
                 self._corbel_courses(flat, run, y0)
             # T-3616: so is a through-plane light's on a tower standing into its wall (2011's)
             thru = any(w.get("through_plane") for ws in per_run[i].values() for w, _ in ws)
-            bend(run, flat.prims, self.prims, run.seg_step(cv["max_seg_deg"]), join_quads=bool(v.get("masonry")),
+            # A fixed round basement light has a single broad pane. On the Field
+            # bow the usual 3.75 degree chord puts its centre 2.47 mm inside
+            # the true glass surface. Hold it within 1.6 mm at full detail.
+            # In light geometry clip the convex sill and wall panels once,
+            # without cutting their internal diagonals into extra triangles.
+            round_lights = run.kind == "arc" and any(
+                w["opening"] == "k06.opening.basement_round" for ws in per_run[i].values() for w, _ in ws)
+            angle = cv["max_seg_deg"]
+            if round_lights and self.tier == "full":
+                angle = min(angle, 3.0)
+            join = bool(v.get("masonry")) or (round_lights and self.tier == "light")
+            bend(run, flat.prims, self.prims, run.seg_step(angle), join_quads=join,
                  keep_behind=WINDOW_ROLES if v.get("shallow") or thru else ())
         world = strip(f"{v['id']}|world")
         if ct is not None:
