@@ -1,0 +1,113 @@
+== title @b746e336
+Flores para Prairie Avenue
+
+== premise @283d332a
+Una mañana de primavera de 1904 trabajas como joven repartidor de una floristería. Lleva los pedidos a cuatro casas de Prairie Avenue y elige en qué orden entregarlos.
+
+== opening @c1eb6991
+PASEO. FLORES PARA PRAIRIE AVENUE. Es una mañana de primavera de 1904. Tienes trece años y repartes flores. En la cesta llevas cuatro pedidos para Prairie Avenue, la calle donde eligieron vivir los ricos de Chicago. Cada ramo lleva una etiqueta con el número de la casa. Tú decides el orden del reparto. Los datos sobre las casas y sus habitantes proceden de los directorios, el censo y los relatos históricos. El repartidor es ficticio.
+
+== stop glessner @89e110d4
+1800 de Prairie, la casa de los Glessner en la esquina de la calle 18. Aquí entregas el primer ramo. Frances Macbeth Glessner lleva un diario desde 1879 y lo mantendrá durante cuarenta años. Cría abejas, reúne en la biblioteca a su grupo de lectura de los lunes por la mañana y este año instaló en el sótano un banco de platería para trabajar la plata con sus propias manos. Ella y John Glessner viven aquí desde el 1 de diciembre de 1887. Se quedarán hasta su muerte, ella en 1932 y él en 1936. Quedan tres ramos. ¿Norte o sur?
+
+== narrative glessner @3a1be548
+¿Por dónde empiezas, norte o sur?
+
+== label glessner north @6f74945b
+Al norte hasta el 1700
+
+== consequence glessner north @523f3ff5
+Empieza por la casa que está una cuadra al norte.
+
+== label glessner south @ea658abc
+Al sur hasta el 1834
+
+== consequence glessner south @95d05dca
+Empieza por la casa unas puertas más al sur.
+
+== stop lee @5439f90d
+1700 de Prairie, una cuadra al norte. Es una de las casas gemelas que los Glessner construyeron para sus dos hijos casados. Su hija Frances se casó con Blewett Lee en febrero de 1898 y se mudó aquí pocos años después. El Blue Book de 1904 sitúa aquí a los Lee. Nadie en la avenida sospecha lo que hará Frances por la medicina legal. Sus estudios en miniatura de muertes sin explicación, los Nutshell Studies of Unexplained Death, recrean escenas de crímenes para formar a investigadores. Aún se utilizan. Entrega las flores y sigue al sur hasta pasar la calle 20.
+
+== narrative lee @2e2822dc
+La casa de la hija de los Glessner.
+
+== stop jones @93f74203
+1834 de Prairie, la casa de Fernando Jones. Jane Grahame Jones defiende desde hace años y en voz alta el voto de las mujeres. El álbum de Fernando Jones guarda recortes sobre la Asociación de Illinois por el Sufragio Femenino desde 1875. Han pasado casi treinta años y Jane aún no puede votar. En 1913 Illinois será el primer estado al este del Misisipi en permitir a las mujeres votar en las elecciones presidenciales. La casa será demolida en 1942. Entrega las flores y sigue al sur.
+
+== narrative jones @10939772
+Una casa donde las mujeres luchan por el voto.
+
+== stop buckingham @d063f26a
+2036 de Prairie, donde el Blue Book de 1904 sitúa al empresario y filántropo Clarence Buckingham. Su hermana Kate Sturges Buckingham, filántropa y mecenas del arte, lo sobrevivirá más de veinte años. En 1927 pagará una fuente en su memoria, inaugurada el 26 de agosto. Es el doble de grande que la fuente de Latona de Versalles que la inspiró. Su chorro principal alcanza 150 pies de altura. Queda un ramo.
+
+== narrative buckingham @8284118f
+¿Al sur hasta el 2115 o de vuelta al norte hasta el 1608?
+
+== label buckingham armour @2f6f10b3
+Al sur hasta el 2115
+
+== consequence buckingham armour @d65ca55b
+Un paseo corto, una cuadra más.
+
+== label buckingham frank @6702f686
+De vuelta al norte hasta el 1608
+
+== consequence buckingham frank @a5336ce4
+Un largo paseo con el último ramo.
+
+== stop armour @3ac5aa66
+2115 de Prairie, la casa Kelley-Armour, hogar de los Armour durante casi cincuenta años. El Blue Book menciona a la señora de Philip D. Armour. El censo de 1900 la registra como Belle O. Armour, nacida en Ohio, esposa del cabeza de familia. Después de la década de 1890 las familias prominentes fueron muriendo o se mudaron a suburbios como Lake Forest. Ella se quedó. La placa del distrito la cuenta entre las últimas residentes de la calle. Murió aquí en 1927. La casa fue demolida en 1937. Cesta vacía, de vuelta a la floristería.
+
+== narrative armour @0383ac34
+La última casa de tu reparto.
+
+== stop frank @94b7b443
+1608 de Prairie, el hogar de Henry L. Frank en el extremo norte del recorrido. Henrietta Greenebaum Frank ha trabajado sin descanso por una buena formación de enfermería en la Escuela de Enfermeras de Illinois. En 1876 ella y su hermana Hannah Greenebaum Solomon fueron las primeras socias judías del Chicago Woman’s Club. Hannah fundó después el Consejo Nacional de Mujeres Judías y fue su primera presidenta. Cesta vacía, de vuelta a la floristería.
+
+== narrative frank @1304ffd2
+El extremo norte de tu reparto.
+
+== leg 0 @a88bbaad
+Primero al norte.
+
+== note 0 @1218517c
+Cruza la calle 18 hacia el norte hasta el 1700.
+
+== leg 1 @7407e358
+Primero al sur.
+
+== note 1 @03e83e05
+Ve al sur por el lado oeste de la avenida hasta el 1834.
+
+== note 2 @ba4edcf8
+Sigue al sur por la avenida, pasa la casa de los Glessner y la calle 20 y llega al 2036.
+
+== note 3 @abc88d44
+Sigue al sur, pasa la calle 20 y llega al 2036.
+
+== note 4 @758f9806
+Continúa al sur y cruza la avenida hasta el 2115.
+
+== leg 5 @14fce291
+El largo camino de regreso.
+
+== note 5 @68d95d7c
+Vuelve al norte por la avenida hasta el 1608.
+
+== ending north-then-south @40aa51d8
+Primero al norte y luego hasta el extremo sur. Cuatro casas, cuatro puertas y ningún ramo caído. El florista dice que te sabes la avenida de memoria. La semana próxima tú organizarás el reparto.
+
+== ending north-and-back @05cf99fb
+Norte, sur y de vuelta hasta el extremo norte. Elegiste el camino largo y el último ramo ya se marchitaba al llegar a la puerta. Entregaste todos los pedidos. La próxima vez planea el recorrido.
+
+== ending south-and-on @8bbc1786
+Al sur y siempre al sur en línea recta. Es el reparto más rápido posible. Entregaste todos los pedidos y ya estás de vuelta antes de que el florista te eche de menos.
+
+== ending south-and-back @e09e26ee
+Primero al sur y después la larga vuelta al 1608, con los brazos doloridos. Entregaste todos los pedidos. Mañana ordenarás la cesta por número de casa antes de salir.
+
+== keepsake title @ee8c8ccd
+Un reparto de flores
+
+== keepsake text @d964e7dc
+Nota ficticia de una floristería sobre una mañana de primavera de 1904 en Prairie Avenue. Cuenta por dónde fuiste primero y dónde entregaste el último ramo. Los pedidos, el florista y el repartidor son inventados.

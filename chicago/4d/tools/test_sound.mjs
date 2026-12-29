@@ -328,8 +328,8 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs); T-4175 the ball game's.
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert','fireworks','train-run'].includes(p?.mode)) {
-      if (['crowd-walla-1893', 'fair-footsteps-1893'].includes(asset.id)) {
-        assert.deepEqual(asset.approved_eras, ['1893', '1933']);
+      if (['crowd-walla-1893', 'fair-footsteps-1893', 'launch-hum-1893', 'train-intramural-1893'].includes(asset.id)) {
+        assert.deepEqual(asset.approved_eras, asset.id === 'crowd-walla-1893' ? ['1812', '1835', '1893', '1933'] : ['1893', '1933']);
         assert.deepEqual(p.scenes, asset.approved_eras);
       } else {
         assert.deepEqual(asset.approved_eras, ['1893']); assert.equal(p.scene, '1893');

@@ -1,0 +1,38 @@
+== title @78fbf0d2
+Nos vemos junto a la rueda de Ferris
+
+== premise @007ab8b0
+Pon a prueba un punto de encuentro en el Midway. Camina hacia el este hasta Woodlawn Avenue y guía a un amigo de regreso hasta el lado correcto de la rueda de Ferris.
+
+== opening @f71c1879
+Imagina que has quedado con un amigo junto a la rueda de Ferris durante la feria de Chicago de 1893. Con un punto de referencia tan grande, ¿cómo se aseguran de esperar en el mismo lado? Camina hasta Woodlawn Avenue y piensa en unas indicaciones que ambos puedan seguir.
+
+== stop wheel @d88aecbc
+Empieza donde se alzaba la rueda e imagina que despliegas un mapa de la feria. En el mapa de Union News, la rueda de Ferris figuraba como la atracción número quince. Ese número te sirve si tu amigo tiene el mismo mapa, pero ¿y si el único ejemplar lo llevas tú? Sigue el Midway hacia el este hasta Woodlawn Avenue.
+
+== stop woodlawn @29f45e47
+Mira hacia el este, al otro lado de Woodlawn Avenue. Usa las dos aldeas que están más allá del cruce para orientarte. La aldea alemana estaba al norte del Midway y la turca, al sur. ¿Qué exposición quedaría a tu izquierda antes de darte la vuelta para volver a la rueda?
+
+== label woodlawn german @89add849
+La aldea alemana
+
+== consequence woodlawn german @09f64219
+Si miras al este, la aldea alemana queda a tu izquierda. Gira hacia el oeste y el lado norte del Midway quedará a tu derecha.
+
+== label woodlawn turkish @03571ddf
+La aldea turca
+
+== consequence woodlawn turkish @aff1f3fe
+Al mirar al este, la aldea turca quedaría a tu derecha. Gira hacia el oeste y la aldea alemana quedará a tu derecha.
+
+== stop reunion @115e53f5
+De regreso desde Woodlawn Avenue, busca a tu derecha un punto de referencia que pueda ayudar a tu amigo. La rueda de Ferris se alzaba justo al sur de la exposición Una calle de El Cairo. El espacio entre las dos atracciones es un punto de encuentro que puedes describir sin un mapa.
+
+== ending finish @f9331035
+Prueba a dar las indicaciones en voz alta. Desde Woodlawn Avenue, sigue el Midway hacia el oeste. Nos vemos entre la rueda de Ferris y Una calle de El Cairo. Aunque tu amigo no sepa el número de la atracción, ya sabe adónde ir.
+
+== keepsake title @e42c5d6d
+Un punto de encuentro en el Midway
+
+== keepsake text @639b4f29
+Un recordatorio de tu paseo. Desde Woodlawn, camina hacia el oeste hasta el punto de encuentro en el lado norte de la rueda de Ferris.

@@ -313,15 +313,31 @@ The 1933 fair uses the same two CC0 recordings of visitors as 1893.
 Their original IDs preserve the hosted files and evidence. Each recording
 must list the year in both `approved_eras` and `scene_placement.scenes`.
 The crowd and footsteps fade as the listener rises above the walks, including
-on the Sky Ride. The 1893 music, calls, vehicles and fireworks stay in 1893.
+on the Sky Ride. Downtown in 1893, the same crowd and footsteps accompany
+the moving cable cars. In 1812 and 1835, the crowd alone fades in above four
+distance-weighted people outdoors. It stays silent during 1812 outings.
 
-Both fair Jaunts use the project's 1904 overture and closing cue. The 1893
-route uses the Places bed and the 1933 route uses Architecture. These cues
+At the 1933 fair, the electric ferry motor stands in for moving launches,
+and the electric trolley for moving streetcars and electric local trains.
+The scene supplies positions and speed. Moored launches, gondolas and
+parked vehicles are quiet. The Midway music, calls, bands and fireworks
+stay at the 1893 exposition. All of these layers quiet down under speech.
+
+All five fair and downtown Jaunts use the project's 1904 overture and closing cue.
+The 1893 walks use the Places bed and the 1933 walks use Architecture. These cues
 play only during a tour. In 1893 the Midway music and the bands pause their
-programme while a tour score sounds. The performance directions for both
+programme while a tour score sounds. The performance directions for the two original fairgrounds
 tours are in `data/narration/direction/`. Their Essayist assignments are in
 `voices.json` under `held`, outside the recording queue and the Narrated filter.
 Verify narration delivery before advertising either tour as narrated.
+
+For the five fair and downtown walks, Listen can use an installed device
+voice in the text's language when a matching recording is missing. The
+player labels these readings “Device voice”. It skips remote voices and
+offers text alone where a local voice is unavailable. The same narration
+and master levels, speed controls, pause and ducking apply. Device reading
+resumes at the current sentence after a pause or a change of speed.
+A local reading does not qualify a walk for the Narrated filter.
 
 ### The 1893 bands' programmes and the fireworks — T-4428 (2026-12-19)
 

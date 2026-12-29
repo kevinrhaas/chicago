@@ -446,10 +446,21 @@ body.is-touch .pop-firm { min-height: 44px; }
   justify-content: center;
   gap: 10px;
 }
-.pic-viewer-img {
+.pic-viewer-scroll {
+  flex: 1;
   min-width: 0;
-  max-width: calc(100% - 108px);
-  max-height: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pic-viewer-scroll:focus-visible { outline: 2px solid #d8a24a; }
+.pic-viewer-scroll.is-zoomed { cursor: grab; }
+.pic-viewer-scroll.is-zoomed:active { cursor: grabbing; }
+.pic-viewer-scroll.is-zoomed .pic-viewer-img { width: 300%; height: 300%; }
+.pic-viewer-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
   object-fit: contain;
   border-radius: 4px;
   background: rgb(255 255 255 / 4%);
@@ -473,7 +484,8 @@ body.is-touch .pop-firm { min-height: 44px; }
 /* On a phone the arrows sit under the picture so it gets the full width. */
 @media (max-width: 620px) {
   .pic-viewer-stage { flex-wrap: wrap; align-content: center; }
-  .pic-viewer-img { order: -1; flex: 0 0 100%; max-width: 100%; max-height: calc(100% - 56px); }
+  .pic-viewer-scroll { order: -1; flex: 0 0 100%; height: calc(100% - 56px); }
+  .pic-viewer-bar { gap: 8px; }
   .pic-viewer-step { margin-top: 8px; }
   .pic-viewer-credit { font-size: 12px; max-height: 30vh; }
 }

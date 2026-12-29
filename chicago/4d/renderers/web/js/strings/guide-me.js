@@ -3,6 +3,14 @@
 import { register } from './index.js';
 
 export default register('guideme', {
+  'listen.device': 'Listen · Device voice',
+  'stop.device': 'Stop · Device voice',
+  'listen.speed': 'Narration speed',
+  'listen.retry': 'Tap Listen to retry device speech.',
+  'listen.play': 'Listen',
+  'listen.stop': 'Stop',
+  'listen.stopTitle': 'Stop the narration',
+  'listen.title': 'Read aloud in a synthetic voice',
   chip: 'Guide',
   place: 'the place',
   start: 'Guiding you to {place}. Follow the line on the map.',

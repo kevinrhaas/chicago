@@ -33,6 +33,20 @@ class JauntTests(unittest.TestCase):
         content = json.loads(a['new-in-chicago.json'])
         self.assertTrue(all(c['citation'] and 'note' not in c for c in content['citations']))
 
+    def test_fair_plates_need_a_held_picture_at_the_right_site(self):
+        for year, story in [('1893', 'midway-meeting'), ('1933', 'flags-to-the-lagoon')]:
+            compiler = Compiler(scene_id=year)
+            doc = json.loads((ROOT / f'data/jaunts/{story}.json').read_text())
+            self.assertFalse(compiler.validate(doc))
+            for bad in [{'picture': 'missing'}, {'structure': 'missing'}]:
+                broken = copy.deepcopy(doc)
+                broken['plate'].update(bad)
+                with self.assertRaisesRegex(ValueError, 'unknown structure'):
+                    compiler.validate(broken)
+            del doc['plate']['picture']
+            with self.assertRaisesRegex(ValueError, 'unknown structure'):
+                compiler.validate(doc)
+
     def test_leg_evidence_and_endpoints(self):
         self.doc['legs'] = [{'from': self.doc['stops'][0]['id'], 'to': 'missing',
                              'note': 'A bounded road note.', 'evidence': [self.doc['evidence'][0]['id']]}]

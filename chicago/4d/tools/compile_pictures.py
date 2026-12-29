@@ -930,6 +930,104 @@ def add_fair_pictures(out, scene):
             doc["by_structure"].setdefault(sid, []).append(picture)
 
 
+# Only exact, credited source scans with a recorded display basis may ship here.
+# SHA-256 and crop descriptions are in each asset directory's README.
+LANDMARKS = {
+    "loc_stereo_1s12371_sherman_house": (
+        "landmarks_1871_t3688/loc_1s12371_sherman_house_left.jpg",
+        "f2896201165ff9c92a8386805bd7ed8ba22893600a47b13fe3fa6a1219ee0ed6",
+        "Sherman House at Clark and Randolph before the fire, left half of a stereograph."),
+    "loc_stereo_1s47902_crosbys_opera_house": (
+        "landmarks_1871_t3688/loc_1s47902_crosbys_opera_house_left.jpg",
+        "f54a7c0b010db2510c0f59d2e0fa6fe69ef92f7c1d21567b67c6d38471c4d6a3",
+        "Crosby’s Opera House on Washington Street before the fire, left half of a stereograph."),
+    "loc_stereo_1s12325_court_house": (
+        "landmarks_1871_t3688/loc_1s12325_court_house_left.jpg",
+        "e0950504e4fa06d6e9360f453e405719a588a1287fefb92bf0a54cf758f45c8c",
+        "The Court House before the fire, left half of a stereograph."),
+    "andreas_1885_v2_academy_of_design_plate": (
+        "landmarks_1871_t3920/andreas_1885_v2_p558_academy_of_design.jpg",
+        "df56751d52db6d3fd0a0bad91d9c38ebb0a4add8e96d412d9e50bb09581cdd98",
+        "The Academy of Design before the fire, shown in an 1885 engraving."),
+}
+
+
+def add_landmarks(doc, sources, write=False):
+    for key, (filename, digest, caption) in LANDMARKS.items():
+        path = SOURCES / "assets" / filename
+        src = sources[key]
+        if (src.get("rights_status") not in ("no_known_restrictions", "public_domain")
+                or not all(src.get(k) for k in ("repository", "author", "url", "date"))
+                or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+            raise ValueError(f"Check display credit, rights and source scan for {key}")
+        records = [p for items in doc["by_structure"].values() for p in items if p["id"] == key]
+        if not records:
+            raise ValueError(f"No building cites {key}")
+        full = f"1871-plates/{key}.jpg"
+        thumb = f"1871-plates/{key}-thumb.jpg"
+        for p in records:
+            # These are source scans, not the library camera's own matching copy.
+            p.pop("spot", None)
+            p.update(held={"f": full, "t": thumb}, title=src["citation"], caption=caption,
+                     date=src["date"], years=source_years(src["date"].split(" (")[0]),
+                     holder=src["repository"].split(". The left half")[0])
+        if write:
+            from PIL import Image
+            (OUT / full).parent.mkdir(parents=True, exist_ok=True)
+            (OUT / full).write_bytes(path.read_bytes())
+            with Image.open(path) as image:
+                image.thumbnail((480, 480), Image.Resampling.LANCZOS)
+                image.convert("RGB").save(OUT / thumb, quality=85)
+
+
+def add_documents(doc, sources, texts):
+    """Index cited maps and documents without changing the building's photo gallery."""
+    index = {}
+    records = {sid: texts.get(sid, "") for sid in doc["by_structure"]}
+    context = ROOT / "data/context" / f"{doc['scene']}.json"
+    if context.exists():
+        records[""] = json.dumps(load_json(context).get("source_ids", []))
+    for sid, text in records.items():
+        keys = set(re.findall(r'"([a-zA-Z0-9_-]+)"', text))
+        for key in sorted(keys):
+            source = sources.get(key)
+            if not source or source.get("type") not in ("map", "manuscript", "legal"):
+                continue
+            if not source.get("url") or not source.get("citation"):
+                continue
+            entry = source_entry(source)
+            entry.pop("_sort")
+            entry.update(title=clip(source["citation"], 220),
+                         kind="MAP" if source["type"] == "map" else "DOCUMENT")
+            index.setdefault(sid, []).append({k: v for k, v in entry.items() if v})
+    if index:
+        doc["documents"] = index
+
+
+def downtown_comparisons(doc):
+    """Public comparisons from the district's Prairie Avenue anchor, not camera fits."""
+    scene = load_json(ROOT / "data/scenes/1893_downtown.json")
+    anchor = next(a for a in scene["anchors"] if a["id"] == "prairie_1800")
+    e, n = anchor["local_e"], anchor["local_n"]
+    # Aim at each frontage in this district's own sidecar coordinates. Keith is
+    # immediately south of Glessner. Neither inherits a camera from another scene.
+    for sid, key in (("glessner_house", "a18-rba-taylor-2135-glessner-ne"),
+                     ("keith_house_1808_prairie", "a18-rba-ia-1888-keith-1808")):
+        row = next((p for p in doc["by_structure"].get(sid, []) if p["id"] == key), None)
+        if not row:
+            continue
+        house = load_json(SIDECARS / DOWNTOWN / f"{sid}.json")
+        placement = house["placement"]
+        polygon = house["footprint"]["polygon"]
+        u = max(x for x, _ in polygon)
+        v = (max(y for _, y in polygon) + min(y for _, y in polygon)) / 2
+        angle = math.radians(placement["rotation_deg"])
+        de = placement["local_e"] + u * math.cos(angle) + v * math.sin(angle) - e
+        dn = placement["local_n"] - u * math.sin(angle) + v * math.cos(angle) - n
+        row["walk_view"] = dict(e=e, n=n, yaw=round(math.degrees(math.atan2(de, dn)) % 360, 2), pitch=8)
+        row["view_note"] = "Compare the front from Prairie Avenue. The original camera position is unknown."
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -939,12 +1037,16 @@ def main():
         return self_test()
     inputs = read_tree()
     out = add_place_names(derive(*inputs), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    add_landmarks(out["1871"], inputs[2], write=not a.check)
     add_exposition(out["1893"], inputs[0], inputs[2])
     for scene in ("1893", "1933"):
         add_fair_pictures(out, scene)
+    if DOWNTOWN in out:
+        downtown_comparisons(out[DOWNTOWN])
     # Other years can be searched without loading their whole structure registry.
     # Leave the short titles used for navigation and camera ownership untouched.
     for scene, doc in out.items():
+        add_documents(doc, inputs[2], inputs[3])
         labels = doc.get("archiveNames", {})
         if scene == DOWNTOWN:
             index = load_json(SIDECARS / scene / "index.json")

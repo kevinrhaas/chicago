@@ -45,7 +45,7 @@ const AFTER_ROAM_START = '1871-10-11T10:00';
 /** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
 const FIRE_ROAM_TO = '1871-10-10T04:00';
 /** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
-const TREK_YEARS = new Set(['1812', '1835', '1871', '1893', '1904', '1933']);
+const TREK_YEARS = new Set(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -94,7 +94,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { createNearbyMenu, nearbyRide, nearbyEntrance, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
+import { createNearbyMenu, nearbyBoarding, NEARBY_CLOSES, nearbyRide, nearbyEntrance, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
 import { iconSvg } from './menu-icons.js';
 import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
@@ -288,7 +288,7 @@ import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tal
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
-import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
+import { createTransitRide, boardUnderAim } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
@@ -2030,7 +2030,12 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
       // T-4416: the 1893 fair's crowd, launches, Midway and band stands (fair-audio-1893.js).
       get fair1893() { return YEAR === '1893' ? fairHeard1893() : null; },
-      get fair1933() { return YEAR === '1933' && api.camera?.position ? fairCrowdHeard(api.camera.position) : null; },
+      get settlementCrowd() {
+        const active = YEAR === '1835' || (YEAR === '1812' && !api.jaunts?.state?.jaunt);
+        return active && api.camera?.position ? fairCrowdHeard(api.camera.position) : null;
+      },
+      get fair1933() { return YEAR === '1933' && api.camera?.position ? { ...fairCrowdHeard(api.camera.position), services: api.contextCity?.fairTransit?.services ?? [] } : null; },
+      get fairDowntown() { return YEAR === '1893_downtown' ? fairHeard1893() : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
@@ -6429,7 +6434,7 @@ async function boot() {
     }
   };
   api.wireLaunches(contextCity);
-  api.transitUnderAim = (point = null) => transitUnderAim(point);
+  api.transitUnderAim = (point = null) => transitUnderAim(point, hitUnderAim(point));
 
   // Read only the small route table at boot. Actual occupied assets and full
   // rendered-ground/collision readings begin after the visitor approaches a circuit.
@@ -8212,7 +8217,13 @@ async function boot() {
 
   function inspect(ndc = null, { by = 'code' } = {}) {
     blackbox.log('tap', { to: ndc ? 'point' : 'crosshair' });
-    return inspectHit(hitUnderAim(ndc), by);
+    // Drag-look, tap and the centre reticle resolve the same foreground hit.
+    const found = hitUnderAim(ndc);
+    if (by === 'hand' && transitUnderAim(ndc, found)) {
+      tourInteracted();
+      return nearbyMenu.open();
+    }
+    return inspectHit(found, by);
   }
 
   /** The person whose card is on screen now (Inspect's person card or the People card), or null. */
@@ -8246,8 +8257,9 @@ async function boot() {
    */
   function clickClosesNearby(ndc) {
     if (!nearbyMenu?.active) return false;
-    if (nearbyMenu.depth === 1 && !nearbyMenu.reading && transitUnderAim(ndc)) { nearbyMenu.close(); return true; }
-    const hit = hitUnderAim(ndc)?.hit;
+    const found = hitUnderAim(ndc);
+    if (nearbyMenu.depth === 1 && !nearbyMenu.reading && transitUnderAim(ndc, found)) { nearbyMenu.close(); return true; }
+    const hit = found?.hit;
     if (!hit || !nearbyMenu.holds((page) => nearbyPageIsFor(page, hit))) return false;
     nearbyMenu.close();
     return true;
@@ -10060,6 +10072,7 @@ async function boot() {
       // T-3578: the jaunt voices. A Listen tap turns sound on (and Narration up) if it is off;
       // with sound on, each stop's voice starts as you arrive.
       const narration = api.narration = voices.createNarration({
+        deviceRetry: () => t('guideme.listen.retry'),
         speech: () => api.sound?.speech ?? null,
         wake: () => {
           if (isMuted(soundNow().current, MUTE_KEYS.all)) flipSoundKey(MUTE_KEYS.all);
@@ -11080,8 +11093,6 @@ async function boot() {
   // and the like rolled up under one Around you at the end; and an action (Ask a question)
   // leaves the menu where it was, so the next one is a press away. nearby-menu.js is the menu.
   const nearbyPanel = document.getElementById('nearby-panel');
-  /** Actions that take the visitor off to drive or ride: the sticks are wanted for that. */
-  const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'throttle', 'board', 'alight']);
   /** Around you's kinds, by the layer that answered a look (hitUnderAim's `layer`). */
   const AROUND_KINDS = {
     tree: ['Trees', 'garden'], street: ['Streets and walks', 'street'], furniture: ['Lamps and posts', 'Wayfinding'],
@@ -11244,7 +11255,7 @@ async function boot() {
     };
     const ride = api.ferrisRide = createFerrisRide({wheel,walker,hour:sunHour,eyeHeight:()=>WALK.eyeHeight});
     const column = document.getElementById('quick-column');
-    const canUse = () => viewIsOwn() && !navigation.fullOpen && !popup.openId;
+    const canUse = () => viewIsOwn() && !navigation.fullOpen && !popup.openId && !personCardOpen();
     ferrisActions = mountFerris({ride,hud,column,canUse,menuOpen: () => nearbyMenu?.active});
 
     // T-4565. The same Board action as Interact, visible even when a
@@ -11526,7 +11537,9 @@ async function boot() {
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
     // press away, since it will not wait.
     if (transit) for (const action of interactions.actionsOf(transit)) {
-      rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name, aim: () => aimThing(transit) });
+      const row = { ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name, aim: () => aimThing(transit) };
+      rows.push(action.id === 'board' || action.id === 'board-upper'
+        ? nearbyBoarding(row, transitRide, () => nearbyMenu.refreshTop()) : row);
     }
     // Match the actual structure, never the next shop along or a sign advertising an
     // upstairs tenant. Keep a selected storefront even if the look passes through its door.
@@ -11649,7 +11662,7 @@ async function boot() {
       site: gamesSite, ground: (e,n) => terrain.surfaceHeight(e,n), world: scene3d,
       camera, walker, hour: sunHour, column: document.getElementById('quick-column'),
       canUse: () => viewIsOwn() && !navigation.fullOpen && !popup.openId && !xrMode.presenting && !windowMode.on,
-      menuOpen: () => nearbyMenu?.active,
+      menuOpen: () => nearbyMenu?.active || personCardOpen(),
     });
   }
   /** Turn to face a chosen row's thing: about 0.4 s eased, at once under reduced motion. */
@@ -11942,9 +11955,9 @@ async function boot() {
   }
   /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
   const transitRay = new THREE.Raycaster(), transitLocal = new THREE.Vector3(), transitDir = new THREE.Vector3();
-  function transitUnderAim(point) {
+  function transitUnderAim(point, found) {
     const car = transitRide.target && transitRide.targetCar?.();
-    if (!car || !Number.isFinite(car.y)) return false;
+    if (!car || !Number.isFinite(car.y) || personCardOpen()) return false;
     transitRay.setFromCamera(point ? new THREE.Vector2(point.x, point.y) : new THREE.Vector2(0, 0), camera);
     // into the car's frame: x across, y up from its floor line, z forward (e = sin yaw, n = -cos yaw)
     const o = transitRay.ray.origin, d = transitRay.ray.direction;
@@ -11954,18 +11967,7 @@ async function boot() {
       return out.set(e * c + n * s, y, e * s - n * c);
     };
     const lo = toLocal(o, transitLocal, true), ld = toLocal(d, transitDir, false);
-    // a hand's slack about it: a car in motion slides on under the crosshair between look and click
-    const half = [car.width / 2 + 1.2, null, car.length / 2 + 1.5];
-    let t0 = 0, t1 = 60;
-    for (const [k, min, max] of [['x', -half[0], half[0]], ['y', -0.5, car.height + 1], ['z', -half[2], half[2]]]) {
-      const oo = lo[k], dd = ld[k];
-      if (Math.abs(dd) < 1e-9) { if (oo < min || oo > max) return false; continue; }
-      let a = (min - oo) / dd, b = (max - oo) / dd;
-      if (a > b) [a, b] = [b, a];
-      t0 = Math.max(t0, a); t1 = Math.min(t1, b);
-      if (t0 > t1) return false;
-    }
-    return true;
+    return boardUnderAim(car, lo, ld, found);
   }
   /** T-3557: the travel bar while the visitor rides a team: Aboard or Driving, the keys, Get down. */
   let ridePainted = '', ridePaintAt = 0;
@@ -12324,6 +12326,10 @@ async function boot() {
         jaunts: () => { api.welcome.show(); api.welcome.enter('jaunts'); },
         // T-2630: what the Navigator's Jaunts app asks of the page.
         jauntList: () => openJauntList(),
+        visitAnchor: id => {
+          if (!loaded.scene.anchors.some(a => a.id === id)) return false;
+          return goToTarget({ kind: 'anchor', id });
+        },
         // T-4123: the year's treks, listed above the jaunts (null in a year with none).
         treks: () => api.treks ?? null,
         gotoList: () => api.welcome.refresh?.(),
@@ -13182,9 +13188,7 @@ async function boot() {
     else if (asked && inspectingByHand()) releaseInspect();
     else if (asked && api.readables?.card?.open) api.readables.close(); // T-4033: a document's card, as a card
     else if (asked && clickClosesPersonCard(askedAt)) { /* the person's card a click opened, closed */ }
-    // T-3978: a click or tap on a train, horse car or omnibus in reach offers Board (the Nearby menu, Board first).
-    else if (asked && transitUnderAim(asked.point)) { tourInteracted(); nearbyMenu.open(); }
-    else if (asked) inspect(asked.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null, { by: 'hand' });
+    else if (asked) inspect(askedAt, { by: 'hand' });
     // T-3557: aboard a team, a Go to or a walk with someone takes the visitor off it where they
     // sit; otherwise the movement keys are the team's reins (or nothing) and never walk.
     const teamRide = api.townTransport?.ride ?? null;

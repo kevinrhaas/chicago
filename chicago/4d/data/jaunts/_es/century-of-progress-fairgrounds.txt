@@ -1,0 +1,65 @@
+== title @eb04ed65
+Un siglo de progreso
+
+== premise @3d1df030
+Recorre la feria mundial de Chicago de 1933 desde la puerta norte hasta Oakwood Boulevard. Cruza la laguna y busca el Sky Ride, el Pabellón de la Ciencia y la Casa del Mañana.
+
+== opening @0bdad025
+Es el 1 de julio de 1933. Chicago celebra cien años desde su fundación como municipio. La feria mundial ocupa varios kilómetros de costa. Empieza junto al Museo Field, cruza a Northerly Island y sigue la orilla hacia el sur. La tierra y el agua nos orientan. Los mapas y la guía cuentan qué había en cada sitio.
+
+== stop field-museum @d5b82a30
+El Museo Field estaba justo al oeste de la puerta norte. El Acuario Shedd también quedaba cerca. Ambos ya existían antes de la feria. Más allá, el recinto se extendía al sur junto al lago. Empecemos por lo que permitió hacer espacio para todo esto.
+
+== stop mainland-lagoon @fcc92b60
+Desde esta orilla se ve Northerly Island. La guía describe terrenos ganados al lago con relleno. El mapa de abril aún muestra un canal abierto entre la costa y la isla, con puentes de madera. Seguiremos la orilla.
+
+== stop adler @cd4b8f7a
+El Planetario Adler estaba en la punta norte de la isla. En el interior, un proyector Zeiss lanzaba estrellas sobre una cúpula. Quien lo manejaba podía mostrar el cielo de años pasados o futuros. Aquí afuera, el lago marcaba el horizonte.
+
+== stop electrical-group @f221af68
+Aquí, en Northerly Island, estaban los pabellones de electricidad. Sus exposiciones mostraban formas de usar la energía eléctrica. La guía también señala el monumento a Edison junto a la laguna. La feria contaba la historia de la luz eléctrica junto al agua.
+
+== stop sky-ride @36aab152
+El Sky Ride unía dos altas torres de acero. Los visitantes viajaban en cabinas colgadas de un cable a unos sesenta metros del suelo. Desde la torre de tierra firme, el cable cruzaba la laguna hasta la isla. El viaje convertía el espacio entre las orillas en parte de la feria.
+
+== stop hall-of-science @9cd99944
+El Pabellón de la Ciencia se extendía desde la avenida hacia el agua. Paul Cret diseñó dos largas alas que enmarcaban este patio. Dentro había exposiciones de matemáticas, física y medicina. La feria mostraba tanto los inventos como las formas de investigar.
+
+== stop house-of-tomorrow @2d890278
+La Casa del Mañana estaba junto a esta avenida. George Fred Keck la envolvió en vidrio y pasó tuberías y cables por un conducto central. Hasta había espacio para un avión junto al garaje. La feria invitaba a imaginar la casa del futuro.
+
+== stop travel-and-transport @7aee2a80
+Doce torres de acero sostenían con cables la cúpula del Pabellón de Viajes y Transportes. Así quedaba espacio para exhibir objetos grandes. Al otro lado de la avenida, el espectáculo Alas de un siglo contaba la evolución de los viajes con trenes y carros antiguos.
+
+== stop south-fairgrounds @a6d0770b
+La feria también dependía de su propio transporte. La guía describe autobuses que recorrían un carril cercado entre las puertas norte y sur. Estamos cerca del extremo sur de la avenida. El plano de abril señala aquí la puerta y las vías cercanas.
+
+== stop oakwood @e445fa31
+Al sur de la puerta, la costa gira hacia Oakwood Boulevard. La carta del puerto de julio muestra cómo la calle doblaba cerca del lago tras cruzar las vías. Desde aquí se aprecia mejor lo largo y estrecho que era el recinto. La orilla formaba parte del espectáculo.
+
+== note 0 @02824807
+La puerta norte de la feria quedaba cerca de la laguna.
+
+== note 1 @119dfd70
+El sendero de la isla une el Planetario Adler con los pabellones de electricidad.
+
+== note 2 @b8a5fc1b
+La avenida de tierra firme dejaba atrás el Midway y llegaba hasta las casas modelo.
+
+== note 3 @8dab9f50
+Las casas modelo y las exposiciones de transporte bordeaban la misma avenida junto al lago.
+
+== note 4 @4a29b7ae
+La avenida del parque pasaba por las exposiciones de transporte y seguía hasta la entrada sur.
+
+== note 5 @47604b0d
+Oakwood Boulevard giraba junto a la orilla al sur de la puerta de la feria.
+
+== ending along-the-water @e1f9037c
+Desde el Museo Field hasta Oakwood, la feria seguía la frontera entre el agua y la tierra. Al salir, elige una vista para recordar. Quizá sea la isla al otro lado de la laguna o la larga avenida entre el lago y las vías.
+
+== keepsake title @c9c6cb8b
+Una feria junto al lago
+
+== keepsake text @00a8ac6e
+Una tarjeta de ruta imaginaria que señala la puerta norte, la laguna y la curva de Oakwood.

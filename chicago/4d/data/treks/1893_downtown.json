@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "scene": "1893_downtown",
+  "liberty": "L-1893-downtown-trek-a-nickel-for-the-train",
+  "doc": "An imagined meeting at two downtown anchors. On State Street the walk follows the east edge of the mapped street, about 4.5 m from the cable line.",
+  "treks": [
+    {
+      "id": "a-nickel-for-the-train",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 270,
+      "title": "A Nickel for the Train",
+      "premise": "A friend bound for the fair is waiting by the State Street cable tracks. Take a nickel, meet your friend and lead the way back to the elevated train.",
+      "start": {
+        "anchor": "congress_alley_elevated_approach",
+        "at": [
+          874.88,
+          -1235.04
+        ],
+        "r": 8,
+        "label": "Congress Street terminal approach",
+        "yaw_deg": 270,
+        "how": "Walk to the Congress Street station entrance just east of State Street. Face west toward State.",
+        "evidence": [
+          "congress"
+        ]
+      },
+      "pack": [
+        "A nickel"
+      ],
+      "goals": [
+        {
+          "id": "meet",
+          "kind": "reach",
+          "anchor": "state_cable",
+          "at": [
+            832,
+            -747
+          ],
+          "r": 8,
+          "label": "On State Street beside the cable tracks",
+          "task": "Meet your friend beside the cable tracks",
+          "how": "Walk west on Congress. Turn right on State and follow the east side of the tracks north to the marker.",
+          "way": [
+            [
+              874.88,
+              -1235.04
+            ],
+            [
+              842.89,
+              -1234.31
+            ],
+            [
+              838.34,
+              -1084.53
+            ],
+            [
+              838.0,
+              -960.12
+            ],
+            [
+              833.46,
+              -811.84
+            ],
+            [
+              832,
+              -747
+            ]
+          ],
+          "text": "Your friend has been looking for the train among the cable cars.",
+          "moment": {
+            "kind": "learn",
+            "text": "The State Street cable line also ran along Wabash Avenue. The elevated train to the fair leaves from Congress Street.",
+            "evidence": [
+              "cable",
+              "congress"
+            ]
+          },
+          "evidence": [
+            "cable",
+            "congress"
+          ]
+        },
+        {
+          "id": "fare",
+          "kind": "reach",
+          "anchor": "congress_alley_elevated_approach",
+          "at": [
+            874.88,
+            -1235.04
+          ],
+          "r": 8,
+          "label": "Congress Street terminal approach",
+          "task": "Lead your friend back to the station",
+          "how": "Turn south on State. At Congress turn left and walk east to the station entrance.",
+          "way": [
+            [
+              832,
+              -747
+            ],
+            [
+              833.46,
+              -811.84
+            ],
+            [
+              838.0,
+              -960.12
+            ],
+            [
+              838.34,
+              -1084.53
+            ],
+            [
+              842.89,
+              -1234.31
+            ],
+            [
+              874.88,
+              -1235.04
+            ]
+          ],
+          "text": "The elevated train from Congress Street to Jackson Park costs five cents.",
+          "moment": {
+            "kind": "give",
+            "item": "A nickel",
+            "text": "You hand your friend the nickel. It covers the whole fare to the fair.",
+            "without": "Your friend needs five cents for the ride."
+          },
+          "evidence": [
+            "congress"
+          ]
+        }
+      ],
+      "complete": "Your friend has the right station and the fare to Jackson Park.",
+      "keepsake": {
+        "id": "a-nickel-for-the-train-keepsake",
+        "family": "Wayfinding",
+        "title": "A penciled fare note",
+        "text": "Congress Street, just east of State. Five cents to the fair by elevated train."
+      },
+      "evidence": [
+        {
+          "id": "congress",
+          "text": "The elevated train from Congress Street to the fair in Jackson Park cost five cents.",
+          "confidence": "attested",
+          "sources": [
+            "rand_mcnally_1893_alley_elevated",
+            "rand_mcnally_1893_guide_chicago"
+          ],
+          "locator": "Rand McNally, printed page 45, travel to the World’s Fair from Congress Street just east of State Street."
+        },
+        {
+          "id": "cable",
+          "text": "State Street was part of a downtown cable route that also ran along Wabash Avenue.",
+          "confidence": "attested",
+          "sources": [
+            "rand_mcnally_1893_downtown_transport"
+          ],
+          "locator": "Rand McNally, printed pages 44–45, South Side cable routes through the business district."
+        }
+      ]
+    }
+  ]
+}

@@ -276,7 +276,15 @@ class Compiler:
         require(not errors, 'schema: ' + (errors[0].message if errors else ''))
         require(doc['scene'] == self.scene_id, 'jaunt belongs to another scene')
         require(doc['default_mode'] in doc['allowed_modes'], 'default mode not allowed')
-        require(not doc.get('plate') or doc['plate']['structure'] in self.refs['structure'], f"plate names an unknown structure {doc.get('plate', {}).get('structure')}")
+        plate = doc.get('plate')
+        if plate and plate['structure'] not in self.refs['structure']:
+            # The fair exhibits live in the district layer, outside the structure index.
+            # Accept a specific credited, held picture of that exhibit in this scene only.
+            pictures = read(self.data / f'pictures/{self.scene_id}.json', {}) if self.scene_id in ('1893', '1933') else {}
+            held = pictures.get('by_structure', {}).get(plate['structure'], [])
+            require(any(p.get('id') == plate.get('picture') and p.get('holder') and p.get('rights')
+                        and (p.get('held') or {}).get('t') for p in held),
+                    f"plate names an unknown structure or missing fair picture: {plate['structure']}")
         # T-3590: the grade band is measured from the jaunt's own words (tools/jaunt_reading_level.py).
         level = jaunt_reading_level.problem(doc)
         require(not level, level)
