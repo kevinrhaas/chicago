@@ -112,3 +112,66 @@ assert.equal(await fencePair({peak: 5, count: 10}), false, 'insufficient peak co
 assert.equal(await fencePair({residual: 8}), false, 'unrelated scene movement');
 await assert.rejects(fencePair({fail: true}), /hidden capture failed/);
 console.log('PASS fence comparison rejects missing rails and scene motion, and restores visibility and animation after capture errors');
+
+// Street comparisons keep both road grids, the live uniform and the exposure
+// clamp. An asset that lands just after the first draw must miss the whole set.
+async function aidPair(kind, {fail = false, residual = 0} = {}) {
+  const people = {group: {visible: true}, update: live};
+  const {api, context, page} = harness([landed], {humans: people});
+  const road = kind === 'road';
+  const frames = [], settings = [];
+  let arrived = false, pending;
+  api.roadAid = api.brightness = 0;
+  api.exposure = 0.95;
+  api.setAnimationHold = value => { api.held = value; };
+  api.setRoadAid = value => {
+    settings.push(value);
+    return api.roadAid = value;
+  };
+  api.setBrightness = value => {
+    settings.push(value);
+    api.exposure = value ? 1.9 : 0.95;
+    return api.brightness = Math.min(2, value);
+  };
+  api.capture = grid => {
+    assert.ok(!pending);
+    return new Promise((resolve, reject) => { pending = {grid, resolve, reject}; });
+  };
+  api.step = () => {
+    assert.ok(api.held && !people.group.visible);
+    if (!frames.length) queueMicrotask(() => { arrived = true; });
+    const {grid, resolve, reject} = pending;
+    pending = null;
+    const value = road ? api.roadAid : api.brightness;
+    frames.push([grid, value]);
+    if (fail && value) return reject(Error('capture failed'));
+    resolve({cells: [value * 10 + (arrived ? 5 : 0) + (frames.length === (road ? 5 : 3) ? residual : 0)]});
+  };
+  try {
+    const result = await context.captureAid(page, road ? 96 : 12, kind);
+    assert.deepEqual(frames, road ? [[96, 0], [12, 0], [96, 1], [12, 1], [96, 0]] : [[12, 0], [12, 2], [12, 0]]);
+    assert.deepEqual(settings, road ? [1, 0] : [2, 9, 0]);
+    assert.equal(result.setting, road ? 1 : 2);
+    assert.equal(result.restored, 0);
+    if (road) assert.equal(result.live, 1);
+    else {
+      assert.equal(result.clamped, 2);
+      assert.equal(result.exposure, 1.9);
+      assert.equal(result.exposureRestored, 0.95);
+    }
+    const [off, on, back] = result.images;
+    assert.equal(context.signatureDistance(off, on).worst, road ? 10 : 20);
+    assert.equal(context.signatureDistance(off, back).worst, residual, 'a real residual stays visible');
+    assert.ok(arrived);
+  } finally {
+    assert.ok(!api.held && people.group.visible && people.update === live);
+    assert.equal(api.roadAid, 0);
+    assert.equal(api.brightness, 0);
+  }
+}
+for (const kind of ['road', 'brightness']) {
+  await aidPair(kind);
+  await aidPair(kind, {residual: 9});
+  await assert.rejects(aidPair(kind, {fail: true}), /capture failed/);
+}
+console.log('PASS road and brightness comparisons isolate late loads, retain real residuals and restore state on errors');

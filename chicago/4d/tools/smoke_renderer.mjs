@@ -1563,10 +1563,10 @@ function signatureDistance(a, b) {
 /** Diagnostic bracket around the SAME capture, not another rendered frame.
  * Read before the baseline and after restoration; counters can identify a changed
  * scene, but a changed bracket alone does not attribute a pixel residual. */
-async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fence = false) {
+async function captureWithRestoreState(page, grid, when, settleMs = 60_000, comparison = null) {
   // T-3630: the pair's baseline holds the people out of frame (holdPairPeople).
   if (when === 'before') await holdPairPeople(page);
-  return page.evaluate(async ({ grid, when, settleMs, fence }) => {
+  return page.evaluate(async ({ grid, when, settleMs, comparison }) => {
     const a = window.__chicago4d;
     // SPDX-License-Identifier: GPL-3.0-or-later
     function sceneCaptureReady(state){
@@ -1652,15 +1652,43 @@ async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fenc
       } finally {cancelled = true;clearTimeout(timeout);}
     }
     const before = when === 'before' ? fingerprint() : null;
-    if (fence) {
+    if (comparison) {
       // A held clock still lets streamed models arrive between Playwright calls.
       // Once settled, draw all three frames in this turn. Each step fulfils
       // the one pending capture through the renderer's ordinary pixel readback.
-      const draw = () => {
-        const frame = a.capture(grid);
+      const draw = (size = grid) => {
+        const frame = a.capture(size);
         a.step();
         return frame;
       };
+      if (comparison === 'road' || comparison === 'brightness') {
+        // Compare the same street before, during and after the setting change.
+        // A late asset can otherwise change even a settled view between reads.
+        const road = comparison === 'road';
+        const off = draw();
+        const off12 = road ? draw(12) : null;
+        let setting, live, on, on12, exposure, clamped;
+        try {
+          setting = road ? a.setRoadAid(1) : a.setBrightness(2);
+          if (road) live = a.roadAid; // Check the live uniform as well as the setter.
+          on = draw();
+          if (road) on12 = draw(12);
+          else {
+            exposure = a.exposure;
+            clamped = a.setBrightness(9); // Deliberately beyond the two-stop ceiling.
+          }
+        } finally {
+          if (road) a.setRoadAid(0);
+          else a.setBrightness(0);
+        }
+        const back = draw();
+        const restored = road ? a.roadAid : a.brightness;
+        const exposureRestored = a.exposure;
+        const after = fingerprint();
+        const images = await Promise.all([off, on, back, off12, on12]);
+        return { images, setting, live, exposure, clamped, restored, exposureRestored, before, after };
+      }
+      if (comparison !== 'fence') throw Error('Unknown capture comparison ' + comparison);
       const { group } = a.enclosures;
       const visible = group.visible;
       const shown = draw();
@@ -1678,7 +1706,7 @@ async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fenc
     }
     const image = await a.capture(grid);
     return { image, state: when === 'before' ? before : fingerprint(), settle: settleReceipt };
-  }, { grid, when, settleMs, fence });
+  }, { grid, when, settleMs, comparison });
 }
 
 /** T-3630. THE PEOPLE ARE HELD OUT OF A HELD PAIR, NOT WAITED ON — the T-3613 rule.
@@ -1741,7 +1769,7 @@ async function checkFenceVisibility(page, name, settleMs) {
   await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
   try {
     const { images: [shown, hidden, restoredImage], before, after } =
-      await captureWithRestoreState(page, grid, 'before', settleMs, true);
+      await captureWithRestoreState(page, grid, 'before', settleMs, 'fence');
     const delta = signatureDistance(shown, hidden);
     const restored = signatureDistance(shown, restoredImage);
     check(name,
@@ -1750,6 +1778,16 @@ async function checkFenceVisibility(page, name, settleMs) {
       `${grid}x${grid} cell delta mean ${delta.mean?.toFixed(3)}, worst ${delta.worst} `
       + `(need mean>=0.3, worst>=6); restored mean ${restored.mean?.toFixed(3)}, `
       + `worst ${restored.worst}; restore states ${JSON.stringify({ before, after })}`);
+  } finally {
+    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    await letGoPairPeople(page);
+  }
+}
+
+async function captureAid(page, grid, comparison) {
+  await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+  try {
+    return await captureWithRestoreState(page, grid, 'before', 60_000, comparison);
   } finally {
     await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
     await letGoPairPeople(page);
@@ -13098,29 +13136,16 @@ for (const [label, viewport, touch] of [
     check(`${label}: the road-legibility aid is off unless a visitor moves it`,
       aidAtBoot === 0, `uRoadAid ${aidAtBoot} with no stored preference`);
 
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
     // T-0690. ROAD_AID_REACH_GRID, not the 48² the three assertions further down
     // share: at 390×780 a 48² cell dilutes the roadway until the aid's worst cell
     // reads 3 against a floor of 4, and the same frame at 96² reads 7. Its box
     // carries the sweep both readings come from.
-    const aidOff = await settledBaseline(page, ROAD_AID_REACH_GRID, 'road aid');
-    const aidOff12 = await page.evaluate(() => window.__chicago4d.capture());
-    const aidSet = await page.evaluate(() => window.__chicago4d.setRoadAid(1));
-    // K24. The raised READING, which until now this suite never took: both of
-    // the assertions around this one expect 0, so a frozen readback satisfied
-    // them and only a value that is meant to MOVE can find that out. See
-    // main.js § Live getters.
-    const aidLive = await page.evaluate(() => window.__chicago4d.roadAid);
-    const aidOn = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_REACH_GRID);
-    const aidOn12 = await page.evaluate(() => window.__chicago4d.capture());
+    const { images: [aidOff, aidOn, aidBack, aidOff12, aidOn12], setting: aidSet,
+      live: aidLive, restored: aidRestored, before: roadBefore, after: roadAfter } =
+      await captureAid(page, ROAD_AID_REACH_GRID, 'road');
     const dAid = signatureDistance(aidOff, aidOn);
     const dAid12 = signatureDistance(aidOff12, aidOn12);
-    await page.evaluate(() => window.__chicago4d.setRoadAid(0));
-    const aidBack = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_REACH_GRID);
     const dAidBack = signatureDistance(aidOff, aidBack);
-    const aidRestored = await page.evaluate(() => window.__chicago4d.roadAid);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
 
     check(`${label}: raising the road-legibility aid reaches the render`,
       aidSet === 1 && aidLive === 1
@@ -13135,7 +13160,7 @@ for (const [label, viewport, touch] of [
     check(`${label}: dropping the road-legibility aid restores the default frame`,
       aidRestored === 0 && dAidBack.mean <= 0.1 && dAidBack.worst <= 3,
       `uRoadAid ${aidRestored}, residual mean ${dAidBack.mean?.toFixed(2)}, `
-      + `worst-cell delta ${dAidBack.worst}`);
+      + `worst-cell delta ${dAidBack.worst}, states ${JSON.stringify([roadBefore, roadAfter])}`);
     console.log(`        road aid: full-on delta mean ${dAid.mean?.toFixed(2)} / worst `
       + `${dAid.worst} at ${ROAD_AID_REACH_GRID}², ${dAid12.mean?.toFixed(2)} / ${dAid12.worst} `
       + `at 12²; restored residual mean ${dAidBack.mean?.toFixed(2)} / worst `
@@ -13608,23 +13633,11 @@ for (const [label, viewport, touch] of [
       `brightness ${brightAtBoot} stops, exposure ${exposureAtBoot} `
       + `(calibrated ${BASE_EXPOSURE}) with no stored preference`);
 
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    const brightOff = await settledBaseline(page, BRIGHT_AID_GRID, 'brightness aid');
-    const brightSet = await page.evaluate(() => window.__chicago4d.setBrightness(2));
-    const brightOn = await page.evaluate((g) => window.__chicago4d.capture(g), BRIGHT_AID_GRID);
-    const exposureOn = await page.evaluate(() => window.__chicago4d.exposure);
+    const { images: [brightOff, brightOn, brightBack], setting: brightSet, clamped: brightClamped,
+      exposure: exposureOn, restored: brightRestored, exposureRestored, before: lightBefore, after: lightAfter } =
+      await captureAid(page, BRIGHT_AID_GRID, 'brightness');
     const dBright = signatureDistance(brightOff, brightOn);
-    // Past the ceiling on purpose: the clamp is what keeps "one stop" a bound
-    // rather than a suggestion, and an unclamped slider is a way to reach an
-    // exposure no gate has ever read.
-    const brightClamped = await page.evaluate(() => window.__chicago4d.setBrightness(9));
-    await page.evaluate(() => window.__chicago4d.setBrightness(0));
-    const brightBack = await page.evaluate((g) => window.__chicago4d.capture(g), BRIGHT_AID_GRID);
     const dBrightBack = signatureDistance(brightOff, brightBack);
-    const brightRestored = await page.evaluate(() => window.__chicago4d.brightness);
-    const exposureRestored = await page.evaluate(() => window.__chicago4d.exposure);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
 
     // T-3428: the top is two stops, of which the exposure takes half (world.js
     // § BASE_EXPOSURE) — so the exposure at the top is still the old one-stop 2x.
@@ -13640,7 +13653,7 @@ for (const [label, viewport, touch] of [
       && dBrightBack.mean <= 0.1 && dBrightBack.worst <= 3,
       `brightness ${brightRestored} stops, exposure ${exposureRestored}, `
       + `residual mean ${dBrightBack.mean?.toFixed(2)}, worst-cell delta `
-      + `${dBrightBack.worst}`);
+      + `${dBrightBack.worst}, states ${JSON.stringify([lightBefore, lightAfter])}`);
     console.log(`        brightness aid: 4x delta mean ${dBright.mean?.toFixed(2)} / worst `
       + `${dBright.worst} at ${BRIGHT_AID_GRID}²; restored residual mean `
       + `${dBrightBack.mean?.toFixed(2)} / worst ${dBrightBack.worst}`);
