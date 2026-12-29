@@ -7062,7 +7062,11 @@ for (const [label, viewport, touch] of [
           // T-3360 — the walks that ran up to St. Mary's, Chappel's school, the Tremont,
           // Bates's, the Exchange and First Presbyterian now run past them, St. Mary's
           // front takes its Lake run and six corners their crossings: 113850, read.
-          && m.candidates === 113850
+          // T-4752 — the two crossings now meet the relocated Dearborn walk.
+          // The grade-following cuts at Lake change 300 to 324 top triangles,
+          // and those across Dearborn change 228 to 216. The independent
+          // check_plank_ground.mjs count includes the same 12 extra triangles.
+          && m.candidates === 113862
           && m.drawn === frontage.farWalkState?.triangles),
       JSON.stringify({ meshes: frontage.farWalkTops, state: frontage.farWalkState }));
     // THE NAME IS DRAWN, AND IT IS THE RECORD'S. This is the only lettering in the
