@@ -1403,8 +1403,16 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           b.poly([P(a, y0, o1), P(a, y0, o0), P(a, y1, o0), P(a, y1, o1)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], RIGHT, WHITE);
           b.poly([P(a, y0, o0), P(a, y0, o1), P(a, y1, o1), P(a, y1, o0)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], neg(RIGHT), WHITE);
         });
-        box('iron', a - .025, a + .025, y1 + .04, y1 + .1, O, o1 + .08, [.22, .22, .22], 'ftblr');
-        box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, [.22, .22, .22], 'flr');
+        const iron = [.22, .22, .22], underside = y1 + .04;
+        box('iron', a - .025, a + .025, underside, y1 + .1, O, o1 + .08, iron, 'ftblr');
+        box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, iron, 'flr');
+        // T-4761: reconstructed flat iron straps in the board's plane. Their
+        // inset (21% of width), clear of even a rounded end (15%).
+        // Both faces use the iron batch, outside the lettering's pick range.
+        const insetM = hanging.wM * .21;
+        for (const o of [o0 + insetM, o1 - insetM]) {
+          box('iron', a, a, y1, underside, o - .016, o + .016, iron, 'lr');
+        }
       }
       // K10's bracketed cornice: frieze, brackets on a 0.72 m rhythm, crown. A lettered
       // frieze keeps its brackets to its ends. A heavy cornice (Booksellers' Row, the
