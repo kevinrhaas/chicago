@@ -179,6 +179,7 @@ function materialPort(renderer, notes) {
   async function port(m, vertexColours, forceName = null, fades = false) {
     const key = m.uuid + (vertexColours ? ':vc' : '') + (forceName ?? '') + (fades ? ':fades' : '');
     if (byUuid.has(key)) return byUuid.get(key);
+    const patchedBy = m.patchedBy ?? [];      // which of the web's files change its shader (web_shaders.mjs)
     if (Object.hasOwn(m, 'onBeforeCompile')) notes.shaderPatched.add(m.name || m.type);
     const textures = [];
     const slot = async (t, colour = false) => {
@@ -210,6 +211,7 @@ function materialPort(renderer, notes) {
     const id = `${label}_${(await sha(JSON.stringify([label, json, !!vertexColours, ...(photo ? [photo] : [])]), ...textures.map((t) => `${t.hash}${t.wrapS}${t.wrapT}`))).slice(0, 12)}`;
     const out = byId.get(id) ?? { id, json: { name: id, ...json }, textures, vertexColours: !!vertexColours, fades, photo,
       channels: new Set([m.map, m.roughnessMap, m.normalMap, m.aoMap].filter(Boolean).map((t) => t.channel ?? 0)) };
+    for (const f of patchedBy) (out.patched ??= new Set()).add(f);
     byId.set(id, out); byUuid.set(key, out);
     return out;
   }
@@ -267,6 +269,12 @@ function positionsOf(g) {
 }
 
 const u16 = (v) => Math.max(0, Math.min(65535, Math.round(v * 65535)));
+/** The area of a draw's triangles, square metres. */
+export function sizeOf({ P, I }) {
+  let s = 0; const n = I ? I.length : P.length / 3, at = (t) => (I ? I[t] : t) * 3;
+  for (let t = 0; t + 2 < n; t += 3) { const [a, b, c] = [at(t), at(t + 1), at(t + 2)], [ux, uy, uz] = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [vx, vy, vz] = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]]; s += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; }
+  return s;
+}
 /** One draw's triangles, moved by `M`: { P, N, UV, UV1, C, I } (compact, indexed), and UV2 and UV3 where a coded surface has four numbers more. */
 export function readDraw(mesh, M, material, { range = null, group = null, tint = null, uv1 = false, notes = null, front = false } = {}) {
   const g = mesh.geometry, pos = positionsOf(g); if (!pos) return null;
@@ -409,6 +417,10 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   // The fairs are read by their own rules (tile_capture_fairs.js), which no other year loads.
   const fairs = fair ? await import('/__tiles/tile_capture_fairs.js') : null;
   const notes = { shaderPatched: new Set(), omitted: {}, layersSkipped: [], baked: [] };
+  // The web's files that change what is carried, by material, and how much of it there is (web_shaders.mjs).
+  let models = false; const covered = {}, modelAt = new THREE.Matrix4(), cover = (id, files, m2) => { if (!files) return; const e = covered[id] ??= { files: [], m2: 0 }; for (const f of files) if (!e.files.includes(f)) e.files.push(f); e.files.sort(); e.m2 += m2; };
+  // A ground seen from above keeps what its shader paints there; what it draws only at a flat angle or far off is not in the picture. The table speaks of it by this name.
+  const fromAbove = (layer, src, d) => { if (d) cover(`baked from above: ${layer}`, src.patchedBy, sizeOf(d)); };
   const omit = (k, n = 1) => { notes.omitted[k] = (notes.omitted[k] || 0) + n; };
   const materialsOf = materialPort(renderer, notes), { port, byId } = materialsOf;
   scene.updateMatrixWorld(true);
@@ -895,6 +907,12 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     if (!yardSheets.length) throw new Error("the yards' ground was not found");
     return yardSheets;
   };
+  // What the web's files change on a building that stands as its own model: no material of it passes through `port`.
+  function modelled(o, i) {
+    const g = o.getGeometryIdAt(i); if (g < 0 || !o.material.patchedBy?.length) return; o.getMatrixAt(i, modelAt);
+    const d = readDraw(o, modelAt.premultiply(o.matrixWorld), o.material, { range: o.getGeometryRangeAt(g) }); if (!d) return;
+    models = true; cover(`building models (${[...o.material.patchedBy].sort().join(', ')})`, o.material.patchedBy, sizeOf(d));
+  }
   async function meshLayer(layer, top, part = null) {
     const woods = []; if (!part) top.traverse((o) => { if (o.children.some((c) => /-shade-wood$/.test(c.name || ''))) woods.push(o); });
     for (const w of woods) await wood(layer, w);
@@ -924,7 +942,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
         const live = [];
         for (let i = 0; i < info.length; i++) {
           if (!info[i].active) continue;
-          if (stand?.has(o.userData.batchIndex?.[i])) continue;
+          if (stand?.has(o.userData.batchIndex?.[i])) { modelled(o, i); continue; }
           if (!eye && !terrain && !o.getVisibleAt(i)) { omit(`${layer}: twin or cut piece`); continue; }
           const g = gidOf(i); if (g < 0) { omit(`${layer}: no near level`); continue; }
           live.push(i); uses.set(g, (uses.get(g) || 0) + 1);
@@ -952,6 +970,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
             let d = bareDrape(read(g, M, tint), drape);
             if (d && ON_THE_YARDS.has(o.material.name)) { const n = d.I.length / 3; d = laidOn(d, yardGrounds()); tell.more(layer, 'garden beds cut to lie on the yards', d.I.length / 3 - n); }
             if (base) d = underField(layer, d);
+            if (drape || terrain) fromAbove(layer, o.material, d);
             for (const p of await partsOf(layer, o.material, mat, d)) file(layer, p.mat, p.d);
           }
         }
@@ -982,8 +1001,9 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
           if (terrain && !water && d) { const n1 = d.I.length / 3; d = noRidge(d); if (d.I.length / 3 < n1) tell.less(layer, 'a ridge a few metres wide that ran 2.5 km out into the lake', n1 - d.I.length / 3); }
           if (d && charBox && mat.id !== 'drape' && !terrain && chars(src)) {
             const n1 = d.I.length / 3, { inside, outside } = cutBox(d, charBox);
-            if (inside) { tell.more(layer, "cut round Saturday's fire", inside.I.length / 3 + (outside?.I.length ?? 0) / 3 - n1); inside.UV = inside.UV1 = inside.C = null; charred.add(o); file(layer, { id: 'burnt', channels: new Set() }, inside); d = outside; }
+            if (inside) { fromAbove('burnt', src, inside); tell.more(layer, "cut round Saturday's fire", inside.I.length / 3 + (outside?.I.length ?? 0) / 3 - n1); inside.UV = inside.UV1 = inside.C = null; charred.add(o); file(layer, { id: 'burnt', channels: new Set() }, inside); d = outside; }
           }
+          if (drape || (terrain && !water)) fromAbove(layer, src, d);
           if (d) lookFolded(`${layer} ${o.name || src.name || ''}`, [d]);
           for (const p of await partsOf(layer, src, mat, d)) file(layer, p.mat, p.d);
         }
@@ -1109,6 +1129,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     seen.add(layer); const update = byDistance(top); if (fairs && a.contextCity?.group === top) await fairs.fairLayer(layer, top, { a, scene, port, prototype, place, readDraw, omit, notes, meshLayer, uvNeeds, keyAt, tell, drawn, ...fair }); else if (update) await besideLayer(layer, top, update); else if (a.lots1871?.group === top) await lotsLayer(layer, top); else if (a.streetTrees?.group === top) await treesLayer(layer, top); else if (a.streetFurniture?.group === top) await furnitureLayer(layer, top); else if (a.parkedTransport?.group === top) await vehiclesLayer(layer, vehicles ?? []); else await meshLayer(layer, top); mark(layer);
   }
 
+  if (seen.has('structures') && structuresFromMasters && structures.length && !models) throw new Error(`${structures.length} buildings stand as their models, and none was asked which of the web's files change it`);
   // What was hidden when its layer was read: is it drawn with the eye beside it? Boats lie at their berths here, so a boat is stood at where she is.
   for (const [layer, top, o] of hidden) {
     const own = Object.values(a).find((v) => v?.group === top && typeof v.update === 'function'), b = new THREE.Box3().setFromObject(o), at = b.getCenter(new THREE.Vector3()), n = drawn(o); if (!own || b.isEmpty()) { (notes.hidden ??= []).push({ layer, piece: o.name || 'mesh', triangles: n, stood: null }); continue; }
@@ -1150,7 +1171,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     // A sliver of a layer may lie wholly under another; twenty triangles of one do not.
     if (n >= 20 && (rec.drawn < (k === 'outer' ? 0.5 : 0.9) || Math.max(...rec.mean ?? [0]) < 8 || changed === 0)) notes.badBakes.push(`${k} ${role} ${JSON.stringify(rec)}`);
   }
-  const materials = new Map(), out = { tiles: {}, prototypes: {}, materials: {}, census, notes };
+  const materials = new Map(), sized = new Map(), out = { tiles: {}, prototypes: {}, materials: {}, census, notes, shaders: covered };
   for (const k of [...tiles.keys()].sort()) {
     const t = tiles.get(k), [ox, oz] = originOf(k), meshes = [], own = [], ownTex = [];
     const groundish = [...t.draws.values()].filter((g) => ['ground', 'ground_base', 'drape'].includes(g.mat.id));
@@ -1196,7 +1217,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
         const far = toHorizon(joinParts(g.parts)), name = `horizon__${mid}`; meshes.push({ name, primitives: [{ ...far, material: mid }] });
         rows.push({ name, layer: 'horizon', material: mid, vertices: far.P.length / 3, triangles: far.I.length / 3 }); t.layerCounts.horizon = (t.layerCounts.horizon || 0) + far.I.length / 3;
       }
-      if (g.own == null) materials.set(g.mat.id, g.mat);
+      if (g.own == null) { materials.set(g.mat.id, g.mat); cover(g.mat.id, g.mat.patched, g.parts.reduce((m, p) => m + sizeOf(p), 0)); }
       t.layerCounts[g.layer] = (t.layerCounts[g.layer] || 0) + tris;
     }
     const rec = { origin: [ox, 0, oz], meshes: rows, layers: Object.fromEntries(Object.entries(t.layerCounts).sort()), instances: {}, structures: t.structures.length,
@@ -1211,7 +1232,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
     if (own.length) await put(`tiles/${k}/ground.glb`, writeGlb({ meshes: [], ...swatches(own.map((m, i) => ({ name: m.name, pbrMetallicRoughness: { baseColorTexture: { index: i }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: 'MASK', alphaCutoff: 0.5, doubleSided: true }))), textures: ownTex }));
     if (t.instances.size || t.structures.length) {
       const inst = [...t.instances.values()].sort((p, q) => (p.layer + p.prototype < q.layer + q.prototype ? -1 : 1));
-      for (const i of inst) { i.rows.sort((p, q) => { for (let c = 0; c < p.length; c++) if (p[c] !== q[c]) return p[c] - q[c]; return 0; }); rec.instances[i.layer] = (rec.instances[i.layer] || 0) + i.rows.length; }
+      for (const i of inst) { i.rows.sort((p, q) => { for (let c = 0; c < p.length; c++) if (p[c] !== q[c]) return p[c] - q[c]; return 0; }); rec.instances[i.layer] = (rec.instances[i.layer] || 0) + i.rows.length; sized.set(i.prototype, (sized.get(i.prototype) ?? 0) + i.rows.reduce((m, r) => m + Math.abs(r[7] * r[8] * r[9]) ** (2 / 3), 0)); }
       await put(`tiles/${k}/instances.json`, enc.encode(JSON.stringify({ frame: 'renderer world minus origin: x east, y up, z south, metres; [x,y,z, qx,qy,qz,qw, sx,sy,sz(, r,g,b)]', origin: [ox, 0, oz], instances: inst, structures: t.structures })));
     }
     if (plants.has(k)) await put(`tiles/${k}/flora.json`, enc.encode(JSON.stringify({ note: 'one row a plant: what the web dealt, and the shared shape it stands as here', scene_date_layer: 'flora.js, 1 July noon', plants: plants.get(k).sort((p, q) => p.e - q.e || p.n - q.n || (p.set < q.set ? -1 : 1)) })));
@@ -1220,7 +1241,7 @@ export async function capture({ tile: T, tiles: only = null, bounds, bakePx = 10
   }
   mark('tiles');
   for (const p of [...prototypes.values()].filter((q) => q.count).sort((x, y) => (x.id < y.id ? -1 : 1))) {
-    const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) materials.set(q.mat.id, q.mat);
+    const mats = [...new Set(p.levels.flatMap((l) => l.parts.map((q) => q.mat.id)))].sort(); for (const l of p.levels) for (const q of l.parts) { materials.set(q.mat.id, q.mat); cover(q.mat.id, q.mat.patched, l === p.levels[0] ? (sized.get(p.id) ?? 0) * sizeOf(q.d) : 0); }
     await put(`prototypes/${p.id}.glb`, writeGlb({ meshes: p.levels.map((l, i) => ({ name: `${p.id}_L${i}`, primitives: l.parts.map((q) => ({ ...q.d, material: mats.indexOf(q.mat.id) })) })), materials: mats.map((name) => ({ name })) }));
     out.prototypes[p.id] = { kind: p.kind, instances: p.count, gone_beyond_m: p.gone, ...(/^flora |railway-tufts/.test(p.kind) ? { casts_shadow: false } : {}), ...(p.solid ? { solid: true } : {}), materials: mats, levels: p.levels.map((l) => ({ distance_m: l.distance_m, triangles: l.parts.reduce((n, q) => n + q.d.I.length / 3, 0) })) };
   }

@@ -20,6 +20,7 @@ import slice_rules as rules  # noqa: E402
 import web_fronts  # noqa: E402
 import web_photos  # noqa: E402
 import web_paving  # noqa: E402
+import web_south  # noqa: E402
 import web_leaves  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
@@ -497,6 +498,47 @@ class HouseFronts(unittest.TestCase):
             self.assertNotEqual(run_tiles.fronts_rule(), before)
         finally:
             web_fronts.fronts_04 = real
+
+
+class SouthSide1933(unittest.TestCase):
+    """The South Side's walls, steps, yards, weeds and posters are the web's own shaders, word by word (web_south.py)."""
+    def test_nothing_of_the_webs_language_is_left(self):
+        got = web_south.read()
+        self.assertEqual(set(got), set(rules.SOUTH.values()))
+        for kind, code in got.items():
+            for a, b in ('{}', '()', '[]'):
+                self.assertEqual(code.count(a), code.count(b), kind)
+            self.assertIsNone(re.search(r'\b(vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|texture2D|viewMatrix)\b|[`$]', code), kind)
+
+    def test_a_pane_is_told_from_its_wall(self):
+        got = web_south.read()
+        for kind, line in (('Hall1933', 'Pane = glass * (1. - drawn);'), ('Hospital1933', 'Pane = hospGlass;'), ('Church1933', 'Pane = chRough;')):
+            self.assertIn(line, got[kind])
+
+    def test_a_line_that_moved_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, old in (('HALLS', 'float glass = seen * (1. - bar);'), ('FABRIC', 'function tufts('), ('CHURCHES', '(viewMatrix*vec4(0.,1.,0.,0.)).xyz')):
+                real, f = getattr(web_south, name), Path(d) / name
+                self.assertEqual(real.read_text().count(old), 1, name)
+                f.write_text(real.read_text().replace(old, 'somethingElse('))
+                try:
+                    setattr(web_south, name, f)
+                    with self.assertRaises(ValueError):
+                        web_south.read()
+                finally:
+                    setattr(web_south, name, real)
+
+    def test_which_materials_wear_them(self):
+        self.assertEqual(rules.year_surface('fair_hall33_03df13f02d80', 'M_Default_Opaque')[0], 'Hall1933')
+        self.assertEqual(rules.year_surface('fair_steps33_surface33_ab12_03df13f02d80', 'M_Default_Opaque')[0], 'Steps1933')
+        self.assertEqual(rules.year_surface('fair_plain_03df13f02d80', 'M_Default_Opaque')[0], 'Opaque')
+
+    def test_a_surface_the_export_promises_and_the_import_does_not_make(self):
+        kept = {'materials': {'fair_hall33_1': {}}, 'web_shaders': {'claims': {'fair_hall33_1': 'Hall1933'}}}
+        self.assertEqual(rules.broken_promises(kept), [])
+        lost = {'materials': {'fair_plain_1': {}}, 'web_shaders': {'claims': {'fair_plain_1': 'Hall1933'}}}
+        self.assertEqual(len(rules.broken_promises(lost)), 1)
+        self.assertEqual(rules.broken_promises({'materials': {}}), [])      # an export from before
 
 
 class TownTurf(unittest.TestCase):

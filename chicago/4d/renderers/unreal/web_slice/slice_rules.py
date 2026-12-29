@@ -4,6 +4,8 @@ checks it without an engine; materials.py, import_masters.py and dress_slice.py 
 """
 import math
 
+import web_south
+
 # --- Surfaces -----------------------------------------------------------------
 # A set of our own library laid over a surface as DETAIL: colour by ratio (the texel over
 # the set's mean), so the surface keeps the colour the web gives it and gains grain.
@@ -133,6 +135,8 @@ YEAR_CARDS = ('railway_tufts',)
 TREE_WOOD = (0.5, 0.25)
 # Stand-in houses whose fronts the web paints in a shader (web_fronts.py): the material's name -> its surface.
 FRONTS = {'context_facade_': 'Front1904', 'fair_wall33_': 'Front1933'}
+# The South Side of 1933, whose windows, bricks, slates, treads and turf are all drawn in the web's shaders (web_south.py).
+SOUTH = {f'{k}_': v for k, v in web_south.KINDS.items()}
 
 
 def numbered(materials):
@@ -144,6 +148,13 @@ def numbered(materials):
 def capped(materials):
     """Whether their cornices and roofs bring their numbers too."""
     return any(k.startswith('fair_wall33_') and 'on a cornice' in str(v.get('numbers')) for k, v in materials.items())
+
+
+def broken_promises(manifest):
+    """Materials the export calls carried as a surface (web_shaders.json) that `year_surface` gives another one, whatever
+    Interchange made of them: their windows or bricks would be missing without a word."""
+    kinds = {n: {year_surface(n, w, manifest['materials'].get(n))[0] for w in ('Opaque', 'Opaque_Mask', 'Opaque_Blend')} for n in manifest.get('web_shaders', {}).get('claims', {})}
+    return [f'{n} is carried as {k} by the export and gets {", ".join(sorted(kinds[n]))}' for n, k in sorted(manifest.get('web_shaders', {}).get('claims', {}).items()) if k not in kinds[n]]
 
 
 def year_surface(name, was, record=None):
@@ -167,7 +178,7 @@ def year_surface(name, was, record=None):
         return ('Leaves', True) if plant else ('Mask', two)
     if '_Blend' in was:
         return 'Blend', two
-    for start, kind in FRONTS.items():
+    for start, kind in {**FRONTS, **SOUTH}.items():
         if name.startswith(start):
             return kind, two
     if name.startswith('fair_street_'):      # the 1893 fair's pavings, web_paving.py

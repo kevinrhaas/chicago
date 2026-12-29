@@ -259,6 +259,11 @@ class Walks(unittest.TestCase):
         self.assertFalse(W.parse_log('LogTemp: Display: CHICAGO_WALK_TEST_RESULT FAIL stuck 3.00 m short of x')['passed'])
         self.assertTrue(W.parse_log('LogTemp: Display: CHICAGO_WALK_TEST_RESULT PASS')['passed'])
 
+    def test_a_long_frame_says_where_it_was(self):
+        got = W.parse_log('LogTemp: Display: CHICAGO_WALK_LONG_FRAME ms=62.38 e=1555.75 n=-3210.00 seconds=59.15 walked=166.26 measuring=1')['long_frames']
+        self.assertEqual([(f['ms'], f['seconds'], f['to_tile_edge_m']) for f in got], [(62.38, 59.15, 10.0)])
+        self.assertEqual(W.parse_log('LogTemp: Display: CHICAGO_WALK_TEST_RESULT PASS')['long_frames'], [])
+
     def test_an_app_that_shows_another_year_or_no_places_fails(self):
         """2026-12-28: whole-year apps showed 1835 and an empty map, because their levels are named Year1904 and not Slice1904."""
         said = 'x LogTemp: Display: CHICAGO_PLACES level=Year%s scene=%s shown=%s places=%d sources=3 '

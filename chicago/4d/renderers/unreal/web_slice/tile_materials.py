@@ -28,6 +28,7 @@ import ground_grain  # noqa: E402
 import web_relief  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
+import web_south  # noqa: E402
 import web_photos  # noqa: E402
 import web_leaves  # noqa: E402
 import web_water  # noqa: E402
@@ -153,6 +154,27 @@ def fronted(year, node, join, custom, colour):
     return seen, pane
 
 
+def southern(kind, node, join, custom, colour):
+    """A surface of 1933's South Side over its own colour (web_south.py): the colour, then how it lies, how much is a pane, what a cut-out keeps; each but the first (expression, its output)."""
+    here, plain = node('WorldPosition', -1700, 8000), node('TruncateLWC', -1500, 8000)
+    join(here, '', plain, '')
+    near = node('WorldPosition', -1700, 8200, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+    sets = [node('TextureCoordinate', -1500, 8300 + 100 * i, coordinate_index=i if kind in web_south.NUMBERED else 0) for i in range(4)]
+    a, b = (custom('return float4(X.xy, Y.xy);', -1100, 8300 + 200 * i, 'CMOT_FLOAT4', X=(sets[2 * i], ''), Y=(sets[2 * i + 1], '')) for i in range(2))
+    e = custom(web_south.read()[kind], -700, 8000, 'CMOT_FLOAT3', Colour=(colour, ''), Packed=(node('VertexColor', -1100, 8000), 'A'), A=(a, ''), B=(b, ''), P=(near, ''), W=(plain, ''),
+               N=(node('VertexNormalWS', -1100, 8100), ''), Side=(node('TwoSidedSign', -1100, 8200), ''))
+    more = []
+    for k, t in (('Lie', 'CMOT_FLOAT3'), ('Glass', 'CMOT_FLOAT1'), ('Keep', 'CMOT_FLOAT1')):
+        o = unreal.CustomOutput()
+        o.set_editor_property('output_name', k)
+        o.set_editor_property('output_type', getattr(unreal.CustomMaterialOutputType, t))
+        more.append(o)
+    e.set_editor_property('additional_outputs', more)
+    first = node('ComponentMask', -400, 8000, r=True, g=True, b=True, a=False)
+    join(e, 'return', first, '')
+    return first, (e, 'Lie'), (e, 'Glass'), (e, 'Keep')
+
+
 def paved(r, node, join, custom, picture, uv):
     """The World's Fair's paving over its picture (web_paving.py): {dust, grit, change, tread}, `change` the colour's factor; each is (expression, its output)."""
     half = node('Constant', -1500, 2500, r=0.5)
@@ -271,7 +293,7 @@ class Parts:
             join(whole, '', e, '')
 
 
-def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None, card=False):
+def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None, card=False, south=None):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -349,6 +371,9 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         colour = times(times(base, 'RGB', factor, '', -650, 0), '', own, '', -400, 0)
         if front:
             colour, pane = fronted(front, node, join, custom, colour)
+            pane = (pane, '')
+        if south:
+            colour, bent, pane, keep = southern(south, node, join, custom, colour)
         if photo:
             colour, bent, keep, wet = photographed(photo, node, join, custom, colour)
         if street:
@@ -414,23 +439,23 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             colour, lie = grained(ground, node, join, custom, colour)
             MEL.connect_material_property(colour, '', P.MP_BASE_COLOR)
         if blend != B.BLEND_OPAQUE:
-            shows = keep if photo else times(base, 'A', factor, 'A', -400, 200)
+            shows = keep if photo or south else times(base, 'A', factor, 'A', -400, 200)
             if soft:      # the corner's own share, as grain that the frames after one another smooth out
                 share, grain = times(shows, '', node('VertexColor', -650, 150), 'A', -300, 200), node('MaterialFunctionCall', -200, 200)
                 if not grain.set_material_function(unreal.load_asset(DITHER)):
                     result['errors'].append(f'{name}: {DITHER} is not there')
                 join(share, '', grain, 'Alpha Threshold')
                 shows = grain
-            MEL.connect_material_property(*(shows if photo else (shows, '')), P.MP_OPACITY_MASK if blend == B.BLEND_MASKED else P.MP_OPACITY)
+            MEL.connect_material_property(*(shows if photo or south else (shows, '')), P.MP_OPACITY_MASK if blend == B.BLEND_MASKED else P.MP_OPACITY)
         mr = picture('MetallicRoughnessTexture', WHITE_LINEAR, S.SAMPLERTYPE_LINEAR_COLOR, 500)
         for param, out, prop, default, y in (('RoughnessFactor', 'G', P.MP_ROUGHNESS, 1.0, 500), ('MetallicFactor', 'B', P.MP_METALLIC, 0.0, 700)):
             k = node('ScalarParameter', -700, y + 80, parameter_name=param, default_value=default)
             got = times(mr, out, k, '', -400, y)
-            if front and prop == P.MP_ROUGHNESS:      # the pane is smooth and mirrors the sky; the web paints it dark and matte
+            if (front or south) and prop == P.MP_ROUGHNESS:      # the pane is smooth and mirrors the sky; the web paints it dark and matte
                 wall, got = got, node('LinearInterpolate', -300, y)
                 join(wall, '', got, 'A')
                 join(node('Constant', -450, y + 60, r=web_fronts.GLASS_ROUGH), '', got, 'B')
-                join(pane, '', got, 'Alpha')
+                join(*pane, got, 'Alpha')
             if photo and prop == P.MP_ROUGHNESS:
                 got = custom(f"return lerp(Rough, {photo['wet']}, Wet);", -200, y, 'CMOT_FLOAT1', Rough=(got, ''), Wet=wet)
             if street and prop == P.MP_ROUGHNESS:
@@ -438,9 +463,9 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             if relief and prop == P.MP_ROUGHNESS:
                 got = custom(web_relief.ROUGH, -200, y, 'CMOT_FLOAT1', R=(got, ''), S=(rough[0], 'G'), M=(rough[1], 'G'))
             MEL.connect_material_property(got, '', prop)
-        if ground or relief or photo:
+        if ground or relief or photo or south:
             m.set_editor_property('tangent_space_normal', False)
-            MEL.connect_material_property(*(bent if photo else (lie, '')), P.MP_NORMAL)
+            MEL.connect_material_property(*(bent if photo or south else (lie, '')), P.MP_NORMAL)
         elif card:      # up on both faces: the engine turns a normal round with the face it sees, and this turns it back
             MEL.connect_material_property(times(node('Constant3Vector', -700, 900, constant=unreal.LinearColor(0, 0, 1, 1)), '', node('TwoSidedSign', -700, 1000), '', -500, 950), '', P.MP_NORMAL)
         else:
@@ -493,7 +518,8 @@ for k_, r_ in RELIEF.items():
 if RELIEF:
     for ds_ in (False, True):
         KINDS['Relief', ds_] = make(f"M_Year_Relief{'_DS' if ds_ else ''}", B.BLEND_OPAQUE, ds_, relief=RELIEF)
-PAVINGS = json.loads((Path(JOB['export']) / 'MANIFEST.json').read_text())['materials'] if JOB.get('export') else {}
+MANIFEST = json.loads((Path(JOB['export']) / 'MANIFEST.json').read_text()) if JOB.get('export') else {}
+PAVINGS, CLAIMS = MANIFEST.get('materials', {}), MANIFEST.get('web_shaders', {}).get('claims', {})
 STREET = web_paving.read() if any('paving' in m for m in PAVINGS.values()) else None
 if STREET:
     KINDS['FairStreet', False] = make('M_Year_FairStreet', B.BLEND_OPAQUE, False, street=STREET)
@@ -502,6 +528,10 @@ for start_, kind_ in rules.FRONTS.items():
     if any(k_.startswith(start_) for k_ in PAVINGS):
         for ds_ in (False, True):
             KINDS[kind_, ds_] = make(f"M_Year_{kind_}{'_DS' if ds_ else ''}", B.BLEND_OPAQUE, ds_, front=kind_[5:])
+for start_, kind_ in rules.SOUTH.items():
+    if any(k_.startswith(start_) for k_ in PAVINGS):
+        for ds_ in (False, True):
+            KINDS[kind_, ds_] = make(f"M_Year_{kind_}{'_DS' if ds_ else ''}", B.BLEND_MASKED if kind_ in web_south.MASKED else B.BLEND_OPAQUE, ds_, south=kind_)
 PHOTO = None
 if any(m.get('photo') for m in PAVINGS.values()):
     PHOTO = {**web_photos.read(), 'muddy': JOB['year'] == '1871', 'asset': tile_picture('T_Photo_strip', str(web_photos.STRIP))}      # the web's `doc.scene === '1871'`
@@ -536,6 +566,8 @@ for unit in JOB['dress']:
         if parent.get_path_name() in MINE:
             continue
         kind_two = rules.year_surface(mi.get_name() if kind == 'tiles' and GRAIN else name, parent.get_name(), PAVINGS.get(name) if kind == 'materials' else None)
+        if kind == 'materials' and CLAIMS.get(name, kind_two[0]) != kind_two[0]:      # web_shaders.json says what the web's shader became here
+            result['errors'].append(f'{name} should wear {CLAIMS[name]} and gets {kind_two[0]}')
         wears = WORN.get(name, {}).get(mi.get_name()) if kind == 'masters' and kind_two[0] == 'Opaque' else None
         if wears:
             kind_two = ('Relief', kind_two[1])

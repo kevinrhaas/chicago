@@ -156,6 +156,15 @@ export function stripWhole(o, eyes) {
 /** The web leaves a fair's materials without names. The shader key says which of its files finishes one:
  *  [what the key holds, the name it is exported by, that file]. More than one can finish a material. */
 const RECIPES = [
+  [/south-halls-1/, 'fair_hall33', 'south-halls-1933.js'],
+  [/south-hospital-1933/, 'fair_hospital33', 'south-hospitals-1933.js'],
+  [/south-church-1933/, 'fair_church33', 'south-churches-1933.js'],
+  [/south-landmark-brick/, 'fair_brick33', 'south-landmarks-1933.js'],
+  [/south-steps-/, 'fair_steps33', 'south-fabric-1933.js'],
+  [/south-lawn-/, 'fair_lawn33', 'south-fabric-1933.js'],
+  [/south-yard-/, 'fair_yard33', 'south-fabric-1933.js'],
+  [/south-weeds-/, 'fair_weeds33', 'south-fabric-1933.js'],
+  [/south-poster-/, 'fair_poster33', 'south-fabric-1933.js'],
   [/fair-finish-1893/, 'fair_coat', 'fair-materials-1893.js'],
   [/fair-photo-1893/, 'fair_photo', 'fair-photo-1893.js'],
   [/fair-tread-1893|fair-worn-1893|shader=>\{\s*if \(worn\)/, 'fair_street', 'fair-paving-1893.js'],
@@ -201,6 +210,49 @@ export function faceKinds(g, record) {
   const { aAcross: x, aSurface33: y, uv1 } = g.attributes; if (uv1 && !g.userData.numbers33) throw new Error('a surface of 1933 with a second UV of its own: its two numbers have no place');
   if (!uv1) { const U = new Float32Array(n * 2); for (let i = 0; i < n; i++) { U[i * 2] = x ? x.getX(i) : 0; U[i * 2 + 1] = y ? y.getX(i) : 0; } g.setAttribute('uv1', new THREE.BufferAttribute(U, 2)); g.userData.numbers33 = true; }
   record.corner = 'TEXCOORD_1.x: aAcross (0 where the web gives none); TEXCOORD_1.y: aSurface33 (the layer + 2, 0 for the layer of the record)';
+}
+
+/** The numbers the shaders of 1933's South Side read at a corner, where web_south.py looks for them: the kind of surface
+ *  as COLOR_0.a * 255, the rest in four sets of coordinates. `of(attribute)` gives a corner's own number, `u` the material's. */
+const SOUTH = {
+  fair_hall33: { needs: ['aHall', 'aCell'], code: (g, i) => g.aHall.getX(i), sets: (g, i) => [g.aCell.getX(i), g.aCell.getY(i), g.aHall.getY(i), g.aHall.getZ(i), g.aHall.getW(i), g.aCell.getZ(i), 0, 0],
+    says: 'aCell.xy; aHall.yz; aHall.w, aCell.z; COLOR_0.a * 255: aHall.x' },
+  fair_hospital33: { needs: ['aHosp', 'aWin'], asks: ['uHospBase'], code: (g, i) => g.aHosp.getX(i), sets: (g, i, u) => [g.aWin.getX(i), g.aWin.getY(i), g.aWin.getZ(i), g.aWin.getW(i), g.aHosp.getY(i), g.aHosp.getZ(i), u.uHospBase, 0],
+    says: 'aWin.xy; aWin.zw; aHosp.yz; uHospBase; COLOR_0.a * 255: aHosp.x' },
+  fair_church33: { needs: ['aSurf', 'aWin'], asks: ['uCourse'], code: (g, i) => g.aSurf.getZ(i), sets: (g, i, u) => [g.aSurf.getX(i), g.aSurf.getY(i), g.aWin.getX(i), g.aWin.getY(i), g.aWin.getZ(i), g.aWin.getW(i), g.aSurf.getW(i), u.uCourse],
+    says: 'aSurf.xy; aWin.xy; aWin.zw; aSurf.w, uCourse; COLOR_0.a * 255: aSurf.z' },
+  fair_brick33: { needs: ['aMasonry'], code: (g, i) => g.aMasonry.getX(i), sets: () => [0, 0, 0, 0, 0, 0, 0, 0], says: 'COLOR_0.a * 255: aMasonry' },
+};
+export function southNumbers(g, m, record) {
+  const by = record.recipe.find((r) => SOUTH[r]); if (!by || g.attributes.aFairFamily) return;
+  if (m.map || m.normalMap || m.roughnessMap || m.aoMap) throw new Error(`${by}: it wears a picture, whose coordinates have no place left`);
+  const { needs, asks = [], code, sets, says } = SOUTH[by], A = g.attributes, n = A.position.count, lost = needs.filter((k) => !A[k]); if (lost.length) throw new Error(`${by}: its corners carry no ${lost.join(', ')}`);
+  const text = { uniforms: {}, vertexShader: '', fragmentShader: '' }; m.onBeforeCompile(text); const u = Object.fromEntries(asks.map((k) => [k, text.uniforms[k]?.value])), none = asks.filter((k) => !Number.isFinite(u[k])); if (none.length) throw new Error(`${by}: its shader has no ${none.join(', ')}`);
+  const S = [0, 1, 2, 3].map(() => new Float32Array(n * 2)), K = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const k = code(A, i), v = sets(A, i, u); if (!(k >= 0 && k < 32 && Number.isInteger(k)) || !v.every(Number.isFinite)) throw new Error(`${by}: corner ${i} reads ${k}, ${v}`); K[i] = k; for (let q = 0; q < 8; q++) S[q >> 1][i * 2 + (q & 1)] = v[q]; }
+  ['uv', 'uv1', 'uv2', 'uv3'].forEach((k, q) => { g.setAttribute(k, new THREE.BufferAttribute(S[q], 2)); });
+  g.setAttribute('aFairFamily', new THREE.BufferAttribute(K, 1)); record.numbers = `TEXCOORD_0 to 3: ${says}`;
+}
+/** Small pieces whose shader asks for each one's own size and place, written out one after another in the town's metres
+ *  (south-fabric-1933.js: steps by the height of the flight, a poster by its board, weeds by where they stand). */
+const PIECES = {
+  fair_steps33: { set: (p, q, s) => [p.y * s.y, q.z < -0.1 ? 1 : 0, 0, 0], says: 'TEXCOORD_0: metres up the flight, 1 on its slope' },
+  fair_poster33: { set: (p, q, s, m) => [(p.x + 0.5) * s.x, p.y * s.y, fract(fract32(m[12], 0.731, m[14], 0.377) * 0.13), s.x], says: 'TEXCOORD_0 metres on the sheet; TEXCOORD_1 its own number, its width' },
+  fair_weeds33: { set: (p, q, s, m) => [p.x + p.z + 0.5, p.y, fract(fract32(m[12], 1, m[14], 1) * 0.37), 0], says: 'TEXCOORD_0 across and up the clump; TEXCOORD_1.x its own number' },
+};
+const fract = (v) => v - Math.floor(v), fract32 = (a, b, c, d) => Math.fround(Math.fround(a * b) + Math.fround(c * d));
+export function pieceByPiece(o, rows, by) {
+  const g = o.geometry, at = g.index?.array ?? Array.from({ length: g.attributes.position.count }, (_, i) => i), n = at.length, k = rows.length, { set } = PIECES[by];
+  const P = new Float32Array(n * k * 3), Q = new Float32Array(n * k * 3), C = new Float32Array(n * k * 3), S = [new Float32Array(n * k * 2), new Float32Array(n * k * 2)];
+  const M = new THREE.Matrix4(), N = new THREE.Matrix3(), p = new THREE.Vector3(), q = new THREE.Vector3(), s = new THREE.Vector3(), own = g.attributes.color;
+  rows.forEach(({ M: m, tint }, r) => {
+    s.setFromMatrixScale(M.fromArray(m)); M.premultiply(o.matrixWorld); N.getNormalMatrix(M);
+    for (let j = 0; j < n; j++) { const i = r * n + j; p.fromBufferAttribute(g.attributes.position, at[j]); q.fromBufferAttribute(g.attributes.normal, at[j]);
+      const v = set(p, q, s, m); S[0].set([v[0], v[1]], i * 2); S[1].set([v[2], v[3]], i * 2); for (let c = 0; c < 3; c++) C[i * 3 + c] = (own ? own.getComponent(at[j], c) : 1) * (tint ? tint[c] : 1);
+      p.applyMatrix4(M).toArray(P, i * 3); q.applyMatrix3(N).normalize().toArray(Q, i * 3); }
+  });
+  const out = new THREE.BufferGeometry(); for (const [name, a, size] of [['position', P, 3], ['normal', Q, 3], ['color', C, 3], ['uv', S[0], 2], ['uv1', S[1], 2]]) out.setAttribute(name, new THREE.BufferAttribute(a, size));
+  return out;
 }
 
 /** A parked car's shape with its paint put on: only the vertices marked `paint` take it (edges-1933.js paintByInstance). */
@@ -393,8 +445,8 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
     if (softShade(m)) { m.userData.seeThroughPicture = true; if (!out.soft.includes(name)) out.soft.push(name); }
     // The surf along the shore of 1933 drifts with the clock (lake-shore-1933.js): it is held where it starts, or no two exports are alike.
     if (/:lake_shore_1933:wash$/.test(name) && m.map) m.map.offset.set(0, -0.05);
-    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record)) ported.channels.add(1);
-    for (const g of shapes) faceKinds(g, r.record);
+    const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record) || r.record.recipe.some((k) => SOUTH[k] || PIECES[k])) ported.channels.add(1);
+    for (const g of shapes) { faceKinds(g, r.record); southNumbers(g, m, r.record); }
     const was = out.recipes[id], now = JSON.stringify(r.record);
     if (was && JSON.stringify(was) !== now) throw new Error(`${id} is made in two ways: ${JSON.stringify(was)} and ${now} (${name})`);
     out.recipes[id] = r.record;
@@ -415,6 +467,14 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
       const whole = standInHouses(o, a.renderer), [n, was] = [drawn(whole), drawn(o)]; if (n !== was) throw new Error(`${name}: ${n} triangles written out of ${was}`);
       refuseFolded(whole.geometry, name); scene.add(whole); extra.push(whole); plain.push(whole); out.opened.fair_wall33 = { houses: o.count, triangles: n };
       made.get(o.material).record.numbers = 'TEXCOORD_0 metres along the wall and up it; TEXCOORD_1 half its length, its height; COLOR_0.a * 255: kind + 4 finish + 12 (1 across, 2 along) + 36 on the front; on a cornice TEXCOORD_0.y is 0 at its lip and 1 at its foot, on a roof TEXCOORD_0 is metres from its middle and TEXCOORD_1 half its size; TEXCOORD_2 and _3 its seed and unit: with s = floor(seed * 2^24), (s >> 16) + 1, (s >> 8) & 255, s & 255, and the width of one row house in metres, 0 where there is none'; continue;
+    }
+    const piece = made.get(o.material)?.record.recipe.find((r) => PIECES[r]);
+    if (piece) {
+      const rows = list?.rows ?? [...d.seen.values()], src = o.material.clone(); src.name = o.material.name; src.vertexColors = true; src.patchedBy ??= o.material.patchedBy;
+      made.set(src, { name: src.name, record: { ...made.get(o.material).record, numbers: PIECES[piece].says } });
+      const whole = new THREE.Mesh(pieceByPiece(o, rows, piece), src); whole.name = o.name; whole.matrixAutoUpdate = false; await sort(src, name, [whole.geometry]);
+      const was = rows.length * drawn(new THREE.Mesh(o.geometry, o.material)), n = drawn(whole); if (n !== was) throw new Error(`${name}: ${n} triangles written out of ${was}`);
+      refuseFolded(whole.geometry, name); scene.add(whole); extra.push(whole); plain.push(whole); out.opened[piece] = { pieces: rows.length, triangles: n }; if (list) out.lists[name] = rows.length; continue;
     }
     if (MOVES.test(name)) {
       if (d) for (const { M: m } of d.seen.values()) put([cm(m[12]) / 100, cm(-m[14]) / 100], name); else { o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld); put([cm(c.x) / 100, cm(-c.z) / 100], name); }
