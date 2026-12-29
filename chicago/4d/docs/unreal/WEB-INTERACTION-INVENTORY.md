@@ -178,7 +178,7 @@ ship or link those private files: use only fields present in the packaged sideca
 
 | # | What the visitor can do | Web source | Native | Owner |
 |---|---|---|---|---|
-| 10.1 | See the year | `hud.js` | Yes: on screen, from the level's name (`Slice<year>`, else 1835) | Done; add the full scene date: Next |
+| 10.1 | See the year | `hud.js` | Yes: on screen, from the level's own name (`Slice1904`, `Year1893_downtown`); a level that names no year shows none | Done; add the full scene date: Next |
 | 10.2 | Change the hour with `T` or the year chip: run or hold the clock at 1, 10, 60, 300 or 900 times, step 15 minutes, or drag through the day | `time-nav.js`, `time-nav-view.js` | No | Next |
 | 10.3 | Change the season. Hour and season are viewing choices; the record keeps its own date | `time-nav-view.js`, `season.js` | No | Later |
 | 10.4 | Jump to another year after a DEPART or CANCEL question: 1812, 1835, 1871, 1904, and between the two 1893 districts | `apps/jump-view.js`, `recall.js` | No: one level per year, chosen before launch | Next |

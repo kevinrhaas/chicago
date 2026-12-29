@@ -57,13 +57,11 @@ FChicagoVisitor UChicagoPlacesComponent::Where() const {
 }
 
 void UChicagoPlacesComponent::Load() {
-	if (bLoaded) return;
+	if (bLoaded || Model->Book()) return;	// a check may have brought its own book
 	bLoaded = true;
-	const FString Scene = ChicagoPlaces::SceneForLevel(UGameplayStatics::GetCurrentLevelName(this));
 	TSharedPtr<FChicagoPlaceBook> Book = MakeShared<FChicagoPlaceBook>();
 	FString Error;
-	const bool bRead = Book->LoadFile(FPaths::ProjectContentDir() / TEXT("ChicagoData") / FString::Printf(TEXT("places_%s.json"), *Scene), Error);
-	UE_LOG(LogTemp, Display, TEXT("CHICAGO_PLACES scene=%s places=%d sources=%d %s"), *Scene, Book->Places.Num(), Book->Sources.Num(), *Error);
+	const bool bRead = ChicagoPlaces::LoadForLevel(UGameplayStatics::GetCurrentLevelName(this), *Book, Error);
 	Model->SetBook(bRead ? Book : nullptr, Error);
 }
 
