@@ -1,0 +1,113 @@
+== title @6c89987e
+Aprendiz en el Democrat
+
+== premise @c627c38a
+Eres el nuevo aprendiz del Chicago Democrat el 1 de julio de 1835, día de publicación. En un pueblo pendiente de las noticias del cólera, decide dónde repartir primero, dónde entretenerte y qué historia llevar de vuelta a la redacción.
+
+== opening @aca42772
+PASEO. APRENDIZ EN EL DEMOCRAT. Es miércoles 1 de julio de 1835 y tienes trece años. En mayo el Chicago Democrat publicó un anuncio que decía «Se necesita de inmediato un aprendiz de imprenta en esta oficina». Añadía que era «una buena oportunidad para quien se presente de inmediato». Te presentaste de inmediato. Ahora barres, entintas los tipos, doblas los pliegos y corres. Los miércoles repartes el periódico por un pueblo que vive entre el auge y los rumores. Este verano se habla del cólera. Ya llegó al estado, la prensa cuenta los muertos y todos buscan primero esa columna. Llevas el número de hoy bajo el brazo. Tú decides dónde repartir primero y dónde entretenerte. Los lugares y los periódicos son reales. El aprendiz eres tú.
+
+== stop old-corner @27110352
+En esta esquina de South Water y Clark, John Calhoun imprimió el primer número del Democrat el 26 de noviembre de 1833. La oficina se mudó después. En mayo ya estaba encima de la ferretería Jones & King, en South Water Street. Ahí trabajas. El periódico sale cada miércoles y el de hoy es el número 11 del segundo volumen. Desde el 8 de junio hay otro semanario, el Chicago American. Sale los sábados por la mañana y busca a los mismos lectores y anunciantes.
+
+== narrative old-corner @16407059
+¿Al oeste hacia el río o al este hacia el rival?
+
+== label old-corner west-first @3373c031
+Al oeste hasta el Sauganash
+
+== consequence old-corner west-first @4092f3c7
+Los vecinos del río leerán primero el periódico.
+
+== label old-corner east-first @a57a1e73
+Al este hasta el periódico rival
+
+== consequence old-corner east-first @e434d3bb
+Verás el otro periódico antes de que nadie vea el tuyo.
+
+== stop sauganash @fea74490
+Sigue el río al oeste hasta Lake y Market y el Sauganash. Juliette Kinzie recordaba «un pretencioso edificio blanco de dos pisos, con postigos de madera de un azul intenso». Tu periódico lo visitó en junio y dijo que lo habían reparado, acondicionado y amueblado con esmero y buen gusto. Es justo lo que le gusta leer a un posadero. Moses y Kirkland lo llaman «la posada más atractiva de la ciudad» y a Mark Beaubien «el violinista por excelencia del pueblo». Al llegar el correo, «a menudo irregular y con mucho retraso», alguien se subía «a una caja de telas» y leía las noticias en voz alta. Ahora se imprimen y se venden.
+
+== narrative sauganash @061359a7
+Donde los viajeros leen las noticias.
+
+== stop rival @1bd23261
+Al este por South Water Street, cerca del puente levadizo, está la oficina del Chicago American. T. O. Davis fundó el periódico hace tres semanas. El número del 27 de junio trae un anuncio de una botica. Ofrece el elixir Fire King’s Specific como remedio infalible para prevenir y curar el cólera asfíctico. El anuncio lleva la fecha en que el Democrat publicó su columna sobre el cólera. La columna contaba unas veinte muertes en tres semanas en Alton, investigaba un rumor sin hallar su origen y llamaba a Chicago una ciudad de salud excepcional. Un periódico vende tranquilidad y el otro vende la cura.
+
+== narrative rival @03f9fe81
+Donde se imprime el otro periódico.
+
+== stop the-wharf @455fc50f
+Sigue hasta el río y el almacén de Newberry & Dole. Se anuncian en el Democrat desde el primer número. Hoy aparecen en la cuarta página. Ofrecen almacenaje, envíos y ventas a comisión. Son agentes de la Merchants’ Line y venden telas, comestibles y provisiones. Anunciantes así sostienen un periódico. Cuando la goleta Illinois entró por el nuevo canal del puerto el 12 de julio de 1834, la aclamaron en su muelle. Aún se discute en qué orilla estaba el almacén. Te quedan pocos ejemplares y se acaba la mañana.
+
+== narrative the-wharf @8897044a
+¿Quedarte junto al río o terminar el reparto?
+
+== label the-wharf watch-sails @b2d64628
+Esperar a ver una vela
+
+== consequence the-wharf watch-sails @decc7443
+Verás qué sube por el río y te llevarás el recuerdo.
+
+== label the-wharf finish-round @4f05c980
+Seguir hasta el Tremont
+
+== consequence the-wharf finish-round @f80a2a04
+Los lectores del hotel recibirán su periódico antes del mediodía.
+
+== stop the-draw @98708d53
+Ve al este hasta el inicio de Dearborn Street y el primer puente levadizo. El carpintero naval Nelson R. Norton comenzó la obra en marzo de 1834. Según Moses y Kirkland, mide «300 pies de largo por dieciséis de ancho» y tiene «un doble tramo levadizo». Andreas habla de una abertura de unos sesenta pies y de pórticos a ambos extremos. Los barcos chocaban con el puente y el pueblo pagaba los arreglos, tanto en 1834 como este año. Toda vela que llega a los muelles pasa por aquí. Traiga carga o contagio, es noticia. Quédate en la orilla sur.
+
+== narrative the-draw @8d4b7151
+Donde se cruza el río y pasan los barcos.
+
+== stop the-tremont @908da24c
+Sube hasta Lake y Dearborn y el Tremont House. Alanson Sweet construyó este hotel de madera en 1833 e Ira Couch lo dirige desde 1834. Su sucesor de ladrillo, de 1850, parecería tan «absurdamente grande» que lo llamarían la Locura de Couch. El Democrat de la semana pasada anunció una nueva casa de subastas y ventas a comisión en South Water Street. Su primera venta pública estaba prevista para «el primer día de julio». Es hoy, y una venta inaugural merece una carrera.
+
+== narrative the-tremont @5b03cdcd
+Donde entregas los últimos ejemplares.
+
+== leg 0 @2cd82a60
+Primero el extremo del pueblo junto al río.
+
+== note 0 @233dfca6
+Ve al oeste por South Water Street hasta la confluencia y luego un poco al sur hasta Lake y Market.
+
+== leg 1 @2c3bee75
+Sujeta bien el paquete. Ningún ejemplar es para el rival.
+
+== note 1 @de53166e
+Una cuadra al este por South Water Street hacia el puente levadizo de Dearborn Street.
+
+== note 2 @cdbaabcf
+Regresa al norte y al este hasta la ribera de South Water Street.
+
+== leg 3 @3fb75583
+Pasa corriendo frente a tu oficina.
+
+== note 3 @d64acc42
+Ve al oeste por South Water Street y pasa la antigua esquina hasta llegar a la ribera.
+
+== note 4 @6970df43
+Ve al este por la orilla sur hasta el comienzo de Dearborn Street.
+
+== note 5 @4ee97420
+Ve al este por South Water Street y luego una cuadra al sur hasta Lake y Dearborn.
+
+== ending two-papers @f1b0f1ff
+Subes las escaleras sobre Jones & King con tinta en los dedos y noticias para dos periódicos en la cabeza. Sabes qué vende el American contra el cólera y qué llegó por el puente. Nadie te pidió que te fijaras. Un aprendiz atento tal vez escriba un día las noticias o decida qué se queda fuera.
+
+== ending the-river-news @9f2d3e6b
+Vuelves a la oficina sin ejemplares y con el río en la cabeza. Primero leyeron en el Sauganash y al final viste las velas en el puente. El Democrat vuelve a salir el próximo miércoles. Si el cólera llega con una de esas velas, también saldrá en ese número.
+
+== ending sale-day @3b5d67eb
+Entregaste todos los ejemplares y leíste ambos periódicos antes del mediodía. Empezaste con el elixir del American y acabaste con la primera subasta. Miedo y dinero, las dos cosas que venden periódicos en julio. Encima de Jones & King hay tipos que limpiar y una semana que llenar.
+
+== ending the-round-done @53a19701
+Terminaste el reparto. Primero el Sauganash, al final el Tremont y todos los ejemplares entregados antes del mediodía. Encima de Jones & King esperan los tipos de la semana próxima. Hace seis semanas respondiste a un anuncio para aprendices. Esta mañana el pueblo leyó en el periódico que llevabas lo bien que andaba de salud.
+
+== keepsake title @646d5d87
+El reparto de un aprendiz
+
+== keepsake text @efd31035
+Nota ficticia sobre el reparto del Democrat del 1 de julio de 1835. Cuenta adónde fueron los primeros ejemplares y los últimos. No documenta ningún aprendiz, salario ni reparto real.

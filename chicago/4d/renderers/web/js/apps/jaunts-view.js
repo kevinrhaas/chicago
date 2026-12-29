@@ -27,6 +27,7 @@ import { mountRoutePanel } from '../teacher-route-view.js';
 import { mountStudentTogether } from '../class-together-view.js';
 import { t } from '../strings/index.js';
 import '../strings/after-fire.js';
+import '../strings/guide-about.js';
 
 /** The three apps, in rail order (their ids are the old segments' names). */
 export const SEGMENTS = [
@@ -108,10 +109,14 @@ function mountJaunts(el, ctx) {
   // T-4123: the year's treks, above the jaunts (ctx.actions.treks; null in a year with none).
   const trekHost = make(doc, 'div', 'nav-trek-host');
   el.append(routeHost, trekHost, holder);
+  const intro = doc.createElement('p');
+  intro.className = 'nav-sub visit-intro';
+  if (ctx.actions?.visitAnchor) el.insertBefore(intro, trekHost);
   routePanel?.destroy();
   routePanel = mountRoutePanel(routeHost, ctx);
   const showTreks = () => {
     const treks = ctx.actions?.treks?.() ?? null;
+    intro.textContent = t(treks ? 'guide-about.visit.intro' : 'guide-about.visit.plain');
     if (!treks) return;
     if (!trekHost.firstChild) treks.mountList(trekHost); else treks.refreshList();
   };

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1991,
+  "count": 1992,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -114971,7 +114971,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-29",
+      "recorded": null,
       "revised": null,
       "fields": [
         {
@@ -114989,10 +114989,6 @@
         {
           "label": "How to resolve",
           "text": "Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-29."
         }
       ],
       "work_refs": [
@@ -115001,6 +114997,38 @@
         "T-4768",
         "T-4769"
       ]
+    },
+    {
+      "id": "L-1893-downtown-trek-a-nickel-for-the-train",
+      "title": "A Nickel for the Train",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Meet a passenger on State Street and return together to the Congress Street station approach."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The passenger, errand, walking line, time and keepsake are for play."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the route again if the State Street tracks or the station approach move."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",

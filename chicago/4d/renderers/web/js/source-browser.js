@@ -1,10 +1,12 @@
 /** Guide's source pictures. A catalogue is fetched only after opening the fold.
  * One row per place and record. A shared plate may depict several places. */
 import { t } from './strings/index.js';
-import { photosTab, yearLabel, creditOf, captionOf } from './photos-tab.js';
+import { photosTab, storeUrl, yearLabel, mediumOf, referenceOnly, creditOf, captionOf } from './photos-tab.js';
 import { openPictureViewer } from './pictures.js';
 import { ROUTE_YEARS } from './teacher-route.js';
 
+// Remember the originating row only when leaving for Inspect. No image data is cached.
+const returning = new WeakMap();
 const tr = (key, vars) => t('photos.archive.' + key, vars);
 const sceneName = s => s === '1893_downtown' ? tr('downtown') : s === '1893' ? tr('fair') : s;
 const foldText = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '');
@@ -18,31 +20,47 @@ const webLink = (value, base) => {
 export function sourceRows(data) {
   if (!data?.by_structure || !ROUTE_YEARS.includes(data.scene)) return [];
   const rows = [];
-  for (const id of new Set([...Object.keys(data.by_structure), ...Object.keys(data.fairReferences ?? {})])) {
+  for (const id of new Set([...Object.keys(data.by_structure), ...Object.keys(data.fairReferences ?? {}), ...Object.keys(data.documents ?? {})])) {
     const place = data.names?.[id] || data.archiveNames?.[id] || '';
     const { all, links } = photosTab(data, id, Number(data.scene.slice(0, 4)));
-    for (const [items, held] of [[all, true], [links, false]]) for (const p of items) {
+    for (const [items, held] of [[all, true], [links, false], [data.documents?.[id] ?? [], false]]) for (const p of items) {
       const url = webLink(p.url);
-      const thumb = held && webLink(p.held?.t, data.image_store?.base_url);
+      const thumb = held && storeUrl(data, p.held?.t);
       if (!thumb && !url && !p.title && !p.caption) continue;
       const date = p.date || yearLabel(p);
       const credit = creditOf(p);
       const title = p.exhibit_caption || p.caption || p.title || captionOf(p);
-      const search = [place, title, p.title, p.creator, p.holder, date, p.collection, p.kind, p.view].map(foldText).join(' ');
-      rows.push({ data, id, p, place, url, thumb, credit, title, date, search });
+      const medium = mediumOf(p), collection = p.collection || p.holder || '';
+      const document = ['MAP', 'DOCUMENT'].includes(p.kind);
+      const label = document ? medium : !thumb ? tr('links') : referenceOnly(p) ? tr('reference') : tr('images');
+      const later = p.years?.[0] > Number(data.scene.slice(0, 4)) ? tr('later', {year: data.scene.slice(0, 4)}) : '';
+      const search = [place, title, p.title, p.creator, p.holder, date, yearLabel(p), collection, medium,
+        p.kind, p.view, p.caption, p.rights, label, later].map(foldText).join(' ');
+      rows.push({ data, id, p, place, url, thumb, credit, title, date, search, document, medium, collection, label, later });
     }
   }
-  return rows.sort((a,b) => Number(!!b.thumb) - Number(!!a.thumb) || a.place.localeCompare(b.place));
+  // Introduce different subjects before repeating one plate attached to many structures.
+  const seen = new Set();
+  for (const row of rows) {
+    row.repeat = row.thumb && seen.has(row.thumb) ? 1 : 0;
+    if (row.thumb) seen.add(row.thumb);
+  }
+  return rows.sort((a,b) => Number(!!b.thumb) - Number(!!a.thumb) || a.repeat - b.repeat || a.place.localeCompare(b.place));
 }
 
-export function matchingRows(rows, query, mode) {
+export function matchingRows(rows, query, mode, filters = {}) {
   const words = foldText(query).trim().split(/\s+/);
-  return rows.filter(r => (mode === 'all' || (mode === 'images') === !!r.thumb)
+  return rows.filter(r => (mode === 'all' || (mode === 'documents' && r.document)
+    || (mode === 'links' && !r.document && !r.thumb) || (mode === 'images' && r.thumb)
+    || (mode === 'reference' && r.thumb && referenceOnly(r.p)))
+    && Object.entries(filters).every(([key, value]) => !value || value === r[key])
     && words.every(w => r.search.includes(w)));
 }
 
 export function sourceBrowser(doc, ctx) {
   const scene = String(ctx.scene?.id ?? ctx.scene);
+  let resume = returning.get(doc);
+  if (resume?.scene !== scene) resume = null;
   const make = (tag, text, cls) => {
     const el = doc.createElement(tag);
     if (text) el.textContent = text;
@@ -63,10 +81,24 @@ export function sourceBrowser(doc, ctx) {
   };
   const years = select('scene', [['all', tr('years')], ...ROUTE_YEARS.map(s => [s, sceneName(s)])]);
   years.value = ROUTE_YEARS.includes(scene) ? scene : 'all';
-  const mode = select('show', ['all','images','links'].map(k => [k, tr(k)]));
+  const mode = select('show', ['all','images','reference','links','documents'].map(k => [k, tr(k)]));
   const search = make('input');
   search.type = 'search'; search.placeholder = tr('search'); search.setAttribute('aria-label', tr('search'));
   form.append(search);
+  const facets = Object.fromEntries(['place', 'medium', 'collection'].map(k => [k, select(k, [['', tr(k)]])]));
+  const filters = () => Object.fromEntries(Object.entries(facets).map(([k, el]) => [k, el.value]));
+  function updateFacets(rows) {
+    for (const [key, field] of Object.entries(facets)) {
+      const selected = resume?.filters[key] ?? field.value;
+      const choices = [...new Set(rows.map(r => r[key]).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      field.replaceChildren(...['', ...choices].map(value => {
+        const option = make('option', value || tr(key));
+        option.value = value;
+        return option;
+      }));
+      field.value = choices.includes(selected) ? selected : '';
+    }
+  }
   const status = make('p', '', 'nav-sub');
   status.setAttribute('role', 'status');
   const list = make('div', '', 'source-list');
@@ -91,20 +123,37 @@ export function sourceBrowser(doc, ctx) {
       img.addEventListener('error', () => { img.remove(); view.textContent = tr('open'); });
       img.src = r.thumb; view.replaceChildren(img);
     }
-    box.append(make('div', r.title), make('small', [r.date, r.credit, r.p.rights].filter(Boolean).join(' · '), 'nav-sub'));
+    const credits = [r.p.creator, r.p.holder, r.p.collection, r.p.rights].filter(Boolean);
+    box.append(make('div', r.title),
+      make('small', [...new Set([r.label, r.medium, r.date, r.later].filter(Boolean))].join(' · '), 'nav-sub'),
+      make('small', [...new Set(credits)].join(' · '), 'nav-sub'));
     if (r.url) {
       const a = make('a', tr('source')); a.href = r.url; a.rel = 'noopener noreferrer'; a.target = '_blank'; box.append(a);
     }
-    if (r.data.scene === scene && ctx.actions.record?.(r.id)?.sidecar) {
-      button(tr('inspect'), () => ctx.actions.inspectPicture(r.id, r.thumb ? r.p.id : null));
+    if (r.id && r.data.scene === scene && ctx.actions.record?.(r.id)?.sidecar) {
+      const inspect = button(tr('inspect'), () => {
+        returning.set(doc, { scene, year: years.value, mode: mode.value, query: search.value, filters: filters(),
+          id: r.id, picture: r.p.id });
+        ctx.actions.inspectPicture(r.id, r.thumb ? r.p.id : null);
+      });
+      if (resume && r.id === resume.id && r.p.id === resume.picture) {
+        doc.defaultView?.requestAnimationFrame?.(() => {
+          if (inspect.isConnected && root.open) {
+            inspect.focus({ preventScroll: true });
+            inspect.scrollIntoView({ block: 'center' });
+          }
+        });
+      }
     }
     return box;
   }
   function paint(append = false) {
     if (!loaded) return;
-    const hits = matchingRows(rows, search.value, mode.value);
+    const hits = matchingRows(rows, search.value, mode.value, filters());
     if (!append) { list.replaceChildren(); offset = 0; }
-    const next = hits.slice(offset, offset + PAGE).map(tile);
+    const target = resume ? hits.findIndex(r => r.data.scene === scene && r.id === resume.id && r.p.id === resume.picture) : -1;
+    const next = hits.slice(offset, Math.max(offset + PAGE, target + 1)).map(tile);
+    if (resume) { returning.delete(doc); resume = null; }
     list.append(...next); offset += next.length; more.hidden = offset >= hits.length;
     status.textContent = [hits.length ? tr('count', { shown: offset, total: hits.length }) : tr('none'),
       failed.length ? tr('offline', { scenes: failed.map(sceneName).join(', ') }) : ''].filter(Boolean).join(' ');
@@ -123,6 +172,7 @@ export function sourceBrowser(doc, ctx) {
     }));
     if (stamp !== generation) return;
     results.forEach((batch, i) => { if (batch) rows.push(...batch); else failed.push(picks[i]); });
+    updateFacets(rows);
     loaded = true; retry.hidden = !failed.length; paint();
   }
   root.addEventListener('toggle', () => {
@@ -130,6 +180,13 @@ export function sourceBrowser(doc, ctx) {
     else { generation++; loaded = false; rows = []; list.replaceChildren(); }
   });
   years.addEventListener('change', load); retry.addEventListener('click', load);
+  if (resume) {
+    years.value = resume.year;
+    mode.value = resume.mode;
+    search.value = resume.query;
+    root.open = true;
+  }
+  for (const field of Object.values(facets)) field.addEventListener('change', () => paint());
   mode.addEventListener('change', () => paint()); search.addEventListener('input', () => paint());
   more.addEventListener('click', () => paint(true));
   return root;

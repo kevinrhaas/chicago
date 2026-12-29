@@ -41,8 +41,8 @@ Mira al capitán Heald leerle la orden a la compañía, y a sus oficiales acerca
 == stop council @61070e9a
 12 de agosto, por la tarde, en este terreno abierto fuera de la estacada. Heald escribió que los potawatomi de la región 'llegaron de todas partes para recibir los bienes del almacén de la factoría'. Aquí se reúne en consejo con sus líderes y les promete los bienes. Sus propios oficiales no quieren venir: 'El capitán Heald fue el único que asistió por parte de los militares.' En cambio, ocupan los blocaos que dominan esta explanada, abren las troneras y apuntan los cañones 'de modo que dominaran a toda la asamblea.' Es un consejo celebrado bajo los cañones. Ha prometido los bienes. No ha dicho qué piensa hacer con las armas y el whisky.
 
-== caption council @55f6f118
-Mira el consejo: Heald solo frente a los líderes, la multitud de pie alrededor, los cañones del blocao arriba.
+== caption council @e63be658
+Observa el consejo. Heald está solo ante los líderes, con la gente de pie alrededor. Los cañones del blocao están fuera y apuntan hacia ellos.
 
 == stop factory @b8a6c2b0
 13 de agosto, a primera hora de la tarde. Este edificio de troncos es la factoría, la casa de comercio del gobierno. De ella sale ahora todo lo que hay en los estantes: 'mantas, paños finos, percales, pinturas'. Heald añade 'una cantidad considerable de provisiones que no podíamos llevarnos.' La orden de Hull decía que los bienes podían ir a quienes estuvieran 'deseosos de escoltarlos hasta Fort Wayne'. Lo que Heald se guarda, las armas, la pólvora y el whisky, es lo que más les importa a todos los que miran. Esa noche, dentro de los muros, Heald hace algo que espera que nadie note.
@@ -53,8 +53,8 @@ Mira cómo los bienes salen de la factoría hacia la gente reunida, mientras Hea
 == stop covered-way @38447a29
 13 de agosto, por la noche, desde arriba. Un camino cubierto baja desde la esquina noreste del fuerte hasta el río. 'Esa misma noche llevaron las municiones y el licor, una parte a la poterna, y los arrojaron a un pozo'. Rompen los mosquetes y los tiran detrás. El resto del licor sale 'lo más secretamente posible por el portón norte, se rompieron las tapas de los barriles, y el contenido se vertió en el río.' Heald temía que 'le darían un mal uso'. No es ningún secreto: los golpes se oyen a lo lejos, y 'el sabor del agua a la mañana siguiente era, como lo expresó alguien, "grog fuerte."' Para la mañana, el río sabe a whisky, y un jinete de Fort Wayne está casi en el portón.
 
-== caption covered-way @06593c14
-Mira a los soldados sacar la pólvora y el whisky por la poterna y bajarlos por el camino cubierto hasta el río.
+== caption covered-way @2d079994
+Mira cómo los soldados sacan los mosquetes, la pólvora y el whisky por la poterna, pasan por el pozo y bajan al río por el camino cubierto.
 
 == stop the-gate @b4dd1288
 14 de agosto, al atardecer, en el portón principal. El capitán William Wells llega a caballo desde Fort Wayne con una escolta miami, según Heald 'unos 30 miamis'. Wells es tío de Rebekah Heald; ha venido a sacarla a ella y a su esposo, pero Wau-Bun dice 'demasiado tarde': las municiones ya están destruidas. Su sobrina y Heald lo llevan a los aposentos de Heald. Mañana a las nueve se abrirá el portón, y todos los que están adentro saldrán por él.

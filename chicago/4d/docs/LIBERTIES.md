@@ -55132,3 +55132,11 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting.
 **Ticket:** T-4766, T-4767, T-4768, T-4769.
 **Recorded:** 2026-12-29.
+
+### L-1893-downtown-trek-a-nickel-for-the-train — A Nickel for the Train
+
+**Decision:** Meet a passenger on State Street and return together to the Congress Street station approach.
+**Evidence:** Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair.
+**What is reconstructed:** The passenger, errand, walking line, time and keepsake are for play.
+**How to resolve:** Check the route again if the State Street tracks or the station approach move.
+**Recorded:** 2026-12-29.

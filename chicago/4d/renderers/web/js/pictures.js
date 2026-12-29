@@ -24,12 +24,8 @@
  */
 
 import { escapeHtml } from './citations.js';
-
-const storeUrl = (doc, file) => {
-  const base = doc?.image_store?.base_url;
-  if (!base || !file) return null;
-  try { return new URL(file, base).href; } catch { return null; }
-};
+import { t } from './strings/index.js';
+import { storeUrl, referenceOnly, creditOf } from './photos-tab.js';
 
 /** The pictures a scene's file holds for one structure; [] when none, null when not loaded. */
 export function picturesFor(doc, id) {
@@ -52,7 +48,8 @@ function heldOf(doc, id) {
 export function plateFor(doc, ids = [], picture = null) {
   for (const id of ids) {
     // T-3584: a jaunt may name which of its building's held pictures heads its card.
-    const held = heldOf(doc, id), p = (picture && held.find((h) => h.id === picture)) || held[0];
+    const held = heldOf(doc, id).filter(h => !referenceOnly(h) && creditOf(h));
+    const p = (picture && held.find((h) => h.id === picture)) || held[0];
     if (!p) continue;
     const holder = String(p.holder ?? '').split(' — ')[0].trim();
     return {
@@ -69,10 +66,9 @@ export function plateFor(doc, ids = [], picture = null) {
 /** The rights line, in the card's terse register. */
 function rightsLabel(p) {
   const r = String(p.rights ?? '').toLowerCase();
-  if (r.startsWith('pending')) return 'RIGHTS PENDING';
+  if (referenceOnly(p)) return 'REFERENCE COPY · ' + (r || 'rights not recorded').replace(/\s*—\s*link only$/, '').toUpperCase();
   if (r.startsWith('public domain')) return 'PUBLIC DOMAIN';
   if (r.startsWith('no known')) return 'NO KNOWN RESTRICTIONS';
-  if (p.reference_copy) return 'REFERENCE COPY · RIGHTS HELD BY HOLDER';
   if (r) return r.replace(/\s*—\s*link only$/, '').toUpperCase();
   return 'RIGHTS NOT RECORDED';
 }
@@ -91,6 +87,7 @@ function creditHtml(doc, p) {
   const holder = [p.holder, p.collection].filter(Boolean).join(' · ');
   return `<p class="pop-pic-kind">${escapeHtml([p.kind, p.view, p.date].filter(Boolean).join(' · '))}</p>
     <p class="pop-pic-title">${escapeHtml(p.title ?? p.id)}</p>
+    ${p.caption && p.caption !== p.title ? `<p>${escapeHtml(p.caption)}</p>` : ''}
     <p class="pop-pic-credit">${p.creator ? `${escapeHtml(p.creator)}<br>` : ''}${
       holder ? escapeHtml(holder) : 'holder not recorded'}</p>
     <p class="pop-pic-rights">${escapeHtml(rightsLabel(p))}</p>
@@ -136,7 +133,7 @@ export function picturesPaneHtml(doc, id, { open, failed = false } = {}) {
         aria-label="${escapeHtml(`Open ${p.kind ?? 'picture'}: ${p.title ?? p.id}`)}">
         ${thumbImg(doc, p, open)}
         <span class="pop-pic-tile-kind">${escapeHtml([p.kind, (p.date ?? '').slice(0, 14)].filter(Boolean).join(' · '))}</span>
-        <span class="pop-pic-tile-credit">${escapeHtml(p.creator ?? p.holder ?? 'holder not recorded')}</span>
+        <span class="pop-pic-tile-credit">${escapeHtml(referenceOnly(p) ? [p.creator, p.holder, rightsLabel(p)].filter(Boolean).join(' · ') : p.creator ?? p.holder ?? 'holder not recorded')}</span>
       </button></li>`).join('')}</ul>` : '';
   const links = linked.length ? `<h3 class="pop-pic-sub">Link only <span class="pop-count">${linked.length}</span></h3>
     <ol class="pop-pic-list">${linked.map((p) => `<li>
@@ -181,16 +178,57 @@ function viewerEl() {
   viewer.hidden = true;
   viewer.innerHTML = `<div class="pic-viewer-bar">
       <span class="pic-viewer-count" data-pv-count aria-live="polite"></span>
+      <button type="button" class="pic-viewer-close" data-pv-zoom aria-pressed="false"
+        aria-label="${escapeHtml(t('photos.archive.zoom'))}">＋</button>
       <a class="pic-viewer-full" data-pv-full target="_blank" rel="noopener">FULL SIZE ↗</a>
       <button type="button" class="pic-viewer-close" data-pv-close aria-label="Close">✕</button>
     </div>
     <div class="pic-viewer-stage">
       <button type="button" class="pic-viewer-step" data-pv-step="-1" aria-label="Previous picture">‹</button>
-      <img class="pic-viewer-img" data-pv-img alt="" decoding="async">
+      <div class="pic-viewer-scroll" data-pv-scroll>
+        <img class="pic-viewer-img" data-pv-img alt="" decoding="async" draggable="false">
+        <p role="status" data-pv-error hidden>${escapeHtml(t('photos.archive.unavailable'))}</p>
+      </div>
       <button type="button" class="pic-viewer-step" data-pv-step="1" aria-label="Next picture">›</button>
     </div>
     <div class="pic-viewer-credit" data-pv-credit></div>`;
   document.body.appendChild(viewer);
+  const frame = viewer.querySelector('[data-pv-scroll]');
+  const zoom = viewer.querySelector('[data-pv-zoom]');
+  const photo = viewer.querySelector('[data-pv-img]');
+  const error = viewer.querySelector('[data-pv-error]');
+  viewer._zoom = active => {
+    frame.classList.toggle('is-zoomed', active);
+    frame.tabIndex = active ? 0 : -1;
+    zoom.setAttribute('aria-pressed', String(active));
+    zoom.textContent = active ? '−' : '＋';
+    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+  };
+  zoom.addEventListener('click', () => viewer._zoom(!frame.classList.contains('is-zoomed')));
+  photo.addEventListener('error', () => {
+    if (viewer.hidden) return;
+    viewer._zoom(false);
+    photo.hidden = zoom.disabled = true;
+    error.hidden = false;
+  });
+  photo.addEventListener('load', () => {
+    photo.hidden = zoom.disabled = false;
+    error.hidden = true;
+  });
+  // The browser handles touch panning and keyboard scrolling. Add mouse drag.
+  let drag;
+  frame.addEventListener('pointerdown', e => {
+    if (!frame.classList.contains('is-zoomed') || e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = {x: e.clientX + frame.scrollLeft, y: e.clientY + frame.scrollTop};
+    frame.setPointerCapture(e.pointerId);
+  });
+  frame.addEventListener('pointermove', e => {
+    if (!drag || !frame.hasPointerCapture(e.pointerId)) return;
+    frame.scrollLeft = drag.x - e.clientX;
+    frame.scrollTop = drag.y - e.clientY;
+  });
+  frame.addEventListener('lostpointercapture', () => { drag = null; });
   viewer.addEventListener('click', (e) => {
     if (e.target.closest('[data-pv-close]') || e.target === viewer) { closePictureViewer(); return; }
     const step = e.target.closest('[data-pv-step]');
@@ -204,6 +242,7 @@ function viewerEl() {
     // Browser commands (including zoom) retain their ordinary default action.
     e.stopPropagation();
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target === frame && frame.tabIndex === 0 && e.key.startsWith('Arrow')) return;
     if (e.key === 'Escape') { e.preventDefault(); closePictureViewer(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); viewerShow(viewer._at + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); viewerShow(viewer._at - 1); }
@@ -246,6 +285,10 @@ function viewerShow(i) {
   // The thumbnail first (already loaded by the grid), then the full copy over it once it
   // has arrived, so a slow link shows the picture at once and sharpens. One full copy at
   // a time: a step away abandons the one still loading.
+  v._zoom(false);
+  v.querySelector('[data-pv-error]').hidden = true;
+  v.querySelector('[data-pv-zoom]').disabled = img.hidden = false;
+  v.querySelector('[data-pv-credit]').scrollTop = 0;
   img.src = thumb;
   img.alt = `${p.kind ?? 'Picture'}: ${p.title ?? p.id}`;
   if (full !== thumb) {

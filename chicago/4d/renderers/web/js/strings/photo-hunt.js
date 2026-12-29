@@ -81,6 +81,10 @@ export default register('hunt', {
   'pictures.visiting': 'Travelling to the spot this picture was drawn from.',
   'pictures.total': '{score} of {max} points',
   // T-3764: a set of photographs of any size and year (1871), taken before and just after the fire.
+  'fair.intro': 'Find the viewpoints of {count} photographs from the {scene} fair.',
+  'fair.daily': 'The order changes daily at midnight UTC. Camera positions are estimates, so use the buildings to line up each view.',
+  'fair.result': '{distance} metres from the estimated viewpoint · {score} points',
+  'fair.visit': 'Visit the estimated viewpoint',
   'photos.intro': 'Find the camera spots of {count} photographs of {scene} Chicago.',
   'photos.daily': 'The same {count} photographs have a daily order, using UTC. Some were taken just after the fire, so each reveal gives its own date.',
   'photos.open': 'Open the {count}-photo hunt',
