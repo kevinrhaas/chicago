@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4391, ts: '2026-12-29T10:06:44.459Z', date: 'Dec 29, 2026, 4:06 AM CT', title: 'Smoother arrivals on older PCs and simpler loading in 1871', kind: 'improvement',
+    items: [
+      'On 32-bit desktop browsers, new clothing and faces draw out of view first to reduce pauses when people approach.',
+      'Brick, painted and clapboard fronts in 1871 share graphics code while keeping their own colours, textures and spacing.',
+    ] },
   { v: 4390, ts: '2026-12-29T09:05:59.148Z', date: 'Dec 29, 2026, 3:05 AM CT', title: 'Steadier crossings and sharper detail on foot', kind: 'improvement',
     items: [
       'In 1835, cross the split logs of the North Branch bridge, then watch people step onto the newly cleared Tremont House landing.',
