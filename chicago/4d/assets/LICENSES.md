@@ -4730,3 +4730,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Fictional speech (T-4805, T-4806)
+
+Chicago 4D commissioned these original fictional lines and authorized their use in the project in the [audition ticket](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#owner-authorization-and-mac-handoff--2026-12-29). Text-directed synthetic adults, no reference speaker. The engine and weights use Apache-2.0 and stay outside the project. The permission for the recordings comes from the project owner. No existing narration or comparator audio is included.
+
+Each stem below covers the 48 kHz PCM master in `assets/audio/originals/intake/<stem>.wav`, its script, creation settings and hashes in `assets/audio/evidence/<stem>.json`, and its mono MP3 derivative in `renderers/web/audio/candidates/<stem>.mp3`. The catalogues give the delivery hashes and the single approved year for each.
+
+- `overheard-fort-boatman` (1812)
+- `overheard-tavern-keeper` (1835)
+- `overheard-newspaper-vendor` (1871)
+- `overheard-exposition-guide` (1893)
+- `overheard-prairie-driver` (1904)
+- `overheard-fair-demonstrator` (1933)

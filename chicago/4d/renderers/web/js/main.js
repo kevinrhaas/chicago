@@ -2037,6 +2037,14 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       get fair1933() { return YEAR === '1933' && api.camera?.position ? { ...fairCrowdHeard(api.camera.position), services: api.contextCity?.fairTransit?.services ?? [] } : null; },
       get fairDowntown() { return YEAR === '1893_downtown' ? fairHeard1893() : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
+      get anchors() { return api.scene?.anchors; },
+      get speechBusy() {
+        const street = api.streetTalk?.state;
+        // A direct link can enter the world during the landing animation.
+        const roaming = api.welcome?.state === 'world' && (journey.state === 'landed' || journey.state === 'exploring');
+        return !roaming || !!api.narration?.voice?.() || !!street?.speaking
+          || !!street?.talk || !!street?.telling || !!api.tales?.card?.open || !!api.tales?.askCard?.open;
+      },
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {

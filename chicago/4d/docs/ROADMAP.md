@@ -1,3 +1,7 @@
+## Overheard voices (T-4805, T-4806)
+
+Keep the six ambient lines separate from named narration. Review future additions on their scene line, a common neutral line and a level-matched existing script. Check the voice in the local wind mix before choosing it.
+
 ## Identifying a film view (T-4784)
 
 Keep the subject list in `tools/site_films/trailer-2026-12/subjects.json` aligned to the actual view when a take changes. Check the building sign and the ride being filmed, since a camera job can retain the name of an earlier location.

@@ -315,7 +315,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-4441: the fair's trains under way.
     'train-intramural-1893','train-steam-1893','train-cable-1893',
     // T-4441: the Moving Sidewalk while it runs.
-    'sidewalk-1893'].sort());
+    'sidewalk-1893',
+    'overheard-fort-boatman','overheard-tavern-keeper','overheard-newspaper-vendor',
+    'overheard-exposition-guide','overheard-prairie-driver','overheard-fair-demonstrator'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -350,6 +352,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
       // T-4161: the weather's sounds (recorded-audio.js), heard in any year only while weather.js has it rain or storm.
       assert.deepEqual(asset.approved_eras, ['1812','1835','1871','1904']); assert.equal(p.scene, 'any');
       assert(asset.duration_s <= 24, `${asset.id}: within the loop and one-shot budgets`);
+    } else if (p?.mode === 'overheard') {
+      assert.deepEqual(asset.approved_eras, [p.scene]);
+      assert(asset.duration_s <= 5 && !asset.loop && asset.delivery.bytes < 96000);
+      assert(p.anchor && p.gain <= .4 && p.max_distance_m <= 16);
     } else if (p?.mode === 'visible-work') {
       assert.deepEqual(asset.approved_eras, ['1812']);
       assert(p.bindings.length > 0 && p.bindings.every(b => b.scene === '1812'

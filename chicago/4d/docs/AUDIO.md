@@ -692,3 +692,22 @@ hotlinking the free library's preview servers at runtime. Explicit optional audi
 downloads should be sized per era and codec; they must not silently cache both
 music formats or every era. Safari/iOS gesture and background/resume behavior
 still require device verification before release.
+
+### Overheard voices (T-4805, T-4806)
+
+Six synthetic, fictional adults speak a single line each. Their words, delivery and placement are liberty L-overheard-4806. The [audition record](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4750-4999/T-4805-audition-voxcpm2-supplemental-character-voices-a.md#local-audition-29-december-2026) covers all 20 candidates. Only the six chosen scene takes enter the recorded catalogue. The audio credits filter “Fictional street voices” plays each on request.
+
+| Year | Free roam start | Speaker |
+|---|---|---|
+| 1812 | The fort's wharf | Boatman |
+| 1835 | Sauganash Hotel | Tavern keeper |
+| 1871 | State Street, ordinary city | Newspaper vendor |
+| 1893 | Grand Basin | Exposition guide |
+| 1904 | Glessner House | Carriage driver |
+| 1933 | Hall of Science | Demonstrator |
+
+For a listening check, turn on sound and Effects, choose noon and stay outdoors at the start for a few seconds. The source is 3 m ahead and 2 m right of the start, 1.6 m above terrain. At 16 m it falls silent. Daytime hours are 09–18, with the paper call from 07. The listener must stay nearby for 1.5 seconds. One voice at a time, at least 150 seconds between starts of the same line. No speech during a jaunt, another reading, the fire or the aftermath.
+
+The Effects layer uses the existing listener, walls, decoder and visibility controls. Only the active area's clip can load. Encoded limit 96,000 bytes, decoded limit 960,000 bytes (five seconds of mono 48 kHz), no idle cache. Audio publication replaces local paths with verified media URLs and removes the MP3s from the web mirror. Rebuild a delivery with `python3 tools/prepare_audio.py --candidates overheard-fort-boatman` or another stem from the intake, then verify its exact bytes before use.
+
+Run `node tools/test_overheard.mjs` and `node tools/test_overheard_browser.mjs`. Add `--hosted` to the latter for live media. It uses real scene coordinates and the sound graph on a test page at desktop and phone widths.

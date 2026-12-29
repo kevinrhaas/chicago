@@ -55147,3 +55147,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting.
 **Ticket:** T-4766, T-4767, T-4768, T-4769.
 **Recorded:** 2026-12-29.
+
+### L-overheard-4806 — Voices beside the walk
+
+**Decision:** Let a boatman, tavern keeper, newspaper vendor, guide, carriage driver and demonstrator speak briefly within earshot of six outdoor starting places.
+**Evidence:** The scene anchors locate the listener. The original audition scripts and listening decisions are recorded in T-4805. No eyewitness account supplies these lines.
+**What is reconstructed:** All six speakers are fictional adults. Their words, voices, accents, presence, hours and positions are illustrative. No remark belongs to a named resident, household member or guide in a jaunt.
+**How to resolve:** A documented quotation or a particular person's voice would need its own evidence and review. Keep these performances separate.
+**Ticket:** T-4805, T-4806.
+**Recorded:** 2026-12-29.

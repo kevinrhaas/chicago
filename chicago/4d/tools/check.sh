@@ -384,6 +384,8 @@ step "The map's ring: the heading pill on the face's rim, every key in a slot hu
   node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
+step "Fictional speech follows its own year, location, Effects level and decode budget (T-4806)" \
+  node tools/test_overheard.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \
   node tools/test_audio_hosting.mjs
 step "Jaunt narration: one script for app and voicer keyed by its words, only changed words or voices voiced, the player follows, queues, ducks and mutes (T-3578)" \
