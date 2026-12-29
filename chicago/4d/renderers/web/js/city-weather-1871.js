@@ -867,6 +867,32 @@ function partsBody() {
       cwAo = mix(1.0, mix(${CW_AO.reveal.toFixed(2)}, 1.0, smoothstep(0.0, 0.14, cwEdge)), cwPane) * (cwCell.x > 0.5 && cwCell.x < 1.5 ? ${CW_AO.door.toFixed(2)} : 1.0);
       cwGlass = cwPane;
       diffuseColor.rgb = mix(cwTx * cwChar, c * cwChar * 2.1, cwPane);
+      // T-4776–79. Follow the actual lights of fronts_parts, including the
+      // transom. The lower panel has a projecting bed and a sloping return.
+      // Use the existing glass and grime samples and fade before the fine
+      // lines alias. Preserve the char multiplier and night emission.
+      float cwNear = 1.0 - smoothstep(7.0, 18.0, length(vViewPosition));
+      if (cwNear > 0.0) {
+        vec2 lightUV = vec2(fract(cwL.x * 2.0), cwL.y);
+        vec2 rails = cwCell.x < 0.5 ? vec2(.168, .775) :
+                     cwCell.x < 1.5 ? vec2(.26, .68) : vec2(.49, 1.0);
+        vec2 borders = min(lightUV, 1.0 - lightUV);
+        float bar = min(abs(cwL.y - rails.x), abs(cwL.y - rails.y));
+        float shadow = (1.0 - smoothstep(.035, .14, min(borders.x, min(borders.y, bar) * 2.0))) * cwPane;
+        float band = fract(cwL.x - .23 * cwL.y + .018 * cwF.g + .28 * s1);
+        float glint = (1.0 - smoothstep(.03, .14, abs(band - .42))) * cwPane;
+        vec3 cwLeaf = diffuseColor.rgb * (1.0 - .61 * shadow) + vec3(.015, .023, .031) * glint * cwChar;
+        if (cwCell.x < 1.5) {
+          // Dirt on the kick panel, deeper at grade. A cross-grained,
+          // stepped rail between the glass and the recessed panel.
+          float dirt = 1.0 - smoothstep(.02, .19 + .32 * cwF.r, cwH);
+          cwLeaf *= mix(vec3(1.0), vec3(.52, .44, .36), dirt);
+          float bead = cwL.y - rails.y;
+          cwLeaf *= 1.0 + .58 * (1.0 - smoothstep(.002, .009, abs(bead - .01)))
+                        - .43 * (1.0 - smoothstep(.003, .023, abs(bead - .026)));
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, cwLeaf, cwNear);
+      }
     } else if (cwCell.y > 0.5 && cwCell.y < 1.5 && cwCell.x < 2.5 || cwCell.y > 2.5 && cwCell.y < 3.5 && cwCell.x < 1.5) {
       // iron, cornice and trim, canvas and boards: grime, soot higher up, rain runs, the street's mud
       float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
