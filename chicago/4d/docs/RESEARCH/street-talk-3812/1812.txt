@@ -1,0 +1,36 @@
+# Reconstructed English, L-street-talk-3812. The water detail, barracks, wharf and
+# riverbank follow data/jaunts/water-for-the-garrison-adults.json. No attributed words.
+soldier greet | Good day. Mind the buckets.
+settler greet | Good day to you.
+native_man greet | Good day. There is room to pass.
+native_woman greet | Good day. How are you?
+
+### buckets soldier+soldier
+A | Did you leave a bucket by the barracks?
+B | I left two. One leaks.
+A | Which one?
+B | Pick up the lighter one and you'll know.
+
+### wharf soldier+settler
+A | Are those sacks going down to the wharf?
+B | Just the two by the door.
+A | I'll give you a hand with the heavy one.
+B | Take the bottom, then. The string won't hold.
+
+### dry-ground native_man+native_man
+A | Where did you leave the canoe?
+B | On the bank, up above the water.
+A | Did you bring the paddles?
+B | They're under it. I turned it over.
+
+### bundle native_woman+native_man
+A | Will you carry this down to the river?
+B | Can I tie it to the other bundle?
+A | Leave it loose. I need the cloth inside.
+B | Here, take the cloth now. I'll tie up the rest.
+
+### landing native_man+settler
+A | Are you crossing the river?
+B | As soon as I get this load down the bank.
+A | There's a dry place to set it by the wharf.
+B | Good. I was afraid I'd have to hold it.

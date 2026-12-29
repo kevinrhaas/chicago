@@ -47864,7 +47864,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1812 scene gains three records at the forks of the river, found on Captain Whistler's draught of January 1808 at this work where the committed trace's index does not reach: the two small houses Quaife describes (\"two houses at the forks, one occupied by a discharged soldier\"), The discharged soldier's house at the forks, 1812 on the north bank east of the North Branch and Clark's house at the forks, 1812 on the south bank east of the South Branch, and the garrison's field lettered \"Company Garden & public Cornfield Eight acres\", The first fort's company garden and public cornfield at the forks, 1812. **That they were there, at the forks, and on which side of the main river is the sources'** (the draught; Quaife 1913 pp. 166-67, his reading of Whistler's description and of Surgeon Cooper). **The rulings.** The draught's \"One branch of Cheykago River\" is taken for the North Branch, because the river line it meets is the main stem coming round from the fort and the cornfield Quaife puts on the south side is drawn on the fort's side of it; so one house stands north of the main stem and one south. **Cooper's Clark is merged into the draught's second house**: Cooper counts one house near the forks, Whistler draws two the same winter and names one a discharged soldier's, and nothing read puts a third there. Which of the two was Clark's is not on the sheet as read; the south-bank house, beside the cornfield, is given to him. Both seats are set well back from the committed forks water (Wright 1834, +/-20 m) because the sheet's outside distances are \"not laid down by a scale\" and the forks lie far beyond anything earlier work's arrangement rule can open out."
+          "text": "the 1812 scene gains three records at the forks of the river, found on Captain Whistler's draught of January 1808 at this work where the committed trace's index does not reach: the two small houses Quaife describes (\"two houses at the forks, one occupied by a discharged soldier\"), The discharged soldier's house at the forks, 1812 on the north bank east of the North Branch and Clark's house at the forks, 1812 on the south bank east of the South Branch, and the garrison's field lettered \"Company Garden & public Cornfield Eight acres\", The first fort's company garden and public cornfield at the forks, 1812. **That they were there, at the forks, and on which side of the main river is the sources'** (the draught; Quaife 1913 pp. 166-67, his reading of Whistler's description and of Surgeon Cooper). **Source Images in the early walks.** The plans outline marks traced from Whistler (1808) and Harrison (1830). These outlines do not establish surveyed wall positions. Whistler’s number 31 leaves the families unnamed. The later jail drawing shows 1836. The Sauganash and jail drawings appeared in print in 1902. We chose tour stops and street centerlines as places to compare the views. The original viewpoints remain uncertain. **The rulings.** The draught's \"One branch of Cheykago River\" is taken for the North Branch, because the river line it meets is the main stem coming round from the fort and the cornfield Quaife puts on the south side is drawn on the fort's side of it; so one house stands north of the main stem and one south. **Cooper's Clark is merged into the draught's second house**: Cooper counts one house near the forks, Whistler draws two the same winter and names one a discharged soldier's, and nothing read puts a third there. Which of the two was Clark's is not on the sheet as read; the south-bank house, beside the cornfield, is given to him. Both seats are set well back from the committed forks water (Wright 1834, +/-20 m) because the sheet's outside distances are \"not laid down by a scale\" and the forks lie far beyond anything earlier work's arrangement rule can open out."
         },
         {
           "label": "Everything a visitor sees of their shape is invented",
@@ -76766,7 +76766,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-29, 2026-11-30."
+          "text": "2026-11-29, 2026-11-30. **1812, 1835 and downtown in 1893.** We invented the short exchanges between adults about fetching water, crossing the river and making a stop on a cable car. The settings come from the walks and the downtown transit reconstruction. The riders' clothes suggest their roles. No words are attributed to a named historical person. The English dialogue uses no imitation of an Indigenous accent."
         }
       ],
       "work_refs": [
@@ -76785,7 +76785,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-03: *\"can you cast street voices for the other years and start recording? start with 1812, then 1871 and finish with 1835\"*, then *\"when you give an answer, gently restate the question and then answer... and if you can do that add that splice that into the existing question answers\"*. The people of 1812 and 1835 are cast, by the roles, sex and age the tales library holds for them (the street talk generator voices 1812, voices 1835), into stock ElevenLabs voices of their kinds (the voices data `street:<kind>`), and their stories and answers are recorded in them as 1904's and 1871's are (“The people of 1904 say short things aloud as you pass or greet them”). They have no street lines and no conversations: only what a visitor asks or is told. An answer now opens with its question said back in the teller's person and a breath (\"What's my favourite colour? Hmm.\"), made from the question's words by the walkthrough's asks code echoOf and recorded as its own short clip, so answers recorded before keep their clips and the echo plays before them where it has been recorded."
+          "text": "the owner, 2026-12-03: *\"can you cast street voices for the other years and start recording? start with 1812, then 1871 and finish with 1835\"*, then *\"when you give an answer, gently restate the question and then answer... and if you can do that add that splice that into the existing question answers\"*. The people of 1812 and 1835 are cast, by the roles, sex and age the tales library holds for them (the street talk generator voices 1812, voices 1835), into stock ElevenLabs voices of their kinds (the voices data `street:<kind>`), and their stories and answers are recorded in them as 1904's and 1871's are (“The people of 1904 say short things aloud as you pass or greet them”). The first recordings covered only what a visitor asks or is told. The later street exchanges are described in “The people of 1904 say short things aloud as you pass or greet them”. An answer now opens with its question said back in the teller's person and a breath (\"What's my favourite colour? Hmm.\"), made from the question's words by the walkthrough's asks code echoOf and recorded as its own short clip, so answers recorded before keep their clips and the echo plays before them where it has been recorded."
         },
         {
           "label": "Invented",
@@ -98567,7 +98567,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-15."
+          "text": "2026-12-15. **Staff and visitor cards at both fairs and in downtown Chicago.** The reports, directories and guides cited on the cards document the routes, exhibits, prices and directions. We imagined which details would matter to each worker or visitor, chose the viewpoints and linked these roles to nearby figures. These prompts give the visitor a way to look around. They do not identify the people shown or supply words or biographies for them."
         }
       ],
       "work_refs": [
@@ -105323,7 +105323,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8."
+          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8. **Reading pages.** The three readings in the two fairs and downtown pair credited plates with excerpts or printed addresses. Andrews wrote the commentary accompanying the 1893 fair view in 1905."
         },
         {
           "label": "Evidence",

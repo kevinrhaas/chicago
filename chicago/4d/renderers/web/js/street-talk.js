@@ -239,7 +239,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   // Where a voice comes from: the speaker's head in the scene (three's world: x east, y up, z south).
   function headOf(actor) {
     const m = actor?.root?.matrixWorld?.elements;
-    if (m && [m[12], m[13], m[14]].every(Number.isFinite) && (m[12] || m[13] || m[14])) return { x: m[12], y: m[13] + STREET.head_m, z: m[14] };
+    if (m && [m[12], m[13], m[14]].every(Number.isFinite) && (m[12] || m[13] || m[14])) return { x: m[12], y: m[13] + (actor.seated ? 0.75 : STREET.head_m), z: m[14] };
     return Number.isFinite(actor?.e) ? { x: actor.e, y: STREET.head_m, z: -actor.n } : null;
   }
   // How far the listener is: the eye where there is one (as the street's other sounds), else feet.
@@ -372,7 +372,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
       const a = near[i], b = near[j];
       if (taken.has(a) || taken.has(b) || Math.hypot(a.e - b.e, a.n - b.n) > STREET.pair_m) continue;
-      const ids = [a.personId ?? a.id, b.personId ?? b.id].map(String).sort();
+      const ids = [a.chatId ?? a.personId ?? a.id, b.chatId ?? b.personId ?? b.id].map(String).sort();
       out.push({ id: `pair:${ids.join('|')}`, members: [a, b], pair: true });
       taken.add(a); taken.add(b);
     }

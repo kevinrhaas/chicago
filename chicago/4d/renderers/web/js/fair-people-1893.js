@@ -340,6 +340,7 @@ export function createFairPeople(hour, {survey=false}={}) {
     }
   });
   return {
+    people,
     assetIds:[...new Set(people.map(p=>p.asset_id))],
     outdoors(v, within, limit) {
       const h = hour() ?? 9.25;

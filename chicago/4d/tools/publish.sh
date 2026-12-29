@@ -438,6 +438,7 @@ python3 tools/compile_pictures.py >/dev/null
 mkdir -p "$SITE/data/pictures"
 cp -f data/pictures/*.json "$SITE/data/pictures/"
 cp -a data/pictures/1871-plates "$SITE/data/pictures/"
+cp -a data/pictures/1812-plates data/pictures/1835-plates "$SITE/data/pictures/"
 # The building summaries the Inspect app reads (T-2635): one file per scene, compiled from
 # the authored data/summaries/ records by the same gate check.sh runs, so a record the gate
 # refuses stops the publish rather than reaching a visitor. DERIVED HERE, not committed

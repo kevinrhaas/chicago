@@ -3,6 +3,7 @@
 import { t } from './strings/index.js';
 import { photosTab, storeUrl, yearLabel, mediumOf, referenceOnly, creditOf, captionOf } from './photos-tab.js';
 import { openPictureViewer } from './pictures.js';
+import { readingPanel } from './source-reading.js';
 import { ROUTE_YEARS } from './teacher-route.js';
 
 // Remember the originating row only when leaving for Inspect. No image data is cached.
@@ -35,7 +36,7 @@ export function sourceRows(data) {
       const label = document ? medium : !thumb ? tr('links') : referenceOnly(p) ? tr('reference') : tr('images');
       const later = p.years?.[0] > Number(data.scene.slice(0, 4)) ? tr('later', {year: data.scene.slice(0, 4)}) : '';
       const search = [place, title, p.title, p.creator, p.holder, date, yearLabel(p), collection, medium,
-        p.kind, p.view, p.caption, p.rights, label, later].map(foldText).join(' ');
+        p.kind, p.view, p.caption, p.excerpt, p.rights, label, later].map(foldText).join(' ');
       rows.push({ data, id, p, place, url, thumb, credit, title, date, search, document, medium, collection, label, later });
     }
   }
@@ -45,7 +46,7 @@ export function sourceRows(data) {
     row.repeat = row.thumb && seen.has(row.thumb) ? 1 : 0;
     if (row.thumb) seen.add(row.thumb);
   }
-  return rows.sort((a,b) => Number(!!b.thumb) - Number(!!a.thumb) || a.repeat - b.repeat || a.place.localeCompare(b.place));
+  return rows.sort((a,b) => Number(!!b.thumb) - Number(!!a.thumb) || Number(!!b.p.reading) - Number(!!a.p.reading) || a.repeat - b.repeat || a.place.localeCompare(b.place));
 }
 
 export function matchingRows(rows, query, mode, filters = {}) {
@@ -127,6 +128,10 @@ export function sourceBrowser(doc, ctx) {
     box.append(make('div', r.title),
       make('small', [...new Set([r.label, r.medium, r.date, r.later].filter(Boolean))].join(' · '), 'nav-sub'),
       make('small', [...new Set(credits)].join(' · '), 'nav-sub'));
+    if (r.p.reading) {
+      const reading = readingPanel(doc, r.data, r.data.scene, r.id);
+      if (reading) box.append(reading);
+    }
     if (r.url) {
       const a = make('a', tr('source')); a.href = r.url; a.rel = 'noopener noreferrer'; a.target = '_blank'; box.append(a);
     }
