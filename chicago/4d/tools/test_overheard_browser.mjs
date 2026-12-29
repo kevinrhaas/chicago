@@ -14,7 +14,7 @@ const cases = catalog.assets.filter(a => a.scene_placement?.mode === 'overheard'
 });
 assert.equal(cases.length,6);
 const origin = 'https://dev.chicago.polecat.live';
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined });
 try {
   for (const width of [1280,390]) {
     const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: width < 500, hasTouch: width < 500 });
