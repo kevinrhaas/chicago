@@ -6235,6 +6235,18 @@ step "year packs: every file a pack lists ships at the hash it lists (T-2561)" \
 step "publication aliases retain exact bytes, logical LOD identities, year membership and strict source integrity (T-2795)" \
   node tools/test_published_assets.mjs --check
 
+step "shingle edges follow the existing roof courses (T-4785)" \
+  node tools/test_early_roof_finish.mjs
+
+step "bridge house boarding and glass fit behind the sash (T-4786)" \
+  node tools/test_bridge_house_finish.mjs
+
+step "conservatory finishes stay on the kit and preserve views through the panes (T-4787)" \
+  node tools/test_glasshouse_finish.mjs
+
+step "gilded ribs meet the dome and fanlight rails fit their openings (T-4788)" \
+  node tools/test_fair_landmark_profiles.mjs
+
 # T-4640: a model the media host serves instead of the site (the Glessner house's full
 # model, 34 MiB of an 815 MiB ceiling). The self-tests hold the rules: a model enters the
 # catalogue only at its stamped bytes and with its fallback on the site, a deploy removes
