@@ -1,0 +1,15 @@
+# T-4675: 1812, from the fort's south-west corner along the river to the camp at the bend, then over the prairie
+# to the old river mouth: 1,160 m over seven tiles' edges, with the plants dealt around the walker all the way.
+bank, 914.12, 30.88
+bend, 855.38, 23.38
+bend_end, 843.62, 20.12
+camp, 798.12, -21.88
+camp_out, 842.88, 19.62
+prairie_edge, 857.38, 23.38
+prairie, 1027.88, -249.38
+prairie_south, 1027.88, -284.62
+prairie_end, 1029.88, -316.12
+old_bank, 1122.88, -429.62
+old_bank_end, 1126.12, -441.12
+river_mouth, 1150.12, -489.88
+back, 1151.37, -390

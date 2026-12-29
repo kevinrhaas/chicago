@@ -3,6 +3,7 @@
 #include "Algo/Count.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -227,9 +228,28 @@ FString ChicagoPlaces::Distance(const FVector2D& From, const FVector2D& To) {
 }
 
 FString ChicagoPlaces::SceneForLevel(const FString& LevelName) {
-	FString Name = LevelName;
-	if (Name.RemoveFromStart(TEXT("Slice")) && Name.Left(4).IsNumeric()) return Name;
-	return TEXT("1835");
+	const auto Digit = [&LevelName](int32 I) { return LevelName.IsValidIndex(I) && FChar::IsDigit(LevelName[I]); };
+	for (int32 I = 0; I < LevelName.Len(); ++I) {
+		if (!Digit(I)) continue;
+		int32 End = I;
+		while (Digit(End)) ++End;
+		if (End - I != 4) { I = End; continue; }
+		// A scene's own second word is in small letters (1893_downtown); a level's is not (Chicago1835_Preview).
+		const FString Rest = LevelName.Mid(End);
+		const bool bOfScene = Rest.Len() > 1 && Rest[0] == TEXT('_') && Rest.Equals(Rest.ToLower(), ESearchCase::CaseSensitive);
+		return LevelName.Mid(I, 4) + (bOfScene ? Rest : FString());
+	}
+	return FString();
+}
+
+bool ChicagoPlaces::LoadForLevel(const FString& LevelName, FChicagoPlaceBook& Book, FString& OutError) {
+	const FString Scene = SceneForLevel(LevelName);
+	bool bRead = false;
+	if (Scene.IsEmpty()) OutError = TEXT("This level names no year, so it has no places to show.");
+	else bRead = Book.LoadFile(FPaths::ProjectContentDir() / TEXT("ChicagoData") / FString::Printf(TEXT("places_%s.json"), *Scene), OutError);
+	UE_LOG(LogTemp, Display, TEXT("CHICAGO_PLACES level=%s scene=%s shown=%s places=%d sources=%d %s"), *LevelName, *Scene, *YearShown(LevelName),
+		Book.Places.Num(), Book.Sources.Num(), *OutError);
+	return bRead;
 }
 
 bool ChicagoPlaces::InRing(const TArray<FVector2D>& Ring, const FVector2D& P) {

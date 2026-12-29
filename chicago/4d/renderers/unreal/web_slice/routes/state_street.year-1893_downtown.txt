@@ -1,0 +1,7 @@
+# T-4675: downtown in the summer of 1893, from the Congress Street terminal to State Street and up it through the
+# shops along the cable cars' tracks: 1,030 m over five tiles' edges, where the most tiles are loaded at once.
+congress, 850.62, -1224.38
+state, 848.62, -1220.62
+state_street, 832.12, -746.88
+state_north, 835.62, -393.88
+end, 831.88, -218.62

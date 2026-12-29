@@ -89,9 +89,23 @@ CHICAGO_TEST(FChicagoDataTest, "Data") {
 	TestFalse(TEXT("a source that does not resolve is refused"), Book.LoadJson(FString(Small).Replace(TEXT("\"cites\":[0]"), TEXT("\"cites\":[7]")), Error));
 	TestEqual(TEXT("with no half-read places"), Book.Places.Num(), 0);
 	TestFalse(TEXT("a broken file is refused"), Book.LoadJson(TEXT("{"), Error));
-	for (const auto& [Level, Year] : TMap<FString, FString>{{TEXT("Slice1904"), TEXT("1904")}, {TEXT("Slice1893_downtown"), TEXT("1893_downtown")}, {TEXT("Chicago1835_Preview"), TEXT("1835")}}) {
-		TestEqual(Level, ChicagoPlaces::SceneForLevel(Level), Year);
+	for (const auto& [Level, Year] : TMap<FString, FString>{{TEXT("Slice1904"), TEXT("1904")}, {TEXT("Slice1893_downtown"), TEXT("1893_downtown")},
+		{TEXT("Year1904"), TEXT("1904")}, {TEXT("Year1893_downtown"), TEXT("1893_downtown")}, {TEXT("Chicago1835_Preview"), TEXT("1835")},
+		{TEXT("Year2050"), TEXT("2050")}, {TEXT("Year20505"), TEXT("")}, {TEXT("Entry"), TEXT("")}, {TEXT(""), TEXT("")}}) {
+		TestEqual(FString::Printf(TEXT("the year of level '%s'"), *Level), ChicagoPlaces::SceneForLevel(Level), Year);
 	}
+	TestEqual(TEXT("downtown shows its year as the web does"), ChicagoPlaces::YearShown(TEXT("Year1893_downtown")), FString(TEXT("1893")));
+	for (const TCHAR* Year : {TEXT("1812"), TEXT("1835"), TEXT("1871"), TEXT("1893"), TEXT("1893_downtown"), TEXT("1904"), TEXT("1933")}) {
+		FChicagoPlaceBook Whole;
+		TestTrue(FString::Printf(TEXT("the whole-year level of %s finds its places"), Year), ChicagoPlaces::LoadForLevel(FString(TEXT("Year")) + Year, Whole, Error)
+			&& Whole.Scene == Year && Whole.Places.Num() > 0);
+	}
+	FChicagoPlaceBook None;
+	TestFalse(TEXT("a year this build does not carry shows no other year's places"), ChicagoPlaces::LoadForLevel(TEXT("Year2050"), None, Error));
+	TestEqual(TEXT("and says so"), Error, FString(TEXT("This build carries no place data for this year.")));
+	TestFalse(TEXT("nor does a level without a year"), ChicagoPlaces::LoadForLevel(TEXT("Entry"), None, Error));
+	TestEqual(TEXT("which says that"), Error, FString(TEXT("This level names no year, so it has no places to show.")));
+	TestEqual(TEXT("and neither has a place"), None.Places.Num(), 0);
 	return true;
 }
 
@@ -408,6 +422,11 @@ CHICAGO_TEST(FChicagoInputTest, "FocusAndInput") {
 	if (!TestNotNull(TEXT("run with -game: the player's pawn carries the panel"), Places)) return false;
 	// With no window on the screen, macOS's text input says so each time the search box takes the keyboard.
 	AddExpectedMessagePlain(TEXT("a context failed when its window couldn't be found"), ELogVerbosity::Error, EAutomationExpectedMessageFlags::Contains, -1);
+	// The level it runs in (Entry) names no year, so the check brings one.
+	TSharedPtr<FChicagoPlaceBook> Book = MakeShared<FChicagoPlaceBook>();
+	FString Error;
+	if (!TestTrue(TEXT("1835's places are there"), Book->LoadFile(DataFile(TEXT("1835")), Error))) return false;
+	Places->State().SetBook(Book, FString());
 	TSharedPtr<FChicagoInputRun> Run = MakeShared<FChicagoInputRun>();
 	Run->Test = this; Run->PC = PC; Run->Places = Places;
 	ADD_LATENT_AUTOMATION_COMMAND(FChicagoInputSteps(Run));
