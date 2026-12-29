@@ -19,7 +19,12 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
     face(c,...pts);
     if(!doubleSided)face(c,...pts.reverse());
   };
-  const count=light?10:24;
+  // T-4772. The planking, dark sewn edge and rub rail are reconstructed.
+  // Keep the original side profile and floor level. Fit boards to the
+  // changing beam of the hull, without a second surface for their seams.
+  const boards=light ? [wood,'#af8050',wood] :
+    ['#875e3f',wood,'#ad8055','#91663e','#b28458',wood,'#875e3f'];
+  const count=light?12:24;
   const rail=launch?wood:dark;
   const h=launch ? .77 : .37;
   // Narrow the section to a post at either end. The gondola has a
@@ -36,14 +41,21 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
         face(c,row(side,a,k0,y0),row(side,b,k0,y0),row(side,b,k1,y1),row(side,a,k1,y1));
       };
       strake(launch?'#692f23':dark,-.52,.065,.45,.82);
-      strake(launch?trim:dark,.065,h,.82,1);
-      strake(rail,h,h+.06,1,.91);
-      strake(oak,h+.06,.16,.91,.69);
-      // Keep the contrasting stripe just outside the flared hull.
-      const scale=y=>1.008-.18*(h-y)/(h-.065);
+      // Build the painted stripe into the skin. An offset strip previously
+      // hovered clear at the beam and fought the paint at the stems.
+      const scale=y=>1-.18*(h-y)/(h-.065);
+      const body=launch?trim:dark;
+      strake(body,.065,h-.13,.82,scale(h-.13));
       strake(launch?green:trim,h-.13,h-.095,scale(h-.13),scale(h-.095));
+      strake(body,h-.095,h,scale(h-.095),1);
+      strake(rail,h,h+.036,1,1);
+      strake(launch?'#b18356':dark,h+.036,h+.06,1,.91);
+      strake(oak,h+.06,.16,.91,.69);
     }
-    face(oak,row(-1,t,.69,.16),row(1,t,.69,.16),row(1,s,.69,.16),row(-1,s,.69,.16));
+    const plank=(j,z)=>row(1,z,.69*(2*j/boards.length-1),.16);
+    for(let j=0;j<boards.length;j++) {
+      face(boards[j],plank(j,t),plank(j+1,t),plank(j+1,s),plank(j,s));
+    }
   }
   for (const side of [-1,1]) {
     const t=side;
@@ -65,6 +77,7 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
   }
   // Form the awning over transverse bows. Valances hang off both
   // edges, with a dark hem following the cutouts in plate 52.
+  const hem=launch ? .026 : .046, binding=launch?green:dark;
   const bays=launch?6:2;
   const span=launch?2*bays*launchBoardingOffset(length):3.25,w=width*(launch ? .414 : .43);
   const cap=span/2+.27,top=water+(launch?2.58:1.57);
@@ -83,9 +96,8 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
         const depth=launch ? .115+.068*((v===t?i:i+1)%2) : .42-.25*(1-v*v);
         return [x,y-depth+hem,z];
       };
-      const h=launch?0:.046;
-      sheet(trim,rim(t,end),rim(u,end),endCloth(u,h),endCloth(t,h));
-      if(h)sheet(dark,endCloth(t,h),endCloth(u,h),endCloth(u,0),endCloth(t,0));
+      sheet(trim,rim(t,end),rim(u,end),endCloth(u,hem),endCloth(t,hem));
+      sheet(binding,endCloth(t,hem),endCloth(u,hem),endCloth(u,0),endCloth(t,0));
     }
   }
   for(const side of [-1,1]) {
@@ -93,10 +105,13 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
     for(let i=0;i<=bays;i++) {
       const z=(i/bays-.5)*span;
       const foot=row(side,z*2/length,.96,h+.02);
-      rod(foot,roof(.86*side,z),.04,.031,rail);
+      // The bows sit beneath the cloth. Stop the struts within the bow.
+      const head=roof(.86*side,z);
+      if(!light)head[1]-=.044;
+      rod(foot,head,.04,.031,rail);
       if(!light && side===1)for(let j=0;j<panels;j++) {
         const a=2*j/panels-1;
-        const rib=t=>[t*w,roof(t,z)[1]-.025,z];
+        const rib=t=>[t*(w-.022),roof(t,z)[1]-.044,z];
         rod(rib(a),rib(a+2/panels),.032,.032,oak);
       }
       if(i===bays || (moor && side===moor.side && i===bays/2))continue;
@@ -108,7 +123,7 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
         for(const y of [.54,.71])box(side*(w*.78-.024),seat,.036,len,water+y,water+y+.078,wood);
       }
     }
-    const lobes=launch?18:3,steps=light?4:8;
+    const lobes=launch?18:3,steps=launch?(light?2:5):(light?4:8);
     for(let i=0;i<lobes;i++) for(let j=0;j<steps;j++) {
       const p=(k,h)=>{
         const t=k/steps,z=cap*(2*(i+t)/lobes-1);
@@ -116,9 +131,8 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
         const depth=launch ? .115+.073*cut : .42-.29*cut;
         return [side*w,h==null?top:top-depth+h,z];
       };
-      const hem=launch?0:.046;
       sheet(trim,p(j),p(j+1),p(j+1,hem),p(j,hem));
-      if(hem)sheet(dark,p(j,hem),p(j+1,hem),p(j+1,0),p(j,0));
+      sheet(binding,p(j,hem),p(j+1,hem),p(j+1,0),p(j,0));
     }
   }
   if(moor) {

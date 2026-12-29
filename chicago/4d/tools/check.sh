@@ -11400,6 +11400,10 @@ step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
 step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
   node tools/test_fabric_r13_silk_brass_stripes.mjs
 
+step "Open riverboat planks meet the stems and the stowed oars rest on their seats (T-4770)" node tools/test_open_hulls.mjs
+step "Telegraph and utility crossarms carry fitted braces and glass at each wire seat (T-4771)" node tools/test_pole_fittings.mjs
+step "The fair boats keep continuous hulls and fittings at both detail levels (T-4772)" node tools/test_fair_boat_details.mjs
+
 # T-4718 (owner's iPad, 2026-12-27, dev, 1933 fair, 1 July 9:15 am): two women in long navy dresses
 # on a fair bench showed their knee caps through holes in the skirt and their hands and wrists through
 # it at the lap. On the real exports dressed by dress()'s own passes for 1933 (the frock, the blouse
