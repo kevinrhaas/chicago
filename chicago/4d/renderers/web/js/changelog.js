@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4397, ts: '2026-12-29T17:38:51.529Z', date: 'Dec 29, 2026, 11:38 AM CT', title: 'Faster street drawing and Great Fire transitions', kind: 'improvement',
+    items: [
+      'The city sorts street details more quickly while keeping their draw order.',
+      'The Great Fire reuses building records and checks nearby landmarks to decide when trees burn.',
+    ] },
   { v: 4396, ts: '2026-12-29T17:27:21.460Z', date: 'Dec 29, 2026, 11:27 AM CT', title: 'Explore all six years from the same controls', kind: 'feature',
     items: [
       'Jump lists all six years. Choose a starting place and switch districts in 1893.',
