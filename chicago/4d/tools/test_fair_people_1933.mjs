@@ -194,7 +194,42 @@ for(const detail of ['full','light']){
 // Kevin 2026-12-17: the same outings and posts on the shared people, walked by crowd.js.
 {
   let hour=12;
-  const source=createFairPeople1933(()=>hour);
+  let seconds=0;
+  const source=createFairPeople1933(()=>hour,undefined,null,{now:()=>seconds});
+  // T-4755. Read through the same moving source as crowd.js. The clock
+  // selects an admission period, while real seconds advance the file.
+  const lineAt=(booth,minute,t=0)=>{
+    hour=minute/60; seconds=t;
+    const line=source.people.find(p=>p.record.queue===booth)?.record.line;
+    assert.ok(line,booth);
+    const [e,n]=line.slots[0];
+    return source.outdoors({e,n},15,200).filter(p=>p.record.queue===booth);
+  };
+  for(const [booth,start,end] of [
+    ['adler_show',570,603], ['wings_show',1115,1143], ['ge_magic',540,1320],
+    ['stadium',540,1320], ['stadium_back',540,1320],
+  ]) {
+    assert.equal(lineAt(booth,start-1).length,0,booth);
+    assert.equal(lineAt(booth,end).length,0,booth);
+    const heads=new Set();
+    for(let t=0;t<64;t+=2.5){
+      const file=lineAt(booth,start,t);
+      assert.ok(file.length>=2,booth);
+      for(const [i,p] of file.entries()){
+        if(p.slot===0)heads.add(p.person);
+        for(const q of file.slice(i+1))
+          assert.ok(Math.hypot(p.at.e-q.at.e,p.at.n-q.at.n)>.75,booth+' spacing');
+      }
+    }
+    assert.ok(heads.size>=3,booth+' advances');
+  }
+  for(const h of [19,20,21]){
+    assert.ok(lineAt('wings_show',h*60-10).length>=5);
+    assert.equal(lineAt('wings_show',h*60+10).length,0);
+  }
+  assert.ok(lineAt('adler_show',630).length>=6);
+  assert.equal(lineAt('adler_show',1110).length,0);
+  hour=12; seconds=0;
   assert.equal(source.people.length,new Set(source.people.map(p=>p.person)).size);
   for(const asset of source.assetIds)assert.match(asset,/_1904(_|$)/,'a portable person, not the primitive wardrobe');
   const visitors=source.people.filter(p=>p.role==='visitor');

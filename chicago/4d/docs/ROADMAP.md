@@ -50,6 +50,10 @@ Measure the first walk separately from a return along the same route. Check near
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
 
+## Admission and boarding at the 1933 fair (T-4755)
+
+Seek a July 1 Adler programme, an Electrical Building plan showing the GE auditorium entrance and a promenade photograph of pageant admission. Check the four inferred gate lanes and Soldier Field boarding positions against ground-level photographs before extending the fences. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+
 ## Sidewalks and fences in 1933 (T-4750)
 
 Compare the Soldier Field express lane, the North and 31st Street admission lanes and the Adler waiting area with dated views. Locate the GE auditorium door and the Wings of a Century box office before staging their queues. Keep exits and through walks clear. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).

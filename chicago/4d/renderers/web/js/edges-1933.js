@@ -7,6 +7,7 @@ import { bias, walkBias, streetBias } from './paving-depth-1933.js';
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
+import {admissionLanes1933} from './gate-arrivals-1933.js';
 import {EDGES} from './edges-1933-data.js';
 import {nearRange} from './reach-1933.js';
 import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf,lampsAtDusk} from './lake-shore-drive-1933.js';
@@ -481,6 +482,58 @@ function paintByInstance(material) {
   return material;
 }
 
+// T-4755. At the North and 31st Street windows the little collection lanes
+// run along the booth, off the arrival walk. Local x follows the buyer out,
+// y points left. The side next to the wall changes at the south booth.
+function admissionControls(ground,confidence,light,footprints){
+  const k=kit(), iron=0x30483f, foot=0x25352e, brass=0xa78755, tube=0xb5b0a2;
+  for(const {booth,stile:[e,n],u,v,side} of admissionLanes1933()){
+    const h=ground(e,n);
+    k.frame(e,n,h,u,v);
+    const rect=(id,y,w,d,top)=>{
+      const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+        const [x,,z]=k.at(a*w/2,y+b*d/2,0);
+        return [x,-z];
+      });
+      footprints.push({id:'admission_1933:'+booth+':'+id,pts,top:h+top});
+    };
+    // Pipe handrails on shoes. Return each rail to the ground before
+    // the ticket opening so there is room to turn from the counter.
+    for(const y of [side*.59,-side*.91]){
+      for(const x of [-1,1]){
+        k.block(x,y,.03,.065,.065,.97,iron);
+        if(!light) k.block(x,y,.075,.14,.14,.065,foot);
+      }
+      k.block(0,y,1,2.065,.06,.06,iron);
+      if(!light) k.block(0,y,.53,2,.036,.036,iron);
+      rect(y*side>0?'inner':'outer',y,2.07,.14,1.06);
+    }
+    const p=-side*.91;
+    k.block(0,p,.03,.46,.39,.14,foot);
+    k.block(0,p,.17,.34,.32,.74,iron,.85);
+    k.block(0,p,.91,.43,.37,.24,iron);
+    k.block(0,p,1.15,.45,.39,.045,brass);
+    k.block(0,p,1.195,.4,.34,.045,foot,.8);
+    rect('stile',p,.46,.39,1.24);
+    // Lohr p. 208 identifies the three-bar Percy equipment. Reconstruct
+    // an inclined spindle with the two upper arms partway through a turn,
+    // leaving the middle of the lane open. Dimensions and paint inferred.
+    const hub=[0,-side*.69,.95];
+    k.bar([0,p,1.17],hub,.12,brass);
+    k.block(0,hub[1],.87,.16,.13,.16,brass);
+    for(const angle of [Math.PI/3,Math.PI,5*Math.PI/3]){
+      const c=Math.cos(angle), s=Math.sin(angle);
+      const tip=[.46*s*Math.SQRT1_2,hub[1]+side*.23*(1+c),hub[2]+.23*(c-1)];
+      k.bar(hub,tip,.045,tube);
+      if(!light) k.block(tip[0],tip[1],tip[2]-.026,.052,.052,.052,brass);
+    }
+  }
+  const mesh=new THREE.Mesh(k.geometry(),material(confidence));
+  mesh.name='context:fair:edges:admission';
+  mesh.castShadow=mesh.receiveShadow=true;
+  return mesh;
+}
+
 export async function edges1933(ground,confidence,detail) {
   const light=detail==='light', pieces=[], footprints=[], decks=[];
   const record=(id,label,note,source_ids,extra={})=>({id,label,note,source_ids,confidence:'reconstructed',...extra});
@@ -734,6 +787,11 @@ export async function edges1933(ground,confidence,detail) {
     // Keep the southern lamp clear of the steel walk's deck and truss.
     for(const s of [-27,0,27]) lampSpots.push(P(s,near+1.2));
   }
+
+  pieces.push({mesh:admissionControls(ground,confidence,light,footprints),
+    record:record('admission_1933','Fair entrance turnstiles',
+      'A three-bar turnstile recorded each admission on a master counter in the Administration Building. These lanes beside the North and 31st Street ticket windows show how visitors might have entered. Their number, positions and fittings are estimates.',
+      [sanborn,guide,'lohr_fair_management_sky_ride'])});
 
   // --- The 18th Street footbridge: a lattice span on open cross-braced
   // bents, with stairs to 18th Street, the platform and the lot.

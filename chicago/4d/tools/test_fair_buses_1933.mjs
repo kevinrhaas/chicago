@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { stadiumLines1933 } from '../renderers/web/js/fair-lines-1933.js';
 import { pavingData } from '../renderers/web/js/paving-data.js';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -32,6 +33,9 @@ const onLane=(e,n)=>lanes.some(path=>path.some(([x,z],i)=>{
  const [a,b]=path[i-1],u=x-a,v=z-b,t=Math.max(0,Math.min(1,((e-a)*u+(-n-b)*v)/(u*u+v*v||1)));
  return Math.hypot(e-a-u*t,-n-b-v*t)<2.2;
 }));
+const burnham=JSON.parse(readFileSync(new URL('data/traces/fairgrounds/1933/burnham-walks.json',root)));
+const crossings=['Illinois side walk','Stadium colonnade connection','Swedish pavilion walk',
+  'Stadium transit connection','Czechoslovakian pavilion walk'];
 let full;
 for(const detail of ['full','light']) {
  const result={pieces:[],footprints:[]};
@@ -41,7 +45,7 @@ for(const detail of ['full','light']) {
  assert.equal(mats.length,1);
  assert.equal(keys.length,new Set(keys).size);
  assert.equal(sites.length,result.pieces.length);
- const coaches=[],stops=[];
+ const coaches=[],stops=[],lane=[];
  let tris=0;
  for(const {piece,pick} of result.pieces) {
    const id=piece.name;
@@ -79,6 +83,8 @@ for(const detail of ['full','light']) {
      const v=new THREE.Vector3().fromBufferAttribute(p,i);
      assert.ok(local.some(b=>b.containsPoint(v)),id+': '+v.toArray());
    }
+   if(id.startsWith('greyhound_rail_') || (id.includes('stadium') && id.endsWith('_stop')))
+     lane.push({piece,local});
    if(id.endsWith('_stop'))stops.push(piece);
    else if(!id.startsWith('greyhound_rail_')) {
      coaches.push(piece);
@@ -87,10 +93,48 @@ for(const detail of ['full','light']) {
    }
  }
  assert.equal(coaches.length,14);
- assert.equal(stops.length,5);
+ assert.equal(stops.length,7);
+ const {stops:destinations}=coaches.find(m=>m.fairService).fairService;
+ // T-4755. Check the mapped width of each crossing and follow the
+ // actual queue through each gate. Test each step against the fixed
+ // equipment, including the diagonal returns. Coaches have a sweep test.
+ function clear(name,line,radius,boarding=false) {
+   for(let i=1;i<line.length;i++) {
+     const [e,n]=line[i-1],[x,y]=line[i],count=Math.ceil(Math.hypot(x-e,y-n)/.1);
+     for(let j=0;j<=count;j++) {
+       const p=new THREE.Vector3(e+(x-e)*j/count,0,-n-(y-n)*j/count);
+       if(boarding)assert.ok(platforms.some(t=>t.containsPoint(p)),name+' missing apron '+p.toArray());
+       for(const {piece,local} of lane) {
+         const q=piece.worldToLocal(new THREE.Vector3(p.x,piece.position.y,p.z));
+         for(const box of local)assert.ok(box.distanceToPoint(q)>radius,name+' by '+piece.name);
+       }
+     }
+   }
+ }
+ for(const name of crossings) {
+   const {line,width_m}=burnham.features.find(f=>f.name===name);
+   clear(name,line,width_m/2);
+ }
+ // Each return shares a post with the long run. The rope opening
+ // must stay accessible from the new apron, with the step inside.
+ for(const [id,run] of [['stadium','2614_-1'],['stadium_back','2676_1']]) {
+   const gate=stops.find(m=>m.name==='greyhound_'+id+'_stop');
+   const rail=lane.find(r=>r.piece.name==='greyhound_rail_'+id).piece;
+   const main=lane.find(r=>r.piece.name==='greyhound_rail_'+run);
+   rail.geometry.computeBoundingBox();
+   const end=rail.geometry.boundingBox;
+   const post=rail.localToWorld(new THREE.Vector3(end.min.x,.66,0));
+   assert.ok(main.local[0].containsPoint(main.piece.worldToLocal(post)),id+' shared post');
+   const tip=gate.worldToLocal(rail.localToWorld(new THREE.Vector3(end.max.x-.0425,.66,0)));
+   assert.ok(Math.abs(tip.z-3.46)<.01 && Math.abs(tip.x-(id==='stadium'?4.96:-6.6))<.01,id+' return');
+   const {come,near,slots,leave,window}=stadiumLines1933.find(r=>r.booth===id);
+   const step=destinations.find(s=>s.key===id);
+   const stand=gate.localToWorld(new THREE.Vector3(-5.8,0,3.46));
+   assert.ok(Math.hypot(stand.x-window[0],stand.z+window[1])<.02,id+' facing fare box');
+   clear(id,[come,near,...slots.slice().reverse(),leave,[step.e,step.n]],.45,true);
+ }
  // T-4685. The gate and rope belong on the side of the boarding step.
  // Check the actual service destination against the stationary queue.
- const {stops:destinations}=coaches.find(m=>m.fairService).fairService;
  for(const gate of stops) {
    const stop=destinations.find(s=>s.id+'_stop'===gate.name);
    const local=(e,n)=>gate.worldToLocal(new THREE.Vector3(e,gate.position.y,-n));

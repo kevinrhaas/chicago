@@ -12,6 +12,7 @@
 // placeRoute). Who, how many, their pace and every line are reconstructed
 // (liberty L-1933-gate-arrivals-4442); the guide gives the entrance, the
 // viaduct and the transfer bus (cermak-transfer-1933.js, surroundings-1933.js).
+import {fairUshers1933} from './fair-ushers-1933.js';
 import {EDGES} from './edges-1933-data.js';
 
 const r2=v=>Math.round(v*100)/100;
@@ -127,23 +128,58 @@ export const STEP_S=Object.freeze({first_s:.6,each_s:.55});
  *  come_s, then at `near`, and takes the tail once the one there has stepped up (tail_s after). */
 export const QUEUE_MOVES=Object.freeze({leave_s:5,come_s:2.5,tail_s:2.2,min_tail_s:5.5});
 const face=(e,n,x,y)=>Math.round(Math.atan2(x-e,y-n)*180/Math.PI+360)%360;
+// T-4755. Use the staffed sashes themselves as the control points. x is
+// along the booth towards the paid side, y outward into the forecourt.
+// Sanborn images 1 and 4 locate the booths, not the rail ends or queues.
+// Keep the North approach and the middle of the viaduct passage for
+// through traffic. The other three North windows stay open to walk-ups.
+export function admissionLanes1933(){
+  return [
+    ['north_arc','north_entrance_booths_cash_1',1,4,1],
+    ['north_drive','north_entrance_booths_cash_2',1,3,2],
+    ['31st_north','entrance_31st_north_cash_0',1,3,4],
+    ['31st_south','entrance_31st_south_cash_0',-1,4,6],
+  ].map(([booth,key,side,size,offset])=>{
+    const seller=fairUshers1933.find(p=>p.id==='post_'+key);
+    const {e,n,yaw,site}=seller, a=yaw*Math.PI/180;
+    const u=-side*Math.cos(a), v=side*Math.sin(a);
+    const at=(x,y)=>[r2(e+x*u+y*Math.sin(a)),r2(n+x*v+y*Math.cos(a))];
+    // At 31st Street the buyers wait alongside the booths instead of
+    // trailing across the public walk. The two North files trail outward.
+    const beside=booth.startsWith('31st');
+    const place=i=>beside?at(-.93*i,1.25+.13*i):at(-.15*i,1.25+.93*i);
+    const slots=Array.from({length:size},(_,i)=>place(i));
+    const come=beside?at(-.93*size-.95,2.45):at(-1.55,1.25+.93*size+.5);
+    return {booth,site,window:[e,n],offset,slots,leave:at(4.3,1.32),near:place(size),come,
+      dy:.082,stile:at(2.48,1.29),u,v,side};
+  });
+}
+
+/** A staffed window's file and the next buyer approaching its tail.
+ * T-4755. Shared by the admission gates and the shorter show queues. */
+export function queueVisitors1933({site,booth,window,slots,come,near,leave,offset=0,dy=.05}){
+  const people=[], queue={booth,window,slots,come,near,leave,offset};
+  for(let i=0;i<=slots.length;i++){
+    // The one more than the places is away at first: listed where they come from.
+    const [e,n]=i<slots.length?slots[i]:come;
+    const [x,y]=i<slots.length?(i?slots[i-1]:window):slots.at(-1);
+    people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
+      sex:(i+booth.length)%3?'m':'f',dy,e,n,yaw:face(e,n,x,y),line:{...queue,index:i}});
+  }
+  return people;
+}
+
 export function gateQueues1933(){
   const people=[], site='Twenty-third Street entrance';
-  for(const [b,[booth,file,moves]] of QUEUES.entries()){
-    const queue={booth,window:GATE_BOOTHS_1933[booth],slots:file,...moves,offset:b*3};
-    for(let i=0;i<=file.length;i++){
-      // The one more than the places (i = the file's length) is away at first: listed where they come from.
-      const [e,n]=i<file.length?file[i]:moves.come;
-      const [x,y]=i<file.length?(i?file[i-1]:GATE_BOOTHS_1933[booth]):file.at(-1);
-      people.push({id:'gate_1933_queue_'+booth+'_'+i,site,role:'visitor',action:'idle',queue:booth,
-        sex:(i+booth.length)%3?'m':'f',dy:.05,e,n,yaw:face(e,n,x,y),line:{...queue,index:i}});
-    }
+  for(const [b,[booth,slots,moves]] of QUEUES.entries()){
+    people.push(...queueVisitors1933({site,booth,window:GATE_BOOTHS_1933[booth],slots,...moves,offset:b*3}));
   }
   for(const [k,[e,n,size]] of WAITING.entries())for(let i=0;i<size;i++){
     const t=k*1.3+i*2*Math.PI/size, x=r2(e+.66*Math.cos(t)), y=r2(n+.66*Math.sin(t));
     people.push({id:'gate_1933_wait_'+k+'_'+i,site,role:'visitor',action:'idle',waiting:k,
       sex:(i+k)%2?'f':'m',dy:.05,e:x,n:y,yaw:face(x,y,e,n)});
   }
+  for(const lane of admissionLanes1933())people.push(...queueVisitors1933(lane));
   return people;
 }
 

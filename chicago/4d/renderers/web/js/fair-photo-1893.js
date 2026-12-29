@@ -429,6 +429,18 @@ export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full
       const n = geometry.attributes.position.count;
       const families = new Uint8Array(n).fill(family);
       if (mesh.name === 'context:fair:hotel_59th_1893' && geometry.attributes.color) grandFinishes(geometry, families);
+      // T-4792. The vehicle coat would run board joints across the
+      // Intramural's brass, black iron and glass. These faces take just the
+      // fine metallic grain of the smooth finish, including the trailer.
+      if (/^context:fair:rail:intramural-train(?:-trailers)?$/.test(mesh.name) && geometry.attributes.color) {
+        const colour = geometry.attributes.color;
+        for (const tint of ['#c4944d', '#f7ebc9', '#b4925f', '#292428']) {
+          const [r,g,b] = new THREE.Color(tint).toArray().map(Math.fround);
+          for (let i = 0; i < n; i++) {
+            if (colour.getX(i) === r && colour.getY(i) === g && colour.getZ(i) === b) families[i] = FAMILY.signpaint;
+          }
+        }
+      }
       geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(families, 1));
     }
     // T-4621: the flat windows of the pieces outside the halls' own coat (which draws its sash
