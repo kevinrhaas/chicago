@@ -692,7 +692,7 @@ function emitV(buf, p, n, level, uv, g, k) {
 }
 
 /**
- * One box, 12 triangles, flat-shaded from its own face normals. `u` is the
+ * One box, 12 triangles before cuts or boarding, flat-shaded from its own face normals. `u` is the
  * horizontal unit vector along the box's length; up is world Y always.
  * Deliberately the same helper shape as the enclosure and signage layers' —
  * three layers drawing small timber the same way is one thing to reason about.
@@ -702,7 +702,7 @@ function emitV(buf, p, n, level, uv, g, k) {
  * END GRAIN, drawn a half stop darker.
  */
 function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
-  markRect = null, open = false) {
+  markRect = null, open = false, packing = null) {
   const vx = -uz;
   const vz = ux;
   const P = (a, b, c) => [
@@ -730,6 +730,38 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   const keepOff = buf.grainOff;
   buf.grainAxis = axes[along];
   if (!buf.pieceOff) buf.grainOff = seededOff(cx, cy, cz);
+  // T-4789. A case has three courses per face (L388), with closed
+  // shaded joints. Each row gets its own grain, while the street mark
+  // spans all three without a restart. Viewed from -v, right is -u.
+  if (packing?.boards) {
+    const boards = (normal, grainAxis, span, at, mark = null) => {
+      buf.grainAxis = grainAxis;
+      const gap = .0025 / span; // half of a 5 mm joint
+      const cuts = [0, 1/3-gap, 1/3+gap, 2/3-gap, 2/3+gap, 1];
+      for (let j = 0; j < cuts.length - 1; j++) {
+        const a = cuts[j], b = cuts[j+1];
+        const pts = [at(0,a), at(1,a), at(1,b), at(0,b)];
+        buf.grainOff = seededOff(...pts[0]);
+        const g = planarGrain(buf, pts, normal);
+        const tone = j % 2 ? .17 : .82 + .08 * buf.grainOff[0]; // .82–1.18 across a 4.48 m tile
+        for (const i of [0,1,2,0,2,3]) {
+          const uv = mark ? [i === 0 || i === 3 ? mark.u0 : mark.u1,
+            mark.v0 + (i < 2 ? a : b) * (mark.v1 - mark.v0)] : null;
+          emitV(buf, pts[i], normal, level, uv, g?.[i], tone * (i < 2 ? .82 : 1.1));
+        }
+      }
+    };
+    for (const side of [-1,1]) {
+      boards([side*vx,0,side*vz], axes[0], 2*halfH,
+        (x,t) => P(side*(2*x-1),side,2*t-1), side < 0 ? markRect : null);
+      boards([side*ux,0,side*uz], axes[1], 2*halfH,
+        (x,t) => P(side,side*(1-2*x),2*t-1));
+    }
+    boards(axes[2], axes[0], 2*halfW, (x,t) => P(2*x-1,1-2*t,1));
+    buf.grainAxis = keepAxis;
+    buf.grainOff = keepOff;
+    return;
+  }
   /**
    * THE MARKED FACE IS FACE 3, and which one that is falls out of the frame
    * rather than out of a preference. `u` is along the wall and `v` is `u`
@@ -751,7 +783,7 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   faces.forEach(([t1, t2, n, axis], fi) => {
     // `open` leaves the underside off a box lying on the ground (T-1959): two
     // triangles nobody can see, on several hundred small things.
-    if (open && fi === 5) return;
+    if ((open && fi === 5) || fi === packing?.buriedFace) return;
     const marked = markRect && fi === 3;
     const k = axis === along ? END_GRAIN_K : 1;
     for (const t of [t1, t2]) {
@@ -1388,7 +1420,7 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
     // one `pushBox` calls face 3. A case stacked on another is the same aspect
     // — it is the same case scaled — so both tiers share the atlas cell.
     pushBox(buf, x, y, z, wx, wz, (l * s) / 2, (w * s) / 2, (hh * s) / 2, level,
-      item.mark && marks ? marks(item.mark, 'case') : null);
+      item.mark && marks ? marks(item.mark, 'case') : null, true, { boards: true });
     // T-2121: and the CLEATS a packing case is nailed up with — two battens up each
     // end, standing proud of the boards. A box without them reads as a block.
     const cl = CRATE_CLEAT_M;
@@ -1398,7 +1430,8 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
         const along = e * ((l * s) / 2 + cl[1] / 2);
         const across = c * ((w * s) / 2 - cl[0] / 2 - 0.02);
         pushBox(buf, x + wx * along - wz * across, y, z + wz * along + wx * across,
-          wx, wz, cl[1] / 2, cl[0] / 2, (hh * s) / 2, level);
+          wx, wz, cl[1] / 2, cl[0] / 2, (hh * s) / 2, level, null, true,
+          { buriedFace: e < 0 ? 0 : 1 });
       }
     }
     return done(true);
