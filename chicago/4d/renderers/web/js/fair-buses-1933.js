@@ -454,7 +454,7 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
     // T-4571: the lanes take the asphalt aggregate, not the coaches' plain paint.
     const laneGeo=lane.finish(); laneGeo.getAttribute('aSurface33').array.fill(ASPHALT+2);
     // T-4719: the lanes lie 9 mm over Leif Eriksen Drive's band (pulled toward the eye by a factor of 1)
-    // and the parking fields (0.8), and under the inner drive (1.2) and the walks (2, WALK_DEPTH_OFFSET).
+    // and the parking fields (0.8), and under the inner drive and the walks (2, WALK_DEPTH_OFFSET).
     // Drawn in the coaches' unpulled paint they showed over the band only within some 12 m of the eye,
     // a grey striped wedge cut off at the band's triangle edges that moved as one walked. Pulled between
     // the layers under them and those over them, the order is the heights' at every distance.

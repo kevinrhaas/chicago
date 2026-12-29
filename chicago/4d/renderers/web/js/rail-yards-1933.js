@@ -1,3 +1,4 @@
+import { sidewalkBias } from './paving-depth-1933.js';
 /** The fair's Illinois Central and inland yards. Steel heads sit above a
  * repeating sleeper and ballast surface. The active motor and trailer run
  * on the east road. See approaches-1933.js for the stationary coaches. */
@@ -327,9 +328,7 @@ export async function prairieSurfaces(meshes) {
   await Promise.all(surfaces.map(async ([name,dir,span])=>{
     const {geometry,material}=meshes.find(m=>m.name==='context:fair:'+name);
     if (name==='south-side-sidewalks') {
-      material.polygonOffset=true;
-      material.polygonOffsetUnits=-1;
-      material.polygonOffsetFactor=-.45;
+      Object.assign(material,sidewalkBias);
     }
     const position=geometry.getAttribute('position');
     const uv=new Float32Array(position.count*2);

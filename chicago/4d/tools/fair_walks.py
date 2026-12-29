@@ -141,7 +141,10 @@ def paving_batch(kind, plan, slopes, packed=False, snap=False, fine_banks=()):
     # once, so a visitor's phone need not union or triangulate hundreds of walks.
     vertices, faces = {}, []
     for part in surfaces(plan, slopes, fine_banks):
-        if part.geom_type != 'Polygon' or part.area < .02:
+        # On the snapped 1933 grid a tiny corner of a slope cell can
+        # be part of a continuous path. Discarding it cuts a triangular
+        # hole through the brick or paving. Let snapping collapse dust.
+        if part.geom_type != 'Polygon' or (not snap and part.area < .02):
             continue
         # Clip cells can intersect a curb less than a centimetre from its
         # vertex. Quantize the polygon first so a sliver cannot flip winding.
@@ -162,6 +165,62 @@ def paving_batch(kind, plan, slopes, packed=False, snap=False, fine_banks=()):
     return {"finish": kind, "area_m2": round(plan.area, 1),
             "en_cm": ' '.join(f'{e} {n}' for e, n in vertices),
             "triangles": ' '.join(map(str, faces))}
+
+
+def ease_fair_edges(whole, available, buildings, drives):
+    """Round exposed points left by clipping the 1933 walks to the site.
+
+    A centreline bend cannot round a tip formed later at the bank setback
+    or the grass between two nearly parallel paths. Roll a 70 cm radius
+    along the *finished* edge there. Keep square landings, thresholds,
+    road crossings and the continuous part of each strip.
+    """
+    from shapely import prepare
+    from shapely.geometry.polygon import orient
+
+    radius = .70
+    protected = buildings.buffer(1.4).union(drives.buffer(.20))
+    prepare(protected)
+    tips = {True: [], False: []}
+    # Simplify for detection only. Tiny survey or snap segments must not
+    # turn a gentle bend into a candidate, or conceal a genuine point.
+    for part in get_parts(whole.simplify(.10)):
+        if part.geom_type != 'Polygon' or part.area < 1:
+            continue
+        part = orient(part)
+        for ring in [part.exterior, *part.interiors]:
+            pts = list(ring.coords)[:-1]
+            for a, b, c in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+                u, v = dist(a, b), dist(b, c)
+                if min(u, v) < .45:
+                    continue
+                x, y = a[0]-b[0], a[1]-b[1]
+                s, t = c[0]-b[0], c[1]-b[1]
+                if x*s + y*t <= u*v*cos(pi/6):
+                    continue
+                p = Point(b)
+                if not protected.intersects(p):
+                    tips[x*t-y*s < 0].append(p)
+
+    def returns(outward):
+        if not tips[outward]:
+            return Polygon()
+        # A round opening isolates the tips of the paving (or of the
+        # grass for an inside return). Work in double precision and
+        # snap once to the paving grid. Never fill a large lawn pocket.
+        local = set_precision(whole, 0)
+        strip = local if outward else local.envelope.buffer(2).difference(local)
+        core = strip.buffer(-radius, quad_segs=8)
+        pieces = strip.difference(core.buffer(radius, quad_segs=8))
+        targets = unary_union([p.buffer(.15) for p in tips[outward]])
+        prepare(targets)
+        keep = buildings if outward else protected
+        caps = [q for q in get_parts(pieces) if q.area > .02 and targets.intersects(q)
+                and (outward or q.area < 8) and not keep.intersects(q)]
+        return set_precision(unary_union(caps), .01)
+
+    # Never extend a walk into water, a court, a wall or a drive.
+    return returns(True), returns(False).intersection(available)
 
 
 def rounded_forks(bands):
@@ -414,7 +473,11 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
                 if not field['cell_m']/2 <= margin < bank + field['cell_m']:
                     raise ValueError('Unsafe bank margin')
                 banks.append(band.difference(wet.buffer(margin)))
-                if year == '1893' and margin == field['cell_m'] / 2:
+                # At the steeper 1933 bank walks, hit every 5 m terrain
+                # grid line. A 2 m chord across the crest can put both
+                # grass and the Greyhound lane through the paving.
+                if ((year == '1893' and margin == field['cell_m'] / 2)
+                        or (year == '1933' and margin <= 7)):
                     fine_banks.append(banks[-1])
             kind = f['kind']
             if year == '1893':
@@ -474,6 +537,11 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
         ew = set_precision(plank.intersection(unary_union(across)), .01) if across else Polygon()
         planks = {'plank_ns': set_precision(plank.difference(ew), .01), 'plank_ew': ew}
     whole = unary_union(list(plans.values()))
+    if year == '1933':
+        trim, fill = ease_fair_edges(whole, available, buildings, drives)
+        plans = {k: v.difference(trim) for k, v in plans.items()}
+        plans[path] = plans[path].union(fill)
+        whole = unary_union(list(plans.values()))
     # T-4634: no brick border round Chrysler's pool; the prints show pale paving up to its coping.
     pool = unary_union([Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings']
                         if b['id'] == 'chrysler_pool_1933' for p in b['parts']])
@@ -481,6 +549,15 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
     inner = (whole if pool.is_empty else whole.union(pool)).buffer(-.42, join_style='mitre', mitre_limit=2)
     finishes = {'edging': whole.difference(inner)}
     finishes.update({k: v.intersection(inner) for k, v in plans.items()})
+    if year == '1933':
+        # The pageant railway has its own bed, ties and rails. Cut the
+        # finished paving after edging so there is no brick stripe in
+        # the crossing. Leave a 1 cm lap under the bed for grid rounding.
+        track = next(b['track'] for d in context['fair_districts']
+                     for b in d['buildings'] if b['id'] == 'pageant_stage')
+        ballast = LineString(track['axis']).buffer(track['width_m']/2, cap_style='flat')
+        inset = set_precision(ballast.buffer(-.01, join_style='mitre'), .01)
+        finishes = {k: v.difference(inset) for k, v in finishes.items()}
     finishes.update(planks)
     paved = unary_union([whole, *planks.values()])
     if paved.intersects(wet) or paved.intersection(buildings).area > .01:

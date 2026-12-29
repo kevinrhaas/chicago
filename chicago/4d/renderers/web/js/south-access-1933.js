@@ -1,3 +1,4 @@
+import { walkBias } from './paving-depth-1933.js';
 /** The two southern Illinois Central crossings and the park inlet.
  * Coordinates, registration limits and reconstructed grades in SOUTH-ACCESS.md.
  * Stations are local east, north, rise over the inland road and optional support. */
@@ -41,7 +42,7 @@ export function gradeStreet(row,at){
 export function southAccess(ground,confidence,detail){
   const concrete=0xbdb6a6, pavement=0x938b7c, limestone=0xe0dacf;
   const steel=0x453a31, enamel=0x81969e, bronze=0xa38462;
-  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...walkBias});
   const decks=[],rails=[],streets=[],pieces=[];
   const tint=new T.Color(), sides=[-1,1];
   const mix=(a,b,t)=>a.clone().lerp(b,t);
@@ -49,7 +50,9 @@ export function southAccess(ground,confidence,detail){
   for(const {id,label,note,path,sources,half,steps} of spans){
     const pos=[],rgb=[];
     const name='south_access_'+id;
-    const datum=ground(...path[0].slice(0,2))+.08;
+    // The park landing meets Inner Drive at grade. Set its deck just
+    // below the carriageway instead of sharing the same plane.
+    const datum=ground(...path[0].slice(0,2))+(id==='park' ? .077 : .08);
     const xyz=path.map(([e,n,h])=>new T.Vector3(e,datum+h,-n));
     const normals=xyz.slice(1).map((b,i)=>{
       const a=xyz[i];

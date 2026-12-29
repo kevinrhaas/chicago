@@ -4197,6 +4197,10 @@
     },
     {
       "id": "pageant_stage",
+      "track": {
+        "axis": [[2615.755, -5665.610], [2639.603, -5737.382]],
+        "width_m": 2.8
+      },
       "label": "Wings of a Century stage",
       "note": "Wings of a Century brought horses, wagons and trains onto a triple stage against the backdrop of Lake Michigan. A band played alongside two lecture stands. Sanborn gives the stage a height of four feet. The curve of the apron and the positions of the stands are estimates.",
       "parts": [

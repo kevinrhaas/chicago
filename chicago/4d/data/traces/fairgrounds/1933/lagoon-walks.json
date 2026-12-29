@@ -5490,6 +5490,7 @@
     },
     {
       "name": "Lakeside village and rides route",
+      "bank_clearance_m": 11,
       "kind": "path",
       "line": [
         [
@@ -5555,6 +5556,7 @@
     },
     {
       "name": "Lakeside village and rides route south",
+      "bank_clearance_m": 5,
       "kind": "path",
       "line": [
         [

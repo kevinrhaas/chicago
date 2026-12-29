@@ -23,6 +23,7 @@
  * Wired through lagoon-boats-1933.js, whose pieces context.js already adds, counts and picks.
  */
 import * as T from 'three';
+import { GRASS_GRAIN_M, GRASS_GRAIN_PX, grassGrainPixels } from './grass-grain.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { fairLight, fairGain } from './fair-lighting-1933.js';
 import { reducedMotion } from './motion.js';
@@ -257,17 +258,27 @@ function fringeTexture() {
     }
   });
 }
-// Mown lawn for the shelf behind the coping, close to the terrain's own.
+// Use the same short July lawn and metre scale as the rising bank. The
+// terrain packs grain height in R, normal components in GB and blade marks
+// in A. Decode once so only the shelf's vertex alpha feathers its edge.
 function lawnTexture() {
-  return canvasTexture(128, 128, (g, w, h) => {
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) {
-      const t = hash(i, 5), x = hash(i, 6) * w, y = hash(i, 7) * h;
-      const v = Math.round(205 + 50 * t);
-      g.fillStyle = `rgb(${v - 14},${v},${v - 30})`;
-      g.fillRect(x, y, 1 + 2 * hash(i, 8), 1 + 3 * hash(i, 9));
-    }
-  });
+  const grain = grassGrainPixels({ surface: true, shortLawn: true });
+  for (let i = 0; i < grain.length; i += 4) {
+    const value = 65 + 1.4 * grain[i];
+    const shoot = (grain[i+3] - 192) / 63;
+    grain[i] = value + 32 * Math.max(0, -shoot);
+    grain[i+1] = value + 24 * Math.max(0, shoot);
+    grain[i+2] = value;
+    grain[i+3] = 255;
+  }
+  const tex = new T.DataTexture(new Uint8Array(grain.buffer), GRASS_GRAIN_PX, GRASS_GRAIN_PX);
+  tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  tex.generateMipmaps = true;
+  tex.minFilter = T.LinearMipmapLinearFilter;
+  tex.magFilter = T.LinearFilter;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**
@@ -404,7 +415,7 @@ export function lagoonShore(ground, confidence, detail, lights = []) {
   const L = SHORE_LEVEL;
   const tint = new T.Color();
   // The shelf's lawn, close to the terrain's own mown sward under the same sun.
-  const lawn = new T.Color(0x7c9c4a);
+  const lawn = new T.Color(0x6a743a);
 
   // ---- the island's wall: face, wet foot, coping ------------------------- //
   const wp = [], wc = [];
@@ -418,6 +429,16 @@ export function lagoonShore(ground, confidence, detail, lights = []) {
   }
   // ---- the shelf behind it, feathered into the lawn ---------------------- //
   const sp = [], sc = [], su = [], si = [];
+  // T-4720. The order of the shore points doesn't tell us which way
+  // is up. Even the two triangles of a row can disagree on tight bends
+  // where the landward normals converge. Wind each in world X/Z.
+  function shelfFace(a, b, c) {
+    const i = a * 3, j = b * 3, k = c * 3;
+    const up = (sp[j+2] - sp[i+2]) * (sp[k] - sp[i])
+             - (sp[j] - sp[i]) * (sp[k+2] - sp[i+2]);
+    if (up < 0) si.push(a, c, b);
+    else si.push(a, b, c);
+  }
   // ---- the mainland's fringe --------------------------------------------- //
   const fp = [], fc = [], fu = [], fn = [], fi = [];
   let wallM = 0, fringeM = 0;
@@ -441,11 +462,12 @@ export function lagoonShore(ground, confidence, detail, lights = []) {
         sp.push(e, y, -n);
         const shade = .92 + .16 * hash(k, 11);
         sc.push(lawn.r * shade, lawn.g * shade, lawn.b * shade, a);
-        su.push(e / 2.2, n / 2.2);
+        su.push(e / GRASS_GRAIN_M, n / GRASS_GRAIN_M);
       }
       for (let k = 1; k < rows.length; k++) for (let j = 1; j < 5; j++) {
         const a = base + (k - 1) * 5 + j - 1, b = base + k * 5 + j - 1;
-        si.push(a, b, b + 1, a, b + 1, a + 1);
+        shelfFace(a, b, b + 1);
+        shelfFace(a, b + 1, a + 1);
       }
       for (let k = 1; k < pts.length; k++) {
         const p = pts[k - 1], q = pts[k];
