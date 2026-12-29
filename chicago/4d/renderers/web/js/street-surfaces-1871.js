@@ -1169,9 +1169,38 @@ export function flagFrontage(w) {
 
 /** Collects quads into one indexed geometry. */
 function quadSink() {
-  const pos = [], nrm = [], uv = [];
+  const pos = [], nrm = [], uv = [], tones = [];
   return {
-    pos, nrm, uv,
+    pos, nrm, uv, tones,
+    // T-4774: near the stops, let the decking finish a little proud of the
+    // kerb board. The overhang and wear are inferred; keep the walk's floor.
+    plankEdge(a, b, y0, y1) {
+      const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
+      if (y1 - y0 < 0.08) return this.vertical(a, b, y0, y1);
+      const nx = dn / L, nz = de / L;
+      // Out from the board, elevation, brightness. A shaded seam under the
+      // deck, a sawn face and a worn arris returning to the existing ribbon.
+      const profile = [[0, y0, 80], [0, y1 - 0.055, 148], [0.034, y1 - 0.055, 115],
+        [0.034, y1 - 0.012, 230], [0.022, y1, 255], [0, y1, 255]];
+      const vertex = (p, [out, y, shade], x, ny, z, u, v) => {
+        tones.push([pos.length, shade]);
+        pos.push(p[0] + nx * out, y, -p[1] + nz * out);
+        nrm.push(x, ny, z); uv.push(u / 2, v / 2);
+      };
+      let v = y0;
+      for (let i = 1; i < profile.length; ++i) {
+        const lo = profile[i - 1], hi = profile[i];
+        const dy = hi[1] - lo[1], dr = hi[0] - lo[0], width = Math.hypot(dy, dr);
+        const face = (p, r, u, t) => vertex(p, r, nx * dy / width, -dr / width, nz * dy / width, u, t);
+        face(a, lo, 0, v); face(b, lo, L, v);
+        face(b, hi, L, v + width); face(a, hi, 0, v + width);
+        v += width;
+      }
+      // Cap both ends of the lip above the old risers.
+      for (const [p, dir, order] of [[a, -1, [1, 2, 3, 5, 5, 3, 4, 4]], [b, 1, [1, 5, 3, 2, 5, 4, 3, 3]]]) {
+        for (const j of order) vertex(p, profile[j], dir * de / L, 0, -dir * dn / L, profile[j][0], profile[j][1]);
+      }
+    },
     vertical(a, b, y0, y1, along = 0) { // a vertical face from a to b, facing its right-hand side
       const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
       if (L < 0.01 || y1 - y0 < 0.005) return;
@@ -1217,6 +1246,11 @@ function sinkGeometry(sink, { upward = false } = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(sink.pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(sink.nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(sink.uv, 2));
+  if (sink.tones.length) {
+    const colors = new Uint8Array(sink.pos.length).fill(255);
+    for (const [i, shade] of sink.tones) colors.fill(shade, i, i + 3);
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3, true));
+  }
   g.setAttribute('_confidence', onesAttribute(count));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
@@ -1337,9 +1371,10 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
 
   // The plank walks' kerb boards and crossing steps, as T-3685 built them.
   let quads = 0;
-  const plankEdges = walkEdgeGeometry(plankSurfaces, { road, ground, walk: walkY, light });
+  const plankEdges = walkEdgeGeometry(plankSurfaces, { road, ground, walk: walkY, light, decking: new Set(ringWalks) });
   if (plankEdges) {
     const material = newMaterial('1871_kerb', 'kerb', tileTextures('kerb', px, anisotropy, made, textures));
+    material.vertexColors = plankEdges.hasAttribute('color');
     quads += addMesh(plankEdges, material, 'walk_edges', { layers: ['walk_edges'] });
   }
   // The stone walks' kerbstones and the stone crossings' steps.
@@ -1773,7 +1808,7 @@ export function gradeSteps(w, { road = 3.23, ground = 3.2, top, faces, floors })
  * risers; and at each end of a crossing, a step half way between the two. With a
  * `sink`, the faces are added to it and nothing is returned.
  */
-export function walkEdgeGeometry(surfaces, { road = 3.23, ground = 3.2, walk = 3.38, light = false, sink = null } = {}) {
+export function walkEdgeGeometry(surfaces, { road = 3.23, ground = 3.2, walk = 3.38, light = false, sink = null, decking = null } = {}) {
   const S = sink ?? quadSink();
   for (const w of surfaces) {
     if (w.kind !== 'walk' && w.kind !== 'crossing') continue;
@@ -1785,7 +1820,9 @@ export function walkEdgeGeometry(surfaces, { road = 3.23, ground = 3.2, walk = 3
       const la = side(a, half), lb = side(b, half), ra = side(a, -half), rb = side(b, -half);
       const streetLeft = walkStreetSide(w) === 1;
       // Kerb toward the street, from the roadway; lot side from the ground.
-      if (streetLeft) S.vertical(lb, la, road - 0.02, w.y); else S.vertical(ra, rb, road - 0.02, w.y);
+      const [start, end] = streetLeft ? [lb, la] : [ra, rb];
+      if (decking?.has(w) && walkStreetSide(w)) S.plankEdge(start, end, road - 0.02, w.y);
+      else S.vertical(start, end, road - 0.02, w.y);
       if (!light) {
         if (streetLeft) S.vertical(ra, rb, ground - 0.02, w.y); else S.vertical(lb, la, ground - 0.02, w.y);
         S.vertical(la, ra, road - 0.02, w.y); S.vertical(rb, lb, road - 0.02, w.y); // end risers

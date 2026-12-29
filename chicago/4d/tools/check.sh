@@ -11078,6 +11078,10 @@ step "1871's walls close to wear the shared strip at its real size, no map in st
 # (Node, about 2 s). Added at the end to keep earlier steps in their --part k/N slots.
 step "The ground behind the 1871 business blocks is worn and stood on, clear of every building and street, and cheap on Light (T-4643)" \
   node tools/test_rear_yards_1871.mjs
+step "Casks carry fitted hoops and jointed heads within the existing yard footprints (T-4773)" node tools/test_yard_cooperage.mjs
+step "Plank walks and stone curbs keep their street grades and continuous edge profiles (T-4774)" node tools/test_walk_edge_profiles.mjs
+step "Fair shrubs keep their planting positions and varied silhouettes at both detail levels (T-4775)" node tools/test_fair_shrub_forms.mjs
+
 # T-4633: the Wild West's Lakota riders (the owner, 2026-12-25: "depict natives in the show as they
 # are depicted in photos and videos and images of the show"). Each rider's regalia is put on the
 # rider's own body with no GL context (about 3 s): bonnet, roach or feathers over the head, the

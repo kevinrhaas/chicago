@@ -1542,11 +1542,13 @@ export async function createStreetGrid({
 
   /* ---- T-2474: the curb's face, the district's open edges; T-3198: the carriage posts ---- */
   if (section) {
-    const fpos = []; const fnorm = []; const fuv = []; const fconf = []; const fspans = [];
+    const curbSurface = surfaceOf(surfaces, 'band', null, 'curb', null);
+    const lib = curbSurface ? library.get(curbSurface.material) : null;
+    const fcolor = []; const fpos = []; const fnorm = []; const fuv = []; const fconf = []; const fspans = [];
     /** A vertical strip from `bottom` to `top` metres off the field along p -> q,
      *  facing `toward` (a plan direction), in pieces no longer than MAX_EDGE_M. */
     // `top` and `bottom` are metres off the field, or (T-3200) a pair [at p, at q].
-    const wall = (id, p, q, top, bottom, toward) => {
+    const wall = (id, p, q, top, bottom, toward, stone = null) => {
       const L = len(sub(q, p));
       if (L < 0.01) return;
       const k = Math.max(1, Math.ceil(L / MAX_EDGE_M));
@@ -1557,19 +1559,32 @@ export async function createStreetGrid({
         const a = lerp(p, q, i / k); const b = lerp(p, q, (i + 1) / k);
         const ha = terrain.surfaceHeight(a[0], a[1]); const hb = terrain.surfaceHeight(b[0], b[1]);
         const fa = i / k; const fb = (i + 1) / k;
-        const v = [
-          [a, ha + at(bottom, fa), (L * i) / k, 0], [b, hb + at(bottom, fb), (L * (i + 1)) / k, 0],
-          [b, hb + at(top, fb), (L * (i + 1)) / k, 1], [a, ha + at(top, fa), (L * i) / k, 1],
-        ];
+        // T-4774. A dressed sandstone face at the gutter, with a worn
+        // upper edge. Keep the survey line at the top and taper the
+        // projection away at alley mouths and the ends of a run.
+        const knots = stone ? [[0, 0, 78], [0.23, 0.016, 160], [0.88, 0.016, 238], [1, 0, 255]]
+          : [[0, 0, 255], [1, 0, 255]];
+        const vertex = (pt, h, t, [r, out, tone]) => {
+          const lift = at(bottom, t) * (1 - r) + at(top, t) * r;
+          const dr = t === 0 || t === 1 ? 0 : out;
+          const u = stone ? (stone.offset + dot(sub(pt, stone.origin), stone.t)) / (lib?.along ?? 4) : L * t / 1.2;
+          const v = r * (at(top, 0.5) - at(bottom, 0.5)) / (stone ? stone.width : 1.2);
+          fpos.push(wx(pt[0] + nx * dr), h + lift, wz(pt[1] + nn * dr));
+          fuv.push(u, v); fcolor.push(tone, tone, tone); fconf.push(1);
+        };
         // Wound so the face looks toward `toward`: (a, b, b-top) faces plan (dn, -de).
         const facing = (b[1] - a[1]) * nx - (b[0] - a[0]) * nn;
         const order = facing > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-        for (const j of order) {
-          const [pt, y, u, vv] = v[j];
-          fpos.push(wx(pt[0]), y, wz(pt[1]));
-          fnorm.push(nx, 0, -nn);
-          fuv.push(u / 1.2, vv * (at(top, 0.5) - at(bottom, 0.5)) / 1.2);
-          fconf.push(1);
+        for (let k0 = 1; k0 < knots.length; ++k0) {
+          const lo = knots[k0 - 1], hi = knots[k0];
+          const slope = stone && k > 1 ? (lo[1] - hi[1]) / ((hi[0] - lo[0]) * (top - bottom)) : 0;
+          const scale = Math.hypot(1, slope);
+          for (const j of order) {
+            const upper = j >= 2 ? hi : lo;
+            if (j === 0 || j === 3) vertex(a, ha, fa, upper);
+            else vertex(b, hb, fb, upper);
+            fnorm.push(nx / scale, slope / scale, -nn / scale);
+          }
         }
       }
       fspans.push({ id, from, to: fpos.length / 9 });
@@ -1579,6 +1594,7 @@ export async function createStreetGrid({
     for (const sf of sideFaces) {
       // T-3759: the curb's face stops at each alley's mouth.
       const mouths = alleyReturns.filter((a) => a.r.face === sf.f.id).map((a) => a.r);
+      let offset = 0;
       for (const [a, b, c, d] of sf.f.bands?.curb ?? []) {
         const toward = sub(lerp(d, c, 0.5), lerp(a, b, 0.5));
         const L = len(toward) || 1;
@@ -1593,7 +1609,11 @@ export async function createStreetGrid({
           runs = runs.flatMap(([u, v]) => (hi <= u || lo >= v ? [[u, v]]
             : [[u, Math.max(u, lo)], [Math.min(v, hi), v]].filter(([x, y]) => y - x > 1e-6)));
         }
-        for (const [u, v] of runs) wall(`${sf.f.id}|curb`, lerp(d, c, u), lerp(d, c, v), curbTop(sf.W), roadTop, facing);
+        // Carry the top's two-stone texture across the bevel, even past a cut.
+        const frame = framed([a, b, c, d], true);
+        const stone = { offset, origin: a, t: frame.t, width: L };
+        offset += frame.along;
+        for (const [u, v] of runs) wall(`${sf.f.id}|curb`, lerp(d, c, u), lerp(d, c, v), curbTop(sf.W), roadTop, facing, stone);
       }
     }
     // T-3759: each return curb's face, from its top on the walk's level down to the return's
@@ -1653,12 +1673,11 @@ export async function createStreetGrid({
       geo.setAttribute('position', new THREE.Float32BufferAttribute(fpos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(fnorm, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(fuv, 2));
+      geo.setAttribute('color', new THREE.Uint8BufferAttribute(fcolor, 3, true));
       geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(fconf, 1));
       geo.computeBoundingSphere();
-      const curbSurface = surfaceOf(surfaces, 'band', null, 'curb', null);
-      const lib = curbSurface ? library.get(curbSurface.material) : null;
       const mat = new THREE.MeshStandardMaterial({
-        color: lib ? 0xffffff : CURB_FACE_COLOUR, roughness: 0.95, metalness: 0,
+        color: lib ? 0xffffff : CURB_FACE_COLOUR, vertexColors: true, roughness: 0.95, metalness: 0,
         map: lib?.map ?? null, normalMap: lib?.normalMap ?? null,
       });
       mat.name = 'street-grid-curb-face';

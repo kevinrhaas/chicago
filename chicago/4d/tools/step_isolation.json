@@ -6750,6 +6750,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_shrub_forms.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_strollers_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9638,6 +9642,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_walk_edge_profiles.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_walker_bodies.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9715,6 +9723,10 @@
       "wrote_ignored": []
     },
     "tools/test_world_smoke_contracts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_yard_cooperage.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
