@@ -36,6 +36,18 @@ Street batches with up to 1,024 visible pieces now merge short sorted runs in th
 
 The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
 
+## First shadows and background graphics reads
+
+A face can gain expression targets after its first shadow. In 1904 one face went from three targets to nine. The shadow check now follows the shape of the mesh, and changes to a garment’s targets in place also invalidate the visible draw check.
+
+On a busy Intel UHD 630 a pedestrian's first shadow draw in 1904 took 314 ms even after the shader linked. After startup, desktops with GPU pacing now read the depth shader's uniforms between frames. Repeated requests share the wait and the original draw deadline still applies.
+
+Two pieces of clothing can also share a material but use different shaders. While the previous figure is still visible the renderer prepares the other shaders of a shared skinned material. The first visible draw checks for any remaining work.
+
+Small birds and insects have their normal buffer from the start, so the first wing movement uses the shader the loader prepared.
+
+Vegetation samples can wait up to 1.5 seconds from the request for newer queued frames to finish. A tap keeps its existing deadline.
+
 ## Walking on low-power PCs
 
 Carriage drivers and passengers now use the pedestrian first-draw queue on 32-bit desktops. Their fitted clothing is ready before ownership transfers to the carriage. A failed preparation still allows the ordinary draw.

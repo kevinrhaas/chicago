@@ -22,6 +22,10 @@ On an iPhone near the Shedd Aquarium and Field Museum, face one building and gen
 
 Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
 
+## First shadows and background graphics reads
+
+Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Compare time spent in uniform queries and pixel buffer reads with walking pauses and the time to enter the scene.
+
 ## Walking on low-power PCs
 
 In 1904, visit the north loop brougham after a cold start. Measure the pause as the driver appears and check the seat, reins and person card on a return visit.

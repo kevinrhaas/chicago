@@ -2308,7 +2308,7 @@ export async function createFlora({
           if (this.landed) return true;
           if (carryJob !== this || !this.fence) return false; // `take` deals it again
           const got = gl.clientWaitSync(this.fence, 0, 0);
-          if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) return false;
+          if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0, 1500))) return false;
           gl.deleteSync(this.fence);
           this.fence = null;
           if (got === gl.WAIT_FAILED) { this.take(); return true; }
@@ -2851,7 +2851,7 @@ export async function createFlora({
       const collect = () => {
         if (ticket !== reading) { gl.deleteSync(fence); stats.stale++; return; }
         const got = gl.clientWaitSync(fence, 0, 0);
-        if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0))) {
+        if (got === gl.TIMEOUT_EXPIRED || (got !== gl.WAIT_FAILED && deferGpuRead(gl, t0, 1500))) {
           setTimeout(collect, 4); return;
         }
         gl.deleteSync(fence);
