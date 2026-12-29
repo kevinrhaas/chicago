@@ -1142,6 +1142,30 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             // the door the building is entered by, as wide as its own (shopDims doorHalf), between the piers
             const cx = (k + .5) * bw, dh = doorWidthOf(doorHalf, bw);
             part('shop_door', cx - dh, cx + dh, 0, Math.min(3.05, gf - .8), .06);
+            // T-4776/4782/4783. The kit's paired doors share one meeting stile.
+            // A worn threshold and one bent brass pull, only on the nearest
+            // cells. Both feet of the pull turn back to the active leaf.
+            if (!thin && dh > .36) {
+              const b = buf('parts'), [u, v, U, V] = cellUv('trim');
+              const q = [[u, V], [U, V], [U, v], [u, v]];
+              const sweep = (x, X, bottom, top, normal, paint) => {
+                b.poly([P(x, ...bottom), P(X, ...bottom), P(X, ...top), P(x, ...top)], q, normal, paint, null, b.near);
+              };
+              const sill = [.64, .53, .36];
+              sweep(cx - dh, cx + dh, [0, .165], [.046, .16], OUT, sill);
+              sweep(cx - dh, cx + dh, [.046, .16], [.056, .06], UP, sill);
+              const x = cx + .061 * dh, brass = [1.05, .68, .28];
+              // Narrow backing plate and the two side faces of the grip.
+              sweep(x - .023, x + .023, [.915, .062], [1.255, .062], OUT, [.23, .14, .075]);
+              for (const side of [-1, 1]) {
+                const a = x + side * .015;
+                b.poly([P(a, .969, .113), P(a, .975, .125), P(a, 1.195, .125), P(a, 1.201, .113)],
+                  q, side < 0 ? neg(RIGHT) : RIGHT, [.61, .39, .17], null, b.near);
+              }
+              sweep(x - .015, x + .015, [.94, .06], [.975, .125], neg(UP), brass);
+              sweep(x - .015, x + .015, [.975, .125], [1.195, .125], OUT, brass);
+              sweep(x - .015, x + .015, [1.195, .125], [1.23, .06], UP, brass);
+            }
             part('dark', cx - dh, cx + dh, Math.min(3.05, gf - .8), glassTop, .06);
             if (joinery) box('cornice', a0, a1, glassTop - .095, glassTop, .06, O + .04, paint, 'fb');
             if (cx - dh - a0 > .3) part('shop_glass', a0, cx - dh, 0, glassTop, .06);

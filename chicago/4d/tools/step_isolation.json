@@ -6382,6 +6382,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_city_architecture.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_city_context_depth.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6614,6 +6618,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_early_architecture.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_edges_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6659,6 +6667,10 @@
       "wrote_ignored": []
     },
     "tools/test_facade_board_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_architecture.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
