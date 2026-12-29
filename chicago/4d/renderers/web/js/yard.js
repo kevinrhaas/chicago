@@ -692,7 +692,7 @@ function emitV(buf, p, n, level, uv, g, k) {
 }
 
 /**
- * One box, 12 triangles before cuts or boarding, flat-shaded from its own face normals. `u` is the
+ * One box, 12 triangles, flat-shaded from its own face normals. `u` is the
  * horizontal unit vector along the box's length; up is world Y always.
  * Deliberately the same helper shape as the enclosure and signage layers' —
  * three layers drawing small timber the same way is one thing to reason about.
@@ -765,12 +765,8 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   buf.grainOff = keepOff;
 }
 
-/**
- * One triangle. `n` is its normal, or three per-vertex normals; `uvs` the atlas
- * coordinates of a marked or painted face; `g` explicit grain coordinates, which
- * default to the face projected on the buffer's grain axis.
- */
-
+// Packing cases use boarded faces and omit the back of each cleat.
+// Keep these cuts local to freight, separate from the shared wagon box.
 function pushPackingBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   markRect = null, open = false, packing = null) {
   const vx = -uz;
@@ -871,7 +867,8 @@ function pushPackingBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
  * One triangle. `n` is its normal, or three per-vertex normals; `uvs` the atlas
  * coordinates of a marked or painted face; `g` explicit grain coordinates, which
  * default to the face projected on the buffer's grain axis.
- */function tri(buf, a, b, c, n, level, uvs = null, g = null, k = 1) {
+ */
+function tri(buf, a, b, c, n, level, uvs = null, g = null, k = 1) {
   const P = [a, b, c];
   const N = Array.isArray(n[0]) ? n : null;
   let grain = g;
@@ -1547,7 +1544,7 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
         buf.k = 0.84 + rng() * 0.12;
         const along = e * ((l * s) / 2 + cl[1] / 2);
         const across = c * ((w * s) / 2 - cl[0] / 2 - 0.02);
-        pushBox(buf, x + wx * along - wz * across, y, z + wz * along + wx * across,
+        pushPackingBox(buf, x + wx * along - wz * across, y, z + wz * along + wx * across,
           wx, wz, cl[1] / 2, cl[0] / 2, (hh * s) / 2, level, null, true,
           { buriedFace: e < 0 ? 0 : 1 });
       }
