@@ -6666,6 +6666,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_boat_details.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_boats_helm_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8406,6 +8410,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_open_hulls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_outbuilding_cargo.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8691,6 +8699,10 @@
       "wrote_ignored": []
     },
     "tools/test_planted_standing_horse_contract.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_pole_fittings.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
