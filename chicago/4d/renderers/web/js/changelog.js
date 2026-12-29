@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4389, ts: '2026-12-29T08:51:48.723Z', date: 'Dec 29, 2026, 2:51 AM CT', title: 'Walk 1893 Chicago’s shopfronts and Prairie Avenue houses', kind: 'improvement',
+    items: [
+      'Explore the hotels on State and the shops along Adams. Select a building to see which addresses and businesses appear in period records.',
+      'Six more Prairie Avenue houses join the street, with the Spalding house and Marshall Field conservatory drawn from the 1904 models.',
+    ] },
   { v: 4388, ts: '2026-12-29T07:47:36.160Z', date: 'Dec 29, 2026, 1:47 AM CT', title: 'South Side fences stop short of the 1933 sidewalks', kind: 'fix',
     items: [
       'Walk under the 31st Street viaduct on either side of Lake Park Avenue.',
