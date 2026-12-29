@@ -55118,3 +55118,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **What is reconstructed:** The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904.
 **How to resolve:** Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes.
 **Recorded:** 2026-12-29.
+
+### L-six-year-street-details-4766 — Gate hardware, rail profiles, benches and distant shadows
+
+**Decision:** Give the Fort Dearborn gates iron straps and square fasteners, round the running edges of the 1871 and 1904 rails, open the bench frames at both fairs and give distant pedestrians a standing shadow.
+**Evidence:** Currey’s retrospective view of the first fort and the second fort’s p4_0 plate locate the gates but do not resolve the joinery. The railway records set the gauges and rail dimensions. The 1933 Guide (p. 145) describes coloured seating. The 1893 lanterns follow the existing single-light interpretation of Anthropology photograph 2160.
+**What is reconstructed:** The straps, their fasteners, the brace between the ledges, board grain and wear are illustrative. The precise crown, shoulder radius and sheen on the rail heads are estimates. The angle of the bench backs, splayed supports, exact teal hue in 1933, lamp forks and globe curves are interpretations. Where figures have no detailed cast shadow, a soft outline approximates the legs, shoulders and head without following each pose. Very short projections still use the oval in L-figure-contact-4323.
+**How to resolve:** Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting.
+**Ticket:** T-4766, T-4767, T-4768, T-4769.
+**Recorded:** 2026-12-29.

@@ -6686,6 +6686,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_grounds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6863,6 +6867,10 @@
       "wrote_ignored": []
     },
     "tools/test_forestry_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fort_gate_hardware.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8811,6 +8819,10 @@
       "wrote_ignored": []
     },
     "tools/test_rail_geometry_lifecycle.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rail_profile.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

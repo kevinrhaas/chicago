@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1990,
+  "count": 1991,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -114944,6 +114944,43 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-six-year-street-details-4766",
+      "title": "Gate hardware, rail profiles, benches and distant shadows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the Fort Dearborn gates iron straps and square fasteners, round the running edges of the 1871 and 1904 rails, open the bench frames at both fairs and give distant pedestrians a standing shadow."
+        },
+        {
+          "label": "Evidence",
+          "text": "Currey’s retrospective view of the first fort and the second fort’s p4 0 plate locate the gates but do not resolve the joinery. The railway records set the gauges and rail dimensions. The 1933 Guide (p. 145) describes coloured seating. The 1893 lanterns follow the existing single-light interpretation of Anthropology photograph 2160."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The straps, their fasteners, the brace between the ledges, board grain and wear are illustrative. The precise crown, shoulder radius and sheen on the rail heads are estimates. The angle of the bench backs, splayed supports, exact teal hue in 1933, lamp forks and globe curves are interpretations. Where figures have no detailed cast shadow, a soft outline approximates the legs, shoulders and head without following each pose. Very short projections still use the oval in “Every person stands on the ground: a contact shade at the feet, and a shadow of their own”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": [
+        "T-4766",
+        "T-4767",
+        "T-4768",
+        "T-4769"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

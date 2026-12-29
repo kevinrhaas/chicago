@@ -367,12 +367,47 @@ function railProfile(r, full) {
   const b = r.base_m / 2; const bd = r.base_depth_m; const w = r.web_m / 2;
   const hw = r.head_width_m / 2; const H = r.height_m; const hd = r.head_depth_m;
   if (!full) return [[-b, 0, 'rust'], [-hw, H, 'top'], [hw, H, 'top'], [b, 0, 'rust']];
-  return [
-    [-b, 0, 'rust'], [-b, bd, 'rust'], [-w, bd + 0.014, 'rust'], [-w, H - hd - 0.006, 'rust'],
-    [-hw, H - hd, 'side'], [-hw, H - 0.004, 'side'], [-hw + 0.004, H, 'top'], [hw - 0.004, H, 'top'],
-    [hw, H - 0.004, 'side'], [hw, H - hd, 'side'], [w, H - hd - 0.006, 'rust'], [w, bd + 0.014, 'rust'],
-    [b, bd, 'rust'], [b, 0, 'rust'],
+  // T-4767: model the roll of the head without changing the recorded height,
+  // gauge or width. Crown and wear are reconstructed, not additional measurements.
+  // Each row gives x, y, the outward normal, metal and local light factor. Coincident
+  // rows split the normals at the foot and the underside of the head.
+  const shoulder = hw * 0.20;
+  const rise = hw * 0.04;
+  const flank = [
+    [-b, 0, -1, 0, RUST, 0.52],
+    [-b, bd, -1, 0, RUST, 0.88],
+    [-b, bd, -0.32, 0.95, RUST, 1.22],
+    [-w, bd + 0.014, -0.52, 0.85, RUST, 0.84],
+    [-w, bd + 0.014, -0.98, 0.20, RUST, 0.84],
+    [-w, H - hd - 0.006, -0.94, -0.34, RUST, 0.46],
+    [-hw, H - hd, -0.28, -0.96, RUST, 0.64],
+    [-hw, H - hd, -1, 0, HEAD_SIDE, 0.78],
+    [-hw, H - shoulder - rise, -1, 0, HEAD_SIDE, 1],
+    [-hw + shoulder * 0.293, H - rise - shoulder * 0.293, -0.707, 0.707, HEAD_SIDE, 1.34],
+    [-hw + shoulder, H - rise, -0.10, 0.995, STEEL, 0.87],
   ];
+  return [...flank, [0, H, 0, 1, STEEL, 1.15],
+    ...flank.slice().reverse().map(([x, y, nx, ny, tone, f]) => [-x, y, -nx, ny, tone, f])];
+}
+
+/** One indexed cross-section per station. Share it between consecutive spans:
+ * the rounded running surface takes fewer vertices than the old flat strips. */
+function layRolledRail(ring, offset, seat, prof, out) {
+  for (let i = 0; i < ring.length; i += 1) {
+    const p = ring[i];
+    const base = out.pos.length / 3;
+    for (let j = 0; j < prof.length; j += 1) {
+      const [x, y, nx, ny, tone, f] = prof[j];
+      const ox = offset + x;
+      out.pos.push(wx(p.e + p.tn * ox), p.y + seat + y, wz(p.n - p.te * ox));
+      out.nrm.push(p.tn * nx, ny, p.te * nx);
+      out.col.push(tone.r * f, tone.g * f, tone.b * f);
+      if (!i || !j || (prof[j - 1][0] === x && prof[j - 1][1] === y)) continue;
+      const b = base + j;
+      const a = b - prof.length;
+      out.idx.push(a - 1, b, b - 1, a - 1, a, b);
+    }
+  }
 }
 
 /** 1871's rails: how far a straight piece may leave the track (m) and turn (degrees), near and far. */
@@ -387,6 +422,10 @@ function laySection(path, s0, s1, prof, spec, out) {
   const steps = bends ? ring.length - 1 : Math.max(1, Math.ceil((s1 - s0) / 5));
   for (let i = 0; !bends && i <= steps; i += 1) ring.push(path.at(s0 + ((s1 - s0) * i) / steps));
   for (const side of [-1, 1]) {
+    if (prof.length > 4) {
+      layRolledRail(ring, side * half, seat, prof, out);
+      continue;
+    }
     for (let i = 0; i < steps; i += 1) {
       const A = ring[i]; const B = ring[i + 1];
       // across the track, to its right looking along it: (tn, -te) in plan
