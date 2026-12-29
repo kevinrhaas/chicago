@@ -7624,7 +7624,7 @@ async function boot() {
         const doc = await ensurePictures();
         if (!doc) { picturesPromise = null; return null; }
         destinations.addPhotos(doc);
-        return huntRounds(doc, destinations, huntDay(), YEAR).find(p => p.id === id);
+        return huntRounds(doc, destinations, huntDay(), YEAR).find(round => round.id === id);
       },
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
