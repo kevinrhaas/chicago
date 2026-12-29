@@ -1,3 +1,9 @@
+## Approaching a crowd (T-4325)
+
+The first walk on Prairie Avenue used to submit whole figures behind the eye, even when none of their parts could reach the picture. The street layer now checks a generous moving volume separately for the eye and the sun. The first pose still supplies the original sorting centre. A fixed-camera Metal comparison with those checks enabled and disabled produced identical pixels at five stops. Route checks for horse teams use the same ground samples, with time left for the browser to draw between groups of readings.
+
+Close bodies reuse garment searches, eye calculations and per-pose skinning work. A temporary body arriving near the close-up threshold no longer restarts a pending close build. If the close source is ready before work on the temporary body starts, the queue goes straight to the close body. Calling the Glessner carriage while the street loads shares the same route checks and builds each team once. The fire-light rehearsal avoids encoding texture images while copying material metadata. The initial Lake Street tests still left some close models waiting. Full detail on the Mac still exceeds 8.33 ms per frame. The crowd limits, detail bands and drawing resolution are unchanged.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.
@@ -11,6 +17,12 @@ In a Mac CPU comparison, 7,248 fitted body and clothing buffers and 714 hair buf
 A slight tilt across level in landscape could turn the view almost halfway around. Window now uses the first reliable iPhone compass reading on entry and after Recenter to line up the motion sensors with grid north. A sideways drag still adjusts the alignment. An inaccurate first reading or gradual sensor drift can leave the view misaligned.
 
 A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both landscape orientations kept their direction after the change and followed a full turn. These checks used the camera and walker with synthetic sensor and location events. Physical testing at the 1933 fairgrounds remains open.
+
+## Street draw order and the Great Fire
+
+Street batches with up to 1,024 visible pieces now merge short sorted runs in the existing buffers. On 32-bit Chrome in 1904, the two sorts agreed in 91,327 live comparisons. Sorting batches of 49 to 1,024 pieces took 129 ms in total against 395 ms with the previous sort.
+
+The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
 
 ## Walking on low-power PCs
 

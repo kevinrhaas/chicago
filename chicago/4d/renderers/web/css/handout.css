@@ -4,7 +4,7 @@
    it to body > .handout-print and marks <html> while the print dialog is open, and the
    rules under @media print leave everything else out. One sheet at Letter and at A4:
    no page size is set, so the margins below hold for either, and the type is sized to
-   the shorter of the two printable heights (Letter, 279.4 mm - 2 x 12 mm). */
+   the shorter of the two printable heights (Letter, 279.4 mm - 2 x 10 mm). */
 .nav-guide-teachers { margin-top: 12px; }
 .nav-handout-print { align-self: flex-start; min-height: 44px; margin: 8px 0 4px; }
 .nav-handout-fold { margin-top: 6px; }
@@ -24,6 +24,7 @@
 .handout-dests { display: grid; gap: 10px; }
 .handout-dest-name { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .handout-jaunt-title { font-weight: 600; }
+.handout-preview { display: block; font-size: .9em; color: var(--ink-dim); }
 .handout-stops { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .handout-stops::before { content: '· '; color: var(--ink-faint, var(--ink-dim)); }
 .handout-premise { display: block; color: var(--ink-dim); font-size: 13px; }
@@ -33,8 +34,8 @@
 .handout-print { display: none; }
 
 @media print {
-  /* Four destinations, three Jaunts each since 1871 has its own (T-3692, T-3693): twelve
-     Jaunts and ten steps on one Letter page, the destinations two by two (T-3703). */
+  /* Six destinations and eleven steps. Keep tour descriptions on screen and
+     print the titles and stop counts so both Letter and A4 still fit one page. */
   @page { margin: 10mm; }
   html.is-printing-handout, html.is-printing-handout body {
     height: auto !important; min-height: 0 !important; overflow: visible !important;
@@ -51,17 +52,15 @@
   .handout-print .handout-head { border-bottom: 1.5pt solid #000; padding-bottom: 5pt; margin-bottom: 4pt; }
   .handout-print .handout-h { font: 700 8pt/1.3 ui-monospace, Menlo, Consolas, monospace; margin: 7pt 0 3pt; letter-spacing: .14em; color: #000; }
   .handout-print .handout-steps { gap: 3pt; }
-  /* T-3445: nine steps, each on ONE line (task, then its bubble), so the sheet still fits
-     one Letter page beside nine Jaunts. */
+  /* Keep each task and its bubble on one line when space allows. */
   .handout-print .handout-step { grid-template-columns: 2.2em max-content minmax(0, 1fr); column-gap: 6pt; align-items: baseline; border-bottom: .5pt solid #bbb; padding-bottom: 3pt; }
   .handout-print .handout-n { grid-row: auto; font: 700 11pt/1.2 ui-monospace, Menlo, Consolas, monospace; }
-  /* T-3703: one destination under another ran the twelfth Jaunt onto a second sheet, so
-     printed they sit in two columns, read across: 1835 beside 1904, 1812 beside 1871. */
+  /* Read across each row in chronological order. */
   .handout-print .handout-dests { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12pt; row-gap: 6pt; }
   .handout-print .handout-dest { break-inside: avoid; page-break-inside: avoid; }
   .handout-print .handout-dest-name { font-size: 11pt; margin-bottom: 2pt; }
   .handout-print .handout-jaunts { gap: 3pt; padding-left: 1.2em; list-style: decimal; display: block; }
   .handout-print .handout-jaunt { margin-bottom: 2pt; }
-  .handout-print .handout-premise { font-size: 8.5pt; line-height: 1.25; color: #333; }
+  .handout-print .handout-premise { display: none; }
   .handout-print .handout-foot { border-top: .5pt solid #000; padding-top: 4pt; font-size: 8.5pt; }
 }

@@ -11422,6 +11422,11 @@ step "Seated on a bench in a skirt, no knee comes through the cloth and the hand
 step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
   node tools/test_fair_walk_showthrough_t4719.mjs
 
+step "Street fittings meet their supports on both street grids (T-4762, T-4765)" node tools/test_cast_fittings.mjs
+step "1871 hanging shop boards meet their brackets across detail levels (T-4761, T-4763)" node tools/test_hanging_signs_1871.mjs
+selftest "The geometry audit detects an unsupported case and an obstruction mid-swing (T-4759, T-4760)" node tools/audit_geometry.mjs --self-test
+step "Door approaches, waiting points, freight and fair benches across six years (T-4759, T-4760)" node tools/audit_geometry.mjs --check
+
 check_summary
 exit $CHECK_FAILED
 

@@ -15,7 +15,7 @@ import '../strings/pack.js';
 import { pack as pagePack, ITEMS, itemsOf, itemWords } from '../pack-items.js';
 import { dayWords } from '../met-found-view.js';
 
-const sceneYear = (ctx) => String(ctx?.scene?.id ?? ctx?.scene?.target_date ?? '').slice(0, 4);
+const sceneId = (ctx) => String(ctx?.scene?.id ?? ctx?.scene?.target_date?.slice(0, 4) ?? '');
 let view = null;
 
 function make(doc, tag, cls, text) {
@@ -34,7 +34,7 @@ export function postedPaper(readables) {
 export function useItem(id, use, ctx = {}, { doc = globalThis.document } = {}) {
   const it = ITEMS[id];
   const nav = ctx.navigator;
-  if (!it) return false;
+  if (!it || (ctx.scene && !itemsOf(sceneId(ctx)).includes(id))) return false;
   if (use === 'map') return nav?.select ? Promise.resolve(nav.select('map', { focus: true })) : false;
   if (use === 'businesses') {
     if (!nav?.select) return false;
@@ -89,10 +89,10 @@ export function createPackView(el, ctx = {}, { store = pagePack } = {}) {
   }
 
   function paint() {
-    const y = sceneYear(context);
+    const y = sceneId(context);
     const ids = itemsOf(y);
     const held = store.held(y);
-    intro.textContent = ids.length ? t('pack.intro', { year: y }) : t('pack.none', { year: y });
+    intro.textContent = ids.length ? t('pack.intro', { year: y }) : t('pack.none', { year: y.slice(0, 4) });
     list.replaceChildren(...held.map(({ id, d, from }) => {
       const words = itemWords(id);
       const card = make(doc, 'article', 'pk-item');

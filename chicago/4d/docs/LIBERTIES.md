@@ -55094,3 +55094,27 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare street photographs and permits with the numbered atlas lots, especially the State hotel ranges and shared Michigan Avenue addresses.
 **Ticket:** T-4753.
 **Recorded:** 2026-12-29.
+
+### L-1812-trek-a-note-for-the-wharf — A Note for the Wharf
+
+**Decision:** Walk from the parade through both south gates to the garden, around the outside to the landing and back to the gates.
+**Evidence:** Whistler’s 1808 draught and index and Quaife, chapter VI, describe the stockades, gardens and wharf. The Trek uses the existing first-fort tour stands.
+**What is reconstructed:** The note, route, errands, times and keepsake are invented for the walk. No dispatch or incident on August 14 is asserted.
+**How to resolve:** Check the sight lines and gates in the published scene. A real dispatch would require a dated letter or journal.
+**Recorded:** 2026-12-29.
+
+### L-1835-trek-parcel-at-the-forks — A Parcel at the Forks
+
+**Decision:** Walk the parcel errand out and back across the South Branch, stopping at the Green Tree and Wolf Point.
+**Evidence:** The evidence in A Parcel Across the River places the inns and gives the old settlers’ account of the branch bridges. The crossing between Lake and Randolph is an inferred location.
+**What is reconstructed:** The delivery, route, time and keepsake are for play. The two landings follow the model’s placement within the uncertain reach.
+**How to resolve:** A contemporary plan fixing the landings would narrow the crossing. Check the walk again if they move.
+**Recorded:** 2026-12-29.
+
+### L-1904-trek-two-doors-on-eighteenth — Two Doors on Eighteenth
+
+**Decision:** Compare the Glessner corner in J. W. Taylor’s print 2135 with the modeled corner, then find the service and stable entrances from the street.
+**Evidence:** Taylor’s photograph dates from about 1887–1889. The Glessner House Museum documents the service entrance and the HABS plans locate the stable doorway. The Prairie Avenue markers identify the other houses.
+**What is reconstructed:** The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904.
+**How to resolve:** Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes.
+**Recorded:** 2026-12-29.

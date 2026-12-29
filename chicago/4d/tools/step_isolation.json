@@ -2576,6 +2576,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/audit_geometry.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/audit_jaunt_refusals.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6334,6 +6338,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_cast_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_central_elevators_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7103,6 +7111,10 @@
       "wrote_ignored": []
     },
     "tools/test_hall_interiors_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hanging_signs_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

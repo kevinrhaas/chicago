@@ -2,6 +2,7 @@
 import { t } from '../strings/index.js';
 import '../strings/teachers.js';
 import '../strings/guide-about.js';
+import { sourceBrowser } from '../source-browser.js';
 import { CARDS } from '../evidence.js';
 import { STEPS } from '../tour.js';
 import { DESTINATIONS } from './jump-view.js';
@@ -35,6 +36,7 @@ function about(doc, ctx) {
   }
   block.append(node('span', 'nav-k', t('guide-about.k')), ' ', asHeading(node('strong', 'nav-place', t('guide-about.title'))), ' ',
     node('p', 'nav-sub', t('guide-about.intro')), ' ', list);
+  if (ctx.actions?.sourcePictures) block.append(sourceBrowser(doc, ctx));
   return block;
 }
 

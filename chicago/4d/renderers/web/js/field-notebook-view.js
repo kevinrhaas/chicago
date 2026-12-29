@@ -4,7 +4,10 @@ import { t } from './strings/index.js';
 import './strings/notebook.js';
 const tr = (key) => t(`notebook.${key}`);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const meta = e => [e.year, e.place, e.grade].filter(Boolean).join(' · ');
+const districtName = e => e.year === '1893' && ['fair', 'downtown'].includes(e.district) ? tr(e.district) : '';
+const meta = e => [e.year, districtName(e), e.place, e.grade].filter(Boolean).join(' · ');
+const scopeOf = e => e.district ? e.year + '-' + e.district : e.year || 'undated';
+const filtered = (entries, scope) => scope ? entries.filter(e => scopeOf(e) === scope) : entries;
 const node = (doc, tag, text, cls) => {
   const el = doc.createElement(tag);
   if (text != null) el.textContent = text;
@@ -75,12 +78,19 @@ export function mountFieldNotebook(container, { notebook = fieldNotebook, contex
     e.preventDefault();
     const c = context() || {};
     const scene = typeof c.scene === 'object' ? c.scene?.id ?? c.scene?.target_date?.slice(0, 4) : c.scene;
-    const r = notebook.add({ kind: 'note', title: title.value.trim(), text: text.value, year: c.year ?? scene, place: c.place ?? '' });
+    const r = notebook.add({ kind: 'note', title: title.value.trim(), text: text.value, year: scene === '1893_downtown' ? scene : c.year ?? scene, place: c.place ?? '' });
     result(r);
-    if (r.ok) { title.value = ''; text.value = ''; title.focus(); }
+    if (r.ok) {
+      if (filter.value && filter.value !== scopeOf(r.entry)) { filter.value = ''; paint(); }
+      title.value = ''; text.value = ''; title.focus();
+    }
   });
+  const filterLabel = node(doc, 'label', tr('filter'));
+  const filter = node(doc, 'select');
+  filterLabel.append(filter);
+  filter.addEventListener('change', paint);
   const exportButtons = node(doc, 'div', null, 'field-notebook-actions');
-  const runExport = fn => { const state = notebook.read(); if (state.error) result({ ok: false, reason: state.error }); else fn(state.entries, doc); };
+  const runExport = fn => { const state = notebook.read(); if (state.error) result({ ok: false, reason: state.error }); else fn(filtered(state.entries, filter.value), doc); };
   exportButtons.append(button(doc, tr('download'), () => runExport(downloadNotebook)), button(doc, tr('print'), () => runExport(printNotebook)));
   const entries = node(doc, 'div', null, 'field-notebook-entries');
   const drafts = new Map();
@@ -93,7 +103,15 @@ export function mountFieldNotebook(container, { notebook = fieldNotebook, contex
     const liveIds = new Set(state.entries.map(entry => entry.id));
     for (const id of drafts.keys()) if (!liveIds.has(id)) drafts.delete(id);
     if (!state.entries.length) entries.append(node(doc, 'p', tr('empty'), 'nav-sub'));
-    for (const entry of [...state.entries].reverse()) {
+    const scopes = new Map(state.entries.map(e => [scopeOf(e), [e.year, districtName(e)].filter(Boolean).join(' · ') || tr('undated')]));
+    const picked = scopes.has(filter.value) && scopes.size > 1 ? filter.value : '';
+    filter.replaceChildren();
+    for (const [value, label] of [['', tr('all')], ...[...scopes].sort()]) {
+      const option = node(doc, 'option', label); option.value = value; filter.append(option);
+    }
+    filter.value = picked;
+    filterLabel.hidden = scopes.size < 2;
+    for (const entry of filtered([...state.entries].reverse(), picked)) {
       const article = node(doc, 'article', null, 'field-notebook-entry');
       article.dataset.notebookId = entry.id;
       const heading = node(doc, 'h3', entry.title || tr('note'));
@@ -136,7 +154,7 @@ export function mountFieldNotebook(container, { notebook = fieldNotebook, contex
       article.append(actions); entries.append(article);
     }
   }
-  root.append(form, status, exportButtons, entries); container.append(root);
+  root.append(form, status, filterLabel, exportButtons, entries); container.append(root);
   const unsubscribe = notebook.subscribe(paint);
   const unsubscribeClass = classSession.subscribe(paint);
   const refresh = e => { if (!e || e.key === 'chicago4d.notebook.v1' || e.key === null) paint(); };

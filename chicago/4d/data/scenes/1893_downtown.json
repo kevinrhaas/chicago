@@ -24,6 +24,17 @@
     "local_n": -1235.04,
     "yaw_deg": 90
   },
+  "roam_starts": {
+    "default": "congress_alley_elevated_approach",
+    "ids": [
+      "congress_alley_elevated_approach",
+      "state_south_water",
+      "state_cable",
+      "central_station_approach",
+      "prairie_1800",
+      "lake_park"
+    ]
+  },
   "anchors": [
     {
       "id": "congress_alley_elevated_approach",

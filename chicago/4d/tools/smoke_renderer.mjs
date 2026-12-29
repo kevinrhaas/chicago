@@ -15489,16 +15489,15 @@ for (const [label, viewport, touch] of [
     const pdfUnsupported = Object.values(sheets).every((s) => s.pages === null && /not supported|headless/i.test(s.error ?? ''));
     check(`${label}: Guide › For teachers prints the eleven tour steps and every destination's available Jaunts on one page at Letter and A4 (T-2666)`,
       handoutRead.teachers && handoutRead.print === 'Print the handout' && handoutRead.stepsFromTour
-      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · The Great Fire'
-      // 1871 has its own Jaunts since The Last Sunday (T-3692): one to three suggested; the
-      // three earlier destinations keep three each.
-      && handoutRead.dests.every((d) => d.name.startsWith('1871')
+      && handoutRead.dests.map((d) => d.name).join('|') === '1812 · Fort Dearborn|1835 · Chicago|1871 · The Great Fire|1893 · Jackson Park Fairgrounds|1904 · Prairie Avenue|1933 · A Century of Progress'
+      // The two fair previews have one outing each so far.
+      && handoutRead.dests.every((d) => ['1893', '1933'].includes(d.year)
         ? d.jaunts >= 1 && d.jaunts <= 3 && d.empty === null : d.jaunts === 3 && d.empty === null)
       && !handoutRead.snake && !handoutRead.lore
       && printedLayout.shown.join() === 'handout-print'
       // As many printed steps as js/tour.js STEPS holds: eleven since Report a bug (T-3743).
       && Object.values(sheets).every((s) => s.printed === 1 && s.copy && s.steps === 11
-        && s.jaunts === 9 + (handoutRead.dests.find((d) => d.name.startsWith('1871'))?.jaunts ?? 0))
+        && s.jaunts === handoutRead.dests.reduce((sum, d) => sum + d.jaunts, 0))
       && (pdfUnsupported || Object.values(sheets).every((s) => s.pages === 1 && s.after)),
       JSON.stringify({ handoutRead, printedLayout, sheets }));
     // <<< T-2666
@@ -18692,8 +18691,8 @@ for (const [label, viewport, touch] of [
     await page.waitForTimeout(1300);
     const stayed = await page.evaluate(() => location.href);
     await page.evaluate(() => window.__chicago4d.navigator.dock());
-    check(`${label}: the year chip opens Jump — four era cards, HERE on this one, RECALL the one signal-red key; a pick asks DEPART / CANCEL first (T-3390), runs the ring on DEPART, and Escape aborts it, leaving no transfer stamp (T-2655)`,
-      jumpScreen.app === 'jump' && jumpScreen.years.join() === '1835,1904,1812,1871' && jumpScreen.here.join() === String(YEAR)
+    check(`${label}: the year chip opens Jump — six era cards, HERE on this one, RECALL the one signal-red key; a pick asks DEPART / CANCEL first (T-3390), runs the ring on DEPART, and Escape aborts it, leaving no transfer stamp (T-2655)`,
+      jumpScreen.app === 'jump' && jumpScreen.years.join() === '1812,1835,1871,1893,1904,1933' && jumpScreen.here.join() === String(YEAR).slice(0, 4)
       && jumpScreen.hereWord === 1 && jumpScreen.keys === 1 && jumpScreen.recall === '../' && jumpScreen.red && !jumpScreen.snake
       // The stamp is written as the page leaves, not as the ring starts (44450de1), so a
       // ring that is aborted leaves none: part 15's real jump reads it on arrival.

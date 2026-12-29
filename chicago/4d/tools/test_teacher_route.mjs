@@ -63,6 +63,15 @@ const param = encodeRoute(route);
 assert.match(param, /^[A-Za-z0-9_-]+$/, 'base64url, no padding');
 assert.deepEqual(decodeRoute(param), route);
 const link = routeLink(route, HREF);
+{
+  const district = { ...route, year: '1893_downtown' };
+  const u = new URL(routeLink(district, 'https://x.test/4d/1893/?year=1893&day=1893-07-08'));
+  assert.equal(u.pathname, '/4d/walk/');
+  assert.equal(u.searchParams.get('year'), district.year);
+  assert.equal(parseRouteLink(u.search).route.year, district.year);
+  assert.equal(readRouteFile(routeFileText(district)).year, district.year);
+  assert.equal(routeLink(district, HREF, { year: '1893' }), null);
+}
 const url = new URL(link);
 assert.equal(url.pathname, '/4d/dev/1904/');
 assert.deepEqual([...url.searchParams.keys()], ['route'], 'only the route: no debug flag, token or other app');
@@ -100,8 +109,9 @@ assert.equal(readRouteFile(' '.repeat(ROUTE_LIMITS.file + 1)), null, 'a file ove
 assert.equal(readRouteFile(JSON.stringify({ format: ROUTE_FORMAT, ...route, stops: [{ kind: 'place', id: '<b>' }] })), null);
 
 // ---- against the real scenes: every jaunt and person can be named ---------------------- //
-for (const year of ['1812', '1835', '1904']) {
-  const people = read(`sidecars/${year}/people.json`).people;
+for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+  const fair = year === '1893' || year === '1933';
+  const people = fair ? [] : read(`sidecars/${year}/people.json`).people;
   const jaunts = read(`sidecars/${year}/jaunts/catalog.json`).jaunts;
   // Go to's rows, as main.js hands them in (destinations.targets): here, each jaunt's own stops.
   const targets = [];
@@ -128,6 +138,7 @@ for (const year of ['1812', '1835', '1904']) {
     assert.equal(session.jaunt.id, j.id);
     assert.deepEqual(session.stops.map((s) => s.id), stops.map((s) => s.id), 'stops in order');
   }
+  if (fair) { assert(offered.length > 0); continue; }
   const here = people.filter((p) => p.lived_here?.on_scene_date !== 'no');
   assert(here.length > 0);
   for (const p of here) assert.equal(catalog.get('person', p.id)?.label, p.name, `${year}: ${p.id} can be a stop`);

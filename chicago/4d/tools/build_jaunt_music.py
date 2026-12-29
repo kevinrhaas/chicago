@@ -154,12 +154,20 @@ PLANS = {
     'ice-for-prairie-avenue': {'opening': O04, 'bed': 'bed-1904-places', 'closing': C04},
     'flowers-for-prairie-avenue': {'opening': O04, 'bed': 'bed-1904-places', 'closing': C04},
     'prairie-built-so-far': {'opening': O04, 'bed': 'bed-1904-architecture', 'closing': C04},
+    # Fairs: use the project's own modern score. These are tour cues only, separate
+    # from the music performed at the fair and from any free-roam playlist.
+    'columbian-exposition-fairgrounds': {'opening': O04, 'bed': 'bed-1904-places', 'closing': C04},
+    'century-of-progress-fairgrounds': {'opening': O04, 'bed': 'bed-1904-architecture', 'closing': C04},
     # 1835 (T-3811): the town's, the river's and the trades' beds (data/music/score.json `jaunts`).
     **{j: {'opening': O35, 'bed': 'bed-1835-' + group, 'closing': C35} for group, js in J35.items() for j in js},
 }
 
 # Cues a scene may borrow from another era's score: 1871 closes its fire on Remembrance.
-REUSE = {'1871': {'theme-remembrance'}}
+REUSE = {
+    '1871': {'theme-remembrance'},
+    '1893': {O04, 'bed-1904-places', C04},
+    '1933': {O04, 'bed-1904-architecture', C04},
+}
 
 
 def build():

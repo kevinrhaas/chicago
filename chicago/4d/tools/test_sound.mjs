@@ -328,8 +328,12 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs); T-4175 the ball game's.
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert','fireworks','train-run'].includes(p?.mode)) {
-      // T-4416: the 1893 fair, owned by what the scene draws (tools/test_fair_audio_1893.mjs).
-      assert.deepEqual(asset.approved_eras, ['1893']); assert.equal(p.scene, '1893');
+      if (['crowd-walla-1893', 'fair-footsteps-1893'].includes(asset.id)) {
+        assert.deepEqual(asset.approved_eras, ['1893', '1933']);
+        assert.deepEqual(p.scenes, asset.approved_eras);
+      } else {
+        assert.deepEqual(asset.approved_eras, ['1893']); assert.equal(p.scene, '1893');
+      }
       assert(p.gain > 0 && p.gain <= 0.4 && asset.duration_s <= 28, `${asset.id}: a quiet gain within the fair's budget`);
     } else if (p?.mode === 'room-tone') {
       // T-4172 (L16): 1871 room tone, played in a room of its kinds (room-tone.js; tools/test_room_tone.mjs).
@@ -382,6 +386,11 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   const plan=JSON.parse(fs.readFileSync(new URL('../data/music/jaunts.json',import.meta.url)));
   const score=catalog.jaunt_score.jaunts, cues=catalog.assets.filter(a=>a.id.startsWith('score-'));
   assert.deepEqual(Object.keys(score).sort(),plan.jaunts.map(j=>j.id).sort(),'the catalogue carries every jaunt with music');
+  for (const row of plan.jaunts) {
+    const expected = Object.fromEntries(['opening', 'bed', 'closing'].map(role => [role, 'score-' + row[role]]));
+    if (row.stops) expected.stops = Object.fromEntries(Object.entries(row.stops).map(([stop, cue]) => [stop, 'score-' + cue]));
+    assert.deepEqual(score[row.id], expected, row.id + ': every assigned cue reaches the delivery catalogue');
+  }
   assert.equal(cues.length,Object.keys(plan.cues).length);
   for(const a of cues){assert.equal(a.kind,'music');assert.equal(a.playlist,false,`${a.id} is the score, not a playlist track`);
     assert.ok(a.delivery.opus.bytes>0&&a.delivery.aac.bytes>0);assert.equal(a.loop,a.score_role==='bed');}

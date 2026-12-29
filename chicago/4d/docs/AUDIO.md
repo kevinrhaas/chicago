@@ -87,6 +87,12 @@ still requires both viewports and every smoke stage.
 
 ## Narration (T-3578)
 
+**Current production rule.** Record one edition of each Jaunt. Use the full adult
+story with grades 6–8 language, or the single existing story when it has no
+adult companion. Existing school recordings remain available for playback.
+The command-line production plan skips alternate editions even for an explicit
+`--jaunt`. The older batch order below applies only to eligible scripts.
+
 The owner, 2026-11-13, asked for the jaunt scripts (first *The Glessner Household*) to be read
 aloud in his ElevenLabs voices, made automatically rather than by copying text out of the app.
 
@@ -298,7 +304,24 @@ still walking its last steps is not listed; and a talk stops the moment either s
 
 ### The 1893 fair heard — T-4416 (2026-12-18)
 
-The owner, 2026-12-18: "No sound and no night lighting for 1893 at all." `renderers/web/js/fair-audio-1893.js`, on the ambience bus beside the 1871 city, plays only in the fair scene (`?year=1893`), each sound owned by something the scene draws: visitors' talk and feet from the people within 40 m and 15 m (silent for a pair, full in a throng); the electric launches' motor from a launch under way (a moored launch is silent, so the launches stay quiet until they move); the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings and the barkers at the nearest show front on the Midway's walk, 09:00-23:00; and band concerts, one number at a time with a rest between, at the Court of Honor's two stands in turn (14:00-17:00, and 19:30-22:00 from June) and at the lake shore's stand east of Manufactures (evenings). Nine recordings: seven CC0 Freesound previews (the crowd reuses the 1871 walla's hosted bytes) and two Sousa marches of 1892 by the United States Marine Band (public domain, a US Government work, Internet Archive's Public Jukebox). Budget: seven loops, two band numbers, 18 MiB decoded, recordings no longer wanted let go past 9 MiB. Sources and the table of what plays where: [RESEARCH/worlds-fairs/1893/NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md). Liberty L-1893-sound-4416; test `node --test tools/test_fair_audio_1893.mjs`.
+The owner, 2026-12-18: "No sound and no night lighting for 1893 at all." `renderers/web/js/fair-audio-1893.js`, on the ambience bus beside the 1871 city, plays the following in the fair scene (`?year=1893`), each sound owned by something the scene draws: visitors' talk and feet from the people within 40 m and 15 m (silent for a pair, full in a throng); the electric launches' motor from a launch under way (a moored launch is silent, so the launches stay quiet until they move); the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings and the barkers at the nearest show front on the Midway's walk, 09:00-23:00; and band concerts, one number at a time with a rest between, at the Court of Honor's two stands in turn (14:00-17:00, and 19:30-22:00 from June) and at the lake shore's stand east of Manufactures (evenings). Nine recordings: seven CC0 Freesound previews (the crowd reuses the 1871 walla's hosted bytes) and two Sousa marches of 1892 by the United States Marine Band (public domain, a US Government work, Internet Archive's Public Jukebox). Budget: seven loops, two band numbers, 18 MiB decoded, recordings no longer wanted let go past 9 MiB. Sources and the table of what plays where: [RESEARCH/worlds-fairs/1893/NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md). Liberty L-1893-sound-4416; test `node --test tools/test_fair_audio_1893.mjs`.
+
+### Shared fair sounds and guided tours
+
+The 1933 fair uses the same two CC0 recordings of visitors as 1893.
+`crowd-walla-1893` and `fair-footsteps-1893` are modern reconstructions.
+Their original IDs preserve the hosted files and evidence. Each recording
+must list the year in both `approved_eras` and `scene_placement.scenes`.
+The crowd and footsteps fade as the listener rises above the walks, including
+on the Sky Ride. The 1893 music, calls, vehicles and fireworks stay in 1893.
+
+Both fair Jaunts use the project's 1904 overture and closing cue. The 1893
+route uses the Places bed and the 1933 route uses Architecture. These cues
+play only during a tour. In 1893 the Midway music and the bands pause their
+programme while a tour score sounds. The performance directions for both
+tours are in `data/narration/direction/`. Their Essayist assignments are in
+`voices.json` under `held`, outside the recording queue and the Narrated filter.
+Verify narration delivery before advertising either tour as narrated.
 
 ### The 1893 bands' programmes and the fireworks — T-4428 (2026-12-19)
 

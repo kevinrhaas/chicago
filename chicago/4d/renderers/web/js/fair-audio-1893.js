@@ -46,14 +46,17 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const point = (p) => !!p && [p.x, p.y, p.z].every(finite);
 
-/** The scene's own placements: only runtime-enabled, 1893-approved, hosted recordings. Midway music and
- *  band pieces may be several; the rest one each. */
+/** Only the two visitor recordings can be shared by the fairs. The
+ *  Midway, bands, vehicles and fireworks belong to the 1893 scene. */
 export function fairPlacements(catalog, year) {
   const out = { music: [], bands: [], fireworks: {}, trains: [] };
-  if (String(year) !== '1893') return out;
+  const scene = String(year);
+  if (scene !== '1893' && scene !== '1933') return out;
   for (const a of catalog?.assets ?? []) {
     const p = a.scene_placement;
-    if (a.runtime_enabled !== true || !a.approved_eras?.includes('1893') || p?.scene !== '1893' || !FAIR_MODES.includes(p.mode)
+    if (scene === '1933' && p?.mode !== 'fair-crowd' && p?.mode !== 'fair-footsteps') continue;
+    if (a.runtime_enabled !== true || !a.approved_eras?.includes(scene) || !FAIR_MODES.includes(p?.mode)
+      || !(p.scene === scene || (Array.isArray(p.scenes) && p.scenes.includes(scene)))
       || typeof a.url !== 'string' || !a.delivery?.sha256 || !finite(p.gain) || p.gain <= 0 || p.gain > .4) continue;
     const placed = { asset: a, ...p };
     if (p.mode === 'midway-music') out.music.push(placed);
@@ -226,7 +229,7 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const n of numbers) { try { n.source.stop(); } catch { /* ended */ } }
-    numbers.clear(); programmes.clear(); buffers.clear(); failed.clear();
+    numbers.clear(); programmes.clear(); buffers.clear(); loads.clear(); failed.clear();
   }
   async function load(asset) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -346,30 +349,37 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     }
   }
   return {
-    sync({ enabled, year: nextYear, duck: nextDuck = 1 } = {}) {
+    sync({ enabled, year: nextYear, duck: nextDuck = 1, scorePlaying = false } = {}) {
       if (disposed) return;
       const y = String(nextYear ?? '');
       if (y !== year) { reset(); year = y; }
       duck = nextDuck;
-      if (!enabled || year !== '1893') { if (active) reset(); return; }
+      if (!enabled || (year !== '1893' && year !== '1933')) { if (active) reset(); return; }
+      const env = environment() ?? {}, eye = env.camera?.position;
+      const fair = year === '1933' ? env.fair1933 : env.fair1893;
+      if (!point(eye) || !fair) { if (active) reset(); return; }
       active = true;
-      const placements = fairPlacements(catalog(), year), env = environment() ?? {}, eye = env.camera?.position;
-      const fair = env.fair1893;
-      if (!point(eye) || !fair) return;
+      const placements = fairPlacements(catalog(), year), wanted = new Set();
+      // The crowd counts use horizontal distance. Fade the walks away under
+      // an elevated listener, particularly aboard the 1933 Sky Ride.
+      const ground = env.groundAt?.(eye.x, -eye.z);
+      const height = finite(ground) ? Math.max(0, eye.y - ground - 2) : 0;
+      for (const [key, people] of [['fair-crowd', fair.people], ['fair-footsteps', fair.near]]) {
+        const p = placements[key];
+        const gain = p?.radius_m > 0 ? p.gain * crowdShare(p, people) * (1 - smooth(height / p.radius_m)) : 0;
+        loop(key, p, { gain }, wanted);
+      }
+      if (year === '1933') return;
       if (fair.doc && fair.doc !== sitesDoc) { sitesDoc = fair.doc; sites = fairSites(fair.doc, env.groundAt ?? (() => 0)); }
       if (!sites) return;
-      const time = env.time ?? {}, wanted = new Set();
-      const crowd = placements['fair-crowd'];
-      loop('fair-crowd', crowd, crowd && { gain: crowd.gain * crowdShare(crowd, fair.people) }, wanted);
-      const steps = placements['fair-footsteps'];
-      loop('fair-footsteps', steps, steps && { gain: steps.gain * crowdShare(steps, fair.near) }, wanted);
+      const time = env.time ?? {};
       const hum = placements['launch-hum'];
       loop('launch-hum', hum, launchHeard(hum, fair.launches, eye), wanted);
       // T-4441: the fair's trains, each recording from the nearest of its own runs' cars under way.
       for (const p of placements.trains) loop(`train:${p.asset.id}`, p, trainHeard(p, fair.trains, eye), wanted);
       for (const p of placements.music) {
         const s = sites.buildings.get(p.building);
-        const heard = s && within(time.hhmm, p.hours) ? heardAt(p, Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)) : null;
+        const heard = !scorePlaying && s && within(time.hhmm, p.hours) ? heardAt(p, Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)) : null;
         loop(p.asset.id, p, heard && { ...heard, at: s }, wanted);
       }
       const calls = placements['midway-calls'];
@@ -387,7 +397,9 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
         loop('midway-calls', calls, heard && { ...heard, at: best.s }, wanted);
       }
       fireworks(placements.fireworks, fair.fireworks, eye, wanted);
-      if (placements.bands.length) concerts(placements.bands, eye, time, wanted);
+      // While the Jaunt score sounds, fade existing numbers and wait to start
+      // another. Crowds, calls and transport remain part of the visit.
+      if (!scorePlaying && placements.bands.length) concerts(placements.bands, eye, time, wanted);
       else for (const n of numbers) ease(n, { gain: 0, at: n.stand });
       // Decoded recordings no longer wanted are let go once the set grows large (the Midway's three
       // villages and a band's whole programme never all sound at once).

@@ -165,7 +165,8 @@ export function createArrival({
   vibrate = () => { try { globalThis.navigator?.vibrate?.(30); } catch { /* optional */ } },
 } = {}) {
   if (!boot) throw new Error('createArrival requires api.boot');
-  const presentation = scenePresentation(targetYear);
+  const targetScene = targetYear; // The ticker needs a number. Landing also needs the district.
+  const presentation = scenePresentation(targetScene);
   targetYear = presentation.year;
   const titles = arrivalTitles(targetYear);
   let titleIndex = 0, titleAt = now();
@@ -354,7 +355,7 @@ export function createArrival({
    * the scene is interactive well inside 900 ms of ready. */
   const LANDING_MS = { flash: 180, half: 260, fade: 120 };
   function land() {
-    const arrived = scenePresentation(targetYear, targetDate?.());
+    const arrived = scenePresentation(targetScene, targetDate?.());
     if (destinationEl) destinationEl.textContent = arrived.stamp;
     yearEl?.classList?.add('is-arrived');
     if (announceEl) announceEl.textContent = arrived.announce;

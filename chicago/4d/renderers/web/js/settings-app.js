@@ -301,13 +301,13 @@ export function readingAgesGroup(doc = globalThis.document) {
   if (have) return have;
   const before = doc?.getElementById?.('s-machine');
   if (!before?.parentNode) return null;
-  const group = doc.createElement('div');
+  const group = doc.createElement('details');
   group.className = 'settings-group';
   group.id = 's-reading';
   group.dataset.setPane = 'display';
   group.hidden = !!before.hidden;
-  const h = doc.createElement('h4');
-  h.textContent = 'Reading age';
+  const h = doc.createElement('summary');
+  h.textContent = str('settings.reading.options');
   const seg = doc.createElement('div');
   seg.className = 'seg reading-ages';
   seg.id = 's-reading-ages';
@@ -325,7 +325,7 @@ export function readingAgesGroup(doc = globalThis.document) {
   }
   const note = doc.createElement('p');
   note.className = 'legend-note';
-  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. Adult, the default, tells each jaunt in full, the violence of the history shown, in words written for ages 11–13.';
+  note.textContent = str('settings.reading.note');
   group.append(h, seg, note);
   before.parentNode.insertBefore(group, before);
   return seg;

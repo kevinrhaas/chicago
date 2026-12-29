@@ -31,6 +31,7 @@
  * beneath keep drawing, so a hidden cell costs nothing but its memory.
  */
 import * as THREE from 'three';
+import { StreetMesh } from './fixed-street-matrices.js';
 import { onesAttribute } from './shared-ones.js';
 import { gateBoxes } from './gates.js';
 import { compactStreams } from './compact-streams.js';
@@ -1403,8 +1404,16 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           b.poly([P(a, y0, o1), P(a, y0, o0), P(a, y1, o0), P(a, y1, o1)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], RIGHT, WHITE);
           b.poly([P(a, y0, o0), P(a, y0, o1), P(a, y1, o1), P(a, y1, o0)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], neg(RIGHT), WHITE);
         });
-        box('iron', a - .025, a + .025, y1 + .04, y1 + .1, O, o1 + .08, [.22, .22, .22], 'ftblr');
-        box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, [.22, .22, .22], 'flr');
+        const iron = [.22, .22, .22], underside = y1 + .04;
+        box('iron', a - .025, a + .025, underside, y1 + .1, O, o1 + .08, iron, 'ftblr');
+        box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, iron, 'flr');
+        // T-4761/T-4763: reconstructed flat iron straps in the board's plane. Their
+        // inset varies by shop (19–23% of width), clear of even a rounded end (15%).
+        // Both faces use the iron batch, outside the lettering's pick range.
+        const insetM = hanging.wM * (.19 + (h0 % 3) * .02);
+        for (const o of [o0 + insetM, o1 - insetM]) {
+          box('iron', a, a, y1, underside, o - .016, o + .016, iron, 'lr');
+        }
       }
       // K10's bracketed cornice: frieze, brackets on a 0.72 m rhythm, crown. A lettered
       // frieze keeps its brackets to its ends. A heavy cornice (Booksellers' Row, the
@@ -1802,7 +1811,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     for (const [name, b] of Object.entries(cell.buffers)) {
       const material = materials.get(name);
       if (!material || !b.vertices) continue;
-      const mesh = new THREE.Mesh(b.geometry(name === 'parts'), material);
+      const mesh = new StreetMesh(b.geometry(name === 'parts'), material);
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
       mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };

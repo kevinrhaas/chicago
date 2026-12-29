@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = process.env.C4D_LESSON_DATA ?? path.join(ROOT, 'data');
 const read = p => JSON.parse(fs.readFileSync(path.join(DATA, p)));
 let groupCount = 0, tellingCount = 0;
-for (const year of ['1812', '1835', '1904']) {
+for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
   const rows = read(`sidecars/${year}/jaunts/catalog.json`).jaunts;
   const groups = lessonGroups(rows);
   assert(groups.length > 0);
@@ -37,7 +37,7 @@ for (const year of ['1812', '1835', '1904']) {
     assert(seen > 0, `${year}/${group}: a lesson is available`);
   }
 }
-assert.equal(groupCount, 13, 'all currently available year/group combinations (1904 gained Work and 1812 Errands with T-3679, and Build log when the owner approved the Fort Dearborn monument on 2026-11-22)');
+assert.equal(groupCount, 17, 'all current lesson groups, including 1871 and each fair');
 assert(tellingCount > 150, 'covers the grade variants, not only a few featured jaunts');
 assert.equal(safeSourceURL('javascript:alert(1)'), '');
 assert.equal(safeSourceURL('data:text/html,bad'), '');

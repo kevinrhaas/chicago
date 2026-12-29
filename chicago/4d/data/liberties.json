@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1987,
+  "count": 1990,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -114848,6 +114848,102 @@
       "work_refs": [
         "T-4753"
       ]
+    },
+    {
+      "id": "L-1812-trek-a-note-for-the-wharf",
+      "title": "A Note for the Wharf",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk from the parade through both south gates to the garden, around the outside to the landing and back to the gates."
+        },
+        {
+          "label": "Evidence",
+          "text": "Whistler’s 1808 draught and index and Quaife, chapter VI, describe the stockades, gardens and wharf. The Trek uses the existing first-fort tour stands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The note, route, errands, times and keepsake are invented for the walk. No dispatch or incident on August 14 is asserted."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the sight lines and gates in the published scene. A real dispatch would require a dated letter or journal."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1835-trek-parcel-at-the-forks",
+      "title": "A Parcel at the Forks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk the parcel errand out and back across the South Branch, stopping at the Green Tree and Wolf Point."
+        },
+        {
+          "label": "Evidence",
+          "text": "The evidence in A Parcel Across the River places the inns and gives the old settlers’ account of the branch bridges. The crossing between Lake and Randolph is an inferred location."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The delivery, route, time and keepsake are for play. The two landings follow the model’s placement within the uncertain reach."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A contemporary plan fixing the landings would narrow the crossing. Check the walk again if they move."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1904-trek-two-doors-on-eighteenth",
+      "title": "Two Doors on Eighteenth",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Compare the Glessner corner in J. W. Taylor’s print 2135 with the modeled corner, then find the service and stable entrances from the street."
+        },
+        {
+          "label": "Evidence",
+          "text": "Taylor’s photograph dates from about 1887–1889. The Glessner House Museum documents the service entrance and the HABS plans locate the stable doorway. The Prairie Avenue markers identify the other houses."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",

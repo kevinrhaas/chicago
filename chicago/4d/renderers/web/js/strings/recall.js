@@ -14,6 +14,7 @@ export default register('recall', {
   'body.plain': "You'll go back to the year picker.",
   // …and, when a jaunt is under way, that it ends.
   jaunt: 'Your jaunt, {title}, ends.',
+  'jaunt.district': 'Open Jaunts when you return to continue your saved outing.',
   'jaunt.plain': 'Your jaunt ends.',
   cancel: 'Cancel',
   confirm: 'Return',
