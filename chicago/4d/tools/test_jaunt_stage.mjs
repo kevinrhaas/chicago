@@ -10,6 +10,8 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { register } from 'node:module';
+import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 import { createJaunts, stagedIds, crowdKept } from '../renderers/web/js/jaunts.js';
 import { createJauntStage, castAt, castFor, stageIds, stageLength, teamsFor, seatAt, POSES } from '../renderers/web/js/jaunt-stage.js';
 import { createTransportLoop, routeFor } from '../renderers/web/js/transport-loop.js';
@@ -237,7 +239,7 @@ console.log('PASS a stage let go keeps its people until they are in or out of si
       setState() {}, place() {}, setIndoors() {}, setPosture(kind) { this.posture = kind; }, turnTo() {}, walkPath() {}, actions: {}, update() {}, dispose() { this.disposed = true; } };
       made.push(a); return a; } };
   const stop = { id: 'col', stage: { caption: 'x', liberty: 'L-x', cast: [
-    { extra: 'girl', dress: 'garrison_child_1812', name: 'A girl', at: [0, 10], pose: 'sit', ride: { team: 'fort', seat: [0.24, 0.955, 1.05] } }],
+    { extra: 'girl', dress: 'child_girl_1812', name: 'A girl', at: [0, 10], pose: 'sit', ride: { team: 'fort', seat: [0.24, 0.955, 1.05] } }],
   teams: [{ team: 'fort', at: [0, 10], heading: 180, beats: [{ t: 0, walk: [[0, -20]], pace: 1.3 }] }] } };
   assert.equal(teamsFor(stop).length, 1);
   assert.ok(stageLength(stop) > 23, 'a team\'s way counts in how long the scene plays');
@@ -259,6 +261,39 @@ console.log('PASS a stage let go keeps its people until they are in or out of si
   assert.equal(st.snapshot().teams[0].taken, true);
   st.release();
   assert.equal(team.mode, 'route', 'the scene over, the team goes back to its round');
+
+  // A correct seat coordinate is not enough. A standing shuffle used to pull the pelvis
+  // down to reach the road while the actor's root rode smoothly on the 1812 wagon.
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+  register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+    if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+    if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+    return next(s, c);
+  }`)}`, import.meta.url);
+  const THREE = await import('three');
+  const { HumanActor } = await import('../renderers/web/js/humans.js');
+  const loader = await gltfLoader();
+  const bytes = fs.readFileSync(new URL('../assets/humans/web/child_girl_1812.lod0.glb', import.meta.url));
+  const gltf = await loader.parseAsync(geometryOnly(bytes), '');
+  const eye = new THREE.Vector3(4, 2, -8), hip = new THREE.Vector3();
+  const ride = createJauntStage({ eye: () => eye, teams: { get: () => loop }, parent: new THREE.Group(),
+    humans: { createActor(instance) {
+      return new HumanActor({ instance: { ...instance, lod: { policy: 'fixed', fixed: 0 } }, assets: { release() {} } });
+    } } });
+  ride.sync(stop, { arrived: true });
+  const [child] = ride.cast;
+  child.show(child.build(gltf, 0));
+  const pelvis = child.body.scene.getObjectByName('pelvis');
+  assert.ok(pelvis && child.gait?.bound && child.life?.bound, 'the passenger has a posed skeleton');
+  const heights = [];
+  for (let i = 0; i < 96; i++) {
+    ride.update(1 / 24);
+    heights.push(pelvis.getWorldPosition(hip).y - loop.pose.height);
+  }
+  assert.ok(loop.pose.n < 5, 'the wagon moved at least five metres');
+  const bounce = Math.max(...heights) - Math.min(...heights);
+  assert.ok(bounce < 0.02, `a seated passenger stays on the moving wagon (hip travel ${bounce} m)`);
+  ride.release();
 }
 console.log('PASS a stage takes a town team for its scene: the wagon goes the stage\'s way, its riders sit in it, and it goes back to its round after');
 

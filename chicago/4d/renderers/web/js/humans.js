@@ -3838,7 +3838,10 @@ export class HumanActor {
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
       if (gait) {
-        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
+        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        // The 1812 wagon carries seated passengers between updates. Their hips rest on the seat,
+        // so the gait must not plant their feet on the road and shuffle after the moving wagon.
+        g.posed = this.posture?.frame?.w > 0 || (this.posture?.w > 0 && POSTURES[this.posture.kind]?.planted === 'seat');
         g.ground = this.footGround();
         // T-4316 (H31): what the person carries (the life layer's: its share of their mass), for the walk.
         g.load = this.life?.bound ? this.life.load : null;

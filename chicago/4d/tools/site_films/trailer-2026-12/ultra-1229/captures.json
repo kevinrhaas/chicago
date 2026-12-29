@@ -1,8 +1,40 @@
 {
   "revision": "b4be55dfe4bdb5d313e60e320690aad569dbff5f",
   "fps": 24,
-  "peristyle_fix": "For fireworks and court-night, the renderer also includes the three sources hashed in lighting_fix in each job.",
+  "peristyle_fix": "The night shots include the renderer changes hashed under lighting_fix. The 1812 wagon and subsequent shots include the seat adjustment hashed in the wagon job.",
   "clips": {
+    "1812-wagon": {
+      "frames": 96,
+      "source_sha256": "2b116a15ac7a8e3de9f3ac3cc27e374afd08bcebca7ad5bf61368dbfb3c1d287",
+      "camera_spec_sha256": "82b928c0b0d3c848eca88326803fd035bcc2fb5ebcd0a7ae59f160bf25ff09f1",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
     "1835-dusk": {
       "frames": 96,
       "source_sha256": "caaeb817bdcb9d3c13e46a66e4d3a5528952676a80268d6e3635d9bc09a6accd",
@@ -115,6 +147,70 @@
           "w": 1920,
           "h": 1080,
           "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1871-opera-inside": {
+      "frames": 192,
+      "source_sha256": "6a0884fce040f743994a3dd55e75e365cb19672b6b9cbdb32c92d0766680c403",
+      "camera_spec_sha256": "50377aa604ebdd2f5328deb92938d4a151a76d400eeeb3285e1ac4a72bb913b8",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87095296
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1871-river-sweep": {
+      "frames": 240,
+      "source_sha256": "e305f43091f20aafda572db01efcb9452cf41313ea3fe281c72086675ace9fa5",
+      "camera_spec_sha256": "238063d01535ebf8d59e51fde4f3b6a3a133a217329ab1c8fed6b5bf2dc5d0b3",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87095296
         },
         "people": "ultra",
         "detail": "full",

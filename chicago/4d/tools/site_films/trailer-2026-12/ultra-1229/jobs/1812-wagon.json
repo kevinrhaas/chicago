@@ -1,0 +1,49 @@
+{
+ "id": "1812-wagon",
+ "type": "film",
+ "path": "spline",
+ "crf": 12,
+ "seconds": 4,
+ "settle": 18,
+ "fps": 24,
+ "ui": false,
+ "ease_ends": 0.08,
+ "what": "The evacuation wagons in the adult jaunt, a descending side move on the column by the river mouth.",
+ "setup": "const stopInfo=await(async()=>{const sleep = ms => new Promise(r => setTimeout(r, ms));\nconst pump = async (n=10) => { for (let i=0;i<n;i++){ api.step(); await sleep(0);} };\nconst sidOf = s => s.jaunt?.stops?.[s.stopIndex]?.id;\nif (api.jaunts.state?.jaunt?.id !== 'battle-of-fort-dearborn-adults') { try{api.jaunts.end()}catch{}; await pump(5); await api.jaunts.start('battle-of-fort-dearborn-adults'); await pump(20); }\nconst log=[];\nfor (let k=0;k<80;k++){\n  const s=api.jaunts.state; const sid=sidOf(s); log.push(s.phase+' '+sid);\n  if (s.phase==='atStop' && sid==='river-mouth') break;\n  if (s.phase==='opening') api.jaunts.skip();\n  else if (s.phase==='travelling' || s.phase==='paused') api.jaunts.straight();\n  else if (s.phase==='atStop') api.jaunts.next();\n  else break;\n  await pump(30);\n}\nreturn [api.jaunts.state.jaunt?.id, log.join(' | '), api.timeOfDay.current.hhmm];\n})(); if(api.jaunts.state.jaunt.stops[api.jaunts.state.stopIndex].id!==\"river-mouth\" || stopInfo[0]!==\"battle-of-fort-dearborn-adults\")throw Error(\"Wrong stop\"); api.setFly(true);",
+ "keys": [
+  {
+   "e": 1151,
+   "n": -400,
+   "alt": 5.6,
+   "look": [
+    1139.3,
+    -393.7,
+    1.0
+   ]
+  },
+  {
+   "e": 1149.2,
+   "n": -400.8,
+   "alt": 4.1,
+   "look": [
+    1138.85,
+    -396.25,
+    1.1
+   ]
+  },
+  {
+   "e": 1148,
+   "n": -400.8,
+   "alt": 2.9,
+   "look": [
+    1138.3,
+    -398.8,
+    1.25
+   ]
+  }
+ ],
+ "start": "\nif(!api.jaunts.replay())throw Error('March not active');\nfor(let i=0;i<350 && api.jauntStage.snapshot().clock<14;i++){\n window.__film.advance(1000/12);api.step();\n if(i%40===0)await new Promise(r=>setTimeout(r,0));\n}\nconst v=api.jauntStage.snapshot();\nif(Math.abs(v.clock-14)>0.15||v.teams.filter(x=>x.taken&&!x.hidden).length!==2)throw Error('Check column '+JSON.stringify(v.teams));\nreturn [v.clock,v.teams];\n",
+ "seating_fix": {
+  "humans.js": "6d24138e753d2881567e3c74883f609c4428866265fbc97be32d0a8c664751bb"
+ }
+}
