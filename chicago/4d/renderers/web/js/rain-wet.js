@@ -35,9 +35,15 @@ export const WET_UNIFORMS = Object.freeze({ chiWetP: { value: shared(new THREE.V
 const poolParams = new URLSearchParams(globalThis.location?.search);
 const pools = (poolParams.get('poolSurface') ?? poolParams.get('realism')) !== '0';
 
+// T-4797. Ultra sets this gate only around its colour draw. Three clones the
+// uniform holder for each material, so use the same shared value as chiWetP.
+const wetFrame = { value: shared(new THREE.Vector2()) };
 const WET_PARS = /* glsl */`
 uniform vec4 chiWetP;
 #ifdef CHI_PUDDLE
+#ifdef CHI_WET_REFLECTION
+uniform vec2 chiWetFrame;
+#endif
 float chiWetHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float chiWetNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
@@ -82,6 +88,9 @@ vec2 chiWetRings(vec2 p, float t, bool pool) {
 `;
 
 const WET_FRAGMENT = /* glsl */`
+#ifdef CHI_WET_REFLECTION
+float chiWetTag = 1.0;
+#endif
 #ifndef CHI_DRY
 if ( chiWetP.x > 0.001 ) {
   mat3 chiWV = transpose( mat3( viewMatrix ) );
@@ -125,6 +134,17 @@ if ( chiWetP.x > 0.001 ) {
       metalnessFactor *= 1.0 - chiPud;
       float chiSlope = chiPool ? 0.15 * chiNear : 0.3;
       vec2 chiR = chiWetP.w * chiSlope > 0.0 ? chiWetRings( chiXZ, chiWetP.z, chiPool ) * ( chiSlope * chiWetP.w ) : vec2( 0.0 );
+      #ifdef CHI_WET_REFLECTION
+      // Eight coverage levels, with nine bins for the radial component of
+      // the actual rain rings. Reserve alpha bytes 153..215 for wet ground,
+      // separate from lake/river (<=64), glass (128) and AO (245..255).
+      if (chiPool && chiWetFrame.x > 0.5) {
+        float cover = floor(0.5 + 7.0 * chiPud * (1.0 - smoothstep(11.0, 22.0, chiRange)));
+        float tilt = dot(chiR, (chiWV * normalize(vViewPosition)).xz);
+        float ring = floor(4.5 + clamp(100.0 * tilt, -4.0, 4.0));
+        if (cover > 0.0) chiWetTag = (144.0 + 9.0 * cover + ring) / 255.0;
+      }
+      #endif
       normal = normalize( mix( normal, mat3( viewMatrix ) * normalize( vec3( chiR.x, 1.0, chiR.y ) ), chiPud ) );
     }
   }
@@ -150,7 +170,11 @@ export function installRainWet(problems = []) {
     lib.fragmentShader = lib.fragmentShader
       .replace('void main() {', '#include <chi_wet_pars>\nvoid main() {')
       .replace(mark, `#include <chi_wet_fragment>\n\t${mark}`);
-    Object.assign(lib.uniforms, WET_UNIFORMS);
+    lib.fragmentShader = lib.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      #if defined( CHI_WET_REFLECTION ) && defined( OPAQUE ) && !defined( CHICAGO_GHOST_PASS )
+        if (chiWetTag < 1.0) gl_FragColor.a = chiWetTag;
+      #endif`);
+    Object.assign(lib.uniforms, WET_UNIFORMS, { chiWetFrame: wetFrame });
   }
   return WET_UNIFORMS;
 }
@@ -164,6 +188,8 @@ export function puddleGround(material) {
   const visit = globalThis.__chicago4d;
   if (visit?.device && (!visit.device.ultraEligible || visit.device.touch || visit.bootDetail !== 'full')) {
     material.defines.CHI_CLASSIC_POOLS = '';
+  } else if (visit?.streetRealism?.wetReflections && pools && !material.transparent && !material.transmission) {
+    material.defines.CHI_WET_REFLECTION = '';
   }
   return material;
 }

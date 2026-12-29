@@ -16,6 +16,7 @@ export function resolveStreetRealism(params, { eligible, detail, touch, year } =
     riverGlint: year === '1871' && enabled('riverGlint'),
     cloudRims: enabled('cloudRims'),
     flagCloth: enabled('flagCloth'),
+    sharedGusts: enabled('sharedGusts'),
     lampFalloff: (year === '1871' || year === '1904') && enabled('lampFalloff'),
     windowGlass: year === '1871' && enabled('windowGlass'),
     momentum: enabled('momentum'),
@@ -23,8 +24,9 @@ export function resolveStreetRealism(params, { eligible, detail, touch, year } =
     paneRefl: year === '1904' && enabled('paneRefl'),
     pierFlow: year === '1871' && enabled('pierFlow'),
     neutral: params.has('grade') ? params.get('grade') === 'neutral' : defaults,
-    // These three only draw into the existing Ultra target.
+    // These effects only draw into the existing Ultra target.
     softSmoke: enabled('softSmoke'),
+    wetReflections: !!eligible && enabled('wetReflections'),
     brickBounce: !!eligible && year === '1871' && enabled('brickBounce'),
     sunHaze: !!eligible && enabled('sunHaze'),
     // Keep the extra steering cost explicit until the sparse-frame tests pass.
