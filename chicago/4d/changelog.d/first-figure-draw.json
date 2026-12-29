@@ -1,0 +1,8 @@
+{
+  "title": "Smoother arrivals on older PCs and simpler loading in 1871",
+  "kind": "improvement",
+  "items": [
+    "On 32-bit desktop browsers, new clothing and faces draw out of view first to reduce pauses when people approach.",
+    "Brick, painted and clapboard fronts in 1871 share graphics code while keeping their own colours, textures and spacing."
+  ]
+}

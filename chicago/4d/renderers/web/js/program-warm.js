@@ -69,6 +69,7 @@ export function markFrameEnd(gl) {
   else frameEnds.delete(gl);
 }
 export function deferGpuRead(gl, since) {
+  if (firstDraws.has(gl)) return performance.now() - since < 1500;
   const fence = frameEnds.get(gl);
   if (!fence || performance.now() - since >= 450) return false;
   if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
@@ -87,6 +88,74 @@ export function clearFrameEnd(gl) {
 // the deleted WebGL handle. A retired program leaves the queue just
 // like a missing one. It cannot authorize a new draw.
 const retired = p => !p || ('program' in p && p.program === undefined);
+
+// A linked skin program on Intel D3D11 can still spend hundreds of ms on
+// its first actual draw. Several garments first seen together held the GPU
+// for 2-3 seconds. Exercise one new program between frames while the old
+// figure remains in use. Attaching the mesh to the world here would let a
+// partially dressed figure show up in the view, the shadows or a pick.
+const firstDraws = new WeakSet();
+export function createFigurePrimer(renderer, { scene, camera, stage, scissor, drain, width }) {
+  const staged = new WeakMap();
+  let queue = Promise.resolve();
+
+  async function submit(o, p) {
+    await drain();
+    const gl = renderer.getContext();
+    if (gl.isContextLost() || renderer.xr.isPresenting || renderer.getRenderTarget()
+      || retired(p) || renderer.properties.get(o.material).currentProgram !== p) return false;
+    const { shadowMap, autoClear } = renderer;
+    const { autoUpdate, needsUpdate } = shadowMap;
+    const { frustumCulled } = o;
+    const test = renderer.getScissorTest();
+    renderer.getScissor(scissor);
+    // Use the canvas's actual output transform. The scissor lies entirely
+    // outside it. Borrow children only for this synchronous draw, never
+    // reparent a mesh or write a new shadow map.
+    stage.fog = scene.fog;
+    stage.environment = scene.environment;
+    try {
+      scene.traverseVisible(light => { if (light.isLight) stage.children.push(light); });
+      stage.children.push(o);
+      renderer.autoClear = false;
+      shadowMap.autoUpdate = shadowMap.needsUpdate = false;
+      renderer.setScissor(-2, -2, 1, 1);
+      renderer.setScissorTest(true);
+      o.frustumCulled = false;
+      renderer.render(stage, camera);
+    } finally {
+      stage.children.length = 0;
+      o.frustumCulled = frustumCulled;
+      renderer.setScissor(scissor);
+      renderer.setScissorTest(test);
+      shadowMap.autoUpdate = autoUpdate;
+      shadowMap.needsUpdate = needsUpdate;
+      renderer.autoClear = autoClear;
+    }
+    firstDraws.add(gl);
+    try { await drain(); } finally { firstDraws.delete(gl); }
+    return true;
+  }
+
+  stage.matrixWorldAutoUpdate = false;
+  return async function prepareFigure(object) {
+    await compileInTurn(renderer, object, camera, scene, { width });
+    const jobs = new Set();
+    object.traverse(o => {
+      if (!o.isSkinnedMesh || !o.visible || !o.material || Array.isArray(o.material)) return;
+      const p = renderer.properties.get(o.material).currentProgram;
+      if (retired(p) || !p.isReady()) return;
+      if (!staged.has(p)) {
+        queue = queue.then(() => submit(o, p)).catch(() => false).then(done => {
+          if (!done) staged.delete(p); // the regular draw is still available
+        });
+        staged.set(p, queue);
+      }
+      jobs.add(staged.get(p));
+    });
+    await Promise.all(jobs);
+  };
+}
 
 /** A detail change can dispose materials while Three's async compiler is polling. */
 export function installDisposalSafeCompilation(renderer) {

@@ -6,6 +6,10 @@ A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both lan
 
 ## Walking on low-power PCs
 
+A linked shader can still take hundreds of milliseconds to draw for the first time on Intel UHD 630. Several garments arriving together held the 1835 walk for over two seconds. On 32-bit desktops, incoming figures now share a queue for those first draws. Each new skinned program draws once outside the visible canvas before the figure switches detail. A background read can wait up to 1.5 seconds from its request while that draw drains.
+
+In 1871, brick, painted and clapboard fronts share a program. The textures, spacing, tint and wear still belong to each material. Stone and the facade sheet keep their separate close-up lighting.
+
 In 1871 the upload passes now keep the Great Fire's four dark lights with the other lights. Hiding their group made the loader build shaders the street could never use. On the UHD 630 this reduced the number of programs read during startup from 227 to 137.
 
 On a desktop running 32-bit Chrome, arriving figures use the same shader link budget as the town. Each shadow refresh admits at most two new skinned variants per batch. A background read for vegetation, crowds or hover picking can wait for the latest frame to finish on the GPU, up to 450 ms from the original request. A tap still reads immediately. The first walk can still pause while the driver finishes a new shader.
