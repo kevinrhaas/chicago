@@ -574,7 +574,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       // Kevin, 2026-11-13: each carriage its own paint, wear and marks (coachwork.js), on this
       // assembly's own parse of the vehicle, before the hitch joins it.
       coachwork = row.vehicle_finish ? applyCoachwork(vehicle.scene, row.vehicle_finish, {
-        wheelRadius_m: row.wheel_radii_m[0],
+        wheelRadii_m: row.wheel_radii_m,
         // town-transport-scene selects the lighter vehicle on phones. Keep its shader unchanged.
         weatherClearcoat: row.vehicle_file !== row.vehicle_file_light,
       }) : null;
