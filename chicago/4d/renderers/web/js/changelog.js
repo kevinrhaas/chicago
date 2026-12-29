@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4399, ts: '2026-12-29T18:23:43.502Z', date: 'Dec 29, 2026, 12:23 PM CT', title: 'Riverboats, lagoon launches and overhead lines', kind: 'improvement',
+    items: [
+      'The riverboats of 1812 and 1835 have close-fitting planks, solid rails and oars resting on the seats.',
+      'Timber braces support the telegraph and utility lines above the streets of 1871 and 1904.',
+      'Look for fitted decking on the 1893 launches and curved rails and open bench supports in 1933.',
+    ] },
   { v: 4398, ts: '2026-12-29T18:07:54.330Z', date: 'Dec 29, 2026, 12:07 PM CT', title: 'Six years of Chicago, each with its own trailer', kind: 'improvement',
     items: [
       'Choose a year on the home page to watch its story or enter the scene.',
