@@ -276,6 +276,9 @@ layer.update(.05, camera); assert.equal(updates, 2);
   for (let i = 0; i < 20 && !a.body; i++) await new Promise((r) => setTimeout(r, 20));
   assert.equal(a.body?.lod, 3, 'drawn at once at the ready level, not left to the crowd');
   a.update(.05, new THREE.Vector3(0, 0, 4));
+  a.update(.05, new THREE.Vector3(0, 0, 11.9));
+  assert.equal(a.wanted, 0, 'an interim inside the close band cannot demote an active full request');
+  a.update(.05, new THREE.Vector3(0, 0, 9));
   assert.deepEqual(got, [0, 3], 'asked once each, however many frames pass');
   finish({ lod: 0 });
   for (let i = 0; i < 20 && a.body.lod !== 0; i++) await new Promise((r) => setTimeout(r, 20));
@@ -287,6 +290,27 @@ layer.update(.05, camera); assert.equal(updates, 2);
   assert.equal(b.interim, undefined, 'no interim when the wanted level is ready');
   a.dispose(); b.dispose();
   assert.deepEqual(gone.slice().sort(), [0, 3], 'both levels are let go on dispose');
+}
+// T-4325. The close source becomes ready before the queue gets to
+// the temporary body. Only build the requested body, release both inputs.
+{
+  const released = [], fitted = [];
+  let ready = false;
+  const store = {
+    ready: (id, lod) => ready || lod === 3,
+    acquire: (id, lod) => Promise.resolve({ lod }),
+    release: (id, lod) => released.push(lod),
+  };
+  const a = new TestActor({ instance, assets: store });
+  a.build = (gltf, lod) => { fitted.push(lod); return TestActor.prototype.build.call(a, gltf, lod); };
+  a.update(.05, new THREE.Vector3(0, 0, 4));
+  assert.equal(a.interim, 3);
+  ready = true;
+  await a.pending;
+  assert.equal(a.body?.lod, 0);
+  assert.deepEqual(fitted, [0]);
+  a.dispose();
+  assert.deepEqual(released.slice().sort(), [0, 3]);
 }
 // T-4293 (H07): the order is the figure's rank (nearest VISIBLE first, sooner for one the camera is
 // about to meet), a build nobody wants is let go before its first step, a stale build under way

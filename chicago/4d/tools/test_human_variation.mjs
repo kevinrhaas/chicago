@@ -776,6 +776,16 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   const many = new Float32Array(65536 * 3);
   many[many.length - 3] = 1;
   assert.equal(V.nearestBounded(V.surfaceGrid(many), [1, 0, 0])[0], 65535, 'one-based link 65536 does not wrap to zero');
+  // The signed high bit of a full 32-bit column must still emit the last
+  // cell. At 33 cells the dense table uses the unmasked path instead.
+  for (const depth of [31, 32, 33, 64]) {
+    const line = Float32Array.from([0, 0, -16, 0, 0, depth - 17, 0, 0, depth - 17, 0, 0, depth - 20]);
+    const probe = Float32Array.from([0, 0, depth - 17, 0, 0, depth - 18.5, 0, 0, depth - 12, 0, 0, -23]);
+    const compact = V.surfaceGrid(line, 1);
+    assert.equal(!!compact.masks, depth <= 32);
+    assert.deepEqual(V.nearestBounded(compact, probe), V.nearest(V.pointGrid(line, 3, 1), probe),
+      `same ties, clipped depth range and outside scan in a column of depth ${depth}`);
+  }
   const wide = V.surfaceGrid([-100, -100, -100, 100, 100, 100]);
   assert(wide.map instanceof Map, 'a large extent retains sparse storage');
   assert.deepEqual([...V.nearestBounded(wide, [100, 100, 100, 0, 0, 0])], [1, 0], 'sparse links and full scan on a miss');

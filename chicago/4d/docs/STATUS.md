@@ -1,3 +1,9 @@
+## Approaching a crowd (T-4325)
+
+The first walk on Prairie Avenue used to submit whole figures behind the eye, even when none of their parts could reach the picture. The street layer now checks a generous moving volume separately for the eye and the sun. The first pose still supplies the original sorting centre. A fixed-camera Metal comparison with those checks enabled and disabled produced identical pixels at five stops. Route checks for horse teams use the same ground samples, with time left for the browser to draw between groups of readings.
+
+Close bodies reuse garment searches, eye calculations and per-pose skinning work. A temporary body arriving near the close-up threshold no longer restarts a pending close build. If the close source is ready before work on the temporary body starts, the queue goes straight to the close body. Calling the Glessner carriage while the street loads shares the same route checks and builds each team once. The fire-light rehearsal avoids encoding texture images while copying material metadata. The initial Lake Street tests still left some close models waiting. Full detail on the Mac still exceeds 8.33 ms per frame. The crowd limits, detail bands and drawing resolution are unchanged.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.

@@ -60,7 +60,7 @@ import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, fitEyeYaw, figureSourceReady, readyFigureSource, releaseSeatedEyes, eyeRetraction, retractEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
-import { boxSteps } from './human-height.js';
+import { boxSteps, useFigureSpheres } from './human-height.js';
 import { SLICE } from './human-build-steps.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
@@ -2891,7 +2891,11 @@ export class HumanActor {
     this.counters.interims = (this.counters.interims ?? 0) + 1;
     const job = Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
       const unwanted = () => stale() || !!this.body;
-      const next = unwanted() ? null : await queueBuild(this, () => (unwanted() ? null
+      // T-4325. The wanted source can become ready while the coarser
+      // one waits its turn. Recheck just before the first step. A fit
+      // already in progress keeps its turn and its acquired source.
+      const superseded = () => this.wanted === lod && this.pending && store.ready(assetId, lod);
+      const next = unwanted() ? null : await queueBuild(this, () => (unwanted() || superseded() ? null
         : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)),
       false, 'build', { stale: unwanted });
       if (!next) { store.release(assetId, at); return; }
@@ -3204,6 +3208,7 @@ export class HumanActor {
     fitEyeYaw(scene, this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age));
     shareSkeletons(scene);
     const mixer = new THREE.AnimationMixer(scene);
+    useFigureSpheres(scene, this.streetFigure);
     mixer.addEventListener('finished', (ev) => { if (ev.action === this.body?.oneShot) this.endGesture(); });
     return { lod, scene, meshes, faces, mixer, clips, hair, looked, extras, garrison: dress?.garrison ?? null, action: null, oneShot: null, assetId: this.instance.appearance.asset_id,
       season: recorded?.seasons ? dressSeason : null };
@@ -3757,6 +3762,12 @@ export class HumanActor {
     if (ownBands) this.fullLod = chooseHumanLod(this.distance, this.tier, this.fullLod ?? current, this.instance.lod);
     else if (this.fullLod != null) { current = this.inRange && this.fullLod >= 0 ? this.fullLod : -1; this.fullLod = null; }
     let lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    // T-4325. An interim can arrive just inside the close band while the
+    // full body is already being fitted. Applying the interim's approach
+    // margin would request a coarser model, then build the same close body
+    // twice. Keep the active request only while still inside its band.
+    if (current >= 0 && current === this.interim && this.wanted === 0 && lod > 0 &&
+        chooseHumanLod(this.distance, this.tier, -1, this.instance.lod, ownBands) === 0) lod = 0;
     // T-4293: a tour's speaker about to speak (human-approach.js `speech`) is drawn at the nearest
     // level once it is prepared for them, not built again at each coarser band on the way in.
     if (lod > 0 && this.approach?.speech) {
@@ -4216,6 +4227,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
       const actor = new HumanActor({ instance, person, identity, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, garmentPool, expressionPool });
       actor.timing = timing;
+      // The layer owns this placement. Vehicle and guest actors have
+      // different ranges of motion and keep their own bounds.
+      actor.streetFigure = true;
       actors.set(instance.id, actor);
       group.add(actor.root);
       return actor;
