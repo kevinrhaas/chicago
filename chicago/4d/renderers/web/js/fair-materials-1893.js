@@ -375,7 +375,9 @@ if(vFairFace.w>=0.) {
     // Read the existing 112 x 256 opening strip in atlas texels.
     // Keep the recessed door panels and glazing bars aligned with
     // openingAtlas() even on the arched tops and partial openings.
-    vec2 atlas=vMapUv*256.;
+    // T-4776. The postal panels expand the map to 768 x 512. The
+    // transform has already divided by the actual atlas dimensions.
+    vec2 atlas=vMapUv*vec2(textureSize(map,0));
     vec2 footprint=fwidth(atlas);
     bool door=wood>.0 && vFairFace.w<.5;
     vec2 pitch=vec2(door?56.:112./3.,40.);
@@ -401,8 +403,10 @@ if(vFairFace.w>=0.) {
       vec2 perM=footprint/max(px,vec2(1e-5));
       if(pxDoor<1.2 && perM.x>4. && perM.y>4.) {
         float leaf=mod(atlas.x,112.);
-        vec2 hand=vec2(abs(leaf-56.)/perM.x,atlas.y/perM.y);
-        float stile=7./perM.x;
+        vec2 hand=vec2(abs(leaf-55.5)/perM.x,atlas.y/perM.y);
+        // Keep the projections under the modelled grips, 13 cm either
+        // side of centre. The UV range runs from 1 to 110 atlas texels.
+        float stile=.26;
         float blurM=pxDoor/perM.y;
         vec2 plate=vec2(min(.045,stile*.36),.17)-abs(hand-vec2(stile*.5,1.08));
         float onPlate=smoothstep(-blurM,blurM,min(plate.x,plate.y));
@@ -535,6 +539,10 @@ if(vFairFace.w>=0.) {
       } else if(abs(dot(n,viewMatrix[1].xyz))<.3) {
         // T-4621: the hall behind its wall glass (fair-openings-1893.js HALL_BEHIND).
 ${hallBehindGlsl}
+        // T-4777. Glancing daylight on the upper glass, cut by the
+        // recessed sash. The return falls away with the pane's footprint.
+        float air=smoothstep(-.12,.18,angle)*(1.-smoothstep(.2,.65,angle));
+        tint+=vec3(.056,.085,.115)*air*(1.-relief)*visibility;
       }
     #endif
     #ifdef FAIR_ADMIN
@@ -606,7 +614,7 @@ function coat(material,mode,tile) {
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+bump);
   };
-  material.customProgramCacheKey=()=>key+'|fair-finish-1893-4:'+mode;
+  material.customProgramCacheKey=()=>key+'|fair-finish-1893-4:atlas:'+mode;
   material.needsUpdate=true;
 }
 
