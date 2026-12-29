@@ -2596,6 +2596,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/audit_mesh_edges.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/audit_scene_window_trades.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8342,6 +8346,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_moving_clearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_name_cards.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9287,6 +9295,10 @@
       "wrote_ignored": []
     },
     "tools/test_strings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_structure_distance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

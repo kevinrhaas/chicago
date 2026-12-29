@@ -248,6 +248,11 @@ const rect = (ce, cn, ae, an, half, wide) => {
     [ce + ae * half + pe * wide, cn + an * half + pn * wide], [ce - ae * half + pe * wide, cn - an * half + pn * wide]];
 };
 
+// Allow the floor beams and railing fittings to project past the plank edges.
+function swingExclusionRadius(r) {
+  return Math.max(r.span / 2 + 1, (Math.hypot(r.span / 2, r.W / 2) + 0.25) / Math.cos(Math.PI / 20));
+}
+
 /** What stops a vessel at bridge `r` as it stands: its whole deck shut, the swing's circle while it turns, its approaches and protection pier open. */
 export function bridgeObstacles(r) {
   const out = [];
@@ -264,9 +269,11 @@ export function bridgeObstacles(r) {
     // Open: the span lies along the river on its protection pier.
     out.push({ id: `${r.id}:pier`, kind: 'pier', pts: rect(r.c[0], r.c[1], -r.un, r.ue, half + 0.5, Math.max(6, r.W * 0.42, r.W / 2) + 0.5) });
   } else {
-    // Swinging: nothing may be inside the circle it sweeps.
+    // T-4780. A rotating deck sweeps its corners, not just its centreline.
+    // The edge midpoints of this polygon must enclose that entire circle.
+    const radius = swingExclusionRadius(r);
     const pts = [];
-    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2; pts.push([r.c[0] + Math.cos(a) * (half + 1), r.c[1] + Math.sin(a) * (half + 1)]); }
+    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2; pts.push([r.c[0] + Math.cos(a) * radius, r.c[1] + Math.sin(a) * radius]); }
     out.push({ id: `${r.id}:swing`, kind: 'swing_bridge_moving', pts });
   }
   return out;
@@ -701,7 +708,7 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
         if (train === 'coming' && want && r.waited >= TRAIN_WAIT_S) train = null;
         if (train) {
           if (r.target === 0) { if (!r.waiting) census.waitedForTrain++; r.waiting = true; continue; }
-          if (d > r.span / 2 + craft.length / 2 + 2) { r.target = 0; r.waiting = true; }
+          if (d > swingExclusionRadius(r) + craft.length / 2 + 1) { r.target = 0; r.waiting = true; }
           continue;
         }
         r.waiting = false;
