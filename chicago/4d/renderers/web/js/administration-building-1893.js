@@ -659,21 +659,42 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
       const arris = Math.abs(u) === 1 ? delta*sn/cs : 0;
       return [u*(sn*r*radius + arris), bottom + t*rise, cs*r*radius + delta];
     }
-    function ribbon(i, left, right, delta, color, end = delta) {
-      const a = profile[i - 1], b = profile[i];
-      facet(color, shell(a, left, delta), shell(a, right, end), shell(b, right, end), shell(b, left, delta));
+    // Share each course vertically for a continuous gilded curve. Alternate
+    // diagonals so the two ends of a course receive the same balance of
+    // adjacent normals. Keep the octagon arrises and rib bevels sharp.
+    function ribbon(left, right, delta, end, color, first, last) {
+      let l, r;
+      for (let i = first; i <= last; i++) {
+        const a = pointIndex(color, shell(profile[i], left, delta));
+        const b = pointIndex(color, shell(profile[i], right, end));
+        if (i > first) {
+          if (i % 2) indices.push(l, r, b, l, b, a);
+          else indices.push(l, r, a, r, b, a);
+        }
+        l = a; r = b;
+      }
     }
-    for (let i = 1; i < profile.length; i++) {
-      ribbon(i, -1, 1, 0, i === profile.length - 1 ? highlight : gilt);
-      const neck = profile[i][0] > railEnd;
-      for (let j = 0; j <= fields; j++) {
-        const seam = j === 0 || j === fields;
-        if (neck && !seam) continue;
-        const u = j*pitch - 1, w = seam ? .077 : .045;
-        const l = Math.max(-1, u - w), r = Math.min(1, u + w);
-        ribbon(i, l, r, .26, highlight);
-        if (j < fields) ribbon(i, r, r + .037, .26, bronze, 0);
-        if (!light && j > 0) ribbon(i, l - .037, l, 0, gilt, .26);
+    const top = profile.length - 1, rail = profile.findIndex(([t]) => t === railEnd);
+    ribbon(-1, 1, 0, 0, gilt, 0, top - 1);
+    ribbon(-1, 1, 0, 0, highlight, top - 1, top);
+    for (let j = 0; j <= fields; j++) {
+      const seam = j === 0 || j === fields, last = seam ? top : rail;
+      const u = j*pitch - 1, w = seam ? .077 : .045;
+      // Run each foot back to the shell, even on Light. The crest retains
+      // its old clearance under the studs and the corner lamp strings.
+      if (j > 0) {
+        if (light) ribbon(u - w - .037, u, 0, .26, highlight, 0, last);
+        else {
+          ribbon(u - w - .037, u - w, 0, .18, gilt, 0, last);
+          ribbon(u - w, u, .18, .26, highlight, 0, last);
+        }
+      }
+      if (j < fields) {
+        if (light) ribbon(u, u + w + .037, .26, 0, bronze, 0, last);
+        else {
+          ribbon(u, u + w, .26, .18, highlight, 0, last);
+          ribbon(u + w, u + w + .037, .18, 0, bronze, 0, last);
+        }
       }
     }
     // Raised bottom border and the shadow beneath the upper rail.
@@ -695,11 +716,8 @@ export function createAdministrationBuilding(spec, ground, confidence, detail, w
       // Run its edges along the same profile breaks as the neck.
       border(railEnd, railEnd + .022, .08, bronze);
       border(.958, .977, .11, highlight);
-      for (let i = 1; i < profile.length; i++) {
-        if (profile[i - 1][0] < railEnd) continue;
-        ribbon(i, -.84, -.78, .09, highlight);
-        ribbon(i, .78, .84, .09, bronze);
-      }
+      ribbon(-.84, -.78, .09, .09, highlight, rail, top);
+      ribbon(.78, .84, .09, .09, bronze, rail, top);
       // Bands of alternating light and shade along the studded ribs.
       for (let j = 0; j < fields; j++) {
         const u = j === 0 ? -.976 : j*pitch - 1;

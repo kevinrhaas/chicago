@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4403, ts: '2026-12-29T21:22:18.228Z', date: 'Dec 29, 2026, 3:22 PM CT', title: 'Rooflines and glass', kind: 'improvement',
+    items: [
+      'Shingles in 1812 and 1835 show worn edges. Overlapping boards now clad the 1871 bridge houses.',
+      'The glasshouses of Prairie Avenue show finer frames and rippled reflections.',
+      'Gilded ribs meet the 1893 dome, and the 1933 Travel and Transport fanlights fit their frames.',
+    ] },
   { v: 4402, ts: '2026-12-29T20:35:54.310Z', date: 'Dec 29, 2026, 2:35 PM CT', title: 'Names for the places in the trailer', kind: 'improvement',
     items: [
       'See the year and subject as the camera moves from the Court of Honor to the Ferris Wheel and Buffalo Bill’s Wild West.',
