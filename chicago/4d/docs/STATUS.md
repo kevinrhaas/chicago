@@ -1,3 +1,9 @@
+## Holding the iPhone steady in Window mode (T-4751)
+
+A slight tilt across level in landscape could turn the view almost halfway around. Window now uses the first reliable iPhone compass reading on entry and after Recenter to line up the motion sensors with grid north. A sideways drag still adjusts the alignment. An inaccurate first reading or gradual sensor drift can leave the view misaligned.
+
+A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both landscape orientations kept their direction after the change and followed a full turn. These checks used the camera and walker with synthetic sensor and location events. Physical testing at the 1933 fairgrounds remains open.
+
 ## Walking on low-power PCs
 
 The Great Fire changes existing building depth materials in place. Shadow preparation now checks their program keys again after a material update. On a 32-bit desktop, 1871 also prepares the street and landmark fire shaders on copies after arrival. In a UHD 630 test the longest individual draw fell from 4.0 seconds to 760 ms. The switch itself still took about eight seconds.

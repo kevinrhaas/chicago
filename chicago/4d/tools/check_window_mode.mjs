@@ -63,6 +63,10 @@ check('?window-at= is read and checked', () => {
 
 check('the compass: iOS\'s heading as given, an absolute alpha turned to clockwise, a relative one refused', () => {
   assert.equal(w.magneticHeading({ webkitCompassHeading: 90, alpha: 12 }), 90);
+  assert.equal(w.magneticHeading({ webkitCompassHeading: null }), null);
+  assert.equal(w.magneticHeading({ webkitCompassHeading: 30, webkitCompassAccuracy: -1 }), null);
+  assert.equal(w.magneticHeading({ webkitCompassHeading: 30, webkitCompassAccuracy: 80 }), null);
+  assert.equal(w.magneticHeading({ webkitCompassHeading: 0, webkitCompassAccuracy: 3 }), 0);
   assert.equal(w.magneticHeading({ absolute: true, alpha: 90 }), 270);
   assert.equal(w.magneticHeading({ absolute: false, alpha: 90 }), null);
 });
@@ -304,6 +308,78 @@ await (async () => {
   assert.equal(r.mode.estimate, null);
   checks.push('Recenter takes the line-up back to the compass and sets you down on the GPS');
 })();
+
+// T-4751. At the 1933 fair a phone held sideways and nearly level
+// can cross gamma's +/-90 degree seam with a tiny change of pitch.
+// Both triples point north in the motion frame. The compass measures
+// the top edge, which still points the same way in both poses.
+for (const side of [1, -1]) {
+  const r = rig();
+  r.win.screen.orientation.angle = side > 0 ? 90 : 270;
+  await r.mode.start();
+  const lat = 41.866, lon = -87.615;
+  r.watched[0]({ coords: { latitude: lat, longitude: lon, accuracy: 6 } });
+  const compass = (360 - side*90) % 360;
+  const correction = w.DECLINATION_DEG - w.gridConvergenceDeg(lat,lon);
+  const read = (over, turn=0, heading=compass) => {
+    r.clock.t += 16;
+    r.mode.feedOrientation({ type:'deviceorientation', alpha:(360+side*90+(over?180:0)-turn)%360,
+      beta:over?180:0, gamma:side*(over?89:-89), webkitCompassHeading:heading, webkitCompassAccuracy:4 });
+    r.mode.backend.update();
+    r.walker.state.yaw += r.intent.yawDelta;
+    r.walker.state.pitch += r.intent.pitchDelta;
+    r.intent.clearLook();
+    return -r.walker.state.yaw / DEG;
+  };
+  assert.ok(Math.abs(read(false,0,null))<.01,'no snap to an arbitrary bearing during calibration');
+  assert.ok(near(read(false,12,null),12,.01),'motion works even with no compass');
+  const start = read(false);
+  assert.ok(near(w.degDiff(start,correction),0,.01),'initial landscape direction');
+  let swing = 0;
+  for (let k=0;k<240;k++) {
+    const bearing=read(k%80<40);
+    swing=Math.max(swing,Math.abs(w.degDiff(bearing,start)));
+  }
+  assert.ok(swing<.1,'two degrees of landscape tilt swung the bearing by '+swing);
+  assert.ok(near(r.walker.state.pitch/DEG,-1,.01),'pitch still responds');
+  for (let k=0;k<120;k++) {
+    const bearing=read(false,0,k<60?(compass+115)%360:null);
+    assert.ok(near(w.degDiff(bearing,start),0,.01),'compass excursions cannot steer a stationary window');
+  }
+  for (let turn=1;turn<=360;turn++) {
+    assert.ok(near(w.degDiff(read(turn>90,turn),start+turn),0,.01),'follow an actual turn through north');
+  }
+  r.mode.recenter();
+  assert.ok(near(w.degDiff(read(true,0,null),start),0,.01),'hold the view while waiting for north');
+  assert.ok(near(w.degDiff(read(true,0,compass+27),start+27),0,.01),'recenter on the other side of level');
+  r.surfaceListeners.pointerdown({ pointerId: 1, clientX: 100 });
+  r.surfaceListeners.pointermove({ pointerId: 1, clientX: 140 });
+  r.listeners.pointerup({ pointerId: 1 });
+  r.mode.backend.update();
+  assert.ok(near(-r.intent.yawDelta / DEG,40*w.ALIGN_DEG_PER_PX,.01),'align even between sensor events');
+  r.mode.recenter();
+  r.mode.stop();
+  await r.mode.start();
+  assert.ok(near(w.degDiff(read(false),start),0,.05),'new session takes a fresh bearing');
+  r.mode.stop();
+  checks.push('landscape '+side+': hold through level and compass drift, follow a turn, recenter and restart');
+}
+
+{
+  const r = rig();
+  await r.mode.start();
+  const read = (type, alpha) => {
+    r.mode.feedOrientation({ type, alpha, beta: 90, gamma: 0, absolute: type === 'deviceorientationabsolute' });
+    r.mode.backend.update();
+    return r.intent.yawDelta / DEG;
+  };
+  const north = read('deviceorientationabsolute', 0);
+  assert.ok(near(read('deviceorientation', 120), north, .01), 'ignore competing relative events');
+  assert.ok(near(read('deviceorientationabsolute', null), north, .01), 'ignore a lost sensor sample');
+  assert.ok(near(read('deviceorientationabsolute', 45), north+45, .01), 'absolute turns still follow the phone');
+  r.mode.stop();
+  checks.push('absolute orientation keeps control on browsers with both event streams');
+}
 
 check('the key ships hidden, is offered only on a touch device or with ?window-at=, and pausing closes it', () => {
   assert.match(html, /<button[^>]*id="btn-window"[^>]*hidden/);
