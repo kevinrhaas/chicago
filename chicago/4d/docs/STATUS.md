@@ -18,6 +18,12 @@ A slight tilt across level in landscape could turn the view almost halfway aroun
 
 A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both landscape orientations kept their direction after the change and followed a full turn. These checks used the camera and walker with synthetic sensor and location events. Physical testing at the 1933 fairgrounds remains open.
 
+## Street draw order and the Great Fire
+
+Street batches with up to 1,024 visible pieces now merge short sorted runs in the existing buffers. On 32-bit Chrome in 1904, the two sorts agreed in 91,327 live comparisons. Sorting batches of 49 to 1,024 pieces took 129 ms in total against 395 ms with the previous sort.
+
+The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
+
 ## Walking on low-power PCs
 
 Carriage drivers and passengers now use the pedestrian first-draw queue on 32-bit desktops. Their fitted clothing is ready before ownership transfers to the carriage. A failed preparation still allows the ordinary draw.
