@@ -111,6 +111,33 @@ city.group.traverse(o=>{
 assert.equal(near.length,4,'all building instance batches are tested');
 assert.equal(bridges.length,1,'the two portable bridge primitives form one material batch');
 assert(near.every(o=>o.userData.treeCount===0),'no portable tree crown remains');
+// T-4325. The city reuses static transforms, but a nested overlay,
+// reparenting and calls through either Three update path must still work.
+{
+  const group = city.group, block = near[0], sign = new THREE.Object3D();
+  assert.equal(block.matrixAutoUpdate, false);
+  group.updateMatrixWorld(true);
+  const at = block.matrixWorld.clone();
+  group.position.x = 7;
+  group.updateWorldMatrix(false, true, true);
+  assert.notDeepEqual(block.matrixWorld, at);
+  group.position.x = 0;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(block.matrixWorld, at);
+  block.add(sign);
+  sign.position.y = 3;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.position.y = 4;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.matrixAutoUpdate = false;
+  group.add(sign);
+  sign.matrixWorld.makeTranslation(72, 0, 0);
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, sign.matrix);
+  group.remove(sign);
+}
 const [stem]=city.treeStems();
 assert.equal(city.treeStems().length,1,'the tree has exactly one renderer handoff');
 assert.deepEqual([stem.id,stem.e,stem.n,stem.y,stem.h,stem.crownW],['context:1871:tree',90,20,0,6,4]);

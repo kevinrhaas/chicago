@@ -58,7 +58,7 @@ function surface(mesh) {
     g.morphAttributes = {};
     g.dispose();
   }
-  return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose };
+  return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose, palette: [], frame: 0 };
 }
 
 // T-4308 (People H22). A strap worn over the cloth (crossbelts, a belt, a
@@ -194,6 +194,12 @@ function* interpolate(s, xyz, nodes, h) {
   }
 }
 
+// T-4325: direct writes keep this loop on packed Float32 triples. The shared
+// Vector3.toArray call also writes into ordinary arrays across the renderer.
+function writePoint(xyz, j, p) {
+  xyz[j] = p.x; xyz[j + 1] = p.y; xyz[j + 2] = p.z;
+}
+
 // The weighted bone transform is also the map back from world motion to
 // the original skin. Attached skins cancel their own world transform.
 function pose(p, origin, target) {
@@ -216,13 +222,19 @@ function pose(p, origin, target) {
     const w = row[j];
     if (!w) continue;
     const k = row[j + 4];
-    bone.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
-    for (let l = 0; l < 16; l++) e[l] += w * bone.elements[l];
+    // One product per bone per surface per pose. Keep the full precision
+    // of Matrix4 here rather than reading the GPU's Float32 palette.
+    const slot = p.surface.palette[k] ??= { frame: -1, matrix: new THREE.Matrix4() };
+    if (slot.frame !== p.surface.frame) {
+      slot.matrix.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
+      slot.frame = p.surface.frame;
+    }
+    for (let l = 0; l < 16; l++) e[l] += w * slot.matrix.elements[l];
   }
   skin.multiply(mesh.bindMatrix);
   if (mesh.bindMode !== THREE.AttachedBindMode) skin.premultiply(mesh.bindMatrixInverse).premultiply(mesh.matrixWorld);
   e[15] = 1;
-  v.fromArray(p.surface.base.position, i * 3).applyMatrix4(skin).sub(origin).toArray(target, 3 * p.index);
+  writePoint(target, 3 * p.index, v.fromArray(p.surface.base.position, i * 3).applyMatrix4(skin).sub(origin));
   p.inverse.setFromMatrix4(skin).invert();
 }
 
@@ -489,6 +501,7 @@ function* sheet(cut, meshes, inner, held) {
   function step(dt, origin, floor, fade) {
     ground = floor;
     previous.set(target);
+    for (const s of surfaces) s.frame++;
     for (let h = 0; h < nodes.length; h++) {
       const p = nodes[h];
       pose(p, origin, target);
@@ -506,12 +519,12 @@ function* sheet(cut, meshes, inner, held) {
     for (let h = 0; h < nodes.length; h++) {
       const p = nodes[h];
       const j = p.index * 3;
-      v.fromArray(solver.positions, j).sub(a.fromArray(target, j)).multiplyScalar(fade).toArray(world, j);
+      writePoint(world, j, v.fromArray(solver.positions, j).sub(a.fromArray(target, j)).multiplyScalar(fade));
       // A tightly folded elbow can make a weighted inverse nearly singular.
       v.applyMatrix3(p.inverse);
       const cap = limits[p.index] * 1.6, d2 = v.lengthSq();
       if (d2 > cap * cap) v.multiplyScalar(cap / Math.sqrt(d2));
-      v.toArray(local, j);
+      writePoint(local, j, v);
     }
     // Turn the normals with the changing slopes of the coarse surface.
     // Retain the fine shading across split vertices and embroidered edges.

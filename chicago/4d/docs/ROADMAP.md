@@ -1,3 +1,7 @@
+## Busy streets and tree shadows (T-4325, T-4668)
+
+Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.
+
 ## Holding the iPhone steady in Window mode (T-4751)
 
 On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.

@@ -640,6 +640,16 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         waiting.delete(material); counters.gaveUp += 1;
       } else if (program && used.has(program) && waiting.has(material) && !compiling.has(object)) waiting.delete(material);
     }
+    // T-4325. Three has already culled the batch for THIS pass. Its
+    // renderMultiDraw(…, 0) and its fallback loop both submit no triangles,
+    // but only after a program bind, uniform uploads and VAO setup. Leave
+    // first use, version changes and other render targets on the usual path.
+    if (object?.isBatchedMesh && object._multiDrawCount === 0 && material
+        && (world || (drawScene === null && material.isMeshDepthMaterial))) {
+      const mp = properties.get(material);
+      if (mp.__version === material.version && !retired(mp.currentProgram) && used.has(mp.currentProgram)
+          && (!world || drawnKinds.get(material)?.has(variantOf(object)))) return undefined;
+    }
     if (!world) {
       const result = draw.call(this, cam, drawScene, geometry, material, object, group);
       const program = material ? properties.get(material)?.currentProgram : undefined;

@@ -925,6 +925,24 @@ function midWet(shader) {
     .replace('#include <chi_wet_fragment>', 'if ( vCrowdCloth < 0.5 ) {\n#include <chi_wet_fragment>\n}');
 }
 
+// T-4325: a walk often changes only the pose and position of each
+// instance. Compare the actual Float32 rows, including weather colours
+// (their source can change in place), before asking for an upload.
+function sameDress(row, o, slots) {
+  for (let k = 0; k < CROWD_SLOTS * 4; k++) {
+    if (!Object.is(row[o + k], slots ? slots[k] : 0)) return false;
+  }
+  return true;
+}
+
+function uploadRows(a, count) {
+  a.needsUpdate = true;
+  // Several updates can precede a render. Keep any wider pending range.
+  if (a.updateRanges?.[0]?.count >= count * a.itemSize) return;
+  a.clearUpdateRanges?.();
+  a.addUpdateRange?.(0, count * a.itemSize);
+}
+
 /** The middle tier's material for one shared body. */
 function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
@@ -1535,6 +1553,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     dress.generateMipmaps = false;
     dress.needsUpdate = true;
     b.dress = dress;
+    b.dressDirty = b.treadDirty = b.lookDirty = false;
     const mesh = new THREE.InstancedMesh(geometry, midMaterial(b.body, dress), cap);
     mesh.count = 0;
     mesh.visible = false;
@@ -1582,7 +1601,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const drawn = looks?.complexion?.drawn || looks?.hair?.drawn ? { ...(looks.complexion?.drawn ? { complexion: { drawn: looks.complexion.drawn } } : {}),
       ...(looks.hair?.drawn ? { hair: { drawn: looks.hair.drawn } } : {}) } : null;
     // Someone in their own dress wears it as the figure does: no shade over it.
-    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, gone, season, body, drawn,
+    return { skin, hair, row: -1, draw: -1, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, gone, season, body, drawn,
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
   }
 
@@ -3015,14 +3034,28 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           b.mesh.setMatrixAt(i, m4);
           b.attrs.a.setXYZW(i, fa, i, ft, p.wm);
           const sk = p.look.skin, hr = p.look.hair;
-          b.attrs.skin.setXYZW(i, sk[0], sk[1], sk[2], p.look.cloth);
-          b.attrs.hair.setXYZ(i, hr[0], hr[1], hr[2]);
+          // The same person on the same row of this body still has the
+          // same skin and hair. A changed look, a new order or a return
+          // after a culled frame rewrites them, including any new rows.
+          if (p.look.row !== i || p.look.draw !== drawNo - 1) {
+            b.attrs.skin.setXYZW(i, sk[0], sk[1], sk[2], p.look.cloth);
+            b.attrs.hair.setXYZ(i, hr[0], hr[1], hr[2]);
+            b.lookDirty = true;
+          }
+          p.look.row = i; p.look.draw = drawNo;
           if (p.tread && fa < WALK_FRAMES) {
             const back = p.tread.back / p.look.scale, rise = Math.max(0, p.tread.y - p.yd) / p.look.scale;
             b.attrs.step.setXY(i, heelLift(b.body.heels, fa, ft, 0, back, rise), heelLift(b.body.heels, fa, ft, 1, back, rise));
-          } else b.attrs.step.setXY(i, 0, 0);
+            b.treadDirty = true;
+          } else if (b.attrs.step.array[i * 2] || b.attrs.step.array[i * 2 + 1]) {
+            b.attrs.step.setXY(i, 0, 0);
+            b.treadDirty = true;
+          }
           const row = b.dress.image.data, o = i * CROWD_SLOTS * 4;
-          if (ws) row.set(ws.slots, o); else if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
+          if (b.dressDirty || !sameDress(row, o, ws ? ws.slots : p.look.slots)) {
+            if (ws) row.set(ws.slots, o); else if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
+            b.dressDirty = true;
+          }
           nMid++;
         }
         if (!half && wf > 0 && !(haveAtlas && rowBaked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
@@ -3090,11 +3123,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       stats.loads = [...loads.values()].reduce((n, l) => n + l.mesh.count, 0);
       let tris = 0;
       for (const b of bodies.values()) if (b.mesh) {
-        b.mesh.instanceMatrix.needsUpdate = true;
-        b.mesh.instanceMatrix.clearUpdateRanges?.(); b.mesh.instanceMatrix.addUpdateRange?.(0, b.mesh.count * 16);
-        for (const a of [b.attrs.a, b.attrs.skin, b.attrs.hair, b.attrs.step]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, b.mesh.count * a.itemSize); }
-        b.mesh.visible = b.mesh.count > 0;
-        if (b.mesh.count > 0) b.dress.needsUpdate = true;
+        const count = b.mesh.count;
+        b.mesh.visible = count > 0;
+        if (!count) continue;
+        uploadRows(b.mesh.instanceMatrix, count);
+        uploadRows(b.attrs.a, count);
+        if (b.lookDirty) {
+          uploadRows(b.attrs.skin, count);
+          uploadRows(b.attrs.hair, count);
+          b.lookDirty = false;
+        }
+        if (b.treadDirty) {
+          uploadRows(b.attrs.step, count);
+          b.treadDirty = false;
+        }
+        if (b.dressDirty) {
+          b.dress.needsUpdate = true;
+          b.dressDirty = false;
+        }
         tris += b.body.triangles * b.mesh.count;
       }
       lastFar = nFar;

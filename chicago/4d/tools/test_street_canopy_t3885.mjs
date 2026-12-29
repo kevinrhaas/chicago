@@ -122,6 +122,37 @@ assert.ok(half[4] > 0 && half[7] > 0.1 && half[7] < 0.9, `the picture comes in a
 forest.settle(); forest.park(3);
 forest.update(eye); forest.settle();
 
+// Hold the clock as in a still or walk back to a stop at 120 Hz. The same
+// crowns and shade must return, even across the 4 m sample and the dead band.
+const shade = () => {
+  const meshes = Object.values(forest.batches.shade).map(b =>
+    Array.from({ length: b.instanceCount }, (_, i) => b.getVisibleAt(i) ? b.getGeometryIdAt(i) : null));
+  const cards = Array.from({ length: drawnBy(woodCards) }, (_, i) => card(woodCards, i))
+    .filter(c => c[4] > 0).sort((a, b) => a[0] - b[0]);
+  return { meshes, cards, fading: forest.stats.fading };
+};
+const arrival = shade();
+const step = (x, dt) => forest.update(new THREE.Vector3(x, 1.7, 0), dt);
+step(7, 0);
+assert.equal(forest.stats.fading, 0, 'a held clock cannot advance a dissolve');
+step(2, 0);
+step(0, 0);
+assert.deepEqual(shade(), arrival, 'held return inside the last sample step');
+step(45, 1 / 120);
+step(0, 1 / 120);
+assert.deepEqual(shade(), arrival, 'a jump does not import a previous street’s hysteresis');
+for (const dir of [1, -1]) {
+  for (let i = 1; i <= 960; i++) step(dir * Math.min(i, 960 - i) / 30, 1 / 120);
+  for (let i = 0; i < 210; i++) step(0, 1 / 120);
+  assert.deepEqual(shade(), arrival, 'a continuous walk eases back to the same shade');
+}
+step(7, 1 / 120);
+assert.ok(forest.stats.fading > 0, 'a live walk still dissolves between levels');
+step(7, 0);
+assert.equal(forest.stats.fading, 0, 'holding mid-dissolve leaves no ghosts');
+step(0, 0);
+assert.deepEqual(shade(), arrival);
+
 // The pool: the nearest trees go to the wood; the canopy puts them away.
 const close = canopy.nearest(0, 2, 60, 4);
 assert.equal(close.length, 4);

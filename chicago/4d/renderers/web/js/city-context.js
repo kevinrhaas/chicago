@@ -4,6 +4,7 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { fixedStreetMatrices } from './fixed-street-matrices.js';
 import { surfaceIndex } from './surface-index-1871.js';
 import { CityPlacement, mapFootprints } from './city-footprints-1871.js';
 import { onesAttribute } from './shared-ones.js';
@@ -1936,5 +1937,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const children=group.children; group.children=[];
     for (const child of children) { child.parent=null; child.dispatchEvent({ type:'removed' }); }
   };
+  fixedStreetMatrices(group);
   return out;
 }

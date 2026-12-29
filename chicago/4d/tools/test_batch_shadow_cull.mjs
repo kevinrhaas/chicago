@@ -11,10 +11,10 @@ const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js', 
 const T = await import(vendor);
 const helper = new URL('../renderers/web/js/batch-frustum-box.js', import.meta.url);
 const text = fs.readFileSync(helper, 'utf8');
-// Same real helper, resolving its browser import map in Node. Expose the two
-// private pure kernels only in this test module; production exports stay exact.
+// Same real helper, resolving its browser import map in Node. Expose the
+// private kernels only in this test module; production exports stay exact.
 const source = text.replace("from 'three'", 'from ' + JSON.stringify(vendor))
-  + '\nexport { shadowViewFrame, shadowCannotReachView };';
+  + '\nexport { shadowViewFrame, shadowCannotReachView, transformBox };';
 const M = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 const checks=[];const test=(name,fn)=>{fn();checks.push(name);console.log('PASS '+name);};
 function context(){
@@ -38,6 +38,38 @@ test('actual native shadow wrapper removes away caster only; colour list exact',
 test('toward-view sun keeps offscreen caster',()=>{const o=context();o.light.position.set(320,320,-10);o.light.updateMatrixWorld(true);o.light.shadow.updateMatrices(o.light);const a=build(M,null),b=build(M,o.descriptor);for(const x of[a,b])x.b.onBeforeShadow(o.renderer,x.b,o.camera,o.light.shadow.camera,x.b.geometry,x.depth);assert.deepEqual(ids(b.b),ids(a.b));assert.deepEqual([...ids(b.b)].sort(),[0,1]);});
 let seed=82735;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
 test('1000 separating-plane rays remain outside for arbitrary positive travel and bounded offsets',()=>{for(let i=0;i<1000;i++){const n=new T.Vector3(rand()-.5,rand()-.5,rand()-.5).normalize(),ray=n.clone().negate(),margin=.1+rand(),f={frustum:{planes:[new T.Plane(n,0)]},ray,margin};const center=n.clone().multiplyScalar(-10),box=new T.Box3().setFromCenterAndSize(center,new T.Vector3(1,1,1));assert(M.shadowCannotReachView(f,box));for(const t of[0,.1,1,100,1e6])for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z]){const p=new T.Vector3(x,y,z).addScaledVector(ray,t).add(new T.Vector3((rand()-.5)*2*margin,(rand()-.5)*2*margin,(rand()-.5)*2*margin));assert(n.dot(p)<0);}}});
+
+test('affine extrema match all eight native corners under reflection, rotation, scale and shear', () => {
+  const signed = () => rand() * 2 - 1;
+  const matrix = new T.Matrix4();
+  for (let i = 0; i < 1024; i++) {
+    matrix.makeRotationY(signed() * Math.PI)
+      .multiply(new T.Matrix4().makeShear(signed(), signed(), signed(), signed(), signed(), signed()))
+      .scale(new T.Vector3(signed(), signed(), signed()))
+      .setPosition(1e4 * signed(), signed(), 1e4 * signed());
+    const box = new T.Box3().setFromCenterAndSize(
+      new T.Vector3(30 * signed(), signed(), signed()),
+      new T.Vector3(rand(), i % 5 ? 20 * rand() : 0, 8 * rand()));
+    const expected = box.clone().applyMatrix4(matrix);
+    M.transformBox(box, matrix);
+    assert.deepEqual(box, expected);
+  }
+});
+test('live material, hook, attribute and morph guards retain uncertain shadow pieces', () => {
+  const o = context();
+  for (const change of [
+    a => { a.m.defines.EXTRA = ''; },
+    a => { a.m.defines.STANDARD = 1; },
+    a => { a.depth.onBeforeCompile = () => {}; },
+    a => { a.b.geometry.getAttribute('position').normalized = true; },
+    a => { a.b.geometry.morphAttributes.position = [a.b.geometry.getAttribute('position')]; },
+  ]) {
+    const a = build(M, o.descriptor);
+    change(a);
+    a.b.onBeforeShadow(o.renderer, a.b, o.camera, o.light.shadow.camera, a.b.geometry, a.depth);
+    assert.deepEqual(ids(a.b).sort(), [0, 1], String(change));
+  }
+});
 
 // T-3173: execute the actual proposed owner closure and pinned native shadow/
 // uniform kernels. No WebGL renderer is initialized by these CPU controls.

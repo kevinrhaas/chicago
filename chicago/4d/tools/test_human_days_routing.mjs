@@ -7,7 +7,7 @@ import { createRouter } from '../renderers/web/js/route.js';
 import { createInteractions } from '../renderers/web/js/interact.js';
 
 const source = await fs.readFile(process.argv[2] ?? new URL('../renderers/web/js/human-days.js', import.meta.url), 'utf8');
-const { createHumanDays, createDayRouter, clearWayOf, standOutOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { createHumanDays, createDayRouter, clearWayOf, standOutOf, walkLanes } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 // In 1871 the cached short-leg candidates must give precisely the same
 // answer as the full scan. Include negative cells, margins, long crossings,
 // points, a live wall, ground and a barrier outside the building list.
@@ -38,6 +38,18 @@ const { createHumanDays, createDayRouter, clearWayOf, standOutOf } = await impor
   gate.walls.push({ a: [12, 10], b: [12, 14] });
   assert.equal(fast(a, b), false);
   assert.equal(fast(a, b), full(a, b));
+}
+
+// T-4325: look for room around a stander with a wall to the right.
+// Rejected offsets must not trigger a full street and doorway search.
+{
+  let probes = 0;
+  const lanes = walkLanes([
+    { key: 'walk', who: 'a', from: 0, to: 2, walk: true, pts: [{ e: 0, n: 0 }, { e: 0, n: 6 }] },
+    { key: 'stand', who: 'b', from: 1, to: 3, pts: [{ e: 0, n: 3 }] },
+  ], { clear: (_, q) => { probes++; return q.e < 0.6; } });
+  assert.deepEqual(lanes.get('walk'), { de: -0.9, dn: 0 });
+  assert.ok(probes > 0 && probes < 40, 'only plausible lanes need a clearance check');
 }
 
 const home = 'test_home';
