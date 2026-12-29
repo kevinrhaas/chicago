@@ -39,7 +39,7 @@ def fields(line):
 def parse_log(text):
     """What the walker said. Nothing found is a failed walk, never a passed one."""
     lines = [l.split('LogTemp: Display: ', 1)[-1].strip() for l in text.splitlines() if 'CHICAGO_WALK' in l]
-    out = {'result': 'FAIL no result line: the app did not finish the walk', 'waypoints': [], 'positions': []}
+    out = {'result': 'FAIL no result line: the app did not finish the walk', 'waypoints': [], 'positions': [], 'long_frames': []}
     for l in lines:
         if l.startswith('CHICAGO_WALK_TEST_RESULT '):
             out['result'] = l.split(' ', 1)[1]
@@ -49,6 +49,9 @@ def parse_log(text):
         elif l.startswith('CHICAGO_WALK_AT '):
             f = fields(l)
             out['positions'].append([float(f[k]) for k in ('second', 'e', 'n', 'z', 'walked', 'speed', 'frame_ms')])
+        elif l.startswith('CHICAGO_WALK_LONG_FRAME '):      # over 40 ms: when, where, and how far from the edge of a 200 m tile
+            f = {k: float(v) for k, v in fields(l).items()}
+            out['long_frames'].append({**f, 'to_tile_edge_m': round(min(min(f[k] % 200, 200 - f[k] % 200) for k in 'en'), 1)})
         elif l.startswith('CHICAGO_WALK_FRAMES '):
             out['frames'] = {k: float(v) for k, v in fields(l).items()}
         elif l.startswith('CHICAGO_WALK_ROUTE_SUMMARY '):

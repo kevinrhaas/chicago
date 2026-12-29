@@ -30,6 +30,7 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { RECORDER, judge, table as webShaders } from './web_shaders.mjs';
 import { fileURLToPath } from 'node:url';
 import { clockAhead, dayFaults, FAIRS } from './scene_day.mjs';
 import { packer, join as joinPlants } from './plants_export.mjs';
@@ -66,7 +67,7 @@ if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day 
 const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', 'web_shaders.mjs', 'web_shaders.json', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -132,6 +133,7 @@ const server = http.createServer((req, res) => {
   const rel = path.relative(ROOT, file);
   if (!fs.existsSync(file)) { absent.add(rel); res.writeHead(404).end(); return; }
   if (/^model/.test(sabotage ?? '') && /^assets\/.*\.glb$/.test(rel) && (victim ??= rel) === rel && (sabotage === 'model-gone' || opened < 2)) { res.destroy(); return; }   // --sabotage model, model-gone
+  if (rel.endsWith('/three.core.js')) { read.add(rel); res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' }).end(fs.readFileSync(file, 'utf8') + RECORDER); return; }   // web_shaders.mjs
   read.add(rel); res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(file).pipe(res);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -206,6 +208,9 @@ try {
   const named = new Set([...result.layers, ...result.notes.layersSkipped.map((l) => l.replace(/ \(hidden\)$/, ''))]), silent = result.notes.layersDrawn.filter((l) => !named.has(l));
   if (silent.length) await fail(`the page draws ${silent.join(', ')}, which this neither carries nor names as left out`);
   if (!Object.keys(result.tiles).length) await fail('no tile came back');
+  // What the web draws in a shader is carried, or named as missing with its area; a file nobody has spoken about stops it here.
+  const { unknown, ...shaders } = judge(result.shaders, webShaders());
+  if (unknown.length) { fs.writeFileSync(`${path.resolve(args.out)}.unspoken.json`, JSON.stringify({ unknown, covered: result.shaders }, null, 1)); await fail(`${unknown.length} shader change(s) of the web that web_shaders.json does not speak of: ${unknown.slice(0, 12).join('; ')}`); }
 
   /* ---- the manifest ---- */
   const files = [...got.values()].map(({ path: p, bytes, sha256: s }) => ({ path: p, bytes, sha256: s })).sort(byPath);
@@ -241,7 +246,7 @@ try {
     source: { repository: 'kevinrhaas/chicago', commit, modified: dirty.sort(), inputs_digest: payloadDigest(inputs), heightfield_sha256: sha256(field), records_sha256: under(/^data\/(?!terrain\/)/), code_sha256: under(/^renderers\//), assets_sha256: under(/^assets\//) },
     exporter: { files: exporterFiles, digest: exporterDigest }, options, partial: !!(options.tiles || options.layers), frame: 'renderer world: x=east, y=up, z=-north, metres; a tile\'s geometry is relative to its origin',
     grid: { tile_m: T, ...bounds }, totals: { tiles: Object.keys(tiles).length, prototypes: Object.keys(result.prototypes).length, materials: Object.keys(result.materials).length, bytes: files.reduce((n, f) => n + f.bytes, 0), web_scene: result.census },
-    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: notes.shaderPatched, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, prototypes: result.prototypes, materials: result.materials, files, inputs, absent: [...absent].sort() };
+    payload_digest: payloadDigest(files), layers: result.layers, unsupported: { shader_patches_not_carried: shaders.gaps, omitted: notes.omitted, layers_not_tiled: notes.layersSkipped }, notes, tiles, web_shaders: { files: shaders.files, claims: shaders.claims }, prototypes: result.prototypes, materials: result.materials, files, inputs, absent: [...absent].sort() };
   /* ---- write: only what changed, the manifest last ---- */
   let wrote = 0, bytes = 0; const keep = new Set(files.map((f) => f.path));
   for (const e of got.values()) if (e.changed) { const to = path.join(OUT, e.path); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(path.join(STAGE, e.path), to); wrote++; bytes += e.bytes; }

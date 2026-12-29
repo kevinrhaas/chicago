@@ -11,6 +11,7 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -135,6 +136,10 @@ void AChicagoWalker::FollowRoute(float DeltaSeconds) {
  const float Moved = FVector::Dist2D(At, LastAt);
  LastAt = At; Walked += Moved;
  if (bMeasuring) { MeasuredWalk += Moved; MeasuredSeconds += DeltaSeconds; if (Ms > 0.f) FrameMs.Add(Ms); }
+ // A long frame says when and where it was: a film's fixed steps all take long and say nothing.
+ if (Ms > 40.f && !FApp::UseFixedTimeStep())
+  UE_LOG(LogTemp, Display, TEXT("CHICAGO_WALK_LONG_FRAME ms=%.2f e=%.2f n=%.2f seconds=%.2f walked=%.2f measuring=%d"),
+   Ms, At.X / 100.0, -At.Y / 100.0, TestSeconds, Walked / 100.f, bMeasuring ? 1 : 0);
  const bool bGround = GetCharacterMovement()->IsMovingOnGround();
  if (bGround) { LowestZ = FMath::Min(LowestZ, At.Z); HighestZ = FMath::Max(HighestZ, At.Z); }
 
