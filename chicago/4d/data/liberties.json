@@ -24869,6 +24869,10 @@
           "text": "a visitor at the /1904/ door stands on a cement walk beside a sandstone curb and a lawn, none of which any source places on this corner in 1904. The likeliest alternatives are limestone flags for the walk (an avenue walked since the 1870s), a concrete or white-oak curb, and, on the cross streets' older macadam, a plank curb."
         },
         {
+          "label": "Walk edges",
+          "text": "The exposed profile of a curb, the rounding at its edge and the shading of the face are interpretations of how the walk meets the roadway. The alignment follows the existing street grid."
+        },
+        {
           "label": "How to resolve",
           "text": "a special-assessment ordinance for sidewalks or curbing on these streets 1880–1904 read in full (the Council prints only titles), the Board of Local Improvements' own ordinance files, a dated photograph before 1905, or Glessner House's records of its frontage."
         },
@@ -31825,6 +31829,10 @@
         {
           "label": "What is recorded and what is not",
           "text": "no source gives the colour, wood, hoop or paint of any cask, case or vehicle in this town. Wood-hooped slack barrels and iron-hooped tight casks were both in use in the 1830s; the blue body and red gear is the remembered freight-wagon livery of the period. The tones are bounded by values this project already ships (the fences' 0x8d8272, the old goods tone 0x8a7a5f, the board face's own mean), and every share, width and dimension above is ours. The record's own sizes (`barrel_*`, crate size (m), wagon body (m), cart (m)) are unchanged."
+        },
+        {
+          "label": "Cooperage",
+          "text": "The seams between head boards, the shape of the stave edges and how far the hoops stand above the wood are estimates. The existing cask dimensions bound the fittings."
         },
         {
           "label": "How to resolve",
@@ -80948,6 +80956,10 @@
           "text": "the report does not list by street the 37 miles of wood block laid before April 1870, so the rest of each division's wood block is drawn on its principal thoroughfares, the widest named streets first and nearest the Court House among equals, until that division's figure is reached (principal thoroughfare); its boulder pavement is drawn on the named streets within 45 m of the river, nearest the water first, up to each division's figure (river street); every other street is dirt (`unpaved`), as the report's own count implies: about 87 of the city's 534 miles of streets were improved (p. 22, and the totals beside the lineal feet: 87.72 of 533.99 miles). The fill follows the Board's own rule, \"to recommend only the pavement of the main or principal thoroughfares\" (p. 22). Stretches whose ends are lots, railways or parks, or lie off the drawn network, are listed in `paving.unlocated` and not drawn. The walks are raised plank walks a step (15 cm) above the roadway with a kerb board along the street and risers at their ends, and where a walk is cut by a dirt street in the town, planks are laid across that street on the walk's line. The textures (end-grain blocks in courses with tar joints, rounded boulders, packed earth with wheel ruts, boards laid across the walk) are painted in the browser from a seeded generator, bounded by period photographs of Lake and La Salle streets (late 1860s) and the Court House cupola views (about 1858), not copied from them; their tones, the kerb and step heights, the plank widths and which corners have crossings are reconstructed."
         },
         {
+          "label": "Plank edges",
+          "text": "Where the raised walks meet the street, the construction and finish of the visible edges are inferred from the height and width of the existing walks."
+        },
+        {
           "label": "How to resolve",
           "text": "a street-by-street list of pre-1870 paving (the Board's earlier annual reports) would replace the principal-thoroughfare fill; the boulder and block-stone streets, and the macadam, gravel and cinder streets the report counts by division, could then be placed from the same reports."
         },
@@ -98004,6 +98016,10 @@
         {
           "label": "What is reconstructed",
           "text": "Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory."
+        },
+        {
+          "label": "Fairground shrubs",
+          "text": "The shape of each clump, the arrangement of leaves and the growth near the ground are reconstructed within the existing planting areas. These details do not identify individual specimens in the 1893 or 1933 gardens."
         },
         {
           "label": "How to resolve",
