@@ -75,6 +75,7 @@
  */
 
 import * as THREE from 'three';
+import { deferGpuRead } from './program-warm.js';
 import { BOX_TABLE_MAX, POSITION_STEPS } from './compact-streams.js';
 
 let renderer = null;
@@ -356,6 +357,7 @@ function readLater(gl) {
         return;
       }
       if (state !== gl.ALREADY_SIGNALED && state !== gl.CONDITION_SATISFIED) { done(null); return; }
+      if (deferGpuRead(gl, since)) { setTimeout(probe, POLL_MS); return; }
       const b = new Uint8Array(12);
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
       gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, b);

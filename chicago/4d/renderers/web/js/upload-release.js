@@ -597,7 +597,7 @@ export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => fa
     camera.layers.set(PIECE_LAYER);
   }
   for (const c of scene.children) {
-    if (c !== layer && !c.isLight && c.visible) { restore.push([c, 'visible', true]); c.visible = false; }
+    if (c !== layer && !c.isLight && !c.userData?.uploadLightRig && c.visible) { restore.push([c, 'visible', true]); c.visible = false; }
   }
   layer.traverse((o) => {
     if (o !== layer && o.visible && hide(o)) { restore.push([o, 'visible', true]); o.visible = false; }
@@ -706,10 +706,12 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
 export async function uploadSceneSliced(renderer, scene, camera, { pause = () => null } = {}) {
   const gl = renderer.getContext();
   for (const layer of [...scene.children]) {
-    if (layer.isLight || !layer.visible) continue;
+    // A dark fire rig still contributes to the shader key. Hiding it while
+    // staging another layer built a second set of programs (1871, UHD 630).
+    if (layer.isLight || layer.userData?.uploadLightRig || !layer.visible) continue;
     const restore = [];
     for (const c of scene.children) {
-      if (c !== layer && !c.isLight && c.visible) { restore.push(c); c.visible = false; }
+      if (c !== layer && !c.isLight && !c.userData?.uploadLightRig && c.visible) { restore.push(c); c.visible = false; }
     }
     const shadow = renderer.shadowMap;
     const auto = shadow.autoUpdate, needs = shadow.needsUpdate, scissorTest = renderer.getScissorTest();

@@ -32,7 +32,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `), import.meta.url);
 const THREE = await import(threeURL);
-const { uploadLayerNow, uploadLayerSliced, waitForGpu } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
+const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 200 - 100;
@@ -215,6 +215,31 @@ for (const mode of ['busy', 'failed', 'lost', 'missing', 'expired', 'throw']) {
   const probes = mode === 'busy' ? ['probe', 'probe'] : mode === 'failed' ? ['probe'] : [];
   assert.deepEqual(calls, mode === 'missing' ? ['paint'] : ['flush', 'paint', ...probes, 'delete']);
   checks++;
+}
+
+// A resting Great Fire rig is a group, not itself a light. Its four dark
+// lights are part of the normal program key even before the fire starts.
+{
+  const { createFireLights } = await import(pathToFileURL(path.join(web, 'js/fire-lights.js')));
+  const { scene, layer } = town();
+  const { rig, points, glow, fill } = createFireLights();
+  scene.add(rig);
+  const uploads = [], renderer = stubRenderer(scene, uploads);
+  uploadLayerNow(renderer, scene, camera, layer, { hide });
+  await uploadLayerSliced(renderer, scene, camera, layer, { hide, pieceBytes: 256 << 10, pieceMs: 0 });
+  const before = uploads.length;
+  const layers = scene.children.filter(c => c !== rig && !c.isLight && c.visible);
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.equal(uploads.length - before, layers.length, 'the rig needs no upload of its own');
+  assert.ok(before > 2);
+  for (const { lit } of uploads) {
+    for (const light of [...points, glow, fill]) assert.ok(lit.includes(light), 'every upload keeps the dark rig');
+  }
+  rig.visible = false;
+  uploads.length = 0;
+  await uploadSceneSliced(renderer, scene, camera);
+  assert.ok(uploads.every(p => !p.lit.includes(glow)), 'a hidden rig stays hidden');
+  checks += 4;
 }
 
 // A layer hidden meanwhile is left alone.

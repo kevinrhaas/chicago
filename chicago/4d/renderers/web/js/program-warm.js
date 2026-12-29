@@ -56,6 +56,32 @@ const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManag
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
 
+// In Chrome a signalled pixel-pack fence only says the pixels have landed.
+// getBufferSubData still waits behind *later* work in the command buffer.
+// Track the latest drawn frame on constrained desktops. A background reader
+// may wait briefly for that frame too, without delaying a draw or a tap.
+const frameEnds = new WeakMap();
+export function markFrameEnd(gl) {
+  const prior = frameEnds.get(gl);
+  if (prior) gl.deleteSync(prior);
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (fence) frameEnds.set(gl, fence);
+  else frameEnds.delete(gl);
+}
+export function deferGpuRead(gl, since) {
+  const fence = frameEnds.get(gl);
+  if (!fence || performance.now() - since >= 450) return false;
+  if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+  gl.deleteSync(fence);
+  frameEnds.delete(gl);
+  return false;
+}
+export function clearFrameEnd(gl) {
+  const fence = frameEnds.get(gl);
+  if (fence) gl.deleteSync(fence);
+  frameEnds.delete(gl);
+}
+
 // T-4286. A season change can retire a shared program between polls.
 // Three clears .program on destroy, but the isReady closure retains
 // the deleted WebGL handle. A retired program leaves the queue just
