@@ -28,7 +28,7 @@ export function bridgeHouses(frames, light) {
   const paint = 0xe6d8b5, dark = 0x564331, door = 0x514638;
   const cube = new THREE.BoxGeometry();
   const v = new THREE.Vector3();
-  function piece(color, x, y, z, w, h, d, pitch = 0) {
+  function piece(color, x, y, z, w, h, d, pitch = 0, openEnds = null) {
     const start = p.length / 3;
     const rgb = new THREE.Color(color);
     const c = Math.cos(pitch), s = Math.sin(pitch);
@@ -42,20 +42,37 @@ export function bridgeHouses(frames, light) {
     const wall = Math.abs(z) >= 1.2 && Math.abs(z) < 1.4;
     for (const j of cube.index.array) {
       if (wall && cube.attributes.normal.getZ(j)*z < 0) continue;
+      // Sash bars die into the next member. Omit both hidden caps.
+      if (openEnds && cube.attributes.normal.getComponent(j, openEnds.axis)) continue;
       indices.push(start+j);
     }
   }
 
-  // Pale clapboards with a darker lower edge. Stop beside the openings.
-  // A strip is one outward quad, not a stack of overlapping wall boxes.
+  const vertical = { axis: 1 }, horizontal = { axis: 0 };
+
+  // T-4786. Tip the foot of each board out by 11 mm. The original
+  // timber wall closes the seams. Darken the sheltered edge and the
+  // lowest boards, leaving the corner trim proud on both elevations.
+  function face(points, foot, top) {
+    const i = p.length / 3;
+    for (const [j, xyz] of points.entries()) {
+      p.push(...xyz);
+      const c = j < 2 ? foot : top;
+      colors.push(c.r,c.g,c.b);
+    }
+    indices.push(i,i+1,i+2);
+    if (points.length === 4) indices.push(i,i+2,i+3);
+  }
+  function board(points, y) {
+    const tone = (.63 + .37 * Math.min(1,y/.6)) * (1 + .045*Math.sin(36*y));
+    face(points, new THREE.Color(0xc7b58f).multiplyScalar(tone),
+      new THREE.Color(0x978569).multiplyScalar(tone));
+  }
   for (const side of [-1, 1]) {
-    const z = side * 1.208;
     const strip = (l,r,y,h) => {
-      const i = p.length / 3, top = new THREE.Color(0x887960), foot = new THREE.Color(0xb5a485);
       if (side < 0) [l, r] = [r, l];
-      p.push(l,y,z, r,y,z, r,y+h,z, l,y+h,z);
-      for (const c of [foot, foot, top, top]) colors.push(c.r,c.g,c.b);
-      indices.push(i,i+1,i+2,i,i+2,i+3);
+      const z = side*1.216, back = side*1.205;
+      board([[l,y,z],[r,y,z],[r,y+h,back],[l,y+h,back]],y);
     };
     const rows = light ? 10 : 20;
     for (let i = 0; i < rows; i++) {
@@ -71,27 +88,40 @@ export function bridgeHouses(frames, light) {
     }
     piece(dark, 0,2.46,side*1.45, 3.4,.12,.055);
     piece(dark, 0,.07,side*1.22, 3,.14,.05);
-    // Dress the end wall to the underside of the roof. The stock gable
-    // stops short of the projecting roof, leaving daylight at its edges.
-    const gable = p.length / 3;
-    for (const [z,y] of [[1.2,0],[-1.2,0],[-1.2,2.67],[0,3.498],[1.2,2.67]]) {
-      p.push(1.507*side,y,z*side);
-      const c = new THREE.Color(y > 2.5 ? 0x594735 : 0x806b50);
-      colors.push(c.r,c.g,c.b);
+    // Dark upright boarding follows the gable. Keep the plaque clear.
+    const height = z => 3.498 - Math.abs(z)/1.45;
+    for (let i = 0; i < 10; i++) {
+      const a = side*(1.2 - .24*i), b = side*(1.2 - .24*(i+1));
+      const x = side*1.512, back = side*1.504;
+      const tone = 1 + .085*Math.sin(i*4);
+      face([[x,0,a],[back,0,b],[back,height(b),b],[x,height(a),a]],
+        new THREE.Color(0x786043).multiplyScalar(tone),
+        new THREE.Color(0x473525).multiplyScalar(tone));
     }
-    for (let i=1;i<=3;i++) indices.push(gable,gable+i,gable+i+1);
+    // The two roof planes in bridges.glb are single-sided. Line the
+    // underside up to the rake so sky cannot show through the overhang.
+    const endX = side*1.7, eave = side*1.45;
+    face([[endX,2.49,eave],[-endX,2.49,eave],[-endX,3.49,0],[endX,3.49,0]],
+      new THREE.Color(0x694f36),new THREE.Color(0x46301d));
     // The existing footway rail passes the door. Frame this section as
     // a closed gate without breaking the rail or changing walk limits.
     piece(dark,side*.61,.6,-1.55, .12,1.2,.12);
     piece(paint,side*.61,1.2,-1.55, .17,.065,.17);
-    piece(paint, side*.54,1.5,1.235, .09,.82,.055);
+    piece(paint, side*.54,1.5,1.235, .09,.82,.055, 0, vertical);
     piece(paint, 0,1.5+side*.45,1.25, 1.21,.1,.1);
   }
-  // The original dark pane remains visible behind the divided sash.
-  piece(paint, 0,1.5,1.24, 1,.046,.035);
-  for (const x of [-.165,.165]) piece(paint,x,1.5,1.234, .028,.8,.024);
+  // Three slightly different sky tones over the baked iron pane
+  // (z = 1.215), beneath the front of even the thinnest sash bar.
+  const edges = [-.5,-.165,.165,.5];
+  for (const [i,sky] of [0x8aa6ad,0x778f99,0x94adb0].entries()) {
+    const a = edges[i], b = edges[i+1], z = 1.221;
+    face([[a,1.1,z],[b,1.1,z],[b,1.9,z],[a,1.9,z]],
+      new THREE.Color(0x1c2c32),new THREE.Color(sky));
+  }
+  piece(paint, 0,1.5,1.24, 1,.046,.035, 0, horizontal);
+  for (const x of [-.165,.165]) piece(paint,x,1.5,1.234, .028,.8,.024, 0, vertical);
   if (!light) {
-    for (const y of [1.3,1.7]) piece(paint,0,y,1.229, 1,.026,.024);
+    for (const y of [1.3,1.7]) piece(paint,0,y,1.229, 1,.026,.024, 0, horizontal);
     // The light board below the gable in the stereo. No legible wording.
     piece(0x978766, -1.524,1.79,0, .04,.32,1.32);
     piece(0xb19a61,.49,1.06,-1.619, .26,.066,.04);
