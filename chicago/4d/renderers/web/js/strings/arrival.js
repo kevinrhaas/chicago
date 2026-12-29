@@ -56,7 +56,7 @@ export default register('arrival', {
   'downtown.explore': 'Explore downtown',
   'downtown.return': 'Return to fair',
   'jump.rail': 'Alley Elevated · {dated}',
-  'jump.preview': 'In development',
+  'jump.open': 'Open',
   'jump.go': 'Jumping to {destination}',
   'jump.abort': 'Abort',
   'jump.recall': 'Recall',

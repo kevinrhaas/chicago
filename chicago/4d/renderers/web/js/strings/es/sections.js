@@ -279,7 +279,7 @@ export default {
   "downtown.explore": "Explorar el centro",
   "downtown.return": "Volver a la feria",
   "jump.rail": "Tren Alley Elevated · {dated}",
-  "jump.preview": "En desarrollo",
+  "jump.open": "Abrir",
   "jump.go": "Saltando a {destination}",
   "jump.abort": "Abortar",
   "jump.recall": "Volver",

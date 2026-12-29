@@ -82,7 +82,8 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
   }
   assert.match(text(cards[1]), /River|Chicago|water/i);
   for (const i of [3, 5]) {
-    assert.match(text(cards[i]), /In development/);
+    assert.match(text(cards[i]), /Open$/);
+    assert.doesNotMatch(text(cards[i]), /In development|Preview/i);
     assert.equal(cards[i].href, `../${years[i]}/`);
   }
   assert.match(text(cards[3]), /Jackson Park Fairgrounds.*8 July 1893/);
@@ -217,7 +218,7 @@ for (const [from, to, label, anchor] of [
   const launch = readFileSync(path.join(web, 'portal/index.html'), 'utf8');
   const tiles = [...launch.matchAll(/class="year-tile" data-year="(\d{4})" data-index="\d+" data-date="([^"]+)" data-state="([^"]+)"/g)];
   assert.deepEqual(tiles.map(([, year, date, state]) => [year, date, state]),
-    DESTINATIONS.map(d => [String(d.year), d.date.replace(/-/g, '.'), d.preview ? 'IN DEVELOPMENT' : 'OPEN']));
+    DESTINATIONS.map(d => [String(d.year), d.date.replace(/-/g, '.'), 'OPEN']));
   for (const d of DESTINATIONS) assert.ok(readFileSync(path.join(web, d.plate)).length > 1000, `${d.plate} is in the tree`);
   const css = readFileSync(path.join(web, 'css/navigator.css'), 'utf8');
   assert.match(css, /\.nav-jump-ring i \{[^}]*animation: nav-crossing 1\.2s/);

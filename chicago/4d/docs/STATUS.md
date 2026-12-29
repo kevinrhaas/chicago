@@ -1,3 +1,9 @@
+## Fair cards and trailer captions (T-4784)
+
+The six launch cards show Open. Jump shows Open on destinations and Here on the current year. The fair cards keep their single local launch action. Their previous development label no longer appears in the teacher handout.
+
+The main trailer has 31 date and subject captions, including separate labels for the 1890s photograph and the 1904 view of George Pullman’s house. The caption pass re-encodes the picture while preserving all 2,337 frame times and 4,564 audio packets. The fast montage keeps its existing list of subjects. Website film tags pair dates with buildings, places and events.
+
 ## Trailers and Peristyle lighting (T-4756)
 
 The 1893 Peristyle used one rectangle of lights at the height of the central attic. Both wings now use the cornice below the parapet, just over eight metres lower. The gate and wing lights share their datum and plan axes with the masonry. The illumination test checks each bulb against the trim in both detail modes. The fireworks cameras were re-filmed after the fix.
