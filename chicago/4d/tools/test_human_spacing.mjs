@@ -63,6 +63,18 @@ function actor(id, e, n, extra = {}) {
 const at = (a) => ({ e: a.e + (a.spaceE ?? 0), n: a.n + (a.spaceN ?? 0) });
 const apart = (a, b) => Math.hypot(at(a).e - at(b).e, at(a).n - at(b).n);
 
+// T-4325: a bystander is in the prediction radius but well off the path.
+// Keep the straight full-speed plan without probing 64 losing alternatives.
+{
+  const w = actor('walk', 0, 0, { state: 'walking', yields: true, root: { visible: true } });
+  const b = actor('stand', 3, 1, { root: { visible: true } });
+  let probes = 0;
+  const sp = createHumanSpacing({ humans: { actors: [w, b] }, blockedAt: () => { probes++; return false; } });
+  sp.update(1 / 120);
+  assert.ok(w.h35.active && probes > 0 && probes < 30, 'one clear course is enough');
+  assert.deepEqual([w.paceK, w.steer, w.spaceE, w.spaceN], [1, 0, 0, 0]);
+}
+
 // A route walker passes a resident stopped beside a row of goods. The usual
 // right-hand pass is blocked. Neither the stander nor the stock should move.
 for (const stand of [true, false]) {

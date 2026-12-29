@@ -81,6 +81,17 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   style.cut=Object.keys(HAIR_CUTS)[0];
   const grown=growHair({hair:cap,skin,root,style,lod:0,seed:'paired-'+name});
   assert(grown?.cards,`${name}: facial geometry exists`);
+  // T-4325: spacing and the mirrored root of a pair can span a build turn.
+  // Their choices and every ribbon vertex stay in the same order.
+  if (name === 'side_whiskers_short') {
+    const steps = growHairSteps({ hair: cap, skin, root, style, lod: 0, seed: 'paired-' + name });
+    let result = steps.next(), slices = 0;
+    while (!result.done) { if (result.value === 0) slices++; result = steps.next(); }
+    assert(slices > 2, 'a long facial piece is divisible within its build');
+    for (const attr of ['position', 'normal', 'strand', 'card', 'index', 'skinIndex', 'skinWeight']) {
+      assert.deepEqual(result.value[attr], grown[attr], `same facial ${attr} across slices`);
+    }
+  }
   const f=headFrame(cap,root),roots=grown.cards.map(c=>c.root);
   assert(roots.length>10,`${name}: enough roots to inspect`);
   let near=0,left=0;

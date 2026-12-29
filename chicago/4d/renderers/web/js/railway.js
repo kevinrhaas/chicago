@@ -59,6 +59,7 @@
  */
 
 import * as THREE from 'three';
+import { fixedStreetMatrices } from './fixed-street-matrices.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -1852,6 +1853,7 @@ export async function createRailway({
     group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }
+  fixedStreetMatrices(group);
   return out;
 }
 

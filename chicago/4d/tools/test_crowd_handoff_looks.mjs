@@ -280,6 +280,24 @@ async function walk(who, i) {
   frame(45, 1 / 60, false);
   await new Promise((r) => setImmediate(r));
   for (let k = 0; k < 24; k++) frame(45, 1 / 60, false);
+  // T-4325: the feet still move at 120 Hz. The same person's unchanging
+  // colours do not need another upload. A weather change does, even
+  // though the colour sampler reuses its own array in place.
+  const mesh = layer.group.getObjectByName('crowd_mid'), dress = dressTexture(mesh);
+  const { iSkin, iHair, iA, iStep } = mesh.geometry.attributes;
+  const uploads = () => [dress.version, iSkin.version, iHair.version, iStep.version];
+  frame(45, 1 / 120, false);
+  const dry = dress.image.data.slice(), held = uploads(), phase = iA.version;
+  frame(45, 1 / 120, false);
+  assert.deepEqual(uploads(), held);
+  ok(mesh.count === 1 && iA.version > phase, 'the walker advances with the same looks');
+  GW.stepGarmentWeather(0, { falling: true, precip: 'rain', intensity: 1, wet: 1 }, { snap: true });
+  frame(45, 1 / 120, false);
+  ok(dress.version > held[0], 'a weather change uploads the new dress');
+  assert.notDeepEqual(dress.image.data, dry);
+  GW.stepGarmentWeather(0, null, { snap: true });
+  frame(45, 1 / 120, false);
+  assert.deepEqual(dress.image.data, dry);
   const repeats = 20;
   for (let r = 0; r < repeats; r++) {
     const dt = [1 / 30, 1 / 60, 1 / 120, 0.05][r % 4];

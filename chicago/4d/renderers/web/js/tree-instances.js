@@ -75,6 +75,8 @@ const CLOSE_M = 14;
  *  how far the eye must move between two updates for it to be a jump (no fade). */
 const HYSTERESIS_M = 3;
 const JUMP_M = 40;
+// Let a stride or a change of direction pass before treating it as a stop.
+const REST_S = 0.12;
 /**
  * T-2808 — SMALL STEMS ARE NOT DRAWN WHERE THEY ARE A FEW PIXELS. With `cull`
  * (the timber's own; the 1904 street elms do not ask), a stem is hidden past
@@ -517,9 +519,6 @@ export class TreeInstances {
     const cullPerM = this.cullPerM;
     const distantM = this.distantM;
     const fadeS = this.fadeS;
-    // A tier without dissolves still needs a quiet boundary when the visitor
-    // paces back and forth. This adds no ghost slots or shader work on Light.
-    const hyst = HYSTERESIS_M;
     const closeM = this.level === 'full' ? Math.min(CLOSE_M, dist.near) : -1;
     const levelAt = (d) => (pictures && d > dist.mid ? 'card' : d <= closeM ? 'close' : d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
     // T-2948: the stems dissolving from one level (or set) to another.
@@ -565,6 +564,7 @@ export class TreeInstances {
     };
     const wanted = pictures ? { shade: sets.shade, far: ['card'] } : sets;
     let at = null;
+    let lastX, lastZ, stillS = 0, recheck = false;
     const local = { stems: [], wood: batches.shade.wood, matrix: new THREE.Matrix4() };
     const update = (eye, dt = 0) => {
       if (!eye) return;
@@ -580,9 +580,24 @@ export class TreeInstances {
         pictures?.flush();
       }
       if (sheet) { setCardEye(eye); sheet.refresh(); }
-      if (at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < STEP_M * STEP_M) return;
-      // A jump (the first look, a teleport, a Jump) is drawn as it stands, no dissolve.
-      const smooth = fading && !!at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < JUMP_M * JUMP_M;
+      // A street tree and its shadow must agree at the same eye, however we got
+      // there. While walking keep the cheap four-metre steps and quiet boundaries.
+      // At rest, after outstanding dissolves, make one exact choice and ease to it.
+      // A held clock cannot advance a dissolve, so resolve it on this frame.
+      const street = pictures && fading;
+      if (street && (eye.x !== lastX || eye.z !== lastZ)) {
+        lastX = eye.x; lastZ = eye.z;
+        stillS = 0; recheck = true;
+      } else if (recheck) stillS += dt;
+      const held = street && !dt;
+      const rest = recheck && (held || (stillS >= REST_S && !live.size));
+      const moved2 = at ? (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 : Infinity;
+      if (moved2 < STEP_M * STEP_M && !rest && !(held && live.size)) return;
+      const jump = moved2 >= JUMP_M * JUMP_M;
+      const exact = street && (jump || held || rest);
+      const hyst = exact ? 0 : HYSTERESIS_M;
+      if (exact) recheck = false;
+      const smooth = fading && !held && !jump;
       if (!smooth) settleAll();
       at = { x: eye.x, z: eye.z };
       pictures?.arrange(eye);

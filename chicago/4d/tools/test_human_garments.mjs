@@ -179,6 +179,17 @@ for (const [year, sex, id] of [
     frame(0);
   }
   assert(actor.garments.ready);
+  // T-4325: many cloth particles use the same bones. Each surface may
+  // multiply a given inverse at most once per pose, even during a hold.
+  const inverses = new Set([...source.keys()].flatMap(m => m.skeleton.boneInverses));
+  const counts = new Map(), multiply = THREE.Matrix4.prototype.multiplyMatrices;
+  THREE.Matrix4.prototype.multiplyMatrices = function (a, b) {
+    if (inverses.has(b)) counts.set(b, (counts.get(b) ?? 0) + 1);
+    return multiply.call(this, a, b);
+  };
+  try { actor.garments.step(0, actor.root); }
+  finally { THREE.Matrix4.prototype.multiplyMatrices = multiply; }
+  assert(counts.size && Math.max(...counts.values()) <= source.size, asset + ' reuses the pose within each surface');
   for (let i = 1; i <= 36; i++) {
     actor.root.position.x += .027;
     actor.root.rotation.y = Math.sin(i * .082) * 1.4;

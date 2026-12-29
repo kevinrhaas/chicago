@@ -21,6 +21,7 @@
  * the better record), and the context city's own stand-ins give way to each landmark drawn.
  */
 import * as THREE from 'three';
+import { fixedStreetMatrices } from './fixed-street-matrices.js';
 import { onesAttribute, upNormalsAttribute } from './shared-ones.js';
 import { compactStreams } from './compact-streams.js';
 const { compactNormals } = compactStreams(THREE);
@@ -2258,6 +2259,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
   out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); for (const g of geometries) g.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); disposeEdges(); group.clear(); };
+  fixedStreetMatrices(group);
   return out;
 }
 

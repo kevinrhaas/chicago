@@ -1,3 +1,11 @@
+## Busy streets and tree shadows (T-4325, T-4668)
+
+Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.
+
+At Wooded Island and the Glessner arch the tree selection used to depend on the last four-metre sample. At rest the street canopy now settles to the rings at the eye. A held clock resolves the transition immediately. On a Metal replay with the same sun and camera, no pixels in the lower 35% changed by more than 24 levels on return at either stop. Wind and changing daylight can still move shadows.
+
+In a Mac CPU comparison, 7,248 fitted body and clothing buffers and 714 hair buffers matched the prior build. The 120 Hz crossing fixture preserved the walkers' paths. These checks do not establish a sustained 8.33 ms frame in the browser. Full detail on Lake Street and Prairie Avenue still misses that budget and some newly approached pedestrians show an interim body while loading.
+
 ## Holding the iPhone steady in Window mode (T-4751)
 
 A slight tilt across level in landscape could turn the view almost halfway around. Window now uses the first reliable iPhone compass reading on entry and after Recenter to line up the motion sensors with grid north. A sideways drag still adjusts the alignment. An inaccurate first reading or gradual sensor drift can leave the view misaligned.

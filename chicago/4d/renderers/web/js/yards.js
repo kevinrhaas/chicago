@@ -490,7 +490,7 @@ function swardGrid(interiors, featherList) {
       for (let j = Math.floor(b.minN / SWARD_CELL_M); j <= Math.floor(b.maxN / SWARD_CELL_M); j++) {
         const k = key(i, j);
         let cell = cells.get(k);
-        if (!cell) { cell = { interiors: [], feathers: [] }; cells.set(k, cell); }
+        if (!cell) { cell = { interiors: [], feathers: [], raised: [] }; cells.set(k, cell); }
         cell[list].push(item);
       }
     }
@@ -498,6 +498,7 @@ function swardGrid(interiors, featherList) {
   for (const i of interiors) file(i.bbox, i, 'interiors');
   for (const f of featherList) file(f.swardBbox ?? f.bbox, f, 'feathers');
   return {
+    raise: (item) => file(item.bbox, item, 'raised'),
     at: (e, n) => cells.get(key(Math.floor(e / SWARD_CELL_M), Math.floor(n / SWARD_CELL_M))),
   };
 }
@@ -1492,6 +1493,8 @@ export async function createFencedGround({
       res.asked++;
       if (want) res.suppressed++;
       if (got !== want) { res.differ++; if (res.first.length < 5) res.first.push({ e, n, got, want }); }
+      const surface = out.treatmentAt(e, n), scan = treatment(out.interiors, e, n);
+      if (surface !== scan) { res.differ++; if (res.first.length < 5) res.first.push({ e, n, surface, scan }); }
     }
     return res;
   };
@@ -1517,14 +1520,18 @@ export async function createFencedGround({
   }
   /** Which treatment covers this point, or null — so a gate can ask "is the
    *  ground here a working yard" rather than "is something drawn here". */
-  out.treatmentAt = (e, n) => {
-    for (const i of out.interiors) {
+  // T-4325: every walking foot asks this. The sward grid already keeps
+  // every yard touching the cell, in the same order as the full scan.
+  const empty = [];
+  out.treatmentAt = (e, n) => treatment(swardCells.at(e, n)?.interiors ?? empty, e, n);
+  function treatment(interiors, e, n) {
+    for (const i of interiors) {
       const b = i.bbox;
       if (e < b.minE || e > b.maxE || n < b.minN || n > b.maxN) continue;
       if (pointInPolygon(i.pts, e, n)) return i.treatment;
     }
     return null;
-  };
+  }
 
   /** T-3491 (the owner: "their feet are sinked"): how far the drawn ground here stands above the heightfield: a yard's
    *  laid earth or a worn trail is draped a couple of centimetres up (LIFT_M,
@@ -1552,8 +1559,7 @@ export async function createFencedGround({
 
   // T-3504: the beds and walks laid above the yard's base, so a figure stands on them too
   // (groundLiftAt). Prebuilt, only the authored ones are known here (the generated are the build's).
-  const raised = [];
-  const raise = (ring, lift) => { if (ring?.length >= 3) raised.push({ pts: ring, bbox: bboxOf(ring), lift }); };
+  const raise = (ring, lift) => { if (ring?.length >= 3) swardCells.raise({ pts: ring, bbox: bboxOf(ring), lift }); };
   if (replay) {
     for (const interior of out.interiors) {
       const spec = TREATMENTS[interior.treatment];
@@ -1564,7 +1570,7 @@ export async function createFencedGround({
   out.groundLiftAt = (e, n) => {
     let lift = out.treatmentAt(e, n) ? LIFT_M.base : 0;
     if (lift < TRAIL_LIFT_M && out.trailCover(e, n) > 0) lift = TRAIL_LIFT_M;
-    for (const r of raised) {
+    for (const r of swardCells.at(e, n)?.raised ?? empty) {
       const b = r.bbox;
       if (r.lift <= lift || e < b.minE || e > b.maxE || n < b.minN || n > b.maxN) continue;
       if (pointInPolygon(r.pts, e, n)) lift = r.lift;

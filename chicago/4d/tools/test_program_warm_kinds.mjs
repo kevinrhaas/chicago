@@ -161,6 +161,30 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 frame(plain); await settle(); frame(plain);
 ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the frame, then drawn');
 
+// T-4325: an empty multi-draw still primes its program. Colour and
+// shadow counts are independent, including the next non-empty frame.
+{
+  const batch = new THREE.BatchedMesh(3, 24, 36, new THREE.MeshStandardMaterial());
+  const depth = new THREE.MeshDepthMaterial();
+  const shade = () => r.renderBufferDirect(cam, null, batch.geometry, depth, batch);
+  const start = drawn.length;
+  frame(batch); await settle(); frame(batch);
+  ok(drawn.length === start + 1, 'empty first use keeps program discovery');
+  frame(batch);
+  ok(drawn.length === start + 1, 'no repeated setup of a warmed empty batch');
+  stamp(depth);
+  // The depth program has its own discovery path.
+  shade(); await settle(); shade();
+  const shadows = drawn.length;
+  ok(shadows > start + 1, 'first depth use is independent of colour');
+  shade();
+  ok(drawn.length === shadows, 'empty shadow list skips repeated setup');
+  batch._multiDrawCount = 1;
+  frame(batch); shade();
+  ok(drawn.length === shadows + 2, 'populated lists resume on the same frame');
+  batch.dispose();
+}
+
 // The live town keeps its original shaders. Only temporary copies receive
 // the burning street shaders, which are released with the warmer.
 {

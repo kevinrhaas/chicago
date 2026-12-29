@@ -5866,7 +5866,10 @@ async function boot() {
     // track, trains-1871.js trackNear), and no job's leg runs along one; a way across it at a
     // street is the router's, and the people wait there for a train going by (humans.js keepOff).
     const onRail = (q) => !!api.trains1871?.trackNear?.(q.e, q.n, RAIL_CLEAR_M);
-    const fixedPolygons = daysScene === '1871';
+    // T-4325: 1835 chooses lanes against the same fixed building outlines.
+    // createFortGates has already supplied the palisade's wall list, which
+    // clearWayOf checks live even when the polygon candidates are cached.
+    const fixedPolygons = daysScene === '1871' || daysScene === '1835';
     const wallClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers, fixedPolygons });
     const dayClear = (a, b) => wallClear(a, b) && !onRail(b) && !onRail({ e: (a.e + b.e) / 2, n: (a.n + b.n) / 2 });
     // T-3553: a place a day or the crowd stands someone is never inside a building (a ring about a
