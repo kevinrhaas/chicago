@@ -102,6 +102,12 @@
  * — is still the roof's colour on average, and a far roof, whose mips average the
  * ratio away, reads exactly as it did. The board roof has no such tone in its sheet
  * and keeps the plain orm.
+ *
+ * At close range, give the lap a shaded recess and a worn cut edge. The recess
+ * follows the sheet's own occlusion (including its broken joints). The pale
+ * edge and silvering of lighter pieces are inferred wear, not evidence for a
+ * particular roof. Fade by projected course size as well as distance so the
+ * extra contrast disappears on grazing views and in the skyline.
  */
 
 import * as THREE from 'three';
@@ -156,11 +162,27 @@ function metricRoofUv(material, tileM, grain = 0) {
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
     shader.uniforms.chiRoofTileM = { value: tileM };
-    // The shingle's tone (T-3041): the orl's B, the basecolor's luminance ratio.
+    // Read R and B together in the existing T-3041 sample. The sheet spans
+    // 32 exposures (L263), with the cut edge at the wrap of each course.
     if (grain > 0) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>
-  diffuseColor.rgb *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).b, ${grain.toFixed(3)} );`);
+  {
+    vec3 chiShake = texture2D( roughnessMap, vRoughnessMapUv ).rgb;
+    float tone = 2.0 * chiShake.b;
+    diffuseColor.rgb *= mix( 1.0, tone, ${grain.toFixed(3)} );
+    float course = vRoughnessMapUv.y * 32.0;
+    float detail = ( 1.0 - smoothstep( 0.09, 0.27, fwidth( course ) ) )
+                 * ( 1.0 - smoothstep( 14.0, 30.0, length( vViewPosition ) ) );
+    if ( detail > 0.0 ) {
+      float exposed = smoothstep( 0.44, 0.96, chiShake.r );
+      float lip = 1.0 - smoothstep( 0.02, 0.18, abs( fract( course + 0.46 ) - 0.5 ) );
+      vec3 wear = mix( vec3( 0.76, 0.69, 0.64 ), vec3( 1.08, 1.16, 1.26 ),
+                       smoothstep( 0.72, 1.35, tone ) );
+      vec3 finish = wear * mix( 0.33, 1.0 + 0.22 * lip, exposed );
+      diffuseColor.rgb *= mix( vec3( 1.0 ), finish, detail );
+    }
+  }`);
     }
     shader.vertexShader = 'uniform float chiRoofTileM;\n'
       + shader.vertexShader.replace(

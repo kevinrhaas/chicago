@@ -14678,6 +14678,7 @@ the number the research already reasoned with instead of introducing a third. Th
 library's own note concedes the point without being asked: the exposure is *"a declared
 reconstruction outside the attested North Side school."*
 
+**Rooflines and glass:** The depth of shadow below each overlapping shingle and the light on its worn edge are estimates. The exposed length stays at 14 cm.
 **What would discharge it:** a source giving a shingle exposure, a shingle length, or a
 course count on any Chicago roof of the period. The number is one constant in one substrate
 row; nothing else has to move when it arrives.
@@ -23627,6 +23628,7 @@ conservatory/palm-house complex", "conservatory bay", "greenhouse complex behind
 which is the study's reading of its images and not a source record here.
 **What is not.** Nothing in the kit is attested; no house in the scene has a conservatory from
 it yet (T-2306 builds the first, a Pullman service-garden bay).
+**Rooflines and glass:** The width of the putty bed, ripples in the glass, shaded edges of the glazing bars and shadows at the brick plinth and plant bases are illustrative.
 **How to resolve:** a house's own photograph, drawing or insurance-map outline shows its
 conservatory's form, bays, roof and glazing, and that house takes them in place of the kit's
 working sizes; a period horticultural builder's catalogue (iron or timber glasshouse sections)
@@ -50532,6 +50534,7 @@ strengths.
 **What is attested:** The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44.
 **What is inferred:** The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances.
 **What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work. The thickness, hidden ends and repetition of the sash bars across the arch are estimates.
+**Rooflines and glass:** The bevel on each rib and the way the gilded surface spans between the recorded levels of the dome are inferred.
 **How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
 **Ticket:** T-4110, T-4350.
 **Recorded:** 2026-12-15.
@@ -51004,6 +51007,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Give the general warehouse and factory forms rising party walls, brick piers and projecting loft sills. Place the wharf timbers and working equipment against the recorded river edge. Refine the bridge houses, frame shops, rear buildings and fences, and shade the already traced inland park waters.
 **Evidence:** Carbutt’s bridge and street photographs, Copelin & Melander’s river view, Whitefield’s Rush Street lithograph and the domestic views and park records in the [street notes](RESEARCH/streets-1871/WORKS.md).
 **What is reconstructed:** The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain.
+**Rooflines and glass:** The slope and weathering of the overlapping boards on the bridge houses and the light reflected in the sash are estimates. The pane and platform locations follow the existing bridge model.
 **How to resolve:** Check dated wharf and bridge plans, individual building elevations, yard photographs and park completion reports against the named reaches and lots.
 **Ticket:** T-4388.
 **Recorded:** 2026-12-16.
@@ -54696,6 +54700,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Decision:** Replaces L-1933-travel-folds-4634 and the Travel and Transport part of L-1933-round-forms-4572. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of T-4634 are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed.
 **Evidence:** sanborn_1933_century_progress, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. century_of_progress_1933_official_guide gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. popular_mechanics_1934_06_travel_transport, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own.
 **What is reconstructed:** The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933.
+**Rooflines and glass:** The section of the fanlight rails, their junctions with the stepped sill and the depth of the blade trim are reconstructed.
 **How to resolve:** Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view.
 **Ticket:** T-4661.
 **Recorded:** 2026-12-27.
