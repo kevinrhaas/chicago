@@ -3794,7 +3794,7 @@ async function boot() {
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n),
-      resting: restingFireLights });
+      resting: restingFireLights, registry: loaded.registry });
     if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.

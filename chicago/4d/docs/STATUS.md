@@ -1,3 +1,9 @@
+## Street draw order and the Great Fire
+
+Street batches with up to 1,024 visible pieces now merge short sorted runs in the existing buffers. On 32-bit Chrome in 1904, the two sorts agreed in 91,327 live comparisons. Sorting batches of 49 to 1,024 pieces took 129 ms in total against 395 ms with the previous sort.
+
+The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.

@@ -1,3 +1,7 @@
+## Street draw order and the Great Fire
+
+Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.
