@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4384, ts: '2026-12-29T01:38:59.742Z', date: 'Dec 28, 2026, 7:38 PM CT', title: 'Smoother walks at the 1933 fair', kind: 'fix',
+    items: [
+      'Walk past the flowerbeds, bridge landings and rail displays without paving changing underfoot. Lakeside gaps are joined. Grass meets the lagoon wall.',
+    ] },
   { v: 4383, ts: '2026-12-29T00:20:57.167Z', date: 'Dec 28, 2026, 6:20 PM CT', title: 'Smoother arrivals and faster Great Fire lighting', kind: 'improvement',
     items: [
       'On 32-bit desktop browsers, the city gives the graphics card time to finish uploads between batches.',
