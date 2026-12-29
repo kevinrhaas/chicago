@@ -1,3 +1,4 @@
+import { walkBias, streetBias } from './paving-depth-1933.js';
 /** The fair's northern and western surroundings, part 2 (T-4418): Central
  * Station's head house and clock tower at Michigan Avenue and Roosevelt Road,
  * the Roosevelt Road viaduct over the Illinois Central with its stair to the
@@ -628,7 +629,8 @@ function viaduct(spec,segs,ground,confidence,light) {
     }
     decks.push(...stairDecks);
   }
-  const mesh=new THREE.Mesh(concreteUv(K.geometry()),material(confidence,{roughness:.9,side:THREE.DoubleSide}));
+  const mesh=new THREE.Mesh(concreteUv(K.geometry()),material(confidence,{roughness:.9,side:THREE.DoubleSide,
+    ...(spec.id==='roosevelt_viaduct_1933' ? streetBias : {})}));
   concreteMap(mesh.material);
   // T-4451: the poured concrete's own sand, bug holes and stains over the sheet.
   applySurface1933(mesh.material,{project:'object',layer:CONCRETE,light,strength:.8,relief:.8});
@@ -820,7 +822,7 @@ function parkDrives(field,confidence,light) {
   // T-4451: asphalt carriageways, cement walks and kerbs, gravel paths, cinders and rails.
   const drives=surfaceCodes(K.geometry(),new Map([[asphalt,ASPHALT],[walk,CONCRETE],[curb,CONCRETE],
     [gravel,GRAVEL],[cinder,GRAVEL],[steelRail,METAL]]),CONCRETE);
-  const mesh=new THREE.Mesh(drives,applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+  const mesh=new THREE.Mesh(drives,applySurface1933(material(confidence,{roughness:.95,...walkBias}),
     {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
   mesh.name='context:fair:surroundings:grant-park-drives';
   mesh.receiveShadow=true;

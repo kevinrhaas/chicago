@@ -19,7 +19,16 @@ function course(path, turn, sway, inside) {
 // The promenade survey checks the two walking lines, not necessarily
 // the strip between. These runs cross a paving edge if bent inward
 // (quarter-metre samples in test_fair_strollers_1933). Stagger there.
-const holdLine = new Set([183,189,268,283,336,391,473,579,593,600]);
+// Match the surveyed start in centimetres. Regenerating the Saturday
+// walks can shift circuit numbers even in an unrelated district.
+const holdLine = new Set([
+  '2053.85,-3002.69', // Court of Honor
+  '2060.12,-3033.11', // Court of Honor
+  '2512.78,-5414.92', // General Motors and Chrysler forecourts
+  '2521.13,-5671.60', // Travel and Transport grounds
+  '2150.14,-4029.91', // Midway and the amusement court
+  '1765.13,-2219.32', // Roosevelt Road to the Field Museum
+]);
 
 // A random start and unequal intervals *between parties*. A short loop
 // may carry one person. On a longer one allow abreast pairs and trailing
@@ -27,7 +36,7 @@ const holdLine = new Set([183,189,268,283,336,391,473,579,593,600]);
 function promenade(rows, out) {
   const path = rows[0].path, key = rows[0].id;
   // Narrow village walks have only a metre between opposing files.
-  const narrow = key.startsWith('circuit_') ? holdLine.has(+key.split('_')[2])
+  const narrow = key.startsWith('circuit_') ? holdLine.has(path[0].map(v => v.toFixed(2)).join(','))
     : key.startsWith('place_') && Math.hypot(path[1][0]-path[7][0],path[1][1]-path[7][1]) < 1.7;
   const count = Math.max(1, Math.floor(rows.length * VISITOR_SHARE + chance(key)));
   const groups = [];

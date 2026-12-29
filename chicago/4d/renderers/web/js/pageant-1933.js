@@ -227,9 +227,10 @@ export function drawPageant(record,datum,bottom,api) {
     // embedded in the foreground, independent of the raised playing floor.
     // Extend the image 5 alignment across the registration gap. The two
     // sheets disagree by about 3.8 m at the north end (see PAGEANT.md).
-    const f=frame([2615.755,-5665.610],[2639.603,-5737.382]);
+    const f=frame(...record.track.axis);
+    const half=record.track.width_m/2;
     const h=datum+.10;
-    box(f,0,f.w,-1.4,1.4,bottom,h,'#998573','#ad9981');
+    box(f,0,f.w,-half,half,bottom,h,'#998573','#ad9981');
     const spacing=light ? 1.32 : .66;
     for (let x=.2;x<f.w-.21;x+=spacing) {
       slab([f.xy(x,1.21),f.xy(x+.2,1.21),f.xy(x+.2,-1.21),f.xy(x,-1.21)],h+.012,post);

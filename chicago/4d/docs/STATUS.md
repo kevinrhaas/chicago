@@ -18,6 +18,10 @@ In 1893 and 1933, the renderer samples about half the visitors while keeping the
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
 
+## Walks at the 1933 fair (T-4720)
+
+The three bridge approaches, flowerbeds and street edges keep their paving order at walking height. The Burlington apron ends inside its brick edge and the Lakeside walk continues through two gaps. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
 In 1893, enter the Government Building from the south. Turn left to compare the [post office](RESEARCH/worlds-fairs/1893/POST-OFFICE.md) windows and the framed stamp collection. Look between the wicker chairs at Terminal Station for the [telephone](RESEARCH/worlds-fairs/1893/COMFORT-PHONE.md). From the Machinery Hall north portico, follow the [standpipe](RESEARCH/worlds-fairs/1893/HOSE-REEL.md) from floor to gallery.

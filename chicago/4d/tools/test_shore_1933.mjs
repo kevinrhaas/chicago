@@ -72,6 +72,17 @@ for(const tier of ['light','full']){
   // The shelf lies on or over the ground everywhere it is opaque, and never floats high.
   const [shelf,fringe]=wall.children;
   const sp=shelf.geometry.attributes.position, sc=shelf.geometry.attributes.color;
+  // The lawn must be visible from above along the entire wall, even
+  // where the shelf folds back at a bend near Science Bridge (T-4720).
+  const ids=shelf.geometry.index;
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  for(let i=0;i<ids.count;i+=3){
+    a.fromBufferAttribute(sp,ids.getX(i));
+    b.fromBufferAttribute(sp,ids.getX(i+1));
+    c.fromBufferAttribute(sp,ids.getX(i+2));
+    assert.ok(b.sub(a).cross(c.sub(a)).y>0,tier+' inverted lagoon shelf at '+a.x+', '+(-a.z));
+  }
+  checks+=ids.count/3;
   ok(sc.itemSize===4&&shelf.material.transparent,'the shelf feathers out by vertex alpha');
   let feathered=0;
   for(let i=0;i<sp.count;i++){

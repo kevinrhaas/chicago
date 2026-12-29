@@ -55049,3 +55049,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Separate observations of groups in dated stereographs or sequences could refine the spacing. A single exposure cannot establish a walking trajectory.
 **Ticket:** T-4721.
 **Recorded:** 2026-12-28.
+
+### L-1933-walk-returns-4720 — Rounding the paving at the water’s edge
+
+**Decision:** Round exposed acute paving tips, close small slivers of grass between walks and keep two Lakeside stretches continuous. End the rail display path at the gravel shoulder. Retain the grass on the picnic circuit.
+**Evidence:** The 1933 district traces and the April plan (sanborn_1933_century_progress, images 4 and 5 for the pageant and railway) establish the routes and railway alignment. The walking views and measured gaps are in [the walk review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+**What is reconstructed:** The 70 cm rounding radius, local shore setbacks of 11 and 5 metres and the exact joins to gravel and track are estimates. The plan cannot settle the finish of each path.
+**How to resolve:** Compare a dated close view of the railway approach and a surveyed paving plan for the lagoon bank with these joins.
+**Ticket:** T-4720.
+**Recorded:** 2026-12-28.
