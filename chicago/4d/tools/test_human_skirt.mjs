@@ -469,6 +469,31 @@ for (const asset of WOMEN) for (const lod of [0, 1, 2, 3]) {
   console.log(`${asset} LOD${lod} [${names.join(', ')}]: standing ${(dev * 1000).toFixed(3)} mm; ${lines.join('; ')}: PASS`);
 }
 
+// T-4796. The wind can move a loose hem without moving the legs, even
+// when the figure faces across the wind and the leading foot changes.
+{
+  const asset = 'reynolds_mary_1904_maid', r = await rig(asset, 2, 'idle', 0.7);
+  const skirt = skirtMeshes(r.scene).skirt, sk = createHumanSkirt({ id: asset, scene: r.scene });
+  const rest = restOf(r, skirt), windX = 0.017;
+  for (const legs of [[], STRIDE, SWING, MIRROR]) {
+    const state = legs.length ? 'walking' : 'standing';
+    setLegs(r, legs);
+    r.root.updateMatrixWorld(true);
+    const legsAtRest = r.legRest.map(([bone]) => bone.matrixWorld.clone());
+    for (let i = 0; i < 48; i++) step(r, sk, 1 / 30, { state, windX }, legs);
+    assert.deepEqual(r.legRest.map(([bone]) => bone.matrixWorld), legsAtRest, 'wind leaves the legs in place');
+    if (!legs.length) {
+      const lift = sk.snapshot().hem_open_m;
+      assert(lift > 0.005 && lift < 0.02, 'wind opens the downwind hem by less than two centimetres');
+      step(r, sk, 0, { state, windX: -windX }, legs);
+      assert.equal(sk.snapshot().hem_open_m, lift, 'held cloth keeps its pose');
+    }
+    const c = containment(r, skirt), ring = hemRing(r, skirt, rest);
+    assert(c.n > 50 && c.worst > 0, 'wind leaves both legs inside');
+    assert(ring.crossed === 0 && ring.worstEdge <= 0, 'wind leaves the hem intact');
+  }
+}
+
 // 2b. An apron moves with the skirt under it: at the stride it lies on the skirt as it did standing.
 function apronOver(r, skirt, apron, tol = [0.06, 0.03, 0.1]) {
   const hips = figure(r, world(r.bone('thigh_l')).add(world(r.bone('thigh_r'))).multiplyScalar(0.5));
