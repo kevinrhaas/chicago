@@ -1,0 +1,64 @@
+{
+ "type": "film",
+ "id": "1893-cairo",
+ "seconds": 6,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.14,
+ "crf": 12,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:3338,local_n:-11118,altitude_m:25}); window.__absBase=api.walker.state.groundY;  api.camera.clearViewOffset?.(); await api.timeOfDay.set('10:00',{date:'1893-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.setFly(true); api.walker.teleport({local_e:3338,local_n:-11118,altitude_m:23,yaw_deg:325,pitch_deg:5}); for(let i=0;i<6;i++) api.step(); api.weather.refresh(); { const end=performance.now()+5000; while(performance.now()<end){ api.step(); await new Promise(r=>setTimeout(r,0)); } } api.weather.refresh(); for(let i=0;i<4;i++) api.step(); return {t: api.timeOfDay.current.hhmm, d: api.timeOfDay.current.date, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key};",
+ "keys": [
+  {
+   "e": 3337,
+   "n": -11112,
+   "alt": 22,
+   "look": [
+    3267,
+    -11058,
+    10
+   ]
+  },
+  {
+   "e": 3323,
+   "n": -11110,
+   "alt": 24,
+   "look": [
+    3258,
+    -11062,
+    10
+   ]
+  },
+  {
+   "e": 3304,
+   "n": -11107,
+   "alt": 26,
+   "look": [
+    3245,
+    -11067,
+    12
+   ]
+  },
+  {
+   "e": 3288,
+   "n": -11105,
+   "alt": 28,
+   "look": [
+    3232,
+    -11074,
+    14
+   ]
+  },
+  {
+   "e": 3274,
+   "n": -11103,
+   "alt": 29,
+   "look": [
+    3220,
+    -11081,
+    16
+   ]
+  }
+ ],
+ "what": "Across the Street in Cairo rooftops, turning past its minaret toward the Ferris Wheel. Keep the pavement out of the center."
+}

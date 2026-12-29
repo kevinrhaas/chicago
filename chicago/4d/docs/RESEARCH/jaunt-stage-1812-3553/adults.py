@@ -214,6 +214,33 @@ def hardscrabble(st):
     return st
 
 
+def hays_marks(cast):
+    # The adults' bank only. Give the two approaches separate lanes and keep the
+    # adjacent charge clear of where each man lands. These offsets from Hays are
+    # reconstructed blocking (L-1812-adult-jaunts). Preserve the timed blows.
+    actors = by_id(cast)
+    e, n = rest(actors['hays_otho'], 60)
+
+    def mark(who, t, x, y, pace=None):
+        beat = next(b for b in actors[who]['beats'] if b['t'] == t and b.get('walk'))
+        beat['walk'][-1] = P(e + x, n + y)
+        if pace is not None:
+            beat['pace'] = pace
+
+    # The regulars stop clear of the two falls. Griffith's encounter is uphill
+    # of Hays, a bayonet's reach from the opponent who meets him there.
+    mark('crozier_john', 52.3, 3.95, -0.45)
+    mark('forth_thomas', 52.5, 4.1, 1.55)
+    mark('griffith_william', 52.4, 2.55, 2.95)
+    mark('gathering_1812_head_west_022', 52.8, 1.45, 2.9, 4.4)
+    # Allow for the time lost accelerating and braking. The second man comes
+    # along the north side of the first, clear of both bodies as they land.
+    mark('naunongee', 55.0, -0.92, -0.21, 5.15)
+    other = 'gathering_1812_head_west_051'
+    mark(other, 37.2, -3.18, 0.91)
+    mark(other, 60.15, -1.07, 0.07)
+
+
 def bank(st, killed):
     """The sand bank, 15 August: the volley from the bank, the company's one round and its
     charge with the bayonet, the fighting hand to hand, Hays and Nau-non-gee, Ronan on one knee,
@@ -397,6 +424,7 @@ def bank(st, killed):
     w = nearest(tail, used, behind, ok=lambda w: arm_of[key(w)] == 'tomahawk')
     t = close(w, behind, 66.0, gap=0.2)
     add(w, {'t': r1(t), 'heading': round(math.degrees(ahead) % 360, 1)})
+    hays_marks(cast)
     st['caption'] = ("Watch the volley from the bank, the soldiers fire and charge, the fighting hand to hand, "
                      "Mrs. Helm carried to the lake, and the militia cut down at the wagons.")
     return st

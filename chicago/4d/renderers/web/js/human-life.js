@@ -822,6 +822,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   // Leg `a` is the figure's side `frame.side`.
   function frameOn(f, w) {
     sunk = 0;
+    // Enter from the held legs, then leave the ankle solve for the resting limbs.
+    const legW = w * (1 - (f.laid ?? 0) - (f.start ?? 0));
     const sideOf = { a: f.side, b: f.side === 'l' ? 'r' : 'l' };
     for (const k of ['a', 'b']) {
       const s = sideOf[k], L = f[k];
@@ -831,12 +833,24 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const phi = Math.atan2(dx, -dy); // from straight down, + forward
       const alpha = Math.acos(clamp((thighLen * thighLen + d * d - shinLen * shinLen) / (2 * thighLen * d), -1, 1));
       const beta = Math.acos(clamp((shinLen * shinLen + d * d - thighLen * thighLen) / (2 * shinLen * d), -1, 1));
-      const thighW = phi + alpha, shinW = phi - beta; // the knee forward of the line, as knees go
+      let thighW = phi + alpha, shinW = phi - beta; // the knee forward of the line, as knees go
+      // Once a knee meets the ground the trailing ankle can slide back, but
+      // the thigh cannot continue through the ground to reach its keyed target.
+      if (f.from && f.hip[1] < thighLen + 0.075 && f.hip[1] - thighLen * Math.cos(thighW) < 0.075) {
+        thighW = -Math.acos(clamp((f.hip[1] - 0.075) / thighLen, 0, 1));
+        shinW = -Math.acos(clamp((0.075 - L.ankle[1]) / shinLen, -1, 1));
+      }
       const thigh = thighW / DEG + f.tip, calf = (shinW - thighW) / DEG, foot = L.foot - shinW / DEG;
-      turn(`thigh_${s}`, 0, thigh * DEG * w, (f.spread ?? 0) * (s === 'l' ? 1 : -1) * DEG * w);
-      turn(`calf_${s}`, 0, calf * DEG * w, 0);
-      turn(`foot_${s}`, 0, foot * DEG * w, 0);
+      const held = f.start && POSTURES[f.from];
+      const H = held?.[s];
+      const startThigh = H?.thigh === 'knee' ? -Math.acos(clamp((hipIn(held) - 0.07) / thighLen, 0, 1)) / DEG : H?.thigh ?? 0;
+      const startCalf = H?.calf === 'flat' ? -90 - startThigh : H?.calf ?? 0;
+      const enter = (f.start ?? 0) * w;
+      turn(`thigh_${s}`, 0, (thigh * legW + startThigh * enter) * DEG, (f.spread ?? 0) * (s === 'l' ? 1 : -1) * DEG * legW);
+      turn(`calf_${s}`, 0, (calf * legW + startCalf * enter) * DEG, 0);
+      turn(`foot_${s}`, 0, (foot * legW + (H?.foot ?? 0) * enter) * DEG, 0);
     }
+    if (f.laid) layLimbs(POSTURES.fallen.limbs, f.laid * w);
     if (f.lean) { turn('spine_01', 0, f.lean * 0.5 * DEG * w, 0); turn('spine_02', 0, f.lean * 0.3 * DEG * w, 0); turn('spine_03', 0, f.lean * 0.2 * DEG * w, 0); }
     if (f.look) { turn('neck_01', 0, f.look * 0.55 * DEG * w, 0); turn('head', 0, f.look * 0.45 * DEG * w, 0); }
   }
@@ -954,7 +968,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     /** T-3553: the pelvis's drop under a held posture this frame (0 standing). */
     get sink() { return sunk; },
     /** T-3553: this body's hip height and leg, metres at bind (human-motions.js places the root by them). */
-    get dims() { return { hipY: hipY0, thigh: thighLen, shin: shinLen }; },
+    get laidSide() { return aSide; },
+    get dims() { return { hipY: hipY0, thigh: thighLen, shin: shinLen, ankle: ankleY }; },
     /**
      * T-3754: take back what this layer wrote last frame, before the clip and the gait layer
      * (humans.js calls it ahead of the mixer). The gait layer, which also writes the pelvis and
@@ -1021,7 +1036,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
       const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
         : posture && POSTURES[posture.kind] && posture.w > 0 ? { def: POSTURES[posture.kind], w: clamp(posture.w, 0, 1) } : null;
-      const calm = pose?.def.still ? 1 - pose.w : 1;
+      const calm = pose?.def.still ? 1 - pose.w : 1 - (pose?.def.frame?.laid ?? 0);
       dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
       const mode = LIFE_MODES[state] ?? LIFE_MODES.standing;
       const walking = state === 'walking';

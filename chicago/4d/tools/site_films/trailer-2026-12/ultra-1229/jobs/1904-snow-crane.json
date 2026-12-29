@@ -1,0 +1,51 @@
+{
+ "id": "1904-snow-crane",
+ "type": "film",
+ "path": "spline",
+ "crf": 12,
+ "seconds": 5,
+ "settle": 18,
+ "fps": 24,
+ "ui": false,
+ "ease_ends": 0.08,
+ "what": "A winter crane on Prairie Avenue by 18th Street. Replaces a second straight street glide.",
+ "setup": "await api.season.set('winter',{date:'1904-12-19'});await api.timeOfDay.set('16:15',{date:'1904-12-19'});Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'overcast',weatherPrecip:'snow',weatherIntensity:0.8,weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false);api.targetTag?.setTagShown?.(false);await api.setUltra(true);for(let i=0;i<12;i++)api.step();api.setFly(true);api.walker.teleport({local_e:1398,local_n:-3258,altitude_m:5}); for(let i=0;i<100;i++){api.step();await new Promise(r=>setTimeout(r,30))}return api.weather.current?.key;",
+ "keys": [
+  {
+   "e": 1398,
+   "n": -3258,
+   "alt": 4,
+   "look": [
+    1387,
+    -3231,
+    6
+   ]
+  },
+  {
+   "e": 1399,
+   "n": -3254,
+   "alt": 8,
+   "look": [
+    1387,
+    -3231,
+    6
+   ]
+  },
+  {
+   "e": 1400,
+   "n": -3250,
+   "alt": 14,
+   "look": [
+    1387,
+    -3231,
+    6
+   ]
+  }
+ ],
+ "fall_fix": {
+  "human-actions.js": "57184e9d88585b45fdb79db4fa1804efa5bfb398dae8dafd46b35e7780e75e98",
+  "human-life.js": "32138483387f60dc728808a3ab567e14c5e71ce65fb8f5d61ecbde7bcb206a02",
+  "human-motions.js": "02de9637ecd8b440982404b51a268679154dbacd097c7be8dfa997a1e787f03d",
+  "humans.js": "b0f3338307c39f7974befcb7c35f718ad3a07ce7fff02cabacc723fe1e82e390"
+ }
+}

@@ -1,0 +1,1063 @@
+{
+  "revision": "b4be55dfe4bdb5d313e60e320690aad569dbff5f",
+  "fps": 24,
+  "renderer_changes": "The three 1893 night shots include lighting_fix. The 1812 and 1904 shoots include fall_fix (including the seated gait change). The skiff also uses wharf_fix. The bank uses the revised adult battle sidecar. See individual jobs for SHA-256 values.",
+  "clips": {
+    "1812-river-boat": {
+      "frames": 168,
+      "source_sha256": "93b9888a526b4e9dcaf7316e4d7fdeb395ac8399fa2743c6a66db9ad6b4bafc5",
+      "camera_spec_sha256": "1b403adcef5b57868b77e4a9c9018411afb72a568fa227847720b0d5f967622a",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1812-the-bank": {
+      "frames": 192,
+      "source_sha256": "e71929d359957c36f483846521e2203d3f91b19ff8f60358cf73cabf0adb5944",
+      "camera_spec_sha256": "65030bbb9c3e101f95e74f21ff92ad7f3e94513ae57fd72d41bc08d676ea945f",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1812-wagon": {
+      "frames": 96,
+      "source_sha256": "9bd6c09489d4dc3300a4cb343fa0f96d71478230cad637924bfde2166838b0af",
+      "camera_spec_sha256": "b240c1d0a7456bf8a3889c7a199c8bd36e73cb69dbbd70d232ecfe12b62874a0",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1835-dusk": {
+      "frames": 96,
+      "source_sha256": "caaeb817bdcb9d3c13e46a66e4d3a5528952676a80268d6e3635d9bc09a6accd",
+      "camera_spec_sha256": "23cd96cdc8f9d9fad09c36c97462fb9d66bdde2825679c5591d832e013493640",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1835-harbor": {
+      "frames": 120,
+      "source_sha256": "29538ee387953289e8cf2867fb789a2bd6507a96f0bf1f02ffd6f83bda82e538",
+      "camera_spec_sha256": "56ea4ba0ba264cee571f8b216b41f0b78705fcdedafcd2a07173acdfc00858ec",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1835-lighthouse": {
+      "frames": 96,
+      "source_sha256": "785663c98cb5824f03ae99de8759878fef58d9749b9076062157742f9a2d23c9",
+      "camera_spec_sha256": "f18a87e4334997cb372350e9a307b7a0c67412dcee030ca5275154848b129a3f",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1835-tremont": {
+      "frames": 48,
+      "source_sha256": "71dd970a00d4910c373c851a62ff52e68f4e73e70efb31e5d5bdd1426b15bfae",
+      "camera_spec_sha256": "c53919db34b2572360ee159042fff9e1aa1d4765cc319ccc79735152d0183dfb",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1871-opera-inside": {
+      "frames": 192,
+      "source_sha256": "6a0884fce040f743994a3dd55e75e365cb19672b6b9cbdb32c92d0766680c403",
+      "camera_spec_sha256": "50377aa604ebdd2f5328deb92938d4a151a76d400eeeb3285e1ac4a72bb913b8",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87095296
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1871-river-sweep": {
+      "frames": 240,
+      "source_sha256": "e305f43091f20aafda572db01efcb9452cf41313ea3fe281c72086675ace9fa5",
+      "camera_spec_sha256": "238063d01535ebf8d59e51fde4f3b6a3a133a217329ab1c8fed6b5bf2dc5d0b3",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87095296
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-balloon": {
+      "frames": 216,
+      "source_sha256": "7ced210a864a40d651c4998f0502d3210926625b8400f5c440288844380ea8f6",
+      "camera_spec_sha256": "c12aaba76d592afc502f1dbcc85360cd36f8141dd33edbb3e935d96e8e22b399",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-cairo": {
+      "frames": 144,
+      "source_sha256": "fe3927c6022105e272f642f08bce1101569a88181d2eb54d5a94ed8ec11862cc",
+      "camera_spec_sha256": "4e51d59c0e8e4c32fd1a31e793275d6f706c01186400a4b65a75caf58005b065",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-court-night": {
+      "frames": 216,
+      "source_sha256": "0fec98572cbbac36bcad7ba8ee0a3585cf7a70cbfd83bd80bd6aebf251e5cdfd",
+      "camera_spec_sha256": "b3ba39fe6c4bd41ffc389c06a970e26c430a8319af77a957f078f46f46d806fe",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-fair-sweep": {
+      "frames": 240,
+      "source_sha256": "48593147aa41f27c52c4ceb948f86bec1808ed0fd593c2bd203fb343ff5cb1d4",
+      "camera_spec_sha256": "0f31937a65dce164e35e2d79ed49e86a835522065d063ff1aec5b8b8f09dec16",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-ferris-night": {
+      "frames": 192,
+      "source_sha256": "3cd0cf2748a04fca01747ac23d2f999612d693e692ff10a2f0cde009baacf9ff",
+      "camera_spec_sha256": "883e24aae2a4a4227306ed8ef1612d52d86dcb16f764ee0e899c134bf552bf0d",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-ferris": {
+      "frames": 216,
+      "source_sha256": "de50a4e4ef2a5eae9e5fbfde5b7ce600d556cb5d115e27e069960c28c7faf094",
+      "camera_spec_sha256": "b541633c24ef2f10421ff0b450004ced990295b1bf8cdedb124a33d4ebf9e4ab",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-fireworks-court": {
+      "frames": 216,
+      "source_sha256": "b2ee12b8ae584c95e42187ca7c6b629d47c132cc7a2aaf2c2ec36096556c2b34",
+      "camera_spec_sha256": "2666194e513cd8a1cb1bbfc307644096cf219a5de86413e0adef81ceb40cd0bb",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-fireworks-shore": {
+      "frames": 168,
+      "source_sha256": "fd937d2324945555685363c3fd2830413d458d934cdb43d0444449c2a9e61c77",
+      "camera_spec_sha256": "b45d8a3adace13efc1a1181ec2e462a3881273f3801520f75e583564b8a3c83b",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-nations": {
+      "frames": 144,
+      "source_sha256": "323ff58e0f03b52d35bfee6ce319221155a77cb59fd8db743feede0e4d9677a4",
+      "camera_spec_sha256": "c01cb8786e12b668c2e52a7c797eca762f0232cbdffa1e23bd0944802856be45",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-republic": {
+      "frames": 96,
+      "source_sha256": "ed85fbc63263fc1232ce3d606288904688d42f9688140553513d02b39d667273",
+      "camera_spec_sha256": "af1c01fcb6363722cca94f01e01314e8b81d83897872e18e289bc8e486124980",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-states": {
+      "frames": 240,
+      "source_sha256": "8ab2318bf43e49a3e1830aaf4dfd2627d592732c7624ddf93b3ea372603c3c1e",
+      "camera_spec_sha256": "bb980208c41a5f5363cccdd8dc1b18cd8757625175a44cbdcb09d259d3635fc9",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1893-wild-west-orbit": {
+      "frames": 192,
+      "source_sha256": "eac14a0d80fc55221d61c6534281ed2038eac59e3dccaf0dbf7a625c970fc765",
+      "camera_spec_sha256": "963347ecf88a80478ca708cbea32026f1fc685581311b59401eda3dad75a2f8b",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1904-coach-reshoot": {
+      "frames": 168,
+      "source_sha256": "3131e06b388e0ade75dba05fb8d8d471ae37ef0fb4df1ec1fa060699ece9f341",
+      "camera_spec_sha256": "8502a39c9c2442fafa6bcbf77a7ee1adf9b875bb9e09f0c675cae2977c26a01f",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1904-house-inside": {
+      "frames": 96,
+      "source_sha256": "0e4cbd4abd6231d96bdb8bae8f4ed602ac14c60c2e1f7855f82b8c3e9332e8dd",
+      "camera_spec_sha256": "4cce372a078f112a29561a1b0e82ba41b0a494292ff93ab1b5d7e9845152982f",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1904-pullman-match": {
+      "frames": 192,
+      "source_sha256": "0b50fb243102c89000bf0c918c9c12aabcb12fad0696e99a867df31aa454415b",
+      "camera_spec_sha256": "afcad18fc0c3fa74663c242f817ccfbc9290d4b803e77e1e7593918a3a90af9a",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1904-snow-crane": {
+      "frames": 120,
+      "source_sha256": "092d5b8fde982888a2abba9f24c7922c4582095f3090c49f63e60b9ef8488f6e",
+      "camera_spec_sha256": "851ec530f1f8634b30341ce6ea31bda656a1f5c0265aeeb071115224b893f060",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-chrysler-track": {
+      "frames": 144,
+      "source_sha256": "ef636892044acc12c29787b61487347817003355a7d06ad0cee5123d6b643514",
+      "camera_spec_sha256": "f3938866a25b353f8714426a605340bd3851afcffa935e82204621bc08e584f4",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-dusk": {
+      "frames": 192,
+      "source_sha256": "9c0f106391da668b402e00e9691222927c8317c42f997c2224f3bf284d037587",
+      "camera_spec_sha256": "057b11323c7bf2a47d64e27a74c2793c97fdcb5975f8102cf3aaab6815fbc830",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-firestone": {
+      "frames": 168,
+      "source_sha256": "2be7f4ca8a549c2de9685c3f9da309f17dc0c6f3c78ec6f7455d2e72bfc9675d",
+      "camera_spec_sha256": "d5f64b6eb8bcc8af6d8d2153406ca6c905c9d83eb995b483dd465850c20144b4",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-gm-chrysler": {
+      "frames": 216,
+      "source_sha256": "c7e0ee9871b110b03de80dffe807e3f7982866389cad4e154a8585e18bf2d6a7",
+      "camera_spec_sha256": "4a4fc101e0ba12ff7d02b6d7533c4e6f0c2ba53cb6e5c8c179ac67d08d902d56",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-midway-dolly": {
+      "frames": 216,
+      "source_sha256": "078d513aa0c4fb335824ad33f599d966ebb7b052aec80009355f66573c1d7c7d",
+      "camera_spec_sha256": "822e8b6fa40f66ad81cdda6e794b91a775dd0c6e6602bbaf406917d32864adfc",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-sky-ride": {
+      "frames": 240,
+      "source_sha256": "8e74275f3b36a961e960ed0f24f6cc728801b83b8c6d41c5a5aac472a597542a",
+      "camera_spec_sha256": "dbca2d727aecaf5e3f3054a68a7c425ff3a1dc1e7ac8acd3265934d314a3a0df",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-turns-approach": {
+      "frames": 192,
+      "source_sha256": "83b142e9ff4a9449a4f10d5e8969f7159b6abcc17e637417a1329d8855441256",
+      "camera_spec_sha256": "358eb8a95722f7434814182a415843cce0b31f843dccb8aa5593ff060df7d519",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1933-turns-ride": {
+      "frames": 240,
+      "source_sha256": "716520c72b3645cb87cac597eafe3b870b1b1e619db641bb048f23230abf068b",
+      "camera_spec_sha256": "99c7c5a2f321805f75a36e971ea417b1e05a064f9d6d35ef042843538b2b9c65",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  }
+}

@@ -1,0 +1,290 @@
+{
+ "1812": [
+  "Fort Dearborn",
+  [
+   [
+    "t30-fort-sunrise",
+    22,
+    119,
+    "Fort Dearborn at sunrise"
+   ],
+   [
+    "1812-land-low",
+    81,
+    62,
+    "The prairie west of the fort"
+   ],
+   [
+    "1812-wagon",
+    13,
+    62,
+    "The evacuation wagons"
+   ],
+   [
+    "t31-garrison-column",
+    51,
+    82,
+    "The march along the lakeshore"
+   ],
+   [
+    "1812-battle",
+    98,
+    82,
+    "The Battle of Fort Dearborn"
+   ],
+   [
+    "t37-fort-roof-falls",
+    97,
+    85,
+    "The fort burns"
+   ],
+   [
+    "t38-fort-ashes",
+    12,
+    144,
+    "The ruins of Fort Dearborn"
+   ]
+  ]
+ ],
+ "1835": [
+  "The river town",
+  [
+   [
+    "1835-lighthouse",
+    3,
+    90,
+    "Chicago Lighthouse"
+   ],
+   [
+    "1835-forks-fly",
+    5,
+    98,
+    "The Chicago River"
+   ],
+   [
+    "1835-tremont",
+    2,
+    44,
+    "Newberry & Dole"
+   ],
+   [
+    "t32-lake-street-1835",
+    117,
+    108,
+    "Lake Street"
+   ],
+   [
+    "1835-harbor",
+    20,
+    78,
+    "The harbor"
+   ],
+   [
+    "1835-dusk",
+    3,
+    62,
+    "Chicago at dusk"
+   ],
+   [
+    "t33-river-moon-1835",
+    3,
+    156,
+    "Moonrise over the river"
+   ]
+  ]
+ ],
+ "1871": [
+  "Before the fire",
+  [
+   [
+    "1871-river-sweep",
+    49,
+    119,
+    "The Chicago River"
+   ],
+   [
+    "t27-train-side",
+    4,
+    62,
+    "Illinois Central Railroad"
+   ],
+   [
+    "1871-ball-game",
+    55,
+    82,
+    "Baseball at Lake Park"
+   ],
+   [
+    "1871-opera-inside",
+    38,
+    82,
+    "Crosby\u2019s Opera House"
+   ],
+   [
+    "t12-barn-flame",
+    34,
+    68,
+    "The O\u2019Leary barn"
+   ],
+   [
+    "t17-ships-burning",
+    60,
+    79,
+    "Fire on the river"
+   ],
+   [
+    "t22-city-air",
+    88,
+    144,
+    "Fighting the Great Fire"
+   ]
+  ]
+ ],
+ "1893": [
+  "The White City",
+  [
+   [
+    "1893-fair-sweep",
+    72,
+    92,
+    "Court of Honor"
+   ],
+   [
+    "1893-states",
+    38,
+    79,
+    "Pennsylvania and New York"
+   ],
+   [
+    "1893-caravels",
+    44,
+    72,
+    "The Spanish caravels"
+   ],
+   [
+    "1893-midway",
+    152,
+    59,
+    "German Village on the Midway"
+   ],
+   [
+    "1893-wild-west-orbit",
+    113,
+    74,
+    "Buffalo Bill\u2019s Wild West"
+   ],
+   [
+    "1893-ferris",
+    73,
+    78,
+    "The Ferris Wheel"
+   ],
+   [
+    "1893-court-night",
+    92,
+    62,
+    "The Grand Basin at night"
+   ],
+   [
+    "1893-fireworks-court",
+    0,
+    120,
+    "Fourth of July fireworks"
+   ]
+  ]
+ ],
+ "1904": [
+  "Prairie Avenue",
+  [
+   [
+    "t34-prairie-glide-1904",
+    36,
+    108,
+    "Chicago\u2019s Near South Side"
+   ],
+   [
+    "1904-coach-reshoot",
+    57,
+    73,
+    "Charles Nelson at Glessner House"
+   ],
+   [
+    "1904-pullman-match",
+    65,
+    70,
+    "George Pullman\u2019s house"
+   ],
+   [
+    "1904-house-inside",
+    6,
+    82,
+    "Marshall Field\u2019s house"
+   ],
+   [
+    "1904-glessner-orbit",
+    131,
+    64,
+    "Glessner House"
+   ],
+   [
+    "1904-snow-crane",
+    16,
+    84,
+    "Winter on Prairie Avenue"
+   ],
+   [
+    "1904-night-people",
+    96,
+    155,
+    "An evening walk"
+   ]
+  ]
+ ],
+ "1933": [
+  "A Century of Progress",
+  [
+   [
+    "1933-sky-ride",
+    69,
+    99,
+    "The Sky Ride"
+   ],
+   [
+    "1933-chrysler-track",
+    33,
+    82,
+    "Chrysler\u2019s test track"
+   ],
+   [
+    "1933-midway-dolly",
+    67,
+    69,
+    "The Midway"
+   ],
+   [
+    "1933-turns-approach",
+    103,
+    66,
+    "Flying Turns"
+   ],
+   [
+    "1933-turns-ride",
+    140,
+    79,
+    "Aboard the Cyclone"
+   ],
+   [
+    "1933-firestone",
+    74,
+    78,
+    "Firestone at night"
+   ],
+   [
+    "1933-dusk",
+    25,
+    163,
+    "The fair at dusk"
+   ]
+  ]
+ ]
+}

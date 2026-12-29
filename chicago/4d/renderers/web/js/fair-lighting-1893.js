@@ -53,6 +53,7 @@
  */
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
+import { peristyleLampLines } from './peristyle-frame-1893.js';
 import { administrationLampLines } from './administration-building-1893.js';
 import { FERRIS_FRAME, ferrisPost } from './ferris-wheel-1893.js';
 
@@ -204,8 +205,7 @@ const WARM = [1.0, 0.62, 0.26], ARC = [0.82, 0.86, 1.0];
 /**
  * Which cornices are lit, as the face of the building's main block (`parts[0]`) that looks most
  * toward each target point [e, n]: Barrett's "east cornice", "north cornice" and so on, named here by
- * what they face. `all: true` lights every face. `drop_m` lowers the line from the part's height to the
- * cornice where the part's height is not the cornice's.
+ * what they face. `all: true` lights every face. Custom cornices supply their own world lines.
  */
 export const CORNICES = Object.freeze({
   machinery_hall: { toward: [[4760, -12040], [4930, -12150]] },      // north (the Court), east (the canal)
@@ -215,7 +215,7 @@ export const CORNICES = Object.freeze({
   manufactures_liberal_arts: { toward: [[5010, -11905], [4790, -11760]] }, // the Basin, the North Canal
   exposition_music_hall: { all: true },
   exposition_casino: { all: true },
-  peristyle: { all: true, drop_m: 14.5 },
+  peristyle: { lines: peristyleLampLines },
 });
 
 const finite = Number.isFinite;
@@ -291,10 +291,14 @@ export function illuminationLamps(doc, ground, standing = null) {
   for (const [id, spec] of Object.entries(CORNICES)) {
     const b = buildings.get(id);
     if (!b?.parts?.length) continue;
+    if (spec.lines) {
+      for (const line of spec.lines(b, ground)) add(`cornice:${id}`, along(line, LAMP_STEP.cornice), WARM);
+      continue;
+    }
     const parts = spec.all ? b.parts.filter((p) => p.style === 'hall' && !finite(p.base_m)) : [b.parts[0]];
     for (const part of parts) {
       const pts = part.pts, base = Math.min(...pts.map(([e, n]) => ground(e, n)));
-      const y = base + part.height_m - (spec.drop_m ?? 0) + 0.15;
+      const y = base + part.height_m + 0.15;
       const faces = spec.all ? edges(pts) : [...(spec.toward ?? []), ...(spec.plus ?? [])].map((t) => faceToward(pts, t)).filter(Boolean);
       const seen = new Set();
       for (const f of faces) {

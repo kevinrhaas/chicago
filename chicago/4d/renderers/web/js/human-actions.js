@@ -2148,7 +2148,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const targets = FM && fight.w > 1e-3 ? FM.fightTargets({ arm: fight.arm, act: fight.act, t: fight.t, from: fight.from }, { r: L.shR, l: L.shL }) : null;
         if (targets) {
           fight.last = targets;
-          const w = smooth(fight.w), barrel = fight.arm === 'pistol';
+          const w = smooth(fight.w) * (1 - keepLaid), barrel = fight.arm === 'pistol';
           for (const s of SIDES) {
             const k = targets[s];
             if (!k) continue;
