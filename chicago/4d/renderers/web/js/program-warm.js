@@ -56,6 +56,32 @@ const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManag
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
 
+// In Chrome a signalled pixel-pack fence only says the pixels have landed.
+// getBufferSubData still waits behind *later* work in the command buffer.
+// Track the latest drawn frame on constrained desktops. A background reader
+// may wait briefly for that frame too, without delaying a draw or a tap.
+const frameEnds = new WeakMap();
+export function markFrameEnd(gl) {
+  const prior = frameEnds.get(gl);
+  if (prior) gl.deleteSync(prior);
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (fence) frameEnds.set(gl, fence);
+  else frameEnds.delete(gl);
+}
+export function deferGpuRead(gl, since) {
+  const fence = frameEnds.get(gl);
+  if (!fence || performance.now() - since >= 450) return false;
+  if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+  gl.deleteSync(fence);
+  frameEnds.delete(gl);
+  return false;
+}
+export function clearFrameEnd(gl) {
+  const fence = frameEnds.get(gl);
+  if (fence) gl.deleteSync(fence);
+  frameEnds.delete(gl);
+}
+
 // T-4286. A season change can retire a shared program between polls.
 // Three clears .program on destroy, but the isReady closure retains
 // the deleted WebGL handle. A retired program leaves the queue just
@@ -290,7 +316,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
    * vertex alphas, tangents or more uv sets, was let through and its new program linked inside
    * the frame. So a material remembers the kinds of mesh it has drawn, and a mesh of a kind it
    * has not drawn yet is held back and built off the frame, as a new material is. A material
-   * that has drawn nothing through here yet is judged by its program alone, as before.
+   * that has drawn nothing yet normally relies on its program alone.
    */
   const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
   const variantOf = (o) => {
@@ -315,7 +341,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   };
   const newKind = (material, object) => {
     const kinds = drawnKinds.get(material);
-    return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
+    // A ready garment may have been prepared for another figure or target.
+    // Verify the first skinned variant under the actual draw state as well.
+    if (!kinds) return !!beforePrime && !!object.isSkinnedMesh;
+    return !kinds.has(variantOf(object));
   };
 
   /*
@@ -424,6 +453,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const sig = shadowSignature(o, m);
     let check = shadowChecks.get(sig);
     if (!check) {
+      // A newly visible figure can add five depth programs to one refresh.
+      // Budget new skinned variants before cloning. The next refresh retries
+      // any that did not fit, without retaining a caster that left the view.
+      if (beforePrime && o.isSkinnedMesh && shadowQueue.length >= 2) return null;
       let clone = null;
       try {
         clone = m.clone();
@@ -472,6 +505,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   }
   function holdShadow(material, object) {
     const check = shadowCheckFor(object, material);
+    if (!check) {
+      counters.shadowHeld = (counters.shadowHeld ?? 0) + 1;
+      return true;
+    }
     if (check.ready) return false;
     if (check.program) {
       if (retired(check.program) || check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
