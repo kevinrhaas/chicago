@@ -633,6 +633,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         let copy;
         try {
           copy = m.clone();
+          if (m.defines) copy.defines = { ...m.defines };
           copy.onBeforeCompile = m.onBeforeCompile;
           copy.onBeforeRender = m.onBeforeRender;
           if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) copy.customProgramCacheKey = m.customProgramCacheKey;
@@ -718,6 +719,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         if (c) return c;
         try {
           c = m.clone();
+          // MeshStandardMaterial.copy resets defines to STANDARD. The tree
+          // card hook still sizes its three arrays with CHI_CARDS.
+          if (m.defines) c.defines = { ...m.defines };
           c.onBeforeCompile = m.onBeforeCompile;
           c.onBeforeRender = m.onBeforeRender;
           if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;

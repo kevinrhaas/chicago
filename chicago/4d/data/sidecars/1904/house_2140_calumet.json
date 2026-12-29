@@ -63,7 +63,87 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r2",
+        "polygon": [
+          [
+            -4.25,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            4.75
+          ],
+          [
+            -4.25,
+            4.75
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2140-b1 p4 (range, brick), rectangle 1 of that part; the part's rectangles cover 72% of its fill"
+      },
+      {
+        "id": "r3",
+        "polygon": [
+          [
+            -8.75,
+            0.5
+          ],
+          [
+            -6.5,
+            0.5
+          ],
+          [
+            -6.5,
+            4.5
+          ],
+          [
+            -8.75,
+            4.5
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2140-b1 p5 (range, brick), rectangle 1 of that part; the part's rectangles cover 65% of its fill"
+      },
+      {
+        "id": "r4",
+        "polygon": [
+          [
+            -10.5,
+            1.5
+          ],
+          [
+            -8.75,
+            1.5
+          ],
+          [
+            -8.75,
+            3.25
+          ],
+          [
+            -10.5,
+            3.25
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35efp-calumet_2140-b1 p5 (range, brick), rectangle 2 of that part; the part's rectangles cover 65% of its fill"
+      }
+    ]
   },
   "attributes": {
     "stories": {

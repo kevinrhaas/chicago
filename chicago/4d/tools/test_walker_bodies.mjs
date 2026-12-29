@@ -53,6 +53,18 @@ const speedWas = WALK.speed, sprintWas = WALK.sprintSpeed;
 try {
   WALK.speed = 1.5;
 
+  // At the Tremont House entry a passer-by pushed a visitor onto the
+  // handrail. A person can nudge the visitor up a tread, never up a wall.
+  for (const rise of [0.15, 1.6]) {
+    const deck = { id: 'tread', pts: [[0.1, -1], [1, -1], [1, 1], [0.1, 1]], y: rise };
+    const camera = new THREE.PerspectiveCamera();
+    const w = createWalker({ camera, terrain: flat, decks: [deck], spawn: { local_e: 0, local_n: 0 } });
+    w.setBodies(() => [{ e: 0.2 - TOUCH, n: 0, r: BODY_R_M }]);
+    w.update(1 / 60, createIntent());
+    assert(w.state.bumped, 'fixture presses the visitor against the tread');
+    assert.equal(w.state.groundY, rise <= WALK.stepUp ? rise : 0, 'a shove obeys the step-up limit');
+  }
+
   // ── walked straight at: stopped at the touch ──
   {
     const man = { e: 0, n: 5 };

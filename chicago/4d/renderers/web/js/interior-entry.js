@@ -321,6 +321,16 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // --- the walker's view: the rooms first, then whatever was there (the tunnels) -------------
   const live = () => [...entries.values()];
   const subsurface = {
+    // T-4752: a prepared stoop is supplied as a floor, outside the
+    // walker's static deck index. Give its raised edges the same guard.
+    noFallAt(e, n, y) {
+      for (const x of entries.values()) {
+        if (!x.res.stoop?.length) continue;
+        const t = x.walk.treadAt(...D.toPlan(x.frame, e, n));
+        if (t !== null && x.frame.y + t === y) return true;
+      }
+      return false;
+    },
     floorAt(e, n, refY) {
       for (const x of live()) {
         if (!x.walk.near(e, n)) continue;
@@ -730,14 +740,34 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         }
         continue;
       }
-      const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
       // T-4632: and how high another building's pieces are cut out of it: to its eave (the storeys' own heights where a plan names none)
       const storeys = x.res.plan.levels.filter((l) => !l.roof), last = storeys[storeys.length - 1] ?? lv;
       const eave = Number.isFinite(fp.eave_m) ? fp.eave_m : last.floor_m + (last.height_m ?? 0);
-      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m, top_y: x.frame.y + eave,
-        pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
+      const hw = fp.width_m / 2, hd = fp.depth_m / 2, g = GROUND_CUT_INSET_M;
+      const boxes = separateFootings(fp) ?? [{ x0: -hw, x1: hw, z0: -hd, z1: hd }];
+      for (const q of boxes) {
+        cuts.push({ id: q.id ? `${x.id}:${q.id}` : x.id, floor_y: x.frame.y + lv.floor_m, top_y: x.frame.y + eave,
+          pts: [[q.x0 + g, q.z0 + g], [q.x1 - g, q.z0 + g], [q.x1 - g, q.z1 - g], [q.x0 + g, q.z1 - g]]
+            .map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
+      }
     }
     try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
+  }
+  // The two DeKoven cottages share a plan. Cutting the whole enclosing
+  // rectangle exposed water along the narrower front cottage. Use separate
+  // cuts only for two disjoint, axis-aligned ground rectangles. Joined wings
+  // retain their shared cut, and two boxes per held plan fit HOLD_CUT_MAX.
+  function separateFootings(fp) {
+    if (!Array.isArray(fp.parts) || fp.parts.length !== 2) return null;
+    for (const { polygon: p, levels } of fp.parts) {
+      if (levels && !levels.includes(0)) return null;
+      if (p?.length !== 4 || !p.every(([x, z], i) => {
+        const [u, v] = p[(i + 1) % 4];
+        return (x === u) !== (z === v);
+      })) return null;
+    }
+    const [a, b] = partsOf(fp);
+    return a.x1 < b.x0 || b.x1 < a.x0 || a.z1 < b.z0 || b.z1 < a.z0 ? [a, b] : null;
   }
   /** T-4579: the parts of an early building of several parts (compound.mjs `plan.parts`), each with its
    *  bounds in the plan's frame and its own levels; null for a building of one rectangle. */

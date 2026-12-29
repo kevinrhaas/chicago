@@ -574,11 +574,11 @@ function plankGapAttribute(seams) {
  *
  * At a grazing distance the 20 mm gaps become a subpixel comb: moving the eye
  * alternately samples timber and the ground between boards. Each deck-board
- * vertex carries at most half a gap, directed along the run. Only when that
- * gap is smaller than a framebuffer pixel does the existing box expand into
- * it, smoothly meeting its neighbour. Y, the walk's width and its endpoints
- * stay put; the kerbs already reach each segment's full length. Close boards,
- * posts, fences, crossings and lettering keep their original geometry.
+ * vertex carries at most half a gap, directed along a walk or across a
+ * crossing. Only when that gap is smaller than a framebuffer pixel does
+ * the existing box expand into it, smoothly meeting its neighbour. Kerbs
+ * and the outward faces of a crossing stay put. Close boards, posts,
+ * fences and lettering keep their original geometry.
  *
  * No new faces, material or render pass; no depth bias. Ground and buildings
  * still occlude the filtered walk. Far merging copies this attribute with the
@@ -687,7 +687,7 @@ const KERB_STOCK_M = 0.09;
  * layers drawing small timber the same way is one thing to reason about.
  */
 function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
-                 skipUnderside = false, seamHalfM = 0) {
+                 skipUnderside = false, seamMinusM = 0, seamPlusM = seamMinusM) {
   const vx = -uz;
   const vz = ux;
   const p = boxCorners(BOX_P, cx, cy, cz, ux, uz, vx, vz, halfLen, halfW, halfH);
@@ -728,8 +728,8 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
       buf.pos.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
       buf.nrm.push(n0, n1, n2);
       buf.conf.push(level);
-      buf.seam.push(vx * CORNER[i][1] * seamHalfM, 0,
-        vz * CORNER[i][1] * seamHalfM);
+      const seam = CORNER[i][1] < 0 ? -seamMinusM : seamPlusM;
+      buf.seam.push(vx * seam, 0, vz * seam);
       buf.uv?.push(CORNER[i][ua] * half[ua] + ou, CORNER[i][va] * half[va] + ov);
       const k = kFace * (ax < 2 && CORNER[i][2] < 0 ? contact : 1);
       buf.col?.push(c[0] * k, c[1] * k, c[2] * k);
@@ -969,6 +969,9 @@ function buildCrossing(buf, walk, terrain, level, problems) {
   const width = walk.width_m ?? 1.22;
   const boards = Math.max(1, walk.plank_count ?? 4);
   const bw = width / boards;
+  // Close only the gap to a neighbouring plank. The two outside edges
+  // define the silhouette and a missing board is not a subpixel seam.
+  const halfGap = Math.min(PLANK_GAP_M / 2, Math.max(0, bw / 2 - 0.02));
   const rise = walk.rise_m ?? 0.06;
   const thick = walk.plank_thickness_m ?? 0.055;
   // How often the crossing is cut along its run so it follows the camber. The
@@ -1026,7 +1029,7 @@ function buildCrossing(buf, walk, terrain, level, problems) {
       const off = (j + 0.5) * bw - width / 2;
       pushBox(buf, cx + wx * off, f[j].hi + rise - thick / 2, cz + wz * off, rx, rz,
         (t1 - t0) / 2, Math.max(0.02, (bw - PLANK_GAP_M) / 2), thick / 2, level,
-        walk.plank_underside === false);
+        walk.plank_underside === false, f[j - 1] ? halfGap : 0, f[j + 1] ? halfGap : 0);
     }
     drawn += 1;
   }

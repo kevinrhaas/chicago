@@ -591,6 +591,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     try { list = bodiesNear(e, n, state.groundY, state.groundY + WALK.eyeHeight); } catch { list = null; }
     const out = clearOfBodies(e, n, e0, n0, list, WALK.radius);
     state.bumped = out.hit;
+    // Body separation comes after the walking step. A passer-by can push
+    // the visitor onto a tread, but cannot lift them onto a stair rail.
+    if (out.hit && !canStep(e, n, out, surfaceAt(e, n))) return { e: e0, n: n0 };
     return out;
   }
 
@@ -703,8 +706,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   function canStep(e, n, to, here) {
     const rise = surfaceAt(to.e, to.n) - here;
     if (rise > WALK.stepUp) return false;
-    if (guardedSteps && rise < -WALK.stepUp) {
-      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
+    if (rise < -WALK.stepUp) {
+      if (subsurface?.noFallAt?.(e, n, here)) return false;
+      if (guardedSteps) for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
     }
     return true;
   }
@@ -724,7 +728,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls && !overhead(fp.guardDeck,e,n));
       if (walls.length) barriers = barriers.concat(walls);
     }
-    if (stairs && length > .10) {
+    if (length > .10 && (stairs || subsurface?.noFallAt?.(e, n, state.groundY))) {
       const count = Math.ceil(length / .10);
       let ok = true;
       for (let i=0;i<count;i++) {
@@ -1070,9 +1074,15 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const ramp = along ? rampAt(state.e, state.n, state.groundY) : state.groundY;
       const jump = ramp - state.rampY;
       let lag = 0;
-      if (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05) {
+      // T-4752. The raised sidewalks at Sherman House and Lake Street
+      // stand about half a metre over the road. The ramp deliberately
+      // ignores the lower street. Ease the eye down on leaving the curb,
+      // with no change to the floor, permitted ascent or large relocations.
+      const curbDown = along && jump < -(WALK.stepUp + 0.05)
+        && jump >= -2 * WALK.stepUp && wasGround - state.groundY > WALK.stepUp;
+      if (curbDown || (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05)) {
         // the ramp itself is the glide along a walk; anything else eases over STEP_EASE_S
-        lag = Math.abs(jump) > STEP_EASE_MIN_M && !along ? eased - ramp : eased + jump - ramp;
+        lag = curbDown || (Math.abs(jump) > STEP_EASE_MIN_M && !along) ? eased - ramp : eased + jump - ramp;
         lag = Math.abs(lag) < 1e-4 ? 0
           : Math.max(-0.5, Math.min(0.5, lag * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
       }

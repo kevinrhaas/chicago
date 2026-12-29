@@ -163,8 +163,8 @@
     },
     {
       "id": "sunday_crosbys",
-      "local_e": 777,
-      "local_n": -405,
+      "local_e": 775.5,
+      "local_n": -402.8,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,

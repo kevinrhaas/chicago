@@ -655,7 +655,7 @@ function seedOf(s) {
 /**
  * @param {object} o
  * @param {THREE.WebGLRenderer} o.renderer
- * @param {THREE.Mesh} o.sky           the Sky mesh; its shader carries SKY_*_GLSL
+ * @param {THREE.Mesh} o.sky           the offscreen sky mesh with the live SKY_*_GLSL uniforms
  * @param {string} o.seed              the scene: the same sky every visit to a year
  * @param {boolean} [o.lowSpec]        a phone or a weak computer: a smaller picture
  * @param {string[]} [o.problems]
@@ -830,14 +830,15 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     U.uCloudOn.value = 0;
     U.showSunDisc.value = 0;
     if (exp !== undefined) U.skyExposure.value = sun.exposure;
-    const parent = sky.parent;
     cubeScene.add(sky);
-    cubeCam.position.set(0, 0, 0);
-    cubeCam.update(renderer, cubeScene);
-    if (parent) parent.add(sky); else cubeScene.remove(sky);
-    U.showSunDisc.value = disc;
-    U.uCloudOn.value = on;
-    if (exp !== undefined) U.skyExposure.value = exp;
+    try {
+      cubeCam.update(renderer, cubeScene);
+    } finally {
+      cubeScene.remove(sky);
+      U.showSunDisc.value = disc;
+      U.uCloudOn.value = on;
+      if (exp !== undefined) U.skyExposure.value = exp;
+    }
   }
 
   /** Which light the clouds are lit by: the sun, or (T-4162) the Moon once the sun's

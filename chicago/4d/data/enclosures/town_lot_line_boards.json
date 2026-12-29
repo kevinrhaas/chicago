@@ -28,7 +28,7 @@
     ],
     "confidence": "derived",
     "counts": {
-      "runs_joined_to_a_household": 84,
+      "runs_joined_to_a_household": 85,
       "runs_bounding_structures_only": 634,
       "households_that_gained_a_fence": 30,
       "lots_named": 257,
@@ -2362,7 +2362,7 @@
       "note": "THE REAR LOT LINE of blk_south_water_clark_lot7, which in this grid is the ALLEY line: the plat drives a service alley through the middle of every block and the back of a lot opens onto it. The lot is improved — it holds recon_1835_gifford_c1_010, recon_1835_gifford_c2_009, recon_1835_gifford_c2_011, recon_1835_gifford_c3_008, recon_1835_gifford_c3_012, recon_1835_gifford_c3_013, recon_1835_gifford_c3_014, recon_1835_gifford_c3_015, tremont_house_1, tremont_house_1_stable — and the yard behind those buildings is 12.19 m deep by 24.64 m wide, which is the room the committed footprints leave inside the committed lot. EVERY COORDINATE IS THE PLAT'S; the invention is that the line carries a fence at all, and which one."
     },
     {
-      "id": "side_blk_south_water_clark_lot7_e_5",
+      "id": "side_blk_south_water_clark_lot7_e_6",
       "path_local_enu_m": [
         [
           686.32,
@@ -2995,7 +2995,7 @@
       "note": "A SIDE LOT LINE — the east side of blk_south_water_clark_lot3 — and the fence on it is built ONCE: blk_south_water_clark_lot3 and blk_south_water_clark_lot5 both claim this line and a party fence between two yards is one fence. THE LINE IS THE COMMITTED PLAT'S, corner to corner out of data/traces/vectors/thompson_lots.json; what is derived is only WHERE ALONG IT the timber runs — the whole line, street corner to rear corner, since T-2102 closed the lot (L379) — and it stops 0.30 m short of any committed footprint standing on the line, because a wall on a lot line is not a hole in the fence, it IS the fence there."
     },
     {
-      "id": "side_blk_south_water_clark_lot7_e_4",
+      "id": "side_blk_south_water_clark_lot7_e_5",
       "path_local_enu_m": [
         [
           686.28,
@@ -3038,7 +3038,7 @@
       "note": "A SIDE LOT LINE — the east side of blk_south_water_clark_lot7 — and the fence on it is built ONCE: blk_south_water_clark_lot7 claims this line and a party fence between two yards is one fence. THE LINE IS THE COMMITTED PLAT'S, corner to corner out of data/traces/vectors/thompson_lots.json; what is derived is only WHERE ALONG IT the timber runs — the whole line, street corner to rear corner, since T-2102 closed the lot (L379) — and it stops 0.30 m short of any committed footprint standing on the line, because a wall on a lot line is not a hole in the fence, it IS the fence there."
     },
     {
-      "id": "side_blk_south_water_clark_lot7_e_3",
+      "id": "side_blk_south_water_clark_lot7_e_4",
       "path_local_enu_m": [
         [
           686.25,
@@ -3136,7 +3136,7 @@
       "note": "A SIDE LOT LINE — the east side of blk_south_water_clark_lot5 — and the fence on it is built ONCE: blk_south_water_clark_lot5 and blk_south_water_clark_lot7 both claim this line and a party fence between two yards is one fence. THE LINE IS THE COMMITTED PLAT'S, corner to corner out of data/traces/vectors/thompson_lots.json; what is derived is only WHERE ALONG IT the timber runs — the whole line, street corner to rear corner, since T-2102 closed the lot (L379) — and it stops 0.30 m short of any committed footprint standing on the line, because a wall on a lot line is not a hole in the fence, it IS the fence there."
     },
     {
-      "id": "side_blk_south_water_clark_lot7_e_2",
+      "id": "side_blk_south_water_clark_lot7_e_3",
       "path_local_enu_m": [
         [
           686.21,
@@ -3179,7 +3179,7 @@
       "note": "A SIDE LOT LINE — the east side of blk_south_water_clark_lot7 — and the fence on it is built ONCE: blk_south_water_clark_lot7 claims this line and a party fence between two yards is one fence. THE LINE IS THE COMMITTED PLAT'S, corner to corner out of data/traces/vectors/thompson_lots.json; what is derived is only WHERE ALONG IT the timber runs — the whole line, street corner to rear corner, since T-2102 closed the lot (L379) — and it stops 0.30 m short of any committed footprint standing on the line, because a wall on a lot line is not a hole in the fence, it IS the fence there."
     },
     {
-      "id": "side_blk_south_water_clark_lot7_e_1",
+      "id": "side_blk_south_water_clark_lot7_e_2",
       "path_local_enu_m": [
         [
           686.18,
@@ -3188,6 +3188,49 @@
         [
           686.2,
           -79.17
+        ]
+      ],
+      "belongs_to": [
+        {
+          "lot": "blk_south_water_clark_lot7",
+          "structures": [
+            "recon_1835_gifford_c1_010",
+            "recon_1835_gifford_c2_009",
+            "recon_1835_gifford_c2_011",
+            "recon_1835_gifford_c3_008",
+            "recon_1835_gifford_c3_012",
+            "recon_1835_gifford_c3_013",
+            "recon_1835_gifford_c3_014",
+            "recon_1835_gifford_c3_015",
+            "tremont_house_1",
+            "tremont_house_1_stable"
+          ],
+          "households": [
+            {
+              "id": "hh_couch_ira",
+              "held_as": "home",
+              "at": "tremont_house_1"
+            },
+            {
+              "id": "hh_couch_ira",
+              "held_as": "workplace",
+              "at": "tremont_house_1"
+            }
+          ]
+        }
+      ],
+      "note": "A SIDE LOT LINE — the east side of blk_south_water_clark_lot7 — and the fence on it is built ONCE: blk_south_water_clark_lot7 claims this line and a party fence between two yards is one fence. THE LINE IS THE COMMITTED PLAT'S, corner to corner out of data/traces/vectors/thompson_lots.json; what is derived is only WHERE ALONG IT the timber runs — the whole line, street corner to rear corner, since T-2102 closed the lot (L379) — and it stops 0.30 m short of any committed footprint standing on the line, because a wall on a lot line is not a hole in the fence, it IS the fence there."
+    },
+    {
+      "id": "side_blk_south_water_clark_lot7_e_1",
+      "path_local_enu_m": [
+        [
+          686.12,
+          -91.62
+        ],
+        [
+          686.17,
+          -84.15
         ]
       ],
       "belongs_to": [
@@ -3310,8 +3353,8 @@
           -103.07
         ],
         [
-          686.17,
-          -84.15
+          686.11,
+          -94.11
         ]
       ],
       "belongs_to": [
@@ -5969,7 +6012,7 @@
       "blk_south_water_wells_lot6",
       "blk_south_water_wells_lot7"
     ],
-    "runs": 137,
+    "runs": 138,
     "note": "257 of the 267 improved platted lots in this town carry a yard fence after this record and its two companions — every one the rule reaches, on every block of the plat. The other 10 are refused for want of room behind their buildings and each is named in `refused` below with the measurement that refused it. THE REMAINDER OF THE OWNER'S ASK IS NOT HERE AND IS NOT PRETENDED TO BE: the continuous street-lining fences at the road edge are T-0069's half of it, and ground outside the 65 platted blocks that carry lot lines — the reservation, Kinzie's Addition, the West Division blocks whose own sheet prints no dimension to divide them by, the country places outside the plat — has no committed lot geometry to derive a line from at all."
   },
   "refused": [

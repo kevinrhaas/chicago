@@ -420,8 +420,8 @@
       "id": "sunday_crosbys",
       "label": "Washington Street, facing Crosby's Opera House",
       "short": "At Crosby's Opera House",
-      "local_e": 777,
-      "local_n": -405,
+      "local_e": 775.5,
+      "local_n": -402.8,
       "yaw_deg": 0
     },
     {

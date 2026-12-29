@@ -54,18 +54,18 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 299,
+  "surfaces": 302,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
    "alley_walk": 24,
-   "coach_walk": 32,
+   "coach_walk": 34,
    "drying_yard": 54,
    "front_walk": 16,
    "gangway": 36,
    "garden_bed": 25,
-   "rear_terrace": 112
+   "rear_terrace": 113
   }
  },
  "lots": [
@@ -12204,13 +12204,98 @@
    "grade": "reconstructed",
    "sources": [],
    "note": "",
-   "surfaces": [],
+   "surfaces": [
+    {
+     "id": "prairie_1721:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1456.78,
+       -3134.99
+      ],
+      [
+       1456.85,
+       -3140.31
+      ],
+      [
+       1461.83,
+       -3140.25
+      ],
+      [
+       1461.77,
+       -3134.93
+      ]
+     ],
+     "along_deg": 179.3,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_1721:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1461.0,
+       -3134.5
+      ],
+      [
+       1461.04,
+       -3137.95
+      ],
+      [
+       1462.24,
+       -3137.94
+      ],
+      [
+       1462.2,
+       -3134.49
+      ]
+     ],
+     "along_deg": 179.3,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_1721:coach_walk:2",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1461.0,
+       -3134.5
+      ],
+      [
+       1461.01,
+       -3135.7
+      ],
+      [
+       1476.46,
+       -3135.51
+      ],
+      [
+       1476.45,
+       -3134.31
+      ]
+     ],
+     "along_deg": 179.3,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
+    }
+   ],
    "doors": [
     {
      "id": "prairie_1721:back_door",
      "structure": "dexter_house_1721_prairie_frame_house",
-     "e": 1447.77,
-     "n": -3139.34,
+     "e": 1456.79,
+     "n": -3137.65,
      "facing_deg": 89.3,
      "sill_m": 0.6,
      "width_m": 0.95,

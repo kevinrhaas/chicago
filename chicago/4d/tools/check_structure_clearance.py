@@ -418,23 +418,28 @@ def ways_1835(blds: list[dict]) -> list[dict]:
     lots = gfw._lots()
     faces = gfw._edge_faces(lots)
     covered = {(f["block"]["id"], f["face"]) for f in faces}
-    faces += gfw._front_faces(lots, gfw._placed_footprints(), gfw._streets(), covered)
+    from generate_lot_line_fences import raised_tavern_clearance
+    buildings = gfw._placed_footprints()
+    faces += gfw._front_faces(lots, buildings, gfw._streets(), covered)
+    stairs = list(raised_tavern_clearance({b["id"]: b["tavern"] for b in buildings if "tavern" in b}))
     half = gfw.WALK_W_M / 2.0
     seen = set()
     for entry in faces:
         frame = entry["frame"]
         steps = max(1, int(frame["length"] / 0.5))
-        for k in range(steps + 1):
-            t = frame["length"] * k / steps
-            pt = (frame["origin"][0] + frame["along"][0] * t + frame["outward"][0] * gfw.EDGE_OFFSET_M,
-                  frame["origin"][1] + frame["along"][1] * t + frame["outward"][1] * gfw.EDGE_OFFSET_M)
-            sid = gfw._wall_on(pt, half, frame["outward"], feet)
-            key = (sid, entry["block"]["id"], entry["face"])
-            if sid and key not in seen:
-                seen.add(key)
-                out.append({"scene": "1835", "kind": "building_on_walk", "a": sid, "b": "walk",
-                            "text": f"{sid} stands on the plank walk line of {entry['block']['id']}'s "
-                                    f"{entry['face']} face ({entry['street']}), {t:.1f} m along it"})
+        # Keep checking the original lot line even on refused faces. Where
+        # projecting stairs set the boards farther out, check that line too.
+        for offset in sorted({gfw.EDGE_OFFSET_M, gfw._walk_offset(entry, stairs)}):
+            for k in range(steps + 1):
+                t = frame["length"] * k / steps
+                pt = gfw._point_on(frame, t, offset)
+                sid = gfw._wall_on(pt, half, frame["outward"], feet)
+                key = (sid, entry["block"]["id"], entry["face"])
+                if sid and key not in seen:
+                    seen.add(key)
+                    out.append({"scene": "1835", "kind": "building_on_walk", "a": sid, "b": "walk",
+                                "text": f"{sid} stands on the plank walk line of {entry['block']['id']}'s "
+                                        f"{entry['face']} face ({entry['street']}), {t:.1f} m along it"})
     for blk in lots.get("blocks", []):
         strip = blk.get("alley_local_enu_m")
         if not strip or len(strip) < 4:

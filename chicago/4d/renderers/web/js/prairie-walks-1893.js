@@ -4,6 +4,7 @@
 // occasional carriage walks are extrapolated along Prairie. All dimensions
 // are estimates. The renderer grows the stems through street-trees.js.
 import * as THREE from 'three';
+import { finish1893 } from './fair-paving-1893.js';
 
 const lerp = ([x,y],[u,v],t) => t === 1 ? [u,v] : [x+(u-x)*t, y+(v-y)*t];
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
@@ -15,6 +16,7 @@ const reveal = .12;
 
 export function addPrairieWalks(out, ground, confidence, meshes, detail) {
   const positions = [], colors = [], stems = [];
+  const heightAt = (x,y) => ground(x,y)+reveal;
   const at = ([e,n], lift = reveal) => [e, ground(e,n)+lift, -n];
   const foot = ([x,y,z]) => [x, y-reveal-.02, z];
   function quad(a,b,c,d,tone) {
@@ -33,7 +35,11 @@ export function addPrairieWalks(out, ground, confidence, meshes, detail) {
     else ends.set(key,reverse ? section.slice().reverse() : section);
   }
   for (const face of out.doc.prairie_walks) {
-    for (const [a,b,c,d,e,f] of face.runs) {
+    for (const [run,[a,b,c,d,e,f]] of face.runs.entries()) {
+      // T-4752: the grass strip and curb share the flags' raised surface.
+      // Include the bends at the mitered ends, stopping short of the street.
+      (out.decks ??= []).push({id:face.id+':flags:'+run,
+        pts:[a,b,c,f,e,d],y:heightAt(...a),heightAt});
       const length = distance(e,f);
       const panels = Math.ceil(length / (detail === 'light' && face.street !== 'prairie' ? 2.8 : 1.52));
       const section = t => {
@@ -90,8 +96,8 @@ export function addPrairieWalks(out, ground, confidence, meshes, detail) {
   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
   geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
   geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
-  confidence?.patch(mat);
+  const mat = walkMaterial(detail,confidence);
+  projectWalk(geo);
   const mesh = new THREE.Mesh(geo,mat);
   mesh.name='context:fair:prairie-walks';
   mesh.receiveShadow=true;
@@ -100,4 +106,28 @@ export function addPrairieWalks(out, ground, confidence, meshes, detail) {
   out.census.triangles+=positions.length/9;
   out.census.trees=stems.length;
   out.treeStems=()=>stems;
+}
+
+// T-4752. District walks already have real joints. Use the jointless grain,
+// retaining the lightness of the slabs and grass from the vertex palette.
+export function walkMaterial(detail,confidence,side=THREE.FrontSide) {
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side});
+  finish1893('path',detail==='light',mat);
+  mat.color.setRGB(255/228,255/211,255/184);
+  confidence?.patch(mat);
+  return mat;
+}
+
+// Anchor the grain in metres across every slab. Turn it down the vertical
+// faces of curbs so a narrow riser doesn't stretch a single row of texels.
+export function projectWalk(geo) {
+  const {position:p,normal:n}=geo.attributes;
+  const uv=new Float32Array(2*p.count);
+  for(let i=0;i<p.count;i++) {
+    const side=Math.abs(n.getY(i))<.5;
+    uv[2*i]=(side && Math.abs(n.getX(i))>Math.abs(n.getZ(i)) ? p.getZ(i) : p.getX(i))/4;
+    uv[2*i+1]=(side ? p.getY(i) : p.getZ(i))/4;
+  }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  return geo;
 }

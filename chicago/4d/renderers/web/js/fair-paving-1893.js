@@ -154,15 +154,12 @@ export function finish1893(finish,light,material) {
       hue=recipe.hue+dust*8;
       h=(grain*.5+sand*.3+chip*.4)*recipe.height;
       if (plank) {
-        const along=across?v:u, row=(across?u:v)*52, r=Math.floor(row), f=row-r;
-        // Each board weathers on its own. Grain streaks run along it and
-        // the gaps between boards are dark.
+        const along=across?v:u, row=(across?u:v)*52, r=Math.floor(row);
+        // Board weathering and longitudinal grain live in the tile.
         const streak=Math.sin(along*Math.PI*2*(38+11*boards[r])+boards[(r+7)%52]*40)*.5;
-        const gap=Math.max(0,1-Math.min(f,1-f)/.07);
-        const nail=Math.abs(((along*8)%1.333)-.6)<.012&&Math.abs(f-.5)<.3;
-        value=recipe.value+boards[r]*44+streak*14+dust*recipe.stain+grain*recipe.grit-gap*80-(nail?40:0);
+        value=recipe.value+boards[r]*44+streak*14+dust*recipe.stain+grain*recipe.grit;
         hue=recipe.hue+boards[(r+3)%52]*10;
-        h=streak*.25-gap*.8+grain*.1;
+        h=streak*.25+grain*.1;
       } else if (finish==='edging') {
         // Brick: soft red-brown with a few overburnt headers.
         hue=recipe.hue+tint[(x*7+y*3)%tint.length]*6;
@@ -207,6 +204,7 @@ export function finish1893(finish,light,material) {
   const worn=finish==='worn';
   // T-4621: loose and sheet surfaces take the tread and their stones; brick and plank keep theirs.
   const tread=finish in STONE_M;
+  if (plank) material.customProgramCacheKey=()=>'fair-plank-1893';
   if (tread) material.customProgramCacheKey=()=>'fair-tread-1893:'+finish+(light?':light':'');
   if (worn) {
     // Fade only the outer rim of trodden ground into the turf. The rim
@@ -215,6 +213,11 @@ export function finish1893(finish,light,material) {
     material.customProgramCacheKey=()=>'fair-worn-1893-2'+(light?':light':'');
   }
   material.onBeforeCompile=shader=>{
+    if (plank) {
+      shader.uniforms.fairBoardAxis={value:new THREE.Vector2(across?1:0,across?0:1)};
+      shader.fragmentShader=shader.fragmentShader
+        .replace('#include <common>','#include <common>\nuniform vec2 fairBoardAxis;');
+    }
     if (worn) {
       shader.vertexShader=shader.vertexShader
         .replace('#include <common>','#include <common>\nattribute float fairEdge;\nvarying float vFairEdge;')
@@ -237,6 +240,22 @@ export function finish1893(finish,light,material) {
       float grit = texture2D(map, mat2(4.3,-3.1,3.1,4.3)*vMapUv).a - .5;
       diffuseColor.rgb *= 1.035 + dust*vec3(.41,.47,.54) + grit*.54;
       ${worn?`if (vFairEdge < .55 + .9*dust + .35*grit) discard;`:''}
+      ${plank?`
+        // A texel is 31 or 62 mm. Evaluate the narrow joints and heads in
+        // the registered board frame so every board survives at either tier.
+        float board = dot(vMapUv,fairBoardAxis)*52.;
+        float widthPx = max(fwidth(board),.0001);
+        float seam = abs(fract(board+.5)-.5);
+        // Coverage of the ~11 mm gap. Blend to its average at a distance.
+        float gap = max(0.,min(.035,seam+.5*widthPx)-max(-.035,seam-.5*widthPx))/widthPx;
+        gap = mix(gap,.07,smoothstep(.3,.75,widthPx));
+        float along = dot(vMapUv,fairBoardAxis.yx)*6.;
+        vec2 head = vec2(fract(along+.05)-.5,fract(board)-.5)*vec2(8./6.,8./52.);
+        float radiusPx = max(.0001,.5*max(fwidth(along)*8./6.,widthPx*8./52.));
+        float nail = (1.-smoothstep(.007-radiusPx,.007+radiusPx,length(head)))
+                    * (1.-smoothstep(.007,.025,radiusPx));
+        diffuseColor.rgb *= 1.-.54*gap-.28*nail;
+      `:''}
       ${tread?treadGlsl(finish,light):''}
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>

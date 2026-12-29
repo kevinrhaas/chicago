@@ -337,6 +337,29 @@ def shadowed_spans(a, b, runs, clear: float) -> list[tuple[float, float]]:
     return spans
 
 
+def raised_tavern_clearance(sidecars):
+    """A corner tavern can have a flight and rails outside each of its walls.
+    Read those from the same model as the walker, before doors_1835 is written.
+    The plat stays where it is. Only the timber obstructing a stoop is cut.
+    """
+    from derive_doors_scene import floor_of, model_id
+    for sc in sidecars.values():
+        if sc.get("archetype") != "frame_tavern":
+            continue
+        glb = ROOT / "assets" / sc["asset"]
+        floor = floor_of(sc, glb, model_id(sc, glb)[1], {}, scene="1835")
+        if not floor:
+            continue
+        for field in ("rects", "walls"):
+            values = iter(map(int, floor[field].split()))
+            for i0, i1, j0, j1, _cm in zip(*[values] * 5):
+                # Rectangle limits are half-open cell indices, centred on u0, v0.
+                ring = [(floor["u0"] + (i - 0.5) * floor["cell"],
+                         floor["v0"] + (j - 0.5) * floor["cell"])
+                        for i, j in ((i0, j0), (i1, j0), (i1, j1), (i0, j1))]
+                yield footprint_world({"placement": sc["placement"], "footprint": {"polygon": ring}})
+
+
 def survey():
     """Every improved platted lot, with its buildings, its class and its yard depth."""
     lots = load(LOTS_PATH)
@@ -438,6 +461,7 @@ def build(entries, sidecars):
     # either side, two paces out) is cut out of a line exactly as a footprint standing
     # on it is, so the fence stops either side of the way out.
     doorways = [(ring, bbox(ring)) for _eid, ring in generate_entrances.doorway_zones()]
+    doorways.extend((ring, bbox(ring)) for ring in raised_tavern_clearance(sidecars))
     standing = [(path, bbox(path)) for path in standing_runs()]
 
     # A side line proposed by two neighbours is ONE fence: keyed on the pair of committed

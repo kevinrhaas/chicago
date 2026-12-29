@@ -315,7 +315,7 @@ export async function loadWallRelief({ assetBase = resolveBases().assetBase, low
       id: s.id, px: s.px, tileM: s.tileM, meanRough: Number(s.meanRough.toFixed(4)), ktx2: s.ktx2 }])),
     apply(material, sidecar) {
       const name = material?.name;
-      if (name !== 'wall' && name !== 'log') return null;
+      if (name !== 'wall' && name !== 'log' && name !== 'deck') return null;
       const rule = wallRelief(sidecar)[name];
       if (!rule) return null;
       const set = sets.get(rule.substrate);
