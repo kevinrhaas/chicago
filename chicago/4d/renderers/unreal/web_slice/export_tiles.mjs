@@ -21,7 +21,8 @@
  * and only the files that differ are written. A tile's stamp holds no commit and no clock,
  * so a commit that does not touch a tile does not touch its stamp.
  *
- * Exit: 0 written or unchanged; 1 failed (nothing written); with --check, 3 when stale; with --plants, 3 when tiles are left to pack.
+ * Exit: 0 written or unchanged; 1 failed (nothing written); with --check, 3 when stale; with --plants, 3 when tiles are left to pack;
+ *   3 also when the year has packed plants and this export could not take them: pack them again (--plants), or say --drop-plants.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,7 +88,10 @@ const why = staleness();
 if (args.plants) {   // they go with a finished export of the same web: its own code may have changed since
   const other = prev ? why.filter((w) => w !== 'the exporter') : why; if (other.length) { console.error(`PLANTS REFUSED: export the year first (${other.slice(0, 4).join('; ')})`); process.exit(1); }
 }
-if (!why.length && !args.force && !args.plants) { console.log(JSON.stringify({ year: YEAR, unchanged: true, inputs: prev.inputs.length, payload_digest: prev.payload_digest, seconds: secs() })); process.exit(0); }
+// A year does not lose its ground plants without a word: they were packed for this folder, or its last export had them.
+const hadPlants = !args['drop-plants'] && !!(prev?.plants || fs.existsSync(`${OUT}.plants`));
+const withoutPlants = (said) => { console.error(`THE PLANTS ARE NOT IN THIS EXPORT: ${said}`); return 3; };
+if (!why.length && !args.force && !args.plants) { console.log(JSON.stringify({ year: YEAR, unchanged: true, inputs: prev.inputs.length, payload_digest: prev.payload_digest, seconds: secs() })); process.exit(hadPlants && !prev.plants ? withoutPlants('it was written without them: run --plants') : 0); }
 if (!args.plants) console.log(`stale: ${why.slice(0, 6).join('; ')}${why.length > 6 ? ` and ${why.length - 6} more` : ''}${args.force ? ' (forced)' : ''}`);
 if (args.check) process.exit(3);
 
@@ -100,7 +104,7 @@ const STAGE = `${OUT}.staging-${process.pid}`;
 const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin)$/;
 const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
 if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
-let victim = null, opened = 0;
+let victim = null, opened = 0, planted = null;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url.startsWith('/__tiles/stored/')) {   // the last export's own pictures, to tell a change from rounding
@@ -244,11 +248,11 @@ try {
   let removed = 0; for (const f of prev?.files ?? []) if (!keep.has(f.path)) { fs.rmSync(path.join(OUT, f.path), { force: true }); removed++; }
   for (const k of gone) fs.rmSync(path.join(OUT, 'tiles', k), { recursive: true, force: true });
   fs.writeFileSync(manifestPath + '.tmp', JSON.stringify(manifest, null, 1) + '\n'); fs.renameSync(manifestPath + '.tmp', manifestPath);
-  const planted = joinPlants(HERE, OUT, payloadDigest); if (planted) console.log(`plants: ${JSON.stringify(planted)}`);
+  planted = joinPlants(HERE, OUT, payloadDigest); if (planted) console.log(`plants: ${JSON.stringify(planted)}`);
   peak = Math.max(peak, rss());
   // Times, sizes and the clock are a receipt, never part of the export's identity.
   const receipt = { year: YEAR, ...(openedAgain.length ? { opened_again_without: openedAgain } : {}), tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };
   fs.writeFileSync(args.receipt ? path.resolve(args.receipt) : `${OUT}.receipt.json`, JSON.stringify(receipt, null, 1));
   console.log(JSON.stringify(receipt));
 } catch (e) { await fail(e.stack || e.message); }
-clearInterval(watch); fs.rmSync(STAGE, { recursive: true, force: true }); await browser.close(); server.close(); process.exit(0);
+clearInterval(watch); fs.rmSync(STAGE, { recursive: true, force: true }); await browser.close(); server.close(); process.exit(hadPlants && !planted?.joined ? withoutPlants(planted?.why ?? 'they are not packed') : 0);

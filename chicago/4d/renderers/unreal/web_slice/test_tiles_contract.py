@@ -244,6 +244,9 @@ look2 = commandlet(LOOK)
 want = [v[0] for k, v in look1.items() if k.split('__')[0] == donor['id']]
 have = [v[0] for k, v in look2.items() if k.split('__')[0] == changed['id']]
 was = [v[0] for k, v in look1.items() if k.split('__')[0] == changed['id']]
+led = json.loads((PROJ / 'ChicagoTiles/1835.json').read_text())
+other = [f for u in led['units'].values() for f, h in u['files'].items() if tb.sha256(PROJ / f) != h]
+check('what the change did not bring is still what the ledger says', not other, f"{len(other)} files are not, {other[:3]}; {r and r.get('kept_files_put_back')} put back")
 check('the building really is the new one', sorted(x[1] for x in have) == sorted(x[1] for x in want) and all(x[0] for x in have), f"{sum(x[1] for x in was)} triangles became {sum(x[1] for x in have)}")
 check('nothing stands twice after an update', all(len(v) == 1 for v in ours(look2).values()) and len(ours(look2)) == len(ours(look1)) - len(was) + len(have))
 check("a person's file and actor are still there, byte for byte", all(tb.sha256(PROJ / f) == h for f, h in held.items()) and 'a_person_put_this_here' in look2, f'{len(held)} files')

@@ -271,7 +271,7 @@ class Parts:
             join(whole, '', e, '')
 
 
-def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None):
+def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=None, ground=None, relief=None, soft=False, crown=False, tree=False, front=None, photo=None, card=False):
     path = f'{HOME}/{name}'
     if lib.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -441,6 +441,8 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
         if ground or relief or photo:
             m.set_editor_property('tangent_space_normal', False)
             MEL.connect_material_property(*(bent if photo else (lie, '')), P.MP_NORMAL)
+        elif card:      # up on both faces: the engine turns a normal round with the face it sees, and this turns it back
+            MEL.connect_material_property(times(node('Constant3Vector', -700, 900, constant=unreal.LinearColor(0, 0, 1, 1)), '', node('TwoSidedSign', -700, 1000), '', -500, 950), '', P.MP_NORMAL)
         else:
             lies = node('LinearInterpolate', -500, 950)      # glTF's strength of a relief: 0 is flat, 1 the picture as it is
             join(node('Constant3Vector', -700, 900, constant=unreal.LinearColor(0, 0, 1, 1)), '', lies, 'A')
@@ -470,6 +472,7 @@ KINDS = {(k, ds): make(f"M_Year_{k}{'_DS' if ds else ''}", b, ds, matt=k == 'Mat
          for k, b in (('Opaque', B.BLEND_OPAQUE), ('Matt', B.BLEND_OPAQUE), ('Mask', B.BLEND_MASKED), ('Blend', B.BLEND_TRANSLUCENT)) for ds in (False, True)}
 KINDS['Water', True] = make('M_Year_Water', B.BLEND_OPAQUE, True, water=web_water.read(str(JOB['year']) == '1871'))      # the web's `river-water-1871.js`
 KINDS['Leaves', True] = make('M_Year_Leaves', B.BLEND_MASKED, True, leaves=True)
+KINDS['Card', True] = make('M_Year_Mask_Card', B.BLEND_MASKED, True, card=True)
 # `Leaves` stays in both names: import_masters.py `set_nanite` keeps the area of leaf cards by it.
 KINDS['Tree', True] = make('M_Year_Leaves_Tree', B.BLEND_MASKED, True, leaves=True, crown=True, tree=True)
 KINDS['Crown', True] = make('M_Year_Leaves_Crown', B.BLEND_MASKED, True, leaves=True, crown=True)

@@ -166,7 +166,9 @@ class CaughtSky(unittest.TestCase):
 
 class YearPlants(unittest.TestCase):
     def test_every_plant_of_the_years_lets_light_through(self):
-        for name in ('railway_tufts_0', 'railway-tufts', 'plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0'):
+        for name in ('railway_tufts_0', 'railway-tufts'):
+            self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Card', True), name)
+        for name in ('plant_crops_0', 'plant_flowers_0', 'plant_shrub_0', 'plant_weeds_0', 'hedge_near_0'):
             self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Leaves', True), name)
         for name in ('fence_lath_0', 'signboard_timber_0', 'house_number_gilt_0', 'garden_beds_town_0'):
             self.assertEqual(rules.year_surface(name, 'M_Default_Mask_DS'), ('Mask', True), name)
