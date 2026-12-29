@@ -485,7 +485,10 @@ export function ownMaterial(mesh) {
 function wearEdge(mesh, R) {
   const E = CLOSEUP.edge, m = ownMaterial(mesh);
   if (!(m.alphaTest > 0)) m.alphaTest = 0.5;
-  m.alphaToCoverage = true;
+  // T-4798: the solid root beneath the cards uses the filtered cap outline. A second
+  // coverage ramp at its cutout leaves partially transparent samples against bare skin
+  // on MSAA canvases. Keep the strand mask and cutout, and multisample the cards as usual.
+  m.alphaToCoverage = !mesh.userData.chiCapSolid;
   chainPatch(m, `${CLOSEUP_KEY}-edge`, {
     chiH08Rest: { value: R.clone() },
     chiH08Strand: { value: new THREE.Vector2(E.across_per_m, E.along_per_m) },
