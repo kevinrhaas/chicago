@@ -1,0 +1,8 @@
+{
+  "title": "Faster street drawing and Great Fire transitions",
+  "kind": "improvement",
+  "items": [
+    "The city sorts street details more quickly while keeping their draw order.",
+    "The Great Fire reuses building records and checks nearby landmarks to decide when trees burn."
+  ]
+}

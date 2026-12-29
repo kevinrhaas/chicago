@@ -10,13 +10,54 @@
 //  - every word the bar shows is in the string table.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fireRecordReader } from '../renderers/web/js/fire-mass.js';
+
+{
+  const original = { id: 'a' }, loads = [];
+  const registry = new Map([['a', { sidecar: original }], ['b', { sidecar: { id: 'b' }, version: {} }],
+    ['c', { sidecar: original }]]);
+  const read = fireRecordReader(registry, id => {
+    loads.push(id);
+    if (id === 'missing') throw Error('missing');
+    return { id, fetched: true };
+  });
+  assert.equal(await read('a'), original);
+  assert.deepEqual(loads, []);
+  for (const id of ['b', 'c']) assert.deepEqual(await read(id), { id, fetched: true });
+  assert.deepEqual(await Promise.all([read('missing'), read('missing')]), [null, null]);
+  assert.deepEqual(loads, ['b', 'c', 'missing']);
+  assert.equal(await fireRecordReader(null, null)('a'), null);
+}
 
 const fc = await import(new URL('../renderers/web/js/fire-clock.js', import.meta.url).href);
-const { createFireMap, minutesOf } = await import(new URL('../renderers/web/js/fire-map.js', import.meta.url).href);
+const { createFireMap, minutesOf, treeFireTimes } = await import(new URL('../renderers/web/js/fire-map.js', import.meta.url).href);
 const { t } = await import(new URL('../renderers/web/js/strings/index.js', import.meta.url).href);
 await import(new URL('../renderers/web/js/strings/fire-clock.js', import.meta.url).href);
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
+
+// T-4149: compare the cell lookup against the original scan, including
+// equidistant fronts, the exact 14 m boundary, and negative coordinates.
+{
+  const fronts = [
+    { e: -80, n: 64, w: 4, d: 8, tc: 12 },
+    { e: -48, n: 64, w: 4, d: 8, tc: 0 },
+    { e: -64, n: 64, w: 6, d: 4, tc: null },
+    { e: 74, n: -63, w: 122, d: 84, tc: 10 },
+    { e: 42, n: -65, w: 8, d: 5, tc: NaN },
+  ];
+  const time = treeFireTimes(fronts.map(rec => ({ rec })), 14);
+  assert.equal(time(-64, 64), 0);
+  assert.equal(time(-64, 69), null);
+  for (let e = -130; e <= 160; e += 2) for (let n = -130; n <= 100; n += 2) {
+    let best = 14, expected = null;
+    for (const r of fronts) {
+      const d = Math.hypot(Math.max(0, Math.abs(e - r.e) - r.w / 2), Math.max(0, Math.abs(n - r.n) - r.d / 2));
+      if (Number.isFinite(r.tc) && d <= best) { best = d; expected = r.tc; }
+    }
+    assert.equal(time(e, n), expected);
+  }
+}
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 
 // ── moments ────────────────────────────────────────────────────────────────────────────────

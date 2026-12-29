@@ -21,6 +21,36 @@
 
 const DAY0 = Date.UTC(1871, 9, 8, 0, 0);
 
+/** Index the timed fronts once when buildings bind. Only the expanded boxes
+ * can reach a tree. Keep insertion order so equal distances still pick the
+ * last structure, and use the original distance test at rounded corners. */
+export function treeFireTimes(named, reach) {
+  const cells = new Map(), cell = x => Math.floor(x / 64);
+  for (const { rec: r } of named) {
+    if (!Number.isFinite(r.tc)) continue;
+    const dx = r.w / 2 + reach, dy = r.d / 2 + reach;
+    for (let i = cell(r.e - dx); i <= cell(r.e + dx); i++) {
+      for (let j = cell(r.n - dy); j <= cell(r.n + dy); j++) {
+        const key = `${i},${j}`;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(r);
+      }
+    }
+  }
+  return (e, n) => {
+    const nearby = cells.get(`${cell(e)},${cell(n)}`);
+    if (!nearby) return null;
+    let best = reach, tc = null;
+    for (const r of nearby) {
+      const de = Math.max(0, Math.abs(e - r.e) - r.w / 2);
+      const dn = Math.max(0, Math.abs(n - r.n) - r.d / 2);
+      const d = Math.hypot(de, dn);
+      if (d <= best) { best = d; tc = r.tc; }
+    }
+    return tc;
+  };
+}
+
 /** 'YYYY-MM-DDTHH:MM' (or with seconds) -> minutes from 1871-10-08T00:00, or null. */
 export function minutesOf(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(iso ?? '').trim());

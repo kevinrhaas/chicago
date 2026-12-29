@@ -10,6 +10,10 @@ Keep measuring the cold approach and the return separately on 1871 Lake Street a
 
 On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
 
+## Street draw order and the Great Fire
+
+Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
+
 ## Walking on low-power PCs
 
 In 1904, visit the north loop brougham after a cold start. Measure the pause as the driver appears and check the seat, reins and person card on a return visit.
