@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4385, ts: '2026-12-29T02:16:17.339Z', date: 'Dec 28, 2026, 8:16 PM CT', title: 'Fewer pauses on the first Great Fire walk', kind: 'improvement',
+    items: [
+      'In 1871, 32-bit desktops prepare street and landmark lighting in the background. Building shadows update when the fire changes a roof.',
+    ] },
   { v: 4384, ts: '2026-12-29T01:38:59.742Z', date: 'Dec 28, 2026, 7:38 PM CT', title: 'Smoother walks at the 1933 fair', kind: 'fix',
     items: [
       'Walk past the flowerbeds, bridge landings and rail displays without paving changing underfoot. Lakeside gaps are joined. Grass meets the lagoon wall.',
