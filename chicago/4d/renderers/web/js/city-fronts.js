@@ -1406,10 +1406,10 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const iron = [.22, .22, .22], underside = y1 + .04;
         box('iron', a - .025, a + .025, underside, y1 + .1, O, o1 + .08, iron, 'ftblr');
         box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, iron, 'flr');
-        // T-4761: reconstructed flat iron straps in the board's plane. Their
-        // inset (21% of width), clear of even a rounded end (15%).
+        // T-4761/T-4763: reconstructed flat iron straps in the board's plane. Their
+        // inset varies by shop (19–23% of width), clear of even a rounded end (15%).
         // Both faces use the iron batch, outside the lettering's pick range.
-        const insetM = hanging.wM * .21;
+        const insetM = hanging.wM * (.19 + (h0 % 3) * .02);
         for (const o of [o0 + insetM, o1 - insetM]) {
           box('iron', a, a, y1, underside, o - .016, o + .016, iron, 'lr');
         }
