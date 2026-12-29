@@ -36,6 +36,10 @@ In 1893 and 1933, the renderer samples about half the visitors while keeping the
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
 
+## Admission and boarding at the 1933 fair (T-4755)
+
+Visitors step through four new collection lanes at the North and 31st Street gates and queue beside the Greyhound express lane at Soldier Field. Lines form before Adler lectures and the evening pageant. Visitors also wait at the Electrical court for GE’s House of Magic. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+
 ## Sidewalks and fences in 1933 (T-4750)
 
 The South Side lot builder now fits yard fences, outbuildings, porches and trees around public walks. Both sidewalks pass under the 31st Street viaduct. The Northern States kiosk and the Hollywood canopy supports leave the walking line open. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).

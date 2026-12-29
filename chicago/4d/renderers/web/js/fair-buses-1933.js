@@ -69,14 +69,14 @@ function builder(light) {
   const word=signWriter(0,{light,vertex:([x,y],z,c)=>point([x,y,z],c)});
   // Connect transverse sections. The middle two points on each side of
   // the coach roof turn the canvas down over the open passenger bays.
-  function hull(rows,tint,edge,tip=tint) {
+  function hull(rows,tint,edge,tip=tint,base=tint) {
     for(let r=0;r<rows.length;r++) {
       const a=rows[r],b=rows[r+1];
       for(let i=0;i<a.length;i++) {
         const j=(i+1)%a.length;
         const color=b && (edge?.(r,i) ?? tint);
         if(b && color!==false) quad(a[i],a[j],b[j],b[i],color);
-        if(i>0 && j && (!r || !b)) tri(a[0],a[b?j:i],a[b?i:j],b?tint:tip);
+        if(i>0 && j && (!r || !b) && (b?base:tip)) tri(a[0],a[b?j:i],a[b?i:j],b?base:tip);
       }
     }
   }
@@ -94,13 +94,15 @@ function builder(light) {
       [-w,z],[w,z],
       ...arc(0).map(a=>[w-r+r*Math.cos(a),h-r+r*Math.sin(a)])].map(([u,v])=>[x,u,v])),c,edge);
   }
-  function disc(x,y,z,r,d,c,front=false) {
+  // Side vents use both caps. A lamp's back cap is embedded in the
+  // bonnet, bezel or tail plate. Omit those hidden faces on all 14 buses.
+  function disc(x,y,z,r,d,c,face=0) {
     const steps=12;   // T-4589: 8 and 10 sides turned 45 and 36 degrees a side and showed their flats
     const ring=offset=>Array.from({length:steps},(_,i)=>{
       const t=i*2*Math.PI/steps, u=r*Math.sin(t), v=r*Math.cos(t);
-      return front ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
+      return face ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
     });
-    hull([ring(-d/2),ring(d/2)],c);
+    hull([ring(-d/2),ring(d/2)],c,null,face<0?null:c,face>0?null:c);
   }
   // Revolve a single profile from the inner tyre wall into the raised hub.
   // Sharing the boundaries removes hidden caps beneath the wheel trim.
@@ -204,21 +206,23 @@ function builder(light) {
     }
     box(-7.24,0,.91,.065,2.46,.18,blue);
     for(const k of [-1,1]) {
-      disc(-7.284,k*.98,.91,.069,.048,'#a2392d',true);
+      disc(-7.284,k*.98,.91,.069,.048,'#a2392d',-1);
       box(-1.5,.96*k,2.23,10.9,.045,.055,silver);
       for(const x of [-3.49,.49]) {
         box(x,1.08*k,.32,1.32,.48,.105,iron);
         box(x,1.08*k,.388,1.33,.5,.03,silver);
       }
     }
-    const roof=Array.from({length:37},(_,i)=>-7.28+11.56*i/36);
+    // Keep all 16 blue stripes at the original pitch. The unstriped
+    // ivory at either end needs only its two boundary rings.
+    const roof=[0,...Array.from({length:32},(_,i)=>i+3),36];
     // T-4447: the rolled edges in finer steps (six on Full, three on Light).
     const m=light?3:6,roll=Array.from({length:m+1},(_,i)=>{
       const a=Math.PI/2*(1+i/m),c=Math.cos(a),q=Math.sin(a);
       return [-1+.3*Math.sign(c)*Math.abs(c)**.85,2.33+.35*q**.85];
     });
-    hull(roof.map(x=>[...roll,...roll.map(([u,v])=>[-u,v]).reverse()].map(([u,v])=>[x,u,v])),
-      ivory,(i,j)=>j===m||j===2*m+1 ? false : i>1 && i<34 && i%2 ? blue : ivory);
+    hull(roof.map(station=>[...roll,...roll.map(([u,v])=>[-u,v]).reverse()].map(([u,v])=>[-7.28+11.56*station/36,u,v])),
+      ivory,(i,j)=>j===m||j===2*m+1 ? false : roof[i]%2 ? blue : ivory);
     // Only the rolled edges are striped. Span the flat, solid-colour
     // middle and underside in one piece each.
     quad([-7.28,-1,2.68],[4.28,-1,2.68],[4.28,1,2.68],[-7.28,1,2.68],ivory);
@@ -297,8 +301,8 @@ function builder(light) {
     box(7.48,0,.34,.14,1.82,.09,silver);
     for(const k of [-1,1]) {
       bone=1;
-      disc(7.405,k*.57,.86,.136,.125,silver,true);
-      disc(7.48,k*.57,.86,.102,.035,'#ffebaf',true);
+      disc(7.405,k*.57,.86,.136,.125,silver,1);
+      disc(7.48,k*.57,.86,.102,.035,'#ffebaf',1);
       if (!light) for(let i=0;i<3;i++) disc(6.02+i*.294,k*(1.116-i*.024),1.023,.08,.072,tyre);
       for(const x of [-5.51,3.44,6.38]) {
         bone=x<0?2:x<6?5:k>0?3:4;
@@ -355,9 +359,9 @@ function builder(light) {
       }),iron);
     }
   }
-  function fence(length) {
+  function fence(length,sharedPost=false) {
     const m=Math.ceil(length/3);
-    for(let i=0;i<=m;i++) box((i/m-.5)*length,0,.54,.085,.085,1.08,iron);
+    for(let i=sharedPost?1:0;i<=m;i++) box((i/m-.5)*length,0,.54,.085,.085,1.08,iron);
     for(const z of [.33,.66,1]) box(0,0,z,length,.06,.048,silver);
   }
   function finish() {
@@ -418,6 +422,16 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   }
   const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. The driver’s uniform, controls, paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
   const gate='In June the fair told visitors to use dime turnstiles. Southbound buses loaded to the right of the North Entrance. The island line departed to the east and ran by Adler Planetarium to the island end of Venetian Bridge. Signs, turnstile design and queue layout are interpretations.';
+  const stadium='The Official Guide describes intermediate stops on the fenced mainland lane. A June account directs riders to dime turnstiles. The two boarding aprons beside Soldier Field, their exact locations, signs, gates and rail returns are reconstructed.';
+  const pose=id=>service.stops.find(stop=>stop.key===id).pose;
+  function boarding(id,route,queueY,advance=0,note=gate) {
+    // Slide the North mainland queue along the coach to leave the
+    // plaza circuit clear of the fare stand. Keep the step in place.
+    const {e,n,heading:b}=pose(id), a=b*Math.PI/180;
+    place(id+'_stop','Greyhound boarding · '+route,note,
+      e+advance*Math.sin(a),n+advance*Math.cos(a),b,'loading',[route,queueY],
+      [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
+  }
   // Stops face the boarding opening on the right (local −y). At the
   // mainland termini keep the barrier outside the through promenade.
   for(const [id,route,queueY,advance=0] of [
@@ -429,24 +443,38 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
     ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
     ['motors','NORTH GATE'],['midway_back','NORTH GATE'],['enchanted','ISLAND']
   ]) {
-    const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
+    const {e,n,heading:b}=pose(id);
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);
-    if(queueY) {
-      // Slide the North mainland queue along the coach to leave the
-      // plaza circuit clear of the fare stand. Keep the step in place.
-      const a=b*Math.PI/180;
-      place(id+'_stop','Greyhound boarding · '+route,gate,
-        e+advance*Math.sin(a),n+advance*Math.cos(a),b,'loading',[route,queueY],
-        [[-5.8,queueY,1.4,2.42,2.94],[.8,queueY,8.3,.3,1.14]]);
-    }
+    if(queueY)boarding(id,route,queueY,advance);
   }
+  // T-4755. Equip both directions, even though only the southbound
+  // platform has a coach at the start. Use the existing boarding steps.
+  const rope=3.46;
+  boarding('stadium','SOUTH GATE',-rope,0,stadium);
+  boarding('stadium_back','NORTH GATE',-rope,0,stadium);
   // Breaks at cross paths and beside existing lamps and benches.
   for(const [n,length] of [[-2552,19],[-2614,27],[-2676,31],[-2738,38]]) {
     const b=n<-2702?181:178.44;
     const center=1883.7+(n+2701.87)*(b===181?.0172:-.02726);
-    for(const k of [-1,1]) place('rail_'+(-n)+'_'+k,'Greyhound through lane',
-      'The guide describes a fenced speed lane with intermediate stops between the North and South entrances. These sections follow the rapid transit lane on the April map. The railing profile is estimated.',
-      center+4.14*k,n,b,'fence',[length],[[0,0,length+.1,.1,1.08]]);
+    for(const k of [-1,1]) {
+      const stop=n===-2614 && k<0?'stadium':n===-2676 && k>0?'stadium_back':null;
+      // End the east fence before the northbound dime turnstile.
+      const cut=stop==='stadium_back'?8:0, run=length-cut;
+      const a=b*Math.PI/180, u=Math.sin(a), v=Math.cos(a);
+      const e=center+4.14*k+u*cut/2, north=n+v*cut/2;
+      place('rail_'+(-n)+'_'+k,'Greyhound through lane',
+        'The guide describes a fenced speed lane with intermediate stops between the North and South entrances. These sections follow the rapid transit lane on the April map. The railing profile is estimated.',
+        e,north,b,'fence',[run],[[0,0,run+.1,.1,1.08]]);
+      if(!stop)continue;
+      // Turn from the northernmost post to the foot of the last
+      // stanchion on the west, or just behind the fare arm on the east.
+      const x=e-u*run/2, y=north-v*run/2;
+      const p=pose(stop), along=k<0?4.96:-6.6;
+      const de=p.e+p.u*along-p.v*rope-x, dn=p.n-p.v*along-p.u*rope-y;
+      const span=Math.hypot(de,dn);
+      place('rail_'+stop,'Greyhound boarding rail',stadium,
+        x+de/2,y+dn/2,Math.atan2(de,dn)*180/Math.PI,'fence',[span,true],[[0,0,span+.1,.1,1.08]]);
+    }
   }
   if(doc?.north_bridge){
     const lane=builder(detail==='light');

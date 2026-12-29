@@ -11,6 +11,7 @@ import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
+import {admissionPaths1933} from '../renderers/web/js/fair-lines-1933.js';
 
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next){
@@ -107,6 +108,9 @@ index([[2360,-3277]],15,'miniature railroad');
 // T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
+// T-4755. Keep a visitor-width gap from the entire swept file, including entry and exit.
+for(const {booth,path} of admissionPaths1933())
+  for(let i=1;i<path.length;i++)index([path[i-1],path[i]],2.05,booth);
 // T-4597: a hand-surveyed walk is withdrawn when the ground under it has been rebuilt
 // (a court laid out as lawn, a new stand on its line). Each surveyed walker is put to
 // the same test tools/test_fair_strollers_1933.mjs makes, in its order; one that fails

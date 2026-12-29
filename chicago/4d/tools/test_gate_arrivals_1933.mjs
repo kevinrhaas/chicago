@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
-import {gateStretches1933,gateArrivals1933,gateQueues1933,queuePlace1933,GATE_BOOTHS_1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
+import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
+import {admissionLanes1933,gateStretches1933,gateArrivals1933,gateQueues1933,queuePlace1933,GATE_BOOTHS_1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
 import {EDGES} from '../renderers/web/js/edges-1933-data.js';
 
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
@@ -53,7 +54,8 @@ function near(e,n,pts,r){
   return false;
 }
 const box={e0:1600,e1:2100,n0:-3960,n1:-3700};
-const inBox=pts=>pts.some(([e,n])=>e>box.e0&&e<box.e1&&n>box.n0&&n<box.n1);
+const inBox=pts=>pts.some(([e,n])=>e>box.e0&&e<box.e1&&n>box.n0&&n<box.n1||
+  e>1900&&e<1965&&n>-2300&&n< -2220||e>2320&&e<2360&&n>-5340&&n< -5300);
 // The made surfaces, as triangles: the fair's walks, the forecourt, the drive,
 // the viaduct's deck and stair (its decks) and the South Side's street walks.
 const surface=[];
@@ -159,7 +161,8 @@ city.group.traverse(mesh=>{
 assert.ok(court.length>10,'the forecourt is drawn');
 for(const p of standing){
   assert.ok(!new Set(people.map(q=>q.id)).has(p.id),p.id+' twice');
-  assert.ok(court.some(t=>inside(p.e,p.n,t)),p.id+' off the forecourt');
+  const paving=p.site==='Twenty-third Street entrance'?court:surface;
+  assert.ok(paving.some(t=>inside(p.e,p.n,t)),p.id+' off the forecourt');
   for(const w of walls)assert.ok(!near(p.e,p.n,w.pts,.3),p.id+' against '+w.id);
   for(const s of stretches)for(let i=1;i<s.path.length;i++)
     assert.ok(!near(p.e,p.n,[s.path[i-1],s.path[i]],1),p.id+' in the way of '+s.id);
@@ -180,6 +183,29 @@ for(const booth of ['west','east']){
   }
 }
 assert.ok(standing.filter(p=>p.waiting!=null).length>=10);
+// T-4755. Buyers approach the four staffed windows from the forecourt,
+// receive a ticket and walk straight through the collection lane, clear of
+// the case, both guide rails and the booths. The public approach remains open.
+const lanes=admissionLanes1933();
+assert.deepEqual(lanes.map(l=>l.booth),['north_arc','north_drive','31st_north','31st_south']);
+for(const {booth,site,slots,window,near:tail,come,leave,stile} of lanes){
+  const file=standing.filter(p=>p.queue===booth);
+  assert.ok(slots.length>=3&&file.length===slots.length+1,booth+' moving file');
+  const cashier=fairUshers1933.find(p=>p.site===site&&p.role==='ticket'&&p.e===window[0]&&p.n===window[1]);
+  assert.ok(cashier,booth+' staffed');
+  const first=file[0], yaw=cashier.yaw*Math.PI/180;
+  assert.ok(Math.hypot(first.e-cashier.e-1.25*Math.sin(yaw),first.n-cashier.n-1.25*Math.cos(yaw))<.01,booth+' at the opening');
+  assert.ok(near(...stile,[slots[0],leave],.02),booth+' departure through turnstile');
+  const path=[come,tail,...slots.slice().reverse(),leave];
+  for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[x,y]=path[i], steps=Math.ceil(Math.hypot(x-a,y-b)/.1);
+    for(let j=0;j<=steps;j++){
+      const e=a+(x-a)*j/steps,n=b+(y-b)*j/steps;
+      assert.ok(!terrain.isWater(e,n)&&surface.some(t=>inside(e,n,t)),booth+' off pavement at '+[e,n]);
+      for(const w of walls)assert.ok(!near(e,n,w.pts,.34),booth+' intersects '+w.id);
+    }
+  }
+}
 // T-4322 (People H37, round 11): the files move (queuePlace1933). Every place a buyer is walked to
 // (the file's places, off toward the turnstiles, coming up from the forecourt) is on the forecourt
 // and 0.3 m off every wall; coming up they stand 1 m clear of the arrivals' lines, and each walk
@@ -187,10 +213,11 @@ assert.ok(standing.filter(p=>p.waiting!=null).length>=10);
 // first 60 s each booth serves two buyers at least, and each turn's places stand a body's width
 // from one another at every half second.
 const moving=standing.filter(p=>p.line);
-for(const booth of ['west','east']){
+for(const booth of ['west','east',...lanes.map(p=>p.booth)]){
+  const paving=lanes.some(p=>p.booth===booth)?surface:court;
   const line=moving.find(p=>p.queue===booth).line;
   for(const [what,q] of [['leave',line.leave],['near',line.near],['come',line.come]]){
-    assert.ok(court.some(t=>inside(...q,t)),booth+' '+what+' off the forecourt');
+    assert.ok(paving.some(t=>inside(...q,t)),booth+' '+what+' off the forecourt');
     for(const w of walls)assert.ok(!near(...q,w.pts,.3),booth+' '+what+' against '+w.id);
     if(what!=='leave')for(const s of stretches)for(let i=1;i<s.path.length;i++)
       assert.ok(!near(...q,[s.path[i-1],s.path[i]],1),booth+' '+what+' in the way of '+s.id);
@@ -217,5 +244,5 @@ for(const booth of ['west','east']){
   assert.ok(steps>=served*(file.length-2),booth+' steps up '+steps+' times');
   console.log(booth,'queue:',served,'served and',steps,'steps up in 60 s');
 }
-console.log(people.length,'people at the 23rd Street gate,',standing.length,'standing in the forecourt,',checked,'positions checked');
+console.log(people.length,'people at the 23rd Street gate,',standing.length,'in waiting groups and ticket lines at all gates,',checked,'positions checked');
 city.dispose();

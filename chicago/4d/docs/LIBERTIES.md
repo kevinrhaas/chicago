@@ -55090,3 +55090,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare street photographs and permits with the numbered atlas lots, especially the State hotel ranges and shared Michigan Avenue addresses.
 **Ticket:** T-4753.
 **Recorded:** 2026-12-29.
+
+### L-1933-fair-lines-4755 — Boarding, admissions and show queues
+
+**Decision:** Furnish both Soldier Field Greyhound stops and add four admission lanes at the North and 31st Street windows. Show visitors waiting for Adler lectures, the GE House of Magic and Wings of a Century. Use the existing fair people and ticket queue movements.
+**Evidence:** The guide (century_of_progress_1933_official_guide, pp. 43, 143–144, 215–216, 220–221) describes the shows and express lane. Bartley (century_progress_visitor_guide_june_1933, p. 9) describes fare collection. The April plans (sanborn_1933_century_progress, images 1, 4–5) constrain the locations. Lohr (lohr_fair_management_sky_ride, pp. 135, 171, 208) describes the waits and three-bar turnstiles in retrospect. See [the site notes](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+**What is reconstructed:** Exact stops, apron edges, rails, fare apparatus, colours, sign layouts, the use of four specific gate windows, outdoor queue locations, the usher, waiting times and the sizes of the lines are illustrative. Adler's operating window is estimated. GE may have held its line inside. A separate pageant ticket booth remains unverified.
+**How to resolve:** Compare July 1 programmes, entrance photographs, an Electrical auditorium floor plan and a close view of the grandstand entrance with the proposed positions.
+**Ticket:** T-4755.
+**Recorded:** 2026-12-29.
