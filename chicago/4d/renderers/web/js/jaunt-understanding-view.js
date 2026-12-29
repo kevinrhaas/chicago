@@ -1,3 +1,4 @@
+import { readingChoice, showReadingOptions } from './reading-level.js';
 import { t } from './strings/index.js';
 import './strings/understanding.js';
 import { ANSWER_LIMIT, CHECK_AGES, answerQuestion, shortCitation } from './jaunt-understanding.js';
@@ -28,7 +29,8 @@ export function renderUnderstandingCheck(doc, questions, draft, { title = '', ye
   };
   const root = node('details', null, 'jaunt-understanding'); root.open = draft.open;
   const summary = node('summary', t('understanding.title'));
-  root.append(summary, node('p', t('understanding.intro')), node('p', t('understanding.privacy'), 'jaunt-meta'),
+  root.append(summary, node('p', t('understanding.intro')), node('p', t('understanding.privacy'), 'jaunt-meta'));
+  if (showReadingOptions(readingChoice())) root.append(
     node('p', t('understanding.age', { age: CHECK_AGES[questions[0].band] }), 'jaunt-meta'));
   root.addEventListener('toggle', () => { draft.open = root.open; });
   const fields = [], reviews = [], compareButtons = [], section_paints = [];
