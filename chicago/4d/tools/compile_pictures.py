@@ -972,12 +972,18 @@ def add_landmarks(doc, sources, write=False):
                      date=src["date"], years=source_years(src["date"].split(" (")[0]),
                      holder=src["repository"].split(". The left half")[0])
         if write:
-            from PIL import Image
             (OUT / full).parent.mkdir(parents=True, exist_ok=True)
             (OUT / full).write_bytes(path.read_bytes())
-            with Image.open(path) as image:
-                image.thumbnail((480, 480), Image.Resampling.LANCZOS)
-                image.convert("RGB").save(OUT / thumb, quality=85)
+            # The standalone publish and frame checks run with system Python.
+            # Keep the same paths on builds without the optional image tools.
+            try:
+                from PIL import Image
+            except ImportError:
+                (OUT / thumb).write_bytes(path.read_bytes())
+            else:
+                with Image.open(path) as image:
+                    image.thumbnail((480, 480), getattr(Image, "Resampling", Image).LANCZOS)
+                    image.convert("RGB").save(OUT / thumb, quality=85)
 
 
 def add_documents(doc, sources, texts):
