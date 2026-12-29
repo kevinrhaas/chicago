@@ -1,7 +1,0 @@
-{
-  "title": "A steadier view when holding an iPhone sideways",
-  "kind": "fix",
-  "items": [
-    "In Window mode, tipping your phone gently through level keeps the same view. Turn to look around or tap Recenter for a fresh compass reading."
-  ]
-}

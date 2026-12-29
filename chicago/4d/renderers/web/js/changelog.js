@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4386, ts: '2026-12-29T03:05:46.907Z', date: 'Dec 28, 2026, 9:05 PM CT', title: 'A steadier view when holding an iPhone sideways', kind: 'fix',
+    items: [
+      'In Window mode, tipping your phone gently through level keeps the same view. Turn to look around or tap Recenter for a fresh compass reading.',
+    ] },
   { v: 4385, ts: '2026-12-29T02:16:17.339Z', date: 'Dec 28, 2026, 8:16 PM CT', title: 'Fewer pauses on the first Great Fire walk', kind: 'improvement',
     items: [
       'In 1871, 32-bit desktops prepare street and landmark lighting in the background. Building shadows update when the fire changes a roof.',
