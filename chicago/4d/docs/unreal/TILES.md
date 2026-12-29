@@ -398,6 +398,36 @@ in the open, shade gets 19% of the light on level ground in 1812 (sun at 43 degr
 about 20%. Under an overcast no sun comes through, and the camera stays as it is on a clear day: the web
 holds one exposure in all weathers, so a dull day looks dull.
 
+**The exposure of a year is fixed, as the web's is** (`web_light.py`). Until 28 December 2026 the camera adapted over two stops and
+opened up wherever half a view lay in shade, so sunlit ground turned pale. Now it follows from the sun's height and a grey card: the light on
+Unreal's level ground over the light an 18% card sends back under the web's sun, and three stops less, the distance at which four views
+of 1933 agree with the web's. The cards were measured in the web's page 60 m over each year's start. When the web changes its sun or its exposure, the import stops until they are measured again.
+
+| year | sun | the web's card (white = 1) | EV100 | |
+|---|---|---|---|---|
+| 1933 | 54.7 | 0.692 | 15.42 | seen in four stills |
+| 1812 | 43.2 | 0.581 | 15.39 | seen in two stills, at 15.42 |
+| 1893, both scenes | 62.2 | 0.758 | 15.42 | calculated |
+| 1904 | 62.9 | 0.763 | 15.42 | calculated |
+| 1835 | 70.5 | about 0.81: its own card lay under the closed sky | 15.43 | calculated |
+| 1871 | 15.4 | 0.466 | 14.02 | calculated; to be held against a card in Unreal before it is packaged |
+
+Brightness of the six views, darkest tenth / middle / brightest tenth (0 to 255; the leaves' new share included):
+
+| view | web | adapting | fixed |
+|---|---|---|---|
+| 1933, hall | 19/47/88 | 60/103/181 | 22/46/93 |
+| 1933, church | 23/81/184 | 34/118/195 | 21/79/149 |
+| 1933, hospital | 22/39/99 | 25/77/185 | 18/36/97 |
+| 1933, porches | 23/58/148 | 28/103/215 | 8/49/132 |
+| 1812, under trees | 21/52/132 | 44/101/212 | 14/46/120 |
+| 1812, open prairie | 58/73/112 | 90/119/151 | 68/92/116 |
+
+What is left: places under a roof are darker than the web's, whose light from the sky no roof holds back. The engine's own remedy,
+Skylight Leaking, was measured on a grey card on a porch and left out: the card asks for a share of 0.05 to 0.3, at which the darkest tenth of
+that view rises from 11 to 12 to 18 against the web's 23, and 0.4, where the card is too light already, gives 19. White clouds are duller than the web's
+(149 against 184). Shade is bluish here and brownish in the web's 1933: an 18% card by the church 21/23/28 against 16/11/10; the stone's own colour is the same.
+
 The camera keeps the engine's white (6500 K). A neutral grey plate in the sun has red over blue of 1.19 in 1812, 1.14 in 1904 and 1.61 in 1871; in shade 0.39, 0.60 and 0.63.
 A street that looks yellower than the web's has that colour itself (downtown's: 1.99 before any light), and the web's light is bluer.
 
@@ -422,14 +452,18 @@ Not measured, or not checked:
 
 - The cover and density of each kind of cloud are set by eye against the web.
   A `clear` sky was never drawn.
-- What a leaf keeps, passes on and hands to the inside of a crown is tuned at four views.
+- What a leaf keeps and passes on, and what reeds and grass hand to their inside, is tuned at four views.
 
 Light comes through leaves, reeds and grass (`slice_rules.is_leaf`), yellower where the leaf is
-green; a petal passes on its own colour. Under a closed sky the inside of a crown or a stand of reeds
+green; a petal passes on its own colour. Under a closed sky the inside of a stand of reeds
 gets six times the share it gets on a clear day. That stands for something the web does and the sky does
 not: it sends its full sun through every blade in all weathers, which is half of all the light on
 1835's reeds. Its cattail heads are orange for the same reason; here they have the same colour and less
 light, and look dark brown. Seed heads and stalks have no gloss, as in the web.
+
+**The inside of a crown gets the web's own share of the sky.** The web adds 0.22 of a leaf's colour as light from the sky, however deep the
+leaf sits (`LEAF_SKY_DAY` in `time-of-day.js`). `web_leaves.sky_share` reads that number and turns it into a share of Unreal's day round the crown:
+0.60, for near and far trees and under every sky, where it was 0.06 near and 0.10 far on a clear day. The conversion rests on estimated means. Reeds and grass keep theirs.
 
 Trees differ from reeds and grass, as in the web's `leaf-light.js`: what their leaves hand on of the sky's light keeps
 the leaf's own hue. A near tree or bush of 1812 and 1835 has bark and leaves on one sheet (`tree-surface.js`), and light

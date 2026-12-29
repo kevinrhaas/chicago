@@ -48,8 +48,11 @@ LEAF_KEEPS = 0.65                    # of its colour, sent back on the side it i
 LEAF_DEPTH = 0.1                     # how fast the sun is lost with the depth of leaves behind a leaf; 1 is a solid thing's shadow
 # Of the day's light round a crown, what is handed from leaf to leaf to its inside. Under a closed sky the web still sends
 # its full sun through every blade, about half of all the light on its reeds; the larger share stands for that. By eye and by numbers in 1835.
-LEAF_ON_TREE = 0.6                   # of LEAF_WITHIN, for a near tree or bush: its crown is open, and Lumen reaches most of it
-LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10
+LEAF_WITHIN = 0.60 if rules.SKIES[JOB.get('sky', 'fair')]['hides_sun'] else 0.10      # reeds, grass and seed heads
+LEAF_LIGHTNESS = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
+# A tree's crown, near or far, gets the web's own share of the sky for a leaf (web_leaves.sky_share), under every sky. With the 0.10 of the
+# grasses (near trees 0.06) the shaded side of a crown stood black at the web's exposure.
+CROWN_WITHIN = web_leaves.sky_share(LEAF_LIGHTNESS)
 # A baked ground whose green is this much of its red is taken for grass: nothing at the first, all at the second. Set by eye.
 GREEN_GROUND = (0.92, 1.06)
 DITHER = '/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA'
@@ -425,10 +428,10 @@ def make(name, blend, two_sided, water=False, leaves=False, matt=False, street=N
             day = node('Add', -300, 1600)
             join(sky, '', day, 'A')
             join(sun, '', day, 'B')
-            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=LEAF_WITHIN)
+            share = node('ScalarParameter', -300, 1750, parameter_name='LeafWithin', default_value=CROWN_WITHIN if crown else LEAF_WITHIN)
             # In a crown only the sun's beam is yellowed; the sky's light keeps the leaf's own hue. Reeds and grass get much more
             # of the beam on the web (leaf-light.js, `lowSpec`), under a dull sky too, so what they hand on stays yellowed.
-            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=(LEAF_ON_TREE if tree else 1.0) * sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))), '', -150, 1750)
+            hands = passed if not crown else times(colour, '', node('Constant', -300, 1850, r=LEAF_LIGHTNESS), '', -150, 1750)
             hands = times(hands, '', leafy, '', -100, 1750) if tree else hands
             within = times(times(day, '', share, '', -150, 1600), '', hands, '', -50, 1450)
         if relief:

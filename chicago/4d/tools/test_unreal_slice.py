@@ -22,6 +22,7 @@ import web_photos  # noqa: E402
 import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_leaves  # noqa: E402
+import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 
@@ -160,6 +161,37 @@ class CaughtSky(unittest.TestCase):
         said, real = run_tiles.frame_digest(), run_tiles.tb.sha256
         try:
             run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == 'tile_sky.py' else real(f)
+            self.assertNotEqual(run_tiles.frame_digest(), said)
+        finally:
+            run_tiles.tb.sha256 = real
+
+
+class YearExposure(unittest.TestCase):
+    """A year has one exposure, from the sun's height and the web's grey card (web_light.py)."""
+
+    def test_each_year(self):
+        for sun, ev in ((54.7, 15.42), (43.2, 15.39), (62.2, 15.42), (62.9, 15.42), (70.5, 15.43), (15.4, 14.02)):
+            self.assertAlmostEqual(web_light.exposure(sun, rules.daylight(sun)['ground_lux']), ev, 2, sun)
+
+    def test_a_sun_no_card_was_measured_for(self):
+        with self.assertRaises(ValueError):
+            web_light.card(5)
+
+    def test_a_web_that_lights_the_town_otherwise_stops_the_import(self):
+        whole = web_light.SOURCE.read_text()
+        for line, new in (('const BASE_EXPOSURE = 0.95;', 'const BASE_EXPOSURE = 1.1;'), ('const SUN_INTENSITY = 3.0;', 'const SUN_INTENSITY = 2.5;'),
+                          ('const SUN_COLOR = new THREE.Color(0xfff2dc);', 'const SUN_COLOR = new THREE.Color(0xffffff);'), ('const SUN_INTENSITY = 3.0;', '')):
+            with self.subTest(new), tempfile.TemporaryDirectory() as d:
+                f = Path(d) / 'world.js'
+                self.assertIn(line, whole)
+                f.write_text(whole.replace(line, new))
+                with self.assertRaises(ValueError):
+                    web_light.read(f)
+
+    def test_a_change_of_exposure_renews_the_frame(self):
+        said, real = run_tiles.frame_digest(), run_tiles.tb.sha256
+        try:
+            run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == 'web_light.py' else real(f)
             self.assertNotEqual(run_tiles.frame_digest(), said)
         finally:
             run_tiles.tb.sha256 = real
@@ -606,6 +638,18 @@ class LeavesTest(unittest.TestCase):
         self.assertIn('uv.x > 1.5', r['seat'])
         self.assertIn('nick', r['leaf'])
         self.assertIn('family', r['leaf'])
+
+    def test_a_crown_gets_the_webs_share_of_the_sky(self):
+        through = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), rules.LEAF_THROUGH))
+        self.assertAlmostEqual(web_leaves.sky_share(through), 0.6, 2)
+        whole = web_leaves.DAY.read_text()
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'time-of-day.js'
+            f.write_text(whole.replace('const LEAF_SKY_DAY = 0.22;', 'const LEAF_SKY_DAY = 0.11;'))
+            self.assertAlmostEqual(web_leaves.sky_share(through, f), 0.3, 2)
+            f.write_text(whole.replace('const LEAF_SKY_DAY', 'const LEAF_SKY_NOON'))
+            with self.assertRaises(ValueError):
+                web_leaves.sky_share(through, f)
 
     def test_leaves_written_otherwise_stop_the_import(self):
         whole = web_leaves.SOURCE.read_text()

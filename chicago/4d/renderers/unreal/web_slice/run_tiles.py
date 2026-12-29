@@ -43,6 +43,7 @@ import web_paving  # noqa: E402
 import web_south  # noqa: E402
 import web_photos  # noqa: E402
 import web_leaves  # noqa: E402
+import web_light  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
@@ -137,7 +138,7 @@ def photos_rule() -> str:
 
 def leaves_rule() -> str:
     """A grown tree's leaves: how the web's code is turned, and what it is turned into today."""
-    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read()])
+    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read(), web_leaves.sky_share(1.0)])
 
 
 def water_rule(year) -> str:
@@ -159,7 +160,7 @@ def relief_of(m: dict, units) -> dict:
 
 def frame_digest() -> str:
     """What only the unit frame/year is made by."""
-    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py')])
+    return tb.digest_of([[f, tb.sha256(HERE / f)] for f in ('tile_frame.py', 'tile_sky.py', 'slice_rules.py', 'web_light.py')] + [web_light.read()])
 
 
 # What a visitor stands on or is stopped by; plants and loose goods are looked at only.
