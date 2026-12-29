@@ -111,6 +111,14 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   fails on a difference with no reason. Run it on each whole export. It also adds up the
   triangles that lie in the files, layer by layer, and holds them against the count below
   (`--drawn <MANIFEST.json>` lends that count to an export that has none).
+- **The ground is drawn once.** Under its measured ground the web keeps a coarse base with 15 m triangles, and cuts it away
+  in the shader wherever it draws the measured ground. All of the measured ground is here, so none of that base is. Until
+  28 December 2026 it was: the exporter left the base out when the page gave it as one mesh, and not when the page had cut it
+  into a batch, as it does now. In all seven scenes a second ground stood with the first, and over it wherever the land falls away:
+  up to 3.5 m apart on 1835's banks. At the lake of 1904 it hid 2,800 of 6,600 m² of the stone face in six tiles. Our read-back had not
+  seen it, for it held the level against the highest ground in the export. The exporter now asks each tile on a 5 m grid, and
+  stops if the ground stands at two heights anywhere; `notes.ground` keeps the count and how far it stands over the height
+  field. `--sabotage base` brings the fault back.
 - **Every layer carries the triangles the web draws.** `web_drawing.js` draws each mesh alone with
   three.js and reads three.js's own counter, not the exporter's. A layer must carry that many, or
   the difference has a name in `notes.triangles`: left out (a far stand-in, what is dealt round
@@ -179,6 +187,9 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   own `aStyle` (kind, frame and flat top, seed, width of a lot; nothing is painted above kind 4.5) and the house's width, height
   and depth in metres, all unrounded. `tile_sources.py` counts them and `verify_tiles.py` reads them back from the level.
   The surface that draws from them belongs to `tile_materials.py`.
+- **Not right yet: the weeds by the rails.** 1904's tufts along the lake (`railway-tufts`, 202,160) stand darker and thicker than on
+  the web. They already wear the leaf surface with its passed-on light, so it is not the light 1812's grass had lacked. The web
+  lights both faces of such a card by a normal that points up; ours turns with the face. Whether that is all of it needs a trial.
 - **Soft edges.** The web lets a strip on the ground run out over its last corners, by their opacity:
   the cinders, verges, beds and made ground of a railway, so 1871 (367,048 triangles) and 1904 (208,472). Those triangles get a material of their own,
   `<name>_softedge_<digest>`, with `soft_edges` in the manifest and the opacity in the fourth
@@ -349,6 +360,16 @@ the scene. All seven scenes go this way (1812, 1835, 1871, 1893, 1893_downtown, 
 year's content, checks every file against the importer's ledger, cooks, zips and walks. Its receipt holds the commit, the size
 of the app and of the zip with its checksum, frame times and memory. A year needs a route of 800 m or more in
 `routes/<name>.year-<year>.txt`, across tile edges. A receipt is not leave to publish: each app needs the owner's word.
+
+**A crash in the engine, and two settings against it.** On 28 December 2026 the 1871 app stopped in play with `Assertion failed:
+UploadDataProxy == nullptr`. It is a race in Unreal 5.8.2: the last frame's render graph is taken down on a worker thread, where
+the engine waits on task handles that the render thread is replacing for the new frame, and writes into a task that is already
+freed. The new frame's culling data stands in that memory. By itself it is rare (once in our walks, none in ten passes over the
+same place, twice). Held to that order of threads in a debugger it happens at the first try, and `r.SceneCulling.Async.Update=0`
+does not stop it. `r.RDG.ParallelDestruction=0` with `r.RDG.ParallelExecute=1` does: 601 of 601 frames were taken down on a worker
+before, 600 of 600 on the render thread after. Both are in `Config/DefaultEngine.ini`, and `walk_slice_app.py` fails an app that
+starts without them. The engine's users have reported the same crash, and that 5.9.0 still has it:
+<https://forums.unrealengine.com/t/2857163>. Look again when the engine is updated.
 
 ## Light and weather
 
