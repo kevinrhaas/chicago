@@ -15,12 +15,70 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { warmBeforeDraw } = await import('../renderers/web/js/program-warm.js');
+const { warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
 
+// A pixel buffer can be ready while later frames still occupy the GPU.
+{
+  const retired = [];
+  let serial = 0, status = 2;
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2,
+    fenceSync() { return ++serial; },
+    deleteSync(fence) { retired.push(fence); },
+    clientWaitSync(fence, flags, timeout) {
+      assert.deepEqual([fence, flags, timeout], [serial, 0, 0]);
+      return status;
+    },
+  };
+  const due = () => deferGpuRead(gl, performance.now());
+  ok(!due(), 'an unpaced context never waits');
+  markFrameEnd(gl);
+  ok(due(), 'a background read waits behind a busy frame');
+  markFrameEnd(gl);
+  ok(retired.join() === '1' && due(), 'the next frame supersedes the first');
+  ok(!deferGpuRead(gl, performance.now() - 500), 'continuously busy frames cannot starve a read');
+  status = 3;
+  ok(!due() && !due() && retired.join() === '1,2', 'completion frees the fence once');
+  markFrameEnd(gl);
+  clearFrameEnd(gl);
+  ok(!due() && retired.join() === '1,2,3', 'context loss discards pending frame state');
+}
+
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
+
+// An arriving figure has its own group. Keep the world lighting and give
+// fresh materials two slots even if the same fabric occurs on several meshes.
+{
+  const figure = new THREE.Group(), properties = new Map();
+  const fabrics = Array.from({ length: 5 }, () => new THREE.MeshStandardMaterial());
+  for (const m of fabrics) properties.set(m, {});
+  for (const m of [fabrics[0], ...fabrics]) figure.add(new THREE.SkinnedMesh(new THREE.BufferGeometry(), m));
+  let live = 0, peak = 0, completed = 0;
+  const gpu = {
+    extensions: { has: () => true }, properties,
+    compile(part, camera, target) {
+      assert.equal(target, scene);
+      assert.equal(camera, cam);
+      const batch = new Set();
+      part.traverse(o => batch.add(o.material));
+      for (const m of batch) {
+        const mp = properties.get(m);
+        if (mp.programs) continue;
+        peak = Math.max(peak, ++live);
+        let ready = false;
+        mp.programs = new Map();
+        mp.currentProgram = { isReady: () => ready };
+        setTimeout(() => { ready = true; live--; completed++; }, 0);
+      }
+      return batch;
+    },
+  };
+  await compileInTurn(gpu, figure, cam, scene, { width: 2 });
+  ok(peak === 2 && completed === fabrics.length && !live, 'a new figure finishes all materials two links at a time');
+}
 const shared = new THREE.MeshStandardMaterial();
 const plain = new THREE.Mesh(new THREE.BoxGeometry(), shared);
 const skinned = new THREE.Mesh(new THREE.BoxGeometry(), shared);
@@ -174,6 +232,38 @@ clock += 3100; frame(coach);
 ok(drawn.includes(coach), 'the grace period ends even if the link never completes');
 paced.dispose();
 performance.now = realNow; r.ready = true;
+
+// Each shadow refresh admits another pair of skinned variants. A repeated
+// caster shares the check already in flight.
+{
+  const budget = warmBeforeDraw(r, { scene, camera: cam, beforePrime: async () => {} });
+  const coat = new THREE.SkinnedMesh(plain.geometry, shared);
+  const previous = compiled.length;
+  frame(coat); await settle();
+  ok(compiled.length === previous + 1 && compiled.at(-1) === coat, 'the first skinned draw checks an already prepared material');
+  frame(coat);
+  ok(drawn.at(-1) === coat, 'the checked garment draws on the next frame');
+  const counts = [], plainCompile = r.compile;
+  r.compile = root => {
+    const mats = new Set();
+    root.traverse(o => mats.add(o.material));
+    counts.push(mats.size);
+    return mats;
+  };
+  r.getRenderTarget = () => ({}); r.setRenderTarget = () => {};
+  const parts = Array.from({ length: 5 }, () => {
+    const depth = new THREE.MeshDepthMaterial();
+    depth.onBeforeCompile = () => {};
+    return new THREE.SkinnedMesh(new THREE.BufferGeometry(), depth);
+  });
+  for (let pass = 0; pass < 4; pass++) {
+    for (const o of [...parts, parts[0]]) r.renderBufferDirect(cam, null, o.geometry, o.material, o);
+    await settle();
+  }
+  ok(counts.join() === '2,2,1', 'skinned shadow variants finish in pairs without duplicate compiles');
+  r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
+  budget.dispose();
+}
 
 // The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
 // PC's Edge, up to 0.8 s once frames are queued) before the first frame; draws are never held for

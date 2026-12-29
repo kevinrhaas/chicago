@@ -21,6 +21,9 @@ export const FILL_SKY = 0xffa866, FILL_GROUND = 0x55260e;
 /** @returns {{ rig: THREE.Group, points: THREE.PointLight[], glow: THREE.DirectionalLight, fill: THREE.HemisphereLight }} */
 export function createFireLights() {
   const rig = new THREE.Group(); rig.name = 'city-fire:lights';
+  // Upload passes must keep the light count identical to the world draw.
+  // This group carries only lights and the directional light's target.
+  rig.userData.uploadLightRig = true;
   const glow = new THREE.DirectionalLight(0xff7e3a, 0);
   glow.name = 'city-fire:glow'; glow.castShadow = false;
   const fill = new THREE.HemisphereLight(FILL_SKY, FILL_GROUND, 0);

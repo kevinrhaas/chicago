@@ -1,0 +1,8 @@
+{
+  "title": "Lighter loading in 1871 and steadier walks on older PCs",
+  "kind": "improvement",
+  "items": [
+    "The 1871 streets load with the same lighting setup they use during a walk, avoiding duplicate graphics work.",
+    "On 32-bit PCs, clothing loads in smaller batches. Background checks for plants, crowds and the pointer can wait for a busy graphics chip."
+  ]
+}

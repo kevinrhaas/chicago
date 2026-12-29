@@ -31,7 +31,7 @@ function clockHarness(absent = false) {
   const camera = {}, state = {}, clock = {delta:0, reads:0, getDelta() { this.reads++; return this.delta; }};
   const api = absent ? {} : {humans:{update(dt, c, s, visualDt) { assert.strictEqual(c, camera); assert.strictEqual(s, state); calls.push({dt, visualDt}); }}};
   const standingHorses = {update(c, dt, options) { assert.strictEqual(c,camera); horses.push({dt,...options}); }};
-  const factory = new Function('document','window','renderer','clock','api','camera','walker','standingHorses', `
+  const factory = new Function('document','window','renderer','clock','api','camera','walker','standingHorses','paceGpu','clearFrameEnd', `
     let animationHold = false, gateOpen = false, contextPaused = false;
     const frameLoop = () => {}, contextNeedsReload = () => false;
     ${latches}
@@ -40,8 +40,9 @@ function clockHarness(absent = false) {
       hold(on) { ${hold} }, pause() { ${pause} }, enter() { ${enter} },
       state() { return {visualClockReset,contextPaused}; }
     };`);
-  const native = factory(document,window,{domElement:dom,setAnimationLoop(fn) { loops.push(fn); }},clock,api,camera,{state},standingHorses);
-  return {document,window,dom,calls,horses,loops,...native,tick(delta) { clock.delta = delta; const before = clock.reads; const row = native.tick(); assert.equal(clock.reads-before,1,'Consume the native clock once per tick'); return row; }};
+  const gl = {}, cleared = [];
+  const native = factory(document,window,{domElement:dom,getContext:()=>gl,setAnimationLoop(fn) { loops.push(fn); }},clock,api,camera,{state},standingHorses,true,context=>cleared.push(context));
+  return {document,window,dom,calls,horses,loops,gl,cleared,...native,tick(delta) { clock.delta = delta; const before = clock.reads; const row = native.tick(); assert.equal(clock.reads-before,1,'Consume the native clock once per tick'); return row; }};
 }
 function total(deltas, held = false, gated = false) {
   const h = clockHarness(); if (held) h.hold(true); if (gated) h.pause();
@@ -71,6 +72,7 @@ h.tick(.2); h.document.hidden=true; h.document.fire('visibilitychange'); h.docum
 assert.equal(h.tick(20).visualDt,0,'Hidden/shown without any hidden tick still rebases visual time');
 for (const event of ['pageshow','pagehide']) { h.tick(.2); h.window.fire(event); assert.equal(h.tick(20).visualDt,0,`${event} rebases the first visual frame`); }
 h.tick(.2); h.dom.fire('webglcontextlost'); assert.equal(h.state().visualClockReset,true); assert.equal(h.state().contextPaused,true); assert.equal(h.loops.at(-1),null);
+assert.equal(h.cleared.length,1); assert.equal(h.cleared[0],h.gl,'Context loss clears the last draw fence');
 h.tick(0); h.dom.fire('webglcontextrestored'); assert.equal(h.state().visualClockReset,true); assert.equal(h.state().contextPaused,false); assert.equal(typeof h.loops.at(-1),'function');
 assert.equal(h.tick(20).visualDt,0,'Context restoration rejects the old document gap');
 for (const invalid of [NaN,Infinity,-1]) assert.equal(h.tick(invalid).visualDt,0,'Invalid raw intervals never reach cosmetic helpers');
