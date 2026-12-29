@@ -33,6 +33,7 @@
  */
 
 import * as THREE from 'three';
+import { finishGlasshouseGeometry, patchGlasshouse } from './glasshouse-finish.js';
 import { spatialPiecesAsync } from './spatial-batch.js';
 import { castOnlyTowardView } from './shadow-casters.js';
 import { installFastCull } from './batch-cull-index.js';
@@ -972,9 +973,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       const stableSurface = [THREE.MeshStandardMaterial, THREE.MeshPhysicalMaterial].includes(material.constructor)
         && !JSON.stringify(captureHooks(material)).includes('opaque-hooks');
       const boundsRigid = preserveMaterials && spatialCells === null && rigidBoundsMaterial(material, captureHooks(material));
+      const pane = finishGlasshouseGeometry(record.sidecar, bodyRole, material, prepared.geo);
       const key = preserveMaterials ? inspectionMaterialKey(material) : materialKey(material);
-      let bucket = groups.get(key);
+      const batchKey = pane ? key + '|k13-panes' : key;
+      let bucket = groups.get(batchKey);
       if (!bucket) {
+        if (pane) {
+          if (!ownMaterial) material = material.clone();
+          patchGlasshouse(material);
+        }
         material.side = material.side ?? THREE.FrontSide;
         // The batch's own colour is now the identity, and every instance
         // carries its building's paint. Whitening the shared material is what
@@ -992,7 +999,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });
         bucket = { material, entries: [], boundsRigid };
-        groups.set(key, bucket);
+        groups.set(batchKey, bucket);
       } else {
         bucket.boundsRigid = bucket.boundsRigid && boundsRigid;
         if (ownMaterial) material.dispose();
