@@ -230,7 +230,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
   const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
-  // T-4416: the 1893 fair's crowd, footsteps, launches, Midway and band concerts, on the ambience bus.
+  // T-4416: both fairs' visitors and the 1893 launches, Midway and bands, on the ambience bus.
   const fair = createFairAudio({ ctx, output: ambience, catalog: () => catalog, environment, walls,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
@@ -603,7 +603,11 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     }
     habitat.sync({ enabled, year, duck });
     city.sync({ enabled, year, duck });
-    fair.sync({ enabled, year, duck });
+    // The Midway and concert stands yield only to audible music. A muted,
+    // blocked or unavailable score should not take away the fair's own sound.
+    const scorePlaying = musicOn && musicLevel > 0 && (!!statement?.source
+      || (current?.kind === 'cue' && player?.paused === false && !blocked && !musicFailed));
+    fair.sync({ enabled, year, duck, scorePlaying });
     transport.sync({ enabled: effectsOn, year, duck });
     playMusic();
   }

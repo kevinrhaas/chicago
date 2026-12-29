@@ -31,13 +31,23 @@ export function rowDistance(row, v, units = 'imperial') {
   if (d.m < 4) return { here: true, words: 'here' };
   return { here: false, words: `${formatDistance(d.m, units)} ${cardinal(d.bearing)}`, turn: arrowTurn(d, v) };
 }
-// T-2120: five one-tap starting points per scene, picked for what they show of the
+// T-2120: six one-tap starting points per scene, picked for what they show of the
 // town; any anchor the scene does not carry is skipped, and a scene with no list
 // offers its own first viewpoints instead.
 export const QUICK_STARTS = {
+  1812: [['first_fort_dearborn', 'Fort Dearborn', 'fort'], ['first_fort_gate', 'Main gate', 'gate'],
+    ['first_fort_parade', 'Parade ground', 'court'], ['first_fort_wharf', 'Fort wharf', 'wharf'],
+    ['kinzie_house_across_river', 'Kinzie house', 'door'], ['lees_place_cabin', 'Lee’s Place', 'garden']],
   1835: [['from_above', 'Town from above', 'aerial'], ['fort_dearborn', 'Fort Dearborn', 'fort'],
     ['forks', 'The forks', 'forks'], ['south_water', 'South Water St.', 'street'],
-    ['newberry_dole_wharf', 'The wharf', 'wharf']],
+    ['newberry_dole_wharf', 'The wharf', 'wharf'], ['north_branch_bridge_deck', 'North Branch bridge', 'bridge']],
+  1893: [['grand_basin_west_bank', 'Grand Basin', 'wharf'], ['stony_island_entrance', 'Stony Island gate', 'gate'],
+    ['jaunt_ferris_wheel_site', 'Ferris Wheel site', 'view'], ['midway_at_woodlawn', 'Midway', 'street'],
+    ['wooded_island', 'Wooded Island', 'park'], ['south_side_elevated_fair_approach', 'Elevated station', 'train']],
+  '1893_downtown': [['congress_alley_elevated_approach', 'Congress terminal', 'train'],
+    ['state_south_water', 'State & South Water', 'corner'], ['state_cable', 'Cable cars', 'street'],
+    ['central_station_approach', 'Central Station', 'arch'], ['prairie_1800', '1800 Prairie', 'mansion'],
+    ['lake_park', 'Lake Park', 'park']],
   // T-3436: the owner, 2026-11-06: "they are all eyes and a long text that takes up too much
   // space and we have new interesting viewpoints like pullman and the church".
   1904: [['prairie_from_above', 'From above', 'aerial'], ['glessner_house', 'Glessner', 'arch'],

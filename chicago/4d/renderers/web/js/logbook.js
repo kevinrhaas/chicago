@@ -35,6 +35,8 @@ export const LOG_LIMITS = Object.freeze({ perKind: 2000, years: 12, awards: 500,
 /** The scenes a Log book looks for records of (data/scenes/). */
 export const LOG_YEARS = Object.freeze(['1812', '1835', '1871', '1893', '1904', '1933']);
 
+// The two 1893 districts share one year in the visitor's summary.
+const logYear = value => value === '1893_downtown' ? '1893' : String(value ?? '');
 const YEAR_RE = /^\d{4}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const validId = (id) => typeof id === 'string' && id.length > 0 && id.length <= LOG_LIMITS.idChars;
@@ -80,7 +82,7 @@ const local = () => { try { return globalThis.localStorage ?? null; } catch { re
 /** One award as stored, or null when it is not one. */
 export function normalAward(a, today = logDay) {
   if (!a || typeof a !== 'object' || !validId(a.id)) return null;
-  const year = String(a.year ?? '');
+  const year = logYear(a.year);
   const title = clip(a.title);
   if (!YEAR_RE.test(year) || !title) return null;
   const at = clip(a.at ?? '', 40) || (typeof today === 'function' ? today() : String(today));
@@ -159,7 +161,7 @@ export function createLogbook({ storage = local, today = () => logDay() } = {}) 
     note, award,
     /** One year's own records: { arrived, inspected, story, read, ride }, each id → { d, t, n } (copies). */
     year(year) {
-      const row = load().data.years[String(year)] ?? {};
+      const row = load().data.years[logYear(year)] ?? {};
       return Object.fromEntries(LOG_KINDS.map((k) => [k, Object.fromEntries(Object.entries(row[k] ?? {}).map(([id, e]) => [id, { ...e }]))]));
     },
     /** The years it holds records for. */
@@ -223,7 +225,7 @@ export function readHunt(storage, year, set) {
  * once, with the earliest day and every way it was reached.
  */
 export function gatherYear(year, { log = logbook, metFound = null, storage = local(), huntSet = null } = {}) {
-  const y = String(year);
+  const y = logYear(year);
   const mine = log.year(y);
   const mf = metFound?.year?.(y) ?? { met: {}, found: {} };
   const earlier = (a, b) => (!a ? b : !b ? a : a < b ? a : b);
@@ -266,11 +268,11 @@ export const yearHasAny = (g) => !!(g.places.length || g.people.length || g.jaun
 
 /** The years with anything in them, plus `current` (always first in the list it answers). */
 export function yearsWithRecords({ log = logbook, metFound = null, storage = local(), current = null, huntSetOf = () => null } = {}) {
-  const out = new Set(current ? [String(current)] : []);
+  const out = new Set(current ? [logYear(current)] : []);
   for (const y of LOG_YEARS) {
     const g = gatherYear(y, { log, metFound, storage, huntSet: huntSetOf(y) });
     if (yearHasAny(g)) out.add(y);
   }
   for (const y of log.years()) out.add(y);
-  return [...out].sort((a, b) => (a === String(current) ? -1 : b === String(current) ? 1 : a.localeCompare(b)));
+  return [...out].sort((a, b) => (a === logYear(current) ? -1 : b === logYear(current) ? 1 : a.localeCompare(b)));
 }

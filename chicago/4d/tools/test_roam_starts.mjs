@@ -3,6 +3,8 @@
 // phone's default among them, a pick kept per year, and only Free roam's own way in takes it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createDestinations } from '../renderers/web/js/destinations.js';
+import { QUICK_STARTS } from '../renderers/web/js/welcome.js';
 import { roamStarts, startChoice } from '../renderers/web/js/roam-starts.js';
 import { splitPlaceLine, bareName } from '../renderers/web/js/roam-start-pick.js';
 import { MOMENTS } from '../renderers/web/js/fire-clock.js';
@@ -33,6 +35,56 @@ assert.equal(roamStarts(scene, { store }).current(), 'a', 'a stale pick falls ba
 const broken = { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); } };
 const rb = roamStarts(scene, { store: broken });
 assert.equal(rb.current(), 'a'); assert.equal(rb.pick('b'), true); assert.equal(rb.current(), 'b', 'no storage: the pick holds for the page');
+
+// Each scene, including the two independent districts of 1893, has a saved
+// list of ground-level starts. Every one is selectable in the real Go to model.
+const visits = memory();
+const scenes = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'].map((id) =>
+  JSON.parse(readFileSync(new URL(`../data/scenes/${id}.json`, import.meta.url))));
+for (const data of scenes) {
+  const { ids, default: first, phone_default } = data.roam_starts;
+  const starts = roamStarts(data, { store: visits });
+  const destinations = createDestinations({ scene: data });
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.length >= 6 && ids.includes(first), data.id);
+  assert.deepEqual(starts.list().map((s) => s.id), ids);
+  assert.equal(starts.current(), first);
+  assert.equal(roamStarts(data, { phone: true }).current(), phone_default ?? first);
+  for (const id of ids) {
+    const dest = destinations.byId('anchor', id);
+    assert.ok(dest?.short && dest.title && !Number.isFinite(dest.altitude_m), `${data.id}: ${id}`);
+    const { standOff } = destinations.resolve(dest, { card: false });
+    assert.deepEqual([standOff.e, standOff.n], [dest.local_e, dest.local_n]);
+    assert.ok(starts.pick(id));
+    starts.arm();
+    assert.equal(starts.take(), id);
+    assert.equal(starts.take(), null);
+  }
+  assert.equal(QUICK_STARTS[data.id].length, 6);
+  for (const [id] of QUICK_STARTS[data.id]) {
+    const dest = destinations.byId('anchor', id);
+    assert.ok(dest && (ids.includes(id) || Number.isFinite(dest.altitude_m)), `${data.id} quick start ${id}`);
+  }
+}
+for (const data of scenes) {
+  const saved = data.roam_starts.ids.at(-1);
+  const initialAnchor = data.anchors.find((a) => a.id === data.roam_starts.default);
+  const link = roamStarts(data, { store: visits, initialAnchor });
+  assert.equal(link.current(), initialAnchor.id);
+  assert.equal(roamStarts(data, { store: visits }).current(), saved, 'link leaves saved choice untouched');
+  link.arm();
+  assert.equal(link.take(), initialAnchor.id);
+  assert.equal(link.pick(saved), true);
+  link.arm();
+  assert.equal(link.take(), saved, 'an explicit pick takes precedence over the link');
+  assert.equal(roamStarts(data, { store: visits, initialAnchor: { id: 'stale' } }).current(), saved);
+}
+const linked = roamStarts(scenes[1], { store: visits, initialAnchor: { id: 'from_above' } });
+assert.equal(linked.list()[0].id, 'from_above', 'a link outside the curated list is shown temporarily');
+assert.equal(linked.current(), 'from_above');
+assert.ok(linked.pick('forks') && linked.pick('from_above'));
+assert.equal(roamStarts(scenes[1], { store: visits }).current(), 'forks', 'an aerial link is never a saved walking start');
+console.log('roam starts OK: seven independent scene pickers, shared links, quick starts and Go to');
 
 // 1871's own list.
 const s1871 = JSON.parse(readFileSync(new URL('../data/scenes/1871.json', import.meta.url)));

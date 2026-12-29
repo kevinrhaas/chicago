@@ -60,9 +60,10 @@ export function createRecall({
   // The teen playtest, 2026-12-05: the jaunt under way ({ title }), if any (main.js
   // `outing`), so leaving for the Observatory or another year says the jaunt ends.
   let outingOf = () => null;
-  const jauntNote = () => {
+  const jauntNote = (district = false) => {
     let o = null; try { o = outingOf(); } catch { o = null; }
     if (!o) return '';
+    if (district) return ` ${t('recall.jaunt.district')}`;
     const title = String(o.title ?? '').trim();
     return ` ${title ? t('recall.jaunt', { title }) : t('recall.jaunt.plain')}`;
   };
@@ -161,7 +162,7 @@ export function createRecall({
       eyebrow: t('recall.jump.eyebrow'),
       code: from ? t('recall.jump.code', { from, to: dest }) : t('recall.jump.code.plain', { to: dest }),
       title: from ? t('recall.jump.title', { from, to: dest }) : t('recall.jump.title.plain', { to: dest }),
-      body: `${from ? t('recall.jump.body', { from, when }) : t('recall.jump.body.plain', { when })}${jauntNote()}`,
+      body: `${from ? t('recall.jump.body', { from, when }) : t('recall.jump.body.plain', { when })}${jauntNote(to?.district)}`,
       confirm: t('recall.jump.confirm'),
       onYes: () => go?.(),
     });

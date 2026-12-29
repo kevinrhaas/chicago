@@ -156,12 +156,15 @@ function makeDoc() {
 
   const drop = addTable([{ text: 'She came to the Glessners as a maid.', own: '14-15', levels: { '8-10': 'She worked for the Glessners as a maid.', '16-17': 'She entered the Glessners\' service as a maid.' } }]);
   // A table landing redraws every card already open (the scene's file arrives after the first card).
+  assert.equal(card.querySelectorAll('.reading-tabs').length, 0, 'no age tabs by default');
+  choice.set(['14-15']);
+  readingTabs(card, { after: head, choice });
   const row = card.querySelectorAll('.reading-tabs')[0];
   assert(row, 'the table landed: the open card has its age tabs');
   assert.equal(card.childNodes.indexOf(row), 1, 'under the card\'s head');
   const tabs = row.querySelectorAll('.reading-tab');
   assert.deepEqual(tabs.map((t) => t.textContent), ['8–10', '14–15', '16–17'], 'one tab for each age the card is written at, youngest first');
-  assert.equal(tabs.find((t) => t.getAttribute('aria-selected') === 'true').dataset.readingAge, '14-15', 'none chosen: the card opens in its own words');
+  assert.equal(tabs.find((t) => t.getAttribute('aria-selected') === 'true').dataset.readingAge, '14-15', 'the requested edition is selected');
   assert.equal(p1.childNodes[0], dot, 'the grade dot beside the words stays');
   tabs[0].click();
   assert.equal(p1.textContent, 'She worked for the Glessners as a maid.', 'a tab swaps the words in place');
@@ -185,7 +188,8 @@ function makeDoc() {
   forgetAge(card);
   choice.set(['18+']);
   readingTabs(card, { after: head, choice });
-  assert.equal(card.dataset.readingAge, '14-15', 'T-4051: chosen Adult (18+), not written: the card in its own words, not its oldest');
+  assert.equal(card.querySelectorAll('.reading-tabs').length, 0, 'Adult hides school options');
+  assert.equal(p1.textContent, 'She came to the Glessners as a maid.', 'Adult restores the original');
   assert.equal(openingAge(['8-10', '14-15'], choice), '14-15');
   choice.set(['8-10', '18+']);
   assert.equal(openingAge(['8-10', '14-15', '16-17'], choice), '8-10', 'Adult and 8–10, no Adult words: the next chosen age');
@@ -380,6 +384,9 @@ function makeDoc() {
   const fakeDoc = { createElement: make, getElementById: (id) => body.children.find((c) => c.id === id)?.children?.find?.((c) => c.id === id) ?? body.children.find((c) => c.id === id) ?? null };
   const seg = readingAgesGroup(fakeDoc);
   const group = body.children[0];
+  assert.equal(group.tag, 'details');
+  assert.equal(group.children[0].tag, 'summary');
+  assert.ok(!group.open, 'reading options start collapsed');
   assert.equal(group.id, 's-reading', 'the Reading age group goes in first, above Appearance');
   assert.equal(group.dataset.setPane, 'display', 'the Reading age group sits on the Display tab');
   assert.equal(group.hidden, true, 'it starts hidden or shown with the Display groups');

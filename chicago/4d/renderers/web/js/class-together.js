@@ -32,7 +32,8 @@ export const TOWN_STALE_MS = 30_000;
 export const TOWN_MOVE_M = 0.75;
 export const TOWN_TURN_DEG = 12;
 export const TOGETHER_LIMITS = Object.freeze({ name: 24, label: 80, members: 60, ground: 30_000 });
-export const TOGETHER_YEARS = Object.freeze(['1812', '1835', '1871', '1904']);
+import { ROUTE_YEARS } from './teacher-route.js';
+export const TOGETHER_YEARS = ROUTE_YEARS;
 
 /** The first name only, as a classmate's card shows it: the first word, letters, up to 24. */
 export function firstName(name) {

@@ -1,6 +1,13 @@
 /** A shareable view contains only bounded scene state, never account or notebook data. */
 import { FLY } from './travel-settings.js';
-export const MOMENT_YEARS = Object.freeze(['1812', '1835', '1904']);
+import { isFairDay } from './fair-calendar-1893.js';
+export const MOMENT_YEARS = Object.freeze(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
+const maxHeight = year => String(year) === '1871' ? 4500 : FLY.maxAltitude; // walker ceilings in main.js
+// Small bounds only. The chapter engines and their data stay off the arrival path.
+const CHAPTERS = {
+  fire: ['1871-10-08T20:45', '1871-10-10T04:00'], // fire-clock.js CLOCK_FROM / CLOCK_TO
+  after: ['1871-10-10T06:00', '1871-10-13T18:00'], // after-fire.js AFTER_FROM / AFTER_TO
+};
 export const PHOTO_EDGE = 1280;
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/;
 const SEASONS = ['spring', 'summer', 'fall', 'winter'];
@@ -17,13 +24,23 @@ export function normalMoment(raw) {
   const e = number(raw.e, -100000, 100000), n = number(raw.n, -100000, 100000);
   if (e === null || n === null) return null;
   const bearing = number(raw.bearing, 0, 360), pitch = number(raw.pitch, -89, 89);
-  const altitude = number(raw.altitude, 0, FLY.maxAltitude);
-  return { date: validDate(raw.date) ? raw.date : null, year: String(raw.year), e: round(e), n: round(n), bearing: round(bearing ?? 0),
+  const year = String(raw.year);
+  const altitude = number(raw.altitude, 0, maxHeight(year));
+  const hour = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(raw.hour ?? '') ? raw.hour : null;
+  const fair = year === '1893' || year === '1893_downtown';
+  // ?day= is the pre-load calendar selector. A later day choice wins over a stale link date.
+  const day = fair && raw.via !== 'jump' && (isFairDay(raw.day) ? raw.day : isFairDay(raw.date) ? raw.date : null);
+  const date = day || (!fair && validDate(raw.date) ? raw.date : null);
+  const span = year === '1871' && raw.via !== 'jump' && ['fire', 'after'].includes(raw.chapter) && CHAPTERS[raw.chapter];
+  const at = date && hour && date + 'T' + hour;
+  return { date, year, e: round(e), n: round(n), bearing: round(bearing ?? 0),
+    ...(day ? { day } : {}),
+    ...(span && at && at >= span[0] && at <= span[1] ? { chapter: raw.chapter } : {}),
     pitch: round(pitch ?? 0), altitude: altitude === null ? null : round(altitude),
     season: SEASONS.includes(raw.season) ? raw.season : null,
     person: ID.test(raw.person ?? '') ? raw.person : null,
     structure: ID.test(raw.structure ?? '') ? raw.structure : null,
-    hour: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(raw.hour ?? '') ? raw.hour : null,
+    hour,
     // T-3669: a Jump carries the year it left, so the far page can say what happened to
     // the ground; a shared link never has these keys at all.
     ...(raw.via === 'jump' ? { via: 'jump',
@@ -33,7 +50,7 @@ export function parseMoment(search) {
   try {
     const p = new URLSearchParams(search);
     if (p.get('moment') !== '1') return null;
-    return normalMoment(Object.fromEntries(['date', 'year', 'e', 'n', 'bearing', 'pitch', 'altitude', 'season', 'person', 'structure', 'hour', 'via', 'from']
+    return normalMoment(Object.fromEntries(['date', 'day', 'chapter', 'year', 'e', 'n', 'bearing', 'pitch', 'altitude', 'season', 'person', 'structure', 'hour', 'via', 'from']
       .map(key => [key, p.get(key)])));
   } catch { return null; }
 }
@@ -56,7 +73,8 @@ export function momentLink(raw, href = globalThis.location?.href) {
  * preloaded here. Returns the plain href when there is no usable pose. */
 export function jumpHref(href, pose, { year, from } = {}) {
   const m = normalMoment({ e: pose?.e, n: pose?.n, bearing: pose?.bearing, pitch: pose?.pitch,
-    altitude: pose?.altitude ?? null, season: pose?.season, hour: pose?.hour,
+    altitude: Number.isFinite(pose?.altitude) && pose.altitude <= maxHeight(from)
+      ? Math.min(pose.altitude, maxHeight(year)) : null, season: pose?.season, hour: pose?.hour,
     year: String(year), via: 'jump', from: String(from) });
   if (!m) return href;
   const q = new URLSearchParams({ moment: '1' });
@@ -68,6 +86,7 @@ export function jumpHref(href, pose, { year, from } = {}) {
  * `radius` metres, the closest free point first, inside the far year's coverage. A shared
  * link never moves; only a Jump asks for this. */
 export function nearestOpen(e, n, { inBounds, blockedAt, radius = 24, step = 2, spokes = 16 } = {}) {
+  if (inBounds?.(e, n) !== true) return null;
   const free = (x, y) => inBounds?.(x, y) === true && !blockedAt?.(x, y);
   if (free(e, n)) return { e, n, moved: 0 };
   for (let r = step; r <= radius; r += step) {
@@ -90,8 +109,13 @@ export function nearestOpen(e, n, { inBounds, blockedAt, radius = 24, step = 2, 
  * and the hour is lit, to `{ seasoned }`: the season's promise, already caught (true when it
  * went on whole), for a caller that wants the whole view (a still for a picture).
  */
-export async function landMoment(m, { stand, season, hour } = {}) {
+export async function landMoment(m, { stand, season, hour, chapter } = {}) {
   stand();
+  // The fire clock controls its own light and day. Stand still at the shared minute.
+  if (m.chapter && chapter) {
+    const opened = await chapter(m.chapter, m.date + 'T' + m.hour);
+    if (opened) return { seasoned: Promise.resolve(true) };
+  }
   let settled = Promise.resolve();
   // Called, not awaited, inside this turn: its synchronous part (the look, the date) is in
   // before the hour is solved.
@@ -101,7 +125,7 @@ export async function landMoment(m, { stand, season, hour } = {}) {
   }
   if (m.hour && hour) await hour(m.hour, { date: m.date ?? undefined, transient: true });
   // Wrapped: an async function returning the bare promise would make its caller wait on it.
-  return { seasoned: settled.then(() => true, () => false) };
+  return { seasoned: settled.then(() => true, () => false), ...(m.chapter ? { chapterMissing: true } : {}) };
 }
 /** Scene coverage and the normal navigation obstruction map must both allow the view. */
 export function momentFits(m, { year, inBounds, blockedAt } = {}) {
@@ -143,7 +167,7 @@ export function stampMoment(canvas, metadata, { doc = globalThis.document } = {}
     }
     ctx.fillText(value, 12, size.height + 24 + row * 24);
   };
-  line(`4D Chicago · ${metadata.year} · ${metadata.place}`, 0, true);
+  line(`4D Chicago · ${metadata.yearLabel ?? metadata.year} · ${metadata.place}`, 0, true);
   line([metadata.date, metadata.season, metadata.hour, metadata.personName].filter(Boolean).join(' · '), 1);
   const sources = metadata.sources ?? [];
   line(sources.length ? `Sources for ${metadata.sourceSubject || 'selected place'}: ${sources.map(s => s.title).join('; ')}`

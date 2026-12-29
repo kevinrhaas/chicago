@@ -826,12 +826,11 @@ for (const phone of [true, false]) {
   assert(jump && !jump.hidden, 'Jump opens in its own screen');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 08 · JUMP');
   const cards = jump.children[0].children;
-  // All four built destinations, in the Observatory's order; HERE is not a link.
-  assert.deepEqual(cards.map((c) => c.tagName), ['A', 'DIV', 'A', 'A'], '1835, 1812 and 1871 are links, 1904 (here) is not');
-  assert.equal(cards[1].getAttribute('aria-current'), 'page');
-  assert.equal(cards[0].href, '../1835/');
-  assert.equal(cards[2].href, '../1812/');
-  assert.equal(cards[3].href, '../1871/');
+  // All years in launch order, with 1904 marked as the current page.
+  assert.deepEqual(cards.map((c) => c.tagName), ['A', 'A', 'A', 'A', 'DIV', 'A']);
+  assert.equal(cards[4].getAttribute('aria-current'), 'page');
+  assert.deepEqual(cards.filter(c => c.tagName === 'A').map(c => c.href),
+    ['../1812/', '../1835/', '../1871/', '../1893/', '../1933/']);
   assert.equal(jump.children[1].href, '../', 'Recall goes back to the Observatory');
   await nav.select('home');
   assert.equal(dom.byId.get('nav-code').textContent, 'SCR 01 · HOME');

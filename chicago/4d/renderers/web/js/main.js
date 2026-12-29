@@ -45,7 +45,7 @@ const AFTER_ROAM_START = '1871-10-11T10:00';
 /** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
 const FIRE_ROAM_TO = '1871-10-10T04:00';
 /** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
-const TREK_YEARS = new Set(['1871', '1893', '1933']);
+const TREK_YEARS = new Set(['1812', '1835', '1871', '1893', '1904', '1933']);
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -57,10 +57,10 @@ import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
 import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment, landMoment } from './moment.js';
-import { huntSet, huntSpotSafe } from './photo-hunt.js';
+import { huntSet, huntSpotSafe, huntDay, huntRounds } from './photo-hunt.js';
 import './strings/moment.js';
 // T-3672: a teacher's route, read from its link once and opened after the landing.
-import { parseRouteLink, routeSession, routeCatalog, activeRoute } from './teacher-route.js';
+import { parseRouteLink, routeSession, routeCatalog, activeRoute, ROUTE_YEARS } from './teacher-route.js';
 import './strings/route.js';
 import { wireFieldLogView } from './field-log-view.js';
 import { recall as recallHome } from './recall.js';
@@ -257,7 +257,7 @@ import { isReconstructed } from './place-kinds.js';
 import { plateFor as jauntPlate } from './pictures.js';
 import { jauntModeFor, jauntChoice, styleWords } from './getting-there.js';
 import { createGuide, mountGuideChip } from './guide-me.js'; // T-4031: Guide me
-import { APPS as NAVIGATOR_APPS } from './apps/index.js';
+import { appsForScene } from './apps/index.js';
 import { install as installDrawerHost, goToPick } from './apps/drawer-host.js';
 import { createTarget } from './target.js';
 import { createTargetTag, tagName } from './target-tag.js';
@@ -2030,6 +2030,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
       // T-4416: the 1893 fair's crowd, launches, Midway and band stands (fair-audio-1893.js).
       get fair1893() { return YEAR === '1893' ? fairHeard1893() : null; },
+      get fair1933() { return YEAR === '1933' && api.camera?.position ? fairCrowdHeard(api.camera.position) : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
@@ -2091,14 +2092,9 @@ function cityHeard1871() {
   return { fire, heaps, ruins: !!after, engines, ball, stands, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
-// T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
-// (the near figures outdoors and the crowd layer's, each counted 1 - d/40 for the crowd's talk and
-// 1 - d/15 for the feet close by), the launches with their speed (a moored one is silent), and the
-// context document the Midway's villages and the band stands are placed from.
-const launchTrack = new Map();
-function fairHeard1893() {
-  const eye = api.camera?.position, ctx = api.contextCity;
-  if (!eye || !ctx?.doc) return null;
+// Both fairs draw nearby outdoor figures and a crowd. Count each visitor
+// by proximity within 40 m for voices and within 15 m for footsteps.
+function fairCrowdHeard(eye) {
   const e = eye.x, n = -eye.z;
   let people = 0, near = 0;
   try {
@@ -2111,6 +2107,14 @@ function fairHeard1893() {
     people += api.crowd?.heard?.(40)?.people ?? 0;
     near += api.crowd?.heard?.(15)?.people ?? 0;
   } catch { /* a layer being replaced is heard on the next read */ }
+  return { people, near };
+}
+// T-4416: in 1893 the launches, Midway and band stands have their own sounds.
+const launchTrack = new Map();
+function fairHeard1893() {
+  const eye = api.camera?.position, ctx = api.contextCity;
+  if (!eye || !ctx?.doc) return null;
+  const { people, near } = fairCrowdHeard(eye);
   const now = performance.now() / 1000, launches = [];
   for (const l of ctx.fairLaunches ?? []) {
     const at = new THREE.Vector3(...l.at).applyMatrix4(l.mesh.matrixWorld);
@@ -2271,7 +2275,7 @@ api.arrival = arrival;
 // only, so a failure here leaves the arrival as it was.
 try {
   const card = gate.querySelector('.gate-card');
-  const gateRail = mountGateRail({ card, apps: NAVIGATOR_APPS, year: CIVIL_YEAR ?? YEAR });
+  const gateRail = mountGateRail({ card, apps: appsForScene(YEAR), year: CIVIL_YEAR ?? YEAR });
   const gateTips = mountTips({ host: card, after: card?.querySelector('.arrival-instrument'),
     touch: () => document.body.classList.contains('touch-first') });
   const lightRail = () => gateRail?.progress((Number(gateBar?.getAttribute('aria-valuenow')) || 0) / 100);
@@ -6406,7 +6410,7 @@ async function boot() {
       }
       // T-4407: and five go for the 1893 Moving Sidewalk, once a boarding: crossing between its slow
       // and fast platforms is the same ride (transit-ride.js calls this only on stepping aboard)
-      if (ride?.word === 'moving sidewalk' && packItems.has('fare-1893') && packItems.drop('fare-1893')) {
+      if (String(loaded.scene.id ?? YEAR) === '1893' && ride?.word === 'moving sidewalk' && packItems.has('fare-1893') && packItems.drop('fare-1893')) {
         setTimeout(() => hud.say(t('pack.spent.sidewalk')), 2200);
       }
     },
@@ -7614,6 +7618,14 @@ async function boot() {
   if (TREK_YEARS.has(String(YEAR))) {
     Promise.all([import('./treks-host.js'), import('./trek-chime.js')]).then(([{ mountTreks }, { createTrekChime }]) => mountTreks({
       dataBase: bases.dataBase, year: String(YEAR), walker, router, scene: scene3d,
+      // Reuse Photo Hunt's ownership, rights, credit and thumbnail checks. Only read
+      // the catalogue when a goal actually asks the visitor to compare a picture.
+      pictureFor: async (id) => {
+        const doc = await ensurePictures();
+        if (!doc) { picturesPromise = null; return null; }
+        destinations.addPhotos(doc);
+        return huntRounds(doc, destinations, huntDay(), YEAR).find(p => p.id === id);
+      },
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
       // The switching engine on North Water Street (trains_1871.json locals): aboard it, and where it is.
@@ -9829,11 +9841,14 @@ async function boot() {
         // T-4046: Free roam from Home starts at the chosen showpiece (an anchor, stood where Go to
         // would stand); every other way in, and a start that cannot be stood on, keeps the spawn.
         const startId = tourEntering ? null : roamStart?.take();
-        const start = startId ? destinations.byId('anchor', startId) : null;
-        if (!(start && spawnAtDestination(start))) {
+        // T-4043: keep a link's exact camera on first entry unless the visitor chose another start.
+        const linkedArrival = !enteredWorld && !tourEntering && (!startId || startId === requestedAnchor?.id) ? requestedAnchor : null;
+        const start = startId && !linkedArrival ? destinations.byId('anchor', startId) : null;
+        // Where the default is the scene's own opening spot, keep its authored framing (Grand Basin).
+        const atSpawn = start && startId === roamStart.defaultId && start.local_e === loaded.scene.spawn?.local_e
+          && start.local_n === loaded.scene.spawn?.local_n;
+        if (!start || atSpawn || !spawnAtDestination(start)) {
           travel.stop('spawn'); popup.close();
-          // T-4043: a linked arrival carries through the visitor's first Free Roam.
-          const linkedArrival = !enteredWorld && !tourEntering && !startId ? requestedAnchor : null;
           const arrival = linkedArrival ?? loaded.scene.spawn ?? spawn;
           hud.setFly(Number.isFinite(arrival.altitude_m), { announce: false });
           walker.teleport(arrival);
@@ -10434,6 +10449,15 @@ async function boot() {
       void api.treks.start(id, { jump: true });
     } });
   }
+  // T-3390: a change of year ends an active jaunt. A transfer within 1893
+  // keeps the district's saved session so it can resume on the return journey.
+  function confirmJump(to, go) {
+    if (!recallHome) return go();
+    return recallHome.askJump(to, () => {
+      if (!to.district && jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore();
+      go();
+    });
+  }
   async function openJauntList() {
     const root = document.getElementById('welcome-jaunts-content');
     try {
@@ -10442,6 +10466,14 @@ async function boot() {
       [, jauntPictures] = await Promise.all([ensureJaunts(), ensurePictures().catch(() => null)]);
       if (!jauntRestoreTried) { jauntRestoreTried = true; if (!jauntRuntime.state.jaunt) await jauntRuntime.restore(); }
       await jauntPreview.open(jauntReturnId); jauntReturnId = null;
+      if (YEAR === '1893_downtown' && api.jaunts.catalog?.length === 0 && !jauntRuntime.state.jaunt) {
+        const { downtownChoices } = await import('./apps/jump-view.js');
+        downtownChoices(root, loaded.scene, api.jaunts.catalog, {
+          confirm: confirmJump,
+          goTo: () => gateOpen ? api.welcome.enter('explore') : navigatorUi?.select('goto', { focus: true }),
+          roam: () => gateOpen ? document.getElementById('home-roam').click() : navigatorUi?.dock(),
+        });
+      }
     } catch {
       root.textContent = 'Jaunt previews could not load. Choose Jaunts to try again, or explore on your own.';
     } finally { root.removeAttribute('aria-busy'); }
@@ -10449,7 +10481,7 @@ async function boot() {
   // T-4046 (the owner, 2026-12-07: "start 1871 at a more impressive view"): Free roam's
   // starting place, from the scene's `roam_starts`; a phone (or Light detail) takes the lighter
   // `phone_default`. Free roam from Home arms it, and enterWorld takes it once.
-  const roamStart = roamStarts(loaded.scene, { phone: coarse || api.detail === 'light',
+  const roamStart = roamStarts(loaded.scene, { initialAnchor: requestedAnchor, phone: coarse || api.detail === 'light',
     store: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() });
   api.roamStarts = roamStart;
   api.welcome = createWelcome({ gate, scene: loaded.scene, destinations, isTouch: coarse,
@@ -11829,14 +11861,14 @@ async function boot() {
   api.packItems = packItems;
   // Arrival hands over the year's map (where no seller of one is placed in the town).
   const packArrive = () => {
-    const got = packItems.arrive(logYear);
+    const got = packItems.arrive(loaded.scene.id ?? YEAR);
     if (got.length) hud.say(t('pack.taken', { item: packWords(got[0]).title }));
   };
   journey.on(({ to }) => { if (to === 'landed') packArrive(); });
   if (journey.state === 'landed' || journey.state === 'exploring') packArrive();
   /** The Nearby menu's Take rows: what the Pack can take where the visitor stands. */
   function packNearby(e, n) {
-    const year = String(loaded.scene.id ?? YEAR).slice(0, 4);
+    const year = String(loaded.scene.id ?? YEAR);
     let offers = [];
     try { offers = packOffers({ year, e, n, readables: api.readables?.list ?? [], businesses: directoryRows, has: (id) => packItems.has(id) }); } catch { offers = []; }
     return offers.map((o) => ({
@@ -12263,7 +12295,7 @@ async function boot() {
         .some((el) => !el.hidden && (el.checkVisibility?.() ?? true))),
     // T-2618: the rail's apps (js/apps/), and what they read the page through. An app
     // takes what it needs from `ctx` — the api object included — and never imports main.js.
-    apps: NAVIGATOR_APPS,
+    apps: appsForScene(loaded.scene.id ?? YEAR),
     context: () => ({
       api,
       scene: loaded.scene,
@@ -12327,9 +12359,7 @@ async function boot() {
         guideRoute: () => (guideMe.active ? guideMe.routeAhead() : null),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
         recall: (href) => recallHome?.ask(href),
-        // T-3390: a Jump to another year asks the same way before its ring runs.
-        // The teen playtest, 2026-12-05: the question says a jaunt under way ends, so it does.
-        confirmJump: (to, go) => (recallHome ? recallHome.askJump(to, () => { if (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore(); go(); }) : go()),
+        confirmJump,
         // T-3669: where you stand, for Jump to land on the same ground in the far year.
         jumpPose: () => {
           if (!api.ready || gateOpen) return null;
@@ -12349,7 +12379,7 @@ async function boot() {
           .then((res) => { if (res.status === 404) return []; if (!res.ok) throw new Error(String(res.status)); return res.json().then((doc) => localCatalog(doc?.jaunts ?? [], new URL(`sidecars/${encodeURIComponent(year)}/jaunts/`, resolveBases().dataBase))); })
           .catch((err) => { delete jauntCatalogs[year]; throw err; })),
         jauntDocument: async (year, id) => {
-          if (!['1812', '1835', '1904'].includes(String(year)) || !/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(id ?? ''))
+          if (!ROUTE_YEARS.includes(String(year)) || !/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(id ?? ''))
             throw new Error('Unknown outing.');
           const res = await fetch(new URL(`sidecars/${year}/jaunts/${id}.json`, resolveBases().dataBase), { cache: 'no-cache' });
           if (!res.ok) throw new Error('The outing could not be read.');
@@ -12368,6 +12398,22 @@ async function boot() {
         // and the card itself, on a tab, as the full record until the Inspect tabs (T-2639).
         inspectSummaries: () => Promise.all([ensureInspect(), ensureReaderText().catch(() => null)]).then(([doc]) => doc),
         pictures: () => ensurePictures(),
+        // The Guide searches one scene at a time unless the visitor requests all years.
+        // A foreign catalogue must never replace the active scene’s Inspect pictures.
+        sourcePictures: async (scene) => {
+          if (!ROUTE_YEARS.includes(scene)) return null;
+          if (scene === String(YEAR)) {
+            const local = await ensurePictures();
+            if (local) return local;
+            picturesPromise = null;
+            return null;
+          }
+          const res = await fetch(new URL(`pictures/${scene}.json`, bases.dataBase), { cache: 'no-cache' });
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data.scene === scene ? data : null;
+        },
+        inspectPicture: (id, photo) => openBuilding(id, { photo, record: inspectRecord(id) }),
         // The hunt reads the same catalogue and canonical photo ownership as Go to.
         // Its optional visit validates the actual stand before starting ordinary travel.
         photoHunt: {
@@ -12570,13 +12616,18 @@ async function boot() {
     const personCard = personCards.find(card => card.dataset.personId === person);
     const place = eraWhere.at(st.e, st.n, walker.bearingDeg)?.place
       ?? loaded.scene.title ?? 'Chicago';
+    // The fire's sky updates less often than its clock. Capture the exact minute the visitor sees.
+    const chapter = api.postFire?.active ? 'after' : api.fire?.active ? 'fire' : null;
+    const at = chapter ? api.fire.time() : null;
+    const yearLabel = YEAR === '1893_downtown' ? t('moment.downtown') : YEAR;
     const pose = normalMoment({ year: YEAR, e: st.e, n: st.n, bearing: walker.bearingDeg,
       pitch: st.pitch / DEG, altitude: st.flying ? st.altitude : null,
-      season: api.season.current, hour: world.sunTime, date: world.sunDate, person, structure: record ? structure : null });
+      season: api.season.current, hour: at?.slice(11, 16) ?? world.sunTime, date: at?.slice(0, 10) ?? world.sunDate,
+      chapter, day: fairScene ? fairDay() : null, person, structure: record ? structure : null });
     if (!pose) return null;
     const sources = (record?.citations ?? []).filter(c => c.source_id && c.citation)
       .map(c => ({ id: c.source_id, title: c.citation, url: c.url || c.archived_url || '' }));
-    return { ...pose, pose, place, title: `${place}, ${YEAR}`, sources,
+    return { ...pose, pose, yearLabel, place, title: `${place}, ${yearLabel}`, sources,
       personName: person ? (momentSelectedPerson?.name ?? (person === directoryPerson
         ? document.querySelector('.people-card-name')?.textContent?.trim() : null)
         ?? personCard?.querySelector('h3, h4')?.textContent?.trim() ?? null) : null,
@@ -12655,8 +12706,11 @@ async function boot() {
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
     const restoreMoment = async () => {
-      const ground = { inBounds: (e, n) => terrain.inBounds(e, n), blockedAt: (e, n) => router.blockedAt(e, n) };
+      // The router classifies water with bridge and wharf decks taken into account.
+      const ground = { inBounds: (e, n) => terrain.inBounds(e, n),
+        blockedAt: (e, n) => router.blockedAt(e, n) || houseBarriers?.near(e, n, BODY_R_M) };
       const jumped = sharedMoment.via === 'jump';
+      const yearLabel = id => id === '1893_downtown' ? t('moment.downtown') : id;
       let moved = 0;
       if (!momentFits(sharedMoment, { year: YEAR, ...ground })) {
         // T-3669: a Jump keeps your ground where this year has it: a house or the river
@@ -12668,7 +12722,7 @@ async function boot() {
         if (!open) {
           if (jumped) {
             api.jumpLanding = { kept: false, outside: true, from: sharedMoment.from ?? null };
-            hud.say(t('moment.jumpOutside', { from: sharedMoment.from ?? t('moment.thatYear'), year: YEAR }));
+            hud.say(t('moment.jumpOutside', { from: yearLabel(sharedMoment.from) ?? t('moment.thatYear'), year: yearLabel(YEAR) }));
           } else {
             if (api.welcome?.state === 'welcome') api.welcome.enter('spawn');
             hud.say(t('moment.invalid'));
@@ -12681,7 +12735,7 @@ async function boot() {
       travel.stop('shared-moment'); follow.stop('input');
       // T-3854: stand at the spot first; the season's regrown trees come in around the visitor.
       // The stand used to wait on them, and a link with season= sat at the start spot for minutes.
-      const { seasoned } = await landMoment(sharedMoment, {
+      const { seasoned, chapterMissing } = await landMoment(sharedMoment, {
         stand: () => {
           hud.setFly(sharedMoment.altitude !== null, { announce: false });
           walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
@@ -12690,6 +12744,11 @@ async function boot() {
         },
         season: (s, opts) => api.season.set(s, opts),
         hour: (h, opts) => api.timeOfDay.set(h, opts),
+        chapter: async (kind, at) => {
+          try {
+            return kind === 'after' ? await openAfterFire({ at, place: null }) : await openFireRoam({ at, rate: 0 });
+          } catch { return false; }
+        },
       });
       api.momentSeasoned = seasoned;
       let missingPerson = false;
@@ -12701,9 +12760,9 @@ async function boot() {
       api.momentRestored = sharedMoment;
       if (jumped) {
         api.jumpLanding = { kept: true, outside: false, moved, e: sharedMoment.e, n: sharedMoment.n, from: sharedMoment.from ?? null };
-        hud.say(t(moved ? 'moment.jumpNear' : 'moment.jumpSame', { year: YEAR, m: moved }));
+        hud.say(t(moved ? 'moment.jumpNear' : 'moment.jumpSame', { year: yearLabel(YEAR), m: moved }));
       }
-      else hud.say(t(missingPerson ? 'moment.personMissing' : 'moment.arrived'));
+      else hud.say(t(chapterMissing ? 'moment.chapterMissing' : missingPerson ? 'moment.personMissing' : 'moment.arrived'));
     };
     const open = () => { void restoreMoment().catch(() => hud.say(t('moment.invalid'))); };
     if (journey.state === 'landed' || journey.state === 'exploring') open();

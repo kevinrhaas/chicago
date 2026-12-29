@@ -1605,6 +1605,18 @@
       "closing": "finale-1904"
     },
     {
+      "id": "columbian-exposition-fairgrounds",
+      "opening": "overture-1904",
+      "bed": "bed-1904-places",
+      "closing": "finale-1904"
+    },
+    {
+      "id": "century-of-progress-fairgrounds",
+      "opening": "overture-1904",
+      "bed": "bed-1904-architecture",
+      "closing": "finale-1904"
+    },
+    {
       "id": "a-decent-coat",
       "opening": "overture-1835",
       "bed": "bed-1835-town",

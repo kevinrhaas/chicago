@@ -860,6 +860,11 @@ def add_fair_pictures(out, scene):
     if context.get("north_bridge"):
         bridge_ids.add(context["north_bridge"]["id"])
     add_reference_views(doc, scene, names.keys() | bridge_ids)
+    for bridge in [*context.get("lagoon_bridges", []), context.get("north_bridge")]:
+        if bridge and bridge.get("label"):
+            names[bridge["id"]] = bridge["label"]
+    refs = set(doc.get("fairReferences", {})) | set(doc["by_structure"])
+    doc["archiveNames"] = {sid: names[sid] for sid in sorted(refs & names.keys())}
     base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
@@ -937,6 +942,27 @@ def main():
     add_exposition(out["1893"], inputs[0], inputs[2])
     for scene in ("1893", "1933"):
         add_fair_pictures(out, scene)
+    # Other years can be searched without loading their whole structure registry.
+    # Leave the short titles used for navigation and camera ownership untouched.
+    for scene, doc in out.items():
+        labels = doc.get("archiveNames", {})
+        if scene == DOWNTOWN:
+            index = load_json(SIDECARS / scene / "index.json")
+            labels.update({m["id"]: m["name"] for m in index.get("context_models", [])
+                           if m.get("name") and m["id"] in doc["by_structure"]})
+            context = load_json(ROOT / "data/context/1893_downtown.json")
+            labels.update({house["id"]: house["label"] for house in context["prairie_houses"]
+                           if house.get("label") and house["id"] in doc["by_structure"]})
+        for sid in sorted(doc["by_structure"]):
+            if sid in doc["names"]:
+                continue
+            path = SIDECARS / scene / f"{sid}.json"
+            if path.is_file():
+                label = load_json(path).get("name")
+                if label:
+                    labels[sid] = label
+        if labels:
+            doc["archiveNames"] = labels
     if not IMAGES.exists():
         print(f"   note: {IMAGES.relative_to(ROOT.parent)} is absent — 1904 has only its cited sources")
     if a.check:

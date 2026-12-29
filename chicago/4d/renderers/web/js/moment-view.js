@@ -28,7 +28,7 @@ export function mountMoment(el, { api, doc = el?.ownerDocument, win = doc?.defau
       if (stopped) return;
       clearPreview(); photo = next;
       objectURL = win.URL.createObjectURL(photo.blob); preview.src = objectURL;
-      preview.alt = t('moment.alt', { place: photo.place, year: photo.year }); preview.hidden = false;
+      preview.alt = t('moment.alt', { place: photo.place, year: photo.yearLabel ?? photo.year }); preview.hidden = false;
       link.value = photo.url; linkLabel.hidden = false;
       status.textContent = t('moment.ready'); capture.textContent = t('moment.retake');
     } catch { status.textContent = t('moment.failed'); }

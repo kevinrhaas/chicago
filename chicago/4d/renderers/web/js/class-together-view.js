@@ -15,6 +15,7 @@
 import { t } from './strings/index.js';
 import './strings/class-together.js';
 import { classSession, classNet } from './classes-view.js';
+import { setClassScene } from './teacher-route.js';
 import { setLead, readLead } from './classes.js';
 import { createLeadFollower, createTown, openRoom, closeRoom, databaseURL, databaseClient, roomPath, firstName } from './class-together.js';
 
@@ -31,11 +32,8 @@ const listNames = (names) => {
 export function followLink(href, year) {
   let url;
   try { url = new URL(href); } catch { return null; }
-  if (!['http:', 'https:'].includes(url.protocol) || !/^\d{4}$/.test(String(year))) return null;
-  const pathYear = /\/(\d{4})(\/?(?:index\.html)?)$/;
-  if (pathYear.test(url.pathname)) url.pathname = url.pathname.replace(pathYear, `/${year}$2`);
-  else url.searchParams.set('year', String(year));
-  for (const k of ['route', 'm', 'moment']) url.searchParams.delete(k);
+  if (!['http:', 'https:'].includes(url.protocol) || !setClassScene(url, String(year))) return null;
+  for (const k of ['route', 'm', 'moment', 'anchor', 'day', 'jaunt', 'trek']) url.searchParams.delete(k);
   url.searchParams.set('follow', 'teacher');
   url.hash = '';
   return url.href;

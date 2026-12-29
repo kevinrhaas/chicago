@@ -64,6 +64,8 @@ export default register('settings', {
   'cloud.saving': 'Saving to your account…',
   'cloud.device': 'Saved on this device. Your account could not be reached.',
   // The owner, 2026-12-01: a class holds its students' reading age.
+  'reading.options': 'Reading options',
+  'reading.note': 'Adult (18+) tells the full story in language suited to ages 11–13. Select another level to see existing school editions.',
   'reading.capped': 'Set by your class, {name}: ages up to {age}.',
   'reading.cappedNoName': 'Set by your class: ages up to {age}.',
   // T-4048: the search box at the top of the card (js/settings-search.js).
