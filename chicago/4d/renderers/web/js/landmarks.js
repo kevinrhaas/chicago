@@ -21,7 +21,7 @@
  * the better record), and the context city's own stand-ins give way to each landmark drawn.
  */
 import * as THREE from 'three';
-import { fixedStreetMatrices } from './fixed-street-matrices.js';
+import { fixedStreetMatrices, StreetMesh } from './fixed-street-matrices.js';
 import { onesAttribute, upNormalsAttribute } from './shared-ones.js';
 import { compactStreams } from './compact-streams.js';
 const { compactNormals } = compactStreams(THREE);
@@ -1477,7 +1477,7 @@ function splitCells(mesh, cellM) {
     geo.setIndex(new THREE.BufferAttribute(order.length < 65536 ? Uint16Array.from(ni) : ni, 1));
     geo.computeBoundingSphere(); geo.computeBoundingBox();
     geo.userData = { ...g.userData };
-    const cell = new THREE.Mesh(geo, mesh.material);
+    const cell = new StreetMesh(geo, mesh.material);
     cell.name = `${mesh.name}:${key}`; cell.renderOrder = mesh.renderOrder;
     cell.castShadow = mesh.castShadow; cell.receiveShadow = mesh.receiveShadow;
     cell.userData = { ...mesh.userData, triangles: list.length };
@@ -1961,7 +1961,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       // phone keeps just positions and indices once uploaded (upload-release.js)
       geo.userData.releaseKeep = ['position', 'index'];
       const mat = key.endsWith(':pond') ? (pondMat ??= pondMaterial(terrain, confidence, detail)) : groundMat;
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new StreetMesh(geo, mat);
       mesh.name = `grounds:${doc.scene}:${key}`;
       mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.renderOrder = GROUND_RENDER_ORDER;
@@ -1977,7 +1977,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     waysGeo.computeBoundingSphere(); waysGeo.computeBoundingBox();
     waysGeo.userData.releaseKeep = ['position', 'index'];
     waysMat = groundMaterial(confidence, true, detail);
-    waysMesh = new THREE.Mesh(waysGeo, waysMat);
+    waysMesh = new StreetMesh(waysGeo, waysMat);
     waysMesh.name = `ground-ways:${doc.scene}`;
     waysMesh.renderOrder = WAYS_RENDER_ORDER;
     waysMesh.castShadow = false; waysMesh.receiveShadow = true;
@@ -1999,7 +1999,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     geo.computeBoundingSphere(); geo.computeBoundingBox();
     geo.userData.releaseKeep = ['position', 'index'];
     const mat = groundMaterial(confidence, false, detail, true, look);
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new StreetMesh(geo, mat);
     mesh.name = `${name}:${doc.scene}`; mesh.renderOrder = order;
     mesh.castShadow = false; mesh.receiveShadow = true;
     mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: S.pos.length / 9 };
@@ -2189,7 +2189,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const meshes = []; const geometries = [];
   for (const [key, list] of byCell) {
     const { geometry, ranges: cellRanges, tris, farTris } = cellGeometry(main, list);
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new StreetMesh(geometry, material);
     mesh.name = `landmarks:${doc.scene}:${key}`;
     mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
     mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.includes(':low'), farTris,
@@ -2214,7 +2214,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   let openingTris = 0;
   for (const [key, list] of oCells) {
     const { geometry, ranges: cellRanges, tris, farTris } = cellGeometry(oArr, list);
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new StreetMesh(geometry, material);
     mesh.name = `landmark-openings:${doc.scene}:${key}`;
     mesh.castShadow = false; mesh.receiveShadow = true;
     mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true, farTris,
