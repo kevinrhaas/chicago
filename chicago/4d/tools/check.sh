@@ -11016,6 +11016,11 @@ step "1933 paving decodes to its source geometry (T-4637)" \
   node tools/test_paving_data_1933.mjs
 step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-4637)" \
   node tools/test_phone_memory_1933.mjs
+step "Turning bridge spans stay inside the vessel exclusion (T-4780)" node tools/test_moving_clearance.mjs
+step "Inspect separate meshes and distinguish open surfaces from multiply used edges (T-4781)" node tools/audit_mesh_edges.mjs --samples
+selftest "The edge report identifies an open sheet, a solid and a shared edge (T-4781)" node tools/audit_mesh_edges.mjs --self-test
+step "Landmarks retain broad weathering while distant fine wear fades (T-4783)" node tools/test_structure_distance.mjs
+
 # T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
 # or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
 # list as smoking is a tower its structure's record marks so, where the record puts it; the reaper
