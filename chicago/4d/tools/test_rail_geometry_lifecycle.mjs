@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {registerHooks} from 'node:module';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 const args=process.argv.slice(2),phases=args.filter(v=>v.startsWith('--phase='));
 if(args.some(v=>!['--self-test','--phase=legacy','--phase=cache-words'].includes(v))||phases.length>1)throw Error('Only --self-test and one native CPU phase are supported');
@@ -9,6 +10,10 @@ const phase=phases[0]?.slice('--phase='.length);
 import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,''),base=(await fs.readFile(`${root}/renderers/web/js/railway.js`,'utf8')).replaceAll('\r\n','\n'),proposed=base;
 const THREE=await import(pathToFileURL(`${root}/renderers/web/vendor/three-0.185.1/three.module.js`).href);
+const vendor = pathToFileURL(`${root}/renderers/web/vendor/three-0.185.1/three.module.js`).href;
+const alias = registerHooks({resolve: (s,c,next) => s==='three' ? {url:vendor,shortCircuit:true} : next(s,c)});
+const {StreetInstances} = await import('../renderers/web/js/fixed-street-matrices.js');
+alias.deregister();
 const {compactStreams}=await import(pathToFileURL(`${root}/renderers/web/js/compact-streams.js`).href);
 const {compactNormals}=compactStreams(THREE);
 const producer=s=>s.slice(s.indexOf('function railProfile('),s.indexOf('/* -------------------------------------------------------------------------- */\n/* the layer'));
@@ -97,9 +102,9 @@ const tieRecords = [
 function tiePair(source, records=tieRecords) {
  const z={ties:records},group=new THREE.Group(),out={census:{ties:0}};
  const marker=new THREE.Object3D();
- Function('THREE','packTieCache','z','group','out','zi','tieGeoNear','tieGeoFar','tieMat','tieDepth','ties','wx','wz',
+ Function('THREE','StreetInstances','packTieCache','z','group','out','zi','tieGeoNear','tieGeoFar','tieMat','tieDepth','ties','wx','wz',
   `const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v3=new THREE.Vector3(),s3=new THREE.Vector3(),c=new THREE.Color();${source}`)(
-  THREE,tieFunctions.packTieCache,z,group,out,0,nearTieGeo,farTieGeo,tieMat,.12,{width_m:.229},e=>e,n=>-n);
+  THREE,StreetInstances,tieFunctions.packTieCache,z,group,out,0,nearTieGeo,farTieGeo,tieMat,.12,{width_m:.229},e=>e,n=>-n);
  const after=new THREE.Object3D();
  assert.equal(after.id-marker.id,3,'Only original near/far Object3D ids are reserved');checks++;
  return {z,group,out};
@@ -173,7 +178,7 @@ const tuftRecords=[
 ];
 function tuftPair(source,records=tuftRecords){
  const z={tufts:records.map(r=>({...r}))},group=new THREE.Group(),marker=new THREE.Object3D();
- Function('THREE','packTuftCache','z','group','zi','tuftGeo','tuftMat','tuftLib','wx','wz',`const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v3=new THREE.Vector3(),s3=new THREE.Vector3(),c=new THREE.Color();${source}`)(THREE,tieFunctions.packTuftCache,z,group,0,tuftGeo,tuftMat,tuftLib,e=>e,n=>-n);
+ Function('THREE','StreetInstances','packTuftCache','z','group','zi','tuftGeo','tuftMat','tuftLib','wx','wz',`const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v3=new THREE.Vector3(),s3=new THREE.Vector3(),c=new THREE.Color();${source}`)(THREE,StreetInstances,tieFunctions.packTuftCache,z,group,0,tuftGeo,tuftMat,tuftLib,e=>e,n=>-n);
  const after=new THREE.Object3D();assert.equal(after.id-marker.id,2,'Original tuft Object3D id slot retained');checks++;return{z,group};
 }
 function sameTuft(eager,lazy){
@@ -308,9 +313,9 @@ function scatterRocks(source,face,terrain,stones) {
 function buildRocks(source,z,face,stones) {
  const group=new THREE.Group();group.name='railway';const geos=[new THREE.BoxGeometry(1,1,1),new THREE.IcosahedronGeometry(.6)],mat=new THREE.MeshStandardMaterial();
  const marker=new THREE.Object3D();
- Function('THREE','packRockCache','rockReplayFace','lake','stones','z','rockMat','rockGeos','group','zi','wx','wz',
+ Function('THREE','StreetInstances','packRockCache','rockReplayFace','lake','stones','z','rockMat','rockGeos','group','zi','wx','wz',
   'const q=new THREE.Quaternion(),m4=new THREE.Matrix4(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),c=new THREE.Color();'+source)(
-  THREE,rockHelpers.packRockCache,face.map(st=>new Float64Array(st)),{face},stones,z,mat,geos,group,0,e=>e,n=>-n);
+  THREE,StreetInstances,rockHelpers.packRockCache,face.map(st=>new Float64Array(st)),{face},stones,z,mat,geos,group,0,e=>e,n=>-n);
  assert.equal(new THREE.Object3D().id-marker.id,3,'Original two rock Object3D slots retained');checks++;
  return {z,group};
 }

@@ -59,7 +59,7 @@
  */
 
 import * as THREE from 'three';
-import { fixedStreetMatrices } from './fixed-street-matrices.js';
+import { fixedStreetMatrices, StreetInstances } from './fixed-street-matrices.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -1417,8 +1417,8 @@ export async function createRailway({
     if (z.ties.length) {
       // Reserve the original Object3D ids, names and child order, not every
       // zone's 76-byte instance payload. Unreached count-zero shells draw nothing.
-      const near = new THREE.InstancedMesh(tieGeoNear, tieMat, 0);
-      const far = new THREE.InstancedMesh(tieGeoFar, tieMat, 0);
+      const near = new StreetInstances(tieGeoNear, tieMat, 0);
+      const far = new StreetInstances(tieGeoFar, tieMat, 0);
       near.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(0), 3);
       const final = new Float32Array(z.ties.length * 19);
       z.ties.forEach((t, k) => {
@@ -1441,7 +1441,7 @@ export async function createRailway({
     z.ties = null;
     if (tuftGeo && z.tufts.length) {
       z.tufts.sort((a, b) => a.keep - b.keep);
-      const mesh = new THREE.InstancedMesh(tuftGeo, tuftMat, 0);
+      const mesh = new StreetInstances(tuftGeo, tuftMat, 0);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(0), 3);
       const final = new Float32Array(z.tufts.length * 19);
       z.tufts.forEach((t, k) => {
@@ -1464,7 +1464,7 @@ export async function createRailway({
       z.rocks.sort((a, b) => a.keep - b.keep);
       z.rockMeshes = rockGeos.map((g, vi) => {
         const list = z.rocks.filter((r) => r.variant === vi);
-        const mesh = new THREE.InstancedMesh(g, rockMat, Math.max(1, list.length));
+        const mesh = new StreetInstances(g, rockMat, Math.max(1, list.length));
         list.forEach((r, k) => {
           q.fromArray(r.quat);
           m4.compose(v3.set(wx(r.e), r.y, wz(r.n)), q, s3.set(r.size, r.size, r.size));
@@ -1535,7 +1535,7 @@ export async function createRailway({
         }
         run += seg;
       }
-      capPile = new THREE.InstancedMesh(geo, pmat, Math.max(1, spots.length));
+      capPile = new StreetInstances(geo, pmat, Math.max(1, spots.length));
       spots.forEach((sp, k) => {
         const len = sp.top + 0.8;    // down into the stone and the lake bed
         q.setFromAxisAngle(up, (k * 2.399) % (2 * Math.PI));

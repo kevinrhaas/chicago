@@ -14,12 +14,12 @@ import { overRank } from './human-layover.js';
 
 const ARM = /^(upperarm|lowerarm|hand|clavicle)/;
 const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
-const bone = new THREE.Matrix4(), skin = new THREE.Matrix4();
+const bone = new THREE.Matrix4(), skin = new THREE.Matrix4(), identity = new THREE.Matrix4();
 
 // Lend all immutable attributes to the moving skin, as human-skirt does for
 // its weight binding. A neighbour may be wearing precisely the same asset.
 function surface(mesh) {
-  let source = mesh.geometry;
+  const source = mesh.geometry;
   const g = new THREE.BufferGeometry();
   g.name = source.name;
   g.userData = { ...source.userData };
@@ -44,21 +44,23 @@ function surface(mesh) {
   // their influence rows, even if the pose changes during preparation.
   function bind() {
     const next = mesh.geometry;
-    if (next === g || next === source) return true;
-    if (next.attributes.position !== source.attributes.position || next.index !== source.index) return false;
-    source = next;
-    g.setAttribute('skinIndex', source.attributes.skinIndex);
-    g.setAttribute('skinWeight', source.attributes.skinWeight);
+    if (next === g || next === s.source) return true;
+    if (next.attributes.position !== s.source.attributes.position || next.index !== s.source.index) return false;
+    s.source = next;
+    g.setAttribute('skinIndex', next.attributes.skinIndex);
+    g.setAttribute('skinWeight', next.attributes.skinWeight);
     return true;
   }
   function dispose() {
-    if (mesh.geometry === g) mesh.geometry = source;
+    if (mesh.geometry === g) mesh.geometry = s.source;
     for (const k of Object.keys(g.attributes)) if (!base[k]) g.deleteAttribute(k);
     g.setIndex(null);
     g.morphAttributes = {};
     g.dispose();
   }
-  return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose, palette: [], frame: 0 };
+  // Keep the same record shape across all surfaces in the particle loop.
+  const s = { mesh, source, g, base, links, blend, bind, dispose, palette: [], frame: 0, identityBind: false };
+  return s;
 }
 
 // T-4308 (People H22). A strap worn over the cloth (crossbelts, a belt, a
@@ -216,8 +218,13 @@ function pose(p, origin, target) {
       row[j + 4] = skinIndex.getComponent(i, j);
     }
   }
-  const e = skin.elements;
-  e.fill(0);
+  // T-4325. Accumulate the four rows in doubles. This is the same
+  // channel order as summing into a Matrix4, without a fill and sixteen
+  // array reads and writes for each influence on each particle.
+  let xx = 0, xy = 0, xz = 0, xw = 0;
+  let yx = 0, yy = 0, yz = 0, yw = 0;
+  let zx = 0, zy = 0, zz = 0, zw = 0;
+  let wx = 0, wy = 0, wz = 0, ww = 0;
   for (let j = 0; j < 4; j++) {
     const w = row[j];
     if (!w) continue;
@@ -229,12 +236,28 @@ function pose(p, origin, target) {
       slot.matrix.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
       slot.frame = p.surface.frame;
     }
-    for (let l = 0; l < 16; l++) e[l] += w * slot.matrix.elements[l];
+    const m = slot.matrix.elements;
+    xx += w * m[0]; xy += w * m[4]; xz += w * m[8]; xw += w * m[12];
+    yx += w * m[1]; yy += w * m[5]; yz += w * m[9]; yw += w * m[13];
+    zx += w * m[2]; zy += w * m[6]; zz += w * m[10]; zw += w * m[14];
+    wx += w * m[3]; wy += w * m[7]; wz += w * m[11]; ww += w * m[15];
   }
-  skin.multiply(mesh.bindMatrix);
+  const pos = p.surface.base.position, j = i * 3;
+  if (p.surface.identityBind) {
+    // Street clothes are bound directly in the pose frame. Keep even
+    // the homogeneous division, with the same unit bottom-right entry.
+    const x = pos[j], y = pos[j + 1], z = pos[j + 2], h = 1 / (wx * x + wy * y + wz * z + 1);
+    const k = 3 * p.index;
+    target[k] = (xx * x + xy * y + xz * z + xw) * h - origin.x;
+    target[k + 1] = (yx * x + yy * y + yz * z + yw) * h - origin.y;
+    target[k + 2] = (zx * x + zy * y + zz * z + zw) * h - origin.z;
+    p.inverse.set(xx, xy, xz, yx, yy, yz, zx, zy, zz).invert();
+    return;
+  }
+  skin.set(xx, xy, xz, xw, yx, yy, yz, yw, zx, zy, zz, zw, wx, wy, wz, ww).multiply(mesh.bindMatrix);
   if (mesh.bindMode !== THREE.AttachedBindMode) skin.premultiply(mesh.bindMatrixInverse).premultiply(mesh.matrixWorld);
-  e[15] = 1;
-  writePoint(target, 3 * p.index, v.fromArray(p.surface.base.position, i * 3).applyMatrix4(skin).sub(origin));
+  skin.elements[15] = 1;
+  writePoint(target, 3 * p.index, v.fromArray(pos, j).applyMatrix4(skin).sub(origin));
   p.inverse.setFromMatrix4(skin).invert();
 }
 
@@ -501,7 +524,10 @@ function* sheet(cut, meshes, inner, held) {
   function step(dt, origin, floor, fade) {
     ground = floor;
     previous.set(target);
-    for (const s of surfaces) s.frame++;
+    for (const s of surfaces) {
+      s.frame++;
+      s.identityBind = s.mesh.bindMode === THREE.AttachedBindMode && s.mesh.bindMatrix.equals(identity);
+    }
     for (let h = 0; h < nodes.length; h++) {
       const p = nodes[h];
       pose(p, origin, target);

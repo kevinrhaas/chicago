@@ -745,7 +745,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // T-3453: every figure carries the same hair, skin and eye pictures (published once under
   // humans/web/sheets/, T-3453); decode each once and hand every figure a clone of it, as
   // the houses do (T-2464). disposeLoadedAsset closes a bitmap only when its last user goes.
-  if (typeof loader?.register === 'function') shareImageSources(loader);
+  if (typeof loader?.register === 'function') shareImageSources(loader, { staticTexture: THREE.Texture });
   const entries = new Map();
   // Loading stays parallel; only one source's clothing work grids are live at once.
   //

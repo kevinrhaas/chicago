@@ -6,6 +6,10 @@ Use the camera jobs and frame lists in `tools/site_films/trailer-2026-12/ultra-1
 
 Time the first six seconds of walking separately from the return on Lake Street and Prairie Avenue. Track arrival of each close model, the wait after its source becomes ready, and the first use of large colour maps. Keep the full crowd and drawing buffer. Compare view and shadow draw counts and matched pixels, including a turn back toward a person whose shadow remained in sight. The outstanding targets include a 3 ms people p95 and full-detail frame pacing on a 120 Hz Mac.
 
+## First texture uploads and steady walking (T-4325)
+
+Measure the first upload of each distinct sheet separately from the work of dressing an approaching person. Check how many people reach full detail while still ahead of the walker. Trace the main view and the shadow pass again on repeat walks along Lake Street, where the sheets are already resident. Keep the same pedestrians and full detail on Prairie Avenue and at the Tremont comparison stop.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.
