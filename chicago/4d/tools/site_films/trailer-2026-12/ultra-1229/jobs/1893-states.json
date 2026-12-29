@@ -1,0 +1,64 @@
+{
+ "type": "film",
+ "id": "1893-states",
+ "seconds": 10,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.15,
+ "crf": 12,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4536,local_n:-10649,altitude_m:25}); window.__absBase=api.walker.state.groundY;  api.camera.clearViewOffset?.(); await api.timeOfDay.set('12:30',{date:'1893-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.setFly(true); api.walker.teleport({local_e:4536,local_n:-10649,altitude_m:29,yaw_deg:325,pitch_deg:5}); for(let i=0;i<6;i++) api.step(); api.weather.refresh(); { const end=performance.now()+5000; while(performance.now()<end){ api.step(); await new Promise(r=>setTimeout(r,0)); } } api.weather.refresh(); for(let i=0;i<4;i++) api.step(); return {t: api.timeOfDay.current.hhmm, d: api.timeOfDay.current.date, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key};",
+ "keys": [
+  {
+   "e": 4550,
+   "n": -10650,
+   "alt": 26,
+   "look": [
+    4493,
+    -10587,
+    12
+   ]
+  },
+  {
+   "e": 4532,
+   "n": -10651,
+   "alt": 29,
+   "look": [
+    4498,
+    -10585,
+    13
+   ]
+  },
+  {
+   "e": 4512,
+   "n": -10651,
+   "alt": 32,
+   "look": [
+    4501,
+    -10584,
+    14
+   ]
+  },
+  {
+   "e": 4492,
+   "n": -10649,
+   "alt": 34,
+   "look": [
+    4504,
+    -10583,
+    15
+   ]
+  },
+  {
+   "e": 4476,
+   "n": -10647,
+   "alt": 34,
+   "look": [
+    4505,
+    -10583,
+    16
+   ]
+  }
+ ],
+ "state": "Crane over the tree canopy along the Avenue of State Buildings, Pennsylvania and New York."
+}

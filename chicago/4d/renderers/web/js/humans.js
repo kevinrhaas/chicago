@@ -1358,11 +1358,20 @@ export class HumanActor {
     if (this.posture?.motion) this.endMotion();
     if (seconds > 0 && this.state !== 'walking' && (!this.path || this.path.arrived)) {
       const from = !this.posture ? 'stand' : this.posture.to === 1 && this.posture.w >= 0.999 ? this.posture.kind : null;
-      const m = from && from !== kind ? chooseMotion(from, kind, { id: this.personId ?? this.id, spring, seconds }) : null;
+      const m = from && from !== kind ? chooseMotion(from, kind, { id: this.personId ?? this.id, spring, seconds, dims: this.life?.dims }) : null;
       if (m) {
         // A rise stands up where the knees were: the spot moves at once, the keys are drawn from it.
         if (m.shift > 0) this.shiftAlong(m.shift);
-        this.posture = { kind: m.def.from === 'stand' ? kind : m.def.from, w: 1, to: 1, rate: Infinity, motion: m, frame: motionFrame(m) };
+        // The hands brace where the body will land, not at the standing spot.
+        if (m.ends === 'fallen') {
+          const h = this.heading * Math.PI / 180, yaw = (this.heading + m.turn) * Math.PI / 180;
+          const e = this.e + (this.spaceE ?? 0) + Math.sin(h) * m.shift;
+          const n = this.n + (this.spaceN ?? 0) + Math.cos(h) * m.shift;
+          const feet = this.heightAt(e, n), head = this.heightAt(e + 1.6 * Math.sin(yaw), n + 1.6 * Math.cos(yaw));
+          const slope = Math.atan2(head - feet, 1.6);
+          m.landing = { e, n, yaw, feet, slope: Math.abs(slope) < 0.35 ? slope : 0, hands: m.keys.at(-1).hands };
+        }
+        this.posture = { kind: m.def.from === 'stand' && m.ends !== 'fallen' ? kind : m.def.from, w: 1, to: 1, rate: Infinity, motion: m, frame: motionFrame(m) };
         this.place();
         return true;
       }
@@ -2506,7 +2515,12 @@ export class HumanActor {
     const m = this.posture?.motion;
     if (!m) return;
     if (m.shift < 0) this.shiftAlong(m.shift);
+    if (m.ends === 'fallen') {
+      this.heading = (this.heading + m.turn) % 360;
+      this.stepped = null;
+    }
     this.posture = m.ends === 'stand' ? null : { kind: m.ends, w: 1, to: 1, rate: Infinity };
+    if (m.landing) this.posture.landing = m.landing;
     const q = m.queued; m.queued = null;
     if (q && !m.released) { m.released = true; this.walkPath(q.points, q.opts); }
     this.place();
@@ -2658,10 +2672,16 @@ export class HumanActor {
       const hipY = this.life?.dims?.hipY ?? 0.95, tip = f.tip * (Math.PI / 180), w = f.w;
       const x = (f.hip[0] - hipY * Math.sin(tip)) * w, y = (f.hip[1] - hipY * Math.cos(tip)) * w;
       const h = (this.heading ?? 0) * (Math.PI / 180);
-      this.root.rotation.y = headingToYaw(this.heading % 360);
+      this.root.rotation.y = headingToYaw((this.heading + (f.turn ?? 0)) % 360);
       this.root.rotation.x = tip * w;
       this.root.position.x += Math.sin(h) * x; this.root.position.z -= Math.cos(h) * x;
       this.root.position.y += y;
+      const landing = this.posture.motion?.landing;
+      if (landing && this.standY == null && Number.isFinite(landing.feet)) {
+        const contact = f.turn / this.posture.motion.turn;
+        this.root.rotation.x -= contact * landing.slope;
+        this.root.position.y += contact * (landing.feet - this.foot.y);
+      }
       if (this.taskState?.kind) this.carryTaskThings();   // T-4322 (H37)
       return;
     }
@@ -2673,6 +2693,7 @@ export class HumanActor {
     // T-4434: standing, `lean` (degrees, forward) tips him from the ankles, feet kept where they are (an oarsman's rock).
     this.root.rotation.x = lying ? lying.root * (Math.PI / 180) * w : (this.lean ? this.lean * (Math.PI / 180) : 0);
     if (lying) this.root.position.y += lying.lift * w;
+    if (this.posture?.landing && this.standY == null) this.root.rotation.x -= this.posture.landing.slope * w;
     // T-4322 (H37): what is in the hands goes with the figure, as the hands do (carryTaskThings).
     if (this.taskState?.kind) this.carryTaskThings();
   }
@@ -2688,18 +2709,23 @@ export class HumanActor {
     const f = p.frame;
     const def = f ? null : POSTURES[p.kind];
     let hands = null, w = 0;
-    if (f) { hands = { [f.side]: f.hands.a, [f.side === 'l' ? 'r' : 'l']: f.hands.b }; w = f.w; }
+    const landing = p.motion?.landing ?? p.landing;
+    if (landing) {
+      const side = this.life?.laidSide ?? 'l', targets = f?.hands ?? landing.hands;
+      hands = { [side]: targets.a, [side === 'l' ? 'r' : 'l']: targets.b }; w = p.w;
+    }
+    else if (f) { hands = { [f.side]: f.hands.a, [f.side === 'l' ? 'r' : 'l']: f.hands.b }; w = f.w; }
     else if (def?.hands) { hands = { l: def.hands, r: def.hands }; w = p.w; }
-    const out = { yield: !f && def?.root && def.limbs && !def.hands ? p.w : 0, l: null, r: null };
+    const out = { yield: !f && def?.root && def.limbs && !def.hands ? p.w : f?.laid ?? 0, l: null, r: null };
     if (!hands || !(w > 0)) return out;
-    const h = (this.heading ?? 0) * (Math.PI / 180), fe = Math.sin(h), fn = Math.cos(h), re = Math.cos(h), rn = -Math.sin(h);
+    const h = landing?.yaw ?? (this.heading ?? 0) * (Math.PI / 180), fe = Math.sin(h), fn = Math.cos(h), re = Math.cos(h), rn = -Math.sin(h);
     const ground = this.standY ?? this.heightAt(this.e, this.n);
     for (const s of ['l', 'r']) {
       const H = hands[s];
       if (!H) continue;
       const out1 = s === 'l' ? -1 : 1; // out from the middle: the left hand to the figure's left
       const [x, y, o] = H.pos, [po, pu, pf] = H.pole;
-      const e = this.e + fe * x + re * o * out1, n = this.n + fn * x + rn * o * out1;
+      const e = (landing?.e ?? this.e) + fe * x + re * o * out1, n = (landing?.n ?? this.n) + fn * x + rn * o * out1;
       const pos = enuToWorld(e, n, this.heightAt(e, n) + y, new THREE.Vector3());
       if (!Number.isFinite(pos.y)) pos.y = ground + y;
       const pole = new THREE.Vector3(fe * pf + re * po * out1, pu, -(fn * pf + rn * po * out1)).normalize();
@@ -3849,7 +3875,10 @@ export class HumanActor {
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
       if (gait) {
-        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
+        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        // The 1812 wagon carries seated passengers between updates. Their hips rest on the seat,
+        // so the gait must not plant their feet on the road and shuffle after the moving wagon.
+        g.posed = this.posture?.frame?.w > 0 || (this.posture?.w > 0 && POSTURES[this.posture.kind]?.planted === 'seat');
         g.ground = this.footGround();
         // T-4316 (H31): what the person carries (the life layer's: its share of their mass), for the walk.
         g.load = this.life?.bound ? this.life.load : null;

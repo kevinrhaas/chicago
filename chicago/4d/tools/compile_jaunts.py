@@ -223,6 +223,22 @@ class Compiler:
         html = (self.root / 'renderers/web/index.html').read_text()
         self.refs['topic'] = {key: {} for key in re.findall(r'data-topic="([a-z-]+)"', html)}
 
+    def fair_plates(self):
+        # Both the loading-evidence gate and the Jaunt compiler run on clean
+        # checkouts, before publish generates data/pictures. Build from the same
+        # authored records as the viewer. Never trust a stale gallery on disk.
+        if self.scene_id not in ('1893', '1933'):
+            return {}
+        if not hasattr(self, '_fair_plates'):
+            from compile_pictures import add_exposition, add_fair_pictures
+            doc = {'by_structure': {}, 'names': {}}
+            if self.scene_id == '1893':
+                images = read(self.root.parent / 'prairie_1904_v1/data/images.json')
+                add_exposition(doc, images, self.refs['source'], root=self.root)
+            add_fair_pictures({self.scene_id: doc}, self.scene_id, root=self.root)
+            self._fair_plates = doc['by_structure']
+        return self._fair_plates
+
     def figures(self):
         if not hasattr(self, '_figures'): self._figures = figure_ids(self.root)
         return self._figures
@@ -280,8 +296,7 @@ class Compiler:
         if plate and plate['structure'] not in self.refs['structure']:
             # The fair exhibits live in the district layer, outside the structure index.
             # Accept a specific credited, held picture of that exhibit in this scene only.
-            pictures = read(self.data / f'pictures/{self.scene_id}.json', {}) if self.scene_id in ('1893', '1933') else {}
-            held = pictures.get('by_structure', {}).get(plate['structure'], [])
+            held = self.fair_plates().get(plate['structure'], [])
             require(any(p.get('id') == plate.get('picture') and p.get('holder') and p.get('rights')
                         and (p.get('held') or {}).get('t') for p in held),
                     f"plate names an unknown structure or missing fair picture: {plate['structure']}")

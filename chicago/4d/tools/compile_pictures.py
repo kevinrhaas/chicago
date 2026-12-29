@@ -679,15 +679,15 @@ WALK_1893 = {"electricity", "woman", "illinois", "chinese", "vienna", "german",
              "java", "libbey", "dairy", *COMPARISON_M_1893}
 
 
-def add_exposition(doc, images, sources):
+def add_exposition(doc, images, sources, *, root=ROOT):
     # The sparse browser builds omit research documents. Like 1933, keep
     # both compiler inputs with the fair survey.
-    folder = ROOT / "data/traces/fairgrounds/1893"
+    folder = root / "data/traces/fairgrounds/1893"
     notes = load_json(folder / "exhibits.json")
     controls = load_json(folder / "sightlines.json")
     if not isinstance(notes, dict) or not isinstance(controls, dict):
         raise ValueError(f"Missing 1893 exhibits.json or sightlines.json in {folder}")
-    context = load_json(ROOT / "data/context/1893.json")
+    context = load_json(root / "data/context/1893.json")
     sites = [b for district in context["fair_districts"] for b in district["buildings"]]
     sites.extend(context["fair_basin"]["sites"])
     sites.append(context["fair_landmark"])
@@ -760,9 +760,9 @@ def add_exposition(doc, images, sources):
         raise ValueError("Every registered 1893 plate needs a unique viewpoint decision")
 
 
-def add_reference_views(doc, scene, names):
+def add_reference_views(doc, scene, names, *, root=ROOT):
     """Public reading links. Keep external sources separate from stored plates and cameras."""
-    rows = load_json(ROOT / f"data/traces/fairgrounds/{scene}/reference-views.json")
+    rows = load_json(root / f"data/traces/fairgrounds/{scene}/reference-views.json")
     teich_views = {
         "teich-417065": "Adler Planetarium · COP1357",
         "teich-416721": "Cascades of the Months · COP1016",
@@ -845,10 +845,10 @@ def add_reference_views(doc, scene, names):
         doc["fairReferences"][sid] = references
 
 
-def add_fair_pictures(out, scene):
+def add_fair_pictures(out, scene, *, root=ROOT):
     """Scene positions for fair exteriors that have no individual house placement."""
     doc = out[scene]
-    context = load_json(ROOT / f"data/context/{scene}.json")
+    context = load_json(root / f"data/context/{scene}.json")
     sites_by_id = {item["id"]: item for district in context["fair_districts"] for item in district["buildings"]}
     names = {key: item["label"] for key, item in sites_by_id.items()}
     # These freestanding landmarks use a centre rather than a district polygon.
@@ -859,7 +859,7 @@ def add_fair_pictures(out, scene):
     bridge_ids = {b["id"] for b in context.get("lagoon_bridges", [])}
     if context.get("north_bridge"):
         bridge_ids.add(context["north_bridge"]["id"])
-    add_reference_views(doc, scene, names.keys() | bridge_ids)
+    add_reference_views(doc, scene, names.keys() | bridge_ids, root=root)
     for bridge in [*context.get("lagoon_bridges", []), context.get("north_bridge")]:
         if bridge and bridge.get("label"):
             names[bridge["id"]] = bridge["label"]
@@ -869,7 +869,7 @@ def add_fair_pictures(out, scene):
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
     seen = {entry["id"] for rows in doc["by_structure"].values() for entry in rows}
-    for row in load_json(ROOT / f"data/traces/fairgrounds/{scene}/photos.json"):
+    for row in load_json(root / f"data/traces/fairgrounds/{scene}/photos.json"):
         key, sites = row["id"], row["sites"]
         if (key in seen or not re.fullmatch(r"[a-z0-9-]+", key) or not sites
                 or len(set(sites)) != len(sites) or not set(sites) <= names.keys()):

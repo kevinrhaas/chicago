@@ -424,24 +424,48 @@ export function poleGeometry(m) {
   const armL = m.arm_len_m ?? 1.8;
   const pins = pinOffsets(m);
   const step = m.arm_step_m ?? 0.6;
-  // The pole, its arms, pins and insulators; `sides` the pole's, `insSides` the insulators'. The
-  // close level is round at a step away (a 0.32 m butt of 8 sides is out of round by 12 mm, four
-  // pixels at 2 m); the near one past CLOSE_M, where 10 sides are under a pixel.
+  // T-4771. A skirt and a short neck under a raised crown. The wire
+  // enters the insulator at the same 0.24 m seat used by pinWorld below.
+  // All pins in a level share the same template. Triangulate the base
+  // from a rim vertex to save two triangles per insulator.
+  const bell = (n) => {
+    const base = new THREE.CircleGeometry(0.045, n);
+    const faces = [];
+    for (let k = 2; k < n; k += 1) faces.push(1, k, k + 1);
+    base.setIndex(faces);
+    base.rotateX(Math.PI / 2).rotateY(-Math.PI / 2);
+    return merge([
+      at(new THREE.CylinderGeometry(0.043, 0.045, 0.045, n, 1, true), 0.1775),
+      at(new THREE.CylinderGeometry(0.026, 0.043, 0.04, n, 1, true), 0.22),
+      at(new THREE.ConeGeometry(0.026, 0.021, n, 1, true), 0.2505),
+      at(base, 0.155),
+    ]);
+  };
+  // T-4771. Reconstructed knees reach from the pole into the underside of
+  // each arm, well clear of the next row. Omit the buried ends of both
+  // knees and pins to keep Light within the old triangle budget.
   const level = (sides, insSides) => {
     const wood = [at(new THREE.CylinderGeometry(rt, rb, H, sides), H / 2)];
     const glass = [];
+    const insulator = arms && pins.length ? bell(insSides) : null;
     for (let k = 0; k < arms; k += 1) {
       const y = armY - k * step;
       wood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), y));
+      const run = armL * 0.29, drop = Math.min(0.38, step * 0.55);
+      for (const sign of [-1, 1]) {
+        const knee = square(0.045, 0.045, Math.hypot(drop, run), true);
+        knee.rotateX(sign * Math.atan2(run, drop));
+        knee.translate(0, y - drop / 2, sign * run / 2);
+        wood.push(knee);
+      }
       for (const z of pins) {
-        const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4), y + 0.11);
+        const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4, 1, true), y + 0.11);
         pin.translate(0, 0, z);
         wood.push(pin);
-        const ins = at(new THREE.CylinderGeometry(0.03, 0.045, 0.09, insSides), y + 0.2);
-        ins.translate(0, 0, z);
-        glass.push(ins);
+        glass.push(insulator.clone().translate(0, y, z));
       }
     }
+    insulator?.dispose();
     return { wood: merge(wood), glass: glass.length ? merge(glass) : null };
   };
   // Past the near ring a pole is a few pixels wide: six sides, so it is not a square post edge-on.
@@ -451,8 +475,8 @@ export function poleGeometry(m) {
   const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 6), H / 2)];
   for (let k = 0; k < arms; k += 1) farWood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), armY - k * step));
   return {
-    close: level(20, 10),
-    near: level(10, 6),
+    close: level(20, 8),
+    near: level(10, 5),
     far: { wood: merge(farWood), glass: null },
   };
 }

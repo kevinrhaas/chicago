@@ -1,0 +1,315 @@
+{
+  "1812": [
+    {
+      "frame": 0,
+      "take": "t30-fort-sunrise.mp4",
+      "first": 22,
+      "count": 84,
+      "sha256": "2b1a0482cdb383f138489a86e86f3763cda1dc5ca13655373eca5f7189cef34b"
+    },
+    {
+      "frame": 84,
+      "take": "1812-river-boat.mp4",
+      "first": 4,
+      "count": 114,
+      "sha256": "93b9888a526b4e9dcaf7316e4d7fdeb395ac8399fa2743c6a66db9ad6b4bafc5"
+    },
+    {
+      "frame": 198,
+      "take": "1812-wagon.mp4",
+      "first": 13,
+      "count": 58,
+      "sha256": "9bd6c09489d4dc3300a4cb343fa0f96d71478230cad637924bfde2166838b0af"
+    },
+    {
+      "frame": 256,
+      "take": "t31-garrison-column.mp4",
+      "first": 51,
+      "count": 61,
+      "sha256": "4c45f03e3c89c81887e7b14f0cee57d18d1c591ce63b7122ba9a84b1d88fe725"
+    },
+    {
+      "frame": 317,
+      "take": "1812-the-bank.mp4",
+      "first": 32,
+      "count": 125,
+      "sha256": "e71929d359957c36f483846521e2203d3f91b19ff8f60358cf73cabf0adb5944"
+    },
+    {
+      "frame": 442,
+      "take": "t37-fort-roof-falls.mp4",
+      "first": 97,
+      "count": 76,
+      "sha256": "e054d9f7c6cef85b140b1fe1d4711c2d443f2edecde656fb4c8cb10f7d6779b9"
+    },
+    {
+      "frame": 518,
+      "take": "t38-fort-ashes.mp4",
+      "first": 12,
+      "count": 118,
+      "sha256": "5b97dae33d9c79d5150dcf13aac671cf16ee73151b01c8a9d32aa660c45f516e"
+    }
+  ],
+  "1835": [
+    {
+      "frame": 0,
+      "take": "1835-lighthouse.mp4",
+      "first": 3,
+      "count": 90,
+      "sha256": "785663c98cb5824f03ae99de8759878fef58d9749b9076062157742f9a2d23c9"
+    },
+    {
+      "frame": 90,
+      "take": "1835-forks-fly.mp4",
+      "first": 5,
+      "count": 98,
+      "sha256": "f3147512bbcdc7bbf791f51493d85e3a61ab140a119329609de20d8f4e3a6824"
+    },
+    {
+      "frame": 188,
+      "take": "1835-tremont.mp4",
+      "first": 2,
+      "count": 44,
+      "sha256": "71dd970a00d4910c373c851a62ff52e68f4e73e70efb31e5d5bdd1426b15bfae"
+    },
+    {
+      "frame": 232,
+      "take": "t32-lake-street-1835.mp4",
+      "first": 117,
+      "count": 108,
+      "sha256": "83424194d48bcfbb34837f586ab5d0dc4c256071d57e9b789195a91ea151f9a5"
+    },
+    {
+      "frame": 340,
+      "take": "1835-harbor.mp4",
+      "first": 20,
+      "count": 78,
+      "sha256": "29538ee387953289e8cf2867fb789a2bd6507a96f0bf1f02ffd6f83bda82e538"
+    },
+    {
+      "frame": 418,
+      "take": "1835-dusk.mp4",
+      "first": 3,
+      "count": 62,
+      "sha256": "caaeb817bdcb9d3c13e46a66e4d3a5528952676a80268d6e3635d9bc09a6accd"
+    },
+    {
+      "frame": 480,
+      "take": "t33-river-moon-1835.mp4",
+      "first": 3,
+      "count": 156,
+      "sha256": "b6013aa934485fe19a17d57b0bd386dd166f6550f5fbaeeff2ab4cf14736cc6c"
+    }
+  ],
+  "1871": [
+    {
+      "frame": 0,
+      "take": "1871-river-sweep.mp4",
+      "first": 49,
+      "count": 119,
+      "sha256": "e305f43091f20aafda572db01efcb9452cf41313ea3fe281c72086675ace9fa5"
+    },
+    {
+      "frame": 119,
+      "take": "t27-train-side.mp4",
+      "first": 4,
+      "count": 62,
+      "sha256": "684d6efc374981881ad5cc24eeab3ff0217452db85f46119b400abdb8089b816"
+    },
+    {
+      "frame": 181,
+      "take": "1871-ball-game.mp4",
+      "first": 55,
+      "count": 82,
+      "sha256": "3246b27d3c6e6802bb1823b7003bd89fe3d37626a204d891fb3a6a81d1afa34d"
+    },
+    {
+      "frame": 263,
+      "take": "1871-opera-inside.mp4",
+      "first": 38,
+      "count": 82,
+      "sha256": "6a0884fce040f743994a3dd55e75e365cb19672b6b9cbdb32c92d0766680c403"
+    },
+    {
+      "frame": 345,
+      "take": "t12-barn-flame.mp4",
+      "first": 34,
+      "count": 68,
+      "sha256": "23aef6511f0a47df492db8cec6753a23a2a6b06abb932f40f588201d5fb8d4cb"
+    },
+    {
+      "frame": 413,
+      "take": "t17-ships-burning.mp4",
+      "first": 60,
+      "count": 79,
+      "sha256": "d90a9265e969635479a58c04c1013bdf09d266222724607265d6c1c52ecd0d1f"
+    },
+    {
+      "frame": 492,
+      "take": "t22-city-air.mp4",
+      "first": 88,
+      "count": 144,
+      "sha256": "19c780f67e40f36ad23a3b130ee6114dd7614de6871bf8cc75f8c23ea4188828"
+    }
+  ],
+  "1893": [
+    {
+      "frame": 0,
+      "take": "1893-fair-sweep.mp4",
+      "first": 72,
+      "count": 92,
+      "sha256": "48593147aa41f27c52c4ceb948f86bec1808ed0fd593c2bd203fb343ff5cb1d4"
+    },
+    {
+      "frame": 92,
+      "take": "1893-states.mp4",
+      "first": 38,
+      "count": 79,
+      "sha256": "8ab2318bf43e49a3e1830aaf4dfd2627d592732c7624ddf93b3ea372603c3c1e"
+    },
+    {
+      "frame": 171,
+      "take": "1893-nations.mp4",
+      "first": 49,
+      "count": 72,
+      "sha256": "323ff58e0f03b52d35bfee6ce319221155a77cb59fd8db743feede0e4d9677a4"
+    },
+    {
+      "frame": 243,
+      "take": "1893-cairo.mp4",
+      "first": 42,
+      "count": 59,
+      "sha256": "fe3927c6022105e272f642f08bce1101569a88181d2eb54d5a94ed8ec11862cc"
+    },
+    {
+      "frame": 302,
+      "take": "1893-wild-west-orbit.mp4",
+      "first": 113,
+      "count": 74,
+      "sha256": "eac14a0d80fc55221d61c6534281ed2038eac59e3dccaf0dbf7a625c970fc765"
+    },
+    {
+      "frame": 376,
+      "take": "1893-ferris.mp4",
+      "first": 73,
+      "count": 78,
+      "sha256": "de50a4e4ef2a5eae9e5fbfde5b7ce600d556cb5d115e27e069960c28c7faf094"
+    },
+    {
+      "frame": 454,
+      "take": "1893-court-night.mp4",
+      "first": 92,
+      "count": 62,
+      "sha256": "0fec98572cbbac36bcad7ba8ee0a3585cf7a70cbfd83bd80bd6aebf251e5cdfd"
+    },
+    {
+      "frame": 516,
+      "take": "1893-fireworks-court.mp4",
+      "first": 0,
+      "count": 120,
+      "sha256": "b2ee12b8ae584c95e42187ca7c6b629d47c132cc7a2aaf2c2ec36096556c2b34"
+    }
+  ],
+  "1904": [
+    {
+      "frame": 0,
+      "take": "t34-prairie-glide-1904.mp4",
+      "first": 36,
+      "count": 108,
+      "sha256": "180328e14b160438f90f179bace0408fbeb16892d3e9ddcf718afea7d3cb82c6"
+    },
+    {
+      "frame": 108,
+      "take": "1904-coach-reshoot.mp4",
+      "first": 57,
+      "count": 73,
+      "sha256": "3131e06b388e0ade75dba05fb8d8d471ae37ef0fb4df1ec1fa060699ece9f341"
+    },
+    {
+      "frame": 181,
+      "take": "1904-pullman-match.mp4",
+      "first": 65,
+      "count": 70,
+      "sha256": "0b50fb243102c89000bf0c918c9c12aabcb12fad0696e99a867df31aa454415b"
+    },
+    {
+      "frame": 251,
+      "take": "1904-house-inside.mp4",
+      "first": 6,
+      "count": 82,
+      "sha256": "0e4cbd4abd6231d96bdb8bae8f4ed602ac14c60c2e1f7855f82b8c3e9332e8dd"
+    },
+    {
+      "frame": 333,
+      "take": "1904-glessner-orbit.mp4",
+      "first": 131,
+      "count": 64,
+      "sha256": "58116b353a822c1cc3c598ecbc59bcef1c458bce3c910634936f082db1e7d4b0"
+    },
+    {
+      "frame": 397,
+      "take": "1904-snow-crane.mp4",
+      "first": 16,
+      "count": 84,
+      "sha256": "092d5b8fde982888a2abba9f24c7922c4582095f3090c49f63e60b9ef8488f6e"
+    },
+    {
+      "frame": 481,
+      "take": "1904-night-people.mp4",
+      "first": 96,
+      "count": 155,
+      "sha256": "69d6b0bc55f237c6e9dd00920747c3e8fbd9d8142f5a30697a61a0f89e02abeb"
+    }
+  ],
+  "1933": [
+    {
+      "frame": 0,
+      "take": "1933-sky-ride.mp4",
+      "first": 69,
+      "count": 99,
+      "sha256": "8e74275f3b36a961e960ed0f24f6cc728801b83b8c6d41c5a5aac472a597542a"
+    },
+    {
+      "frame": 99,
+      "take": "1933-chrysler-track.mp4",
+      "first": 33,
+      "count": 82,
+      "sha256": "ef636892044acc12c29787b61487347817003355a7d06ad0cee5123d6b643514"
+    },
+    {
+      "frame": 181,
+      "take": "1933-midway-dolly.mp4",
+      "first": 67,
+      "count": 69,
+      "sha256": "078d513aa0c4fb335824ad33f599d966ebb7b052aec80009355f66573c1d7c7d"
+    },
+    {
+      "frame": 250,
+      "take": "1933-turns-approach.mp4",
+      "first": 103,
+      "count": 66,
+      "sha256": "83b142e9ff4a9449a4f10d5e8969f7159b6abcc17e637417a1329d8855441256"
+    },
+    {
+      "frame": 316,
+      "take": "1933-turns-ride.mp4",
+      "first": 140,
+      "count": 79,
+      "sha256": "716520c72b3645cb87cac597eafe3b870b1b1e619db641bb048f23230abf068b"
+    },
+    {
+      "frame": 395,
+      "take": "1933-firestone.mp4",
+      "first": 74,
+      "count": 78,
+      "sha256": "2be7f4ca8a549c2de9685c3f9da309f17dc0c6f3c78ec6f7455d2e72bfc9675d"
+    },
+    {
+      "frame": 473,
+      "take": "1933-dusk.mp4",
+      "first": 25,
+      "count": 163,
+      "sha256": "9c0f106391da668b402e00e9691222927c8317c42f997c2224f3bf284d037587"
+    }
+  ]
+}

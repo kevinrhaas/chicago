@@ -551,7 +551,7 @@
    "clips": [
     {
      "take": "1893-wild-west-orbit",
-     "start": 3.0,
+     "start": 5.75,
      "in": 58.292,
      "length": 1.714,
      "speed": 1.0
@@ -571,8 +571,8 @@
    "out": 61.708,
    "clips": [
     {
-     "take": "1893-wild-west-rail",
-     "start": 0.4,
+     "take": "1893-balloon",
+     "start": 2.5,
      "in": 60.0,
      "length": 1.714,
      "speed": 1.0
@@ -780,7 +780,7 @@
    "clips": [
     {
      "take": "1933-midway-dolly",
-     "start": 0.5,
+     "start": 2.75,
      "in": 84.0,
      "length": 1.714,
      "speed": 1.75
