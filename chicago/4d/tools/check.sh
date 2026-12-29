@@ -8158,6 +8158,21 @@ step "the 1871 fronts' curves are finer near the eye, and every tier's fronts dr
 selftest "the front-level check fires on fronts all left near and on an uncapped near level" \
   node tools/test_front_levels_1871.mjs --self-test
 
+step "Packing case boards keep the markings and cleats (T-4789)" \
+  node tools/test_early_freight.mjs
+
+step "The 1812 factory cases clear the chimney foundation (T-4789)" \
+  node tools/test_factory_freight_clearance.mjs
+
+step "Dock timber courses follow the stock on every pile (T-4790)" \
+  node tools/test_dock_timber_1871.mjs
+
+step "Front and rear carriage wheels use the right rim size (T-4791)" \
+  node tools/test_carriage_detail.mjs
+
+step "Passenger lamps fit their frames at both fairs (T-4792)" \
+  node tools/test_fair_transit_detail.mjs
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of

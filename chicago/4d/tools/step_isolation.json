@@ -6342,6 +6342,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_carriage_detail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_cast_fittings.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6586,6 +6590,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_dock_timber_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_downtown_fronts_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6623,6 +6631,10 @@
       "wrote_ignored": []
     },
     "tools/test_early_architecture.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_early_freight.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6675,6 +6687,10 @@
       "wrote_ignored": []
     },
     "tools/test_facade_board_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_factory_freight_clearance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6755,6 +6771,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_throng_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_transit_detail.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

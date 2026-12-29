@@ -6,12 +6,12 @@ import * as THREE from 'three';
 import {nearRange} from './reach-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { BUS_HITCH, BUS_WHEEL, busRim, busSteer } from './bus-wheel-1933.js';
-import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
+import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, GLASS, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
   iron='#34373a', tyre='#1b1d20', leather='#8d4937';
 const BUS_SURFACES=new Map([[navy,ENAMEL],[blue,ENAMEL],[ivory,ENAMEL],[iron,ENAMEL],
-  [tyre,RUBBER],[silver,METAL],[leather,FABRIC]].map(([hex,code])=>[parseInt(hex.slice(1),16),code]));
+  [tyre,RUBBER],[silver,METAL],['#ffebaf',GLASS],[leather,FABRIC]].map(([hex,code])=>[parseInt(hex.slice(1),16),code]));
 
 // Rigid parts on one skinned coach keep the fleet at one draw per bus.
 // The two saloon axles roll together, the power unit steers at the hitch,
@@ -101,6 +101,24 @@ function builder(light) {
       return front ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
     });
     hull([ring(-d/2),ring(d/2)],c);
+  }
+  // T-4792. The lamp shell starts just inside the bonnet. Roll the
+  // plated lip back to the glass and crown the lens inside that rim.
+  function headlamp(y) {
+    const rings=[[7.415,.136,silver]];
+    if(!light) rings.push([7.46,.136,silver]);
+    rings.push([7.488,.118,iron],[7.474,.102]);
+    if(!light) rings.push([7.492,.076]);
+    const at=(i,j)=>{
+      const [x,r]=rings[i], angle=j*Math.PI/6;
+      return [x,y-r*Math.sin(angle),.86+r*Math.cos(angle)];
+    };
+    for(let j=0;j<12;j++) {
+      const next=(j+1)%12, last=rings.length-1;
+      for(let i=0;i<last;i++)
+        quad(at(i,j),at(i,next),at(i+1,next),at(i+1,j),rings[i][2] ?? '#c9af7b');
+      tri(at(last,j),at(last,next),[7.4975,y,.86],'#ffebaf');
+    }
   }
   // Revolve a single profile from the inner tyre wall into the raised hub.
   // Sharing the boundaries removes hidden caps beneath the wheel trim.
@@ -293,12 +311,20 @@ function builder(light) {
     box(4.38,0,.48,.72,1.06,.25,iron);
     box(7.43,0,.79,.071,.72,.83,silver);
     box(7.475,0,.79,.04,.65,.77,tyre);
-    if(!light) for(let i=-4;i<=4;i++) box(7.502,i*.066,.79,.02,.022,.73,silver);
+    // The folded grille bars reach both rails. Only the backs are
+    // buried in the dark radiator, so cap the exposed tips.
+    for(let i=-4;i<=4;i++) {
+      const y=i*.066;
+      const edge=(u,h)=>[u?7.494:7.512,y+.016*u,h];
+      for(const u of [-1,0])
+        quad(edge(u,.405),edge(u+1,.405),edge(u+1,1.175),edge(u,1.175),silver);
+      tri(edge(1,.405),edge(0,.405),edge(-1,.405),silver);
+      tri(edge(-1,1.175),edge(0,1.175),edge(1,1.175),silver);
+    }
     box(7.48,0,.34,.14,1.82,.09,silver);
     for(const k of [-1,1]) {
       bone=1;
-      disc(7.405,k*.57,.86,.136,.125,silver,true);
-      disc(7.48,k*.57,.86,.102,.035,'#ffebaf',true);
+      headlamp(k*.57);
       if (!light) for(let i=0;i<3;i++) disc(6.02+i*.294,k*(1.116-i*.024),1.023,.08,.072,tyre);
       for(const x of [-5.51,3.44,6.38]) {
         bone=x<0?2:x<6?5:k>0?3:4;
