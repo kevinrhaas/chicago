@@ -626,7 +626,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         } else await compileSliced(stand, target);
       }
       if (copiesOnly) {
-        if (primeStop) { for (const copy of copies) copy.dispose(); }
+        if (primeStop) { for (const copy of copies) copy.dispose?.(); }
         else heldCopies.push(...copies);
         return;
       }
@@ -721,7 +721,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       primeStop = true;
       if (primeTimer !== null) clearTimeout(primeTimer);
       if (readTimer !== null) clearTimeout(readTimer);
-      for (const copy of heldCopies.splice(0)) copy.dispose();
+      for (const copy of heldCopies.splice(0)) copy.dispose?.();
       if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw;
     },
   };
