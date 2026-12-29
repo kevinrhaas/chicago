@@ -43,7 +43,10 @@
   }
  ],
  "start": "\nif(!api.jaunts.replay())throw Error('March not active');\nfor(let i=0;i<350 && api.jauntStage.snapshot().clock<14;i++){\n window.__film.advance(1000/12);api.step();\n if(i%40===0)await new Promise(r=>setTimeout(r,0));\n}\nconst v=api.jauntStage.snapshot();\nif(Math.abs(v.clock-14)>0.15||v.teams.filter(x=>x.taken&&!x.hidden).length!==2)throw Error('Check column '+JSON.stringify(v.teams));\nreturn [v.clock,v.teams];\n",
- "seating_fix": {
-  "humans.js": "6d24138e753d2881567e3c74883f609c4428866265fbc97be32d0a8c664751bb"
+ "fall_fix": {
+  "human-actions.js": "57184e9d88585b45fdb79db4fa1804efa5bfb398dae8dafd46b35e7780e75e98",
+  "human-life.js": "32138483387f60dc728808a3ab567e14c5e71ce65fb8f5d61ecbde7bcb206a02",
+  "human-motions.js": "02de9637ecd8b440982404b51a268679154dbacd097c7be8dfa997a1e787f03d",
+  "humans.js": "b0f3338307c39f7974befcb7c35f718ad3a07ce7fff02cabacc723fe1e82e390"
  }
 }
