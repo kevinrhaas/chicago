@@ -16,22 +16,6 @@ The review master copies all 4,564 audio packets and 2,214 of 2,337 video packet
 from the 24 December release. The only new frames are 1399–1480 and 2016–2056
 (zero based). The updated cut list also supports a fresh render from the takes.
 
-### Install the review master before merging
-
-The GitHub connector could transfer the binary difference but rejected the full film.
-From the repository root on this branch, apply the difference once. It replaces the
-old MP4 and updates the reel entry in the film manifest together.
-
-```sh
-gzip -dc chicago/4d/tools/site_films/trailer-2026-12/reel-1229.patch.gz | git apply --index
-node chicago/4d/tools/site_films_ingest.mjs --check
-```
-
-Expected SHA-256 of `site-films/reel.b92127a8.mp4` is
-`b92127a818d692f352d7d44af9ec567fce147b31f2953831d922ea3b7b64a0d3`.
-After verifying the film, remove the temporary patch and these installation notes
-and commit the staged master and manifest on this branch.
-
 ## The 24 Dec update
 
 Asked for: the 1871 ball game, Buffalo Bill's Wild West, fireworks and lit night shots, without
