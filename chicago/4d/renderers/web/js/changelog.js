@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4383, ts: '2026-12-29T00:20:57.167Z', date: 'Dec 28, 2026, 6:20 PM CT', title: 'Smoother arrivals and faster Great Fire lighting', kind: 'improvement',
+    items: [
+      'On 32-bit desktop browsers, the city gives the graphics card time to finish uploads between batches.',
+      'On low-memory computers, 1871 prepares the Great Fire lights during arrival so the first fire view can open sooner.',
+    ] },
   { v: 4382, ts: '2026-12-28T22:53:01.599Z', date: 'Dec 28, 2026, 4:53 PM CT', title: 'The Pullman carriage can collect its coachman in 1904', kind: 'fix',
     items: [
       'The carriage can appear even if Henry Windish has already stepped outside. Only one Henry appears at a time.',
