@@ -1,0 +1,37 @@
+{
+ "id": "1835-lighthouse",
+ "seconds": 4.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "keys": [
+  {
+   "e": 1063.0,
+   "n": 163.0,
+   "alt": 10.5,
+   "yaw": 313.0,
+   "pitch": 3.0
+  },
+  {
+   "e": 1056.0,
+   "n": 159.0,
+   "alt": 11.0,
+   "yaw": 356.0,
+   "pitch": 0.0
+  },
+  {
+   "e": 1048.0,
+   "n": 159.0,
+   "alt": 12.0,
+   "yaw": 33.0,
+   "pitch": -2.0
+  }
+ ],
+ "type": "film",
+ "setup": "api.timeOfDay.set('daybreak');api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);for(let i=0;i<4;i++) api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm, d: api.timeOfDay.current?.date, w: api.weather.current?.key};",
+ "crf": 12,
+ "state": "04:40 daybreak",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1835/lighthouse.json); batch 4 Ultra reshoot: archive reshoot.py state restore, Ultra tail after the archive setup",
+ "pre": []
+}
