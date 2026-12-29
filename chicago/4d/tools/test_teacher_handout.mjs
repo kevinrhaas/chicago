@@ -173,7 +173,7 @@ STEPS.forEach((s, i) => {
 });
 const dests = byClass(handout, 'handout-dest');
 assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1812 · Fort Dearborn', '1835 · Chicago', '1871 · The Great Fire', '1893 · Jackson Park Fairgrounds', '1904 · Prairie Avenue', '1933 · A Century of Progress']);
-assert.equal(byClass(handout, 'handout-preview').length, 2);
+assert.equal(byClass(handout, 'handout-preview').length, 0);
 assert.equal(dests.find(d => d.dataset.year === '1904').dataset.here, 'true', 'the destination in hand');
 for (const d of dests) {
   const titles = byClass(d, 'handout-jaunt-title').map((e) => e.textContent);

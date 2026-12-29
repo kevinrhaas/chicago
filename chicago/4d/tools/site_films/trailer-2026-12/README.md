@@ -4,6 +4,19 @@ The site trailer (`reel`) as the owner locked it on 2026-12-17 (83.7 s, Portage 
 2026-12-24 (97.4 s) with the shows and the lit fairs. Everything needed to reshoot its shots exactly,
 when the city improves, and to cut it again.
 
+## Year and subject captions (T-4784)
+
+The installed reel adds the captions in [subjects.json](subjects.json) to the Ultra master. Each row gives a zero-based starting frame, the date and the subject. An empty row leaves the fast sequence of category names and the closing title clear. The Flying Turns sign is followed by a view aboard the Cyclone. The photo and the model of George Pullman’s house have separate dates.
+
+Run from the repository root with Playwright, Chrome and FFmpeg. Retrieve the exact input before running the caption pass. The original year artwork in the historical Ultra package is part of the comparison master. The new cards cover the original dates throughout each shot. Only the picture is re-encoded.
+
+```sh
+git show 57fafba152e04f:site-films/reel.5e839d83.mp4 > /tmp/ultra-master.mp4
+node chicago/4d/tools/site_films/trailer-2026-12/caption.cjs /tmp/ultra-master.mp4 /tmp/reel.mp4
+```
+
+Check the 2,337 video timestamps and the timestamps and hashes of all 4,564 AAC packets against the input. Inspect the transitions at frames 370, 1858 and 1934 as well as every change of year. The first caption fades up with the opening shot.
+
 ## 29 December pickup
 
 Keep the locked 97.375 seconds and the Portage soundtrack. The race now opens on the
@@ -16,7 +29,7 @@ The initial 29 December review master copied all 4,564 audio packets and 2,214 o
 from the 24 December release. Its only new frames were 1399–1480 and 2016–2056
 (zero based). The updated cut list also supports a fresh render from the takes.
 
-The [final Ultra conform](ultra-1229/README.md) uses that approved review master as its reference. It refreshes 15 shots inside the approved cuts. For the installed master, use the verification report and edit lists there.
+The [final Ultra conform](ultra-1229/README.md) uses that approved review master as its reference. It refreshes 15 shots inside the approved cuts. Its verification report and edit lists describe the picture before the caption pass.
 
 ## The 24 Dec update
 
