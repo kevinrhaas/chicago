@@ -75,13 +75,15 @@
  */
 
 import * as THREE from 'three';
-import { deferGpuRead } from './program-warm.js';
 import { BOX_TABLE_MAX, POSITION_STEPS } from './compact-streams.js';
 
-let renderer = null;
+let renderer = null, deferRead = null;
 
 /** main.js hands over its renderer once; until then a pick falls back to the raycast. */
-export function setPickRenderer(r) { renderer = r ?? null; }
+export function setPickRenderer(r, deferBackgroundRead = null) {
+  renderer = r ?? null;
+  deferRead = deferBackgroundRead;
+}
 
 let pickLog = null;
 /** T-2826: each pick's start and end go to the black box (blackbox.js), so a reset
@@ -357,7 +359,7 @@ function readLater(gl) {
         return;
       }
       if (state !== gl.ALREADY_SIGNALED && state !== gl.CONDITION_SATISFIED) { done(null); return; }
-      if (deferGpuRead(gl, since)) { setTimeout(probe, POLL_MS); return; }
+      if (deferRead?.(gl, since)) { setTimeout(probe, POLL_MS); return; }
       const b = new Uint8Array(12);
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
       gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, b);

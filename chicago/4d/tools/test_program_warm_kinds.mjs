@@ -233,6 +233,38 @@ ok(drawn.includes(coach), 'the grace period ends even if the link never complete
 paced.dispose();
 performance.now = realNow; r.ready = true;
 
+// Each shadow refresh admits another pair of skinned variants. A repeated
+// caster shares the check already in flight.
+{
+  const budget = warmBeforeDraw(r, { scene, camera: cam, beforePrime: async () => {} });
+  const coat = new THREE.SkinnedMesh(plain.geometry, shared);
+  const previous = compiled.length;
+  frame(coat); await settle();
+  ok(compiled.length === previous + 1 && compiled.at(-1) === coat, 'the first skinned draw checks an already prepared material');
+  frame(coat);
+  ok(drawn.at(-1) === coat, 'the checked garment draws on the next frame');
+  const counts = [], plainCompile = r.compile;
+  r.compile = root => {
+    const mats = new Set();
+    root.traverse(o => mats.add(o.material));
+    counts.push(mats.size);
+    return mats;
+  };
+  r.getRenderTarget = () => ({}); r.setRenderTarget = () => {};
+  const parts = Array.from({ length: 5 }, () => {
+    const depth = new THREE.MeshDepthMaterial();
+    depth.onBeforeCompile = () => {};
+    return new THREE.SkinnedMesh(new THREE.BufferGeometry(), depth);
+  });
+  for (let pass = 0; pass < 4; pass++) {
+    for (const o of [...parts, parts[0]]) r.renderBufferDirect(cam, null, o.geometry, o.material, o);
+    await settle();
+  }
+  ok(counts.join() === '2,2,1', 'skinned shadow variants finish in pairs without duplicate compiles');
+  r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
+  budget.dispose();
+}
+
 // The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
 // PC's Edge, up to 0.8 s once frames are queued) before the first frame; draws are never held for
 // a first use (round 4 held them, and a carriage went past its give-up); later programs are read in

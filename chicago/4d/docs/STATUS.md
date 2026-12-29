@@ -8,7 +8,7 @@ A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both lan
 
 In 1871 the upload passes now keep the Great Fire's four dark lights with the other lights. Hiding their group made the loader build shaders the street could never use. On the UHD 630 this reduced the number of programs read during startup from 227 to 137.
 
-On a desktop running 32-bit Chrome, arriving figures use the same shader link budget as the town. A background read for vegetation, crowds or hover picking can wait for the latest frame to finish on the GPU, up to 450 ms from the original request. A tap still reads immediately. The first walk can still pause while the driver finishes a new shader.
+On a desktop running 32-bit Chrome, arriving figures use the same shader link budget as the town. Each shadow refresh admits at most two new skinned variants per batch. A background read for vegetation, crowds or hover picking can wait for the latest frame to finish on the GPU, up to 450 ms from the original request. A tap still reads immediately. The first walk can still pause while the driver finishes a new shader.
 
 The Great Fire changes existing building depth materials in place. Shadow preparation now checks their program keys again after a material update. On a 32-bit desktop, 1871 also prepares the street and landmark fire shaders on copies after arrival. In a UHD 630 test the longest individual draw fell from 4.0 seconds to 760 ms. The switch itself still took about eight seconds.
 

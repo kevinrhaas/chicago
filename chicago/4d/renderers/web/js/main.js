@@ -286,7 +286,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -2697,7 +2697,7 @@ async function boot() {
   }
   // T-2572: a tap on the plank walks, fences and yard goods is answered by a
   // one-pixel id pass on this renderer, so a phone need not keep their triangles.
-  setPickRenderer(renderer);
+  setPickRenderer(renderer, paceGpu ? deferGpuRead : null);
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.

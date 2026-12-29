@@ -316,7 +316,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
    * vertex alphas, tangents or more uv sets, was let through and its new program linked inside
    * the frame. So a material remembers the kinds of mesh it has drawn, and a mesh of a kind it
    * has not drawn yet is held back and built off the frame, as a new material is. A material
-   * that has drawn nothing through here yet is judged by its program alone, as before.
+   * that has drawn nothing yet normally relies on its program alone.
    */
   const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
   const variantOf = (o) => {
@@ -341,7 +341,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   };
   const newKind = (material, object) => {
     const kinds = drawnKinds.get(material);
-    return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
+    // A ready garment may have been prepared for another figure or target.
+    // Verify the first skinned variant under the actual draw state as well.
+    if (!kinds) return !!beforePrime && !!object.isSkinnedMesh;
+    return !kinds.has(variantOf(object));
   };
 
   /*
@@ -450,6 +453,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const sig = shadowSignature(o, m);
     let check = shadowChecks.get(sig);
     if (!check) {
+      // A newly visible figure can add five depth programs to one refresh.
+      // Budget new skinned variants before cloning. The next refresh retries
+      // any that did not fit, without retaining a caster that left the view.
+      if (beforePrime && o.isSkinnedMesh && shadowQueue.length >= 2) return null;
       let clone = null;
       try {
         clone = m.clone();
@@ -498,6 +505,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   }
   function holdShadow(material, object) {
     const check = shadowCheckFor(object, material);
+    if (!check) {
+      counters.shadowHeld = (counters.shadowHeld ?? 0) + 1;
+      return true;
+    }
     if (check.ready) return false;
     if (check.program) {
       if (retired(check.program) || check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
