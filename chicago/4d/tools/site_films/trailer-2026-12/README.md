@@ -1,8 +1,36 @@
-# The trailer, locked 2026-12-17, updated 2026-12-24
+# The trailer, locked 2026-12-17, updated 2026-12-29
 
 The site trailer (`reel`) as the owner locked it on 2026-12-17 (83.7 s, Portage main theme), updated on
 2026-12-24 (97.4 s) with the shows and the lit fairs. Everything needed to reshoot its shots exactly,
 when the city improves, and to cut it again.
+
+## 29 December pickup
+
+Keep the locked 97.375 seconds and the Portage soundtrack. The race now opens on the
+high orbit at 5.75 seconds into the take, with the Ferris wheel beyond the horses.
+Follow it with the balloon rising into the sky, then cut to the existing fireworks.
+Enter the 1933 Midway dolly at 2.75 seconds and leave while the stalls still fill both
+edges. The separate looping Midway clip uses the same interior stretch.
+
+The review master copies all 4,564 audio packets and 2,214 of 2,337 video packets
+from the 24 December release. The only new frames are 1399–1480 and 2016–2056
+(zero based). The updated cut list also supports a fresh render from the takes.
+
+### Install the review master before merging
+
+The GitHub connector could transfer the binary difference but rejected the full film.
+From the repository root on this branch, apply the difference once. It replaces the
+old MP4 and updates the reel entry in the film manifest together.
+
+```sh
+gzip -dc chicago/4d/tools/site_films/trailer-2026-12/reel-1229.patch.gz | git apply --index
+node chicago/4d/tools/site_films_ingest.mjs --check
+```
+
+Expected SHA-256 of `site-films/reel.b92127a8.mp4` is
+`b92127a818d692f352d7d44af9ec567fce147b31f2953831d922ea3b7b64a0d3`.
+After verifying the film, remove the temporary patch and these installation notes
+and commit the staged master and manifest on this branch.
 
 ## The 24 Dec update
 
@@ -19,7 +47,7 @@ over-correcting the locked cut. What changed:
 - Jobs: `jobs-1224/` (final cameras of all 19 takes filmed; README there has the rig and coordinates).
   Takes: `chicago-evidence`, branch `claude/project-thread-ntngja`, `trailer-1224/takes/` (each with its
   contact sheet; its README lists what was wrong in the build). `cut.py` reads them from `TRAILER_NEW`
-  (default: `trailer-1224/takes` beside `TRAILER_EV`). Takes filmed and not used: balloon, caravels,
+  (default: `trailer-1224/takes` beside `TRAILER_EV`). Takes left out of the 24 December cut: balloon, caravels,
   Chrysler track, a 1904 house inside, Court House dome, Illinois at night, Washington set piece,
   fireworks finale, searchlights, Wild West at night.
 

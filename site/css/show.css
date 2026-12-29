@@ -665,3 +665,26 @@ pre.code{max-width:100%;font-size:12.5px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:clamp(28px,4vw,48px)}
 .duo figure{margin:0}
 @media(max-width:620px){.duo{grid-template-columns:1fr}}
+
+/* In-page shortcuts use ordinary anchors, including without JavaScript. */
+.visit-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.visit-links a:not(.btn){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--edge-strong);color:var(--accent);font:500 14px/1.25 var(--body);text-decoration:none}
+.visit-links a:not(.btn):is(:hover,:focus-visible){background:var(--panel-raised);border-color:var(--accent)}
+#years .sec-head .visit-links a{font:500 16px/1 var(--mono);flex:1}
+.guide-jumps{padding-top:32px}
+#years,.year-head[id]{scroll-margin-top:90px}
+.h[id]{scroll-margin-top:132px}
+@media(max-width:580px){
+  #years .sec-head .visit-links{display:grid;grid-template-columns:repeat(3,1fr)}
+  .guide-jumps .visit-links{display:grid;grid-template-columns:repeat(3,1fr)}
+  .guide-jumps .visit-links a{padding:4px;text-align:center}
+}
+@media(max-width:365px){
+  .bar-in:has(.bar-slot){gap:5px}
+  .bar-in .brand{margin-right:0;font-size:11px;letter-spacing:.12em}
+  .bar-enter{padding-inline:8px}
+  .feature .copy{grid-template-columns:minmax(0,1fr)}
+  .copy .btn{white-space:normal;line-height:1.35;padding:8px 12px}
+  .specs li{display:grid;gap:4px}
+  .guide-jumps .visit-links{grid-template-columns:repeat(2,1fr)}
+}

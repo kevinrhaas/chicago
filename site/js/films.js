@@ -79,7 +79,7 @@ window.CHICAGO_FILMS = {
     "1933-fair-road": "1933-fair-road.f9e7439e.mp4",
     "1933-firestone": "1933-firestone.3d54aeeb.mp4",
     "1933-flying-turns": "1933-flying-turns.79277479.mp4",
-    "1933-midway": "1933-midway.f7648f0a.mp4",
+    "1933-midway": "1933-midway.3d190213.mp4",
     "1933-sky-ride": "1933-sky-ride.a2006418.mp4",
     "drive-boat": "drive-boat.304a41d9.mp4",
     "hero": "hero.5724b787.mp4",

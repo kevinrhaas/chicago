@@ -119,7 +119,7 @@ seg(3.4, [clip(P + '1871-barn.mp4', 0.0, 3.4)], [year(1871, 3.4)])
 seg(2.0, [clip(P + '1871-afire.mp4', 0.0, 2.0)], [year(1871, 2.0, 0, 0.2)])
 seg(58.29 - 55.71 + 0.6, [clip(Q + '1933-sky-ride.mp4', SKY_START, 58.29 - 55.71 + 0.6)], [year('1933p', 3.18, 0.3, 0.3)])
 # 24 Dec: the shows and the fairs after dark, 8 bars (the music's 46.12-59.85 s phrase plays once more under them)
-SHOWS = [('1893-wild-west-orbit', 3.0, b, '1893p'), ('1893-wild-west-rail', 0.4, b, '1893p'),
+SHOWS = [('1893-wild-west-orbit', 5.75, b, '1893p'), ('1893-balloon', 2.5, b, '1893p'),
          ('1893-fireworks-court', 0.0, 2 * b, '1893p'), ('1893-court-night', 6.0, b, '1893p'),
          ('1893-ferris-night', 1.0, b, '1893p'), ('1893-fireworks-shore', 0.9, b, '1893p'),
          ('1933-dusk', 4.5, b, '1933p')]
@@ -137,7 +137,7 @@ seg(3 * b, [], [card(C + 'c-closer.png', 0.3, 2.1), card(C + 'y-1890s.png', 0.15
 # 19 today: pivot scan with the weather
 seg(2 * b, [clip(T + 'today-pivot.mp4', 4.3, 2 * b)], [])
 # 20-22 1933 (Kevin r2, 09:38 CT): the Midway, up to the Flying Turns sign, then aboard a coaster
-seg(b, [clip(T + '1933-midway-dolly.mp4', 0.5, b, 1.75)], [year('1933p', b, 0.3, 0)])
+seg(b, [clip(T + '1933-midway-dolly.mp4', 2.75, b, 1.75)], [year('1933p', b, 0.3, 0)])
 seg(b, [clip(Q + '1933-turns-approach.mp4', 4.6, b, 1.6)], [year('1933p', b, 0, 0)])
 seg(b, [clip(Q + '1933-turns-ride.mp4', 6.4, b, 1.6)], [year('1933p', b, 0, 0.2)])
 # 22 cloudburst: your move
