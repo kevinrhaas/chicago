@@ -5,6 +5,8 @@
  *   node export_tiles.mjs --year 1835 --out <dir> [--tiles i0,j0,i1,j1] [--layers a,b]
  *        [--flora e0,n0,e1,n1,width] [--source <chicago/4d>] [--settle 20] [--bake-px 1024] [--force] [--check]
  *
+ *   node export_tiles.mjs --year 1835 --out <dir> --plants <minutes>      its ground plants (plants_export.mjs)
+ *
  * It serves a source tree, opens it in Chromium as a visitor does, and has
  * tile_capture.js read the scene the renderer built. Contract: docs/unreal/TILES.md.
  *
@@ -19,7 +21,7 @@
  * and only the files that differ are written. A tile's stamp holds no commit and no clock,
  * so a commit that does not touch a tile does not touch its stamp.
  *
- * Exit: 0 written or unchanged; 1 failed (nothing written); with --check, 3 when stale.
+ * Exit: 0 written or unchanged; 1 failed (nothing written); with --check, 3 when stale; with --plants, 3 when tiles are left to pack.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +31,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { clockAhead, dayFaults, FAIRS } from './scene_day.mjs';
+import { packer, join as joinPlants } from './plants_export.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => {
@@ -53,8 +56,8 @@ const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && 
 const options = { tile_m: T, tiles: args.tiles ?? null, layers: args.layers ?? null, bake_px: Number(args['bake-px'] ?? 1024), ...(args.flora ? { flora: args.flora } : {}), ...(args.day ? { day: args.day } : {}) };
 // For the test only: leave a layer out of the bakes, bring back the page's draw skipping, or ask for another season.
 const sabotage = args.sabotage ?? null; if (sabotage) options.sabotage = sabotage; const fixture = args.fixture ?? null; if (fixture) options.fixture = fixture;
-const walk = args.flora?.split(',').map(Number);
-if (walk && (walk.length !== 5 || !walk.every(Number.isFinite))) { console.error('--flora is e0,n0,e1,n1,width in metres'); process.exit(1); }
+const walks = args.flora?.split(';').map((w) => w.split(',').map(Number));
+if (walks?.some((w) => w.length !== 5 || !w.every(Number.isFinite))) { console.error('--flora is e0,n0,e1,n1,width in metres; several are parted by a semicolon'); process.exit(1); }
 const scene = JSON.parse(fs.readFileSync(path.join(ROOT, `data/scenes/${YEAR}.json`), 'utf8'));
 // The 1893 pages open on a day of the fair's own calendar (fair-calendar-1893.js), not on the scene file's date: both are written down.
 const asked = args.day && args.day !== scene.target_date ? { scene_file: scene.target_date, shown: args.day, why: args['day-why'] ?? null } : null;
@@ -62,7 +65,7 @@ if (args.day) { if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) { console.error('--day 
 const ahead = clockAhead(scene);
 const fieldMeta = `data/terrain/epochs/${scene.terrain_epoch}/heightfield.json`, fieldBin = fieldMeta.replace('.json', '.bin');
 const hashOf = (rel) => { const b = fs.readFileSync(path.join(ROOT, rel)); return { path: rel, bytes: b.length, sha256: sha256(b) }; };
-const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'scene_day.mjs', 'tile_capture_fairs.js', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
+const exporterFiles = ['export_tiles.mjs', 'tile_capture.js', 'web_drawing.js', 'texture_positions.js', 'still_layers.js', 'scene_day.mjs', 'tile_capture_fairs.js', ...(args.flora ? ['flora_corridor.js'] : [])].map((f) => { const b = fs.readFileSync(path.join(HERE, f)); return { path: `renderers/unreal/web_slice/${f}`, bytes: b.length, sha256: sha256(b) }; });
 const exporterDigest = payloadDigest(exporterFiles);
 
 /* ---- is anything different? ---- */
@@ -81,8 +84,11 @@ function staleness() {
   return why;
 }
 const why = staleness();
-if (!why.length && !args.force) { console.log(JSON.stringify({ year: YEAR, unchanged: true, inputs: prev.inputs.length, payload_digest: prev.payload_digest, seconds: secs() })); process.exit(0); }
-console.log(`stale: ${why.slice(0, 6).join('; ')}${why.length > 6 ? ` and ${why.length - 6} more` : ''}${args.force ? ' (forced)' : ''}`);
+if (args.plants) {   // they go with a finished export of the same web: its own code may have changed since
+  const other = prev ? why.filter((w) => w !== 'the exporter') : why; if (other.length) { console.error(`PLANTS REFUSED: export the year first (${other.slice(0, 4).join('; ')})`); process.exit(1); }
+}
+if (!why.length && !args.force && !args.plants) { console.log(JSON.stringify({ year: YEAR, unchanged: true, inputs: prev.inputs.length, payload_digest: prev.payload_digest, seconds: secs() })); process.exit(0); }
+if (!args.plants) console.log(`stale: ${why.slice(0, 6).join('; ')}${why.length > 6 ? ` and ${why.length - 6} more` : ''}${args.force ? ' (forced)' : ''}`);
 if (args.check) process.exit(3);
 
 /* ---- serve and open ---- */
@@ -91,7 +97,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const read = new Set(), absent = new Set(), got = new Map(), coming = new Map();
 // Every file goes to a staging folder beside the export first: a failed run changes nothing.
 const STAGE = `${OUT}.staging-${process.pid}`;
-const safe = /^(tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)$/;
+const safe = /^((tiles\/(e-?\d+_n-?\d+|outer)|prototypes|materials)\/[A-Za-z0-9_-]+\.(glb|json)|plants\/e-?\d+_n-?\d+\.bin)$/;
+const plants = args.plants && packer({ here: HERE, out: OUT, manifest: prev, minutes: Number(args.plants) || 5, only: prev.partial ? new Set(Object.keys(prev.tiles)) : null });
+if (plants && !plants.left().length) { const done = joinPlants(HERE, OUT, payloadDigest); console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); process.exit(done.joined ? 0 : 1); }
 let victim = null, opened = 0;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
@@ -103,6 +111,7 @@ const server = http.createServer((req, res) => {
     const name = url.slice('/__tiles/put/'.length); if (!safe.test(name)) { res.writeHead(400).end(); return; }
     if (!coming.has(name)) coming.set(name, []); const parts = coming.get(name); req.on('data', (d) => parts.push(d)); req.on('end', () => {
       if (req.headers['x-last'] !== '1') { res.writeHead(204).end(); return; } coming.delete(name);
+      if (plants) { plants.take(name, Buffer.concat(parts)); res.writeHead(204).end(); return; }
       const b = Buffer.concat(parts), e = { path: name, bytes: b.length, sha256: sha256(b) }; got.set(name, e);
       const old = prev?.files.find((f) => f.path === name);
       if (!old || old.sha256 !== e.sha256 || !fs.existsSync(path.join(OUT, name))) { const f = path.join(STAGE, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); e.changed = true; }
@@ -110,7 +119,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|web_drawing|texture_positions|flora_corridor)\.js$/);
+  const own = url.match(/^\/__tiles\/(tile_capture|tile_capture_fairs|web_drawing|texture_positions|still_layers|flora_corridor|plants_year|plants_pack)\.js$/);
   if (own) { res.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(path.join(HERE, `${own[1]}.js`)).pipe(res); return; }
   if (url === '/renderers/web/index.html') opened++;
   let file = path.join(ROOT, url);
@@ -177,11 +186,16 @@ try {
   const bootS = secs(), box = JSON.parse(fs.readFileSync(path.join(ROOT, fieldMeta))).box_local_enu_m;
   const bounds = { i0: Math.floor(box.e[0] / T), i1: Math.ceil(box.e[1] / T) - 1, j0: Math.floor(box.n[0] / T), j1: Math.ceil(box.n[1] / T) - 1 };
   console.log(`town ready in ${bootS} s; ${(bounds.i1 - bounds.i0 + 1) * (bounds.j1 - bounds.j0 + 1)} tiles in the measured field`);
-  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walk, sabotage, fixture, stored, fair }) => {
+  if (plants) {
+    const left = await plants.run(page, (s) => console.log(s)), done = left ? { joined: false, why: `${left} tiles are not packed yet` } : joinPlants(HERE, OUT, payloadDigest);
+    if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
+    console.log(JSON.stringify({ year: YEAR, plants: done, seconds: secs() })); clearInterval(watch); await browser.close(); server.close(); process.exit(left ? 3 : 0);
+  }
+  const result = await page.evaluate(async ({ T, bounds, tiles, layers, bakePx, spawn, walks, sabotage, fixture, stored, fair }) => {
     const m = await import('/__tiles/tile_capture.js'); let only = null;
     if (tiles) { const [i0, j0, i1, j1] = tiles.split(',').map(Number); only = new Set(); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) only.add(`e${i}_n${j}`); }
-    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, fair, corridor: walk && { from: walk.slice(0, 2), to: walk.slice(2, 4), width_m: walk[4] } });
-  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walk, sabotage, fixture, fair: FAIR ? { day: scene.target_date, eyes: recordSpots(ROOT, YEAR) } : null, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
+    return m.capture({ tile: T, tiles: only, bounds, layers: layers?.split(',') ?? null, bakePx, spawn, sabotage, fixture, stored, fair, corridors: walks?.map((w) => ({ from: w.slice(0, 2), to: w.slice(2, 4), width_m: w[4] })) });
+  }, { T, bounds, tiles: options.tiles, layers: options.layers, bakePx: options.bake_px, spawn: scene.spawn, walks, sabotage, fixture, fair: FAIR ? { day: scene.target_date, eyes: recordSpots(ROOT, YEAR) } : null, stored: (prev?.files ?? []).map((f) => f.path.match(/^tiles\/(.+)\/ground\.glb$/)?.[1]).filter(Boolean) });
   if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 5));
   if (result.notes.badBakes.length) await fail(`${result.notes.badBakes.length} bakes from above are not whole: ${result.notes.badBakes.slice(0, 5).join('; ')}`);
   // Nothing the page draws may go missing without a word: each layer is carried or named as left out.
@@ -230,6 +244,7 @@ try {
   let removed = 0; for (const f of prev?.files ?? []) if (!keep.has(f.path)) { fs.rmSync(path.join(OUT, f.path), { force: true }); removed++; }
   for (const k of gone) fs.rmSync(path.join(OUT, 'tiles', k), { recursive: true, force: true });
   fs.writeFileSync(manifestPath + '.tmp', JSON.stringify(manifest, null, 1) + '\n'); fs.renameSync(manifestPath + '.tmp', manifestPath);
+  const planted = joinPlants(HERE, OUT, payloadDigest); if (planted) console.log(`plants: ${JSON.stringify(planted)}`);
   peak = Math.max(peak, rss());
   // Times, sizes and the clock are a receipt, never part of the export's identity.
   const receipt = { year: YEAR, ...(openedAgain.length ? { opened_again_without: openedAgain } : {}), tiles: Object.keys(tiles).length, tiles_changed: changedTiles.length, tiles_retired: gone.length, changed: changedTiles.slice(0, 40), pictures_kept_but_for_rounding: Object.keys(rounded).length, most_pixels_off_by_one: Math.max(0, ...Object.values(rounded)), files_written: wrote, bytes_written: bytes, files_removed: removed, files: files.length, bytes: manifest.totals.bytes, payload_digest: manifest.payload_digest, seconds: secs(), boot_seconds: bootS, capture_ms: ms, largest_browser_process_mb: Math.round(peak), at: new Date().toISOString() };

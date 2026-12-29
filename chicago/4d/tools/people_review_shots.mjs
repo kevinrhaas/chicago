@@ -92,7 +92,7 @@ const LEG = opt('--leg');
 if (!LEGS[LEG]) { console.error(`--leg must be one of ${Object.keys(LEGS).join(', ')}`); process.exit(2); }
 const OUT = path.resolve(opt('--out', 'people-review'));
 const PREVIEWS = opt('--previews') ? path.resolve(opt('--previews')) : null;   // 960-pixel JPEG copies, for a log
-const W = Number(opt('--w', 1600)), H = Number(opt('--h', 1000));
+const W = 960, H = 720;
 const wanted = (opt('--groups', '') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 for (const g of wanted) if (!GROUPS[g]) { console.error(`no group "${g}" (groups: ${Object.keys(GROUPS).join(', ')})`); process.exit(2); }
 const groups = LEGS[LEG].filter((g) => !wanted.length || wanted.includes(g));
@@ -1858,27 +1858,137 @@ async function leg1904() {
   } finally { await page.close(); }
 }
 
-// ---- T-4719: the 1933 fair walks, stepped 0.5 m a frame at walking height ------------------------
-const WALKS_4719 = [
-  { id: 't4719-leif-eriksen', e: 2449, n: -5292, heading: 195, place: 'Leif Eriksen Drive by Chrysler Motors, over the Greyhound lanes (the owner\'s first picture, SSW 195)' },
-  { id: 't4719-burlington', e: 2531, n: -5808, heading: 207, place: 'the walk to the Burlington locomotive and its apron (the owner\'s second picture, SSW 207)' },
+// T-4720, walking pairs across the 1933 site.
+const WALKS_4720 = [
+  {
+    "id": "t4720-north",
+    "e": 2081,
+    "n": -2290,
+    "heading": 90,
+    "place": "north"
+  },
+  {
+    "id": "t4720-science",
+    "e": 2268,
+    "n": -2933,
+    "heading": 270,
+    "place": "science"
+  },
+  {
+    "id": "t4720-venetian",
+    "e": 2184,
+    "n": -3807,
+    "heading": 49,
+    "place": "venetian"
+  },
+  {
+    "id": "t4720-bed",
+    "e": 2297,
+    "n": -4815,
+    "heading": 94,
+    "place": "bed"
+  },
+  {
+    "id": "t4720-rail",
+    "e": 2569,
+    "n": -6002,
+    "heading": 45,
+    "place": "rail"
+  },
+  {
+    "id": "t4720-stage2",
+    "e": 2611,
+    "n": -5680,
+    "heading": 103,
+    "place": "stage2"
+  },
+  {
+    "id": "t4720-train2",
+    "e": 2523.5,
+    "n": -5818.1,
+    "heading": 207,
+    "place": "train2"
+  },
+  {
+    "id": "t4720-side",
+    "e": 1423.5,
+    "n": -4100,
+    "heading": 0,
+    "place": "side"
+  },
+  {
+    "id": "t4720-yard",
+    "e": 1810,
+    "n": -7113.5,
+    "heading": 90,
+    "place": "yard"
+  },
+  {
+    "id": "t4720-park",
+    "e": 3093,
+    "n": -6822.5,
+    "heading": 90,
+    "place": "park"
+  },
+  {
+    "id": "t4720-sears",
+    "e": 1939,
+    "n": -2520,
+    "heading": 100,
+    "place": "sears"
+  },
+  {
+    "id": "t4720-paris",
+    "e": 2150,
+    "n": -3900,
+    "heading": 72,
+    "place": "paris"
+  },
+  {
+    "id": "t4720-florida",
+    "e": 2355,
+    "n": -4813,
+    "heading": 95,
+    "place": "florida"
+  },
+  {
+    "id": "t4720-island",
+    "e": 2423,
+    "n": -3147,
+    "heading": 150,
+    "place": "island"
+  },
+  {
+    "id": "t4720-lakeside",
+    "e": 2280,
+    "n": -4324,
+    "heading": 295,
+    "place": "lakeside"
+  },
+  {
+    "id": "t4720-aquarium",
+    "e": 2009,
+    "n": -2074,
+    "heading": 80,
+    "place": "aquarium"
+  }
 ];
 async function walks1933(page, tier) {
-  for (const w of WALKS_4719) {
+  for (const w of WALKS_4720) {
     const a = toRad(w.heading), id = `${w.id}-${tier}`;
     await attempt('materials', id, async () => {
       await page.evaluate(({ e, n, a }) => window.__rv.stand(e, n, e + Math.sin(a) * 10, n + Math.cos(a) * 10), { e: w.e, n: w.n, a });
-      await settle(page, 40);
+      await settle(page, 8);
       const frames = [];
-      for (let i = 0; i < 12; i++) {
-        const e = w.e + Math.sin(a) * .5 * i, n = w.n + Math.cos(a) * .5 * i;
+      for (let i = 0; i < 2; i++) {
+        const e = w.e + Math.sin(a) * 2 * i, n = w.n + Math.cos(a) * 2 * i;
         await step(page, 1);
         const g = await page.evaluate(({ e, n }) => window.__rv.ground(e, n), { e, n });
-        const cam = await page.evaluate((c) => window.__rv.draw(c), { e, n, y: g + 1.6, le: e + Math.sin(a) * 16, ln: n + Math.cos(a) * 16, ly: g - .1, fov: 62 });
-        frames.push({ file: await grab(page, fileFor('materials', `${id}-f${String(i).padStart(2, '0')}`)), walked_m: .5 * i, camera: cam });
+        const cam = await page.evaluate((c) => window.__rv.draw(c), { e, n, y: g + 1.6, le: e + Math.sin(a) * 9, ln: n + Math.cos(a) * 9, ly: g - .74, fov: 59 });
+        frames.push({ file: await grab(page, fileFor('materials', `${id}-f${String(i).padStart(2, '0')}`)), walked_m: 2 * i, camera: cam });
       }
       addShot({ group: 'materials', id, kind: 'strip', frames, year: 1933, tier, place: w.place,
-        camera: { note: 'eye 1.6 m over the ground, 62 degree lens, aimed 16 m ahead at the ground, stepped 0.5 m forward a frame' }, time_of_day: '1933-07-01 10:30' });
+        camera: { note: 'eye 1.6 m over the ground, 59 degree lens, aimed 9 m ahead 0.74 m below ground, stepped 2 m forward a frame' }, time_of_day: '1933-07-01 10:30' });
     });
   }
 }
@@ -1886,10 +1996,10 @@ async function leg1933Walks() {
   const page = await bootTown(1933, '1933-07-01', '10:30');
   try {
     await walks1933(page, 'full');
-    await attempt('materials', 't4719-light', async () => {
+    await attempt('materials', 't4720-light', async () => {
       await page.evaluate(() => window.__chicago4d.setDetail('light'));
       await settle(page, 90, () => window.__chicago4d?.detail === 'light');
-      note(`T-4719 light: ${JSON.stringify(await page.evaluate(() => ({ detail: window.__chicago4d.detail })))}`);
+      note(`T-4720 light: ${JSON.stringify(await page.evaluate(() => ({ detail: window.__chicago4d.detail })))}`);
     });
     await walks1933(page, 'light');
   } finally { await page.close(); }

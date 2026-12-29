@@ -16,6 +16,17 @@ for (const year of years) {
     assert.equal(only[flag], flag !== 'riverGlint' || year === '1871');
     none(Object.fromEntries(Object.entries(only).filter(([key]) => key !== flag)));
   }
+  const street = {
+    flagCloth: true,
+    lampFalloff: year === '1871' || year === '1904',
+    windowGlass: year === '1871',
+  };
+  for (const [flag, expected] of Object.entries(street)) {
+    assert.equal(p[flag], expected, year + ' ' + flag);
+    const only = pick(year, 'realism=0&' + flag + '=1');
+    assert.equal(only[flag], expected);
+    none(Object.fromEntries(Object.entries(only).filter(([key]) => key !== flag)));
+  }
   assert.equal(p.pierFlow, year === '1871');
   assert.equal(p.brickBounce, year === '1871');
   assert.equal(p.paneRefl, year === '1904');

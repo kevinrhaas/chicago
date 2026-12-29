@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 4373, ts: '2026-12-28T14:47:24.660Z', date: 'Dec 28, 2026, 8:47 AM CT', title: '1933 fair paving no longer flickers through as you walk', kind: 'fix',
+    items: [
+      'The Greyhound lanes on Leif Eriksen Drive show at every distance, not only at your feet.',
+      'The Burlington apron by the locomotive lies under the walk instead of flashing over it.',
+    ] },
+  { v: 4372, ts: '2026-12-28T14:29:37.083Z', date: 'Dec 28, 2026, 8:29 AM CT', title: 'Wind in the flags and light along the street', kind: 'improvement',
+    items: [
+      'Flags hang in folds when the wind drops and stream out when it rises.',
+      'Street lamps cast a softer pool of light in 1871 and 1904.',
+      'Watch the reflections change as you pass an 1871 shop window.',
+    ] },
+  { v: 4371, ts: '2026-12-28T13:55:29.419Z', date: 'Dec 28, 2026, 7:55 AM CT', title: 'Seated women\'s knees and hands no longer poke through skirts', kind: 'fix',
+    items: [
+      'On a bench, a long skirt now goes over the bent knee instead of letting it through.',
+      'Seated women and girls in skirts rest their hands on their laps.',
+    ] },
+  { v: 4370, ts: '2026-12-28T12:43:47.544Z', date: 'Dec 28, 2026, 6:43 AM CT', title: 'From the post office to the children’s library', kind: 'feature',
+    items: [
+      'In 1893, walk into the Government post office, see the telephone at Terminal Station and spot both hose reels at Machinery Hall.',
+      'In 1933, step into the island library, see the bank desk through the Administration windows and picnic under striped canvas.',
+    ] },
   { v: 4369, ts: '2026-12-28T09:05:43.155Z', date: 'Dec 28, 2026, 3:05 AM CT', title: '1871 walkers no longer all stop by the corner', kind: 'fix',
     items: [
       'People who stroll to the end of a block no longer all stop at the same spot by the corner.',

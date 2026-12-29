@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { comfortPhone } from './comfort-phone-1893.js';
 // T-4711. A07, A55. A walk between the PUBLIC and COMFORT doors in plate 36.
 // The contents follow the president's report and the Official Directory.
 // The connected layout is inferred. See TERMINAL-ROOM.md.
@@ -127,6 +128,8 @@ export function waitingRoom(record,datum,base,origin,pitch,
   box(x-.28,x+.28,2.79,3.16,.55,.63,timber);
   for(const dx of [-.21,.21])for(const z of [2.84,3.11])peg(x+dx,z,floor,.55,.032,dark);
   obstacle(x-.28,x+.28,2.79,3.16);
+
+  comfortPhone(pitch,origin,{light,box,front,face,obstacle});
 
   // Easy chairs with a bowed, open cane back. Preserve the arms, the
   // change of radius and the field of spindles on both detail settings.

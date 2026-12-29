@@ -86,11 +86,12 @@ for x in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_
     m = c.get_editor_property('static_mesh') if c else None
     n = sum(i.get_instance_count() for i in x.get_components_by_class(unreal.InstancedStaticMeshComponent))
     out.setdefault(x.get_actor_label(), []).append([m.get_path_name() if m else None, m.get_num_triangles(0) if m else 0, n, [str(t) for t in x.get_editor_property('tags')]])
-grid = {{}}
+grid = {{}}      # the near one: the far forms have grids of their own, and see farther
 for o in unreal.ObjectIterator(unreal.Object):
     cls = unreal.Object.get_class(o) if o else None
     if cls and cls.get_name() == 'RuntimePartitionLHGrid' and o.get_path_name().startswith('{LEVEL}.'):
-        grid = {{k: o.get_editor_property(k) for k in ('CellSize', 'LoadingRange')}}
+        this = {{k: o.get_editor_property(k) for k in ('CellSize', 'LoadingRange')}}
+        grid = this if not grid or this['LoadingRange'] < grid['LoadingRange'] else grid
 out['the grid'] = [[None, 0, 0, [str(grid.get('CellSize')), str(grid.get('LoadingRange'))]]]
 json.dump(out, open(os.environ['OUT'], 'w'))
 """
@@ -121,6 +122,12 @@ shown = ((m['scene'].get('shown') or {}).get('weather') or {}).get('cloud')
 check("the year stands under the export's own weather", shown and (first['daylight']['sky'], first['daylight']['sky_from']) == (shown, 'the export'), f"{shown}; {first['daylight']}")
 check('no actor stands twice', all(len(v) == 1 for v in ours(look1).values()), f'{len(ours(look1))} actors')
 check('every placed piece is in the level', sum(r[2] for v in ours(look1).values() for r in v) == sum(sum(t['instances'].values()) for t in m['tiles'].values()))
+shapes = {p.stem for p in (PROJ / 'Content/WebSlice/1835/prototypes').rglob('*.uasset')}
+grounds = {p.stem for p in (PROJ / 'Content/WebSlice/1835/tiles').rglob('*.uasset') if 'terrain' in p.stem}
+far = [p.read_bytes() for p in (PROJ / 'Content/__ExternalActors__/WebSlice/1835').rglob('*.uasset')]
+far = [b for b in far if b'WorldPartitionHLOD' in b]
+check('beyond the loading range the ground and the placed pieces stand, as the engine built them',
+      far and all(any(n.encode() in b for b in far for n in kind) for kind in (shapes, grounds)), f"{len(far)} far actors; {first.get('far')}")
 before = rt.tree(PROJ, '1835')
 again, err = bring(engine=Path('/no/engine'), wrap=[])
 check('the same export again does nothing, and starts no editor', again and again.get('unchanged') and rt.tree(PROJ, '1835') == before, err)

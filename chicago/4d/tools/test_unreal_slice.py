@@ -8,15 +8,19 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / 'renderers/unreal/web_slice'
 sys.path.insert(0, str(SLICE))
 import ground_grain  # noqa: E402
 import run_tiles  # noqa: E402
+import sky_picture  # noqa: E402
 import slice_rules as rules  # noqa: E402
 import web_fronts  # noqa: E402
+import web_photos  # noqa: E402
 import web_paving  # noqa: E402
+import web_water  # noqa: E402
 import web_relief  # noqa: E402
 
 try:
@@ -125,6 +129,36 @@ class YearSky(unittest.TestCase):
     def test_only_a_closed_sky_hides_the_sun(self):
         self.assertEqual([k for k, v in rules.SKIES.items() if v['hides_sun']], ['overcast'])
         self.assertTrue(all(v['cover'] < rules.SKIES['overcast']['cover'] for k, v in rules.SKIES.items() if k != 'overcast'))
+
+
+class CaughtSky(unittest.TestCase):
+    """A closed sky is drawn once at the import (tile_sky.py), and black is not taken for one (sky_picture.py)."""
+    def picture(self, d, pixel):
+        f, wide, high = Path(d) / 'T_Year_Sky.hdr', 64, 32
+        line = b'\2\2' + bytes([0, wide]) + b''.join(bytes([128 + wide, v]) for v in pixel)
+        f.write_bytes(b'#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n' + f'-Y {high} +X {wide}\n'.encode() + line * high)
+        return sky_picture.look(f)
+
+    def test_a_sky_is_read_in_its_own_light(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = self.picture(d, (128, 128, 192, 141))      # 128 * 2 ** (141 - 136)
+        self.assertEqual((got['mean'], got['wrong']), ([4096.0, 4096.0, 6144.0], []))
+
+    def test_black_is_no_sky(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(self.picture(d, (0, 0, 0, 0))['wrong'])
+
+    def test_every_sky_says_whether_it_is_caught(self):
+        self.assertTrue(all(isinstance(s['caught'], bool) for s in rules.SKIES.values()))
+        self.assertTrue(rules.SKIES['overcast']['caught'])
+
+    def test_the_frame_is_renewed_with_the_step_that_catches_it(self):
+        said, real = run_tiles.frame_digest(), run_tiles.tb.sha256
+        try:
+            run_tiles.tb.sha256 = lambda f: 'changed' if Path(f).name == 'tile_sky.py' else real(f)
+            self.assertNotEqual(run_tiles.frame_digest(), said)
+        finally:
+            run_tiles.tb.sha256 = real
 
 
 class YearPlants(unittest.TestCase):
@@ -314,6 +348,88 @@ class WebRelief(unittest.TestCase):
         self.assertNotIn('chimney', {**late['cabin__x'], **late['shop__x']})
 
 
+class ShapesAfterAnImport(unittest.TestCase):
+    def run_with(self, answer):
+        with tempfile.TemporaryDirectory() as d:
+            log, seen, project = Path(d) / 'p.import-1904.log', {}, Path(d) / 'p'
+            mesh = project / run_tiles.year_dirs('1904')[0] / 'a.uasset'
+            mesh.parent.mkdir(parents=True)
+            mesh.write_text('mesh')
+            was = sorted(Path(d).rglob('*'))
+
+            def editor(a, at, script, job, log_, draws=False, shapes=False):
+                self.assertNotEqual(at, project)
+                self.assertEqual('mesh', (at / mesh.relative_to(project)).read_text())
+                (at / 'Config/DefaultEngine.ini').write_text('an editor adds to it')
+                seen.update(script=script, shapes=shapes, job=json.loads(job.read_text()))
+                if answer:
+                    Path(seen['job']['result']).write_text(json.dumps(answer))
+                return 0 if answer else 3
+            with mock.patch.object(run_tiles, 'commandlet', editor):
+                got = run_tiles.finish_shapes(None, project, '1904', log)
+            self.assertEqual(was, sorted(Path(d).rglob('*')))      # nothing changed, nothing left behind
+        return got, seen
+
+    def test_a_whole_run_says_so_and_a_failed_one_does_not_raise(self):
+        got, seen = self.run_with({'on': True, 'meshes': 7, 'done': 7, 'seconds': 1.5})
+        self.assertTrue(got['finished'] and seen['shapes'] and seen['job']['root'] == '/Game/WebSlice/1904')
+        self.assertFalse(self.run_with({'on': True, 'meshes': 7, 'done': 6, 'seconds': 1.5})[0]['finished'])
+        self.assertFalse(self.run_with({'on': False, 'meshes': 7, 'done': 7, 'seconds': 1.5})[0]['finished'])
+        got, _ = self.run_with(None)
+        self.assertFalse(got['finished'])
+        self.assertIn('exit 3', got['why'])
+
+
+class SeeThroughGlass(unittest.TestCase):
+    def test_a_pane_is_as_dark_as_the_webs(self):
+        dark = (ROOT / 'renderers/web/js/glass.js').read_text().split("mode === 'clear'")[1].split('else {')[1].split('}')[0]
+        self.assertIn(f'glass.color.multiplyScalar({rules.PANE_DARK});', dark)
+
+
+class Photographs(unittest.TestCase):
+    """The photographed walls and grounds are the web's own shaders, word by word (web_photos.py)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.r = web_photos.read()
+
+    def test_nothing_of_the_webs_language_is_left(self):
+        for ground in (None, False, True):
+            code = web_photos.code(self.r, ground)
+            for a, b in ('{}', '()', '[]'):
+                self.assertEqual(code.count(a), code.count(b))
+            self.assertIsNone(re.search(r'\b(vec[234]|mat[234]|fract|mix|mod|varying|uniform|dFdx|dFdy|discard|texture\w*|chi(Held|YardNoise|YardHash))\b|[`$#]', code))
+
+    def test_each_kind_brings_what_the_web_gives_it(self):
+        wall, yard, mud = (web_photos.code(self.r, g) for g in (None, False, True))
+        self.assertNotIn('chiFray', wall)
+        self.assertIn('if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) Keep = 0.0;', yard)
+        self.assertNotIn('chiCoal', yard)
+        for part in ('chiCoal', 'chiTie', 'chiRock', 'chiDrift'):
+            self.assertIn(part, mud)
+
+    def test_every_photograph_has_its_place_on_the_strip(self):
+        b, i, size = web_photos.STRIP.read_bytes(), 2, None      # a JPEG's segments; the frame's own says height and width
+        while size is None:
+            size = struct.unpack('>HH', b[i + 5:i + 9]) if b[i + 1] in (0xC0, 0xC2) else None
+            i += 2 + struct.unpack('>H', b[i + 2:i + 4])[0]
+        self.assertEqual(size, (web_photos.TILE * len(self.r['layer']), web_photos.TILE))
+        self.assertLessEqual(len(self.r['layer']), web_photos.SLOTS)
+        self.assertEqual(bin(web_photos.TILE * web_photos.SLOTS).count('1'), 1)
+
+    def test_a_part_the_web_changed_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'landmarks.js'
+            f.write_text(web_photos.SOURCES[1].read_text().replace('${muddy ? `// T-4630', '${wet ? `// T-4630'))
+            with self.assertRaises(ValueError):
+                web_photos.read((web_photos.SOURCES[0], f, web_photos.SOURCES[2]))
+
+    def test_only_a_material_whose_export_says_so_wears_them(self):
+        said = {'photo': {'scale': 1.6, 'bump': 1, 'soot': 0}}
+        self.assertEqual(rules.year_surface('context_grounds_x', 'M_Default_Opaque_DS', said), ('PhotoGround', True))
+        self.assertEqual(rules.year_surface('context_landmarks_x', 'M_Default_Opaque', said), ('Photo', False))
+        self.assertEqual(rules.year_surface('context_grounds_x', 'M_Default_Opaque', {}), ('Opaque', False))
+
+
 class HouseFronts(unittest.TestCase):
     """The painted fronts of 1904 and 1933 are the web's own shaders, word by word (web_fronts.py)."""
     def test_nothing_of_the_webs_language_is_left(self):
@@ -336,10 +452,34 @@ class HouseFronts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web_fronts.fronts_04(f)
 
+    def test_a_cornice_and_a_roof_of_1933_go_by_their_own_numbers(self):
+        said = {'fair_wall33_x': {'numbers': 'TEXCOORD_2 and _3 the seed; on a cornice TEXCOORD_0.y is how far down'}}
+        self.assertTrue(rules.capped(said) and rules.numbered(said))
+        self.assertFalse(rules.capped({'fair_wall33_x': {'numbers': 'TEXCOORD_2 and _3 the seed'}}))
+        for capped in (True, False):
+            code = web_fronts.fronts_33(capped=capped)
+            self.assertIn(f'bool Capped = {str(capped).lower()};', code)
+            self.assertIn('if (down > .001) diffuseColor.rgb = edge*(.84+.23*seam-.36*down);', code)
+
     def test_which_walls_wear_them(self):
         self.assertEqual(rules.year_surface('context_facade_ffffff', 'M_Default_Opaque')[0], 'Front1904')
         self.assertEqual(rules.year_surface('fair_wall33_03df13f02d80', 'M_Default_Opaque')[0], 'Front1933')
         self.assertEqual(rules.year_surface('context_flat_ffffff', 'M_Default_Opaque')[0], 'Opaque')      # cornices stay plain
+
+    def test_doors_stand_on_the_wall_the_web_puts_them_on(self):
+        self.assertIn('vWall = aFacade * (xFace ? 1.0 : -1.0)', (ROOT / 'renderers/web/js/context.js').read_text())
+        self.assertIn('wall = g.attributes.aFacade.getX(i) > 0.5 ? (x ? 2 : 1) : 0', (SLICE / 'tile_capture_fairs.js').read_text())
+        self.assertIn('float vWall = Wall == 2 ? 1 : Wall == 1 ? -1 : 0;', web_fronts.BEFORE_33)
+        self.assertIn('float vWall = Which.y * (xFace ? 1 : -1);', web_fronts.BEFORE_04)
+
+    def test_a_house_of_1933_brings_its_own_number_or_does_not(self):
+        two = 'TEXCOORD_0 metres along the wall and up it; TEXCOORD_1 half its length, its height'
+        four = two + '; COLOR_0.a * 255: kind; TEXCOORD_2 and _3 its seed and unit'      # as tile_capture_fairs.js words it
+        self.assertFalse(rules.numbered({'fair_wall33_1': {'numbers': two}, 'other': {'numbers': four}, 'fair_wall33_2': {}}))
+        self.assertTrue(rules.numbered({'fair_wall33_1': {'numbers': four}}))
+        said = (SLICE / 'tile_capture_fairs.js').read_text()
+        if 'TEXCOORD_2' in said:      # the export that writes them: its own words must be understood
+            self.assertTrue(rules.numbered({'fair_wall33_1': {'numbers': next(x for x in said.splitlines() if 'TEXCOORD_2' in x and 'numbers' in x)}}))
 
     def test_a_changed_front_renews_its_walls_and_the_surfaces_alone(self):
         def units():
@@ -363,6 +503,27 @@ class TownTurf(unittest.TestCase):
         self.assertTrue(0.2 < t['mean'] < 0.6 and all(a < b for a, b in zip(t['dark'], t['light'])))
         self.assertTrue(ground_grain.turf_files(1835))
         self.assertEqual(ground_grain.turf_files(1904), [])
+
+
+class WaterTest(unittest.TestCase):
+    """The river and the lake take their colour, waves and share of sky from the web's own files (web_water.py)."""
+
+    def test_the_river_is_1871s_alone(self):
+        r = web_water.read(True)
+        self.assertEqual((len(r['each']), r['mirror'], r['wind']), (6, [4.0, 0.7], 225.0))
+        code, lake = web_water.code(r), web_water.code(web_water.read(False))
+        for word in ('vec2(', 'mix(', 'fract(', '${', 'fwidth'):
+            self.assertNotIn(word, code)
+        self.assertIn('chiRivPlume', code)
+        self.assertNotIn('chiRiv', lake)
+        self.assertEqual(code.count('{'), code.count('}'))
+
+    def test_a_river_written_otherwise_stops_the_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'river.js'
+            f.write_text(web_water.RIVER.read_text().replace('chiRivSky *= mix(0.1, 0.62, uRivDay)', 'chiRivSky *= uRivDay'))
+            with self.assertRaises(ValueError):
+                web_water.read(True, (web_water.LAKE, f, web_water.WIND))
 
 
 if __name__ == '__main__':

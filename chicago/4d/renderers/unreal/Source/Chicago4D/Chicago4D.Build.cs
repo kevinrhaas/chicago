@@ -9,6 +9,9 @@ public class Chicago4D : ModuleRules {
 		string Places = Path.GetFullPath(Path.Combine(ModuleDirectory, "../../Content/ChicagoData"));
 		if (Directory.Exists(Places)) {
 			foreach (string Name in Directory.GetFiles(Places, "places_*.json")) RuntimeDependencies.Add(Name, StagedFileType.UFS);
+			// T-4699: the ground plants of a year, one packed file a tile.
+			string Plants = Path.Combine(Places, "Plants");
+			if (Directory.Exists(Plants)) foreach (string Name in Directory.GetFiles(Plants, "*.bin", SearchOption.AllDirectories)) RuntimeDependencies.Add(Name, StagedFileType.UFS);
 		}
 	}
 }

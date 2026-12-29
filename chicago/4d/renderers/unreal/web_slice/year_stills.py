@@ -57,13 +57,15 @@ def shot():
     out.zero_pad_frame_numbers = 3
     cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
     cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    # As the walk is drawn. The older temporal kind turns a red strip a pixel or two wide on a white wall yellow (Hall of Science, 1933).
     aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
-    for k, v in dict(override_anti_aliasing=True, anti_aliasing_method=unreal.AntiAliasingMethod.AAM_TEMPORAL_AA, temporal_sample_count=1,
+    for k, v in dict(override_anti_aliasing=True, anti_aliasing_method=unreal.AntiAliasingMethod.AAM_TSR, temporal_sample_count=1,
                      spatial_sample_count=1, engine_warm_up_count=90, render_warm_up_count=90, use_camera_cut_for_warm_up=False).items():
         aa.set_editor_property(k, v)
     game = cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
     game.cinematic_quality_settings = True
     game.flush_streaming_managers = True
+    game.set_editor_property('disable_hlods', False)   # what stands beyond the loaded tiles is their far form
     game.texture_streaming = unreal.MoviePipelineTextureStreamingMethod.FULLY_LOAD
     lib.save_loaded_asset(cfg)
     unreal.log_warning('CHICAGO_STILLS_READY')

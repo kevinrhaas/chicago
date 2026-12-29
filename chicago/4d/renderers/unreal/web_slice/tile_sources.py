@@ -214,7 +214,7 @@ def structures(c):
     for i in ids:
         r = record[i].get('documented_range') or {}
         if i in ruined:
-            away[i] = "burnt in Saturday night's fire (the ruins are a layer that is not tiled)"
+            away[i] = "burnt in Saturday night's fire: its ruin stands there"
         elif r.get('drawn_only_within') and not (r.get('from') or day) <= day <= (r.get('to') or day):
             away[i] = 'does not stand on the day of the scene'
         elif c.doc_kind(record[i]) == 'parade' and i not in c.t.structures and i not in pieces:
@@ -276,6 +276,21 @@ def vehicles(c):
     h = c.doc('transport/parked/standing-horses.json')['scenes'].get(c.year, [])
     if h:
         c.named('riding', 'horses standing by themselves', len(h), 'moved by the clock')
+
+
+def ruins(c):
+    """What Saturday's fire left: a ruin of each works that burnt, and heaps on each burnt block."""
+    p = 'fire/1871_saturday.json'
+    if c.year != '1871' or not c.has(p):
+        return
+    d, got = c.doc(p), c.t.points('saturday-fire')
+    works = [x for x in c.doc('landmarks/1871.json')['landmarks'] if (x.get('burnt_before') or {}).get('zone') == d['zone']['id']]
+    mill = [json.load(open(q)) for x in d['structures']['ruined'] for q in glob.glob(os.path.join(c.data, 'sidecars', c.year, x['id'] + '*.json'))]
+    c.stand('saturday-fire', 'ruins of works and of the mill', [[x['e'], x['n']] for x in works] + [[m['placement']['local_e'], m['placement']['local_n']] for m in mill], 12)
+    c.row('saturday-fire', 'burnt blocks with ruins on them', len(d['blocks']), sum(any(inside(b['local'], *q) for q in got) for b in d['blocks']))
+    piles = sum(b.get('back', {}).get(k, 0) for b in d['blocks'] for k in ('coal', 'lumber')) + d['lumber_yard']['piles']
+    laid = sum(len(v) for (l, k), v in c.t.inst.items() if l == slug('saturday-fire') and k.endswith('embers'))
+    c.row('saturday-fire', 'heaps of coal and piles of lumber, burnt low', piles, laid, {'the web found no room for it off the water, the tracks and the other ruins': piles - laid if laid else 0})
 
 
 def vessels(c):
@@ -436,7 +451,7 @@ def town(c):
         gone = lambda b: 'a building of its own, a railway yard or the viaduct track stands there' if in_the_way(own, b['e'], b['n'], b['bearing_deg'], b['width_m'], b['depth_m'], 0) else None
         burnt = c.doc('fire/1871_saturday.json')['zone']['local']
         c.rise('context:1871', 'churches, works, elevators, landmarks', marks['landmarks'],
-               why=lambda x: 'burnt on Saturday 7 October; the ruins are a layer that is not tiled' if inside(burnt, x['e'], x['n']) else None)
+               why=lambda x: "burnt in Saturday night's fire: its ruin is counted under saturday-fire" if inside(burnt, x['e'], x['n']) else None)
         c.stand('context:1871', 'houses, shops and works of the city', d['buildings'], .05, why=gone)
         fill = [dict(zip(('id', 'e', 'n', 'width_m', 'depth_m', 'eave_m', 'bearing_deg'), r)) for r in c.doc('context/1871/street_walls.json').get('fill', [])]
         c.stand('context:1871', 'fronts added from street views', fill, .05, why=gone)
@@ -614,6 +629,37 @@ def soft_edges(root, m):
     return n
 
 
+def packed_plants(root, m):
+    """{tile: {kind: (dealt by the web, in the packed file)}} where the two differ, and how many plants the files hold by kind.
+    A kind is a set of the web's own and, for a grass or its head, the species. The files are read plant list by plant list."""
+    kind, held, unlike = {s['id']: f"{s['set']}|{s['kin']}" for s in m['plants']['shapes']}, collections.Counter(), {}
+    for key, t in m['plants']['tiles'].items():
+        with open(os.path.join(root, 'plants', key + '.bin'), 'rb') as f:
+            b = f.read()
+        magic, version, east, north, side, cell, bands, shapes = struct.unpack_from('<IIiiIIII', b, 0)
+        at, names, got = 32 + 4 * bands, [], collections.Counter()
+        for _ in range(shapes):
+            n = struct.unpack_from('<I', b, at)[0]
+            names.append((b[at + 4:at + 4 + n].decode(), struct.unpack_from('<I', b, at + 4 + n + 20)[0]))
+            at += 4 + n + 24
+        whole = magic == 0x4C504843 and version == 1 and f'e{east // 200}_n{north // 200}' == key and side * cell == 200
+        for i in range(bands * side * side):
+            where, size, plants = struct.unpack_from('<III', b, at + 12 * i)
+            if not plants:
+                continue
+            runs = struct.unpack_from('<I', b, where + 4)[0]
+            listed = [struct.unpack_from('<HH', b, where + 8 + 4 * r) for r in range(runs)]
+            whole = whole and sum(n for _, n in listed) == plants and 8 + 4 * runs + sum(n * (15 if names[s][1] else 12) for s, n in listed) == size
+            for s, n in listed:
+                got[kind.get(names[s][0], 'a shape the manifest does not name')] += n
+        held += got
+        if wrong := {k: (t['plants'].get(k, 0), got[k]) for k in {*got, *t['plants']} if t['plants'].get(k, 0) != got[k]}:
+            unlike[key] = wrong
+        if not whole:
+            unlike.setdefault(key, {})['the file is not whole'] = (1, 0)
+    return unlike, held
+
+
 def mean_colour(root, mat):
     """The mean red, green and blue of a material's base colour picture, as it is written."""
     from PIL import Image
@@ -670,7 +716,7 @@ def ground_through(root, keys):
     tiles = {}
     for key in keys:
         by = collections.defaultdict(list)
-        for layer, mat, t in parts(root, key, lambda layer, mat: '_baked_from_above' in mat):
+        for layer, mat, t in parts(root, key, lambda layer, mat: '_baked_from_above' in mat and not mat.startswith('burnt_')):
             by[layer == 'terrain', mat].append(t)
         road = [t for (ground, m), v in by.items() if not ground for t in v]
         if not road:
@@ -693,7 +739,7 @@ def main():
     a = ap.parse_args()
     t = Tiles(a.export)
     c = Check(t, os.path.join(a.source, 'data'), str(t.m['scene']['id'] if isinstance(t.m['scene'], dict) else t.m['scene']))
-    for part in (structures, trees, furniture, vehicles, vessels, gardens, lots, yards, town):
+    for part in (structures, trees, furniture, vehicles, vessels, ruins, gardens, lots, yards, town):
         part(c)
     fairs(c, parts, inside, models)
     laid, through, where = ground_through(a.export, t.m['tiles'])
@@ -702,7 +748,9 @@ def main():
     web = json.load(open(a.drawn))['notes']['triangles'] if a.drawn else t.m['notes'].get('triangles')
     if web is None:
         sys.exit('this export has no count of the triangles the web draws: export it again, or name one with --drawn')
-    shapes = against_the_web(triangles(a.export, t.m), web)
+    held = triangles(a.export, t.m)
+    far = held.pop('horizon', 0)      # texture_positions.js toHorizon: the rims of the web's sheets carried on, which the web hides in haze
+    shapes = against_the_web(held, web)
     stripes = stretched(a.export, t.m)
     faded, soft = sum((t.m['notes'].get('softEdges') or {}).values()), soft_edges(a.export, t.m)
     wrong = [r for r in shapes if r[2] is None or abs(r[3] - r[2]) > 0.5]
@@ -714,6 +762,8 @@ def main():
     print(f"{c.year}: two pavings lie at one height at {same} of {paved} points" + (': ' + '; '.join(f'{x} and {y}, {n}' for (x, y), n in pairs.most_common(5)) if same else ''))
     for layer, drawn, want, have in wrong:
         print(f'{c.year}: {layer} has {have} triangles, and the web draws ' + ('no such layer' if want is None else f'{want:.0f} of what is carried'))
+    if far:
+        print(f"{c.year}: {far} triangles carry the ground and the lake on to the horizon, which the web does not draw")
     print(f"{c.year}: {len(shapes)} layers, {sum(r[3] for r in shapes)} triangles, {len(wrong)} layers unlike the web's own drawing")
     print(f"{c.year}: {sum(stripes.values())} triangles hold their picture too far from nought for Unreal" + (': ' + '; '.join(f'{k}, {n}' for k, n in stripes.most_common(12)) if stripes else ''))
     folded = lies_folded(a.export, t.m)
@@ -724,9 +774,21 @@ def main():
     painted, (told, off, bare) = sum((t.m['notes'].get('paintedFronts') or {}).values()), fronts(a.export, t.m)
     blank = len(off) + len(bare) + (0 if t.m['partial'] else abs(painted - len(told)))
     print(f"{c.year}: {len(told)} house walls carry the numbers of their painted fronts, of {painted} the web paints" + (f'; {len(off)} with another size, shapes without their corners: {bare}' if off or bare else ''))
+    unlike = {}
+    if t.m.get('plants'):
+        unlike, held = packed_plants(a.export, t.m)
+        by_set, undrawn = collections.Counter(), collections.Counter()
+        for k, n in held.items():
+            by_set[k.split('|')[0]] += n
+        for r in t.m['plants']['tiles'].values():
+            undrawn.update(r['folded'])
+        print(f"{c.year}: {sum(held.values())} ground plants of {len(held)} kinds in {len(t.m['plants']['tiles'])} tiles, {len(unlike)} tiles unlike the web's deal: " + ', '.join(f'{n} {k}' for k, n in by_set.most_common())
+              + (f"; {sum(undrawn.values())} more are dealt and the web's shader draws nothing of them (" + ', '.join(f'{n} {k}' for k, n in undrawn.most_common(6)) + ')' if undrawn else ''))
+        for key, wrong in list(unlike.items())[:8]:
+            print(f'{c.year}: {key}: ' + '; '.join(f'{k}: {d} dealt, {g} in the file' for k, (d, g) in sorted(wrong.items())[:5]))
     if a.json:
-        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'pictures_too_far_from_nought': stripes, 'soft_edges': soft, 'painted_fronts': len(told), 'folded': folded, 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
-    sys.exit(1 if bad or wrong or stripes or hard or blank or folded or through or same > 1e-4 * paved else 0)
+        json.dump({'year': c.year, 'triangles': [dict(zip(('layer', 'web', 'wanted', 'in_files'), r)) for r in shapes], 'laid_points': laid, 'ground_shows_through': through, 'paved_points': paved, 'pavings_at_one_height': same, 'pictures_too_far_from_nought': stripes, 'soft_edges': soft, 'painted_fronts': len(told), 'folded': folded, **({'plants': dict(sorted(held.items())), 'plants_unlike': unlike} if t.m.get('plants') else {}), 'payload_digest': t.m['payload_digest'], 'rows': c.rows}, open(a.json, 'w'), indent=1)
+    sys.exit(1 if bad or wrong or stripes or hard or blank or folded or unlike or through or same > 1e-4 * paved else 0)
 
 
 if __name__ == '__main__':

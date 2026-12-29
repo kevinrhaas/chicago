@@ -149,6 +149,10 @@ const GRIP = Object.freeze({ along: 0.92, slant: 16 * DEG, radius: 0.075, finger
 // it, and how fast they come back in once it no longer needs them out (m/s).
 // T-4456: `straight`, how near its full length (figure metres) a hand put out of the cloth may
 // take an arm: no nearer than that, nor nearer than it already was (keepOutOfCloth).
+// T-4718: seated in a skirt, a hand at rest on the lap: the wrist `along` of the way from the hip to the knee,
+// `lift` over the thigh's top (the skirt's lap over it, and half the wrist's depth), `inward` toward the other
+// knee; the fingers turned `turn` in toward it and `droop` down over the thigh's round, loosely curled.
+export const LAP_HANDS = Object.freeze({ along: 0.45, lift: 0.05, inward: 0.015, turn: 0.35, droop: 0.15, curl: 0.3 });
 const CLOTH = Object.freeze({ clear: 0.012, hand: 0.017, max: 0.25, back: 0.25, straight: 0.01 });
 // Two fists on one handle are at least a hand's breadth apart along it (metres).
 const HAND_APART = 0.09;
@@ -445,6 +449,37 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           if (!mine[bi]) continue;
           o.getVertexPosition(i, v).applyMatrix4(M);
           if (Math.abs(v.x) < cx && v.y > y0 && v.y < y1 && v.z < L.backCloth) L.backCloth = v.z;
+        }
+      });
+    }
+    // T-4718: in a skirt, how far each thigh's front stands off the line from the hip to the knee where
+    // the hand rests seated (LAP_HANDS.along of the way down it), read once a body off the skin as it stands:
+    // seated, that front is the top of the thigh the hand lies on (over the skirt's lap).
+    L.thighTop = { l: 0, r: 0 };
+    if (skirt) {
+      const v = new THREE.Vector3();
+      next.traverse((o) => {
+        if (!o.isSkinnedMesh || o.userData?.chiTeeth === true || !/^skin($|__)/.test(o.material?.name ?? '')) return;
+        const g = o.geometry, pos = g?.attributes?.position, sw = g?.attributes?.skinWeight, si = g?.attributes?.skinIndex;
+        if (!pos || !sw || !si) return;
+        // Each vertex through its thigh's bind (boneInverses, the bind matrix) to where that thigh is now.
+        const bones = o.skeleton.bones, side = bones.map((b) => (b.name === 'thigh_l' ? 'l' : b.name === 'thigh_r' ? 'r' : null));
+        const to = {};
+        for (const [s, n] of [['l', 'thigh_l'], ['r', 'thigh_r']]) {
+          const j = bones.findIndex((b) => b.name === n);
+          if (j >= 0) to[s] = new THREE.Matrix4().multiplyMatrices(inv, bones[j].matrixWorld).multiply(o.skeleton.boneInverses[j]).multiply(o.bindMatrix);
+        }
+        const hip = { l: at('thigh_l'), r: at('thigh_r') }, knee = { l: at('calf_l'), r: at('calf_r') };
+        for (let i = 0; i < pos.count; i++) {
+          let best = 0, bi = -1;
+          for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > best) { best = w; bi = si.getComponent(i, c); } }
+          const s = side[bi];
+          if (!s || best < 0.5 || !to[s]) continue;
+          v.fromBufferAttribute(pos, i).applyMatrix4(to[s]);
+          const ab = knee[s].clone().sub(hip[s]), u = v.clone().sub(hip[s]).dot(ab) / ab.lengthSq();
+          if (Math.abs(u - LAP_HANDS.along) > 0.12) continue;
+          const off = v.clone().sub(hip[s]).addScaledVector(ab, -u);
+          L.thighTop[s] = Math.max(L.thighTop[s], off.dot(fig.fwd));
         }
       });
     }
@@ -1721,7 +1756,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     get taskLine() { return taskLine; },
     /** One-shot: true once after a greeting starts, for the life layer to nod. */
     takeNod() { const n = nodRequest; nodRequest = 0; return n > 0; },
-    apply(dt, { state = 'standing', root: r = null, viewer = null, gait = null, sink: down = 0, posed = 0, plant = null, task = null, cloth = null, grasp: seek = true } = {}) {
+    apply(dt, { state = 'standing', root: r = null, viewer = null, gait = null, sink: down = 0, posed = 0, plant = null, task = null, cloth = null, grasp: seek = true, lap = 0 } = {}) {
       if (!bound) return;
       looking = seek !== false;
       root = r;
@@ -1789,6 +1824,31 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // Preserve the open web of a short hand. A larger thumb can
         // follow the index as the hand gathers.
         thumbIn(s, 0.8 + loose * L.longHand * (0.044 - 0.025 * open));
+      }
+
+      // T-4718: seated on a seat in a skirt (`lap`, the seat posture's weight, humans.js), each free hand
+      // rests on the top of its thigh, palm down over the skirt's lap, the fingers toward the knee and a
+      // little in. Hanging by the sides, seated, they went down into the skirt where it lies on the seat.
+      const lapW = skirt && !task && fight.w < 1e-3 ? clamp(fin(lap), 0, 1) * (1 - keepLaid) : 0;
+      if (lapW > 1e-3) {
+        const k = va.setFromMatrixColumn(sceneM, 0).length() || 1, up = toWorldDir(fig.up);
+        for (const s of SIDES) {
+          if (s === hold?.side || plant?.[s]?.w > 1e-3) continue;
+          const hip = bones[`thigh_${s}`].getWorldPosition(new THREE.Vector3()), knee = bones[`calf_${s}`].getWorldPosition(new THREE.Vector3());
+          const along = knee.clone().sub(hip), len = along.length();
+          if (!(len > 1e-4)) continue;
+          along.divideScalar(len);
+          const top = up.clone().addScaledVector(along, -up.dot(along)).normalize();
+          const inward = toWorldDir(fig.left).multiplyScalar(s === 'l' ? -1 : 1);
+          const wrist = hip.clone().addScaledVector(along, LAP_HANDS.along * len)
+            .addScaledVector(top, ((L.thighTop?.[s] ?? 0.08) + LAP_HANDS.lift) * k).addScaledVector(inward, LAP_HANDS.inward * k);
+          const fingers = along.clone().addScaledVector(inward, LAP_HANDS.turn).addScaledVector(top, -LAP_HANDS.droop).normalize();
+          const pole = toWorldDir(new THREE.Vector3(s === 'l' ? 0.7 : -0.7, -0.35, -0.6));
+          reach(s, wrist, pole, lapW);
+          bones[`lowerarm_${s}`].updateMatrixWorld(true);
+          orientHand(s, fingers, top.clone().negate(), lapW);
+          curl(s, LAP_HANDS.curl, lapW);
+        }
       }
 
       // Walking: each arm swings opposite its own side's leg, as far as the stride is long.

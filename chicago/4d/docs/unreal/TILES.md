@@ -45,7 +45,32 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   for a stated walk only: `--flora e0,n0,e1,n1,width`. An eye walks the corridor, `flora.js`
   deals at each step, and the web's own compiled vertex shader gives each plant its shape,
   with the wind at rest. Plants of nearly one shape share a prototype; `notes.flora` says how
-  far that moves a leaf.
+  far that moves a leaf. The one corridor so far is 1835's river bank north of Hogan's store:
+  `--tiles 0,-1,0,-1 --flora 113,-108,118,-42,60`, walked by `routes/marsh_corridor.1835.txt`.
+  Each row of `flora.json` keeps the plant's shape set, its zone and its confidence. The web's
+  deal draws from those and drops the species. For a grass, reed or sedge near the walk, and the
+  head on it, `flora.js` still tells it for the same place (`nearField.deal`), and the row has it;
+  for a forb, a rosette or a shrub it does not, and `species` is null. What the web's fragment
+  shader does to a leaf's or a floret's colour (ribs, straw tips, the season of a flower head,
+  the dark foot of a stem) is baked into the plant pictures and the corners' colours, as seen
+  from near by; the web pales a floret farther off by about a tenth, these do not.
+- **A year's ground plants** (T-4699) are packed beside a finished export and joined to it:
+  `--plants 5` packs for five minutes, says how many tiles are left (exit 3), and the next run goes
+  on; the one that finishes writes `plants/<tile>.bin` and the shared shapes. A plant is about 13
+  bytes: a place, a turn, a size, a tint and the number of its shape. Nothing is placed or chosen
+  here. The grasses, sedges and reeds are the web's own deal (`nearField.deal`), asked square after
+  square; flowers, rosettes, shrubs and their heads are read from what the page draws, from above,
+  since round a visitor on the ground it leaves out the plants that would touch him.
+  `plants_year.js` holds the deal against the page's own drawing, plant by plant, in every tile.
+  They differ at edges, where two communities meet, along water and at a step in the ground: the page draws near
+  grasses from a grid of 12.5 cm squares, and the deal asks at the plant's own place. The packed file has the plant
+  for its own place. `at_an_edge` counts those, `drawn_otherwise` any other, and a year with more than 1% of the
+  latter is refused. `tile_sources.py` adds the files up again, kind by kind.
+  The counts of flowers, rosettes, shrubs and heads are lower limits: in the densest places the web fills its own lists
+  and drops the rest. 1835 has 68,773,457 plants in 903 MB.
+  In the level one actor, tagged ChicagoPlants, holds an empty mesh for each shape, and `ChicagoPlants.cpp` stands
+  up the plants near the visitor from the packed files. They cast no shadow and stop nobody; a level without that
+  actor or without files is left alone. Wind is not included.
 - **The ground's pictures** are drawn once each, from a page opened with `warm=0`: otherwise
   the web leaves a mesh out of a draw while its program is built for a new kind of target
   (`program-warm.js`). Each draped layer is then drawn again without that layer. An empty
@@ -106,6 +131,11 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   shown the finer coal heaps, and the record called them undrawn. Where the web gives a piece shapes by
   distance (three's `LOD`), the nearest is taken. A piece the high eye never meets is looked for once more
   from a walker's height, and one that only the walker sees stops the export. `--fixture levels` tests it.
+- **A garden piece of 1933 stands once, close.** The web changes a pot, a bed and a climber within 18 m and a flower
+  within 6 m. The export stands beside each and carries the close shape alone; the count asks for exactly one a place.
+- **A flower's colour reaches its petals, a driving car's paint its body.** The web's shader has a mask for it and an
+  importer has none, so 1933 cuts such a shape by the mask (`cutByMask`): the rest stands uncoloured, each other cut
+  (`...:tinted_970`) beside it in the piece's colour, mixed as the shader mixes it. The count holds both to the web's own.
 - **A base colour is written as sRGB.** glTF defines it so, and Unreal decodes it so. The web keeps some
   colour pictures as linear light; they were written as they lay and came out too dark in Unreal. They
   are encoded now, and `notes.linearColours` names the materials.
@@ -125,6 +155,14 @@ the code that draws a layer is the code that exports it, and nothing is placed h
   stopped by the cross-beam of the next gateway. A house door that a visitor can open stands shut, as he finds it, and
   does not open here (`doors_shut_that_open_in_the_web`: 70 buildings in 1904). A difference with
   no reason stops the export. `notes.namedBuildings` has the lists.
+- **The beds of the town's kitchen gardens** (1812, 1835) lie on the yards' ground. The web draws them after it and
+  nearer by a depth offset. Here that ground is raised by 4 cm, which hid the flat beds, so each bed is cut
+  along the ground's triangles and lies at least 2 mm over it.
+- **What Saturday's fire left** in 1871 (`still_layers.js`) is built by the web's own plan with the eye stood there: heaps,
+  broken walls, chimneys, charred timber, coal and lumber burnt low. The burnt streets, walks and lots get a picture
+  from above, as the ground does (`burnt_<tile>_baked_from_above`), because the web chars them in
+  their shader. The working yards there are not charred on the web and wear their photograph, like all others.
+  Smoke, flame, sparks and the glow in the coal are not carried.
 - **Roads that overlap** (1904's crossings) lie within a millimetre of each other, and the web
   draws the higher-ranked one last. Here each is raised 5 mm for each level it has. 1871's setts,
   wood block, walks, working grounds and lanes are raised a few millimetres in the web's order too
@@ -167,8 +205,10 @@ reads it and `tile_sources_fairs.py` counts it; the older years take only the op
 - **What moves stands still** where the page held it, on its own route: wheels, cars, boats, flags.
   `notes.fair.moving` has the places. The flags of 1933 lie folded on their staffs in the page and only the web's shader
   opens them, so the exporter runs that shader once a corner, in the day's wind with its clocks at 0
-  (`notes.fair.opened`). The 5,005 plain houses of 1933's South Side have their cornices folded in the same way, and the web
+  (`notes.fair.opened`). The surf along that year's shore drifts with the clock and is held where it starts. The 5,005 plain houses of 1933's South Side have their cornices folded in the same way, and the web
   opens each by the house's own height: they are written out one by one, with the numbers their painted walls are drawn from.
+  Off the walls those numbers are what the web paints by there: how far down a cornice a corner lies (`TEXCOORD_0.y`, 0 at the
+  lip), and on a roof the metres from its middle and half its size (`TEXCOORD_0` and `TEXCOORD_1`).
   The third and fourth texture coordinates of those houses hold the seed and the unit (the width of one row house in metres, 0
   where there is none) that the web places doors and blinds by: with `s = floor(seed * 2^24)`, `TEXCOORD_2` is
   `(s >> 16) + 1, (s >> 8) & 255` and `TEXCOORD_3` is `s & 255, unit`, because an engine may round a texture coordinate. An
@@ -268,8 +308,10 @@ leaves are taken out of collision by the slices' own rule (`slice_rules.is_soft`
 
 The import runs without mesh distance fields (`r.GenerateMeshDistanceFields=False`, for that
 run only): building them took most of its time and could hang the editor when a material
-changed under a build. They are derived data and are made, in the background, when the level
-is next opened, run or cooked with the project's own settings. `measure_year.py --fields`
+changed under a build. They are derived data in the engine's own cache. The last step makes them once the
+import stands (`tile_shapes.py`, `shapes` in the summary, with its seconds): otherwise the first start
+from the editor binary makes them in the background, and until then the light is another one. It
+works on a copy it throws away, since an editor adds settings to a project it opens, and if it fails the import stays. A cook makes its own. `measure_year.py --fields`
 lists which meshes have one, and `--fields-off` is its control.
 
 In the level, a tile's meshes are one actor each and its placements are instanced components
@@ -280,6 +322,14 @@ that was there before. `verify_tiles.py` reads a level back and holds it against
 export, which `tile_sources.py` has held against the records and the web's own triangles; `measure_year.py` takes frame time and memory;
 `year_stills.py` draws a year from the eyes the web's own stills were taken from. Assets are
 under `/Game/WebSlice/<year>`, so `materials.py` finds them as it finds a slice's.
+
+What stands beyond the loaded tiles is their far form (`tile_far.py`, then the engine's own HLOD builder, the last step of an
+import): the same meshes at their coarsest shape, standing while the tile itself is away. The ground and the water always do, the
+buildings and trees up to 4 km from the eye. Fences, beds, rails and pieces under 4 m are left out. Two layers, because all of
+1871's 41,837 meshes at once stopped the engine on Metal. The engine passes over a piece that could move, without a word, so
+`import_tiles.py` fixes every piece in its place and `tile_far.py` refuses one that is not. From the rim of the web's own ground
+and water, whose end its haze hides, a level sheet in the rim's colour runs on to the horizon (`toHorizon` in `texture_positions.js`).
+
 Its ground points are held against the ground the web draws. The web's height function is reported beside that and is
 not the same: on a bank the drawn ground is coarser, and outside the measured ground, where 124 of the 1,625 points of
 1812 and of 1835 lie, it answers 0 while the drawn bed of the lake goes on.
@@ -312,6 +362,15 @@ The sky light catches the sky once, when the level opens. Refreshed all the time
 clouds into its picture every 16th frame, and those frames took about 16 ms longer (1904, M5 Max,
 1920x1080). Whatever changes the hour, the weather or the clouds in a running level must call Recapture
 Sky on `SkyLight` (`USkyLightComponent::RecaptureSky`, also a Blueprint node); nothing does so yet.
+
+**A closed sky is drawn once, at the import** (`tile_sky.py`), into a cube picture on a dome, as the web marches its
+clouds once into a picture (`sky-clouds.js`). Marched in every frame, 1835's took 11.2 ms of 20.9, and 2.3 more for the
+shadow of the deck on the ground (M5 Max, 1920x1080, standing on Lake Street). The sky light takes a second, smaller picture
+without the sun. Under a deck that hides the sun, the sun lights the air and nothing that stands in the year. The step
+draws off screen, so that import needs a graphics chip, and it is part of `frame/year`: another hour, day or
+weather in the export catches another sky. `sky_picture.py` refuses a black one. A level whose hour changes while it runs would need
+its own step: the live clouds are still in it, switched off (`Year_Clouds`). Which skies are caught says `caught` in `slice_rules.SKIES`.
+The clouds stand still and do not shift against each other for one who flies.
 
 Not measured, or not checked:
 
@@ -357,15 +416,27 @@ import, and a number that has moved stops the import.
 - **The painted house fronts of 1904 and 1933** (`web_fronts.py`): storeys, windows, doors, shop fronts and brick are
   arithmetic in the web's shaders (`context.js`, `south-walls-1933.js`), read from there and turned into Unreal's
   language word by word, never typed in again. One thing is added: a pane is smooth and mirrors the sky, where the
-  web paints it dark and matte. 1933's houses take their random numbers from colour and height, since the export
-  has no number of its own for a house, and by day alone.
+  web paints it dark and matte. 1933's houses are shown by day alone; in an export
+  without the web's random number for each house they take one from colour and height, and doors and blinds stand elsewhere.
 - **Strips that run out** (names with `_softedge_`): the corner's share of the strip, as a grain that successive frames smooth out.
   A still picture magnified shows the grain.
 - **glTF's `normalTexture.scale` and `occlusionTexture`**, which the year's surfaces used to drop: 1904's
   streets, walks and yards and the railway's ballast have both.
+- **Photographed surfaces** (`web_photos.py`; `photo-surfaces-1871.js` and `groundMaterial` in `landmarks.js`: the stand-in grounds of
+  1871 and 1904, 1871's landmarks): brick, boards, dirt, cinders and the rest, and in 1871 the mud, coal and shore stones of the yards.
+  `TEXCOORD_1.x` is a corner's photograph: -1 is none, 16 to 31 a heap (`heap-surfaces-1871.js`), 32 more the shore's stones on top
+  of it, 64 more a beach. The material's record has `scale`, `bump` and `soot`. Heaps keep their plain colour, and the blended strips
+  between two grounds (`context_ground_edges`) are not drawn this way yet.
+- **The river and the lake** (`web_water.py`): colour, waves and wind patches come from `terrain.js` and 1871's `river-water-1871.js`,
+  its brown river with the plume in the harbour included. Unreal mirrors the real bank and sky, as strongly as the web's formula
+  gives its picture of the sky; a wave too small for a pixel makes the water rougher.
+
+Known fault: the shade under close rows of trees is too dark, 1904's Glessner block about 1.5 to 6 times against the
+approved slice. Lumen's simplified shape of a crown lets too little of the sky's light through. Leaving the trees out of those
+shapes makes the same walls four to seven times brighter than the web's, so they stay in.
 
 Not carried: which bare ground in the 1835 town is worn turf and which is road, so all of it has the road's grit;
 the brick sheet's bricks swapped about and tinted one by one; the prairie's gold and green runners; the soot,
-rain and mud of 1871's walls (`city-weather-1871.js`); its river's murk and waves (`river-water-1871.js`: Unreal's
-water is one flat, opaque colour, on which a building's shadow has a hard edge); the walks, hedges and
+rain and mud of 1871's walls (`city-weather-1871.js`);
+the water of 1871's park lagoon and ponds and of the two fairs (`lagoon-1871.js`, `ponds-1871.js`, `fair-water-1893.js`); the walks, hedges and
 wall finishes of 1933.

@@ -1,5 +1,6 @@
 /** Period planting and street furniture. Broadleaf trees use the same
  * grown, seasonal crowns and distance levels as the other Chicago years. */
+import { lawnShade, lunchBasket } from './picnic-1933.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
@@ -45,7 +46,7 @@ const lawnKinds = new Set(['umbrella','chair','table','drinking','can']);
 const lawnSpan = {street_alarm:()=>.82, hydrant:()=>.84, umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
 
 // Unit models, scaled uniformly by the surveyed height and facing local -Z.
-// Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
+// Lohr, Fair Management p. 95: a pipe ring hung from a centre column and
 // guyed, under a gay canvas top wide enough for eight benches. p. 249: round
 // drinking fountains with fifteen fixtures each. Proportions are estimates.
 function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
@@ -66,21 +67,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
     };
   }
   if (kind==='umbrella') {
-    pole(0,0,0,.97,.021,white,.75,light?5:8);
-    const gores=light?10:16, rim=ring(0,.6,0,.92,.92,gores,0);
-    for (let i=0;i<gores;i++) {
-      const a=rim[i],b=rim[(i+1)%gores],color=i%2?canvas:accent;
-      tri(a,b,[0,.93,0],color);
-      if (!light) {
-        const m=[(a[0]+b[0])/2*1.003,.565,(a[2]+b[2])/2*1.003];
-        tri(a,b,m,color);
-      }
-    }
-    pole(0,0,.92,.06,.03,white,.4,light?4:6);
-    if (!light) for (let i=0;i<4;i++) {
-      const t=i*PI/2+PI/4, x=.9*Math.cos(t), z=.9*Math.sin(t);
-      taper(x*1.42,z*1.42,0,.6,.004,.004,1,steel,3,-x*.42,-z*.42,false);
-    }
+    lawnShade({accent,light,pole,taper,ring,quad});
   } else if (kind==='chair') {
     // Folding chair: 0.45 m seat on an 0.84 m frame.
     for (const x of [-.27,.27]) {
@@ -131,7 +118,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
         box(0,1,0,.22,.26,.158,'#bb8d57');
         box(0,1.26,0,.22,.062,.158,'#d6aa6e',.56,.02,0);
         box(.02,1.322,0,.15,.032,.09,'#b78b53');
-      }
+      } else lunchBasket({box,light,quad});
       for (const side of [-1,1]) {
         const x=.55*side, z=-lunch*side*.236;
         box(x,1,z,.245,.067,.175,canvas,.89);
@@ -1068,6 +1055,11 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       });
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
+    }
+    else if (kind==='umbrella'&&year==='1933') {
+      // Only the centre mast reaches the ground. Keep the shade walkable.
+      const r=h*.038;
+      footprints.push({id:'furnishing:'+i,pts:[[e-r,n-r],[e+r,n-r],[e+r,n+r],[e-r,n+r]],top:y+h});
     }
     else if (kind==='street_alarm'||kind==='hydrant') {
       // The pumper and hose caps project past the hydrant's base.

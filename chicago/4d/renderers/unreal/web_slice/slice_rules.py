@@ -86,6 +86,11 @@ def is_soft(name):
     return 'turf_blade' in n or 'vines' in n or 'foliage' in n
 
 
+# A model may ask for glass that light passes through (KHR_materials_transmission): Interchange brings that in as a near-white
+# card. The web draws such a pane as a dark opaque plate with this share of its colour (glass.js `cheapenGlass`).
+PANE_DARK = 0.12
+
+
 def is_glass_name(name):
     n = name.lower()
     return 'glass' in n and 'house' not in n
@@ -127,12 +132,26 @@ TREE_WOOD = (0.5, 0.25)
 FRONTS = {'context_facade_': 'Front1904', 'fair_wall33_': 'Front1933'}
 
 
-def year_surface(name, was):
-    """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent."""
+def numbered(materials):
+    """Whether 1933's houses bring their own numbers. The export's record of their walls names every coordinate set it
+    wrote; one from before names two only, and a mesh asked for a set it has not may answer with another one."""
+    return any(k.startswith('fair_wall33_') and 'TEXCOORD_2' in str(v.get('numbers')) for k, v in materials.items())
+
+
+def capped(materials):
+    """Whether their cornices and roofs bring their numbers too."""
+    return any(k.startswith('fair_wall33_') and 'on a cornice' in str(v.get('numbers')) for k, v in materials.items())
+
+
+def year_surface(name, was, record=None):
+    """Which surface of tile_materials.py an imported material wears: (kind, two sided). `was` is Interchange's parent,
+    `record` what the export says of the material."""
     two = was.endswith('_DS')
+    if (record or {}).get('photo') and '_Blend' not in was:      # the web lays photographs over it, web_photos.py
+        return ('PhotoGround' if name.startswith('context_ground') else 'Photo'), two
     if name.startswith('water_surface'):
         return 'Water', True
-    if name.endswith('_baked_from_above') and '_Blend' not in was:      # a tile's own ground, ground_grain.py
+    if name.endswith('_baked_from_above') and '_Blend' not in was and not name.startswith('burnt_'):      # a tile's own ground, ground_grain.py
         return 'GroundMask' if '_Mask' in was else 'Ground', two
     if '_softedge_' in name:      # where a strip runs out: its corners carry how much of it is left (tile_capture.js)
         return 'SoftEdge', two
@@ -198,11 +217,12 @@ def daylight(elevation_deg, offset=0.0):
 # --- The whole years' sky (T-1474); the slices keep `daylight` alone ----------
 # Cover and density of the engine's cloud surface for each sky weather.js can name, set by eye
 # against the web's own pictures of 1812 to 1904. `clear` is no scene's yet and was never drawn.
+# `caught`: the sky is drawn once, at the import, into a picture on a dome (tile_sky.py); the others march their clouds in every frame.
 SKIES = {
-    'clear': {'cover': -0.35, 'density': 0.008, 'hides_sun': False},
-    'fair': {'cover': -0.2, 'density': 0.008, 'hides_sun': False},
-    'broken': {'cover': 0.0, 'density': 0.008, 'hides_sun': False},
-    'overcast': {'cover': 0.5, 'density': 0.012, 'hides_sun': True},
+    'clear': {'cover': -0.35, 'density': 0.008, 'hides_sun': False, 'caught': False},
+    'fair': {'cover': -0.2, 'density': 0.008, 'hides_sun': False, 'caught': False},
+    'broken': {'cover': 0.0, 'density': 0.008, 'hides_sun': False, 'caught': False},
+    'overcast': {'cover': 0.5, 'density': 0.012, 'hides_sun': True, 'caught': True},
 }
 # Skylight over the engine's own. Measured on a grey plate in the open, a fair sky gave 15 percent
 # of the light on level ground with the sun at 43 degrees; NBS Building Science Series 152 (Gillette)

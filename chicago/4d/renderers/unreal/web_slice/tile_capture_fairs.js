@@ -105,6 +105,41 @@ export function tierOf(name) {
   return { base: m[1], tier: m[2] === 'near' || m[2] === 'front' ? 0 : 1 };
 }
 
+/** 1933's gardens change a pot, a bed and a climber for another shape within 18 m, and a flower within 6 (fair-flowers-1933.js).
+ *  Their names do not say which is which: [the far shape, its close ones]. Here each stands in its close shape alone. */
+const PIECE = 'context:fair:furnishing:', GARDEN = [['planter', /^planter:clay$/], ['planter:pedestal', /^planter:bowl$/], ['urn:pedestal', /^urn:bowl$/], ['vine', /^vine:rose$/],
+  ['flowerbed', /^flowerbed:soil$/], ['plants:middle', /^plants:(?!middle$)/]];
+/** Stand beside every garden piece until its close shape has been dealt. `all`: every dealt mesh; `stand(x, z, y)` puts the eye
+ *  there and looks. The far meshes, which are then not needed: Map(mesh -> pieces). A piece that never comes close, or comes in two shapes, stops it. */
+export function gardens(all, stand) {
+  const done = new Map(), named = (re) => [...all()].filter(([o]) => (o.name || '').startsWith(PIECE) && re.test(o.name.slice(PIECE.length)));
+  for (const [far, close] of GARDEN) {
+    const [f] = named(new RegExp(`^${far}$`)); if (!f || !named(close).length) { if (f) throw new Error(`${f[0].name}: its close shape was never met`); continue; }
+    const [mesh, met] = f, held = () => new Map(named(close).flatMap(([, d]) => [...d.seen])), pieces = () => new Map([...met.seen, ...held()]);
+    // Beside a bed's middle its flowers are met, at first some only in the shape for 6 m and more.
+    for (let before = -1; before !== held().size;) { before = held().size; for (const [k, { M: m }] of pieces()) if (!named(close).some(([, d]) => d.seen.has(k))) stand(m[12], m[14], m[13]); }
+    const lost = [...pieces().keys()].filter((k) => !held().has(k)).length, n = named(close).reduce((s, [, d]) => s + d.seen.size, 0), room = mesh.instanceMatrix.count;
+    if (lost || n !== held().size || n !== room) throw new Error(`${mesh.name}: ${room} pieces, ${held().size} met in a close shape, ${n - held().size} in two, ${lost} in none`);
+    done.set(mesh, n);
+  }
+  return done;
+}
+
+/** Where the web's shader lets a piece's own colour reach only a part of it (a flower's petals: fair-flowers-1933.js; a car's
+ *  body: city-traffic-1933.js), each corner says how much. An importer knows one colour a piece, so the shape is cut by that
+ *  number, and each cut is placed in the piece's colour mixed as the shader mixes it: [{ mask, geometry, triangles }], the
+ *  uncoloured rest first. Numbers within MIX of each other share a cut. Null: the colour reaches everything. */
+const MIX = 0.08;
+export function cutByMask(o) {
+  const g = o.geometry, own = /:furnishing:/.test(o.name) ? g.attributes.garden : /:city-traffic:/.test(o.name) ? g.attributes.paint : null; if (!own || !o.instanceColor) return null;
+  const ix = g.index?.array ?? Array.from({ length: g.attributes.position.count }, (_, i) => i), at = (i) => Math.round(own.getX(i) * 1000) / 1000, by = new Map();
+  for (let t = 0; t < ix.length; t += 3) { const m = at(ix[t]); if (m !== at(ix[t + 1]) || m !== at(ix[t + 2])) throw new Error(`${o.name}: its colour ends within a triangle`); if (!by.has(m)) by.set(m, []); by.get(m).push(ix[t], ix[t + 1], ix[t + 2]); }
+  const cuts = []; for (const m of [...by.keys()].sort((p, q) => p - q)) { const c = cuts[cuts.length - 1]; if (c && c.from > 0 && m - c.from <= MIX) { c.to = m; c.I.push(...by.get(m)); } else cuts.push({ from: m, to: m, I: [...by.get(m)] }); }
+  return cuts.map(({ from, to, I }) => { const geometry = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) geometry.setAttribute(k, v); geometry.setIndex(I); geometry.userData = { ...g.userData }; return { mask: Math.round((from + to) * 500) / 1000, geometry, triangles: I.length / 3 }; });
+}
+/** The shader's mix(vec3(1.), colour, mask); none where nothing of it is left. */
+export const mixed = (tint, mask) => (tint && mask ? tint.map((v) => 1 - mask + mask * v) : null);
+
 /** A strip's whole list against what one eye beside it was given: [triangles in all, triangles met by standing beside each piece]. */
 export function stripWhole(o, eyes) {
   const g = o.geometry, all = (g.index ? g.index.count : g.attributes.position.count) / 3, near = o.userData.nearRange;
@@ -249,6 +284,8 @@ export function standInHouses(o, renderer) {
     v.fromBufferAttribute(p, i).applyMatrix4(M).toArray(P, i * 3); v.fromBufferAttribute(nm, i).applyMatrix3(N).normalize().toArray(Q, i * 3);
     const x = Math.abs(nm.getX(i)) > 0.5, wall = g.attributes.aFacade.getX(i) > 0.5 ? (x ? 2 : 1) : 0, front = wall && (x ? nm.getX(i) > 0.5 : nm.getZ(i) < -0.5) ? 1 : 0, st = g.attributes.aStyle;
     uv.set([x ? was.getZ(i) * s.z : was.getX(i) * s.x, was.getY(i) * s.y], i * 2); uv1.set([(x ? s.z : s.x) / 2, s.y], i * 2); code[i] = st.getX(i) + 4 * st.getY(i) + 12 * wall + 36 * front;
+    // Off the walls the web paints a cornice by how far down it a point lies, and a roof by its place on it (south-walls-1933.js).
+    if (!wall && nm.getY(i) > 0.5) { uv.set([was.getX(i) * s.x, was.getZ(i) * s.z], i * 2); uv1.set([s.x / 2, s.z / 2], i * 2); } else if (!wall) uv[i * 2 + 1] = g.attributes.aCorn.getW(i);
     const own = houseNumbers(st.getZ(i), st.getW(i)); uv2.set([own[0], own[1]], i * 2); uv3.set([own[2], own[3]], i * 2);
   }
   // The web works out its normals on the folded shape, which has none there: they are those of the face as it opened.
@@ -270,7 +307,7 @@ const CELL = 45;
 /** `context` of a fair, with tile_capture.js's own helpers in `h`. */
 export async function fairLayer(layer, top, { a, scene, port, prototype, place, readDraw, omit, notes, meshLayer, uvNeeds, keyAt, tell, drawn, day, eyes: more = [] }) {
   a.contextCity.makeNearGroups?.(); top.updateMatrixWorld(true);
-  const out = { people: {}, moving: {}, strips: {}, dealt: {}, liberties: {}, places: 0, meshes: 0, recipes: {}, pairs: [], alone: [], lists: {}, undrawn: {}, opened: {}, soft: [] };
+  const out = { people: {}, moving: {}, strips: {}, dealt: {}, liberties: {}, places: 0, meshes: 0, recipes: {}, pairs: [], alone: [], closeOnly: {}, masked: {}, lists: {}, undrawn: {}, opened: {}, soft: [] };
   const meshes = [], ident = new THREE.Matrix4(), c = new THREE.Vector3(), box = new THREE.Box3();
   top.traverse((o) => {
     if (o.isPoints || o.isLine || o.isSprite) { omit(`${layer}: ${o.type}`); return; }
@@ -292,13 +329,13 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
   const dealt = new Map(), shownOnce = new Set(), ranges = new Map(), nearest = new Map(), eye = new THREE.OrthographicCamera(-4e4, 4e4, 4e4, -4e4, -4e4, 4e4);
   const shown = (o) => { for (let p = o; p && p !== scene; p = p.parent) if (!p.visible) return false; return true; };
   const order = [...spots].sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([, p]) => p);
-  const stand = (x, z) => { eye.position.set(x, a.terrain.groundHeight(x, -z) + 1.7, z); eye.updateMatrixWorld(true); a.contextCity.update(0, eye); out.places++; };
+  const stand = (x, z, y = a.terrain.groundHeight(x, -z)) => { eye.position.set(x, y + 1.7, z); eye.updateMatrixWorld(true); a.contextCity.update(0, eye); out.places++; };
   // Some meshes hold a close shape and a far one in two runs of triangles, and the eye chooses (gibbs-shops-1893.js,
   // vendome-hotel-1893.js, fair-directions-1933.js): the run given to the eye that stood closest is the close one.
   const chosen = meshes.filter((o) => !o.isInstancedMesh && !o.isBatchedMesh && !o.userData.nearRange && Number.isFinite(o.geometry.drawRange.count));
   const beside = new Map(chosen.map((o) => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return [o, o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)]; }));
-  const walk = (x, z) => {
-    stand(x, z);
+  const walk = (x, z, y) => {
+    stand(x, z, y);
     for (const o of chosen) { const d = beside.get(o).distanceToPoint(eye.position); if (!(nearest.get(o)?.d <= d)) nearest.set(o, { d, range: [o.geometry.drawRange.start, o.geometry.drawRange.count] }); }
     for (const o of meshes) {
       if (lists.has(o) || carMeshes.has(o)) { shownOnce.add(o); continue; }
@@ -328,8 +365,9 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
   /* -- two shapes of one thing -- */
   // Which far shape goes with which close one: the one that takes its place when the eye stands there. How far off
   // the web changes them: asked of the web, by halving.
-  const groups = new Map(), levels = new Map(), second = new Set();
-  for (const o of dealt.keys()) { const { base, tier } = tierOf(o.name || ''); if (!groups.has(base)) groups.set(base, []); groups.get(base).push({ o, tier }); }
+  const groups = new Map(), levels = new Map(), plots = gardens(() => dealt, walk), second = new Set(plots.keys());
+  for (const [o, n] of plots) out.closeOnly[o.name] = n;
+  for (const o of dealt.keys()) { if (second.has(o)) continue; const { base, tier } = tierOf(o.name || ''); if (!groups.has(base)) groups.set(base, []); groups.get(base).push({ o, tier }); }
   const holds = (o, key) => { if (!shown(o) || !o.count) return false; const d = new Dealt(o); d.look(); return d.seen.has(key); };
   for (const g of groups.values()) {
     if (!g.some((q) => q.tier !== null)) continue;
@@ -351,6 +389,8 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
     if (!/^Mesh/.test(m?.type ?? '') || (m.name && !made.has(m))) return;
     const r = made.get(m) ?? recipeOf(m, name); made.set(m, r); m.name = r.name;
     if (softShade(m)) { m.userData.seeThroughPicture = true; if (!out.soft.includes(name)) out.soft.push(name); }
+    // The surf along the shore of 1933 drifts with the clock (lake-shore-1933.js): it is held where it starts, or no two exports are alike.
+    if (/:lake_shore_1933:wash$/.test(name) && m.map) m.map.offset.set(0, -0.05);
     const ported = await port(m, m.vertexColors), { id } = ported; if (r.record.recipe.includes('fair_coat') || r.record.recipe.includes('fair_wall33') || numbered33(r.record)) ported.channels.add(1);
     for (const g of shapes) faceKinds(g, r.record);
     const was = out.recipes[id], now = JSON.stringify(r.record);
@@ -372,7 +412,7 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
       if (o.count !== d?.seen.size) throw new Error(`${name}: ${o.count} houses, ${d?.seen.size} met`);
       const whole = standInHouses(o, a.renderer), [n, was] = [drawn(whole), drawn(o)]; if (n !== was) throw new Error(`${name}: ${n} triangles written out of ${was}`);
       refuseFolded(whole.geometry, name); scene.add(whole); extra.push(whole); plain.push(whole); out.opened.fair_wall33 = { houses: o.count, triangles: n };
-      made.get(o.material).record.numbers = 'TEXCOORD_0 metres along the wall and up it; TEXCOORD_1 half its length, its height; COLOR_0.a * 255: kind + 4 finish + 12 (1 across, 2 along) + 36 on the front; TEXCOORD_2 and _3 its seed and unit: with s = floor(seed * 2^24), (s >> 16) + 1, (s >> 8) & 255, s & 255, and the width of one row house in metres, 0 where there is none'; continue;
+      made.get(o.material).record.numbers = 'TEXCOORD_0 metres along the wall and up it; TEXCOORD_1 half its length, its height; COLOR_0.a * 255: kind + 4 finish + 12 (1 across, 2 along) + 36 on the front; on a cornice TEXCOORD_0.y is 0 at its lip and 1 at its foot, on a roof TEXCOORD_0 is metres from its middle and TEXCOORD_1 half its size; TEXCOORD_2 and _3 its seed and unit: with s = floor(seed * 2^24), (s >> 16) + 1, (s >> 8) & 255, s & 255, and the width of one row house in metres, 0 where there is none'; continue;
     }
     if (MOVES.test(name)) {
       if (d) for (const { M: m } of d.seen.values()) put([cm(m[12]) / 100, cm(-m[14]) / 100], name); else { o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld); put([cm(c.x) / 100, cm(-c.z) / 100], name); }
@@ -399,8 +439,12 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
     await tell.part(layer, name, async () => {
     // The web draws each of them once, in the close shape when one stands by it: the same shape alone, as three.js counts it.
     tell.web(layer, rows.length * drawn(new THREE.Mesh(...shapes[0][1]), { one: true }));
+    const cuts = cutByMask(o); if (cuts && shapes.length > 1) throw new Error(`${name}: its colour reaches a part of it, and it has a far shape`);
+    if (cuts) out.masked[name] = cuts.map((q) => [q.mask, q.triangles]);
+    for (const cut of cuts ?? [null]) {
     const chain = [];
-    for (const [distance_m, [geometry, src]] of shapes) {
+    for (const [distance_m, [whole, src]] of shapes) {
+      const geometry = cut?.geometry ?? whole;
       if (Array.isArray(src)) throw new Error(`${name}: an instanced mesh of several materials`);
       if (!/^Mesh(Standard|Physical|Lambert|Phong|Basic|Toon)Material$/.test(src.type)) { omit(`${layer}: ${name.replace(/[-\d,.]+/g, "#")} (${src.type})`); if (!distance_m) tell.less(layer, `${name.replace(/[-\d,.]+/g, '#')}: drawn wholly in its shader (${src.type})`, rows.length * drawn(new THREE.Mesh(geometry, src), { one: true })); continue; }
       const mat = await port(src, src.vertexColors); if (out.recipes[mat.id]) faceKinds(geometry, out.recipes[mat.id]);
@@ -408,8 +452,9 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
       const part = readDraw({ geometry }, ident, src, { uv1: uvNeeds(mat), notes }); if (part) chain.push({ distance_m, parts: [{ mat, d: part }] });
     }
     if (!chain.length) return; chain[0].distance_m = 0;
-    const id = await prototype(`${layer} ${name.replace(/^context:/, '').replace(/:(near|front)$/, '')}`, chain);
-    for (const { M: m, tint } of rows) place(layer, id, M.fromArray(m).premultiply(o.matrixWorld), tint);
+    const id = await prototype(`${layer} ${name.replace(/^context:/, '').replace(/:(near|front)$/, '')}${cut?.mask ? `:tinted_${Math.round(cut.mask * 1000)}` : ''}`, chain);
+    for (const { M: m, tint } of rows) place(layer, id, M.fromArray(m).premultiply(o.matrixWorld), cut ? mixed(tint, cut.mask) : tint);
+    }
     });
   }
   /* -- parked cars: each paint a shape of its own, because a car's paint is not its tyres' and glass's -- */
