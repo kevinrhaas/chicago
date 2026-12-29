@@ -702,6 +702,76 @@ function emitV(buf, p, n, level, uv, g, k) {
  * END GRAIN, drawn a half stop darker.
  */
 function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
+  markRect = null, open = false) {
+  const vx = -uz;
+  const vz = ux;
+  const P = (a, b, c) => [
+    cx + ux * a * halfLen + vx * b * halfW,
+    cy + c * halfH,
+    cz + uz * a * halfLen + vz * b * halfW,
+  ];
+  const p = [
+    P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1),
+    P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1),
+  ];
+  const faces = [
+    [[1, 5, 6], [1, 6, 2], [ux, 0, uz], 0],
+    [[4, 0, 3], [4, 3, 7], [-ux, 0, -uz], 0],
+    [[3, 2, 6], [3, 6, 7], [vx, 0, vz], 1],
+    [[0, 4, 5], [0, 5, 1], [-vx, 0, -vz], 1],
+    [[4, 7, 6], [4, 6, 5], [0, 1, 0], 2],
+    [[0, 1, 2], [0, 2, 3], [0, -1, 0], 2],
+  ];
+  // The grain's axis: whichever of the three half-extents is longest.
+  const ext = [halfLen, halfW, halfH];
+  const along = ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : (ext[1] >= ext[2] ? 1 : 2);
+  const axes = [[ux, 0, uz], [vx, 0, vz], [0, 1, 0]];
+  const keepAxis = buf.grainAxis;
+  const keepOff = buf.grainOff;
+  buf.grainAxis = axes[along];
+  if (!buf.pieceOff) buf.grainOff = seededOff(cx, cy, cz);
+  /**
+   * THE MARKED FACE IS FACE 3, and which one that is falls out of the frame
+   * rather than out of a preference. `u` is along the wall and `v` is `u`
+   * turned left, so the face whose normal is `-v` is the one looking AWAY from
+   * the wall the goods stand at — the street side, the only side of a packing
+   * case anybody reads. Its four corners are p0, p4, p5, p1, at (a, c) of
+   * (-1,-1), (-1,1), (1,1) and (1,-1); the vertical of the mark runs with `c`
+   * and its horizontal runs with `-a`, because screen-right for a viewer
+   * standing off `-v` with world up is `forward x up` = `v x y` = `-u`. The
+   * sign is not a taste and it is not guessable: with `+a` the whole town's
+   * cases came out mirror-written, which is what caught it.
+   */
+  const CORNER = { 0: [1, 0], 4: [1, 1], 5: [0, 1], 1: [0, 0] };
+  const uvAt = (i) => {
+    const [sx2, ty] = CORNER[i];
+    return [markRect.u0 + sx2 * (markRect.u1 - markRect.u0),
+      markRect.v0 + ty * (markRect.v1 - markRect.v0)];
+  };
+  faces.forEach(([t1, t2, n, axis], fi) => {
+    // `open` leaves the underside off a box lying on the ground (T-1959): two
+    // triangles nobody can see, on several hundred small things.
+    if (open && fi === 5) return;
+    const marked = markRect && fi === 3;
+    const k = axis === along ? END_GRAIN_K : 1;
+    for (const t of [t1, t2]) {
+      const pts = t.map((i) => p[i]);
+      const g = planarGrain(buf, pts, n);
+      t.forEach((i, j) => emitV(buf, p[i], n, level, marked ? uvAt(i) : null,
+        g ? g[j] : null, k));
+    }
+  });
+  buf.grainAxis = keepAxis;
+  buf.grainOff = keepOff;
+}
+
+/**
+ * One triangle. `n` is its normal, or three per-vertex normals; `uvs` the atlas
+ * coordinates of a marked or painted face; `g` explicit grain coordinates, which
+ * default to the face projected on the buffer's grain axis.
+ */
+
+function pushPackingBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   markRect = null, open = false, packing = null) {
   const vx = -uz;
   const vz = ux;
@@ -801,8 +871,7 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
  * One triangle. `n` is its normal, or three per-vertex normals; `uvs` the atlas
  * coordinates of a marked or painted face; `g` explicit grain coordinates, which
  * default to the face projected on the buffer's grain axis.
- */
-function tri(buf, a, b, c, n, level, uvs = null, g = null, k = 1) {
+ */function tri(buf, a, b, c, n, level, uvs = null, g = null, k = 1) {
   const P = [a, b, c];
   const N = Array.isArray(n[0]) ? n : null;
   let grain = g;
@@ -1419,7 +1488,7 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
     // The shipping mark goes on the face that looks at the street, which is the
     // one `pushBox` calls face 3. A case stacked on another is the same aspect
     // — it is the same case scaled — so both tiers share the atlas cell.
-    pushBox(buf, x, y, z, wx, wz, (l * s) / 2, (w * s) / 2, (hh * s) / 2, level,
+    pushPackingBox(buf, x, y, z, wx, wz, (l * s) / 2, (w * s) / 2, (hh * s) / 2, level,
       item.mark && marks ? marks(item.mark, 'case') : null, true, { boards: true });
     // T-2121: and the CLEATS a packing case is nailed up with — two battens up each
     // end, standing proud of the boards. A box without them reads as a block.
