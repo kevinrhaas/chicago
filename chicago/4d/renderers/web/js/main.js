@@ -6441,7 +6441,7 @@ async function boot() {
       api.townTransport = await mountTownTransport({
         sceneId: YEAR, dataBase: bases.dataBase, people, getPeople: () => peopleDirectory.load(),
         preparePersonCard: !draws('residents') ? prepareSceneDirectoryPerson : null,
-        humans: api.humans, confidence,
+        humans: api.humans, confidence, prepareFigure: paceGpu ? prepareFigure : null,
         heightAt: String(YEAR) === '1904'
           ? (e, n) => streetGrid.carriagewayHeight(e, n)
           // T-3690: 1871's teams ride the context city's roadway ribbons where it lays them.

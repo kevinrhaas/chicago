@@ -125,7 +125,7 @@ export function idleAtStand(t, dt, { resting, visible = true, distance_m = Infin
 }
 
 /** Small scene binding; the first occupied GLB and whole-route reading stay lazy. */
-export async function mountTownTransport({ sceneId, dataBase, people, getPeople = null, preparePersonCard = null, humans, confidence,
+export async function mountTownTransport({ sceneId, dataBase, people, getPeople = null, preparePersonCard = null, prepareFigure = null, humans, confidence,
   heightAt, footprints, visitor, interactions, detail, coarse = false, problems = [],
   blockedAt = () => false, placeVisitor = null, configFile = 'transport/driven/loops.json',
   visitorEye = null, groundAt = () => NaN, walkEye = () => 1.6, onBoard = () => {}, reducedMotion = () => false, say = () => {},
@@ -531,7 +531,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
       const loaderKey = row.tunnel_floor ? `${model}|${row.id}` : model;
       if (!makeByHorse.has(loaderKey)) makeByHorse.set(loaderKey, createDrivenAssemblyLoader({
         sceneId, people: directory.people, profiles: config.profiles ?? [],
-        humanAssets: humans.assets, confidence, heightAt: groundOf(row), horseSpec: config.horse_models[model], horseSupportDomain: supportByHorse.get(model),
+        humanAssets: humans.assets, confidence, prepareFigure, heightAt: groundOf(row), horseSpec: config.horse_models[model], horseSupportDomain: supportByHorse.get(model),
         makeHitch, coatRecipe, driverLod: coarse ? 3 : 0, rampHeightAt: pathHeightAt,
         // T-3497: a teamster on foot is the scene's own figure of him, made as the layer makes it.
         createWalker: typeof humans.createActor === 'function'

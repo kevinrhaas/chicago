@@ -160,14 +160,15 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   const boot = new AsyncFunction('YEAR', 'api', 'bases', 'people', 'peopleDirectory', 'confidence', 'streetGrid',
     'profiledGroundHeight', 'terrain', 'decks', 'footprints', 'walker', 'interactions', 'detailLevel', 'lowMem',
-    'problems', 'scene3d', 'supportsTownTransport', 'importTown', 'draws', 'prepareSceneDirectoryPerson', 'importGround',
+    'problems', 'scene3d', 'supportsTownTransport', 'importTown', 'draws', 'prepareSceneDirectoryPerson', 'importGround', 'paceGpu', 'prepareFigure',
     block.replace("import('./town-transport-scene.js')", 'importTown()').replace("import('./transport-ground.js')", 'importGround()'));
   const previousFetch = globalThis.fetch;
   let configFetches = 0;
   globalThis.fetch = async () => { configFetches++; throw Error('Unexpected town config fetch'); };
   try {
     for (const year of ['1812', '1880', '1835', '1904']) {
-      for (const failure of [null, 'import', 'mount', 'empty']) {
+      for (const paceGpu of [false, true]) for (const failure of [null, 'import', 'mount', 'empty']) {
+        const prepareFigure = async () => {};
         const api = { humans: {} }, people = {}, directory = {}, confidence = {}, terrain = { grid: {} }, decks = {},
           footprints = [], walker = { state: {} }, interactions = {}, bases = { dataBase: new URL('http://127.0.0.1/data/') };
         const problems = [], added = [], group = {}, calls = [];
@@ -185,7 +186,8 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
           async () => { imports++; if (failure === 'import') throw Error('import failure'); return { mountTownTransport }; },
           draws, prepareSceneDirectoryPerson,
           // T-3497: 1812's wheels and hooves read the same ground through its smoothing; T-3558: 1835's too.
-          async () => ({ createSmoothedGround: ({ sample, grid }) => { assert.equal(grid, terrain.grid); return (e, n) => ['smooth', ...sample(e, n)]; } }));
+          async () => ({ createSmoothedGround: ({ sample, grid }) => { assert.equal(grid, terrain.grid); return (e, n) => ['smooth', ...sample(e, n)]; } }),
+          paceGpu, prepareFigure);
         const supported = supportsTownTransport(year);
         assert.equal(imports, supported ? 1 : 0);
         assert.equal(configFetches, 0, 'no imported/fetched town configuration on unsupported boot');
@@ -198,7 +200,7 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
         } else { assert.deepEqual(problems, []); assert.deepEqual(added, failure === 'empty' ? [] : [group]); }
         if (failure === 'import') continue;
         assert.equal(calls.length, 1); const options = calls[0];
-        assert.deepEqual(Object.keys(options).sort(), ['sceneId', 'dataBase', 'people', 'getPeople', 'preparePersonCard', 'humans', 'confidence',
+        assert.deepEqual(Object.keys(options).sort(), ['sceneId', 'dataBase', 'people', 'getPeople', 'preparePersonCard', 'prepareFigure', 'humans', 'confidence',
           'heightAt', 'footprints', 'visitor', 'interactions', 'detail', 'coarse', 'problems',
           'blockedAt', 'placeVisitor',
           // T-3557: the ride's readers (where the eye is, the ground to get down to, the standing
@@ -220,6 +222,7 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
         assert.equal(options.coachHouse(), undefined); assert.equal(typeof options.pathHeightAt, 'function');
         // T-3475: Step back reads the router's walkable grid (none yet: nothing blocks) and moves the walker.
         assert.equal(typeof options.placeVisitor, 'function'); assert.equal(options.blockedAt(0, 0), false);
+        assert.equal(options.prepareFigure, paceGpu ? prepareFigure : null);
         assert.equal(options.preparePersonCard, year === '1835' ? null : prepareSceneDirectoryPerson,
           'the actual1835 resident layer keeps its existing cards;1904 gets optional preparation');
         assert.equal(options.sceneId, year); assert.equal(options.dataBase, bases.dataBase); assert.equal(options.people, people);

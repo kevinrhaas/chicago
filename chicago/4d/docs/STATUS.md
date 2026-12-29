@@ -6,6 +6,8 @@ A simulated two-degree tilt reproduced the flip in WebKit and Chromium. Both lan
 
 ## Walking on low-power PCs
 
+Carriage drivers and passengers now use the pedestrian first-draw queue on 32-bit desktops. Their fitted clothing is ready before ownership transfers to the carriage. A failed preparation still allows the ordinary draw.
+
 A linked shader can still take hundreds of milliseconds to draw for the first time on Intel UHD 630. Several garments arriving together held the 1835 walk for over two seconds. On 32-bit desktops, incoming figures now share a queue for those first draws. Each new skinned program draws once outside the visible canvas before the figure switches detail. A background read can wait up to 1.5 seconds from its request while that draw drains.
 
 In 1871, brick, painted and clapboard fronts share a program. The textures, spacing, tint and wear still belong to each material. Stone and the facade sheet keep their separate close-up lighting.

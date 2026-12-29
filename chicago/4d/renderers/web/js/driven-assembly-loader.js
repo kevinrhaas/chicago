@@ -46,7 +46,7 @@ let nextHoofAssembly = 0;
 /** Actual portable assets, never an identity/wardrobe or idle-only fallback. */
 export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], humanAssets,
   confidence, heightAt, horseSpec, horseSupportDomain, coatRecipe = null, makeHitch, adoptPerson = () => () => {},
-  moduleBase = new URL('../', import.meta.url), driverLod = 0, createWalker = null, rampHeightAt = null }) {
+  moduleBase = new URL('../', import.meta.url), driverLod = 0, prepareFigure = null, createWalker = null, rampHeightAt = null }) {
   if (!humanAssets || typeof makeHitch !== 'function') throw Error('driven assembly: portable humans and actual visible hitch loader required');
   const horseSpecCopy = { ...horseSpec };
   if (!Number.isFinite(horseSpecCopy.stride_m) || horseSpecCopy.stride_m <= 0 || !horseSpecCopy.walk_clip) throw Error('driven assembly: explicit in-place WALK travel contract required');
@@ -606,6 +606,13 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
         confidence, driverSeat_m: row.driver_seat_node_m, driverRootOffset_m: [0, 0, 0],
         horseOffset_m: row.horse_offset_m, disposeVehicle: () => { inside?.dispose(); coachwork?.dispose(); disposeLoadedAsset(vehicle); },
         passengers: riders, door });
+      // Seated figures bypass the pedestrian loader. Prepare their final cloth and
+      // confidence materials before the carriage takes their place on the street.
+      if (prepareFigure) {
+        for (const occupant of [actor, ...riders.map(rider => rider.actor)]) {
+          try { await prepareFigure(occupant.body.scene); } catch { /* fall back to first visible draw */ }
+        }
+      }
       restore = adoptPerson(instance, actor);
       for (const rider of riders) restores.push(adoptPerson(rider.instance, rider.actor));
       const dispose = assembly.dispose;
