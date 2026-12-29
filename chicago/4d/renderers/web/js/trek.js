@@ -23,6 +23,13 @@
 
 /** Starts nearer than this (m) begin where the visitor stands; farther, the trek offers the way there. */
 export const NEAR_START_M = 300;
+/** The 1835 bridge is walkable but its approaches do not join the street
+ *  network. A plain search still checks water, decks, collisions and steps. */
+export function planTrekWalk(router, from, to, goal) {
+  router?.prepare?.(from, to);
+  return router?.plan?.(from, to, { mode: goal?.allow_offstreet ? null : 'walk' }) ?? null;
+}
+
 /** Two stars up to this share over par, one star past it. */
 export const TWO_STAR_OVER = 1.5;
 
@@ -195,14 +202,14 @@ export function choiceOutcome(choice, pack = []) {
 export function createTrekRun(trek, { now = () => Date.now() / 1000, from = null } = {}) {
   const goals = trek.goals ?? [];
   const start = trek.start?.at ?? goals[0]?.at;
-  const far = from && start ? dist([from.e, from.n], start) > NEAR_START_M : false;
+  const far = from && start ? dist([from.e, from.n], start) > (trek.start?.r ?? NEAR_START_M) : false;
   const s = {
     trek, phase: far ? 'getting-there' : 'running', index: 0,
     t0: far ? null : now(), goalT0: far ? null : now(), done: [], missed: 0, elapsed: 0, result: null,
     pack: Array.isArray(trek.pack) ? trek.pack.slice() : [], learned: [], shift: 0, chosen: {},
   };
   const goal = () => (s.phase === 'getting-there'
-    ? { id: '_start', kind: 'reach', at: start, r: 20, label: trek.start?.label ?? goals[0]?.label }
+    ? { id: '_start', kind: 'reach', at: start, r: trek.start?.r ?? 20, allow_offstreet: trek.start?.allow_offstreet, label: trek.start?.label ?? goals[0]?.label }
     : goals[s.index] ?? null);
 
   function begin() {

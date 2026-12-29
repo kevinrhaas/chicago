@@ -33,6 +33,17 @@ globalThis.localStorage = mem();
 const L = await import('../renderers/web/js/logbook.js');
 const { createMetFound } = await import('../renderers/web/js/met-found.js');
 
+// Downtown shares 1893 records without creating an extra year in the summary.
+{
+  const storage = mem(), log = L.createLogbook({ storage });
+  log.note('1893_downtown', 'arrived', 'station', 'Station');
+  assert.equal(log.year('1893_downtown').arrived.station.n, 1);
+  assert.ok(log.award({ id: 'test-trip', title: 'One trip', year: '1893_downtown' }).added);
+  assert.equal(log.award({ id: 'test-trip', title: 'One trip', year: '1893' }).added, false);
+  assert.deepEqual(L.yearsWithRecords({ log, storage, current: '1893_downtown' }), ['1893']);
+  assert.equal(L.gatherYear('1893_downtown', { log, storage }).awards.length, 1);
+}
+
 // ---- 2. the store.
 {
   const storage = mem();

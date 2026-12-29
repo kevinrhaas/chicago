@@ -6,7 +6,7 @@ import { CHECK_BANDS, checkBand, understandingQuestions, sourceURL, createUnders
 const root = process.env.C4D_TEST_ROOT || path.resolve(import.meta.dirname, '..');
 let count = 0, heardCount = 0; const silent = [];
 const bands = new Set(), kinds = { where: 0, who: 0, sure: 0 };
-for (const year of ['1812', '1835', '1904']) {
+for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
   const dir = path.join(root, 'data/sidecars', year, 'jaunts');
   const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json')));
   // Name stops roughly as the page's destinations do: a viewpoint's short name, a
@@ -104,7 +104,17 @@ for (const year of ['1812', '1835', '1904']) {
   }
 }
 assert.equal(heardCount, count * 3, 'every question quotes a line its stop said');
-assert(silent.length <= 4, `few tellings too loosely retold to quiz: ${silent}`);
+// The six archived school editions below predate the single-edition policy.
+// A missing question on any visitor-facing tour or any other edition is a regression.
+const legacy = new Set([
+  'a-message-for-the-opera-house-grades-3-5',
+  'errands-before-the-march-grades-3-5',
+  'killing-of-jean-lalime-grades-3-5',
+  'scandal-at-1612-grades-3-5',
+  'the-last-sunday-grades-3-5',
+  'water-for-the-garrison-grades-3-5',
+]);
+assert.deepEqual(silent.filter(id => !legacy.has(id)), [], 'every standard telling has a cited, spoken line for reflection');
 // The 19 November case: a record behind the scene that the stop never says is not quizzed.
 const talk = { text: "From up the street the Field house looks like any other on the row. It is not. Field never liked making speeches." };
 assert.equal(heardLine(talk, "The marriage licence acquired in London in 1905 gave Delia as 46 and Field as 70. They married at St. Margaret's, Westminster."), null);

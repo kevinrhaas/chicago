@@ -12,6 +12,7 @@ import people from './people.js';
 import map from './map.js';
 import logbook from './logbook.js';
 import pack from './pack.js';
+import { itemsOf } from '../pack-items.js';
 import confidence from './confidence.js';
 import move from './move.js';
 import jump from './jump.js';
@@ -19,3 +20,7 @@ import guide from './guide.js';
 import settings from './settings.js';
 
 export const APPS = [home, jaunts, goto, roam, inspect, people, map, logbook, pack, confidence, move, jump, guide, settings];
+
+// The arrival and in-town rails show the same choices, even before the visitor
+// picks up anything. A spent fare still belongs on the fair’s Still to find list.
+export const appsForScene = scene => itemsOf(scene).length ? APPS : APPS.filter(app => app.id !== 'pack');

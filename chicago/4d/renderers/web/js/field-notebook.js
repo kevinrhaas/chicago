@@ -15,6 +15,17 @@ function sourceRows(value) {
 }
 const routeRefOf = (r) => (r && typeof r.id === 'string' && /^[A-Za-z0-9]{1,40}$/.test(r.id)
   && Number.isInteger(r.stop) && r.stop >= 1 && r.stop <= 20 ? { id: r.id, stop: r.stop } : null);
+// The 1893 districts share a civil year. Preserve the scene on new entries without
+// inferring a year for older notes whose location was never recorded.
+function notebookLocation(value, creating) {
+  const scene = String(value.year);
+  if (scene === '1893_downtown') return { year: '1893', district: 'downtown' };
+  if (scene === '1893') {
+    const district = ['downtown', 'fair'].includes(value.district) ? value.district : (creating ? 'fair' : null);
+    return district ? { year: scene, district } : { year: scene };
+  }
+  return { year: ['1812', '1835', '1871', '1904', '1933'].includes(scene) ? scene : '' };
+}
 function entryOf(value, { id, now } = {}) {
   if (!value || !['note', 'person', 'photo'].includes(value.kind)) return null;
   const photo = value.kind === 'photo' && typeof value.photo === 'string'
@@ -23,7 +34,7 @@ function entryOf(value, { id, now } = {}) {
   if (value.kind === 'photo' && !photo) return null;
   return {
     id: text(id || value.id, 100), kind: value.kind, title: text(value.title, 200),
-    year: ['1812', '1835', '1871', '1904'].includes(String(value.year)) ? String(value.year) : '',
+    ...notebookLocation(value, !!id),
     place: text(value.place, 300), person: text(value.person, 200), grade: text(value.grade, 40),
     text: text(value.text, LIMITS.noteChars), excerpt: text(value.excerpt, 12000),
     sources: sourceRows(value.sources), photo, link: safeNotebookURL(value.link),
@@ -77,7 +88,7 @@ export function createFieldNotebook({ storage = local, now = () => new Date().to
       const entry = entryOf(value, { id: id(), now: now() });
       if (!entry || (!entry.title.trim() && !entry.text.trim())) return { ok: false, reason: 'empty' };
       if (entry.kind === 'person' && entry.person) {
-        const old = state.entries.find(e => e.kind === 'person' && e.person === entry.person && e.year === entry.year);
+        const old = state.entries.find(e => e.kind === 'person' && e.person === entry.person && e.year === entry.year && e.district === entry.district);
         if (old) return { ok: true, duplicate: true, entry: old };
       }
       const result = write([...state.entries, entry]);

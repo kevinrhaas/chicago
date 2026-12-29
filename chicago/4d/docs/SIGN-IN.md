@@ -472,7 +472,7 @@ service cloud.firestore {
         allow get, list: if teaches(classId) || inClass(classId);
         allow create, update: if realSignIn() && teaches(classId)
           && request.resource.data.keys().hasOnly(['title', 'year', 'v', 'teacherName', 'at'])
-          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
+          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']
           && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
           && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
@@ -484,7 +484,7 @@ service cloud.firestore {
         allow create, update: if realSignIn() && doc == 'lead' && teaches(classId)
           && request.resource.data.keys().hasOnly(['on', 'year', 'v', 'at'])
           && request.resource.data.on is bool
-          && request.resource.data.year in ['', '1812', '1835', '1871', '1904']
+          && request.resource.data.year in ['', '1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']
           && words(request.resource.data.v, 400) && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
       }

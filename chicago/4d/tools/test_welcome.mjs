@@ -53,11 +53,11 @@ try {
     await page.screenshot({ path: path.join(out, `${viewport.width}-welcome.png`) });
     await page.locator('#welcome-jaunts').dispatchEvent('click');
     assert(await page.locator('#welcome-jaunts-region').isVisible());
-    // T-2120: the back arrow returns to the three choices; Starting at… leads with five quick starts.
+    // T-2120: the back arrow returns to the three choices; Starting at… leads with six quick starts.
     await page.locator('#welcome-back').dispatchEvent('click');
     assert(await page.locator('#welcome-jaunts-region').isHidden() && await page.locator('#welcome-back').isHidden());
     await page.locator('#welcome-explore').dispatchEvent('click');
-    assert.equal(await page.locator('#welcome-quick .welcome-quick-start').count(), 5);
+    assert.equal(await page.locator('#welcome-quick .welcome-quick-start').count(), 6);
     const before = await page.evaluate(() => ({ ...__chicago4d.player }));
     await page.locator('#welcome-search').fill('Sauganash');
     await page.keyboard.type('wasd');

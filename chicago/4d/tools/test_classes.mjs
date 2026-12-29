@@ -213,7 +213,7 @@ const route0 = { year: '1812', title: 'The fort', stops: [
 assert.deepEqual(written(savedRouteWrite(root, 't1', 'R1', { route: route0 })), ['at', 'deleted', 'v'], 'a kept route is cloud save\'s shape');
 assert.deepEqual(written(assignedRouteWrite(root, 'C1', 'R1', route0, 'Ms. Ortiz')), listAfter('match /routes/{id}'), 'an assigned route sends exactly its rule\'s fields');
 const routeRule = doc.slice(doc.indexOf('match /routes/{id}'), doc.indexOf('match /handins/{id}'));
-assert.ok(routeRule.includes("['1812', '1835', '1871', '1904']") && routeRule.includes('words(request.resource.data.v, 8000)'), 'every year a route is built in, and the packed size the page sends');
+assert.ok(routeRule.includes("['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']") && routeRule.includes('words(request.resource.data.v, 8000)'), 'every year a route is built in, and the packed size the page sends');
 const kept = await saveRoute({ ...as(teacher), route: route0, random, now });
 assert.ok(kept.ok && kept.saved.route.stops.length === 2, 'a teacher keeps a route on their account');
 assert.equal((await saveRoute({ ...as(teacher), route: { year: '1600', title: 'x', stops: [] } })).why, 'not a route', 'never a route a link could not carry');
@@ -251,7 +251,7 @@ const stop0 = { year: '1812', e: 12.345, n: -40.06, yaw: 451, label: 'The fort g
 assert.deepEqual(written(leadWrite(root, 'C1', stop0)), listAfter('match /live/{doc}'), 'the lead sends exactly its rule\'s fields');
 assert.ok(leadWrite(root, 'C1', stop0).update.name.endsWith('/classes/C1/live/lead'), 'one document, `lead`, as the rule names it');
 const leadRule = doc.slice(doc.indexOf('match /live/{doc}'), doc.indexOf('match /handins/{id}'));
-assert.ok(leadRule.includes(`words(request.resource.data.v, ${LEAD_KEEP})`) && leadRule.includes("['', '1812', '1835', '1871', '1904']"), 'the rule admits every year, off, and the size the page sends');
+assert.ok(leadRule.includes(`words(request.resource.data.v, ${LEAD_KEEP})`) && leadRule.includes("['', '1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']"), 'the rule admits every year, off, and the size the page sends');
 assert.ok(leadWrite(root, 'C1', stop0).update.fields.v.stringValue.length <= LEAD_KEEP && leadWrite(root, 'C1', { ...stop0, label: 'x'.repeat(500) }).update.fields.v.stringValue.length <= LEAD_KEEP, 'even a long place name fits');
 assert.equal((await myClass(as(ann))).mine.teacher, 't1', 'a student knows whose room the class\'s town is');
 assert.deepEqual((await readLead({ ...as(ann), classId: cls.id })).lead, { on: false, stop: null, at: '' }, 'no lead yet is off');

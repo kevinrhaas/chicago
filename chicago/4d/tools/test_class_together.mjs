@@ -239,6 +239,12 @@ assert.equal(classmateMove({ e: 0, n: 0 }, { e: CLASSMATE_JUMP_M + 1, n: 0 }).ki
 assert.equal(followLink('https://chicago.polecat.live/4d/1904/?route=abc#x', '1871'), 'https://chicago.polecat.live/4d/1871/?follow=teacher');
 assert.equal(followLink('https://dev.example/walk/?year=1904&m=1', '1835'), 'https://dev.example/walk/?year=1835&follow=teacher');
 assert.equal(followLink('javascript:alert(1)', '1871'), null);
+assert.equal(followLink('https://x.test/4d/1893/?anchor=gate', '1893_downtown'), 'https://x.test/4d/walk/?year=1893_downtown&follow=teacher');
+assert.equal(followLink('https://x.test/4d/1812/', '1600'), null);
+for (const year of ['1893', '1893_downtown', '1933']) {
+  assert.equal(leadStopOf({year, e: 3000, n: -11000, yaw: 5}).year, year);
+  assert.equal(townPath('teacher', 'class', year), 'town/teacher/class/' + year);
+}
 {
   const reads = [];
   const lead = { on: true, year: '1904', v: JSON.stringify({ year: '1904', e: 5, n: 6, yaw: 90, label: 'Prairie Avenue' }), at: '2026-12-01T10:00:00Z' };

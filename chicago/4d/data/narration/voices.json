@@ -85,6 +85,10 @@
     { "id": "frances-glessner-lee-grades-3-5", "narrators": ["essayist"] },
     { "id": "the-great-fire", "narrators": ["essayist"] }
   ],
+  "held": [
+    { "id": "columbian-exposition-fairgrounds", "narrators": ["essayist"] },
+    { "id": "century-of-progress-fairgrounds", "narrators": ["essayist"] }
+  ],
   "jaunts_later": [
     { "id": "battle-of-fort-dearborn-adults", "narrators": ["essayist"] },
     { "id": "errands-before-the-march", "narrators": ["essayist"] },
