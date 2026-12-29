@@ -114,7 +114,7 @@ function thumbImg(doc, p, open) {
 export function picturesPaneHtml(doc, id, { open, failed = false } = {}) {
   const list = picturesFor(doc, id);
   if (list === null) {
-    return `<section class="pop-sec pop-pics"><h3>Photos &amp; illustrations</h3>
+    return `<section class="pop-sec pop-pics"><h3>Pictures of this building</h3>
       <p class="pop-lib-none">${failed ? 'IMAGE INDEX OFFLINE — pictures could not be loaded.' : 'LOADING IMAGE INDEX…'}</p></section>`;
   }
   if (!list.length) {
