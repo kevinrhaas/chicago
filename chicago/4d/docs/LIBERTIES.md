@@ -48468,6 +48468,7 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 ### L-tree-close-wood-3833 — Curved sprays, continuous bark and uneven close roots
 **Liberty:** the established species skeletons and size bands still govern the grown trees. Full's close crown holds its three existing sprays at different pitches as well as depths, its branch roots swell slightly into collars, and its bole eases through uneven buttresses into the ground. Accumulated branch length folds within the existing bark tile so adjacent tube segments share the same bark coordinates at a joint. These shading and shape choices suggest woody growth; they are not scans of particular trees. No extra spray, texture or tube face is introduced by this detail refinement.
 **Evidence:** this refines the same elm, oak and willow models and existing bark/leaf atlases under L-tree-architecture-2743. Fixed seeds, cameras and light permit a direct model comparison; the gallery is a diagnostic fixture, not a historical picture or hardware performance reading.
+**Elm trunks:** The ridges and shaded furrows on the lower trunks of vase-shaped elms are inferred from the form of the tree. They do not identify a particular street tree.
 **How to resolve:** species-specific bark and branch scans, and dated photographs of individually identified trees, could replace these generic surface and junction approximations.
 **Ticket:** T-3833.
 **Recorded:** 2026-11-28 (T-3833).
@@ -50803,6 +50804,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 ### L-planting-detail — Leaves, flowers and light across the six landscapes
 
 **Decision:** Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges.
+**Fair planters:** The way the boards meet the iron hoops on the 1893 tubs and the shape of the bands and flutes on the 1933 pots are visual estimates. The containers retain their recorded positions.
 **Evidence:** The existing plant lists, planting plans, dated tree and garden recipes and fair furnishings supply the locations, species where identified, heights, colours and seasons. No new planting records were added.
 **What is reconstructed:** Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory.
 **How to resolve:** Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds.
@@ -50821,6 +50823,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Carry the shape and bearing of the shore cottonwoods between 1812 and 1835. Render the roots as part of the stem and show folded leaf blades, finer shoots, grass fans, flower parts, and the fall of leaves and water close to a plant.
 **Evidence:** The two shore grove records and the separate 1812 pair on the Eighteenth Street line already match the stems across the two years. The planting files describe the basis for the grove and its uncertainty. The 58 younger stems are back-projections and the two named positions are reconstructed. The planting and zone records continue to supply each year's location, species, height and confidence.
 **What is reconstructed:** The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year.
+**Prairie flowers:** The folds and the spread of the individual rays and the height of each central disc are estimates. They illustrate how the flower head opens and droops within its existing season.
 **How to resolve:** Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed.
 **Recorded:** 2026-12-14.
 

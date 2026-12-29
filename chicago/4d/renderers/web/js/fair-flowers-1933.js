@@ -139,47 +139,64 @@ function vessel(g,urn,near,light) {
     [.491,.331],[.505,.329],[.517,.352],[.531,.352],[.538,.332],
     [.554,.366],[.578,.369],[.592,.356],[.592,.325],[.553,.315]
   ]:[
-    [0,.213],[.087,.213],[.099,.199],[.115,.208],[.134,.208],[.149,.222],
-    [.463,.289],[.475,.301],[.497,.301],[.504,.291],[.518,.318],
-    [.565,.318],[.581,.329],[.59,.325],[.59,.287],[.55,.281]
+    // Fired clay. Press the relief into the wall itself, starting at
+    // the foot ring and opening into broad lobes below the collar.
+    // The last two columns give flute depth and shade in the groove.
+    [0,.205],[.079,.216],[.098,.199],[.115,.213],[.134,.222],
+    [.349,.273,.029,.52],[.46,.292,.007,.75],[.473,.305],
+    [.494,.305],[.505,.291],[.519,.316],[.559,.318],
+    [.579,.329],[.59,.324],[.59,.287],[.55,.281]
   ]) : (urn?[[0,.22],[.12,.22],[.14,.13],[.29,.12],[.48,.33],[.58,.366]]:
     [[0,.21],[.47,.29],[.51,.32],[.58,.32]]);
-  // Three segments per flute leave room for a second leaf shoulder
-  // and an extra growing node without raising the pot's face budget.
+  // Two segments per flute on Light, three on full detail.
   const n=near?(light?32:48):10;
   let prev;
-  for(const [y,r] of profile) {
+  for(const [y,r,depth=0,shadeAtRoot=1] of profile) {
     const ring=Array.from({length:n},(_,i)=>{
-      const flute=near && y>(urn?.31:.14) && y<.50 ? .009*Math.cos(16*i*tau/n):0;
+      if(near && !urn) {
+        const groove=i%(n/16)===0;
+        const p=radial([0,y,0],i*tau/n,r-(groove?depth:0));
+        p.light=groove?shadeAtRoot:1;
+        return p;
+      }
+      const flute=near && y>.31 && y<.50 ? .009*Math.cos(16*i*tau/n):0;
       return radial([0,y,0],i*tau/n,r+flute);
     });
     if(prev) for(let i=0;i<n;i++) {
       const j=(i+1)%n;
-      const groove=urn?(y===.135||y===.292||y===.538):(y===.115||y===.504);
+      if(near && !urn) {
+        const band=y===.494 || y===.134;
+        const shade=y===.115 || y===.519 ? .52 : y===.55 || y<.08 ? .67 : 1;
+        const a=prev[i], b=ring[i], c=ring[j], d=prev[j];
+        const low=shade*(band?.85:.97), high=shade*(band?1.19:1.03);
+        quad(a,b,c,d,band?'#df9863':color,[low*a.light,high*b.light,high*c.light,low*d.light]);
+        continue;
+      }
+      const groove=y===.135||y===.292||y===.538;
       const shade=(prev[i][1]>y?.52:groove?.55:y<.1?.77:1)*
         (1+.038*Math.cos(3*i*tau/n+y*13)+.029*Math.sin(7*i*tau/n));
-      const band=urn?(y===.517||y===.274):(y===.497||y===.134);
-      quad(prev[i],ring[i],ring[j],prev[j],band?(urn?'#b89863':'#d28e62'):color,shade);
+      const band=y===.517||y===.274;
+      quad(prev[i],ring[i],ring[j],prev[j],band?'#b89863':color,shade);
     }
     prev=ring;
   }
   potSoil(prev,.571,near&&!light,(a,b,c,k)=>tri(a,b,c,soil,k),
     (a,b,c)=>tri([...a,6],[...b,6],[...c,6],'#ffdab5',[.71,.95,1.1],.91));
-  if(!near || light) return;
+  if(!near || light || !urn) return;
   // Repeated raised leaves, each with a central ridge between two facets.
   for(let i=0;i<16;i++) {
     const t=i*tau/16;
     const rim=(angle,r,y)=>radial([0,y,0],t+angle,r);
-    const foot=rim(0,urn?.214:.22,urn?.331:.153);
-    const mid=rim(0,urn?.319:.286,urn?.411:.342);
-    const tip=rim(0,urn?.342:.298,urn?.479:.458);
+    const foot=rim(0,.214,.331);
+    const mid=rim(0,.319,.411);
+    const tip=rim(0,.342,.479);
     for(const s of [-1,1]) {
-      const edge=rim(.106*s,urn?.293:.259,urn?.409:.33);
+      const edge=rim(.106*s,.293,.409);
       tri(foot,edge,mid,color,[.78,.85,1.12]);
       tri(mid,edge,tip,color,[1.12,.86,1.3]);
       // Three overlapping facets give the flutes a fan-shaped crest.
-      const root=rim(0,urn?.321:.289,urn?.417:.373);
-      const cusp=rim(s*.144,urn?.335:.289,urn?.473:.442);
+      const root=rim(0,.321,.417);
+      const cusp=rim(s*.144,.335,.473);
       tri(root,tip,cusp,color,1.13);
       tri(root,cusp,edge,color,.87);
     }
