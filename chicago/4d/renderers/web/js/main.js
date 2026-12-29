@@ -14121,6 +14121,16 @@ async function boot() {
   // The low-power PC, 2026-12-17: from here the programs built after the boot that nobody has
   // drawn yet are read in the background (program-warm.js).
   api.programWarm?.afterBoot?.();
+  if (YEAR === '1871' && paceGpu && restingFireLights && api.programWarm.active) {
+    setTimeout(async () => {
+      try {
+        const { fireStreetVariants } = await import('./city-fire.js');
+        if (!fireState.engine && !fireState.want) {
+          await api.programWarm.rekey(fireStreetVariants(contextCity), { copiesOnly: true });
+        }
+      } catch { /* the first fire draw still builds its own materials */ }
+    }, 12000);
+  }
   // The owner's phone, 2026-12-02: 1871 at Light lets go of its layers' page pictures once the GPU
   // holds them, and again now and then for the ones a walk uploads later (upload-release.js).
   if (YEAR === '1871') {

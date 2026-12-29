@@ -1,5 +1,7 @@
 ## Walking on low-power PCs
 
+The Great Fire changes existing building depth materials in place. Shadow preparation now checks their program keys again after a material update. On a 32-bit desktop, 1871 also prepares the street and landmark fire shaders on copies after arrival. In a UHD 630 test the longest individual draw fell from 4.0 seconds to 760 ms. The switch itself still took about eight seconds.
+
 The first 1871 frame spent about 51 seconds in pedestrian route clearance on the UHD 630 PC. Short legs and standing places now share the same clearance rules with a smaller list of nearby fixed building polygons. Long legs still use the whole list. Low-memory desktops now keep the same four fire lights dark during the day as phones do. Adding them on demand stalled a shadow draw for 16 seconds even with background preparation. On the UHD 630 one timed switch to 01:45 took 9.5 seconds with one rig, down from 43 seconds on demand. The 1871 load took 361 seconds in that run. Later draws can still stall.
 
 In 1835 on the 32-bit desktop, collecting a background building pick took over 700 ms on two walks. During movement the target label now previews the nearest building or room object using the touch lookup. At rest the regular probe checks the exact surface, including fences and frontage. An explicit lookup checks immediately. Direct taps keep their existing path.

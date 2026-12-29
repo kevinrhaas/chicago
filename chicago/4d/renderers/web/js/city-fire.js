@@ -300,10 +300,10 @@ const COLLAPSE_CUT = `{
 const patched = new WeakSet();
 /** T-4164: the near materials taught, so a change of roam (setAfter) can rebuild their programs. */
 const nearTaught = new Set();
-function teachNear(material) {
+function teachNear(material, track = true) {
   if (!material || patched.has(material)) return;
   patched.add(material);
-  nearTaught.add(material);
+  if (track) nearTaught.add(material);
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = function cityFireNear(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
@@ -421,6 +421,26 @@ function teachNear(material) {
   material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0], aFireDetail: [0, 0, 0] };
   material.needsUpdate = true;
 }
+/**
+ * The two street materials whose first burning draws blocked for seconds
+ * on the UHD 630. Return only recipes for copies. No geometry readback,
+ * changed colours or new near groups during a daylight visit.
+ */
+export function fireStreetVariants(city) {
+  const changes = new Map();
+  city?.group?.traverse(o => {
+    const m = o.material;
+    if (!m || Array.isArray(m) || changes.has(m)) return;
+    const tier = o.userData?.contextTier;
+    if (tier === 'near' && o.isInstancedMesh && o.instanceColor && Array.isArray(o.userData.rows)) {
+      changes.set(m, { change: copy => teachNear(copy, false), objects: [o] });
+    } else if (tier === 'far' && o.isMesh && /^landmark(s|-openings):/.test(o.name) && Array.isArray(o.userData.ranges)) {
+      changes.set(m, { change: copy => patchFireGround(copy, GROUND_KIND.ruin), objects: [o] });
+    }
+  });
+  return changes;
+}
+
 /** T-3891: the near kit's shadow follows its fallen roof and walls (the depth pass reads the same cut). */
 function teachDepth(material) {
   if (!material || patched.has(material)) return;
