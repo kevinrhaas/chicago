@@ -947,35 +947,62 @@ const finish=/* glsl */`
   float fairBase=1.-smoothstep(0.,.84,vFairUv.w);
   #ifdef USE_MAP
     vec2 fairPixel=fwidth(vFairOpening);
+    // The grain lives kilometres from the origin. Use eye-space
+    // derivatives for millimetre-scale fittings to avoid quantisation.
+    vec3 fairUp=viewMatrix[1].xyz;
+    vec2 fairStep=fwidth(vec2(dot(vViewPosition,cross(fairUp,fairFace)),dot(vViewPosition,fairUp)));
     if(vFairOpening.x<224.) {
-      // Four columns of glazing per window, two over the lower door
-      // panels. Model the shadow behind the metal bars and the return
-      // at the jamb without covering the original painted atlas.
+      // T-4776, T-4777. The paired doors use periodDoor's *six*
+      // lights per leaf above the lock rail, not the ribbon window grid.
+      // Sample the reveal behind the bars slightly off-axis at a slant.
       bool door=vFairOpening.x>=112.;
       vec2 at=vFairOpening-vec2(door?112.:0.,0.);
-      vec2 pitch=vec2(door?56.:28.,64.);
-      vec2 grid=(at-vec2(0.,1.))/pitch;
-      vec2 cell=(fract(grid+.5)-.5)*pitch;
       float pixel=max(.7,max(fairPixel.x,fairPixel.y));
       float nearView=1.-smoothstep(4.,17.,pixel);
-      if(door && at.y<62.) {
-        // Raised lower rail and the cut bevel of each recessed panel.
-        vec2 d=vec2(22.,22.)-abs(vec2(mod(at.x,56.)-28.,at.y-33.));
-        float edge=min(d.x,d.y);
-        float bevel=1.-smoothstep(1.,2.6+pixel,abs(edge));
-        float lit=step(d.y,d.x)*step(at.y,33.);
-        diffuseColor.rgb*=1.+nearView*bevel*(lit*.71-.27);
-        fairTexel.a=mix(fairTexel.a,.56,nearView);
+      // T-4783. Leave unresolved painted lights to the mip chain.
+      if(nearView==0.) {
+        fairGlass=door?.25:1.;
+        fairTexel.a=mix(.55,.22,fairGlass);
       } else {
-        vec2 border=min(at-vec2(4.,door?62.:5.),vec2(108.,250.)-at);
-        vec2 light=min(abs(cell)-vec2(1.5,1.),border);
-        float margin=min(light.x,light.y);
-        float pane=smoothstep(-.52*pixel,.52*pixel,margin);
-        float shade=1.-smoothstep(0.,4.,margin);
+        float leaf=at.x-(at.x<56.?4.:58.);
+        vec2 local=door?vec2(leaf-7.,at.y-122.):at-vec2(0.,1.);
+        vec2 pitch=door?vec2(18.,116./3.):vec2(28.,64.);
+        vec2 bar=door?vec2(1.6):vec2(1.5,1.);
+        vec2 grid=local/pitch;
+        vec2 border=door?min(local,vec2(36.,116.)-local):min(at-vec2(4.,5.),vec2(108.,250.)-at);
+        vec2 cell=(fract(grid+.5)-.5)*pitch;
+        vec2 light=min(abs(cell)-bar,border);
+        float pane=smoothstep(-.52*pixel,.52*pixel,min(light.x,light.y));
+        vec2 eye=vec2(dot(fairEye,vFairT.xyz),dot(fairEye,viewMatrix[1].xyz));
+        vec2 inner=min(abs(cell)-bar-sign(cell)*eye*2.,border);
+        float shade=1.-smoothstep(0.,4.,min(inner.x,inner.y));
         float roll=fract(dot(floor(grid),vec2(.417,.673)))-.5;
-        fairGlint*=1.+nearView*(roll*.26-.48*shade*pane);
-        fairGlass=mix(door?.65:1.,pane,nearView);
+        fairGlint*=1.+nearView*(roll*.26-.55*shade*pane);
+        fairGlass=mix(door?.25:1.,pane,nearView);
+        // Cool return along the top of the glass. The glazing bars
+        // and inner faces stay in shade as the observer moves.
+        float glint=nearView*pane*(1.-shade)*(.13+.06*roll);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.37,.50),glint);
         fairTexel.a=mix(.55,.22+.049*roll*nearView,fairGlass);
+        // T-4782. On the light model this is the only grip. In the
+        // full model its feet stand on the same bronze backplate.
+        if (door) {
+          vec2 scale=fairStep/max(fairPixel,vec2(.0001));
+          vec2 hand=abs(vec2(abs(at.x-55.5)*scale.x-.13,at.y*scale.y-1.075));
+          float aa=max(.0001,max(fairStep.x,fairStep.y));
+          float plate=1.-smoothstep(-aa,aa,max(hand.x-.047,hand.y-.239));
+          float pull=1.-smoothstep(-aa,aa,max(hand.x-.019,hand.y-.205));
+          float visible=nearView*(1.-smoothstep(.012,.052,aa));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.09,.046),visible*plate);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.63,.22),visible*pull);
+          // A gentle bevel on the two panel fields. Keep the middle
+          // divider clear, and the kick board and lock rail solid.
+          vec2 d=vec2(7.5,38.)-abs(vec2(leaf-(leaf<25.?14.5:35.5),at.y-60.));
+          float lip=min(d.x,d.y);
+          float bevel=1.-smoothstep(.7,2.1+pixel,abs(lip));
+          float lit=step(d.y,d.x)*step(at.y,60.);
+          diffuseColor.rgb*=1.+nearView*bevel*(lit*.7-.3);
+        }
       }
     }
   #endif
@@ -1110,7 +1137,7 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-9';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-10';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;

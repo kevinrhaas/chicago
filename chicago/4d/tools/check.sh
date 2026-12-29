@@ -11061,6 +11061,10 @@ selftest "the bridge-rail check fires on the rails as they were laid, under the 
 # from a snapped number. Under a second. At the end to keep earlier steps in their --part k/N slots.
 step "1871's walls close to wear the shared strip at its real size, no map in step, no pane broken into static" \
   node tools/test_wall_close_1871.mjs
+step "Early trim, glass and timber feet keep their batch attributes (T-4776, T-4777)" node tools/test_early_architecture.mjs
+step "Shop fronts and service buildings retain their openings and shaded bases (T-4778, T-4779)" node tools/test_city_architecture.mjs
+step "Both fairs align the glazing and hardware with their door leaves (T-4782)" node tools/test_fair_architecture.mjs
+
 # T-4643 (the owner, 2026-12-25, behind the Lake Street stores: "no natural paths wear and objects"): the
 # worn ways and the goods behind downtown's blocks run through no building and stand in no street, cross
 # the yard the owner stood in, are drawn on every tier within their reach, and cost a phone little

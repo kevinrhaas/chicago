@@ -20180,6 +20180,7 @@ per board, which the shader cannot know from a position and a normal (the fabric
 defect 4). The recessed sash, a material name pinned in the GLB contract, and chinking
 relief are later parcels.
 
+**Street detail:** The darkening and flecks at the foot of early timber walls suggest soil splash. Their height and strength are illustrative.
 **How to resolve:** a surviving 1830s Chicago clapboard or log wall, a close description of
 one, or a measured study of how weathered lead and lime coats showed grain outranks the
 look. A different coat strength is one number in `wall-grain.js`.
@@ -23431,6 +23432,7 @@ windows carry shutters; the light counts of the stores' show windows and taverns
 colour is Glessner's drawn glass (T-2109/T-2183: the GLB's glass at 12 per cent, roughness 0.065),
 adopted, not measured — `materials.GLASS`.
 
+**Street detail:** On the early buildings, the highlights on the casing edges, positions of square nail heads, pane reflections and apparent depth behind the glass are visual estimates. No room layout is inferred from them.
 **How to resolve:** a view or description of a particular 1835 Chicago building's doors or windows
 replaces the kit's choices for that building; a source on door colour in the town replaces the deal.
 **Ticket:** T-2278.
@@ -24137,6 +24139,7 @@ shows one (the data's `ventilator_needs_evidence` restriction, which the generat
 reads no 1911 garage or auto label as 1904 use (`no_1911_use_labels`). Glessner's stable is its own
 canonical asset and is not touched (`never_replaces_landmark`).
 
+**Street detail:** The visible joints in the brick and timber, moisture at grade, sash edges, reflections and iron pins are inferred finishes. The original opening positions and building outlines govern.
 **How to resolve:** a lot's own photograph, plan, fire-insurance sheet or building permit shows its
 coach house's size, storeys, openings, roof or wing, and that lot takes it in place of the kit's
 working arrangement; a period stable-builder's or architect's pattern book replaces a part's sizes
@@ -50084,6 +50087,7 @@ What is the book's, and what is ours:
 **Decision:** the owner, 2026-12-11 (T-4144, his 1871 walk): the downtown fronts were "one clean repeated template with slab awnings and dead black windows"; weather and vary them toward the Dearborn Street look of the Chicago History Museum's photograph ICHi-050225, without new unique geometry (the downtown is held to its phone memory and light triangle ceilings, T-4009/T-4010).
 **Not invented:** what the photograph's record describes (`data/sources/chm_ichi_050225_dearborn_north_from_madison_1871.json`): deep awnings with scalloped edges over the storefronts and over first-floor windows, name boards and painted wall names, boards on the walk and on the awning frames. The fronts' families, heads, cornices and storeys are those of `L-1871-street-walls`.
 **What is reconstructed:** every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light tier draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`L-1871-street-walls`, `L-1871-city-weathering-4025`).
+**Street detail:** The threshold, display sill edge, bent brass pull, glass shading and wear at the foot of a shop are reconstructed details. They do not identify particular shop fittings.
 **How to resolve:** a copy of ICHi-050225 or another 1871 Dearborn, State or Washington Street view at a resolution that reads the boards and the windows would set the boards' wording and number, the goods shown and the awnings' share rolled up block by block.
 **Ticket:** T-4144.
 **Review:** `api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871.
@@ -50568,6 +50572,7 @@ strengths.
 Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See [the pavilion studies](RESEARCH/worlds-fairs/1893/NATIONAL-PAVILIONS.md) for the limits of the façade and camera reconstructions.
 Photographs guide the [Manufactures arcade](RESEARCH/worlds-fairs/1893/MANUFACTURES-VIEWS.md), [Electricity restaurant](RESEARCH/worlds-fairs/1893/ELECTRICITY-VIEWS.md) and [Woman’s Building galleries and planting](RESEARCH/worlds-fairs/1893/WOMAN-VIEWS.md). The depth of the recesses, the glazed divisions in shadow, the fabric folds and the individual tree locations are estimates. Door and shade positions on July 1 are unknown.
 The [Mines loggias and lagoon planting](RESEARCH/worlds-fairs/1893/MINES-VIEWS.md), [Horticultural Building entrance and gardens](RESEARCH/worlds-fairs/1893/HORTICULTURE-VIEWS.md) and Woman’s Building entrance use period views. Sculptural relief, screens, glazing divisions and planting colors simplify those views. The guide mentions rows of cacti. Only the groups at the entrance are represented.
+**Street detail:** Sill returns, door grips, reflected light and the amount of dirt on the plinth are reconstructed. The finish follows the existing painted openings.
 **How to resolve:** Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites.
 **Ticket:** T-4189, T-4224, T-4225, T-4226, T-4333, T-4340, T-4350, T-4351, T-4364, T-4368, T-4384, T-4389.
 **Recorded:** 2026-12-16.
@@ -50581,6 +50586,7 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/worlds-fairs/1933/GENERAL-EXHIBITS-VIEWS.md) grades, direction and landing widths are estimates. The photographs leave the exact [Hall of Religion garden](RESEARCH/worlds-fairs/1933/RELIGION-VIEWS.md) positions, the [Adler mosaics](RESEARCH/worlds-fairs/1933/ADLER.md) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established.
 The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the corner indicated by Official Guide map 67 and pages 186 and 217. The Koss panorama and a close photograph bound the silhouette, clerestory and lettering. The split insurance sheets leave the diagonal entrance, footprint, height, ornaments, booths, paint shades and pennants approximate. The Paris funnels do not align precisely in this reconstruction. Nearby signposts and those at Sinclair, Miniature Village and the Avenue of Flags follow photographed examples. Their positions, colors and indistinct captions are estimates. The curb follows a smoothed line through the map joins.
 The Hall of Religion's two photographed flights and raised garden walk follow Newberry COP1353 and COP1164. The tower remains at the mapped position. The viaduct from General Exhibits to the south entrance of Science follows the 1933 guide, p. 30 and Sanborn sheet 2. Step dimensions, upper levels, the first court stair and access on July 1 remain estimates. Two captioned cards give the Adler month order. The third and fourth patterns from the west are partial readings. The remaining eight designs are unknown.
+**Street detail:** The sill lips, folded handles, glazing and dirt near the ground are inferred. Pane shading follows the six lights painted on each leaf in the existing texture.
 **How to resolve:** Compare the plan with season photographs, measured elevations and dated changes to individual exhibits. Preserve a distinction between the 1933 season and the 1934 reopening.
 **Ticket:** T-4189, T-4190, T-4199, T-4206, T-4208, T-4210, T-4211, T-4213, T-4215, T-4216, T-4238, T-4240, T-4241, T-4242, T-4246, T-4247, T-4248, T-4251, T-4252, T-4253, T-4334, T-4340, T-4350, T-4356, T-4364, T-4369, T-4384, T-4389, T-4655, T-4657.
 **Recorded:** 2026-12-16.
