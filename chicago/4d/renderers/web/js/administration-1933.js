@@ -37,7 +37,9 @@ function tubeGuard(x,xy,datum,{vertex,light}) {
 export function drawAdministrationFront(record,datum,bottom,api) {
   const {strip,slab,vertex,light}=api, frame=facadeFrame(datum,api);
   const front=record.parts[4], h=front.height_m, blue=record.parts[0].wall;
-  for(const part of record.parts) if(part!==front) api.draw(part,datum,bottom);
+  // Reserve the fine detail for the entrance, its lights and the bent guards.
+  // The seven other wings retain the simpler sill and pull profiles.
+  for(const part of record.parts) if(part!==front) api.draw({...part, simpleFittings:true},datum,bottom);
   const pts=front.pts;
   pts.forEach((a,j)=>{
     const b=pts[(j+1)%pts.length];

@@ -588,7 +588,12 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         strip(right,xy(r,0),y,upper,wall);
         const nose = light || open ? 0 : modern ? .055 : .105;
         ledge(l,r,y,nose,back,trim);
-        if (nose) {
+        if (nose && part.simpleFittings) {
+          const low=y-.045;
+          strip(xy(l,0),xy(r,0),low,y,trim,xy(r,nose),xy(l,nose));
+          vertex(xy(l,0),low,trim); vertex(xy(l,nose),y,trim); vertex(xy(l,0),y,trim);
+          vertex(xy(r,0),low,trim); vertex(xy(r,0),y,trim); vertex(xy(r,nose),y,trim);
+        } else if (nose) {
           // T-4776. A vertical lip beyond the sloping bed casts a fine
           // line beneath the sill. Fold its ends back into the jamb.
           const low=y-(modern ? .045 : .105), edge=y-(modern ? .025 : .052);
@@ -665,6 +670,12 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
           // One folded strap, no change to the picked opening or threshold.
           for (const hand of [x-.13,x+.13]) {
             const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.17);
+            if (part.simpleFittings) {
+              rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
+              ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
+              ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+              continue;
+            }
             const a=hand-.019, b=hand+.019, tip=back+.085, inside=tip-.033;
             // A narrow highlight on a triangular grip profile. Three
             // faces rather than four save twelve triangles per doorway.
