@@ -31819,6 +31819,10 @@
           "text": "every cask, packing case, bench, wagon and cart in the walkthrough's yard code is dealt its own wood tone from six weathered woods (silvered, grey-brown, seasoned pine, honey and brown oak, dark oak), shaded again stave by stave and board by board, and wears the plank walks' board-face grain (clapboard board face, the texture) on a second uv. A cask is drawn with a parabolic bilge, a chime standing 28 mm proud of a recessed head, and two pairs of hoops: split wood on about three in five, iron on the rest. A packing case has two end cleats a side. A wagon or cart box is two boards a side with stakes up the outside, and a share of them wear a faded paint (Prussian blue or Venetian red body on a red-oxide gear, a few dull green) while the rest are bare wood. Tyres are iron. Every choice is read off a hash of the object's id or place, so the same page draws the same casks and wagons on every load."
         },
         {
+          "label": "Freight and transit",
+          "text": "The width of the planks visible in the sides and lids of packing cases, their grain and the shade in each joint are estimates. The marks on the cases are unchanged."
+        },
+        {
           "label": "Why",
           "text": "the owner, 2026-10-05: *\"these barrels are so janky... make them and barrels and other things in different colors weathered wood like we did with the plank sidewalks and use textures etc to make them all look real and weathered\"*, and the wagons \"look eerily similar\"."
         },
@@ -70699,6 +70703,10 @@
           "text": "a recollection, inventory or claim naming one at a particular house; the factory's returns for 1812; a view of the post's out-buildings."
         },
         {
+          "label": "Factory cases",
+          "text": "The row of three cases stands 1.30 m from the gable so that the cases clear the projecting stone chimney support. This is a clearance allowance in the model. The historical positions of the cases are unknown."
+        },
+        {
           "label": "Recorded",
           "text": "2026-11-07 (T-3458)."
         }
@@ -76920,6 +76928,10 @@
         {
           "label": "Reconstructed",
           "text": "that these men drove these coaches in 1904 (the census is four years before the scene), the coaches themselves, their colours and wear, the horses, the livery colours, the rounds and their directions, the door stops and the timing; the 15° lock is read off the model's clearance, not a measured brougham's. The two coachmen sit the seated export proved for Hans's body; their seat, reins and coat fit that body, which is the same model for all three, and their faces, hair, skin and age are their own."
+        },
+        {
+          "label": "Freight and transit",
+          "text": "The polished strip on each iron tyre, road dust on its shoulders and shading at the ends of the spokes are estimated for each wheel size."
         },
         {
           "label": "Re-opens on",
@@ -94930,6 +94942,10 @@
           "text": "every heap's height, slope, ridge and spill; the lumps' sizes and shading; the lifts' heights, steps and sticker gaps, and which piles are covered; the cords, the split share and the stakes; the after-fire heaps' ash, the embers' pattern and colour, their breathing and their height (four-fifths of the stacked height); that the heaps glow in daylight on the Wednesday."
         },
         {
+          "label": "Freight and transit",
+          "text": "The widths of the exposed planks, the shapes of the uppermost sticks of cordwood and the shading of the cut ends are inferred. They follow the existing orientation of each dock pile."
+        },
+        {
           "label": "How to resolve",
           "text": "a photograph of a Chicago coal yard or lumber yard before 1871 close enough to show a heap's spill or a pile's lifts; a photograph of the South Branch's coal heaps smouldering after the fire."
         },
@@ -98627,6 +98643,10 @@
           "text": "The service intervals, intermediate stops, station fittings, transfers, finishes and individual movements illustrate one possible trip. Eight buses stand for the larger fleet. Seven launches share a passage beneath Science Bridge. The navigable bay and traffic pattern are inferred. The flat mainland grade extends 300 m west to cover the elevated line. The roller chair and rickshaw outings are suggested trips. Boarding at a tower or the Flying Turns entrance omits the enclosed part of the transfer."
         },
         {
+          "label": "Freight and transit",
+          "text": "The shape of the Greyhound lamp surrounds, the curve and reflections of the glass and the relief of the radiator are reconstructed."
+        },
+        {
           "label": "How to resolve",
           "text": "Check operating logs, measured landing and station plans, bridge navigation clearances and dated photographs from July 1."
         },
@@ -99290,6 +99310,10 @@
         {
           "label": "What is reconstructed",
           "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, where the visitor steps onto the Moving Sidewalk, and its running on the day (both now in “Stepping onto the Moving Sidewalk, its first day and its fare”). No timetable of any line is drawn."
+        },
+        {
+          "label": "Freight and transit",
+          "text": "The profile of the metal lamp rim, the depth of the curved lens and its reflections on the Intramural train are estimates."
         },
         {
           "label": "How to resolve",
