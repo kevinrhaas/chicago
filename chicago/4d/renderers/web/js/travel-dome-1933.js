@@ -177,15 +177,28 @@ export function drawTravelDome({ vertex, prism, round, parts, light }) {
     for (const a of blades.flatMap(v => v ? [-v, v] : [0])) {
       const [p, y] = ray(a, .5, face + .16), [q, z] = ray(a, reach(a), face + .16);
       bar(p, y, q, z, .07, P.navy, .17);
-      if (!light) { const [m, v] = ray(a, .5, face + .3), [n, w] = ray(a, reach(a), face + .34); bar(m, v, n, w, .025, P.blade, .06); }
+      if (!light) { const [m, v] = ray(a, .5, face + .23), [n, w] = ray(a, reach(a), face + .33); bar(m, v, n, w, .025, P.blade, .06); }
     }
-    const step = light ? 2.4 : 1.2;
-    for (let r = 2.4; r < 15.4; r += step) {
-      let last = null;
-      for (let a = -84; a <= 84.01; a += light ? 14 : 7) {
-        const ok = r <= reach(a) + .02, now = ok ? ray(a, r, face + .06) : null;
-        if (now && last) bar(last[0], last[1], now[0], now[1], light ? .06 : .04, P.navy);
-        last = now;
+    // Sweep a continuous channel over the glass. Clip both edges of each
+    // rail to the jambs separately, or tuck a short arc into the stepped
+    // sill. Fixed angular samples used to leave the outer rails hanging.
+    const w = light ? .06 : .04;
+    for (let r = 2.4; r < y1 - y0; r += light ? 2.4 : 1.2) {
+      const limit = radius => radius > h ? Math.asin(h / radius) : Math.acos(-.7 / radius);
+      const steps = 2 * Math.ceil(limit(r) * r / (light ? 1.1 : .8));
+      let prev;
+      for (let i = 0; i <= steps; i++) {
+        const point = (radius, depth) => {
+          const a = (2 * i / steps - 1) * limit(radius);
+          return [xy(radius * Math.sin(a), face + depth), y0 + radius * Math.cos(a)];
+        };
+        // A single ridge replaces the flat front and two returns on Light.
+        const row = light ? [point(r - w, 0), point(r, .11), point(r + w, 0)] :
+          [point(r - w, 0), point(r - w, .09), point(r + w, .09), point(r + w, 0)];
+        if (prev) for (let j = 0; j < row.length - 1; j++) {
+          for (const [v, y] of [prev[j], prev[j + 1], row[j + 1], prev[j], row[j + 1], row[j]]) vertex(v, y, P.navy);
+        }
+        prev = row;
       }
     }
     round(() => {   // the half-round plate over the blades' roots
