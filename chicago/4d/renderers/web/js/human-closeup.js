@@ -144,8 +144,12 @@ export function* metricSteps(mesh, root, slice = CLOSEUP.slice.metric) {
   const n = g.attributes.normal, Rn = new THREE.Matrix3().getNormalMatrix(R);
   const P = new Float32Array(p.count * 3), N = new Float32Array(p.count * 3), v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).applyMatrix4(R).toArray(P, 3 * i);
-    if (n) v.fromBufferAttribute(n, i).applyMatrix3(Rn).normalize().toArray(N, 3 * i);
+    v.fromBufferAttribute(p, i).applyMatrix4(R);
+    P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z;
+    if (n) {
+      v.fromBufferAttribute(n, i).applyMatrix3(Rn).normalize();
+      N[3 * i] = v.x; N[3 * i + 1] = v.y; N[3 * i + 2] = v.z;
+    }
     if ((i + 1) % slice === 0) yield SLICE;
   }
   const index = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i);

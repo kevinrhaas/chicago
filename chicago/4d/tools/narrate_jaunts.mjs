@@ -183,6 +183,25 @@ export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
   return out;
 }
 
+// Leave the entire back catalogue available for playback, verification and
+// direction checks. Only the public edition may enter the production queue,
+// including a manually selected --jaunt. Resolve against the whole catalogue
+// so filtering the run to a single school edition cannot promote it.
+export function productionScripts(scripts, config, root = ROOT) {
+  const active = new Set(jauntIds(config));
+  const selected = new Map();
+  return scripts.filter(s => {
+    if (!active.has(s.jaunt)) return true; // street talk, tales and resident voices
+    if (!selected.has(s.scene)) {
+      const rows = read(path.join(root, 'data/sidecars', s.scene, 'jaunts/catalog.json')).jaunts;
+      const replaced = new Set(rows.filter(r => r.audience === 'adults' && r.version_of).map(r => r.version_of));
+      selected.set(s.scene, new Set(rows.filter(r => r.audience === 'adults' ||
+        (!r.version_of && !replaced.has(r.id) && r.grade_band === '6-8')).map(r => r.id)));
+    }
+    return selected.get(s.scene).has(s.jaunt);
+  });
+}
+
 async function jauntScripts(config, entries, out, { root, only }) {
   for (const { id, narrators } of entries) {
     if (only && id !== only) continue;
@@ -766,8 +785,10 @@ async function main(argv) {
   const index = await readIndex(arg('--index'));
   const names = key && [...Object.values(config.voices), ...Object.values(config.narrators)].some(v => (typeof v === 'string' ? v : v?.voice) && !looksLikeId(typeof v === 'string' ? v : v.voice))
     ? new Map((await listVoices(key)).map(v => [v.name.replace(/\s+/g, ' ').trim().toLowerCase(), v.id])) : null;
-  const p = plan(scripts, config, index, names, loadTrims());
-  note(report(p, scripts, config));
+  const production = productionScripts(scripts, config);
+  if (production.length !== scripts.length) note('Existing alternate editions are playback only.');
+  const p = plan(production, config, index, names, loadTrims());
+  note(report(p, production, config));
   const before = key ? await quota(key) : null;
   if (before) note(quotaLine(before, 'before this run'));
   const max = Number(arg('--max-chars') ?? config.max_chars_per_run);

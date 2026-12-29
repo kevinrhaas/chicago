@@ -1072,6 +1072,35 @@ export function buildSchooner(spec, { confidence = null, coarse = false } = {}) 
 /* the trade boats of 1812: the Mackinaw boat and the bateau                    */
 /* -------------------------------------------------------------------------- */
 
+// T-4770. These open boats used to end in two separated sheets with daylight on
+// either side of each post. Fair the last few frames into the timber. Keep the
+// navigation outline (ln) unchanged. The water mask follows the narrower shell.
+function openShell(ln, post, transom = false) {
+  return { ...ln, half(t) {
+    const d = transom ? t : Math.min(t, 1 - t);
+    const u = clamp((d - 0.01) / 0.16, 0, 1);
+    return ln.half(t) - (ln.half(0.01) - post + 0.004) * (1 - u) ** 2;
+  } };
+}
+
+// A solid rail follows the very same stations as the planking. The dimensions
+// and worn lighter top edge are reconstructed. Stay inside each post at the ends.
+function openRails(p, shell, stations, width, wood, end = 0.99) {
+  const light = wood.map((c) => c * 1.5), dark = wood.map((c) => c * 0.55);
+  for (const side of [1, -1]) {
+    const at = (i, inner, lower) => {
+      const t = lerp(0.01, end, i), w = shell.half(t);
+      return [shell.x(t), shell.sheer(t) + 0.018 - lower * width * 0.78,
+        side * (w + 0.003 - inner * Math.min(w, width))];
+    };
+    const opt = (color, flip) => ({ kind: SURF.spar, color, flip, surf: (q) => [q[0], q[1] + q[2]] });
+    p.grid(stations, 1, (i, j) => at(i, j, 0), opt(light, side > 0));
+    p.grid(stations, 1, (i, j) => at(i, j, 1), opt(dark, side < 0));
+    for (const edge of [0, 1]) p.grid(stations, 1, (i, j) => at(i, edge, j), opt(edge ? wood : dark, edge ? side > 0 : side < 0));
+    if (end > 0.99) p.grid(1, 1, (i, j) => at(1, i, j), opt(wood, side < 0));
+  }
+}
+
 /**
  * An open boat of the fur trade. `kind` 'mackinaw_boat' (double-ended, raised ends, a mast and
  * a spritsail) or 'bateau' (flat-bottomed, flared, pointed both ends, oars only).
@@ -1099,16 +1128,15 @@ export function buildTradeBoat(spec, { confidence = null, coarse = false } = {})
   const tar = lin([40, 34, 28]);
   const paint = (y) => (y < 0.06 ? tar : wood);
   const p = new Parts();
+  const shell = openShell(ln, 0.05), stations = coarse ? 14 : 22;
   for (const side of [1, -1]) {
-    p.grid(coarse ? 14 : 22, coarse ? 6 : 9, (ti, sj) => sectionPoint(ln, lerp(0.01, 0.99, ti), sj, side), {
+    p.grid(stations, coarse ? 6 : 9, (ti, sj) => sectionPoint(shell, lerp(0.01, 0.99, ti), sj, side), {
       kind: SURF.hullPlank, color: (q) => paint(q[1]), surf: (q, ti, sj) => [q[0], sj * (D + B / 2)], flip: side < 0,
     });
   }
   // Stem and stern posts, the gunwales, thwarts, the floorboards.
   for (const t of [0.01, 0.99]) p.box([ln.x(t), (ln.keel(t) + ln.sheer(t)) / 2 + 0.1, 0], [0.05, (ln.sheer(t) - ln.keel(t)) / 2 + 0.12, 0.05], { kind: SURF.spar, color: wood });
-  for (const side of [1, -1]) {
-    p.grid(20, 1, (ti, sj) => { const t = lerp(0.02, 0.98, ti); return [ln.x(t), ln.sheer(t) + 0.02, side * (ln.half(t) - sj * 0.07)]; }, { kind: SURF.spar, color: wood, surf: (q) => [q[0], q[2]] });
-  }
+  openRails(p, shell, stations, 0.075, wood);
   const thwarts = mack ? [0.22, 0.36, 0.5, 0.64, 0.78] : [0.25, 0.42, 0.58, 0.75];
   for (const t of thwarts) p.box([ln.x(t), ln.sheer(t) - 0.28, 0], [0.13, 0.025, ln.half(t) - 0.06], { kind: SURF.deckPlank, color: wood });
   p.grid(16, 2, (ti, sj) => { const t = lerp(0.12, 0.88, ti); const w = ln.half(t) * 0.55; return [ln.x(t), ln.keel(t) + 0.14, lerp(-w, w, sj)]; }, { kind: SURF.deckPlank, color: wood, surf: (q) => [q[0], q[2] + 3] });
@@ -1116,11 +1144,15 @@ export function buildTradeBoat(spec, { confidence = null, coarse = false } = {})
   if (spec.laden !== false) {
     p.box([ln.x(0.5), ln.keel(0.5) + 0.42, 0], [1.3, 0.26, ln.half(0.5) * 0.6], { kind: SURF.canvas, color: lin([118, 104, 78]) });
   }
-  const oars = mack ? 6 : 4;
-  for (let k = 0; k < oars / 2; k++) {
+  // Pairs lie across the same two thwarts, rather than hovering above
+  // the gunwales. Symmetric supports give equal bearing heights at both ends.
+  const rest = ln.sheer(thwarts[1]) - 0.28 + 0.025;
+  for (let k = 0; k < (mack ? 3 : 2); k++) {
     for (const side of [1, -1]) {
-      const t = thwarts[k + 1] ?? 0.5;
-      p.spar([ln.x(t) - 2.2, ln.sheer(t) + 0.05, side * (ln.half(t) - 0.15)], [ln.x(t) + 2.4, ln.sheer(t) + 0.05, side * (ln.half(t) - 0.25)], 0.035, 0.03, { color: wood });
+      const z = side * (B * 0.305 - 0.18 * k), y = rest + 0.028;
+      const finish = wood.map((c) => c * (k === 1 ? 0.86 : 1.36));
+      p.tube([[-1.8, y, z], [2.4, y, z]], 0.028, { color: finish, sides: 8, caps: 'ab' });
+      p.box([-2.09, y, z], [0.31, 0.013, 0.075], { kind: SURF.spar, color: finish });
     }
   }
   const rigs = [];
@@ -1157,7 +1189,7 @@ export function buildTradeBoat(spec, { confidence = null, coarse = false } = {})
   group.add(p.mesh(mat, 'hull'));
   // The lid across the open hull, so the river does not show through it.
   const lidMat = waterLidMaterial();
-  group.add(gunwaleLid(ln, 16, lidMat));
+  group.add(gunwaleLid(shell, 16, lidMat));
 
   let sails = 'furled', side = 1;
   function setSails(state, windSide = side, boomDeg = 30) {
@@ -1275,8 +1307,9 @@ export function buildSmallBoat(spec, { confidence = null } = {}) {
   const bark = lin(look.bark ?? [118 + r() * 16, 92 + r() * 12, 66 + r() * 8]);
   const paintTop = lin(look.paint ?? ([[92, 84, 70], [62, 70, 64], [120, 106, 84]][Math.floor(r() * 3)]));
   const p = new Parts();
+  const shell = openShell(ln, 0.035, !canoe), stations = canoe ? 18 : 16, girth = canoe ? 7 : 8;
   for (const side of [1, -1]) {
-    p.grid(canoe ? 18 : 16, canoe ? 7 : 8, (ti, sj) => sectionPoint(ln, lerp(0.01, canoe ? 0.99 : 0.995, ti), sj, side), {
+    p.grid(stations, girth, (ti, sj) => sectionPoint(shell, lerp(0.01, canoe ? 0.99 : 0.995, ti), sj, side), {
       kind: SURF.hullPlank,
       color: canoe ? bark : paintTop,
       // Bark panels run long and wide; a lapstrake's strakes are a hand broad.
@@ -1285,16 +1318,15 @@ export function buildSmallBoat(spec, { confidence = null } = {}) {
     });
   }
   if (!canoe) {
-    // The transom.
-    const t = 0.995, hb = ln.half(t), x = ln.x(t);
-    p.grid(2, 4, (i, j) => [x, lerp(ln.keel(t) + 0.12, ln.sheer(t), i), lerp(-hb, hb, j) * (0.7 + 0.3 * i)],
-      { kind: SURF.paint, color: paintTop, surf: (q) => [q[2], q[1]] });
+    // Stitch the transom to the last frame all the way down to the keel.
+    // Stagger by one vertex to avoid a collapsed triangle at the keel and
+    // finish on the top edge, halfway between the gunwales.
+    p.grid(girth, 1, (i, j) => {
+      if (i === 1 && !j) return [ln.x(0.995), ln.sheer(0.995), 0];
+      return sectionPoint(shell, 0.995, i + (1 - j) / girth, j ? 1 : -1);
+    }, { kind: SURF.paint, color: paintTop, flip: true, surf: (q) => [q[2], q[1]] });
   }
-  // Gunwales, stem (and the canoe's stern) posts, thwarts, the bottom boards or ribs.
-  for (const side of [1, -1]) {
-    p.grid(18, 1, (ti, sj) => { const t = lerp(0.02, 0.985, ti); return [ln.x(t), ln.sheer(t) + 0.015, side * (ln.half(t) - sj * 0.05)]; },
-      { kind: SURF.spar, color: wood, surf: (q) => [q[0], q[2]] });
-  }
+  openRails(p, shell, stations, 0.054, wood, canoe ? 0.99 : 0.995);
   p.box([ln.x(0.012), (ln.keel(0.012) + ln.sheer(0.012)) / 2 + 0.05, 0], [0.04, (ln.sheer(0.012) - ln.keel(0.012)) / 2 + 0.06, 0.035], { kind: SURF.spar, color: wood });
   if (canoe) p.box([ln.x(0.988), (ln.keel(0.988) + ln.sheer(0.988)) / 2 + 0.05, 0], [0.04, (ln.sheer(0.988) - ln.keel(0.988)) / 2 + 0.06, 0.035], { kind: SURF.spar, color: wood });
   const thwarts = canoe ? [0.3, 0.5, 0.7] : [0.3, 0.52, 0.8];
@@ -1303,19 +1335,24 @@ export function buildSmallBoat(spec, { confidence = null } = {}) {
     for (let k = 0; k < 14; k++) {
       const t = 0.12 + k * 0.055;
       const pts = [];
-      for (let j = 0; j <= 6; j++) pts.push(sectionPoint(ln, t, j / 6, -1).map((v, i) => (i === 2 ? v * 0.96 : i === 1 ? v + 0.012 : v)));
-      for (let j = 6; j >= 0; j--) pts.push(sectionPoint(ln, t, j / 6, 1).map((v, i) => (i === 2 ? v * 0.96 : i === 1 ? v + 0.012 : v)));
+      for (let j = 0; j <= 6; j++) pts.push(sectionPoint(shell, t, j / 6, -1).map((v, i) => (i === 2 ? v * 0.96 : i === 1 ? v + 0.012 : v)));
+      for (let j = 6; j >= 0; j--) pts.push(sectionPoint(shell, t, j / 6, 1).map((v, i) => (i === 2 ? v * 0.96 : i === 1 ? v + 0.012 : v)));
       p.tube(pts, 0.012, { color: wood, sides: 4 });
     }
   } else {
     p.grid(12, 2, (ti, sj) => { const t = lerp(0.15, 0.9, ti); const w = ln.half(t) * 0.5; return [ln.x(t), ln.keel(t) + 0.09, lerp(-w, w, sj)]; },
       { kind: SURF.deckPlank, color: wood, surf: (q) => [q[0], q[2] + 3] });
   }
-  group.add(p.mesh(mat, 'hull'));
   // The oars (or the paddle), on their own so they can pull.
   const oars = [];
   const rowT = canoe ? 0.7 : 0.52;
   const lock = { x: ln.x(rowT) - (canoe ? 0 : 0.35), y: ln.sheer(rowT) + 0.05, z: ln.half(rowT) };
+  if (!canoe) {
+    // Bearing blocks meet the shafts at their pivots. Keep the stroke axes.
+    for (const side of [1, -1]) p.box([lock.x, lock.y - 0.04, side * (lock.z - 0.012)],
+      [0.088, 0.017, 0.038], { kind: SURF.spar, color: wood });
+  }
+  group.add(p.mesh(mat, 'hull'));
   if (canoe) {
     const o = new Parts();
     o.spar([0.0, 0, -0.75], [0.0, 0, 0.6], 0.02, 0.018, { color: wood });
@@ -1339,7 +1376,7 @@ export function buildSmallBoat(spec, { confidence = null } = {}) {
     }
   }
   const lidMat = waterLidMaterial();
-  group.add(gunwaleLid(ln, 12, lidMat));
+  group.add(gunwaleLid(shell, 12, lidMat));
 
   /** Swing the oars: `phase` 0..1 through one stroke; `on` false lays them in along the gunwales. */
   function stroke(phase, on) {

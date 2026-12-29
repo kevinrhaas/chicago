@@ -1264,11 +1264,15 @@ export function lidEdges(face, f) {
     const x = v.dot(f.x)*100, y = v.dot(f.y)*100, z = v.dot(f.z)*100;
     if (Math.abs(x) > .8 && Math.abs(x) < 5.5 && Math.abs(y) < 1.6 && z > -1.5) local[i] = [x,y,z];
   }
-  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) {
-    const a = I[t + k], b = I[t + (k + 1) % 3];
-    if (!local[a] || !local[b] || Math.sign(local[a][0]) !== Math.sign(local[b][0])) continue;
+  const edge = (a, b) => {
+    if (!local[a] || !local[b] || Math.sign(local[a][0]) !== Math.sign(local[b][0])) return;
     const key = a < b ? a * n + b : b * n + a;
     uses.set(key, (uses.get(key) ?? 0) + 1);
+  };
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    if (!local[a] && !local[b]) continue;
+    edge(a, b); edge(b, c); edge(c, a);
   }
   const sides = { 1: [], '-1': [] };
   for (const [key, c] of uses) {
@@ -1392,9 +1396,11 @@ function blinkSurfaceNormals(g, pos, target, normal, delta) {
     for (const i of [a, b, c]) { after[3*i] += u.x; after[3*i+1] += u.y; after[3*i+2] += u.z; }
   }
   const turn = new THREE.Quaternion();
+  const packed = delta.isBufferAttribute && !delta.isInterleavedBufferAttribute && delta.itemSize === 3;
+  if (packed) delta.array.fill(0);
   const encode = delta.normalized ? x => Math.max(-1, Math.min(1, x)) : x => x;
   for (let i = 0; i < n; i++) {
-    delta.setXYZ(i, 0, 0, 0);
+    if (!packed) delta.setXYZ(i, 0, 0, 0);
     if (!affected[i]) continue;
     p.fromArray(before, 3*i); q.fromArray(after, 3*i);
     if (p.lengthSq() < 1e-24 || q.lengthSq() < 1e-24) continue; // a collapsed triangle has no surface normal
@@ -1407,6 +1413,17 @@ function blinkSurfaceNormals(g, pos, target, normal, delta) {
     // Keep their existing allocation, and saturate the exceptional deep folds.
     delta.setXYZ(i, encode(u.x), encode(u.y), encode(u.z));
   }
+}
+
+// T-4325. Keep the hot stores local to the Float32 scratch buffer. The
+// shared Vector3.toArray also writes to ordinary arrays and interleaved data.
+function eyePoints(pos, R) {
+  const P = new Float32Array(pos.count * 3), p = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i).applyMatrix4(R);
+    P[3 * i] = p.x; P[3 * i + 1] = p.y; P[3 * i + 2] = p.z;
+  }
+  return P;
 }
 
 export function shapeBlink(mesh, root, { force = false } = {}) {
@@ -1423,7 +1440,8 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
   const normals = g.morphAttributes.normal, nrm = g.attributes.normal;
   const P = new Float32Array(n * 3), L = new Float32Array(n * 3), v = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+    v.fromBufferAttribute(pos, i).applyMatrix4(R);
+    P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z;
     v.sub(f.o);
     L[3 * i] = v.dot(f.x) * 100;
     L[3 * i + 1] = v.dot(f.y) * 100;
@@ -1457,6 +1475,12 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
     // T-4298: where the globe was fitted (fitEyePivots, before fitBlinkTargets), a shut lid
     // passes over it: a varied face's lid margin can rest up to 0.8 mm inside its globe, and
     // turned at its own radius it closed inside the white, which showed through the shut seam.
+    // Only a tightly packed signed-integer target can be cleared here.
+    // Interleaved buffers may contain another attribute. Floating offsets
+    // also retain the signs of zeros from the original transform.
+    const packed = attr.isBufferAttribute && !attr.isInterleavedBufferAttribute && attr.itemSize === 3 &&
+      (attr.array instanceof Int16Array || attr.array instanceof Int8Array);
+    if (packed) attr.array.fill(0);
     const globe = root.userData.chiEyeGlobe?.[side > 0 ? 'eye_l' : 'eye_r'], clear = globe ? (globe * 100 + BLINK.clear_cm) ** 2 : 0;
     for (let i = 0; i < n; i++) {
       const x = L[3 * i], y = L[3 * i + 1], z = L[3 * i + 2], ax = Math.abs(x);
@@ -1489,6 +1513,7 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
           d = [0, moveY, nextZ - dz];
         }
       }
+      if (packed && d[1] === 0 && d[2] === 0) continue;
       v.copy(f.y).multiplyScalar(d[1] / 100).addScaledVector(f.z, d[2] / 100).applyMatrix3(back);
       attr.setXYZ(i, v.x, v.y, v.z);
     }
@@ -1647,8 +1672,7 @@ function seatEyeGlobes(root, meshes) {
   if (!skin) return;
   const f = headFrame(skin, root);
   if (!f) return;
-  const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
-  for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
+  const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = eyePoints(p, R), v = new THREE.Vector3();
   // T-4298: a shared varied face is read as it was made, before a figure seated its lids (seatOpenLids).
   const seat = seatedRest.get(skin.geometry);
   if (seat) for (let k=0;k<seat.ids.length;k++) v.fromArray(seat.was,3*k).applyMatrix4(R).toArray(P,3*seat.ids[k]);
@@ -1784,16 +1808,22 @@ export function fitEyeYaw(root, rest = 0) {
  */
 function lidClearance(P, index, c, r, z) {
   const near = (r + .0015) ** 2, at = new Map(), key = i => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
-  const front = i => {
+  // Classify once per point, then inspect only edges with two candidates.
+  const front = new Uint8Array(P.length / 3);
+  for (let i = 0; i < front.length; i++) {
     const x = P[3 * i] - c.x, y = P[3 * i + 1] - c.y, w = P[3 * i + 2] - c.z;
-    return x * z.x + y * z.y + w * z.z > 0 && x * x + y * y + w * w < near;
-  };
-  for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
-    const a = index[t + k], b = index[t + (k + 1) % 3];
-    if (!front(a) || !front(b)) continue;
+    if (x * x + y * y + w * w < near && x * z.x + y * z.y + w * z.z > 0) front[i] = 1;
+  }
+  const edge = (a, b) => {
+    if (!front[a] || !front[b]) return;
     const L2 = (P[3 * a] - P[3 * b]) ** 2 + (P[3 * a + 1] - P[3 * b + 1]) ** 2 + (P[3 * a + 2] - P[3 * b + 2]) ** 2;
     const sag = Math.min(BLINK.sag_cm / 100, L2 / (8 * r));
     for (const i of [a, b]) { const q = key(i); if (!(at.get(q) >= sag)) at.set(q, sag); }
+  };
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t], b = index[t + 1], third = index[t + 2];
+    if (front[a] + front[b] + front[third] < 2) continue;
+    edge(a, b); edge(b, third); edge(third, a);
   }
   return i => (r + BLINK.rest_cm / 100 + (at.get(key(i)) ?? 0)) ** 2;
 }
@@ -1820,8 +1850,7 @@ function seatOpenLids(root, meshes) {
     const f = headFrame(mesh, root);
     if (!f) continue;
     const n = pos.count, R = restMatrix(mesh, root), back = new THREE.Matrix3().setFromMatrix4(R).invert();
-    const P = new Float32Array(n * 3), v = new THREE.Vector3();
-    for (let i = 0; i < n; i++) v.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+    const P = eyePoints(pos, R);
     const index = g.index?.array ?? null;
     const edges = lidEdges({ P, index: index ?? Array.from({ length: n }, (_, i) => i), count: n }, f);
     const bones = mesh.skeleton?.bones ?? [], shift = new Float32Array(n);   // metres along f.z
@@ -1912,8 +1941,7 @@ function retractTable(mesh, root, name, side, f) {
   if (own[name] !== undefined) return own[name];
   const pos = g.attributes.position, n = pos.count, R = restMatrix(mesh, root), L = new THREE.Matrix3().setFromMatrix4(R);
   const c = boneRest(mesh, root, bi), p = new THREE.Vector3(), d = new THREE.Vector3();
-  const P = new Float32Array(n * 3), index = g.index?.array ?? Array.from({ length: n }, (_, i) => i);
-  for (let i = 0; i < n; i++) p.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+  const P = eyePoints(pos, R), index = g.index?.array ?? Array.from({ length: n }, (_, i) => i);
   const edges = lidEdges({ P, index, count: n }, f).filter(e => e.side === side), clearOf = lidClearance(P, index, c, r, f.z);
   if (edges.length < 6) return (own[name] = null);
   const xs = edges.flatMap(e => [Math.abs(e.la[0]), Math.abs(e.lb[0])]);

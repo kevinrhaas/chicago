@@ -51,6 +51,40 @@ for (const id of ['electricity_building', 'manufactures_liberal_arts', 'expositi
 assert.ok(groups.basin > 1500, `the Basin's lamp line (${groups.basin})`);
 assert.ok(groups.midway > 200, `the Midway fronts (${groups.midway})`);
 
+// T-4756: the old plan-height rectangle floated above the two lower wings
+// in both fireworks views. Measure every bulb against the drawn masonry,
+// independently of the lamp generator's local coordinate system.
+{
+  const THREE = await import('three');
+  const { createCustom } = await import('../renderers/web/js/peristyle-1893.js');
+  const gate = doc.fair_districts.flatMap(d => d.buildings).find(b => b.id === 'peristyle');
+  const points = L.illuminationLamps({ fair_districts: [{ buildings: [gate] }] }, ground).lamps;
+  assert.equal(points.length, groups['cornice:peristyle']);
+  const levels = [...new Set(points.map(p => p[1]))].sort((a, b) => a - b);
+  assert.equal(levels.length, 2, 'a level colonnade on both banks and a higher central gate');
+  assert.ok(levels[1] - levels[0] > 8, 'the long wings sit below the attic cornice');
+  for (const detail of ['full', 'light']) {
+    const [mesh] = createCustom(gate, ground, null, detail);
+    const { index, attributes: { position } } = mesh.geometry;
+    const faces = [], probe = new THREE.Triangle();
+    for (let i = 0; i < index.count; i += 3) {
+      probe.setFromAttributeAndIndices(position, index.getX(i), index.getX(i + 1), index.getX(i + 2));
+      // Only continuous trim spans over twenty metres. A nearby statue
+      // or a column cannot support a row of lights.
+      if (probe.a.distanceToSquared(probe.b) > 400 || probe.b.distanceToSquared(probe.c) > 400
+          || probe.c.distanceToSquared(probe.a) > 400) faces.push(probe.clone());
+    }
+    const nearest = new THREE.Vector3();
+    for (const p of points) {
+      const bulb = new THREE.Vector3(...p);
+      assert.ok(faces.some(f => f.closestPointToPoint(bulb, nearest).distanceTo(bulb) < .075),
+        `${detail} Peristyle lamp at ${p} must touch the cornice within 7.5 cm`);
+    }
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+}
+
 // The dome's lines rise to the corona: the highest lamp is near the dome's top, none above it.
 const admin = doc.fair_landmark, base = Math.min(...admin.footprints[0].pts.map(([e, n]) => ground(e, n)));
 const top = Math.max(...lamps.filter((p) => Math.hypot(p[0] - admin.e, -p[2] - admin.n) < 30).map((p) => p[1] - base));

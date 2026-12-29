@@ -1070,6 +1070,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       for (let i = 0; i < pos.count; i++) {
         let best = 0, bi = -1;
         for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > best) { best = w; bi = si.getComponent(i, c); } }
+        if (bi !== hk && !of.has(bi)) continue;
         vb.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix);
         if (bi === hk) { out.palm.push(vb.clone().applyMatrix4(sk.boneInverses[hk])); continue; }
         const fj = of.get(bi);
@@ -1148,12 +1149,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     }
     if (!Number.isFinite(off) || off <= 0 || off > 0.4 * H) off = 0.06 * H + Math.min(R, R0) * (1 - GRIP.squeeze);
     const at = base.clone().addScaledVector(palm, off);
-    const reachOf = (P) => { const d = u.copy(P).sub(at); return d.addScaledVector(axis, -d.dot(axis)).length(); };
     const fingers = {};
     let miss = 0;
     const sgn = local[`curl_${s}`];
     const M = new THREE.Matrix4(), Mi = new THREE.Matrix4(), q = new THREE.Quaternion(), qx = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const C = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()], P = new THREE.Vector3(), V = new THREE.Vector3(), K = new THREE.Vector3();
+    const C = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()], K = new THREE.Vector3();
     // T-4329: the way round the handle, square to it: from its middle toward the palm, and toward the fingers.
     const palmWay = palm.clone().negate(), sideWay = along.clone();
     palmWay.addScaledVector(axis, -palmWay.dot(axis)).normalize();
@@ -1168,32 +1168,69 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       const deg = [0, 0, 0];
       // The finger's skin as posed by `deg` (the knuckle stood up as shapeHand stands it), nearest the
       // handle's surface: below zero, into it.
+      // T-4325. A new grip tries hundreds of bends, many changing just
+      // the last joint. A vertex only depends on the chain as far as its
+      // last influencing bone. Keep each part's nearest squared distances
+      // until one of those angles changes. Every fingertip belongs to the
+      // final part, in original order, so its mean uses the same sums.
+      const parts = [[], [], []], previous = [NaN, NaN], saved = [Infinity, Infinity];
+      for (const v of verts) {
+        let last = 0, jd = -1, wd = -1;
+        for (let t = 0; t < v.length; t += 3) {
+          last = Math.max(last, v[t]);
+          if (v[t + 1] > wd) { wd = v[t + 1]; jd = v[t]; }
+        }
+        const terms = parts[last];
+        terms.push(jd, v.length / 3);
+        for (let t = 0; t < v.length; t += 3) {
+          const p = v[t + 2];
+          terms.push(v[t], v[t + 1], p.x, p.y, p.z);
+        }
+      }
+      let middle = Infinity;
       const gap = () => {
-        M.identity();
-        for (let j = 0; j < 3; j++) {
+        const start = previous[0] !== deg[0] ? 0 : previous[1] !== deg[1] ? 1 : 2;
+        previous[0] = deg[0]; previous[1] = deg[1];
+        if (start) M.copy(C[start - 1]); else M.identity();
+        let m = start ? saved[start - 1] : Infinity;
+        let mid = start === 2 ? middle : Infinity, tip = Infinity;
+        tipAt.set(0, 0, 0);
+        let nTip = 0;
+        for (let j = start; j < 3; j++) {
           q.copy(held[names[j]].base).multiply(qx.setFromAxisAngle(X_AXIS, sgn * deg[j] * DEG));
           const at0 = j === 0 ? K.copy(pos[0]).addScaledVector(palm, -KNUCKLE * deg[0] / 30) : pos[j];
           M.multiply(Mi.compose(at0, q, one));
           C[j].copy(M);
-        }
-        let m = Infinity;
-        bones3[0] = bones3[1] = bones3[2] = Infinity;
-        tipAt.set(0, 0, 0);
-        let nTip = 0;
-        for (const v of verts) {
-          P.set(0, 0, 0);
-          let jd = -1, wd = -1;
-          for (let t = 0; t < v.length; t += 3) {
-            const j = v[t], w = v[t + 1];
-            if (w > wd) { wd = w; jd = j; }
-            if (j < 0) P.addScaledVector(v[t + 2], w);
-            else P.addScaledVector(V.copy(v[t + 2]).applyMatrix4(C[j]), w);
+          // Three's applyMatrix4 and addScaledVector, same order. The
+          // finger matrices are affine (the homogeneous divisor is 1).
+          const terms = parts[j];
+          for (let t = 0; t < terms.length;) {
+            const jd = terms[t++], n = terms[t++];
+            let x = 0, y = 0, z = 0;
+            for (let k = 0; k < n; k++) {
+              const b = terms[t++], w = terms[t++], a0 = terms[t++], a1 = terms[t++], a2 = terms[t++];
+              if (b < 0) { x += w * a0; y += w * a1; z += w * a2; }
+              else {
+                const e = C[b].elements;
+                x += (e[0] * a0 + e[4] * a1 + e[8] * a2 + e[12]) * w;
+                y += (e[1] * a0 + e[5] * a1 + e[9] * a2 + e[13]) * w;
+                z += (e[2] * a0 + e[6] * a1 + e[10] * a2 + e[14]) * w;
+              }
+            }
+            if (jd === 2) { tipAt.x += x; tipAt.y += y; tipAt.z += z; nTip++; }
+            x -= at.x; y -= at.y; z -= at.z;
+            const projection = -(x * axis.x + y * axis.y + z * axis.z);
+            x += axis.x * projection; y += axis.y * projection; z += axis.z * projection;
+            const d = x * x + y * y + z * z;
+            m = Math.min(m, d);
+            if (jd === 1) mid = Math.min(mid, d);
+            if (jd === 2) tip = Math.min(tip, d);
           }
-          const g = reachOf(P) - R;
-          m = Math.min(m, g);
-          if (jd >= 0) bones3[jd] = Math.min(bones3[jd], g);
-          if (jd === 2) { tipAt.add(P); nTip++; }
+          if (j < 2) saved[j] = m;
+          if (j === 1) middle = mid;
         }
+        bones3[1] = Math.sqrt(mid) - R;
+        bones3[2] = Math.sqrt(tip) - R;
         // T-4329 (H44): how far round the handle the last bone has come, degrees from the palm's side of
         // it toward the fingers' (90: beside it, 180: over its far side, more: back toward the palm).
         if (nTip) {
@@ -1202,7 +1239,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           if (th < -60) th += 360;
           wrapNow = th;
         } else wrapNow = 0;
-        return m;
+        return Math.sqrt(m) - R;
       };
       const into = () => gap() < -press;
       // Close joints `js` together from where they are (`set(t)` lays them), a step at a time and then
@@ -2111,7 +2148,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const targets = FM && fight.w > 1e-3 ? FM.fightTargets({ arm: fight.arm, act: fight.act, t: fight.t, from: fight.from }, { r: L.shR, l: L.shL }) : null;
         if (targets) {
           fight.last = targets;
-          const w = smooth(fight.w), barrel = fight.arm === 'pistol';
+          const w = smooth(fight.w) * (1 - keepLaid), barrel = fight.arm === 'pistol';
           for (const s of SIDES) {
             const k = targets[s];
             if (!k) continue;

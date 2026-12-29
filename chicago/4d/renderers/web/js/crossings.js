@@ -1457,7 +1457,24 @@ export async function createCrossings({
     for (const bank of ['a', 'b']) {
       const side = boat.banks[bank];
       const r = side.rest;
-      if (r.afloat) continue;
+      if (r.afloat) {
+        if (!side.wharf) continue;
+        // The skiff lies across the crossing. Leave room for both ends to
+        // swing off the wharf, then narrow to rowing width through the reeds.
+        const heading = (boat.crossing.bearing + (bank === 'a' ? 0 : 180)) * DEG;
+        const ue = Math.sin(heading), un = Math.cos(heading);
+        const half = boat.hull.length_m / 2;
+        const swing = half + LANDING_PAD_M;
+        const lane = boat.hull.beam_m / 2 + LANDING_SIDE_M;
+        const [e, n] = side.launch;
+        const edge = (z) => [
+          [r.e - half * ue + z * swing * un, r.n - half * un - z * swing * ue],
+          [e + z * swing * un, n - z * swing * ue],
+          [e + 8 * ue + z * lane * un, n + 8 * un - z * lane * ue],
+        ];
+        out.keepOut.push({ id: `${boat.id}__${bank}`, pts: [...edge(-1), ...edge(1).reverse()] });
+        continue;
+      }
       const b = r.bearing * DEG;
       const ue = Math.sin(b), un = Math.cos(b);
       // The boat's own frame: x along the bow, z to starboard.

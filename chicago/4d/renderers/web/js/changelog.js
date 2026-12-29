@@ -1,4 +1,37 @@
 export const CHANGELOG = [ // newest first
+  { v: 4399, ts: '2026-12-29T18:23:43.502Z', date: 'Dec 29, 2026, 12:23 PM CT', title: 'Riverboats, lagoon launches and overhead lines', kind: 'improvement',
+    items: [
+      'The riverboats of 1812 and 1835 have close-fitting planks, solid rails and oars resting on the seats.',
+      'Timber braces support the telegraph and utility lines above the streets of 1871 and 1904.',
+      'Look for fitted decking on the 1893 launches and curved rails and open bench supports in 1933.',
+    ] },
+  { v: 4398, ts: '2026-12-29T18:07:54.330Z', date: 'Dec 29, 2026, 12:07 PM CT', title: 'Six years of Chicago, each with its own trailer', kind: 'improvement',
+    items: [
+      'Choose a year on the home page to watch its story or enter the scene.',
+      'Follow the Wild West race from above and see the Peristyle lights trace the stonework.',
+      'The fort skiff has room to launch. Wagon passengers stay seated, and battle figures can fall from their knees.',
+    ] },
+  { v: 4397, ts: '2026-12-29T17:38:51.529Z', date: 'Dec 29, 2026, 11:38 AM CT', title: 'Faster street drawing and Great Fire transitions', kind: 'improvement',
+    items: [
+      'The city sorts street details more quickly while keeping their draw order.',
+      'The Great Fire reuses building records and checks nearby landmarks to decide when trees burn.',
+    ] },
+  { v: 4396, ts: '2026-12-29T17:27:21.460Z', date: 'Dec 29, 2026, 11:27 AM CT', title: 'Explore all six years from the same controls', kind: 'feature',
+    items: [
+      'Jump lists all six years. Choose a starting place and switch districts in 1893.',
+      'Search Source Images in Guide. Try new Treks in 1812, 1835 and 1904.',
+      'Jaunts open in full. Find school editions under Display in Reading options.',
+    ] },
+  { v: 4395, ts: '2026-12-29T17:27:21.460Z', date: 'Dec 29, 2026, 11:27 AM CT', title: 'Iron fittings on Chicago’s shopping streets', kind: 'fix',
+    items: [
+      'Two iron straps hold each projecting shop sign in 1871. Rein rings hang from staples, and packing cases sit flush in stacks.',
+      'Along Prairie Avenue and downtown in 1871, the gas lanterns meet their posts and hose connections fit the curved sides of hydrants.',
+    ] },
+  { v: 4394, ts: '2026-12-29T15:55:43.011Z', date: 'Dec 29, 2026, 9:55 AM CT', title: 'Faster close-ups on crowded streets', kind: 'improvement',
+    items: [
+      'People come into detail sooner on Lake Street and Prairie Avenue. Their clothes, hair and hand poses take less time to prepare as you approach.',
+      'The walk past Prairie Avenue’s houses has fewer long pauses as people and horse teams arrive.',
+    ] },
   { v: 4393, ts: '2026-12-29T13:31:52.783Z', date: 'Dec 29, 2026, 7:31 AM CT', title: 'Faster crowds and steadier tree shadows on walks', kind: 'improvement',
     items: [
       'Nearby people take less work to dress and animate, with the same clothing, hair and number of pedestrians.',

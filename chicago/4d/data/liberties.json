@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1988,
+  "count": 1991,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -65151,6 +65151,10 @@
           "text": "every pole's place but Glessner's; the line's run west to Indiana and down the alleys, and what it carried; the 34-m spacing, the heights, the pins and the insulators' colour; the trolley overhead's form (span wires on paired poles, two contact wires, the heights), which the photograph shows only as wires; that 22nd Street's line was electric by July 1904. The University of Chicago's 1897 street-car map and 1902 surface street-railroad maps (`st-uchicago-blanchard-1897-street-car-lines-se`, `st-uchicago-1902-surface-street-railroads` in the Prairie library) would settle 22nd Street's line, but their images could not be reached from the build containers and were not read."
         },
         {
+          "label": "Crossarm details",
+          "text": "The diagonal timber braces and the flared glass skirts under the wire seats are reconstructed. The photograph establishes a pole, but does not fix these small details."
+        },
+        {
           "label": "How to resolve",
           "text": "read the 1902 street-railroad map and the 1897 street-car map for 22nd Street; a dated photograph of 22nd Street or of an alley in the district would place the poles and show the overhead's form; a Sanborn sheet does not draw poles."
         },
@@ -78121,6 +78125,10 @@
           "text": "every hull. No record gives any of these vessels' rig, tonnage, size, build or colours: each schooner is drawn as a two-masted topsail schooner of the lakes (the Andreas drawbridge plate's form), 21-23 m on deck and 5.8-6.2 m in beam, drawing 1.5-1.7 m, black, green, white or blue with a contrasting strake, each varied by a seed; the planking, deck seams, wear and weathering of the wood are drawn, not read. The Mackinaw boat, the bateau, the rowboats and the canoes are drawn to the kinds' usual forms. Every berth: the three moored schooners lie in the reach below the drawbridge and above the forks where the river is deep enough on the committed heightfield, the offing schooner off the piers' ends. The harbour's channel between the piers is treated as dredged to 0.3 m more than the heightfield reads (the bed there is the 1834 cut's), so a schooner can pass it. Two of the five (Jesse Smith and Llewelling) sail a closed loop by day, out between the piers, round in the lake and back up the river to the basin below the bend, from 6 in the morning to half past 7 in the evening, with the wind from the west-north-west (290°) all day; at night each brings up at her resting place, one in the basin and one in the offing, and in winter Hiram and Jesse Smith lie up in the river (the canvas unbent) and the three others, the offing schooner and her lighter go from the scene, the lake being closed. The crews are reconstructed: anonymous men of the town's labourer's body (the 1835 anonymous adult profile, in Mahoney's clothes), three hands by day and one on watch by night on a named schooner, two on the offing schooner, at the helm, the rails, the hatches and walking the deck; they are not a crew complement, name nobody and are counted in no population figure. A schooner's name shows only in summer, the season the Journal enters her. In 1812 the Kinzies' boat is drawn as a laden Mackinaw boat made ready below the house on the 14th and held at the river's mouth on the 15th (the battle jaunt's stop), the scow as a flat-bottomed bateau off the fort's wharf, and at the Burns landing on 6 April 1812. At the helm: a boat goes where its draft has water, a masted vessel is stopped at the drawbridge (the draw is never raised for the visitor) and the bridges, and every boat at the piers, the wharves and the map's edge; a pace the visitor sets holds; going ashore puts the visitor on the nearest dry ground or deck, or, from far out, rows them in; a boat left afloat goes home once the visitor is out of sight of it. Speeds and turning rates are of the kinds, not measured."
         },
         {
+          "label": "Open boats",
+          "text": "The joints at the ends of the hull, the width and finish of the rails and the stowage of the oars across the seats are reconstructions. They follow the existing hull and seat dimensions."
+        },
+        {
           "label": "Re-opens on",
           "text": "a register, a builder's list or a dated view that gives any of these vessels' rig, size or colours; a column that names a vessel in the offing or a berth; an account of a Chicago crew's work or numbers; a reading of the 1835 channel's depth; the owner wanting the draw raised for a schooner the visitor steers."
         },
@@ -89352,6 +89360,10 @@
           "text": "the line's course: on one side of each street, from its first shop front to its last in each continuous stretch, a pole about every 40 m measured along the line and across the junctions, with one more at a walk's far end where the next pole would be out of a span's reach; a span (up to 62 m) is strung only where the band of its wires, the crossarm's width, keeps clear of every footprint the city stands up at the time (the context rows, the street walls, the river front's rows and derricks, the landmark massings and the named structures, the 1871 wires check's `Solids`); a pole no span reaches is not set up. Where a line ends, its last pole is a dead end raked 1.8 degrees back against the pull and held by a guy from under its top crossarm to an anchor 2.4 to 4.5 m beyond it in the walk; every other pole stands within 0.9 degrees of plumb, in a fixed direction of its own (no pole is drawn more than 3 degrees off). No picture here shows a guy or a pole's rake: they are the trade's practice. The Court House cupola's fire-alarm wires are strung only to fronts round the square that they reach without passing through another building (19 of the 21). The routes of the Western Union and railway lines are not in any source on disk, so no line is drawn along a railway."
         },
         {
+          "label": "Crossarm details",
+          "text": "Paired braces support each timber arm. The brace angles and the profiles of the glass insulators are estimates fitted to the positions of the existing wires."
+        },
+        {
           "label": "How to resolve",
           "text": "a Western Union or city fire-alarm telegraph map of 1871 (the Board of Police / Fire Department reports print the circuits' routes in some years) would replace the street list and the side; a stereograph that shows a line's end would replace the guy and the rake."
         },
@@ -98230,6 +98242,10 @@
         {
           "label": "What is reconstructed",
           "text": "Rail fittings, lantern proportions, pier seats and wire partitions, bridge shops, gangway and float hardware, signs, lamps, launch fittings, oars, rigging, patterns, colors and individual vessel positions are estimates. A simplified reflection uses the dimensions of nearby hulls. Plate 51 guides the striped awning and open sides of the Japanese boat. Its colors and location remain estimates. Ripples and wakes illustrate movement. The moving sidewalk remains stationary because service on July 1 is uncertain."
+        },
+        {
+          "label": "Boat fittings",
+          "text": "The board widths, hull stripes and canopy edging of the 1893 launches are reconstructions. So are the curves between the sections, the shape of the cap rails and the open supports beneath the seats on the 1933 lagoon boats."
         },
         {
           "label": "How to resolve",
@@ -114832,6 +114848,102 @@
       "work_refs": [
         "T-4753"
       ]
+    },
+    {
+      "id": "L-1812-trek-a-note-for-the-wharf",
+      "title": "A Note for the Wharf",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk from the parade through both south gates to the garden, around the outside to the landing and back to the gates."
+        },
+        {
+          "label": "Evidence",
+          "text": "Whistler’s 1808 draught and index and Quaife, chapter VI, describe the stockades, gardens and wharf. The Trek uses the existing first-fort tour stands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The note, route, errands, times and keepsake are invented for the walk. No dispatch or incident on August 14 is asserted."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the sight lines and gates in the published scene. A real dispatch would require a dated letter or journal."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1835-trek-parcel-at-the-forks",
+      "title": "A Parcel at the Forks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk the parcel errand out and back across the South Branch, stopping at the Green Tree and Wolf Point."
+        },
+        {
+          "label": "Evidence",
+          "text": "The evidence in A Parcel Across the River places the inns and gives the old settlers’ account of the branch bridges. The crossing between Lake and Randolph is an inferred location."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The delivery, route, time and keepsake are for play. The two landings follow the model’s placement within the uncertain reach."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A contemporary plan fixing the landings would narrow the crossing. Check the walk again if they move."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1904-trek-two-doors-on-eighteenth",
+      "title": "Two Doors on Eighteenth",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Compare the Glessner corner in J. W. Taylor’s print 2135 with the modeled corner, then find the service and stable entrances from the street."
+        },
+        {
+          "label": "Evidence",
+          "text": "Taylor’s photograph dates from about 1887–1889. The Glessner House Museum documents the service entrance and the HABS plans locate the stable doorway. The Prairie Avenue markers identify the other houses."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-six-year-street-details-4766",

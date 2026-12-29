@@ -1,0 +1,67 @@
+{
+ "id": "1893-wild-west-orbit",
+ "year": 1893,
+ "seconds": 8,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Buffalo Bill's Wild West during the RACE (loop phase 42-50 s): high orbit inside the arena keeping pace with the riders round the east and north bends, full stands and the painted mountains behind.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4049,local_n:-11692,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('15:00',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 4062.27,
+   "n": -11724.85,
+   "alt": 22.0,
+   "look": [
+    4097.2,
+    -11717.23,
+    12.32
+   ]
+  },
+  {
+   "e": 4078.27,
+   "n": -11714.94,
+   "alt": 20.5,
+   "look": [
+    4105.16,
+    -11693.03,
+    11.48
+   ]
+  },
+  {
+   "e": 4087.01,
+   "n": -11699.23,
+   "alt": 19.0,
+   "look": [
+    4098.97,
+    -11668.59,
+    10.64
+   ]
+  },
+  {
+   "e": 4086.14,
+   "n": -11681.78,
+   "alt": 17.5,
+   "look": [
+    4080.23,
+    -11650.07,
+    9.8
+   ]
+  },
+  {
+   "e": 4075.99,
+   "n": -11666.88,
+   "alt": 16.0,
+   "look": [
+    4053.71,
+    -11641.99,
+    8.96
+   ]
+  }
+ ],
+ "note": "Seek the current show after the full mounted cast loads. Frame 0 is still at 42 s. Track the four racing horses below the wooded horizon.",
+ "start": "window.__wwT=42; window.__wwShow='15:00';\nconst __T = window.__wwT ?? 37, __H = window.__wwShow ?? '15:00', __D = '1893-07-08';\nawait api.timeOfDay.set('12:00', { date: __D }); api.step(); api.step();\nawait api.timeOfDay.set(__H, { date: __D }); api.step();\n\nconst show=api.contextCity.wildWestShow;\nawait show.ready;\nfor(let i=0;i<12;i++){api.step();await new Promise(r=>setTimeout(r,30));}\nshow.seek(__T);api.step();\nif(!show.riders.visible)throw Error('Wild West riders absent');\nreturn {phase:__T,visible:show.riders.visible};",
+ "type": "film",
+ "crf": 12
+}

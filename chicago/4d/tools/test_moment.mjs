@@ -76,6 +76,38 @@ await stampMoment({ width: 25, height: 50 }, { year: '1904', place: '🪶 Chicag
   { doc: { createElement: () => boundedOut } });
 assert(fitted.every(line => line === ''));
 
+// Each district round-trips independently, without crossing chapter clocks on a Jump.
+{
+  const link = m => parseMoment(new URL(momentLink({ ...raw, ...m }, 'https://example.test/4d/walk/')).search);
+  for (const year of ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']) {
+    const m = link({ year, date: year.slice(0, 4) + '-07-08', altitude: 60 });
+    assert.deepEqual([m.year, m.e, m.n, m.altitude, m.pitch, m.bearing, m.hour], [year, -156.58, -3520, 60, -5, 270, '16:35']);
+    assert.equal(m.day, year.startsWith('1893') ? '1893-07-08' : undefined);
+    assert.equal(jumpHref('../' + year + '/', raw, { year, from: 1812 }).includes('via=jump'), true);
+  }
+  assert.equal(link({ year: '1893', day: '1893-10-09', date: '1893-10-01' }).date, '1893-10-09');
+  assert.equal(link({ year: '1893', day: '1893-10-31' }).day, undefined);
+  assert.equal(link({ year: '1871', altitude: 4500 }).altitude, 4500);
+  assert.equal(link({ year: '1871', altitude: 4501 }).altitude, null);
+  const jump = jumpHref('../1933/', { ...raw, altitude: 4500 }, { year: '1933', from: '1871' });
+  assert.equal(parseMoment(jump.slice(jump.indexOf('?'))).altitude, 900);
+  assert.equal(nearestOpen(-1, 0, { inBounds: e => e >= 0 }), null, 'outside coverage keeps the ordinary arrival');
+  const { CLOCK_FROM, CLOCK_TO } = await import('../renderers/web/js/fire-clock.js');
+  const { AFTER_FROM, AFTER_TO } = await import('../renderers/web/js/after-fire.js');
+  for (const [chapter, at] of [['fire', CLOCK_FROM], ['fire', CLOCK_TO], ['after', AFTER_FROM], ['after', AFTER_TO]]) {
+    const m = link({ year: '1871', chapter, date: at.slice(0, 10), hour: at.slice(11) });
+    const calls = [];
+    await landMoment(m, { stand: () => calls.push('stand'), chapter: (kind, iso) => calls.push(kind, iso), hour: () => assert.fail() });
+    assert.deepEqual(calls, ['stand', chapter, at]);
+    const fallback = await landMoment(m, { stand() {}, chapter: () => false, hour: h => calls.push(h) });
+    assert.equal(fallback.chapterMissing, true);
+    assert.equal(calls.at(-1), m.hour);
+    assert.equal(link({ ...m, via: 'jump' }).chapter, undefined);
+    assert.equal(link({ ...m, year: '1933' }).chapter, undefined);
+  }
+  assert.equal(link({ year: '1871', chapter: 'after', date: '1871-10-09' }).chapter, undefined);
+}
+
 // T-3669, same spot another year: Jump carries only the ground, facing, season and hour.
 {
   const pose = { e: 1410.123, n: -3218, bearing: 90, pitch: -3, altitude: null, season: 'summer', hour: '15:20',

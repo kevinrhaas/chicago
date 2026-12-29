@@ -1,0 +1,45 @@
+{
+ "id": "1835-dusk",
+ "type": "film",
+ "path": "spline",
+ "crf": 12,
+ "seconds": 4,
+ "settle": 18,
+ "fps": 24,
+ "ui": false,
+ "ease_ends": 0.08,
+ "what": "Lift over the river town at sunset, looking northwest along the wharves towards the forks.",
+ "setup": "await api.timeOfDay.set('sunset');api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);for(let i=0;i<4;i++) api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm, d: api.timeOfDay.current?.date, w: api.weather.current?.key};",
+ "keys": [
+  {
+   "e": 540,
+   "n": -8,
+   "alt": 24,
+   "look": [
+    285,
+    78,
+    2
+   ]
+  },
+  {
+   "e": 521,
+   "n": -25,
+   "alt": 36,
+   "look": [
+    282,
+    59,
+    1
+   ]
+  },
+  {
+   "e": 492,
+   "n": -36,
+   "alt": 48,
+   "look": [
+    280,
+    40,
+    0
+   ]
+  }
+ ]
+}

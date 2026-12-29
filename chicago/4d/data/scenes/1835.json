@@ -12,9 +12,22 @@
     "local_n": -103.0,
     "yaw_deg": 180.0
   },
+  "roam_starts": {
+    "default": "sauganash",
+    "ids": [
+      "sauganash",
+      "forks",
+      "north_branch_bridge_deck",
+      "green_tree",
+      "south_water",
+      "newberry_dole_wharf",
+      "fort_dearborn"
+    ]
+  },
   "anchors": [
     {
       "id": "sauganash",
+      "short": "Sauganash Hotel",
       "label": "The Sauganash, from Lake Street",
       "local_e": 107.0,
       "local_n": -103.0,
@@ -51,6 +64,7 @@
     },
     {
       "id": "north_branch_bridge_deck",
+      "short": "North Branch bridge",
       "label": "On the North Branch bridge, mid-span",
       "local_e": -81.59,
       "local_n": 262.02,
@@ -65,6 +79,7 @@
     },
     {
       "id": "green_tree",
+      "short": "Green Tree Tavern",
       "label": "Green Tree Tavern, from across Lake Street",
       "local_e": -49.91,
       "local_n": -121.52,
@@ -79,6 +94,7 @@
     },
     {
       "id": "south_water",
+      "short": "South Water Street",
       "label": "South Water Street, from the Wells Street corner",
       "local_e": 329.8,
       "local_n": 7.0,
@@ -86,6 +102,7 @@
     },
     {
       "id": "newberry_dole_wharf",
+      "short": "Newberry & Dole wharf",
       "label": "Newberry & Dole's wharf, from the warehouse door",
       "local_e": 204.5,
       "local_n": 9.8,

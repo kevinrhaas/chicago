@@ -206,6 +206,21 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   // Every voiced jaunt's direction still matches the words its panel shows. A script edited
   // without its direction fails here: bring the direction along (same words, tags kept).
   const config = loadConfig(), all = await scriptsFor(config);
+  const production = productionScripts(all, config);
+  const made = new Set(production.map(s => s.jaunt));
+  const scheduled = new Set(jauntIds(config));
+  for (const id of scheduled) {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jaunts', id + '.json'), 'utf8'));
+    const adult = doc.audience === 'adults';
+    const single = !doc.version_of && !scheduled.has(id + '-adults') && doc.grade_band === '6-8';
+    assert.equal(made.has(id), adult || single, 'only the standard edition is eligible to record: ' + id);
+  }
+  assert.deepEqual(production.filter(s => !scheduled.has(s.jaunt)), all.filter(s => !scheduled.has(s.jaunt)));
+  for (const id of ['glessner-household-tour', 'glessner-household-tour-grades-3-5']) {
+    const one = all.filter(s => s.jaunt === id);
+    assert.ok(one.length);
+    assert.deepEqual(productionScripts(one, config), [], 'manual selection cannot queue an alternate edition');
+  }
   const problems = directionProblems(all, Object.fromEntries(jauntIds(config).map(id => [id, loadDirection(id)])));
   assert.deepEqual(problems, [], `data/narration/direction/ is out of step with the jaunts:\n${problems.join('\n')}`);
   assert.equal(config.model_id, 'eleven_v3', 'directions carry v3 audio tags, which only eleven_v3 performs');
@@ -222,6 +237,30 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   }
   assert.equal(loadDirectionFile('glessner-household-tour-grades-3-5')?.style, 'smooth', 'the 3rd-grade Glessner Household is performed in the smooth style (owner, 2026-11-19)');
   assert.ok([0, 0.5, 1].includes(config.voice_settings.stability), 'eleven_v3 takes stability 0, 0.5 or 1');
+}
+
+import { productionScripts } from './narrate_jaunts.mjs';
+// The fairs have performance scripts ready before they are recorded. Exercise the
+// voicer locally with a copy of each assignment. Held tours must stay off Listen.
+{
+  const config = loadConfig();
+  for (const [scene, id] of [['1893', 'columbian-exposition-fairgrounds'], ['1933', 'century-of-progress-fairgrounds']]) {
+    const held = config.held?.find(j => j.id === id);
+    const active = jauntEntries(config).find(j => j.id === id);
+    assert.equal(Number(!!held) + Number(!!active), 1, `${id} has one assignment`);
+    const preview = { ...config, jaunts: [held ?? active], jaunts_later: [] };
+    const scripts = await scriptsFor(preview, { only: id });
+    assert.deepEqual(productionScripts(scripts, preview), scripts, 'one existing fair edition');
+    const file = loadDirectionFile(id);
+    assert.equal(file.style, 'smooth');
+    assert.deepEqual(directionProblems(scripts, { [id]: file.scripts }), []);
+    assert.deepEqual(styleProblems(id, file), []);
+    const parts = scripts.filter(s => ['opening', 'stop', 'ending'].includes(s.part));
+    assert.equal(parts.filter(s => s.narrator === 'essayist').length, 12, 'opening, ten stops and closing');
+    assert(parts.every(s => s.directed));
+    const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars', scene, 'jaunts/catalog.json'), 'utf8')).jaunts;
+    assert.equal(rows.find(row => row.id === id).narrated === true, !!active, 'no badge for held recordings');
+  }
 }
 
 // ---- narrators per jaunt (T-3696: Essayist only first, the owner 2026-11-19) ----------------

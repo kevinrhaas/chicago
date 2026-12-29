@@ -85,11 +85,36 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   // Loft the waterline, flared sides and sheer together. The last
   // stations gather at the bow. A continuous rail follows the gunwale.
   const along=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+  // T-4772. Fair the small craft between their existing sections.
+  // Use a monotone Hermite midpoint, keeping the old stations and the flat
+  // boarding run. A zero slope at an extremum prevents any extra beam.
+  function fairSections(rows,ferry){
+    const out=[rows[0]];
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i];
+      if(a[1]!==b[1] && (full || (!ferry && i===1) || i===4 || i===5)){
+        const mid=[(a[0]+b[0])/2];
+        for(const k of [1,2]){
+          const slope=(p,q)=>(q[k]-p[k])/(q[0]-p[0]);
+          const tangent=j=>{
+            if(!j||j===rows.length-1)return slope(a,b);
+            const l=slope(rows[j-1],rows[j]),r=slope(rows[j],rows[j+1]);
+            return l*r>0 ? 2*l*r/(l+r) : 0;
+          };
+          mid.push((a[k]+b[k])/2+(b[0]-a[0])*(tangent(i-1)-tangent(i))/8);
+        }
+        out.push(mid);
+      }
+      out.push(b);
+    }
+    return out;
+  }
   function hull(z,l,w,h,c,deck,profile='launch',stripe){
     const ferry=profile==='launch', ship=profile==='barque';
     const boards=ship?[deck]:ferry?[0xb38859,oak,0xc69c6c,oak,0xb38859,oak,0xc69c6c]:
       [wood,0x784d32,0x936544,wood,0x784d32];
-    const rows=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
+    const stations=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
+    const rows=ship?stations:fairSections(stations,ferry);
     const pt=([x,r,t],s,low)=>[x*l*(low ? .93 : 1),low?-.24:t*h,z+s*r*w*(low ? .73 : 1)];
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1], b=rows[i];
@@ -115,7 +140,22 @@ export function lagoonBoats(ground,confidence,detail,flags) {
           face(d,e,g,f,c);
           face(f,g,r0,l0,ferry?0x203944:0x131b20);
         }
-        spar(left,right,.065*h+.025,wood);
+        if(ship)spar(left,right,.065*h+.025,wood);
+        else{
+          // A fitted cap in place of separate box spars. The joins follow
+          // the curve without square ends poking out or gaps between them.
+          const half=(.065*h+.025)/2;
+          const edge=(p,side,rise)=>[p[0],p[1]+half*rise,p[2]+s*side*Math.min(half,.8*Math.abs(p[2]-z))];
+          const band=(u,v,r,t,color)=>face(edge(left,u,v),edge(right,u,v),
+            edge(right,r,t),edge(left,r,t),color);
+          band(0,0,-1,1,wood);
+          band(-1,1,1,1,oak);
+          band(1,1,0,0,wood);
+          if(i===1||i===rows.length-1){
+            const p=i===1?left:right;
+            for(const corner of [p,edge(p,-1,1),edge(p,1,1)])put(corner,wood);
+          }
+        }
         if(profile==='barque'){
           // The barque's sheer rises at both ends. Carry the bright
           // rail and hull rubbing strip round the bow with the deck.
@@ -158,7 +198,16 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       for(const t of sides){
         // Leave the central boarding aisle open. Tuck the last seat
         // under the canopy post where the bow begins to narrow.
-        box(s*2.45,.72,z+t*.86,2.6,.27,.23,wood);
+        // Two trestles instead of the solid block below each seat.
+        // Their ends are buried in the deck and seat. Inset the outside
+        // one so its foot stays on the planks as the bow narrows.
+        for(const x of [1.38,3.53]){
+          const post=(dx,dz,top)=>[s*x+dx*.054,top ? .81 : .59,z+t*.86+dz*(top ? .18 : .13)];
+          for(const side of sides){
+            face(post(side,-1,0),post(side,1,0),post(side,1,1),post(side,-1,1),wood);
+            face(post(-1,side,0),post(1,side,0),post(1,side,1),post(-1,side,1),wood);
+          }
+        }
         box(s*2.45,.85,z+t*.86,2.7,.1,.46,oak);
         box(s*2.45,1.07,z+t*1.06,2.7,.43,.083,c);
         if(full)box(s*2.45,1.29,z+t*1.06,2.74,.065,.098,wood);

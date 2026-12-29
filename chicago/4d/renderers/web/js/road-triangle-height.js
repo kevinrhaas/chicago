@@ -19,6 +19,13 @@ export function createRoadTriangleHeight(meshes, { cell_m = 4 } = {}) {
     return { position, index, count, first, matrix: Float64Array.from(mesh.matrixWorld.elements) };
   });
   buffers.clear();
+  // The street grid already stores consecutive, world-space Float32 road
+  // triangles. Where every surface has that layout, pack its number into
+  // each existing bucket reference. No extra vertices or index are kept.
+  let direct = surfaces.length <= 256 && triangleCount <= 0x1000000 &&
+    surfaces.every(({ position: p, index, matrix }) => !index && p.isBufferAttribute && !p.normalized &&
+      !p.isInterleavedBufferAttribute && p.array instanceof Float32Array &&
+      matrix.every((v, k) => v === (k % 5 === 0 ? 1 : 0)));
   let scratch = new Float64Array(9), disposed = false, queries = 0;
   function readTriangle(surface, offset) {
     const p = surface.position, m = surface.matrix;
@@ -31,12 +38,25 @@ export function createRoadTriangleHeight(meshes, { cell_m = 4 } = {}) {
     }
   }
   function eachTriangle(visit) {
-    for (const surface of surfaces) for (let offset = 0; offset < surface.count; offset += 3) {
-      readTriangle(surface, offset); visit(surface.first + offset / 3);
+    for (let s = 0; s < surfaces.length; s++) {
+      const surface = surfaces[s];
+      for (let offset = 0; offset < surface.count; offset += 3) {
+        readTriangle(surface, offset);
+        visit(surface, offset, s);
+      }
     }
   }
   let minE = Infinity, minN = Infinity, maxE = -Infinity, maxN = -Infinity;
-  eachTriangle(() => {
+  eachTriangle((surface, offset) => {
+    // Verify the fast read against the transformed accessor results as
+    // the extent is built, including signed zeros and custom accessors.
+    if (direct) {
+      const a = surface.position.array, j = offset * 3;
+      for (let k = 0; k < 9; k += 3) {
+        if (!Object.is(scratch[k], a[j + k]) || !Object.is(scratch[k + 1], -a[j + k + 2]) ||
+            !Object.is(scratch[k + 2], a[j + k + 1])) { direct = false; break; }
+      }
+    }
     minE = Math.min(minE, Math.floor(Math.min(scratch[0], scratch[3], scratch[6]) / cell_m));
     maxE = Math.max(maxE, Math.floor(Math.max(scratch[0], scratch[3], scratch[6]) / cell_m));
     minN = Math.min(minN, Math.floor(Math.min(scratch[1], scratch[4], scratch[7]) / cell_m));
@@ -57,7 +77,10 @@ export function createRoadTriangleHeight(meshes, { cell_m = 4 } = {}) {
   eachTriangle(() => visitCells(cell => { if (!starts[cell + 1]) nonempty++; starts[cell + 1]++; }));
   for (let i = 1; i <= cells; i++) starts[i] += starts[i - 1];
   const references = starts[cells]; ids = new Uint32Array(references);
-  eachTriangle(id => visitCells(cell => { ids[--starts[cell + 1]] = id; }));
+  eachTriangle((surface, offset, s) => {
+    const id = direct ? ((offset / 3) << 8) | s : surface.first + offset / 3;
+    visitCells(cell => { ids[--starts[cell + 1]] = id; });
+  });
   for (let i = 0; i < cells; i++) starts[i] = starts[i + 1];
   starts[cells] = references;
   function readId(id) {
@@ -73,7 +96,13 @@ export function createRoadTriangleHeight(meshes, { cell_m = 4 } = {}) {
       if (x < 0 || y < 0 || x >= cols || y >= rows) return null;
       const cell = y * cols + x; let height = null;
       for (let i = starts[cell]; i < starts[cell + 1]; i++) {
-        readId(ids[i]); const p = scratch;
+        const id = ids[i], p = scratch;
+        if (direct) {
+          const a = surfaces[id & 255].position.array, j = (id >>> 8) * 9;
+          p[0] = a[j];     p[1] = -a[j + 2]; p[2] = a[j + 1];
+          p[3] = a[j + 3]; p[4] = -a[j + 5]; p[5] = a[j + 4];
+          p[6] = a[j + 6]; p[7] = -a[j + 8]; p[8] = a[j + 7];
+        } else readId(id);
         const denominator = (p[4] - p[7]) * (p[0] - p[6]) + (p[6] - p[3]) * (p[1] - p[7]);
         if (Math.abs(denominator) < 1e-12) continue;
         const a = ((p[4] - p[7]) * (e - p[6]) + (p[6] - p[3]) * (n - p[7])) / denominator;

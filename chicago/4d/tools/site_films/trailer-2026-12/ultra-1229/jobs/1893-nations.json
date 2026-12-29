@@ -1,0 +1,54 @@
+{
+ "type": "film",
+ "id": "1893-nations",
+ "seconds": 6,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.14,
+ "crf": 12,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4740,local_n:-10941,altitude_m:25}); window.__absBase=api.walker.state.groundY;  api.camera.clearViewOffset?.(); await api.timeOfDay.set('14:00',{date:'1893-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.setFly(true); api.walker.teleport({local_e:4740,local_n:-10941,altitude_m:47,yaw_deg:325,pitch_deg:5}); for(let i=0;i<6;i++) api.step(); api.weather.refresh(); { const end=performance.now()+5000; while(performance.now()<end){ api.step(); await new Promise(r=>setTimeout(r,0)); } } api.weather.refresh(); for(let i=0;i<4;i++) api.step(); return {t: api.timeOfDay.current.hhmm, d: api.timeOfDay.current.date, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key};",
+ "keys": [
+  {
+   "e": 4751,
+   "n": -10942,
+   "alt": 39,
+   "look": [
+    4825,
+    -10842,
+    15
+   ]
+  },
+  {
+   "e": 4762,
+   "n": -10935,
+   "alt": 36,
+   "look": [
+    4830,
+    -10843,
+    14
+   ]
+  },
+  {
+   "e": 4775,
+   "n": -10929,
+   "alt": 33,
+   "look": [
+    4834,
+    -10846,
+    14
+   ]
+  },
+  {
+   "e": 4787,
+   "n": -10924,
+   "alt": 31,
+   "look": [
+    4838,
+    -10849,
+    14
+   ]
+  }
+ ],
+ "what": "Germany and Spain above North Pond. Drift across the 039-degree view from the pavilion study, keeping both fronts and the smaller pavilions in shot."
+}

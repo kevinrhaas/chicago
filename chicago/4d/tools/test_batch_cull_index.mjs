@@ -229,7 +229,7 @@ console.log(`ok  ${cams.length} cameras, opaque and blended: every list three's,
 }
 {
   // the sort: three's stable comparator sort, on depths with ties, signed zeros and negatives
-  for (const k of [0, 1, 2, 5, 47, 48, 49, 300, 5000]) {
+  for (const k of [0, 1, 2, 5, 15, 16, 17, 31, 32, 33, 47, 48, 49, 300, 1023, 1024, 1025, 5000]) {
     for (const descending of [false, true]) {
       const w = { kept: new Int32Array(k), z: new Float64Array(k), order: new Uint32Array(k), spare: new Uint32Array(k),
         hi: new Uint32Array(k), lo: new Uint32Array(k) };

@@ -11396,6 +11396,10 @@ step "1933 Swedish and Czechoslovak pavilions beside Soldier Field" \
 step "Metal buttons are domed so they mirror sky and ground (rim 12 to 50 degrees), a dress silk's highlight is under half what it was and broken by its threads, ties untouched, and a sleeve seam where the pinstripes break (T-4309)" \
   node tools/test_fabric_r13_silk_brass_stripes.mjs
 
+step "Open riverboat planks meet the stems and the stowed oars rest on their seats (T-4770)" node tools/test_open_hulls.mjs
+step "Telegraph and utility crossarms carry fitted braces and glass at each wire seat (T-4771)" node tools/test_pole_fittings.mjs
+step "The fair boats keep continuous hulls and fittings at both detail levels (T-4772)" node tools/test_fair_boat_details.mjs
+
 # T-4718 (owner's iPad, 2026-12-27, dev, 1933 fair, 1 July 9:15 am): two women in long navy dresses
 # on a fair bench showed their knee caps through holes in the skirt and their hands and wrists through
 # it at the lap. On the real exports dressed by dress()'s own passes for 1933 (the frock, the blouse
@@ -11421,6 +11425,11 @@ step "Bench frames and lamps fit both fairs on Full and Light (T-4768)" node too
 # grow. Node evidence, not a visual review. Added at the end to keep earlier steps in their --part k/N slots.
 step "1933 ground layers keep their height order at every distance: the Greyhound lanes and the Burlington apron (T-4719)" \
   node tools/test_fair_walk_showthrough_t4719.mjs
+
+step "Street fittings meet their supports on both street grids (T-4762, T-4765)" node tools/test_cast_fittings.mjs
+step "1871 hanging shop boards meet their brackets across detail levels (T-4761, T-4763)" node tools/test_hanging_signs_1871.mjs
+selftest "The geometry audit detects an unsupported case and an obstruction mid-swing (T-4759, T-4760)" node tools/audit_geometry.mjs --self-test
+step "Door approaches, waiting points, freight and fair benches across six years (T-4759, T-4760)" node tools/audit_geometry.mjs --check
 
 check_summary
 exit $CHECK_FAILED

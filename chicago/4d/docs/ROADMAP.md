@@ -1,3 +1,11 @@
+## Trailer pickups (T-4756)
+
+Use the camera jobs and frame lists in `tools/site_films/trailer-2026-12/ultra-1229/` to compare later scenery changes at the same positions. Check the Peristyle from the shore and the Grand Basin at night. For any future replacement, keep a frame-level comparison against the approved reel and check the media host before merging.
+
+## First visits and repeat walks (T-4325)
+
+Time the first six seconds of walking separately from the return on Lake Street and Prairie Avenue. Track arrival of each close model, the wait after its source becomes ready, and the first use of large colour maps. Keep the full crowd and drawing buffer. Compare view and shadow draw counts and matched pixels, including a turn back toward a person whose shadow remained in sight. The outstanding targets include a 3 ms people p95 and full-detail frame pacing on a 120 Hz Mac.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.
@@ -5,6 +13,10 @@ Keep measuring the cold approach and the return separately on 1871 Lake Street a
 ## Holding the iPhone steady in Window mode (T-4751)
 
 On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
+
+## Street draw order and the Great Fire
+
+Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
 
 ## Walking on low-power PCs
 

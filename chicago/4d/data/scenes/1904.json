@@ -12,6 +12,17 @@
     "local_n": -3218.01,
     "yaw_deg": 264.94
   },
+  "roam_starts": {
+    "default": "glessner_house",
+    "ids": [
+      "glessner_house",
+      "pullman_house",
+      "kimball_house",
+      "field_house",
+      "first_presbyterian",
+      "haunted_battle_ground"
+    ]
+  },
   "anchors": [
     {
       "id": "glessner_house",

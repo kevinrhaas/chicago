@@ -1,6 +1,8 @@
 import { register } from './index.js';
 export default register('notebook', {
   title: 'Field notebook',
+  filter: 'Show and export entries from', all: 'All years', undated: 'Year not recorded',
+  downtown: 'Downtown Chicago', fair: 'Jackson Park fairgrounds',
   intro: 'Keep notes, people and photos here. Download your notebook or print it to hand in.',
   privacy: 'Saved in this browser only. Clearing site data removes it. Download a copy before leaving a shared computer.',
   limits: 'Up to 100 entries and 12 small photos. Full photos can be downloaded separately.',

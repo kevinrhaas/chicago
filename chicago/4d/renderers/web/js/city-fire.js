@@ -36,12 +36,12 @@
  */
 import { createFireLights, FILL_SKY, FILL_GROUND } from './fire-lights.js';
 import * as THREE from 'three';
-import { massOf, massEmitters, clearOf, boxPrisms, compositionPrisms } from './fire-mass.js';
+import { massOf, massEmitters, clearOf, boxPrisms, compositionPrisms, fireRecordReader } from './fire-mass.js';
 import { resolveBases } from './scene-loader.js';
 import { createFireFx, NOISE_GLSL } from './fort-fire.js';
 import { createSmokeColumns, createBurntGround, frontBudget } from './fire-front.js';
 import { onDaylight } from './time-of-day.js';
-import { createFireMap, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
+import { createFireMap, treeFireTimes, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
 import { buildGroundMap, setFireGround, patchFireGround, KIND as GROUND_KIND } from './fire-ground.js';
 import { createShellRubble } from './fire-shell-rubble.js';
@@ -610,7 +610,7 @@ function makeSkyGlow(octaves = 4) {
  * change builds a new one), `buildings()` the named structures' layer (buildings.js),
  * `tier()` the detail level, `groundAt(e, n)` the ground's height.
  */
-export function createCityFire({ doc, parent, context = () => null, buildings = () => null, tier = () => 'full', groundAt = () => 3.2, resting = null,
+export function createCityFire({ doc, parent, context = () => null, buildings = () => null, tier = () => 'full', groundAt = () => 3.2, resting = null, registry = null,
   // T-3802: a named structure's record, for its composition (where its flames may stand).
   sidecar = (id) => fetch(new URL(`sidecars/1871/${encodeURIComponent(id)}.json`, resolveBases().dataBase)).then((r) => (r.ok ? r.json() : null)) } = {}) {
   const map = createFireMap(doc);
@@ -624,6 +624,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const own = resting ? null : new THREE.Group();
   if (own) { own.name = 'city-fire:lights'; parent?.add?.(own); }
   const treeCatch = new Map();
+  let nearTreeTime = treeFireTimes([], TREE_WITH_M);
   const kitCache = new WeakMap();
   // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
   let collapse = null, fallId = 0, rubble = null;
@@ -883,17 +884,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const attr of byMesh.values()) attr.needsUpdate = true;
   }
 
-  // T-3802: the named structures' records, fetched as the fire is first drawn (a few small
-  // files), so each one's mass is ready by the time its flames are laid. Only for the named
-  // structures the town has drawn (bindNamed, below, right after the fire is built): the fire's
-  // own list also gives fates to a landmark and a context-city house, which have no record, and
-  // asking for every entry of it stood two 404s in each visit's console (2026-12-07).
-  const records = new Map();
-  const structureRecord = (id) => {
-    if (!sidecar) return Promise.resolve(null);
-    if (!records.has(id)) records.set(id, Promise.resolve().then(() => sidecar(id)).catch(() => null));
-    return records.get(id);
-  };
+  // Only the named structures the town draws have records. The fire's own
+  // list also includes landmarks and context buildings without sidecars.
+  const structureRecord = fireRecordReader(registry, sidecar);
   /** A named structure's mass from its record's composition, or null. */
   function compositionMass(id, groundY) {
     return structureRecord(id).then((sc) => {
@@ -958,6 +951,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       });
       recs.push(rec);
     }
+    nearTreeTime = treeFireTimes(named, TREE_WITH_M);
+    treeCatch.clear();
   }
   const m4 = new THREE.Matrix4(), s4 = new THREE.Matrix4(), col = new THREE.Color(), v4 = new THREE.Vector4();
   /** T-3891: when a named structure's parts go: its roof (all but the collapsing), each piece of
@@ -1986,15 +1981,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const k = `${Math.round(e * 10)},${Math.round(n * 10)}`;
       let tc = treeCatch.get(k);
       if (tc === undefined) {
-        tc = map.catchAt(e, n, null);
         // T-4149 (the owner's 1871 walk, 2026-12-11: "Trees burn with their buildings"): a tree by a
         // named structure the accounts time (burning_by: Field, Leiter's at eight, St. Paul's at ten
         // to ten) burns with it, not by the map's hour for its ground.
-        let best = TREE_WITH_M;
-        for (const nb of named) {
-          const r = nb.rec, de = Math.max(0, Math.abs(e - r.e) - r.w / 2), dn = Math.max(0, Math.abs(n - r.n) - r.d / 2), d = Math.hypot(de, dn);
-          if (d <= best && r.tc !== null && Number.isFinite(r.tc)) { best = d; tc = r.tc; }
-        }
+        tc = nearTreeTime(e, n) ?? map.catchAt(e, n, null);
         treeCatch.set(k, tc);
       }
       return tc !== null && minute - tc >= TREE_BARE_MIN;

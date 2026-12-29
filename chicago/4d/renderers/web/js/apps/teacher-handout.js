@@ -2,7 +2,7 @@
  * Guide › For teachers: the teacher handout (T-2666, NAV-806; design doc section 11,
  * "Teacher mode ... shows the same 7 steps as a printable one-page handout").
  *
- * One page a teacher prints for a class: the Field Check's ten steps, read from the tour
+ * One page a teacher prints for a class: the Field Check's eleven steps, read from the tour
  * engine's own STEPS (js/tour.js) and never copied, and three suggested Jaunts for each
  * destination, read from that destination's compiled Jaunt catalog. The suggestion is one
  * stated rule, printed on the page and pinned by tools/test_teacher_handout.mjs:
@@ -19,7 +19,7 @@
  */
 import { t } from '../strings/index.js';
 import '../strings/teachers.js';
-import { scenePresentation } from '../scene-presentation.js';
+import { civilYearFromSceneId, scenePresentation } from '../scene-presentation.js';
 
 export const SUGGESTED = 3;
 export const PRINT_ID = 'handout-print';
@@ -54,7 +54,8 @@ export function handoutModel({ steps = [], scene, destinations = [], catalogs = 
       return {
         year: d.year,
         place: scenePresentation(d.year, d.date).place,
-        here: String(d.year) === here,
+        here: d.year === civilYearFromSceneId(here),
+        preview: d.preview === true,
         state: rows === undefined ? 'reading' : rows === null ? 'unread' : 'read',
         jaunts: suggestJaunts(rows).map((r) => ({ title: r.title, stops: r.stop_count, premise: r.premise ?? '' })),
       };
@@ -89,6 +90,7 @@ export function renderHandout(doc, model) {
     sec.dataset.year = String(d.year);
     if (d.here) sec.dataset.here = 'true';
     sec.append(node('h5', 'handout-dest-name', t('teachers.handout.dest', { year: d.year, place: d.place })));
+    if (d.preview) sec.append(node('span', 'handout-preview', t('arrival.jump.preview')));
     if (d.jaunts.length) {
       const list = node('ol', 'handout-jaunts');
       for (const j of d.jaunts) {

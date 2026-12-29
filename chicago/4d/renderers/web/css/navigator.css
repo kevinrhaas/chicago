@@ -237,9 +237,11 @@ html[data-theme="light"] .nav-rail, html[data-skin="worlds-fair"]:not([data-them
 
 /* Jump (SCR 08). */
 .nav-jump-list { display: grid; gap: 10px; }
+.nav-district { display: flex; flex-direction: column; min-height: 44px; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.nav-district span { color: var(--ink-dim); font-size: 14px; }
 a.nav-jump { color: inherit; text-decoration: none; }
-a.nav-jump:hover { border-color: var(--accent); }
-a.nav-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.nav-jump:hover, .nav-district:hover { border-color: var(--accent); }
+a.nav-jump:focus-visible, .nav-district:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav-recall { display: inline-flex; align-items: center; text-decoration: none; }
 /* T-2655: the era mini-cards — the Observatory's plate, the year, HERE on the one you are
    in — and RECALL, the screen's one signal-red key (it is the only .nav-key here). */
@@ -1171,3 +1173,16 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
    sits above each roam's name on the landing card, Home and Roam. */
 .roam-chapter { display: block; font: var(--label-weight, 400) 10px/1.4 var(--font-label, var(--font-mono, ui-monospace, monospace));
   letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+
+/* Guide: browse the same credited pictures as Inspect without losing the current visit. */
+.source-browser { margin-top: 12px; }
+.source-controls, .source-entry, .source-list { display: grid; gap: 8px; min-width: 0; }
+.source-controls { margin: 10px 0; }
+.source-controls > * { width: 100%; min-width: 0; min-height: 44px; color: var(--ink);
+  font: inherit; background: var(--panel, Canvas); border: 1px solid var(--edge); border-radius: 6px; padding: 6px; }
+.source-entry { grid-template-columns: minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--edge); overflow-wrap: anywhere; }
+.source-entry a { color: inherit; display: flex; align-items: center; min-height: 44px; }
+.source-thumb { background: transparent; color: inherit; cursor: zoom-in; padding: 0; border: 0; min-height: 44px; }
+.source-thumb img { display: block; width: 100%; height: 142px; object-fit: contain; }
+.source-browser [hidden] { display: none; }
+.source-browser :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
