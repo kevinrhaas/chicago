@@ -24,7 +24,6 @@
 .handout-dests { display: grid; gap: 10px; }
 .handout-dest-name { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .handout-jaunt-title { font-weight: 600; }
-.handout-preview { display: block; font-size: .9em; color: var(--ink-dim); }
 .handout-stops { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .handout-stops::before { content: '· '; color: var(--ink-faint, var(--ink-dim)); }
 .handout-premise { display: block; color: var(--ink-dim); font-size: 13px; }

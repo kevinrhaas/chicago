@@ -19,7 +19,12 @@ export function mountPhotoHunt(host, { context = () => ({}), win = host?.ownerDo
   // A set's own noun picks its wording where it has one ('pictures' for prints and drawings,
   // 'photos' for a set of photographs of any size, T-3764); 1904 keeps the first wording.
   const nouns = { picture: 'pictures', photos: 'photos' };
-  const key = k => (nouns[set?.noun] && t(`hunt.${nouns[set.noun]}.${k}`) ? `hunt.${nouns[set.noun]}.${k}` : `hunt.${k}`);
+  const key = k => {
+    for (const group of [set?.wording, nouns[set?.noun]]) {
+      if (group && t(`hunt.${group}.${k}`)) return `hunt.${group}.${k}`;
+    }
+    return `hunt.${k}`;
+  };
   const say = (k, vars) => t(key(k), { count: huntCount(year), scene: year, max: (huntCount(year) * 1000).toLocaleString('en-US'), ...vars });
   const make = (tag, k, vars) => { const el = doc.createElement(tag); if (k) el.textContent = say(k, vars); return el; };
   const root = make('section'); root.className = 'photo-hunt'; root.setAttribute('aria-label', t('hunt.title'));

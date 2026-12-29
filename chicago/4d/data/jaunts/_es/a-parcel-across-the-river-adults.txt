@@ -1,0 +1,113 @@
+== title @ae8ed50e
+Un paquete al otro lado del río
+
+== premise @ff351751
+Una mañana de verano de 1835 eres el joven recadero del Sauganash. Lleva el paquete olvidado de un viajero al otro lado del brazo sur del río, adivina a qué taberna fue y elige por dónde volver.
+
+== opening @10245995
+PASEO. UN PAQUETE AL OTRO LADO DEL RÍO. Es una mañana de verano de 1835. Tienes trece años y haces mandados para el Sauganash a cambio de sobras y alguna moneda. Un viajero que durmió aquí anoche cruzó el río y olvidó su paquete. Dijo en la cocina a qué taberna iba, pero ya nadie se acuerda. Ahora el paquete es problema tuyo. Cruza el brazo sur del río y busca al viajero. La descripción del pueblo, las tabernas y el puente procede de las crónicas. El recadero es ficticio.
+
+== stop sauganash @71f04808
+El Sauganash está en la esquina sureste de Lake y Market, en la orilla este del brazo sur. Wau-Bun lo describe como «un pretencioso edificio blanco de dos pisos, con postigos de madera de un azul intenso». En junio, el Democrat anunció que lo habían reparado, equipado y amueblado con esmero y buen gusto. El paquete va atado con cordel y pesa más de lo que debiera. Al otro lado del río hay dos tabernas. Adivina en cuál está el viajero.
+
+== narrative sauganash @5452358d
+¿El Green Tree o Wolf Point?
+
+== label sauganash green-tree @0eecd072
+Probar en el Green Tree
+
+== consequence sauganash green-tree @7a5aff89
+La gran taberna justo al cruzar el puente.
+
+== label sauganash wolf-point @7e1e4d6d
+Probar en Wolf Point
+
+== consequence sauganash wolf-point @578f2b4a
+La vieja taberna río arriba, en la confluencia.
+
+== stop green-tree @ec28dde6
+Cruza el puente hasta el Green Tree, en Lake y West Water. James Kinzie lo levantó en 1833. Fue el primer edificio del lugar construido para ser hotel. Lo dirige Chester Ingersoll. Según Moses y Kirkland, debe su nombre «a un roble que crecía cerca», «uno de los más conocidos de aquellos primeros tiempos». Durará más que casi todo lo que lo rodea. En 1880 lo trasladarán al 33–37 de Milwaukee Avenue, donde, según esos autores, «aún se alza, el vestigio más antiguo de las primeras tabernas». Pregunta por el viajero en la puerta y vuelve al puente.
+
+== narrative green-tree @f4eacea4
+La taberna que lleva el nombre de un roble.
+
+== stop wolf-point @e5496319
+Sube a Wolf Point, en la orilla oeste, donde los brazos norte y sur se unen y fluyen hacia el este hasta el lago. La taberna es mitad de troncos y mitad de entramado de madera. El teniente Allen hizo el letrero con un trozo de una caja y pintó un lobo. Los relatos discrepan sobre quién la regenta. Uno sitúa a William Walters tras el mostrador de 1833 a 1836. Según la cronología de los hoteles, la taberna cerró al público en 1834. Abra quien abra, pregunta por el viajero y vuelve al puente.
+
+== narrative wolf-point @801e9025
+La taberna con un lobo en el letrero.
+
+== stop the-crossing @703453f9
+De vuelta en el puente del brazo sur, entre Lake y Randolph. Los primeros pobladores recordaban un puente con estribos de troncos y dos caballetes, de diez pies de ancho y seis sobre el agua. En invierno, los carros pasaban por debajo sobre el hielo. Según Moses y Kirkland, «al principio» eran «troncos flotantes atados entre sí». Alanson y Charles Taylor lo construyeron con una colecta de 486,20 dólares, «de los cuales los indígenas de la zona aportaron 200». Las dos versiones se contradicen. Aquí seguimos la del puente fijo. Ya entregaste el paquete. ¿Vuelves al trabajo o vas a ver el puente levadizo?
+
+== narrative the-crossing @5e5f8c88
+¿De vuelta o al puente levadizo?
+
+== label the-crossing home @6d304c0d
+Volver al Sauganash
+
+== consequence the-crossing home @4447fdd8
+Habrá más mandados esperándote.
+
+== label the-crossing draw @38e02bee
+Ir al puente levadizo
+
+== consequence the-crossing draw @4fc9294f
+Una mirada rápida al puente más nuevo del pueblo.
+
+== stop back-at-the-sauganash @39a4cf5d
+Ya estás en el Sauganash, «la posada más atractiva de la ciudad», según Moses y Kirkland. Su dueño, «con su alegre violín, era el más popular de los anfitriones». Ya te quitaste el paquete de encima. Ni siquiera ha pasado media mañana y ya te llaman a gritos desde la cocina.
+
+== narrative back-at-the-sauganash @ba571272
+De vuelta al punto de partida.
+
+== stop the-draw @775fbd05
+Sigue el río hacia el este hasta el comienzo de Dearborn Street y el primer puente levadizo del pueblo sobre el cauce principal. El carpintero naval Nelson Norton cortó la madera durante el invierno de 1833 a 1834 y empezó la obra en marzo de 1834. Los concejales la aceptaron en agosto. Según Andreas, medía «unos trescientos pies de largo, con una abertura de unos sesenta pies para el paso de las embarcaciones» y tenía un pórtico en cada extremo del tramo levadizo. Míralo un minuto y luego corre, antes de que lo noten en la cocina.
+
+== narrative the-draw @24f668f3
+El primer puente levadizo del pueblo.
+
+== leg 0 @4aab84bc
+Cruza el puente y sigue de frente.
+
+== note 0 @da2e8e8c
+Cruza el puente del brazo sur hacia el oeste hasta Lake y West Water.
+
+== leg 1 @d0ed482f
+Cruza el puente y sube a la confluencia.
+
+== note 1 @72c44cfe
+Cruza el puente del brazo sur hacia el oeste y sigue la orilla hacia el norte hasta la confluencia.
+
+== note 2 @ef4f0fbc
+Vuelve al este hasta el puente.
+
+== note 3 @14c20dc6
+Regresa por la orilla hacia el sur hasta el puente.
+
+== note 4 @f72f8136
+Cruza el puente hasta la orilla este y el Sauganash.
+
+== leg 5 @be581b7a
+Solo una mirada rápida.
+
+== note 5 @933ef582
+Cruza el puente y sigue el río hacia el este hasta el comienzo de Dearborn Street.
+
+== ending green-tree-and-home @994b624e
+El Green Tree, a la primera. El viajero te dio un centavo por su paquete, más de lo que te pagan en la cocina. Volviste corriendo por el puente y te esperaban tres mandados más.
+
+== ending green-tree-and-draw @8045fc27
+Acertaste a la primera en el Green Tree y ganaste un centavo. Luego robaste unos minutos para ver el puente levadizo. En la cocina del Sauganash se dieron cuenta. El centavo no compensa la regañina.
+
+== ending wolf-point-and-home @b6b475cb
+Wolf Point. El viajero se alegró de recuperar su paquete. Volviste corriendo por el puente y terminaste los mandados antes del mediodía. Solo te quedan los pies doloridos.
+
+== ending wolf-point-and-draw @195a6cf7
+Wolf Point. El viajero ya tiene su paquete. De regreso te quedaste mirando el puente levadizo mucho más de lo previsto. Llevan una hora llamándote a gritos desde la cocina.
+
+== keepsake title @829596ae
+Un paquete entregado
+
+== keepsake text @5b3d0f43
+Una nota ficticia de un mandado del Sauganash en el verano de 1835. Dice en qué taberna buscaste y por dónde volviste. El viajero, el paquete y el recadero son inventados.

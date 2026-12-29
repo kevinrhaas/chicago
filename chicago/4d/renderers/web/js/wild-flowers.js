@@ -40,36 +40,37 @@ export const WILD_PETAL_SURFACE = /* glsl */`
 if (vChiBotany.z > 8.5) {
   float r = length(vChiBotany.xy);
   float angle = atan(vChiBotany.x,vChiBotany.y+.00001);
-  float resolved = 1.-smoothstep(.018,.083,fwidth(r));
+  float footprint = fwidth(r);
+  float resolved = 1.-smoothstep(.018,.083,footprint);
+  float grains = 1.-smoothstep(.009,.034,footprint);
   float ray = cos(angle*9.);
-  float tip = smoothstep(.32,.46,r);
+  float tip = smoothstep(.22,.46,r);
   // The nine rays dry and detach in succession around the disc.
   // A ray and both its edges use the same maturity threshold.
   float lobe=floor(fract(angle*.15915494)*9.);
   float shed=smoothstep(.24+.18*sin(lobe*4.2),.96,vWildStage.y);
   // Rounded shoulders separate the rays below a shallow tip notch.
   // Leave the entire central cone attached, even on the shortest ray.
-  float edge=.442-.062*ray-.029*smoothstep(.78,1.,-ray)+.006*sin(37.*angle);
+  float edge=.389-.099*ray-.038*smoothstep(.80,1.,-ray)+.006*sin(37.*angle);
   edge -= (.016+.021*vWildStage.y)*(.5+.5*sin(5.*angle+ray));
-  if (r > mix(max(.34,edge),.303,shed)) discard;
+  if (r > mix(max(.24,edge),.223,shed)) discard;
   // Fine veins diverge from the base, with the narrow pleats
   // falling away in transmitted light as petals dry.
   float vein = cos(angle*45.+.74*sin(18.*angle)*tip);
-  float fold = .94-.085*ray+(.055+.07*vWildStage.y)*vein*resolved;
+  float fold = .95+.13*ray+(.09+.07*vWildStage.y)*vein*resolved;
   // Offset successive rings of disc florets. Subpixel grains converge
   // to ochre instead of producing a glittering moiré.
-  float ring = floor(r*17.);
-  vec2 cell = fract(vec2(r*17., angle*(3.*ring+3.)*.159155 + .382*ring))-.5;
-  float pollen = 1.-smoothstep(.17,.40,length(cell));
+  // Stagger tightly packed florets toward the cone tip. The edge of
+  // each grain catches pollen, leaving the throat dark.
+  float ring = floor(r*38.);
+  vec2 cell = fract(vec2(r*38., angle*(6.*ring+3.)*.159155 + .382*ring))-.5;
+  float pollen = 1.-smoothstep(.056,.18,abs(length(cell)-.26));
   float fertile=vWildStage.x*(1.-vWildStage.y);
-  vec3 seed = mix(vec3(.52,.35,.26),mix(vec3(.85,.66,.48),vec3(1.28,1.17,.77),fertile),
-    mix(.38,pollen,resolved));
-  // The central disc opens from the outside in. A warm outer ring
-  // bears pollen while the younger florets are still tightly packed.
-  float front=1.-smoothstep(.0,.071,abs(r-(.31-.25*fertile)));
-  seed*=1.+resolved*(.31*front*fertile-.37*vWildStage.y*(1.-pollen));
+  float front=1.-smoothstep(.0,.05,abs(r-(.21-.18*fertile)));
+  vec3 seed = mix(vec3(.25,.097,.055), vec3(.58,.32,.16)
+    + fertile*(.55+.8*front)*vec3(1.1,.8,.34),mix(.32,pollen,grains));
   float stripe=(1.-smoothstep(.06,.29,abs(sin(angle*4.5+.5*3.141593))));
-  float guide=.18*resolved*stripe*(1.-smoothstep(.32,.445,r));
-  chiLeafSurface *= mix(seed,vec3(fold+.13*tip-guide),smoothstep(.26,.35,r));
+  float guide=.18*resolved*stripe*(1.-smoothstep(.21,.425,r));
+  chiLeafSurface *= mix(seed,vec3(fold+.13*tip-guide),smoothstep(.185,.232,r));
 }
 `;

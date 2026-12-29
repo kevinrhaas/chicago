@@ -89,3 +89,20 @@ test('fetch on demand, page, search, Inspect locally, retry missing catalogues a
   root.open = false; root.handlers.toggle();
   assert.equal(list.children.length, 0);
 });
+
+test('facets, document evidence, display-only copies and retrospective dates stay distinct', () => {
+  const data = sample();
+  const first = data.by_structure.pier[1];
+  Object.assign(first, { kind: 'PHOTO', collection: 'Lake survey', rights: 'unknown — link only',
+    reference_copy: true, years: [1890, 1890] });
+  data.documents = { pier: [{ kind: 'MAP', title: 'Harbour survey', url: 'https://museum.example/map' }] };
+  const rows = sourceRows(data);
+  const copies = matchingRows(rows, 'Lake 1890', 'reference', {collection:'Lake survey'});
+  assert.equal(copies.length, 1);
+  assert.equal(copies[0].label, 'Reference copy only');
+  assert.equal(copies[0].later, 'Published after 1871');
+  assert.equal(matchingRows(rows, '', 'all', {medium: copies[0].medium, place:'Café O’Brien'}).length, 1);
+  assert.equal(matchingRows(rows, 'Harbour', 'documents').length, 1);
+  assert.equal(matchingRows(rows, 'Harbour', 'images').length, 0);
+  assert.equal(matchingRows(rows, 'Harbour', 'links').length, 0);
+});

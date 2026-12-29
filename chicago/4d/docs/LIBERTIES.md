@@ -14678,6 +14678,7 @@ the number the research already reasoned with instead of introducing a third. Th
 library's own note concedes the point without being asked: the exposure is *"a declared
 reconstruction outside the attested North Side school."*
 
+**Rooflines and glass:** The depth of shadow below each overlapping shingle and the light on its worn edge are estimates. The exposed length stays at 14 cm.
 **What would discharge it:** a source giving a shingle exposure, a shingle length, or a
 course count on any Chicago roof of the period. The number is one constant in one substrate
 row; nothing else has to move when it arrives.
@@ -17578,6 +17579,7 @@ from sec. 2062's own rule.
 lawn, none of which any source places on this corner in 1904. The likeliest alternatives are
 limestone flags for the walk (an avenue walked since the 1870s), a concrete or white-oak curb, and,
 on the cross streets' older macadam, a plank curb.
+**Walk edges:** The exposed profile of a curb, the rounding at its edge and the shading of the face are interpretations of how the walk meets the roadway. The alignment follows the existing street grid.
 **How to resolve:** a special-assessment ordinance for sidewalks or curbing on these streets
 1880–1904 read in full (the Council prints only titles), the Board of Local Improvements' own
 ordinance files, a dated photograph before 1905, or Glessner House's records of its frontage.
@@ -21990,6 +21992,7 @@ use in the 1830s; the blue body and red gear is the remembered freight-wagon liv
 The tones are bounded by values this project already ships (the fences' 0x8d8272, the old goods
 tone 0x8a7a5f, the board face's own mean), and every share, width and dimension above is ours.
 The record's own sizes (`barrel_*`, `crate_size_m`, `wagon_body_m`, `cart_m`) are unchanged.
+**Cooperage:** The seams between head boards, the shape of the stave edges and how far the hoops stand above the wood are estimates. The existing cask dimensions bound the fittings.
 **How to resolve:** any inventory, advertisement or view that names a shop's casks or a wagon's
 colour in 1835 Chicago replaces the deal for that object.
 **Recorded:** 2026-10-05 (T-2121).
@@ -23627,6 +23630,7 @@ conservatory/palm-house complex", "conservatory bay", "greenhouse complex behind
 which is the study's reading of its images and not a source record here.
 **What is not.** Nothing in the kit is attested; no house in the scene has a conservatory from
 it yet (T-2306 builds the first, a Pullman service-garden bay).
+**Rooflines and glass:** The width of the putty bed, ripples in the glass, shaded edges of the glazing bars and shadows at the brick plinth and plant bases are illustrative.
 **How to resolve:** a house's own photograph, drawing or insurance-map outline shows its
 conservatory's form, bays, roof and glazing, and that house takes them in place of the kit's
 working sizes; a period horticultural builder's catalogue (iron or timber glasshouse sections)
@@ -46277,6 +46281,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 ### L-1871-street-surfaces — What the 1871 streets are made of: wood block, boulders and dirt, under raised plank walks
 
 **Decision:** T-3685 surfaces each 1871 street from the Board of Public Works' Tenth Annual Report, for the year to 31 March 1871 (`chicago_public_works_1871`), read into `data/context/1871/paving_1871.json`. **Attested:** the stretches its warrant table (pp. 25-27) and its text (pp. 22-23: Clark Street from the river to Polk Street and Lake Street from the river to Clark, "completely worn out in many places"; Lake Street from Clark to Wabash, relaid) name as wooden-block paved, drawn as Nicholson wood block wherever both ends meet the drawn network (`surface_basis` "report_1871"); and the city's totals by division, in lineal feet of wooden block (North 66,195, South 105,385, West 129,533; p. 37) and of boulders (North 1,250, South 19,900; p. 37). **Reconstructed:** the report does not list by street the 37 miles of wood block laid before April 1870, so the rest of each division's wood block is drawn on its principal thoroughfares, the widest named streets first and nearest the Court House among equals, until that division's figure is reached (`principal_thoroughfare`); its boulder pavement is drawn on the named streets within 45 m of the river, nearest the water first, up to each division's figure (`river_street`); every other street is dirt (`unpaved`), as the report's own count implies: about 87 of the city's 534 miles of streets were improved (p. 22, and the totals beside the lineal feet: 87.72 of 533.99 miles). The fill follows the Board's own rule, "to recommend only the pavement of the main or principal thoroughfares" (p. 22). Stretches whose ends are lots, railways or parks, or lie off the drawn network, are listed in `paving.unlocated` and not drawn. The walks are raised plank walks a step (15 cm) above the roadway with a kerb board along the street and risers at their ends, and where a walk is cut by a dirt street in the town, planks are laid across that street on the walk's line. The textures (end-grain blocks in courses with tar joints, rounded boulders, packed earth with wheel ruts, boards laid across the walk) are painted in the browser from a seeded generator, bounded by period photographs of Lake and La Salle streets (late 1860s) and the Court House cupola views (about 1858), not copied from them; their tones, the kerb and step heights, the plank widths and which corners have crossings are reconstructed.
+**Plank edges:** Where the raised walks meet the street, the construction and finish of the visible edges are inferred from the height and width of the existing walks.
 **How to resolve:** a street-by-street list of pre-1870 paving (the Board's earlier annual reports) would replace the principal-thoroughfare fill; the boulder and block-stone streets, and the macadam, gravel and cinder streets the report counts by division, could then be placed from the same reports.
 **Ticket:** T-3685.
 **Review:** `generators/city_1871_emit.py` (`surface_plan`, `infrastructure`), `data/context/1871/paving_1871.json`, `renderers/web/js/street-surfaces-1871.js`, `tools/check_city_1871.py`.
@@ -48468,6 +48473,7 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 ### L-tree-close-wood-3833 — Curved sprays, continuous bark and uneven close roots
 **Liberty:** the established species skeletons and size bands still govern the grown trees. Full's close crown holds its three existing sprays at different pitches as well as depths, its branch roots swell slightly into collars, and its bole eases through uneven buttresses into the ground. Accumulated branch length folds within the existing bark tile so adjacent tube segments share the same bark coordinates at a joint. These shading and shape choices suggest woody growth; they are not scans of particular trees. No extra spray, texture or tube face is introduced by this detail refinement.
 **Evidence:** this refines the same elm, oak and willow models and existing bark/leaf atlases under L-tree-architecture-2743. Fixed seeds, cameras and light permit a direct model comparison; the gallery is a diagnostic fixture, not a historical picture or hardware performance reading.
+**Elm trunks:** The ridges and shaded furrows on the lower trunks of vase-shaped elms are inferred from the form of the tree. They do not identify a particular street tree.
 **How to resolve:** species-specific bark and branch scans, and dated photographs of individually identified trees, could replace these generic surface and junction approximations.
 **Ticket:** T-3833.
 **Recorded:** 2026-11-28 (T-3833).
@@ -50532,6 +50538,7 @@ strengths.
 **What is attested:** The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44.
 **What is inferred:** The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances.
 **What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work. The thickness, hidden ends and repetition of the sash bars across the arch are estimates.
+**Rooflines and glass:** The bevel on each rib and the way the gilded surface spans between the recorded levels of the dome are inferred.
 **How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
 **Ticket:** T-4110, T-4350.
 **Recorded:** 2026-12-15.
@@ -50803,8 +50810,10 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 ### L-planting-detail — Leaves, flowers and light across the six landscapes
 
 **Decision:** Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges.
+**Fair planters:** The way the boards meet the iron hoops on the 1893 tubs and the shape of the bands and flutes on the 1933 pots are visual estimates. The containers retain their recorded positions.
 **Evidence:** The existing plant lists, planting plans, dated tree and garden recipes and fair furnishings supply the locations, species where identified, heights, colours and seasons. No new planting records were added.
 **What is reconstructed:** Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory.
+**Fairground shrubs:** The shape of each clump, the arrangement of leaves and the growth near the ground are reconstructed within the existing planting areas. These details do not identify individual specimens in the 1893 or 1933 gardens.
 **How to resolve:** Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds.
 **Recorded:** 2026-12-14.
 
@@ -50821,6 +50830,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Carry the shape and bearing of the shore cottonwoods between 1812 and 1835. Render the roots as part of the stem and show folded leaf blades, finer shoots, grass fans, flower parts, and the fall of leaves and water close to a plant.
 **Evidence:** The two shore grove records and the separate 1812 pair on the Eighteenth Street line already match the stems across the two years. The planting files describe the basis for the grove and its uncertainty. The 58 younger stems are back-projections and the two named positions are reconstructed. The planting and zone records continue to supply each year's location, species, height and confidence.
 **What is reconstructed:** The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year.
+**Prairie flowers:** The folds and the spread of the individual rays and the height of each central disc are estimates. They illustrate how the flower head opens and droops within its existing season.
 **How to resolve:** Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed.
 **Recorded:** 2026-12-14.
 
@@ -51004,6 +51014,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Give the general warehouse and factory forms rising party walls, brick piers and projecting loft sills. Place the wharf timbers and working equipment against the recorded river edge. Refine the bridge houses, frame shops, rear buildings and fences, and shade the already traced inland park waters.
 **Evidence:** Carbutt’s bridge and street photographs, Copelin & Melander’s river view, Whitefield’s Rush Street lithograph and the domestic views and park records in the [street notes](RESEARCH/streets-1871/WORKS.md).
 **What is reconstructed:** The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain.
+**Rooflines and glass:** The slope and weathering of the overlapping boards on the bridge houses and the light reflected in the sash are estimates. The pane and platform locations follow the existing bridge model.
 **How to resolve:** Check dated wharf and bridge plans, individual building elevations, yard photographs and park completion reports against the named reaches and lots.
 **Ticket:** T-4388.
 **Recorded:** 2026-12-16.
@@ -54696,6 +54707,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Decision:** Replaces L-1933-travel-folds-4634 and the Travel and Transport part of L-1933-round-forms-4572. The tall green wall stands on ridges 31.9 m from the centre, well inside a gold base 50.3 m in radius with twelve buttresses. The twelve towers stand at 23, 45 and 67 degrees from each entrance's axis, not evenly spaced. The wall's head is 34.3 m up, the roof's crown 38.1 m and the masts' tips 46.8 m. Each of the three entrances has its fan, orange and red front, striped fin and canopy. The ground blocks of T-4634 are gone, because the cables come down on the buttresses. Two young trees before the north doors are removed.
 **Evidence:** sanborn_1933_century_progress, sheet 5, draws a dashed folded outline of twelve ridges marked 126 feet inside a solid wall marked 15 feet. century_of_progress_1933_official_guide gives 206 feet clear inside, 125 feet high and twelve towers, a green dome and a gold base; its pages 45 and 47 show the fan, folds and grille. popular_mechanics_1934_06_travel_transport, read through a camera solved on the entrance's axis, gives the heights and the towers' bearings, and page 45 gives the same bearings on its own.
 **What is reconstructed:** The exact shades, which come from the 1934 plate because the 1933 guide gives names only and much of the fair was repainted for 1934; the depth of the folds between the measured ridges; that the south and east fronts repeat the north one; the cables' number and thickness; the base's 8.3 m parapet, which is read from the photographs and is higher than the plan's 15 feet. The pool, hedges and umbrella tables of the 1934 plate are not shown in July 1933.
+**Rooflines and glass:** The section of the fanlight rails, their junctions with the stepped sill and the depth of the blade trim are reconstructed.
 **How to resolve:** Bennett, Burnham and Holabird's drawings, the engineering articles on the suspended roof, or a dated 1933 colour view.
 **Ticket:** T-4661.
 **Recorded:** 2026-12-27.
@@ -55117,4 +55129,21 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Evidence:** Taylor’s photograph dates from about 1887–1889. The Glessner House Museum documents the service entrance and the HABS plans locate the stable doorway. The Prairie Avenue markers identify the other houses.
 **What is reconstructed:** The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904.
 **How to resolve:** Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes.
+**Recorded:** 2026-12-29.
+
+### L-1893-downtown-trek-a-nickel-for-the-train — A Nickel for the Train
+
+**Decision:** Meet a passenger on State Street and return together to the Congress Street station approach.
+**Evidence:** Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair.
+**What is reconstructed:** The passenger, errand, walking line, time and keepsake are for play.
+**How to resolve:** Check the route again if the State Street tracks or the station approach move.
+**Recorded:** 2026-12-29.
+
+### L-six-year-street-details-4766 — Gate hardware, rail profiles, benches and distant shadows
+
+**Decision:** Give the Fort Dearborn gates iron straps and square fasteners, round the running edges of the 1871 and 1904 rails, open the bench frames at both fairs and give distant pedestrians a standing shadow.
+**Evidence:** Currey’s retrospective view of the first fort and the second fort’s p4_0 plate locate the gates but do not resolve the joinery. The railway records set the gauges and rail dimensions. The 1933 Guide (p. 145) describes coloured seating. The 1893 lanterns follow the existing single-light interpretation of Anthropology photograph 2160.
+**What is reconstructed:** The straps, their fasteners, the brace between the ledges, board grain and wear are illustrative. The precise crown, shoulder radius and sheen on the rail heads are estimates. The angle of the bench backs, splayed supports, exact teal hue in 1933, lamp forks and globe curves are interpretations. Where figures have no detailed cast shadow, a soft outline approximates the legs, shoulders and head without following each pose. Very short projections still use the oval in L-figure-contact-4323.
+**How to resolve:** Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting.
+**Ticket:** T-4766, T-4767, T-4768, T-4769.
 **Recorded:** 2026-12-29.

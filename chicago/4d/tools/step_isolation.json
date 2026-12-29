@@ -2596,6 +2596,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/audit_mesh_edges.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/audit_scene_window_trades.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6262,6 +6266,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bridge_house_finish.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_bridge_piers_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6614,11 +6622,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_early_roof_finish.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_edges_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_edges_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_elm_fluting.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6686,11 +6702,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_fittings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_grounds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_fair_illumination_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_landmark_profiles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6703,6 +6727,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_people_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_planter_profiles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6719,6 +6747,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_sculpture_skin_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_shrub_forms.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6866,6 +6898,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fort_gate_hardware.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fort_gates.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6943,6 +6979,10 @@
       "wrote_ignored": []
     },
     "tools/test_glass_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_glasshouse_finish.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8318,6 +8358,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_moving_clearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_name_cards.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8774,6 +8818,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_prairie_ray_heads.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_prairie_streets_1893.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8811,6 +8859,10 @@
       "wrote_ignored": []
     },
     "tools/test_rail_geometry_lifecycle.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rail_profile.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9262,6 +9314,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_structure_distance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_structure_registry.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -9586,6 +9642,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_walk_edge_profiles.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_walker_bodies.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9663,6 +9723,10 @@
       "wrote_ignored": []
     },
     "tools/test_world_smoke_contracts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_yard_cooperage.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

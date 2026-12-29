@@ -1,0 +1,116 @@
+== title @165af4c6
+Mandados antes de la marcha
+
+== premise @0fbe7c28
+Eres un joven mensajero del asentamiento de Fort Dearborn en agosto de 1812, la semana en que llega la orden de abandonar el puesto. Elige a quién se lo cuentas primero y dónde pasas las últimas noches antes de que se abra el portón.
+
+== opening @989caa8d
+PASEO. MANDADOS ANTES DE LA MARCHA. Lunes 10 de agosto de 1812, en la desembocadura del río Chicago. Tienes trece años y vives en el asentamiento fuera de la empalizada de Fort Dearborn. Nadie corre más que tú en el puesto. Soldados, comerciantes y familias te encargan sus mensajes. El país está en guerra con Gran Bretaña desde junio. Anoche llegó una orden del general de Detroit. Esta mañana, la mitad del puesto ya se imagina lo que dice. Hoy la leerán en la plaza de armas. Al mediodía todos sabrán que hay que abandonar el fuerte. Tú decides a quién se lo cuentas primero y dónde pasas las últimas noches antes de la marcha. Las personas y los lugares son reales. El mensajero eres tú.
+
+== stop the-order @c16b5909
+La mañana del 10 de agosto de 1812, en la plaza de armas, se lee en voz alta la orden del general William Hull. «Con pesar ordeno la evacuación de su puesto por falta de provisiones». La guarnición debe salir. Hay que destruir las armas y municiones y repartir las mercancías del almacén del gobierno, en parte entre «los pobres y necesitados de su puesto». Según Wau-Bun, los oficiales «aconsejaron por unanimidad permanecer donde estaban y fortificarse lo mejor posible». Su consejo se desestima. El capitán Heald obedecerá y los hombres que discutieron con él saldrán por el portón a su lado. Lo escuchaste todo desde el fondo de la multitud.
+
+== narrative the-order @d328399e
+¿Cruzas el río o vas a las casas del gobierno?
+
+== label the-order kinzies @f28a18f0
+Cruzar hasta la casa de los Kinzie
+
+== consequence the-order kinzies @b791f09d
+El comerciante que abastece a la guarnición debería saberlo primero.
+
+== label the-order agency @cdfae56e
+Ir a la Casa de la Agencia
+
+== consequence the-order agency @723fc1df
+Las familias refugiadas allí querrán enterarse cuanto antes.
+
+== stop kinzie @daf537dc
+Cruza el río y sube por la orilla hasta la casa de los Kinzie, «la vivienda y el establecimiento comercial del señor Kinzie». «El fuerte se encontraba en la orilla sur, justo enfrente de esta mansión». Kinzie tiene el monopolio del comercio con la guarnición. En enero, Heald nombró a «los señores Kinzie y Forsyth» únicos proveedores del fuerte. Abandonar el puesto supone perder ese mercado. Los clientes se van con la guarnición. También es un asunto de familia. Margaret, esposa del teniente Helm, es «hijastra del viejo John Kinzie». Los Kinzie partirán en bote el día de la marcha de los soldados.
+
+== narrative kinzie @f147a56e
+La casa del comerciante al otro lado del río, frente al fuerte.
+
+== stop agency @8c03b674
+Al oeste del fuerte están las casas de troncos del gobierno. Junto al almacén del agente comercial está la Casa de la Agencia, «un edificio de troncos a la antigua, con un pasillo central». Desde abril, los vecinos de fuera de la empalizada «se atrincheraron en la Casa de la Agencia». Para mayor seguridad tapiaron los porches con tablones, abrieron troneras y apostaron centinelas de noche. Heald reclutó «quince milicianos entre los civiles de fuera del fuerte». Tras la puerta del agente está la mercancía que la orden manda repartir hasta la última manta. A finales de semana los estantes estarán vacíos.
+
+== narrative agency @82ddb299
+La casa tapiada al oeste del fuerte.
+
+== stop council @3ac9d052
+12 de agosto por la tarde, en la explanada al oeste de la empalizada. Heald escribió que los habitantes de la región «llegaron de todas partes para recibir los bienes del almacén comercial que, según entendían, se les iban a entregar». Aquí sus líderes se reúnen con él en consejo y les promete las mercancías. «Solo el capitán Heald asistió en representación de los militares». Sus oficiales se niegan a acompañarlo. Ocupan los fortines que dominan la explanada, abren las troneras y apuntan los cañones «de modo que dominaban toda la asamblea». Es una promesa hecha bajo los cañones. Heald calla lo que piensa hacer con la pólvora y el whisky.
+
+== narrative council @173b7f96
+¿Ayudas esta noche o vigilas la entrada del camino?
+
+== label council night-work @8dd9c22a
+Ayudar con el trabajo nocturno
+
+== consequence council night-work @9ec3ae62
+Hay que trasladar algo después de anochecer y hacen falta manos discretas.
+
+== label council watch-road @ff8c9792
+Vigilar el portón
+
+== consequence council watch-road @7ade0f2b
+Serás la primera persona en ver quién llega.
+
+== stop covered-way @6b27e7fb
+13 de agosto al anochecer, junto a la poterna en la esquina noreste del fuerte. Llevan todo el día vaciando el almacén de «mantas, paños, telas de algodón, pinturas». Ahora viene la parte del trato de la que nadie habló. «Esa misma noche llevaron parte de las municiones y el licor a la poterna y los arrojaron a un pozo excavado allí para abastecer de agua a la guarnición en caso de emergencia». Los mosquetes «se rompieron y se echaron al pozo». El resto sale «con el mayor secreto posible por la puerta norte». Rompen las tapas de los barriles y vierten el contenido en el río. Heald temía que «hicieran mal uso de ello». Cargas en silencio, pero los golpes se oyen de todos modos.
+
+== narrative covered-way @3956fe7e
+Donde bajan los barriles al río.
+
+== stop the-gate @6e92ffe0
+14 de agosto al atardecer, en el portón principal. El almacén está vacío. Heald repartió las mercancías «y una cantidad considerable de provisiones que no podíamos llevarnos». El capitán William Wells llega a caballo desde Fort Wayne con una escolta de «unos 30 miamis», según Heald. Wells es tío de Rebekah Heald y viene a sacar de aquí a su sobrina y al marido de esta. Según Wau-Bun, llegó «demasiado tarde». Ya habían destruido las municiones. Lo viste en el camino antes que el centinela. Mañana, «a las nueve de la mañana», se abrirá el portón y saldrán todos los que están dentro.
+
+== narrative the-gate @ac18ba6e
+El portón al anochecer del último día.
+
+== leg 0 @19a831d8
+Cruza el agua con la noticia.
+
+== note 0 @a083e9fc
+Sal por el portón y cruza el río hasta la casa de los Kinzie.
+
+== leg 1 @7f5e2c7e
+Al oeste de la empalizada, tan rápido como puedas.
+
+== note 1 @d8530a38
+Sal por el portón y ve al oeste hasta las casas del gobierno.
+
+== note 2 @3c0a316f
+Vuelve a cruzar el río y rodea el fuerte hasta la explanada al oeste.
+
+== note 3 @4288c8b1
+Da unos pasos al norte hasta la explanada al pie del fortín noroeste.
+
+== leg 4 @0cd53352
+Dos días después, al anochecer.
+
+== note 4 @dc62622f
+Rodea el fuerte por el norte hasta la esquina noreste.
+
+== leg 5 @5d534567
+Dos días después, al atardecer.
+
+== note 5 @cc7005d0
+Rodea el fuerte hasta el portón principal, en el lado sur.
+
+== ending strong-grog @c96aa7be
+Por la mañana el agua sabrá a ponche fuerte y tú sabes muy bien por qué. El primer día llevaste la orden a los Kinzie y la penúltima noche hiciste rodar los barriles. El sábado la guarnición se marcha a pie y los Kinzie en bote. De todo lo que queda en el fuerte, ya nada se puede beber y todos fuera de la empalizada lo saben.
+
+== ending news-both-ways @ba5a7194
+Tu semana empezó con una noticia que salió del fuerte y acaba con otra que llega a caballo. Llevaste la orden a los Kinzie y viste llegar al capitán Wells al atardecer, demasiado tarde para cambiar nada. Esta noche nadie duerme en el puesto. Mañana a las nueve tocará la banda, se abrirá el portón y la columna tomará la playa con el lago a su izquierda. El fuerte arderá a la mañana siguiente.
+
+== ending nothing-left-behind @08343dda
+Avisaste primero a la Casa de la Agencia. La penúltima noche ayudaste a que no quedara pólvora ni whisky en el fuerte. A los centinelas de los porches tapiados les queda una noche de guardia. El sábado a las nueve saldrán la guarnición y los doce milicianos. A la mañana siguiente, escribió Heald, «prendieron fuego al fuerte y se fueron».
+
+== ending the-last-sunset @4382973f
+Desde la Casa de la Agencia aquella primera mañana hasta el portón al último atardecer, llevaste a pie las noticias de la semana. El capitán Wells ya está dentro y las puertas se cerraron tras él por última vez. Mañana a las nueve se abrirán y acabará la semana de espera. En dos días el fuerte será ceniza. El ejército volverá en 1816 y construirá otro en el mismo lugar.
+
+== keepsake title @498b5516
+La semana de un mensajero
+
+== keepsake text @d23b9783
+Una nota ficticia sobre los mandados de un joven la semana anterior a la marcha del 15 de agosto de 1812. Cuenta quién oyó primero la orden y dónde pasó las últimas noches. El mensajero y sus mensajes son inventados.

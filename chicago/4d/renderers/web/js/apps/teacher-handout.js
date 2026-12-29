@@ -55,7 +55,6 @@ export function handoutModel({ steps = [], scene, destinations = [], catalogs = 
         year: d.year,
         place: scenePresentation(d.year, d.date).place,
         here: d.year === civilYearFromSceneId(here),
-        preview: d.preview === true,
         state: rows === undefined ? 'reading' : rows === null ? 'unread' : 'read',
         jaunts: suggestJaunts(rows).map((r) => ({ title: r.title, stops: r.stop_count, premise: r.premise ?? '' })),
       };
@@ -90,7 +89,6 @@ export function renderHandout(doc, model) {
     sec.dataset.year = String(d.year);
     if (d.here) sec.dataset.here = 'true';
     sec.append(node('h5', 'handout-dest-name', t('teachers.handout.dest', { year: d.year, place: d.place })));
-    if (d.preview) sec.append(node('span', 'handout-preview', t('arrival.jump.preview')));
     if (d.jaunts.length) {
       const list = node('ol', 'handout-jaunts');
       for (const j of d.jaunts) {

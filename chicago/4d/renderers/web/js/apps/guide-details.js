@@ -2,6 +2,7 @@
 import { t } from '../strings/index.js';
 import '../strings/teachers.js';
 import '../strings/guide-about.js';
+import { visitGuide } from '../visit-guide.js';
 import { sourceBrowser } from '../source-browser.js';
 import { CARDS } from '../evidence.js';
 import { STEPS } from '../tour.js';
@@ -77,5 +78,7 @@ function teachers(doc, ctx) {
 
 export function appendDetails(el, ctx) {
   const doc = el.ownerDocument;
+  const highlights = visitGuide(doc, ctx);
+  if (highlights) el.insertBefore(highlights, el.firstChild);
   el.append(about(doc, ctx), teachers(doc, ctx));
 }

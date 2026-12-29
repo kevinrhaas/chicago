@@ -14,6 +14,10 @@ const { Matrix4, Vector3 } = await import('three');
 const { DOOR_OPEN_DEG, leafPose, leavesOf, passagePlan } = await import('../renderers/web/js/house-doors.js');
 const { packingCaseGeometry, crateGeometry } = await import('../renderers/web/js/street-furniture.js');
 const { furnishFair } = await import('../renderers/web/js/fair-furnishings.js');
+const { WALK } = await import('../renderers/web/js/travel-settings.js');
+const { FORT_GATES, stockadePlan, leafDirections, leafGeometry, wicketGeometry } =
+  await import('../renderers/web/js/fort-gates.js');
+const { swingBridgeRows, bridgeObstacles } = await import('../renderers/web/js/swing-bridges-1871.js');
 const read = path => JSON.parse(readFileSync(new URL('../data/' + path, import.meta.url)));
 const radians = d => d * Math.PI / 180;
 const mm = m => Math.round(m * 1000);
@@ -53,7 +57,7 @@ function waitPoint(plan) {
 }
 
 function doors(year) {
-  const result = { approaches: 0, plans: 0, planar: 0, leaves: 0, review: [] };
+  const result = { approaches: 0, plans: 0, planar: 0, leaves: 0, walkRadiusMm: mm(WALK.radius), radiusWarnings: [], review: [] };
   let closest = Infinity;
   for (const { doors } of read('humans/doors_' + year + '.json').structures) {
     for (const { id, leaf, step, outward_deg, plan } of doors) {
@@ -67,6 +71,11 @@ function doors(year) {
       result.leaves += leavesOf(plan).length;
       const { min, bound } = sweep(plan, waitPoint(plan));
       if (bound <= 0) result.review.push({ id, reason: min === 0 ? 'waiting point inside sweep' : 'unresolved gap' });
+      // T-4780. The visitor capsule is a conservative proxy for a waiting actor.
+      // An overlap merits a look in motion, never an automatic route correction.
+      if (bound <= WALK.radius) result.radiusWarnings.push({
+        id, sampledMarginMm: mm(min - WALK.radius), lowerMarginMm: mm(bound - WALK.radius),
+      });
       if (bound < closest) {
         closest = bound;
         result.nearestWait = { id, sampledGapMm: mm(min), lowerBoundMm: Math.max(0, Math.floor(bound * 1000)) };
@@ -75,6 +84,68 @@ function doors(year) {
   }
   assert(result.approaches && (year === 1835 || result.plans), year + ': no approaches or plans');
   return result;
+}
+
+// Wait on the outside centreline. Sweep a box enclosing the actual planks,
+// braces and fittings, then check passage along the centreline at full opening.
+// These are model clearances, not observations of a pedestrian's path.
+function fortGates(year) {
+  const gates = [];
+  for (const [id, sides] of Object.entries(FORT_GATES)) {
+    if ((id === 'fort_dearborn_palisade' ? 1835 : 1812) !== year) continue;
+    const plan = stockadePlan(read('sidecars/' + year + '/' + id + '.json'));
+    for (const side of Object.keys(sides)) {
+      const g = plan.gates.find(g => g.side === side);
+      assert(g, id + ':' + side);
+      const wicket = g.kind === 'wicket';
+      const reach = leafDirections(g, 0).map(({ len, dir }) => {
+        const back = dot([dir[1], -dir[0]], g.inward) >= 0 ? 1 : -1;
+        const mesh = (wicket ? wicketGeometry : leafGeometry)({
+          ...g, len: len - (wicket ? 0.012 : 0.004), back,
+        });
+        mesh.computeBoundingBox();
+        const { min, max } = mesh.boundingBox;
+        mesh.dispose();
+        return { min, max };
+      });
+      let pass = Infinity, outside = Infinity;
+      for (let i = 0; i <= 400; i++) {
+        for (const [j, { hinge, dir }] of leafDirections(g, i / 400).entries()) {
+          const { min, max } = reach[j];
+          for (const x of [min.x, max.x]) for (const z of [min.z, max.z]) {
+            const v = [hinge[0] - g.centre[0] + x*dir[0] + z*dir[1],
+              hinge[1] - g.centre[1] + x*dir[1] - z*dir[0]];
+            outside = Math.min(outside, dot(v, g.inward));
+            if (i === 400) pass = Math.min(pass, dot(v, g.along) * (j ? 1 : -1));
+          }
+        }
+      }
+      assert(Number.isFinite(pass) && Number.isFinite(outside));
+      gates.push({ id: id + ':' + side, openMarginMm: mm(pass - WALK.radius),
+        sampledExteriorSetbackMm: Math.ceil(1000 * (WALK.radius - outside)) });
+    }
+  }
+  assert(gates.length);
+  return gates;
+}
+
+// A polygon's shortest distance from the pivot to a supporting line must
+// enclose the rotating rectangle's half-diagonal, including between samples.
+function bridges() {
+  const rows = swingBridgeRows(read('context/1871.json'));
+  assert(rows.length);
+  const checks = rows.map(r => {
+    const { pts } = bridgeObstacles({ ...r, angle: 45, target: 90 })
+      .find(b => b.kind === 'swing_bridge_moving');
+    const edge = Math.min(...pts.map(([e,n], i) => {
+      const [x,y] = pts[(i + 1) % pts.length], de = x-e, dn = y-n;
+      return (de * (r.c[1]-n) - dn * (r.c[0]-e)) / Math.hypot(de, dn);
+    }));
+    const margin = edge - Math.hypot(r.span, r.W) / 2;
+    assert(margin >= -1e-7, r.id + ': turning deck extends past vessel exclusion');
+    return { id: r.id, marginMm: mm(Math.max(0, margin)) };
+  });
+  return checks;
 }
 
 // The renderer adds lift_m to a common walk grade. Test vertically stacked
@@ -170,7 +241,9 @@ if (process.argv.includes('--self-test')) {
   console.log('Geometry self-test passed');
 } else {
   const report = {
-    1812: doors(1812), 1835: doors(1835), 1871: freight(),
+    1812: { ...doors(1812), gates: fortGates(1812) },
+    1835: { ...doors(1835), gates: fortGates(1835) },
+    1871: { ...freight(), bridges: bridges() },
     1893: ['full', 'light'].map(t => benches(1893, t)), 1904: doors(1904),
     1933: ['full', 'light'].map(t => benches(1933, t)),
   };

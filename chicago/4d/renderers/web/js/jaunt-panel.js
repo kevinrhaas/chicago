@@ -204,9 +204,22 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     if (!hear) return;
     const fold = node('details', '', 'jaunt-transcript'); fold.dataset.readingSkip = ''; fold.dataset.transcript = `${part}:${id}`; fold.hidden = true;
     hear.after(fold);
+    let speed = null;
+    if (narration.setRate) {
+      speed = node('select', '', 'jaunt-speed');
+      speed.setAttribute('aria-label', t('guideme.listen.speed'));
+      speed.dataset.readingSkip = '';
+      for (const rate of [.75, 1, 1.25, 1.5]) {
+        const option = node('option', rate + '×');
+        option.value = String(rate); speed.append(option);
+      }
+      speed.value = String(narration.rate);
+      speed.addEventListener('change', () => narration.setRate(Number(speed.value)));
+      hear.after(speed);
+    }
     const on = narration.isPlaying(state.jaunt, part, id);
     for (const el of els) { el.dataset.voiced = part; el.classList.toggle('jaunt-voicing', on); }
-    voiced.push({ els, fold, script: null, own, hear, part, id, first });
+    voiced.push({ els, fold, script: null, own, hear, speed, part, id, first });
   }
   function syncTranscripts() {
     retellShown();
@@ -221,6 +234,7 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
       }
       const same = sameWords(shownWords(v), script), away = from === false;
       v.hear.hidden = away;
+      if (v.speed) v.speed.hidden = away;
       v.fold.hidden = same || away; if (v.fold.hidden) v.fold.open = false;
       v.hear.setAttribute('aria-describedby', same ? voiceNote.id : voiceNoteOther.id);
     }
@@ -371,13 +385,14 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     repaint = true; queueMicrotask(() => { repaint = false; if (state?.jaunt) render(state); });
   });
   function listen(part, id) {
-    if (!narration?.clip(state.jaunt, part, id)) return null;
+    const clip = narration?.clip(state.jaunt, part, id);
+    if (!clip) return null;
     const on = narration.isPlaying(state.jaunt, part, id);
     const b = button('', () => { void narration.toggle(state.jaunt, part, id); });
     b.className = 'jaunt-listen'; b.dataset.action = 'listen';
     b.setAttribute('aria-pressed', String(on));
-    b.append(icon(on ? 'stop' : 'listen', 15), node('span', on ? 'Stop' : 'Listen'));
-    b.title = on ? 'Stop the narration' : 'Listen: read aloud in a synthetic voice';
+    b.append(icon(on ? 'stop' : 'listen', 15), node('span', clip.device ? t(on ? 'guideme.stop.device' : 'guideme.listen.device') : t(on ? 'guideme.listen.stop' : 'guideme.listen.play')));
+    b.title = t(on ? 'guideme.listen.stopTitle' : 'guideme.listen.title');
     return b;
   }
   // T-2114: a stop that asks for a choice used to grey out Next Stop with the options

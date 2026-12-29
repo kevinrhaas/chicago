@@ -16,6 +16,8 @@ const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 // T-4228. Run after compile_pictures.py. --json writes the complete site and camera inventory.
 const { photosTab, spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const { createDestinations } = await import('../renderers/web/js/destinations.js');
+const { huntRounds, huntLink, parseHuntLink, createHuntSession } = await import('../renderers/web/js/photo-hunt.js');
 const { inside } = await import('../renderers/web/js/show-me.js');
 const dataBase = new URL('../data/', import.meta.url);
 const read = async name => JSON.parse(await readFile(new URL(name + '.json', dataBase)));
@@ -113,6 +115,22 @@ for (const sceneId of ['1893','1933']) {
     e,n, dry:dry(e,n), grade_m:field.sample(e,n),
     occupied:city.footprintsNear(e,n).filter(f=>!f.ground && !f.walls && inside([e,n],f.pts)).map(f=>f.id)
   });
+  // Exercise the same photo ownership and coordinates the game uses, in each built fair.
+  const directory = createDestinations({scene, registry:new Map(), exhibitRecord: city.exhibitRecord});
+  directory.addPhotos(pictures);
+  const day = '2026-11-18';
+  const rounds = huntRounds(pictures, directory, day, sceneId);
+  assert.equal(rounds.length, 3, sceneId+' fair hunt requires three eligible photographs');
+  assert.equal(new Set(rounds.map(r=>r.structure)).size, 3);
+  const link = new URL(huntLink(day, 'https://example.test/walk/', sceneId));
+  assert.deepEqual(parseHuntLink(link.search), {year:sceneId, version:1, day});
+  const session = createHuntSession({day, rounds, year:sceneId, storage:null});
+  for (const round of rounds) {
+    const {dry,occupied} = ground(round.target.e, round.target.n);
+    assert.ok(dry && !occupied.length && !round.afloat, round.id+' needs open, dry ground');
+    assert.ok(session.guess(round.target) && session.next(), round.id);
+  }
+  assert.ok(session.state.complete && session.state.score === 3000);
   let destinations = 0;
   for (const {id,sites:subjects,control,spot,walk_views} of links) {
     const info = {subjects};

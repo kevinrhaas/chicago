@@ -110,11 +110,11 @@ assert(session.skip()); assert.equal(JSON.parse(raw).year, undefined, '1904 keep
 
 // T-3677 / T-3764: every other year's set, each from its own catalogue. 1835 and 1812 are prints
 // and drawings (two of 1812's drawn from the river, found from a boat); 1871 is photographs.
-assert.deepEqual(Object.keys(HUNT_SETS).sort(), ['1812', '1835', '1871', '1904']);
+assert.deepEqual(Object.keys(HUNT_SETS).sort(), ['1812', '1835', '1871', '1893', '1904', '1933']);
 assert.equal(huntSet('1600'), null, 'a year with no set');
 assert.equal(huntSet('__proto__'), null);
 const keys = new Set(Object.values(HUNT_SETS).map(s => s.storageKey));
-assert.equal(keys.size, 4, 'each year keeps its own saved record');
+assert.equal(keys.size, 6, 'each year keeps its own saved record');
 // The ground the world stands on (the terrain's own heightfield; terrain.js isWater is below
 // SHORE_Y): a walked spot is dry, an afloat spot is water, both inside the modelled ground.
 function ground(epoch) {
