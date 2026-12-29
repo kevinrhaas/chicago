@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4388, ts: '2026-12-29T07:47:36.160Z', date: 'Dec 29, 2026, 1:47 AM CT', title: 'South Side fences stop short of the 1933 sidewalks', kind: 'fix',
+    items: [
+      'Walk under the 31st Street viaduct on either side of Lake Park Avenue.',
+      'Pass the Northern States entrance kiosk and the Hollywood canopy without walking into the fixtures.',
+    ] },
   { v: 4387, ts: '2026-12-29T05:52:25.378Z', date: 'Dec 28, 2026, 11:52 PM CT', title: 'Lighter loading in 1871 and steadier walks on older PCs', kind: 'improvement',
     items: [
       'The 1871 streets load with the same lighting setup they use during a walk, avoiding duplicate graphics work.',
