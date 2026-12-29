@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "midway-meeting",
+  "title": "Meet Me by the Wheel",
+  "premise": "Test a meeting place on the Midway. Walk east to Woodlawn Avenue and bring a friend back to the right side of the Ferris Wheel.",
+  "category": "Fairgrounds",
+  "menu_group": "Errands",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "A walk among the national exhibits on the Midway.",
+  "scene": "1893",
+  "opening": {
+    "text": "Imagine you and a friend have agreed to meet at the Ferris Wheel during Chicago’s 1893 fair. With a landmark that big, how do you make sure you’re waiting on the same side? Walk to Woodlawn Avenue and work out directions you could both follow.",
+    "read_s": 18
+  },
+  "default_mode": "walk",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "stops": [
+    {
+      "id": "wheel",
+      "destination": {
+        "kind": "anchor",
+        "id": "jaunt_ferris_wheel_site"
+      },
+      "text": "Start beside the wheel’s site and imagine unfolding a map of the fair. The Union News map marked the Ferris Wheel as exhibit fifteen. That number helps if your friend has the same map, but what if you’re carrying the only copy? Head east along the Midway to Woodlawn Avenue.",
+      "read_s": 20,
+      "evidence": [
+        "wheel"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "union_news_jackson_park_1893",
+          "label": "Find number fifteen on the Midway"
+        }
+      ],
+      "next": "woodlawn"
+    },
+    {
+      "id": "woodlawn",
+      "destination": {
+        "kind": "anchor",
+        "id": "midway_at_woodlawn"
+      },
+      "text": "Face east across Woodlawn Avenue and use the two villages beyond the crossing to get your bearings. The German Village stood north of the Midway and the Turkish Village stood south of it. Which exhibit would be on your left before you turn back toward the wheel?",
+      "read_s": 19,
+      "evidence": [
+        "woodlawn"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "raymond_whitcomb_jackson_park_1893",
+          "label": "Check both sides of Woodlawn Avenue"
+        }
+      ],
+      "choices": [
+        {
+          "id": "german",
+          "label": "The German Village",
+          "consequence": "Facing east, you’d have the German Village on your left. Turn west and the north side of the Midway will be on your right."
+        },
+        {
+          "id": "turkish",
+          "label": "The Turkish Village",
+          "consequence": "The Turkish Village would be on your right as you faced east. Turn west and the German Village will be on your right."
+        }
+      ],
+      "next": "reunion"
+    },
+    {
+      "id": "reunion",
+      "destination": {
+        "kind": "anchor",
+        "id": "jaunt_ferris_wheel_site"
+      },
+      "text": "As you return from Woodlawn Avenue, look for a landmark on the right that could help your friend. The Ferris Wheel stood just south of the Street in Cairo exhibit. The space between those two attractions gives you a meeting place you can describe without a map.",
+      "read_s": 19,
+      "evidence": [
+        "reunion"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "raymond_whitcomb_jackson_park_1893",
+          "label": "Locate the wheel and the Street in Cairo"
+        }
+      ],
+      "next": "finish"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "wheel",
+      "text": "The Union News map marked the Ferris Wheel as exhibit fifteen.",
+      "confidence": "attested",
+      "sources": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893"
+      ],
+      "locator": "Union News map, exhibition 15 on the Midway. Raymond plan, wheel west of Woodlawn Avenue."
+    },
+    {
+      "id": "woodlawn",
+      "text": "The German Village stood north of the Midway and the Turkish Village stood south of it.",
+      "confidence": "attested",
+      "sources": [
+        "raymond_whitcomb_jackson_park_1893"
+      ],
+      "locator": "Raymond plan, German and Turkish villages east of Woodlawn Avenue on opposite sides of the Midway."
+    },
+    {
+      "id": "reunion",
+      "text": "The Ferris Wheel stood just south of the Street in Cairo exhibit.",
+      "confidence": "attested",
+      "sources": [
+        "raymond_whitcomb_jackson_park_1893"
+      ],
+      "locator": "Raymond plan, FERRIS label south of Street in Cairo and west of Lexington Avenue."
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "Try your directions out loud. From Woodlawn Avenue, follow the Midway west and meet me between the Ferris Wheel and the Street in Cairo. Even a friend without the exhibit number has a place to aim for.",
+      "read_s": 15,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "Wayfinding",
+    "id": "midway-meeting-note",
+    "title": "A meeting place on the Midway",
+    "text": "A reminder from your walk. Head west from Woodlawn and meet on the north side of the Ferris Wheel."
+  },
+  "review_required": false,
+  "liberties": [],
+  "plate": {
+    "structure": "midway_18",
+    "picture": "fair-1893-cairo-minaret"
+  }
+}

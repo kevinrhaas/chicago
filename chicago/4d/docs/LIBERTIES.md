@@ -55124,6 +55124,14 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes.
 **Recorded:** 2026-12-29.
 
+### L-1893-downtown-trek-a-nickel-for-the-train — A Nickel for the Train
+
+**Decision:** Meet a passenger on State Street and return together to the Congress Street station approach.
+**Evidence:** Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair.
+**What is reconstructed:** The passenger, errand, walking line, time and keepsake are for play.
+**How to resolve:** Check the route again if the State Street tracks or the station approach move.
+**Recorded:** 2026-12-29.
+
 ### L-six-year-street-details-4766 — Gate hardware, rail profiles, benches and distant shadows
 
 **Decision:** Give the Fort Dearborn gates iron straps and square fasteners, round the running edges of the 1871 and 1904 rails, open the bench frames at both fairs and give distant pedestrians a standing shadow.

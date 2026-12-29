@@ -33,7 +33,7 @@
     },
     "scene": {
       "type": "string",
-      "pattern": "^[0-9]{4}$"
+      "pattern": "^(?:[0-9]{4}|1893_downtown)$"
     },
     "featured": {
       "type": "boolean"

@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "id": "congress-to-state",
+  "title": "Five Cents to the Fair",
+  "premise": "Walk from the Congress Street station to the State Street cable line and back. Find out what a nickel could buy on the way to Jackson Park.",
+  "category": "Transit",
+  "menu_group": "Places",
+  "grade_band": "6-8",
+  "audience": "adults",
+  "content_warning": "Street travel and steam trains in downtown Chicago.",
+  "scene": "1893_downtown",
+  "opening": {
+    "text": "You have a nickel and a plan to visit the fair in Jackson Park. Before you spend that coin, take a walk north from Congress Street to compare two ways to travel through Chicago in 1893, one at street level and one above it.",
+    "read_s": 18
+  },
+  "default_mode": "walk",
+  "allowed_modes": [
+    "walk",
+    "fly",
+    "instantly"
+  ],
+  "stops": [
+    {
+      "id": "congress",
+      "destination": {
+        "kind": "anchor",
+        "id": "congress_alley_elevated_approach"
+      },
+      "text": "Keep your nickel for the return to this station, just east of State Street. The elevated train from Congress Street to the fair in Jackson Park cost five cents. Walk north along State to see what other kind of ride you could find down at street level.",
+      "read_s": 19,
+      "evidence": [
+        "congress"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "rand_mcnally_1893_alley_elevated",
+          "label": "Read the fare in the 1893 guide"
+        }
+      ],
+      "next": "cable"
+    },
+    {
+      "id": "cable",
+      "destination": {
+        "kind": "anchor",
+        "id": "state_cable"
+      },
+      "text": "Imagine a cable car passing you as you stand on State Street. State Street was part of a downtown cable route that also ran along Wabash Avenue. Once you know where you can board a car, what else would you want to check before paying for a ride to the fair?",
+      "read_s": 20,
+      "evidence": [
+        "cable"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "rand_mcnally_1893_downtown_transport",
+          "label": "Follow the cable lines in the guide"
+        }
+      ],
+      "choices": [
+        {
+          "id": "route",
+          "label": "Where the car goes",
+          "consequence": "Right. A car on a downtown circuit could carry you away from your destination. Head south to Congress Street for the train."
+        },
+        {
+          "id": "fare",
+          "label": "What the ride costs",
+          "consequence": "A fare tells you what to pay, but you’ll want to check the route too. Walk south to Congress Street, where you already know the train goes to the fair."
+        }
+      ],
+      "next": "platform"
+    },
+    {
+      "id": "platform",
+      "destination": {
+        "kind": "anchor",
+        "id": "congress_alley_elevated_approach"
+      },
+      "text": "Back at Congress, look up from street level and picture the train at the platform. Steam engines pulled wooden passenger cars on the South Side Elevated. When the station opened in 1892, a reporter described a broad staircase and a turn to the right on the way to the platform.",
+      "read_s": 20,
+      "evidence": [
+        "platform"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "id": "chicago_l_south_side_wood",
+          "label": "See what pulled the elevated trains"
+        }
+      ],
+      "next": "finish"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "congress",
+      "text": "The elevated train from Congress Street to the fair in Jackson Park cost five cents.",
+      "confidence": "attested",
+      "sources": [
+        "rand_mcnally_1893_alley_elevated",
+        "rand_mcnally_1893_guide_chicago"
+      ],
+      "locator": "Rand McNally, printed page 45, travel to the World’s Fair from Congress Street just east of State Street."
+    },
+    {
+      "id": "cable",
+      "text": "State Street was part of a downtown cable route that also ran along Wabash Avenue.",
+      "confidence": "attested",
+      "sources": [
+        "rand_mcnally_1893_downtown_transport"
+      ],
+      "locator": "Rand McNally, printed pages 44–45, South Side cable routes through the business district."
+    },
+    {
+      "id": "platform",
+      "text": "Steam engines pulled wooden passenger cars on the South Side Elevated.",
+      "confidence": "attested",
+      "sources": [
+        "chicago_l_south_side_wood",
+        "tribune_1892_congress_terminal"
+      ],
+      "locator": "South Side Elevated Railroad, passenger cars and locomotives. Tribune opening report, description of the staircase and platform approach below the drawing."
+    }
+  ],
+  "endings": [
+    {
+      "id": "finish",
+      "text": "You’ve walked back to the station with the fare still in your pocket. Now you know where to board, how much to pay and what kind of engine would carry you south to Jackson Park.",
+      "read_s": 14,
+      "completion_eligible": true,
+      "default": true
+    }
+  ],
+  "keepsake": {
+    "family": "Wayfinding",
+    "id": "congress-to-state-note",
+    "title": "A nickel at Congress Street",
+    "text": "A fare reminder from your walk. Five cents bought the elevated ride from Congress Street to the fair."
+  },
+  "review_required": false,
+  "liberties": []
+}
