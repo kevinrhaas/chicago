@@ -1,0 +1,12 @@
+# T-4675: 1893, from the head of the Grand Basin through the Court of Honor, around the South Canal and along the
+# basin's south side to the Peristyle: 940 m over six tiles' edges, among the fair's largest halls.
+court, 4811.88, -11962.88
+machinery_hall, 4812.88, -11998.38
+machinery_corner, 4817.38, -12007.88
+canal_west, 4955.38, -12191.88
+canal_end_west, 4963.88, -12218.88
+canal_end, 4985.12, -12231.88
+canal_end_east, 5003.12, -12207.38
+canal_east, 4994.88, -12108.12
+basin_corner, 4950.12, -12009.88
+peristyle, 5235.12, -11884.88

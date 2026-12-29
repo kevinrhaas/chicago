@@ -503,3 +503,14 @@ the brick sheet's bricks swapped about and tinted one by one; the prairie's gold
 rain and mud of 1871's walls (`city-weather-1871.js`);
 the water of 1871's park lagoon and ponds and of the two fairs (`lagoon-1871.js`, `ponds-1871.js`, `fair-water-1893.js`); the walks, hedges and
 wall finishes of 1933.
+
+Why 1933's pavements have no joints: there is no picture of them to bring. The web's shader draws them where it paints the cement
+(`ground-materials-1933.js`, `S33_WEAR`): a line every 2 m one way and 4 m the other, thinned as it goes away, and each flag a shade of
+its own. Asphalt gets patches, seams and short cracks from the same code; the grain comes from a picture made as the page loads. The export
+records which walk takes which of these and how strongly (the material's `surface`: `layer`, `wear`, `crack`, `broad`), but the
+importer gives those walks the plain surface. To bring the joints, that formula must be read from the web's file and turned into Unreal's
+language, as `web_paving.py` does for 1893, as a surface of its own.
+
+The same holds for 1893's stone: the quay's flags, the courses of the halls' walls and the bond of the brick edging are photographs
+the web lays on in its shader, one for each kind of surface (`fair-photo-1893.js`). The export carries the kind in each corner's alpha
+(`family` in the material's record) but not the pictures, so these surfaces stand in their plain colour.
