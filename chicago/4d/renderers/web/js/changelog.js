@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 4402, ts: '2026-12-29T20:35:54.310Z', date: 'Dec 29, 2026, 2:35 PM CT', title: 'Names for the places in the trailer', kind: 'improvement',
+    items: [
+      'See the year and subject as the camera moves from the Court of Honor to the Ferris Wheel and Buffalo Bill’s Wild West.',
+      'Find 1893 and 1933 marked Open alongside the other years.',
+    ] },
+  { v: 4401, ts: '2026-12-29T20:35:54.310Z', date: 'Dec 29, 2026, 2:35 PM CT', title: 'Fort gates, rolled rails and fairground walks', kind: 'improvement',
+    items: [
+      'Both Fort Dearborn gates swing on iron straps. Look for the wood grain and square fasteners.',
+      'Rails catch the light along curved shoulders in 1871 and 1904. Both fairs have open bench frames and rounder lamps.',
+      'Distant pedestrians cast shadows with a head and shoulders when the sun is low.',
+    ] },
+  { v: 4400, ts: '2026-12-29T20:35:54.310Z', date: 'Dec 29, 2026, 2:35 PM CT', title: 'Less work as crowds come into view', kind: 'improvement',
+    items: [
+      'People arriving on Lake Street can reuse skin, hair and eye textures already on the graphics card. The walk no longer has to pause to upload the same picture for each new wearer.',
+      'Clothes and hair take less time to fit as you approach, with the same seams, strands and moving folds.',
+    ] },
   { v: 4399, ts: '2026-12-29T18:23:43.502Z', date: 'Dec 29, 2026, 12:23 PM CT', title: 'Riverboats, lagoon launches and overhead lines', kind: 'improvement',
     items: [
       'The riverboats of 1812 and 1835 have close-fitting planks, solid rails and oars resting on the seats.',
