@@ -24,7 +24,7 @@
  *     inward through 90 degrees.
  *
  * What is ours, and claimed at docs/LIBERTIES.md L-t3319-fort-gate-leaves: the leaves'
- * planking, ledges and brace, that they swing inward, how far and how fast. The sources
+ * planking, ledges, brace and strap hardware (T-4766), that they swing inward, how far and how fast. The sources
  * say "large gates" (Kinzie, of the second fort) and "Main Gate" (Whistler's index no. 7,
  * of the first) and nothing about how they hung.
  *
@@ -298,32 +298,76 @@ function box(pos, nrm, x0, x1, y0, y1, z0, z1) {
  * boards from `foot` to `head` in y, and its ledges and brace on the `back` side in z
  * (+1 or -1, the side that faces the fort). Boards butted with a hairline between them,
  * two ledges and a brace rising from the hinge's foot to the free end — the ledged and
- * braced door every carpenter hangs where a leaf must not sag. About 100 triangles.
+ * braced door every carpenter hangs where a leaf must not sag. At most 228 triangles on these forts.
  */
 export function leafGeometry({ len, foot, head, back = 1 }) {
-  const pos = [], nrm = [];
-  const T = 0.07;                                   // the boards' thickness
+  const pos = [], nrm = [], uv = [], col = [];
+  // T-4766: reuse the wicket grain painter. Project along each timber, including its narrow
+  // sides. A different cut of the same oak on each plank, darker near the soil.
+  function timber(dx, dy, offset, tone) {
+    for (let i = col.length; i < pos.length; i += 3) {
+      const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+      uv.push(offset + (x * dy - y * dx + z) * 1.4, offset + (x * dx + y * dy) * 0.65);
+      const shade = tone * (0.74 + 0.26 * (y - foot) / (head - foot));
+      col.push(shade, shade, shade);
+    }
+  }
+  const T = 0.07;
   const boards = Math.max(3, Math.round(len / 0.28));
   const pitch = len / boards;
   for (let i = 0; i < boards; i += 1) {
-    box(pos, nrm, i * pitch + 0.004, (i + 1) * pitch - 0.004, foot, head, -T / 2, T / 2);
+    box(pos, nrm, i * pitch + 0.0015, (i + 1) * pitch - 0.0015, foot, head, -T / 2, T / 2);
+    timber(0, 1, i * 0.36, 0.87 + 0.065 * (i * 3 % 5));
   }
   const zb = [back * T / 2, back * (T / 2 + 0.045)].sort((a, b) => a - b);
   const ledgeH = 0.16;
   const yLow = foot + 0.32, yHigh = head - 0.42 - ledgeH;
-  box(pos, nrm, 0.06, len - 0.06, yLow, yLow + ledgeH, zb[0], zb[1]);
-  box(pos, nrm, 0.06, len - 0.06, yHigh, yHigh + ledgeH, zb[0], zb[1]);
-  // The brace: from the hinge end's lower ledge up to the free end's upper one, a board
-  // 0.14 m wide laid flat on the back between them.
-  const a = [0.12, yLow + ledgeH], b = [len - 0.12, yHigh];
-  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-  const px = (-dy / l) * 0.07, py = (dx / l) * 0.07;
-  const q = [[a[0] - px, a[1] - py], [b[0] - px, b[1] - py], [b[0] + px, b[1] + py], [a[0] + px, a[1] + py]];
+  for (const y of [yLow, yHigh]) {
+    box(pos, nrm, 0.06, len - 0.06, y, y + ledgeH, zb[0], zb[1]);
+    timber(1, 0, y, 0.93);
+  }
+  // Saw the brace ends flush against the ledges. A square-ended diagonal overlapped
+  // both on their visible faces, particularly on the second fort's wider leaves.
+  const bottom = yLow + ledgeH, top = yHigh;
+  const dx = len - 0.32, dy = top - bottom, l = Math.hypot(dx, dy);
+  const half = 0.07 * l / dy;
+  const q = [[0.16 - half, bottom], [0.16 + half, bottom],
+    [len - 0.16 + half, top], [len - 0.16 - half, top]];
   solid(pos, nrm, q.map(([x, y]) => [x, y, zb[0]]), q.map(([x, y]) => [x, y, zb[1]]));
+  timber(dx / l, dy / l, 0.5, 1.06);
+
+  // Neither plate resolves the fittings. Reconstructed tapered iron straps opposite
+  // the ledges, fastened through board centres. Keep them in the swinging mesh,
+  // within the existing wall clearance, sampling one grain texel for flat iron.
+  const hardwareStart = pos.length / 3;
+  function iron(tone) {
+    for (let i = col.length; i < pos.length; i += 3) {
+      uv.push(0.5, 0.5);
+      col.push(tone, tone * 1.12, tone * 1.33);
+    }
+  }
+  const count = Math.round(boards * 2 / 3);
+  for (const y of [yLow + ledgeH / 2, yHigh + ledgeH / 2]) {
+    const end = count * pitch;
+    const strap = (z) => [[0, y - 0.055, z], [end, y - 0.022, z],
+      [end, y + 0.022, z], [0, y + 0.055, z]];
+    solid(pos, nrm, strap(-back * T / 2), strap(-back * 0.046));
+    iron(0.18);
+    for (let i = 0; i < count; i += 1) {
+      const x = (i + 0.5) * pitch;
+      const headFace = (r, z) => [[x - r, y - r, z], [x + r, y - r, z],
+        [x + r, y + r, z], [x - r, y + r, z]];
+      solid(pos, nrm, headFace(0.019, -back * 0.046), headFace(0.012, -back * 0.057));
+    }
+    iron(0.43);
+  }
 
   const geo = new THREE.BufferGeometry();
+  geo.userData.hardwareStart = hardwareStart;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeBoundingSphere();
   return geo;
 }
@@ -409,9 +453,7 @@ export function wicketGeometry({ len, foot, head, back = 1, pale = { width: 0.12
 /** Weathered split oak, grain running up the pale: a small canvas painted once. Pales
  * that stood out two summers go silver-grey over the brown (the paling's own log tone,
  * HEWN_RGBA, under the weather). */
-let wicketMaterial = null;
-function wicketMaterialOf() {
-  if (wicketMaterial) return wicketMaterial;
+function oakMap(sawn) {
   let map = null;
   try {
     const S = 128;
@@ -435,12 +477,23 @@ function wicketMaterialOf() {
       ctx.strokeStyle = 'rgba(40,32,26,0.55)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 2, y + 12 + r() * 30); ctx.stroke();
     }
+    if (sawn) {
+      // Broad sawn boards have less relief than split pales.
+      ctx.fillStyle = 'rgba(100,90,77,0.57)';
+      ctx.fillRect(0, 0, S, S * 2);
+    }
     map = paintedOnce(new THREE.CanvasTexture(cv));
     map.colorSpace = THREE.SRGBColorSpace;
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.name = 'garden-wicket-grain';
+    map.name = sawn ? 'fort-gate-grain' : 'garden-wicket-grain';
   } catch { map = null; }
-  wicketMaterial = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.92, metalness: 0,
+  return map;
+}
+
+let wicketMaterial = null;
+function wicketMaterialOf() {
+  if (wicketMaterial) return wicketMaterial;
+  wicketMaterial = new THREE.MeshStandardMaterial({ map: oakMap(false), vertexColors: true, roughness: 0.92, metalness: 0,
     side: THREE.DoubleSide });
   wicketMaterial.name = 'garden-wicket';
   return wicketMaterial;
@@ -482,10 +535,7 @@ export function gatesOnRoute(gates, points) {
 export function createFortGates({ registry, buildings, footprints = [], confidence = null, problems = [] }) {
   const group = new THREE.Group();
   group.name = 'fort-gates';
-  const material = new THREE.MeshStandardMaterial({
-    color: new THREE.Color().setRGB(...LEAF_RGB), roughness: 0.9, metalness: 0,
-  });
-  if (confidence?.patch) confidence.patch(material);
+  let material = null;
   const gates = [];
 
   for (const id of Object.keys(FORT_GATES)) {
@@ -517,6 +567,12 @@ export function createFortGates({ registry, buildings, footprints = [], confiden
       // The leaves, each on a pivot at its hinge. Plan (x, y) is glTF (x, -z), so a plan
       // direction at angle phi from +x is a turn of phi about +y.
       const wicket = gate.kind === 'wicket';
+      if (!wicket && !material) {
+        const map = oakMap(true);
+        const color = new THREE.Color().setRGB(...(map ? [1.75, 1.65, 1.55] : LEAF_RGB));
+        material = new THREE.MeshStandardMaterial({ map, color, vertexColors: true, roughness: 0.9 });
+        if (confidence?.patch) confidence.patch(material);
+      }
       const leafMaterial = wicket ? wicketMaterialOf() : material;
       if (wicket && confidence?.patch && !leafMaterial.userData.confidencePatched) {
         confidence.patch(leafMaterial);
@@ -533,7 +589,9 @@ export function createFortGates({ registry, buildings, footprints = [], confiden
           ? wicketGeometry({ len: len - 0.012, foot: gate.foot, head: gate.head, back, pale: gate.pale })
           : leafGeometry({ len: gate.half - 0.004, foot: gate.foot, head: gate.head, back });
         const n = geo.getAttribute('position').count;
-        geo.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(n).fill(conf), 1));
+        const grades = new Float32Array(n).fill(conf);
+        if (!wicket) grades.fill(1, geo.userData.hardwareStart);
+        geo.setAttribute('_confidence', new THREE.BufferAttribute(grades, 1));
         const mesh = new THREE.Mesh(geo, leafMaterial);
         mesh.name = `fort-gate-leaf:${id}:${gate.side}`;
         mesh.castShadow = true;
@@ -592,7 +650,8 @@ export function createFortGates({ registry, buildings, footprints = [], confiden
     gates,
     dispose() {
       group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
-      material.dispose();
+      material?.map?.dispose();
+      material?.dispose();
     },
   };
 }

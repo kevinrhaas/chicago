@@ -269,7 +269,8 @@ try {
       for (const [side, grade] of [['w', 1], ['s', row === 'inner' ? 0 : 0.5]]) {
         const leaves = meshes.filter((mesh) => mesh.name.endsWith(`:${side}`));
         ok(leaves.length === (side === 'w' ? 1 : 2)
-          && leaves.every((mesh) => [...mesh.geometry.getAttribute('_confidence').array].every((c) => c === grade)),
+          && leaves.every((mesh) => [...mesh.geometry.getAttribute('_confidence').array].every((c, i) =>
+            c === (side === 's' && i >= mesh.geometry.userData.hardwareStart ? 1 : grade))),
         `${row}: actual ${side} leaf vertices retain the applicable confidence`);
       }
     }
