@@ -322,7 +322,7 @@ export const PREFETCH_PARK_S = 20;
  * never holds up a figure already within requested-detail range (20 m) that the camera can see.
  */
 export const PREFETCH_RANK_M = 20;
-/** T-4293: no level is prepared ahead while more builds than this wait their turn. */
+/** T-4293: above this queue length only imminent speakers and close crossings may prepare ahead. */
 export const PREFETCH_IDLE = 2;
 /** T-4293: levels prepared ahead at once, across the layer (each is a parked level's memory). */
 export const PREFETCH_MAX = 3;
@@ -2830,7 +2830,7 @@ export class HumanActor {
     const unwanted = () => stale() || (this.wanted !== lod && (!this.prefetchKeep || !this.inRange || this.parked.has(lod) || this.lod === lod));
     const assetId = this.instance.appearance.asset_id;
     // T-4293: a tour's speaker about to speak (human-approach.js `speech`) waits behind nobody.
-    const rank = () => (unwanted() ? Infinity : this.wanted === lod || this.approach?.speech ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
+    const rank = () => (unwanted() ? Infinity : this.wanted === lod || this.approach?.speech || (lod === 0 && this.approach?.crossing) ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
     this.counters.prefetched = (this.counters.prefetched ?? 0) + 1;
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (unwanted()) { this.counters.prefetchCancelled = (this.counters.prefetchCancelled ?? 0) + 1; this.assets.release(assetId, lod); return null; }

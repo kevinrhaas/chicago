@@ -1001,11 +1001,35 @@ function meshPositions(mesh, q = dequant(mesh)) {
 const fits = new WeakMap();   // source geometry -> { kit, q, at, ... }
 const sameQ = (a, b) => !!a && !!b && a.s === b.s && a.t[0] === b.t[0] && a.t[1] === b.t[1] && a.t[2] === b.t[2];
 
+// T-4325. A seam can split one cloth point into several vertices. The
+// carry weights and both clearance searches depend only on its position.
+// Share that work when the raw AND bind-space triples match exactly. Each
+// copy still has its own UV, normal and skinning. A one-based entry names
+// the earlier point to copy after clearance, zero means fit this point.
+function clothTwins(at) {
+  const groups = twinsOf(at.raw, at.n);
+  if (!groups.length) return null;
+  const Index = at.n < KEY_SPAN ? Uint16Array : Uint32Array, same = new Index(at.n);
+  for (const group of groups) {
+    const first = group[0];
+    for (let k = 1; k < group.length; k++) {
+      const i = group[k];
+      let match = true;
+      for (let c = 0; c < 3; c++) {
+        if (!Object.is(at.raw[i * 3 + c], at.raw[first * 3 + c]) ||
+            !Object.is(at.bind[i * 3 + c], at.bind[first * 3 + c])) match = false;
+      }
+      if (match) same[i] = first + 1;
+    }
+  }
+  return same;
+}
+
 /** The body's delta under each point, weighted over the skin within CARRY_M (a cloth hem does not
  * ripple with the vertices it happens to sit nearest): the weights, one table per source.
  * T-4325: the 25 mm ball fits inside one ring of 30 mm cells. A hit also
  * settles the nearest query. Only points outside it need a wider search. */
-function* carryTable(grid, ref, bind, n) {
+function* carryTable(grid, ref, bind, n, same = null) {
   const { points, cell, next, head, ny, nz, masks, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
     xmax = Infinity, ymax = Infinity, zmax = Infinity } = grid;
   // Restrict the one-ring search to cells the ball can touch. Round
@@ -1016,6 +1040,8 @@ function* carryTable(grid, ref, bind, n) {
   let t = performance.now();
   let cap = Math.max(64, n * 8), idx = new Uint32Array(cap), wts = new Float64Array(cap), k = 0;
   for (let p = 0; p < n; p++) {
+    if (p && p % NEAREST_CHUNK === 0 && performance.now() - t > NEAREST_SLICE_MS) { yield SLICE; t = performance.now(); }
+    if (same?.[p]) { off[p + 1] = k; continue; }
     const x = bind[p * 3], y = bind[p * 3 + 1], z = bind[p * 3 + 2];
     const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
     const x1 = Math.max(xmin, Math.floor((x - margin) / cell)), x2 = Math.min(xmax, Math.floor((x + margin) / cell));
@@ -1045,7 +1071,6 @@ function* carryTable(grid, ref, bind, n) {
     }
     if (best === -1) missed.push(p); else near[p] = best;
     off[p + 1] = k;
-    if ((p + 1) % NEAREST_CHUNK === 0 && performance.now() - t > NEAREST_SLICE_MS) { yield SLICE; t = performance.now(); }
   }
   if (missed.length) {
     const queries = new Float32Array(missed.length * 3);
@@ -1053,7 +1078,9 @@ function* carryTable(grid, ref, bind, n) {
     const matches = yield* nearestSteps(grid, queries);
     for (let i = 0; i < missed.length; i++) near[missed[i]] = matches[i];
   }
-  return { near, off, idx: idx.slice(0, k), wts: wts.slice(0, k) };
+  // Keep the full nearest list for eyes and for a separately lowered collar.
+  if (same) for (let i = 0; i < n; i++) if (same[i]) near[i] = near[same[i] - 1];
+  return { near, off, same, idx: idx.slice(0, k), wts: wts.slice(0, k) };
 }
 
 /** Point `p`'s carried delta from its table; with no skin in reach, its nearest vertex's. */
@@ -1441,7 +1468,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     let fit = fits.get(src);
     if (!fit || fit.pre !== pre || !sameQ(fit.q, q)) {
       const at = meshPositions(mesh, q);
-      const carry = eyes ? null : yield* carryTable(preGrid, pre.ref, at.bind, at.n);
+      const carry = eyes ? null : yield* carryTable(preGrid, pre.ref, at.bind, at.n, clothTwins(at));
       const near = carry ? carry.near : yield* nearestSteps(preGrid, at.bind);
       fit = { kit, q, at, pre, near, carry, rawNormals: null };
       fits.set(src, fit);
@@ -1449,7 +1476,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     }
     // A geometry first bound as eyes may later be used with another material.
     if (!eyes && !fit.carry) {
-      fit.carry = yield* carryTable(preGrid, pre.ref, fit.at.bind, fit.at.n);
+      fit.carry = yield* carryTable(preGrid, pre.ref, fit.at.bind, fit.at.n, clothTwins(fit.at));
       yield SLICE;
     }
     const { at, near } = fit;
@@ -1472,6 +1499,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       const carry = low ? yield* carryTable(preGrid, pre.ref, low.bind, at.n) : fit.carry;
       const sat = carry.near;
       for (let i = 0; i < at.n; i++) {
+        if (carry.same?.[i]) continue;
         carriedFromTable(carry, d, i, pre.ref, sat[i], dv);
         let any = !!low;
         for (let c = 0; c < 3; c++) {
@@ -1485,18 +1513,20 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
         postGrid ??= surfaceGrid(bodies.length === 1 ? post.pts : Float32Array.from(post.pts));
         const P = pre.pts, PN = pre.nrm, Q = post.pts, QN = post.nrm;
         const g2 = new Float32Array(moving.length * 3);
-        moving.forEach((i, k) => { for (let c = 0; c < 3; c++) g2[k * 3 + c] = out[i * 3 + c] * at.q.s + at.q.t[c]; });
         // T-3572: each one's nearest before, where it is now, bounds the search (nearestBounded).
         const bound2 = new Float64Array(moving.length), PP = postGrid.points;
-        moving.forEach((i, k) => {
-          const j = sat[i]; let b = 0;
-          for (let c = 0; c < 3; c++) { const z = PP[j * 3 + c] - g2[k * 3 + c]; b += z * z; }
+        for (let k = 0; k < moving.length; k++) {
+          const i = moving[k], j = sat[i]; let b = 0;
+          for (let c = 0; c < 3; c++) {
+            g2[k * 3 + c] = out[i * 3 + c] * at.q.s + at.q.t[c];
+            const z = PP[j * 3 + c] - g2[k * 3 + c]; b += z * z;
+          }
           bound2[k] = b;
-        });
+        }
         const nearPost = yield* nearestSteps(postGrid, g2, bound2);
         yield SLICE;
-        moving.forEach((i, k) => {
-          const j0 = near[i], j1 = nearPost[k];
+        for (let k = 0; k < moving.length; k++) {
+          const i = moving[k], j0 = near[i], j1 = nearPost[k];
           let s0 = 0, s1 = 0;
           for (let c = 0; c < 3; c++) {
             s0 += (at.bind[i * 3 + c] - P[j0 * 3 + c]) * PN[j0 * 3 + c];
@@ -1505,11 +1535,15 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
           // A lowered collar's band keeps its ease from the neck it now stands on, not the
           // clearance it had from the chin.
           const band = low && at.bind[i * 3 + 1] > low.foot;
-          if (s0 < 0 && !band) return;   // already inside before (a tuck, a fold): left as authored
+          if (s0 < 0 && !band) continue;   // already inside before (a tuck, a fold): left as authored
           const want = band ? Math.max(CLEAR_MIN_M, low.ease) : Math.min(CLEAR_MAX_M, Math.max(CLEAR_MIN_M, s0));
-          if (s1 >= want) return;
+          if (s1 >= want) continue;
           for (let c = 0; c < 3; c++) out[i * 3 + c] += (want - s1) * QN[j1 * 3 + c] / at.q.s;
-        });
+        }
+      }
+      if (carry.same) for (let i = 0; i < at.n; i++) {
+        const j = carry.same[i] - 1;
+        if (j >= 0) for (let c = 0; c < 3; c++) out[3 * i + c] = out[3 * j + c];
       }
     }
     if (moved) fit.rawNormals ??= vertexNormals(at.raw, src.index?.array ?? null, at.n);

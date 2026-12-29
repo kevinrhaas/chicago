@@ -741,6 +741,31 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   ga.forEach((g, i) => { for (const att of ['position', 'normal']) assert.deepEqual(g.attributes[att].array, gb[i].attributes[att].array, `${asset} lod${lod}: ${att} of mesh ${i} as a first fit gives`); });
   assert.equal(again.scale.x, fresh.scale.x);
 }
+// T-4325. The same point on opposite sides of a seam must end up at the
+// same fitted position without sharing the UV or the authored normal.
+{
+  const assetId = 'bardwell_otis_1835', source = await figure(assetId, 0);
+  const shirt = [...snapshot(source).values()].find(m => m.slot === 'garment_upper').mesh;
+  const pos = shirt.geometry.attributes.position, index = shirt.geometry.index;
+  const point = new THREE.Vector3(), raw = new Float32Array(18);
+  for (let i = 0; i < 3; i++) point.fromBufferAttribute(pos, index?.getX(i) ?? i).toArray(raw, i * 3);
+  raw.set(raw.subarray(0, 9), 9);
+  const uv = new THREE.BufferAttribute(Float32Array.of(0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0), 2);
+  const normal = new Float32Array(18);
+  for (let i = 0; i < 6; i++) normal[3 * i] = i < 3 ? 1 : -1;
+  shirt.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(raw, 3))
+    .setAttribute('normal', new THREE.BufferAttribute(normal, 3)).setAttribute('uv', uv);
+  for (const key of ['first_seam', 'second_seam']) {
+    const scene = SK.clone(source);
+    V.applyVariation(scene, kit, V.personVariation({ kit, key, assetId }));
+    const a = scene.getObjectByName(shirt.name).geometry.attributes;
+    assert.notDeepEqual(a.position.array, raw, 'the seam actually moved');
+    assert.deepEqual(a.position.array.slice(0, 9), a.position.array.slice(9), 'both copies of the seam moved together');
+    assert.equal(a.uv, uv, 'split texture coordinates are kept');
+    for (let i = 0; i < 9; i++) assert.equal(a.normal.array[i] + a.normal.array[i + 9], 0, 'the two normals stay opposed');
+  }
+}
+
 // T-4325. Same body asset, same vertex count, but a different last patch
 // of UVs: the kit match of the first wearer cannot vouch for this one.
 {

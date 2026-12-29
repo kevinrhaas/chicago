@@ -16,6 +16,12 @@ Close bodies reuse garment searches, eye calculations and per-pose skinning work
 
 The first 1871 walk showed new people sending the same 2048-pixel sheets to Metal again. Each repeat cost 30–67 ms in the trace. A new sampler now keeps the pixel version of an unchanged sheet. The confirming walk still paid for the first upload of each sheet. Fitting clothes and hair, finding the limits of posed bodies and updating moving cloth also take less work. The figures, seams, pedestrian limits and walking detail settings are unchanged. The Mac still misses the 8.33 ms frame budget.
 
+## Clothing seams and Lake Street shadows (T-4325)
+
+At Full detail and walking speeds up to six metres per second, a pedestrian approaching within five metres can start preparing the close model as soon as they reach the usual close range. The current model stays on screen until the handoff. This uses the existing three preparation slots and frame budget. Scripted speakers keep their priority.
+
+In the 1871 city the renderer now checks a shorter list of buildings on each frame. It retains objects that can cast shadows, including those behind the walker. A Mac comparison at five Lake Street stops produced identical pixels and draw counts. Across 34 clothing sources at four levels, the fitting pass shared work for exact seam duplicates. All 21,744 sampled position and normal buffers matched, including the separate normals along the seams. The nearest level used 25.8% less memory for the tables that fit clothes to the body. Skin creases also take less time to measure. The population, clothing detail and viewing distances stay the same.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.

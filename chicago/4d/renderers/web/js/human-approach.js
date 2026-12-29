@@ -230,14 +230,15 @@ export function createApproach({ horizon = APPROACH_HORIZON_S, smooth = APPROACH
  * `frame(dt, camera, eye, tier)` before its figures, `actor(a)` after each figure's update, and
  * `flush()` after them all. It ranks every figure in range (a.approach, read by queueRank) and asks
  * at most `max` levels prepared ahead at once (HumanActor.prefetch), nearest-ranked first, on
- * the tiers in `tiers`, and none while `busy()` (the build queue has work asked for now).
+ * the tiers in `tiers`, and ordinarily only when the queue is quiet.
+ * At walking speed a close crossing can fill a free slot. An imminent speaker always goes first.
  * `choose(distance, tier, current, policy)` is humans.js chooseHumanLod.
  */
 export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], max = 3, busy = () => false } = {}) {
   const approach = createApproach();
   const facing = { x: 0, z: -1 };
   const ahead = [];
-  let prefetchOn = null, prepare = false, preparing = 0, frameDt = 0;
+  let prefetchOn = null, prepare = false, walking = false, preparing = 0, frameDt = 0;
   return {
     approach,
     /** Prepare levels ahead (true/false), or as the tier says (null). */
@@ -252,6 +253,9 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
       approach.sample(dt, eye?.x, eye?.z, look, halfFov);
       frameDt = dt > 0 ? dt : 0;
       prepare = prefetchOn ?? tiers.includes(tier);
+      // At faster paces the hysteresis interval is too brief to justify
+      // competing with builds already due along the route.
+      walking = approach.speed <= 6;
       preparing = 0;
       ahead.length = 0;
     },
@@ -278,6 +282,10 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
       // Turned away from (or gone out of range), a level asked for ahead is let go.
       a.prefetchKeep = r.inView || host;
       if (a.prefetching?.size) preparing++;
+      // T-4325: a closing walker already inside the nominal close
+      // band is only waiting on the old level's hysteresis.
+      r.crossing = prepare && walking && !who && a.tier === 'full' && a.lod === 1 && r.closing && r.inView &&
+        r.closest < 5 && choose(r.now, a.tier, -1, a.instance?.lod) === 0;
       const hostNear = (host && r.now < APPROACH_HOST_PREPARE_M) || r.speech;
       if (!prepare || !a.prefetchKeep || !(r.closing || hostNear) || typeof a.prefetch !== 'function') return;
       const target = a.wanted >= 0 ? a.wanted : a.lod;
@@ -290,7 +298,7 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
         ahead.sort((x, y) => x.approach.rank - y.approach.rank);
         for (const a of ahead) {
           // T-4293: the speaker about to speak does not wait for a quiet queue or a free place.
-          if (!a.approach.speech && (!quiet || preparing >= max)) continue;
+          if (!a.approach.speech && ((!quiet && !a.approach.crossing) || preparing >= max)) continue;
           if (a.prefetch(a.approach.want)) preparing++;
         }
       }
