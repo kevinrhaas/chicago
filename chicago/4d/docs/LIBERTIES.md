@@ -6421,6 +6421,11 @@ runs stop either side of one corridor. A lot gets a fence only where it is impro
 its nearest committed wall stands 3 m or more back from its own frontage line — where it
 does not, the BUILDING is the street wall and no fence is drawn in front of it. Every
 stretch refused says which clause refused it, in the record's own `refused`.
+**Dearborn Street at the first Tremont House (T-4752).** The reconstructed walk
+keeps its full 1.83 m width. Where a tavern stair projects beyond a cross-street
+lot line, measure the 0.25 m clearance from the modelled steps and rails and join
+both crossings to that line. The plat and the house stay in place. The clearance
+and the resulting walk alignment are reconstruction.
 **IT IS A SURFACE, NOT A STRIPE.** Each run publishes `footway_decks` — flat rectangles
 at the highest ground under them plus the walk's rise — into the same walker deck registry
 the bridges use (T-0045) and the river footway uses (L153). The visitor steps UP onto the

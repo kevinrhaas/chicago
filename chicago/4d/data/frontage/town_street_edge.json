@@ -42,7 +42,7 @@
     ],
     "faces_laid": 99,
     "walk_m": 9156.0,
-    "crossing_m": 2572.3,
+    "crossing_m": 2570.5,
     "fence_m": 1706.0,
     "walking_decks": 884,
     "hitching_posts": 95,
@@ -75,7 +75,7 @@
         "value": 9156.0,
         "confidence": "reconstructed",
         "sources": [],
-        "note": "110 run(s) of sidewalk on 99 platted block face(s), plus 2572.3 m of board crossing at 109 corner(s). Nothing measured: every metre is derived from the committed plat and audited against the committed ground."
+        "note": "110 run(s) of sidewalk on 99 platted block face(s), plus 2570.5 m of board crossing at 109 corner(s). Nothing measured: every metre is derived from the committed plat and audited against the committed ground."
       },
       "fence_m": {
         "value": 1706.0,
@@ -119,8 +119,8 @@
           -127.46
         ],
         [
-          687.21,
-          -103.08
+          689.02,
+          -103.09
         ]
       ],
       "width_m": 1.83,
@@ -130,26 +130,26 @@
       "plank_thickness_m": 0.055,
       "plank_underside": false,
       "plank_step_m": 1.8,
-      "run_m": 24.38,
+      "run_m": 24.45,
       "footway_decks": [
         {
           "y": 0.85,
           "pts": [
             [
-              687.98,
-              -127.54
+              687.97,
+              -127.61
             ],
             [
-              688.02,
-              -121.44
+              688.46,
+              -121.51
             ],
             [
-              686.19,
-              -121.43
+              686.64,
+              -121.36
             ],
             [
               686.15,
-              -127.53
+              -127.46
             ]
           ],
           "ground_roll_m": 0.116
@@ -158,64 +158,64 @@
           "y": 0.751,
           "pts": [
             [
-              688.02,
-              -121.6
+              688.45,
+              -121.67
             ],
             [
-              688.02,
-              -120.84
+              688.51,
+              -120.91
             ],
             [
-              686.19,
-              -120.83
+              686.68,
+              -120.77
             ],
             [
-              686.19,
-              -121.59
+              686.62,
+              -121.52
             ]
           ],
-          "ground_roll_m": 0.079
+          "ground_roll_m": 0.078
         },
         {
           "y": 0.695,
           "pts": [
             [
-              688.02,
-              -121.0
+              688.5,
+              -121.07
             ],
             [
-              688.09,
-              -108.95
+              689.46,
+              -109.03
             ],
             [
-              686.26,
-              -108.94
+              687.64,
+              -108.88
             ],
             [
-              686.19,
-              -120.99
+              686.67,
+              -120.93
             ]
           ],
-          "ground_roll_m": 0.134
+          "ground_roll_m": 0.137
         },
         {
-          "y": 0.752,
+          "y": 0.75,
           "pts": [
             [
-              688.09,
-              -109.11
+              689.45,
+              -109.19
             ],
             [
-              688.1,
-              -108.35
+              689.51,
+              -108.43
             ],
             [
-              686.27,
-              -108.34
+              687.69,
+              -108.28
             ],
             [
-              686.26,
-              -109.1
+              687.63,
+              -109.04
             ]
           ],
           "ground_roll_m": 0.088
@@ -224,23 +224,23 @@
           "y": 0.85,
           "pts": [
             [
-              688.1,
-              -108.51
+              689.5,
+              -108.59
             ],
             [
-              688.13,
-              -103.0
+              689.94,
+              -103.08
             ],
             [
-              686.3,
-              -102.99
+              688.12,
+              -102.94
             ],
             [
-              686.27,
-              -108.5
+              687.67,
+              -108.44
             ]
           ],
-          "ground_roll_m": 0.117
+          "ground_roll_m": 0.119
         }
       ],
       "note": "A BOARD CROSSING OVER DEARBORN STREET. Images 6 and 8 give plank sidewalks WITH board crossings at the town's two inns, so the fact is the plates' and every dimension is invented. Its boards run the way a foot travels rather than across it, which is what a crossing is FOR — it spans the ruts instead of lying in them — and it lies lower than the walk because a wheel crosses it. WHERE is derived: the two ends are the two walks it joins, so the run is the corridor those walks stop either side of, 24.4 m of it, and the crossing exists only where both of them were laid. docs/LIBERTIES.md L160."
@@ -15646,12 +15646,12 @@
       "chunk": "blk_south_water_clark_east_1",
       "centreline_local_enu_m": [
         [
-          687.21,
-          -103.08
+          689.02,
+          -103.09
         ],
         [
-          687.79,
-          -10.16
+          689.6,
+          -10.17
         ]
       ],
       "width_m": 1.83,
@@ -15661,71 +15661,71 @@
       "plank_thickness_m": 0.055,
       "plank_underside": false,
       "stringer_pitch_m": 2.08,
-      "lot_line_offset_m": 1.17,
-      "verge_to_track_m": 6.62,
+      "lot_line_offset_m": 2.97,
+      "verge_to_track_m": 4.81,
       "footway_decks": [
         {
-          "y": 0.91,
+          "y": 0.908,
           "pts": [
             [
-              686.3,
-              -103.15
+              688.11,
+              -103.16
             ],
             [
-              686.43,
-              -82.34
-            ],
-            [
-              688.26,
+              688.24,
               -82.35
             ],
             [
-              688.13,
-              -103.16
+              690.07,
+              -82.37
+            ],
+            [
+              689.94,
+              -103.17
             ]
           ],
-          "ground_roll_m": 0.01
+          "ground_roll_m": 0.008
         },
         {
-          "y": 0.91,
+          "y": 0.908,
           "pts": [
             [
-              686.43,
-              -82.5
+              688.23,
+              -82.51
             ],
             [
-              686.56,
-              -61.69
-            ],
-            [
-              688.39,
+              688.36,
               -61.71
             ],
             [
-              688.26,
-              -82.51
+              690.19,
+              -61.72
+            ],
+            [
+              690.06,
+              -82.53
             ]
           ],
-          "ground_roll_m": 0.01
+          "ground_roll_m": 0.008
         },
         {
           "y": 0.9,
           "pts": [
             [
-              686.56,
-              -61.85
+              688.36,
+              -61.87
             ],
             [
-              686.69,
-              -41.05
-            ],
-            [
-              688.52,
+              688.49,
               -41.06
             ],
             [
-              688.39,
-              -61.87
+              690.32,
+              -41.07
+            ],
+            [
+              690.19,
+              -61.88
             ]
           ],
           "ground_roll_m": 0.015
@@ -15734,20 +15734,20 @@
           "y": 0.885,
           "pts": [
             [
-              686.68,
-              -41.21
+              688.49,
+              -41.22
             ],
             [
-              686.81,
-              -20.4
-            ],
-            [
-              688.64,
+              688.62,
               -20.41
             ],
             [
-              688.51,
-              -41.22
+              690.45,
+              -20.42
+            ],
+            [
+              690.32,
+              -41.23
             ]
           ],
           "ground_roll_m": 0.024
@@ -15756,26 +15756,26 @@
           "y": 0.861,
           "pts": [
             [
-              686.81,
-              -20.56
-            ],
-            [
-              686.88,
-              -10.07
-            ],
-            [
-              688.71,
-              -10.09
-            ],
-            [
-              688.64,
+              688.62,
               -20.57
+            ],
+            [
+              688.69,
+              -10.08
+            ],
+            [
+              690.52,
+              -10.1
+            ],
+            [
+              690.45,
+              -20.58
             ]
           ],
-          "ground_roll_m": 0.036
+          "ground_roll_m": 0.029
         }
       ],
-      "note": "THE PLANK SIDEWALK ON THE DEARBORN STREET FRONTAGE of blk_south_water_clark's east face, at the lot line. WHERE is DERIVED and nothing here is placed: the face is a committed street centreline offset by half the committed 80 ft corridor (data/traces/vectors/thompson_lots.json, re-derived by tools/generate_plat_lots.py), and the walk's centre lies 1.165 m outward of it — 0.25 m of daylight off the fence line and half a walk's width — leaving 6.62 m of verge between its outer edge and the Dearborn Street track. This run is the stretch from 0.0 m to 92.9 m along the face that passed the march: dry committed ground, flat enough for one walking deck, and nothing already standing on it. What is invented is the width, the rise, the plank pitch and that a walk stood on this ground at noon on 1 July 1835: docs/LIBERTIES.md L160."
+      "note": "THE PLANK SIDEWALK ON THE DEARBORN STREET FRONTAGE of blk_south_water_clark's east face, at the lot line. WHERE is DERIVED and nothing here is placed: the face is a committed street centreline offset by half the committed 80 ft corridor (data/traces/vectors/thompson_lots.json, re-derived by tools/generate_plat_lots.py), and the walk's centre lies 2.972 m outward of it — 0.25 m of daylight off the projecting tavern stairs and half a walk's width — leaving 4.81 m of verge between its outer edge and the Dearborn Street track. This run is the stretch from 0.0 m to 92.9 m along the face that passed the march: dry committed ground, flat enough for one walking deck, and nothing already standing on it. What is invented is the width, the rise, the plank pitch and that a walk stood on this ground at noon on 1 July 1835: docs/LIBERTIES.md L160."
     },
     {
       "id": "blk_south_water_clark_north_crossing_blk_south_water_dearborn_north",
@@ -17360,8 +17360,8 @@
           -99.06
         ],
         [
-          687.24,
-          -99.08
+          689.05,
+          -99.09
         ]
       ],
       "width_m": 1.83,
@@ -17371,7 +17371,7 @@
       "plank_thickness_m": 0.055,
       "plank_underside": false,
       "plank_step_m": 1.8,
-      "run_m": 22.06,
+      "run_m": 20.25,
       "footway_decks": [
         {
           "y": 0.85,
@@ -17382,65 +17382,65 @@
             ],
             [
               703.26,
-              -98.15
+              -98.16
             ],
             [
-              703.26,
-              -99.98
+              703.27,
+              -99.99
             ],
             [
               709.38,
               -99.98
             ]
           ],
-          "ground_roll_m": 0.113
+          "ground_roll_m": 0.112
         },
         {
-          "y": 0.755,
+          "y": 0.754,
           "pts": [
             [
               703.42,
-              -98.15
-            ],
-            [
-              693.72,
               -98.16
             ],
             [
-              693.72,
-              -99.99
+              693.73,
+              -98.17
             ],
             [
-              703.42,
-              -99.98
+              693.73,
+              -100.0
+            ],
+            [
+              703.43,
+              -99.99
             ]
           ],
-          "ground_roll_m": 0.104
+          "ground_roll_m": 0.103
         },
         {
           "y": 0.855,
           "pts": [
             [
-              693.88,
-              -98.16
+              693.89,
+              -98.17
             ],
             [
-              687.16,
-              -98.16
+              688.97,
+              -98.17
             ],
             [
-              687.16,
-              -99.99
+              688.97,
+              -100.0
             ],
             [
-              693.88,
-              -99.99
+              693.89,
+              -100.0
             ]
           ],
-          "ground_roll_m": 0.113
+          "ground_roll_m": 0.114
         }
       ],
-      "note": "A BOARD CROSSING OVER DEARBORN STREET. The Petford watercolour and the Braunhold engraving of the Sauganash (images 8 and 9) both put a board crossing over the road between walks on opposite frontages. Its boards run the way a foot travels rather than across it, which is what a crossing is FOR — it spans the ruts instead of lying in them — and it lies lower than the walk because a wheel crosses it. WHERE is derived: the two ends are the two walks it joins, so the run is the corridor those walks stop either side of, 22.1 m of it, and the crossing exists only where both of them were laid. docs/LIBERTIES.md L160."
+      "note": "A BOARD CROSSING OVER DEARBORN STREET. The Petford watercolour and the Braunhold engraving of the Sauganash (images 8 and 9) both put a board crossing over the road between walks on opposite frontages. Its boards run the way a foot travels rather than across it, which is what a crossing is FOR — it spans the ruts instead of lying in them — and it lies lower than the walk because a wheel crosses it. WHERE is derived: the two ends are the two walks it joins, so the run is the corridor those walks stop either side of, 20.3 m of it, and the crossing exists only where both of them were laid. docs/LIBERTIES.md L160."
     },
     {
       "id": "blk_south_water_dearborn_west_walk_1",
