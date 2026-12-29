@@ -761,6 +761,34 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   assert.deepEqual(whole, V.nearest(grid, q), 'nearest in steps is nearest');
   const [bounded] = drain(V.nearestSteps(grid, q, bound2));
   assert.deepEqual(bounded, V.nearestBounded(grid, q, bound2), 'nearestBounded in steps is nearestBounded');
+  // T-4325: the compact linked cells used for body and garment fitting.
+  // Compare to the original shell traversal including queries outside the box.
+  const dense = V.surfaceGrid(pts, 0.03);
+  assert(dense.next instanceof Uint16Array, 'a body-sized box has compact links');
+  assert.deepEqual(V.nearestBounded(dense, q, bound2), whole, 'same answer with supplied and prior-query bounds');
+  assert.deepEqual(drain(V.nearestSteps(dense, q))[0], whole, 'chunk boundaries leave the nearest result unchanged');
+  const flat = new Float32Array(kit.N * 3);
+  for (let i = 0; i < kit.N; i++) flat.set(kit.uvs.subarray(i * 2, i * 2 + 2), i * 3);
+  assert.deepEqual(V.nearestBounded(V.surfaceGrid(flat, 0.01), flat), V.nearest(V.pointGrid(kit.uvs, 2, 0.01), kit.uvs),
+    'the kit on the zero plane keeps the 2D UV tie order');
+  const ordered = V.surfaceGrid([-.03125, 0, 0, .09375, 0, 0, .09375, 0, 0], .125);
+  assert.equal(V.nearestBounded(ordered, [.03125, 0, 0])[0], 1, 'earlier shell wins even when visited later, then first seam twin');
+  const many = new Float32Array(65536 * 3);
+  many[many.length - 3] = 1;
+  assert.equal(V.nearestBounded(V.surfaceGrid(many), [1, 0, 0])[0], 65535, 'one-based link 65536 does not wrap to zero');
+  // The signed high bit of a full 32-bit column must still emit the last
+  // cell. At 33 cells the dense table uses the unmasked path instead.
+  for (const depth of [31, 32, 33, 64]) {
+    const line = Float32Array.from([0, 0, -16, 0, 0, depth - 17, 0, 0, depth - 17, 0, 0, depth - 20]);
+    const probe = Float32Array.from([0, 0, depth - 17, 0, 0, depth - 18.5, 0, 0, depth - 12, 0, 0, -23]);
+    const compact = V.surfaceGrid(line, 1);
+    assert.equal(!!compact.masks, depth <= 32);
+    assert.deepEqual(V.nearestBounded(compact, probe), V.nearest(V.pointGrid(line, 3, 1), probe),
+      `same ties, clipped depth range and outside scan in a column of depth ${depth}`);
+  }
+  const wide = V.surfaceGrid([-100, -100, -100, 100, 100, 100]);
+  assert(wide.map instanceof Map, 'a large extent retains sparse storage');
+  assert.deepEqual([...V.nearestBounded(wide, [100, 100, 100, 0, 0, 0])], [1, 0], 'sparse links and full scan on a miss');
   // Equal distances on opposite faces of a shell, and a duplicated
   // vertex. Shell order beats input order, then the first duplicate wins.
   const ties = V.pointGrid([.125, 0, 0, -.125, 0, 0, -.125, 0, 0], 3, .125);

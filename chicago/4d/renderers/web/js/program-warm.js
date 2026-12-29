@@ -263,6 +263,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const pending = new Set();
     let since = performance.now();
     for (const o of stand) {
+      if (primeStop) return;
       const one = { traverse(cb) { cb(o); }, traverseVisible(cb) { cb(o); } };
       try { for (const m of renderer.compile(one, camera, target)) pending.add(m); } catch { /* the draws compile what is missing */ }
       if (performance.now() - since > SLICE_MS) { await new Promise((r) => setTimeout(r, 30)); since = performance.now(); }
@@ -640,6 +641,16 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         waiting.delete(material); counters.gaveUp += 1;
       } else if (program && used.has(program) && waiting.has(material) && !compiling.has(object)) waiting.delete(material);
     }
+    // T-4325. Three has already culled the batch for THIS pass. Its
+    // renderMultiDraw(…, 0) and its fallback loop both submit no triangles,
+    // but only after a program bind, uniform uploads and VAO setup. Leave
+    // first use, version changes and other render targets on the usual path.
+    if (object?.isBatchedMesh && object._multiDrawCount === 0 && material
+        && (world || (drawScene === null && material.isMeshDepthMaterial))) {
+      const mp = properties.get(material);
+      if (mp.__version === material.version && !retired(mp.currentProgram) && used.has(mp.currentProgram)
+          && (!world || drawnKinds.get(material)?.has(variantOf(object)))) return undefined;
+    }
     if (!world) {
       const result = draw.call(this, cam, drawScene, geometry, material, object, group);
       const program = material ? properties.get(material)?.currentProgram : undefined;
@@ -770,7 +781,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
      * the next call. Resolves once every program is linked.
      */
     async prewarmLights(extra, { width = 0 } = {}) {
-      if (!camera || !extra?.length) return;
+      if (primeStop || !camera || !extra?.length) return;
       counters.lightPrewarms = (counters.lightPrewarms ?? 0) + 1;
       for (const c of heldCopies.splice(0)) { try { c.dispose(); } catch { /* nothing to free */ } }
       const lit = [];
@@ -787,7 +798,14 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         let c = copyOf.get(m);
         if (c) return c;
         try {
-          c = m.clone();
+          // T-4325. Material.copy serializes userData. The terrain stores
+          // its ground texture there, so a fire program could read back and
+          // encode the whole atlas during a walk. These stand-ins only compile.
+          // Give their hooks a separate bag, with live uniforms and textures
+          // just as the material's own map is shared, without touching m.
+          const source = Object.create(m, { userData: { value: {} } });
+          c = source.clone();
+          c.userData = { ...m.userData };
           // MeshStandardMaterial.copy resets defines to STANDARD. The tree
           // card hook still sizes its three arrays with CHI_CARDS.
           if (m.defines) c.defines = { ...m.defines };
@@ -798,8 +816,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         copyOf.set(m, c);
         return c;
       };
-      // The fire can need hundreds of variants. On 32-bit Chrome slice the copies
-      // too and give the driver the same link budget as the initial load.
+      // Share long runs of copies with the walk on every desktop. On
+      // 32-bit Chrome keep the initial load's link budget as well.
       const stand = [], objects = [];
       scene.traverse((o) => {
         if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) objects.push(o);
@@ -810,7 +828,14 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         return new Promise(resolve => setTimeout(() => { since = performance.now(); resolve(); }, 30));
       };
       for (const o of objects) {
-        if (width > 0) { const rest = pause(); if (rest) await rest; }
+        const rest = pause();
+        if (rest) await rest;
+        // The visitor may have left this scene during the pause. These
+        // copies have not entered heldCopies yet, so dispose missed them.
+        if (primeStop) {
+          for (const c of copyOf.values()) c?.dispose();
+          return;
+        }
         const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
         if (Array.isArray(material) ? material.some((x) => !x) : !material) continue;
         stand.push(Object.create(o, { material: { value: material, writable: true } }));

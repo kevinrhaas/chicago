@@ -2,7 +2,7 @@
 // T-2666 (NAV-806): Guide › For teachers, the teacher handout. Mounts the real Guide screen
 // (apps/guide-view.js) over a small hand-made DOM, with each destination's committed Jaunt
 // catalog (data/sidecars/<year>/jaunts/catalog.json), and holds:
-//   - the ten steps are the tour engine's own (js/tour.js STEPS), in order, never copied;
+//   - the eleven steps are the tour engine's own (js/tour.js STEPS), in order, never copied;
 //   - three suggested Jaunts per destination, by the one stated rule — available only,
 //     featured first, then the fewest stops, then the title A to Z — on a fixture exactly,
 //     and on the real catalogs as an ordering no unpicked Jaunt beats;
@@ -132,14 +132,17 @@ assert(!picks[1904].includes('Every building modelled so far'), 'the 29-stop bui
 assert.equal(picks[1812].length, 3, '1812 has three to suggest (the Fort Dearborn jaunts, T-3325..T-3327)');
 
 // ---- the steps are the tour's own ------------------------------------------------------------
-for (const scene of ['1835', '1904', '1812', '1871']) {
+assert.deepEqual(picks[1893], ['A Day at the Columbian Exposition']);
+assert.deepEqual(picks[1933], ['A Century of Progress']);
+const years = [1812, 1835, 1871, 1893, 1904, 1933];
+for (const scene of [...years.map(String), '1893_downtown']) {
   const m = handoutModel({ steps: STEPS, scene, destinations: DESTINATIONS, catalogs: {} });
   assert.equal(m.steps.length, 11);
   assert.deepEqual(m.steps.map((s) => s.n), ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']);
   assert.deepEqual(m.steps.map((s) => s.task), STEPS.map((s) => s.task), 'each step\'s task, as the tour has it');
   assert.deepEqual(m.steps.map((s) => s.bubble), STEPS.map((s) => s.bubble({ scene, front: null })), 'each bubble, as the tour says it there');
-  assert.deepEqual(m.destinations.map((d) => d.year), [1835, 1904, 1812, 1871], 'the Observatory\'s destinations, in its order');
-  assert.equal(m.destinations.filter((d) => d.here).map((d) => String(d.year)).join(), scene, 'the destination in hand is marked');
+  assert.deepEqual(m.destinations.map((d) => d.year), years, 'the Observatory\'s destinations, in its order');
+  assert.equal(m.destinations.filter((d) => d.here).map((d) => String(d.year)).join(), scene.slice(0, 4), 'the destination in hand is marked');
   assert(m.destinations.every((d) => d.state === 'reading'));
 }
 assert.match(handoutModel({ steps: STEPS, scene: '1904' }).steps[3].bubble, /Glessner House/);
@@ -159,7 +162,7 @@ assert.equal(screen.children.at(-1), block, '…last, under the glossary and the
 assert.equal(byClass(block, 'nav-k')[0].textContent, 'For teachers');
 assert.match(byId(block, 'guide-handout').textContent, /Reading the Jaunts…/, 'while the catalogs are read, it says so');
 await settle(); await settle();
-assert.deepEqual(asked, [1835, 1904, 1812, 1871], 'every destination\'s catalog, asked once each');
+assert.deepEqual(asked, years, 'every destination\'s catalog, asked once each');
 const handout = byId(block, 'guide-handout');
 const words = handout.textContent;
 const stepEls = byClass(handout, 'handout-step');
@@ -169,8 +172,9 @@ STEPS.forEach((s, i) => {
   assert.equal(byClass(stepEls[i], 'handout-bubble')[0].textContent, s.bubble({ scene: '1904', front: null }));
 });
 const dests = byClass(handout, 'handout-dest');
-assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1835 · Chicago', '1904 · Prairie Avenue', '1812 · Fort Dearborn', '1871 · The Great Fire']);
-assert.equal(dests[1].dataset.here, 'true', 'the destination in hand');
+assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1812 · Fort Dearborn', '1835 · Chicago', '1871 · The Great Fire', '1893 · Jackson Park Fairgrounds', '1904 · Prairie Avenue', '1933 · A Century of Progress']);
+assert.equal(byClass(handout, 'handout-preview').length, 2);
+assert.equal(dests.find(d => d.dataset.year === '1904').dataset.here, 'true', 'the destination in hand');
 for (const d of dests) {
   const titles = byClass(d, 'handout-jaunt-title').map((e) => e.textContent);
   assert.deepEqual(titles, picks[d.dataset.year], `${d.dataset.year}: the suggested Jaunts, in order`);
@@ -218,24 +222,24 @@ const offline = doc.createElement('div');
 await mount(offline, ctxFor({ id: '1835' }, async (year) => { if (year === 1904) throw new Error('404'); return catalogOf(year); }));
 await settle(); await settle();
 const off = byClass(byId(offline, 'guide-handout'), 'handout-dest');
-assert.equal(byClass(off[1], 'handout-empty')[0]?.textContent, 'The Jaunts could not be read just now.');
+assert.equal(byClass(off.find(d => d.dataset.year === '1904'), 'handout-empty')[0]?.textContent, 'The Jaunts could not be read just now.');
 assert.equal(byClass(off[0], 'handout-jaunt-title').length, 3, 'the others still list theirs');
 assert.equal(byClass(byId(offline, 'guide-handout'), 'handout-step').length, 11);
-assert.equal(off[0].dataset.here, 'true');
+assert.equal(off.find(d => d.dataset.year === '1835').dataset.here, 'true');
 unmount(offline);
 // A destination whose catalog is read and holds no Jaunts says so (1812 did, until T-3325).
 const empty = doc.createElement('div');
 await mount(empty, ctxFor({ id: '1835' }, async (year) => (year === 1812 ? [] : catalogOf(year))));
 await settle(); await settle();
 const none = byClass(byId(empty, 'guide-handout'), 'handout-dest');
-assert.equal(byClass(none[2], 'handout-empty')[0]?.textContent, 'No Jaunts here yet.', 'a destination with no Jaunts says so');
-assert.equal(byClass(none[0], 'handout-jaunt-title').length, 3, 'the others still list theirs');
+assert.equal(byClass(none.find(d => d.dataset.year === '1812'), 'handout-empty')[0]?.textContent, 'No Jaunts here yet.', 'a destination with no Jaunts says so');
+assert.equal(byClass(none.find(d => d.dataset.year === '1835'), 'handout-jaunt-title').length, 3, 'the others still list theirs');
 unmount(empty);
 // No way to read catalogs at all (an older page): every destination says it could not.
 const bare = doc.createElement('div');
 await mount(bare, { controls: 'pointerlock', actions: {} });
 await settle(); await settle();
-assert.equal(byClass(byId(bare, 'guide-handout'), 'handout-empty').length, 4);
+assert.equal(byClass(byId(bare, 'guide-handout'), 'handout-empty').length, years.length);
 unmount(bare);
 
 // ---- the page: the print stylesheet, the catalog read, the link -----------------------------

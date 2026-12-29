@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { createFieldNotebook, NOTEBOOK_KEY, LIMITS, safeNotebookURL, saveNotebookPhoto } from '../renderers/web/js/field-notebook.js';
-import { notebookHTML } from '../renderers/web/js/field-notebook-view.js';
+import { fakeDoc } from './fake_nav_dom.mjs';
+import { mountFieldNotebook, notebookHTML } from '../renderers/web/js/field-notebook-view.js';
 const store = () => {
   const data = new Map();
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), data };
@@ -49,6 +50,33 @@ assert.match(html, /&lt;script&gt;/); assert.match(html, /&lt;img/); assert.matc
 assert.doesNotMatch(html, /<script|javascript:|data:image\/svg|<img src=x/);
 assert.equal(safeNotebookURL('https://example.org/source'), 'https://example.org/source');
 assert.equal(safeNotebookURL('//example.org'), '');
+// Capture, reload, filter and export all three fair destinations. Never guess a missing year.
+{
+  const storage = store(), book = createFieldNotebook({ storage, id: () => 'test-' + ++seq });
+  book.add({ kind: 'note', text: 'Older note', year: '' });
+  const page = fakeDoc(), root = page.createElement('div');
+  const ctx = { scene: { id: '' } };
+  mountFieldNotebook(root, { notebook: book, context: () => ctx });
+  const one = tag => root.find(x => x.tag === tag)[0];
+  for (const scene of ['1893', '1893_downtown', '1933']) {
+    ctx.scene.id = scene; ctx.year = scene.slice(0, 4);
+    one('input').value = 'Note at ' + scene; one('textarea').value = 'A visit';
+    one('form').dispatch('submit');
+    book.add({ kind: 'photo', photo, title: 'Photo at ' + scene, year: scene });
+  }
+  const entries = createFieldNotebook({ storage }).read().entries;
+  assert.equal(entries[0].year, '');
+  assert.deepEqual(entries.slice(1).map(e => [e.year, e.district]),
+    [['1893', 'fair'], ['1893', 'fair'], ['1893', 'downtown'], ['1893', 'downtown'], ['1933', undefined], ['1933', undefined]]);
+  const html = notebookHTML(entries);
+  assert.match(html, /1893 · Downtown Chicago/); assert.match(html, /1893 · Jackson Park fairgrounds/);
+  const filter = one('select');
+  for (const scope of ['1893-downtown', '1893-fair', '1933', 'undated', '']) {
+    filter.value = scope; filter.dispatch('change');
+    assert.equal(root.find(x => x.tag === 'article').length, !scope ? 7 : scope === 'undated' ? 1 : 2);
+  }
+}
+
 const contexts = []; let canvas;
 const doc = { createElement(tag) {
   if (tag === 'img') return { naturalWidth: 1280, naturalHeight: 800, set src(_) { queueMicrotask(() => this.onload()); } };

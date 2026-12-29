@@ -208,10 +208,12 @@ function harness({ reduced = false, year = '1904' } = {}) {
 {
   const h = harness({ year: '1893_downtown' });
   let jumped = false;
-  h.r.askJump({ year: 1893, place: 'Jackson Park Fairgrounds', when: '1 July 1893' }, () => { jumped = true; });
+  h.r.outing(() => ({ title: 'An outing' }));
+  h.r.askJump({ year: 1893, district: true, place: 'Jackson Park Fairgrounds', when: '1 July 1893' }, () => { jumped = true; });
   const shade = find(h.doc, 'recall-confirm');
   assert.match(text(shade), /Depart for Jackson Park Fairgrounds\?/);
-  assert.doesNotMatch(text(shade), /1893_downtown/);
+  assert.doesNotMatch(text(shade), /1893_downtown|ends/);
+  assert.match(text(shade), /Open Jaunts.*continue/);
   assert.equal(jumped, false);
   find(h.doc, 'recall-go').click();
   assert.equal(jumped, true);

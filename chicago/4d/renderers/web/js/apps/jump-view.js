@@ -1,7 +1,7 @@
 /**
  * Jump (SCR 08), loaded the first time it opens (T-2618; T-2655, DESIGN §07 "Jump").
  *
- * The four destinations as small era cards — the Observatory's own plates, the
+ * The six destinations as small era cards — the Observatory's own plates, the
  * destination, its date — with the one you are in marked HERE. Picking another runs the
  * short in-world jump: the transfer ring closes over the town (1.2 s; at once with reduced
  * motion), the Observatory's transfer stamp is written, and the destination's page takes
@@ -16,29 +16,42 @@
  * signal-red key. Time of day is not offered: no scene is lit at another hour yet, and a
  * choice that changes nothing would be a fake one.
  */
-import { scenePresentation } from '../scene-presentation.js';
+import { civilYearFromSceneId, scenePresentation } from '../scene-presentation.js';
 import { jumpHref } from '../moment.js';
 import { reducedMotion } from '../motion.js';
 
-/** The Observatory's destinations, in its order, with the plate each card wears there
- * (portal/plates/SOURCES.md says where each came from). */
+import { FAIR_1893, isFairDay } from '../fair-calendar-1893.js';
+import { LANG, t } from '../strings/index.js';
+
+/** In launch order. The two previews use the same stills as the launch tiles. */
 export const DESTINATIONS = [
-  { year: 1835, date: '1835-07-01', href: '../1835/', plate: 'portal/plates/dearborn-drawbridge-1834.jpg' },
-  { year: 1904, date: '1904-07-01', href: '../1904/', plate: 'portal/plates/glessner-house-habs.jpg' },
   { year: 1812, date: '1812-08-14', href: '../1812/', plate: 'portal/plates/fort-dearborn-1812.jpg' },
+  { year: 1835, date: '1835-07-01', href: '../1835/', plate: 'portal/plates/dearborn-drawbridge-1834.jpg' },
   { year: 1871, date: '1871-10-08', href: '../1871/', plate: 'portal/plates/chicago-1871-baseline.jpg' },
+  { year: 1893, date: FAIR_1893.visit, href: '../1893/', plate: 'portal/stills/1893-800.webp', preview: true },
+  { year: 1904, date: '1904-07-01', href: '../1904/', plate: 'portal/plates/glessner-house-habs.jpg' },
+  { year: 1933, date: '1933-07-01', href: '../1933/', plate: 'portal/stills/1933-800.webp', preview: true },
 ];
 const DISTRICT_DESTINATIONS = new Map([
-  ['1893', { sceneId: '1893_downtown', year: 1893, date: '1893-07-01', place: 'Downtown Chicago',
-    href: '../walk/?year=1893_downtown&anchor=congress_alley_elevated_approach' }],
-  ['1893_downtown', { sceneId: '1893', year: 1893, date: '1893-07-01', place: 'Jackson Park Fairgrounds',
-    href: '../walk/?year=1893&anchor=south_side_elevated_fair_approach' }],
+  ['1893', { sceneId: '1893_downtown', anchor: 'congress_alley_elevated_approach' }],
+  ['1893_downtown', { sceneId: '1893', anchor: 'south_side_elevated_fair_approach' }],
 ]);
+
+// The built scene holds the chosen day. Explicitly carry it across districts even
+// if storage is disabled or the link is opened in a new tab.
+function fairVisit(scene) {
+  if (isFairDay(scene?.target_date)) return scene.target_date;
+  try {
+    const stored = globalThis.sessionStorage?.getItem('chicago4d.fairDay1893');
+    if (isFairDay(stored)) return stored;
+  } catch { /* the fair's default day */ }
+  return FAIR_1893.visit;
+}
 export const RING_MS = 1200;
 const TRANSFER_KEY = 'chicago4d.transfer';
 const JUMPED_KEY = 'chicago4d.jumped'; // T-2664, js/tour-offer.js
 
-const dateWords = (date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const dateWords = (date) => new Intl.DateTimeFormat(LANG === 'es' ? 'es' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${date}T12:00:00Z`));
 
 let pending = null;   // the jump under way: { timer, overlay, onKey }
@@ -60,11 +73,11 @@ export function jumpTo(d, {
   overlay.innerHTML = '<i class="nav-jump-ring-a" aria-hidden="true"></i><i class="nav-jump-ring-b" aria-hidden="true"></i>';
   const label = doc.createElement('p');
   label.className = 'nav-jump-ring-label';
-  label.textContent = `Jumping to ${d.place ?? d.year}`;
+  label.textContent = t('arrival.jump.go', { destination: d.place ?? d.year });
   const abort = doc.createElement('button');
   abort.type = 'button';
   abort.className = 'nav-jump-abort';
-  abort.textContent = 'Abort';
+  abort.textContent = t('arrival.jump.abort');
   overlay.append(label, abort);
   doc.body?.append(overlay);
   const stop = () => {
@@ -94,15 +107,67 @@ export function jumpTo(d, {
   return true;
 }
 
+// Jaunts and Jump use the same day, transfer anchor, confirmation and abortable ring.
+function districtLink(doc, sceneId, visit, opts) {
+  const peer = DISTRICT_DESTINATIONS.get(sceneId);
+  if (!peer) return null;
+  const district = { ...peer, year: 1893, date: visit, place: scenePresentation(peer.sceneId, visit).place,
+    href: `../walk/?year=${peer.sceneId}&anchor=${peer.anchor}&day=${visit}` };
+  const link = doc.createElement('a');
+  link.className = 'nav-block nav-district';
+  link.href = district.href;
+  link.dataset.scene = district.sceneId;
+  const name = Object.assign(doc.createElement('b'), { textContent: district.place });
+  const date = Object.assign(doc.createElement('span'), { textContent: t('arrival.jump.rail', { dated: dateWords(district.date) }) });
+  link.append(name, ' ', date);
+  link.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    // The fair and downtown fields are separate. Use the destination anchor.
+    const go = () => jumpTo(district, opts);
+    const ask = opts.confirm;
+    if (ask) ask({ district: true, year: district.year, place: district.place, date: district.date, when: dateWords(district.date) }, go);
+    else go();
+  });
+  return link;
+}
+
+/** The Jaunts list is shared by Home and Navigator. A published walk takes precedence. */
+export function downtownChoices(root, scene, catalog, { goTo, roam, ...opts } = {}) {
+  if (scene?.id !== '1893_downtown' || catalog?.length !== 0) return false;
+  const doc = root.ownerDocument;
+  const hint = doc.createElement('p');
+  hint.textContent = t('arrival.downtown.walk');
+  const row = doc.createElement('div');
+  row.className = 'jaunt-outcome-next';
+  for (const [key, action] of [['goTo', goTo], ['explore', roam]]) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'welcome-link';
+    button.textContent = t(`arrival.downtown.${key}`);
+    button.addEventListener('click', action);
+    row.append(button);
+  }
+  const back = districtLink(doc, scene.id, fairVisit(scene), opts);
+  back.className = 'welcome-link';
+  back.replaceChildren(t('arrival.downtown.return'));
+  row.append(back);
+  root.replaceChildren(hint, row);
+  return true;
+}
+
 export function mount(el, ctx = {}, opts = {}) {
   const doc = el.ownerDocument;
-  const here = Number(ctx.scene?.id ?? ctx.scene?.target_date?.slice(0, 4));
+  const sceneId = String(ctx.scene?.id ?? ctx.scene?.target_date?.slice(0, 4) ?? '');
+  const here = civilYearFromSceneId(sceneId);
+  const visit = fairVisit(ctx.scene);
   el.replaceChildren();
   const list = doc.createElement('div');
   list.className = 'nav-jump-list';
-  for (const d of DESTINATIONS) {
-    const p = scenePresentation(d.year, d.date);
+  for (const choice of DESTINATIONS) {
+    const d = choice.year === 1893 ? { ...choice, date: visit } : choice;
     const isHere = d.year === here;
+    const p = scenePresentation(isHere ? sceneId : d.year, d.date);
     const card = doc.createElement(isHere ? 'div' : 'a');
     card.className = 'nav-block nav-jump';
     card.dataset.year = String(d.year);
@@ -118,7 +183,7 @@ export function mount(el, ctx = {}, opts = {}) {
         // harness with no page), the jump goes as before.
         // T-3669: and lands on the ground you stand on, where the far year has it. The pose
         // is read as the ring starts, so a prompt left open does not send a stale spot.
-        const go = () => jumpTo({ ...d, href: jumpHref(d.href, ctx.actions?.jumpPose?.(), { year: d.year, from: here }) }, opts);
+        const go = () => jumpTo({ ...d, href: jumpHref(d.href, ctx.actions?.jumpPose?.(), { year: d.year, from: sceneId }) }, opts);
         const ask = opts.confirm ?? ctx.actions?.confirmJump;
         if (ask) ask({ year: d.year, date: d.date, when: dateWords(d.date) }, go);
         else go();
@@ -135,10 +200,10 @@ export function mount(el, ctx = {}, opts = {}) {
     k.append(Object.assign(doc.createElement('span'), { textContent: String(d.year) }));
     // The spaces keep the words apart for a screen reader and for anything reading the
     // card's text ("1835 Here", not "1835Here"); flex drops them from the layout.
-    if (isHere) k.append(' ', Object.assign(doc.createElement('span'), { className: 'nav-step nav-here', textContent: 'Here' }));
+    if (isHere) k.append(' ', Object.assign(doc.createElement('span'), { className: 'nav-step nav-here', textContent: t('arrival.jump.here') }));
     const name = Object.assign(doc.createElement('strong'), { className: 'nav-place', textContent: p.place });
     const sub = Object.assign(doc.createElement('span'), { className: 'nav-sub',
-      textContent: `${p.eyebrow !== p.place ? `${p.eyebrow} · ` : ''}${dateWords(d.date)}` });
+      textContent: [p.eyebrow !== p.place && p.eyebrow, dateWords(d.date), d.preview && t('arrival.jump.preview')].filter(Boolean).join(' · ') });
     const text = Object.assign(doc.createElement('span'), { className: 'nav-jump-text' });
     text.append(k, ' ', name, ' ', sub);
     card.append(plate, text);
@@ -147,7 +212,8 @@ export function mount(el, ctx = {}, opts = {}) {
   const recall = doc.createElement('a');
   recall.className = 'nav-key nav-recall';
   recall.href = '../';
-  recall.innerHTML = '<b>Recall</b><span>Back to the Observatory</span>';
+  recall.append(Object.assign(doc.createElement('b'), { textContent: t('arrival.jump.recall') }), ' ',
+    Object.assign(doc.createElement('span'), { textContent: t('arrival.jump.back') }));
   // T-2735: a plain click asks before going home (the page's recall prompt and reverse
   // ring); a modified one opens the Observatory as a link does.
   recall.addEventListener('click', (e) => {
@@ -155,26 +221,8 @@ export function mount(el, ctx = {}, opts = {}) {
     e.preventDefault();
     ctx.actions.recall(recall.href);
   });
-  const district = DISTRICT_DESTINATIONS.get(ctx.scene?.id);
-  if (district) {
-    const link = doc.createElement('a');
-    link.className = 'nav-key nav-district';
-    link.href = district.href;
-    link.dataset.scene = district.sceneId;
-    const name = Object.assign(doc.createElement('b'), { textContent: district.place });
-    const date = Object.assign(doc.createElement('span'), { textContent: `Alley Elevated · ${dateWords(district.date)}` });
-    link.append(name, ' ', date);
-    link.addEventListener('click', (e) => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      // The fair and downtown fields are separate. Use the destination anchor.
-      const go = () => jumpTo(district, opts);
-      const ask = opts.confirm ?? ctx.actions?.confirmJump;
-      if (ask) ask({ year: district.year, place: district.place, date: district.date, when: dateWords(district.date) }, go);
-      else go();
-    });
-    el.append(link);
-  }
+  const link = districtLink(doc, sceneId, visit, { ...opts, confirm: opts.confirm ?? ctx.actions?.confirmJump });
+  if (link) el.append(link);
   el.append(list, recall);
 }
 

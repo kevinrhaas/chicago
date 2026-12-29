@@ -3914,10 +3914,12 @@
       "status": "reconstructed-crowd-proxy",
       "runtime_enabled": true,
       "candidate_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -3925,7 +3927,7 @@
         "fall"
       ],
       "species_candidates": [],
-      "placement_note": "The same open-air picnic walla as 1871's street talk (crowd-walla-1871), here for the 1893 fair's visitors: talk from the people the scene draws about the listener, on the walks, the Court of Honor and the Midway.",
+      "placement_note": "The same open-air picnic walla as 1871's street talk (crowd-walla-1871), here for the 1893 fair's visitors: talk from the people the scene draws about the listener, on the walks, the Court of Honor and the Midway. Also used for nearby visitors on the 1933 fair's walks, as a reconstruction.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "fair-crowd",
@@ -3934,7 +3936,10 @@
         "people_few": 4,
         "people_full": 24,
         "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416).",
-        "scene": "1893"
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       },
       "highpass_hz": 150
     },
@@ -3958,10 +3963,12 @@
       "status": "reconstructed-crowd-proxy",
       "runtime_enabled": true,
       "candidate_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -3969,7 +3976,7 @@
         "fall"
       ],
       "species_candidates": [],
-      "placement_note": "Three people walking side by side on an outdoor concrete surface, recorded in an open courtyard: the fair's visitors' feet on its paved walks, from the people drawn close about the listener.",
+      "placement_note": "Three people walking side by side on an outdoor concrete surface, recorded in an open courtyard: the fair's visitors' feet on its paved walks, from the people drawn close about the listener. Also used for nearby visitors on the 1933 fair's walks, as a reconstruction.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "fair-footsteps",
@@ -3978,7 +3985,10 @@
         "people_few": 2,
         "people_full": 12,
         "note": "Level from the people drawn within 15 m, each counted 1 - d/15: silent up to 2, full at 12 (a busy walk). A level chosen by ear (L-1893-sound-4416).",
-        "scene": "1893"
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       }
     },
     {

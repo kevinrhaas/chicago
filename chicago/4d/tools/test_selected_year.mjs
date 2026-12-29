@@ -4,7 +4,7 @@ import { yearForProgress, createArrival } from '../renderers/web/js/arrival.js';
 import { createBoot } from '../renderers/web/js/boot-phases.js';
 import { civilYearFromSceneId, scenePresentation, arrivalTitles } from '../renderers/web/js/scene-presentation.js';
 import { createTimePortal } from '../renderers/web/js/time-portal.js';
-for (const year of [1812, 1835, 1871, 1904, 1920]) {
+for (const year of [1812, 1835, 1871, 1893, 1904, 1920, 1933]) {
   let prior = 2026;
   for (let i = 0; i <= 100; i++) {
     const value = yearForProgress(i / 100, 2026, false, year);
@@ -24,10 +24,16 @@ assert.equal(civilYearFromSceneId('1893broken'), null);
 const downtown = scenePresentation(district, '1893-07-01');
 assert.match(downtown.welcomeTitle, /summer 1893/);
 assert.match(downtown.announce, /1 July 1893/);
+assert.equal(downtown.place, 'Downtown Chicago');
+assert.match(downtown.intro, /return to the fair/);
+assert.equal(scenePresentation('1893', '1893-07-08').place, 'Jackson Park Fairgrounds');
+assert.equal(scenePresentation('1933', '1933-07-01').place, 'A Century of Progress');
 const eras = [];
 const portal = createTimePortal({ music: { era: value => eras.push(value) } });
 const districtBoot = createBoot({ now: () => 0 });
+const announceEl = {};
 const districtArrival = createArrival({ boot: districtBoot, targetYear: district, reducedMotion: true,
+  announceEl, targetDate: () => '1893-10-09',
   requestFrame: null, onYear: value => portal.year(value) });
 for (const phase of districtBoot.phases.filter(phase => phase.essential)) {
   districtBoot.start(phase.id);
@@ -36,6 +42,7 @@ for (const phase of districtBoot.phases.filter(phase => phase.essential)) {
 districtBoot.frameRendered();
 districtBoot.finish();
 assert.equal(districtArrival.state.year, 1893);
+assert.match(announceEl.textContent, /Downtown Chicago, 9 October 1893/);
 assert.equal(eras.at(-1), '1904');
 assert(!eras.includes('1835'));
 const prefire = scenePresentation('1871', '1871-10-08');
@@ -55,7 +62,7 @@ for (const e of prairie.entries) for (const source of e.source_ids || []) {
 // T-0472: the 1812 welcome names its fort, and every quote on its cards resolves.
 const fort = scenePresentation('1812', '1812-08-14');
 assert.equal(fort.eyebrow, 'The first Fort Dearborn');
-assert(fort.intro.includes('14 August 1812'));
+assert(fort.intro.includes('Fort Dearborn, 14 August 1812'));
 const scene1812 = JSON.parse(fs.readFileSync(new URL('../data/scenes/1812.json', import.meta.url)));
 assert(scene1812.cards.length && !scene1812.released);
 for (const card of scene1812.cards) for (const q of card.quotes || []) {

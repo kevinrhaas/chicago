@@ -278,7 +278,17 @@ export function walkLanes(spans, { clear = () => true, blocked = () => false, ma
     const near = [...spans.filter((s) => !s.walk && s.who !== w.who && overlap(s, w)).map((s) => ({ pts: s.pts, r: s.r ?? 0 })),
       ...laid.filter((l) => l.who !== w.who && overlap(l, w)).map((l) => ({ pts: l.pts, r: 0 }))];
     const shifted = (k) => w.pts.map((q) => ({ e: q.e + k.de, n: q.n + k.dn }));
-    const room = (pts) => near.reduce((m, q) => Math.min(m, lineGap(pts, q.pts) - q.r), Infinity);
+    // T-4325: each neighbour can only shrink the room. Once a shift
+    // cannot clear the lane or improve the fallback, it needs no more
+    // neighbours, building checks or searches for a place to stand.
+    const room = (pts, fallback = -Infinity) => {
+      let m = Infinity;
+      for (const q of near) {
+        m = Math.min(m, lineGap(pts, q.pts) - q.r);
+        if (m < LANE.m && m <= fallback) break;
+      }
+      return m;
+    };
     let best = { de: 0, dn: 0 }, bestRoom = room(w.pts);
     if (bestRoom < LANE.m) {
       const a = w.pts[0], b = w.pts[w.pts.length - 1], L = Math.hypot(b.e - a.e, b.n - a.n) || 1;
@@ -291,8 +301,9 @@ export function walkLanes(spans, { clear = () => true, blocked = () => false, ma
       for (let d = LANE.step_m; d <= max_m + 1e-9 && !found; d += LANE.step_m) {
         for (const [along, across] of dirs) {
           const k = { de: (fe * along + fn * across) * d, dn: (fn * along - fe * across) * d }, pts = shifted(k);
+          const r = room(pts, bestRoom + 0.05);
+          if (r < LANE.m && r <= bestRoom + 0.05) continue;
           if (!pts.every((q) => clear(q, q) && !blocked(q)) || !pts.slice(1).every((q, i) => clear(pts[i], q))) continue;
-          const r = room(pts);
           if (r >= LANE.m) { best = k; bestRoom = r; found = true; break; }
           if (r > bestRoom + 0.05) { best = k; bestRoom = r; }
         }
@@ -553,7 +564,7 @@ export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null, f
     }
     return box.get(fp);
   };
-  // In 1871 the city checks thousands of short legs while choosing lanes.
+  // In 1835 and 1871 the city checks thousands of short legs while choosing lanes.
   // Its building polygons are fixed before the first walk. Cache a superset
   // per 32 m square, padded by half a square so a short leg crossing the edge
   // still fits. Keep wall lists live and use the full list for longer legs.

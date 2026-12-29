@@ -55066,11 +55066,11 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 
 ### L-1933-sidewalk-clearance-4750 — Fitting yards and fair furnishings around public walks
 
-**Decision:** End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts.
-**Evidence:** The street section follows the earlier study of chicago_revised_municipal_code_1905, sections 2062, 2072 and 2077. The survey (usgs_jackson_park_quadrangle_1929) and the later aerial (ilhap_cook_1938_bwq_8_55) constrain the blocks. The fair plan (sanborn_1933_century_progress) and district traces constrain the approaches. See [the clearance review](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
-**What is reconstructed:** Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. The queue proposals are research leads only.
-**How to resolve:** Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions.
-**Ticket:** T-4750.
+**Decision:** End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts. Furnish both Soldier Field Greyhound stops and add four admission lanes at the North and 31st Street windows. Show visitors waiting for Adler lectures, the GE House of Magic and Wings of a Century. Use the existing fair people and ticket queue movements.
+**Evidence:** The street section follows the earlier study of chicago_revised_municipal_code_1905, sections 2062, 2072 and 2077. The survey (usgs_jackson_park_quadrangle_1929) and the later aerial (ilhap_cook_1938_bwq_8_55) constrain the blocks. The fair plan (sanborn_1933_century_progress) and district traces constrain the approaches. See [the clearance review](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md). The guide (century_of_progress_1933_official_guide, pp. 43, 143–144, 215–216, 220–221) describes the shows and express lane. Bartley (century_progress_visitor_guide_june_1933, p. 9) describes fare collection. The April plans (sanborn_1933_century_progress, images 1, 4–5) constrain the locations. Lohr (lohr_fair_management_sky_ride, pp. 135, 171, 208) describes the waits and three-bar turnstiles in retrospect. See [the site notes](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
+**What is reconstructed:** Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. Exact stops, apron edges, rails, fare apparatus, colours, sign layouts, the use of four specific gate windows, outdoor queue locations, the usher, waiting times and the sizes of the lines are illustrative. Adler's operating window is estimated. GE may have held its line inside. A separate pageant ticket booth remains unverified.
+**How to resolve:** Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions. Compare July 1 programmes, entrance photographs, an Electrical auditorium floor plan and a close view of the grandstand entrance with the proposed positions.
+**Ticket:** T-4750, T-4755.
 **Recorded:** 2026-12-29.
 
 ### L-1893-prairie-earlier-fronts-4754 — Prairie Avenue houses before their later additions and replacements
@@ -55091,11 +55091,26 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Ticket:** T-4753.
 **Recorded:** 2026-12-29.
 
-### L-1933-fair-lines-4755 — Boarding, admissions and show queues
+### L-1812-trek-a-note-for-the-wharf — A Note for the Wharf
 
-**Decision:** Furnish both Soldier Field Greyhound stops and add four admission lanes at the North and 31st Street windows. Show visitors waiting for Adler lectures, the GE House of Magic and Wings of a Century. Use the existing fair people and ticket queue movements.
-**Evidence:** The guide (century_of_progress_1933_official_guide, pp. 43, 143–144, 215–216, 220–221) describes the shows and express lane. Bartley (century_progress_visitor_guide_june_1933, p. 9) describes fare collection. The April plans (sanborn_1933_century_progress, images 1, 4–5) constrain the locations. Lohr (lohr_fair_management_sky_ride, pp. 135, 171, 208) describes the waits and three-bar turnstiles in retrospect. See [the site notes](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
-**What is reconstructed:** Exact stops, apron edges, rails, fare apparatus, colours, sign layouts, the use of four specific gate windows, outdoor queue locations, the usher, waiting times and the sizes of the lines are illustrative. Adler's operating window is estimated. GE may have held its line inside. A separate pageant ticket booth remains unverified.
-**How to resolve:** Compare July 1 programmes, entrance photographs, an Electrical auditorium floor plan and a close view of the grandstand entrance with the proposed positions.
-**Ticket:** T-4755.
+**Decision:** Walk from the parade through both south gates to the garden, around the outside to the landing and back to the gates.
+**Evidence:** Whistler’s 1808 draught and index and Quaife, chapter VI, describe the stockades, gardens and wharf. The Trek uses the existing first-fort tour stands.
+**What is reconstructed:** The note, route, errands, times and keepsake are invented for the walk. No dispatch or incident on August 14 is asserted.
+**How to resolve:** Check the sight lines and gates in the published scene. A real dispatch would require a dated letter or journal.
+**Recorded:** 2026-12-29.
+
+### L-1835-trek-parcel-at-the-forks — A Parcel at the Forks
+
+**Decision:** Walk the parcel errand out and back across the South Branch, stopping at the Green Tree and Wolf Point.
+**Evidence:** The evidence in A Parcel Across the River places the inns and gives the old settlers’ account of the branch bridges. The crossing between Lake and Randolph is an inferred location.
+**What is reconstructed:** The delivery, route, time and keepsake are for play. The two landings follow the model’s placement within the uncertain reach.
+**How to resolve:** A contemporary plan fixing the landings would narrow the crossing. Check the walk again if they move.
+**Recorded:** 2026-12-29.
+
+### L-1904-trek-two-doors-on-eighteenth — Two Doors on Eighteenth
+
+**Decision:** Compare the Glessner corner in J. W. Taylor’s print 2135 with the modeled corner, then find the service and stable entrances from the street.
+**Evidence:** Taylor’s photograph dates from about 1887–1889. The Glessner House Museum documents the service entrance and the HABS plans locate the stable doorway. The Prairie Avenue markers identify the other houses.
+**What is reconstructed:** The itinerary, viewing angles, time and keepsake are for play. The earlier photograph is a clue to the shape of the corner and cannot establish every street detail in 1904.
+**How to resolve:** Compare a dated 1904 street view if one becomes available. Recheck the sight lines when the street or its planting changes.
 **Recorded:** 2026-12-29.

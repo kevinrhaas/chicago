@@ -1,5 +1,5 @@
 /** Lazy catalog, route preview and session handoff. */
-import { addTable, tellingTable, readingChoice, WRITTEN } from './reading-level.js';
+import { addTable, tellingTable, readingChoice, showReadingOptions, WRITTEN } from './reading-level.js';
 import { understandingQuestions, createUnderstandingDraft } from './jaunt-understanding.js';
 import { renderUnderstandingCheck } from './jaunt-understanding-view.js';
 import { jauntInvestigation, createInvestigationDraft } from './jaunt-investigation.js';
@@ -271,6 +271,11 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   // table takes the place of the one before.
   let dropTellings = null, tellingsFor = null, siblings = null;
   async function tellings(content) {
+    if (!showReadingOptions(choice)) {
+      tellingsFor = null;
+      dropTellings?.(); dropTellings = siblings = null;
+      return;
+    }
     if (tellingsFor === content.id) return;
     tellingsFor = content.id;
     const rows = await catalog();

@@ -21,6 +21,18 @@
     "local_n": -11901.89,
     "yaw_deg": 210.5
   },
+  "roam_starts": {
+    "default": "grand_basin_west_bank",
+    "ids": [
+      "grand_basin_west_bank",
+      "stony_island_entrance",
+      "jaunt_ferris_wheel_site",
+      "midway_at_woodlawn",
+      "wooded_island",
+      "south_side_elevated_fair_approach",
+      "wild_west_show"
+    ]
+  },
   "anchors": [
     {
       "id": "wild_west_show",

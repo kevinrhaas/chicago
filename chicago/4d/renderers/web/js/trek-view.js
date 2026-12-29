@@ -90,6 +90,7 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
     + '<span class="tb-n"></span><span class="tb-pips" aria-hidden="true"></span><span class="tb-new" hidden></span>'
     + '<i class="tb-caret" aria-hidden="true">' + CARET + '</i></button>'
     + '<strong class="tb-goal"></strong><span class="tb-how" hidden></span></div>'
+    + '<figure class="tb-picture" hidden><img alt=""><figcaption></figcaption></figure>'
     + '<ol class="tb-done" hidden></ol>'
     + '<div class="tb-row tb-way"><i class="tb-arrow">' + ARROW + '</i><span class="tb-dir"></span><span class="tb-left"></span></div>'
     + '<div class="tb-ask" hidden><span class="tb-ask-q"></span><button type="button" class="tb-yes"></button>'
@@ -160,6 +161,18 @@ export function mountTrekBanner({ doc = globalThis.document, parent = null, onEn
     // T-4153: how to get there, where a ride is the way ("Take a State Street horse car ...").
     set('.tb-how', v.how ?? '');
     q('.tb-how').hidden = !v.how;
+    if (last.picture !== v.picture) {
+      const fig = q('.tb-picture'), p = v.picture;
+      last.picture = p;
+      fig.hidden = !p;
+      if (p) {
+        const img = fig.querySelector('img');
+        img.alt = p.title;
+        img.onerror = () => { fig.hidden = true; };
+        img.src = p.image;
+        fig.querySelector('figcaption').textContent = [p.credit, p.date || p.years].filter(Boolean).join(' · ');
+      }
+    }
     set('.tb-dir', v.direction ?? '');
     set('.tb-left', v.left ?? '');
     set('.tb-clock', v.clock ?? '');

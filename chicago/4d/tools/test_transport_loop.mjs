@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { circleRoute, roundedBlockRoute, createTransportLoop, preflightTransportRoute, preflightTransportRouteAsync } from '../renderers/web/js/transport-loop.js';
+import { circleRoute, roundedBlockRoute, createTransportLoop, preflightTransportRoute, preflightTransportRouteAsync, pacedRouteYield } from '../renderers/web/js/transport-loop.js';
 
 let count = 0;
 const near = (actual, expected, epsilon = 1e-9) => { assert(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`); count++; };
@@ -190,6 +190,57 @@ for (const chunk of [32, 128]) {
 await assert.rejects(preflightTransportRouteAsync({}, { yieldEvery: 129 }), /bounded preflight chunk/); count++;
 
 
+// Prairie Avenue's 128-sample chunks still get their normal scheduler
+// handoffs. An elapsed budget also crosses a paint even when those handoffs
+// run back to back. A hide instead of a frame releases the same wait.
+{
+  const saved = ['document', 'performance', 'scheduler', 'requestAnimationFrame', 'cancelAnimationFrame']
+    .map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  try {
+    let now = 0, yields = 0, frames = 0, hidden = false;
+    const pending = new Set(), page = new EventTarget();
+    const define = (key, value) => Object.defineProperty(globalThis, key, { configurable: true, value });
+    define('document', page);
+    define('performance', { now: () => now });
+    define('scheduler', { yield() { yields++; } });
+    define('requestAnimationFrame', callback => {
+      pending.add(callback);
+      queueMicrotask(() => {
+        if (hidden) { page.hidden = true; page.dispatchEvent(new Event('visibilitychange')); }
+        else { frames++; callback(); }
+      });
+      return callback;
+    });
+    define('cancelAnimationFrame', callback => pending.delete(callback));
+    const handoff = pacedRouteYield();
+    await handoff();
+    now = 1; await handoff();
+    assert.equal(frames, 0); count++;
+    now = 2; await handoff();
+    assert.equal(frames, 1); count++;
+    now = 5; hidden = true; await handoff();
+    now = 8; await handoff();
+    assert.equal(frames, 1); count++;
+    assert.equal(pending.size, 0); count++;
+    assert.equal(yields, 5); count++;
+    page.hidden = hidden = false;
+    const reads = [], supports = [];
+    const result = await preflightTransportRouteAsync({ row: preflightRow, route: asyncRoute,
+      heightAt(e, n) { reads.push([e, n]); return 1.31; }, clear: () => true,
+      support(pose) { now += .02; supports.push([pose.e, pose.n, pose.yaw]); } },
+    { yieldEvery: 128, yieldControl: pacedRouteYield() });
+    assert.equal(frames, 4); count++;
+    assert.deepEqual(result, async128.value); count++;
+    assert.deepEqual(reads, async128.reads); count++;
+    assert.deepEqual(supports, async128.supports); count++;
+  } finally {
+    for (const [key, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+}
+
 // Prioritized default continuation changes scheduling only. These are Node CPU
 // count/cancellation fixtures, never a substituted field in a rendered scene.
 const current1904 = JSON.parse(readFileSync(new URL('../data/transport/driven/loops.json', import.meta.url))).rows.find(row => row.scene === '1904');
@@ -247,6 +298,67 @@ assert.equal(beforeAnyRead.value.status, 'CANCELED_ROUTE_READING_NOT_PASS'); cou
 assert.equal(beforeAnyRead.reads.length, 0); count++;
 assert.deepEqual(beforeAnyRead.boundaries, [0]); count++;
 await assert.rejects(defaultScheduleReading({ rejectYield: true }), /native scheduler rejection/); count++;
+
+// T-4325. Calling the parked Glessner team while the street's paced
+// preflight is in flight must not launch a second copy of every team.
+{
+  const { createTownTransport } = await import('../renderers/web/js/town-transport.js');
+  const rows = JSON.parse(readFileSync(new URL('../data/transport/driven/loops.json', import.meta.url))).rows.filter(r => r.scene === '1904');
+  const id = rows.find(r => r.on_call).id;
+  const setup = (beforeBuild = () => {}, routeSupport = () => {}) => {
+    const built = [], released = [], problems = [];
+    const town = createTownTransport({ rows, sceneId: '1904', heightAt: () => 0, clear: () => true,
+      routeSupport, problems, makeAssembly: async row => {
+        built.push(row.id);
+        await beforeBuild(row);
+        return { root: {}, pose() {}, dispose() { released.push(row.id); } };
+      } });
+    return { town, built, released, problems };
+  };
+  {
+    const { town, built, problems } = setup();
+    const [, first, second] = await Promise.all([town.ready(), town.summon(id), town.summon(id)]);
+    assert.deepEqual(built, rows.map(row => row.id), 'one assembly per route, in street order'); count++;
+    assert.deepEqual(town.actors.map(a => a.id), built); count++;
+    assert(first && first === second && first === town.actorById(id)); count++;
+    assert.equal(town.pending(), 0); count++;
+    assert.deepEqual(problems, []); count++;
+    town.putAway(id);
+    const again = await town.summon(id);
+    assert(again && again !== first && built.length === rows.length + 1, 'can call again after a completed load'); count++;
+    town.dispose();
+  }
+  for (const cancel of ['dispose', 'withdraw']) {
+    const { town, built, problems } = setup();
+    const ready = town.ready(), call = town.summon(id);
+    if (cancel === 'dispose') town.dispose(); else town.putAway(id);
+    await ready;
+    assert.equal(await call, null); count++;
+    assert.deepEqual(built, cancel === 'dispose' ? [] : rows.filter(row => !row.on_call).map(row => row.id)); count++;
+    assert.deepEqual(problems, []); count++;
+    town.dispose();
+  }
+  {
+    let next = null;
+    const { town, built, problems } = setup(undefined, row => {
+      if (row.id !== id || next) return;
+      town.putAway(id);
+      next = town.summon(id);
+    });
+    assert.equal(await town.summon(id), null, 'a withdrawn preflight cannot own the next call'); count++;
+    assert.equal((await next)?.id, id); count++;
+    assert.deepEqual(built, rows.map(row => row.id)); count++;
+    assert.deepEqual(problems, []); count++;
+    town.dispose();
+  }
+  {
+    const { town, released, problems } = setup(row => { if (row.id === id) town.putAway(id); });
+    assert.equal(await town.summon(id), null, 'withdrawal during assembly cannot resurrect the carriage'); count++;
+    assert.deepEqual(released, [id]); count++;
+    assert.deepEqual(problems, []); count++;
+    town.dispose();
+  }
+}
 
 console.log(`transport loop: ${count} checks PASS`);
 

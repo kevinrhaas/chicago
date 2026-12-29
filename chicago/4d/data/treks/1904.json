@@ -1,0 +1,242 @@
+{
+ "schema_version": 1,
+ "scene": "1904",
+ "liberty": "L-1904-trek-two-doors-on-eighteenth",
+ "doc": "Self-guided walk. Each stand matches a scene anchor. Look targets follow the anchor sight lines. Tasks, props and times are invented for play.",
+ "treks": [
+  {
+   "id": "two-doors-on-eighteenth",
+   "kind": "trek",
+   "length": "short",
+   "minutes": 5,
+   "par_s": 220,
+   "title": "Two Doors on Eighteenth",
+   "premise": "Compare the two street fronts of the Glessner House. Find the service entrance and the carriage door, then look across at the Pullman House. Stay on the street.",
+   "start": {
+    "anchor": "field_house",
+    "at": [
+     1407.0,
+     -3328.0
+    ],
+    "yaw_deg": 146.0,
+    "label": "Prairie Avenue north of the Marshall Field House, looking south-east to its front",
+    "how": "Walk along Prairie Avenue to the Marshall Field house at 1905 South Prairie. Start just north of the house.",
+    "evidence": [
+     "field-caption"
+    ],
+    "r": 6
+   },
+   "goals": [
+    {
+     "anchor": "kimball_house",
+     "at": [
+      1398.0,
+      -3242.0
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "kimball",
+     "label": "The Kimball House",
+     "task": "Face the Kimball House across Prairie",
+     "how": "Walk north along Prairie Avenue and look northeast across the street.",
+     "text": "Look at the roofline above the street.",
+     "moment": {
+      "kind": "learn",
+      "text": "Solon S. Beman designed this French Châteauesque house for piano and organ maker William W. Kimball.",
+      "evidence": [
+       "kimball-marker"
+      ]
+     },
+     "evidence": [
+      "kimball-marker"
+     ],
+     "look_at": [
+      1423.44,
+      -3226.1
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "glessner_tour_corner",
+     "at": [
+      1404.5,
+      -3202
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "corner",
+     "label": "The Glessner House",
+     "task": "Match the corner in Taylor’s photograph",
+     "how": "At Eighteenth turn southwest. Find the corner where the long stone wall meets the Prairie front.",
+     "text": "Two street fronts meet here.",
+     "moment": {
+      "kind": "learn",
+      "text": "Taylor photographed this corner around 1887–1889, years before this 1904 walk.",
+      "evidence": [
+       "taylor"
+      ]
+     },
+     "evidence": [
+      "taylor"
+     ],
+     "picture": "a18-rba-taylor-2135-glessner-ne",
+     "look_at": [
+      1389.4,
+      -3223.17
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "glessner_tour_arch",
+     "at": [
+      1366,
+      -3207.7
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "arch",
+     "label": "The great arch",
+     "task": "Find the service entrance under the great arch",
+     "how": "Head west on Eighteenth. Face southwest toward the arch in the wall.",
+     "text": "Look beneath the stone arch.",
+     "moment": {
+      "kind": "learn",
+      "text": "The women who worked here had their entrance under this arch. The kitchen window was there too.",
+      "evidence": [
+       "kitchen-window"
+      ]
+     },
+     "evidence": [
+      "kitchen-window"
+     ],
+     "look_at": [
+      1357.2,
+      -3217.27
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "glessner_tour_stable",
+     "at": [
+      1333,
+      -3209.5
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "stable",
+     "label": "The Glessner stable",
+     "task": "Face the stable’s carriage doorway",
+     "how": "Continue west, then look southeast toward the stable end of the building.",
+     "text": "Another entrance on the same street.",
+     "moment": {
+      "kind": "learn",
+      "text": "The stable’s carriage doorway also opened on Eighteenth Street.",
+      "evidence": [
+       "stable-door"
+      ]
+     },
+     "evidence": [
+      "stable-door"
+     ],
+     "look_at": [
+      1343.31,
+      -3217.41
+     ],
+     "within_deg": 25
+    },
+    {
+     "anchor": "pullman_house",
+     "at": [
+      1406.0,
+      -3154.0
+     ],
+     "kind": "look",
+     "r": 4,
+     "id": "pullman",
+     "label": "The Pullman House",
+     "task": "Look back at the Pullman House",
+     "how": "Return east to Prairie Avenue. Go north past the house and turn southeast.",
+     "text": "You found the house across Prairie.",
+     "moment": {
+      "kind": "learn",
+      "text": "The Pullman House even had a private theatre with about 200 seats.",
+      "evidence": [
+       "pullman-marker"
+      ]
+     },
+     "evidence": [
+      "pullman-marker"
+     ],
+     "look_at": [
+      1434.29,
+      -3171.0
+     ],
+     "within_deg": 25
+    }
+   ],
+   "complete": "You read the corner from the street and found two ways into the same household.",
+   "keepsake": {
+    "id": "two-doors-on-eighteenth-keepsake",
+    "title": "A sketch of Eighteenth Street",
+    "text": "I found the great arch and the carriage entrance along one wall of the Glessner House.",
+    "family": "Wayfinding"
+   },
+   "evidence": [
+    {
+     "id": "field-caption",
+     "text": "Marshall Field Sr. residence at 1905 S. Prairie.",
+     "confidence": "attested",
+     "sources": [
+      "hmdb_prairie_lost_houses_1800_1900_east"
+     ],
+     "locator": "The transcription page's photograph caption."
+    },
+    {
+     "id": "kimball-marker",
+     "text": "William W. Kimball Residence. Built 1890; Solon S. Beman, architect. Built for the prominent Chicago piano and organ manufacturer in the French Chateauesque style.",
+     "confidence": "attested",
+     "sources": [
+      "hmdb_prairie_heritage_preserved"
+     ],
+     "locator": "The 1801 S. Prairie Avenue entry."
+    },
+    {
+     "id": "taylor",
+     "text": "Taylor photographed the Glessner House from the northeast around 1887–1889. The two street fronts meet at the corner.",
+     "confidence": "attested",
+     "sources": [
+      "taylor_2135_glessner_exterior_1887_1889"
+     ],
+     "locator": "Mounted print 2135, Ryerson & Burnham Archives, mqc 28805. See the northeast corner above the stone edging."
+    },
+    {
+     "id": "kitchen-window",
+     "text": "The women servants' entrance is set within the great arch on Eighteenth Street, and the kitchen window sits within the arch.",
+     "confidence": "attested",
+     "sources": [
+      "glessner_house_blog_home_for_servants_2014"
+     ],
+     "locator": "The post, on George Glessner's photograph of about 1890."
+    },
+    {
+     "id": "stable-door",
+     "text": "The stable's carriage doorway opens on Eighteenth Street.",
+     "confidence": "attested",
+     "sources": [
+      "habs_glessner_house_il_1015_drawings"
+     ],
+     "locator": "Sheets 2 and 5: the 18th Street carriage doorway."
+    },
+    {
+     "id": "pullman-marker",
+     "text": "The district marker names George M. Pullman Residence, built 1870-1876, Henry S. Jaffay architect, and (read in paraphrase) a theatre of about 200 seats, a pipe organ and a bowling alley, with later additions by Solon S. Beman including a palm room and a large conservatory.",
+     "confidence": "attested",
+     "sources": [
+      "hmdb_prairie_lost_houses_1600_1700"
+     ],
+     "locator": "The 1729 S. Prairie Avenue entry: its name line, and its description as read in paraphrase."
+    }
+   ]
+  }
+ ]
+}

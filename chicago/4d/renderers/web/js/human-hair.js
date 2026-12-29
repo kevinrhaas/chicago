@@ -32,6 +32,7 @@ export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
 import { hairRoomSteps } from './human-hair-room.js';
+import { surfaceGrid } from './human-variation.js';
 import { SLICE } from './human-build-steps.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
 import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
@@ -95,18 +96,18 @@ export function metricSurface(mesh, root) {
 
 /** Nearest vertex, by a 2 cm grid. */
 function grid(P, cell = .02) {
-  const cells = new Map(), key = (x, y, z) => `${x},${y},${z}`;
-  for (let i = 0; i < P.length / 3; i++) {
-    const k = key(Math.floor(P[3 * i] / cell), Math.floor(P[3 * i + 1] / cell), Math.floor(P[3 * i + 2] / cell));
-    if (!cells.has(k)) cells.set(k, []);
-    cells.get(k).push(i);
-  }
+  // T-4325: use the same compact cells as the garment fit, keeping hair's
+  // own first nonempty cube, xyz order, first vertex on a tie and three-ring limit.
+  const { first, next, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
+    xmax = Infinity, ymax = Infinity, zmax = Infinity } = surfaceGrid(P, cell);
   return (x, y, z) => {
     const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
     let best = -1, bd = Infinity;
     for (let r = 1; r <= 3 && best < 0; r++) {
-      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) {
-        for (const vi of cells.get(key(cx + i, cy + j, cz + k)) ?? []) {
+      const x1 = Math.max(xmin, cx - r), y1 = Math.max(ymin, cy - r), z1 = Math.max(zmin, cz - r);
+      const x2 = Math.min(xmax, cx + r), y2 = Math.min(ymax, cy + r), z2 = Math.min(zmax, cz + r);
+      for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) for (let k = z1; k <= z2; k++) {
+        for (let vi = first(i, j, k); vi >= 0; vi = next[vi] - 1) {
           const dx = P[3 * vi] - x, dy = P[3 * vi + 1] - y, dz = P[3 * vi + 2] - z, d = dx * dx + dy * dy + dz * dz;
           if (d < bd) { bd = d; best = vi; }
         }
@@ -207,24 +208,45 @@ function sampler(surface, keep, rand, withUV = false) {
   const uvAt = (i,j,k,w,u,v) => UV ? new THREE.Vector2(UV.getX(i)*w+UV.getX(j)*u+UV.getX(k)*v,UV.getY(i)*w+UV.getY(j)*u+UV.getY(k)*v) : null;
   let total = 0;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const centre = new THREE.Vector3(), normal = new THREE.Vector3();
   for (let t = 0; t < index.length; t += 3) {
     const i = index[t], j = index[t + 1], k = index[t + 2];
     a.fromArray(P, 3 * i); b.fromArray(P, 3 * j); c.fromArray(P, 3 * k);
     const nx = (N[3 * i] + N[3 * j] + N[3 * k]) / 3, ny = (N[3 * i + 1] + N[3 * j + 1] + N[3 * k + 1]) / 3, nz = (N[3 * i + 2] + N[3 * j + 2] + N[3 * k + 2]) / 3;
-    const centre = a.clone().add(b).add(c).divideScalar(3);
-    if (keep && !keep(centre, new THREE.Vector3(nx, ny, nz).normalize(), [i, j, k])) continue;
-    const area = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2;
+    centre.copy(a).add(b).add(c).divideScalar(3);
+    if (keep && !keep(centre, normal.set(nx, ny, nz).normalize(), [i, j, k])) continue;
+    const area = b.sub(a).cross(c.sub(a)).length() / 2;
     if (!(area > 0)) continue;
     total += area; tris.push([i, j, k]); cum.push(total);
   }
+  // Each facial sample projects only onto triangles within 4 mm. Lazily
+  // keep their expanded boxes in source order for the repeated projections.
+  const reach = .004;
+  let boxes;
   return {
     area: total,
     // Closest point ON the other cheek, with its own normal and bone weights.
     // Mirroring a card in space would make it float on an asymmetric head.
     project(point) {
       const triangle = new THREE.Triangle(), q = new THREE.Vector3(), bary = new THREE.Vector3();
-      let best = null, distance = .004 ** 2;
-      for (const [i, j, k] of tris) {
+      let best = null, distance = reach ** 2;
+      if (!boxes) {
+        const pad = reach + 1e-6; // round outward for the interpolated closest point
+        boxes = new Float64Array(6 * tris.length);
+        for (let h = 0; h < tris.length; h++) {
+          const [i, j, k] = tris[h];
+          for (let d = 0; d < 3; d++) {
+            const x = P[3 * i + d], y = P[3 * j + d], z = P[3 * k + d];
+            boxes[h * 6 + d] = Math.min(x, y, z) - pad;
+            boxes[h * 6 + d + 3] = Math.max(x, y, z) + pad;
+          }
+        }
+      }
+      for (let h = 0; h < tris.length; h++) {
+        const o = 6 * h;
+        if (point.x < boxes[o] || point.x > boxes[o + 3] || point.y < boxes[o + 1] || point.y > boxes[o + 4] ||
+          point.z < boxes[o + 2] || point.z > boxes[o + 5]) continue;
+        const [i, j, k] = tris[h];
         triangle.set(a.fromArray(P, 3*i), b.fromArray(P, 3*j), c.fromArray(P, 3*k));
         triangle.closestPointToPoint(point, q);
         const d = q.distanceToSquared(point);
@@ -479,7 +501,6 @@ function combed(cut, f, p, n) {
 
 /** Lay one card: a ribbon from `root` along the comb, a few millimetres off the surface. */
 function layCard(out, { start, n0, length, segments, width, lift, dir, surface, nearest, project = null, reach, rand, curl, weights, seed, layer, hang = false, taper = false, wave = 0, waveLen = .06 }) {
-  const p = start.clone().addScaledVector(n0, lift.root), n = n0.clone();
   const step = length / segments, wob = (rand() - .5) * 2 * curl;
   // T-3553: a wave (William Grey's sheet): the strand bends one way and back along its length,
   // `waveLen` from crest to crest, every strand of the head nearly in step with its neighbours,
@@ -487,16 +508,34 @@ function layCard(out, { start, n0, length, segments, width, lift, dir, surface, 
   // strands each zigzagging its own way). Drawn only for a cut that waves, so no other head's
   // strands move.
   const phase = wave ? (rand() - .5) * 1.2 : 0;
-  const pts = [], nrm = [], tan = [];
-  let d = dir(p, n);
+  if (!out) return; // thin edge: spend the same random choices, no discarded ribbon
+  const p = start.clone().addScaledVector(n0, lift.root), n = n0.clone();
+  const base = out.position.length / 3, b = new THREE.Vector3(), q = new THREE.Vector3(), nq = new THREE.Vector3();
+  let tangent = dir(p, n), d = tangent.clone();
   for (let s = 0; s <= segments; s++) {
     d.addScaledVector(n, -d.dot(n));
     if (d.lengthSq() < 1e-10) d.set(0, -1, 0).addScaledVector(n, -n.y);
     d.normalize();
     // The sheen runs along the comb itself, not each card's own wander, so neighbours shine together.
-    const t = dir(p, n); t.addScaledVector(n, -t.dot(n));
-    pts.push(p.clone()); nrm.push(n.clone()); tan.push(t.lengthSq() > 1e-10 ? t.normalize() : d.clone());
+    tangent.addScaledVector(n, -tangent.dot(n));
+    if (tangent.lengthSq() > 1e-10) tangent.normalize(); else tangent.copy(d);
+    // Both edges depend only on this point. Write the pair now instead of
+    // cloning a ribbon's worth of positions, normals and tangents.
+    b.crossVectors(n, tangent).normalize();
+    const t = s / segments;
+    const edge = taper ? (.45 + .55 * smooth(0, .27, t)) * (1 - .89 * smooth(.35, .89, t)) : 1;
+    const w = width * (1 - .55 * s / segments) * edge / 2;
+    for (let side = -1; side <= 1; side += 2) {
+      const v = q.copy(p).addScaledVector(b, side * w);
+      out.position.push(v.x, v.y, v.z);
+      out.normal.push(n.x, n.y, n.z);
+      out.strand.push(tangent.x, tangent.y, tangent.z);
+      out.card.push(side < 0 ? 0 : 1, t, seed, layer);
+      out.skinIndex.push(...weights.index); out.skinWeight.push(...weights.weight);
+    }
     if (s === segments) break;
+    const i = base + 2 * s;
+    out.index.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
     // Turn a little about the normal (a curl), then step and settle back over the surface.
     const bend = wave ? wave * Math.cos(phase + 2 * Math.PI * (s + .5) * step / waveLen) : 0;
     d.applyAxisAngle(n, wob * (1 + s * .3) + bend).normalize();
@@ -508,35 +547,15 @@ function layCard(out, { start, n0, length, segments, width, lift, dir, surface, 
       p.copy(projected.p).addScaledVector(projected.n,want);
       n.copy(projected.n).lerp(n,.35).normalize();
     } else if (vi >= 0) {
-      const q = new THREE.Vector3().fromArray(surface.P, 3 * vi), nq = new THREE.Vector3().fromArray(surface.N, 3 * vi);
-      const off = p.clone().sub(q), h = off.dot(nq), side = off.addScaledVector(nq, -h).length();
+      q.fromArray(surface.P, 3 * vi); nq.fromArray(surface.N, 3 * vi);
+      const off = b.subVectors(p, q), h = off.dot(nq), side = off.addScaledVector(nq, -h).length();
       const want = lift.root + (lift.tip - lift.root) * (s + 1) / segments;
       if (side < reach && (!surface.bare || !surface.bare[vi])) { p.addScaledVector(nq, want - h); n.copy(nq).lerp(n, .35).normalize(); }
       else if (hang) p.y -= step * .25;   // past the cap's edge: a long strand hangs,
       else p.addScaledVector(d, -step);   // a short one ends there
     }
-    d = dir(p, n).lerp(d, .5);
-  }
-  const base = out.position.length / 3;
-  for (let s = 0; s <= segments; s++) {
-    const b = new THREE.Vector3().crossVectors(nrm[s], tan[s]).normalize();
-    // A free lock narrows from its fullest section into both the rooted
-    // end and a fine tip, even if individual strands fall below a pixel.
-    const t = s / segments;
-    const edge = taper ? (.45 + .55 * smooth(0, .27, t)) * (1 - .89 * smooth(.35, .89, t)) : 1;
-    const w = width * (1 - .55 * s / segments) * edge / 2;
-    for (const side of [-1, 1]) {
-      const v = pts[s].clone().addScaledVector(b, side * w);
-      out.position.push(v.x, v.y, v.z);
-      out.normal.push(nrm[s].x, nrm[s].y, nrm[s].z);
-      out.strand.push(tan[s].x, tan[s].y, tan[s].z);
-      out.card.push(side < 0 ? 0 : 1, s / segments, seed, layer);
-      out.skinIndex.push(...weights.index); out.skinWeight.push(...weights.weight);
-    }
-    if (s < segments) {
-      const i = base + 2 * s;
-      out.index.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
-    }
+    tangent = dir(p, n);
+    d = tangent.clone().lerp(d, .5);
   }
 }
 
@@ -547,14 +566,27 @@ function layCard(out, { start, n0, length, segments, width, lift, dir, surface, 
 const LASH_LAYER = -1.3;
 
 /** For a point on a lid's inner margin, the foremost skin just above it (its front rim). */
-function rimFinder(face, f) {
+function rimFinder(face, f, edges) {
   const n = face.count, L = new Float32Array(n * 3), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { v.fromArray(face.P, 3 * i).sub(f.o); L[3 * i] = v.dot(f.x); L[3 * i + 1] = v.dot(f.y); L[3 * i + 2] = v.dot(f.z); }
+  // Every root interpolates one of these edges. Keep vertices within
+  // the rim search's reach of the whole run, in their original order.
+  const candidates = [];
+  let low = Infinity, high = -Infinity;
+  for (const edge of edges) for (const end of [edge.pa, edge.pb]) {
+    const y = v.copy(end).sub(f.o).dot(f.y);
+    low = Math.min(low, y); high = Math.max(high, y);
+  }
+  for (let i = 0; i < n; i++) {
+    v.fromArray(face.P, 3 * i).sub(f.o); L[3 * i + 1] = v.dot(f.y);
+    if (L[3 * i + 1] < low - .002 || L[3 * i + 1] > high + .002) continue;
+    L[3 * i] = v.dot(f.x); L[3 * i + 2] = v.dot(f.z);
+    candidates.push(i);
+  }
   return (p, fallback) => {
     v.copy(p).sub(f.o);
     const x = v.dot(f.x), y = v.dot(f.y);
     let best = fallback, bz = -Infinity;
-    for (let i = 0; i < n; i++) {
+    for (const i of candidates) {
       if (Math.abs(L[3 * i] - x) > .0025 || L[3 * i + 1] < y - .001 || L[3 * i + 1] > y + .0015) continue;
       if (L[3 * i + 2] > bz) { bz = L[3 * i + 2]; best = i; }
     }
@@ -679,16 +711,13 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
   // alone beyond the others reads as a tuft lying on the forehead. There the last of the edge
   // keeps none, and a lock kept near it is drawn narrower.
   const broad = lod >= 1 ? EDGE.broad : null, edgeFloor = broad ? broad.floor : EDGE.floor;
-  // The choice draws on a seed of its own, and a card not kept is still laid, into a scratch
-  // buffer: the person's own seed is spent exactly as before, so every other card, and the face's
-  // hair grown after these, keeps its place.
+  // A skipped card still spends the same random choices inside layCard,
+  // so every later card and the facial hair stay in place.
   const edgeRand = seeded(`${seed}|${style.cut}|${lod}|edge`);
-  const scratch = { position: [], normal: [], strand: [], card: [], skinIndex: [], skinWeight: [], index: [], cards: [] };
   for (let c = 0; c < level.scalp && laid < want; c++) {
     const s = area.draw();
     if (!s) break;
     const edge = edgeKeep(s), kept = edgeRand() <= edgeFloor + (1 - edgeFloor) * edge;
-    if (!kept) for (const k in scratch) scratch[k].length = 0;
     const top = smooth(.25, .75, s.n.dot(f.y)), back = smooth(.2, .7, -s.n.dot(f.z)) * (1 - top);
     const side = Math.max(0, 1 - top - back);
     const len = Math.max(.006, (cut.lengths_cm.top * top + cut.lengths_cm.back * back + cut.lengths_cm.side * side) / 100 * (.8 + .35 * rand()));
@@ -699,14 +728,14 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     // At the leading edge of a thinning fringe, soften the sparse temple
     // wisps against skin without removing roots or changing the card budget.
     const fringe = cut.bald ? smooth(0, .024, cut.bald.front_z_cm / 100 - (s.p.dot(f.z) - f.o.dot(f.z))) : 1;
-    layCard(kept ? out : scratch, {
+    layCard(kept ? out : null, {
       start: s.p, n0: s.n, length: len * (.85 + .15 * fringe), width: width * (.7 + .3 * fringe) * (broad ? broad.width + (1 - broad.width) * edge : 1),
       segments: Math.max(2, Math.min(level.segments + (cut.wave ? 3 : 0), Math.round(len / .01) + 1)),
       lift: { root: cut.lift_mm.root / 1000 * (.6 + .8 * rand()), tip: cut.lift_mm.tip / 1000 * (.6 + .8 * rand()) },
       dir: (p, n) => combed(cut, f, p, n), surface: scalp, nearest: nearScalp, reach: CARDS.shell_reach_m, rand, curl: cut.curl,
       taper: cut.flow === 'centre_part_down' || !!cut.bald, hang: !!cut.hang && s.n.dot(f.z) < .25, // never down over the brow
       wave: cut.wave ?? 0, waveLen: (cut.wave_cm ?? 6) / 100,
-      weights: weightsOf(hair, s.vertex, same), seed: rand(), layer: rand(),
+      weights: kept ? weightsOf(hair, s.vertex, same) : null, seed: rand(), layer: rand(),
     });
     if (kept) grown.scalp++;
     if ((c & 127) === 127) yield;
@@ -773,7 +802,11 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
   // Beards, moustaches and whiskers, from the face's own skin.
   if (skin && style.facial?.length && !level.tail_only) {
     yield;
-    const face = metricSurface(skin, root), nearFace = grid(face.P, .01), skinNear = skinLookup(face, { near: facialBox(f, style.facial.map(name => PHOTO_PIECES.includes(name) ? style[name] : FACIAL_HAIR[name])) });
+    const face = metricSurface(skin, root);
+    yield SLICE;
+    const nearFace = grid(face.P, .01);
+    yield SLICE;
+    const skinNear = skinLookup(face, { near: facialBox(f, style.facial.map(name => PHOTO_PIECES.includes(name) ? style[name] : FACIAL_HAIR[name])) });
     yield;
     const names = hair.skeleton.bones.map(b => b.name), skinBones = skin.skeleton.bones;
     const toBones = i => Math.max(0, names.indexOf(skinBones[i]?.name));
@@ -807,7 +840,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         // The lid's edge in the skin is its inner margin, against the eyeball; the lid stands
         // a few millimetres thick in front of it. A lash roots at its front rim: the foremost
         // skin a little above the margin at that point.
-        const rim = rimFinder(face, f);
+        const rim = rimFinder(face, f, edges);
         const want = Math.round(level.facial * piece.per_cm * total * 100);
         for (let c = 0; c < want && total > 0; c++) {
           let r = rand() * total, e = edges[0];
@@ -824,6 +857,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
           out.cards.push({ first, last: out.position.length / 3, vertex: vi, root, lash: true });
           grown.facial[name] = (grown.facial[name] ?? 0) + 1;
         }
+        yield SLICE;
         continue;
       }
       const r = piece.region_cm;
@@ -858,6 +892,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       // millimetres tall otherwise takes only the few skin triangles whose centres fall in it,
       // and its hairs bunch over those triangles in clumps with bare skin between.
       let region = sampler(face, piece.exact ? (c, n, tri) => keep(c, n, tri, .9) : keep, rand,!!piece.contains);
+      yield SLICE;
       // T-4302: a moustache grows from the upper lip. Skin the jaw carries (the lower lip and
       // below) takes no root of one, so in speech the whole moustache stays with the upper lip.
       const upper = /^moustache/.test(name) ? s => !s.tri || jawShare(skin, s, toBones, jaw) <= FACIAL_BIND.moustache_jaw_max : null;
@@ -880,7 +915,10 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       // apart, a few tries each, so the hairs lie as a smooth band, not in random clumps.
       const spacing = piece.even ? piece.even * Math.sqrt(region.area / Math.max(1, want)) : 0, roots = [];
       let partner = null, pairLength = 1, pairEdge = 1;
+      yield SLICE;
       for (let c = 0; c < want; c++) {
+        // Rejected pairs still cost projection and spacing searches.
+        if (c && (c & 31) === 0) yield SLICE;
         let s = partner; partner = null;
         const paired = !!s;
         s ??= region.draw();
@@ -933,6 +971,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         grown.facial[name] = (grown.facial[name] ?? 0) + 1;
         if ((c & 127) === 127) yield;
       }
+      yield SLICE;
     }
   }
   // The face's own morphs (T-3493: "her eyelashes dont move"): each facial card moves with the

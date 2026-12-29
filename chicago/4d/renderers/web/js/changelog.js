@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4394, ts: '2026-12-29T15:55:43.011Z', date: 'Dec 29, 2026, 9:55 AM CT', title: 'Faster close-ups on crowded streets', kind: 'improvement',
+    items: [
+      'People come into detail sooner on Lake Street and Prairie Avenue. Their clothes, hair and hand poses take less time to prepare as you approach.',
+      'The walk past Prairie Avenue’s houses has fewer long pauses as people and horse teams arrive.',
+    ] },
+  { v: 4393, ts: '2026-12-29T13:31:52.783Z', date: 'Dec 29, 2026, 7:31 AM CT', title: 'Faster crowds and steadier tree shadows on walks', kind: 'improvement',
+    items: [
+      'Nearby people take less work to dress and animate, with the same clothing, hair and number of pedestrians.',
+      'Return to a street and its trees settle into the same shapes and shade, even with the clock paused.',
+    ] },
   { v: 4392, ts: '2026-12-29T10:58:06.647Z', date: 'Dec 29, 2026, 4:58 AM CT', title: 'Smoother carriage arrivals on older PCs', kind: 'improvement',
     items: [
       'On 32-bit desktops, carriage drivers and passengers prepare their clothing out of view to reduce pauses as the carriage appears.',

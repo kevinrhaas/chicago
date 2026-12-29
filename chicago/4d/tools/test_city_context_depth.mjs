@@ -111,6 +111,82 @@ city.group.traverse(o=>{
 assert.equal(near.length,4,'all building instance batches are tested');
 assert.equal(bridges.length,1,'the two portable bridge primitives form one material batch');
 assert(near.every(o=>o.userData.treeCount===0),'no portable tree crown remains');
+// T-4325. The city reuses static transforms, but a nested overlay,
+// reparenting and calls through either Three update path must still work.
+{
+  const group = city.group, block = near[0], sign = new THREE.Object3D();
+  assert.equal(block.matrixAutoUpdate, false);
+  group.updateMatrixWorld(true);
+  const at = block.matrixWorld.clone();
+  group.position.x = 7;
+  group.updateWorldMatrix(false, true, true);
+  assert.notDeepEqual(block.matrixWorld, at);
+  group.position.x = 0;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(block.matrixWorld, at);
+  block.add(sign);
+  sign.position.y = 3;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.position.y = 4;
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, at.clone().multiply(sign.matrix));
+  sign.matrixAutoUpdate = false;
+  group.add(sign);
+  sign.matrixWorld.makeTranslation(72, 0, 0);
+  group.updateMatrixWorld(true);
+  assert.deepEqual(sign.matrixWorld, sign.matrix);
+  group.remove(sign);
+}
+// A skipped leaf must rejoin on every supported invalidation path. Exercise
+// ordinary mesh and instanced mesh paths, including a live callback that
+// changes a later sibling in the middle of a cached pass.
+{
+  const { fixedStreetMatrices, StreetMesh, StreetInstances } = await import('../renderers/web/js/fixed-street-matrices.js');
+  assert(near.every(m => m instanceof StreetInstances) && far.every(m => m instanceof StreetMesh));
+  const group = new THREE.Group(), trigger = new THREE.Object3D();
+  const mesh = new StreetMesh(box(), plain), instances = new StreetInstances(box(), plain, 1);
+  let touch = false, calls = 0, ordinary = 0;
+  trigger.updateMatrixWorld = function (force) {
+    ordinary++;
+    if (touch) { instances.position.y = 16; instances.updateMatrix(); touch = false; }
+    THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
+  };
+  group.add(trigger, mesh, instances);
+  fixedStreetMatrices(group);
+  group.updateMatrixWorld(true);
+  touch = true;
+  group.updateMatrixWorld(true);
+  assert.equal(instances.matrixWorld.elements[13], 16, 'an earlier live sibling invalidates the rest of this pass');
+  group.updateMatrixWorld(true);
+  assert.equal(ordinary, 3, 'a custom callback runs on every pass');
+  mesh.matrix.makeTranslation(3, 0, 0);
+  mesh.matrixWorldNeedsUpdate = true;
+  group.updateMatrixWorld(false);
+  assert.equal(mesh.matrixWorld.elements[12], 3, 'an explicit matrix edit reaches a clean leaf');
+  mesh.matrixAutoUpdate = true;
+  for (const x of [4, 5]) {
+    mesh.position.x = x;
+    group.updateMatrixWorld(true);
+    assert.equal(mesh.matrixWorld.elements[12], x, 'an automatic local transform stays live');
+  }
+  const original = instances.updateMatrixWorld;
+  instances.updateMatrixWorld = original;
+  group.updateMatrixWorld(true);
+  instances.updateMatrixWorld = function (force) { calls++; original.call(this, force); };
+  group.updateMatrixWorld(true);
+  group.updateMatrixWorld(true);
+  assert.equal(calls, 2, 'a late override runs even when the old method had been assigned back');
+  const before = mesh.matrixWorld.clone();
+  group.remove(mesh);
+  const replacement = new THREE.Object3D();
+  replacement.position.x = 21;
+  group.add(replacement);
+  mesh.position.x = 22;
+  group.updateMatrixWorld(true);
+  assert.equal(replacement.matrixWorld.elements[12], 21);
+  assert.deepEqual(mesh.matrixWorld, before, 'a same-size replacement drops the detached mesh');
+}
 const [stem]=city.treeStems();
 assert.equal(city.treeStems().length,1,'the tree has exactly one renderer handoff');
 assert.deepEqual([stem.id,stem.e,stem.n,stem.y,stem.h,stem.crownW],['context:1871:tree',90,20,0,6,4]);

@@ -4,6 +4,7 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { fixedStreetMatrices, StreetMesh, StreetInstances } from './fixed-street-matrices.js';
 import { surfaceIndex } from './surface-index-1871.js';
 import { CityPlacement, mapFootprints } from './city-footprints-1871.js';
 import { onesAttribute } from './shared-ones.js';
@@ -898,7 +899,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         material.side=PLANK_FLOOR_SIDE;
         materials.add(material);
       }
-      const mesh=new THREE.Mesh(geometry,material);
+      const mesh=new StreetMesh(geometry,material);
       mesh.name=`context:1871:infrastructure:${[...batch.layers].join('+')}:${batch.material.name}`;
       mesh.receiveShadow=true; mesh.castShadow=batch.castShadow;
       if (mesh.castShadow) mesh.customDepthMaterial=depthFor(batch.material);
@@ -1016,7 +1017,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const key of Object.keys(mesh.geometry.attributes)) mesh.geometry.deleteAttribute(key);
     mesh.geometry.setIndex(null);
     const made=pieces.map(({geometry,key,triangles})=>{
-      const piece=new THREE.Mesh(geometry,mesh.material);
+      const piece=new StreetMesh(geometry,mesh.material);
       piece.name=`${mesh.name}:${key}`; piece.renderOrder=mesh.renderOrder;
       piece.receiveShadow=mesh.receiveShadow; piece.castShadow=mesh.castShadow;
       if (mesh.customDepthMaterial) piece.customDepthMaterial=mesh.customDepthMaterial;
@@ -1397,7 +1398,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       if (roomForms?.some(Boolean)) geometry.setAttribute('aFrForm',new THREE.InstancedBufferAttribute(Uint8Array.from(roomForms),1));
       geometries.add(geometry);
     }
-    const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
+    const mesh=new StreetInstances(geometry,material,rows.length);
     mesh.name=`context:1871:${name}:near`;
     rows.forEach((r,index)=>{
       place(r); mesh.setMatrixAt(index,matrix); mesh.setColorAt(index,color);
@@ -1509,7 +1510,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     geometry.setAttribute('_confidence',conf.every(v=>v===1) ? onesAttribute(vertexCount) : new THREE.BufferAttribute(conf,1));
     geometry.setIndex(new THREE.BufferAttribute(indices,1)); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
     geometries.add(geometry);
-    const mesh=new THREE.Mesh(geometry,farMaterial);
+    const mesh=new StreetMesh(geometry,farMaterial);
     mesh.name=`context:1871:tile:${tile.e},${tile.n}:far`; mesh.receiveShadow=true;
     mesh.userData.contextTier='far'; mesh.userData.ranges=ranges; mesh.userData.majorIndexCount=majorIndexCount;
     mesh.userData.tallIndexCount=tallIndexCount;
@@ -1551,7 +1552,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       geometry.setAttribute('_confidence',onesAttribute(p.length/3));
       geometry.setIndex(idx); geometry.computeBoundingSphere(); geometry.computeBoundingBox();
       geometries.add(geometry);
-      const mesh=new THREE.Mesh(geometry,walkMaterial);
+      const mesh=new StreetMesh(geometry,walkMaterial);
       mesh.name=`context:1871:tile:${tile.e},${tile.n}:aprons`; mesh.receiveShadow=true;
       // The walk's planking draws as a ground decal after everything opaque; its apron with it,
       // just before it: at one order the two swapped places as the eye moved (Kevin, 2026-12-06,
@@ -1936,5 +1937,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const children=group.children; group.children=[];
     for (const child of children) { child.parent=null; child.dispatchEvent({ type:'removed' }); }
   };
+  fixedStreetMatrices(group);
   return out;
 }

@@ -1,5 +1,16 @@
 # Author a jaunt
 
+## One edition for visitors
+
+Write one full story for adults (18+) in the same clear language as the Prairie
+Avenue tours, roughly ages 11–13 (US grades 6–8). Keep historical detail and
+appropriate content warnings. Use `audience: adults` and `grade_band: 6-8` for a
+new adult tour. A standalone story needs no `version_of` or school companion.
+
+Keep earlier editions available to people who select them in Display settings
+and to existing classes. Do not create, translate or record additional versions
+to fill age bands. Commission one narration script per story per language.
+
 A jaunt is one JSON file in `data/jaunts/`, named for its stable `id`. Start from
 `new-in-chicago.json`. Add content without changing the engine. **No engine change
 in a content PR:** a new mechanic needs its own implementation ticket first.
@@ -61,7 +72,7 @@ Families: **Provisions**, **Livelihood**, **Wayfinding**, **News & Knowledge**,
 ## Spoken words
 
 Every jaunt may be read aloud (docs/AUDIO.md § Narration), so write every stop, opening and
-ending to be heard as well as read, in every grade band and language (owner, 2026-11-19, T-3696:
+ending to be heard as well as read, in the chosen language (owner, 2026-11-19, T-3696:
 the smooth style "applies for all the jaunts"). Group a stop's facts into a few subjects and join
 them with a short line that carries no fact (*"Now, about this house."*, *"Here is my favorite
 story."*); never more than about five bare facts in a row; end on the hand-on to the next stop.

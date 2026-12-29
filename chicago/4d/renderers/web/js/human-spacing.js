@@ -627,6 +627,8 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
   // the shared turn can arrive too late. Use the original choices until
   // a full response interval has elapsed at a finer cadence.
   let recover = 0;
+  // One curve at a time, consumed before the next candidate overwrites it.
+  const at = new Float64Array(LOOK_AT_S.length * 2);
   function anticipate(list, dt, vis) {
     if (!(dt > 0)) return;
     const size = 3, grid = cells(list, size), reach = Math.ceil(LOOK_M / size);
@@ -746,7 +748,6 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       // (STEER_RATE_DEG_S) from the turn they have now, at the pace picked. Taken as if at once, a
       // way back round the other side of a knot of people standing looked clear, and the turn back
       // swept them on at a walk through whoever stood between (T-4320, crossings #41 and #89).
-      const at = new Float64Array(LOOK_AT_S.length * 2);
       const course = (th, s) => {
         let e = pa.e, n = pa.n, t = 0, cth = m.th;
         const v = v0 * s;
@@ -763,7 +764,12 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       };
       // Across their way, where the nearest of their party will be in half a second (T-4322).
       const mateLat = mate ? (mate.e - pa.e) * re + (mate.n - pa.n) * rn : null;
-      for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
+      // T-4325: all later charges are nonnegative. Preserve the original order
+      // (straight at full pace first, ties keep the first winner). Even a losing
+      // course can show that a waiting walker has a way on: keep checking those
+      // until one is clear, if their pace can reach the held threshold below.
+      const canWait = m.s - PACE_RATE_S * dt < 0.3;
+      choices: for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
         // Their step aside after a second of it: back toward their way is better.
         const lat1 = a.spaceE * re + a.spaceN * rn + Math.sin(th * D2R) * v0 * s;
         // And within PASS_MAX_M (or just past the end of a standing team) after half a second: the
@@ -784,6 +790,8 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)
           + (aim == null ? 0.15 * Math.max(0, Math.abs(lat1) - 0.3) : 0.8 * Math.min(2, Math.abs(lat1 - aim)))
           + 0.3 * (Math.abs(th - m.planTh) / STEER_MAX_DEG + Math.abs(s - m.planS));
+        const checkClear = canWait && !clear && s >= 0.5 && Math.abs(th) <= ON_DEG;
+        if (!checkClear && best && cost >= best.cost) continue;
         const arrive = s > 0 ? left / (v0 * s) : Infinity;
         // `room`: of the hits, what is only for coming inside the visitor's room, not for reaching them.
         let hits = 0, bar = 0, room = 0;
@@ -797,7 +805,9 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
           if (t > arrive + 0.2) break;
           const pe = back ? at[2 * k] : pa.e + vce * t, pn = back ? at[2 * k + 1] : pa.n + vcn * t;
           for (const o of others) {
-            const d = Math.hypot(pe - (o.e + o.ve * t), pn - (o.n + o.vn * t));
+            const de = pe - (o.e + o.ve * t), dn = pn - (o.n + o.vn * t);
+            if (Math.abs(de) > o.need || Math.abs(dn) > o.need) continue;
+            const d = Math.hypot(de, dn);
             if (d >= o.need) continue;
             if (o.must == null) { hits += (d < 2 * BODY_R_M ? 40 : 10) * (o.need - d) / o.need * w; continue; }
             const near = ROOM_COST * (o.need - d) / o.need * w;
@@ -811,6 +821,7 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
             if (walls.length && outsideWall(pe, pn)) bar += 30 * w;
             if (hitsGoods(a, pe, pn)) bar += 20 * w;
           }
+          if (!checkClear && best && cost + (hits + bar) >= best.cost) break;
         }
         // A tie-breaker for a busy crossing, bounded below the cost of a barrier.
         if (sharing) {
@@ -820,8 +831,9 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
         }
         cost += hits + bar;
         if (th === 0 && s === 1) straight = hits;
-        if (s >= 0.5 && Math.abs(th) <= ON_DEG && hits - room + bar < 1e-9) clear = true;
+        if (checkClear && hits - room + bar < 1e-9) clear = true;
         if (!best || cost < best.cost) best = { cost, th, s };
+        if (cost === 0 && (!canWait || clear)) break choices;
       }
       best ??= { th: 0, s: 1 };
       m.planTh = best.th; m.planS = best.s;

@@ -1068,6 +1068,33 @@ function yieldRouteTask() {
     : new Promise(resolve => setTimeout(resolve, 0));
 }
 
+/**
+ * T-4325. On Prairie Avenue many 128-sample checks can chain through
+ * scheduler.yield() before a single paint. Keep that yield and its initial
+ * deferral, but let a frame through after two milliseconds across chunks.
+ * A tab hidden while waiting must still be able to cancel or finish.
+ */
+export function pacedRouteYield() {
+  if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined') return undefined;
+  let deadline;
+  return async () => {
+    if (deadline !== undefined && performance.now() >= deadline) {
+      if (!document.hidden) await new Promise(resolve => {
+        const frame = requestAnimationFrame(resume);
+        function resume() {
+          cancelAnimationFrame(frame);
+          document.removeEventListener('visibilitychange', resume);
+          resolve();
+        }
+        document.addEventListener('visibilitychange', resume);
+      });
+      deadline = undefined;
+    }
+    await yieldRouteTask();
+    deadline ??= performance.now() + 2;
+  };
+}
+
 /** Cooperative version for an already entered town. It yields BEFORE the first
  * reading and between small chunks; main's first frame and welcome never wait on it. */
 export async function preflightTransportRouteAsync(configuration, {

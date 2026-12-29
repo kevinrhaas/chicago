@@ -66,8 +66,8 @@ export const ITEMS = Object.freeze({
   'fare-1893': { year: '1893', given: 'arrival', uses: ['stops'], spent: 'moving-sidewalk', source: 'flinn_1893_official_guide' },
   'map-1904': { year: '1904', given: 'arrival', uses: ['map'], source: 'talbot_1904_railroad_map' },
 });
-/** The item ids of a year, in the order the Pack lists them. */
-export const itemsOf = (year) => Object.keys(ITEMS).filter((id) => ITEMS[id].year === String(year).slice(0, 4));
+/** Match the complete scene ID. The Moving Sidewalk is on the fair pier, never downtown. */
+export const itemsOf = (year) => Object.keys(ITEMS).filter((id) => ITEMS[id].year === String(year));
 /** An item's words: { title, about, take }. */
 export function itemWords(id) {
   const k = `pack.item.${id.replace(/-/g, '')}`;
