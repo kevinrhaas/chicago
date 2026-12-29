@@ -587,7 +587,6 @@ const HORIZON_RING_TOLERANCE = 14;
  * @returns {THREE.Color[] | null} one colour per 10° of bearing, or null
  */
 function sampleHorizonRing(renderer, sky, problems = [], validate = true) {
-  const parent = sky.parent;
   const stage = new THREE.Scene();
   // One pixel per bearing, side by side in one target, read back once: each step
   // renders the same 1 x 1 view into its own pixel (viewport and scissor), so the
@@ -627,7 +626,7 @@ function sampleHorizonRing(renderer, sky, problems = [], validate = true) {
   } finally {
     renderer.setRenderTarget(prevTarget);
     rt.dispose();
-    parent?.add(sky);
+    stage.remove(sky);
   }
   // The committed reading is of 1 July 1835 at 12:30 local mean solar time.
   // Other dates and hours are taken as rendered, not held to that July reading.
@@ -998,6 +997,16 @@ ${SKY_COMPOSITE_GLSL}
   sky.material.needsUpdate = true;
   scene.add(sky);
 
+  // T-4752. The cloud cube, environment and horizon use offscreen programs.
+  // Drawing the visible sky into one of them left its material in linear
+  // space. warmBeforeDraw then skipped the sky on the next street frame.
+  // Share the dome, live uniforms and haze hook, but let three track the
+  // offscreen program separately. Only this mesh moves between probe scenes.
+  const probeSky = new THREE.Mesh(sky.geometry, sky.material.clone());
+  probeSky.material.uniforms = sky.material.uniforms;
+  probeSky.scale.copy(sky.scale);
+  probeSky.onBeforeRender = sky.onBeforeRender;
+
   // The sky IS the environment. One PMREM pass at boot; nothing animates it.
   //
   // The sun disc MUST be switched off for that pass. Its radiance runs to five
@@ -1127,7 +1136,6 @@ ${SKY_COMPOSITE_GLSL}
   const pmrem = new THREE.PMREMGenerator(renderer);
   const bakeEnvironment = () => {
     const envScene = new THREE.Scene();
-    const skyParent = sky.parent;
     // The town is lit by the clear sky: the clouds are a picture over it, never a fill.
     const cloudsOn = sky.material.uniforms.uCloudOn.value;
     sky.material.uniforms.uCloudOn.value = 0;
@@ -1139,18 +1147,20 @@ ${SKY_COMPOSITE_GLSL}
     sky.material.uniforms.floorZenith.value.set(0, 0, 0);
     sky.material.uniforms.bakeTint.value.set(...fillTint);
     envScene.add(groundDome);
-    envScene.add(sky);
-    const rt = pmrem.fromScene(envScene);
-    // Its blur's second target is only used while it bakes, and holds 6 MB of the graphics chip
-    // until the next bake (T-4009). three sets it up again for that one.
-    if (lowSpec) pmrem._pingPongRenderTarget?.dispose();
-    skyParent.add(sky);
-    sky.material.uniforms.showSunDisc.value = true;
-    sky.material.uniforms.bakeTint.value.set(1, 1, 1);
-    sky.material.uniforms.uCloudOn.value = cloudsOn;
-    sky.material.uniforms.floorHorizon.value.copy(floorH);
-    sky.material.uniforms.floorZenith.value.copy(floorZ);
-    return rt;
+    envScene.add(probeSky);
+    try {
+      return pmrem.fromScene(envScene);
+    } finally {
+      envScene.remove(probeSky);
+      sky.material.uniforms.showSunDisc.value = true;
+      sky.material.uniforms.bakeTint.value.set(1, 1, 1);
+      sky.material.uniforms.uCloudOn.value = cloudsOn;
+      sky.material.uniforms.floorHorizon.value.copy(floorH);
+      sky.material.uniforms.floorZenith.value.copy(floorZ);
+      // The blur target holds 6 MB until the next bake (T-4009).
+      // Three sets it up again for that one.
+      if (lowSpec) pmrem._pingPongRenderTarget?.dispose();
+    }
   };
   let envRT = bakeEnvironment();
 
@@ -1159,7 +1169,7 @@ ${SKY_COMPOSITE_GLSL}
   let clouds = null;
   try {
     clouds = createSkyClouds({
-      renderer, sky, seed: String(sceneJson.target_date ?? ''), lowSpec, problems,
+      renderer, sky: probeSky, seed: String(sceneJson.target_date ?? ''), lowSpec, problems,
     });
   } catch (err) {
     problems.push(`world: the clouds could not be made (${err?.message ?? err}); the sky stays clear`);
@@ -1234,7 +1244,7 @@ ${SKY_COMPOSITE_GLSL}
   // is at the horizon the visitor is looking at. See HORIZON_RING. The constant
   // is what the fog is installed with, what it falls back to if the ring cannot
   // be sampled, and the solar-side reading the ring is checked against.
-  let ring = sampleHorizonRing(renderer, sky, problems, isHorizonReference(sunDate, sunTime));
+  let ring = sampleHorizonRing(renderer, probeSky, problems, isHorizonReference(sunDate, sunTime));
 
   const offset = new THREE.Vector3();
   const lastFollow = new THREE.Vector3();
@@ -1364,7 +1374,7 @@ ${SKY_COMPOSITE_GLSL}
     if (now - aloftReadAt < (aloftReads < 3 ? ALOFT_SETTLE_MS : ALOFT_RESAMPLE_MS)) return;
     aloftReadAt = now;
     aloftReads++;
-    const read = atCalibratedSky(() => sampleHorizonRing(renderer, sky, [], false));
+    const read = atCalibratedSky(() => sampleHorizonRing(renderer, probeSky, [], false));
     if (!read || !ring || read.length !== ring.length) return;
     const n = read.length, half = (ALOFT_BLUR.length - 1) / 2;
     const next = read.map((_, i) => {
@@ -1905,7 +1915,7 @@ ${SKY_COMPOSITE_GLSL}
       old.dispose();
       // A scene's own hour is not necessarily the measured July 1835 timestamp.
       // Keep its guard exactly there; every other sky supplies its own haze.
-      ring = atCalibratedSky(() => withoutClouds(() => sampleHorizonRing(renderer, sky, [], isHorizonReference(sunDate, sunTime)))) ?? ring;
+      ring = atCalibratedSky(() => withoutClouds(() => sampleHorizonRing(renderer, probeSky, [], isHorizonReference(sunDate, sunTime)))) ?? ring;
       // T-4613: another hour's sky; the ring from the air is read afresh the next time the eye is up.
       aloftRing = null; aloftReadAt = -Infinity; aloftReads = 0;
       hazeSlot = -1;
@@ -1921,11 +1931,13 @@ ${SKY_COMPOSITE_GLSL}
     dispose() {
       streetShadows(false);
       nightSky?.dispose();
+      clouds?.dispose();
       envRT.dispose();
       pmrem.dispose();
       groundGeo.dispose();
       groundMat.dispose();
       sky.geometry.dispose();
+      probeSky.material.dispose();
       sky.material.dispose();
     },
   };

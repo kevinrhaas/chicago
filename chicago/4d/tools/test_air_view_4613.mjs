@@ -120,8 +120,16 @@ const src = (p) => fs.readFileSync(new URL('../renderers/web/js/' + p, import.me
   assert.match(w, /const aloftYear = sceneJson\.id !== '1933';/, 'not in 1933');
   assert.match(w, /const aloftDay = \(\) => \(aloftYear \? Math\.min\(1, Math\.max\(0, \(sun\.elevationDeg \+ 2\) \/ 8\)\) : 0\);/, 'by day only');
   assert.match(w, /const aloftShare = \(\) => \(aloftRing \? hazeAltStep \* aloftDay\(\) : 0\);/, 'nothing on the ground: the share is the altitude step\'s');
+  // T-4752: a cube or horizon read must not change the visible sky's program.
+  assert.match(w, /const probeSky = new THREE\.Mesh\(sky\.geometry, sky\.material\.clone\(\)\);/);
+  assert.match(w, /probeSky\.material\.uniforms = sky\.material\.uniforms;/);
+  assert.match(w, /probeSky\.onBeforeRender = sky\.onBeforeRender;/);
+  assert.match(w, /envScene\.add\(probeSky\);/);
+  assert.match(w, /createSkyClouds\(\{\s*renderer, sky: probeSky,/);
+  assert.equal(w.match(/sampleHorizonRing\(renderer, probeSky,/g)?.length, 3);
+  assert.match(w, /probeSky\.material\.dispose\(\);/);
   // read with the clouds on (the ground's ring is read withoutClouds), and blended, not swapped
-  assert.match(w, /const read = atCalibratedSky\(\(\) => sampleHorizonRing\(renderer, sky, \[\], false\)\);/);
+  assert.match(w, /const read = atCalibratedSky\(\(\) => sampleHorizonRing\(renderer, probeSky, \[\], false\)\);/);
   assert.match(w, /scene\.fog\.color\.copy\(ring\[slot\]\)\.multiplyScalar\(skyHold\(\)\);\n\s*\/\/ T-4613[^\n]*\n\s*const aloft = aloftShare\(\);\n\s*if \(aloft > 0\) scene\.fog\.color\.lerp\(/);
   // another hour's sky drops the reading
   assert.match(w, /aloftRing = null; aloftReadAt = -Infinity; aloftReads = 0;/);

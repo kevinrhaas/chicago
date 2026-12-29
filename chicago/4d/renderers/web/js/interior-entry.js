@@ -321,6 +321,16 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // --- the walker's view: the rooms first, then whatever was there (the tunnels) -------------
   const live = () => [...entries.values()];
   const subsurface = {
+    // T-4752: a prepared stoop is supplied as a floor, outside the
+    // walker's static deck index. Give its raised edges the same guard.
+    noFallAt(e, n, y) {
+      for (const x of entries.values()) {
+        if (!x.res.stoop?.length) continue;
+        const t = x.walk.treadAt(...D.toPlan(x.frame, e, n));
+        if (t !== null && x.frame.y + t === y) return true;
+      }
+      return false;
+    },
     floorAt(e, n, refY) {
       for (const x of live()) {
         if (!x.walk.near(e, n)) continue;

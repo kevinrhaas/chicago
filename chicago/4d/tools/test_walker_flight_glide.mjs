@@ -80,4 +80,29 @@ ok(RAMP_HALF_M * 2 >= T, 'the floor is averaged over at least a tread');
   ok(Math.abs(cams[at + settled] - (R + WALK.eyeHeight)) < 0.01, 'a lone step is eased out within a quarter second');
 }
 
+// T-4752: a raised 1871 sidewalk over the street (Sherman House).
+// Descending must remain possible. The eye takes more than one frame,
+// while the feet transfer to the actual street immediately.
+for (const hz of [24, 60, 120]) {
+  const camera = new THREE.PerspectiveCamera();
+  const decks = decksFor(1);
+  decks[0].y = 0.49;
+  const w = createWalker({ camera, terrain: flat, footprints: [], decks,
+    spawn: { local_e: 0, local_n: 1, yaw_deg: 180 } });
+  const intent = createIntent();
+  intent.forward = 1;
+  let previous = WALK.eyeHeight + decks[0].y, left = 0, worst = 0;
+  for (let i = 1; i <= hz; i++) {
+    w.update(1 / hz, intent);
+    const y = camera.position.y;
+    worst = Math.max(worst, previous - y);
+    if (!left && w.state.groundY === 0) left = i;
+    if (left && i - left >= hz / 4) break;
+    previous = y;
+  }
+  ok(left > 0 && w.state.groundY === 0, 'walk off the raised sidewalk');
+  ok(worst < decks[0].y / 2, 'the eye descends by less than half the curb in a frame at ' + hz + ' Hz');
+  ok(Math.abs(camera.position.y - WALK.eyeHeight) < 0.02, 'settled over the street in a quarter second');
+}
+
 console.log(`PASS: ${checks} checks — the eye glides up a flight, never trailing it, and a lone step is taken quickly`);

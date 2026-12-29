@@ -725,6 +725,16 @@ for (const [name, id, hall, must, corner = false] of [
       climb();
       assert.ok(Math.abs(walker.state.groundY - entry.entries.get(id).frame.y - plan.levels[0].floor_m) < 0.05, 'up the flight to the landing');
     }
+    if (id === 'oleary_cottage_1871') {
+      // T-4752: sidestepping away from the flight once on the landing
+      // dropped the visitor straight to the street (1.02 m on DeKoven).
+      const [lx, lz] = mid2(decks[li]);
+      advance(lx, lz);
+      advance(lx, lz - 2);
+      close(walker.state.groundY, x.frame.y + decks[li].y);
+      assert.ok(inPoly(at(), decks[li].pts), 'the landing holds at the open side');
+      advance(lx, lz);
+    }
     assert.ok(depth(...pt(1)) < 0, 'closed door blocks passage');
     assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
     for (let k = 0; k < 120; k++) interactions.update(dt);
