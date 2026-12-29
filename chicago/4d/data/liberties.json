@@ -115047,7 +115047,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": null,
+      "recorded": "2026-12-29",
       "revised": null,
       "fields": [
         {
@@ -115065,6 +115065,10 @@
         {
           "label": "How to resolve",
           "text": "Compare measured ironwork and rail sections with period drawings and the fair furniture with dated photographs or paint records. Compare the distant shadows with full figure shadows under matched lighting."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
         }
       ],
       "work_refs": [
