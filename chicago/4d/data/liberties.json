@@ -115043,6 +115043,38 @@
       "work_refs": []
     },
     {
+      "id": "L-1893-downtown-trek-a-nickel-for-the-train",
+      "title": "A Nickel for the Train",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Meet a passenger on State Street and return together to the Congress Street station approach."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The passenger, errand, walking line, time and keepsake are for play."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the route again if the State Street tracks or the station approach move."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-29."
+        }
+      ],
+      "work_refs": []
+    },
+    {
       "id": "L-six-year-street-details-4766",
       "title": "Gate hardware, rail profiles, benches and distant shadows",
       "section": "per_subject",
@@ -115078,38 +115110,6 @@
         "T-4768",
         "T-4769"
       ]
-    },
-    {
-      "id": "L-1893-downtown-trek-a-nickel-for-the-train",
-      "title": "A Nickel for the Train",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-29",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Meet a passenger on State Street and return together to the Congress Street station approach."
-        },
-        {
-          "label": "Evidence",
-          "text": "Rand McNally’s 1893 guide, pages 44–45, describes the State Street cable route and the elevated train’s five-cent fare to Jackson Park. The stops use the same anchors as Five Cents to the Fair."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "The passenger, errand, walking line, time and keepsake are for play."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Check the route again if the State Street tracks or the station approach move."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-29."
-        }
-      ],
-      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",
