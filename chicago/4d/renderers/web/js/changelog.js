@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4392, ts: '2026-12-29T10:58:06.647Z', date: 'Dec 29, 2026, 4:58 AM CT', title: 'Smoother carriage arrivals on older PCs', kind: 'improvement',
+    items: [
+      'On 32-bit desktops, carriage drivers and passengers prepare their clothing out of view to reduce pauses as the carriage appears.',
+    ] },
   { v: 4391, ts: '2026-12-29T10:06:44.459Z', date: 'Dec 29, 2026, 4:06 AM CT', title: 'Smoother arrivals on older PCs and simpler loading in 1871', kind: 'improvement',
     items: [
       'On 32-bit desktop browsers, new clothing and faces draw out of view first to reduce pauses when people approach.',
