@@ -19,7 +19,7 @@ import json
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.affinity import affine_transform, translate
-from shapely.ops import polygonize, unary_union
+from shapely.ops import nearest_points, polygonize, unary_union
 from shapely.prepared import prep
 
 TRACE = Path(__file__).resolve().parents[1] / "data/traces/century_progress_1933"
@@ -945,6 +945,183 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ, park=0.):
             b = fr.p(u + LOT*(i + 1) - .1, alley_v + vs*.2)
             fabric["fences"].append([round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)])
     return True
+
+
+def keep_walks_clear(context, fabric, houses):
+    """T-4750. Reserve the public ground after *all* adjoining blocks are laid.
+
+    An alley extrapolated across a tapering block can lie on the far side
+    of another street. A check of the house alone misses the yard behind it.
+    Use the same square ends and widths as context.js and south-fabric-1933.js.
+    """
+    streets = next(b for b in context["batches"] if b["id"] == "streets")
+    half = streets["width_m"] / 2
+    kerb = 1.9
+
+    def band(r, width):
+        return LineString([r[:2], r[2:4]]).buffer(width, cap_style="flat")
+
+    roads = [band(r, half) for r in streets["rows"]]
+    inland = [r for r in streets["rows"] if r[4].startswith(("south_side_", "prairie_", "michigan_"))]
+    margins = [band(r, half + kerb) for r in inland + fabric["walk_rows"]]
+    kerbed = unary_union(margins)
+    base = unary_union([kerbed, *roads])
+    street = prep(base)
+
+    def footprint(r, depth):
+        e, n, face, w = r[:4]
+        return Polygon(corners(e, n, w, depth, face))
+
+    # Where the house stands right at a diagonal street, use the shorter
+    # stoop against the same door instead of a projecting front veranda.
+    porches = []
+    decks = []
+    step_room = {}
+    for r in fabric["porches"]:
+        e, n, face, w, kind, levels = r[:6]
+        depth = PORCH_KINDS[kind][0]
+        body = footprint(r, depth)
+        if street.intersects(body):
+            if kind == 3:  # No room for an inferred rear porch.
+                continue
+            t = radians(face)
+            compact = 5 if kind == 2 else 4
+            shift = (depth - PORCH_KINDS[compact][0]) / 2
+            r = [round(e - sin(t)*shift, 2), round(n - cos(t)*shift, 2), face, 1.3, compact, 1, 0]
+            step_room[len(porches)] = 1.3
+            offset = (1.3 - PORCH_KINDS[compact][0]) / 2
+            body = Polygon(corners(r[0]+sin(t)*offset, r[1]+cos(t)*offset, 1.3, 1.3, face))
+            if street.intersects(body):
+                raise ValueError(f"South Side stoop on public walk at {e}, {n}")
+        porches.append(r)
+        decks.append(body)
+    fabric["porches"] = porches
+
+    # The optional grass plat shifts the public walk in from the kerb.
+    # Where that would run through a wall or steps, keep the underlying
+    # kerb walk for that lot. Keep the links at both ends of each new run.
+    solid = STRtree(houses + decks)
+    runs, walks, lawns, turns = [], [], [], []
+    kerb_walk = prep(kerbed)
+    for r in fabric["parkway"]:
+        a, b, x, y, face = r
+        length = ((x-a)**2 + (y-b)**2)**.5
+        ue, un = (x-a)/length, (y-b)/length
+        fe, fn = sin(radians(face)), cos(radians(face))
+
+        def strip(lo, hi, left, right):
+            return Polygon([(a+ue*s+fe*d, b+un*s+fn*d) for s, d in
+                            ((lo, left), (hi, left), (hi, right), (lo, right))])
+
+        def keep(lo, hi):
+            # A single lot facing away from a diagonal street can put
+            # the grass across the kerb walk and strand the inset walk.
+            mid = (lo+hi)/2
+            if hi-lo < LOT+.02 and Point(a+mid*ue, b+mid*un).distance(kerbed) > 1.83/2:
+                return
+            runs.append([round(a+lo*ue, 2), round(b+lo*un, 2),
+                         round(a+hi*ue, 2), round(b+hi*un, 2), face])
+            walks.append(strip(lo, hi, -PARK_WALK, kerb-PLAT))
+            # Some lot fronts have no adjoining street in the survey.
+            # Do not pave a turn from them into the next property.
+            ends = 0
+            for flag, end in ((1, lo), (2, hi-1.83)):
+                turn = strip(end, end+1.83, kerb-PLAT, kerb-.17)
+                if kerb_walk.intersects(turn) and not len(solid.query(turn, predicate="dwithin", distance=.015)):
+                    walks.append(turn)
+                    ends |= flag
+            turns.append(ends)
+            lawns.append(strip(lo+1.83, hi-1.83, kerb-PLAT, kerb-.17))
+
+        count = max(1, round(length/LOT))
+        start = 0
+        for i in range(count):
+            lo, hi = length*i/count, length*(i+1)/count
+            if len(solid.query(strip(lo, hi, -PARK_WALK, kerb-PLAT), predicate="dwithin", distance=.015)):
+                if start < lo:
+                    keep(start, lo)
+                start = hi
+        if start < length:
+            keep(start, length)
+    fabric["parkway"] = runs
+    fabric["parkway_turns"] = turns
+    reserve = unary_union([base, *walks])
+    # The bottom tread can reach beyond the deck. Limit its projection
+    # to the first sidewalk edge across the entire width of the flight.
+    edges = STRtree([*margins, *roads, *walks])
+    for i, r in enumerate(porches):
+        if r[4] == 3 or i in step_room:
+            continue
+        e, n, face, w, kind, _, run, *_ = r
+        depth, height, porch = PORCH_KINDS[kind]
+        # Measure from the front of a veranda or from a stoop's door.
+        t = radians(face)
+        if porch:
+            w = 1.3
+            reach = min((height-.03)*1.42, max(.5, run-.10))
+        else:
+            reach = min((height+.02)*1.42/.7, depth + max(0, run-.3))
+        start = depth/2 if porch else -depth/2
+        e += sin(t)*start
+        n += cos(t)*start
+        front = LineString([(e - k*cos(t)*w/2, n + k*sin(t)*w/2) for k in (-1, 1)])
+        steps = Polygon(corners(e+sin(t)*reach/2, n+cos(t)*reach/2, w, reach, face))
+        for j in edges.query(steps, predicate="intersects"):
+            room = front.distance(steps.intersection(edges.geometries[j]))
+            step_room[i] = min(step_room.get(i, reach), round(room-.02, 2))
+    fabric["step_room"] = step_room
+
+    # A decimetre of clearance survives the fence endpoint rounding.
+    margin = reserve.buffer(.12, quad_segs=3)
+    public = prep(margin)
+    fences = []
+    for r in fabric["fences"]:
+        line = LineString([r[:2], r[2:]])
+        if public.intersects(line):
+            # Stop at the first public edge from the house. Do not
+            # resume this lot's fence in somebody else's yard.
+            entry = line.intersection(margin)
+            d = Point(r[:2]).distance(entry)
+            if d < .6:
+                continue
+            end = line.interpolate(d)
+            r = r[:2] + [round(end.x, 1), round(end.y, 1)]
+        fences.append(r)
+    fabric["fences"] = fences
+
+    # These are seeded outbuildings, not documented structures. An alley
+    # lot without space for a full 6 m garage stays open.
+    fabric["sheds"] = [r for r in fabric["sheds"] if not public.intersects(footprint(r, 6))]
+    # A brick ash pit stands beside some garages in Full. Leave that
+    # space empty when the pit would project out of the lot.
+    no_pit = []
+    for i, (e, n, face, w, _) in enumerate(fabric["sheds"]):
+        t = radians(face)
+        off = w/2 + .95
+        if public.intersects(Polygon(corners(e + cos(t)*off, n - sin(t)*off, 1.25, 1.25, face))):
+            no_pit.append(i)
+    fabric["no_ash_pit"] = no_pit
+    for key in ("porches", "parkway", "sheds", "fences"):
+        fabric["counts"][key] = len(fabric[key])
+
+    # Trees can stand on the grass plat, but not in the links across it.
+    paved = unary_union([base.difference(unary_union(lawns)), *roads, *walks])
+    hard = prep(paved.buffer(.24, quad_segs=3))
+    grass = STRtree([lawn.buffer(-.45) for lawn in lawns])
+
+    def elm_site(point):
+        if not hard.intersects(point):
+            return point
+        # A frontage can end mid-lot. Try the nearest planting strip,
+        # within half a lot, before dropping a tree from the row.
+        i = grass.nearest(point)
+        if i is not None:
+            other = nearest_points(point, grass.geometries[i])[1]
+            if point.distance(other) < LOT/2 and not hard.intersects(other):
+                return other
+        return None
+
+    return elm_site
 
 
 def walk_rows(context, protected, rail_edge, project):

@@ -22,10 +22,11 @@ function course(path, turn, sway, inside) {
 // Match the surveyed start in centimetres. Regenerating the Saturday
 // walks can shift circuit numbers even in an unrelated district.
 const holdLine = new Set([
+  '2031.39,-3475.08', // Hall of Religion and Firestone
+  '2076.34,-3078.57', // Hall of Science court
   '2053.85,-3002.69', // Court of Honor
   '2060.12,-3033.11', // Court of Honor
   '2512.78,-5414.92', // General Motors and Chrysler forecourts
-  '2521.13,-5671.60', // Travel and Transport grounds
   '2150.14,-4029.91', // Midway and the amusement court
   '1765.13,-2219.32', // Roosevelt Road to the Field Museum
 ]);

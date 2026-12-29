@@ -83,6 +83,39 @@ for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.ar
     }
     return null;
   }
+  // Furniture that has no walker footprint can still cut through a visitor.
+  // Cast through the actual meshes at bench and armrest height on both the
+  // mapped lines and the rounded bends. Include the Hollywood canopy piers
+  // where the studio front walk passes underneath.
+  city.group.updateMatrixWorld(true);
+  const furniture=[],districts=[];
+  city.group.traverseVisible(m=>{
+    if(!m.isMesh)return;
+    if(/^context:fair:furnishing:(standard|bench|planter)$/.test(m.name)) furniture.push(m);
+    if(m.name.startsWith('context:fair:district:')) districts.push(m);
+  });
+  for(const kind of ['standard','bench','planter']) assert.ok(furniture.some(m=>m.name.endsWith(':'+kind)));
+  assert.ok(districts.length);
+  for(const {name,line} of [...paths,...curves]){
+    const meshes=name==='Hollywood studio front walk'?[...furniture,...districts]:furniture;
+    for(let i=1;i<line.length;i++){
+      const [x,y]=line[i-1],[e,n]=line[i];
+      const h=field.sample(x,y),delta=new THREE.Vector3(e-x,field.sample(e,n)-h,y-n);
+      const length=delta.length();
+      if(!length)continue;
+      const ray=new THREE.Raycaster(new THREE.Vector3(x,h,-y),delta.normalize(),0,length);
+      for(const lift of [.46,.86]){
+        ray.ray.origin.y=h+lift;
+        const hit=ray.intersectObjects(meshes,false)[0];
+        if(hit)assert.fail(`${detail} ${name} crosses ${hit.object.name} at ${hit.point.x}, ${-hit.point.z}`);
+      }
+    }
+  }
+  // A visitor approaching this bend from the east used to stop against
+  // the kiosk. The longer walk could drift clear before reaching the bend.
+  const statesBend=[[2410.07,-2642.78],[2422.78,-2639.3],[2425.91,-2639.47]];
+  assert.equal(walk(statesBend),null,detail+' Northern states entrance');
+  assert.equal(walk([...statesBend].reverse()),null,detail+' Northern states return past kiosk');
   // T-4712. Approach the two street boxes and pumper caps from the
   // adjacent walk. Check the return trip and the hose outlets on each side.
   for(const [kind,e,n,,yaw] of city.doc.fair_furnishings){

@@ -30,6 +30,10 @@ In 1893 and 1933, the renderer samples about half the visitors while keeping the
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
 
+## Sidewalks and fences in 1933 (T-4750)
+
+The South Side lot builder now fits yard fences, outbuildings, porches and trees around public walks. Both sidewalks pass under the 31st Street viaduct. The Northern States kiosk and the Hollywood canopy supports leave the walking line open. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+
 ## Walks at the 1933 fair (T-4720)
 
 The three bridge approaches, flowerbeds and street edges keep their paving order at walking height. The Burlington apron ends inside its brick edge and the Lakeside walk continues through two gaps. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).

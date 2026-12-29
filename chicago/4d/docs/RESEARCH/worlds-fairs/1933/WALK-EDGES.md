@@ -44,7 +44,7 @@ From `chicago/4d`, run the following commands.
 
 The Light measurement at fair walks fell from 679 to 51 m². Full fell from 672 to 52 m². The remaining cells are at Sears, Florida, Streets of Paris, the pageant railway edge, Italy, Cyclone, General Exhibits, the Venetian landing and, in Full, the Lincoln cabins. No other pair is allowed. This check cannot establish visibility at every angle or on every device.
 
-A separate reconstructed fence crosses a South Side sidewalk near 1424, −4100. The ownership of that strip needs checking before moving the fence.
+The fence crossing the sidewalk near 1424, −4100 was generated from the inferred lot. [T-4750](SIDEWALK-CLEARANCE.md) ends the fence inside the yard.
 
 ## Water on the wrong side of the wall at Science Bridge
 

@@ -75,6 +75,9 @@ for(const detail of ['full','light']){
     const side=Math.sign(stairE-stop.e),axis=stairE-side*9;
     walker.teleport({local_e:axis-12,local_n:streetN,platformY:grade});
     walk(axis+12,streetN,grade);
+    // Traverse the south sidewalk beneath the stair landings in both directions.
+    walker.teleport({local_e:axis-12*side,local_n:streetN-6.2,platformY:grade});
+    walk(axis+12*side,streetN-6.2,grade);
     walker.teleport({local_e:stairE,local_n:streetN-6,platformY:grade});
     walk(stairE,streetN-30,stop.y,50);
     walk(stop.e,streetN-30,stop.y);
