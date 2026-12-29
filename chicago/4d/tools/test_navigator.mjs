@@ -89,6 +89,8 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
   e = 2;
   t.tick(500, true);
   assert.equal(boxes, 2);
+  assert.equal(t.current(40, { allowPreview: true }).id, 'box', 'dwell keeps the preview');
+  assert.equal(t.current(5, { allowPreview: true }), null, 'the preview respects reach');
   assert.equal(reads, 0);
   t.tick(1000, false);
   await new Promise(resolve => setTimeout(resolve, 0));

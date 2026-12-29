@@ -110,7 +110,10 @@ export function createTarget({ pick, pickAsync = null, pickMoving = null, pose, 
     tick,
     /** The last answer within `within` metres; look again first if the eye has moved since
      *  (with `pickAsync`, a moved eye's look is heard when it lands; a told one is looked at now). */
-    current(within = reach) {
+    current(within = reach, { allowPreview = false } = {}) {
+      // A dwell timer is still a background look. Let the stationary tick
+      // refine it. Explicit inspections and invalidations stay immediate.
+      if (allowPreview && preview && !dirty) return near(current, within);
       const p = pose();
       if (dirty || preview || (moved(p) && !pickAsync)) { lastPose = { ...p }; dirty = preview = false; look(); }
       else if (moved(p) && !waiting) { lastPose = { ...p }; lookLater(); }

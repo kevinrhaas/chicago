@@ -60,8 +60,8 @@ export function createPeopleLook({ target, probe, within: personWithin = PERSON_
         if (!listeners.size && timer !== null) { stopEvery(timer); timer = null; person = null; }
       };
     },
-    current(within = Infinity) {
-      const b = target?.current?.(within) ?? null;
+    current(within = Infinity, options) {
+      const b = target?.current?.(within, options) ?? null;
       look();
       return pick(b, within);
     },

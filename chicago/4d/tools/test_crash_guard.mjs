@@ -248,7 +248,7 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   const main = readFileSync(new URL('main.js', js), 'utf8'), fire = readFileSync(new URL('city-fire.js', js), 'utf8');
   const add = main.indexOf('scene3d.add(restingFireLights.rig)');
   assert.ok(add > 0 && add < main.indexOf('await compileInTurn('), 'in the scene before the boot compiles');
-  assert.match(main, /if \(YEAR === '1871' && lowMem && [^\n]+\) \{\n\s+restingFireLights = /, 'on a phone, in 1871');
+  assert.match(main, /if \(YEAR === '1871' && lowMem && params\.get\('firelights'\) !== '0'\) \{\n\s+restingFireLights = /, 'one rig on phones and low-memory desktops in 1871');
   assert.match(main, /if \(YEAR === '1871' && api\.programWarm\.active && !lowMem\) \{/, 'no second set on a phone');
   assert.match(main, /resting: restingFireLights \}\)/, 'the fire is handed the same lights');
   assert.doesNotMatch(fire, /new THREE\.(?:Point|Directional|Hemisphere)Light/, 'and makes none of its own beside them');

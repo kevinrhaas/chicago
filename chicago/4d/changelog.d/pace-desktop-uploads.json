@@ -1,0 +1,8 @@
+{
+  "title": "Smoother arrivals and faster Great Fire lighting",
+  "kind": "improvement",
+  "items": [
+    "On 32-bit desktop browsers, the city gives the graphics card time to finish uploads between batches.",
+    "On low-memory computers, 1871 prepares the Great Fire lights during arrival so the first fire view can open sooner."
+  ]
+}

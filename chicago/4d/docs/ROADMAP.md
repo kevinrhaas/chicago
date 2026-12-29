@@ -1,6 +1,6 @@
 ## Walking on low-power PCs
 
-Check the first 1871 frame against the release check on 32-bit Chrome and time the first Great Fire view separately. Keep route comparisons across cell edges and a gate that changes while the crowd is present.
+Compare repeated cold starts on 32-bit Chrome against the ten-minute gate. Time both Great Fire ignition and the first walk after it. Watch for Windows graphics timeouts even when the page recovers. Keep route comparisons across cell edges and a gate that changes while the crowd is present.
 
 Keep timing vegetation readbacks separately from building selection. Recheck the label after stopping beside a fence or a shop front and verify the object selected by a click.
 

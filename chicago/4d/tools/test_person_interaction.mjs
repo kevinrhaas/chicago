@@ -283,13 +283,18 @@ const angleOff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
   const building = { id: 'house_1801_prairie', record: {}, distance: 25 };
   let fire = null;
   const target = { on(fn, { within }) { fire = (t) => fn(t && t.distance <= within ? t : null); return () => { fire = null; }; },
-    current: (within) => (building.distance <= within ? building : null) };
+    current(within, options) {
+      this.options = options;
+      return building.distance <= within ? building : null;
+    } };
   let probe = null, ticks = 0, tick = null;
   const look = createPeopleLook({ target, probe: () => probe, every: (fn) => { tick = fn; return ++ticks; }, stopEvery: () => { tick = null; } });
   const heard = [];
   const off = look.on((t) => heard.push(t?.id ?? null), { within: 40 });
   fire(building);
   assert.deepEqual(heard, ['house_1801_prairie']);
+  look.current(40, { allowPreview: true });
+  assert.equal(target.options.allowPreview, true, 'a passive label keeps the moving preview');
   probe = { personId: 'hans', distance: 9, label: 'Hans Johnson' };
   tick();
   assert.equal(heard.at(-1), 'person:hans', 'a person nearer than the house is named');

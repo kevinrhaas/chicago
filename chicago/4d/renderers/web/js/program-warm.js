@@ -150,10 +150,10 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
 
 /**
  * @param {THREE.WebGLRenderer} renderer
- * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean }} options
+ * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean, beforePrime?: Function, linkGraceMs?: number }} options
  * @returns {{ active: boolean, counters: object, rekey(changes: Map): Promise<void>, dispose(): void }}
  */
-export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, enabled = true } = {}) {
+export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, enabled = true, beforePrime = null, linkGraceMs = 0 } = {}) {
   const counters = { deferredDraws: 0, warmed: 0, gaveUp: 0, failed: 0, batches: 0 };
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
@@ -185,11 +185,18 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   let primeStop = false, primeTimer = null;
   const nextFrame = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16));
   /** One background task: read the next programs never used, until PRIME_TASK_MS is spent. */
-  function primeSome() {
+  async function primeSome() {
     primeTimer = null;
     if (primeStop) return;
     // Newest first: a program built after the boot is for something about to come into view.
     const list = [...(renderer.info?.programs ?? [])].reverse();
+    // A link can report ready while the GPU is still busy. The first uniform
+    // query then waits behind the whole queue. Drain once per background batch,
+    // only if there is work. A draw or disposal may win the race during the wait.
+    if (beforePrime && list.some(p => !used.has(p) && !retired(p) && p.isReady())) {
+      await beforePrime();
+      if (primeStop) return;
+    }
     const start = performance.now();
     let slow = false, left = false;
     for (const program of list) {
@@ -489,7 +496,14 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       const now = performance.now();
       const since = waiting.get(material);
       if (since === undefined) waiting.set(material, now);
-      if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)) {
+      // The UHD 630 can still be linking a coachman's shirt at the deadline.
+      // Only grant extra time to a live, unfinished link. A stale variant or
+      // a missing program keeps the original fallback deadline.
+      const timeout = object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS;
+      const elapsed = since === undefined ? 0 : now - since;
+      const pending = elapsed >= timeout && elapsed < timeout + linkGraceMs
+        ? properties.get(material).currentProgram : null;
+      if (elapsed < timeout || (!retired(pending) && !pending.isReady())) {
         counters.deferredDraws += 1;
         camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null; worldTone = renderer.toneMapping;
         if (!compiling.has(object)) queued.add(object);

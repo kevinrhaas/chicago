@@ -729,6 +729,27 @@ export async function uploadSceneSliced(renderer, scene, camera, { pause = () =>
   }
 }
 
+/**
+ * Give uploads a chance to finish without blocking the page. A zero-timeout
+ * probe after the paint usually suffices. Bound the wait if the driver stops
+ * signalling, and always allow the paint even on a lost context.
+ */
+export async function waitForGpu(gl, paint, limitMs = 1500) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return paint();
+  const deadline = performance.now() + limitMs;
+  try {
+    gl.flush();
+    await paint();
+    while (performance.now() < deadline && !gl.isContextLost()
+        && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      await new Promise(resolve => setTimeout(resolve, 8));
+    }
+  } finally {
+    gl.deleteSync(fence);
+  }
+}
+
 /** A layer bit no other pass sets (the Confidence view's ghosts are on 31). */
 const PIECE_LAYER = 30;
 

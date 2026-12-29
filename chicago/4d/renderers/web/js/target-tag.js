@@ -213,7 +213,7 @@ export function createTargetTag({
     pending = wait(() => {
       pending = null;
       // The probe's latest answer, so the distance is the one at the end of the dwell.
-      const now = target?.current?.(within) ?? t;
+      const now = target?.current?.(within, { allowPreview: true }) ?? t;
       if (enabled && now && now.id === t.id) paint(now);
     }, dwell);
   }
