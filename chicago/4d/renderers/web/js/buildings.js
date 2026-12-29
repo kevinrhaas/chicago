@@ -68,7 +68,9 @@ import { buildUnderpinnings, groundInFrame, underpinnedHeight } from './underpin
 import { buildingBodyBounds } from './building-body-bounds.js';
 import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, paradeGroundOwner } from './fort-gates.js';
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
+import { joineryCoordinates, openingFinish, patchOpening } from './early-architecture.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
+import { finishAlley, alleyRole } from './alley-finish-1904.js';
 import { prairieLighting } from './prairie-light.js';
 import { patchNightWindows } from './night-lights.js';
 import { layerPick } from './gpu-pick.js';
@@ -246,6 +248,7 @@ function normalizeGeometry(src, matrix, material, confidence, label, tone) {
   if (!src.getAttribute('normal')) geo.computeVertexNormals();
   // T-2213: the dark pane's panes and windows, read in the structure's own frame.
   if (material.userData.glassPanes) writePaneAttributes(geo);
+  if (material.userData.earlyOpening) joineryCoordinates(geo, material.userData.earlyOpening);
 
   const warning = confidence.ensureAttribute(geo, label);
   return { geo, warning, base, factors };
@@ -568,6 +571,9 @@ function materialKey(m) {
     mapKey(m.roughnessMap),
     m.userData.roofFilter ?? '-',
     m.userData.glassPanes ?? '-',
+    m.userData.alleyFinish ?? '-',
+    m.userData.earlyOpening ?? '-',
+    m.userData.earlySplash ?? '-',
     m.userData.nightWindows ?? '-', // T-3332: a pane that glows by night is its own batch
     m.userData.seasonExposure ?? '-', // sheltered foliage cannot share an outdoor snow material
     m.side, m.transparent ? 't' : 'o', m.alphaTest ?? 0, m.flatShading ? 'f' : 's', offset,
@@ -900,7 +906,9 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       // fronds. Preserve that precise meaning before batching renames it; floors,
       // outdoor planting and an unrelated asset with the same paint stay outdoors.
       const shelteredFoliage = record.sidecar?.archetype === 'k13_conservatories' && bodyRole === 'k13_foliage';
-      const ownMaterial = preserveMaterials || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
+      const finish = openingFinish(record.sidecar, bodyRole);
+      const alley = record.sidecar?.archetype === 'k12_coach_house' ? alleyRole(bodyRole) : 0;
+      const ownMaterial = !!alley || preserveMaterials || !!finish || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
         record.sidecar, !!sourceMaterial.map, sourceMaterial.userData?.chiMasonryFabric) !== null);
       let material = preserveMaterials ? sourceMaterial.clone() : sourceMaterial;
       if (ownMaterial && !preserveMaterials) material = sourceMaterial.clone();
@@ -915,6 +923,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       }
       // T-3332: a window pane glows by night (night-lights.js); 0 by day, to the bit.
       if (bodyRole === 'glass') { patchNightWindows(material); glazedIds.add(record.id); }
+      patchOpening(material, finish);
       if (vineLeaves) patchVineLeafLight(material, { lowSpec });
       // Before the key is taken, and only ever by name — T-1488 and
       // docs/GLB-CONTRACT.md § Roof coverings.
@@ -944,6 +953,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // After the channel exists and is float — see existenceFloor for why the
         // building's own existence grade governs what its parts may claim.
         applyExistence(prepared.geo, existenceFloor(record));
+        if (alley) finishAlley(material, prepared.geo, alley);
         // Only on a bound wall's geometry, and so only in a wall batch: a batch
         // takes its attribute set from its first geometry, and every geometry
         // in one shares a material key, so the set is uniform by construction.
