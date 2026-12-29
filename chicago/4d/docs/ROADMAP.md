@@ -1,3 +1,7 @@
+## Holding the iPhone steady in Window mode (T-4751)
+
+On an iPhone near the Shedd Aquarium and Field Museum, face one building and gently tip the screen through level in each landscape orientation. Check that the bearing holds, then deliberately pan between buildings, line up by dragging and try Recenter. Compare the initial alignment with the alignment after a long walk.
+
 ## Walking on low-power PCs
 
 Retest 1871 by entering the fire immediately and after a daylight walk. Check both the first view and the next street turn. Compare the time spent setting the fire clock with the time to draw the changed buildings.

@@ -22,8 +22,9 @@
  *    GLIDE_STUCK_S sets the visitor straight down instead. Recenter (`recenter`) takes
  *    the line-up drag back to the compass and sets the visitor down on the estimate.
  *  - WHICH WAY: the device's orientation, with an absolute compass heading — iOS's
- *    `webkitCompassHeading`, elsewhere `deviceorientationabsolute` — turns the view as
- *    the device turns. The heading is magnetic: Chicago's declination (DECLINATION_DEG)
+ *    `webkitCompassHeading` to align the motion frame on entry and Recenter,
+ *    elsewhere `deviceorientationabsolute` — turns the view as the device turns.
+ *    The heading is magnetic: Chicago's declination (DECLINATION_DEG)
  *    and the UTM grid's convergence (`gridConvergenceDeg`, the scene's north is grid
  *    north) are taken out. A compass still drifts a few degrees beside steel and cars,
  *    so a sideways drag on the view turns it to line up with the street (`offsetDeg`).
@@ -149,8 +150,14 @@ export function glideStep(from, to, yaw, walkSpeed) {
 
 /** The compass's magnetic heading, from a deviceorientation event, or null. */
 export function magneticHeading(event) {
-  const h = Number(event?.webkitCompassHeading);
-  if (Number.isFinite(h) && h >= 0) return h;               // iOS: degrees clockwise from north
+  if (event && 'webkitCompassHeading' in event) {
+    const h = event.webkitCompassHeading, accuracy = event.webkitCompassAccuracy;
+    // Safari can send null or a negative accuracy while locating north.
+    // Don't take an invalid fix as due north for the whole session.
+    // Reject an uncertainty wider than half a quadrant when aligning.
+    if (accuracy != null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 45)) return null;
+    return Number.isFinite(h) && h >= 0 && h < 360 ? h : null;
+  }
   if (event?.absolute && Number.isFinite(event.alpha)) return (360 - event.alpha) % 360;
   return null;
 }
@@ -204,7 +211,7 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
   let look = null;               // { yaw, pitch } wanted, from the sensors
   let dragYaw = null;            // T-3674: the yaw a drag turned to, while no sensor reads
   let motion = true;             // whether motion access was given (iOS asks)
-  let alphaOffset = null;        // compass heading's alpha less the event's own alpha, smoothed
+  let alphaOffset = null;        // rotation from the iOS motion frame to grid north
   let offsetDeg = 0;             // the visitor's line-up
   let placed = null;             // the estimate the visitor was last set down at
   let est = null;                // the smoothed position, { e, n, v, t } (smoothFix)
@@ -218,30 +225,48 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
   // T-3674: who else hears every fix (the on-site tour), and may ask to hold the visitor.
   const fixWatchers = new Set();
 
+  function gridCorrection() {
+    const lat = lastFix?.lat ?? datum?.origin_lat ?? 41.88;
+    const lon = lastFix?.lon ?? datum?.origin_lon ?? -87.63;
+    return DECLINATION_DEG - gridConvergenceDeg(lat, lon);
+  }
+
   let sawAbsolute = false;
   function onOrientation(event) {
     if (!on || !Number.isFinite(event?.beta) || !Number.isFinite(event?.gamma)) return;
     // Where the absolute event exists (Chrome on Android), the plain one's alpha is from
     // an arbitrary start and would fight it; iOS has only the plain one, with its compass.
+    if (!Number.isFinite(event.alpha)) return;
     if (event.type === 'deviceorientationabsolute') sawAbsolute = true;
-    else if (sawAbsolute && !Number.isFinite(Number(event.webkitCompassHeading))) return;
-    const alpha = Number.isFinite(event.alpha) ? event.alpha : 0;
+    else if (sawAbsolute) return;
+    const alpha = event.alpha;
     const screen = Number(win?.screen?.orientation?.angle ?? win?.orientation ?? 0) || 0;
-    if (atCurrentPosition) {
+    const ios = !sawAbsolute && 'webkitCompassHeading' in event;
+    const aligning = ios && alphaOffset === null;
+    const mag = aligning ? magneticHeading(event) : null;
+    // While Safari is still finding north, keep the current bearing as
+    // the reference and let the visitor turn, just as in an indoor scan.
+    if (atCurrentPosition || (aligning && mag === null)) {
       const sensor = deviceLook(THREE, alpha, event.beta, event.gamma, screen);
       relative ??= { sensor, yaw: walker.state.yaw, pitch: walker.state.pitch };
       look = { yaw: relative.yaw + sensor.yaw - relative.sensor.yaw - offsetDeg * DEG,
         pitch: relative.pitch + sensor.pitch - relative.sensor.pitch };
       return;
     }
-    const mag = magneticHeading(event);
-    if (mag !== null) {
-      const lat = lastFix?.lat ?? datum?.origin_lat ?? 41.88;
-      const lon = lastFix?.lon ?? datum?.origin_lon ?? -87.63;
-      const gridHeading = mag + DECLINATION_DEG - gridConvergenceDeg(lat, lon);
-      const want = degDiff(360 - gridHeading, alpha);
-      // Smoothed on the circle, so a compass's jitter does not shake the view.
-      alphaOffset = alphaOffset === null ? want : alphaOffset + 0.1 * degDiff(want, alphaOffset);
+    if (aligning) {
+      // T-4751. A slight tilt through level in landscape can exchange
+      // (90, 0, -89) for (270, 180, 89) in a two-degree tilt. The
+      // quaternion handles that seam. Re-aligning alpha alone on every
+      // event would instead steer the view through half a turn.
+      relative = null;
+      // In landscape the phone's top edge projects along -alpha when
+      // beta is near zero, and the opposite way near +/-180.
+      const inverted = Math.abs(event.gamma) > 45 && Math.abs(event.beta) > 90;
+      alphaOffset = degDiff((inverted ? 180 : 0) - mag - gridCorrection(), alpha);
+    } else if (sawAbsolute || (!ios && event.absolute)) {
+      // Absolute alpha already follows magnetic north, including across
+      // the Euler seam. Only the magnetic-to-grid correction is needed.
+      alphaOffset = -gridCorrection();
     }
     look = deviceLook(THREE, alpha + (alphaOffset ?? 0) - offsetDeg, event.beta, event.gamma, screen);
   }
@@ -303,7 +328,7 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     // (T-3674: the on-site tour has to work without motion access).
     if (look) {
       offsetDeg += deg;
-      if (atCurrentPosition) look.yaw -= deg * DEG;
+      look.yaw -= deg * DEG;
     }
     else dragYaw = (dragYaw ?? walker.state.yaw) - deg * DEG;
     drag.x = e.clientX;
@@ -391,9 +416,9 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     recenter() {
       if (!on) return false;
       offsetDeg = 0;
+      relative = null;
       if (atCurrentPosition) {
         look = null;
-        relative = null;
         dragYaw = null;
         say('Window recentered here');
         return true;
