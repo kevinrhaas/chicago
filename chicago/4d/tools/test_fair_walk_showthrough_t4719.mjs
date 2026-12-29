@@ -151,16 +151,23 @@ for (const detail of ['light', 'full']) {
   }
   assert.equal(lanes, 0, `${detail}: the Greyhound lanes show through and under Leif Eriksen Drive's band`);
   assert.equal(apron, 0, `${detail}: the Burlington apron shows over the walk to the locomotive only at the walker's feet`);
-  // What else still flips about the walks (bridge feet, flower beds, the pageant stage's and a few
-  // pavilions' aprons, measured 2026-12-28 after this fix): it must not grow.
-  assert.ok(walks <= 700, `${detail}: ${walks} m² of layers flip with distance on or under a fair walk (at most 700)`);
+  // T-4720. Count the remaining narrow contacts at threshold slabs,
+  // and the lap under the stage railway separately
+  // from the extensive overlaps at the bridge feet, beds and yards.
+  assert.equal(all - walks, 0, `${detail}: a yard, street or other ground layer flips`);
+  const limit = detail === 'light' ? 51 : 52; // Full also draws the Lincoln cabins.
+  assert.ok(walks <= limit, `${detail}: ${walks} m² of layers flip with distance on or under a fair walk (at most ${limit})`);
+  for (const [key, {m2}] of pairs) {
+    assert.match(key, /\((sears_roebuck|streets_paris|florida_tropical_house|pageant_stage|italian_pavilion|general_exhibits|lincoln_group_cabins)\)|:cyclone |:lagoon_landing_venetian /,
+      `${detail}: new ground overlap (${m2} m²) at ${key}`);
+  }
 }
 
 // The rule, at its source: the lanes are pulled toward the eye harder than the bands they are laid on
 // and less than the inner drive and walks laid over them, and the apron lies under the walk's top.
 const { LANE_DEPTH_OFFSET } = await import('../renderers/web/js/fair-buses-1933.js');
-assert.ok(LANE_DEPTH_OFFSET.factor < -1 && LANE_DEPTH_OFFSET.factor > -1.2 && LANE_DEPTH_OFFSET.factor > WALK_DEPTH_OFFSET.factor,
-  'the lanes are pulled between Leif Eriksen Drive\'s band (1) and the inner drive (1.2)');
+assert.ok(LANE_DEPTH_OFFSET.factor < -1 && LANE_DEPTH_OFFSET.factor > WALK_DEPTH_OFFSET.factor,
+  'the lanes are pulled between Leif Eriksen Drive\'s band (1) and the inner drive and walks (2)');
 const rail = await readFile(new URL('js/rail-display-1933.js', web), 'utf8');
 assert.match(rail, /const z=WALK_LIFT-\.01, top=datum\+z/, "rail-display-1933.js lays the Burlington apron under the walks' top");
 console.log('ok', JSON.stringify(results));

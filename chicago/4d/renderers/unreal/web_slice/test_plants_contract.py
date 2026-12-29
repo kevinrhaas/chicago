@@ -54,7 +54,7 @@ def bring(exp=EXP, *more):
 
 
 def held():
-    """{shape: (triangles, drawn to, casts a shadow, custom numbers, collides)} for the holder in the level, or None without one."""
+    """{shape: (triangles, drawn to, casts a shadow, custom numbers, collides, the surfaces its own hang from)} for the holder in the level, or None without one."""
     f, out = W / 'look.py', W / 'look.json'
     out.unlink(missing_ok=True)
     f.write_text("""import json, os, unreal
@@ -62,7 +62,7 @@ unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level('/Game/WebSl
 wp = unreal.WorldPartitionBlueprintLibrary
 wp.load_actors([d.guid for d in wp.get_actor_descs()])
 found = [x for x in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if 'ChicagoPlants' in [str(t) for t in x.tags]]
-json.dump([{str(c.component_tags[0])[6:]: [c.static_mesh.get_num_triangles(0), c.get_editor_property('instance_end_cull_distance'), c.cast_shadow, c.get_editor_property('num_custom_data_floats'), str(c.get_collision_profile_name())]
+json.dump([{str(c.component_tags[0])[6:]: [c.static_mesh.get_num_triangles(0), c.get_editor_property('instance_end_cull_distance'), c.cast_shadow, c.get_editor_property('num_custom_data_floats'), str(c.get_collision_profile_name()), sorted({c.get_material(i).get_editor_property('parent').get_name() for i in range(c.get_num_materials())})]
             for c in x.get_components_by_class(unreal.InstancedStaticMeshComponent)} for x in found], open(os.environ['OUT'], 'w'))
 """)
     subprocess.run([*a.wrap, str(a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'), str(next(PROJ.glob('*.uproject'))),
@@ -101,7 +101,7 @@ r, err = bring(W / 'one-less')
 check('an export with another packed file than it names is refused', r is None and 'not the bytes' in err and not (PROJ / 'ChicagoTiles/1835.json').exists(), err.strip()[-160:])
 r, err = bring()
 check('a first import brings the plants in', r and r['imported_units']['plants'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'], err.strip()[-300:])
-look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, 3, 'NoCollision'] for s in m['plants']['shapes']}
+look, want = held(), {s['id']: [m['prototypes'][s['id']]['levels'][0]['triangles'], int(s['gone_m'] * 100), False, 3, 'NoCollision', ['M_Year_Sward']] for s in m['plants']['shapes']}
 check('the level holds every shape once, and it draws as far, casts no shadow and stops nobody', look == [want], f'{len(want)} shapes' if look == [want] else f"{len(look or [])} holders; {[(k, v, want.get(k)) for k, v in (look or [{}])[0].items() if v != want.get(k)][:3]}")
 state = rt.tree(PROJ, '1835')
 r, err = bring()
@@ -111,6 +111,13 @@ mine.write_text('mine')
 (PLANTS / f'{KEY}.bin').unlink()
 r, err = bring()
 check('a packed file that went missing comes back, and nothing else is imported', r and r['import'] == 1 and tb.sha256(PLANTS / f'{KEY}.bin') == before[f'plants/{KEY}.bin'] and held() == [want], err.strip()[-160:] or str(r and r['import']))
+shutil.copytree(EXP, W / 'dull')
+dull = json.loads((W / 'dull/MANIFEST.json').read_text())
+del dull['plants']['glow_most']
+plainly = lambda look: len(look) == 1 and {k: v[:-1] for k, v in look[0].items()} == {k: v[:-1] for k, v in want.items()} and all(v[-1] and 'M_Year_Sward' not in v[-1] for v in look[0].values())
+(W / 'dull/MANIFEST.json').write_text(json.dumps(dull))
+r, err = bring(W / 'dull')
+check('plants whose corners say nothing of light keep the leaves of the year, and only they are imported', r and r['import'] == 1 and plainly(held()), err.strip()[-160:] or str(r and r['import']))
 r, err = bring(W / 'bare')
 check('an export without plants takes them away, and leaves what a person put there', r and r['retire'] and [x.name for x in PLANTS.iterdir()] == [mine.name] and held() == [], err.strip()[-160:])
 print(f"{sum(done)} of {len(done)} ok")

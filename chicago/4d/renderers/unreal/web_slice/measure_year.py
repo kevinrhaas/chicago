@@ -31,7 +31,9 @@ from run_tiles import NO_FIELDS, QUIET  # noqa: E402
 
 
 def footprint(pid):
-    """The process's memory as macOS counts it, Metal's included, MB (rusage_info_v0.ri_phys_footprint)."""
+    """The process's memory as macOS counts it, Metal's included, MB (rusage_info_v0.ri_phys_footprint); 0 elsewhere."""
+    if sys.platform != 'darwin':
+        return 0
     buf = (ctypes.c_uint64 * 40)()
     return buf[2 + 7] / 2**20 if ctypes.CDLL('/usr/lib/libproc.dylib').proc_pid_rusage(pid, 0, ctypes.byref(buf)) == 0 else 0
 

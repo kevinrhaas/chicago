@@ -2619,7 +2619,7 @@ async function boot() {
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state), stager: detailStager });
   // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
-  const sharpen = createSharpen(renderer);
+  const sharpen = createSharpen(renderer, { smoothEdges: weakDesktop && !multisample });
   let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
   // T-4174: Ultra (ultra.js) — ambient occlusion, reflections on water and a finer sun shadow map
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
@@ -2990,6 +2990,12 @@ async function boot() {
    * pass, as before, for comparison.
    */
   const settleSlices = params.get('settleslice') !== '0';
+  // 1904 on 32-bit Chrome, Intel UHD 630: a driver timeout during startup.
+  // A fast submission says little about GPU completion. Give the browser a
+  // paint between pieces and bound the next target even on a fast return.
+  const settlePacing = browser32 && YEAR === '1904'
+    ? { maxPieceBytes: 4 << 20, afterPiece: yieldToPaint }
+    : {};
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
@@ -3021,7 +3027,7 @@ async function boot() {
       try { await compileInTurn(renderer, layer, camera, scene3d, { width: linkWidth }); } catch { /* the upload links what is missing */ }
     }
     if (!settleSlices) { settleNow(layer); return; }
-    await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause });
+    await uploadLayerSliced(renderer, scene3d, camera, layer, { ...settleOptions(layer), pause: settlePause, ...settlePacing });
   };
   // T-1154 — the ground's reach, set from the fog the world just made rather
   // than from a literal here, so a scene that changes its haze moves the reach
@@ -10786,7 +10792,13 @@ async function boot() {
     }
     return best;
   };
+  // The Intel UHD 630 can spend over 700 ms reading even a signalled
+  // pixel buffer on a walk. Use the touch probe for a moving preview on
+  // 32-bit desktops. A stop, an explicit request and a tap still pick exactly.
   target = createTarget({
+    pickMoving: browser32 && !coarse
+      ? () => nearestRecord([buildings, api.interiorEntry].map(layer => layer?.pickAtBox?.(null, camera)))
+      : null,
     pick: () => nearestRecord(probed().map((layer) => (coarse ? layer?.pickAtBox?.(null, camera) : layer?.pickAt?.(null, camera)))),
     pickAsync: coarse ? null
       : () => Promise.all(probed().map((layer) => layer?.pickAtAsync?.(null, camera) ?? null)).then(nearestRecord),
@@ -13494,7 +13506,7 @@ async function boot() {
     hud.setAltitude(st.altitude);
     navigation.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg });
     api.todayView?.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg, pitchDeg: st.pitch * 180 / Math.PI });
-    if (!gateOpen) { target?.tick(performance.now()); navigatorUi?.update(); townReader?.tick(frameDt); }
+    if (!gateOpen) { target?.tick(performance.now(), api.player.moving); navigatorUi?.update(); townReader?.tick(frameDt); }
 
     // Wall-clock, not the clamped dt: a clamped dt reports a healthy 20 fps on
     // a machine that is actually drawing three frames a second.

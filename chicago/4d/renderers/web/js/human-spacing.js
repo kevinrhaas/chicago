@@ -562,10 +562,14 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       const m = a.h35;
       if (!m) continue;
       const p = where(a);
+      let stepE = 0, stepN = 0;
       if (dt > 0) {
         const k = 1 - Math.exp(-dt / DRAWN_VELOCITY_S);
         if (Math.hypot(p.e - m.de, p.n - m.dn) > 3) m.we = m.wn = 0;
-        else { m.we += ((p.e - m.de) / dt - m.we) * k; m.wn += ((p.n - m.dn) / dt - m.wn) * k; }
+        else {
+          stepE = (p.e - m.de) / dt; stepN = (p.n - m.dn) / dt;
+          m.we += (stepE - m.we) * k; m.wn += (stepN - m.wn) * k;
+        }
       }
       m.de = p.e; m.dn = p.n;
       // Facing: a walker's body turns toward where it is drawn going (its walk and this frame's step
@@ -575,15 +579,14 @@ export function createHumanSpacing({ humans, reciprocal = null, visitor = () => 
       let want = 0, follow = false;
       if (m.active) {
         want = m.th;
-        // T-4320: but where the body goes on well off the way picked (pressed apart from someone,
-        // drawn back out of a carriage it was walked into, a step aside quicker than the walk
-        // under it), it turns to where it goes: faced the way picked, it slid sideways (crossing #63). Not
-        // one held by their walk or stepped back out of a team's way: they turn first and step after
-        // (ACROSS_DEG), and are not going on.
-        if (walking(a) && !fixed(a) && Number.isFinite(a.heading)) {
+        // A sidestep can be almost over before the smoothed velocity used by other
+        // walkers catches up. Give this step equal weight for facing alone. Count
+        // sideways speed too, but leave a walker waiting or backing up facing ahead.
+        if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && !a.waitingFor) {
           const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
-          const lat = m.we * fn - m.wn * fe, fwd = m.we * fe + m.wn * fn;
-          if (fwd > FOLLOW_M_S && !a.waitingFor) {
+          const ve = (m.we + stepE) * 0.5, vn = (m.wn + stepN) * 0.5;
+          const lat = ve * fn - vn * fe, fwd = ve * fe + vn * fn;
+          if (fwd >= 0 && Math.hypot(lat, fwd) > FOLLOW_M_S) {
             const mot = Math.max(-STEER_MAX_DEG, Math.min(STEER_MAX_DEG, Math.atan2(lat, Math.max(fwd, 0.05)) / D2R));
             if (Math.abs(mot - m.th) > FOLLOW_DEG) { want = mot; follow = true; }
           }

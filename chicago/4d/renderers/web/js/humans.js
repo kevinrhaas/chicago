@@ -683,7 +683,13 @@ export function chooseHumanLod(distance, tier = 'full', current = -1, { policy =
     // back in needs it short of the band by the same margin.
     const edge = bands[Math.min(current, lod)];
     const margin = edge * LOD_HYSTERESIS;
-    if (lod > current ? distance < edge + margin : distance > edge - margin) lod = current;
+    if (lod > current) {
+      if (distance < edge + margin) lod = current;
+    } else if (distance > edge - margin) {
+      // Approaching quickly can skip bands. Only the adjacent coarser level
+      // belongs in this margin, even if the last built body is farther away.
+      lod++;
+    }
   }
   return clamp(lod);
 }
@@ -3746,7 +3752,10 @@ export class HumanActor {
     }
     this.counters.updates++;
     this.root.visible = !!this.body;
-    if (lod !== this.lod && lod !== this.wanted) this.setLod(lod).catch(() => {});
+    // If we returned to the close-up before the distant model arrived, let
+    // the queued job see it is stale. A late swap would flash a coarse face.
+    if (lod === this.lod && this.wanted > lod) this.wanted = lod;
+    else if (lod !== this.lod && lod !== this.wanted) this.setLod(lod).catch(() => {});
     if (!this.body && this.interim == null) this.interimFor(lod);
     if (!walkedAway) this.walk(dt);
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.

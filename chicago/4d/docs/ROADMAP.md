@@ -1,3 +1,19 @@
+## Walking on low-power PCs
+
+Keep timing vegetation readbacks separately from building selection. Recheck the label after stopping beside a fence or a shop front and verify the object selected by a click.
+
+Repeat cold starts of 1904 on 32-bit Chrome. Count display resets before the first frame as failures even if the town comes back at a lower detail level.
+
+Measure the first walk separately from a return along the same route. Check nearby people before and after their clothing finishes loading, the curb at Prairie and East Eighteenth, and oblique views of windows. Track frame gaps alongside load time and the peak virtual memory of 32-bit Chrome.
+
+## Walking in company at the fairs (T-4721)
+
+Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
+
+## Walks at the 1933 fair (T-4720)
+
+Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. Verify the reconstructed fence crossing the sidewalk near east 1424, north −4100 against the parcel boundary. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
 For 1893, look for a plan of the southwest Post Office exhibit, a Bureau of Public Comfort equipment list and a close view of Machinery Hall’s gallery water supply. For 1933, check a concession lease for the library’s bay, a room schedule for the bank and a photograph taken on the picnic lawn for the canvas pattern and suspended fittings.

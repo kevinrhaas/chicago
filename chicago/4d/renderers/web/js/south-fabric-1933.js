@@ -1,3 +1,4 @@
+import { bias, sidewalkBias } from './paving-depth-1933.js';
 // T-4400. The South Side's yards, alleys, porches and pitched roofs.
 // tools/south_fabric_1933.py lays out the lots. Every piece here is a
 // reconstruction bounded by the 1938 aerial and the surviving houses.
@@ -722,7 +723,7 @@ export function southFabric(doc, ground, confidence, detail) {
   // T-4573. The blocks' own ground, under everything else here.
   if (fabric.yards?.length) {
     const mesh = new T.Mesh(sheets(fabric.yards, ground, .012),
-      mat({ color: '#716658', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      mat({ color: '#716658', ...bias(-.1) }));
     mesh.name = 'context:fair:south-fabric:yards';
     mesh.receiveShadow = true;
     yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .7, relief: .6, rough: .8, broad: .2 }));
@@ -732,7 +733,7 @@ export function southFabric(doc, ground, confidence, detail) {
   // T-4596. The grass plats and the front lawns: worn turf, over the walk and the yard sheet.
   if (plats.length + lawns.length) {
     const mesh = new T.Mesh(polygons([...lawns, ...plats], ground, .02),
-      mat({ color: '#5f6b3a', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      mat({ color: '#5f6b3a', ...sidewalkBias }));
     mesh.name = 'context:fair:south-fabric:plats';
     mesh.receiveShadow = true;
     yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .5, relief: .5, rough: .85, broad: .2 }), true);
@@ -743,7 +744,7 @@ export function southFabric(doc, ground, confidence, detail) {
   // surface sheet for its kind (earth and cinders; the Portland cement walk) once it loads.
   if (fabric.alleys.length) {
     const mesh = new T.Mesh(ribbon(fabric.alleys, 4.88, ground, .035),
-      mat({ color: '#6e675d', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      mat({ color: '#6e675d', ...sidewalkBias }));
     mesh.name = 'context:fair:south-fabric:alleys';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/alley/earth_and_cinders', 4, light);
@@ -752,7 +753,7 @@ export function southFabric(doc, ground, confidence, detail) {
   }
   if (fabric.aprons.length) {
     const mesh = new T.Mesh(polygons([...fabric.aprons, ...frontWalks, ...platWalks], ground, .03),
-      mat({ color: '#b7afa0', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      mat({ color: '#b7afa0', ...sidewalkBias }));
     mesh.name = 'context:fair:south-fabric:shop-paving';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/walk/portland_cement_walk', 3.048, light);

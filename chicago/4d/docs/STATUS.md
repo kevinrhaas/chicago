@@ -1,3 +1,23 @@
+## Walking on low-power PCs
+
+In 1835 on the 32-bit desktop, collecting a background building pick took over 700 ms on two walks. During movement the target label now previews the nearest building or room object using the touch lookup. At rest the regular probe checks the exact surface, including fences and frontage. An explicit lookup checks immediately. Direct taps keep their existing path.
+
+A 32-bit Chrome visit to 1904 on an Intel UHD 630 recovered at lower detail after a display reset during startup. Windows logged a driver timeout. The exact trigger is unknown. On that browser width, the initial 1904 layer uploads now target at most 4 MiB of geometry per piece and yield to paint between pieces. A single larger mesh still travels whole. The Windows release check remembers a lost world canvas across an automatic reload.
+
+The people renderer selects the adjacent detail level when a quick approach crosses several thresholds. Clothing and skin preparation build only the mesh data each step needs. Street labels change without repeatedly laying out the map controls.
+
+On weak desktop profiles without multisampling, the reduced-resolution sharpening pass smooths high-contrast diagonal steps. It reuses the five existing samples. The source geometry, full-resolution captures and scene population stay intact.
+
+## Walking in company at the fairs (T-4721)
+
+In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
+
+The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Walks at the 1933 fair (T-4720)
+
+The three bridge approaches, flowerbeds and street edges keep their paving order at walking height. The Burlington apron ends inside its brick edge and the Lakeside walk continues through two gaps. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
 In 1893, enter the Government Building from the south. Turn left to compare the [post office](RESEARCH/worlds-fairs/1893/POST-OFFICE.md) windows and the framed stamp collection. Look between the wicker chairs at Terminal Station for the [telephone](RESEARCH/worlds-fairs/1893/COMFORT-PHONE.md). From the Machinery Hall north portico, follow the [standpipe](RESEARCH/worlds-fairs/1893/HOSE-REEL.md) from floor to gallery.

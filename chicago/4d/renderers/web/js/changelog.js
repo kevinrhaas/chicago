@@ -1,4 +1,36 @@
 export const CHANGELOG = [ // newest first
+  { v: 4380, ts: '2026-12-28T21:06:03.651Z', date: 'Dec 28, 2026, 3:06 PM CT', title: 'Lighter building labels while walking in 32-bit Chrome', kind: 'improvement',
+    items: [
+      'As you walk, the label previews the building ahead. Stop to see the exact target, or click it directly at any time.',
+    ] },
+  { v: 4379, ts: '2026-12-28T20:34:14.444Z', date: 'Dec 28, 2026, 2:34 PM CT', title: 'Smaller graphics uploads when opening 1904 in 32-bit Chrome', kind: 'improvement',
+    items: [
+      'The loading screen gets a chance to update between smaller groups of buildings and scenery. The town keeps the same models and textures.',
+    ] },
+  { v: 4378, ts: '2026-12-28T20:13:27.382Z', date: 'Dec 28, 2026, 2:13 PM CT', title: 'Early access offers the Mac preview year by year', kind: 'feature',
+    items: [
+      'People with the preview see one download for each year that has an app, with its version and size.',
+    ] },
+  { v: 4377, ts: '2026-12-28T19:42:05.534Z', date: 'Dec 28, 2026, 1:42 PM CT', title: 'Smoother edges and clearer faces on low-power PCs', kind: 'improvement',
+    items: [
+      'Approaching quickly brings nearby people into detail sooner.',
+      'The map controls stay put as street names change.',
+      'With automatic graphics settings, diagonal edges look smoother on slower desktop computers.',
+    ] },
+  { v: 4376, ts: '2026-12-28T19:23:55.762Z', date: 'Dec 28, 2026, 1:23 PM CT', title: '1933: steady ground under the Sky Ride canopies', kind: 'fix',
+    items: [
+      'The queue floor at both Sky Ride towers now stands just above the lawn, so grass no longer flickers through it on phones.',
+    ] },
+  { v: 4375, ts: '2026-12-28T17:38:07.648Z', date: 'Dec 28, 2026, 11:38 AM CT', title: 'Walkers turn with their steps', kind: 'fix',
+    items: [
+      'On Prairie Avenue, a walker edging past a carriage turns with the sidestep.',
+      'At the 1835 barracks, people leaving the doorway face the turn sooner.',
+    ] },
+  { v: 4374, ts: '2026-12-28T16:22:27.120Z', date: 'Dec 28, 2026, 10:22 AM CT', title: 'More room to stroll at both Chicago fairs', kind: 'improvement',
+    items: [
+      'About half as many visitors appear in 1893 and 1933. Watch pairs and small groups drift along the promenades at uneven intervals.',
+      'Guards, vendors and ride operators keep their posts and shifts.',
+    ] },
   { v: 4373, ts: '2026-12-28T14:47:24.660Z', date: 'Dec 28, 2026, 8:47 AM CT', title: '1933 fair paving no longer flickers through as you walk', kind: 'fix',
     items: [
       'The Greyhound lanes on Leif Eriksen Drive show at every distance, not only at your feet.',

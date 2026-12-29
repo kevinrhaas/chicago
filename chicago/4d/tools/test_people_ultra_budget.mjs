@@ -60,6 +60,16 @@ const main = await source('main.js');
 const { PEOPLE_ULTRA, resolvePeopleBudget, peopleUltraEligible, decide } = dp;
 const { humanPeopleBudget, setHumanPeopleBudget, animateEvery, chooseHumanLod } = humans;
 
+// A fast approach can cross two bands between updates. A coarse figure can
+// linger just outside the next threshold, but never two whole levels back.
+assert.equal(chooseHumanLod(7.5, 'balanced', 3), 1);
+assert.equal(chooseHumanLod(19, 'balanced', 3), 2);
+assert.equal(chooseHumanLod(11, 'full', 3), 1);
+assert.equal(chooseHumanLod(11, 'full', 1), 1);
+assert.equal(chooseHumanLod(10, 'full', 1), 0);
+assert.equal(chooseHumanLod(7.5, 'light', 3), 2);
+assert.equal(chooseHumanLod(7.5, 'balanced', 3, { policy: 'fixed', fixed: 3 }), 3);
+
 let passed = 0;
 const ok = (name, fn) => { fn(); passed += 1; console.log(`  ok  ${name}`); };
 const TIERS = ['full', 'balanced', 'light'];

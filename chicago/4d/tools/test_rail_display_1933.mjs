@@ -58,6 +58,13 @@ for(const tier of ['full','light']) {
  assert.equal(pieces[1].piece.name,'context:fair:showroom-glass');
  assert.equal(decks.length,49);
  const {piece,pick}=pieces[0],v=piece.geometry.attributes.position;
+ // T-4720. This small triangle fell between samples of the metre grid.
+ const apronAt=(e,n)=>new THREE.Raycaster(new THREE.Vector3(e,datum+.3,-n),
+   new THREE.Vector3(0,-1,0),0,.4).intersectObject(piece,false)[0];
+ for(const p of [[2517.65,-5823.35],[2517.56,-5823.13],[2517.7,-5823.8]])
+   assert.ok(!apronAt(...p),tier+' Burlington apron beyond the brick edge at '+p);
+ for(const p of [[2525,-5825],[2522,-5833],[2523,-5834]])
+   assert.ok(Math.abs(apronAt(...p)?.point.y-datum-.072)<.001,tier+' missing paving at '+p);
  // Level with the window lights, the eye goes through the near side of the
  // exhibited cars and reaches a seat, the far lining or daylight beyond.
  {

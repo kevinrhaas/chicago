@@ -197,6 +197,15 @@ for(const detail of ['full','light']){
   const source=createFairPeople1933(()=>hour);
   assert.equal(source.people.length,new Set(source.people.map(p=>p.person)).size);
   for(const asset of source.assetIds)assert.match(asset,/_1904(_|$)/,'a portable person, not the primitive wardrobe');
+  const visitors=source.people.filter(p=>p.role==='visitor');
+  assert.ok(visitors.length>4500 && visitors.length<5300,'about half of the July visitor register');
+  const busiest=source.outdoors({e:2200,n:-4400},600,1560);
+  const publicRows=busiest.filter(p=>p.role==='visitor');
+  assert.ok(publicRows.length>=770 && publicRows.length<=780,'leave the saved visitor slots free');
+  const partyIds=new Set(busiest.filter(p=>p.party).map(p=>p.party.id));
+  assert.ok(partyIds.size>75);
+  const visibleIds=new Set(busiest.map(p=>p.person));
+  for(const p of visitors)if(p.party && partyIds.has(p.party.id))assert.ok(visibleIds.has(p.person),'keep party at visitor cutoff');
   const walks=source.people.filter(p=>p.path);
   assert.ok(walks.length>500,'the outings walk');
   for(const p of walks){

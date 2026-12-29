@@ -113,6 +113,9 @@ ok('it says what was never drawn', Object.keys(omitted).some((k) => /shut.*not d
   ok('a bed and its flowers are met in their close shapes, one of them high on a roof', all.get(soil).seen.size === 2 && all.get(annual).seen.size === 30 && all.get(rose).seen.size === 30, `${all.get(soil).seen.size}, ${all.get(annual).seen.size}, ${all.get(rose).seen.size}`);
   ok('and their far shapes are named as not needed', done.size === 2 && done.get(far) === 2 && done.get(middle) === 60);
   const [some, look] = deal(flowers[7]); look(9000, 0); ok('a flower that never comes close stops it', throws(() => F.gardens(() => some, look), /plants:middle: 60 pieces, 59 met in a close shape, 0 in two, 1 in none/));
+  const pot = () => { const m = make('planter', 1); m.count = 1; m.setMatrixAt(0, M.makeTranslation(3, 0, 0)); return new Map([[m, new F.Dealt(m)]]); };
+  ok('a planter of a scene without the close flowers keeps its one shape', F.gardens(pot, () => {}, () => false).size === 0);
+  ok('where the page holds a close shape that was never met, it stops', throws(() => F.gardens(pot, () => {}, (is) => [G + 'planter', G + 'planter:clay'].some(is)), /planter: its close shape was never met/));
 }
 
 /* a colour that reaches only a part of its piece */

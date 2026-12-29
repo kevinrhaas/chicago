@@ -75,7 +75,12 @@ function bindPositions(mesh) {
 const indexOf = (g) => g.index ? g.index.array : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i);
 
 /** Weld several meshes into one graph of points (UV seams and pieces that meet become one point). */
-function weldMeshes(meshes) {
+// The body field and skin coverage use the first source vertex at each weld
+// and its neighbours, but never trace openings. Triangle casts need neither.
+// Keep the full graph for tailoring, including its exact edge insertion order.
+function weldMeshes(meshes, mode = 'full') {
+  const full = mode === 'full', field = mode === 'field';
+  const first = field ? [] : null;
   const parts = meshes.map((mesh) => ({ mesh, P: bindPositions(mesh), idx: indexOf(mesh.geometry) }));
   const keys = new Map(), P = [], members = [];
   for (const part of parts) {
@@ -84,20 +89,43 @@ function weldMeshes(meshes) {
       // Exact weld key: positions to 0.05 mm, packed into one number (51 bits).
       const k = ((Math.round(part.P[i * 3] * 2e4) + 65536) * 131072 + (Math.round(part.P[i * 3 + 1] * 2e4) + 65536)) * 131072 + (Math.round(part.P[i * 3 + 2] * 2e4) + 65536);
       let g = keys.get(k);
-      if (g === undefined) { g = P.length / 3; keys.set(k, g); P.push(part.P[i * 3], part.P[i * 3 + 1], part.P[i * 3 + 2]); members.push([]); }
-      part.group[i] = g; members[g].push([part, i]);
+      if (g === undefined) {
+        g = P.length / 3;
+        keys.set(k, g);
+        P.push(part.P[i * 3], part.P[i * 3 + 1], part.P[i * 3 + 2]);
+        if (full) members.push([]);
+        if (field) first.push(i);
+      }
+      part.group[i] = g;
+      if (full) members[g].push([part, i]);
     }
   }
-  const G = P.length / 3, nb = Array.from({ length: G }, () => new Set()), edgeCount = new Map(), tris = [];
+  const G = P.length / 3;
+  const points = { parts, P: Float64Array.from(P), G };
+  if (mode === 'points') return points;
+  const nb = full || field ? Array.from({ length: G }, () => new Set()) : null;
+  const edgeCount = full ? new Map() : null;
+  function link(x, y) {
+    nb[x].add(y); nb[y].add(x);
+    if (edgeCount) {
+      const k = x < y ? x * G + y : y * G + x;
+      edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1);
+    }
+  }
+  const tris = [];
   for (const part of parts) for (let t = 0; t < part.idx.length; t += 3) {
     const a = part.group[part.idx[t]], b = part.group[part.idx[t + 1]], c = part.group[part.idx[t + 2]];
     if (a === b || b === c || a === c) continue;
     tris.push(a, b, c);
-    for (const [x, y] of [[a, b], [b, c], [c, a]]) { nb[x].add(y); nb[y].add(x); const k = x < y ? x * G + y : y * G + x; edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1); }
+    if (nb) { link(a, b); link(b, c); link(c, a); }
   }
+  points.tris = Int32Array.from(tris);
+  if (!nb) return points;
+  points.nb = nb.map((s) => Int32Array.from(s));
+  if (field) return { ...points, first };
   const edgeNb = Array.from({ length: G }, () => []);
   for (const [k, c] of edgeCount) if (c === 1) { const x = Math.floor(k / G), y = k % G; edgeNb[x].push(y); edgeNb[y].push(x); }
-  return { parts, P: Float64Array.from(P), G, nb: nb.map((s) => Int32Array.from(s)), edgeNb, tris: Int32Array.from(tris), members };
+  return { ...points, edgeNb, members };
 }
 
 /** A dense box of cells over points (padded by `pad` cells), with items listed per cell (CSR). */
@@ -231,11 +259,11 @@ function graphNormals(P, tris, G) {
 const fields = new WeakMap();
 function* bodyFieldSteps(body) {
   const known = fields.get(body); if (known) return known;
-  const W = weldMeshes([body]), N = graphNormals(W.P, W.tris, W.G);
+  const W = weldMeshes([body], 'field'), N = graphNormals(W.P, W.tris, W.G);
   yield;
   const bone = new Int32Array(W.G), si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight;
   for (let g = 0; g < W.G; g++) {
-    const [part, i] = W.members[g][0]; let best = -1, bw = -1;
+    const i = W.first[g]; let best = -1, bw = -1;
     for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
     bone[g] = best;
   }
@@ -527,7 +555,7 @@ export function* drapeGarmentsSteps(root) {
   // higher rank (a coat over a shirt) a ceiling; pieces of the same rank are left to each other.
   // A piece some people leave off is never a ceiling (the cloth under it must stand alone).
   const fixed = skinned.filter((m) => m !== body && !kindOf(m) && /^(garment|accessory)/.test(m.material?.name ?? '') && layerRank(m) > 0);
-  const fixedCasts = [1, 2, 3, 4].map((r) => { const ms = fixed.filter((m) => layerRank(m) === r && (r < 3 || !HIDEABLE.test(m.name))); if (!ms.length) return null; const W = weldMeshes(ms); return triangleGrid(W.P, W.tris, 0.03); });
+  const fixedCasts = [1, 2, 3, 4].map((r) => { const ms = fixed.filter((m) => layerRank(m) === r && (r < 3 || !HIDEABLE.test(m.name))); if (!ms.length) return null; const W = weldMeshes(ms, 'surface'); return triangleGrid(W.P, W.tris, 0.03); });
   const doneCasts = [];
   // Under layers: the outermost one met (the floor is over all of them); over layers: the nearest.
   const outermost = (casts) => casts.length ? (ox, oy, oz, dx, dy, dz, far) => { let best = -Infinity; for (const c of casts) { const d = c(ox, oy, oz, dx, dy, dz, far); if (Number.isFinite(d) && d > best) best = d; } return best > -Infinity ? best : Infinity; } : null;
@@ -728,7 +756,7 @@ export function* cullHiddenSteps(root) {
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
     yield;
-    const W = weldMeshes([mesh]), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
+    const W = weldMeshes([mesh], 'field'), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
     yield;
     for (let g = 0; g < W.G; g++) {
       if ((g & 511) === 511) yield;
@@ -771,7 +799,7 @@ export function* cullHiddenSteps(root) {
         p.fromArray(W.P, g * 3);
         const dl = p.distanceTo(JL), dr = p.distanceTo(JR), k = dl < dr ? 0 : 1, far = k ? dr : dl;
         if (far > elbow[k]) continue;
-        const i = W.members[g][0][1];
+        const i = W.first[g];
         let arm = 0; for (let q = 0; q < 4; q++) if (armBone[si.getComponent(i, q)]) arm += sw.getComponent(i, q);
         // The arm itself, or the body's side, back and chest round the pit (at the joint's height or under it).
         if (arm < SHOULDER.arm && !(far <= pit && p.y <= (k ? JR.y : JL.y))) continue;
@@ -846,7 +874,7 @@ export function* settleOnBodySteps(root) {
   const B = bodyField(body), W0 = B, N0 = B.N, near = B.near;
   for (const mesh of draped) {
     yield;
-    const W = weldMeshes([mesh]); let moved = 0;
+    const W = weldMeshes([mesh], 'points'); let moved = 0;
     for (let g = 0; g < W.G; g++) {
       const a = Math.max(0, near(W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2])) * 3;
       const off = (W.P[g * 3] - W0.P[a]) * N0[a] + (W.P[g * 3 + 1] - W0.P[a + 1]) * N0[a + 1] + (W.P[g * 3 + 2] - W0.P[a + 2]) * N0[a + 2];

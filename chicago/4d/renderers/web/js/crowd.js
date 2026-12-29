@@ -1852,10 +1852,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
    * further than PARTY_JOIN_M from the rest of their party (listed late, at the edge of a read) walks
    * alone rather than holding the others back.
    */
+  // Use one short working list for hundreds of pairs per frame.
+  const paceRows = [], speeds = [];
   function paceParties() {
+    const rows = paceRows;
     for (const g of parties.values()) {
       let ref = 0, n = 0, w = 1;
-      const rows = [];
       for (const p of g) {
         if (!p.route || p.gone || p.unseen || !(p.cum?.length > 1)) { p.partyV = null; continue; }
         const len = p.cum[p.cum.length - 1];
@@ -1863,25 +1865,37 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const s = p.walker && !p.walker.standing && p.walker.actor && !p.walker.gone ? walkers.progress(p.walker) : p.s;
         const lf = p.returnPath ? -Infinity : p.cum[Math.min(2, p.cum.length - 1)], lt = p.returnPath ? Infinity : p.cum[Math.max(0, p.cum.length - 3)];
         w = Math.min(w, formationWeight(s - lf, lt - s));
-        ref += len; n++;
-        rows.push({ p, share: (p.laps ?? 0) + s / len });
+        ref += len;
+        const r = rows[n++] ??= {};
+        r.p = p;
+        r.share = (p.laps ?? 0) + s / len;
+        p.partyV = null;
       }
-      if (n < 2) { for (const r of rows) r.p.partyV = null; continue; }
+      if (n < 2) continue;
+      rows.length = n;
       ref /= n;
+      let lo = Infinity, hi = -Infinity;
       for (const r of rows) {
-        const k = r.p.walker?.actor ? r.p.walker.actor.paceK ?? 1 : r.p.spacing?.paceK ?? 1;
-        Object.assign(r, { along: r.share * ref, gap: partyGap(r.p.party, w), k });
+        r.k = r.p.walker?.actor ? r.p.walker.actor.paceK ?? 1 : r.p.spacing?.paceK ?? 1;
+        r.along = r.share * ref;
+        r.gap = partyGap(r.p.party, w);
+        lo = Math.min(lo, r.along + r.gap);
+        hi = Math.max(hi, r.along + r.gap);
       }
-      const at = rows.map((r) => r.along + r.gap).sort((a, b) => a - b), mid = at[at.length >> 1];
-      const close = rows.filter((r) => Math.abs(r.along + r.gap - mid) <= PARTY_JOIN_M);
-      for (const r of rows) r.p.partyV = null;
-      if (close.length < 2) continue;
-      const v = partySpeeds(close, close[0].p.pace ?? PACE_M_S);
-      close.forEach((r, i) => {
-        r.p.partyV = v[i];
-        const path = r.p.walker?.actor?.path;
-        if (path && !path.arrived) path.speed = pathSpeedFor(v[i], r.p.walker.actor.paceK ?? 1);
-      });
+      // Only a split party needs a median and a separate list.
+      let close = rows;
+      if (hi - lo > PARTY_JOIN_M) {
+        const at = rows.map((r) => r.along + r.gap).sort((a,b) => a-b), mid = at[n >> 1];
+        close = rows.filter((r) => Math.abs(r.along + r.gap - mid) <= PARTY_JOIN_M);
+        if (close.length < 2) continue;
+      }
+      const v = partySpeeds(close, close[0].p.pace ?? PACE_M_S, undefined, speeds);
+      for (let i=0; i<close.length; i++) {
+        const p = close[i].p;
+        p.partyV = v[i];
+        const path = p.walker?.actor?.path;
+        if (path && !path.arrived) path.speed = pathSpeedFor(v[i], p.walker.actor.paceK ?? 1);
+      }
     }
   }
 
@@ -2132,10 +2146,29 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   }
 
   /** T-3816: a path to walk one way, again and again: its points and the ground covered to each. */
-  function setRoute(p, path) {
-    p.route = path; p.spacing = null; p.pivot = 0;
+  function lengths(path) {
     const cum = new Float32Array(path.length);
     for (let i = 1; i < path.length; i++) cum[i] = cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    return cum;
+  }
+  // For a curved out-and-back the total distance stays the same but
+  // the shorter and longer legs now come in reverse order. Keep both
+  // tables across turns, including a handoff from a near actor.
+  function turnRoute(p) {
+    if (p.route !== p.returnPath) {
+      [p.route, p.returnPath] = [p.returnPath, p.route];
+      if (p.route.length > 2) {
+        const forward = p.cum;
+        p.cum = p.backLengths ?? lengths(p.route);
+        p.backLengths = forward;
+      }
+    }
+    p.leg = 0;
+  }
+  function setRoute(p, path) {
+    p.route = path; p.spacing = null; p.pivot = 0;
+    p.backLengths = null;
+    const cum = lengths(path);
     p.cum = cum; p.leg = 0; p.from = null; p.to = null; p.y = null; p.s = 0; p.sAt = null;
   }
   /**
@@ -2191,9 +2224,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // Round, up one walk and down the other: on past the join, no turn.
         p.s %= len; p.leg = 0; p.laps = (p.laps ?? 0) + 1;
       } else if (p.returnPath) {
-        // T-4370: the reverse of a single segment has the same cumulative
-        // length. Keep the person, gait phase, height and spacing intact.
-        [p.route, p.returnPath] = [p.returnPath, p.route];
+        turnRoute(p);
         p.s = 0; p.leg = 0; p.pivot = 180; p.laps = (p.laps ?? 0) + 1;
       } else if (p.open?.[1] && p.v > 0 && inSight(p)) {
         // T-3553: no door here to go in at: they stand until the visitor looks away.
@@ -2554,7 +2585,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const shuttle = !!p.returnPath && (p.wholeNear || p.returnPath === p.route);
             if (shuttle && a && !a.disposed && walkers.arrived(w) && !w.pause && dw <= WALKER_BACK_M
                 && a.walkPath(p.returnPath.map(([e, n]) => ({ e, n })), { speed: p.pace })) {
-              [p.route, p.returnPath] = [p.returnPath, p.route];
+              turnRoute(p);
+              p.laps = (p.laps ?? 0) + 1;
               w.route = p.route; w.along = 0;
               p.s = 0;
             }

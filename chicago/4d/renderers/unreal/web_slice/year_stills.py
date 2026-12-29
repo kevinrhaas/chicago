@@ -64,6 +64,9 @@ def shot():
         aa.set_editor_property(k, v)
     game = cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
     game.cinematic_quality_settings = True
+    # The detail levels and distances of a walk. The finest level everywhere hid for days that far trees stood bare in play.
+    game.set_editor_property('use_lod_zero', False)
+    game.set_editor_property('override_view_distance_scale', False)
     game.flush_streaming_managers = True
     game.set_editor_property('disable_hlods', False)   # what stands beyond the loaded tiles is their far form
     game.texture_streaming = unreal.MoviePipelineTextureStreamingMethod.FULLY_LOAD

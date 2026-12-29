@@ -1,3 +1,4 @@
+import { walkBias } from './paving-depth-1933.js';
 /** Century of Progress plantings. The Official Guide (1933), pp. 78–81
  * and 216, names beds and species, not a planting plan. The recorded
  * positions, dimensions and accent colours remain the furnishing rows'.
@@ -42,7 +43,7 @@ function gardenMaterial(confidence,light) {
   grain.generateMipmaps=true;
   grain.needsUpdate=true;
   const mat=new THREE.MeshStandardMaterial({
-    vertexColors:true,side:THREE.DoubleSide,map:grain,roughness:.89
+    vertexColors:true,side:THREE.DoubleSide,map:grain,roughness:.89,...walkBias
   });
   mat.addEventListener('dispose',()=>grain.dispose());
   // Same instance colour mask as the painted stock of 1871. Each stem,

@@ -384,4 +384,30 @@ layer.update(.05, camera); assert.equal(updates, 2);
   assert.equal(near.body?.lod, 3);
   for (const a of [far, near]) a.dispose();
 }
+
+// Turn back while the distant model is still being acquired. Its completion
+// must not replace the close-up that the camera needs again.
+{
+  let finish;
+  const releases = [];
+  const delayed = new TestActor({ instance, assets: {
+    acquire(id, lod) {
+      if (lod === 0) return Promise.resolve({ lod });
+      return new Promise(resolve => { finish = () => resolve({ lod }); });
+    },
+    release(id, lod) { releases.push(lod); },
+  } });
+  await delayed.setLod(0);
+  const close = delayed.body;
+  delayed.update(.05, new THREE.Vector3(0, 0, 20));
+  const pending = delayed.pending;
+  assert.equal(delayed.wanted, 1);
+  delayed.update(.05, new THREE.Vector3(0, 0, 3));
+  finish();
+  await pending;
+  assert.equal(delayed.lod, 0, 'a late distant model never interrupts the close-up');
+  assert.equal(delayed.body, close);
+  assert.deepEqual(releases, [1]);
+  delayed.dispose();
+}
 console.log('PASS: distance levels are parked and reused, let go outside the tier, after PARK_S, out of range and on dispose; built in turn, nearest first; People hidden hides, stops and unpicks every figure and driver; the pieces of a figure share their skeletons, and a build is taken in steps across frames (T-3639); built by rank, stale builds let go or preempted, levels prepared ahead parked, taken over or let go (T-4293)');

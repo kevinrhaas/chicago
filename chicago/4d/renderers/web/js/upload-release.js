@@ -648,6 +648,7 @@ export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => fa
  */
 export async function uploadLayerSliced(renderer, scene, camera, layer, {
   hide = () => false, pause = () => null, pieceBytes = 4 << 20, pieceMs = 40,
+  maxPieceBytes = 64 << 20, afterPiece = pause,
 } = {}) {
   const keep = RELEASE_KEEP[layer?.name];
   if (!keep || !layer.visible) return;
@@ -673,7 +674,8 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
   walk(layer);
   const lights = [];
   scene.traverse((o) => { if (o.isLight) lights.push(o); });
-  let budget = pieceBytes;
+  // A single mesh is indivisible, so this caps the target, not the mesh.
+  let budget = Math.min(maxPieceBytes, pieceBytes);
   for (let i = 0; i < pieces.length;) {
     const only = [];
     let bytes = 0;
@@ -686,8 +688,8 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
     const t0 = performance.now();
     uploadLayerNow(renderer, scene, camera, layer, { hide, only, lights });
     const ms = performance.now() - t0;
-    if (bytes > 0 && ms > 0) budget = Math.min(64 << 20, Math.max(Math.min(1 << 20, pieceBytes), bytes * pieceMs / ms));
-    if (i < pieces.length) await wait();
+    if (bytes > 0 && ms > 0) budget = Math.min(maxPieceBytes, Math.max(Math.min(1 << 20, pieceBytes), bytes * pieceMs / ms));
+    if (i < pieces.length) await afterPiece();
   }
 }
 

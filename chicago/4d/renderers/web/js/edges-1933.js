@@ -1,3 +1,4 @@
+import { bias, walkBias, streetBias } from './paving-depth-1933.js';
 /** The fair's west edge between the Illinois Central and the exhibition
  * (T-4399): the parking fields, the inner drive, the steel boundary fence,
  * the two parking entrances and the 18th Street footbridge. The plan comes
@@ -209,7 +210,7 @@ function drape(outline,ground,lift) {
   return out;
 }
 
-function surface(name,positions,span,tint,confidence,order) {
+function surface(name,positions,span,tint,confidence,offset=bias(-.8,-4)) {
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   const uv=new Float32Array(positions.length/3*2);
@@ -217,8 +218,7 @@ function surface(name,positions,span,tint,confidence,order) {
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
   g.computeVertexNormals();
-  const m=new THREE.MeshStandardMaterial({color:tint,roughness:1,polygonOffset:true,
-    polygonOffsetFactor:-order*.4,polygonOffsetUnits:-order*2});
+  const m=new THREE.MeshStandardMaterial({color:tint,roughness:1,...offset});
   confidence?.patch(m);
   const mesh=new THREE.Mesh(g,m);
   mesh.name='context:fair:edges:'+name;
@@ -491,7 +491,7 @@ export async function edges1933(ground,confidence,detail) {
     [guide,sanborn,koss]);
   const textures=[];
   for(const lot of EDGES.lots) {
-    const mesh=surface(lot.id,drape(lot.outline,ground,.06),5,0x9a958a,confidence,2);
+    const mesh=surface(lot.id,drape(lot.outline,ground,.06),5,0x9a958a,confidence);
     applySurface1933(mesh.material,{layer:GRAVEL,light,wear:true,strength:.9,crack:0,oil:.18,seam:0,broad:.2});
     pieces.push({mesh,record:lotRecord});
     textures.push(texture(mesh,'pbr/roadway/macadam_limestone',0xc9c3b6));
@@ -526,7 +526,7 @@ export async function edges1933(ground,confidence,detail) {
   const driveRecord=record('fair_inner_drive_1933','Inner Drive',
     'The public road past the fair. The fence kept motorists off Leif Eriksen Drive, and the 1933 road map and the July 1933 harbor chart both draw a road outside it, from Grant Park and Soldier Field along the Illinois Central to join Leif Eriksen Drive just south of the South Entrance. The April 1933 plan names it Inner Drive as far as about 27th Street and marks the parking entrances off it. That through traffic went this way is read from the maps; no text found says so. Its single carriageway, width, paving, walk and lamps are estimates.',
     [sanborn,chart,roadMap,guide,tribune,centennial]);
-  const drive=surface('inner-drive',road,4,0x5f5c58,confidence,3);
+  const drive=surface('inner-drive',road,4,0x5f5c58,confidence,walkBias);
   applySurface1933(drive.material,{layer:ASPHALT,light,wear:true,relief:1.1});
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
@@ -569,7 +569,7 @@ export async function edges1933(ground,confidence,detail) {
       footprints.push({id:'inner_drive_lamp_'+footprints.length,pts:[[e-.16,n-.16],[e+.16,n-.16],[e+.16,n+.16],[e-.16,n+.16]],top:h+4.6});
     }
     const g=surfaceCodes(W.geometry(),new Map([[asphalt,ASPHALT],[curb,CONCRETE],[walk,CONCRETE]]),CONCRETE);
-    const m=new THREE.Mesh(g,lampsAtDusk(applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+    const m=new THREE.Mesh(g,lampsAtDusk(applySurface1933(material(confidence,{roughness:.95,...walkBias}),
       {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}),'step(.75,vColor.r)'));
     m.name='context:fair:edges:drive-walks';
     m.receiveShadow=true;
@@ -706,7 +706,7 @@ export async function edges1933(ground,confidence,detail) {
     const mid=[(ae+be)/2,(an+bn)/2],run=axis.map((p,i)=>i).filter(i=>axis[i][1]<mid[1]+30&&axis[i][1]>-3902);
     const off=(i,d)=>side(i,d/half);
     const court=[...run.map(i=>off(i,half+.6)),...run.slice().reverse().map(i=>off(i,half+30))];
-    const courtMesh=surface('gate-23rd-forecourt',drape(court,ground,.05),5,0x9e998e,confidence,2);
+    const courtMesh=surface('gate-23rd-forecourt',drape(court,ground,.05),5,0x9e998e,confidence);
     applySurface1933(courtMesh.material,{layer:GRAVEL,light,wear:true,strength:.85,crack:0,oil:.12,seam:0});
     pieces.push({mesh:courtMesh,record:record('gate_23rd_forecourt_1933','23rd Street entrance forecourt',
       'Where the 23rd Street viaduct came down beside the Inner Drive, opposite the gate. The surface, extent, booths and lamps are reconstructed.',[sanborn,guide])});
@@ -834,7 +834,7 @@ export async function edges1933(ground,confidence,detail) {
     const [se,sn]=along(s,-hw);
     stairs.push(stair(se,sn,d,2.0,'platform'));
   }
-  const bridgeMesh=new THREE.Mesh(B.geometry(),material(confidence,{roughness:.7,metalness:.25,side:THREE.DoubleSide}));
+  const bridgeMesh=new THREE.Mesh(B.geometry(),material(confidence,{roughness:.7,metalness:.25,side:THREE.DoubleSide,...streetBias}));
   bridgeMesh.name='context:fair:edges:18th-bridge';
   bridgeMesh.castShadow=bridgeMesh.receiveShadow=true;
   const slabGeo=new THREE.BufferGeometry();

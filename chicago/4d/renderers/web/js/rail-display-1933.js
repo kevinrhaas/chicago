@@ -773,7 +773,10 @@ function burlingtonApron(west,spur,datum,{slab,strip},a,b) {
   const approach=[
     [2526.07,-5820.34],[2527.35,-5829.49],[2527.59,-5829.42],
     west.xy(-1.65,-3.61276205),west.xy(-1.65,-6.86),near,corner,
-    xy(a,out),west.xy(-1.5,-12.1),west.xy(-11.744,-11.65)
+    xy(a,out),west.xy(-1.5,-12.1),
+    // End beneath the curved tan walk. The old corner crossed the brick
+    // border and left a detached triangle in the grass to the west.
+    west.xy(-11.744,-7.5)
   ];
   slab(approach,top,paving);
   // Return the exposed edges to grade without any paving under the

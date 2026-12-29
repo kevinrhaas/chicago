@@ -70,6 +70,8 @@ def compile_districts(year, context, water):
                     raise ValueError(f"{key} and {other} overlap")
             occupied[key] = footprint
             building = {k: item[k] for k in ("id", "label", "custom", "note") if k in item}
+            if key == 'pageant_stage' and year == '1933':
+                building['track'] = item['track']
             # Go to uses an optional [part, edge] frontage for a public
             # service on an otherwise ambiguous entrance (23rd Street).
             if "entry" in item:

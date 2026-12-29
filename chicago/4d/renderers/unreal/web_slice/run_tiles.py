@@ -41,6 +41,7 @@ import sky_picture  # noqa: E402
 import web_fronts  # noqa: E402
 import web_paving  # noqa: E402
 import web_photos  # noqa: E402
+import web_leaves  # noqa: E402
 import web_water  # noqa: E402
 import web_relief  # noqa: E402
 import ground_grain  # noqa: E402
@@ -128,6 +129,11 @@ def photos_rule() -> str:
     return tb.digest_of([tb.sha256(HERE / 'web_photos.py'), tb.sha256(web_photos.STRIP), *(web_photos.code(r, g) for g in (None, False, True))])
 
 
+def leaves_rule() -> str:
+    """A grown tree's leaves: how the web's code is turned, and what it is turned into today."""
+    return tb.digest_of([tb.sha256(HERE / 'web_leaves.py'), web_leaves.read()])
+
+
 def water_rule(year) -> str:
     """The river and the lake: how the web's code is turned, and what it is turned into today."""
     return tb.digest_of([tb.sha256(HERE / 'web_water.py'), web_water.code(web_water.read(year == '1871'))])
@@ -174,13 +180,12 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
             units[f'tiles/{k}'] = tb.digest_of([units[f'tiles/{k}'], 'placed', placed])
     if m.get('plants'):
         packed = {f['path']: f['sha256'] for f in m['files'] if f['path'].startswith('plants/')}
-        units[PLANTS] = tb.digest_of([tb.sha256(HERE / 'import_plants.py'), m['plants']['shapes'], packed])
     soft = soft_rule()
     units.update({u: tb.digest_of([d, soft]) for u, d in units.items() if u.startswith('masters/')})
     if surfaces:
         grain = grain_rule(m['scene']['id'])
         kinds = {u: [slice_rules.year_surface(u[10:], w, m['materials'].get(u[10:]))[0] for w in ('Opaque', '_Mask')] for u in units if u.startswith('materials/')}      # tile_materials.py goes by the same rule
-        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
+        rules = {k: rule() for k, rule in (('FairStreet', paving_rule), *((k, fronts_rule) for k in slice_rules.FRONTS.values()), ('Photo', photos_rule), ('PhotoGround', photos_rule), ('Crown', leaves_rule), ('Water', lambda: water_rule(m['scene']['id']))) if any(k in v for v in kinds.values())}
         if slice_rules.numbered(m['materials']):
             rules['numbered'] = 'with caps' if slice_rules.capped(m['materials']) else True      # the houses of 1933 bring their own numbers, and the surface reads them (tile_materials.py `fronted`)
         # A surface is built once, so what one is built from belongs to the stamp of them all.
@@ -191,6 +196,9 @@ def wanted_units(m: dict, importer: str, options: dict, surfaces: bool) -> dict[
         for u, two in kinds.items():
             if two != ['Opaque', 'Mask']:
                 units[u] = tb.digest_of([units[u], two, *(rules[k] for k in two if k in rules)])
+    if m.get('plants'):      # last: their surfaces are copies of the year's own
+        wear = {u: units[u] for u in (SURFACES, *(f'materials/{x}' for s in m['plants']['shapes'] for x in m['prototypes'][s['id']]['materials'])) if u in units}
+        units[PLANTS] = tb.digest_of([tb.sha256(HERE / 'import_plants.py'), m['plants']['shapes'], packed, m['plants'].get('glow_most'), wear])
     return units
 
 
@@ -414,7 +422,7 @@ def plant(a, m: dict, plan: dict, res: dict, export: Path, staging: Path, job: d
     if PLANTS not in plan['import']:
         return
     out = job_dir / 'plants.json'
-    (job_dir / 'job4.json').write_text(json.dumps({**job, 'plant_shapes': m['plants']['shapes'], 'plants_result': str(out)}, indent=1))
+    (job_dir / 'job4.json').write_text(json.dumps({**job, 'plant_shapes': m['plants']['shapes'], 'glow_most': m['plants'].get('glow_most') if a.surfaces else None, 'plants_result': str(out)}, indent=1))
     code = commandlet(a, staging, 'import_plants.py', job_dir / 'job4.json', log.with_name(log.stem + '.plants.log'))
     if not out.is_file():
         raise Kept(f'the plants were not finished (exit {code}); see {log.stem}.plants.log')

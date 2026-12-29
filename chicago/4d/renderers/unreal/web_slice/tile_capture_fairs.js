@@ -110,11 +110,12 @@ export function tierOf(name) {
 const PIECE = 'context:fair:furnishing:', GARDEN = [['planter', /^planter:clay$/], ['planter:pedestal', /^planter:bowl$/], ['urn:pedestal', /^urn:bowl$/], ['vine', /^vine:rose$/],
   ['flowerbed', /^flowerbed:soil$/], ['plants:middle', /^plants:(?!middle$)/]];
 /** Stand beside every garden piece until its close shape has been dealt. `all`: every dealt mesh; `stand(x, z, y)` puts the eye
- *  there and looks. The far meshes, which are then not needed: Map(mesh -> pieces). A piece that never comes close, or comes in two shapes, stops it. */
-export function gardens(all, stand) {
+ *  there and looks. The far meshes, which are then not needed: Map(mesh -> pieces). A piece that never comes close, or comes in two shapes, stops it.
+ *  `has(name)`: does the page hold such a mesh at all, dealt or not? 1933's close flowers are loaded for 1933 alone (context.js); 1893's planters have one shape. */
+export function gardens(all, stand, has = () => true) {
   const done = new Map(), named = (re) => [...all()].filter(([o]) => (o.name || '').startsWith(PIECE) && re.test(o.name.slice(PIECE.length)));
   for (const [far, close] of GARDEN) {
-    const [f] = named(new RegExp(`^${far}$`)); if (!f || !named(close).length) { if (f) throw new Error(`${f[0].name}: its close shape was never met`); continue; }
+    const [f] = named(new RegExp(`^${far}$`)); if (!f || !named(close).length) { if (f && has((n) => n.startsWith(PIECE) && close.test(n.slice(PIECE.length)))) throw new Error(`${f[0].name}: its close shape was never met`); continue; }
     const [mesh, met] = f, held = () => new Map(named(close).flatMap(([, d]) => [...d.seen])), pieces = () => new Map([...met.seen, ...held()]);
     // Beside a bed's middle its flowers are met, at first some only in the shape for 6 m and more.
     for (let before = -1; before !== held().size;) { before = held().size; for (const [k, { M: m }] of pieces()) if (!named(close).some(([, d]) => d.seen.has(k))) stand(m[12], m[14], m[13]); }
@@ -365,7 +366,8 @@ export async function fairLayer(layer, top, { a, scene, port, prototype, place, 
   /* -- two shapes of one thing -- */
   // Which far shape goes with which close one: the one that takes its place when the eye stands there. How far off
   // the web changes them: asked of the web, by halving.
-  const groups = new Map(), levels = new Map(), plots = gardens(() => dealt, walk), second = new Set(plots.keys());
+  const groups = new Map(), levels = new Map(), held = []; top.traverse((o) => { if (o.name) held.push(o.name); });
+  const plots = gardens(() => dealt, walk, (is) => held.some(is)), second = new Set(plots.keys());
   for (const [o, n] of plots) out.closeOnly[o.name] = n;
   for (const o of dealt.keys()) { if (second.has(o)) continue; const { base, tier } = tierOf(o.name || ''); if (!groups.has(base)) groups.set(base, []); groups.get(base).push({ o, tier }); }
   const holds = (o, key) => { if (!shown(o) || !o.count) return false; const d = new Dealt(o); d.look(); return d.seen.has(key); };

@@ -166,12 +166,24 @@ export function partyGap(slot, w) {
  * paceK, 0-1) }]; `base`: the party's pace (m/s). One whose place is ahead of where they should be
  * eases off, one behind catches up, and all go at the slowest one's pace (groupSpeeds). Pure.
  */
-export function partySpeeds(members, base, P = GROUP_PACE) {
-  if (!members.length) return [];
-  let top = -Infinity;
-  for (const m of members) top = Math.max(top, (m.along ?? 0) + (m.gap ?? 0));
-  // groupSpeeds measures what is left to go; a party walks on lap after lap, so measure to a mark
-  // well ahead of them all.
-  const mark = top + 1000;
-  return groupSpeeds(members.map((m) => ({ left: mark - (m.along ?? 0) - (m.gap ?? 0), k: m.k, going: true })), base, 0, P);
+export function partySpeeds(members, base, P = GROUP_PACE, out = []) {
+  // All members are already walking. Use distance along the route directly
+  // instead of allocating a fictitious destination and a second group per
+  // party per frame. A positive correction closes the gap from behind.
+  out.length = members.length;
+  if (!members.length || !(base > 0)) return out.fill(0);
+  let mean = 0, slow = 1;
+  for (let i = 0; i < members.length; i++) {
+    const m = members[i];
+    out[i] = (m.along ?? 0) + (m.gap ?? 0);
+    mean += out[i];
+    if (Number.isFinite(m.k)) slow = Math.min(slow, m.k);
+  }
+  mean /= members.length;
+  const pace = base * Math.max(P.floor_k, slow);
+  for (let i = 0; i < members.length; i++) {
+    const v = pace + (mean - out[i]) / P.close_s;
+    out[i] = Math.max(pace * P.ease_k, Math.min(base * P.catch_k, v));
+  }
+  return out;
 }

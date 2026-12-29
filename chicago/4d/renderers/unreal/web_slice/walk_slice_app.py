@@ -25,6 +25,7 @@ import sys
 import time
 
 from check_walk_route import fixed_fps, inline
+from measure_year import footprint
 
 RES = (1600, 900)
 FILM_RES, FILM_FPS = (1280, 720), 24          # each frame is a PNG the app writes: about 5 a second at 1600x900
@@ -104,13 +105,14 @@ def run_app(app, log, extra, timeout, res=RES, test='-ChicagoWalkTest'):
            '-stdout', '-FullStdOutLogOutput', *extra]    # else stdout leaves out all but Display lines
     for attempt in (1, 2):
         with log.open('w') as out:
-            began, looks, fronted = time.time(), 0, 0
+            began, looks, fronted, peak = time.time(), 0, 0, 0
             app_run = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT)
             while True:
                 try:
                     code = app_run.wait(0.5)
                     break
                 except subprocess.TimeoutExpired:
+                    peak = max(peak, footprint(app_run.pid) or 0)
                     pid = front_pid()
                     looks += pid != ''
                     fronted += pid == str(app_run.pid)
@@ -121,7 +123,7 @@ def run_app(app, log, extra, timeout, res=RES, test='-ChicagoWalkTest'):
                     break
         text = log.read_text(errors='replace')
         OWNER.append({'log': log.name, 'mouse_watched': MOUSE_WATCHED in text,
-                      'mouse_taken': MOUSE_TAKEN in text, 'looks_at_front_app': looks, 'in_front': fronted})
+                      'mouse_taken': MOUSE_TAKEN in text, 'looks_at_front_app': looks, 'in_front': fronted, 'memory_peak_mb': round(peak)})
         if text or code == 'timeout' or code >= 0:
             break
         STARTUP_CRASHES.append({'log': log.name, 'signal': -code, 'attempt': attempt})

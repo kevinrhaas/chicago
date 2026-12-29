@@ -73,6 +73,35 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
   assert.equal(broken.current(), null, 'a failing pick is nothing in front of you, not a crash');
 }
 
+// A moving preview on a 32-bit desktop keeps the GPU out of the background
+// probe. A stop must refine even when the pose has not changed since the tick.
+{
+  let e = 0, reads = 0, boxes = 0;
+  const t = createTarget({
+    pose: () => ({ e, n: 0, bearingDeg: 0 }),
+    pickMoving: () => { boxes++; return { id: 'box', distance: 10 }; },
+    pick: () => ({ id: 'explicit', distance: 9 }),
+    pickAsync: async () => { reads++; return { id: 'exact', distance: 9 }; },
+  });
+  const heard = [];
+  t.on(next => heard.push(next?.id));
+  t.tick(0, true);
+  e = 2;
+  t.tick(500, true);
+  assert.equal(boxes, 2);
+  assert.equal(reads, 0);
+  t.tick(1000, false);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(heard, ['box', 'exact']);
+  t.tick(1500, false);
+  assert.equal(reads, 1);
+  e = 4;
+  t.tick(2000, true);
+  assert.equal(t.current().id, 'explicit');
+  t.tick(2500, false);
+  assert.equal(reads, 1);
+}
+
 // T-2723: with pickAsync, a moving eye's look is heard when its answer lands, never waited for.
 {
   let pose = { e: 0, n: 0, bearingDeg: 0, pitchDeg: 0 };
