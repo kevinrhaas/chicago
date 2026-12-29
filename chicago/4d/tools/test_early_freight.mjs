@@ -49,7 +49,7 @@ for (const [source, count] of [['1812/yard_goods_1812', 4], ['town_trade_goods',
     const [e,n] = item.at_local_enu_m;
     const base = new Vector3(e, ground + (item.tier ? form.crate[2] : 0), -n);
     const pos = i => new Vector3().fromArray(buf.pos, 3*i).sub(base);
-    assert(buf.conf.length / 3 <= 82);
+    // Three board courses plus two 5 mm joints span five exposed faces: 150 emitted vertices.\n    assert.equal(buf.conf.length / 3, 150);
     assert(buf.conf.every(level => level === .7));
     for (const a of [buf.pos,buf.nrm,buf.uv,buf.uv1,buf.col]) assert(a.every(Number.isFinite));
     let ink = 0, area = 0, joints = 0;
