@@ -4,6 +4,10 @@ The first walk on Prairie Avenue used to submit whole figures behind the eye, ev
 
 Close bodies reuse garment searches, eye calculations and per-pose skinning work. A temporary body arriving near the close-up threshold no longer restarts a pending close build. If the close source is ready before work on the temporary body starts, the queue goes straight to the close body. Calling the Glessner carriage while the street loads shares the same route checks and builds each team once. The fire-light rehearsal avoids encoding texture images while copying material metadata. The initial Lake Street tests still left some close models waiting. Full detail on the Mac still exceeds 8.33 ms per frame. The crowd limits, detail bands and drawing resolution are unchanged.
 
+## Shared crowd textures on Lake Street (T-4325)
+
+The first 1871 walk showed new people sending the same 2048-pixel sheets to Metal again. Each repeat cost 30–67 ms in the trace. A new sampler now keeps the pixel version of an unchanged sheet. The confirming walk still paid for the first upload of each sheet. Fitting clothes and hair, finding the limits of posed bodies and updating moving cloth also take less work. The figures, seams, pedestrian limits and walking detail settings are unchanged. The Mac still misses the 8.33 ms frame budget.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Nearby people use a compact index for fitting clothes and hair. The spacing pass skips losing choices, and moving clothes reuse each bone transform within a pose. The crowd resends changed colours and heel lifts while continuing to update positions and poses each frame. Fixed street meshes reuse their transforms. The view and sun skip repeated setup for empty, warmed batches. No frame cap, detail band, resolution or crowd limit changed.

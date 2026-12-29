@@ -430,6 +430,26 @@ console.log(`ok  loading (real clock, this machine): variation ${b.passes.variat
     height.useFigureSpheres(unusual, true);
     unusual.traverse(m => { if (m.isSkinnedMesh) assert(!m.frustumCulled, key + ' detached skins stay live'); });
     const first = meshes[0], get = first.getVertexPosition;
+    // T-4325. A byte attribute with a custom reader must keep using it.
+    // Likewise changing the weight format after assembly cannot leave the
+    // byte path in effect.
+    const weights = first.geometry.attributes.skinWeight;
+    const customWeights = weights.clone();
+    let reads = 0;
+    customWeights.getX = function (i) { reads++; return 0.5 * weights.getX(i); };
+    const floats = new THREE.BufferAttribute(new Float32Array(weights.count * 4), 4);
+    for (let i = 0; i < weights.count; i++) {
+      floats.setXYZW(i, weights.getX(i), weights.getY(i), weights.getZ(i), weights.getW(i));
+    }
+    for (const format of [customWeights, floats]) {
+      first.geometry.setAttribute('skinWeight', format);
+      first.computeBoundingSphere();
+      const got = first.boundingSphere.clone();
+      original.call(first);
+      assert.deepEqual(got, first.boundingSphere, key + ' preserves custom and floating-point weights');
+    }
+    assert.equal(reads, 2 * weights.count, key + ' both sphere paths read custom weights');
+    first.geometry.setAttribute('skinWeight', weights);
     first.getVertexPosition = function (i, v) { return get.call(this, i, v).multiplyScalar(2); };
     const sphere = first.boundingSphere;
     first.computeBoundingSphere();

@@ -1,0 +1,8 @@
+{
+  "title": "Less work as crowds come into view",
+  "kind": "improvement",
+  "items": [
+    "People arriving on Lake Street can reuse skin, hair and eye textures already on the graphics card. The walk no longer has to pause to upload the same picture for each new wearer.",
+    "Clothes and hair take less time to fit as you approach, with the same seams, strands and moving folds."
+  ]
+}

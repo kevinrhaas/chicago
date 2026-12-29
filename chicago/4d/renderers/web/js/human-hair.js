@@ -90,7 +90,10 @@ export function metricSurface(mesh, root) {
     if (n) v.fromBufferAttribute(n, i).applyMatrix3(Rn).normalize(); else v.set(0, 1, 0);
     N[3 * i] = v.x; N[3 * i + 1] = v.y; N[3 * i + 2] = v.z;
   }
-  const index = g.index ? Array.from(g.index.array) : Array.from({ length: p.count }, (_, i) => i);
+  // T-4325. Preserve the independent ordinary array without growing it
+  // through the typed array iterator for every triangle on a whole body.
+  const source = g.index?.array, index = new Array(source ? source.length : p.count);
+  for (let i = 0; i < index.length; i++) index[i] = source ? source[i] : i;
   return { mesh, R, P, N, index, count: p.count };
 }
 
@@ -1201,8 +1204,9 @@ export function fitPhotoHairline(root, face) {
     const forehead=[],R=restMatrix(skin,root),Rn=new THREE.Matrix3().getNormalMatrix(R),sp=skin.geometry.attributes.position,sn=skin.geometry.attributes.normal,v=new THREE.Vector3(),normal=new THREE.Vector3();
     for(let i=0;i<sp.count;i++){
       v.fromBufferAttribute(sp,i).applyMatrix4(R).sub(f.o);const x=v.dot(f.x),y=v.dot(f.y),z=v.dot(f.z);
+      if (!(Math.abs(x)<.08&&y>.025&&y<.14&&z>-.045)) continue;
       normal.copy(f.z);if(sn)normal.fromBufferAttribute(sn,i).applyMatrix3(Rn).normalize();
-      if(Math.abs(x)<.08&&y>.025&&y<.14&&z>-.045&&normal.dot(f.z)>.1)forehead.push([x,y,z,normal.dot(f.x),normal.dot(f.y),normal.dot(f.z)]);
+      if(normal.dot(f.z)>.1)forehead.push([x,y,z,normal.dot(f.x),normal.dot(f.y),normal.dot(f.z)]);
     }
     geometry=new THREE.BufferGeometry();geometry.setIndex(src.index?.clone()??null);
     for(const [name,attribute]of Object.entries(src.attributes))geometry.setAttribute(name,name==='normal'?new THREE.Float32BufferAttribute(new Float32Array(attribute.count*3),3):name==='position'?movablePosition(attribute):attribute);
@@ -1211,24 +1215,45 @@ export function fitPhotoHairline(root, face) {
       const [x,y,z]=local[i],w=smooth(-.065,-.012,z)*(1-smooth(.04,.085,Math.abs(x)))*smooth(.025,.05,y)*(1-smooth(native+.02,native+.06,y));
       if(!used.has(i)||w<.001||drop<.001)continue;
       const up=y-drop*w,p=new THREE.Vector3().fromArray(scalp.P,3*i).addScaledVector(f.y,up-y);
-      const nearest=[];for(const q of forehead){const d=(q[0]-x)**2+(q[1]-up)**2;if(nearest.length===3&&d>=nearest[2].d)continue;let j=0;while(j<nearest.length&&nearest[j].d<d)j++;nearest.splice(j,0,{q,d});if(nearest.length>3)nearest.pop();}
-      if(nearest.length){let sum=0,depth=0;for(const q of nearest){const gain=1/Math.max(1e-8,q.d);sum+=gain;depth+=gain*q.q[2];}p.addScaledVector(f.z,(depth/sum+.0018-z)*w);}
+      // Keep the same ordered three supports. A tie inserts before its
+      // peer, except once the third slot is occupied at that distance.
+      let d0=Infinity,d1=Infinity,d2=Infinity,z0=0,z1=0,z2=0;
+      for (const q of forehead) {
+        const d = (q[0]-x)**2+(q[1]-up)**2;
+        if (d >= d2) continue;
+        if (d <= d1) {
+          d2=d1; z2=z1;
+          if (d <= d0) { d1=d0; z1=z0; d0=d; z0=q[2]; }
+          else { d1=d; z1=q[2]; }
+        } else { d2=d; z2=q[2]; }
+      }
+      if (forehead.length) {
+        const a=1/Math.max(1e-8,d0), b=1/Math.max(1e-8,d1), c=1/Math.max(1e-8,d2);
+        p.addScaledVector(f.z,((a*z0+b*z1+c*z2)/(a+b+c)+.0018-z)*w);
+      }
       p.applyMatrix4(inv);attr.setXYZ(i,p.x,p.y,p.z);
     }
     // Lowering the edge must also keep the whole frontal cap outside the fitted
     // forehead. A weighted depth alone left parts of its triangles 2.5 mm inside
     // real exported heads. Keep 3.8 mm of ease, in metres, using their own skin.
+    const head = new Float64Array(forehead.length * 3);
+    for (let j = 0; j < forehead.length; j++) {
+      const q = forehead[j];
+      head[3 * j] = q[0]; head[3 * j + 1] = q[1]; head[3 * j + 2] = q[2];
+    }
+    const closest = nearestHead(head, Array.from(forehead.keys()));
     for(const i of used){
       v.fromBufferAttribute(attr,i).applyMatrix4(scalp.R).sub(f.o);
       let x=v.dot(f.x),y=v.dot(f.y),z=v.dot(f.z);
       if(Math.abs(x)>.08||y<.03||y>.14||z<-.065)continue;
       let changed=false;
       for(let pass=0;pass<2;pass++){
-        let nearest=null,distance=Infinity;
-        for(const q of forehead){const d=(q[0]-x)**2+(q[1]-y)**2+(q[2]-z)**2;if(d<distance){nearest=q;distance=d;}}
-        if(!nearest)continue;
+        const nearest = forehead[closest(x, y, z)];
+        if(!nearest)break;
         const gap=(x-nearest[0])*nearest[3]+(y-nearest[1])*nearest[4]+(z-nearest[2])*nearest[5];
-        if(gap<.0038){const lift=.0038-gap;x+=lift*nearest[3];y+=lift*nearest[4];z+=lift*nearest[5];changed=true;}
+        // Without a lift, a second pass would find the same point.
+        if (!(gap < .0038)) break;
+        const lift=.0038-gap;x+=lift*nearest[3];y+=lift*nearest[4];z+=lift*nearest[5];changed=true;
       }
       if(changed){v.copy(f.o).addScaledVector(f.x,x).addScaledVector(f.y,y).addScaledVector(f.z,z).applyMatrix4(inv);attr.setXYZ(i,v.x,v.y,v.z);}
     }
@@ -1238,6 +1263,39 @@ export function fitPhotoHairline(root, face) {
   }
   hair.geometry=geometry;hair.userData.chiPhotoHairline={face:face.id,line_m:line,addedTriangles:0};
   return hair.userData.chiPhotoHairline;
+}
+
+// T-4325. Neighbouring head vertices come in runs in the exports.
+// Reject a whole run only when its closest possible distance cannot
+// beat the current match. Visit the rest in order to preserve seam ties.
+function nearestHead(P, points) {
+  const run = 24, boxes = new Float64Array(Math.ceil(points.length / run) * 6);
+  for (let i = 0, b = 0; i < points.length; i += run, b += 6) {
+    boxes[b] = boxes[b + 1] = boxes[b + 2] = Infinity;
+    boxes[b + 3] = boxes[b + 4] = boxes[b + 5] = -Infinity;
+    for (let j = i; j < Math.min(i + run, points.length); j++) {
+      for (let k = 0; k < 3; k++) {
+        const v = P[3 * points[j] + k];
+        boxes[b + k] = Math.min(boxes[b + k], v);
+        boxes[b + 3 + k] = Math.max(boxes[b + 3 + k], v);
+      }
+    }
+  }
+  return (x, y, z) => {
+    let best = -1, distance = Infinity;
+    for (let i = 0, b = 0; i < points.length; i += run, b += 6) {
+      const dx = Math.max(0, boxes[b] - x, x - boxes[b + 3]);
+      const dy = Math.max(0, boxes[b + 1] - y, y - boxes[b + 4]);
+      const dz = Math.max(0, boxes[b + 2] - z, z - boxes[b + 5]);
+      if (dx * dx + dy * dy + dz * dz >= distance) continue;
+      for (let k = i, end = Math.min(i + run, points.length); k < end; k++) {
+        const j = points[k];
+        const d = (x - P[3 * j]) ** 2 + (y - P[3 * j + 1]) ** 2 + (z - P[3 * j + 2]) ** 2;
+        if (d < distance) { distance = d; best = j; }
+      }
+    }
+    return best;
+  };
 }
 
 // A child keeps its native head and eyes. Only the existing cap needs
@@ -1271,6 +1329,7 @@ export function* fitChildHairCapSteps(root, face, cut) {
       if (v.dot(f.y) > 0 && v.lengthSq() < .2 ** 2) points.push(i);
     }
     if (!points.length) return null;
+    const nearest = nearestHead(head.P, points);
     geometry = new THREE.BufferGeometry(); geometry.setIndex(source.index?.clone() ?? null);
     for (const [name, attr] of Object.entries(source.attributes)) geometry.setAttribute(name,
       name === 'normal' ? new THREE.Float32BufferAttribute(new Float32Array(attr.count * 3), 3) : name === 'position' ? movablePosition(attr) : attr);
@@ -1290,15 +1349,12 @@ export function* fitChildHairCapSteps(root, face, cut) {
         if (drop > 0) { x -= f.y.x * drop; y -= f.y.y * drop; z -= f.y.z * drop; moved = true; }
       }
       for (let pass = 0; pass < 2; pass++) {
-        let best = -1, distance = Infinity;
-        for (const j of points) {
-          const d = (x - head.P[3 * j]) ** 2 + (y - head.P[3 * j + 1]) ** 2 + (z - head.P[3 * j + 2]) ** 2;
-          if (d < distance) { distance = d; best = j; }
-        }
+        const best = nearest(x, y, z);
         if (best < 0) break;
         const nx = head.N[3 * best], ny = head.N[3 * best + 1], nz = head.N[3 * best + 2];
         const gap = (x - head.P[3 * best]) * nx + (y - head.P[3 * best + 1]) * ny + (z - head.P[3 * best + 2]) * nz;
-        if (gap < ease) { const lift = ease - gap; x += nx * lift; y += ny * lift; z += nz * lift; moved = true; }
+        if (!(gap < ease)) break;
+        const lift = ease - gap; x += nx * lift; y += ny * lift; z += nz * lift; moved = true;
       }
       if (moved) { v.set(x, y, z).applyMatrix4(inverse); position.setXYZ(i, v.x, v.y, v.z); }
       if ((++count & 127) === 0) yield;
