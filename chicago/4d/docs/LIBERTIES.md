@@ -55058,3 +55058,12 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Compare a dated close view of the railway approach and a surveyed paving plan for the lagoon bank with these joins.
 **Ticket:** T-4720.
 **Recorded:** 2026-12-28.
+
+### L-1933-sidewalk-clearance-4750 — Fitting yards and fair furnishings around public walks
+
+**Decision:** End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts.
+**Evidence:** The street section follows the earlier study of chicago_revised_municipal_code_1905, sections 2062, 2072 and 2077. The survey (usgs_jackson_park_quadrangle_1929) and the later aerial (ilhap_cook_1938_bwq_8_55) constrain the blocks. The fair plan (sanborn_1933_century_progress) and district traces constrain the approaches. See [the clearance review](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+**What is reconstructed:** Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. The queue proposals are research leads only.
+**How to resolve:** Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions.
+**Ticket:** T-4750.
+**Recorded:** 2026-12-29.

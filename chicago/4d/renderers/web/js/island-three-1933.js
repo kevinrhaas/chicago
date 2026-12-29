@@ -67,7 +67,6 @@ export function drawHollywoodStudios(record,datum,bottom,api) {
     // A pale edge along the fascia's foot catches the light, as drawn.
     const c0=arcAt(out+.03,f0), c1=arcAt(out+.03,f1);
     k.quad([...c0,y0-.02],[...c1,y0-.02],[...c1,y0+.1],[...c0,y0+.1],pale);
-    if (!(i%(light?2:4))) k.post(arcAt(out-.55,f0),.1,g,y0,pale,light?5:8);
     // The glazed base under the canopy: dark glass between pale mullions,
     // over a low sill, with a pale transom rail at door height.
     const g0=arcAt(dr+.05,f0), g1=arcAt(dr+.05,f1);
@@ -77,6 +76,9 @@ export function drawHollywoodStudios(record,datum,bottom,api) {
     k.quad([...r0,3.8],[...r1,3.8],[...r1,y0],[...r0,y0],'#3d6f95');
     if (!light || !(i%2)) { const m=arcAt(dr+.09,f0); k.post(m,.055,.55,3.8,'#d9d2c4',4); }
   }
+  // Keep the seven columns independent of the roof tessellation. Set them
+  // back under the canopy to clear the walk past the sound stage in both tiers.
+  for (let i=0;i<7;i++) k.post(arcAt(out-2,i/7),.1,g,y0,pale,light?5:8);
   // The canopy's two ends, closed.
   for (const [f,flip] of [[0,false],[1,true]]) {
     const a=arcAt(dr,f), b=arcAt(out,f);

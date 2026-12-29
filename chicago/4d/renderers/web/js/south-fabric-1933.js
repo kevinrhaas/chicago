@@ -537,7 +537,9 @@ export function southFabric(doc, ground, confidence, detail) {
   const posts = new Batch('porch-posts', cross(), timber);
   const rails = new Batch('porch-rails', panel(), timber);
   const frontWalks = [], lawns = [];
-  for (const [e, n, face, w, kind, levels, run, aside] of fabric.porches) {
+  for (const [i, [e, n, face, w, kind, levels, run, aside]] of fabric.porches.entries()) {
+    // T-4750. A skewed kerb can meet a corner before the centre of the flight.
+    const limit = fabric.step_room?.[i];
     const [depth, deck, roofH] = PORCH_KINDS[kind];
     // Light leaves out the back porches, which stand on the alley side of the houses.
     if (light && kind === 3) continue;
@@ -563,13 +565,13 @@ export function southFabric(doc, ground, confidence, detail) {
     if (!roofH) {
       // A stoop to the first floor: T-4596, a landing at the door and a flight of steps
       // down to the front walk (it was a block), of stone or, at a frame house, boards.
-      flight(e, n, g - .02, face, fwd, depth / 2, w, deck + .02, depth + Math.max(0, (run ?? 0) - .3), kind === 5 ? '#8f8676' : '#a39a88');
+      flight(e, n, g - .02, face, fwd, depth / 2, w, deck + .02, limit ?? depth + Math.max(0, (run ?? 0) - .3), kind === 5 ? '#8f8676' : '#a39a88');
       continue;
     }
     (light ? sheds : parts).add(e, n, g, face, w, deck, depth, '#8f8676');
     // ...and the steps up to a porch's deck, their landing inside it.
     if (kind !== 3) {
-      const tall = deck - .03, room = Math.max(.5, (run ?? 0) + .1), slope = Math.min(tall * STEP_RUN, room);
+      const tall = deck - .03, room = limit ?? Math.max(.5, (run ?? 0) - .1), slope = Math.min(tall * STEP_RUN, room);
       flight(e, n, g - .02, face, fwd, slope * LANDING / (1 - LANDING) - depth / 2, 1.3, tall + .02, slope / (1 - LANDING), '#8f8676');
     }
     // T-4437: every floor of a porch stands on four corner posts running from the deck to
@@ -598,7 +600,8 @@ export function southFabric(doc, ground, confidence, detail) {
     }
   }
 
-  for (const [e, n, face, w, flags] of fabric.sheds) {
+  const noPit = new Set(fabric.no_ash_pit);
+  for (const [i, [e, n, face, w, flags]] of fabric.sheds.entries()) {
     const d = 6, hgt = 2.7, brick = flags & 1, gable = flags & 2;
     const g = ground(e, n) - .03;
     const wall = brick ? '#8c5644' : ['#8d8370', '#a49985', '#6f6a5c', '#7d6c58'][Math.floor(hash(e, n, 3) * 4)];
@@ -606,7 +609,7 @@ export function southFabric(doc, ground, confidence, detail) {
     if (gable) shedRoofs.add(e, n, g + hgt, face + 90, d + .3, 1.2, w + .3, '#4d4a46');
     else if (!light) sheds.add(e, n, g + hgt, face, w + .2, .12, d + .2, '#3f3c39');
     // An ash pit by the alley beside about one garage in three: a low brick box.
-    if (!light && hash(e, n, 5) < .34) {
+    if (!light && !noPit.has(i) && hash(e, n, 5) < .34) {
       const t = (face + 90) * Math.PI / 180, off = w / 2 + .95;
       bricks.add(e + Math.sin(t) * off, n + Math.cos(t) * off, g, face, 1.25, .95, 1.25, '#7b5446');
     }
@@ -687,7 +690,7 @@ export function southFabric(doc, ground, confidence, detail) {
   // at each end of a run to join the two. The front lawns share the plats' mesh.
   const plats = [], platWalks = [];
   platRuns.clear();
-  for (const [ea, na, eb, nb, face] of fabric.parkway ?? []) {
+  for (const [i, [ea, na, eb, nb, face]] of (fabric.parkway ?? []).entries()) {
     const L = Math.hypot(eb - ea, nb - na);
     if (!(L > 1)) continue;
     const ue = (eb - ea) / L, un = (nb - na) / L, t = face * Math.PI / 180, fe = Math.sin(t), fn = Math.cos(t);
@@ -705,6 +708,11 @@ export function southFabric(doc, ground, confidence, detail) {
     const inner = -(PLAT_M - KERB_WALK_M);
     if (L > 2 * LINK_M + 2) strip(LINK_M, L - LINK_M, KERB_WALK_M - .17, inner, plats, .047);
     strip(0, L, inner, inner - PLAT_WALK_M, platWalks);
+    // T-4750. Pave the turn across the lot line at each end. The inset
+    // walk stops 24 cm short of a straight kerb walk, farther on a skew.
+    const turns = fabric.parkway_turns?.[i] ?? 0;
+    if (turns & 1) strip(0, LINK_M, KERB_WALK_M - .17, inner, platWalks, .039);
+    if (turns & 2) strip(L - LINK_M, L, KERB_WALK_M - .17, inner, platWalks, .039);
   }
 
   // T-4609: the roofs, gables and tanks make the skyline and are drawn from anywhere; a step, a

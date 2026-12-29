@@ -14,9 +14,13 @@ Measure the first walk separately from a return along the same route. Check near
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
 
+## Sidewalks and fences in 1933 (T-4750)
+
+Compare the Soldier Field express lane, the North and 31st Street admission lanes and the Adler waiting area with dated views. Locate the GE auditorium door and the Wings of a Century box office before staging their queues. Keep exits and through walks clear. See [the clearance checks and queue evidence](RESEARCH/worlds-fairs/1933/SIDEWALK-CLEARANCE.md).
+
 ## Walks at the 1933 fair (T-4720)
 
-Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. Verify the reconstructed fence crossing the sidewalk near east 1424, north −4100 against the parcel boundary. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
+Check the remaining threshold and shoreline contacts from more angles, including a tablet in motion. See [the walking review](RESEARCH/worlds-fairs/1933/WALK-EDGES.md).
 
 ## Postal service and places to rest at the fairs (T-4716, T-4717)
 
