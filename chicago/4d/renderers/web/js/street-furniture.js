@@ -521,7 +521,9 @@ export function packingCaseGeometry() {
   const L = 0.9, D = 0.6, H = 0.6;
   return mergePainted([
     box3(L, H, D, 0, H / 2, 0, C.pine),
-    ...[-1, 1].map((s) => box3(0.07, H + 0.012, D + 0.012, s * (L / 2 - 0.08), H / 2, 0, C.pineDark)),
+    // T-4759. The next case rests on the lid at H. Set the ends of the
+    // battens 1 mm inside it and the base to avoid coincident faces.
+    ...[-1, 1].map((s) => box3(0.07, H - 0.002, D + 0.012, s * (L / 2 - 0.08), H / 2, 0, C.pineDark)),
     box3(L * 0.5, 0.12, 0.004, 0, H * 0.55, -D / 2 - 0.003, [0.3, 0.26, 0.2]),   // the stencilled mark
   ]);
 }
