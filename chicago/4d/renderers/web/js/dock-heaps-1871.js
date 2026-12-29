@@ -63,15 +63,17 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     if (!t) tiles.set(key, t = { kind, i, j, pos: [], nor: [], col: [], idx: [], hp: [] });
     ({ pos, nor, col, idx, hp } = t);
   };
-  let code = HEAP.none;
-  const tri = (a, b, c, colour) => {
+  // T-4790. The unused second component of a timber top counts whole
+  // pieces across it. Start at one to leave zero for unmarked surfaces.
+  // Carry it with the point when a triangle reverses its winding.
+  const tri = (a, b, c, colour, code) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const L = Math.hypot(nx, ny, nz) || 1;
     nx /= L; ny /= L; nz /= L;
     if (ny < -0.01) { [b, c] = [c, b]; nx = -nx; ny = -ny; nz = -nz; }
     const v = pos.length / 3;
-    for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); nor.push(nx, ny, nz); col.push(colour[0], colour[1], colour[2]); hp.push(code, 0); }
+    for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); nor.push(nx, ny, nz); col.push(colour[0], colour[1], colour[2]); hp.push(code, p[3]); }
     idx.push(v, v + 1, v + 2);
   };
   // an oriented box on the ground: centre (e, n), unit u along (e, n), sizes along u, across, up;
@@ -80,7 +82,6 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     const v = [-u[1], u[0]];
     const P = (a, b, y) => [e + u[0] * a + v[0] * b, y0 + y, -(n + u[1] * a + v[1] * b)];
     const x = L / 2, z = W / 2;
-    const quad = (a, b, c, d, c0) => { tri(a, b, c, c0); tri(a, c, d, c0); };
     const face = (a, b, c, d, out, c0, k) => {
       // a wall facing `out` (world x, z), wound counter-clockwise as seen from that side
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -89,9 +90,14 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
       for (const p of [a, b, c, d]) { pos.push(p[0], p[1], p[2]); nor.push(out[0], 0, out[1]); col.push(c0[0], c0[1], c0[2]); hp.push(k, 0); }
       if (flip) idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); else idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3);
     };
-    code = codes[0];
-    quad(P(-x, -z, H), P(x, -z, H), P(x, z, H), P(-x, z, H), colour);
-    code = HEAP.none;
+    // The logs lie across a rick. Boards lie along a lift.
+    const logs = codes[0] === HEAP.cordTop;
+    const count = Math.max(1, Math.round(logs ? L / .165 : W / .21));
+    const top = (a,b) => [...P(a,b,H), codes[0] === HEAP.none ? 0 :
+      1 + ((logs ? a : b) > 0 ? count : 0)];
+    const lo = top(-x,-z), hi = top(x,z);
+    tri(lo, top(x,-z), hi, colour, codes[0]);
+    tri(lo, hi, top(-x,z), colour, codes[0]);
     const wu = [u[0], -u[1]], wv = [v[0], -v[1]];
     face(P(x, -z, 0), P(x, z, 0), P(x, z, H), P(x, -z, H), wu, endColour, codes[2]);
     face(P(-x, z, 0), P(-x, -z, 0), P(-x, -z, H), P(-x, z, H), [-wu[0], -wu[1]], endColour, codes[2]);
@@ -103,9 +109,13 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     const v = [-u[1], u[0]];
     const P = (a, b, y) => [e + u[0] * a + v[0] * b, y0 + y, -(n + u[1] * a + v[1] * b)];
     const x = L / 2, z = W / 2;
-    code = HEAP.lumberTop;
-    for (const s of [-1, 1]) { tri(P(-x, s * z, 0), P(x, s * z, 0), P(x, 0, rise), colour); tri(P(-x, s * z, 0), P(x, 0, rise), P(-x, 0, rise), colour); }
-    code = HEAP.none;
+    // The ridge is a joint shared by both courses of cover boards.
+    const half = Math.max(1, Math.round(Math.hypot(z, rise) / .21));
+    const top = (a,s) => [...P(a,s*z,s ? 0 : rise), 1 + (s+1)*half];
+    for (const s of [-1,1]) {
+      tri(top(-x,s), top(x,s), top(x,0), colour, HEAP.lumberTop);
+      tri(top(-x,s), top(x,0), top(-x,0), colour, HEAP.lumberTop);
+    }
   };
   /** A heap of coal: its mound laid into its tile, and on Full and Balanced its near form beside it. */
   const coal = (c) => {
