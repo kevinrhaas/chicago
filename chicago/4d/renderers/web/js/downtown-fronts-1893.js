@@ -12,6 +12,12 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
+  // Keep one sign per listed concern, including the multi-lot ranges.
+  front_0_2_n_7_1:'HOTEL HENRICI', front_2_6_n_2_0:'HOTEL CORTLAND',
+  front_0_7_e_2_0:'HOTEL FARGO', front_0_7_e_4_0:'CENTRAL HOUSE',
+  front_0_7_e_8_0:'ALBEMARLE HOUSE', front_0_7_e_9_0:'CHOATE HOUSE',
+  front_1_0_s_1_1:'PITKIN & BROOKS', front_1_1_n_7_1:'P. HAYDEN',
+  front_0_3_s_2_1:'GORMULLY & JEFFERY', front_2_1_e_2_0:'JOHN DAVIS CO.',
   casino:'CASINO', chapin:'CHAPIN & GORE', gunther:'GUNTHER',
   spiegel:'SPIEGEL & CO.', bidwell:'GEO. R. BIDWELL',
   reid_murdoch:'REID MURDOCH & CO.', quan:'W. J. QUAN & CO.',
@@ -93,6 +99,87 @@ function serviceWalls(fronts) {
   };
 }
 
+// Street-facing reconstruction for the numbered lots in survey.csv.
+// A narrow party-wall shop may have just a shop window and a side door.
+// Keep the same entrances and fenestration in the two detail settings.
+function surveyedFront({profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge},shade) {
+  const hotel=profile==='hotel', office=profile==='office';
+  const arcade=profile==='arcade', produce=profile==='produce';
+  const goods=produce||profile==='works', loft=profile==='loft';
+  const pitch=hotel?2.58:office?3.06:arcade?4.63:goods?4.9:loft?4.37:3.67;
+  const count=Math.max(2,Math.round(w/pitch)), span=w/count;
+  const entrance=goods?0:Math.floor((count-1)/2);
+  const trimColor=arcade?'#485047':hotel?'#713e30':goods?iron:bronze;
+  const cornice=hotel||office?.47:goods?.22:.35;
+  ledge(.03,w-.03,-cornice,eave-.37,eave,shade);
+  panel(.04,w-.04,-.13,shops-.82,shops-.19,trimColor);
+  if(!light) {
+    ledge(.04,w-.04,-.29,shops-.19,shops+.02,shade);
+    panel(.04,w-.04,-.15,eave-.64,eave-.52,trimColor);
+    if(goods)ledge(span+.04,w-.08,-.78,.02,.49,'#896443');
+    if(office||arcade)ledge(.04,w-.04,-.21,shops+step-.11,shops+step+.06,shade);
+  }
+  for(let i=0;i<count;i++) {
+    const x=(i+.5)*span, door=i===entrance;
+    const half=Math.min(door&&!goods?1.42:2.55,span*(arcade?.44:.395));
+    const l=x-half,r=x+half;
+    if(door&&!light&&!goods)shopDoor({shops,panel,ledge,face},l,r);
+    else {
+      const z=light?-.065:goods?-.10:-.27;
+      panel(l,r,z,door?.06:.48,shops-.94,goods?'#aa9475':'#b7c9c4',door?2:1);
+      if(!light) {
+        if(goods) {
+          for(let k=1;k<5;k++) {
+            const u=l+2*half*k/5;
+            panel(u-.033,u+.033,z-.025,door?.06:.48,shops-1,trimColor);
+          }
+        } else {
+          for(const u of [l,r])face(trimColor,[u,.48,z],[u,.48,0],[u,shops-.94,0],[u,shops-.94,z]);
+          ledge(l-.055,r+.055,z-.056,.08,.48,trimColor);
+          panel(l,r,z-.012,shops-1.54,shops-1.44,trimColor);
+        }
+      }
+    }
+    if(!light) {
+      if(i>0) {
+        const u=i*span;
+        ledge(u-.095,u+.095,-.34,.05,shops-.82,trimColor);
+        if(arcade||loft)ledge(u-.145,u+.145,-.12,shops+.05,eave-.38,shade);
+      }
+      if(office||hotel)ledge(x-.13,x+.13,-.29,eave-.81,eave-.37,shade);
+      if((hotel&&door)||produce||(!door&&(profile==='shop'||arcade))) {
+        const y=shops-1.12, reach=hotel?1.84:produce?1.53:1.16;
+        const cloth=hotel?'#4b5949':produce?'#ab916b':arcade?'#546960':'#864e39';
+        face(cloth,[l,y-.42,-reach],[r,y-.42,-reach],[r,y,-.04],[l,y,-.04]);
+        panel(l,r,-reach,y-.61,y-.42,cloth);
+        for(const u of [l+.08,r-.08])
+          face(iron,[u-.032,y-.42,-reach],[u+.032,y-.42,-reach],[u+.032,y+.26,-.14],[u-.032,y+.26,-.14]);
+      }
+    }
+    for(let j=1;j<floors;j++) {
+      const y=shops+(j-1)*step, sill=y+step*.18, top=y+step*.82;
+      const rx=span*(arcade?.39:loft?.36:goods?.31:.255);
+      const glass=(i+j)%5===0?'#b4a389':'#92a4a7';
+      panel(x-rx,x+rx,-.041,sill,top,glass,loft||arcade?1:0);
+      if(!light) {
+        panel(x-rx-.08,x+rx+.08,-.096,sill-.11,sill+.015,shade);
+        if(arcade||loft) {
+          for(const u of [x-rx*.5,x+rx*.5])panel(u-.045,u+.045,-.079,sill,top,trimColor);
+        } else if(hotel||office) {
+          face(shade,[x-rx-.1,top,-.1],[x+rx+.1,top,-.1],[x,top+.26,-.1]);
+          panel(x-rx-.11,x+rx+.11,-.09,top-.07,top+.04,trimColor);
+        } else panel(x-rx-.08,x+rx+.08,-.09,top,top+.16,shade);
+      }
+    }
+    if(height>eave&&i%2===0) {
+      const u=Math.min(.89,span*.38), y=eave+(height-eave)*.57;
+      panel(x-u,x+u,-.06,eave,y,wall);
+      panel(x-u*.78,x+u*.78,-.09,eave+.14,y-.12,'#95a3a4',0);
+      face(shade,[x-u,y,-.06],[x+u,y,-.06],[x,y+.48,-.06]);
+    }
+  }
+}
+
 function elevation(record, index, base, light, vertex, eave, adjacent) {
   const {pts,style,height_m:height,stories}=record;
   const key=record.id.slice('downtown_1893_'.length);
@@ -129,7 +216,7 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   panel(0,w,0,base,eave,wall);
   const publicSide=record.faces.includes(index);
   const floors=style==='cyclorama'?1:stories-(rise&&key!=='venetian'?1:0);
-  const shops=Math.min(5.43,eave/floors*1.37);
+  const shops=Math.min(eave*.83,5.43,eave/floors*1.37);
   const step=(eave-shops-.45)/Math.max(1,floors-1);
   if(!publicSide) {
     // Fire walls and small rear lights, rather than repeated shopfronts.
@@ -140,6 +227,13 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
       if(y+step*.78<=hidden)continue;
       panel(x-.65,x+.65,-.027,y+.42,y+step*.78,'#85949a',0);
     }
+    return;
+  }
+  if(record.profile) {
+    surveyedFront({profile:record.profile,w,shops,step,eave,height,floors,wall,light,face,panel,ledge},shade);
+    const text=signs[key];
+    if(text&&index===record.faces[0])
+      lettering(face,text,w/2,shops-.74,-.164,Math.min(w-.52,text.length*.47),.46,'#ffe2a2',light?'sans':'roman');
     return;
   }
   const spacing=retail?5.2:temple?4.6:style==='palmer'?3.12:style==='brick'?3.54:3.94;

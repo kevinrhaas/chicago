@@ -15,9 +15,25 @@ const {downtown_fronts:fronts}=await read('context/1893_downtown');
 assert.equal(fronts.length,470);
 const keyed=fronts.filter(r=>r.confidence==='reconstructed');
 assert.equal(keyed.length,69);
-assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,280);
+assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,281);
 assert.equal(new Set(fronts.map(s=>s.id)).size,fronts.length);
 const byId=id=>fronts.find(r=>r.id==='downtown_1893_'+id);
+const surveyed=fronts.filter(r=>r.profile);
+assert.equal(surveyed.length,189);
+assert.deepEqual([...new Set(surveyed.map(r=>r.profile))].sort(),
+  ['arcade','hotel','loft','office','produce','shop','works']);
+assert.ok(fronts.every(r=>!r.label.endsWith('commercial frontage')));
+assert.ok(surveyed.every(r=>r.confidence==='conjectural' && r.faces.length && r.note.includes('Atlas section')));
+assert.equal(surveyed.filter(r=>r.source_ids.includes('industrial_chicago_1891_rebuilding')).length,34);
+assert.equal(surveyed.filter(r=>r.label.startsWith('Central House')).length,4);
+assert.match(byId('front_0_6_e_6_0').note,/Grand Hotel and National Hotel/);
+assert.equal(byId('front_1_3_n_2_2'),undefined);
+assert.equal(byId('front_2_0_n_5_1').stories,1);
+const adams=[byId('wabash_200'),byId('stevens'),byId('front_2_6_n_2_0')];
+assert.deepEqual(adams.map(r=>r.stories),[4,7,4]);
+assert.equal(adams[2].label,'Hotel Cortland');
+assert.ok(adams[0].e<adams[1].e && adams[1].e<adams[2].e);
+assert.equal(byId('pettibone').height_m,42.672);
 assert.equal(byId('masonic').height_m,92.659);
 assert.equal(byId('central_music').stories,6);
 assert.equal(byId('palmer').stories,9);
@@ -33,7 +49,7 @@ assert.ok(byId('mandel').source_ids.includes('chicago_telephone_1892_downtown'))
 assert.ok(byId('reeves').source_ids.includes('blue_book_1893_downtown_addresses'));
 assert.deepEqual(byId('leiter').faces,[0,2,3]);
 const telephone='chicago_telephone_1892_downtown', blueBook='blue_book_1893_downtown_addresses';
-assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,196);
+assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,251);
 for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
   const record=byId(key);
   assert.equal(record.confidence,'reconstructed');
@@ -146,6 +162,10 @@ for(const detail of ['full','light']) {
     assert.ok(frontage('cheese',2,.114,.8)>.6);
     assert.ok(frontage('davis',2,1/6,3.7)>1.3);
   }
+  for(const front of surveyed) {
+    for(const side of front.faces)frontage(front.id.slice('downtown_1893_'.length),side,.5,1.65);
+  }
+  assert.ok(!pick(883,-404),'alley east of the Venetian');
   const venetian=byId('venetian'), span=edge(venetian,2);
   assert.ok(frontage('venetian',2,.5+1.285/span,1.83)>.47); // spiral shaft
   assert.ok(frontage('venetian',2,.5,5.15)>.55); // pointed arch

@@ -1,0 +1,25 @@
+{
+  "id": "hill_1892_chicago_hotels",
+  "type": "book",
+  "citation": "Thomas E. Hill, Hill’s Souvenir Guide to Chicago and the World’s Fair. Chicago, Laird & Lee, 1892, p. 207.",
+  "author": "Thomas E. Hill",
+  "date": "1892",
+  "describes_date": "1892",
+  "repository": "University of Illinois Urbana-Champaign via Internet Archive",
+  "url": "https://archive.org/details/hillssouvenirgui00hill/page/207/mode/1up",
+  "locator": "Printed p. 207, Centrally Located Hotels on American and European Plans, left column. Dearborn Park Hotel follows Dearborn Hotel. Hotel Henrici follows Hotel Grace.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1892. Only the hotel names and street numbers are used. No scan reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Checked the page image against the Internet Archive OCR, line 46936 for Dearborn Park Hotel. OCR SHA-256 f2bd09bcd3628bfc04fdab47dfe78b7943e996b19692ba2cf292d3fd69b6a893.",
+  "what_it_supplies": [
+    "1892 listing for Dearborn Park Hotel at 6 Washington Street",
+    "Independent listing for Hotel Henrici at 70 Randolph Street"
+  ],
+  "what_it_does_not_supply": [
+    "Continued operation on July 1, 1893",
+    "Lot widths, storeys, facade treatments or signs"
+  ]
+}
