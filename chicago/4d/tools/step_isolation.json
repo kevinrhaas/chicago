@@ -6654,6 +6654,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_elm_fluting.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_enclosure_points.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6751,6 +6755,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_people_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_planter_profiles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8839,6 +8847,10 @@
       "wrote_ignored": []
     },
     "tools/test_prairie_people.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_prairie_ray_heads.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

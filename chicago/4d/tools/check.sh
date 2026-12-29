@@ -623,6 +623,12 @@ step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows i
   node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
+step "Prairie flower heads keep their rays and raised centres (T-4793)" \
+  node tools/test_prairie_ray_heads.mjs
+step "Street elms keep their root and crown joins (T-4794)" \
+  node tools/test_elm_fluting.mjs
+step "Fair planter bands follow the container profiles (T-4795)" \
+  node tools/test_fair_planter_profiles.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \
   node tools/test_understory_t4286.mjs
 step "Nearby plant visitors, seed drift and release on season change (T-4286)" \

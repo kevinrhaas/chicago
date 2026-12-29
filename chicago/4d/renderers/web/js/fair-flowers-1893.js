@@ -115,15 +115,41 @@ export function fairFlowers(kind,tint,light,close) {
         quad(face(u,y,z),face(u,h,z),face(v,h,z),face(v,y,z),col,.69,.98,.98,.69);
       };
       band(-1,1,0,.61,0x43271b);
-      const boards=close?7:3;
-      for(let k=0;k<boards;k++) {
-        band(2*k/boards-.99,2*(k+1)/boards-1.009,.008,.609,k%2?0x865433:0x926342,.002);
-      }
-      for (const d of [-1,1]) band(d*.84,d,0,.61,0x754329,.01);
-      for (const y of [.062,.493,.578]) {
-        band(-1,1,y,y+.037,0x2c2925,.013);
-        band(-1,1,y+.033,y+.038,0x65563d,.014);
-        if (close) for(const t of [-.924,.924]) band(t-.017,t+.017,y+.011,y+.023,0xcd9753,.016);
+      if (close) {
+        // Fit seven bevelled boards between the stiles. The dark back
+        // shows through their joints. Leave the planting seed untouched.
+        const edge=(u,z,v,w,col,k,l)=>quad(face(u,0,z),face(u,.615,z),face(v,.615,w),face(v,0,w),
+          col,.62*k,.96*k,.96*l,.62*l);
+        for(let k=0;k<7;k++) {
+          const u=.24*k-.84, col=[0x95603d,0xaa7348,0x8b5530][(k+i)%3];
+          const z=.006+.001*sin(5*k+i);
+          edge(u+.004,0,u+.023,z,col,.56,1.24);
+          edge(u+.023,z,u+.217,z,col,1.08,.89);
+          edge(u+.217,z,u+.236,0,col,.91,.47);
+        }
+        for(const d of [-1,1]) {
+          edge(.84*d,0,.84*d,.01,0x68381f,.4,.82);
+          edge(.84*d,.01,d,.01,0x79482c,1.16,.8);
+        }
+        // Return both hoop edges into the wood. The rolled top catches
+        // a thin line of sky even on the shaded face of the tub.
+        for(const y of [.062,.493,.578]) {
+          const lip=(h,z,b,w,col)=>quad(face(-1,h,z),face(-1,b,w),face(1,b,w),face(1,h,z),col);
+          lip(y,0,y+.004,.014,0x211b16);
+          lip(y+.004,.014,y+.032,.014,0x38332c);
+          lip(y+.032,.014,y+.037,0,0x887352);
+          for(const t of [-.924,.924]) {
+            const a=face(t-.025,y+.018,.014), b=face(t+.025,y+.018,.014);
+            quad(face(t,y+.027,.016),b,face(t,y+.009,.016),a,0xd29648,1.36,.86,.51,.79);
+          }
+        }
+      } else {
+        for(let k=0;k<3;k++) band(2*k/3-.99,2*(k+1)/3-1.009,.008,.609,k%2?0x865433:0x926342,.002);
+        for (const d of [-1,1]) band(d*.84,d,0,.61,0x754329,.01);
+        for (const y of [.062,.493,.578]) {
+          band(-1,1,y,y+.037,0x2c2925,.013);
+          band(-1,1,y+.033,y+.038,0x65563d,.014);
+        }
       }
       quad(face(-1,.615,.013),face(-1,.615,-.023),face(1,.615,-.023),face(1,.615,.013),0xa9794e);
       tri(face(-1,.614),[0,.585,0],face(1,.614),0x41271d);
