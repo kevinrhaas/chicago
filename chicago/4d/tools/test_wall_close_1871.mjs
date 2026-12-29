@@ -39,6 +39,25 @@ test('a phone (light) gets the sharp wall without the extra relief reads', () =>
   assert.equal(reads(light.f), 1);
 });
 
+test('the three course layouts share code, keeping their own spacing, finish and colour', () => {
+  for (const bump of [true, false]) {
+    const front = (family, match) => compile({ atlas: false, family, match, bump });
+    const brick = front('brick', [1, 1, 1]);
+    for (const [family, id, layout] of [
+      ['brick', 0, [14, 0.2, 2]], ['painted', 4, [14, 0.2, 2]], ['clapboard', 1, [8, 0.047, 1]],
+    ]) {
+      const { key, f, u } = front(family, [0.6, 0.7, 0.8]);
+      assert.equal(key, brick.key);
+      assert.equal(f, brick.f);
+      assert.deepEqual(u.uCwCourses.value.toArray(), layout);
+      assert.equal(u.uCwFamily.value, id);
+      assert.deepEqual(u.uCwMatch.value.toArray(), [0.6, 0.7, 0.8]);
+    }
+    assert.notEqual(brick.key, front('stone').key);
+    assert.notEqual(brick.key, compile({ atlas: true, bump }).key);
+  }
+});
+
 test('a front\'s own map is slid by whole courses, so it never comes round in step', () => {
   for (const family of ['brick', 'painted', 'clapboard']) {
     const { f } = compile({ atlas: false, family });

@@ -76,7 +76,7 @@ import { grimeTexture } from './weathering.js';
 import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
 // T-4180: a shop window's goods by its trade (shop-windows-1871.js)
 import { SW_FRAG, SHOW_BINS } from './shop-windows-1871.js';
-import { CLOSE_FRAG, closeBody, closeNormal, closeUniforms, slideFrontMap } from './wall-close-1871.js';
+import { CLOSE_FRAG, FRONT_COURSES, closeBody, closeNormal, closeUniforms, slideFrontMap } from './wall-close-1871.js';
 /** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
 const FAR_GLOW = 0.09;
 
@@ -910,6 +910,11 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
   const grime = { value: grimeTexture() }, ground = { value: groundY }, fam = { value: FAMILY[family] ?? -1 };
   const match = { value: new THREE.Vector3(...(front && match3 ? match3 : [1, 1, 1])) };
   if (front) fam.value = FRONT_FAMILY[family] ?? -1;
+  // Only the course spacing differs in the brick, painted and clapboard
+  // shaders. Keep it with the material's tint and family. Stone has its
+  // own close-up code and still needs a different program.
+  const layout = front && FRONT_COURSES[family];
+  const courses = layout && { value: new THREE.Vector3(layout.courses, layout.first, layout.band) };
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
@@ -935,7 +940,10 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
       // T-4180: contact darkening on the light the sky gives, and the street in the glass
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>${LIGHT_BODY}`);
     // the walls close to: their own maps slid by course, or the photographed strip's relief
-    if (front) shader.fragmentShader = slideFrontMap(shader.fragmentShader, family);
+    if (courses) {
+      shader.uniforms.uCwCourses = courses;
+      shader.fragmentShader = slideFrontMap(shader.fragmentShader, family);
+    }
     if (atlas || (front && family === 'stone')) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${closeNormal(bump)}`);
     }
@@ -952,7 +960,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     }
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627-wall:${kind}${bump ? '' : ':flat'}|${FAKE_ROOMS_PATCH}${glass ? '|window-glass' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180-4627-wall:${courses ? 'courses' : kind}${bump ? '' : ':flat'}|${FAKE_ROOMS_PATCH}${glass ? '|window-glass' : ''}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

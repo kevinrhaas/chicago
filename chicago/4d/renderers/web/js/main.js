@@ -286,7 +286,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { isExtra, extraLabel } from './stand-ins.js';
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
+import { installDisposalSafeCompilation, warmBeforeDraw, compileInTurn, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 import { createBoardWay, eyeTo, eyeOf } from './board-way.js'; // T-3553: the eye's own way on and off what it rides
@@ -5495,6 +5495,10 @@ async function boot() {
         blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
     } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
   }
+  const prepareFigure = paceGpu ? createFigurePrimer(renderer, {
+    scene: scene3d, camera, stage: new THREE.Scene(), scissor: new THREE.Vector4(),
+    drain: drainUploads, width: linkWidth,
+  }) : object => renderer.compileAsync(object, camera, scene3d);
   api.humans = await mountHumans({
     dataBase: layerBase('humans'), assetBase: bases.assetBase, sceneId: loaded.scene.id ?? YEAR,
     people, terrain, tier: detailLevel, problems: layerProblems('humans'),
@@ -5510,11 +5514,7 @@ async function boot() {
     groundHeight: (e, n) => figureGround(e, n),
     // T-3439: a figure's new distance level is compiled off the frame (parallel compile)
     // before it is drawn, so walking up to someone is not a stall on her skin's programs.
-    // A single new coat can start ten links while the walker is moving.
-    // Give each incoming figure the same link budget as a boot layer.
-    prepare: (object) => paceGpu
-      ? compileInTurn(renderer, object, camera, scene3d, { width: linkWidth })
-      : renderer.compileAsync(object, camera, scene3d),
+    prepare: prepareFigure,
     maxTextureSize: renderer.capabilities.maxTextureSize,
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).

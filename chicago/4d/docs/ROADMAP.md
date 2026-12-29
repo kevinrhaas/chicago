@@ -4,6 +4,8 @@ On an iPhone near the Shedd Aquarium and Field Museum, face one building and gen
 
 ## Walking on low-power PCs
 
+On 32-bit Chrome, check the first sight of a group in 1835 and the 1893 fair, then walk back after they change detail. Measure the longest gap, the number of shorter gaps and the time until nearby clothing appears. In 1871 compare cold loads across several launches and inspect the spacing of brick and clapboard courses after changing seasons.
+
 On the UHD 630, compare a first walk with the return route in 1812, 1835, both 1893 scenes and 1933. Include pauses between turns and check how quickly a person close to the camera gains detail. In 1871 record startup time and the program count separately so a warm driver cache cannot hide a second set of lighting shaders.
 
 Retest 1871 by entering the fire immediately and after a daylight walk. Check both the first view and the next street turn. Compare the time spent setting the fire clock with the time to draw the changed buildings.

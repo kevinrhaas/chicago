@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { warmBeforeDraw, compileInTurn, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
+const { warmBeforeDraw, compileInTurn, createFigurePrimer, markFrameEnd, clearFrameEnd, deferGpuRead } = await import('../renderers/web/js/program-warm.js');
 
 let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
@@ -79,6 +79,59 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   await compileInTurn(gpu, figure, cam, scene, { width: 2 });
   ok(peak === 2 && completed === fabrics.length && !live, 'a new figure finishes all materials two links at a time');
 }
+// Check the first real draw, including two arrivals sharing a program,
+// a failed draw, a lost context and a retired material.
+{
+  const gl = { lost: false, isContextLost() { return this.lost; } };
+  const stage = new THREE.Scene(), world = new THREE.Scene(), sun = new THREE.DirectionalLight();
+  world.add(sun);
+  const figure = new THREE.Group(), properties = new Map();
+  const calls = [], draining = [];
+  const clip = new THREE.Vector4(3, 4, 110, 180);
+  const gpu = {
+    autoClear: true, xr: { isPresenting: false }, shadowMap: { autoUpdate: true, needsUpdate: true },
+    extensions: { has: () => false }, async compileAsync() {}, properties,
+    getContext: () => gl, getRenderTarget: () => null,
+    getScissor: v => v.copy(clip), setScissor: (...args) => args.length === 1 ? clip.copy(args[0]) : clip.set(...args),
+    test: false, getScissorTest() { return this.test; }, setScissorTest(value) { this.test = value; },
+    render(s, camera) {
+      const [light, o] = s.children;
+      calls.push([light === sun && light.parent === world && o.parent === figure, camera === cam,
+        !this.autoClear && !this.shadowMap.autoUpdate && !this.shadowMap.needsUpdate,
+        !o.frustumCulled && this.test && clip.x + clip.z <= 0 && clip.y + clip.w <= 0]);
+      if (this.fail) throw Error('simulated draw failure');
+    },
+  };
+  const shader = () => ({ isReady: () => true, program: {} });
+  const common = shader();
+  for (const p of [common, common, shader()]) {
+    const m = new THREE.MeshStandardMaterial();
+    properties.set(m, { currentProgram: p });
+    figure.add(new THREE.SkinnedMesh(new THREE.BufferGeometry(), m));
+  }
+  const prepare = createFigurePrimer(gpu, { scene: world, camera: cam, stage, scissor: new THREE.Vector4(),
+    width: 2, drain: async () => draining.push(deferGpuRead(gl, performance.now() - 600)) });
+  await Promise.all([prepare(figure), prepare(figure)]);
+  ok(calls.length === 2 && calls.flat().every(Boolean), 'each distinct skin draws once offscreen with world lights');
+  ok(draining.join() === 'false,true,false,true', 'background reads yield only during the first draw');
+  const restored = () => !stage.children.length && gpu.autoClear && gpu.shadowMap.autoUpdate && gpu.shadowMap.needsUpdate
+    && clip.toArray().join() === '3,4,110,180' && !gpu.test && figure.children.every(o => o.frustumCulled);
+  ok(restored(), 'the scene, scissor and shadow map are restored');
+  const prop = properties.get(figure.children[0].material);
+  prop.currentProgram = shader();
+  gpu.fail = true;
+  await prepare(figure);
+  ok(calls.length === 3 && restored(), 'failed draw releases the stage and restores state');
+  gpu.fail = false; gl.lost = true;
+  await prepare(figure);
+  gl.lost = false; prop.currentProgram.program = undefined;
+  await prepare(figure);
+  ok(calls.length === 3, 'lost contexts and retired programs never draw');
+  prop.currentProgram = shader();
+  await prepare(figure);
+  ok(calls.length === 4 && restored(), 'new draws can proceed after a failure');
+}
+
 const shared = new THREE.MeshStandardMaterial();
 const plain = new THREE.Mesh(new THREE.BoxGeometry(), shared);
 const skinned = new THREE.Mesh(new THREE.BoxGeometry(), shared);

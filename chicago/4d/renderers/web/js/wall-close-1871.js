@@ -346,10 +346,9 @@ export function closeNormal(bump) {
  * a time (FRONT_COURSES). Returns the fragment shader with the map and its normal read there.
  */
 export function slideFrontMap(fragment, family) {
-  const c = FRONT_COURSES[family];
-  if (!c) return fragment;
-  const at = '\n  vec2 cwMapUv = vMapUv + vec2(cwSlide(floor(vMapUv.y * ' + f(c.courses) + ' - ' + f(c.first) + '), ' + f(c.band) + ', floor(vCwId.x * 4096.0 + 0.5) / 4096.0), 0.0);';
-  return fragment
+  if (!FRONT_COURSES[family]) return fragment;
+  const at = '\n  vec2 cwMapUv = vMapUv + vec2(cwSlide(floor(vMapUv.y * uCwCourses.x - uCwCourses.y), uCwCourses.z, floor(vCwId.x * 4096.0 + 0.5) / 4096.0), 0.0);';
+  return 'uniform vec3 uCwCourses;\n' + fragment
     .replace('#include <map_fragment>', `#ifdef USE_MAP${at}\n#endif\n`
       + THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'textureGrad( map, cwMapUv, dFdx( vMapUv ), dFdy( vMapUv ) )'))
     .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps
