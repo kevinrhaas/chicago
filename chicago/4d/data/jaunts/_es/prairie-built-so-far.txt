@@ -4,8 +4,8 @@ Prairie Avenue, casa por casa
 == premise @1c9949e0
 Pasea por Prairie Avenue frente a sus grandes casas, una tras otra, y abre la ficha de cada una para ver quién vivía allí.
 
-== opening @46ffec17
-RECORRIDO: LO CONSTRUIDO HASTA AHORA. Los 50 más detallados de los 110 edificios de Prairie Avenue modelados más allá de su primer modelo aproximado, en 1 zona. Un recorrido tiene 50 paradas, así que 60 edificios menos detallados esperan fuera de él hasta que ganen detalle. Del más detallado al menos, una zona a la vez, para que la ruta no vuelva sobre sus pasos. Se reescribe a partir de los registros de los edificios cada vez que uno gana detalle.
+== opening @5bbda2be
+PASEO. LO CONSTRUIDO HASTA HOY. De los 150 edificios de Prairie Avenue que ya superaron la fase de bosquejo, este paseo recoge los 50 más detallados de tres zonas. El límite de 50 paradas deja fuera a otros 100 edificios hasta que ganen detalle. Empezamos por los modelos más detallados y recorremos una zona a la vez para evitar retrocesos. Cada vez que un edificio gana detalle, el recorrido se actualiza a partir de las fichas.
 
 == stop stop-1 @2a6f7efd
 Glessner House, 1800 de Prairie. DETALLE 5/5: su propio modelo, construido pieza por pieza y no a partir de un kit; 12 imágenes resueltas, 12 coincidentes. En imágenes: 55 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: finca Pullman (1800 S. Calumet Avenue): el invernadero de Beman en la cabecera del ala norte, K13.
@@ -13,149 +13,149 @@ Glessner House, 1800 de Prairie. DETALLE 5/5: su propio modelo, construido pieza
 == stop stop-2 @0e93a924
 Finca Pullman (1800 S. Calumet Avenue): el invernadero de Beman en la cabecera del ala norte, K13. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: el monumento a la Masacre del fuerte Dearborn (Carl Rohl-Smith, 1893), 18th Street en Calumet Avenue.
 
-== stop stop-3 @9989c17e
-El monumento a la Masacre del fuerte Dearborn (Carl Rohl-Smith, 1893), 18th Street en Calumet Avenue. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 1 coincidente. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Goodman House, 1612 de Prairie.
+== stop stop-3 @0372e5ff
+Monumento a la masacre de Fort Dearborn, de Carl Rohl-Smith (1893), en la calle 18 y Calumet Avenue. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 1. Hay 3 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Law, 1620 de Prairie.
 
-== stop stop-4 @48f09c73
-Goodman House, 1612 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. DEMOLIDO hacia 1960. Siguiente: Law House, 1620 de Prairie.
+== stop stop-4 @156acfcf
+Casa de Law, 1620 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Glessner-Lee, 1700 de Prairie.
 
-== stop stop-5 @5e5e77e1
-Law House, 1620 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Shortall-Gregory House, 1638 de Prairie.
+== stop stop-5 @d8e00c71
+Casa de Glessner-Lee, 1700 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 4 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de George Glessner, 1706 de Prairie.
 
-== stop stop-6 @aae394cd
-Shortall-Gregory House, 1638 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1944. Siguiente: Glessner-Lee House, 1700 de Prairie.
+== stop stop-6 @2c47a233
+Casa de George Glessner, 1706 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 2. Hay 4 vistas en la pestaña Fotos e ilustraciones. Próxima parada, 1708 de Prairie.
 
-== stop stop-7 @d8e00c71
-Glessner-Lee House, 1700 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 4 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: George Glessner House, 1706 de Prairie.
+== stop stop-7 @74da693f
+1708 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 4 vistas en la pestaña Fotos e ilustraciones. Próxima parada, 1712 de Prairie.
 
-== stop stop-8 @2c47a233
-George Glessner House, 1706 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 2 coincidentes. En imágenes: 4 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: 1708 de Prairie.
+== stop stop-8 @e4e1e47c
+1712 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, 1736 de Prairie.
 
-== stop stop-9 @74da693f
-1708 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 4 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: 1712 de Prairie.
+== stop stop-9 @2a8dacab
+1736 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Osborn Keith, 1808 de Prairie.
 
-== stop stop-10 @00e7c3cc
-1712 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Tyrrell-Walker House, 1720 de Prairie.
+== stop stop-10 @127aec5e
+Casa de Osborn Keith, 1808 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 16 imágenes. El modelo coincide con 16. Hay 16 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1968, salvo el muro norte que se conservó para proteger de las miradas el patio de los Glessner. Próxima parada, Casa de Wheeler, 1812 de Prairie.
 
-== stop stop-11 @34a6e1b8
-Tyrrell-Walker House, 1720 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. DERRIBADO en 1910, la primera de muchas casas de Prairie Avenue en desaparecer. Siguiente: 1736 de Prairie.
+== stop stop-11 @f95ccf38
+Casa de Wheeler, 1812 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1968. Próxima parada, Casa de Henderson, 1816 de Prairie.
 
-== stop stop-12 @2a8dacab
-1736 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Osborn Keith House, 1808 de Prairie.
+== stop stop-12 @c309f927
+Casa de Henderson, 1816 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Pomeroy-Marsh, 1824 de Prairie.
 
-== stop stop-13 @127aec5e
-Osborn Keith House, 1808 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 16 imágenes resueltas, 16 coincidentes. En imágenes: 16 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1968, todo menos su muro norte, conservado para resguardar el patio de los Glessner. Siguiente: Wheeler House, 1812 de Prairie.
+== stop stop-13 @7f98e379
+Casa de Pomeroy-Marsh, 1824 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay 4 vistas en la pestaña Fotos e ilustraciones. Fue demolida en la década de 1940. Próxima parada, 1828 de Prairie.
 
-== stop stop-14 @f95ccf38
-Wheeler House, 1812 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1968. Siguiente: Henderson House, 1816 de Prairie.
+== stop stop-14 @9746cc1d
+1828 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 3 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Jones, 1834 de Prairie.
 
-== stop stop-15 @c309f927
-Henderson House, 1816 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Pomeroy-Marsh House, 1824 de Prairie.
+== stop stop-15 @c25cb616
+Casa de Jones, 1834 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1942. Próxima parada, Casa de Edson Keith, 1906 de Prairie.
 
-== stop stop-16 @7f98e379
-Pomeroy-Marsh House, 1824 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: 4 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en la década de 1940. Siguiente: 1828 de Prairie.
+== stop stop-16 @2b6dec02
+Casa de Edson Keith, 1906 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 3 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Moulton-Lowden, 1912 de Prairie.
 
-== stop stop-17 @9746cc1d
-1828 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Jones House, 1834 de Prairie.
+== stop stop-17 @9ed34b81
+Casa de Moulton-Lowden, 1912 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 3 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1939. Próxima parada, 1918 de Prairie.
 
-== stop stop-18 @c25cb616
-Jones House, 1834 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1942. Siguiente: Edson Keith House, 1906 de Prairie.
+== stop stop-18 @10ccf71f
+1918 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, 2026 de Prairie.
 
-== stop stop-19 @2b6dec02
-Edson Keith House, 1906 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Moulton-Lowden House, 1912 de Prairie.
+== stop stop-19 @00bf2304
+2026 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Buckingham, 2036 de Prairie.
 
-== stop stop-20 @9ed34b81
-Moulton-Lowden House, 1912 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1939. Siguiente: 1918 de Prairie.
+== stop stop-20 @54954da9
+Casa de Buckingham, 2036 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Mark Kimball, 2108 de Prairie.
 
-== stop stop-21 @10ccf71f
-1918 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: 2026 de Prairie.
+== stop stop-21 @2d9561e0
+Casa de Mark Kimball, 2108 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Rees, 2110 de Prairie.
 
-== stop stop-22 @c02dbb39
-2026 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Mayer House, 2009 de Prairie.
+== stop stop-22 @3a32d81c
+Casa de Rees, 2110 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 11 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Murdoch, 2130 de Prairie.
 
-== stop stop-23 @c260b128
-Mayer House, 2009 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1955. Siguiente: Armour-Corwith House, 1945 de Prairie.
+== stop stop-23 @3b138540
+Casa de Murdoch, 2130 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Kelley-Armour, 2115 de Prairie.
 
-== stop stop-24 @fc2937fa
-Armour-Corwith House, 1945 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Kellogg House, 1923 de Prairie.
+== stop stop-24 @bb79cca5
+Casa de Kelley-Armour, 2115 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1937. Próxima parada, Casa de Roloson, 2109 de Prairie.
 
-== stop stop-25 @b573643e
-Kellogg House, 1923 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Marshall Field Jr. House, 1919 de Prairie.
+== stop stop-25 @1164fd91
+Casa de Roloson, 2109 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de High, 2021 de Prairie.
 
-== stop stop-26 @b70fe708
-Marshall Field Jr. House, 1919 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 9 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Marshall Field House, 1905 de Prairie.
+== stop stop-26 @9955c431
+Casa de High, 2021 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, 2017 de Prairie.
 
-== stop stop-27 @a4bcf524
-Marshall Field House, 1905 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 4 imágenes resueltas, 4 coincidentes. En imágenes: 16 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1955, después de una temporada como universidad aeronáutica. Siguiente: Ream House, 1901 de Prairie.
+== stop stop-27 @0e557ece
+2017 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Reid, 2013 de Prairie.
 
-== stop stop-28 @c78c88d1
-Ream House, 1901 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 5 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1929, después de años como oficinas de la Radford Architectural Company. Siguiente: Doane House, 1827 de Prairie.
+== stop stop-28 @ea988feb
+Casa de Reid, 2013 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 7 vistas en la pestaña Fotos e ilustraciones. Próxima parada, 2011 de Prairie.
 
-== stop stop-29 @58ddba5d
-Doane House, 1827 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1936. Siguiente: Dent House, 1823 de Prairie.
+== stop stop-29 @d8d38388
+2011 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Mayer, 2009 de Prairie.
 
-== stop stop-30 @b47bb86e
-Dent House, 1823 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1945. Siguiente: Coleman-Ames House, 1811 de Prairie.
+== stop stop-30 @c260b128
+Casa de Mayer, 2009 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1955. Próxima parada, Casa de Armour-Corwith, 1945 de Prairie.
 
-== stop stop-31 @64d00ec2
-Coleman-Ames House, 1811 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 4 imágenes resueltas, 4 coincidentes. En imágenes: 4 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: W. W. Kimball House, 1801 de Prairie.
+== stop stop-31 @fc2937fa
+Casa de Armour-Corwith, 1945 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Kellogg, 1923 de Prairie.
 
-== stop stop-32 @7e3122fa
-W. W. Kimball House, 1801 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 9 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: invernadero Pullman, 1729 de Prairie.
+== stop stop-32 @b573643e
+Casa de Kellogg, 1923 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Marshall Field Jr., 1919 de Prairie.
 
-== stop stop-33 @40eb91d2
-Invernadero Pullman, 1729 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 3 imágenes resueltas, 3 coincidentes. En imágenes: 6 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Pullman House, 1729 de Prairie.
+== stop stop-33 @b70fe708
+Casa de Marshall Field Jr., 1919 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 9 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Marshall Field, 1905 de Prairie.
 
-== stop stop-34 @00e81dcb
-Pullman House, 1729 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 6 imágenes resueltas, 5 coincidentes. En imágenes: 21 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1922. Siguiente: cochera de Dexter, 1721 de Prairie.
+== stop stop-34 @a4bcf524
+Casa de Marshall Field, 1905 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 4 imágenes. El modelo coincide con 4. Hay 16 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1955 tras servir un tiempo como universidad aeronáutica. Próxima parada, Casa de Ream, 1901 de Prairie.
 
-== stop stop-35 @0742cf6d
-Cochera de Dexter, 1721 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: casa de madera de Dexter, 1721 de Prairie.
+== stop stop-35 @c78c88d1
+Casa de Ream, 1901 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 5 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1929 tras años como sede de las oficinas de Radford Architectural Company. Próxima parada, Casa de Doane, 1827 de Prairie.
 
-== stop stop-36 @dc448232
-Casa de madera de Dexter, 1721 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Dexter House, 1721 de Prairie.
+== stop stop-36 @58ddba5d
+Casa de Doane, 1827 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 3 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1936. Próxima parada, Casa de Dent, 1823 de Prairie.
 
-== stop stop-37 @287e7334
-Dexter House, 1721 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 5 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1927. Siguiente: Kellogg House, 1709 de Prairie.
+== stop stop-37 @9fc9b5f7
+Casa de Dent, 1823 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1945. Próxima parada, Casa de Sears-Meeker, 1815 de Prairie.
 
-== stop stop-38 @7be2cea8
-Kellogg House, 1709 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Hibbard House, 1701 de Prairie.
+== stop stop-38 @429b9c4b
+Casa de Sears-Meeker, 1815 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 6 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1967. Próxima parada, Casa de Coleman-Ames, 1811 de Prairie.
 
-== stop stop-39 @2d44e74b
-Hibbard House, 1701 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 5 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1932; desde 1921 Louis Sullivan tuvo aquí una oficina gratuita hasta su muerte en 1924. Siguiente: Spalding House, 1637 de Prairie.
+== stop stop-39 @64d00ec2
+Casa de Coleman-Ames, 1811 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 4 imágenes. El modelo coincide con 4. Hay 4 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de W. W. Kimball, 1801 de Prairie.
 
-== stop stop-40 @c571bfb6
-Spalding House, 1637 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 2 imágenes resueltas, 2 coincidentes. En imágenes: 2 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: McBirney House, 1625 de Prairie.
+== stop stop-40 @7e3122fa
+Casa de W. W. Kimball, 1801 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 9 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Invernadero Pullman, 1729 de Prairie.
 
-== stop stop-41 @ac8acc4a
-McBirney House, 1625 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: 3 de las imágenes de la pestaña Imágenes lo muestran. Siguiente: Farwell House, 1623 de Prairie.
+== stop stop-41 @40eb91d2
+Invernadero Pullman, 1729 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 3 imágenes. El modelo coincide con 3. Hay 6 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Pullman, 1729 de Prairie.
 
-== stop stop-42 @2ef8b93e
-Farwell House, 1623 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Hamline House, 1621 de Prairie.
+== stop stop-42 @c5bd0f5b
+Casa de Pullman, 1729 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 6 imágenes. El modelo coincide con 5. Hay 21 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1922. Próxima parada, Casa de Dexter, 1721 de Prairie.
 
-== stop stop-43 @8ff8cab2
-Hamline House, 1621 de Prairie. DETALLE 4/5: una construcción de kit que coincide con su imagen; 1 imagen resuelta, 1 coincidente. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Sears-Meeker House, 1815 de Prairie.
+== stop stop-43 @287e7334
+Casa de Dexter, 1721 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 5 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1927. Próxima parada, Casa de Kellogg, 1709 de Prairie.
 
-== stop stop-44 @811fc591
-Sears-Meeker House, 1815 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 2 imágenes resueltas, 0 coincidentes. En imágenes: 5 de las imágenes de la pestaña Imágenes lo muestran. DEMOLIDO en 1967. Siguiente: 2011 de Prairie.
+== stop stop-44 @7be2cea8
+Casa de Kellogg, 1709 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Hibbard, 1701 de Prairie.
 
-== stop stop-45 @cbc24bf8
-2011 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: 2017 de Prairie.
+== stop stop-45 @2d44e74b
+Casa de Hibbard, 1701 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 5 vistas en la pestaña Fotos e ilustraciones. Fue demolida en 1932. Desde 1921 hasta su muerte en 1924, Louis Sullivan tuvo aquí una oficina sin pagar alquiler. Próxima parada, Casa de Spalding, 1637 de Prairie.
 
-== stop stop-46 @6b697ad2
-2017 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: High House, 2021 de Prairie.
+== stop stop-46 @c571bfb6
+Casa de Spalding, 1637 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de McBirney, 1625 de Prairie.
 
-== stop stop-47 @22b99701
-High House, 2021 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Mark Kimball House, 2108 de Prairie.
+== stop stop-47 @5828e66e
+Casa de McBirney, 1625 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay 3 vistas en la pestaña Fotos e ilustraciones. Próxima parada, Casa de Hamline, 1621 de Prairie.
 
-== stop stop-48 @5e5ffb09
-Mark Kimball House, 2108 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Buckingham House, 2036 de Prairie.
+== stop stop-48 @54a5d862
+Casa de Hamline, 1621 de Prairie. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calculó el punto de vista de una imagen y el modelo coincide con ella. Hay una vista en la pestaña Fotos e ilustraciones. Sigue hacia la zona de Prairie Avenue. La primera parada es el 2008 de Calumet Avenue. Casa de Philander C. Hanford (Jaffray y Scott, 1883), con fachada modular K01.
 
-== stop stop-49 @ce26d562
-Buckingham House, 2036 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: una imagen de la pestaña Imágenes lo muestra. Siguiente: Elbridge Keith House, 1900 de Prairie.
+== stop stop-49 @ee4f38e5
+2008 de Calumet Avenue. Casa de Philander C. Hanford (Jaffray y Scott, 1883), con fachada modular K01. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 2. Hay 2 vistas en la pestaña Fotos e ilustraciones. Próxima parada, 217 East Twentieth Street. Casa adosada de ladrillo rojo en la esquina, con un mirador de cobre y fachada modular K01.
 
-== stop stop-50 @017f0667
-Elbridge Keith House, 1900 de Prairie. DETALLE 3/5: una construcción de kit comparada con su imagen, que todavía no coincide; 1 imagen resuelta, 0 coincidentes. En imágenes: 6 de las imágenes de la pestaña Imágenes lo muestran. Última parada del recorrido hasta ahora; crece a medida que se construyen más edificios.
+== stop stop-50 @2fb74851
+217 East Twentieth Street. Casa adosada de ladrillo rojo en la esquina, con un mirador de cobre y fachada modular K01. Nivel de detalle 4 de 5. Modelo de piezas modulares ajustado a la imagen de referencia. Se calcularon los puntos de vista de 2 imágenes. El modelo coincide con 1. Hay 2 vistas en la pestaña Fotos e ilustraciones. Es la última parada por ahora. El paseo crecerá a medida que se completen más edificios.
 
 == ending finish @40d89a39
 Fin del recorrido hasta ahora. A medida que se construyan más edificios se irán sumando a él, en su lugar según su detalle y su zona.

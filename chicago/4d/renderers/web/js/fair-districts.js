@@ -535,8 +535,16 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       };
       const plinth = (l,r) => {
         const stone = modern ? lowRoof : limestone;
-        rib(l,r,base,base+sill,0,.045,stone);
-        ledge(l,r,base+sill,.045,0,stone);
+        // T-4778, T-4779. The apron takes the dust off the walk. Let the
+        // colour return to the clean stone by its coping. Keep a contact
+        // gradient even in Light on the existing faces below the windows.
+        const toe = modern ? '#49493f' : '#897a65';
+        const a=xy(l,.045), b=xy(r,.045), top=base+sill;
+        strip(xy(l,0),a,base,top,stone);
+        vertex(a,base,toe); vertex(b,base,toe); vertex(b,top,stone);
+        vertex(a,base,toe); vertex(b,top,stone); vertex(a,top,stone);
+        strip(b,xy(r,0),base,top,stone);
+        ledge(l,r,top,.045,0,stone);
       };
       const bays = Math.min(light ? 9 : 32, Math.max(1, Math.round(len/(kind==='hall' ? 6 : 4.5))));
       const bay = len/bays;
@@ -569,17 +577,35 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         const back = open ? -.27 : modern ? -.12 : -.2;
         const left=xy(l,back), right=xy(r,back);
         panel(pier,l,foot,cornice,wall);
-        panel(l,r,foot,y,wall);
+        if (light && !open && !part.base_m && y-base<2) {
+          // No extruded plinth on Light, reuse the spandrel's two triangles.
+          const a=xy(l,0), b=xy(r,0), toe=modern?'#a39b86':'#aea087';
+          vertex(a,foot,toe); vertex(b,foot,toe); vertex(b,y,wall);
+          vertex(a,foot,toe); vertex(b,y,wall); vertex(a,y,wall);
+        } else panel(l,r,foot,y,wall);
         pier=r;
         strip(xy(l,0),left,y,upper,wall);
         strip(right,xy(r,0),y,upper,wall);
         const nose = light || open ? 0 : modern ? .055 : .105;
         ledge(l,r,y,nose,back,trim);
-        if (nose) {
-          const low=y-(modern ? .045 : .105);
+        if (nose && part.simpleFittings) {
+          const low=y-.045;
           strip(xy(l,0),xy(r,0),low,y,trim,xy(r,nose),xy(l,nose));
           vertex(xy(l,0),low,trim); vertex(xy(l,nose),y,trim); vertex(xy(l,0),y,trim);
           vertex(xy(r,0),low,trim); vertex(xy(r,0),y,trim); vertex(xy(r,nose),y,trim);
+        } else if (nose) {
+          // T-4776. A vertical lip beyond the sloping bed casts a fine
+          // line beneath the sill. Fold its ends back into the jamb.
+          const low=y-(modern ? .045 : .105), edge=y-(modern ? .025 : .052);
+          strip(xy(l,0),xy(r,0),low,edge,trim,xy(r,nose),xy(l,nose));
+          panel(l,r,edge,y,frame,nose);
+          const end=(x,reverse)=>{
+            const a=xy(x,0), b=xy(x,nose);
+            const side=[[a,low],[b,edge],[b,y],[a,y]];
+            if (reverse) side.reverse();
+            for(const k of [0,1,2,0,2,3]) vertex(...side[k],trim);
+          };
+          end(l,false); end(r,true);
         }
 
         // Preserve the original door and glass atlas slots. A tall opening
@@ -640,11 +666,31 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
             panel(l,r,upper-.075,upper,frame,back+.045);
             panel(x-.025,x+.025,leaf,upper-.075,frame,back+.035);
           }
+          // T-4782. A grip stands off the wood on two short returns.
+          // One folded strap, no change to the picked opening or threshold.
           for (const hand of [x-.13,x+.13]) {
-            const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.11);
-            rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
-            ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
-            ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+            const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.17);
+            if (part.simpleFittings) {
+              rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
+              ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
+              ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+              continue;
+            }
+            const a=hand-.019, b=hand+.019, tip=back+.085, inside=tip-.033;
+            // A narrow highlight on a triangular grip profile. Three
+            // faces rather than four save twelve triangles per doorway.
+            const fold=(outer,inner,f,g)=>[
+              [xy(a,outer),f], [xy(b,outer),f], [xy(hand,inner),g],
+            ];
+            const section=[fold(back,back,lo,lo+.033), fold(tip,inside,lo,lo+.033),
+              fold(tip,inside,hi,hi-.033), fold(back,back,hi,hi-.033)];
+            for (let k=1;k<section.length;k++) {
+              const start=section[k-1], end=section[k];
+              for (let j=0;j<3;j++) {
+                const next=(j+1)%3;
+                for(const p of [start[j],start[next],end[next],start[j],end[next],end[j]]) vertex(...p,metal);
+              }
+            }
           }
           // Stop the base course at the jambs, leaving the threshold free.
           plinth(0,l); plinth(r,len);

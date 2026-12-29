@@ -73,10 +73,21 @@ function courtSite(e,n,a,depth) {
     Math.hypot(e-court.east-court.radius*sin(a),n-court.north-court.radius*cos(a))<.02;
 }
 
+// T-4775. Interpreted clipping around an off-centre leader. Apply
+// the same shoulders to the full and light sprays and to the underlying
+// shrub, so the crest stays put as the visitor crosses the detail limit.
+function shoulder(a) {
+  return .53*sin(3*a)+.27*cos(5*a-.7)+.20*sin(a);
+}
+function crown(a,r,y) {
+  const k=shoulder(a), spread=r*(1+.126*k);
+  return [spread*sin(a)+.081*y*y, y*(1+.30*k*r), spread*cos(a)];
+}
+
 function plant(shrub,shoots,light,column,arc) {
   const P=[],U=[],C=[],I=[],rand=sequence(shrub?1933:438);
   // Dark wood and shaded undersides lead to warmer, sunlit new tips.
-  function panel(a,b,c,d,k,m,tile=0,tone=0) {
+  function panel(a,b,c,d,k,m,tile=0,tone=0,cap=false) {
     const start=P.length/3;
     const soil=tone===-1, flip=tile&&tone<.35;
     const r=soil?.29:.147+.084*tone,g=soil?.19:.316+.073*tone,blue=soil?.095:.085-.022*tone;
@@ -84,21 +95,24 @@ function plant(shrub,shoots,light,column,arc) {
       P.push(...p); C.push(r*f,g*f,blue*f);
       U.push((tile%2+.02+.96*(flip?1-u:u))/2,((tile>>1)+.02+.96*v)/2);
     }
-    I.push(start,start+1,start+2,start,start+2,start+3);
+    I.push(start,start+1,start+2);
+    // The cap converges on a single point. Keep the panel UV stride
+    // but omit the collapsed triangle from the index buffer.
+    if(!cap) I.push(start,start+2,start+3);
   }
   if(!shoots) {
     // Rounded shoulders, an undercut at the foot and small uneven lobes.
     const steps=shrub?16:18, rings=[];
     for(const [y,r,k] of shrub?
-      [[0,.545,.64],[.048,.40,.42],[.085,.31,.21],[.18,.44,.29],[.41,.59,.49],[.69,.515,.81],[.85,.37,1.15],[.94,.1,1.4],[.96,0,1.48]]:
+      [[0,.416,.49],[.029,.351,.33],[.075,.277,.21],[.18,.443,.29],[.41,.571,.49],[.67,.507,.81],[.837,.379,1.15],[.919,.179,1.4],[.96,0,1.48]]:
       [[0,.548,.59],[.05,.44,.37],[.08,.41,.19],[.11,.45,.23],[.33,.5,.51],[.69,.48,.72],[.86,.425,1.09],[.91,.30,1.39],[.935,0,1.43]]) {
       const pts=[];
       for(let i=0;i<steps;i++) {
         if(shrub) {
-          const a=TAU*i/steps;
-          const R=r*(.98+.13*rand()+.09*sin(a*5));
-          const Y=y*(.93+.08*rand()+.03*sin(a*3));
-          pts.push([R*cos(a),Y,R*sin(a)]);
+          const a=TAU*(.25-i/steps);
+          const R=r*(.96+.09*rand());
+          const Y=y*(1+(.1*rand()-.05)*r);
+          pts.push(crown(a,R,Y));
         } else if(arc) {
           // Reuse the eight existing panels on either side. Clip the crown
           // level and overlap the cap by a centimetre inside the next bush.
@@ -121,7 +135,7 @@ function plant(shrub,shoots,light,column,arc) {
         const [base,B]=rings.at(-1);
         for(let i=0;i<steps;i++) {
           const j=(i+1)%steps;
-          panel(base[i],base[j],pts[j],pts[i],B,k,0,y<.1?-1:rand()*1.48-.55);
+          panel(base[i],base[j],pts[j],pts[i],B,k,0,y<.1?-1:rand()*1.48-.55,shrub&&r===0);
         }
       }
       rings.push([pts,k]);
@@ -182,8 +196,12 @@ function plant(shrub,shoots,light,column,arc) {
         const tilt=cap ? .34+.68*rand() : .225+.97*rand()-.62*Math.max(0,1-lift*5);
         shoot(r*sin(a),lift,r*cos(a),a,tilt,size*(light?1.4:1.16),tone);
       } else if(shrub) {
-        const r=(.635+.054*sin(5*a))*Math.sqrt(1-((y-.46)/.54)**2);
-        shoot(r*sin(a),y,r*cos(a),a+.72*rand()-.36,.12+.9*y+rand()*.49,size,tone);
+        // Droop the outer skirt towards the bed and fan new tips up
+        // over the pockets between shoulders.
+        const r=(.591+.026*sin(9*a))*Math.sqrt(1-((y-.46)/.54)**2);
+        const k=shoulder(a), tilt=1.65*y-.45+.37*k+.52*rand();
+        const [x,h,z]=crown(a,r,.032+.936*y);
+        shoot(x,h,z,a+.96*rand()-.48,tilt,size*(.93+.125*k),tone+.54*k);
       } else if(!(i%22)) {
         const side=i%44?1:-1;
         shoot(side*.49,y,rand()-.5,side*TAU/4,.24+rand()*1.07,size,tone);
@@ -200,7 +218,7 @@ function plant(shrub,shoots,light,column,arc) {
     // Unclipped new growth around the soil edge.
     for(let i=0;!column&&i<(light?13:25);i++) {
       const a=shrub?TAU*rand():i%2?0:Math.PI;
-      const x=shrub?.461*sin(a):rand()-.5, z=.476*cos(a);
+      const x=shrub?.374*sin(a):rand()-.5, z=(shrub?.374:.476)*cos(a);
       for(let j=0;j<3;j++) {
         const b=a+rand()*2.4-1.2, px=x+.119*sin(b), pz=z+.119*cos(b);
         const y=.084+.139*rand();

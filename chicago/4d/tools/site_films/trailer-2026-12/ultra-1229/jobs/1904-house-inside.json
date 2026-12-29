@@ -1,0 +1,43 @@
+{
+ "id": "1904-house-inside",
+ "year": 1904,
+ "seconds": 4,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.12,
+ "what": "Marshall Field\u2019s house at 1905 Prairie Avenue. A short move across the reception hall, from the wood panelling and lamp to the staircase.",
+ "setup": "if(!window.__house){const a = api, ie = a.interiorEntry, id = window.__houseId ?? 'marshall_field_house_1905_prairie';\nawait a.timeOfDay.set('10:00', {date: '1904-06-15'});\nObject.assign(a.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); a.weather.refresh();\na.nameCards?.setShown?.(false); a.targetTag?.setTagShown?.(false); await a.setUltra(true);\na.setFly(false);\nconst row = ie.landmarks.find(r => r.id === id);\nconst D = await import(new URL('../interiors/lib/door.mjs', location.href));\nconst f0 = D.contextFrame(row.landmark), [e, n] = D.toWorld(f0, 0, -row.d / 2 - 4), [te, tn] = D.toWorld(f0, 0, 0);\na.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });\nconst t0 = performance.now();\nwhile (!ie.entries.has(id)) { if (performance.now() - t0 > 300000) throw Error('prep failed'); ie.update(0.25); await new Promise(r => setTimeout(r, 50)); }\nconst entry = ie.entries.get(id);\nconst front = entry.res.plan.portals.find(p => p.kind === 'street_door');\nconst doors = ie.doors().filter(d => d.building === id);\nfor (let k = 0; k < 400; k++) { const light = entry.light; if (light?.draw?.lit && !light.job) break; ie.update(1/60); await new Promise(r=>setTimeout(r,5)); }\nwindow.__house = { frame: entry.frame, toWorld: (x, z) => D.toWorld(entry.frame, x, z) };\nconst W = (x, z) => D.toWorld(entry.frame, x, z).map(v => +v.toFixed(2));\nconst rooms = (entry.res.plan.rooms || []).map(r => [r.id, r.name || r.kind, r.level, r.floor_y ?? r.y, r.bounds || r.rect || (r.poly ? r.poly.slice(0, 4) : null)]);\nwindow.__enterInfo = { frameY: entry.frame.y, door: front.id, rooms:rooms.slice(0,10) };}\nif (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; }\nif (!api.walker.__ieWrapped) { const o2 = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = o2(p); const n = window.__ieN ?? 1; for (let i = 0; i < n; i++) api.interiorEntry.update(window.__ieDt ?? (1/24)); return r; }; api.walker.__ieWrapped = true; }\n{ const _ie=api.interiorEntry, _id=window.__houseId ?? 'marshall_field_house_1905_prairie'; api.walker.teleport({local_e:1421.5,local_n:-3364.45,yaw_deg:90}); let _d=_ie.doors().find(d=>d.building===_id); if(_d && _d.state!=='open'){ api.interactions.act(_d.id,'open'); for(let i=0;i<60 && _ie.doors().find(d=>d.building===_id).state!=='open';i++){ api.step(); await new Promise(r=>setTimeout(r,50)); } } }\nwindow.__absBase=0; window.__ieN=2; window.__ieDt=1/24; await api.timeOfDay.set('10:00',{date:'1904-06-15'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); const _e=api.interiorEntry.entries.get(window.__houseId ?? 'marshall_field_house_1905_prairie'); return {lit:_e?.light?.draw?.lit, door: api.interiorEntry.doors().find(d=>d.building===(window.__houseId ?? 'marshall_field_house_1905_prairie'))?.state, t: api.timeOfDay.current, ultra: api.ultraState.drawn, info: window.__enterInfo};",
+ "keys": [
+  {
+   "e": 1423.15,
+   "n": -3364.37,
+   "alt": 8.0,
+   "yaw": 76,
+   "pitch": 0
+  },
+  {
+   "e": 1424.15,
+   "n": -3364.72,
+   "alt": 8.08,
+   "yaw": 91,
+   "pitch": 4
+  },
+  {
+   "e": 1425.12,
+   "n": -3364.85,
+   "alt": 8.23,
+   "yaw": 111,
+   "pitch": 9
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';",
+ "type": "film",
+ "crf": 12,
+ "fall_fix": {
+  "human-actions.js": "57184e9d88585b45fdb79db4fa1804efa5bfb398dae8dafd46b35e7780e75e98",
+  "human-life.js": "32138483387f60dc728808a3ab567e14c5e71ce65fb8f5d61ecbde7bcb206a02",
+  "human-motions.js": "02de9637ecd8b440982404b51a268679154dbacd097c7be8dfa997a1e787f03d",
+  "humans.js": "b0f3338307c39f7974befcb7c35f718ad3a07ce7fff02cabacc723fe1e82e390"
+ }
+}

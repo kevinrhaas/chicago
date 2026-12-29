@@ -1,0 +1,24 @@
+{
+ "id": "1812-river-boat",
+ "what": "Step into the skiff at the fort wharf and push off in open water.",
+ "seconds": 7,
+ "settle": 8,
+ "pov": {
+  "js": "if(u>0.46&&api.crossings.riding?.boat?.id!=='fort_wharf_skiff_1812')throw Error('Wrong skiff');const t=Math.max(0,Math.min(1,(u-.04)/.68));api.walker.state.pitch=(-54+41*t*t*(3-2*t))*Math.PI/180;"
+ },
+ "setup": "Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225});api.weather.refresh();\nawait api.timeOfDay.set('08:20',{date:'1812-08-15'});\napi.setFly(false);api.walker.teleport({local_e:1100.36,local_n:252.12,yaw_deg:319,pitch_deg:-54});\nfor(let i=0;i<10;i++)api.step();\nfor(let i=0;i<80;i++){api.step(); await new Promise(r=>setTimeout(r,24))} return [api.timeOfDay.current.hhmm,api.weather.current.key];",
+ "start": "\nconst a=api.interactions.act('boat:fort_wharf_skiff_1812','cross');\nif(a===false || a?.ok===false)throw Error('Skiff unavailable');return a?.ok??true;\n",
+ "each": "",
+ "type": "film",
+ "fps": 24,
+ "crf": 12,
+ "wharf_fix": {
+  "crossings.js": "8cd79959e0c98af293364e6c5df9728ba15d8906240baad3bc58a98dafce4963"
+ },
+ "fall_fix": {
+  "human-actions.js": "57184e9d88585b45fdb79db4fa1804efa5bfb398dae8dafd46b35e7780e75e98",
+  "human-life.js": "32138483387f60dc728808a3ab567e14c5e71ce65fb8f5d61ecbde7bcb206a02",
+  "human-motions.js": "02de9637ecd8b440982404b51a268679154dbacd097c7be8dfa997a1e787f03d",
+  "humans.js": "b0f3338307c39f7974befcb7c35f718ad3a07ce7fff02cabacc723fe1e82e390"
+ }
+}

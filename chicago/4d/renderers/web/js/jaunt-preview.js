@@ -210,13 +210,14 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
         // T-3355: a long ending is told in paragraphs, split at blank lines.
         more.append(summary);
         // T-3578: a voiced ending can be heard again (it starts by itself as the outing finishes).
-        if (narration?.clip(session.jaunt, 'ending', session.outcome.id)) {
+        const voice = narration?.clip(session.jaunt, 'ending', session.outcome.id);
+        if (voice) {
           const hear = button('', () => { void narration.toggle(session.jaunt, 'ending', session.outcome.id); });
           hear.className = 'jaunt-listen'; hear.dataset.action = 'listen';
           const paint = () => {
             const on = narration.isPlaying(session.jaunt, 'ending', session.outcome.id);
-            hear.setAttribute('aria-pressed', String(on)); hear.replaceChildren(icon(on ? 'stop' : 'listen', 15), node('span', on ? 'Stop' : 'Listen'));
-            hear.title = on ? 'Stop the narration' : 'Listen: read aloud in a synthetic voice';
+            hear.setAttribute('aria-pressed', String(on)); hear.replaceChildren(icon(on ? 'stop' : 'listen', 15), node('span', voice.device ? t(on ? 'guideme.stop.device' : 'guideme.listen.device') : t(on ? 'guideme.listen.stop' : 'guideme.listen.play')));
+            hear.title = t(on ? 'guideme.listen.stopTitle' : 'guideme.listen.title');
             // T-3671 (WCAG 1.2.1): an ending read aloud here is on screen while it is read.
             if (on) more.open = true;
           };

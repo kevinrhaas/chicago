@@ -112,6 +112,27 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
   return api;
 }
 
+/** Hand the movement controls back after a successful change of seat or a dismount. */
+export const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'throttle', 'board', 'board-upper', 'alight', 'off-now']);
+
+/** All passing vehicles share one Interact thing. A menu row belongs to the car
+ * it named, even if another with the same boarding label arrives before a press.
+ * Recheck at the press as well as on the slower menu refresh. */
+export function nearbyBoarding(row, ride, refresh) {
+  const car = ride.target;
+  const current = () => car && ride.target?.id === car.id && !ride.aboard;
+  return {
+    ...row, id: row.id + '/' + car?.id, detail: car?.name ?? row.detail,
+    aim: () => current() ? row.aim() : null,
+    live: () => current() ? row.live() : null,
+    run() {
+      if (current()) return row.run();
+      refresh();
+      return false;
+    },
+  };
+}
+
 // The camera can be several metres behind the seat. Look up the ride itself instead
 // of guessing from the nearest vehicle or the direction of the view.
 export function nearbyRide(api, interactions) {

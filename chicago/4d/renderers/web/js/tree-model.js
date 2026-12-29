@@ -1810,7 +1810,7 @@ function branchCollar(b, rounded = false) {
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
  *  scale: one tile per circumference and a half (`barkRun`), so a trunk and a twig carry
  *  furrows of the same size. */
-function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = null) {
+function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = null, elmPhase = null) {
   if (sides < 3) return;
   const n = b.pts.length;
   // A frame per node, carried along the polyline so the seams do not twist.
@@ -1862,11 +1862,31 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
           ? 1 + (ring === rings[0] ? 0.12 : ring === rings[1] ? 0.035 : 0)
             * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
         const grain = 1 + age*(.042*Math.sin(3*a+.37*ring.p[1])+.026*Math.cos(5*a));
-        const p = add(ring.p, mul(nrm, ring.r * buttress * grain));
+        // T-4794. At walking distance the elm's long furrows should catch
+        // raking light even on Light, which has no bark normal map. Use the
+        // existing ring, with fewer folds on the phone's six or eight sides.
+        // Tilt the normal by the radial profile's derivative. Phase belongs
+        // to the stem so both faces of a joint agree through the seasons.
+        let relief = 0, normal = nrm;
+        if (elmPhase !== null && ring.p[1] < 4.5) {
+          const y = ring.p[1], depth = clamp01((4.5 - y) / 2.2);
+          const folds = sides >= 10 ? 3 : 2;
+          const broad = folds*a + elmPhase + .28*y;
+          const fine = (folds+1)*a - .65*elmPhase - .17*y;
+          relief = depth * (.055*Math.sin(broad) + .032*Math.sin(fine));
+          const slope = depth * (.055*folds*Math.cos(broad) + .032*(folds+1)*Math.cos(fine));
+          const across = sub(mul(ring.w, Math.cos(a)), mul(ring.u, Math.sin(a)));
+          normal = norm(sub(nrm, mul(across, slope / (1 + relief))));
+        }
+        // The simplified foot already flares into the planter. Cut
+        // into it without widening that footprint on the plank walk.
+        const offset = ring.p[1] === 0 ? Math.min(0, relief) : relief;
+        const p = add(ring.p, mul(nrm, ring.r * buttress * (grain + offset)));
         // Darker low on the bole and on the underside of a limb.
-        const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
+        const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35)
+          : elmPhase !== null ? .35 + .65*clamp01(p[1]/1.35) : 1;
         const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
-        buf.vert(p, nrm, mul(bark, ao), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
+        buf.vert(p, normal, mul(bark, ao * (1 + 5*relief)), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
       }
     }
     if (b.pointTip && i === n - 2 && B.r === 0) {
@@ -2951,7 +2971,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       limb.pointTip = true;
       forkAllowance += 3;
     }
-    tube(wood, limb, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood, flare);
+    const elmPhase = b.order === 0 && spec.arch === 'ulmus_americana_vase' && !spec.dead
+      && (lod === 'near' || lod === 'mid') ? 2*Math.PI*mulberry32(seed ^ 0x4794)() : null;
+    tube(wood, limb, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood, flare, elmPhase);
     if (b === stem && sk.H > 8 && sk.dbh > .24 && seed%3 !== 0 && b.pts.length > 2) {
       const pruned = spec.arch === 'ulmus_americana_vase' || spec.form?.startsWith('parkway_');
       branchSocket(wood, b, seed, pruned, barkTile, barkTint, flexOf);

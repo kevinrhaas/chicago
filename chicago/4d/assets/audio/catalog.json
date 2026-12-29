@@ -6733,7 +6733,7 @@
         "sha256": "8ab476464f7d1280514f6a405988550f423b572e9fe3900b29b776cfba77ab48"
       },
       "provenance": "Real lake-water field recording on rocks at Manitoulin, summer 2008, per creator; Freesound HQ MP3 preview, not the original download. Used as a reconstructed acoustic proxy for the nearly still Chicago River; rocky lake substrate is not evidence of the historical river bank.",
-      "processing": "Full preview decoded to mono 48 kHz before sample-index crop 121–145 s; 2-second linear end-to-start overlap; 22-second loop; unity gain; MP3 128 kbps. No EQ, normalization, denoising, gating, stretching or synthesis.",
+      "processing": "Full preview decoded to mono 48 kHz before sample-index crop 121\u2013145 s; 2-second linear end-to-start overlap; 22-second loop; unity gain; MP3 128 kbps. No EQ, normalization, denoising, gating, stretching or synthesis.",
       "duration_s": 22,
       "url": "river.mp3",
       "delivery": {
@@ -6770,7 +6770,7 @@
       "id": "tavern-walla",
       "kind": "candidate",
       "category": "voices",
-      "title": "Indistinct tavern chatter — performed",
+      "title": "Indistinct tavern chatter \u2014 performed",
       "creator": "dazzamoo",
       "source_url": "https://freesound.org/people/dazzamoo/sounds/651364/",
       "license": "CC0-1.0",
@@ -7861,7 +7861,7 @@
       "id": "summer-cicada-proxy",
       "kind": "candidate",
       "category": "insects",
-      "title": "Summer cicada — Italian recording",
+      "title": "Summer cicada \u2014 Italian recording",
       "creator": "dethrok",
       "source_url": "https://freesound.org/people/dethrok/sounds/272169/",
       "license": "CC0-1.0",
@@ -8965,7 +8965,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
+      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "hoof-contact",
@@ -9254,7 +9254,7 @@
       "loop": false,
       "gain_applied": 0.7968029172642422,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
     },
     {
       "id": "hand-saw",
@@ -9397,7 +9397,7 @@
             ]
           }
         ],
-        "note": "A reconstructed nailing gesture uses the existing militia worker’s actual spring repair and August 14 afternoon packing spans. Only the generated hammer’s visible contact serial triggers this short recorded impact. No generic working state, absent person, hidden tool, unscheduled date or independent hammer loop produces sound."
+        "note": "A reconstructed nailing gesture uses the existing militia worker\u2019s actual spring repair and August 14 afternoon packing spans. Only the generated hammer\u2019s visible contact serial triggers this short recorded impact. No generic working state, absent person, hidden tool, unscheduled date or independent hammer loop produces sound."
       },
       "original_integrity": {
         "bytes": 455030,
@@ -11424,6 +11424,8 @@
         "1933"
       ],
       "approved_eras": [
+        "1812",
+        "1835",
         "1893",
         "1933"
       ],
@@ -11441,8 +11443,10 @@
         "radius_m": 40,
         "people_few": 4,
         "people_full": 24,
-        "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416).",
+        "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416). Also used for outdoor gatherings in the early settlements, except during 1812 outings.",
         "scenes": [
+          "1812",
+          "1835",
           "1893",
           "1933"
         ]
@@ -11548,7 +11552,8 @@
         "1893"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -11565,8 +11570,11 @@
         "max_distance_m": 80,
         "moving_mps": 0.4,
         "full_mps": 3,
-        "note": "The nearest launch under way (moving over 0.4 m/s), heard from where it is, falling off past 10 m, gone at 80 m, a little louder at speed. Levels by ear (L-1893-sound-4416).",
-        "scene": "1893"
+        "note": "The nearest launch under way (moving over 0.4 m/s), heard from where it is, falling off past 10 m, gone at 80 m, a little louder at speed. Levels by ear (L-1893-sound-4416). In 1933 the same motor stands in for a moving launch, never a gondola.",
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       },
       "highpass_hz": 60,
       "original_integrity": {
@@ -11607,7 +11615,8 @@
         "1893"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -11620,15 +11629,19 @@
       "scene_placement": {
         "mode": "train-run",
         "runs": [
-          "intramural"
+          "intramural",
+          "electric"
         ],
         "gain": 0.16,
         "half_m": 12,
         "max_distance_m": 110,
         "moving_mps": 0.5,
         "full_mps": 9,
-        "note": "The nearest of the intramural cars under way (over 0.5 m/s), heard from where it is, falling off past 12 m, gone at 110 m, harder at speed. Levels by ear (L-1893-trains-heard-4441).",
-        "scene": "1893"
+        "note": "The nearest of the intramural cars under way (over 0.5 m/s), heard from where it is, falling off past 12 m, gone at 110 m, harder at speed. Levels by ear (L-1893-trains-heard-4441). In 1933 the trolley stands in for the electric local trains and streetcars.",
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       },
       "highpass_hz": 60,
       "original_integrity": {
@@ -12328,7 +12341,7 @@
       "id": "band-poet-and-peasant-1893",
       "kind": "candidate",
       "category": "music",
-      "title": "\"Poet and Peasant\" overture (Suppé) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "title": "\"Poet and Peasant\" overture (Supp\u00e9) (Sousa's Band, Arthur Pryor conducting, 1902)",
       "creator": "Sousa's Band, Arthur Pryor conducting",
       "source_url": "https://archive.org/details/loc-jukebox-241804-poet-and-peasant-overture",
       "license": "Public domain (Public Domain Mark 1.0)",
@@ -12355,7 +12368,7 @@
         "fall"
       ],
       "species_candidates": [],
-      "placement_note": "\"Poet and Peasant\" overture (Suppé): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
+      "placement_note": "\"Poet and Peasant\" overture (Supp\u00e9): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "band-concert",
@@ -12396,7 +12409,7 @@
       "loop": false,
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
-      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Poet and Peasant\" overture (Suppé): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Poet and Peasant\" overture (Supp\u00e9): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
     },
     {
       "id": "band-jolly-fellows-1893",
@@ -12695,7 +12708,7 @@
       "id": "band-espana-1893",
       "kind": "candidate",
       "category": "music",
-      "title": "\"España\" waltz (Waldteufel) (Arthur Pryor's Band, 1904)",
+      "title": "\"Espa\u00f1a\" waltz (Waldteufel) (Arthur Pryor's Band, 1904)",
       "creator": "Arthur Pryor's Band",
       "source_url": "https://archive.org/details/loc-jukebox-245953-espa-a",
       "license": "Public domain (Public Domain Mark 1.0)",
@@ -12722,7 +12735,7 @@
         "fall"
       ],
       "species_candidates": [],
-      "placement_note": "\"España\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band.",
+      "placement_note": "\"Espa\u00f1a\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "band-concert",
@@ -12762,13 +12775,13 @@
       "loop": false,
       "gain_applied": 0.7408237573389462,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
-      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"España\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band."
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Espa\u00f1a\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band."
     },
     {
       "id": "band-zampa-1893",
       "kind": "candidate",
       "category": "music",
-      "title": "\"Zampa\" overture (Hérold) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "title": "\"Zampa\" overture (H\u00e9rold) (Sousa's Band, Arthur Pryor conducting, 1902)",
       "creator": "Sousa's Band, Arthur Pryor conducting",
       "source_url": "https://archive.org/details/loc-jukebox-1767-zampa-overture",
       "license": "Public domain (Public Domain Mark 1.0)",
@@ -12795,7 +12808,7 @@
         "fall"
       ],
       "species_candidates": [],
-      "placement_note": "\"Zampa\" overture (Hérold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
+      "placement_note": "\"Zampa\" overture (H\u00e9rold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "band-concert",
@@ -12835,7 +12848,7 @@
       "loop": false,
       "gain_applied": 0.617570583535832,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
-      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Zampa\" overture (Hérold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Zampa\" overture (H\u00e9rold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
     },
     {
       "id": "band-awakening-of-the-lion-1893",
@@ -14214,6 +14227,21 @@
         "closing": "score-finale-1904"
       },
       "prairie-built-so-far": {
+        "opening": "score-overture-1904",
+        "bed": "score-bed-1904-architecture",
+        "closing": "score-finale-1904"
+      },
+      "midway-meeting": {
+        "opening": "score-overture-1904",
+        "bed": "score-bed-1904-places",
+        "closing": "score-finale-1904"
+      },
+      "congress-to-state": {
+        "opening": "score-overture-1904",
+        "bed": "score-bed-1904-places",
+        "closing": "score-finale-1904"
+      },
+      "flags-to-the-lagoon": {
         "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
         "closing": "score-finale-1904"

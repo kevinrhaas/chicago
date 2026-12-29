@@ -181,7 +181,7 @@ const square = (wTop, wBottom, h, open = false) => at(
  * through it), and a small cap, vent and knob. Returns { iron, tin, glass } for the
  * near level and the far level, with the tinned cap as `tin`.
  */
-function lampGeometry(m) {
+export function lampGeometry(m) {
   const H = m.height_m ?? 3.12;
   const foot = m.foot_m ?? { r: 0.115, plinth_r: 0.135, to: 0.59 };
   const collar = m.collar_m ?? { to: 0.7, r: 0.12 };
@@ -245,13 +245,17 @@ function lampGeometry(m) {
   // The arms: four bars bent out of the stem's collar and up into the lantern's foot
   // corners, a cup under the lantern (T-3231: the 1811 print shows them curving up to
   // join the lantern, not standing up past it).
-  const armFrom = stemTop - 0.05; const armR = 0.03;
+  const armFrom = stemTop - 0.05;
+  // A corner lies on a diagonal. Seat each arm one tube radius inside
+  // the turned stem, then project that radial distance onto x and z.
+  const armTube = 0.008;
+  const armR = (rS1 * 0.7 - armTube) * Math.SQRT1_2;
   const footC = lan.w_foot / 2;
   const arms = corners.map(([sx, sz]) => bent([
     [sx * armR, armFrom, sz * armR],
     [sx * (footC + 0.03), armFrom - 0.01, sz * (footC + 0.03)],
     [sx * footC, lan.foot, sz * footC],
-  ], 0.008));
+  ], armTube));
   const near = {
     iron: merge([
       turned,
@@ -299,7 +303,8 @@ function lampGeometry(m) {
   const far = {
     iron: merge([
       at(new THREE.CylinderGeometry(foot.r, foot.plinth_r, boss.to, 6), boss.to / 2),
-      at(new THREE.CylinderGeometry(rS1, rS0, stemTop - boss.to, 5), (boss.to + stemTop) / 2),
+      // The distant model drops the curved arms. Its shaft supports the glass directly.
+      at(new THREE.CylinderGeometry(rS1, rS0, lan.foot - boss.to, 5), (boss.to + lan.foot) / 2),
       at(square(rim.w, rim.w, rim.h), lan.top + rim.h / 2),
     ]),
     tin: merge([
@@ -327,51 +332,63 @@ function footingGeometry(m) {
  * The post hydrant, in its own frame: y up from the ground, local x along the street (its
  * two nozzles point along it). `m` is the data file's `model_m`. Returns { near, far }.
  */
-function hydrantGeometry(m) {
+export function hydrantGeometry(m) {
   const H = m.height_m ?? 0.85;
   const r = (m.barrel_d_m ?? 0.2) / 2;
   const foot = (m.foot_d_m ?? 0.34) / 2;
   const bandY = m.band_at_m ?? 0.62;
   const nozY = m.nozzles_at_m ?? 0.5;
   const domeY = bandY + 0.05;
+  const nozzle = (m.nozzle_d_m ?? 0.09) / 2;
   const near = merge([
     // The flared foot and the barrel, one turned profile up to the band.
-    lathe([[0, 0], [foot, 0], [foot, 0.04], [foot * 0.8, 0.07], [r * 1.15, 0.13], [r, 0.18],
+    // The foot sits on the ground. Spend its hidden bottom face on the cap shoulders.
+    lathe([[foot, 0], [foot, 0.04], [foot * 0.8, 0.07], [r * 1.15, 0.13], [r, 0.18],
       [r, bandY - 0.03], [r * 1.22, bandY - 0.02], [r * 1.22, bandY + 0.03], [r * 1.05, domeY], [0, domeY]], 20),
     // The domed bonnet and the operating nut on its top (five-sided, as the nut is cast).
     at(new THREE.SphereGeometry(r * 1.02, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), domeY),
     at(new THREE.CylinderGeometry(0.028, 0.032, H - domeY - r * 1.02 + 0.01, 5), (H + domeY + r * 1.02) / 2 - 0.005),
     // The two side nozzles and their caps, along the street.
     ...[1, -1].map((s) => {
-      const g = merge([
-        at(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 10), 0),
-        at(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 12), 0.05),
-      ]);
+      // One turned casting, starting inside the curved barrel even at the
+      // sides of the neck. The old 5 mm lap left daylight beside each root.
+      // The rolled lip is a rendering choice, not a measured fitting.
+      const g = lathe([[nozzle + .005, -.021], [nozzle, .066],
+        [nozzle + .007, .072], [nozzle + .007, .1], [0, .1]], 13);
       g.rotateZ(-s * Math.PI / 2);
-      g.translate(s * (r + 0.035), nozY, 0);
+      g.translate(s * r, nozY, 0);
       return g;
     }),
   ]);
   const far = merge([
-    at(new THREE.CylinderGeometry(r, foot * 0.9, domeY, 6), domeY / 2),
-    at(new THREE.ConeGeometry(r, H - domeY, 6), (H + domeY) / 2),
+    // T-4765. Both shoulder disks are internal. The foot sits at grade, as
+    // on the near model. Only the six outer panels and bonnet need faces.
+    at(new THREE.CylinderGeometry(r, foot * 0.9, domeY, 6, 1, true), domeY / 2),
+    at(new THREE.ConeGeometry(r, H - domeY, 6, 1, true), (H + domeY) / 2),
   ]);
   return { near, far };
 }
 
 /** A cast-iron hitching post (1871): a turned shaft on a foot, a ball head and a ring for the rein. */
-function hitchGeometry(m) {
+export function hitchGeometry(m) {
   const H = m.height_m ?? 1.1;
   const r = m.r_m ?? 0.045;
   const cap = m.cap_r_m ?? 0.07;
   const ring = m.ring_r_m ?? 0.06;
   // [post's sides, ball's sides and rows, ring's section and sides]: the close level is round to a
   // millimetre at a step away; the near one past CLOSE_M, where its facets are under a pixel.
+  // The pictures do not resolve the fixing. Reconstruct a plain iron staple
+  // through the ring, both ends let into the shaft. Omit the hidden underside
+  // and simplify the foot taper on Light to pay for the fixing.
   const post = ([seg, ballW, ballH, ringR, ringT]) => merge([
-    lathe([[0, 0], [r * 2, 0], [r * 2, 0.05], [r * 1.3, 0.1], [r, 0.16], [r, H - 0.14], [r * 1.35, H - 0.1],
+    lathe([[r * 2, 0], [r * 2, 0.05], ...(seg > 10 ? [[r * 1.3, 0.1]] : []), [r, 0.16], [r, H - 0.14], [r * 1.35, H - 0.1],
       [r * 1.35, H - 0.07], [0, H - 0.07]], seg),
     at(new THREE.SphereGeometry(cap, ballW, ballH), H - 0.02),
-    (() => { const g = new THREE.TorusGeometry(ring, 0.009, ringR, ringT); g.translate(0, H - 0.2 - ring, r + 0.01); return g; })(),
+    // The vertical half-hoop sweeps out of the post (+z) and back.
+    new THREE.TorusGeometry(.030, .007, ringR, ringT / 2, Math.PI)
+      .rotateX(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, H - .205, r - .004),
+    new THREE.TorusGeometry(ring, .009, ringR, ringT)
+      .rotateZ(Math.PI / 2).translate(0, H - .2 - ring, r + .01),
   ]);
   const close = post([16, 16, 10, 6, 20]);
   const near = post([10, 10, 6, 4, 10]);
@@ -407,24 +424,48 @@ export function poleGeometry(m) {
   const armL = m.arm_len_m ?? 1.8;
   const pins = pinOffsets(m);
   const step = m.arm_step_m ?? 0.6;
-  // The pole, its arms, pins and insulators; `sides` the pole's, `insSides` the insulators'. The
-  // close level is round at a step away (a 0.32 m butt of 8 sides is out of round by 12 mm, four
-  // pixels at 2 m); the near one past CLOSE_M, where 10 sides are under a pixel.
+  // T-4771. A skirt and a short neck under a raised crown. The wire
+  // enters the insulator at the same 0.24 m seat used by pinWorld below.
+  // All pins in a level share the same template. Triangulate the base
+  // from a rim vertex to save two triangles per insulator.
+  const bell = (n) => {
+    const base = new THREE.CircleGeometry(0.045, n);
+    const faces = [];
+    for (let k = 2; k < n; k += 1) faces.push(1, k, k + 1);
+    base.setIndex(faces);
+    base.rotateX(Math.PI / 2).rotateY(-Math.PI / 2);
+    return merge([
+      at(new THREE.CylinderGeometry(0.043, 0.045, 0.045, n, 1, true), 0.1775),
+      at(new THREE.CylinderGeometry(0.026, 0.043, 0.04, n, 1, true), 0.22),
+      at(new THREE.ConeGeometry(0.026, 0.021, n, 1, true), 0.2505),
+      at(base, 0.155),
+    ]);
+  };
+  // T-4771. Reconstructed knees reach from the pole into the underside of
+  // each arm, well clear of the next row. Omit the buried ends of both
+  // knees and pins to keep Light within the old triangle budget.
   const level = (sides, insSides) => {
     const wood = [at(new THREE.CylinderGeometry(rt, rb, H, sides), H / 2)];
     const glass = [];
+    const insulator = arms && pins.length ? bell(insSides) : null;
     for (let k = 0; k < arms; k += 1) {
       const y = armY - k * step;
       wood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), y));
+      const run = armL * 0.29, drop = Math.min(0.38, step * 0.55);
+      for (const sign of [-1, 1]) {
+        const knee = square(0.045, 0.045, Math.hypot(drop, run), true);
+        knee.rotateX(sign * Math.atan2(run, drop));
+        knee.translate(0, y - drop / 2, sign * run / 2);
+        wood.push(knee);
+      }
       for (const z of pins) {
-        const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4), y + 0.11);
+        const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4, 1, true), y + 0.11);
         pin.translate(0, 0, z);
         wood.push(pin);
-        const ins = at(new THREE.CylinderGeometry(0.03, 0.045, 0.09, insSides), y + 0.2);
-        ins.translate(0, 0, z);
-        glass.push(ins);
+        glass.push(insulator.clone().translate(0, y, z));
       }
     }
+    insulator?.dispose();
     return { wood: merge(wood), glass: glass.length ? merge(glass) : null };
   };
   // Past the near ring a pole is a few pixels wide: six sides, so it is not a square post edge-on.
@@ -434,8 +475,8 @@ export function poleGeometry(m) {
   const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 6), H / 2)];
   for (let k = 0; k < arms; k += 1) farWood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), armY - k * step));
   return {
-    close: level(20, 10),
-    near: level(10, 6),
+    close: level(20, 8),
+    near: level(10, 5),
     far: { wood: merge(farWood), glass: null },
   };
 }
@@ -521,7 +562,9 @@ export function packingCaseGeometry() {
   const L = 0.9, D = 0.6, H = 0.6;
   return mergePainted([
     box3(L, H, D, 0, H / 2, 0, C.pine),
-    ...[-1, 1].map((s) => box3(0.07, H + 0.012, D + 0.012, s * (L / 2 - 0.08), H / 2, 0, C.pineDark)),
+    // T-4759. The next case rests on the lid at H. Set the ends of the
+    // battens 1 mm inside it and the base to avoid coincident faces.
+    ...[-1, 1].map((s) => box3(0.07, H - 0.002, D + 0.012, s * (L / 2 - 0.08), H / 2, 0, C.pineDark)),
     box3(L * 0.5, 0.12, 0.004, 0, H * 0.55, -D / 2 - 0.003, [0.3, 0.26, 0.2]),   // the stencilled mark
   ]);
 }

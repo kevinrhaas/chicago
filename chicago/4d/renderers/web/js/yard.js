@@ -765,6 +765,104 @@ function pushBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
   buf.grainOff = keepOff;
 }
 
+// Packing cases use boarded faces and omit the back of each cleat.
+// Keep these cuts local to freight, separate from the shared wagon box.
+function pushPackingBox(buf, cx, cy, cz, ux, uz, halfLen, halfW, halfH, level,
+  markRect = null, open = false, packing = null) {
+  const vx = -uz;
+  const vz = ux;
+  const P = (a, b, c) => [
+    cx + ux * a * halfLen + vx * b * halfW,
+    cy + c * halfH,
+    cz + uz * a * halfLen + vz * b * halfW,
+  ];
+  const p = [
+    P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1),
+    P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1),
+  ];
+  const faces = [
+    [[1, 5, 6], [1, 6, 2], [ux, 0, uz], 0],
+    [[4, 0, 3], [4, 3, 7], [-ux, 0, -uz], 0],
+    [[3, 2, 6], [3, 6, 7], [vx, 0, vz], 1],
+    [[0, 4, 5], [0, 5, 1], [-vx, 0, -vz], 1],
+    [[4, 7, 6], [4, 6, 5], [0, 1, 0], 2],
+    [[0, 1, 2], [0, 2, 3], [0, -1, 0], 2],
+  ];
+  // The grain's axis: whichever of the three half-extents is longest.
+  const ext = [halfLen, halfW, halfH];
+  const along = ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : (ext[1] >= ext[2] ? 1 : 2);
+  const axes = [[ux, 0, uz], [vx, 0, vz], [0, 1, 0]];
+  const keepAxis = buf.grainAxis;
+  const keepOff = buf.grainOff;
+  buf.grainAxis = axes[along];
+  if (!buf.pieceOff) buf.grainOff = seededOff(cx, cy, cz);
+  // T-4789. A case has three courses per face (L388), with closed
+  // shaded joints. Each row gets its own grain, while the street mark
+  // spans all three without a restart. Viewed from -v, right is -u.
+  if (packing?.boards) {
+    const boards = (normal, grainAxis, span, at, mark = null) => {
+      buf.grainAxis = grainAxis;
+      const gap = .0025 / span; // half of a 5 mm joint
+      const cuts = [0, 1/3-gap, 1/3+gap, 2/3-gap, 2/3+gap, 1];
+      for (let j = 0; j < cuts.length - 1; j++) {
+        const a = cuts[j], b = cuts[j+1];
+        const pts = [at(0,a), at(1,a), at(1,b), at(0,b)];
+        buf.grainOff = seededOff(...pts[0]);
+        const g = planarGrain(buf, pts, normal);
+        const tone = j % 2 ? .17 : .82 + .08 * buf.grainOff[0]; // .82–1.18 across a 4.48 m tile
+        for (const i of [0,1,2,0,2,3]) {
+          const uv = mark ? [i === 0 || i === 3 ? mark.u0 : mark.u1,
+            mark.v0 + (i < 2 ? a : b) * (mark.v1 - mark.v0)] : null;
+          emitV(buf, pts[i], normal, level, uv, g?.[i], tone * (i < 2 ? .82 : 1.1));
+        }
+      }
+    };
+    for (const side of [-1,1]) {
+      boards([side*vx,0,side*vz], axes[0], 2*halfH,
+        (x,t) => P(side*(2*x-1),side,2*t-1), side < 0 ? markRect : null);
+      boards([side*ux,0,side*uz], axes[1], 2*halfH,
+        (x,t) => P(side,side*(1-2*x),2*t-1));
+    }
+    boards(axes[2], axes[0], 2*halfW, (x,t) => P(2*x-1,1-2*t,1));
+    buf.grainAxis = keepAxis;
+    buf.grainOff = keepOff;
+    return;
+  }
+  /**
+   * THE MARKED FACE IS FACE 3, and which one that is falls out of the frame
+   * rather than out of a preference. `u` is along the wall and `v` is `u`
+   * turned left, so the face whose normal is `-v` is the one looking AWAY from
+   * the wall the goods stand at — the street side, the only side of a packing
+   * case anybody reads. Its four corners are p0, p4, p5, p1, at (a, c) of
+   * (-1,-1), (-1,1), (1,1) and (1,-1); the vertical of the mark runs with `c`
+   * and its horizontal runs with `-a`, because screen-right for a viewer
+   * standing off `-v` with world up is `forward x up` = `v x y` = `-u`. The
+   * sign is not a taste and it is not guessable: with `+a` the whole town's
+   * cases came out mirror-written, which is what caught it.
+   */
+  const CORNER = { 0: [1, 0], 4: [1, 1], 5: [0, 1], 1: [0, 0] };
+  const uvAt = (i) => {
+    const [sx2, ty] = CORNER[i];
+    return [markRect.u0 + sx2 * (markRect.u1 - markRect.u0),
+      markRect.v0 + ty * (markRect.v1 - markRect.v0)];
+  };
+  faces.forEach(([t1, t2, n, axis], fi) => {
+    // `open` leaves the underside off a box lying on the ground (T-1959): two
+    // triangles nobody can see, on several hundred small things.
+    if ((open && fi === 5) || fi === packing?.buriedFace) return;
+    const marked = markRect && fi === 3;
+    const k = axis === along ? END_GRAIN_K : 1;
+    for (const t of [t1, t2]) {
+      const pts = t.map((i) => p[i]);
+      const g = planarGrain(buf, pts, n);
+      t.forEach((i, j) => emitV(buf, p[i], n, level, marked ? uvAt(i) : null,
+        g ? g[j] : null, k));
+    }
+  });
+  buf.grainAxis = keepAxis;
+  buf.grainOff = keepOff;
+}
+
 /**
  * One triangle. `n` is its normal, or three per-vertex normals; `uvs` the atlas
  * coordinates of a marked or painted face; `g` explicit grain coordinates, which
@@ -881,6 +979,7 @@ const STAVE_T_M = 0.02;
  * `axis` is a unit vector — up for a barrel standing on its head, horizontal for one
  * laid on its side — and `right` is any unit vector across it. `o`:
  *   sides       staves (12; a wheel hub passes 6)
+ *   storage     yard barrel with bevelled hoops and a jointed head (T-4773)
  *   plain       a hub: belly ring, flat heads, no hoops, no chime
  *   hoops       'wood' | 'iron'; `hoopTint` the hoops' tone
  *   capLow      false for a cask standing on its low head: nobody sees under it
@@ -952,7 +1051,14 @@ function pushCask(buf, cx, cy, cz, axis, right, len, bellyR, headR, level, o = {
 
   // ---- the staves and the hoops ------------------------------------------- //
   const spec = plain ? { rings: [0, 1], hoops: [] } : HOOP_RINGS[o.hoops ?? 'iron'];
-  const ringS = [...spec.rings.slice(1).reverse().map((s) => -s), ...spec.rings];
+  // T-4773, reconstructed under L388. Taper each binding from flush on the
+  // belly side to a short bevel at the chime side. One extra loop per hoop,
+  // inside the original rolling radius even when laid on the ground.
+  const rise = o.hoops === 'wood' ? 0.010 : 0.006;
+  const bevels = o.storage ? spec.hoops.map(([, b]) => b - 0.004 / half) : [];
+  const profile = [...spec.rings, ...bevels].sort((a, b) => a - b);
+  const ringS = [...profile.slice(1).reverse().map((s) => -s), ...profile];
+  const radii = ringS.map((s) => rOf(s) + (bevels.includes(Math.abs(s)) ? rise : 0));
   const inHoop = (s0, s1) => {
     const m = Math.abs((s0 + s1) / 2);
     return spec.hoops.some(([a, b]) => m > a && m < b);
@@ -965,7 +1071,7 @@ function pushCask(buf, cx, cy, cz, axis, right, len, bellyR, headR, level, o = {
     // shade of the cask's tone, so the staves read as staves.
     const ou = rng() * GRAIN_TILE_M;
     const ov = rng() * GRAIN_TILE_M;
-    const kStave = 0.9 + rng() * 0.2;
+    const kStave = o.storage ? 0.82 + rng() * 0.36 : 0.9 + rng() * 0.2;
     // A stave is a flat board, so its normal leans a little toward its own middle:
     // round in the light, and still a ring of boards rather than a turned post.
     const mid = ang(i) + step / 2;
@@ -981,11 +1087,17 @@ function pushCask(buf, cx, cy, cz, axis, right, len, bellyR, headR, level, o = {
       const hoop = inHoop(s0, s1);
       const t0 = s0 * half;
       const t1 = s1 * half;
-      const A0 = at(t0, rOf(s0), ang(i));
-      const B0 = at(t1, rOf(s1), ang(i));
-      const B1 = at(t1, rOf(s1), ang(j));
-      const A1 = at(t0, rOf(s0), ang(j));
-      const N = [nS(s0, ang(i)), nS(s1, ang(i)), nS(s1, ang(j)), nS(s0, ang(j))];
+      const r0 = radii[r];
+      const r1 = radii[r + 1];
+      const A0 = at(t0, r0, ang(i));
+      const B0 = at(t1, r1, ang(i));
+      const B1 = at(t1, r1, ang(j));
+      const A1 = at(t0, r0, ang(j));
+      // Break the normal at the ridge so the bevel catches grazing light.
+      const bandNormal = (k) => unit3(dir(k).map((v, n) => v - axis[n] * (r1 - r0) / (t1 - t0)));
+      const N = hoop && o.storage
+        ? [bandNormal(ang(i)), bandNormal(ang(i)), bandNormal(ang(j)), bandNormal(ang(j))]
+        : [nS(s0, ang(i)), nS(s1, ang(i)), nS(s1, ang(j)), nS(s0, ang(j))];
       // grain: along the stave for a stave; around the cask for a split-wood hoop
       const arc0 = ang(i) * bellyR;
       const arc1 = ang(j) * bellyR;
@@ -1008,7 +1120,7 @@ function pushCask(buf, cx, cy, cz, axis, right, len, bellyR, headR, level, o = {
       if (hoop) {
         buf.tint = o.hoopTint ?? keepTint;
         buf.grainOn = o.hoops === 'wood' ? keepOn : false;
-        k = 0.94 + (kStave - 1) * 0.3;
+        k = (o.storage ? 0.80 : 0.94) + (kStave - 1) * 0.3;
       }
       const out = dir(mid);
       triOut3(buf, [A0, B0, B1], [N[0], N[1], N[2]], out, level,
@@ -1083,6 +1195,41 @@ function pushCask(buf, cx, cy, cz, axis, right, len, bellyR, headR, level, o = {
     // the head itself, recessed in its croze
     const ring = [];
     for (let i = 0; i < sides; i += 1) ring.push(at(tHead, rIn, ang(i)));
+    if (o.storage && sides === 12) {
+      // Four fitted boards run along right. Cut three narrow dark joints
+      // directly into the disc, with no overlay to flicker over the stencil.
+      // Pair corners across each chord and interpolate the paint with them.
+      const corner = (i) => ({ p: ring[(i + sides) % sides], uv: marked ? markUV(ang(i)) : null });
+      const chord = (i) => [corner(i), corner(6 - i)];
+      const strip = ([a, b], [c, d], shade, board) => {
+        const face = (vertices) => {
+          const P = vertices.map((v) => v.p);
+          const U = marked ? vertices.map((v) => v.uv) : null;
+          const G = P.map(headG);
+          for (const g of G) g[0] += board * 0.31;
+          triOut3(buf, P, outN, outN, level, U, G, shade);
+        };
+        if (a.p !== b.p) face([a, b, c]);
+        if (c.p !== d.p) face([c, d, b]);
+      };
+      let board = 0;
+      for (let i = -3; i < 3; i += 1) {
+        let low = chord(i);
+        const high = chord(i + 1);
+        if (Math.abs(i) <= 1) {
+          const f = 0.003 / (rIn * (Math.sin(ang(i + 1)) - Math.sin(ang(i))));
+          const mix = (a, b) => a.map((v, n) => v + (b[n] - v) * f);
+          const edge = low.map((v, n) => ({
+            p: mix(v.p, high[n].p), uv: marked ? mix(v.uv, high[n].uv) : null,
+          }));
+          strip(low, edge, 0.19, board);
+          low = edge;
+          board += 1;
+        }
+        strip(low, high, [0.87, 0.73, 1.03, 0.82][board], board);
+      }
+      continue;
+    }
     for (let i = 1; i < sides - 1; i += 1) {
       const P = [ring[0], ring[i], ring[i + 1]];
       const uvs = marked ? [markUV(ang(0)), markUV(ang(i)), markUV(ang(i + 1))] : null;
@@ -1325,7 +1472,7 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
     // iron on the rest, the tight casks.
     const iron = rng() < 0.4;
     const cask = {
-      rng, hoops: iron ? 'iron' : 'wood',
+      storage: true, rng, hoops: iron ? 'iron' : 'wood',
       // A split hoop weathers with the cask it binds, so it is the cask's own tone
       // taken half way to fresh hickory — a band, not a stripe of paint.
       hoopTint: iron ? buf.iron : buf.tint.map((c, n) => {
@@ -1387,8 +1534,8 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
     // The shipping mark goes on the face that looks at the street, which is the
     // one `pushBox` calls face 3. A case stacked on another is the same aspect
     // — it is the same case scaled — so both tiers share the atlas cell.
-    pushBox(buf, x, y, z, wx, wz, (l * s) / 2, (w * s) / 2, (hh * s) / 2, level,
-      item.mark && marks ? marks(item.mark, 'case') : null);
+    pushPackingBox(buf, x, y, z, wx, wz, (l * s) / 2, (w * s) / 2, (hh * s) / 2, level,
+      item.mark && marks ? marks(item.mark, 'case') : null, true, { boards: true });
     // T-2121: and the CLEATS a packing case is nailed up with — two battens up each
     // end, standing proud of the boards. A box without them reads as a block.
     const cl = CRATE_CLEAT_M;
@@ -1397,8 +1544,9 @@ function buildItem(buf, item, form, terrain, level, problems, who, marks = null)
         buf.k = 0.84 + rng() * 0.12;
         const along = e * ((l * s) / 2 + cl[1] / 2);
         const across = c * ((w * s) / 2 - cl[0] / 2 - 0.02);
-        pushBox(buf, x + wx * along - wz * across, y, z + wz * along + wx * across,
-          wx, wz, cl[1] / 2, cl[0] / 2, (hh * s) / 2, level);
+        pushPackingBox(buf, x + wx * along - wz * across, y, z + wz * along + wx * across,
+          wx, wz, cl[1] / 2, cl[0] / 2, (hh * s) / 2, level, null, true,
+          { buriedFace: e < 0 ? 0 : 1 });
       }
     }
     return done(true);

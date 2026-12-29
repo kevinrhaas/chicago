@@ -17,6 +17,44 @@ const prairieCards = [
   ['resolve', 'operational', 'Finding your starting place at Prairie and Eighteenth'],
 ].map(([phase, kind, text, source, locator], i) => ({ id: `prairie_1904_${i}`, phase, kind, text,
   weight: 1, min_dwell_ms: 2400, ...(source ? { source_ids: [source], locator } : {}) }));
+// One fact per early loading phase. Use the district ID so downtown never
+// shows a Midway location as its starting point.
+const arrivals = {
+  '1812': [
+    ['The barracks faced a courtyard inside the fort.', 'Los cuarteles daban a un patio dentro del fuerte.', 'quaife_1913', 'Quaife, 1913', 'VI'],
+    ['Orders to leave the fort arrived on August 9.', 'La orden de abandonar el fuerte llegó el 9 de agosto.', 'quaife_1913', 'Heald, 1812', 'Quaife, Appendix III'],
+    ['Look for the gate that opens toward the river.', 'Busca la puerta que da al río.'],
+  ],
+  '1871': [
+    ['Until about 1868, most wholesalers worked between Lake Street and the river.', 'Hasta cerca de 1868, la mayoría de los mayoristas trabajaban entre Lake Street y el río.', 'colbert_chamberlin_1871_great_conflagration', 'Colbert & Chamberlin', '137–138'],
+    ['George Pullman helped lift buildings to the new street level.', 'George Pullman ayudó a levantar edificios hasta el nuevo nivel de la calle.', 'colbert_chamberlin_1871_great_conflagration', 'Colbert & Chamberlin', '97–98'],
+    ['Find the courthouse and look for its tower.', 'Busca el palacio de justicia y fíjate en su torre.'],
+  ],
+  '1893': [
+    ['The Ferris Wheel was number 15 on the Midway map.', 'La rueda de Ferris tenía el número 15 en el mapa del Midway.', 'union_news_jackson_park_1893', 'Union News, 1893', '15'],
+    ['The Street in Cairo exhibit stood north of the wheel.', 'La exposición Una calle de El Cairo quedaba al norte de la rueda.', 'raymond_whitcomb_jackson_park_1893', 'Raymond & Whitcomb', 'Midway'],
+    ['Follow the Midway east toward Jackson Park.', 'Sigue el Midway hacia el este hasta Jackson Park.'],
+  ],
+  '1893_downtown': [
+    ['Five cents bought a ride from Congress Street to the fair.', 'Con cinco centavos se podía ir de Congress Street a la feria.', 'rand_mcnally_1893_alley_elevated', 'Rand McNally, 1893', '45'],
+    ['Cable cars ran along State Street and Wabash Avenue.', 'Los tranvías de cable recorrían State Street y Wabash Avenue.', 'rand_mcnally_1893_downtown_transport', 'Rand McNally, 1893', '44–45'],
+    ['Look up to find the elevated tracks near Congress Street.', 'Mira hacia arriba para ver las vías elevadas cerca de Congress Street.'],
+  ],
+  '1933': [
+    ['The Field Museum stood west of the north entrance.', 'El Museo Field quedaba al oeste de la entrada norte.', 'sanborn_1933_century_progress', 'Sanborn, 1933', '1'],
+    ['White signs helped fair visitors find their way.', 'Los letreros blancos orientaban a los visitantes de la feria.', 'century_progress_visitor_guide_june_1933', 'Visitor Guide, 1933', '9'],
+    ['Look across the lagoon for Northerly Island.', 'Busca Northerly Island al otro lado de la laguna.'],
+  ],
+};
+function loadingCards(scene, year, es) {
+  const facts = Object.hasOwn(arrivals, scene) ? arrivals[scene] : [];
+  return ['assess', 'collect', 'prepare', 'resolve'].map((phase, index) => {
+    const [en, spanish, source, source_label, locator] = facts[index] || [];
+    return { id: `scene_${scene}_${phase}`, phase, kind: source ? 'fact' : 'operational',
+      text: (es ? spanish : en) || t('arrival.preparing', { year }), weight: 1, min_dwell_ms: 2400,
+      ...(source ? { source_ids: [source], source_label, locator } : {}) };
+  });
+}
 export function civilYearFromSceneId(value) {
   const match = /^(\d{4})(?:_[a-z0-9]+(?:[-_][a-z0-9]+)*)?$/i.exec(String(value));
   return match ? Number(match[1]) : null;
@@ -46,7 +84,6 @@ export function scenePresentation(value, targetDate) {
     eyebrow: t(`arrival.eyebrow.${[1812, 1835, 1871, 1893, 1904, 1933].includes(year) ? year : 'other'}`),
     intro: fair ? t(`arrival.intro.${fair}`, { place, dated }) : t(year === 1871 ? 'arrival.intro.1871' : 'arrival.intro', { place: year === 1871 ? 'Chicago' : place, dated }),
     entries: year === 1835 ? EARLY_ENTRIES : year === 1904 ? prairieCards :
-      ['assess', 'collect', 'prepare', 'resolve'].map(phase => ({ id: `scene_${year}_${phase}`, phase,
-        kind: 'operational', text: t('arrival.preparing', { year }), weight: 1, min_dwell_ms: 2400 })),
+      loadingCards(value, year, es),
   };
 }

@@ -193,7 +193,38 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   const {root,cap,skin,skeleton}=makeChild(),source=cap.geometry,skinBytes=skin.geometry.attributes.position.array.slice(),capBytes=source.attributes.position.array.slice();
   const eyes=skeleton.boneInverses.slice(3).map(m=>m.toArray());
   const photo={id:'child-cap-clearance',population:'child',sex:'female'};
+  const before = metricSurface(cap, root), head = metricSurface(skin, root), frame = headFrame(skin, root);
+  assert(Array.isArray(before.index));
+  assert.deepEqual(before.index, Array.from(source.index.array), 'the sampled cap keeps the original winding');
   const result=fitChildHairCap(root,photo);assert(result);assert.equal(result.addedTriangles,0);
+  // T-4325. Independently exhaust the head points in source order over
+  // two clearance passes. The accelerated search must land on exactly
+  // the same floats, including duplicate vertices at the sphere seam.
+  const eligible = [], sample = new THREE.Vector3(), normal = new THREE.Vector3();
+  for (let j = 0; j < head.count; j++) {
+    sample.fromArray(head.P, 3 * j).sub(frame.o);
+    if (sample.dot(frame.y) > 0 && sample.lengthSq() < .2 ** 2) eligible.push(j);
+  }
+  const expected = capBytes.slice(), inv = before.R.clone().invert();
+  for (const i of new Set(before.index)) {
+    sample.fromArray(before.P, 3 * i).sub(frame.o);
+    if (sample.dot(frame.y) < .025 || sample.lengthSq() > .2 ** 2) continue;
+    sample.fromArray(before.P, 3 * i);
+    const at = new THREE.Vector3();
+    let moved = false;
+    for (let pass = 0; pass < 2; pass++) {
+      let nearest = -1, distance = Infinity;
+      for (const j of eligible) {
+        const d = sample.distanceToSquared(at.fromArray(head.P, 3 * j));
+        if (d < distance) { nearest = j; distance = d; }
+      }
+      normal.fromArray(head.N, 3 * nearest);
+      const gap = at.fromArray(head.P, 3 * nearest).subVectors(sample, at).dot(normal);
+      if (gap < .0025) { sample.addScaledVector(normal, .0025 - gap); moved = true; }
+    }
+    if (moved) sample.applyMatrix4(inv).toArray(expected, 3 * i);
+  }
+  assert.deepEqual(cap.geometry.attributes.position.array, expected, 'child cap matches an exhaustive skull scan');
   assert.equal(cap.geometry.index.count,source.index.count);assert.equal(cap.geometry.attributes.position.count,source.attributes.position.count);
   assert.deepEqual(source.attributes.position.array,capBytes,'the shared cap remains untouched');
   assert.deepEqual(skin.geometry.attributes.position.array,skinBytes,'the child head is unchanged');

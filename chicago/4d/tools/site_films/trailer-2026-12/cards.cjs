@@ -44,7 +44,7 @@ const cards = {
   'c-shade': `<div class="c" style="background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(4,6,10,.62) 0%,rgba(4,6,10,.4) 60%,rgba(4,6,10,.2) 100%)"></div>`,
 };
 for (const y of ['1812', '1835', '1871', '1904']) cards['y-' + y] = `<div class=yr>${y}</div>`;
-for (const y of ['1893', '1933']) cards['y-' + y + 'p'] = `<div class=yr>${y}<small>preview</small></div>`;
+for (const y of ['1893', '1933']) cards['y-' + y + 'p'] = `<div class=yr>${y}</div>`;
 cards['y-1963'] = `<div class=yr>1963<small>photograph</small></div>`;
 cards['y-1890s'] = `<div class=yr>1890s<small>photograph</small></div>`;
 const words = ['Parks', 'Hospitals', 'Fire stations', 'Museums', 'Churches', 'Railroads', 'Markets', 'Stables', 'Theatres',

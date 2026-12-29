@@ -3918,6 +3918,8 @@
         "1933"
       ],
       "approved_eras": [
+        "1812",
+        "1835",
         "1893",
         "1933"
       ],
@@ -3935,8 +3937,10 @@
         "radius_m": 40,
         "people_few": 4,
         "people_full": 24,
-        "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416).",
+        "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416). Also used for outdoor gatherings in the early settlements, except during 1812 outings.",
         "scenes": [
+          "1812",
+          "1835",
           "1893",
           "1933"
         ]
@@ -4014,7 +4018,8 @@
         "1893"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -4031,8 +4036,11 @@
         "max_distance_m": 80,
         "moving_mps": 0.4,
         "full_mps": 3,
-        "note": "The nearest launch under way (moving over 0.4 m/s), heard from where it is, falling off past 10 m, gone at 80 m, a little louder at speed. Levels by ear (L-1893-sound-4416).",
-        "scene": "1893"
+        "note": "The nearest launch under way (moving over 0.4 m/s), heard from where it is, falling off past 10 m, gone at 80 m, a little louder at speed. Levels by ear (L-1893-sound-4416). In 1933 the same motor stands in for a moving launch, never a gondola.",
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       },
       "highpass_hz": 60
     },
@@ -4059,7 +4067,8 @@
         "1893"
       ],
       "approved_eras": [
-        "1893"
+        "1893",
+        "1933"
       ],
       "seasons_proposed": [
         "spring",
@@ -4072,15 +4081,19 @@
       "scene_placement": {
         "mode": "train-run",
         "runs": [
-          "intramural"
+          "intramural",
+          "electric"
         ],
         "gain": 0.16,
         "half_m": 12,
         "max_distance_m": 110,
         "moving_mps": 0.5,
         "full_mps": 9,
-        "note": "The nearest of the intramural cars under way (over 0.5 m/s), heard from where it is, falling off past 12 m, gone at 110 m, harder at speed. Levels by ear (L-1893-trains-heard-4441).",
-        "scene": "1893"
+        "note": "The nearest of the intramural cars under way (over 0.5 m/s), heard from where it is, falling off past 12 m, gone at 110 m, harder at speed. Levels by ear (L-1893-trains-heard-4441). In 1933 the trolley stands in for the electric local trains and streetcars.",
+        "scenes": [
+          "1893",
+          "1933"
+        ]
       },
       "highpass_hz": 60
     },

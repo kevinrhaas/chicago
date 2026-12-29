@@ -23,7 +23,7 @@
  *            light: under a person the ground sees less of the sky, the walls and the lamps
  *            whatever lights it, which is why it is the cue that survives shade, night and
  *            the indoor floors (the shoe on the Palmer House stair landing, in the H38 review).
- *   shadow   the sun's (or the Moon's) shadow of a standing body, a soft ellipse laid away from
+ *   shadow   the sun's (or the Moon's) shadow of a standing body, a soft profile laid away from
  *            the key light, as long as the body's height over the tangent of the key's
  *            elevation (lobeLength) and as dark as the ground's share of light that is direct
  *            (keyShare), multiplied by the shadow map at each of its pixels: on ground already
@@ -40,7 +40,7 @@
  * else's material: nothing about the figures themselves changes.
  *
  * Reconstructed, all of it, as a rendering liberty (docs/LIBERTIES.md L-figure-contact-4323):
- * the sizes and darkness of the contact shade, the ellipse a body's shadow is drawn as, the
+ * the sizes and darkness of the contact shade, the approximate standing profile, the
  * share of it kept against the soft edge a far shadow has.
  */
 import * as THREE from 'three';
@@ -151,12 +151,32 @@ const FRAGMENT_BODY = /* glsl */`
   float cAo = 1.0 - (1.0 - uContactAo.x * exp(-cA)) * (1.0 - uContactAo.z * exp(-cB));
   cAo *= vContactW.x;
   float cL = vContactW.z, cShadow = 0.0;
+  // T-4769. Derivatives belong outside the conditional. Ease back to the original
+  // oval if a high sun or a grazing view compresses the person to a few pixels.
+  float cPixel = fwidth(vContact.x);
   if (cL > 0.0 && vContactW.y > 0.0) {
-    // The body's shadow: from the feet to the head's, a soft ellipse, its far end softer.
     float cHw = uContactLobe.x * cS;
-    vec2 q = vec2((vContact.x - 0.5 * cL) / (0.5 * cL + cHw * 0.5), vContact.y / cHw);
-    float e = 1.0 - smoothstep(0.55, 1.0, length(q));
     float t = clamp(vContact.x / max(cL, 0.001), 0.0, 1.0);
+    vec2 q = vec2((vContact.x - 0.5 * cL) / (0.5 * cL + cHw * 0.5), vContact.y / cHw);
+    float oval = 1.0 - smoothstep(0.55, 1.0, length(q));
+    // A single continuous silhouette. The waist rises to broader shoulders,
+    // narrowing again at the neck. Blur the outline farther from the shoes.
+    float width = 0.53 + 0.33 * smoothstep(0.14, 0.53, t)
+                       + 0.23 * smoothstep(0.54, 0.73, t)
+                       - 0.71 * smoothstep(0.77, 0.86, t);
+    float cap = max(-vContact.x, vContact.x - 0.91 * cL) / cHw;
+    float edge = max(abs(q.y) - width, cap);
+    // Union the rounded head with the neck, keeping the crown at the projected tip.
+    vec2 head = vec2(q.y, (vContact.x / cL - 0.925) * 7.2);
+    edge = min(edge, length(head) - 0.54);
+    float blur = 0.24 + 0.15 * t;
+    float profile = 1.0 - smoothstep(-blur, blur, edge);
+    // Suggest the gap between legs without splitting the contact under the shoes.
+    profile *= 1.0 - 0.44 * (1.0 - smoothstep(0.0, 0.33, abs(q.y)))
+                          * (1.0 - smoothstep(0.12, 0.42, t));
+    float detail = smoothstep(2.0 * cHw, 5.0 * cHw, cL)
+                 * smoothstep(6.0 * cPixel, 18.0 * cPixel + 0.001, cL);
+    float e = mix(oval, profile, detail);
     cShadow = e * mix(1.0, 0.6, t) * vContactW.y * getShadowMask();
   }
   float cAlpha = 1.0 - (1.0 - cAo) * (1.0 - cShadow);
@@ -194,7 +214,7 @@ export function contactMaterial() {
     for (const [from, to] of CONTACT_PATCH.vertex) shader.vertexShader = shader.vertexShader.replace(from, to);
     for (const [from, to] of CONTACT_PATCH.fragment) shader.fragmentShader = shader.fragmentShader.replace(from, to);
   };
-  material.customProgramCacheKey = () => 'figure_contact_4323';
+  material.customProgramCacheKey = () => 'figure_contact_4769';
   return material;
 }
 

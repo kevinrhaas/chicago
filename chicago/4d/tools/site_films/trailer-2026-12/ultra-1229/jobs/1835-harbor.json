@@ -1,0 +1,45 @@
+{
+ "id": "1835-harbor",
+ "type": "film",
+ "path": "spline",
+ "crf": 12,
+ "seconds": 5,
+ "settle": 26,
+ "fps": 24,
+ "ui": false,
+ "ease_ends": 0.08,
+ "what": "The hands of the Hiram at the hatches, against the town. Arc around her bow and rake the deck. Berth from data/boats/vessels_1835.json.",
+ "setup": "Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225});api.weather.refresh();await api.timeOfDay.set('15:15');api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);for(let i=0;i<4;i++) api.step(); api.weather.refresh(); const until=Date.now()+5500;while(Date.now()<until){api.step();await new Promise(r=>setTimeout(r,15));}return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm, d: api.timeOfDay.current?.date, w: api.weather.current?.key};",
+ "keys": [
+  {
+   "e": 781,
+   "n": 66.6,
+   "alt": 5.9,
+   "look": [
+    761.4,
+    58.2,
+    2.6
+   ]
+  },
+  {
+   "e": 771,
+   "n": 70.6,
+   "alt": 4.7,
+   "look": [
+    761.8,
+    58.2,
+    2.6
+   ]
+  },
+  {
+   "e": 760,
+   "n": 71,
+   "alt": 3.1,
+   "look": [
+    760,
+    58,
+    2.2
+   ]
+  }
+ ]
+}

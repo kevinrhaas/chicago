@@ -710,11 +710,44 @@ function depthMask(first, last, origin) {
   return (-1 << (first - origin)) & (0xffffffff >>> (31 - (last - origin)));
 }
 
+function nearestOutside(grid, qx, qy, qz, limit, gap2) {
+  // T-4325. A wide skirt can miss the six shells entirely. The
+  // fallback must search the whole body and break ties by original
+  // vertex id. Prune only columns wholly beyond a known point.
+  const { xmin, xmax, ymin, ymax, zmin, ny, nz, next, masks, points, head } = grid;
+  let best = -1, bd = Infinity;
+  limit += limit * 1e-6 + 1e-12;
+  for (let i = xmin; i <= xmax; i++) {
+    const dx = gap2(i, qx);
+    if (dx > limit) continue;
+    for (let j = ymin; j <= ymax; j++) {
+      const row = (i - xmin) * ny + j - ymin;
+      let bits = masks[row];
+      if (!bits) continue;
+      const dxy = dx + gap2(j, qy);
+      if (dxy > limit) continue;
+      for (; bits; bits &= bits - 1) {
+        const k = 31 - Math.clz32(bits & -bits);
+        if (dxy + gap2(zmin + k, qz) > limit) continue;
+        for (let v = head[row * nz + k] - 1; v >= 0; v = next[v] - 1) {
+          const x = points[v * 3] - qx, y = points[v * 3 + 1] - qy, z = points[v * 3 + 2] - qz;
+          const s = x * x + y * y + z * z;
+          if (s < bd || (s === bd && v < best)) {
+            best = v; bd = s;
+            limit = s + s * 1e-6 + 1e-12;
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
 /** T-3572, T-4325: nearest in three dimensions. A known point (the previous query's
  * winner or a bound supplied by the fit) inside five cells bounds this search too.
  * Visit the cube in xyz order just once. For equal distances the earlier shell
  * wins, then the first encountered cell and its first vertex, just as in nearest.
- * Keep nearest's six-cell cutoff and full scan in input order on a miss. */
+ * Keep nearest's six-cell cutoff and input-order tie break on a miss. */
 export function nearestBounded(grid, query, bound2) {
   if (grid.dim !== 3) return nearest(grid, query);
   const { points, cell, next, head, ny, nz, masks, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
@@ -757,7 +790,11 @@ export function nearestBounded(grid, query, bound2) {
         }
       }
     }
-    if (best < 0) {
+    // Walking the occupied cells pays off on body meshes. On small
+    // inputs (or a large sparse box) the ordinary linear scan is enough.
+    if (best < 0 && masks && points.length >= 3 * 256) {
+      best = nearestOutside(grid, qx, qy, qz, lx * lx + ly * ly + lz * lz, gap2);
+    } else if (best < 0) {
       for (let v = 0; v < points.length / 3; v++) {
         const x = points[v * 3] - qx, y = points[v * 3 + 1] - qy, z = points[v * 3 + 2] - qz;
         const s = x * x + y * y + z * z;
@@ -971,7 +1008,9 @@ const sameQ = (a, b) => !!a && !!b && a.s === b.s && a.t[0] === b.t[0] && a.t[1]
 function* carryTable(grid, ref, bind, n) {
   const { points, cell, next, head, ny, nz, masks, xmin = -Infinity, ymin = -Infinity, zmin = -Infinity,
     xmax = Infinity, ymax = Infinity, zmax = Infinity } = grid;
-  const r = Math.ceil(CARRY_M / cell);
+  // Restrict the one-ring search to cells the ball can touch. Round
+  // outward at a cell boundary; the exact radius test below still decides.
+  const margin = CARRY_M + 1e-10;
   const sig2 = (CARRY_M / 2) ** 2;
   const off = new Uint32Array(n + 1), near = new Uint32Array(n), missed = [];
   let t = performance.now();
@@ -979,8 +1018,9 @@ function* carryTable(grid, ref, bind, n) {
   for (let p = 0; p < n; p++) {
     const x = bind[p * 3], y = bind[p * 3 + 1], z = bind[p * 3 + 2];
     const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
-    const x1 = Math.max(xmin, cx - r), y1 = Math.max(ymin, cy - r), z1 = Math.max(zmin, cz - r);
-    const x2 = Math.min(xmax, cx + r), y2 = Math.min(ymax, cy + r), z2 = Math.min(zmax, cz + r);
+    const x1 = Math.max(xmin, Math.floor((x - margin) / cell)), x2 = Math.min(xmax, Math.floor((x + margin) / cell));
+    const y1 = Math.max(ymin, Math.floor((y - margin) / cell)), y2 = Math.min(ymax, Math.floor((y + margin) / cell));
+    const z1 = Math.max(zmin, Math.floor((z - margin) / cell)), z2 = Math.min(zmax, Math.floor((z + margin) / cell));
     let best = -1, dist = Infinity, ring = Infinity;
     const origin = masks ? zmin : z1, range = depthMask(z1, z2, origin);
     for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) {
@@ -1028,6 +1068,18 @@ function carriedFromTable(t, d, p, ref, nearestIdx, out) {
   const m = ref[nearestIdx] * 3; out[0] = d[m]; out[1] = d[m + 1]; out[2] = d[m + 2];
 }
 
+// T-4325. Repeated hm08 topology often has identical UVs on different
+// meshes. Share the UV-to-kit lookup, never the positions, normals or fit.
+// Store the converted UVs, not their source geometry. The cap is
+// 2.56 MB (three floats and one vertex number per entry) per kit.
+const uvMaps = new WeakMap();
+const UV_LIMIT = 160_000;
+function equalUV(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 3) if (a[i] !== b[i] || a[i + 1] !== b[i + 1]) return false;
+  return true;
+}
+
 /** The body: each vertex is the kit vertex with its texture coordinate (unique on hm08). */
 function* bodyMapSteps(kit, mesh) {
   const uv = mesh.geometry.attributes.uv;
@@ -1040,12 +1092,20 @@ function* bodyMapSteps(kit, mesh) {
   }
   const query = new Float32Array(uv.count * 3);
   for (let i = 0; i < uv.count; i++) { query[i * 3] = uv.getX(i); query[i * 3 + 1] = uv.getY(i); }
+  let cache = uvMaps.get(kit.uvGrid);
+  if (!cache) uvMaps.set(kit.uvGrid, cache = { rows: [], count: 0 });
+  for (const row of cache.rows) if (equalUV(query, row.query)) return row.map;
   const map = yield* nearestSteps(kit.uvGrid, query);
   // An hm08 body's texture coordinates are the kit's own (a simplified LOD's within a few
   // thousandths); any other body is not one this kit can shape, and is left as drawn.
   let off = 0;
   for (let i = 0; i < uv.count; i++) off += Math.hypot(query[i * 3] - kit.uvs[map[i] * 2], query[i * 3 + 1] - kit.uvs[map[i] * 2 + 1]) > 0.02 ? 1 : 0;
-  return off > uv.count * 0.01 ? null : map;
+  if (off > uv.count * 0.01) return null;
+  if (uv.count && cache.count + uv.count <= UV_LIMIT && cache.rows.length < 32) {
+    cache.rows.push({ query, map });
+    cache.count += uv.count;
+  }
+  return map;
 }
 
 /** A geometry like `src` with these positions (and its normals turned to match). */

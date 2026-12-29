@@ -23,14 +23,14 @@ import { reducedMotion } from '../motion.js';
 import { FAIR_1893, isFairDay } from '../fair-calendar-1893.js';
 import { LANG, t } from '../strings/index.js';
 
-/** In launch order. The two previews use the same stills as the launch tiles. */
+/** In launch order. The two fairs use the same stills as the launch tiles. */
 export const DESTINATIONS = [
   { year: 1812, date: '1812-08-14', href: '../1812/', plate: 'portal/plates/fort-dearborn-1812.jpg' },
   { year: 1835, date: '1835-07-01', href: '../1835/', plate: 'portal/plates/dearborn-drawbridge-1834.jpg' },
   { year: 1871, date: '1871-10-08', href: '../1871/', plate: 'portal/plates/chicago-1871-baseline.jpg' },
-  { year: 1893, date: FAIR_1893.visit, href: '../1893/', plate: 'portal/stills/1893-800.webp', preview: true },
+  { year: 1893, date: FAIR_1893.visit, href: '../1893/', plate: 'portal/stills/1893-800.webp' },
   { year: 1904, date: '1904-07-01', href: '../1904/', plate: 'portal/plates/glessner-house-habs.jpg' },
-  { year: 1933, date: '1933-07-01', href: '../1933/', plate: 'portal/stills/1933-800.webp', preview: true },
+  { year: 1933, date: '1933-07-01', href: '../1933/', plate: 'portal/stills/1933-800.webp' },
 ];
 const DISTRICT_DESTINATIONS = new Map([
   ['1893', { sceneId: '1893_downtown', anchor: 'congress_alley_elevated_approach' }],
@@ -203,7 +203,7 @@ export function mount(el, ctx = {}, opts = {}) {
     if (isHere) k.append(' ', Object.assign(doc.createElement('span'), { className: 'nav-step nav-here', textContent: t('arrival.jump.here') }));
     const name = Object.assign(doc.createElement('strong'), { className: 'nav-place', textContent: p.place });
     const sub = Object.assign(doc.createElement('span'), { className: 'nav-sub',
-      textContent: [p.eyebrow !== p.place && p.eyebrow, dateWords(d.date), d.preview && t('arrival.jump.preview')].filter(Boolean).join(' · ') });
+      textContent: [p.eyebrow !== p.place && p.eyebrow, dateWords(d.date), !isHere && t('arrival.jump.open')].filter(Boolean).join(' · ') });
     const text = Object.assign(doc.createElement('span'), { className: 'nav-jump-text' });
     text.append(k, ' ', name, ' ', sub);
     card.append(plate, text);

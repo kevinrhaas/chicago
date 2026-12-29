@@ -78,7 +78,13 @@ for (const [from] of CONTACT_PATCH.fragment) ok(lib.fragmentShader.includes(from
       `drawn over the ground it stands on: offset ${mat.polygonOffsetFactor}/${mat.polygonOffsetUnits} past the ground's deepest ${deepF}/${deepU}`);
   }
   ok(mat.forceSinglePass === true, 'one draw a frame: the double-sided decal is not drawn back then front');
-  ok(mat.customProgramCacheKey() === 'figure_contact_4323', 'one program, keyed');
+  const frag = shader.fragmentShader;
+  ok(frag.match(/getShadowMask\(\)/g)?.length === 1, 'one map lookup for the entire silhouette');
+  ok(frag.includes('mix(oval, profile, detail)'), 'short projections blend back into the original oval');
+  ok(frag.includes('fwidth(vContact.x)') && frag.indexOf('fwidth(vContact.x)') < frag.indexOf('if (cL >'),
+    'compute screen footprint before branching on the shadow weight');
+  ok(!/uniform\s+sampler/.test(frag), 'the distant profile adds no texture');
+  ok(mat.customProgramCacheKey() === 'figure_contact_4769', 'one program, keyed');
 }
 
 // --- the shapes ------------------------------------------------------------------------------

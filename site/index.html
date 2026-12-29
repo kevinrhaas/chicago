@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>4D Chicago — Chicago's past. Your move.</title>
-<meta name="description" content="March out of Fort Dearborn with the garrison in 1812, race the boom town of 1835 along its river, drive a carriage down Prairie Avenue in 1904, and live through the night Chicago burned in 1871. A walkable, source-cited Chicago in the browser, on a phone or in a VR headset.">
+<meta name="description" content="Explore six reconstructions of Chicago from Fort Dearborn to the 1933 fair. Meet residents, ride the Ferris Wheel and follow the Great Fire street by street.">
 <meta name="theme-color" content="#0A1426">
 <meta property="og:title" content="4D Chicago — Chicago's past. Your move.">
-<meta property="og:description" content="March out of Fort Dearborn with the garrison in 1812, race the boom town of 1835 along its river, drive a carriage down Prairie Avenue in 1904, and live through the night Chicago burned in 1871. A walkable, source-cited Chicago in the browser, on a phone or in a VR headset.">
+<meta property="og:description" content="Explore six reconstructions of Chicago from Fort Dearborn to the 1933 fair. Meet residents, ride the Ferris Wheel and follow the Great Fire street by street.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://chicago.polecat.live/media/films/1904-glessner.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%230A1426' stroke='%238CF5A8'/%3E%3Cpath d='M30 20H20L10 10M20 20L10 30' fill='none' stroke='%238CF5A8' stroke-width='2'/%3E%3C/svg%3E">
@@ -23,7 +23,7 @@
 
 <header class="bar" id="bar">
   <div class="wrap bar-in">
-    <a class="brand" href="./" aria-label="4D Chicago, home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
+    <a class="brand" href="./" aria-label="Chicago 4D, home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="menu" id="menu" aria-label="Site">
       <a href="players/">Players</a>
@@ -53,17 +53,16 @@
   <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="rec" aria-hidden="true"><i></i>REC · FILMED IN THE APP</div>
   <div class="hero-in">
-    <span class="label">Chicago · 1812 · 1835 · 1871 · 1893 · 1904 · 1933</span>
+    <span class="label">1812 · 1835 · 1871 · 1893 · 1904 · 1933</span>
     <h1 id="hero-title">Chicago's past. <em>Your move.</em></h1>
-    <p class="lede">March out of Fort Dearborn with the garrison in 1812. Race the boom town of 1835 along its
-    river. Drive a carriage down Prairie Avenue in 1904, and live through the night Chicago burned in 1871. Ride the
-    Ferris Wheel at the 1893 fair and walk the Midway of 1933. All of it is rebuilt from the record, street by
-    street and house by house.</p>
+    <p class="lede">Follow the garrison out of Fort Dearborn, steer a tug through a swing bridge or ride the
+    first Ferris Wheel above the Midway. Explore six years of Chicago history, rebuilt street by street from the record.</p>
     <div class="acts">
       <button class="btn go" type="button" data-play="reel" data-title="4D Chicago · trailer"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></svg>Watch the trailer</button>
       <a class="btn ghost" href="4d/">Play it</a>
+      <a class="btn ghost" href="#years">Trailers by year</a>
     </div>
-    <div class="kicker" aria-label="At a glance"><span>Pick a year</span><span>Runs in the browser</span><span>Phone · laptop · VR headset</span><span>Every fact sourced</span></div>
+    <div class="kicker" aria-label="At a glance"><span>Six eras</span><span>Runs in the browser</span><span>Phone · laptop · VR headset</span><span>Every fact sourced</span></div>
   </div>
 </section>
 
@@ -74,17 +73,15 @@
          driving too, with two ride/drive films beside the people film. -->
     <div class="feature">
       <figure class="rv">
-        <div class="film" data-film="1904-greeting"><img src="media/films/1904-greeting.jpg" alt="A coachman on Prairie Avenue turns to greet you in 1904, his name card beside him" loading="lazy"><span class="tag"><i></i>1904 · Prairie Avenue</span></div>
+        <div class="film" data-film="1904-greeting"><img src="media/films/1904-greeting.jpg" alt="A coachman greets you outside Glessner House on Prairie Avenue in 1904" loading="lazy"><span class="tag"><i></i>1904 — Charles Nelson at Glessner House</span></div>
         <figcaption class="cap"><b>Walk up to anyone</b> and they turn to greet you. Every name card opens that person's story.</figcaption>
       </figure>
       <div class="copy rv" style="--d:1">
         <span class="label sky">What you can do</span>
         <h2 class="h sm" id="meet-title">Talk to the town. <em>Ride it. Drive it.</em></h2>
-        <p>The people in 4D Chicago are the people the records name: the soldiers, traders and Potawatomi families of
-        Fort Dearborn, the shopkeepers of the 1835 town, the Chicagoans of 1871 on the last Sunday before the fire, the
-        Glessners and Pullmans and the cooks, maids and coachmen who worked for them. Walk up to anyone and they turn to
-        you. And what moves, you can board: take the reins of a carriage, the helm of a boat on the river, a seat on a
-        horse car, a train or a fair-ground coaster.</p>
+        <p>Meet the soldiers, traders and Potawatomi families near Fort Dearborn. Follow a shopkeeper through
+        the river town of 1835, or visit Prairie Avenue in 1904 and meet the cooks, maids and coachmen who worked
+        for the Glessners and the Pullmans. Open a name card to see what the records tell us and what we’ve reconstructed.</p>
         <ul class="specs">
           <li><b>Greet</b>Anyone in the street stops, turns and answers, and tells you their story.</li>
           <li><b>Follow</b>Walk with them to work, to the store and home again.</li>
@@ -92,11 +89,18 @@
           <li><b>Steer</b>Take the helm of an 1871 tug while the swing bridges turn open for you.</li>
           <li><b>Ride</b>Horse cars, omnibuses and trains in 1871; the Ferris Wheel, the captive balloon and the Ice Railway in 1893; the Cyclone and the Chrysler test track in 1933.</li>
         </ul>
+        <nav class="visit-links" aria-label="More ways to explore">
+          <a href="players/#jaunts">Guided stories</a>
+          <a href="players/#fairs">Midway games</a>
+          <a href="players/#world">Time &amp; weather</a>
+          <a href="historians/#gr">Check sources</a>
+          <a href="players/#devices">Controls &amp; VR</a>
+        </nav>
       </div>
     </div>
     <div class="duo">
-      <figure class="rv"><div class="film" data-film="drive-boat"><img src="media/films/drive-boat.jpg" alt="Steering a tug down the main river in 1871 as the Clark Street bridge swings open ahead" loading="lazy"><span class="tag"><i></i>1871 · take the helm</span></div></figure>
-      <figure class="rv" style="--d:1"><div class="film" data-film="ride-aboard"><img src="media/films/ride-aboard.jpg" alt="A North Clark Street horse car trots up; you climb aboard and ride it across the Clark Street bridge" loading="lazy"><span class="tag"><i></i>1871 · climb aboard</span></div></figure>
+      <figure class="rv"><div class="film" data-film="drive-boat"><img src="media/films/drive-boat.jpg" alt="Steering a tug down the main river in 1871 as the Clark Street bridge swings open ahead" loading="lazy"><span class="tag"><i></i>1871 — Clark Street Bridge</span></div></figure>
+      <figure class="rv" style="--d:1"><div class="film" data-film="ride-aboard"><img src="media/films/ride-aboard.jpg" alt="A North Clark Street horse car trots up; you climb aboard and ride it across the Clark Street bridge" loading="lazy"><span class="tag"><i></i>1871 — North Clark horse car</span></div></figure>
     </div>
   </div>
 </section>
@@ -107,17 +111,17 @@
     <div class="sec-head rv">
       <span class="label amber">Shows and spectacle</span>
       <h2 class="h" id="shows-title">Catch the game. <em>Stay for the fireworks.</em></h2>
-      <p>The White Stockings play their 1871 home games at Lake Park, every player named from that day's box score.
-      At the 1893 fair Buffalo Bill's riders race round the arena at 2:30 and 8:30, and on show nights fireworks burst
-      over the lake while the Court of Honor and the Ferris Wheel light up. In 1933 the fair floods with light at dusk.</p>
+      <p>Set the date to September 29, 1871, to see the White Stockings play Boston at Lake Park. The lineup comes
+      from that day’s box score. In 1893, catch Buffalo Bill’s Wild West at 3 or 8 p.m. On July 4, stay for
+      fireworks above the lake and the electric fountains in the Court of Honor.</p>
     </div>
     <div class="yearband rv">
-      <figure><div class="film wide" data-film="1893-fireworks"><img src="media/films/1893-fireworks.jpg" alt="Fireworks and the burning flag over the lake on 4 July 1893, seen past the lit Court of Honor and the Peristyle" loading="lazy"><span class="tag"><i></i>4 Jul 1893 · fireworks over the lake</span></div></figure>
-      <div class="side"><figure><div class="film" data-film="1871-ball-game"><img src="media/films/1871-ball-game.jpg" alt="The White Stockings play Boston at Lake Park on 29 September 1871, the stand full behind home plate" loading="lazy"><span class="tag"><i></i>1871 · the White Stockings</span></div></figure><figure><div class="film" data-film="1893-wild-west"><img src="media/films/1893-wild-west.jpg" alt="Riders thunder past the full stands of Buffalo Bill's Wild West arena in 1893" loading="lazy"><span class="tag"><i></i>1893 · Buffalo Bill's Wild West</span></div></figure></div>
+      <figure><div class="film wide" data-film="1893-fireworks"><img src="media/films/1893-fireworks.jpg" alt="Fireworks and the burning flag over the lake on 4 July 1893, seen past the lit Court of Honor and the Peristyle" loading="lazy"><span class="tag"><i></i>1893 — Fourth of July fireworks</span></div></figure>
+      <div class="side"><figure><div class="film" data-film="1871-ball-game"><img src="media/films/1871-ball-game.jpg" alt="The White Stockings play Boston at Lake Park on 29 September 1871, the stand full behind home plate" loading="lazy"><span class="tag"><i></i>1871 — White Stockings at Lake Park</span></div></figure><figure><div class="film" data-film="1893-wild-west"><img src="media/films/1893-wild-west.jpg" alt="Riders thunder past the full stands of Buffalo Bill's Wild West arena in 1893" loading="lazy"><span class="tag"><i></i>1893 — Buffalo Bill’s Wild West</span></div></figure></div>
     </div>
     <div class="duo">
-      <figure class="rv"><div class="film" data-film="1893-night"><img src="media/films/1893-night.jpg" alt="The Court of Honor lit at night in 1893, the electric fountains playing below the Administration dome" loading="lazy"><span class="tag"><i></i>1893 · the Court of Honor at night</span></div></figure>
-      <figure class="rv" style="--d:1"><div class="film" data-film="1933-dusk"><img src="media/films/1933-dusk.jpg" alt="A Century of Progress lighting up at dusk in 1933, the Sky Ride towers over the lagoon" loading="lazy"><span class="tag"><i></i>1933 · the fair at dusk</span></div></figure>
+      <figure class="rv"><div class="film" data-film="1893-night"><img src="media/films/1893-night.jpg" alt="The Court of Honor lit at night in 1893, the electric fountains playing below the Administration dome" loading="lazy"><span class="tag"><i></i>1893 — Court of Honor at night</span></div></figure>
+      <figure class="rv" style="--d:1"><div class="film" data-film="1933-dusk"><img src="media/films/1933-dusk.jpg" alt="A Century of Progress lighting up at dusk in 1933, the Sky Ride towers over the lagoon" loading="lazy"><span class="tag"><i></i>1933 — Sky Ride at dusk</span></div></figure>
     </div>
   </div>
 </section>
@@ -144,83 +148,106 @@
   <div class="wrap">
     <div class="sec-head rv">
       <span class="label amber">The years</span>
-      <h2 class="h" id="years-title">Pick a year. <em>See it standing.</em></h2>
+      <h2 class="h" id="years-title">Pick a year. <em>Watch its trailer.</em></h2>
+      <p>Jump to a year below or <a href="trailer/">browse all trailers</a> in the player.</p>
+      <nav class="visit-links" aria-label="Jump to a year">
+        <a href="#year-1812">1812</a>
+        <a href="#year-1835">1835</a>
+        <a href="#year-1871">1871</a>
+        <a href="#year-1893">1893</a>
+        <a href="#year-1904">1904</a>
+        <a href="#year-1933">1933</a>
+      </nav>
     </div>
     <div class="rv">
-      <div class="year-head">
+      <div class="year-head" id="year-1812" tabindex="-1">
         <div class="yr" aria-hidden="true">1812<small>Fort Dearborn · 14 Aug 1812</small></div>
         <p><b class="sr-only">1812, Fort Dearborn. </b>The fort at the mouth of the river on the eve of the battle: the garrison, the Kinzie household, the Potawatomi camps along the river. Watch the column march out on 15 August, and the empty fort burn the next morning.</p>
         <a class="btn ghost" href="eras/#y1812">Dive into 1812 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1812-fort-fly"><img src="media/films/1812-fort-fly.jpg" alt="Fort Dearborn and the mouth of the Chicago River at sunrise, from the air" loading="lazy"><span class="tag"><i></i>1812 · the river mouth</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1812-column"><img src="media/films/1812-column.jpg" alt="Soldiers, wagons and families leave Fort Dearborn along the shore on 15 August 1812" loading="lazy"><span class="tag"><i></i>15 Aug · the column</span></div></figure><figure><div class="film" data-film="1812-burning-wide"><img src="media/films/1812-burning-wide.jpg" alt="Fort Dearborn burning on the morning of 16 August 1812, smoke rising over the parade" loading="lazy"><span class="tag"><i></i>16 Aug · the burning</span></div></figure></div>
+        <figure><div class="film wide" data-film="1812-fort-fly"><img src="media/films/1812-fort-fly.jpg" alt="Fort Dearborn and the mouth of the Chicago River at sunrise, from the air" loading="lazy"><span class="tag"><i></i>1812 — Fort Dearborn and the river mouth</span>
+          <a class="year-trailer" href="trailer/?year=1812" data-play="trailer-1812" data-title="1812 · Fort Dearborn"><span>Watch 1812 trailer<small>Adult · Graphic battle violence</small></span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1812-column"><img src="media/films/1812-column.jpg" alt="Soldiers, wagons and families leave Fort Dearborn along the shore on 15 August 1812" loading="lazy"><span class="tag"><i></i>1812 — The evacuation of Fort Dearborn</span></div></figure><figure><div class="film" data-film="1812-burning-wide"><img src="media/films/1812-burning-wide.jpg" alt="Fort Dearborn burning on the morning of 16 August 1812, smoke rising over the parade" loading="lazy"><span class="tag"><i></i>1812 — Fort Dearborn burns</span></div></figure></div>
       </div>
     </div>
     <div style="height:clamp(56px,8vw,96px)"></div>
     <div class="rv">
-      <div class="year-head">
+      <div class="year-head" id="year-1835" tabindex="-1">
         <div class="yr" aria-hidden="true">1835<small>The river town · 1 Jul 1835</small></div>
-        <p><b class="sr-only">1835, The river town. </b>The boom town at the forks of the river: taverns, wharves and stores, schooners in from the lake, wagons on Lake Street, and the whole town coming and going from its homes and shops.</p>
+        <p><b class="sr-only">1835, The river town. </b>The boom town at the forks of the river: taverns, wharves and stores, wagons on Lake Street and crews at work aboard the schooners. Follow the waterfront to the harbour works on the north pier.</p>
         <a class="btn ghost" href="eras/#y1835">Dive into 1835 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1835-forks-fly"><img src="media/films/1835-forks-fly.jpg" alt="The town of 1835 across the main river, a schooner moored by the drawbridge" loading="lazy"><span class="tag"><i></i>1835 · the river</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1835-lake-street"><img src="media/films/1835-lake-street.jpg" alt="A low glide east down Lake Street to the Tremont House" loading="lazy"><span class="tag"><i></i>Lake St</span></div></figure><figure><div class="film" data-film="1835-moon"><img src="media/films/1835-moon.jpg" alt="The moon over the river and the town of 1835, lamps lit in the windows" loading="lazy"><span class="tag"><i></i>Moonrise</span></div></figure></div>
+        <figure><div class="film wide" data-film="1835-forks-fly"><img src="media/films/1835-forks-fly.jpg" alt="The town of 1835 across the main river, a schooner moored by the drawbridge" loading="lazy"><span class="tag"><i></i>1835 — Forks of the Chicago River</span>
+          <a class="year-trailer" href="trailer/?year=1835" data-play="trailer-1835" data-title="1835 · The river town"><span>Watch 1835 trailer</span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1835-lake-street"><img src="media/films/1835-lake-street.jpg" alt="A low glide east down Lake Street to the Tremont House" loading="lazy"><span class="tag"><i></i>1835 — Lake Street</span></div></figure><figure><div class="film" data-film="1835-moon"><img src="media/films/1835-moon.jpg" alt="The moon over the river and the town of 1835, lamps lit in the windows" loading="lazy"><span class="tag"><i></i>1835 — Moonrise on the Chicago River</span></div></figure></div>
       </div>
     </div>
     <div style="height:clamp(56px,8vw,96px)"></div>
     <div class="rv">
-      <div class="year-head">
+      <div class="year-head" id="year-1871" tabindex="-1">
         <div class="yr" aria-hidden="true">1871<small>The Great Fire · 8 Oct 1871</small></div>
         <p><b class="sr-only">1871, The Great Fire. </b>Sunday, 8 October 1871: a city of wood with a stone downtown, the evening before the fire. Then the fire itself, hour by hour, from the O'Leary barn to the North Side, and the morning after, in the ashes and the rain.</p>
         <a class="btn ghost" href="eras/#y1871">Dive into 1871 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1871-fire-night"><img src="media/films/1871-fire-night.jpg" alt="The Great Chicago Fire burning across the city at night, from the air" loading="lazy"><span class="tag"><i></i>9 Oct 1871 · the fire</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1871-dearborn-madison"><img src="media/films/1871-dearborn-madison.jpg" alt="Dearborn Street looking north from Madison in 1871, awnings over the shopfronts" loading="lazy"><span class="tag"><i></i>Dearborn St</span></div></figure><figure><div class="film" data-film="1871-opera"><img src="media/films/1871-opera.jpg" alt="Inside Crosby's Opera House in 1871, from the dress circle down to the parquet" loading="lazy"><span class="tag"><i></i>Step inside Crosby's</span></div></figure></div>
+        <figure><div class="film wide" data-film="1871-fire-night"><img src="media/films/1871-fire-night.jpg" alt="The Great Chicago Fire burning across the city at night, from the air" loading="lazy"><span class="tag"><i></i>1871 — The Great Chicago Fire</span>
+          <a class="year-trailer" href="trailer/?year=1871" data-play="trailer-1871" data-title="1871 · The Great Fire"><span>Watch 1871 trailer</span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1871-dearborn-madison"><img src="media/films/1871-dearborn-madison.jpg" alt="Dearborn Street looking north from Madison in 1871, awnings over the shopfronts" loading="lazy"><span class="tag"><i></i>1871 — Dearborn and Madison</span></div></figure><figure><div class="film" data-film="1871-opera"><img src="media/films/1871-opera.jpg" alt="Inside Crosby's Opera House in 1871, from the dress circle down to the parquet" loading="lazy"><span class="tag"><i></i>1871 — Crosby’s Opera House</span></div></figure></div>
       </div>
     </div>
     <div style="height:clamp(56px,8vw,96px)"></div>
     <!-- Kevin 2026-12-17 ("update website with all new additions (fairs big)"; 11:03 CT: the two fair years in
-         separate sections, Crosby's under 1871): the fairs, in preview -->
+         separate sections, Crosby's under 1871): the fairs -->
     <div class="rv" id="fairs">
-      <div class="year-head">
-        <div class="yr" aria-hidden="true">1893<small>The White City · in preview</small></div>
-        <p><b class="sr-only">1893, the White City, in preview. </b>The World's Columbian Exposition in its first summer: the Court of Honor round the Grand Basin, the bazaars and villages of the Midway Plaisance under the Ferris Wheel, and the avenue of state buildings.</p>
-        <a class="btn ghost" href="4d/#1893">Open the 1893 preview <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="year-head" id="year-1893" tabindex="-1">
+        <div class="yr" aria-hidden="true">1893<small>The White City</small></div>
+        <p><b class="sr-only">1893, the White City. </b>Ride the Moving Sidewalk on the pier, step aboard the <i>Christopher Columbus</i> and take the Ferris Wheel above the Midway. Stay for the electric fountains in the Court of Honor.</p>
+        <div class="visit-links"><a href="eras/#y1893">Fair guide</a>
+        <a class="btn ghost" href="4d/#1893">Explore 1893 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1893-fair-sweep"><img src="media/films/1893-fair-sweep.jpg" alt="The Court of Honor and the Grand Basin at the 1893 World's Columbian Exposition, from the air" loading="lazy"><span class="tag"><i></i>1893 · the Court of Honor</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1893-midway"><img src="media/films/1893-midway.jpg" alt="A low glide down the Midway Plaisance in 1893, past the Turkish Village bazaar and the Street of Constantinople to the German Village gate" loading="lazy"><span class="tag"><i></i>The Midway</span></div></figure><figure><div class="film" data-film="1893-states"><img src="media/films/1893-states.jpg" alt="Along the Avenue of State Buildings in 1893, past the New York Building to Pennsylvania's Independence Hall clock tower" loading="lazy"><span class="tag"><i></i>The state buildings</span></div></figure></div>
+        <figure><div class="film wide" data-film="1893-fair-sweep"><img src="media/films/1893-fair-sweep.jpg" alt="The Court of Honor and the Grand Basin at the 1893 World's Columbian Exposition, from the air" loading="lazy"><span class="tag"><i></i>1893 — Court of Honor</span>
+          <a class="year-trailer" href="trailer/?year=1893" data-play="trailer-1893" data-title="1893 · The White City"><span>Watch 1893 trailer</span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1893-midway"><img src="media/films/1893-midway.jpg" alt="The Street in Cairo on the Midway Plaisance at the 1893 fair" loading="lazy"><span class="tag"><i></i>1893 — Street in Cairo</span></div></figure><figure><div class="film" data-film="1893-states"><img src="media/films/1893-states.jpg" alt="Pennsylvania’s clock tower and the New York Building at the 1893 fair" loading="lazy"><span class="tag"><i></i>1893 — Pennsylvania and New York</span></div></figure></div>
       </div>
     </div>
     <div style="height:clamp(56px,8vw,96px)"></div>
     <div class="rv">
-      <div class="year-head">
+      <div class="year-head" id="year-1904" tabindex="-1">
         <div class="yr" aria-hidden="true">1904<small>Prairie Avenue · 1 Jul 1904</small></div>
-        <p><b class="sr-only">1904, Prairie Avenue. </b>Prairie Avenue in the summer of 1904: the Glessners, the Pullmans and the Fields, the cooks, maids and coachmen who worked for them, carriages under the elms, and the monument at Eighteenth Street.</p>
+        <p><b class="sr-only">1904, Prairie Avenue. </b>Ride with John Glessner in the family carriage, then tour the house with his household as your guides. Compare the homes along Prairie Avenue with their <a href="prairie-1904/viewer/">archival photographs</a>.</p>
         <a class="btn ghost" href="eras/#y1904">Dive into 1904 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1904-prairie-walk"><img src="media/films/1904-prairie-walk.jpg" alt="A walk down Prairie Avenue in 1904, from Glessner House past the Kimball house and back up past the Pullman house" loading="lazy"><span class="tag"><i></i>1904 · Prairie Avenue</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1904-snowfall"><img src="media/films/1904-snowfall.jpg" alt="Snow falling on Prairie Avenue in 1904, the street lamps lit" loading="lazy"><span class="tag"><i></i>First snow</span></div></figure><figure><div class="film" data-film="1904-monument"><img src="media/films/1904-monument.jpg" alt="The Fort Dearborn Massacre monument at Eighteenth Street and Prairie Avenue" loading="lazy"><span class="tag"><i></i>Eighteenth St</span></div></figure></div>
+        <figure><div class="film wide" data-film="1904-prairie-walk"><img src="media/films/1904-prairie-walk.jpg" alt="A walk down Prairie Avenue in 1904, from Glessner House past the Kimball house and back up past the Pullman house" loading="lazy"><span class="tag"><i></i>1904 — Prairie Avenue</span>
+          <a class="year-trailer" href="trailer/?year=1904" data-play="trailer-1904" data-title="1904 · Prairie Avenue"><span>Watch 1904 trailer</span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1904-snowfall"><img src="media/films/1904-snowfall.jpg" alt="Snow falling on Prairie Avenue in 1904, the street lamps lit" loading="lazy"><span class="tag"><i></i>1904 — Snow on Prairie Avenue</span></div></figure><figure><div class="film" data-film="1904-monument"><img src="media/films/1904-monument.jpg" alt="The Fort Dearborn Massacre monument at Eighteenth Street and Prairie Avenue" loading="lazy"><span class="tag"><i></i>1904 — Fort Dearborn monument</span></div></figure></div>
       </div>
     </div>
     <div style="height:clamp(56px,8vw,96px)"></div>
     <div class="rv">
-      <div class="year-head">
-        <div class="yr" aria-hidden="true">1933<small>A Century of Progress · in preview</small></div>
-        <p><b class="sr-only">1933, A Century of Progress, in preview. </b>The fair of 1933 on the lakefront: the Sky Ride's rocket cars over the lagoon, the Midway's painted fronts, the Flying Turns and a seat on the Cyclone coaster, and the fair road down to General Motors.</p>
-        <a class="btn ghost" href="4d/#1933">Open the 1933 preview <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="year-head" id="year-1933" tabindex="-1">
+        <div class="yr" aria-hidden="true">1933<small>A Century of Progress</small></div>
+        <p><b class="sr-only">1933, A Century of Progress. </b>Follow the Sky Ride across the lagoon, try your hand at Hoop-la on the Midway and climb the stands at Soldier Field. At dusk, watch the fair light up from the water.</p>
+        <div class="visit-links"><a href="eras/#y1933">Fair guide</a>
+        <a class="btn ghost" href="4d/#1933">Explore 1933 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1933-sky-ride"><img src="media/films/1933-sky-ride.jpg" alt="Past a Sky Ride tower and along its cables over the 1933 fair and the lagoon, rocket cars passing" loading="lazy"><span class="tag"><i></i>1933 · the Sky Ride</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1933-flying-turns"><img src="media/films/1933-flying-turns.jpg" alt="Up the Midway to the Flying Turns and its big lettered sign" loading="lazy"><span class="tag"><i></i>The Flying Turns</span></div></figure><figure><div class="film" data-film="1933-coaster"><img src="media/films/1933-coaster.jpg" alt="Riding the Cyclone coaster over the crest by the lake and down toward the Midway" loading="lazy"><span class="tag"><i></i>Ride the Cyclone</span></div></figure></div>
+        <figure><div class="film wide" data-film="1933-sky-ride"><img src="media/films/1933-sky-ride.jpg" alt="Past a Sky Ride tower and along its cables over the 1933 fair and the lagoon, rocket cars passing" loading="lazy"><span class="tag"><i></i>1933 — Sky Ride</span>
+          <a class="year-trailer" href="trailer/?year=1933" data-play="trailer-1933" data-title="1933 · A Century of Progress"><span>Watch 1933 trailer</span></a>
+        </div></figure>
+        <div class="side"><figure><div class="film" data-film="1933-flying-turns"><img src="media/films/1933-flying-turns.jpg" alt="Up the Midway to the Flying Turns and its big lettered sign" loading="lazy"><span class="tag"><i></i>1933 — Flying Turns</span></div></figure><figure><div class="film" data-film="1933-coaster"><img src="media/films/1933-coaster.jpg" alt="Riding the Cyclone coaster over the crest by the lake and down toward the Midway" loading="lazy"><span class="tag"><i></i>1933 — Aboard the Cyclone</span></div></figure></div>
       </div>
       <div class="yearband">
-        <figure><div class="film wide" data-film="1933-fair-road"><img src="media/films/1933-fair-road.jpg" alt="Down the fair road behind a Greyhound bus toward the General Motors tower, 1933" loading="lazy"><span class="tag"><i></i>1933 · toward General Motors</span></div></figure>
-        <div class="side"><figure><div class="film" data-film="1933-midway"><img src="media/films/1933-midway.jpg" alt="Past the Midway fronts of 1933: Believe It or Not, the giant monsters, the two-headed baby and Carter the Great" loading="lazy"><span class="tag"><i></i>The Midway</span></div></figure><figure><div class="film" data-film="1933-firestone"><img src="media/films/1933-firestone.jpg" alt="The Firestone sign over its building at the Century of Progress" loading="lazy"><span class="tag"><i></i>Firestone</span></div></figure></div>
+        <figure><div class="film wide" data-film="1933-fair-road"><img src="media/films/1933-fair-road.jpg" alt="The fair road near the General Motors and Chrysler buildings in 1933" loading="lazy"><span class="tag"><i></i>1933 — General Motors and Chrysler</span></div></figure>
+        <div class="side"><figure><div class="film" data-film="1933-midway"><img src="media/films/1933-midway.jpg" alt="A row of painted show fronts on the 1933 Midway" loading="lazy"><span class="tag"><i></i>1933 — The Midway</span></div></figure><figure><div class="film" data-film="1933-firestone"><img src="media/films/1933-firestone.jpg" alt="The Firestone sign over its building at the Century of Progress" loading="lazy"><span class="tag"><i></i>1933 — Firestone Building</span></div></figure></div>
       </div>
     </div>
   </div>
@@ -233,7 +260,7 @@
       <h2 class="h" id="launch-title">Choose a year. <em>Step through.</em></h2>
       <p>4D Chicago runs in your browser: no install, on a computer, a phone or a VR headset. Sign in once and every year is open.</p>
     </div>
-    <div class="launch-years six rv"><a class="launch-year" href="4d/#1812"><b>1812</b><span>Fort Dearborn<em>14 Aug 1812</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1835"><b>1835</b><span>The river town<em>1 Jul 1835</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1871"><b>1871</b><span>The Great Fire<em>8 Oct 1871</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1893"><b>1893</b><span>The White City<em>Preview</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1904"><b>1904</b><span>Prairie Avenue<em>1 Jul 1904</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1933"><b>1933</b><span>A Century of Progress<em>Preview</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    <div class="launch-years six rv"><a class="launch-year" href="4d/#1812"><b>1812</b><span>Fort Dearborn<em>14 Aug 1812</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1835"><b>1835</b><span>The river town<em>1 Jul 1835</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1871"><b>1871</b><span>The Great Fire<em>8 Oct 1871</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1893"><b>1893</b><span>The White City<em>World’s Fair</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1904"><b>1904</b><span>Prairie Avenue<em>1 Jul 1904</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="4d/#1933"><b>1933</b><span>A Century of Progress<em>World’s Fair</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
     <div class="launch-main rv"><a class="btn go" href="4d/">Enter 4D Chicago <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <p class="launch-fine">Opens the Temporal Observatory · pick a destination · W A S D to walk, or the thumb stick on a phone</p>
     <!-- Early access (owner, 2026-12-01; 2026-12-03: "play from here is the desired path ... if you know what you're
@@ -263,7 +290,7 @@
         <div><h5>Educators</h5><ul><li><a href="educators/">Overview</a></li><li><a href="educators/#levels">Reading levels</a></li><li><a href="educators/#class">In the classroom</a></li><li><a href="jaunts/#catalogue">Every jaunt</a></li></ul></div>
         <div><h5>Historians</h5><ul><li><a href="historians/">Overview</a></li><li><a href="evidence/">Evidence</a></li><li><a href="research/">Research</a></li><li><a href="prairie-1904/viewer/">Prairie Avenue atlas</a></li><li><a href="pre-fire/viewer/">Before the Fire</a></li></ul></div>
         <div><h5>Technicians</h5><ul><li><a href="technicians/">Overview</a></li><li><a href="systems/">Systems</a></li><li><a href="extend/">Extend</a></li><li><a href="technicians/#library">The library</a></li><li><a href="technicians/#work">Work with it</a></li><li><a href="https://github.com/kevinrhaas/chicago">Source on GitHub</a></li></ul></div>
-        <div><h5>More</h5><ul><li><a href="eras/">Eras</a></li><li><a href="4d/">Enter 4D Chicago</a></li><li><a href="contact/">Contact</a></li><li><a href="https://polecat.live/">polecat.live</a></li></ul></div>
+        <div><h5>More</h5><ul><li><a href="eras/">Eras</a></li><li><a href="trailer/">Trailers</a></li><li><a href="4d/">Enter 4D Chicago</a></li><li><a href="contact/">Contact</a></li><li><a href="https://polecat.live/">polecat.live</a></li></ul></div>
       </div>
       <div class="lab"><span>Confluence Laboratory · Wolf Point aperture</span><span>Every surface carries its evidence</span></div>
     </div>

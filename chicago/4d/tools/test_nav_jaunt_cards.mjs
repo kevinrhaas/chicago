@@ -335,7 +335,7 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
   const voiced = listed('../data/narration/voices.json'), scored = listed('../data/music/jaunts.json');
   assert.deepEqual(LISTENS.map((l) => l.id), ['narrated', 'music']);
   let narrated = 0;
-  for (const y of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+  for (const y of ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']) {
     const all = JSON.parse(readFileSync(new URL(`../data/sidecars/${y}/jaunts/catalog.json`, import.meta.url), 'utf8')).jaunts;
     for (const r of all) {
       assert.equal(r.narrated === true, voiced.has(r.id), `${y}: ${r.id} is narrated exactly when voices.json lists it`);
@@ -423,4 +423,10 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
     assert(picks.has(list[0].id), `${y}: the list's first row is a Start here pick`);
   }
   console.log('test_nav_jaunt_cards: Start here leads each year, from the ranking it already has');
+}
+
+for (const rights of ['pending — permission requested', 'unknown', 'copyright — link only']) {
+  const copy = { ...doc.by_structure.glessner_house[0], rights, reference_copy: true };
+  assert.equal(plateFor({ ...doc, by_structure: { test: [copy] } }, ['test']), null,
+    'A credited display copy cannot be promoted to a cover');
 }

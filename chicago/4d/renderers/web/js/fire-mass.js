@@ -23,6 +23,20 @@
 export const GROUND_M = 2.5;
 const MAX_CELLS = 40000;
 
+/** T-3802: the boot packs the same records the fire needs for building
+ * masses. Versioned models can come from a different file, so keep the
+ * dated scene's original sidecar lookup for those and any missing rows. */
+export function fireRecordReader(registry, sidecar) {
+  const fetched = new Map();
+  return id => {
+    const entry = registry?.get(id);
+    if (!entry?.version && entry?.sidecar?.id === id) return Promise.resolve(entry.sidecar);
+    if (!sidecar) return Promise.resolve(null);
+    if (!fetched.has(id)) fetched.set(id, Promise.resolve().then(() => sidecar(id)).catch(() => null));
+    return fetched.get(id);
+  };
+}
+
 function inPoly(poly, x, z) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

@@ -10,6 +10,8 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { register } from 'node:module';
+import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 import { createJaunts, stagedIds, crowdKept } from '../renderers/web/js/jaunts.js';
 import { createJauntStage, castAt, castFor, stageIds, stageLength, teamsFor, seatAt, POSES } from '../renderers/web/js/jaunt-stage.js';
 import { createTransportLoop, routeFor } from '../renderers/web/js/transport-loop.js';
@@ -237,7 +239,7 @@ console.log('PASS a stage let go keeps its people until they are in or out of si
       setState() {}, place() {}, setIndoors() {}, setPosture(kind) { this.posture = kind; }, turnTo() {}, walkPath() {}, actions: {}, update() {}, dispose() { this.disposed = true; } };
       made.push(a); return a; } };
   const stop = { id: 'col', stage: { caption: 'x', liberty: 'L-x', cast: [
-    { extra: 'girl', dress: 'garrison_child_1812', name: 'A girl', at: [0, 10], pose: 'sit', ride: { team: 'fort', seat: [0.24, 0.955, 1.05] } }],
+    { extra: 'girl', dress: 'child_girl_1812', name: 'A girl', at: [0, 10], pose: 'sit', ride: { team: 'fort', seat: [0.24, 0.955, 1.05] } }],
   teams: [{ team: 'fort', at: [0, 10], heading: 180, beats: [{ t: 0, walk: [[0, -20]], pace: 1.3 }] }] } };
   assert.equal(teamsFor(stop).length, 1);
   assert.ok(stageLength(stop) > 23, 'a team\'s way counts in how long the scene plays');
@@ -259,6 +261,39 @@ console.log('PASS a stage let go keeps its people until they are in or out of si
   assert.equal(st.snapshot().teams[0].taken, true);
   st.release();
   assert.equal(team.mode, 'route', 'the scene over, the team goes back to its round');
+
+  // A correct seat coordinate is not enough. A standing shuffle used to pull the pelvis
+  // down to reach the road while the actor's root rode smoothly on the 1812 wagon.
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+  register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+    if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+    if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+    return next(s, c);
+  }`)}`, import.meta.url);
+  const THREE = await import('three');
+  const { HumanActor } = await import('../renderers/web/js/humans.js');
+  const loader = await gltfLoader();
+  const bytes = fs.readFileSync(new URL('../assets/humans/web/child_girl_1812.lod0.glb', import.meta.url));
+  const gltf = await loader.parseAsync(geometryOnly(bytes), '');
+  const eye = new THREE.Vector3(4, 2, -8), hip = new THREE.Vector3();
+  const ride = createJauntStage({ eye: () => eye, teams: { get: () => loop }, parent: new THREE.Group(),
+    humans: { createActor(instance) {
+      return new HumanActor({ instance: { ...instance, lod: { policy: 'fixed', fixed: 0 } }, assets: { release() {} } });
+    } } });
+  ride.sync(stop, { arrived: true });
+  const [child] = ride.cast;
+  child.show(child.build(gltf, 0));
+  const pelvis = child.body.scene.getObjectByName('pelvis');
+  assert.ok(pelvis && child.gait?.bound && child.life?.bound, 'the passenger has a posed skeleton');
+  const heights = [];
+  for (let i = 0; i < 96; i++) {
+    ride.update(1 / 24);
+    heights.push(pelvis.getWorldPosition(hip).y - loop.pose.height);
+  }
+  assert.ok(loop.pose.n < 5, 'the wagon moved at least five metres');
+  const bounce = Math.max(...heights) - Math.min(...heights);
+  assert.ok(bounce < 0.02, `a seated passenger stays on the moving wagon (hip travel ${bounce} m)`);
+  ride.release();
 }
 console.log('PASS a stage takes a town team for its scene: the wagon goes the stage\'s way, its riders sit in it, and it goes back to its round after');
 
@@ -638,6 +673,61 @@ assert.ok(kinzie.beats.some((b) => b.act === 'struck') && kinzie.beats.some((b) 
 assert.ok(lalime.beats.some((b) => b.pose === 'lie') && castAt(kinzie, 600).hidden, 'Lalime lies where he fell; Kinzie goes');
 assert.ok(lalime.beats.filter((b) => b.wound === 'body').length >= 3 && kinzie.beats.some((b) => b.wound === 'neck'), 'Lalime stabbed with his own knife; the ball cut the side of Kinzie\'s neck (Hubbard)');
 console.log('PASS the adults tellings stage the fighting behind their warning, and still never strike or fell a child');
+
+// The adults' bank. castAt follows the authored pace. The
+// actors on screen also accelerate, brake and give way before the facing cue
+// ends their run. Check those roots over time, including the length of each
+// fallen figure, not just the space occupied by the original standing marks.
+{
+  const THREE = await import('three');
+  const { HumanActor } = await import('../renderers/web/js/humans.js');
+  const { createHumanSpacing, BODY_R_M } = await import('../renderers/web/js/human-spacing.js');
+  const stop = read('data/sidecars/1812/jaunts/battle-of-fort-dearborn-adults.json').stops.find(s => s.id === 'the-bank');
+  const ids = ['hays_otho', 'naunongee', 'gathering_1812_head_west_051', 'gathering_1812_head_west_022',
+    'crozier_john', 'griffith_william', 'forth_thomas', 'allin_john', 'gathering_1812_mouth_037', 'bowen_joseph'];
+  const cast = stop.stage.cast.filter(c => ids.includes(c.person));
+  assert.equal(cast.length, ids.length);
+  const humans = { actors: [], get: () => ({ instance: { scene: '1812', appearance: { asset_id: 'none' } } }),
+    createActor(instance) {
+      const a = new HumanActor({ instance, assets: {} });
+      // Only the route, posture and spacing are needed. No body or loading.
+      a.walkSpeed = 1.3; a.inRange = true;
+      a.update = dt => { a.clock += dt; a.walk(dt); a.stepPosture(dt); a.place(); a.root.visible = true; };
+      return a;
+    } };
+  const stage = createJauntStage({ humans, eye: () => new THREE.Vector3(1524, 2, 3255) });
+  stage.sync({ id: stop.id, stage: { cast } }, { arrived: true });
+  const spacing = createHumanSpacing({ humans, more: () => stage.cast });
+  const actors = ids.map(id => stage.cast.find(a => a.personId === id));
+  const [hays, first, second] = actors;
+  const checkReach = (a, b) => {
+    const towards = b.root.position.clone().sub(a.root.position).setY(0);
+    const d = towards.length();
+    assert.ok(d > 0.8 && d < 1.36, `${a.personId} reaches the exchange (${d.toFixed(2)} m)`);
+    assert.ok(a.root.getWorldDirection(new THREE.Vector3()).dot(towards.normalize()) > 0.97, `${a.personId} faces ${b.personId}`);
+  };
+  // Project each actor's length onto the ground. Use the spacing layer's
+  // shoulder radius, tapering to the shins and the head at either end.
+  const profile = [[0.1, 0.17], [0.4, 0.18], [0.7, 0.23], [1, 0.27], [1.3, BODY_R_M], [1.6, 0.16], [1.75, 0.12]];
+  for (let i = 1; i <= 65 * 24; i++) {
+    stage.update(1 / 24);
+    spacing.update(1 / 24);
+    if (i < 58 * 24) continue;
+    if (i === 60 * 24) { checkReach(first, hays); checkReach(hays, first); }
+    if (i === 63 * 24) checkReach(second, hays);
+    const lines = actors.map(a => profile.map(([y]) =>
+      a.root.localToWorld(new THREE.Vector3(0, y, 0)).setY(0)));
+    for (let j = 0; j < 3; j++) for (let k = j + 1; k < lines.length; k++) {
+      const clearance = Math.min(...lines[j].flatMap((p, u) => lines[k].map((q, v) =>
+        p.distanceTo(q) - profile[u][1] - profile[v][1])));
+      assert.ok(clearance > 0, `${ids[j]} and ${ids[k]} clear at ${(i / 24).toFixed(2)} s (${clearance.toFixed(2)} m)`);
+    }
+  }
+  assert.equal(first.posture.kind, 'fallen');
+  assert.equal(hays.posture.kind, 'fallen');
+  stage.release();
+  console.log('PASS the two approaches to Hays leave room for both falls');
+}
 
 // ---- a wound beat bleeds the one hit (human-blood.js), from the side of the castmate armed nearest
 // him, and waits for a figure still loading; Watch again washes it away.

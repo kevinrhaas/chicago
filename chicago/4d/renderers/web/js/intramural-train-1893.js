@@ -285,13 +285,21 @@ export function drawTrain(g,light,{car=null,wheels=true,gates=true}={}) {
     bar([.402,1.99,z-.306],[.402,2.25,z-.306],.034,brass,7);
     bar([.405,2.247,z-.306],[.186,2.247,z-.288],.028,oak,7);
     rect(0,1.447,z+.147,.562,.639,.192,black);
-    bar([0,1.458,z+.253],[0,1.458,z+.293],.228,brass,12,true);
-    bar([0,1.458,z+.293],[0,1.458,z+.311],.182,glass,12,true);
+    // T-4792. Seat the brass rim in the lamp box (front at .243).
+    // Turn the lathe from +y to +z and share the glass boundary instead
+    // of stacking two capped cylinders with daylight behind the first.
+    const lens=p(0,1.458,z);
+    const forward={x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2};
+    const segments=light?12:16;
+    g.lathe(lens,[[.24,.228],[.302,.204]],brass,segments,forward);
+    g.lathe(lens,[[.302,.204],[.282,.182]],black,segments,forward);
+    if(!light) g.lathe(lens,[[.282,.182],[.303,.142]],'#b4925f',segments,forward);
+    g.lathe(lens,[light?[.282,.182]:[.303,.142],[.311,0]],glass,segments,forward);
     if(!light) {
       for(const a of sides) {
         bar([a*.287,1.24,z+.122],[a*.287,1.697,z+.122],.067,iron,6,true);
         rect(a*.315,1.447,z+.077,.058,.346,.092,steel);
-        bar([a*.085,1.778,z+.114],[a*.085,1.924,z+.114],.025,brass,6,true);
+        bar([a*.08,1.762,z+.114],[a*.08,1.924,z+.114],.019,brass,6);
       }
       rect(0,1.924,z+.114,.206,.036,.041,brass);
     }

@@ -35,6 +35,8 @@ const { createWalker, WALK } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
 const { enuToWorld } = await import('../renderers/web/js/terrain.js');
 
+const { circleGrid, footprintCircles, onFloor } = await import('../renderers/web/js/flora-ground.js');
+
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
 const doc = read('data/boats/crossings_1812.json');
@@ -123,6 +125,26 @@ ok(problems.length === 0, `problems: ${problems.join('; ')}`);
 ok(crossings.boats.length === doc.boats.length, 'not every boat was drawn');
 for (const thing of crossings.things) interactions.add(thing);
 ok(crossings.keepOut.length >= doc.boats.length, 'drawn-up hulls keep the grass out');
+
+// Use the planters' own floor test on the berth, both ends of the
+// broadside skiff and its way out. Leave the reeds on either side intact.
+const skiff = doc.boats.find((boat) => boat.id === 'fort_wharf_skiff_1812');
+const berth = skiff.banks.a;
+const blocks = circleGrid(footprintCircles(crossings.keepOut));
+const angle = berth.rest.bearing * Math.PI / 180;
+const heading = skiff.crossing.bearing * Math.PI / 180;
+ok(onFloor(blocks, ...berth.stand), 'reeds at the boarding place');
+for (const end of [-1, 1]) {
+  const x = end * skiff.hull.length_m / 2;
+  ok(onFloor(blocks, berth.rest.e + x * Math.sin(angle), berth.rest.n + x * Math.cos(angle)), 'reeds in the moored skiff');
+  for (const distance of [0, 3, 7.9]) {
+    const e = berth.launch[0] + distance * Math.sin(heading);
+    const n = berth.launch[1] + distance * Math.cos(heading);
+    const clear = (z) => onFloor(blocks, e + end * z * Math.cos(heading), n - end * z * Math.sin(heading));
+    ok(clear(skiff.hull.beam_m / 2), 'reeds in the skiff as it pushes off');
+    ok(!clear(4), 'the berth cleared the adjacent reeds');
+  }
+}
 
 // No texture of the layer's own: the meshes' maps can only be sheets other layers loaded.
 crossings.group.traverse((o) => {

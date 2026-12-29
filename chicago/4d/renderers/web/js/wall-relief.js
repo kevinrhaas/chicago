@@ -214,7 +214,7 @@ export async function loadSubstrate(base, dir, lowSpec) {
  * The vertex and fragment edits. Written once, as a constant string, so every
  * bound material compiles the same source and shares one program.
  */
-function patch(material, set) {
+function patch(material, set, splash) {
   const batchHooks = captureHooks(material);
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
@@ -224,12 +224,14 @@ function patch(material, set) {
     // Roughness and grain arrive packed with confidence and the piece tone in
     // one four-byte attribute (T-2574, compact-attributes.js).
     shader.vertexShader = SCALARS_GLSL.declare('uniform float chiWallTileM;\n'
+      + (splash ? 'varying float vWallElevation;\n' : '')
       + 'varying float vChiWallRough;\nvarying float vChiWallGrain;\n'
       + shader.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
   {
     ${structureFrameGLSL('chiWallLocal')}
+    ${splash ? 'vWallElevation = chiWallLocal.y;' : ''}
     vec3 chiWallP = ( modelMatrix * vec4( chiWallLocal, 1.0 ) ).xyz;
     vec3 chiWallN = normalize( mat3( modelMatrix ) * objectNormal );
     vec3 chiWallT = cross( chiWallN, vec3( 0.0, 1.0, 0.0 ) );
@@ -248,14 +250,31 @@ function patch(material, set) {
   }`,
       ));
     shader.fragmentShader = 'uniform float chiWallMeanRough;\n'
+      + (splash ? 'varying float vWallElevation;\n' : '')
       + 'varying float vChiWallRough;\nvarying float vChiWallGrain;\n'
       + shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
-  diffuseColor.rgb *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).b, vChiWallGrain );`)
+  float boardGrain = 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).b;
+  diffuseColor.rgb *= mix( 1.0, boardGrain, vChiWallGrain );
+  ${splash ? `
+  // L350, T-4778/79. The lowest courses pick up soil, with more of
+  // the bare wood showing through a wash at the foot. No new lookup.
+  if (vWallElevation < 0.56) {
+    float salt = clamp(1.0 - boardGrain, -0.3, 0.3);
+    float damp = 1.0 - smoothstep(0.0, 0.38 + 0.54 * salt, vWallElevation);
+    float foot = 1.0 - smoothstep(0.0, 0.10, vWallElevation);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.59, 0.49, 0.39), damp)
+      * (1.0 - 0.35 * foot) * (1.0 - salt * damp * (1.0 - vChiWallGrain));
+  }` : ''}`)
         .replace('#include <roughnessmap_fragment>', `float roughnessFactor = vChiWallRough
     * clamp( texture2D( roughnessMap, vRoughnessMapUv ).g / chiWallMeanRough, 0.0, 1.6 );`);
   };
-  registerPatch(material, batchHooks, 'metric-wall-uv-v2', { tileM: set.tileM, meanRough: set.meanRough });
+  if (splash) {
+    material.userData.earlySplash = true;
+    const key = material.customProgramCacheKey();
+    material.customProgramCacheKey = () => key + '|splash-v1';
+  }
+  registerPatch(material, batchHooks, 'metric-wall-uv-v2', { splash, tileM: set.tileM, meanRough: set.meanRough });
   material.needsUpdate = true;
 }
 
@@ -327,7 +346,8 @@ export async function loadWallRelief({ assetBase = resolveBases().assetBase, low
         // chunk reads R; the roughness and the albedo ratio are read above.
         material.roughnessMap = set.orl;
         material.aoMap = set.orl;
-        patch(material, set);
+        patch(material, set, ['1812', '1835'].includes(String(sidecar?.scene))
+          && name !== 'deck' && !rule.upright && sidecar?.id !== 'first_fort_wharf');
         material.userData = { ...(material.userData ?? {}), chiWallRelief: rule.substrate };
       }
       // The sign carries the axis, so a standing timber can share a batch,
