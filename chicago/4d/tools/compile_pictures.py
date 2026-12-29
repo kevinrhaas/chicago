@@ -300,7 +300,8 @@ PRAIRIE_PLATES = {
     "dw-rb-inland-ames-coleman-1811-plate": ("coleman_ames_house_1811_prairie",),
     "cgn-1816-landowner-1874-henderson": ("henderson_house_1816_prairie",),
     "a19-pictorial-1893-ream": ("ream_house_1901_prairie",),
-    "a19-pictorial-1893-field": ("marshall_field_house_1905_prairie",),
+    "a19-pictorial-1893-field": ("marshall_field_house_1905_prairie",
+                                 "marshall_field_house_1905_prairie_conservatory"),
     "a20-chicagology-2026-wahl-landowner-1874": ("house_2026_prairie",),
     "dw-aabn-1876-09-30-sherman-2100-plate": ("sherman_house_2100_prairie",),
     "a19-nby-newchicagoalbum-1883-residences": (
@@ -398,6 +399,9 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
                 if m in rendered and m != anchor:
                     member_views.setdefault(m, []).append(cam)
 
+    # A structure's own source text is shared across all scene dates.
+    # Scan it once, keeping each scene's extra camera citations separate.
+    text_citations = {}
     out = {}
     for scene, sids in sorted(scenes.items()):
         by_structure = {}
@@ -441,7 +445,9 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
             for e in entries.values():
                 if e["url"]:
                     seen_urls.add(e["url"])
-            cited = set(src_pat.findall(structure_texts.get(sid, ""))) if src_pat else set()
+            if sid not in text_citations:
+                text_citations[sid] = set(src_pat.findall(structure_texts.get(sid, ""))) if src_pat else set()
+            cited = text_citations[sid].copy()
             cited.update(c["source_id"] for c in views.get(sid, []) if c.get("source_id") in picture_sources)
             cited.update(c["source_id"] for c in member_views.get(sid, [])
                          if c.get("source_id") in picture_sources and (not c.get("scene") or c["scene"] == scene))
@@ -627,6 +633,12 @@ def self_test():
     expect(not both[DOWNTOWN]["library_viewer"] and not any("spot" in p for v in prairie.values() for p in v)
            and any(p.get("spot") for p in both["1904"]["by_structure"][house]),
            "the 1904 camera and gallery stay in 1904")
+    field = "marshall_field_house_1905_prairie"
+    glass = field + "_conservatory"
+    image = "a19-pictorial-1893-field"
+    cards = prairie_pictures({field, glass}, {image: plate(image, 1893)}, store)
+    expect(set(cards) == {field, glass} and cards[field] == cards[glass],
+           "the 1893 plate shows the house and its conservatory together")
     for fail in fails:
         print(f"FAIL: {fail}")
     if fails:

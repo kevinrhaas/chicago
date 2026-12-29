@@ -206,6 +206,19 @@
       "phase": "as_mapped_1904"
     },
     {
+      "id": "spalding_house_1637_prairie",
+      "address": "1637",
+      "note": "East lots 7 and 8 carry one brick house in 1886. The 1891–92 atlas shows two floors and the southern part of the front standing forward as in the Spalding engraving. Both directories support this address. The remodel date is uncertain. The bay, roof, garden wall and later rear range remain estimates.",
+      "source_ids": [
+        "robinson_1886_chicago_plate_10",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_blue_book_1893",
+        "chicago_blue_book_1894",
+        "glessner_blog_1637_spalding_remodel_engraving"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
       "id": "house_1637_indiana",
       "address": "1637 Indiana",
       "note": "In 1891 two separate houses stood across lots 27 to 30, each set back from Indiana. The model follows the later brick outlines. The street elevations are inferred.",
@@ -680,6 +693,16 @@
         "inter_ocean_1887_01_02_prairie_avenue_homes",
         "sanborn_1911_chicago_v3_sheet_28",
         "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "marshall_field_house_1905_prairie_conservatory",
+      "address": "1905 Prairie Avenue conservatory",
+      "note": "Rand McNally’s 1893 plate shows a rounded conservatory on the south wall of the Field house. The later Sanborn survey identifies a greenhouse in this position. The curved glass, roof bars and colors are reconstructed.",
+      "source_ids": [
+        "rand_mcnally_pictorial_chicago_1893_field",
+        "sanborn_1911_chicago_v3_sheet_28"
       ],
       "phase": "as_mapped_1904"
     },

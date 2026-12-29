@@ -1,0 +1,25 @@
+{
+  "id": "industrial_chicago_1891_rebuilding",
+  "type": "book",
+  "citation": "Industrial Chicago, vol. 1, The Building Interests. Chicago, Goodspeed Publishing Co., 1891. Rebuilding of the business district.",
+  "author": "Goodspeed Publishing Co.",
+  "date": "1891",
+  "describes_date": "1871–1872",
+  "repository": "University of Illinois Urbana-Champaign via Internet Archive",
+  "url": "https://archive.org/details/industrialchicag01good",
+  "locator": "Vol. 1, street-by-street account of rebuilding. Corner projects p. 125, Michigan p. 126, Wabash pp. 127–128, State pp. 128–129, Dearborn pp. 129–130, South Water pp. 134–135, Lake pp. 135–136, Randolph p. 136, Washington p. 137, Madison through Jackson pp. 138–139, stone and iron fronts pp. 152–153. Use the printed page in each reading.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1891. Original readings of the building descriptions. No scans reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Printed pp. 125–129 and 134–136 checked against the Internet Archive OCR. OCR SHA-256 5d3a162d8ce2a539f662641d48c5bb021ececd56dd0fbcab979e4e1791ba40ef.",
+  "what_it_supplies": [
+    "Reported owner or building names, street numbers, heights and materials in the first year after the fire",
+    "Earlier construction consistent with specific numbered lots and storey counts in the 1891–92 atlas"
+  ],
+  "what_it_does_not_supply": [
+    "Proof that an individual building survived unaltered or kept the same name or street number to July 1893",
+    "A July 1893 tenant directory or exact opening layouts"
+  ]
+}

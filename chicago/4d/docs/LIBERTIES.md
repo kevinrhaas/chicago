@@ -55067,3 +55067,21 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **How to resolve:** Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions.
 **Ticket:** T-4750.
 **Recorded:** 2026-12-29.
+
+### L-1893-prairie-earlier-fronts-4754 — Prairie Avenue houses before their later additions and replacements
+
+**Decision:** Show the earlier houses at 1613, 1615, 1702, 1919, 2013 and 2126 Prairie Avenue on July 1. Revise the fronts at 1600, 1619, 1815, 2003 and 2120. Use the 1904 Spalding exterior at 1637 and the Field conservatory at 1905. Keep the projecting stone base on the simpler Field front in case the house model fails to load.
+**Evidence:** Greeley and Carlson’s 1891–92 section 16 gives the earlier footprints and floor counts. The Chicago Blue Books for 1893 and 1894 locate addresses. The 1893 Pictorial Chicago plate shows the Field glasshouse. The remodeled Harvey house photograph shows the tower at 1702. Rand McNally’s 1893 views show the earlier fronts at 1815 and 1919. See [the lot review](RESEARCH/worlds-fairs/1893/PRAIRIE-EARLIER-FRONTS.md).
+**What is reconstructed:** The later surveys locate the plots. The setbacks, wall lengths, roofs, window spacing, stairs and garden rails are estimates. At 1637 the atlas shows the projecting south section. The engraving and the photograph at 2120 are undated. The exact dates of the alterations and appearance of rear wings remain uncertain.
+**How to resolve:** Compare dated building permits, street photographs and pre-fair insurance surveys with the two-storey pair at 1613–15 and the projected fronts at 1637 and 2120.
+**Ticket:** T-4754.
+**Recorded:** 2026-12-29.
+
+### L-1893-downtown-fronts-4753 — Shop windows, hotel entrances and loading bays from South Water to Van Buren
+
+**Decision:** Keep the alley beside the Venetian open. Show the separate roofs at 200 Wabash, the Stevens Art Building and Hotel Cortland. Give the remaining street fronts distinct storefronts, upper windows and cornices.
+**Evidence:** Greeley and Carlson’s sections 34, 5, 32 and 9, Rand McNally’s 1893 guide, the 1892 telephone directory, Hill’s guide, Flinn’s guide, the 1893 Blue Book and the rebuilding accounts in Industrial Chicago. The [street survey](RESEARCH/worlds-fairs/1893/downtown/FRONTAGES.md) records the numbers and uncertain attributions.
+**What is reconstructed:** Frontage divisions, inferred door numbers, heights between recorded buildings, colors, awnings, loading ledges and window patterns are estimates. Early property names may predate later alterations. A listing may refer to one floor of shared premises. Exact occupancy on July 1 remains uncertain.
+**How to resolve:** Compare street photographs and permits with the numbered atlas lots, especially the State hotel ranges and shared Michigan Avenue addresses.
+**Ticket:** T-4753.
+**Recorded:** 2026-12-29.

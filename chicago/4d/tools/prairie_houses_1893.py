@@ -8,6 +8,7 @@ from shapely.geometry import Polygon
 
 from build_former_residents_1904 import (alpha_parts, load_readings, norm, street_surname,
                                          structures_by_number)
+from prairie_fronts_1893 import EARLIER, RESIZE, earlier_front, earlier_outline
 from structure_timeline import DATA, read, reviewed_houses, status
 
 
@@ -102,12 +103,18 @@ def compile_prairie(land_box, water, road_bands):
         if key in reviews:
             raise ValueError(f'{key}: cannot estimate over a reviewed house')
         reviews[key] = address
+    for number, key in EARLIER.items():
+        if key in reviews and reviews[key]['july_1893'] != 'hold':
+            raise ValueError(f'{number}: review the earlier front before changing model selection')
+        reviews[key] = dict(address=number, sources=[], evidence='', july_1893='earlier')
     facades, plans = [], {}
     for key, review in reviews.items():
         if review['july_1893'] == 'hold':
             continue
         sc = read(DATA / 'sidecars/1904' / f'{key}.json')
-        estimate = review['july_1893'] == 'address'
+        number = review['address']
+        earlier = review['july_1893'] == 'earlier'
+        estimate = earlier or review['july_1893'] == 'address'
         validity = status(sc['documented_range'], target, None if estimate else review)
         if not estimate and validity not in ('in phase', 'same building, check appearance'):
             raise ValueError(f'{key}: {validity}')
@@ -123,6 +130,8 @@ def compile_prairie(land_box, water, road_bands):
         if key == "house_2027_prairie" and estimate:
             outline = Polygon([(x, y-.07 if y > 0 else y)
                                for x, y in outline.exterior.coords])
+        if number in RESIZE:
+            outline = Polygon(earlier_outline(number, outline.bounds))
         plan = translate(rotate(outline, -angle, origin=(0,0)), e, n)
         if not land_box.covers(plan) or plan.intersects(water) or plan.intersects(road_bands):
             raise ValueError(f'{key}: outside terrain or on a street or water')
@@ -141,33 +150,55 @@ def compile_prairie(land_box, water, road_bands):
         x0, y0, x1, y1 = outline.bounds
         depth, width = round(x1-x0, 3), round(y1-y0, 3)
         e, n = (round(v, 3) for v in plan.exterior.coords[0])
-        if attrs.get('frame_house'):
+        changes, explanation, sources = earlier_front(number, attrs)
+        if attrs.get('frame_house') and not earlier:
             frame = attrs['frame_house']
             block = frame['blocks'][0]
             base = frame['foundation_m']
             storeys = [round((block['wall_top_m'] - base)/attrs['stories'], 3)]*attrs['stories']
             roof, pitch = block['roof']['kind'], block['roof'].get('pitch_deg', 0)
         else:
-            base, storeys = attrs['principal_floor_m'], attrs['storey_heights_m']
-            roof, pitch = attrs['roof_form'], attrs['roof_pitch_deg']
+            base = changes.pop('base', attrs.get('principal_floor_m'))
+            storeys = changes.pop('storeys', attrs.get('storey_heights_m'))
+            roof = changes.pop('roof', attrs.get('roof_form'))
+            pitch = changes.pop('pitch', attrs.get('roof_pitch_deg'))
         if roof not in ('hip','gable','flat','mansard'):
             raise ValueError(f'{key}: unknown roof {roof}')
         rise = {'flat':.32, 'mansard':2.8}.get(roof, min(width,depth)*.5*tan(radians(pitch)))
-        sources = list(dict.fromkeys(review['sources'] + sc['footprint']['sources']))
+        sources = list(dict.fromkeys(review['sources'] + sources + sc['footprint']['sources']))
         if not estimate:
             for k in ('bays', 'stone_front', 'shaped_gable', 'roof_form', 'front_bays'):
                 sources.extend(sc['attributes'].get(k, {}).get('sources', []))
             sources = list(dict.fromkeys(sources))
-        mapped = ('an 1886 atlas' if 'robinson_1886_chicago_plate_10' in sources
-                  else 'a 1911 Sanborn insurance map')
+        if explanation:
+            details = ' '.join(filter(None, [review['evidence'], explanation]))
+            mapped = 'Plot registration follows the later survey. Dimensions and finish are estimates.'
+        else:
+            details = review['evidence']
+            original = ('an 1886 atlas' if 'robinson_1886_chicago_plate_10' in sources
+                        else 'a 1911 Sanborn insurance map')
+            mapped = (f'The outline follows {original}. '
+                      'Heights, materials and details are estimates for 1893.')
+        basis = review['july_1893'] if estimate else 'identity'
+        details_3d = facade_details(attrs if not estimate else {}, width)
+        details_3d.update(wall=attrs['construction'])
+        details_3d.update(changes)
+        if key == 'marshall_field_house_1905_prairie':
+            # The separate glass bow begins at the principal floor. Carry
+            # the stone base on the fallback house too, in case only the
+            # conservatory GLB loads. Its local x axis opposes the house's.
+            glass = read(DATA / 'sidecars/1904/marshall_field_house_1905_prairie_conservatory.json')
+            bay = next(b for b in attrs['bays'] if b['id'] == 'south_conservatory')
+            center = depth - bay['s_m']
+            details_3d['plinth'] = [[round(center-x, 3), round(width-v, 3)]
+                                    for x, v in glass['footprint']['polygon']]
+            sources = list(dict.fromkeys(sources + glass['footprint']['sources']))
         facades.append(dict(
-            id=f"prairie_1893_address_{review['address']}" if estimate else key,
-            basis='address' if estimate else 'identity', label=f"{review['address']} Prairie Avenue",
-            note=(review['evidence'] + f' The outline follows {mapped}. '
-                  'Heights, materials and details are estimates for 1893.'),
+            id=f'prairie_1893_{basis}_{number}' if estimate else key,
+            basis=basis, label=f'{number} Prairie Avenue',
+            note=f'{details} {mapped}',
             confidence='reconstructed', source_ids=sources, e=e,n=n,
             pts=[[round(x,3), round(y,3)] for x,y in list(plan.exterior.coords)[:-1]],
             rotation_deg=angle, width=width, depth=depth, base=base, storeys=storeys,
-            wall=attrs['construction'], roof=roof, rise=round(rise,3),
-            **facade_details(attrs if not estimate else {}, width)))
+            roof=roof, rise=round(rise,3), **details_3d))
     return facades
