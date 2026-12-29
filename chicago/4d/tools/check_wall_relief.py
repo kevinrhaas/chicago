@@ -113,6 +113,13 @@ def web_glb(sidecar: dict) -> Path | None:
 def compare(records: dict, js: dict) -> list[str]:
     problems = []
     for rid, rec in records.items():
+        deck = (js.get(rid) or {}).get("deck")
+        split = rec.get("archetype") == "bridge_timber" and _val(rec, "deck_kind") == "puncheon"
+        if split:
+            if deck != {"substrate": "hewn_log", "finish": None, "grain": 1.0, "upright": True}:
+                problems.append(f"{rid}: split-log deck lacks cross-span grain")
+        elif deck is not None:
+            problems.append(f"{rid}: split-log relief on another material")
         want = expected(rec)["wall"]
         got = (js.get(rid) or {}).get("wall")
         if want is None and got is None:
@@ -135,6 +142,8 @@ def check_materials(records: dict, js: dict) -> tuple[list[str], dict]:
         if glb is None:
             continue
         names = glb_materials(glb)
+        if (js.get(rid) or {}).get("deck") and "deck" not in names:
+            problems.append(f"{rid}: {glb.name} has no deck to bind")
         has = "wall" in names
         if "log" in names and (js.get(rid) or {}).get("log"):
             seen["logs"] += 1
@@ -189,8 +198,8 @@ def main() -> int:
     js = js_rule(records)
     if a.table:
         for rid, x in sorted(js.items()):
-            if x.get("wall") or x.get("log"):
-                print(f"{rid:60s} wall={x.get('wall')} log={bool(x.get('log'))}")
+            if x.get("wall") or x.get("log") or x.get("deck"):
+                print(f"{rid:60s} wall={x.get('wall')} log={bool(x.get('log'))} deck={bool(x.get('deck'))}")
         return 0
     problems = compare(records, js)
     more, seen = check_materials(records, js)

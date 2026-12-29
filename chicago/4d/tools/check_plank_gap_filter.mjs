@@ -42,7 +42,7 @@ const mod = await import(moduleURL(source
     readFileSync(path.join(web, 'js/gpu-pick.js'), 'utf8').replace("from 'three'", `from '${threeURL}'`)
       .replace("from './compact-streams.js'", `from '${pathToFileURL(path.join(web, 'js/compact-streams.js')).href}'`))
     .toString('base64')}'`)
-  + '\nexport { timberBuf, plainTimber, laySegment, pushBox, plankGapAttribute, filterPlankGaps, PLANK_GAP_M };'));
+  + '\nexport { timberBuf, plainTimber, laySegment, buildCrossing, pushBox, plankGapAttribute, filterPlankGaps, PLANK_GAP_M };'));
 const confidenceSource = await readFile(path.join(web, 'js/confidence.js'), 'utf8');
 const { createConfidenceView } = await import(moduleURL(
   confidenceSource.replace("from 'three'", `from '${threeURL}'`)));
@@ -109,6 +109,32 @@ for (const [name, angle, slope, bare] of [
   });
   fixtures.push({ name, boards, triangles: buf.pos.length / 9,
     additionalTriangles: 0, seamBytes: mod.plankGapAttribute(buf.seam).array.byteLength });
+}
+
+// Crossings run lengthwise. Only the two faces sharing a seam may move.
+for (const [angle, boards, bare] of [[0, 6, false], [0.73, 4, true], [2.31, 1, false]]) {
+  check(`crossing at ${angle}: close internal seams only, keeping both outside faces fixed`, () => {
+    const rx = Math.cos(angle), rn = Math.sin(angle), width = boards * 0.305;
+    const walk = { centreline_local_enu_m: [[0, 0], [rx * 0.9, rn * 0.9]],
+      width_m: width, plank_count: boards, plank_underside: !bare };
+    const buf = mod.timberBuf(Float64Array);
+    assert.ok(mod.buildCrossing(buf, walk, { surfaceHeight: () => 0.7 }, 1, []));
+    mod.plainTimber(buf);
+    const stride = (bare ? 10 : 12) * 3;
+    assert.equal(buf.pos.length, boards * stride * 3);
+    assert.equal(buf.seam.length, buf.pos.length);
+    for (let i = 0; i < boards * stride; i++) {
+      const j = i * 3, board = Math.floor(i / stride);
+      const x = buf.pos[j] * rn + buf.pos[j + 2] * rx + width / 2;
+      const dx = buf.seam[j] * rn + buf.seam[j + 2] * rx;
+      const left = x < (board + 0.5) * 0.305;
+      const edge = left ? board : board + 1;
+      near(x, edge * 0.305 + (left ? 0.01 : -0.01), 'resolved gap');
+      near(x + dx, edge === 0 || edge === boards ? x : edge * 0.305, 'filtered edge');
+      near(buf.seam[j] * rx - buf.seam[j + 2] * rn, 0, 'no movement along the run');
+      near(buf.seam[j + 1], 0, 'no height displacement');
+    }
+  });
 }
 
 check('standing timber has zero seam displacement', () => {

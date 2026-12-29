@@ -63,7 +63,113 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_20"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front), widened to 5.5 m along the front because the fitted strip was narrower than any house of the avenue (T-2690). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front), widened to 5.5 m along the front because the fitted strip was narrower than any house of the avenue (T-2690). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r2",
+        "polygon": [
+          [
+            0.25,
+            5.375
+          ],
+          [
+            9.5,
+            5.375
+          ],
+          [
+            9.5,
+            10.125
+          ],
+          [
+            0.25,
+            10.125
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "note": "Closed range in the draft plan. s20wfp-e16th_209-b1 p4 (range, brick), rectangle 1 of that part; the part's rectangles cover 89% of its fill"
+      },
+      {
+        "id": "r3",
+        "polygon": [
+          [
+            0.0,
+            15.125
+          ],
+          [
+            9.0,
+            15.125
+          ],
+          [
+            9.0,
+            20.375
+          ],
+          [
+            0.0,
+            20.375
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "note": "Closed range in the draft plan. s20wfp-e16th_209-b1 p5 (range, brick), rectangle 1 of that part; the part's rectangles cover 86% of its fill"
+      },
+      {
+        "id": "r4",
+        "polygon": [
+          [
+            0.5,
+            10.125
+          ],
+          [
+            9.5,
+            10.125
+          ],
+          [
+            9.5,
+            15.125
+          ],
+          [
+            0.5,
+            15.125
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "note": "Closed range in the draft plan. s20wfp-e16th_209-b1 p6 (range, brick), rectangle 1 of that part; the part's rectangles cover 84% of its fill"
+      },
+      {
+        "id": "r5",
+        "polygon": [
+          [
+            0.5,
+            -4.875
+          ],
+          [
+            9.5,
+            -4.875
+          ],
+          [
+            9.5,
+            -0.125
+          ],
+          [
+            0.5,
+            -0.125
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "note": "Closed range in the draft plan. s20wfp-e16th_209-b1 p1 (range, brick), rectangle 1 of that part; the part's rectangles cover 93% of its fill"
+      }
+    ]
   },
   "attributes": {
     "stories": {

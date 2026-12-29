@@ -97,7 +97,90 @@
       "sanborn_1911_chicago_v3_sheet_35",
       "lakeside_city_directory_1902"
     ],
-    "note": "The block's outline as the sheet draws it: the 22nd Street range and the Indiana wing as an L round the open light court, with the four-storey north range and east end; the 22nd Street range (30.3 x 19.1 m) is draft_plan's first rectangle."
+    "note": "The block's outline as the sheet draws it: the 22nd Street range and the Indiana wing as an L round the open light court, with the four-storey north range and east end; the 22nd Street range (30.3 x 19.1 m) is draft_plan's first rectangle.",
+    "additional_polygons": [
+      {
+        "id": "r3",
+        "polygon": [
+          [
+            10.59,
+            -11.15
+          ],
+          [
+            22.67,
+            -11.15
+          ],
+          [
+            22.67,
+            -2.79
+          ],
+          [
+            10.59,
+            -2.79
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "lakeside_city_directory_1902"
+        ],
+        "note": "Closed range in the draft plan. the four-storey range behind the saloon on the north line, '4' and '61'' printed on it, its south face on the open light court the sheet letters PLATFORM EACH FLOOR (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+      },
+      {
+        "id": "r4",
+        "polygon": [
+          [
+            -9.38,
+            9.29
+          ],
+          [
+            0.0,
+            9.29
+          ],
+          [
+            0.0,
+            19.05
+          ],
+          [
+            -9.38,
+            19.05
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "lakeside_city_directory_1902"
+        ],
+        "note": "Closed range in the draft plan. the four-storey east end at 210 with the stair hall beside the light court, '4' and '58'' printed on it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+      },
+      {
+        "id": "r5",
+        "polygon": [
+          [
+            -9.38,
+            -3.02
+          ],
+          [
+            -2.88,
+            -3.02
+          ],
+          [
+            -2.88,
+            9.29
+          ],
+          [
+            -9.38,
+            9.29
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "lakeside_city_directory_1902"
+        ],
+        "note": "Closed range in the draft plan. the same four-storey east end carried north to the court's back, the store marked S. beside it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+      }
+    ]
   },
   "attributes": {
     "stories": {

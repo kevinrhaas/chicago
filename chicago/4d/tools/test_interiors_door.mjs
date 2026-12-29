@@ -132,6 +132,17 @@ function atDoor(b, doorIndex, back = 4) {
   walker.teleport({ local_e: se, local_n: sn });
   return { res, frame, walk, d, walker, state, street: [se, sn] };
 }
+test("Sunday at Crosby's stays outside the Washington Street shop when its rooms are ready", () => {
+  const anchor = read('data/scenes/1871.json').anchors.find((a) => a.id === 'sunday_crosbys');
+  const shop = buildings.find((b) => b.id === 'context1871_sanborn_s10_t0666');
+  const { walker, walk } = atDoor(shop, 0);
+  // A repeat visit uses the room walls instead of the cold footprint's push-out.
+  walker.teleport(anchor);
+  const { e, n, groundY } = walker.state;
+  assert.equal(walk.standAt(e, n, groundY)?.room ?? null, null, 'the visitor is on the street');
+  assert.equal(walk.withinShell(e, n), false, 'clear of the shop and its doorway');
+});
+
 /** Walk to a plan point for up to `s` seconds; answers where they stand in the plan. */
 function walkTo(x, frame, walker, px, pz, s = 12) {
   const [te, tn] = D.toWorld(frame, px, pz);

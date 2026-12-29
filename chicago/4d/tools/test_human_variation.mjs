@@ -761,6 +761,20 @@ for (const [asset, lod] of [['potawatomi_man_1812', 2], ['flynn_mary_1835_dress_
   assert.deepEqual(whole, V.nearest(grid, q), 'nearest in steps is nearest');
   const [bounded] = drain(V.nearestSteps(grid, q, bound2));
   assert.deepEqual(bounded, V.nearestBounded(grid, q, bound2), 'nearestBounded in steps is nearestBounded');
+  // Equal distances on opposite faces of a shell, and a duplicated
+  // vertex. Shell order beats input order, then the first duplicate wins.
+  const ties = V.pointGrid([.125, 0, 0, -.125, 0, 0, -.125, 0, 0], 3, .125);
+  const query = [0, 0, 0, 2, 0, 0];
+  assert.deepEqual([...drain(V.nearestSteps(ties, query))[0]], [1, 0], 'ties and the beyond-six-shell fallback');
+  assert.deepEqual(drain(V.nearestSteps(ties, query, [.125 ** 2, Infinity]))[0], V.nearest(ties, query));
+  // The initial fit has no supplied bound. A hit at the centre of the
+  // first cell excludes the entire next shell without any cell reads.
+  const centre = [.0625, .0625, .0625], single = V.pointGrid(centre, 3, .125);
+  let reads = 0;
+  const cells = single.map;
+  single.map = { get(k) { reads++; return cells.get(k); } };
+  assert.equal(drain(V.nearestSteps(single, centre))[0][0], 0);
+  assert.equal(reads, 1, 'the first hit bounds subsequent cell visits');
   const plain = Array.from(q);   // a plain array query is cut by slice, not subarray
   assert.deepEqual(drain(V.nearestSteps(grid, plain))[0], V.nearest(grid, q), 'a plain array query too'); }
 

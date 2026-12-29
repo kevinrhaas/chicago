@@ -64,7 +64,61 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan.",
+    "additional_polygons": [
+      {
+        "id": "r4",
+        "polygon": [
+          [
+            5.25,
+            -1.25
+          ],
+          [
+            14.25,
+            -1.25
+          ],
+          [
+            14.25,
+            0.0
+          ],
+          [
+            5.25,
+            0.0
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35xfp-calumet_2018-b1 p3 (range, brick), rectangle 1 of that part; the part's rectangles cover 80% of its fill"
+      },
+      {
+        "id": "r5",
+        "polygon": [
+          [
+            -11.0,
+            3.0
+          ],
+          [
+            -6.75,
+            3.0
+          ],
+          [
+            -6.75,
+            7.75
+          ],
+          [
+            -11.0,
+            7.75
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "note": "Closed range in the draft plan. s35xfp-calumet_2018-b1 p5 (range, brick), rectangle 1 of that part; the part's rectangles cover 87% of its fill"
+      }
+    ]
   },
   "attributes": {
     "stories": {

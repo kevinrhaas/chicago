@@ -2582,12 +2582,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             // A fair promenade doubles back on open pavement. Keep the same
             // actor through the turn instead of reverting to a coarse body
             // for the last three metres and then building a new actor.
-            const shuttle = !!p.returnPath && (p.wholeNear || p.returnPath === p.route);
+            const shuttle = !!p.returnPath;
             if (shuttle && a && !a.disposed && walkers.arrived(w) && !w.pause && dw <= WALKER_BACK_M
                 && a.walkPath(p.returnPath.map(([e, n]) => ({ e, n })), { speed: p.pace })) {
               turnRoute(p);
               p.laps = (p.laps ?? 0) + 1;
-              w.route = p.route; w.along = 0;
+              w.route = p.route; w.cum = p.cum; w.along = 0;
               p.s = 0;
             }
             const left = a && p.route && !walkers.arrived(w) ? len - walkers.progress(w) : 0;
@@ -2705,7 +2705,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               if (p.pivot > 0 || p.yPath != null || p.unseen
                 // (Out of a door, from the first: their whole figure comes out of it, not a coarse one.)
                 || !((p.loopFade ?? 0) >= 1 || (p.housed && p.loopFade > 0))
-                || !(p.cum[p.cum.length - 1] - p.s > (p.returnPath && (p.wholeNear || p.returnPath === p.route) ? 0.1 : WALKER_END_M + 4))) continue;
+                || !(p.cum[p.cum.length - 1] - p.s > (p.returnPath ? 0.1 : WALKER_END_M + 4))) continue;
             } else {
               if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
               if (!Number.isFinite(y)) y = p.floorY ?? heightAt(p.e, p.n);

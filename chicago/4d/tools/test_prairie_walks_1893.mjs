@@ -8,11 +8,13 @@ import { loadHeightfield } from './measure_anchors.mjs';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
   if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`),import.meta.url);
 const THREE = await import('three');
 const { addPrairieWalks } = await import('../renderers/web/js/prairie-walks-1893.js');
 const { createPrairieHouses } = await import('../renderers/web/js/prairie-houses-1893.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
 const doc = JSON.parse(await readFile(new URL('../data/context/1893_downtown.json',import.meta.url)));
 const {sample} = await loadHeightfield(doc.terrain_epoch);
 const {footprints} = createPrairieHouses(doc.prairie_houses,sample,null,'full');
@@ -26,6 +28,28 @@ for(const detail of ['full','light']) {
   const meshes = [];
   addPrairieWalks(out,sample,null,meshes,detail);
   assert.equal(meshes.length,1);
+  // T-4752: compare the visitor's actual floor to the drawn slabs. Cross
+  // the flags, grass strip and curb of every run, including angled ends.
+  const walker=createWalker({camera:new THREE.PerspectiveCamera(), decks:out.decks,
+    terrain:{walkHeight:sample,surfaceHeight:sample,isWater:()=>false}});
+  const mix=([x,y],[u,v],t)=>[x+t*(u-x),y+t*(v-y)];
+  const rays=new THREE.Raycaster();
+  for (const face of doc.prairie_walks) for(const [a,b,c,d,e,f] of face.runs) {
+    for(const t of [.02,.5,.98]) {
+      const walk=mix(d,c,t), edge=mix(e,f,t);
+      for(const [x,y] of [mix(mix(a,b,t),walk,.5),mix(walk,edge,.5),mix(walk,edge,.94)]) {
+        rays.set(new THREE.Vector3(x,sample(x,y)+1,-y),down);
+        const hit=rays.intersectObjects(meshes)[0];
+        assert.ok(hit && Math.abs(hit.point.y-walker.surfaceAt(x,y))<.002,
+          face.id+' walk height at '+[x,y]);
+      }
+    }
+  }
+  assert.equal(walker.surfaceAt(1402.08,-3229),sample(1402.08,-3229),'street stays at grade');
+  const {material,geometry}=meshes[0];
+  assert.equal(geometry.attributes.uv.count,geometry.attributes.position.count);
+  assert.ok(geometry.attributes.uv.array.every(Number.isFinite));
+  assert.ok(material.map.generateMipmaps && material.normalMap.generateMipmaps);
   const {position,normal,_confidence} = meshes[0].geometry.attributes;
   assert.ok(position.array.every(Number.isFinite));
   assert.ok(_confidence.array.every(v=>v===1));

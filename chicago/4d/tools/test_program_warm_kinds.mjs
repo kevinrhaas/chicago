@@ -81,6 +81,28 @@ ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the fr
   ok(released === 2, 'both copies released');
 }
 
+// On desktop, 1871 prepares the fire lights eight seconds after arrival.
+// Retaining the tree-card hook without its array size fails vertex compilation.
+{
+  const town = new THREE.Scene();
+  const card = new THREE.MeshStandardMaterial();
+  card.defines.CHI_CARDS = 3;
+  const tree = new THREE.Mesh(plain.geometry, card);
+  town.add(tree);
+  const copies = [];
+  const burner = warmBeforeDraw({ ...r, compile(root) {
+    root.traverse(o => copies.push(o.material));
+    return new Set();
+  } }, { scene: town, camera: cam });
+  await burner.prewarmLights([new THREE.PointLight()]);
+  await burner.rekey(new Map([[card, { objects: [tree], change(m) { m.defines.FIRE = 1; } }]]), { copiesOnly: true });
+  ok(copies.length === 2 && copies.every(m => m.defines.CHI_CARDS === 3),
+    'both extra lights and rekeyed standard materials keep the tree-card array size');
+  ok(copies[1].defines.FIRE === 1 && !card.defines.FIRE && !copies[0].defines.FIRE,
+    'changing one stand-in leaves daylight and the other stand-in alone');
+  burner.dispose();
+}
+
 // the same material on a skinned mesh: held back, built, then drawn — and the plain one never waits
 const deferredBefore = warm.counters.deferredDraws;
 frame(plain, skinned);

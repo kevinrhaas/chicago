@@ -98,6 +98,13 @@ print(json.dumps([pack_walk(layer) for layer in json.load(sys.stdin)]))
       // T-4417: only the brick gutter and the old stone finishes have joints.
       const jointed=['edging','court','terrace','promenade'].includes(finish);
       assert.equal('fairBond' in shader.uniforms,jointed,finish);
+      const plank=year==='1893' && finish.startsWith('plank_');
+      assert.equal('fairBoardAxis' in shader.uniforms,plank,finish);
+      if (plank) {
+        assert.deepEqual(shader.uniforms.fairBoardAxis.value.toArray(),finish==='plank_ew'?[1,0]:[0,1]);
+        assert.match(shader.fragmentShader,/fwidth\(board\)/);
+        assert.match(material.customProgramCacheKey(),/fair-plank-1893/);
+      }
       assert.ok(shader.vertexShader.includes('_confidence'));
       geometry.dispose();
       material.dispose();

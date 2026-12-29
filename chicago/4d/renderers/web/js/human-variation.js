@@ -666,6 +666,7 @@ export function nearest(grid, query) {
 /**
  * T-3572: `nearest` in three dimensions for points that each come with an upper bound on their
  * nearest distance — `bound2[p]`, squared: a point known to be that near (Infinity for none).
+ * With no bounds supplied the first shell with a hit supplies one for the next shell.
  * The same shells are walked in the same order and the same lists read in the same order, but a
  * cell that lies wholly further than the bound is passed over unread; every point that could be
  * the nearest is in a cell that is read, so the answer is `nearest`'s, ties and all. A bound at
@@ -675,25 +676,29 @@ export function nearestBounded(grid, query, bound2) {
   const { points, dim, cell, map } = grid, n = query.length / 3;
   if (dim !== 3) return nearest(grid, query);
   const out = new Uint32Array(n), reach2 = (5 * cell) ** 2;
-  let p = 0, best = -1, bd = Infinity;
+  let p = 0, best = -1, bd = Infinity, qx, qy, qz;
   const read = (k) => {
     const list = map.get(k);
     if (!list) return;
     for (let li = 0; li < list.length; li++) {
       const v = list[li];
-      let s = 0; for (let e = 0; e < 3; e++) { const z = points[v * 3 + e] - query[p * 3 + e]; s += z * z; }
+      const x = points[v * 3] - qx, y = points[v * 3 + 1] - qy, z = points[v * 3 + 2] - qz;
+      const s = x * x + y * y + z * z;
       if (s < bd) { bd = s; best = v; }
     }
   };
   // How far a cell's extent lies from the query along one axis, squared (0 inside it).
   const gap2 = (index, q) => { const lo = index * cell, hi = lo + cell, d = q < lo ? lo - q : q > hi ? q - hi : 0; return d * d; };
   for (p = 0; p < n; p++) {
-    const qx = query[p * 3], qy = query[p * 3 + 1], qz = query[p * 3 + 2];
+    qx = query[p * 3]; qy = query[p * 3 + 1]; qz = query[p * 3 + 2];
     const cx = Math.floor(qx / cell), cy = Math.floor(qy / cell), cz = Math.floor(qz / cell);
-    const b = bound2[p];
-    const limit = b < reach2 ? b + b * 1e-6 + 1e-12 : Infinity;   // a hair over, for rounding
+    const b = bound2?.[p] ?? Infinity;
+    let limit = b < reach2 ? b + b * 1e-6 + 1e-12 : Infinity;   // a hair over, for rounding
     best = -1; bd = Infinity;
     for (let ring = 0; ring <= 6 && (best < 0 || (ring - 1) * cell <= Math.sqrt(bd)); ring++) {
+      // The previous shell supplied a bound even on the initial garment
+      // fit. Cells strictly farther away cannot change the winning vertex.
+      limit = Math.min(limit, bd + bd * 1e-6 + 1e-12);
       for (let x = -ring; x <= ring; x++) {
         const dx = gap2(cx + x, qx);
         if (dx > limit) continue;
@@ -741,7 +746,7 @@ export function* nearestSteps(grid, query, bound2 = null) {
   let t = performance.now();
   for (let a = 0; a < n; a += NEAREST_CHUNK) {
     const b = Math.min(n, a + NEAREST_CHUNK), q = part(query, a * dim, b * dim);
-    out.set(bound2 ? nearestBounded(grid, q, part(bound2, a, b)) : nearest(grid, q), a);
+    out.set(dim === 3 ? nearestBounded(grid, q, bound2 ? part(bound2, a, b) : null) : nearest(grid, q), a);
     if (b < n && performance.now() - t > NEAREST_SLICE_MS) { yield; t = performance.now(); }
   }
   return out;

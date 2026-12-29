@@ -749,7 +749,7 @@ FLOORS = "prairie_floors/5"       # bump when prairie_barriers.floor reads a mod
 # 1835's floors are read as a top more than one step (prairie_barriers.FLOOR_STEP_M) up; and a
 # roofed porch's shed roof hangs 2.1-2.4 m up, under the 1904 cap on tops (FLOOR_CAP_M, 2.6 m),
 # where it read as the top and hid the landing under it, so 1835's tops are read below 2 m.
-# Only the house models that build one (`_porch`); a camp's or the fort's ground is not a stoop.
+# Only models that build a stoop (see floor_of); a camp or fort floor is not one.
 FLOOR_READ = {"1835": {"min_top": 0.3, "cap": 2.0, "archetypes": ("frame_dwelling",)}}
 
 _MANIFEST: dict | None = None
@@ -806,6 +806,11 @@ def floor_of(sc: dict, glb: Path, h: str, cache: dict, parts=None, scene: str = 
     of the house's stoops and porches the visitor climbs (prairie_barriers.floor), cached like
     its barrier."""
     read = FLOOR_READ.get(scene)
+    # frame_tavern._fenestration_corner_gable adds a flight to each raised
+    # entry. Read those treads too, without invalidating the dwelling cache.
+    if (scene == "1835" and sc.get("archetype") == "frame_tavern"
+            and val(sc, "elevation_scheme") == "corner_gable" and (val(sc, "entry_raise_m") or 0) > 0):
+        read = {**read, "archetypes": ("frame_tavern",)}
     if read and sc.get("archetype") not in read["archetypes"]:
         return None
     key = hashlib.sha256(json.dumps([FLOORS, h, sc["footprint"]["polygon"]] + ([read] if read else []), sort_keys=True).encode()).hexdigest()[:16]
@@ -953,8 +958,8 @@ def derive(scene: str) -> tuple[dict, list[str]]:
     if scene == "1835":
         out["floors_by"] = FLOORS
         out["floors_note"] = ("The owner, 2026-11-16 (\"he is walking through stairs that block the door\"): a "
-                              "`floor` is the stoop a house model builds at its door (generators/frame_dwelling.py "
-                              "`_porch`), read off the model as 1904's are (tools/prairie_barriers.py floor, a top "
+                              "`floor` is the stoop a building model builds at its door (frame_dwelling._porch or "
+                              "frame_tavern._corner_landing), read off the model as 1904's are (tools/prairie_barriers.py floor, a top "
                               f"{FLOOR_READ['1835']['min_top']} m up or more, tops below {FLOOR_READ['1835']['cap']} m): `rects` plan rectangles of one height, five "
                               "integers each (i0 i1 j0 j1 half-open, then the top in centimetres over the model's "
                               "ground), `walls` the same for what stands beside them. house-floors.js lays them as "

@@ -591,6 +591,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     try { list = bodiesNear(e, n, state.groundY, state.groundY + WALK.eyeHeight); } catch { list = null; }
     const out = clearOfBodies(e, n, e0, n0, list, WALK.radius);
     state.bumped = out.hit;
+    // Body separation comes after the walking step. A passer-by can push
+    // the visitor onto a tread, but cannot lift them onto a stair rail.
+    if (out.hit && !canStep(e, n, out, surfaceAt(e, n))) return { e: e0, n: n0 };
     return out;
   }
 

@@ -172,12 +172,49 @@ assert.match(paneGlsl, /fairShut/, 'the drawn blind has its own branch');
 
 // ---- close up -------------------------------------------------------------------------------
 {
+  // Check the authored Grand geometry. The window bars, rails and stone
+  // balusters share the wall's draw call but not its brick courses.
+  const { sculpture } = await import(web + 'js/basin-mesh.js');
+  const { drawHotel } = await import(web + 'js/hotel-1893.js');
+  const { FAMILY, finishPhotoSurfaces1893 } = await import(web + 'js/fair-photo-1893.js');
+  const { parts } = JSON.parse(read('data/context/1893.json')).neighborhood.hotel;
+  for (const detail of ['light', 'full']) {
+    const shape = sculpture();
+    drawHotel(shape, detail === 'light', parts);
+    const mesh = new THREE.Mesh(shape.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true }));
+    mesh.name = 'context:fair:hotel_59th_1893';
+    finishPhotoSurfaces1893(mesh, { detail });
+    const { color, aFairFamily } = mesh.geometry.attributes;
+    const wanted = new Map([[0xefdab1, FAMILY.signpaint], [0xdac49d, FAMILY.carved], [0xcda978, FAMILY.brick]]);
+    const seen = new Set(), tint = new THREE.Color();
+    let broad = 0;
+    for (let i = 0; i < color.count; i++) {
+      const hex = tint.fromBufferAttribute(color, i).getHex();
+      if (!wanted.has(hex)) continue;
+      if (hex === 0xdac49d && aFairFamily.getX(i) === FAMILY.stone) { broad++; continue; }
+      assert.equal(aFairFamily.getX(i), wanted.get(hex));
+      seen.add(hex);
+    }
+    assert.equal(seen.size, wanted.size);
+    assert.ok(broad > 0, 'broad stone faces retain their courses');
+    const index = mesh.geometry.index.array;
+    for (let i = 0; i < index.length; i += 3) {
+      const family = aFairFamily.getX(index[i]);
+      assert.equal(aFairFamily.getX(index[i + 1]), family, 'single surface per triangle');
+      assert.equal(aFairFamily.getX(index[i + 2]), family, 'single surface per triangle');
+    }
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
   assert.ok(NEAR_RELIEF_FLOOR > 0 && NEAR_RELIEF_FLOOR < 0.3, 'the photograph\'s relief nearly gone when one texel fills many pixels');
   assert.ok(NEAR_GRAIN > 0.1 && NEAR_GRAIN < 0.4, 'and a finer grain in its place');
   const photo = read('renderers/web/js/fair-photo-1893.js');
   assert.match(photo, /fairTf \* fairTf \* \(3\.0 - 2\.0 \* fairTf\)/, 'smooth between texels: no facet a texel');
   assert.match(photo, /1\.0 \/ \(1\.0 \+ fairNear\)/, 'relief falls as the texel grows on screen');
-  assert.match(photo, /fair-photo-1893-3:/, 'a new program key');
+  assert.match(photo, /fairTone \+= fairGrain/, 'colour retains the fine grain');
+  assert.doesNotMatch(photo, /fairPhotoHeight \+= fairGrain/, 'pigment is not a bump map');
+  assert.match(photo, /fairPhotoRelief = min\(0\.035, 0\.6 \* fairPitch\)/, 'relief scales with the texel pitch');
+  assert.match(photo, /fair-photo-1893-4:/, 'a new program key');
 }
 
 // ---- the ground -----------------------------------------------------------------------------

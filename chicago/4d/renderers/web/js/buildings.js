@@ -949,8 +949,16 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // in one shares a material key, so the set is uniform by construction.
         if (grain !== null) {
           const count = prepared.geo.getAttribute('position').count;
-          prepared.geo.setAttribute('_grain',
-            new THREE.BufferAttribute(new Float32Array(count).fill(grain), 1));
+          const values = new Float32Array(count).fill(grain);
+          if (bodyRole === 'deck') {
+            // Split logs lie across the span. Only their horizontal faces
+            // need the quarter turn. The sides already run along the grain.
+            const normal = prepared.geo.getAttribute('normal');
+            for (let i = 0; i < count; i++) {
+              if (Math.abs(normal.getY(i)) < 0.5) values[i] = Math.abs(grain);
+            }
+          }
+          prepared.geo.setAttribute('_grain', new THREE.BufferAttribute(values, 1));
         }
       } catch (err) {
         if (ownMaterial) material.dispose();

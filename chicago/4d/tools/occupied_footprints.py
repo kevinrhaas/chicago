@@ -16,6 +16,27 @@ ROOT = Path(__file__).resolve().parent.parent
 def additional_parts(record: dict, phase: dict) -> list[dict]:
     """Compiler/native source view of the resolved annex solids, or no extras."""
     form = phase.get("form") or {}
+    if record.get("archetype") == "prairie_draft":
+        # prairie_draft.build closes each range from grade to the eave. The
+        # reference polygon is only the main block. Leave the gaps walkable
+        # and exclude service buildings, unfinished shells and porch decks.
+        plan = form["draft_plan"]
+        elevation = form["draft_elevation"]["value"]
+        if elevation["kind"] != "house" or elevation.get("works"):
+            return []
+        skew = float(plan["value"].get("skew_per_m", 0.0))
+        ranges = []
+        for part in plan["value"]["parts"]:
+            if part["role"] != "range":
+                continue
+            u0, v0, u1, v1 = part["rect"]
+            corners = ((u0, v0), (u1, v0), (u1, v1), (u0, v1))
+            ranges.append({"id": part["id"],
+                           "polygon": [[u - skew * v, v] for u, v in corners],
+                           "confidence": plan["confidence"],
+                           "sources": list(plan["sources"]),
+                           "note": "Closed range in the draft plan. " + part["from"]})
+        return ranges
     claim = form.get("enclosed_left_annex") or {}
     if record.get("archetype") != "frame_tavern" or claim.get("value") is None:
         return []

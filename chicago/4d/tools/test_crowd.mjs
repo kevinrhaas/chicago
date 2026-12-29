@@ -1060,6 +1060,32 @@ for (const fail of [false, true]) {
     fair.dispose();
   }
 
+  // A 1933 fair outing or South Side stroll doubles back without leaving the
+  // pavement. The same actor walks through the turn even when first seen near
+  // the endpoint. A later handoff must use the reversed segment lengths.
+  for (const scene of ['1933', '1893']) for (const tier of ['full', 'balanced', 'light']) {
+    const fair = crowd.createCrowd({ humans, days, tier, scene });
+    const path = [[-5, -4], [2, -4], [5, -4]];
+    const row = { person: 'fair' + scene + '-stroll', wholeNear: scene === '1893', asset_id: 'dress_0', kind: 'stroll', far: true,
+      d: 4, minute: 600, phase: .9, pace: 1, path, returnPath: [...path].reverse() };
+    fair.addSource({ outdoors: () => [row] });
+    const start = made.length;
+    for (let i = 0; i < 57; i++) {
+      if (made[start]?.path?.arrived) made[start].path = null;
+      fair.update(.1, camera, { e: 0, n: 0 });
+      if (i === 9) ok(made[start]?.body && made[start].e > 4, tier + ' whole figure on the last metre');
+    }
+    const a = made[start];
+    ok(made.length === start + 1 && !a.disposed && a.e < 1, tier + ' same whole figure on the return');
+    const before = a.e;
+    camera.position.set(50, 1.6, 0);
+    for (let i = 0; i < 4; i++) fair.update(.1, camera, { e: 50, n: 0 });
+    const returned = fair.sample().find(p => p.key === row.person);
+    ok(a.disposed && returned && Math.abs(returned.e - before) < .7, tier + ' handoff after the turn stays on the same step');
+    camera.position.set(0, 1.6, 0);
+    fair.dispose();
+  }
+
   // T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost
   // figures at mid-distance, in every 1893 crowd"; "crowd clones stand side by side").
   {

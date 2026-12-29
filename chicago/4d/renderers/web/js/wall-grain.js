@@ -23,7 +23,11 @@
  *       flat. An upright board grained across its length is the fabric proof's
  *       defect 4, and it would be worse than no grain at all.
  *   `log` on the archetypes whose logs lie down -> hewn log. A palisade's logs
- *       stand up and a bridge's are piles and stringers, so neither is bound.
+ *       stand up. A bridge's piles and stringers stay unbound.
+ *   `deck` on a split-log bridge -> hewn log. The generator lays puncheons
+ *       across local X, so the deck top takes the same quarter turn as a
+ *       standing timber. The sawn drawbridge shares this material with
+ *       longitudinal rail boards and has a different finish.
  *
  * ## The grain
  *
@@ -92,7 +96,7 @@ export function wallFinishKey(sidecar) {
 
 /**
  * The relief this record's walls take, by material name:
- * `{ wall: { substrate, grain } | null, log: { substrate, grain } | null }`.
+ * `wall`, `log` or `deck`, each a substrate and grain rule or null.
  * A `null` leaves that material exactly as the town drew it before T-1963.
  */
 export function wallRelief(sidecar) {
@@ -111,5 +115,7 @@ export function wallRelief(sidecar) {
   } else if (STANDING_LOG_ARCHETYPES.has(archetype)) {
     log = { substrate: 'hewn_log', finish: null, grain: GRAIN_BARE, upright: true };
   }
-  return { wall, log };
+  const deck = archetype === 'bridge_timber' && valueOf(sidecar?.attributes?.deck_kind) === 'puncheon'
+    ? { substrate: 'hewn_log', finish: null, grain: GRAIN_BARE, upright: true } : null;
+  return { wall, log, deck };
 }

@@ -181,12 +181,12 @@ function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
   const interactions = createInteractions();
   const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'),
     models: read('interiors/furniture/models.json') };
-  const shells = [], problems = [];
+  const shells = [], grounds = [], problems = [];
   const lamps = read('interiors/light/lamps.json');
   const world = { interiorDaylight: () => ({ key: [3, 3, 3], keyDir: [0.4, 0.6, -0.7],
     fillUp: [0.8, 0.9, 1.1], ground: [0.3, 0.28, 0.25], exposure: 1, sunK: 1, nightK: 0 }) };
   const entry = createInteriorEntry({ THREE, world, scene: new THREE.Scene(), walker, interactions, prepare, problems,
-    landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts),
+    landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts), groundCut: (cuts) => grounds.push(cuts),
     libs: { door, job, batched, kit: { templates: [] }, library, cells, kits, furniture, light, lit, daylight, lampDraw, lamps } });
   entry.scan();
   const advance = (px, pz) => {
@@ -203,7 +203,7 @@ function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
     return door.toPlan(frame, s.e, s.n)[1];
   };
   const at = () => door.toPlan(frame, walker.state.e, walker.state.n);
-  return { camera, walker, interactions, entry, shells, problems, advance, at };
+  return { camera, walker, interactions, entry, shells, grounds, problems, advance, at };
 }
 
 function checkPatterns(x, finishes) {
@@ -678,7 +678,7 @@ for (const [name, id, hall, must, corner = false] of [
     let n = [-dz / L, dx / L];
     if (!inPoly([m[0] + n[0] * 0.5, m[1] + n[1] * 0.5], own.polygon)) n = [-n[0], -n[1]];
     const pt = (d) => [m[0] + n[0] * d, m[1] + n[1] * d];
-    const { camera, interactions, entry, walker, problems, advance, at } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
+    const { camera, interactions, entry, walker, problems, advance, at, grounds, shells } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
     // T-4628: a stoop whose flight runs down along the wall (the O'Leary cottages', as the 1871
     // photograph shows it) is climbed by its flight: from the ground past its lowest tread, up the
     // treads' middles to the landing. A stoop that comes straight out is walked square, as before.
@@ -703,6 +703,21 @@ for (const [name, id, hall, must, corner = false] of [
     assert.deepEqual(problems, []);
     const x = entry.entries.get(id);
     assert.ok(x?.graph);
+    const cuts = grounds.at(-1);
+    if (id === 'oleary_cottage_1871') {
+      assert.deepEqual(cuts.map(c => c.id), [id + ':front', id + ':rear']);
+      assert.deepEqual(shells.at(-1).map(c => c.id), [id], 'the shell still opens as one');
+      const local = cuts.map(c => c.pts.map(([e, n]) => door.toPlan(x.frame, e, n)));
+      assert.ok(!local.some(poly => inPoly([-2.45, -2], poly)), 'no hole in the yard beside the front cottage');
+      assert.ok(!local.some(poly => inPoly([0, 0.5], poly)), 'ground remains between cottages');
+      assert.ok(inPoly([0, -2], local[0]) && inPoly([-2.45, 2], local[1]), 'both cottages keep their own cut');
+      for (const c of cuts) {
+        close(c.floor_y, x.frame.y + plan.levels[0].floor_m);
+        close(c.top_y, x.frame.y + plan.footprint.eave_m);
+      }
+    } else {
+      assert.deepEqual(cuts.map(c => c.id), [id], 'joined and nonrectangular plans keep their original cut');
+    }
     if (flight.length) {
       // square from the street the landing's edge stands over the visitor's head: no way up it
       assert.ok(depth(...pt(1)) < -0.9, 'the landing is not climbed from the street');

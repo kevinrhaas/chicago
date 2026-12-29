@@ -281,11 +281,14 @@ ${paneGlsl}
       vec2 fairTf = fract(fairTx);
       vec2 fairUs = (floor(fairTx) + fairTf * fairTf * (3.0 - 2.0 * fairTf) + 0.5) / fairTexels;
       fairPhotoHeight = textureGrad(uPhotoStrip, vec3(fairUs, float(fairLayer)), fairGx / tile, fairGy / tile).r;
+      // Keep fine pigment in the colour only. Differentiating it as
+      // displacement made close trim glitter with pixels of deep shadow.
+      float fairTone = fairPhotoHeight;
       if (fairNear > 0.0 && fairLayer != ${L.metal}) {
         float fairGrain = fpNoise(fairUv * 310.0) * 0.65 + fpNoise(fairUv * 720.0 + 9.3) * 0.35 - 0.5;
-        fairPhotoHeight += fairGrain * ${NEAR_GRAIN.toFixed(2)} * min(1.0, fairNear * 0.5);
+        fairTone += fairGrain * ${NEAR_GRAIN.toFixed(2)} * min(1.0, fairNear * 0.5);
       }
-      diffuseColor.rgb *= clamp(1.0 + (fairPhotoHeight - 0.5) * 2.6 * FAIR_STRENGTH[fairLayer] * fairK, 0.3, 1.7);
+      diffuseColor.rgb *= clamp(1.0 + (fairTone - 0.5) * 2.6 * FAIR_STRENGTH[fairLayer] * fairK, 0.3, 1.7);
       float fairLine = 0.0;
       if (fairLayer == ${L.clapboard}) {
         // the shadow under each lap, about 4.5 in to the weather
@@ -315,7 +318,11 @@ ${paneGlsl}
         diffuseColor.rgb *= 0.9 + 0.2 * fpHash(vec2(floor((fairUv.x + 0.1 * mod(course, 2.0)) / 0.2), course));
       }
       diffuseColor.rgb *= 1.0 - clamp(fairLine, 0.0, 0.7) * fairK;
-      fairPhotoRelief = FAIR_RELIEF[fairLayer] * fairK * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
+      // Measure relief in metres per scan texel. A fixed 35 mm scale
+      // made a single bright texel on a baluster deeper than the trim.
+      float fairPitch = tile / fairTexels;
+      fairPhotoRelief = min(0.035, 0.6 * fairPitch) * FAIR_RELIEF[fairLayer] * fairK
+        * max(${NEAR_RELIEF_FLOOR.toFixed(2)}, 1.0 / (1.0 + fairNear));
       // the broad wander, two octaves (about 6 m and 1.5 m), and on walls the runs of wash and
       // grime down from sills and cornices: long up the face, narrow along it
       float fairWander = fpNoise(fairUv * 0.17 + 3.1) * 0.6 + fpNoise(fairUv * 0.7 + 7.7) * 0.4;
@@ -338,7 +345,7 @@ const relief = /* glsl */`
     vec2 fairDh = vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight));
     vec3 fairSx = dFdx(-vViewPosition), fairSy = dFdy(-vViewPosition);
     if (fairPhotoRelief > 0.0) {
-      vec2 fairD = fairDh * 0.035 * fairPhotoRelief;
+      vec2 fairD = fairDh * fairPhotoRelief;
       vec3 fairR1 = cross(fairSy, normal), fairR2 = cross(normal, fairSx);
       float fairDet = dot(fairSx, fairR1) * faceDirection;
       vec3 fairGrad = sign(fairDet) * (fairD.x * fairR1 + fairD.y * fairR2);
@@ -361,8 +368,39 @@ function patch(material, uniforms, bump) {
     if (bump) frag = frag.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + relief);
     shader.fragmentShader = frag;
   };
-  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-3:${bump ? 1 : 0}`;
+  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-4:${bump ? 1 : 0}`;
   material.needsUpdate = true;
+}
+
+// The Grand is one mesh. Its buff brick, painted trim, shaped stone and
+// flashings have separate tints in drawHotel (hotel-1893.js). Course lines
+// from the walls must not cross the 10 cm balusters or the window bars.
+function grandFinishes(geometry, families) {
+  const { color: colour, position } = geometry.attributes;
+  const tints = [
+    ['#efdab1', FAMILY.signpaint], ['#dac49d', FAMILY.carved],
+    ['#91816d', FAMILY.stone], ['#666b67', FAMILY.iron],
+    ['#704c32', FAMILY.signpaint], ['#b59978', FAMILY.cloth]
+  ];
+  for (const [tint, kind] of tints) {
+    const [r, g, b] = new THREE.Color(tint).toArray().map(Math.fround);
+    for (let i = 0; i < colour.count; i++) {
+      if (colour.getX(i) === r && colour.getY(i) === g && colour.getZ(i) === b) families[i] = kind;
+    }
+  }
+  // Broad panels of the same stone keep their masonry. The builder
+  // gives each face its own vertices, so this cannot cross an edge.
+  const index = geometry.index.array;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < index.length; i += 3) {
+    const u = index[i], v = index[i+1], w = index[i+2];
+    if (families[u] !== FAMILY.carved && families[u] !== FAMILY.stone) continue;
+    a.fromBufferAttribute(position, u);
+    b.fromBufferAttribute(position, v);
+    c.fromBufferAttribute(position, w);
+    if (Math.min(a.distanceToSquared(b), b.distanceToSquared(c), c.distanceToSquared(a)) > 0.8 ** 2)
+      families[u] = families[v] = families[w] = FAMILY.stone;
+  }
 }
 
 /**
@@ -389,7 +427,9 @@ export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full
     const geometry = mesh.geometry;
     if (family && !geometry.attributes.aFairFamily) {
       const n = geometry.attributes.position.count;
-      geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n).fill(family), 1));
+      const families = new Uint8Array(n).fill(family);
+      if (mesh.name === 'context:fair:hotel_59th_1893' && geometry.attributes.color) grandFinishes(geometry, families);
+      geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(families, 1));
     }
     // T-4621: the flat windows of the pieces outside the halls' own coat (which draws its sash
     // from the atlas) become windows, at every detail level, phones too: eight bytes a vertex
