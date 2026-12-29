@@ -15,7 +15,7 @@
 :root{
   color-scheme:dark;
   --page:#0A1426;--page-deep:#060D1A;--panel:rgba(16,32,58,.86);--panel-solid:#12233F;--panel-raised:#1A3052;
-  --ink:#ECE6D8;--ink-dim:#A7B4C8;--ink-faint:#6C7C96;--edge:#2A3F63;--edge-strong:#3E5A86;
+  --ink:#ECE6D8;--ink-dim:#A7B4C8;--ink-faint:#8D9BB2;--edge:#2A3F63;--edge-strong:#3E5A86;
   --accent:#8CF5A8;--accent-ink:#0A1426;--signal:#D6352B;--lamp:#F3A43B;--hazard:#E8C547;--sky:#7EC8E3;
   --screen:#07130F;--glow:rgba(90,140,230,.16);
   --display:'Barlow Semi Condensed',ui-sans-serif,system-ui,sans-serif;
@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 .mono,.label{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px}
 .label{color:var(--accent);display:inline-flex;align-items:center;gap:10px}
 .label::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
-.label.amber{color:var(--lamp)}.label.red{color:var(--signal)}.label.sky{color:var(--sky)}
+.label.amber{color:var(--lamp)}.label.red{color:#FF877D}.label.sky{color:var(--sky)}
 
 /* ---- Top bar ------------------------------------------------------------------------ */
 .bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--page) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--edge) 70%,transparent)}
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit}
 @media(max-width:1020px){.status{display:none}}
 @media(max-width:900px){
   .menu-btn{display:grid}
-  .menu{position:fixed;inset:62px 0 auto 0;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gutter) 18px;background:color-mix(in srgb,var(--page-deep) 97%,transparent);border-bottom:1px solid var(--edge);transform:translateY(-8px);opacity:0;visibility:hidden;transition:.25s var(--ease)}
+  .menu{position:fixed;inset:62px 0 auto 0;max-height:calc(100dvh - 62px);overflow-y:auto;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gutter) 18px;background:color-mix(in srgb,var(--page-deep) 97%,transparent);border-bottom:1px solid var(--edge);transform:translateY(-8px);opacity:0;visibility:hidden;transition:.25s var(--ease)}
   .menu a{font-size:13px;padding:15px 4px;border-bottom:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
   .menu a[aria-current="page"]::after{left:0;right:auto;width:3px;top:12px;bottom:12px;height:auto}
   .bar[data-open] .menu{transform:none;opacity:1;visibility:visible}
@@ -318,10 +318,11 @@ a.era:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 1
 /* ---- Film player dialog ----------------------------------------------------------------------------------------- */
 dialog.player{width:min(1180px,100% - 24px);padding:0;border:1px solid var(--edge-strong);border-radius:var(--r-screen);background:var(--page-deep);color:var(--ink)}
 dialog.player::backdrop{background:rgba(3,7,14,.86);backdrop-filter:blur(6px)}
-.player-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 16px;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
-.player-bar button{width:38px;height:38px;border:1px solid var(--edge-strong);border-radius:4px;background:transparent;cursor:pointer;display:grid;place-items:center}
+.player-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 16px;font:400 11px/1.45 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
+.player-bar button{flex:none;width:44px;height:44px;border:1px solid var(--edge-strong);border-radius:4px;background:transparent;cursor:pointer;display:grid;place-items:center}
 .player-bar svg{width:16px;height:16px}
-dialog.player video{width:100%;aspect-ratio:16/9;background:#000}
+dialog.player video{width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 110px);object-fit:contain;background:#000}
+html:has(dialog.player[open]){overflow:hidden}
 
 /* ---- Reveal on scroll ------------------------------------------------------------------------------------------- */
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
@@ -436,7 +437,7 @@ dialog.player video{width:100%;aspect-ratio:16/9;background:#000}
 .subnav a{flex:none;text-decoration:none;font:500 10.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-dim);padding:10px 12px;border-radius:4px;border:1px solid transparent}
 .subnav a:hover{color:var(--ink);border-color:var(--edge)}
 .subnav a[aria-current="page"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.hero.full{min-height:100svh;max-height:none}
+.hero.full{min-height:calc(100svh - 63px);max-height:none}
 .hero.full .hero-in{padding-bottom:clamp(56px,9vh,110px)}
 .hero .kicker{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font:400 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
 .hero .kicker b{color:var(--ink);font-weight:500}
@@ -587,11 +588,8 @@ pre.code{max-width:100%;font-size:12.5px}
 .launch-year .dev-tag{position:absolute;top:-9px;right:12px;background:var(--panel)}
 .yr small .dev-tag{margin-left:6px}
 
-/* Preview (T-3796): the site is early. A quiet pill in the corner, dismissed for good with ×. */
+/* Feedback shortcut, dismissed for good with ×. */
 .preview{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;height:36px;padding:0 4px 0 14px;border:1px solid color-mix(in srgb,var(--edge-strong) 80%,transparent);border-radius:999px;background:color-mix(in srgb,var(--page-deep) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.35);font:400 13px/1 var(--body);color:var(--ink-dim);white-space:nowrap;animation:preview-in .5s var(--ease) .8s both}
-.preview b{display:inline-flex;align-items:center;gap:8px;font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lamp)}
-.preview b::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
-.preview b::after{content:'';width:1px;height:14px;margin-left:4px;background:var(--edge)}
 .preview a{color:var(--ink);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);padding-bottom:1px;transition:color .2s,border-color .2s}
 .preview a:hover{color:var(--accent);border-color:var(--accent)}
 .preview button{display:grid;place-items:center;width:28px;height:28px;margin-left:-4px;border:0;border-radius:50%;background:transparent;color:var(--ink-faint);cursor:pointer;transition:color .2s,background .2s}
@@ -599,8 +597,11 @@ pre.code{max-width:100%;font-size:12.5px}
 .preview button svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round}
 .preview.out{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
 @keyframes preview-in{from{opacity:0;transform:translateY(8px)}}
-/* T-4104: on a phone the fixed Preview pill sat over the hero kicker (three wrapped lines at the foot of the first screen); phones drop the kicker. */
-@media(max-width:600px){.hero.full .kicker{display:none}.hero.full .hero-in{padding-bottom:104px}}
+/* Keep the feedback link clear of captions and tap targets on narrow screens. */
+@media(max-width:1180px){
+  .preview{position:static;width:max-content;margin:12px auto calc(20px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){.hero.full .kicker{display:none}}
 @media(prefers-reduced-motion:reduce){.preview{animation:none}.preview.out{transition:none}}
 @media print{.preview{display:none}}
 /* Technicians: every address the app reads, in groups that open (#links). */
@@ -665,6 +666,49 @@ pre.code{max-width:100%;font-size:12.5px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:clamp(28px,4vw,48px)}
 .duo figure{margin:0}
 @media(max-width:620px){.duo{grid-template-columns:1fr}}
+
+/* One pause control for the silent background films. */
+.loop-toggle{position:absolute;z-index:1;top:24px;right:26px;width:44px;height:44px;display:grid;place-items:center;
+  cursor:pointer;border:1px solid var(--edge-strong);border-radius:50%;background:rgba(6,13,26,.75);color:var(--ink)}
+.loop-toggle:hover{color:var(--accent);border-color:currentColor}
+.loop-toggle::before{content:"";width:13px;height:16px;border-inline:4px solid currentColor}
+.loop-toggle.paused::before{height:0;width:0;margin-left:3px;border:8px solid transparent;border-left:13px solid currentColor;border-right:0}
+
+/* Keep titles and film controls legible against moving backgrounds. */
+.hero:has(.hero-media) .lede{color:#D1D8E2}
+.hero:has(.hero-media) .hero-in{text-shadow:0 1px 6px var(--page-deep)}
+.hero:has(.hero-media) .btn{text-shadow:none}
+.hero:has(.hero-media) .btn.ghost{background:rgba(6,13,26,.7)}
+@media(max-width:860px){
+  .hero:has(.hero-media)::before{background:linear-gradient(180deg,rgba(6,13,26,.32),rgba(6,13,26,.7) 48%,rgba(6,13,26,.86))}
+}
+@media(max-width:600px){
+  .hero.short .hero-in{padding-block:60px 46px}
+  .hero.full .hero-in{padding-block:80px 46px}
+  .hero.full .rec{top:41px}
+  .hero.full .loop-toggle{left:26px;right:auto}
+  .hero.full .label{font-size:clamp(10px,2.4vw,11px);letter-spacing:.06em;gap:6px}
+  :is([data-page="home"],[data-page="players"]) .hero .acts{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px}
+  [data-page="home"] .hero .acts{grid-template-columns:1fr 1.55fr}
+  :is([data-page="home"],[data-page="players"]) .hero .btn{font-size:11px;letter-spacing:.08em;padding:6px 10px;line-height:1.35;text-align:center}
+  :is([data-page="home"],[data-page="players"]) .hero .btn.go{grid-column:1/-1}
+  [data-page="eras"] .readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-page="eras"] .readout{justify-content:center;min-height:44px}
+}
+
+/* Put the trailer control on the establishing shot without loading another film. */
+.year-trailer{position:absolute;bottom:14px;left:14px;z-index:2;max-width:calc(100% - 28px);min-height:46px;
+  display:flex;align-items:center;gap:11px;padding:10px 15px;border:1px solid var(--accent);border-radius:var(--r);
+  background:rgba(6,13,26,.9);color:var(--accent);font:500 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.year-trailer::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}
+.year-trailer:is(:hover,:focus-visible){background:var(--panel-raised)}
+.year-trailer small{display:block;color:var(--ink);font:500 14px/1.4 var(--body);text-transform:none;letter-spacing:normal}
+[data-page="eras"] .sec[id]{scroll-margin-top:64px}
+#catalogue{scroll-margin-top:132px}
+@media(max-width:520px){
+  .year-trailer{left:10px;bottom:10px;padding:8px 10px;gap:8px;max-width:calc(100% - 20px)}
+  .year-trailer small{font-size:13px}
+}
 
 /* In-page shortcuts use ordinary anchors, including without JavaScript. */
 .visit-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

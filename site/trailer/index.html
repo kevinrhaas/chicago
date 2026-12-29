@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trailer — 4D Chicago</title>
-<meta name="description" content="The 4D Chicago trailer: early Chicago as it has never been seen, faithfully rebuilt from the record. Walk it. Ride it. Live it.">
+<title>Trailers — 4D Chicago</title>
+<meta name="description" content="Watch the 4D Chicago trailer, the 30-second cut or a short film for each of six years from 1812 to 1933.">
 <meta name="theme-color" content="#060D1A">
 <meta property="og:title" content="4D Chicago — the trailer">
 <meta property="og:description" content="Early Chicago as it has never been seen, faithfully rebuilt from the record. Walk it. Ride it. Live it.">
@@ -23,62 +23,110 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--page);color:var(--ink);font:500 16px/1.4 'Barlow',system-ui,sans-serif}
 body{display:flex;flex-direction:column;min-height:100dvh}
-.stage{flex:1;display:grid;place-items:center;position:relative;min-height:0}
-video{display:block;width:100%;height:100%;max-height:calc(100dvh - 64px);object-fit:contain;background:#000}
-.play{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;border:1px solid rgba(140,245,168,.6);
+.stage{flex:1;display:grid;place-items:center;position:relative;min-height:160px;background:#000}
+.notice{color:var(--ink);background:var(--accent-ink);font-size:15px;text-align:center;margin:0;padding:8px 16px}
+.notice strong{color:#F3A43B}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.play{position:absolute;inset:0;margin:auto;width:clamp(64px,14vmin,96px);height:clamp(64px,14vmin,96px);border-radius:50%;border:1px solid rgba(140,245,168,.6);
   background:rgba(6,13,26,.55);color:var(--accent);display:grid;place-items:center;cursor:pointer;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .25s cubic-bezier(.4,0,.2,1),background .25s}
 .play:hover,.play:focus-visible{transform:scale(1.06);background:rgba(6,13,26,.75)}
 .play:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .play svg{width:38px;height:38px;margin-left:6px}
 .playing .play{display:none}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));
+.bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));
   border-top:1px solid var(--edge);font-family:'Barlow Semi Condensed',system-ui,sans-serif;letter-spacing:.04em}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:17px}
 .brand svg{width:26px;height:26px;color:var(--accent)}
-.links{display:flex;gap:16px;align-items:center}
-.links a{color:var(--dim);text-decoration:none;font-size:15px}
-.links a:hover{color:var(--ink)}
-.links a.go{color:var(--accent-ink);background:var(--accent);padding:7px 14px;border-radius:6px}
-.links a[aria-current]{color:var(--ink)}
-@media (max-width:420px){.links .cut{display:none}}
+.links{display:flex;gap:4px;align-items:center}
+.links a,.go{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:6px 10px;border-radius:6px;color:var(--dim);text-decoration:none;font-size:16px}
+.cut span{margin-left:.25em}
+.links a:hover{color:var(--ink);background:var(--edge)}
+.links a[aria-current]{color:var(--accent);background:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.go{color:var(--accent-ink);background:var(--accent);padding-inline:16px}
+@media(max-width:820px){
+  .bar{flex-wrap:wrap;gap:8px}
+  .links{order:3;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}
+  .links a{padding:4px;text-align:center}
+  .links a.cut span{display:none}
+}
+@media(max-width:495px){.links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:500px){.bar{padding-block:4px}.links a,.go{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.play{transition:none}.play:hover,.play:focus-visible{transform:none}}
 </style>
 <script src="../js/films.js"></script>
 </head>
 <body>
+<p class="notice" id="warning" hidden><strong>Adult</strong> · The 1812 trailer shows graphic battle violence.</p>
 <main class="stage" id="stage">
-  <video id="film" controls playsinline preload="metadata" poster="../media/films/reel.jpg" aria-label="4D Chicago trailer"></video>
+  <video id="film" controls playsinline preload="metadata" aria-label="4D Chicago trailer"></video>
   <button class="play" id="play" type="button" aria-label="Play the trailer with sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="currentColor"/></svg></button>
 </main>
 <footer class="bar">
   <a class="brand" href="../" aria-label="4D Chicago, home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>4D Chicago</a>
-  <nav class="links" aria-label="Trailer">
-    <a class="cut" id="full" href="./">Full trailer</a>
-    <a class="cut" id="short" href="./?cut=30">30 s cut</a>
-    <a class="go" href="../4d/">Play it</a>
+  <nav class="links" aria-label="Choose a trailer">
+    <a class="cut" id="full" href="./" aria-label="Full trailer">Full<span> trailer</span></a>
+    <a class="cut" id="short" href="./?cut=30" aria-label="30 s cut">30 s<span> cut</span></a>
+    <a href="./?year=1812" aria-label="1812 · Fort Dearborn · Adult · Graphic battle violence">1812</a>
+    <a href="./?year=1835" aria-label="1835 · The river town">1835</a>
+    <a href="./?year=1871" aria-label="1871 · The Great Fire">1871</a>
+    <a href="./?year=1893" aria-label="1893 · The White City">1893</a>
+    <a href="./?year=1904" aria-label="1904 · Prairie Avenue">1904</a>
+    <a href="./?year=1933" aria-label="1933 · A Century of Progress">1933</a>
   </nav>
+  <a class="go" href="../4d/">Play it</a>
 </footer>
 <script>
-// The trailer by its film id, so this link always plays the current cut (js/films.js is
-// regenerated by site_films_ingest.mjs whenever the trailer is re-cut). ?cut=30 plays the short cut.
+// Limit choices to the links in the player. Unknown URLs keep the full trailer.
 (function () {
-  var FILMS = window.CHICAGO_FILMS || { files: {} };
-  var short = new URLSearchParams(location.search).get('cut') === '30';
-  var id = short && FILMS.files['trailer-30'] ? 'trailer-30' : 'reel';
-  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
-  var base = local && FILMS.localBase ? FILMS.localBase : FILMS.base;
-  var video = document.getElementById('film'), stage = document.getElementById('stage');
-  document.getElementById(id === 'reel' ? 'full' : 'short').setAttribute('aria-current', 'page');
-  if (id !== 'reel') video.poster = '../media/films/' + id + '.jpg';
-  if (FILMS.files[id]) video.src = base + FILMS.files[id];
-  var play = document.getElementById('play');
-  video.controls = false; // a clean poster until the first play; the player's own controls after
-  play.addEventListener('click', function () {
-    var p = video.play();
-    if (p && p.catch) p.catch(function () {});
+  const films = window.CHICAGO_FILMS || { files: {} };
+  const params = new URLSearchParams(location.search);
+  const year = params.get('year');
+  const annual = [...document.querySelectorAll('.links a:not(.cut)')].find(a => a.textContent === year);
+  const short = params.get('cut') === '30';
+  const current = annual || document.getElementById(short ? 'short' : 'full');
+  const id = annual ? 'trailer-' + year : short ? 'trailer-30' : 'reel';
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
+  const base = local && films.localBase ? films.localBase : films.base;
+  const video = document.getElementById('film'), stage = document.getElementById('stage');
+  const play = document.getElementById('play'), label = current.getAttribute('aria-label');
+  current.setAttribute('aria-current', 'page');
+  document.title = label + ' — 4D Chicago';
+  video.setAttribute('aria-label', label);
+  play.setAttribute('aria-label', 'Play ' + label + ' with sound');
+  video.poster = '../media/films/' + id + '.jpg';
+  if (annual) {
+    const go = document.querySelector('.go');
+    go.href += '#' + year;
+    go.textContent = 'Explore ' + year;
+  }
+  if (id === 'trailer-1812') {
+    document.getElementById('warning').hidden = false;
+    video.preload = 'none';
+  }
+  video.controls = false;
+  function unavailable() {
+    play.hidden = true;
+    stage.classList.add('playing');
+    const message = document.createElement('p');
+    message.className = 'notice';
+    message.setAttribute('role', 'alert');
+    message.textContent = 'This film could not load. Try another trailer or reload the page.';
+    stage.before(message);
+  }
+  if (!films.files[id]) return unavailable();
+  video.addEventListener('error', unavailable, { once: true });
+  video.src = base + films.files[id];
+  play.addEventListener('click', () => {
+    video.play().catch(() => { video.controls = true; });
   });
-  video.addEventListener('play', function () { stage.classList.add('playing'); video.controls = true; });
-  video.addEventListener('ended', function () { stage.classList.remove('playing'); });
+  video.addEventListener('play', () => {
+    video.controls = true;
+    if (document.activeElement === play) video.focus();
+    stage.classList.add('playing');
+  });
+  video.addEventListener('ended', () => { stage.classList.remove('playing'); });
 })();
 </script>
 </body>

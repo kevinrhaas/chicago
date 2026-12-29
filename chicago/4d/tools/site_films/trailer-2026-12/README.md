@@ -12,9 +12,11 @@ Follow it with the balloon rising into the sky, then cut to the existing firewor
 Enter the 1933 Midway dolly at 2.75 seconds and leave while the stalls still fill both
 edges. The separate looping Midway clip uses the same interior stretch.
 
-The review master copies all 4,564 audio packets and 2,214 of 2,337 video packets
-from the 24 December release. The only new frames are 1399–1480 and 2016–2056
+The initial 29 December review master copied all 4,564 audio packets and 2,214 of 2,337 video packets
+from the 24 December release. Its only new frames were 1399–1480 and 2016–2056
 (zero based). The updated cut list also supports a fresh render from the takes.
+
+The [final Ultra conform](ultra-1229/README.md) uses that approved review master as its reference. It refreshes 15 shots inside the approved cuts. For the installed master, use the verification report and edit lists there.
 
 ## The 24 Dec update
 

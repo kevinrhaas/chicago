@@ -1,3 +1,11 @@
+## Trailers and Peristyle lighting (T-4756)
+
+The 1893 Peristyle used one rectangle of lights at the height of the central attic. Both wings now use the cornice below the parapet, just over eight metres lower. The gate and wing lights share their datum and plan axes with the masonry. The illumination test checks each bulb against the trim in both detail modes. The fireworks cameras were re-filmed after the fix.
+
+The approved 2,337-frame reel is the comparison master. The pickups cover 15 fair shots. All other decoded frames and video packets, all presentation times and the entire audio stream are checked against it. The six captioned year trailers use the Portage recording and play on request. The 1812 film carries a warning about its staged adult battle and waits for Play. Its battle footage is absent from the automatic loops.
+
+At the fort wharf the planting mask now clears the skiff’s turning circle and tapers to a narrow lane across the reeds. The evacuation wagons carry seated figures without starting a walking stride. On the sand bank, a fall can begin on one knee, on both knees or standing. The knees fold, the hands brace and the body settles into the held position. The fall test follows the actual 1812 figures on level and sloping ground. The adult battle now gives the fighters separate approaches around the fallen figures. A stage test checks their reach and clearance through the exchange.
+
 ## Approaching a crowd (T-4325)
 
 The first walk on Prairie Avenue used to submit whole figures behind the eye, even when none of their parts could reach the picture. The street layer now checks a generous moving volume separately for the eye and the sun. The first pose still supplies the original sorting centre. A fixed-camera Metal comparison with those checks enabled and disabled produced identical pixels at five stops. Route checks for horse teams use the same ground samples, with time left for the browser to draw between groups of readings.

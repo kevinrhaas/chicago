@@ -1,3 +1,7 @@
+## Trailer pickups (T-4756)
+
+Use the camera jobs and frame lists in `tools/site_films/trailer-2026-12/ultra-1229/` to compare later scenery changes at the same positions. Check the Peristyle from the shore and the Grand Basin at night. For any future replacement, keep a frame-level comparison against the approved reel and check the media host before merging.
+
 ## First visits and repeat walks (T-4325)
 
 Time the first six seconds of walking separately from the return on Lake Street and Prairie Avenue. Track arrival of each close model, the wait after its source becomes ready, and the first use of large colour maps. Keep the full crowd and drawing buffer. Compare view and shadow draw counts and matched pixels, including a turn back toward a person whose shadow remained in sight. The outstanding targets include a 3 ms people p95 and full-detail frame pacing on a 120 Hz Mac.

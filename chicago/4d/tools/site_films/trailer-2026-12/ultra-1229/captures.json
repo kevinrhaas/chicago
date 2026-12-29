@@ -1,12 +1,44 @@
 {
   "revision": "b4be55dfe4bdb5d313e60e320690aad569dbff5f",
   "fps": 24,
-  "renderer_changes": "The three 1893 night shots include lighting_fix. The 1812 and 1904 shoots include fall_fix (including the seated gait change). The skiff also uses wharf_fix. See individual jobs for SHA-256 values.",
+  "renderer_changes": "The three 1893 night shots include lighting_fix. The 1812 and 1904 shoots include fall_fix (including the seated gait change). The skiff also uses wharf_fix. The bank uses the revised adult battle sidecar. See individual jobs for SHA-256 values.",
   "clips": {
     "1812-river-boat": {
       "frames": 168,
       "source_sha256": "93b9888a526b4e9dcaf7316e4d7fdeb395ac8399fa2743c6a66db9ad6b4bafc5",
       "camera_spec_sha256": "1b403adcef5b57868b77e4a9c9018411afb72a568fa227847720b0d5f967622a",
+      "before": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "state": {
+          "on": true,
+          "eligible": true,
+          "drawn": true,
+          "streetMode": "combined",
+          "shadowMap": 6144,
+          "frames": 8,
+          "w": 1920,
+          "h": 1080,
+          "bytes": 87091200
+        },
+        "people": "ultra",
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      },
+      "after": {
+        "detail": "full",
+        "ultra": true,
+        "shadow": 6144,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "1812-the-bank": {
+      "frames": 192,
+      "source_sha256": "e71929d359957c36f483846521e2203d3f91b19ff8f60358cf73cabf0adb5944",
+      "camera_spec_sha256": "65030bbb9c3e101f95e74f21ff92ad7f3e94513ae57fd72d41bc08d676ea945f",
       "before": {
         "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
         "state": {
