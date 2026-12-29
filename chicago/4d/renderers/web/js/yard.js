@@ -692,7 +692,7 @@ function emitV(buf, p, n, level, uv, g, k) {
 }
 
 /**
- * One box, 12 triangles before cuts or boarding, flat-shaded from its own face normals. `u` is the
+ * One box, 12 triangles, flat-shaded from its own face normals. `u` is the
  * horizontal unit vector along the box's length; up is world Y always.
  * Deliberately the same helper shape as the enclosure and signage layers' —
  * three layers drawing small timber the same way is one thing to reason about.
