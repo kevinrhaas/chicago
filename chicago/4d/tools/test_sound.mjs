@@ -2,8 +2,33 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createSound, curve } from '../renderers/web/js/sound.js';
+import { selectScene, createStudioScore } from '../renderers/web/js/studio-score.js';
 import { createJourney } from '../renderers/web/js/journey.js';
 import { createRecordedAudio, STATEMENT, MUSIC_FADE, nearbyWater, waterKind, musicFor, windGain, playlistOrder, scoreCueFor } from '../renderers/web/js/recorded-audio.js';
+
+// Studio music is optional. A stop can override a district without dropping
+// the local river layer, including two goals at the same destination.
+{
+  const route = { opening: 'arrival', bed: 'travelling', closing: 'home',
+    stops: { gate: 'welcome', back: 'return' }, fx: { gate: [['bell', .3, false]] } };
+  const score = { maps: { '1835': { gain: .8, rate: 1, zones: { river: 'water', walk: 'street', inside: 'inn' },
+    fx: { river: [['ripples', .2, true]] }, routes: { walkA: route } } } };
+  const near = { year: '1835', water: 'river', distance: 20, moving: true };
+  const choose = extra => selectScene(score, { ...near, ...extra });
+  assert.equal(choose({year: '1812'}), null);
+  assert.equal(choose({}).cue, 'water');
+  assert.equal(choose({distance: 58}).cue, 'street');
+  assert.equal(choose({room: true}).cue, 'inn');
+  const gate = choose({jaunt: {id: 'walkA', stop: 'gate'}});
+  assert.equal(gate.cue, 'welcome');
+  assert.deepEqual(gate.fx.map(f => f.id), ['ripples', 'bell']);
+  assert.equal(choose({trek: {id: 'walkA', goal: {id: 'back'}}}).cue, 'return');
+  assert.equal(choose({jaunt: {id: 'walkA', phase: 'closing'}}).cue, 'home');
+  const player = createStudioScore({ctx: {}, preview: score});
+  assert.equal(player.sync({...near, active: false, musicOn: true}), false);
+  assert.deepEqual(player.state.playing, []);
+  player.dispose();
+}
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../renderers/web/audio/catalog.json', import.meta.url)));
 assert.deepEqual(['1812','1835','1904'].map(y => musicFor(catalog,y).length), [3,2,10]);
