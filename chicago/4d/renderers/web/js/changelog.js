@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4419, ts: '2026-12-30T04:58:02.364Z', date: 'Dec 29, 2026, 10:58 PM CT', title: 'Arrival shows elapsed time when estimates are uncertain', kind: 'improvement',
+    items: [
+      'The town starts loading while your device checks its graphics settings.',
+      'When progress slows or the remaining work is hard to predict, the clock shows how long you’ve waited.',
+      'The arrival tip explains how to find people you can greet in Nearby.',
+    ] },
   { v: 4418, ts: '2026-12-30T03:12:41.989Z', date: 'Dec 29, 2026, 9:12 PM CT', title: 'Less waiting for street shadows', kind: 'improvement',
     items: [
       'Buildings can cast shadows as soon as they are ready while the city prepares moving faces and clothing between frames.',
