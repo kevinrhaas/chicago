@@ -68,6 +68,26 @@ const sample = () => ({ calls: 236, tris: 907703, geo: 410, tex: 61, w: 390, h: 
   assert.equal(wasCut(lostPrev, clock + STALE_MS + 60_000), false, 'an old record is not shown');
 }
 
+// T-4808: a logger timestamp is a lower bound, independent of the wall
+// clock since the previous page's Depart. A later sample can be the last record.
+{
+  const boot = { entries: [{ t: 659, k: 'flat', to: 'first' }] };
+  assert.match(summary(boot), /^Page stopped\. Last record 659 ms into the visit/);
+  const ride = { entries: [{ t: 46648, k: 'ready' }, { t: 768865, k: 'nav', level: 1, app: 'inspect' }],
+    last: { t: 766486 } };
+  assert.match(summary(ride), /Last record 768.9 s .*nav app=inspect level=1 \(0 ms before\)/);
+  const stopped = { ...ride, build: 'DEV PREVIEW · dev@12568634c · Dec 29, 2026, 5:12 PM CT' };
+  const oldPage = createBlackbox({ year: '1933', build: 'dev@abcdef123',
+    store: { getItem: () => JSON.stringify(stopped), setItem() {} } }).previous;
+  assert.match(summary(oldPage), /Build dev@12568634c\./);
+  assert.doesNotMatch(summary(oldPage), /dev@abcdef123/);
+  const panel = { entries: [{ t: 851900, k: 'nav', app: 'confidence', level: 1 }] };
+  assert.match(summary(panel), /Last record 851.9 s .*nav app=confidence level=1/);
+  assert.doesNotMatch(summary(panel), /xray|confidence-request/i);
+  ride.last.t = 769365;
+  assert.match(summary(ride), /Last record 769.4 s .*nav app=inspect level=1 \(500 ms before\)/);
+}
+
 // A page put in the background and discarded later was not cut off doing anything.
 {
   const ls = store();

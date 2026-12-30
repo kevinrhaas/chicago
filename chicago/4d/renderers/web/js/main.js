@@ -138,7 +138,7 @@ import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSlice
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
-import { createCrashGuard } from './crash-guard.js';
+import { createCrashGuard, releaseOnDeparture } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { rendererStartup } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
@@ -2316,6 +2316,17 @@ api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast
 if (!isFairScene(YEAR)) void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
+// A reset during download used to leave only graphics setup in the record.
+// Sample the scene at most once per interval, never once per building.
+let lastSceneStep = -Infinity;
+bootController.on('phaseprogress', ({ phase, at }) => {
+  if (phase.id !== 'scene' || document.hidden || at - lastSceneStep < BLACKBOX_SAMPLE_MS) return;
+  lastSceneStep = at;
+  blackbox.log('scene', { to: `${phase.unitsDone}/${phase.units}` });
+});
+bootController.on('phasestart', ({ phase }) => {
+  if (phase.essential && !document.hidden) blackbox.log('phase', { to: phase.id });
+});
 bootController.on('ready', () => blackbox.log('ready'));
 const bootCheckpoint = createCheckpoint();
 // T-3867: A SEASON CHOSEN IN TOWN re-grows its trees on the Scene detail switch's
@@ -2563,6 +2574,7 @@ async function boot() {
   if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
   const renderer = new THREE.WebGLRenderer(rendererOptions);
   installDisposalSafeCompilation(renderer);
+  if (lowMem) releaseOnDeparture(window, renderer);
   const paceGpu = browser32 && !coarse;
   if (paceGpu) {
     // Seed three's unpack cache on the new context. Otherwise the first card or
@@ -9682,6 +9694,7 @@ async function boot() {
     return null;
   }
   const timeNavCtx = {
+    onClockKey: (id, rate) => blackbox.log('clock', { id, to: rate }),
     mode: () => { const m = timeNavMode(); return (m === 'fire' || m === 'after') && !sequence() ? 'town' : m; },
     chip: chipEl,
     dateLine: () => {

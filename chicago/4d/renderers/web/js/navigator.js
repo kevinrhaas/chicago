@@ -252,6 +252,15 @@ export function createNavigator({
     const max = names().length - 1;
     const was = level;
     level = Math.max(0, Math.min(max, next));
+    // T-4819: do not leave the phone's selection attached to a hidden
+    // inspector. Keep selections outside the sheet and while reading it.
+    if (was > 0 && level === 0 && isPhone()) {
+      const selection = root.ownerDocument?.getSelection?.();
+      if (selection?.rangeCount && !selection.isCollapsed &&
+          root.contains(selection.anchorNode) && root.contains(selection.focusNode)) {
+        selection.removeAllRanges();
+      }
+    }
     if (level === 0) { registry.dockPending(); setPaused(false); }
     paintLevel();
     if (was > 0 && level === 0 && (by === 'hand' || by === 'back')) announce(str('nav.a11y.closed'), { doc: root.ownerDocument });

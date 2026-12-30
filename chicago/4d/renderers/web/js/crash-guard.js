@@ -49,6 +49,7 @@ export const LOW_QUALITY = 1;
 export const NOTICE = {
   memory: 'Detail lowered: this device ran out of memory last time. Settings can raise it again.',
   contextReset: 'The display was interrupted. Waiting for it to recover…',
+  contextWaiting: 'The display was interrupted. Wait for it to recover or reload to restart this visit.',
   contextLowered: (tier) => `Detail lowered to ${tier}: this device ran short of graphics memory again. Reload to continue; Settings can raise it again.`,
   contextFloor: 'This device ran short of graphics memory again. Reload to continue.',
 };
@@ -109,6 +110,7 @@ export function createCrashGuard({
   let beatTimer = null;
   let liveTimer = null;
   let card = null;
+  let manualReload = false;
 
   // The local mirror is one entry per tab, so a second tab's clean exit cannot
   // take down the first one's marker. The tab's id lives in its session storage.
@@ -164,7 +166,11 @@ export function createCrashGuard({
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" '
         + 'stroke-width="2" stroke-linecap="round"/></svg></button>';
       card.querySelector('.crash-notice-close').addEventListener('click', dismiss);
-      card.querySelector('.crash-notice-reload').addEventListener('click', () => reload());
+      card.querySelector('.crash-notice-reload').addEventListener('click', () => {
+        if (manualReload) return;
+        manualReload = true;
+        reload();
+      });
       card.querySelector('.crash-notice-copy').addEventListener('click', (e) => {
         const button = e.currentTarget;
         const text = button.dataset.copy ?? '';
@@ -233,6 +239,7 @@ export function createCrashGuard({
   }
   function onPageshow(e) {
     // Back from the back-forward cache inside the first minute: watch again.
+    if (e.persisted) manualReload = false;
     if (e.persisted && !state.cleared && state.boot) { writeMarker(); startBeat(); }
   }
 
@@ -282,11 +289,14 @@ export function createCrashGuard({
       ss.set(LOSSES_KEY, state.sessionLosses);
       if (state.sessionLosses === 1 && state.reloads === 0) {
         pending = true;
-        show(NOTICE.contextReset);
+        // T-4820: during a walk a browser may never send a restore.
+        // Keep waiting, but give the visitor a way out without force-quitting.
+        const walking = !!liveTimer || state.cleared;
+        show(walking ? NOTICE.contextWaiting : NOTICE.contextReset, { reloadButton: walking });
         // On 32-bit Chrome a GPU restart left 1835 on the arrival screen for
         // over twelve minutes. Only arm this deadline before live(), and
         // only on an actual loss, never on a slow load.
-        if (!liveTimer && !state.cleared && win?.setTimeout) {
+        if (!walking && win?.setTimeout) {
           timer = win.setTimeout(() => recover(false), BOOT_RESTORE_MS);
         }
         return;
@@ -306,6 +316,7 @@ export function createCrashGuard({
     function recover(restored) {
       if (!pending) return;
       cancelRecovery();
+      if (manualReload) return; // restore raced the visitor's Reload
       if (restored && !needsReload()) { dismiss(); return; }
       // Restart below the profile that lost its context, even on the first loss.
       const from = graphics();
@@ -327,4 +338,30 @@ export function createCrashGuard({
   }
 
   return { state, boot, resolveGraphics, live, chosen, watchContext, dismiss, show };
+}
+
+/**
+ * T-4808. A second visit can start while the first one's renderer is still
+ * waiting for collection. Give back its context on final departure, even
+ * during arrival. A cached page must still work on Back. Install before the
+ * recovery listeners so a deliberate release cannot request a reload.
+ */
+export function releaseOnDeparture(win, renderer) {
+  let releasing = false;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    if (releasing) e.stopImmediatePropagation();
+  }, { capture: true });
+  function leave(event) {
+    if (event.persisted) return;
+    win.removeEventListener('pagehide', leave);
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+    const gl = renderer.getContext();
+    if (gl.isContextLost()) return;
+    const loss = gl.getExtension('WEBGL_lose_context');
+    if (!loss) return;
+    releasing = true;
+    loss.loseContext();
+  }
+  win.addEventListener('pagehide', leave);
 }
