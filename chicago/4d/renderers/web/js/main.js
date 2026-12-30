@@ -2046,6 +2046,8 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
         return !roaming || !!api.narration?.voice?.() || !!street?.speaking
           || !!street?.talk || !!street?.telling || !!api.tales?.card?.open || !!api.tales?.askCard?.open;
       },
+      get trek() { return api.treks?.state ?? null; },
+      get crowd() { return api.camera?.position ? fairCrowdHeard(api.camera.position).people : 0; },
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
