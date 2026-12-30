@@ -23,6 +23,7 @@ export default register('arrival', {
   'readout.kept': 'From this device',
   'readout.link': 'Speed',
   'readout.eta': 'Time left',
+  'readout.elapsed': 'Elapsed',
   'eta.unknown': 'Working it out',
   'eta.soon': 'Almost there',
   'eta.seconds': 'Under a minute',

@@ -199,11 +199,21 @@ export function createArrival({
   function paintReadout(at, done = false) {
     if (!readoutEl || !forecast || (!done && at - readoutAt < 250)) return;
     readoutAt = at;
-    const text = formatReadout(forecast.readout(at), done);
+    const reading = forecast.readout(at);
+    const text = formatReadout(reading, done);
+    const label = readoutFields.eta?.previousElementSibling;
+    if (label) {
+      const key = reading.uncertain && !done ? 'arrival.readout.elapsed' : 'arrival.readout.eta';
+      if (label.dataset.str !== key) { label.dataset.str = key; label.textContent = t(key); }
+    }
+    if (reading.uncertain && !done) {
+      const s = Math.floor(at / 1000);
+      text.eta = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
     for (const [key, el] of Object.entries(readoutFields)) if (el.textContent !== text[key]) el.textContent = text[key];
     // T-4165: the "From this device" row shows once a megabyte has come off the device's copy.
     const keptRow = readoutFields.kept?.parentElement;
-    if (keptRow) keptRow.hidden = !(forecast.readout(at).kept >= MB);
+    if (keptRow) keptRow.hidden = !(reading.kept >= MB);
   }
   let forecastProgress = 0;
   let failed = false;

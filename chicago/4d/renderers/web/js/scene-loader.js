@@ -401,6 +401,14 @@ export async function pooled(items, limit, work) {
   await Promise.all(Array.from({ length: items.length ? lanes : 0 }, lane));
 }
 
+// T-4807: these three documents are independent of each other and of the
+// graphics tier. Start them while the device is being measured. Capture failures
+// immediately because the consumer can arrive several seconds later.
+export function startSceneReads(year, { dataBase }) {
+  const read = path => getJSON(new URL(path, dataBase)).then(value => ({ value }), error => ({ error }));
+  return Promise.all([read(`scenes/${year}.json`), read('datum.json'), read(`sidecars/${year}/index.json`)]);
+}
+
 /**
  * Load one scene.
  *
@@ -417,28 +425,26 @@ export async function pooled(items, limit, work) {
  */
 export async function loadScene(year, bases = resolveBases(), {
   onProgress = () => {}, version = null, detail = 'full', keepAssetBytes = true,
-  pool = BOOT_POOL,
+  pool = BOOT_POOL, reads = startSceneReads(year, bases),
   keepEncodedImages = false,
   encodedImagesAsBlobs = false,
 } = {}) {
   const { dataBase } = bases;
   const problems = [];
 
-  const [scene, datum] = await Promise.all([
-    getJSON(new URL(`scenes/${year}.json`, dataBase)),
-    getJSON(new URL('datum.json', dataBase)),
-  ]);
+  const [sceneRead, datumRead, indexRead] = await reads;
+  if ('error' in sceneRead) throw sceneRead.error;
+  if ('error' in datumRead) throw datumRead.error;
+  const scene = sceneRead.value, datum = datumRead.value;
 
   // Which sidecars belong to this scene. A static host cannot be globbed, so
   // the set has to be published as data. docs/GLB-CONTRACT.md does not specify
   // this file yet — see the Track B report; the shape is deliberately trivial so
   // that compile_scene.py can adopt it without argument.
   const indexUrl = new URL(`sidecars/${year}/index.json`, dataBase);
-  let index;
-  try {
-    index = await getJSON(indexUrl);
-  } catch (err) {
-    problems.push(`no sidecar index for scene ${year} (${err.message}) — nothing to place`);
+  const index = indexRead.value;
+  if ('error' in indexRead) {
+    problems.push(`no sidecar index for scene ${year} (${indexRead.error.message}) — nothing to place`);
     return { year, scene, datum, registry: new Map(), problems, bytes: 0, versionState: null };
   }
 
