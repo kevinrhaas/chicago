@@ -482,8 +482,24 @@ function program(gl) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
-const frame = () => new Promise((r) => (typeof requestAnimationFrame === 'function'
-  ? requestAnimationFrame(() => r()) : setTimeout(r, 16)));
+// An occluded window can stop receiving animation frames. Release the query
+// at the pass deadline even when the browser never delivers the next frame.
+function frame(remainingMs) {
+  return new Promise(resolve => {
+    if (typeof requestAnimationFrame !== 'function') {
+      setTimeout(() => resolve(true), Math.min(16, remainingMs));
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id);
+      resolve(false);
+    }, remainingMs);
+    const id = requestAnimationFrame(() => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+  });
+}
 
 /**
  * Time `draw` on the GPU: the timer query where there is one (polled over the
@@ -499,7 +515,7 @@ async function timeDraw(gl, timerExt, draw, now, deadline) {
     draw();
     gl.endQuery(timerExt.TIME_ELAPSED_EXT);
     while (now() < deadline) {
-      await frame();
+      if (!await frame(deadline - now()) || now() >= deadline) break;
       if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
         const disjoint = gl.getParameter(timerExt.GPU_DISJOINT_EXT);
         const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
