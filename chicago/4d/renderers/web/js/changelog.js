@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4429, ts: '2026-12-30T23:30:58.495Z', date: 'Dec 30, 2026, 5:30 PM CT', title: 'Windows release checks handle slower Chrome starts', kind: 'fix',
+    items: [
+      'The check gives 32-bit Chrome two minutes to start and saves each visit’s results, including the last arrival stage before a timeout.',
+    ] },
   { v: 4428, ts: '2026-12-30T23:21:24.634Z', date: 'Dec 30, 2026, 5:21 PM CT', title: 'Arrival can continue when animation frames pause', kind: 'fix',
     items: [
       'The graphics test stops waiting for a frame when its time runs out.',
