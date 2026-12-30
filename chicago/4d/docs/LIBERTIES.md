@@ -29294,6 +29294,7 @@ lighthouse light's brightness, colour and the size of its glow (the reflectors a
 beam is drawn); and the gate lantern, which no source names. No tavern or store lantern is drawn: the
 record reached names none. The glow is drawn on the panes and the light they would throw into the
 street is not, except under the gate lantern.
+**Window light:** The uneven spread of warm light across the glass is inferred. The model does not locate a candle or an oil lamp in a particular room.
 **How to resolve:** a tavern keeper's or merchant's account book (candles and oil bought), a newspaper
 notice of lamps or lanterns, or the lighthouse's own returns (lamps, oil and hours) would replace the
 table and the beacon's look.
@@ -29319,6 +29320,7 @@ record of any household or room), the hours table itself, the flame's colour and
 flicker, and the lantern: no source puts a lantern at the gate, or says how the sentries saw. The
 glow is drawn on the panes; the light it would throw into the street is not drawn, except under the
 lantern.
+**Window light:** The brightest patch on each lit window and the way its warmth fades toward the edges are estimates. They suggest a candle inside without fixing its location.
 **How to resolve:** a post return or order book of Fort Dearborn (tattoo and lights-out hours, the
 guard's posts and lanterns) would set the hours and the gate; a household account of the Kinzie or
 Ouilmette houses would set theirs.
@@ -38292,6 +38294,7 @@ the pictures show four; one post for the
 whole district, at the measures read off the 1811 print (Taylor 2135's taller foot is not drawn);
 the boss's leaves drawn as eight plain lobes; a lantern drawn as plain glass; the arms' bend and the
 glazed top's frame drawn as a plain cup and four hips.
+**Lantern glass:** The way the burner lights the panes and the loss of light near the bars and cap are inferred from the shape of the lantern.
 **How to resolve:** a city record of the lamps (a gas-lighting contract or a list of lamp posts by
 street), or more dated photographs of the faces, would place them; a picture of another corner
 without a lamp removes that one.
@@ -46760,6 +46763,7 @@ the side settles its depth; T-3716 solves the pictures' cameras and records what
 - *Street trees* (`data/street_trees/1871.json`): one file a side along the house streets within about 3.2 km of State and Madison, about 30 ft apart in boxes at the kerb, a third of the places empty and one tree in five young, all drawn as the American elm of the 1904 layer. Kind, spacing and extent are reconstructed; the opera-house picture shows tall broad-crowned street trees but not their kind.
 - *The hack stand* (`data/transport/parked/placements.json`, rows `hack_stand_clark_court_house_1` to `_5`): the stand and the rank are attested by the Sherman House picture. The project has no closed carriage of 1871, so each hack is a **stand-in**, the brougham after Studebaker's 1893 catalogue, on the owner's ruling of 2026-11-21 ("Yes, a labelled stand-in"); its card says so. `tools/transport/check_parked_placements.py` allows that design in 1871 for these five rows at this stand only. Its form, the spacing, the horses and their coats, and the absence of drivers are reconstructed.
 
+**Lantern glass:** The strength of the glow near the burner and the shade along the ironwork are visual estimates.
 **How to resolve:** an 1871 ordinance or Board of Public Works report giving walk widths and lamp spacing; a Western Union or city fire-alarm telegraph map for the pole lines; more period street views (Carbutt's Views of Chicago series) to place trees, lamps and stands street by street; a model of the pictured 1871 hack, to replace the stand-in.
 **Ticket:** T-3686.
 **Review:** `generators/city_1871_emit.py` (`core_row`), `tools/lay_1871_street_furniture.py`, `renderers/web/js/street-furniture.js`, `renderers/web/js/street-trees.js`, `data/transport/parked/placements.json`.
@@ -52330,6 +52334,7 @@ The Hall of Religion's two photographed flights and raised garden walk follow Ne
 **Decision:** Amends L-1933-exhibition-districts (its night lighting). (1) The fair's lamps, floodlit walls, fountains, signs, searchlights and lit glass come on at dusk: from the sun 3° above the horizon to 4° below it, about the half hour after sunset, rising from nothing to full, and while the twilight sky is still brighter than the fade allows, their own light is lifted (up to about 1.9 times twenty minutes after sunset) so they read as on; after that the shared solar fade (night-lights.js windowGlowFor) carries them as before. (2) The clear floodlight wash on the floodlit buildings is about three times as strong as before (fixture 2: 0.055 + 0.5 of the fan pattern, was 0.016 + 0.22), and the Hall of Science's rib lamps about 1.4 times, so the floodlit buildings read as lit against the moonlit walks. (3) Each lamp's pool on the paving is about 1.8 times as strong and fills more of its disc, and the halos and pools are drawn to 220 m on Light and 320 m otherwise (were 170 and 280). (4) The Sky Ride's light is held to the broad faces of its two tower shafts and decks above 55 m; its ropes, stays, track lattice and every member under 2 m across stay dark steel. (5) Fair glass at night shows lit rooms rather than one lit sheet: each pane of about 1.25 m by a 3.6 m storey has its own warm lamp share (about one in seven dark), strongest toward the top of each 3.6 m storey, and what the glass shows (the painted openings, the General Motors showroom cars) keeps its own colour, dimly lit. (6) The shop windows at the two ends of the Time–Fortune Building take the same lit-room glass, as windows into the illuminated reading room. (7) The lagoon's reflections of the lit towers break into short ragged dashes, evened out where a pixel covers more than a dash.
 **Evidence:** century_of_progress_1933_official_guide, pp. 28–29 (15,000 exterior incandescent lamps; most outdoor lighting clear; special displays in coloured light), p. 104 (the illuminated reading room), p. 28 (the lagoon at night, with broken vertical reflections). See docs/RESEARCH/worlds-fairs/1933/NIGHT.md. No source gives the switching time, a lamp's or floodlight's output, which windows were lit, or the Sky Ride's own night lighting.
 **What is reconstructed:** The dusk ramp's limits; every strength, reach and colour above; the 2 m test for which Sky Ride members glow; the pane size, the share of dark panes and the storey gradient of the lit glass; the dash pattern of the reflections.
+**Lamp posts:** The falloff of the light around each post and the shade immediately at its foot are visual estimates based on the height of the lamp.
 **How to resolve:** A dated night photograph of the grounds at dusk, of the Sky Ride towers at night, or of the showroom glass at General Motors or Time–Fortune; an electrical report of the fair's lighting schedule.
 **Ticket:** T-4444.
 **Recorded:** 2026-12-19.
@@ -54449,6 +54454,7 @@ The lower view on [Official Guide scan 124](https://archive.org/details/official
 **Decision:** Amends L-1893-hall-lamps-4441 and L-1893-illumination-4416. (1) A lit hall's glass roof no longer glows as one even sheet: it is dark glass with a faint light, a brighter spot over each lamp on a square grid 11 m apart, and dark glazing bars every 2.4 m; only the faces that look up are treated as roof. Its mean glow is about a fifth of what it was. (2) A hall's window glow is lower (0.22 for 0.3), brighter toward the window's head and uneven from one bay to the next. (3) An arc post's pool on the walk reaches 2.1 times the post's height, 13 m at most, a little brighter at the foot, and is drawn on top of the walk.
 **Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): the square feet each evening arc light lit in the halls, 951 to 1,964, which is one lamp to every 9.4 to 13.5 m; pp. 29-31: the outside arc lamps on posts about 75 ft apart ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)). The walkthrough audit of 2026-12-24 (finding 93-90, the roofs glowing as flat cream slabs; 93-91, no pools under the arc lamps).
 **What is reconstructed:** The roof's levels, the size of the spot over a lamp, that the lamps hang on a square grid in line with the map's east and north, the glazing bars and their spacing; the windows' level and unevenness; the pool's reach, brightness and fall. No night photograph of a hall's roof from above exists to match.
+**Arc lamps:** The brightness of the ground beneath an arc lamp and the shade at the foot of the post are estimated from the height of the lamp.
 **How to resolve:** A night photograph of a hall's glass, a roof plan giving the glazing bars, or Barrett's wiring plans giving where the arc lamps hung.
 **Ticket:** T-4622.
 **Recorded:** 2026-12-25.

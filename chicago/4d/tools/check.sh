@@ -11043,6 +11043,12 @@ step "1933 people at the village courts, the beach, the bridges and the landmark
   node tools/test_city_doors_1933.mjs
 step "1933 lanterns light the villages, the fort, the trains and the drives (T-4638)" \
   node tools/test_lantern_light_1933.mjs
+step "Candlelight follows the evening schedule in both early scenes (T-4802)" \
+  node tools/test_candle_windows.mjs
+step "Street lantern panes shade the burner near the ironwork (T-4803)" \
+  node tools/test_lantern_glow.mjs
+step "Fair lamp pools follow the height of the light (T-4804)" \
+  node tools/test_fair_lamp_pools.mjs
 step "1893 and 1933 fair districts: maps, walks, picks and plantings in both tiers (T-4637)" \
   node tools/test_fair_districts.mjs
 step "1933 Nash tower stands clear, its doors open (T-4637)" \
