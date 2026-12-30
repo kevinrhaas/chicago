@@ -18,6 +18,7 @@
  */
 import { civilYearFromSceneId, scenePresentation } from '../scene-presentation.js';
 import { jumpHref } from '../moment.js';
+import { markVisitTransfer } from '../crash-guard.js';
 import { reducedMotion } from '../motion.js';
 
 import { FAIR_1893, isFairDay } from '../fair-calendar-1893.js';
@@ -123,6 +124,7 @@ export function jumpTo(d, {
     // (js/tour-offer.js reads and clears it); the Observatory writes none.
     try { storage?.setItem(JUMPED_KEY, String(d.sceneId ?? d.year)); } catch { /* the hint is a nicety */ }
     go(d.href);
+    markVisitTransfer(doc.defaultView);
   }, reduced ? 0 : RING_MS);
   pending = { timer, overlay, onKey };
   return true;

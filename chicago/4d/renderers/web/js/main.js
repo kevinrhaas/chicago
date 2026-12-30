@@ -138,7 +138,7 @@ import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSlice
 import { useFirstVertex } from './provoking-vertex.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
-import { createCrashGuard, releaseOnDeparture } from './crash-guard.js';
+import { createCrashGuard, markVisitTransfer, releaseOnDeparture } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { rendererStartup } from './renderer-start.js';
 import { releaseShadersOnDelete } from './shader-release.js';
@@ -2574,7 +2574,10 @@ async function boot() {
   if (startup === 'precision') throw new Error(t('arrival.fail.precision'));
   const renderer = new THREE.WebGLRenderer(rendererOptions);
   installDisposalSafeCompilation(renderer);
-  if (lowMem) releaseOnDeparture(window, renderer);
+  if (lowMem) {
+    releaseOnDeparture(window, renderer);
+    recallHome?.onReturn(() => markVisitTransfer(window));
+  }
   const paceGpu = browser32 && !coarse;
   if (paceGpu) {
     // Seed three's unpack cache on the new context. Otherwise the first card or

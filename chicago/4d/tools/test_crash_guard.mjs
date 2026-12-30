@@ -3,7 +3,7 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, releaseOnDeparture, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
+  createCrashGuard, markVisitTransfer, releaseOnDeparture, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
@@ -28,6 +28,31 @@ for (const state of ['live', 'lost', 'unsupported']) {
   win.dispatchEvent(new Event('pagehide'));
   win.dispatchEvent(new Event('pagehide'));
   assert.deepEqual(calls, state === 'live' ? [null, 'dispose', 'release'] : [null, 'dispose']);
+}
+
+// T-4808. A cached return after a completed jump needs a fresh renderer.
+// Simply hiding the app, or restoring a different tab, must not retire it.
+{
+  const win = new EventTarget(), canvas = new EventTarget(), calls = [];
+  win.location = { reload: () => calls.push('back') };
+  const gl = { isContextLost: () => false, getExtension: () => ({
+    loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
+  }) };
+  releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') });
+  canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
+  const cached = type => win.dispatchEvent(Object.assign(new Event(type), { persisted: true }));
+  markVisitTransfer(new EventTarget());
+  cached('pagehide');
+  cached('pageshow');
+  markVisitTransfer(win);
+  win.dispatchEvent(new Event('visibilitychange'));
+  assert.deepEqual(calls, []);
+  cached('pagehide');
+  assert.deepEqual(calls, [null, 'dispose', 'release']);
+  cached('pageshow');
+  cached('pageshow');
+  assert.deepEqual(calls, [null, 'dispose', 'release', 'back']);
 }
 
 const ORDER = ['full', 'balanced', 'light'];

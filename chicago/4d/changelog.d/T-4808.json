@@ -1,0 +1,8 @@
+{
+  "title": "Clear the way for the next year",
+  "kind": "fix",
+  "items": [
+    "On memory-saving devices, jumping years releases the old scene’s graphics resources. Going Back reloads that visit.",
+    "Returning to a cached visit clears the completed jump screen."
+  ]
+}

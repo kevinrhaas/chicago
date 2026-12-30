@@ -340,6 +340,12 @@ export function createCrashGuard({
   return { state, boot, resolveGraphics, live, chosen, watchContext, dismiss, show };
 }
 
+// Only a transfer past the abortable ring retires a cached renderer.
+const transferring = new WeakSet();
+export function markVisitTransfer(win) {
+  if (win) transferring.add(win);
+}
+
 /**
  * T-4808. A second visit can start while the first one's renderer is still
  * waiting for collection. Give back its context on final departure, even
@@ -352,7 +358,15 @@ export function releaseOnDeparture(win, renderer) {
     if (releasing) e.stopImmediatePropagation();
   }, { capture: true });
   function leave(event) {
-    if (event.persisted) return;
+    if (event.persisted) {
+      if (!transferring.delete(win)) return;
+      // On a confirmed jump a browser can keep both towns' contexts
+      // alive. The old one has already discarded its CPU copies, so
+      // going Back must rebuild that visit from its own URL, once.
+      win.addEventListener('pageshow', e => {
+        if (e.persisted) win.location.reload();
+      }, { once: true });
+    }
     win.removeEventListener('pagehide', leave);
     renderer.setAnimationLoop(null);
     renderer.dispose();
