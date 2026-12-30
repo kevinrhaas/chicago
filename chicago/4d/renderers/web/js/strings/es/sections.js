@@ -248,6 +248,7 @@ export default {
   "readout.kept": "De este equipo",
   "readout.link": "Velocidad",
   "readout.eta": "Falta",
+  "readout.elapsed": "Transcurrido",
   "eta.unknown": "Calculando",
   "eta.soon": "Casi listo",
   "eta.seconds": "Menos de un minuto",

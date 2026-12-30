@@ -7,6 +7,12 @@ import {
 } from '../renderers/web/js/arrival.js';
 import { createBoot } from '../renderers/web/js/boot-phases.js';
 
+// T-4817: selection happens in Nearby. A visible extra may have no actions.
+import { t } from '../renderers/web/js/strings/index.js';
+assert.match(t('arrival.tip.meet.touch'), /Interact.*Nearby.*Greet if offered/);
+assert.match(t('arrival.tip.meet.text'), /Press R.*Nearby/);
+assert.doesNotMatch(t('arrival.tip.meet.title'), /anyone/i);
+
 assert.equal(easeInOut(0), 0);
 assert.equal(easeInOut(1), 1);
 

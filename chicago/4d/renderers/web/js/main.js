@@ -73,7 +73,7 @@ import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
-import { loadScene, resolveBases, allowsWalkCamera, hasInspectionLod, detailAssetUrl,
+import { loadScene, startSceneReads, resolveBases, allowsWalkCamera, hasInspectionLod, detailAssetUrl,
   createLatestDetailSwitch, disposeLoadedAsset, bootPoolFromSearch } from './scene-loader.js';
 import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
@@ -2373,8 +2373,9 @@ async function boot() {
   void startClasses({ account: api.signIn.account, config: SIGN_IN, projectId: SIGN_IN.firebase?.projectId }).catch(() => {});
   setLevelsSource(() => loadSceneLevels(resolveBases().dataBase, YEAR));
   bootController.start('scene');
-  await yieldToPaint();
   const bases = resolveBases();
+  const sceneReads = startSceneReads(YEAR, bases);
+  await yieldToPaint();
   // T-4301: the timed sounds of people's recordings, one reader for the jaunts' hosts and the street.
   const lipTimings = () => (api.lipTimings ??= createLipTimings({ base: bases.dataBase }));
   const coarse = prefersTouch();
@@ -2795,6 +2796,7 @@ async function boot() {
   // T-2709: and the distant base, laid over frontage's crossings and cut at publish.
   const basePrebuilt = fetchPrebuiltBase({ dataBase: bases.dataBase, year: String(YEAR), build: pageBuild() });
   const loaded = await loadScene(YEAR, bases, {
+    reads: sceneReads,
     onProgress: (done, total) => bootController.progress('scene', done, total),
     version: VERSION_REQUEST,
     detail: detailLevel,

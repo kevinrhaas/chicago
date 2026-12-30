@@ -173,6 +173,39 @@ assert.ok(crawl.readings.every(r => r.eta >= 0.25 || r.year === 1835));
   }
 }
 
+// T-4807: a burst of bytes and a long wait near the displayed total must
+// not promise a quick finish. The elapsed counter keeps advancing until ready.
+{
+  let clock = 0, frame;
+  const boot = createBoot({ now: () => clock, device: 'mobile', detail: 'light' });
+  const meter = createNetMeter({ Observer: null, connection: null });
+  const forecast = createForecast({ boot, meter, now: () => clock, device: 'mobile', bytes: { scene: 33.2e6 } });
+  const label = { dataset: { str: 'arrival.readout.eta' }, textContent: 'Time left' };
+  const field = { dataset: { read: 'eta' }, previousElementSibling: label };
+  const readoutEl = { querySelectorAll: () => [field] };
+  const barEl = { setAttribute() {}, firstElementChild: { style: {} }, classList: { add() {} } };
+  const buttonEl = { disabled: true, dataset: {}, addEventListener() {} };
+  createArrival({ boot, forecast, readoutEl, barEl, buttonEl, currentYear: 2026, targetYear: 1871,
+    now: () => clock, reducedMotion: false, requestFrame: fn => { frame = fn; return 1; }, cancelFrame() {} });
+  boot.start('scene');
+  clock = 31000;
+  meter.add({ encodedBodySize: 23.8e6, startTime: clock - 1000, responseEnd: clock });
+  frame();
+  assert.equal(label.textContent, 'Elapsed');
+  assert.equal(field.textContent, '0:31');
+  clock = 96000;
+  meter.add({ encodedBodySize: 11.7e6, startTime: clock - 2000, responseEnd: clock });
+  frame();
+  clock = 178000;
+  frame();
+  assert.equal(field.textContent, '2:58');
+  for (const id of ESSENTIAL) { boot.start(id); boot.end(id); }
+  boot.frameRendered(); boot.finish();
+  clock += 1000; frame(); // Let the final digit settle.
+  assert.equal(label.textContent, 'Time left');
+  assert.equal(field.textContent, 'Arrived');
+}
+
 // The readout's strings: fixed shapes, so the strip never reflows.
 assert.deepEqual(formatReadout({ bytes: 3.2e6, total: 12.9e6, rate: 4.1e5, eta: 65.4 }), { bytes: '3.2 / 12.9 MB', kept: '0.0 MB', rate: '0.4 MB/s', eta: 'About a minute' });
 // T-4165: a reload of a kept 1904: 151 MB in hand, 146 MB of it off the device, 5 MB downloaded.

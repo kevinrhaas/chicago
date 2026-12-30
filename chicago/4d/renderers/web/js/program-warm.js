@@ -736,7 +736,11 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
           if (!program.isReady()) { waitingOn += 1; continue; }
           try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
           used.add(program); read += 1; did = true;
-          const p = pause?.(); await (p ?? new Promise((r) => setTimeout(r, 0)));
+          // T-4807: the caller's checkpoint already yields at its frame
+          // budget. A timer per ready program also costs a timer clamp per
+          // program, even when reading its uniforms took microseconds.
+          if (pause) { const p = pause(); if (p) await p; }
+          else await new Promise((r) => setTimeout(r, 0));
           if (performance.now() - start > budgetMs) break;
         }
         if (!waitingOn || performance.now() - start > budgetMs) break;
