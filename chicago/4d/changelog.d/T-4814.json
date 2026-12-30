@@ -1,0 +1,8 @@
+{
+  "title": "Clearer trek directions and room for Interact",
+  "kind": "fix",
+  "items": [
+    "The goal marker moves clear of Interact and the keys beside it.",
+    "On a walking route, a flag marks the offscreen goal. Follow the arrow on the trek card for your next turn."
+  ]
+}
