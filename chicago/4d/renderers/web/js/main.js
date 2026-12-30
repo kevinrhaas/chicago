@@ -9656,6 +9656,7 @@ async function boot() {
     return null;
   }
   const timeNavCtx = {
+    onClockKey: (id, rate) => blackbox.log('clock', { id, to: rate }),
     mode: () => { const m = timeNavMode(); return (m === 'fire' || m === 'after') && !sequence() ? 'town' : m; },
     chip: chipEl,
     dateLine: () => {
