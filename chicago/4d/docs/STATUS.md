@@ -56,13 +56,13 @@ The Great Fire indexes nearby timed buildings for trees and reuses the original 
 
 A face can gain expression targets after its first shadow. In 1904 one face went from three targets to nine. The shadow check now follows the shape of the mesh, and changes to a garment’s targets in place also invalidate the visible draw check.
 
-On a busy Intel UHD 630 a pedestrian's first shadow draw in 1904 took 314 ms even after the shader linked. After startup, desktops with GPU pacing now read the depth shader's uniforms between frames. Repeated requests share the wait and the original draw deadline still applies.
+On a busy Intel UHD 630 a pedestrian's first shadow draw in 1904 took 314 ms even after the shader linked. After startup, desktops with GPU pacing read skinned depth shader uniforms between frames. Repeated requests share one task. Static shadows draw as soon as linking finishes. On-demand reads use the existing task queue without adding a GPU fence to every task.
 
 Two pieces of clothing can also share a material but use different shaders. While the previous figure is still visible the renderer prepares the other shaders of a shared skinned material. The first visible draw checks for any remaining work.
 
 Small birds and insects have their normal buffer from the start, so the first wing movement uses the shader the loader prepared.
 
-Vegetation samples can wait up to 1.5 seconds from the request for newer queued frames to finish. A tap keeps its existing deadline.
+Vegetation uses the same ordinary 450 ms budget as other frame reads. The existing 1.5 second allowance during a first figure draw remains.
 
 ## Walking on low-power PCs
 
