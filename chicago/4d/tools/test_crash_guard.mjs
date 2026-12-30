@@ -242,6 +242,34 @@ for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 
   hide(t);
 }
 
+// T-4820: a display interruption in a live trek can outlast the walk.
+// The visitor can restart, or wait for a restore without losing the page.
+for (const chooseReload of [false, true]) {
+  const t = tab(), canvas = new EventTarget(), parts = new Map();
+  const card = { setAttribute() {}, querySelector(key) {
+    if (!parts.has(key)) parts.set(key, Object.assign(new EventTarget(), { dataset: {} }));
+    return parts.get(key);
+  } };
+  let reloads = 0;
+  const g = guard(t, { doc: { body: { append() {} }, createElement: () => card }, reload: () => reloads++ });
+  g.boot({ detail: 'light', quality: 1 });
+  g.watchContext(canvas, { needsReload: () => chooseReload });
+  g.live();
+  canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  const button = card.querySelector('.crash-notice-reload');
+  assert.equal(button.hidden, false);
+  assert.equal(g.state.notice, NOTICE.contextWaiting);
+  assert.equal(reloads, 0, 'let the visitor decide while a walk is waiting');
+  if (chooseReload) {
+    button.dispatchEvent(new Event('click'));
+    button.dispatchEvent(new Event('click'));
+  }
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(reloads, chooseReload ? 1 : 0, 'a late restore cannot restart twice');
+  if (!chooseReload) assert.equal(card.hidden, true);
+  hide(t);
+}
+
 // T-4009: `flat` varyings are read from a triangle's first corner, where the context can be asked,
 // so an iPhone does not rewrite the index list of every such draw (WebKit bug 268071).
 {
