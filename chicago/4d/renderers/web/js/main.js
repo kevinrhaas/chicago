@@ -13542,7 +13542,10 @@ async function boot() {
       gaslight?.update(streetFurniture, camera.position, ultraFrame && !confidence.enabled);
       try {
         indirectMask.value = !!ultraFrame && streetLook.indirect && !confidence.enabled && streetMode !== 'original';
-        confidence.render(renderer, scene3d, camera);
+        // T-4325. Only the ordinary city view uses the shorter street list.
+        const restoreCity = !confidence.enabled && !confidence.ghosting && !renderer.xr.isPresenting
+          ? contextCity.prepareDraw?.(scene3d) : null;
+        try { confidence.render(renderer, scene3d, camera); } finally { restoreCity?.(); }
         if (!visualHeld && !force && detailLevel === 'full') {
           api.crowd?.observeFrame(rawElapsed, renderer.info.render.triangles, driverDraws.draws, currentBudget(),
             !lowMem && !coarse && !headset && !governor.fast && governor.scale === 1 && governor.pace === 1 && !renderer.xr.isPresenting, !!ultraFrame);

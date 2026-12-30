@@ -187,6 +187,59 @@ assert(near.every(o=>o.userData.treeCount===0),'no portable tree crown remains')
   assert.equal(replacement.matrixWorld.elements[12], 21);
   assert.deepEqual(mesh.matrixWorld, before, 'a same-size replacement drops the detached mesh');
 }
+// The renderer sees an ordered subset for just this camera's draw. Keep
+// off-screen casters, VSM receivers, sign parents and uncullable uploaders.
+{
+  const { StreetMesh } = await import('../renderers/web/js/fixed-street-matrices.js');
+  const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  const group = city.group, all = group.children, original = scene.onBeforeRender;
+  const extras = Array.from({length:7}, () => new StreetMesh(box(), road));
+  const [behind, caster, ahead, hidden, receiver, parent, always] = extras;
+  for (const mesh of extras) mesh.position.z = 8;
+  ahead.position.z = hidden.position.z = -8;
+  caster.castShadow = true; hidden.visible = false; receiver.receiveShadow = true;
+  parent.add(new THREE.Object3D()); always.frustumCulled = false;
+  scene.add(new THREE.Group(), group, new THREE.Group());
+  group.add(...extras);
+  const canonical = all.slice(), renderer = {shadowMap:{type:THREE.PCFShadowMap}};
+  const draw = action => {
+    const finish = city.prepareDraw(scene);
+    try {
+      scene.updateMatrixWorld();
+      eye.updateMatrixWorld();
+      scene.onBeforeRender(renderer, scene, eye);
+      const branch = scene.children[1];
+      assert.notEqual(branch, group);
+      assert.equal(group.children, all);
+      assert.deepEqual(group.children, canonical);
+      assert(branch.children.every(m => m.parent === group));
+      action(branch.children.filter(m => extras.includes(m)));
+    } finally {
+      finish();
+      assert.equal(scene.children[1], group);
+      assert.equal(scene.onBeforeRender, original);
+    }
+  };
+  draw(selected => assert.deepEqual(selected, [caster, ahead, parent, always]));
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  draw(selected => assert.deepEqual(selected, [caster, ahead, receiver, parent, always]));
+  eye.lookAt(0, 0, 8);
+  draw(selected => {
+    assert.deepEqual(selected, [behind, caster, receiver, parent, always], 'camera moved since the last census');
+    scene.updateMatrixWorld();
+    assert.equal(scene.children[1], group, 'a nested pass starts from the complete group');
+  });
+  assert.throws(() => draw(() => { throw Error('interrupted draw'); }), /interrupted draw/);
+  const finish = city.prepareDraw(scene);
+  scene.onBeforeRender(renderer, scene, new THREE.ArrayCamera());
+  assert.equal(scene.children[1], group, 'headset views keep the full group');
+  finish();
+  scene.onBeforeRender = () => {};
+  assert.equal(city.prepareDraw(scene), undefined, 'an existing hook keeps control');
+  group.remove(...extras);
+  scene.remove(group);
+  for (const mesh of extras) mesh.geometry.dispose();
+}
 const [stem]=city.treeStems();
 assert.equal(city.treeStems().length,1,'the tree has exactly one renderer handoff');
 assert.deepEqual([stem.id,stem.e,stem.n,stem.y,stem.h,stem.crownW],['context:1871:tree',90,20,0,6,4]);

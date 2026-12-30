@@ -1021,7 +1021,13 @@ async function roadContrast(page, station) {
     // links (program-warm.js). The still camera then holds a markerless
     // frame, even though the next pass with the very same markers draws.
     // Link the test materials against the town's lights before that draw.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotM = await stillShot(page);
@@ -1070,7 +1076,13 @@ async function roadContrast(page, station) {
       o.material.needsUpdate = true;
     });
     // The change to opaque selects another shader variant.
-    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+    if (a.programWarm?.active) {
+      await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
+      // The first draw can still queue the material version or its first
+      // uniform read. Give that work a frame before capturing the test pass.
+      a.step();
+      await new Promise(requestAnimationFrame);
+    }
     a.step();
   });
   const shotOP = await stillShot(page);

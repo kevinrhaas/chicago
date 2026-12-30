@@ -18,6 +18,10 @@ Time the first six seconds of walking separately from the return on Lake Street 
 
 Measure the first upload of each distinct sheet separately from the work of dressing an approaching person. Check how many people reach full detail while still ahead of the walker. Trace the main view and the shadow pass again on repeat walks along Lake Street, where the sheets are already resident. Keep the same pedestrians and full detail on Prairie Avenue and at the Tremont comparison stop.
 
+## When close models appear (T-4325)
+
+Record when each walker requests a model, when the data arrives, when fitting starts and when the walker appears at full detail. Measure the wait inside four metres and count who finishes before passing the eye. In an initial 1871 trial, asking for more sources while the build queue was busy shortened the wait for data but lengthened the wait for a turn. Keep the 8.33 ms frame target open and compare the camera and shadow passes separately.
+
 ## Busy streets and tree shadows (T-4325, T-4668)
 
 Keep measuring the cold approach and the return separately on 1871 Lake Street and 1904 Prairie Avenue. Compare time to full detail for the same people and the cost of the view and sun passes. The next target is sustained pacing at full resolution, including first shader use. Check canopy returns on Wooded Island and at the Glessner arch with identical sun and wind. The broader tree detail options remain separate.

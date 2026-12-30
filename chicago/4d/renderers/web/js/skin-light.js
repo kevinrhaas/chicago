@@ -292,9 +292,13 @@ export function skinCurvature(geometry, rest) {
     const rise = active ? new Float32Array(n) : null;
     const edge = (a, b) => {
       const dx = P[a * 3] - P[b * 3], dy = P[a * 3 + 1] - P[b * 3 + 1], dz = P[a * 3 + 2] - P[b * 3 + 2];
-      const len = Math.hypot(dx, dy, dz);
+      // T-4325: both streams above are Float32. The squared differences
+      // fit in a JS double even for the largest and smallest finite
+      // floats, so neither edge length needs hypot's dynamic rescaling.
+      const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (len < 1e-5) return;   // a seam's twin
-      const turn = Math.hypot(N[a * 3] - N[b * 3], N[a * 3 + 1] - N[b * 3 + 1], N[a * 3 + 2] - N[b * 3 + 2]) / (len * 1000);
+      const nx = N[a * 3] - N[b * 3], ny = N[a * 3 + 1] - N[b * 3 + 1], nz = N[a * 3 + 2] - N[b * 3 + 2];
+      const turn = Math.sqrt(nx * nx + ny * ny + nz * nz) / (len * 1000);
       if (rise) {
         const a3 = a * 3, b3 = b * 3;
         rise[a] += Math.max(0, -(dx * N[a3] + dy * N[a3 + 1] + dz * N[a3 + 2]) / len - 0.012);

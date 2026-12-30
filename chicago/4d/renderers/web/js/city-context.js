@@ -679,6 +679,55 @@ function idShare(id){
   return (h>>>0)/4294967296;
 }
 
+// T-4325. In the 1871 city, Three visits thousands of building meshes for
+// the eye and again for the sun. Give it a shorter list in the same order.
+// Do this after matrix updates, using the projection Three is about to use.
+// A shadow can fall into view from behind the eye. Keep every caster (also
+// VSM receivers) and every parent, including those carrying sign overlays.
+function cityDrawList(group) {
+  const frustum = new THREE.Frustum(), projection = new THREE.Matrix4();
+  // Borrow the group's layers and ordering, never reparent a mesh. The
+  // complete children stay on the group for transforms, picking and edits.
+  const branch = Object.create(group), list = [];
+  branch.children = list;
+  let target = null;
+  function restore() {
+    if (!target) return;
+    const children = target.children, i = children.indexOf(branch);
+    if (i !== -1) children[i] = group;
+    if (target.onBeforeRender === select) target.onBeforeRender = THREE.Object3D.prototype.onBeforeRender;
+    target = null;
+  }
+  function finish() { restore(); list.length = 0; }
+  // A nested render, if any, must see the complete group from the start.
+  branch.updateMatrixWorld = force => { restore(); group.updateMatrixWorld(force); };
+  function select(renderer, scene, camera) {
+    const i = scene.children.indexOf(group);
+    if (i < 0 || camera.isArrayCamera || renderer.xr?.isPresenting) { restore(); return; }
+    const vsm = renderer.shadowMap?.type === THREE.VSMShadowMap;
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      THREE.WebGLCoordinateSystem, camera.reversedDepth);
+    const children = group.children;
+    for (let j = 0; j < children.length; j++) {
+      const child = children[j];
+      if (child.visible === false) continue;
+      if (!child.castShadow && !(vsm && child.receiveShadow) && child.frustumCulled &&
+          !child.children.length && (child instanceof StreetMesh || child instanceof StreetInstances) &&
+          child.layers.test(camera.layers) && !frustum.intersectsObject(child)) continue;
+      list.push(child);
+    }
+    scene.children[i] = branch;
+  }
+  return scene => {
+    // Leave other scene hooks and alternate passes alone.
+    if (!group.visible || group.parent !== scene || target ||
+        scene.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
+    target = scene;
+    scene.onBeforeRender = select;
+    return finish;
+  };
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true, quayRoutes = new Map() } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -1938,5 +1987,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const child of children) { child.parent=null; child.dispatchEvent({ type:'removed' }); }
   };
   fixedStreetMatrices(group);
+  out.prepareDraw=cityDrawList(group);
   return out;
 }
