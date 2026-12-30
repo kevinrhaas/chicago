@@ -101,14 +101,14 @@ export function etaWords(eta) {
   return t('arrival.eta.minutes', { n: Math.round(eta / 60) });
 }
 /** The readout's figures: fixed-width, so the device never reflows as they change. */
-export function formatReadout({ bytes = 0, total = 0, kept = 0, rate = null, eta = null } = {}, ready = false) {
+export function formatReadout({ bytes = 0, total = 0, kept = 0, rate = null, eta = null, mobile = false } = {}, ready = false) {
   const mb = n => (n / MB).toFixed(n >= 100 * MB ? 0 : 1);
   // T-4165 (A1): what this device already held is not a download. "Download" counts the wire
   // alone, and "From this device" what came off the device's own copy (cache hits and 304s).
   const held = Math.max(0, Math.min(kept, bytes));
   const net = bytes - held;
   return {
-    bytes: `${mb(net)} / ${mb(Math.max(net, total - held))} MB`,
+    bytes: mobile ? `${mb(net)} MB` : `${mb(net)} / ${mb(Math.max(net, total - held))} MB`,
     kept: `${mb(held)} MB`,
     rate: rate == null ? '— MB/s' : `${(rate / MB).toFixed(rate >= 10 * MB ? 0 : 1)} MB/s`,
     eta: ready ? t('arrival.readout.locked') : etaWords(eta),
@@ -201,6 +201,19 @@ export function createArrival({
     readoutAt = at;
     const reading = forecast.readout(at);
     const text = formatReadout(reading, done);
+    // Keep the actual work visible in the compact readout, even while
+    // the byte count is quiet. The forecast still drives the year ticker.
+    if (reading.mobile && readoutFields.rate) {
+      const stage = { scene: 'readout.scene', terrain: 'readout.terrain',
+        buildings: 'lamp.buildings', ground: 'lamp.streets', flora: 'lamp.trees',
+        interaction: 'readout.view' }[reading.phase] ?? 'readout.view';
+      const work = readoutFields.rate.previousElementSibling;
+      if (work && work.dataset.str !== 'arrival.readout.stage') {
+        work.dataset.str = 'arrival.readout.stage';
+        work.textContent = t('arrival.readout.stage');
+      }
+      text.rate = done ? t('arrival.readout.locked') : t('arrival.' + stage);
+    }
     const label = readoutFields.eta?.previousElementSibling;
     if (label) {
       const key = reading.uncertain && !done ? 'arrival.readout.elapsed' : 'arrival.readout.eta';

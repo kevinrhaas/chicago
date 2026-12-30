@@ -182,23 +182,36 @@ assert.ok(crawl.readings.every(r => r.eta >= 0.25 || r.year === 1835));
   const forecast = createForecast({ boot, meter, now: () => clock, device: 'mobile', bytes: { scene: 33.2e6 } });
   const label = { dataset: { str: 'arrival.readout.eta' }, textContent: 'Time left' };
   const field = { dataset: { read: 'eta' }, previousElementSibling: label };
-  const readoutEl = { querySelectorAll: () => [field] };
+  const wire = { dataset: { read: 'bytes' } };
+  const stage = { dataset: { read: 'rate' }, previousElementSibling: { dataset: {} } };
+  const readoutEl = { querySelectorAll: () => [field, wire, stage] };
   const barEl = { setAttribute() {}, firstElementChild: { style: {} }, classList: { add() {} } };
   const buttonEl = { disabled: true, dataset: {}, addEventListener() {} };
   createArrival({ boot, forecast, readoutEl, barEl, buttonEl, currentYear: 2026, targetYear: 1871,
     now: () => clock, reducedMotion: false, requestFrame: fn => { frame = fn; return 1; }, cancelFrame() {} });
   boot.start('scene');
+  clock = 4000;
+  meter.add({ encodedBodySize: 100000, startTime: 0, responseEnd: clock });
+  frame();
+  assert.equal(label.textContent, 'Elapsed', 'a slow first request cannot predict the trip');
+  assert.equal(wire.textContent, '0.1 MB', 'no estimated denominator');
+  assert.equal(stage.previousElementSibling.textContent, 'Preparing');
+  assert.equal(stage.textContent, 'Scene');
   clock = 31000;
-  meter.add({ encodedBodySize: 23.8e6, startTime: clock - 1000, responseEnd: clock });
+  meter.add({ encodedBodySize: 23.7e6, startTime: clock - 1000, responseEnd: clock });
   frame();
   assert.equal(label.textContent, 'Elapsed');
   assert.equal(field.textContent, '0:31');
   clock = 96000;
   meter.add({ encodedBodySize: 11.7e6, startTime: clock - 2000, responseEnd: clock });
   frame();
+  boot.end('scene');
+  boot.start('terrain');
   clock = 178000;
   frame();
   assert.equal(field.textContent, '2:58');
+  assert.equal(wire.textContent, '35.5 MB');
+  assert.equal(stage.textContent, 'Terrain', 'the current work changes without another transfer');
   for (const id of ESSENTIAL) { boot.start(id); boot.end(id); }
   boot.frameRendered(); boot.finish();
   clock += 1000; frame(); // Let the final digit settle.

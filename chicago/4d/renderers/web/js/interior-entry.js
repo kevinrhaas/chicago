@@ -133,20 +133,23 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   textures = null, THREE = null, problems = [] }) {
   const at = (p) => new URL(p, interiorsBase).href;
   const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw Error(`${r.status} ${url}`); return r.json(); };
-  const [door, job, batched, kit, library, cells] = await Promise.all([
+  // T-4807: avoid serial round trips for independent room libraries.
+  // Keep surface decoding behind the required modules and retain each
+  // optional module's fallback. Shop data still depends on the kits.
+  const [door, job, batched, kit, library, cells, light, lit, daylight, lamps,
+    lampDraw, outlook, inspecting, occupants, furnishing] = await Promise.all([
     import(at('lib/door.mjs')), import(at('lib/entry-job.mjs')), import(at('lib/batched.mjs')),
     // T-4440: a year whose context town is not entered (1904: only its Prairie Avenue houses are) loads no kit
     kitPath ? json(new URL(kitPath, dataBase).href) : { templates: [] }, json(at(`library/rooms-${year}.json`)),
     import(at('lib/cells.mjs')),   // T-4069: portal culling
-  ]);
-  // T-4072: the rooms' own light (light.mjs bakes it, lit.mjs draws it, daylight.mjs's sun patches), and the lamp kit
-  const [light, lit, daylight, lamps] = await Promise.all([
     import(at('lib/light.mjs')), import(at('lib/lit.mjs')), import(at('lib/daylight.mjs')), json(at('light/lamps.json')),
+    import(at('lib/lamp-draw.mjs')).catch(() => null),
+    import(at('lib/outlook.mjs')).catch(() => null),
+    Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null),
+    import(at('lib/occupants.mjs')).catch(() => null),
+    Promise.all([import(at('lib/furniture-draw.mjs')), json(at('furniture/period-kit.json')),
+      json(at('furniture/dressing-kit.json')), json(at('furniture/models.json'))]).catch(() => null),
   ]);
-  // T-4075: the lamps drawn where they burn (optional: without it the rooms have the lamps' light and no lamp)
-  const lampDraw = await import(at('lib/lamp-draw.mjs')).catch(() => null);
-  // T-4070: the street through openings (optional: without it the street is drawn whole)
-  const outlook = await import(at('lib/outlook.mjs')).catch(() => null);
   // T-4115: the rooms' surfaces from the materials library, loaded before a door is prepared (the
   // kit is resident before a door opens: no loading screen). `textures` is the page's: the
   // library's directory and ktx2.js's loader; without it (or THREE) the rooms keep flat finishes.
@@ -159,8 +162,6 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
     });
   }
   // T-4116: the furniture and dressing, and the models they are drawn with (optional: without them the rooms stand empty)
-  const furnishing = await Promise.all([import(at('lib/furniture-draw.mjs')), json(at('furniture/period-kit.json')),
-    json(at('furniture/dressing-kit.json')), json(at('furniture/models.json'))]).catch(() => null);
   const furniture = furnishing?.[0] ?? null;
   const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
   // T-4083: the business placer, its trades table and the shop blocks' trades (optional: without
@@ -171,10 +172,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   if (trading) kits.trades = trading[1];
   const business = trading ? { lib: trading[0], shops: trading[2] } : null;
   // T-4096: what a visitor can inspect inside, and the records its cards cite (optional: without them nothing inside answers a pick)
-  const inspecting = await Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null);
   const inspect = inspecting ? { lib: inspecting[0], sources: inspecting[1]?.sources ?? {} } : null;
-  // T-4094: who of the town is indoors where, and who answers a knock (optional: without it the rooms stand empty)
-  const occupants = await import(at('lib/occupants.mjs')).catch(() => null);
   return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect, occupants, business };
 }
 
