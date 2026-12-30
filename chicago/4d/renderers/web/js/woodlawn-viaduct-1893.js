@@ -52,6 +52,7 @@ export function addWoodlawnViaduct(out,ground,confidence,detail) {
     const fp={id:id+':'+(++serial),pts:rect(x,u,z,v),top};
     if (guardDeck) fp.guardDeck=guardDeck;
     out.footprints.push(fp);
+    return fp;
   }
 
   for (let j=1;j<surfaces.length;j++) {
@@ -88,7 +89,10 @@ export function addWoodlawnViaduct(out,ground,confidence,detail) {
     for (const side of [-1,1]) {
       const z=side*(half-.095);
       const guard=center ? deck : undefined;
-      obstacle(x,u,z-.097,z+.097,Math.max(h,k)+1.72,guard);
+      const rail=obstacle(x,u,z-.097,z+.097,Math.max(h,k)+1.72,guard);
+      // T-4812: leave sight of the opening beside the solid ramp walls.
+      // The three bays below the central deck stay open at full width.
+      if (!center) rail.standoff=2;
       slope(x,u,h-.01,k-.01,1.72,z-.068,z+.068,dark);
       slope(x,u,h+1.71,k+1.71,.067,z-.121,z+.121,edge);
       const count=Math.ceil((u-x)/(full?.224:.63));

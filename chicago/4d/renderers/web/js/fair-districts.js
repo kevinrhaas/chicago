@@ -769,7 +769,10 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const postal=!modern && districts.some(d=>d.buildings.some(b=>b.id==='us_government'));
   const map=await openingAtlas(modern,portrait,covers,detail==='light',postal);
   // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
-  const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
+  const {facadeStandoff:standoff,holdsOff}=await import('./fair-doors-1933.js');
+  // T-4812: the two long halls along the aisle and the solid base of
+  // the model tower opposite Cairo. Do not pad the wheel's boarding gates.
+  const midwayFronts = new Set(['midway_38','midway_39','eiffel_model']);
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
   // T-4446: every showroom pane of the fair in one transparent mesh.
   const glazing=modern ? (await import('./showrooms-1933.js')).showroomGlazing() : null;
@@ -784,7 +787,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (const [i,part] of record.parts.entries()) {
         if (!part.base_m && part.walkable !== true) {
           const fp = {id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m};
-          if (standoff?.(part.height_m) && holdsOff(record)) fp.standoff = standoff(part.height_m);
+          if (modern ? holdsOff(record) : midwayFronts.has(record.id)) fp.standoff = standoff(part.height_m);
           footprints.push(fp);
           byPart.set(part,fp);
         }
