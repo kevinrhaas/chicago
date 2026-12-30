@@ -38,7 +38,7 @@
      "id": "out",
      "label": "South gates",
      "task": "Pass through both south gates",
-     "how": "Head south. Use Interact at each closed gate and keep going until you’re outside.",
+     "how": "Aim just east of south for the gap between the barracks. Use Interact at each gate.",
      "text": "Both rows of pickets are behind you.",
      "moment": {
       "kind": "learn",

@@ -538,6 +538,20 @@ export function createFortGates({ registry, buildings, footprints = [], confiden
   let material = null;
   const gates = [];
 
+  // T-4810: the south barracks face north. Their galleries project 2.1 m
+  // beyond the footprint (fort_structure.py, _gallery_two_storeys). Leave
+  // a little viewing room beyond the posts only on the parade approach.
+  // Neither flank of the narrow gate passage gets extra clearance.
+  for (const side of ['sw', 'se']) {
+    const barracksObstacle = footprints.find(f => f.id === `first_fort_dearborn_soldiers_barracks_${side}`);
+    if (!barracksObstacle) continue;
+    const eastings = barracksObstacle.pts.map(p => p[0]);
+    const west = Math.min(...eastings), east = Math.max(...eastings);
+    const front = Math.max(...barracksObstacle.pts.map(p => p[1]));
+    barracksObstacle.standoff = 2.1 + 0.8;
+    barracksObstacle.standoffAt = (e, n) => n > front && e >= west && e <= east;
+  }
+
   for (const id of Object.keys(FORT_GATES)) {
     const record = registry.get(id);
     if (!record) continue;                            // not in this year's scene

@@ -36,6 +36,10 @@
   -webkit-appearance: none;
   appearance: none;
 }
+/* Keep the field at reading size before focus so iPhone needn't zoom it. */
+@media (any-pointer: coarse) {
+  .people-field input[type="search"] { font-size: 16px; }
+}
 .people-field input[type="search"]:focus { border-color: var(--accent); }
 .people-field input[type="search"]::placeholder { color: var(--ink-dim); opacity: .8; }
 

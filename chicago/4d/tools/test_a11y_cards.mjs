@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
     res.end(`<!doctype html><html lang="en" data-theme="dark"><head>${meta}${imports}
       <link rel="stylesheet" href="/css/walk.css"><link rel="stylesheet" href="/css/drawer.css">
       <link rel="stylesheet" href="/css/navigator.css"><link rel="stylesheet" href="/css/inspect.css">
-      <link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
+      <link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/card.css"><link rel="stylesheet" href="/css/field-notebook.css"><link rel="stylesheet" href="/css/skins.css">
       <style>body{margin:0;background:#1d3a40} #view{position:fixed;inset:0;width:100%;height:100%;background:#28626b}
       #openers{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:1;max-width:60%}
       #insp,#nb{display:none} body.show-insp #insp, body.show-nb #nb{display:block;position:fixed;inset:0;overflow:auto;background:var(--panel-solid,#13262b);color:var(--ink,#fff);padding:12px;z-index:5}</style>
@@ -75,6 +75,128 @@ try {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(origin);
+    // T-4814: Inspect raises the phone sheet over the active trek.
+    // The same Goal 2 must still be there after Inspect closes.
+    if (phone) {
+      const views = await page.evaluate(async () => {
+        const { mountTrekBanner } = await import('/js/trek-view.js');
+        const banner = mountTrekBanner({ doc: document, parent: document.body });
+        banner.paint({ title: 'Rocket Car Over the Lagoon', n: 'Goal 2', index: 1, count: 3, goal: 'Cross the lagoon' });
+        const css = document.querySelector('link[href*="trek.css"]');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        const results = ['dock', 'half', 'full', 'dock'].map(detent => {
+          document.documentElement.dataset.sheet = detent;
+          return [banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-n').textContent];
+        });
+        banner.el.querySelector('.tb-toggle').click();
+        for (const nearby of [true, false]) {
+          document.documentElement.toggleAttribute('data-nearby', nearby);
+          results.push([banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-toggle').ariaExpanded]);
+        }
+        // Three Towers: a long checklist must leave Interact clear. Even
+        // when collapsed, it used to cover the driver's controls.
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const hud = source.querySelector('#hud');
+        hud.replaceChildren(source.querySelector('#quick-column'), source.querySelector('#hud-bottom'));
+        document.body.classList.add('has-navigator');
+        hud.hidden = false;
+        document.body.append(hud);
+        const interact = hud.querySelector('#btn-interact');
+        interact.hidden = false;
+        const ride = hud.querySelector('#travel-banner');
+        const clear = el => {
+          const b = banner.el.getBoundingClientRect(), r = el.getBoundingClientRect();
+          return b.height > 0 && r.height > 0 && (b.bottom <= r.top || r.bottom <= b.top);
+        };
+        banner.paint({ title: 'Three Towers', n: 'Goal 2', index: 1, count: 4,
+          goal: 'Wait and board the bus', goalsDone: [{task: 'Find the first tower'}], more: 2,
+          pack: ['A ticket'], how: 'Select the auto-liner from Nearby.' });
+        results.push(clear(interact));
+        banner.el.querySelector('.tb-toggle').click();
+        ride.dataset.kind = 'ride';
+        ride.hidden = false;
+        ride.style.height = '164px';
+        hud.querySelector('#travel-stop').textContent = 'Take the wheel';
+        results.push(clear(ride));
+        hud.remove();
+        document.body.classList.remove('has-navigator');
+        delete document.documentElement.dataset.sheet;
+        banner.el.remove();
+        return results;
+      });
+      same(views.slice(0, 4), [true, false, false, true].map(show => [show, 'Goal 2']), 'goal yields to Inspect then resumes');
+      same(views.slice(4, 6), [[false, 'true'], [true, 'true']], 'Nearby yields the screen back to the expanded checklist');
+      same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 3;
+    }
+    // T-4822. Expand a stalled arrival on the phone using the actual gate
+    // markup. The message and recovery actions must fit together.
+    if (phone) {
+      await page.evaluate(async () => {
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const gate = source.querySelector('#gate');
+        gate.querySelectorAll('script').forEach(el => el.remove());
+        gate.querySelector('#gate-details').hidden = false;
+        gate.querySelector('#gate-detail').textContent = 'Could not load the scene — ' + 'long-path/'.repeat(6);
+        gate.querySelector('#gate-observatory').hidden = false;
+        gate.querySelector('#gate-btn').disabled = false;
+        gate.querySelector('#gate-btn').dataset.arrivalRetry = 'true';
+        document.body.append(gate);
+      });
+      await page.locator('#gate-details summary').tap();
+      const visible = await page.evaluate(() => {
+        const fits = id => {
+          const el = document.querySelector(id), r = el.getBoundingClientRect();
+          return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        };
+        return ['#gate-detail', '#gate-btn', '#gate-observatory'].map(fits);
+      });
+      same(visible, [true, true, true], 'stalled arrival shows the expanded detail and both recovery actions');
+      await page.locator('#gate').evaluate(el => el.remove());
+      checks++;
+    }
+    // T-4809. Chromium doesn't reproduce iPhone keyboard zoom. Check both real
+    // controls before focus as well as during editing, without restricting pinch zoom.
+    if (phone) {
+      const sizes = await page.evaluate(async () => {
+        const { mountPeople } = await import('/js/people.js');
+        const { ownQuestionBox } = await import('/js/own-question.js');
+        const host = document.createElement('div');
+        document.body.prepend(host);
+        await mountPeople({ mount: host, people: { people: [], counts: {} }, sceneId: '1835' });
+        const question = ownQuestionBox(document, { model: () => null });
+        host.prepend(question);
+        const sizes = {};
+        for (const field of [host.querySelector('#people-search'), question.ownQuestion.input]) {
+          const size = () => parseFloat(getComputedStyle(field).fontSize);
+          const before = size();
+          field.focus();
+          sizes[field.id] = [before, size()];
+          field.blur();
+          sizes[field.id].push(size());
+        }
+        const { mountBugKey } = await import('/js/bug-report.js');
+        host.insertAdjacentHTML('beforeend', '<div class="hud-instrument"><div class="instrument-keys"></div></div>');
+        const bug = mountBugKey({ reports: { live: false } });
+        await bug.open();
+        const comment = bug.sheet.querySelector('#bug-comment');
+        const px = () => parseFloat(getComputedStyle(comment).fontSize);
+        sizes[comment.id] = [px()];
+        const css = document.getElementById('bug-report-style');
+        if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        sizes[comment.id].push(px());
+        comment.blur();
+        sizes[comment.id].push(px());
+        bug.close();
+        bug.sheet.remove();
+        host.remove();
+        return sizes;
+      });
+      check(Object.values(sizes).flat().every(px => px >= 16), 'Touch field font sizes ' + JSON.stringify(sizes));
+      checks++;
+    }
+
     await page.evaluate(async () => {
       const { createPopup } = await import('/js/popup.js');
       const record = { id: 'fixture_house', sidecar: {

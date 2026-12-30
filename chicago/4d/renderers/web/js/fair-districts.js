@@ -860,6 +860,9 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   // The route planner indexes nearby walls by bbox for capsule checks.
   // Keep the traced outline for the map and include the walls in that index.
   if (modern) for (const fp of footprints) {
+    // T-4810: the low, curved ticket windows are below the tall-wall
+    // threshold but fill a phone screen on the Rocket Car approach.
+    if (fp.id.startsWith('gate_23rd_1933:')) fp.standoff = 2;
     if (!fp.walls?.length) continue;
     const pts = fp.pts.concat(fp.walls.flatMap(({a,b}) => [a,b]));
     const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
