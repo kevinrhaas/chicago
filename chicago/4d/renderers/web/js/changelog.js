@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4420, ts: '2026-12-30T07:46:07.788Z', date: 'Dec 30, 2026, 1:46 AM CT', title: 'Keep Midway visitors and openings in view', kind: 'fix',
+    items: [
+      'People ahead stay visible as you approach a busy crowd.',
+      'The Ferris Wheel trek points to open ground facing Street in Cairo and leaves more room beside the viaduct walls.',
+    ] },
   { v: 4419, ts: '2026-12-30T04:58:02.364Z', date: 'Dec 29, 2026, 10:58 PM CT', title: 'Arrival shows elapsed time when estimates are uncertain', kind: 'improvement',
     items: [
       'The town starts loading while your device checks its graphics settings.',
