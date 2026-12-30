@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4418, ts: '2026-12-30T03:12:41.989Z', date: 'Dec 29, 2026, 9:12 PM CT', title: 'Less waiting for street shadows', kind: 'improvement',
+    items: [
+      'Buildings can cast shadows as soon as they are ready while the city prepares moving faces and clothing between frames.',
+    ] },
   { v: 4417, ts: '2026-12-30T02:24:11.147Z', date: 'Dec 29, 2026, 8:24 PM CT', title: 'Less work on crowded streets', kind: 'improvement',
     items: [
       'At full detail, people walking toward you can start loading their close-up models sooner on busy streets.',

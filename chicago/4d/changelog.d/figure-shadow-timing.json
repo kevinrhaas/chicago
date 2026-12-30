@@ -1,7 +1,0 @@
-{
-  "title": "Less waiting for street shadows",
-  "kind": "improvement",
-  "items": [
-    "Buildings can cast shadows as soon as they are ready while the city prepares moving faces and clothing between frames."
-  ]
-}
