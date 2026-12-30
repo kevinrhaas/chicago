@@ -72,7 +72,14 @@ try {
       const wood = new TreeInstances({ level: detail, shadowM: mid, name: 'street-trees', variants: () => 2, fadeS: 0,
         levels: { [detail]: { near: 6, mid, distant: 420 } } });
       wood.add(spec, 0, 0, 0, 1, { variant: 0 }); wood.add(spec, 1000, 0, 0, 1, { variant: 1 });
-      const forest = await wood.build({ ...mats, cards: { renderer }, checkpoint: () => null, season: bare ? { leafCover: 0 } : {} });
+      let pictures = 0;
+      const target = renderer.getRenderTarget(), auto = renderer.autoClear;
+      const afterTreePicture = async () => {
+        if (renderer.getRenderTarget() !== target || renderer.autoClear !== auto) throw new Error('unrestored tree bake');
+        pictures++;
+      };
+      const forest = await wood.build({ ...mats, cards: { renderer, afterTreePicture }, checkpoint: () => null, season: bare ? { leafCover: 0 } : {} });
+      if (!pictures || pictures !== forest.cards.count) throw new Error('missing tree picture pause');
       scene.add(forest.group);
       releaseAfterUpload(scene, { [forest.group.name]: [] });   // a phone lets go of the page's copy
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 3000);

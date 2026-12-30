@@ -127,17 +127,24 @@ function indexOf(mesh) {
 
 /** Triangles of several meshes at bind, in a grid, for rays. */
 function triGrid(meshes) {
-  const P = [], T = [];
-  let base = 0;
-  for (const m of meshes) {
-    const p = bindPositions(m), idx = indexOf(m);
-    for (let i = 0; i < p.length; i++) P.push(p[i]);
-    for (let i = 0; i < idx.length; i++) T.push(idx[i] + base);
-    base += p.length / 3;
+  // Keep the common one-body grid in its typed arrays. The ray tests
+  // only read those points and indices, and visit triangles in input order.
+  const P = meshes.length === 1 ? bindPositions(meshes[0]) : [];
+  const T = meshes.length === 1 ? indexOf(meshes[0]) : [];
+  if (meshes.length > 1) {
+    for (const m of meshes) {
+      const p = bindPositions(m), idx = indexOf(m), base = P.length / 3;
+      for (let i = 0; i < p.length; i++) P.push(p[i]);
+      for (let i = 0; i < idx.length; i++) T.push(idx[i] + base);
+    }
   }
-  const map = new Map(), key = (a, b, c) => `${a},${b},${c}`;
+  // Ten bits per axis cover a figure in bind space. Outlying cells
+  // retain their full coordinates so a distant ray never wraps around.
+  const key = (a, b, c) => a >= -512 && a < 512 && b >= -512 && b < 512 && c >= -512 && c < 512
+    ? ((a + 512) * 1024 + b + 512) * 1024 + c + 512 : `${a},${b},${c}`;
+  const map = new Map(), lo = [0, 0, 0], hi = [0, 0, 0];
   for (let t = 0; t < T.length / 3; t++) {
-    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    lo.fill(Infinity); hi.fill(-Infinity);
     for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) { const x = P[T[t * 3 + c] * 3 + k]; lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }
     for (let a = Math.floor(lo[0] / CELL); a <= Math.floor(hi[0] / CELL); a++)
       for (let b = Math.floor(lo[1] / CELL); b <= Math.floor(hi[1] / CELL); b++)

@@ -32,7 +32,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `), import.meta.url);
 const THREE = await import(threeURL);
-const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
+const { uploadLayerNow, uploadLayerSliced, uploadSceneSliced, waitForGpu, releaseAfterUpload, setReadBackContext } = await import(pathToFileURL(path.join(web, 'js/upload-release.js')));
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 200 - 100;
@@ -171,6 +171,47 @@ for (let id = 0; id < 150; id += 1) {
 assert.deepEqual(two.batch.geometry.boundingSphere.center.toArray(), one.batch.geometry.boundingSphere.center.toArray());
 assert.equal(two.batch.geometry.boundingSphere.radius, one.batch.geometry.boundingSphere.radius);
 checks += 2;
+
+// Repeated marking must keep one sign within the CPU budget, leave the
+// next on the read-back path, and never pin unrelated geometry or phones.
+for (const signBytes of [0, 36]) {
+  setReadBackContext({ getBufferSubData() {}, COPY_READ_BUFFER: 1 }, { signBytes });
+  const scene = new THREE.Scene(), layer = new THREE.Group();
+  layer.name = 'context:1871'; scene.add(layer);
+  const boards = [0, 1, 2].map(() => new THREE.Mesh(soup(3)));
+  for (const o of boards.slice(1)) o.userData.signRanges = [{}];
+  layer.add(...boards);
+  releaseAfterUpload(scene);
+  releaseAfterUpload(scene);
+  assert.deepEqual(boards.map(o => !!o.geometry.attributes.position.userData?.uploadReleased),
+    [true, !signBytes, true], 'only a sign that fits avoids GPU read-back');
+  checks++;
+}
+setReadBackContext(null);
+
+// Two nominally tiny meshes can exceed the budget through texture or
+// instance data alone. A map shared with the next mesh costs just once.
+for (const kind of ['map', 'compressed', 'instance']) {
+  const scene = new THREE.Scene();
+  const layer = new THREE.Group(); layer.name = 'trees'; scene.add(layer);
+  const mesh = () => {
+    const mat = new THREE.MeshStandardMaterial();
+    if (kind === 'instance') return new THREE.InstancedMesh(soup(3), mat, 256);
+    const data = new Uint8Array(64 * 64 * 4);
+    mat.map = kind === 'compressed'
+      ? new THREE.CompressedTexture([{ data, width: 128, height: 128 }], 128, 128)
+      : new THREE.DataTexture(data, 64, 64);
+    return new THREE.Mesh(soup(3), mat);
+  };
+  const a = mesh(), b = mesh(), c = new THREE.Mesh(soup(3), b.material);
+  layer.add(a, b, c);
+  const parts = [];
+  await uploadLayerSliced(stubRenderer(scene, parts), scene, camera, layer, {
+    maxPieceBytes: 32 << 10, pieceMs: 100000, pause: () => {},
+  });
+  assert.deepEqual(parts.map((p) => p.drawn), [[a], [b, c]], kind);
+  checks++;
+}
 
 // Fast submissions cannot combine the remaining pieces into one big draw on
 // the 32-bit path. Even a mesh larger than the target goes through once.

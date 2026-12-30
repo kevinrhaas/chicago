@@ -503,7 +503,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null, renderer = null,
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null, renderer = null, afterTreePicture = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -667,7 +667,7 @@ export async function createStreetTrees({
           const pause = grow(); if (pause) await pause;
           candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? [] : null,
             // Past the mid ring a tree is a soft picture of itself (tree-cards.js), in every year and Season.
-            cards: { renderer, problems },
+            cards: { renderer, problems, afterTreePicture },
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
           for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
             const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),

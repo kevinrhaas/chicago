@@ -210,7 +210,7 @@ void main() { ${what === 'aux' ? `vec2 p = 1. / vec2(textureSize(uFrom, 0));
  *   confidence  the Confidence view (its patch), or null
  */
 export async function createTreeCards({ renderer = null, woodMat, leafMat, templates, detail = 'full', confidence = null,
-  checkpoint = () => null, problems = [] }) {
+  checkpoint = () => null, problems = [], afterTreePicture = null }) {
   const n = templates.length;
   const lowSpec = detail === 'light';
   const maxTexture = Math.min(8192, renderer?.capabilities?.maxTextureSize ?? 4096);
@@ -333,6 +333,11 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
         renderer.setClearColor(clear, prev.alpha);
         renderer.autoClear = prev.auto; renderer.shadowMap.autoUpdate = prev.shadow; if (renderer.xr) renderer.xr.enabled = prev.xr;
       }
+      // Each tree renders 32 views and copies both targets. On a 32-bit
+      // desktop the whole sheet could queue in one CPU slice, outside
+      // the upload budget. Restore the renderer before yielding, including
+      // after the last tree and before the temporary targets are freed.
+      if (first && afterTreePicture) await afterTreePicture();
     }
     if (!disposed && mine === baking[kind]) for (const [rt] of copies) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
     for (const x of [bw, bl, scratch, quad.geometry, ...copies.map((c) => c[1])]) x.dispose();
@@ -340,12 +345,18 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     stats.bakes++; stats.bakeMs = Math.round(performance.now() - t0);
   };
 
-  const samples = renderer?.getContext?.()?.getContextAttributes?.()?.antialias ?? false;
+  const gl = renderer?.getContext?.();
+  const samples = gl?.getContextAttributes?.()?.antialias ?? false;
+  // With MSAA on the UHD 630, alpha-to-coverage holds more of a twig
+  // than the mesh does. Calibrate only that colour pass. A browser that
+  // withholds the renderer name keeps the usual coverage.
+  const debug = samples && gl.getExtension?.('WEBGL_debug_renderer_info');
+  const intelCoverage = !!debug && /Intel.*\bUHD Graphics 630\b.*Direct3D11/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const patch = (material, { depth = false, near = 0, far = 1e9 } = {}) => {
     material.defines = { ...(material.defines ?? {}), CHI_CARDS: n };
     confidence?.patch(material);
     if (!depth) patchLeafLight(material, { lowSpec: true, mask: 'chiMembrane' });
-    patchCard(material, { ...uniforms, uCardBand: { value: new THREE.Vector2(near, far) } }, { depth, soft: samples, lowSpec, packed });
+    patchCard(material, { ...uniforms, uCardBand: { value: new THREE.Vector2(near, far) } }, { depth, soft: samples, lowSpec, packed, intelCoverage: intelCoverage && !depth });
     return material;
   };
   const materials = new Set();
@@ -559,7 +570,8 @@ vec4 chiCard(out vec3 facing, out float leaf, out vec3 at) {
 float chiCardNoise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 
-function patchCard(material, uniforms, { depth, soft, lowSpec, packed }) {
+function patchCard(material, uniforms, { depth, soft, lowSpec, packed, intelCoverage }) {
+  const twigCover = intelCoverage ? '(vCardBody.w > .5 ? .7 : 1.)' : '(vCardBody.w > .5 ? 1. : 1.35)';
   const prior = material.onBeforeCompile;
   const priorKey = material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey
     ? String(prior) : material.customProgramCacheKey();
@@ -590,7 +602,7 @@ ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; 
   vec3 chiFace; float chiLeaf; vec3 chiAt;
   vec4 chiTree = chiCard(chiFace, chiLeaf, chiAt);
   // Winter's twigs are finer than the sheet's texels: their part-cover is drawn a little heavier.
-  if (vCardLeaf.w <= 0.) chiTree.a = min(1., chiTree.a * ${depth ? '2.6' : '(vCardBody.w > .5 ? 1. : 1.35)'});
+  if (vCardLeaf.w <= 0.) chiTree.a = min(1., chiTree.a * ${depth ? '2.6' : twigCover});
   ${depth ? 'diffuseColor.a = chiTree.a;' : `
   if (vCardBody.w > .5) chiTree.rgb *= uCardBare;
   diffuseColor = vec4(chiTree.rgb, chiTree.a);
@@ -621,7 +633,7 @@ ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; 
     }
     shader.fragmentShader = `#define CHI_CARD_SHADE ${OWN_SHADE}\n${f}`;
   };
-  material.customProgramCacheKey = () => `${priorKey}|tree-card-${depth ? 'd' : 'c'}${soft ? 's' : ''}${lowSpec ? 'l' : ''}${packed ? 'p' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey}|tree-card-${depth ? 'd' : 'c'}${soft ? 's' : ''}${lowSpec ? 'l' : ''}${packed ? 'p' : ''}${intelCoverage ? 'i' : ''}`;
   material.needsUpdate = true;
 }
 /** How strongly a crown shades itself, set beside its own mesh (tools/qa_tree_cards.mjs). */

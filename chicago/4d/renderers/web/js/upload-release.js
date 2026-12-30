@@ -160,12 +160,16 @@ function release(attr, drop = dropArray) {
  * Readers that only ask how big an array is go through `heldArray()`, which never reads back.
  */
 let readBackGl = null;
+let signBudget = 0;
+let heldSigns = new WeakSet();
 const readBackDebug = (() => {
   try { return new URLSearchParams(window.location.search).get('readback-debug') === '1'; } catch { return false; }
 })();
 
 /** The WebGL2 context the layers upload to; read-back is off without one. */
-export function setReadBackContext(gl) {
+export function setReadBackContext(gl, { signBytes = 0 } = {}) {
+  signBudget = signBytes;
+  heldSigns = new WeakSet();
   readBackGl = gl && typeof gl.getBufferSubData === 'function' && typeof gl.COPY_READ_BUFFER === 'number' ? gl : null;
 }
 
@@ -198,7 +202,7 @@ function readBackNow(lazy) {
 }
 
 function readBackLater(attr, isIndex) {
-  if (!attr || !attr.array || attr.userData?.uploadReleased) return false;
+  if (!attr || attr.userData?.uploadReleased || !attr.array) return false;
   if (!readBackGl || KEEP_ARRAYS) return false;
   if (attr.usage !== THREE.StaticDrawUsage) return false;
   if (attr.isInterleavedBufferAttribute || attr.isInstancedBufferAttribute) return false;
@@ -336,7 +340,21 @@ function markObject(o, layerKeep, lazyKeep = false) {
   if (o.isBatchedMesh) batchBounds(o);
   census.geometries += 1;
   if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep === KEEP_ALL ? [] : keep);
-  const later = lazyKeep;
+  // Close-up signs are read as the walker turns, even before the fire.
+  // Getting their arrays back from a busy Intel GPU blocked whole frames.
+  // Charge each source once, across all passes. Other geometry stays lazy.
+  if (lazyKeep && signBudget > 0 && signMesh(o) && !heldSigns.has(geo)) {
+    const arrays = new Set();
+    for (const [name, attr] of [...Object.entries(geo.attributes), ['index', geo.index]]) {
+      if (attr && keep.includes(name)) arrays.add(heldArray(attr.isInterleavedBufferAttribute ? attr.data : attr));
+    }
+    const bytes = [...arrays].reduce((n, a) => n + (a?.byteLength ?? 0), 0);
+    if (bytes && bytes <= signBudget) {
+      heldSigns.add(geo);
+      signBudget -= bytes;
+    }
+  }
+  const later = lazyKeep && !heldSigns.has(geo);
   for (const [attrName, attr] of Object.entries(geo.attributes)) {
     if (!keep.includes(attrName)) release(attr);
     else if (later) readBackLater(attr, false);
@@ -580,10 +598,10 @@ function holdDraws(gl) {
  * town had settled (docs/measurements/t-2824-boot-upload-pass.json). So the draw
  * calls are held for the length of the pass: the same uploads as before, no errors.
  */
-export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => false, only = null, lights = null } = {}) {
+export function uploadLayerNow(renderer, scene, camera, layer, { hide = () => false, only = null, lights = null, marked = false } = {}) {
   const keep = RELEASE_KEEP[layer?.name];
   if (!keep || !layer.visible) return;
-  markLayer(layer, keep);
+  if (!marked) markLayer(layer, keep);
   const restore = [];
   // T-3728: a piece of the layer only (`uploadLayerSliced`), picked by a layer bit the
   // camera alone tests for this pass; the lights take the bit too, so the programs are
@@ -676,17 +694,26 @@ export async function uploadLayerSliced(renderer, scene, camera, layer, {
   scene.traverse((o) => { if (o.isLight) lights.push(o); });
   // A single mesh is indivisible, so this caps the target, not the mesh.
   let budget = Math.min(maxPieceBytes, pieceBytes);
+  // The Intel driver also receives instance buffers and pictures. Count
+  // shared maps once for the layer, including any mesh carried to the next
+  // piece. A single large mesh must still be admitted on its own.
+  const maps = new Set();
+  let pendingBytes = 0;
   for (let i = 0; i < pieces.length;) {
     const only = [];
     let bytes = 0;
     while (i < pieces.length && (only.length === 0 || bytes < budget)) {
-      bytes += pageBytes(pieces[i].geometry);
+      if (!pendingBytes) pendingBytes = pageBytes(pieces[i], maps);
+      if (only.length && bytes + pendingBytes > maxPieceBytes) break;
+      bytes += pendingBytes;
+      pendingBytes = 0;
       only.push(pieces[i]);
       i += 1;
     }
     if (!layer.visible) return;
     const t0 = performance.now();
-    uploadLayerNow(renderer, scene, camera, layer, { hide, only, lights });
+    // The full layer was marked once above, before its first piece.
+    uploadLayerNow(renderer, scene, camera, layer, { hide, only, lights, marked: true });
     const ms = performance.now() - t0;
     if (bytes > 0 && ms > 0) budget = Math.min(maxPieceBytes, Math.max(Math.min(1 << 20, pieceBytes), bytes * pieceMs / ms));
     if (i < pieces.length) await afterPiece();
@@ -756,12 +783,26 @@ export async function waitForGpu(gl, paint, limitMs = 1500) {
 const PIECE_LAYER = 30;
 
 /** What a drawable still holds in the page, priced for a piece; a small floor for each. */
-function pageBytes(geo) {
+function pageBytes(object, maps) {
+  const geo = object.geometry;
   let bytes = 4096;
   const seen = new Set();
-  for (const attr of [...Object.values(geo.attributes), geo.index]) {
-    const array = attr?.isInterleavedBufferAttribute ? attr.data.array : attr?.array;
+  for (const attr of [...Object.values(geo.attributes), geo.index, object.instanceMatrix, object.instanceColor]) {
+    const array = heldArray(attr?.isInterleavedBufferAttribute ? attr.data : attr);
     if (array && !seen.has(array)) { seen.add(array); bytes += array.byteLength; }
+  }
+  for (const material of [].concat(object.material)) {
+    if (!material) continue;
+    for (const map of [material.map, material.normalMap, material.roughnessMap, material.alphaMap]) {
+      if (!map || maps.has(map)) continue;
+      maps.add(map);
+      const image = map.image;
+      if (map.isCompressedTexture) {
+        for (const level of map.mipmaps ?? []) bytes += level.data?.byteLength ?? 0;
+      } else if (image?.width && image.height) {
+        bytes += image.data?.byteLength ?? image.width * image.height * 4;
+      }
+    }
   }
   return bytes;
 }

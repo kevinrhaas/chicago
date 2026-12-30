@@ -2574,10 +2574,11 @@ async function boot() {
   if (lowMem && params.get('shaders') !== 'keep') api.shaderRelease = releaseShadersOnDelete(renderer.getContext());
   // T-4009: on a memory-saving device the arrays a layer keeps only for a rare reader (the
   // 1871 city's, for the fire and a tap) are read back off the GPU when asked instead of kept.
-  if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext());
+  const signBytes = paceGpu && YEAR === '1871' ? 4 << 20 : 0;
+  if (lowMem && params.get('readback') !== '0') setReadBackContext(renderer.getContext(), { signBytes });
   // T-4163: a desktop reads the 1871 city back too (every array, none dropped: readBackAfterUpload).
   const desktopReadBack = !lowMem && String(YEAR) === '1871' && params.get('readback') !== '0';
-  if (desktopReadBack) setReadBackContext(renderer.getContext());
+  if (desktopReadBack) setReadBackContext(renderer.getContext(), { signBytes });
   /**
    * T-2716. The renderer's own `render`, taken before anything can swap it: the
    * flora's near deal pass is PLACEMENT, not a frame, and harnesses that hold or
@@ -2705,13 +2706,25 @@ async function boot() {
     return city;
   }
   const ultraShadow = (level) => ultraOn && level === 'full';
+  let resizeSince = null;
   function applySharpness(value) {
     if (value !== undefined) {
       graphicsQuality = value;
       sharpnessCap = Math.min(window.devicePixelRatio || 1, value);
     }
     const ratio = sharpnessCap * governor.scale;
-    if (Math.abs(ratio - renderer.getPixelRatio()) > 1e-9) renderer.setPixelRatio(ratio);
+    const changed = Math.abs(ratio - renderer.getPixelRatio()) > 1e-9;
+    // Resizing the canvas drains queued work on Intel. During a walk,
+    // keep drawing at the current size while the previous frame finishes.
+    // Use the bounded read-back wait. A capture or setting acts immediately.
+    if (changed && paceGpu && value === undefined && governor.fast && governor.scale < 1
+        && renderer.getPixelRatio() < sharpnessCap) {
+      resizeSince ??= performance.now();
+      if (deferGpuRead(renderer.getContext(), resizeSince)) return renderer.getPixelRatio() / sharpnessCap;
+    }
+    resizeSince = null;
+    if (changed) renderer.setPixelRatio(ratio);
+    return governor.scale;
   }
   // T-2572: a tap on the plank walks, fences and yard goods is answered by a
   // one-pixel id pass on this renderer, so a phone need not keep their triangles.
@@ -3519,14 +3532,22 @@ async function boot() {
     interiorsWake = {};   // where the visitor stands once the page is ready (frame loop)
   }
   walker.resettle();
+  // In October 1871 the date changes the crowns. Loading the undated
+  // forest here built and discarded a whole sheet before applySeason
+  // immediately built the dated one. Keep the shared materials available
+  // for front yards and let the dated pass grow the trees once.
+  const seasonAtBoot = seasonPref.season !== 'summer'
+    || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date;
+  const waitForTreeDate = paceGpu && YEAR === '1871' && seasonAtBoot;
   const streetTrees = await createStreetTrees({
     dataBase: layerBase('street_trees'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence, footprints,
     problems: layerProblems('street_trees'), lowSpec: lowMem,
-    mode: streetTreeMode(seasonPref.season, seasonPref.treesShown),
+    mode: waitForTreeDate ? 'hidden' : streetTreeMode(seasonPref.season, seasonPref.treesShown),
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
     renderer,   // tree-cards.js: a far tree is a picture taken of its own mesh
+    afterTreePicture: paceGpu && YEAR === '1904' ? drainUploads : null,
   });
   scene3d.add(streetTrees.group);
   api.streetTrees = streetTrees;
@@ -3986,9 +4007,7 @@ async function boot() {
     await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day, checkpoint });
     return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day, checkpoint });
   };
-  if (seasonPref.season !== 'summer'
-    || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
-    await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
+  if (seasonAtBoot) await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
   else applySeasonLook('summer', seasonState.date);
   api.season = {
     get date() { return seasonState.date; },
@@ -13729,10 +13748,10 @@ async function boot() {
   }
   /** The governor's decision for the frame about to be drawn, put in force. */
   function applyGovernor() {
-    applySharpness();
+    const scale = applySharpness();
     renderer.shadowMap.autoUpdate = governor.shadowFresh;
     // T-4106: a weak computer's people are posed to the pixels this frame is drawn at (humans.js).
-    setHumanPixelScale(governor.fast && governor.enabled ? governor.scale : 1);
+    setHumanPixelScale(governor.fast && governor.enabled ? scale : 1);
   }
   // T-2826: what the visitor has open, as a step in the black box when it changes.
   let seenCard = null, seenNav = null;
