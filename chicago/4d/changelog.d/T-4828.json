@@ -1,0 +1,7 @@
+{
+  "title": "Windows release checks handle slower Chrome starts",
+  "kind": "fix",
+  "items": [
+    "The check gives 32-bit Chrome two minutes to start and saves each visit’s results, including the last arrival stage before a timeout."
+  ]
+}
