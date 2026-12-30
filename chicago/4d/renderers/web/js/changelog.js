@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4417, ts: '2026-12-30T02:24:11.147Z', date: 'Dec 29, 2026, 8:24 PM CT', title: 'Less work on crowded streets', kind: 'improvement',
+    items: [
+      'At full detail, people walking toward you can start loading their close-up models sooner on busy streets.',
+      'Fitting clothes takes less time and memory. Fabric panels keep their separate shading where they meet at a seam.',
+      'The 1871 view checks fewer buildings each frame while keeping shadows that reach the street from behind you.',
+    ] },
   { v: 4416, ts: '2026-12-30T02:17:26.496Z', date: 'Dec 29, 2026, 8:17 PM CT', title: 'Chicago after dusk', kind: 'improvement',
     items: [
       'Candlelight falls unevenly across the windows of Fort Dearborn and the town of 1835.',
