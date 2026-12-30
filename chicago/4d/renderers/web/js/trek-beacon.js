@@ -44,6 +44,15 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
   }
   let at = null, lightOn = true, time = 0;
   const v = new THREE.Vector3();
+  // T-4814. Interact sits halfway up the right edge on a phone. Measure
+  // its stack when the keys or HUD resize, without reading layout per frame.
+  const quick = doc?.getElementById?.('quick-column');
+  let controls = null, sizes = null;
+  if (quick) {
+    sizes = new ResizeObserver(() => { controls = quick.getBoundingClientRect(); });
+    sizes.observe(quick);
+    sizes.observe(quick.parentElement);
+  }
 
   return {
     mesh,
@@ -74,12 +83,21 @@ export function createTrekBeacon({ scene, groundAt = () => 0, doc = globalThis.d
       if (behind && Math.abs(x) < 0.01 && Math.abs(y) < 0.01) y = -1;
       const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.82, 1e-6);
       x *= k; y *= k;
-      const px = (x + 1) / 2 * width, py = (1 - y) / 2 * h;
+      const radius = 17; // half the marker in trek.css
+      const px = Math.max(radius, Math.min(width - radius, (x + 1) / 2 * width));
+      let py = (1 - y) / 2 * h;
+      const gap = radius + 7;
+      if (controls?.height && px > controls.left - gap && px < controls.right + gap
+          && py > controls.top - gap && py < controls.bottom + gap) {
+        py = controls.top - gap;
+        if (py < gap) py = controls.bottom + gap;
+        if (py > h - gap) { edge.hidden = true; return; }
+      }
       edge.style.left = `${px.toFixed(0)}px`;
       edge.style.top = `${py.toFixed(0)}px`;
       edge.style.setProperty('--turn', `${(Math.atan2(x, y) * 180 / Math.PI).toFixed(0)}deg`);
       edge.hidden = false;
     },
-    dispose() { scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
+    dispose() { sizes?.disconnect(); scene?.remove(mesh); geo.dispose(); mat.dispose(); edge?.remove(); },
   };
 }

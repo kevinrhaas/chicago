@@ -108,6 +108,31 @@ try {
         document.body.append(hud);
         const interact = hud.querySelector('#btn-interact');
         interact.hidden = false;
+        // T-4814. With Navigator docked, an off-screen goal directly to
+        // the right used to put its marker on the end of the Interact key.
+        const { createTrekBeacon } = await import('/js/trek-beacon.js');
+        const { PerspectiveCamera } = await import('three');
+        const camera = new PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
+        camera.position.y = 2;
+        camera.updateMatrixWorld();
+        const beacon = createTrekBeacon();
+        const marker = document.querySelector('.trek-edge');
+        const column = hud.querySelector('#quick-column');
+        const follow = hud.querySelector('#btn-follow');
+        beacon.set([100, 1]);
+        for (const stacked of [false, true]) {
+          follow.hidden = !stacked;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          beacon.update(0, camera);
+          const b = marker.getBoundingClientRect(), c = column.getBoundingClientRect();
+          results.push(b.width > 0 && b.right <= innerWidth && b.left > c.left && b.top >= 0 && b.bottom < c.top);
+        }
+        beacon.set([-100, 1]);
+        beacon.update(0, camera);
+        const left = marker.getBoundingClientRect();
+        results.push(left.left >= 0 && left.right < innerWidth / 2 && left.top + left.height / 2 === innerHeight / 2);
+        beacon.dispose();
+        follow.hidden = true;
         const ride = hud.querySelector('#travel-banner');
         const clear = el => {
           const b = banner.el.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -131,8 +156,9 @@ try {
       });
       same(views.slice(0, 4), [true, false, false, true].map(show => [show, show, 'Goal 2']), 'goal yields to Inspect then resumes');
       same(views.slice(4, 6), [[false, false, 'true'], [true, true, 'true']], 'Nearby yields the screen back to the expanded checklist');
-      same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
-      checks += 3;
+      same(views.slice(6, 9), [true, true, true], 'the right marker clears Interact and stacked controls, the left marker stays level');
+      same(views.slice(9), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
+      checks += 4;
     }
     // T-4822. Expand a stalled arrival on the phone using the actual gate
     // markup. The message and recovery actions must fit together.
