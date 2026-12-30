@@ -58,6 +58,20 @@ ok('edge smoothing is opt-in and reuses the five existing frame samples', () => 
   assert.equal(smooth.fragmentShader.match(/= tap\(/g)?.length, 5);
   assert.deepEqual(Object.keys(smooth.uniforms), Object.keys(standard.uniforms));
 });
+ok('soften a moderate diagonal but keep straight edges and ramps intact', () => {
+  const shader = createSharpen({ render() {} }, { smoothEdges: true }).material.fragmentShader;
+  const step = (key, v) => {
+    const [, lo, hi] = shader.match(new RegExp('smoothstep\\(([\\d.]+), ([\\d.]+), ' + key + '\\)'));
+    const t = Math.min(1, Math.max(0, (v - Number(lo)) / (Number(hi) - Number(lo))));
+    return t * t * (3 - 2 * t);
+  };
+  const coverage = (b, d, e, f, h) => step('corner', Math.min(Math.abs(f - d), Math.abs(b - h)))
+    * step('bend', Math.abs(0.25 * (b + d + f + h) - e));
+  assert.ok(coverage(0.2, 0.2, 0.2, 0.4, 0.4) > 0.7);
+  assert.equal(coverage(0.2, 0.2, 0.2, 0.2, 0.8), 0);
+  assert.equal(coverage(0.2, 0.2, 0.4, 0.6, 0.6), 0);
+  assert.equal(coverage(0.2, 0.2, 0.2, 0.22, 0.22), 0);
+});
 ok('the shader keeps RCAS\'s limiter and denoise, and the module credits AMD FidelityFX (MIT)', () => {
   assert.match(source, /RCAS_LIMIT \(0\.25 - \(1\.0 \/ 16\.0\)\)/);
   assert.match(source, /nz = -0\.5 \* nz \+ 1\.0/);

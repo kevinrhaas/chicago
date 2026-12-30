@@ -34,6 +34,10 @@ On an iPhone near the Shedd Aquarium and Field Museum, face one building and gen
 
 Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
 
+## Walking on low-power desktops
+
+Start in 1904 on the UHD 630 with 32-bit Chrome. Walk past nearby people and the curb at East Eighteenth, then turn toward the roofs. Check Windows for a display timeout even if the page recovers. In 1871 approach shop signs, start the Great Fire and return to daylight. Record cold loads, walking gaps above 250 ms and the active graphics setting separately. Compare all seven routes on the deployed build and repeat physical phone checks before release.
+
 ## First shadows and background graphics reads
 
 Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Repeat the 1904 route in both orders. Count walking gaps over 250 ms separately from the longest shader query. Record the build, startup time and GPU resets.

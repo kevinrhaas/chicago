@@ -52,6 +52,12 @@ Street batches with up to 1,024 visible pieces now merge short sorted runs in th
 
 The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
 
+## Walking on low-power desktops
+
+On 32-bit desktop Chrome, the upload budget includes instance buffers and shared textures. An indivisible mesh can still exceed it. The uploader checks a layer once before splitting it into pieces. In 1871, up to 4 MiB of sign geometry stays available to the CPU so a nearby board can sharpen without a synchronous graphics read.
+
+On a 32-bit desktop, a change between two reduced resolutions can wait briefly for the previous frame. A full-size capture takes effect immediately. The reduced-resolution desktop pass softens more diagonal corners with the same five samples. Fitting a collar uses the original triangle order and fewer temporary allocations. These changes leave the scene, the cast, shadow settings and the resolution floor intact.
+
 ## First shadows and background graphics reads
 
 A face can gain expression targets after its first shadow. In 1904 one face went from three targets to nine. The shadow check now follows the shape of the mesh, and changes to a garment’s targets in place also invalidate the visible draw check.

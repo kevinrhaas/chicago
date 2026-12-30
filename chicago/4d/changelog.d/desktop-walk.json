@@ -1,0 +1,8 @@
+{
+  "title": "Smoother edges and street signs on low-power computers",
+  "kind": "improvement",
+  "items": [
+    "Diagonal edges get softer when the view runs at reduced resolution.",
+    "On 32-bit desktop browsers, nearby shop signs in 1871 can sharpen without stopping the walk to retrieve their shape."
+  ]
+}

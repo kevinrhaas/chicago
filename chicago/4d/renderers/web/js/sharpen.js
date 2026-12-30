@@ -87,8 +87,10 @@ void main() {
   // gradual ramps and low-contrast detail to RCAS. Reuse the five taps.
   float corner = min(abs(fL - dL), abs(bL - hL));
   float bend = abs(0.25 * (bL + dL + fL + hL) - eL);
-  float coverage = smoothstep(0.10, 0.36, corner) * smoothstep(0.04, 0.16, bend);
-  color = mix(color, mix(e, sum * 0.25, 0.52), coverage);
+  // Even muted stone and cloth show a staircase against a shaded background.
+  // A straight edge or a thin stripe has little contrast on at least one axis.
+  float coverage = smoothstep(0.055, 0.24, corner) * smoothstep(0.025, 0.12, bend);
+  color = mix(color, mix(e, sum * 0.25, 0.68), coverage);
 #endif
   outColor = vec4(color, 1.0);
 }
