@@ -267,7 +267,26 @@ html, body {
 }
 .gate-btn-secondary[hidden], .gate-details[hidden] { display: none; }
 .gate-details { margin: 12px 0 0; text-align: left; font-size: 13px; color: var(--ink-dim); }
-.gate-details summary { cursor: pointer; text-align: center; }
+/* T-4822. The ticker has stopped. Give the error the room used by
+   the live forecast and travel tips, with scrolling for long messages. */
+.gate-card:has(.gate-details:not([hidden])) {
+  max-height: calc(var(--vh, 100dvh) - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.gate-card:has(.gate-details:not([hidden])) :is(.gate-tips, .arrival-crt, .gate-bar,
+  .arrival-tape, .arrival-timestream, .arrival-screen-head) { display: none; }
+.gate-card:has(.gate-details:not([hidden])) .arrival-screen { height: auto; min-height: 0; }
+.gate-card:has(.gate-details:not([hidden])) .arrival-now { position: static; }
+.gate-details summary {
+  cursor: pointer;
+  text-align: center;
+  min-height: 44px;
+  line-height: 44px;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .gate-details p {
   margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--edge); border-radius: var(--r-control, 4px);
   font: 400 12px/1.45 var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere;

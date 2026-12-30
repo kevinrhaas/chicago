@@ -384,6 +384,11 @@ export function createArrival({
       { message: t('arrival.fail.phase', { phase: event.phase?.label || 'Reconstruction', error: event.phase?.error || 'unknown error' }) });
   });
   boot.on('ready', settle);
+  // On a short phone, expanding the summary can put the entire message
+  // below the fold. Reveal its start, leaving a long message scrollable.
+  detailsEl?.addEventListener?.('toggle', () => {
+    if (detailsEl.open) detailsEl.scrollIntoView({ block: 'nearest' });
+  });
 
   if (buttonEl) {
     buttonEl.addEventListener('click', event => {

@@ -129,6 +129,33 @@ try {
       same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
       checks += 3;
     }
+    // T-4822. Expand a stalled arrival on the phone using the actual gate
+    // markup. The message and recovery actions must fit together.
+    if (phone) {
+      await page.evaluate(async () => {
+        const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+        const gate = source.querySelector('#gate');
+        gate.querySelectorAll('script').forEach(el => el.remove());
+        gate.querySelector('#gate-details').hidden = false;
+        gate.querySelector('#gate-detail').textContent = 'Could not load the scene — ' + 'long-path/'.repeat(6);
+        gate.querySelector('#gate-observatory').hidden = false;
+        gate.querySelector('#gate-btn').disabled = false;
+        gate.querySelector('#gate-btn').dataset.arrivalRetry = 'true';
+        document.body.append(gate);
+      });
+      await page.locator('#gate-details summary').tap();
+      const visible = await page.evaluate(() => {
+        const fits = id => {
+          const el = document.querySelector(id), r = el.getBoundingClientRect();
+          return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        };
+        return ['#gate-detail', '#gate-btn', '#gate-observatory'].map(fits);
+      });
+      same(visible, [true, true, true], 'stalled arrival shows the expanded detail and both recovery actions');
+      await page.locator('#gate').evaluate(el => el.remove());
+      checks++;
+    }
     // T-4809. Chromium doesn't reproduce iPhone keyboard zoom. Check both real
     // controls before focus as well as during editing, without restricting pinch zoom.
     if (phone) {
