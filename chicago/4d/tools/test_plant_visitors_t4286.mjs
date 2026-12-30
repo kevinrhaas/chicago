@@ -19,6 +19,8 @@ const scene=new THREE.Scene();
 const eye=new THREE.Vector3(0,1.4,0);
 const sun={precip:'none',windMps:2,tempF:74};
 const {update,mesh,dispose}=createPlantVisitors(scene,{surfaceHeight:()=>0},()=>true);
+const normals=mesh.geometry.attributes.normal;
+assert.equal(normals?.count,mesh.geometry.attributes.position.count,'the loader sees the final vertex layout');
 const day=(date,dt=1,weather=sun,hidden=false,hour=12,detail='full')=>{
   update(dt,eye,date,hour,weather,detail,hidden);
   if(!mesh.visible) return 0;
@@ -41,6 +43,7 @@ const july='1904-07-15';
 applySeasonLook('summer',july);
 assert.equal(day(july),0);
 assert(day('1835-07-15')>0);
+assert.equal(mesh.geometry.attributes.normal,normals,'the first visitor fills the original normal buffer');
 assert.equal(day('1835-07-15',1,sun,false,22),0);
 assert.equal(day('1835-07-15',1,{...sun,windMps:9}),0);
 const woodMat=new THREE.MeshStandardMaterial(), leafMat=woodMat.clone();

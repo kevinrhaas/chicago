@@ -76,6 +76,9 @@ function flightMesh() {
   const tint=new THREE.BufferAttribute(new Float32Array(pos.array.length),3).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position',pos);
   g.setAttribute('color',tint);
+  // The loader compiles this mesh before its first visitor. Give it the
+  // same layout computeVertexNormals will fill when the wings start moving.
+  g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(pos.array.length),3).setUsage(THREE.DynamicDrawUsage));
   const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
   mesh.name='plant-visitors';
   mesh.visible=false;

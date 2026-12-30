@@ -40,6 +40,8 @@ const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' 
   markFrameEnd(gl);
   ok(retired.join() === '1' && due(), 'the next frame supersedes the first');
   ok(!deferGpuRead(gl, performance.now() - 500), 'continuously busy frames cannot starve a read');
+  ok(deferGpuRead(gl, performance.now() - 600, 1500), 'background samples give queued frames more time');
+  ok(!deferGpuRead(gl, performance.now() - 1600, 1500), 'even background samples have a deadline');
   status = 3;
   ok(!due() && !due() && retired.join() === '1,2', 'completion frees the fence once');
   markFrameEnd(gl);
@@ -130,6 +132,15 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   prop.currentProgram = shader();
   await prepare(figure);
   ok(calls.length === 4 && restored(), 'new draws can proceed after a failure');
+  let linked = false, reads = 0, shown = false;
+  const alternate = { isReady: () => linked, getUniforms() { reads++; }, getAttributes() {} };
+  prop.programs = new Map([['folded', alternate], ['flat', prop.currentProgram]]);
+  const handoff = prepare(figure).then(() => { shown = true; });
+  await new Promise(resolve => setTimeout(resolve, 25));
+  ok(!shown && !reads, 'the old figure stays until the other garment variant links');
+  linked = true;
+  await handoff; await prepare(figure);
+  ok(shown && reads === 1 && restored(), 'the shared variant is read once before handoff');
 }
 
 const shared = new THREE.MeshStandardMaterial();
@@ -369,6 +380,14 @@ performance.now = realNow; r.ready = true;
   ok(compiled.length === previous + 1 && compiled.at(-1) === coat, 'the first skinned draw checks an already prepared material');
   frame(coat);
   ok(drawn.at(-1) === coat, 'the checked garment draws on the next frame');
+  const jacket = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial());
+  frame(jacket); await settle(); frame(jacket);
+  const beforeTuck = compiled.length;
+  jacket.geometry.morphAttributes.position = [new THREE.Float32BufferAttribute([0, 0, 0], 3)];
+  frame(jacket); await settle();
+  ok(compiled.length === beforeTuck + 1 && compiled.at(-1) === jacket,
+    'a cloth target added to the same geometry prepares a new program');
+
   const counts = [], plainCompile = r.compile;
   r.compile = root => {
     const mats = new Set();
@@ -387,6 +406,14 @@ performance.now = realNow; r.ready = true;
     await settle();
   }
   ok(counts.join() === '2,2,1', 'skinned shadow variants finish in pairs without duplicate compiles');
+  const face = parts[0];
+  const shadow = () => r.renderBufferDirect(cam, null, face.geometry, face.material, face);
+  for (const size of [3, 9]) {
+    face.geometry = new THREE.BufferGeometry();
+    face.geometry.morphAttributes.position = Array.from({ length: size }, () => new THREE.Float32BufferAttribute([0, 0, 0], 3));
+    shadow(); await settle(); shadow(); await settle();
+  }
+  ok(counts.join() === '2,2,1,1,1', 'a new facial expression refreshes the shadow variant once per target count');
   r.compile = plainCompile; r.getRenderTarget = () => null; delete r.setRenderTarget;
   budget.dispose();
 }
@@ -474,6 +501,60 @@ performance.now = realNow; r.ready = true;
   resume();
   await Promise.resolve();
   ok(reads.length === previous, 'disposal while waiting cancels the pending read');
+  // Isolate on-demand reads from the periodic scan of all programs.
+  r2.info.programs = [];
+  r2.getRenderTarget = () => ({});
+  r2.setRenderTarget = () => {};
+  for (const cancel of [false, true]) {
+    const depth = new THREE.MeshDepthMaterial();
+    const caster = new THREE.SkinnedMesh(plain.geometry, shared);
+    const shadow = () => r2.renderBufferDirect(cam, null, caster.geometry, depth, caster);
+    r2.compile = root => root.traverse(o => programOf.set(depth, programFor(o.material)));
+    let drains = 0, release;
+    const pacedShadow = warmBeforeDraw(r2, { scene: scene2, camera: cam, beforePrime: () => {
+      drains++;
+      return new Promise(resolve => { release = resolve; });
+    } });
+    pacedShadow.afterBoot();
+    shadow(); await settle();
+    const linked = programOf.get(depth);
+    ok(linked?.isReady(), 'the shadow stand-in linked');
+    shadow(); await new Promise(resolve => setTimeout(resolve, 10));
+    shadow(); await new Promise(resolve => setTimeout(resolve, 10));
+    ok(drains === 1 && !reads.includes(linked) && !drawn2.includes(caster),
+      'successive shadow refreshes share one pending fence and never read in the draw');
+    if (cancel) pacedShadow.dispose();
+    release(); await Promise.resolve();
+    ok(reads.includes(linked) === !cancel, 'only a live renderer reads the linked depth shader');
+    if (!cancel) {
+      shadow();
+      ok(drawn2.includes(caster), 'the prepared shadow draws on the next refresh');
+      pacedShadow.dispose();
+    }
+  }
+  // A coat and its trim share a material. Only the trim's shader is current.
+  const cloth = new THREE.MeshStandardMaterial();
+  const coat = new THREE.SkinnedMesh(new THREE.BufferGeometry(), cloth);
+  const trim = new THREE.SkinnedMesh(new THREE.BufferGeometry(), cloth);
+  coat.geometry.morphAttributes.position = [new THREE.Float32BufferAttribute([0, 0, 0], 3)];
+  const folded = programFor({}, false), flat = programFor(cloth);
+  const variants = new Map([['coat', folded], ['trim', flat]]);
+  r2.getRenderTarget = () => null;
+  const gpu = { ...r2, properties: { get: m => ({ ...r2.properties.get(m), programs: variants }) } };
+  const clothing = warmBeforeDraw(gpu, { scene: scene2, camera: cam, beforePrime: async () => {} });
+  clothing.afterBoot();
+  gpu.renderBufferDirect(cam, other, trim.geometry, cloth, trim);
+  const drawCoat = () => gpu.renderBufferDirect(cam, scene2, coat.geometry, cloth, coat);
+  drawCoat(); await settle(); drawCoat();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  ok(!drawn2.includes(coat) && !reads.includes(folded), 'an unfinished alternate shader stays out of the first draw');
+  folded.ready = true;
+  drawCoat();
+  ok(!drawn2.includes(coat) && !reads.includes(folded), 'the last shader used for the trim cannot release the coat');
+  await new Promise(resolve => setTimeout(resolve, 10));
+  drawCoat();
+  ok(drawn2.includes(coat) && reads.includes(folded), 'the linked coat variant is read between frames');
+  clothing.dispose();
   performance.now = realNow2;
 }
 
