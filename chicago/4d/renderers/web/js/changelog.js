@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 4424, ts: '2026-12-30T09:07:55.277Z', date: 'Dec 30, 2026, 3:07 AM CT', title: 'Remember jumps and fair visits', kind: 'fix',
+    items: [
+      'If the departure page immediately reopens during a jump, it can resume your trip to the chosen year.',
+      'The Map and Logbook count fair buildings reached on foot. The Logbook also names exhibits opened in Inspect or reached with Go To.',
+      'On touchscreens, Confidence gives the selected button time to appear before drawing the new view.',
+    ] },
+  { v: 4423, ts: '2026-12-30T09:07:55.277Z', date: 'Dec 30, 2026, 3:07 AM CT', title: 'Phone visits and the compact clock', kind: 'improvement',
+    items: [
+      'Phones release graphics resources on departure. Page-stop reports include timing and build details.',
+      'The compact clock has a larger play button on phones, clear of the ride bar.',
+      'Dragging the Navigator or Inspect header on a phone avoids selecting its text.',
+      'If the display is interrupted on a walk, you can wait for recovery or choose Reload.',
+    ] },
   { v: 4422, ts: '2026-12-30T08:26:12.790Z', date: 'Dec 30, 2026, 2:26 AM CT', title: 'Search on phones and find the fort gates', kind: 'fix',
     items: [
       'People search, questions and bug reports use larger text on touchscreens to avoid unexpected zoom.',
