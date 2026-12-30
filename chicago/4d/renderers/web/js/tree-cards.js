@@ -210,7 +210,7 @@ void main() { ${what === 'aux' ? `vec2 p = 1. / vec2(textureSize(uFrom, 0));
  *   confidence  the Confidence view (its patch), or null
  */
 export async function createTreeCards({ renderer = null, woodMat, leafMat, templates, detail = 'full', confidence = null,
-  checkpoint = () => null, problems = [] }) {
+  checkpoint = () => null, problems = [], afterTreePicture = null }) {
   const n = templates.length;
   const lowSpec = detail === 'light';
   const maxTexture = Math.min(8192, renderer?.capabilities?.maxTextureSize ?? 4096);
@@ -333,6 +333,11 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
         renderer.setClearColor(clear, prev.alpha);
         renderer.autoClear = prev.auto; renderer.shadowMap.autoUpdate = prev.shadow; if (renderer.xr) renderer.xr.enabled = prev.xr;
       }
+      // Each tree renders 32 views and copies both targets. On a 32-bit
+      // desktop the whole sheet could queue in one CPU slice, outside
+      // the upload budget. Restore the renderer before yielding, including
+      // after the last tree and before the temporary targets are freed.
+      if (first && afterTreePicture) await afterTreePicture();
     }
     if (!disposed && mine === baking[kind]) for (const [rt] of copies) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
     for (const x of [bw, bl, scratch, quad.geometry, ...copies.map((c) => c[1])]) x.dispose();

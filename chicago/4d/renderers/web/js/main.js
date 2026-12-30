@@ -3540,6 +3540,7 @@ async function boot() {
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
     renderer,   // tree-cards.js: a far tree is a picture taken of its own mesh
+    afterTreePicture: paceGpu && YEAR === '1904' ? drainUploads : null,
   });
   scene3d.add(streetTrees.group);
   api.streetTrees = streetTrees;
