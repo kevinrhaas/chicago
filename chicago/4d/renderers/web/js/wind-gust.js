@@ -39,11 +39,14 @@ export const uBranchVisit = { value: { x:0, y:0, z:0, w:0, isVector4:true } };
 export const uTownWind = { value: { x: WIND_SCENE[0], y: WIND_SCENE[2], z: 1, w: 1, isVector4: true } };
 /** The scene direction (x, z) the wind blows toward, shared with flora's uChiWind. */
 export const townWindScene = { x: WIND_SCENE[0], y: WIND_SCENE[2], isVector2: true };
+// Cloth must be able to fall still, even though the trees keep a sway floor.
+let clothMps = TOWN_WIND.baseMps;
 const town = { dir: [...GUST.dir], sway: 1, sound: 1 };
 /** A wind FROM `fromDeg` (clockwise from north) at `mps` metres a second at the ground. */
 export function setTownWind({ mps = TOWN_WIND.baseMps, fromDeg = TOWN_WIND.fromDeg } = {}) {
   const to = ((Number(fromDeg) || 0) + 180) * Math.PI / 180;
   town.dir = [Math.sin(to), Math.cos(to)];
+  clothMps = Math.max(0, Number(mps) || 0);
   town.sway = Math.min(TOWN_WIND.maxSway, Math.max(TOWN_WIND.minSway, (Number(mps) || 0) / TOWN_WIND.baseMps));
   town.sound = Math.min(1.6, Math.max(0.4, 0.4 + 0.6 * town.sway));
   const v = uTownWind.value;
@@ -88,6 +91,28 @@ export function gustAt(e = 0, n = 0, t = clock) {
 
 /** The scene's own x/z (x = east, z = -north) convenience. */
 export const gustAtScene = (x, z, t = clock) => gustAt(x, -z, t);
+
+// T-4796. The same front reaches a staff or a loose hem as the branches
+// beside it. Treat the selected speed as a breeze with lulls and peaks.
+// Scale by 0.61 in a lull and 1.52 at peak, capped at the flag’s top speed.
+export function clothWindAt(x, z, mps = clothMps) {
+  return mps > 0 ? Math.min(12.5, mps * (0.12 + 1.4 * gustAtScene(x, z))) : 0;
+}
+
+// A light pressure on the downwind hem. Stay within two centimetres
+// even in a gale. Fill the actor's existing pose parameters in world metres.
+export function setHemWind(out, actor) {
+  let reach = 0;
+  if (globalThis.__chicago4d?.streetRealism?.sharedGusts && actor.tier === 'full' && actor.distance < 12
+      && !actor.indoors && !actor.roomLight && !actor.sheltered && !actor.posture) {
+    const p = actor.root.position;
+    const speed = clothWindAt(p.x, p.z);
+    const t = Math.min(1, (12 - actor.distance) / 4); // fade from 8 to 12 m
+    reach = t * t * (3 - 2 * t) * 0.02 * speed * speed / (speed * speed + 25);
+  }
+  out.windX = reach * townWindScene.x;
+  out.windZ = reach * townWindScene.y;
+}
 
 /** Shared uniform: the wrapped clock. Every patched material holds this object. */
 export const uGustClock = { value: 0 };

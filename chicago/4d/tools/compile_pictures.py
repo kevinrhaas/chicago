@@ -972,18 +972,175 @@ def add_landmarks(doc, sources, write=False):
                      date=src["date"], years=source_years(src["date"].split(" (")[0]),
                      holder=src["repository"].split(". The left half")[0])
         if write:
-            (OUT / full).parent.mkdir(parents=True, exist_ok=True)
-            (OUT / full).write_bytes(path.read_bytes())
-            # The standalone publish and frame checks run with system Python.
-            # Keep the same paths on builds without the optional image tools.
-            try:
-                from PIL import Image
-            except ImportError:
-                (OUT / thumb).write_bytes(path.read_bytes())
+            write_scan(path, full, thumb)
+
+
+def write_scan(path, full, thumb):
+    (OUT / full).parent.mkdir(parents=True, exist_ok=True)
+    (OUT / full).write_bytes(path.read_bytes())
+    # The standalone publish and frame checks run with system Python.
+    # Keep the same paths on builds without the optional image tools.
+    try:
+        from PIL import Image
+    except ImportError:
+        (OUT / thumb).write_bytes(path.read_bytes())
+    else:
+        with Image.open(path) as image:
+            image.thumbnail((480, 480), getattr(Image, "Resampling", Image).LANCZOS)
+            image.convert("RGB").save(OUT / thumb, quality=85)
+
+
+def plan_detail(doc, src, key, title, caption, date, year, credit, marks, sites, write):
+    """Draw only the measured boxes in sheet coordinates, never a guessed streetscape."""
+    if src['rights_status'] != 'public_domain' or not src['url'].startswith('https://'):
+        raise ValueError(f"Check plan credit and rights for {key}")
+    file = f"{doc['scene']}-plates/{key}.svg"
+    for sid in sites:
+        name = load_json(SIDECARS / doc['scene'] / f'{sid}.json')['name']
+        doc['names'].setdefault(sid, name)
+        doc['by_structure'].setdefault(sid, []).append(dict(
+            id=key, kind="MAP", view="plan", title=title, caption=caption,
+            date=date, years=[year, year], creator=src['author'], holder=credit,
+            rights="public domain", url=src['url'], held={"t": file, "f": file}))
+    if not write:
+        return
+    # A numbered reading key below the diagram keeps even the smallest boxes legible.
+    from html import escape
+    left, top, right, bottom = [fn(axis) for fn, axis in zip((min, min, max, max),
+                               zip(*(box for box, _ in marks)))]
+    scale = min(730 / (right-left), 290 / (bottom-top))
+    ox, oy = 400 - scale*(left+right)/2, 227 - scale*(top+bottom)/2
+    height = 458 + 30 * len(marks)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="{height*2}" viewBox="0 0 800 {height}">',
+           f'<title>{escape(title)}</title><rect width="800" height="{height}" fill="#fff8e7"/>',
+           '<g font-family="sans-serif" fill="#22382e" font-size="22">',
+           f'<text x="34" y="48" font-family="serif" font-size="32">{escape(title)}</text>']
+    for i, ((x, y, x2, y2), label) in enumerate(marks):
+        x, x2, y, y2 = ox+scale*x, ox+scale*x2, oy+scale*y, oy+scale*y2
+        letter = chr(65+i)
+        svg += [f'<rect x="{x:.2f}" y="{y:.2f}" width="{x2-x:.2f}" height="{y2-y:.2f}" '
+                'stroke="#2b5a50" stroke-width="2" fill="#accab4" fill-opacity=".54"/>',
+                f'<text x="{(x+x2)/2:.2f}" y="{(y+y2)/2+7:.2f}" text-anchor="middle">{letter}</text>',
+                f'<text x="34" y="{414+30*i}">{letter} · {escape(label)}</text>']
+    svg += [f'<text x="34" y="{height-18}" font-size="18">Redrawn from the plan · boxes mark ink on the sheet, not surveyed walls.</text>',
+            '</g></svg>']
+    (OUT / file).parent.mkdir(parents=True, exist_ok=True)
+    (OUT / file).write_text('\n'.join(svg), encoding='utf-8')
+
+
+def add_early_plates(out, sources, write=False):
+    trace = load_json(ROOT / 'data/traces/whistler_1808_fort_dearborn.json')
+    parts = {p['part']: p for group in ('outside_the_stockade', 'north_bank')
+             for p in trace[group]['parts']}
+    src = sources['whistler_1808_fort_dearborn_draught']
+    for key, title, caption, labels in [
+        ('trading-house', 'Outside the fort · Whistler, 1808',
+         'Redrawn plan detail. Find the trading house west of the fort and the bake house beside the agent’s house.',
+         {'factory': 'Trading house', 'bake_house': 'Bake house', 'agents_house': 'Agent’s house',
+          'interpreters_house': 'Interpreter’s house'}),
+        ('gardens', 'Gardens and shops · Whistler, 1808',
+         'Redrawn plan detail. Compare the two garden plots and the shops beside the smaller one.',
+         {'officers_garden': 'Officers’ garden', 'sutlers_garden': 'Sutler’s garden',
+          'merchants_shop': 'Merchant’s shop', 'armourers_shop': 'Armourer’s shop'}),
+        ('north-bank', 'North bank · Whistler, 1808',
+         'Redrawn plan detail. Three houses share number 31. Identifying the families in each house is an inference.',
+         {'no31_west': 'Western house', 'no31_middle': 'Middle house', 'no31_east': 'Eastern house',
+          'no32': 'Horse mill'}),
+    ]:
+        marks = [(parts[k]['sheet_px'], label + (f" · No. {parts[k]['index_no']}" if parts[k]['index_no'] else ''))
+                 for k, label in labels.items()]
+        plan_detail(out['1812'], src, key, title, caption, '1808 plan · reprinted in 1913', 1808,
+                    'Quaife, Chicago and the Old Northwest (1913), facing p. 164 · Project Gutenberg',
+                    marks, [parts[k]['record'] for k in labels], write)
+
+    trace = load_json(ROOT / 'data/traces/harrison_1830_us_factors_house.json')
+    plan_detail(out['1835'], sources[trace['source_id']], 'factors-house', 'U.S. Factor’s House · Harrison, 1830',
+                'Redrawn detail. The label touches the largest mark. It may refer to the whole group.',
+                '1830 plan · published in 1884', 1884, 'Andreas, History of Chicago, vol. 1, p. 113 · Internet Archive',
+                [(b['bbox_px'], label) for b, label in zip(trace['blocks'],
+                    ['Largest mark beside the label', 'Northwest bar', 'Southern block'])],
+                ['fort_dearborn_us_factors_house'], write)
+    for key, scan, digest, year in [
+        ('trowbridge_first_jail_gale_1902', 'gale-n79.jpg',
+         'd1fa0afa1dcd10af3b97ba11b46510fd71dd6504f6f9574aba73828e0fefb85a', 1836),
+        ('trowbridge_sauganash_hotel', 'gale-n49.jpg',
+         '8cc3904241f5ee86962075f653f925788008cb38ce215e63ee3ffb587eb2e591', 1835),
+    ]:
+        path = SOURCES / 'assets' / key / scan
+        src = sources[key]
+        items = [p for records in out['1835']['by_structure'].values() for p in records if p['id'] == key]
+        if (not items or src['rights_status'] != 'public_domain'
+                or not src['url'].startswith('https://') or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+            raise ValueError(f'Check the plate and attribution for {key}')
+        full, thumb = f'1835-plates/{key}.jpg', f'1835-plates/{key}-thumb.jpg'
+        for p in items:
+            p.update(held={'t': thumb, 'f': full}, kind='ILLUSTRATION', title=src['citation'],
+                     caption=src['citation'].split(' (published')[0] + '.', rights='public domain',
+                     date=f'Published 1902 · depicts {year}', years=[1902, 1902],
+                     creator='W. E. S. Trowbridge', holder='E. O. Gale, Reminiscences of Early Chicago and Vicinity · Internet Archive')
+        if write:
+            write_scan(path, full, thumb)
+
+    # A walk stop or a point on a street centreline, never a historical camera.
+    streets = {s['id']: s['path_local_enu_m'] for s in load_json(ROOT / 'data/streets/1835.json')['streets']}
+    (x, y), (x2, y2) = streets['randolph'][-2:]
+    jail_e = 469  # opposite the public square's northwest corner
+    jail_view = (jail_e, round(y + (jail_e-x)*(y2-y)/(x2-x), 2))
+    bridge_view = next((x, y) for x, y in streets['south_water'] if x == 699)
+    for scene, stops in {
+        '1812': {'first_fort_outer_factory': 'first_fort_factory_front',
+                 'first_fort_outer_officers_garden': 'first_fort_gardens',
+                 'first_fort_outer_sutlers_garden': 'first_fort_gardens',
+                 'ouilmette_house_1812': 'ouilmette_house_front', 'lalime_house_1812': 'lalime_house_front'},
+        '1835': {'sauganash_hotel': 'sauganash', 'wolf_point_tavern': 'forks',
+                 'log_jail': jail_view, 'log_jail_keeper_house': jail_view,
+                 'dearborn_street_drawbridge': bridge_view},
+    }.items():
+        anchors = {a['id']: a for a in load_json(ROOT / 'data/scenes' / f'{scene}.json')['anchors']}
+        for sid, stop in stops.items():
+            if isinstance(stop, str):
+                e, n = anchors[stop]['local_e'], anchors[stop]['local_n']
             else:
-                with Image.open(path) as image:
-                    image.thumbnail((480, 480), getattr(Image, "Resampling", Image).LANCZOS)
-                    image.convert("RGB").save(OUT / thumb, quality=85)
+                e, n = stop
+            # Sidecars locate the footprint origin, which is often a corner.
+            record = load_json(SIDECARS / scene / f'{sid}.json')
+            target = record['placement']
+            u, v = [(min(axis)+max(axis))/2 for axis in zip(*record['footprint']['polygon'])]
+            angle = math.radians(target.get('rotation_deg', 0))
+            de = target['local_e'] + u*math.cos(angle) + v*math.sin(angle) - e
+            dn = target['local_n'] - u*math.sin(angle) + v*math.cos(angle) - n
+            yaw = math.degrees(math.atan2(de, dn)) % 360
+            for p in out[scene]['by_structure'][sid]:
+                if p.get('held') and not p.get('spot'):
+                    p.update(walk_view=dict(e=e, n=n, yaw=round(yaw, 2), pitch=0),
+                             view_note='Estimated comparison at walking height. The original has no recorded camera position.')
+
+
+def add_reading(doc):
+    """A page reading references the existing credited plate, never a second gallery index."""
+    pages = {
+        '1893': ('administration_building_1893', 'official-views-1893-23', 'Official Views · Plate 23'),
+        DOWNTOWN: ('glessner_house', 'st-randmcnally-1893-p233-west-1700-1800', 'Rand McNally · Prairie Avenue, page 233'),
+        '1933': ('hall_of_science_1933', 'guide-hall-of-science-1933', 'Book of the Fair · Hall of Science'),
+    }
+    if doc['scene'] not in pages:
+        return
+    site, ident, title = pages[doc['scene']]
+    p = next((p for p in doc['by_structure'].get(site, []) if p['id'] == ident), None)
+    if not (p and p.get('held', {}).get('f') and p['held'].get('t') and p.get('holder')
+            and p.get('rights') == 'public domain' and p.get('url', '').startswith('https://')):
+        raise ValueError(f'Check scan, credit and original for {ident}')
+    year = int(doc['scene'][:4])
+    entry = {k: p[k] for k in ('url', 'creator', 'holder', 'rights') if p.get(k)}
+    # Official Views, electronic edition (Andrews, 1905, ch. V), Rand McNally
+    # west frontage strip (p. 233), and Book of the Fair, landscaping (leaf 88).
+    entry['excerpt'] = {
+        '1893': '“Looking from the peristyle the eye met the Administration Building, a rare exemplification of the French school”',
+        DOWNTOWN: '1812 · 1808 · 1800 · 18th Street · 1736 · 1730 · 1726 · 1720 · 1712 · 1702',
+        '1933': '“424 acres of barren, sandy, man-made land — wrested from the bottom of Lake Michigan”',
+    }[doc['scene']]
+    entry.update(id=f'read-{ident}', reading=ident, kind='DOCUMENT', title=title, date=str(year), years=[year, year])
+    doc.setdefault('documents', {}).setdefault(site, []).insert(0, entry)
 
 
 def add_documents(doc, sources, texts):
@@ -1044,6 +1201,7 @@ def main():
     inputs = read_tree()
     out = add_place_names(derive(*inputs), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
     add_landmarks(out["1871"], inputs[2], write=not a.check)
+    add_early_plates(out, inputs[2], write=not a.check)
     add_exposition(out["1893"], inputs[0], inputs[2])
     for scene in ("1893", "1933"):
         add_fair_pictures(out, scene)
@@ -1053,6 +1211,7 @@ def main():
     # Leave the short titles used for navigation and camera ownership untouched.
     for scene, doc in out.items():
         add_documents(doc, inputs[2], inputs[3])
+        add_reading(doc)
         labels = doc.get("archiveNames", {})
         if scene == DOWNTOWN:
             index = load_json(SIDECARS / scene / "index.json")

@@ -28464,6 +28464,10 @@
           "text": "upright boards (battens, vertical board, casings) need a grain axis per board, which the shader cannot know from a position and a normal (the fabric proof's defect 4). The recessed sash, a material name pinned in the GLB contract, and chinking relief are later parcels."
         },
         {
+          "label": "Street detail",
+          "text": "The darkening and flecks at the foot of early timber walls suggest soil splash. Their height and strength are illustrative."
+        },
+        {
           "label": "How to resolve",
           "text": "a surviving 1830s Chicago clapboard or log wall, a close description of one, or a measured study of how weathered lead and lime coats showed grain outranks the look. A different coat strength is one number in the walkthrough's wall grain code."
         },
@@ -31827,6 +31831,10 @@
           "text": "every cask, packing case, bench, wagon and cart in the walkthrough's yard code is dealt its own wood tone from six weathered woods (silvered, grey-brown, seasoned pine, honey and brown oak, dark oak), shaded again stave by stave and board by board, and wears the plank walks' board-face grain (clapboard board face, the texture) on a second uv. A cask is drawn with a parabolic bilge, a chime standing 28 mm proud of a recessed head, and two pairs of hoops: split wood on about three in five, iron on the rest. A packing case has two end cleats a side. A wagon or cart box is two boards a side with stakes up the outside, and a share of them wear a faded paint (Prussian blue or Venetian red body on a red-oxide gear, a few dull green) while the rest are bare wood. Tyres are iron. Every choice is read off a hash of the object's id or place, so the same page draws the same casks and wagons on every load."
         },
         {
+          "label": "Freight and transit",
+          "text": "The width of the planks visible in the sides and lids of packing cases, their grain and the shade in each joint are estimates. The marks on the cases are unchanged."
+        },
+        {
           "label": "Why",
           "text": "the owner, 2026-10-05: *\"these barrels are so janky... make them and barrels and other things in different colors weathered wood like we did with the plank sidewalks and use textures etc to make them all look real and weathered\"*, and the wagons \"look eerily similar\"."
         },
@@ -34985,6 +34993,10 @@
           "text": "on the owner's ask of 2026-10-10 (\"give all structures correct door and window openings and any appropriate fascia\"; reuse Glessner's dark glass where a building could reasonably have had glass), every opening the frame dwellings, log dwellings, stores, taverns and fort buildings draw is built by one kit, the openings generator: a board casing standing 5 cm off the wall's skin with its returns, the pane set back in it so the jambs and head read as a reveal, a sloped sill with horns and a drip cap; a closed door in every doorway (panelled on a frame house, a tavern, a store or a fort building, half-glazed on a shop, board-and-batten on iron strap hinges on a log house, a freight door or a magazine); open board shutters beside about half the log houses' windows; strap hinges on the outbuildings' existing board doors. **What is attested.** That the town was glazed: window glass by the box in 8x10, 7x9 and 5x10 in panes, and ready-made window sash, advertised in the Chicago Democrat 1833-35 by Philo Carpenter, John H. Kinzie, J. K. Botsford, P. F. W. Peck and Jones & King (each advertisement is on its the biz data record with its issue), and the Green Tree's 6x8 lights (\"Green Tree Tavern.\" Chicagology. Transcribing the Inter Ocean of 1 July 1883…). So a log house in this town is glazed too; oiled paper belongs to the remote frontier of a decade earlier, and nothing put glass in a barn, a shed or a stable, which stay unglazed. **What is invented.** Every dimension of the casing, sill, cap, reveal and leaf; the door paints (dealt by the record's identity from bottle green, Spanish brown, black-green and red-brown, with weathered board on an unpainted house); which doors carry six panels and which four; which cabin windows carry shutters; the light counts of the stores' show windows and taverns' sash. The pane colour is Glessner's drawn glass (the GLB's glass at 12 per cent, roughness 0.065), adopted, not measured — `materials.GLASS`."
         },
         {
+          "label": "Street detail",
+          "text": "On the early buildings, the highlights on the casing edges, positions of square nail heads, pane reflections and apparent depth behind the glass are visual estimates. No room layout is inferred from them."
+        },
+        {
           "label": "How to resolve",
           "text": "a view or description of a particular 1835 Chicago building's doors or windows replaces the kit's choices for that building; a source on door colour in the town replaces the deal."
         },
@@ -35812,6 +35824,10 @@
         {
           "label": "Decision",
           "text": "the 1904 Prairie programme's alley buildings (package K12) are built by the k12 coach house generator from the k12 coach house data, whose one variant is a two-storey brick coach house on an alley: a carriage bay with a pair of boarded leaves on strap hinges under a boarded head panel and a segmental brick ring, a man door, four-light stable sash, a loft hatch under a hoist beam with its hook, a party wall on the lot line that rises above the gable roof and returns past both eaves under a stone coping, an external stair with a landing up to a loft door on the open gable, a cleated ramp between retaining walls down to a basement door, a one-storey lean-to with a two-leaf stable door, and a flat-roofed connecting wing from the coach house to the house's rear wall. Every wall is a solid with its openings cut through it; every piece stands on or passes through what carries it; none is a texture. **What is invented.** Every dimension and every arrangement: the 9.0 by 6.6 m plan, the 3.6 m carriage room and 2.7 m loft, the 40 degree roof and its eaves and verge, the 13- and 9-inch walls, the 1.8 m basement, the party wall's 0.45 m parapet and 0.5 m returns and its coping section, the carriage bay's 3.0 m clear width (range 2.7-3.6 m), its 0.35 m rise and two-rowlock ring, the leaves, straps and their heights, the hatch and the hoist beam's section and reach, the sash's bars and lights, every sill and lintel, the ramp's 1 in 4 grade, width, landing, curbs and cleats, the stair's 0.20 m risers, 0.24 m goings, stringers, landing, posts and rails, the lean-to's 20 degree pitch and the wing's plan and height, and where every opening sits on every wall. The parts follow the study's asset catalog (K12: \"one/two-storey brick/frame/mixed service buildings, hay/loft doors, carriage bays, sash, roof ventilator only when supported, ramps, lean-tos and connecting wings\"), which is the study's reading of its images and not a source record here; the forms are the ordinary ones of a horse-drawn coach house and copy no named building. **What is not.** Nothing in the kit is attested, and no lot carries it yet (builds the first K12 coach house or wing behind a named house). It builds no roof ventilator, because no source here shows one (the data's ventilator needs evidence restriction, which the generator enforces), and it reads no 1911 garage or auto label as 1904 use (no 1911 use labels). Glessner's stable is its own canonical asset and is not touched (never replaces landmark)."
+        },
+        {
+          "label": "Street detail",
+          "text": "The visible joints in the brick and timber, moisture at grade, sash edges, reflections and iron pins are inferred finishes. The original opening positions and building outlines govern."
         },
         {
           "label": "How to resolve",
@@ -47864,7 +47880,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1812 scene gains three records at the forks of the river, found on Captain Whistler's draught of January 1808 at this work where the committed trace's index does not reach: the two small houses Quaife describes (\"two houses at the forks, one occupied by a discharged soldier\"), The discharged soldier's house at the forks, 1812 on the north bank east of the North Branch and Clark's house at the forks, 1812 on the south bank east of the South Branch, and the garrison's field lettered \"Company Garden & public Cornfield Eight acres\", The first fort's company garden and public cornfield at the forks, 1812. **That they were there, at the forks, and on which side of the main river is the sources'** (the draught; Quaife 1913 pp. 166-67, his reading of Whistler's description and of Surgeon Cooper). **The rulings.** The draught's \"One branch of Cheykago River\" is taken for the North Branch, because the river line it meets is the main stem coming round from the fort and the cornfield Quaife puts on the south side is drawn on the fort's side of it; so one house stands north of the main stem and one south. **Cooper's Clark is merged into the draught's second house**: Cooper counts one house near the forks, Whistler draws two the same winter and names one a discharged soldier's, and nothing read puts a third there. Which of the two was Clark's is not on the sheet as read; the south-bank house, beside the cornfield, is given to him. Both seats are set well back from the committed forks water (Wright 1834, +/-20 m) because the sheet's outside distances are \"not laid down by a scale\" and the forks lie far beyond anything earlier work's arrangement rule can open out."
+          "text": "the 1812 scene gains three records at the forks of the river, found on Captain Whistler's draught of January 1808 at this work where the committed trace's index does not reach: the two small houses Quaife describes (\"two houses at the forks, one occupied by a discharged soldier\"), The discharged soldier's house at the forks, 1812 on the north bank east of the North Branch and Clark's house at the forks, 1812 on the south bank east of the South Branch, and the garrison's field lettered \"Company Garden & public Cornfield Eight acres\", The first fort's company garden and public cornfield at the forks, 1812. **That they were there, at the forks, and on which side of the main river is the sources'** (the draught; Quaife 1913 pp. 166-67, his reading of Whistler's description and of Surgeon Cooper). **Source Images in the early walks.** The plans outline marks traced from Whistler (1808) and Harrison (1830). These outlines do not establish surveyed wall positions. Whistler’s number 31 leaves the families unnamed. The later jail drawing shows 1836. The Sauganash and jail drawings appeared in print in 1902. We chose tour stops and street centerlines as places to compare the views. The original viewpoints remain uncertain. **The rulings.** The draught's \"One branch of Cheykago River\" is taken for the North Branch, because the river line it meets is the main stem coming round from the fort and the cornfield Quaife puts on the south side is drawn on the fort's side of it; so one house stands north of the main stem and one south. **Cooper's Clark is merged into the draught's second house**: Cooper counts one house near the forks, Whistler draws two the same winter and names one a discharged soldier's, and nothing read puts a third there. Which of the two was Clark's is not on the sheet as read; the south-bank house, beside the cornfield, is given to him. Both seats are set well back from the committed forks water (Wright 1834, +/-20 m) because the sheet's outside distances are \"not laid down by a scale\" and the forks lie far beyond anything earlier work's arrangement rule can open out."
         },
         {
           "label": "Everything a visitor sees of their shape is invented",
@@ -70715,6 +70731,10 @@
           "text": "a recollection, inventory or claim naming one at a particular house; the factory's returns for 1812; a view of the post's out-buildings."
         },
         {
+          "label": "Factory cases",
+          "text": "The row of three cases stands 1.30 m from the gable so that the cases clear the projecting stone chimney support. This is a clearance allowance in the model. The historical positions of the cases are unknown."
+        },
+        {
           "label": "Recorded",
           "text": "2026-11-07 (T-3458)."
         }
@@ -76766,7 +76786,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-29, 2026-11-30."
+          "text": "2026-11-29, 2026-11-30. **1812, 1835 and downtown in 1893.** We invented the short exchanges between adults about fetching water, crossing the river and making a stop on a cable car. The settings come from the walks and the downtown transit reconstruction. The riders' clothes suggest their roles. No words are attributed to a named historical person. The English dialogue uses no imitation of an Indigenous accent."
         }
       ],
       "work_refs": [
@@ -76785,7 +76805,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-03: *\"can you cast street voices for the other years and start recording? start with 1812, then 1871 and finish with 1835\"*, then *\"when you give an answer, gently restate the question and then answer... and if you can do that add that splice that into the existing question answers\"*. The people of 1812 and 1835 are cast, by the roles, sex and age the tales library holds for them (the street talk generator voices 1812, voices 1835), into stock ElevenLabs voices of their kinds (the voices data `street:<kind>`), and their stories and answers are recorded in them as 1904's and 1871's are (“The people of 1904 say short things aloud as you pass or greet them”). They have no street lines and no conversations: only what a visitor asks or is told. An answer now opens with its question said back in the teller's person and a breath (\"What's my favourite colour? Hmm.\"), made from the question's words by the walkthrough's asks code echoOf and recorded as its own short clip, so answers recorded before keep their clips and the echo plays before them where it has been recorded."
+          "text": "the owner, 2026-12-03: *\"can you cast street voices for the other years and start recording? start with 1812, then 1871 and finish with 1835\"*, then *\"when you give an answer, gently restate the question and then answer... and if you can do that add that splice that into the existing question answers\"*. The people of 1812 and 1835 are cast, by the roles, sex and age the tales library holds for them (the street talk generator voices 1812, voices 1835), into stock ElevenLabs voices of their kinds (the voices data `street:<kind>`), and their stories and answers are recorded in them as 1904's and 1871's are (“The people of 1904 say short things aloud as you pass or greet them”). The first recordings covered only what a visitor asks or is told. The later street exchanges are described in “The people of 1904 say short things aloud as you pass or greet them”. An answer now opens with its question said back in the teller's person and a breath (\"What's my favourite colour? Hmm.\"), made from the question's words by the walkthrough's asks code echoOf and recorded as its own short clip, so answers recorded before keep their clips and the echo plays before them where it has been recorded."
         },
         {
           "label": "Invented",
@@ -76936,6 +76956,10 @@
         {
           "label": "Reconstructed",
           "text": "that these men drove these coaches in 1904 (the census is four years before the scene), the coaches themselves, their colours and wear, the horses, the livery colours, the rounds and their directions, the door stops and the timing; the 15° lock is read off the model's clearance, not a measured brougham's. The two coachmen sit the seated export proved for Hans's body; their seat, reins and coat fit that body, which is the same model for all three, and their faces, hair, skin and age are their own."
+        },
+        {
+          "label": "Freight and transit",
+          "text": "The polished strip on each iron tyre, road dust on its shoulders and shading at the ends of the spokes are estimated for each wheel size."
         },
         {
           "label": "Re-opens on",
@@ -94954,6 +94978,10 @@
           "text": "every heap's height, slope, ridge and spill; the lumps' sizes and shading; the lifts' heights, steps and sticker gaps, and which piles are covered; the cords, the split share and the stakes; the after-fire heaps' ash, the embers' pattern and colour, their breathing and their height (four-fifths of the stacked height); that the heaps glow in daylight on the Wednesday."
         },
         {
+          "label": "Freight and transit",
+          "text": "The widths of the exposed planks, the shapes of the uppermost sticks of cordwood and the shading of the cut ends are inferred. They follow the existing orientation of each dock pile."
+        },
+        {
           "label": "How to resolve",
           "text": "a photograph of a Chicago coal yard or lumber yard before 1871 close enough to show a heap's spill or a pile's lifts; a photograph of the South Branch's coal heaps smouldering after the fire."
         },
@@ -95145,6 +95173,10 @@
         {
           "label": "What is reconstructed",
           "text": "every front's draw: its window heads (from its family's own), round-headed top storey (one in four), heavy cornice (one in four), window width (full, 86% or 74%) and trim paint (its own, brown, slate grey or buff), taken from its id and redrawn when the front beside it on the same face would match (the light row draws no dearer head than its family's own, and no added top storey or cornice); a pictured building and a street profile's own heads, pairing and cornice are kept. The weathering's measures (age per front, soot rising with height, rain runs, a painted brick front chalking and flaking to its brick), the glazing's polish and what stands behind a pane (shelves of goods, a holland blind part way down, lace at an upper window, the dark room) by a seed per pane; the awnings' sag (0.05 to 0.1 m), the rolled awning's roll; a lettered board on the front rail of one let-down awning on about half the shops, an A-board on the walk with the shop's trade and number on about half; the far awnings' scalloped valance. None of the boards' wording is attested for its front: it is the front's directory firm or trade (`“The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures”`, `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`)."
+        },
+        {
+          "label": "Street detail",
+          "text": "The threshold, display sill edge, bent brass pull, glass shading and wear at the foot of a shop are reconstructed details. They do not identify particular shop fittings."
         },
         {
           "label": "How to resolve",
@@ -97080,6 +97112,10 @@
           "text": "Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The Ferris Wheel ride (the FERRIS WHEEL md#taking the ride file) compresses two turns into 100 seconds. The stops, piece of work hours, hinges, threshold and car interior are estimates. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates. The 57 revised approaches place the visitor on the adjoining paving or landing, using the modeled wall and the space a walker needs to stand. These offsets, the depths of the five pavilions’ arches and doorways, the use of the same treatment on opposite faces, closed doors, hardware, glass patterns, colors and relief are estimates. In Cairo the numbered Raphael & Benyakar shades follow a photograph. The positions, drape, colors and July 1 arrangement are inferred. The bays, merchandise, counters and thresholds in the Japanese, Indian and Turkish displays, the depth of the Irish towers, canopy placement, stonework and Hagenbeck signs and trim are reconstructed from available views. The spacing of the skylights, brackets, screen bars, low plants, gallery rail and tied canvas is estimated. The views do not establish the July 1 arrangement of the shades. The Forestry veranda depth, long-side bay count, joinery, flag positions and repeated end details are estimates. The Canada entry finishes, balcony projection and concealed windows are inferred. Cold Storage retains the registered 46 m stack despite conflicting heights. Its July 10 photographs inform architectural details only. The Ho-o-den east gable depth and copper seams, Fisheries relief, gallery spacing, end glazing and turret proportions, and Illinois stair count, urns and lantern are estimates. The Illinois dome retains the documented height despite a residual difference from Arnold 72. The Illinois terrace and Fisheries interior remain closed. Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See the pavilion studies (the project's notes on national pavilions) for the limits of the façade and camera reconstructions. Photographs guide the Manufactures arcade (the project's notes on manufactures views), Electricity restaurant (the project's notes on electricity views) and Woman’s Building galleries and planting (the project's notes on woman views). The depth of the recesses, the glazed divisions in shadow, the fabric folds and the individual tree locations are estimates. Door and shade positions on July 1 are unknown. The Mines loggias and lagoon planting (the project's notes on mines views), Horticultural Building entrance and gardens (the project's notes on horticulture views) and Woman’s Building entrance use period views. Sculptural relief, screens, glazing divisions and planting colors simplify those views. The guide mentions rows of cacti. Only the groups at the entrance are represented."
         },
         {
+          "label": "Street detail",
+          "text": "Sill returns, door grips, reflected light and the amount of dirt on the plinth are reconstructed. The finish follows the existing painted openings."
+        },
+        {
           "label": "How to resolve",
           "text": "Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites."
         },
@@ -97123,6 +97159,10 @@
         {
           "label": "What is reconstructed",
           "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ. The States Building panel order, flag supports and terrace depth are inferred. Its arch backs stay closed. The glass tower setbacks, gold field, returns, joints, canopy and colors are estimates. The seat spacing, canopy colors, stage curb and scenery at Wings of a Century remain approximate. No July 1 performance or lighting is assumed. The date of the flower display is uncertain. Trellis spacing, the opposite pair, planting and colors are estimates. At Chrysler the intermediate step height, lettering around the north drum, door spacing and glazing colors remain inferred. The Federal Building entrance (the project's notes on federal views), General Exhibits sunshade and terrace rails (the project's notes on general exhibits views) and garden borders (the project's notes on garden views) follow the visible silhouettes. Groove counts, rail depths and clipping heights are estimates. The Electrical Court postcard does not distinguish the two seasons. The terrace stairs remain unresolved. The April insurance plan marks four ramps. The General Exhibits (the project's notes on general exhibits views) grades, direction and landing widths are estimates. The photographs leave the exact Hall of Religion garden (the project's notes on religion views) positions, the Adler mosaics (the project's notes on adler) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established. The Infant Incubators (the project's notes on incubators) occupy the corner indicated by Official Guide map 67 and pages 186 and 217. The Koss panorama and a close photograph bound the silhouette, clerestory and lettering. The split insurance sheets leave the diagonal entrance, footprint, height, ornaments, booths, paint shades and pennants approximate. The Paris funnels do not align precisely in this reconstruction. Nearby signposts and those at Sinclair, Miniature Village and the Avenue of Flags follow photographed examples. Their positions, colors and indistinct captions are estimates. The curb follows a smoothed line through the map joins. The Hall of Religion's two photographed flights and raised garden walk follow Newberry COP1353 and COP1164. The tower remains at the mapped position. The viaduct from General Exhibits to the south entrance of Science follows the 1933 guide, p. 30 and Sanborn sheet 2. Step dimensions, upper levels, the first court stair and access on July 1 remain estimates. Two captioned cards give the Adler month order. The third and fourth patterns from the west are partial readings. The remaining eight designs are unknown."
+        },
+        {
+          "label": "Street detail",
+          "text": "The sill lips, folded handles, glazing and dirt near the ground are inferred. Pane shading follows the six lights painted on each leaf in the existing texture."
         },
         {
           "label": "How to resolve",
@@ -98567,7 +98607,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-15."
+          "text": "2026-12-15. **Staff and visitor cards at both fairs and in downtown Chicago.** The reports, directories and guides cited on the cards document the routes, exhibits, prices and directions. We imagined which details would matter to each worker or visitor, chose the viewpoints and linked these roles to nearby figures. These prompts give the visitor a way to look around. They do not identify the people shown or supply words or biographies for them."
         }
       ],
       "work_refs": [
@@ -98665,6 +98705,10 @@
         {
           "label": "What is reconstructed",
           "text": "The service intervals, intermediate stops, station fittings, transfers, finishes and individual movements illustrate one possible trip. Eight buses stand for the larger fleet. Seven launches share a passage beneath Science Bridge. The navigable bay and traffic pattern are inferred. The flat mainland grade extends 300 m west to cover the elevated line. The roller chair and rickshaw outings are suggested trips. Boarding at a tower or the Flying Turns entrance omits the enclosed part of the transfer."
+        },
+        {
+          "label": "Freight and transit",
+          "text": "The shape of the Greyhound lamp surrounds, the curve and reflections of the glass and the relief of the radiator are reconstructed."
         },
         {
           "label": "How to resolve",
@@ -99334,6 +99378,10 @@
         {
           "label": "What is reconstructed",
           "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, where the visitor steps onto the Moving Sidewalk, and its running on the day (both now in “Stepping onto the Moving Sidewalk, its first day and its fare”). No timetable of any line is drawn."
+        },
+        {
+          "label": "Freight and transit",
+          "text": "The profile of the metal lamp rim, the depth of the curved lens and its reflections on the Intramural train are estimates."
         },
         {
           "label": "How to resolve",
@@ -105323,7 +105371,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8."
+          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8. **Reading pages.** The three readings in the two fairs and downtown pair credited plates with excerpts or printed addresses. Andrews wrote the commentary accompanying the 1893 fair view in 1905."
         },
         {
           "label": "Evidence",
@@ -114806,19 +114854,19 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts."
+          "text": "End inferred yard fences at the first public way. Omit an outbuilding where it cannot fit. Use the kerb walk where an inset walk would enter a building. Fit stoops and trees to the remaining space. Move estimated fair fixtures within their forecourts. Furnish both Soldier Field Greyhound stops and add four admission lanes at the North and 31st Street windows. Show visitors waiting for Adler lectures, the GE House of Magic and Wings of a Century. Use the existing fair people and piece of work queue movements."
         },
         {
           "label": "Evidence",
-          "text": "The street section follows the earlier study of The Revised Municipal Code of Chicago of 1905, sections 2062, 2072 and 2077. The survey (U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition…) and the later aerial (Illinois Historical Aerial Photography, Cook County, flight line 12, frame…) constrain the blocks. The fair plan (Sanborn. A Century of Progress International Exposition, Chicago, April 1933) and district traces constrain the approaches. See the clearance review (the project's notes on sidewalk clearance)."
+          "text": "The street section follows the earlier study of The Revised Municipal Code of Chicago of 1905, sections 2062, 2072 and 2077. The survey (U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition…) and the later aerial (Illinois Historical Aerial Photography, Cook County, flight line 12, frame…) constrain the blocks. The fair plan (Sanborn. A Century of Progress International Exposition, Chicago, April 1933) and district traces constrain the approaches. See the clearance review (the project's notes on sidewalk clearance). The guide (A Century of Progress. Official Guide, Book of the Fair, pp. 43, 143–144, 215–216, 220–221) describes the shows and express lane. Bartley (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, p. 9) describes fare collection. The April plans (Sanborn. A Century of Progress International Exposition, Chicago, April 1933, images 1, 4–5) constrain the locations. Lohr (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…, pp. 135, 171, 208) describes the waits and three-bar turnstiles in retrospect. See the site notes (the project's notes on fair lines)."
         },
         {
           "label": "What is reconstructed",
-          "text": "Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. The queue proposals are research leads only."
+          "text": "Individual lots, the 12 cm allowance for fence rounding, short stoops, tree positions, the kiosk, benches, planters, standards and canopy pier setbacks are estimates. Exact stops, apron edges, rails, fare apparatus, colours, sign layouts, the use of four specific gate windows, outdoor queue locations, the usher, waiting times and the sizes of the lines are illustrative. Adler's operating window is estimated. GE may have held its line inside. A separate pageant piece of work booth remains unverified."
         },
         {
           "label": "How to resolve",
-          "text": "Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions."
+          "text": "Check dated street photographs, parcel records, measured fair plans and gate photographs against these positions. Compare July 1 programmes, entrance photographs, an Electrical auditorium floor plan and a close view of the grandstand entrance with the proposed positions."
         },
         {
           "label": "Recorded",
@@ -114826,7 +114874,8 @@
         }
       ],
       "work_refs": [
-        "T-4750"
+        "T-4750",
+        "T-4755"
       ]
     },
     {

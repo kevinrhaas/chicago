@@ -39,6 +39,7 @@
  */
 
 import * as THREE from 'three';
+import { clothWindAt } from './wind-gust.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { LEVELS } from './confidence.js';
 import { flownFlags, flagMount } from './flag-anchors.js';
@@ -428,6 +429,10 @@ export function createFlags({ registry, buildings, confidence = null, problems =
   group.name = 'flags';
   const uniforms = { uFlagTime: { value: 0 } };
   const cloth = !!globalThis.__chicago4d?.streetRealism?.flagCloth;
+  // T-4796. Sample the town's existing clock once per staff. Integrate
+  // the local rate to avoid a phase jump as a gust arrives or passes.
+  const gusts = cloth && globalThis.__chicago4d?.streetRealism?.sharedGusts ? [] : null;
+  let windMps = 5;
   const loadAt = speed => speed * speed / (speed * speed + 3.5);
   if (cloth) uniforms.uFlagLoad = { value: loadAt(5) };
   const drawn = [];
@@ -460,6 +465,11 @@ export function createFlags({ registry, buildings, confidence = null, problems =
       flagUniforms.uFlagPhase = { value: (axis.x * 0.31 + axis.z * 0.19 + axis.y * 0.07) % (2 * Math.PI) };
       const room = (staffH - TRUCK_GAP_M - hoist) / fly;
       flagUniforms.uFlagClearance = { value: Math.asin(Math.min(1, Math.max(0, room))) };
+    }
+    if (gusts) {
+      const time = flagUniforms.uFlagTime = { value: 0 };
+      const load = flagUniforms.uFlagLoad = { value: loadAt(clothWindAt(axis.x, axis.z, windMps)) };
+      gusts.push({ x: axis.x, z: axis.z, time, load });
     }
     flutter(mat, flagUniforms);
     if (confidence?.patch) confidence.patch(mat);
@@ -539,7 +549,14 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     drawn,
     /** Advance the cloth. `dt` is 0 while the animation clock is held. */
     update(dt) {
-      if (drawn.length) uniforms.uFlagTime.value += (dt || 0) * flutterRate;
+      if (gusts) {
+        if (!(dt > 0) || !windMps) return;
+        for (const staff of gusts) {
+          const speed = clothWindAt(staff.x, staff.z, windMps);
+          staff.time.value += dt * (speed / 5);
+          staff.load.value = loadAt(speed);
+        }
+      } else if (drawn.length) uniforms.uFlagTime.value += (dt || 0) * flutterRate;
     },
     /**
      * T-4035: Settings › Weather's wind. The fly streams toward the bearing the wind blows
@@ -550,7 +567,10 @@ export function createFlags({ registry, buildings, confidence = null, problems =
       const yaw = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
       for (const h of holders) h.rotation.y = yaw;
       const speed = Math.min(12.5, Math.max(0, Number(mps) || 0));
-      if (cloth) uniforms.uFlagLoad.value = loadAt(speed);
+      windMps = speed;
+      if (gusts) {
+        for (const staff of gusts) staff.load.value = loadAt(clothWindAt(staff.x, staff.z, windMps));
+      } else if (cloth) uniforms.uFlagLoad.value = loadAt(speed);
       flutterRate = Math.max(cloth ? 0 : 0.3, speed / 5);
     },
     dispose() {

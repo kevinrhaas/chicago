@@ -1428,7 +1428,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   }
 
   /** Set the bones, advancing the cloth only on a timed frame. */
-  function pose(dt) {
+  function pose(dt, windX = 0, windZ = 0) {
     const b = cur; if (!b) return;
     const atOnce = fresh; if (dt > 0) { fresh = false; timed = true; }
     hangRotation(b);
@@ -1458,8 +1458,19 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     for (let k = 0; k < N_PANELS; k++) { const [dx, dz] = b.dir[k]; sQx += tgtQ[k] * dx; sQz += tgtQ[k] * dz; sHx += tgtH[k] * dx; sHz += tgtH[k] * dz; }
     const sh = b.shift / N_PANELS, trail = b.trail * Math.min(TRAIL.max, TRAIL.perMS * pace.x[0]);
     sQx *= sh; sQz *= sh; sHx *= sh; sHz = sHz * sh - trail; sQz -= trail * 0.5;
+    // T-4796. Project world wind into the hanging frame. Only the lee
+    // panels can billow outward. The waistband, gait and leg constraints
+    // retain sole control of clearance and the hem springs ease the lift.
+    let breezeX = 0, breezeZ = 0;
+    if (dt > 0 && (windX || windZ) && mode === 'bell' && mix === 0) {
+      // motion() has already inverted the pelvis rotation in qW.
+      tmp2.set(windX, 0, windZ).applyQuaternion(qW).applyQuaternion(qHangInv);
+      const give = Math.min(1, b.len / 0.7) * (b.coat ? 0.55 : b.close ? 0.75 : 1);
+      breezeX = tmp2.dot(b.Lf) * give;
+      breezeZ = tmp2.dot(b.Fw) * give;
+    }
     // Nothing pushing and nothing still moving: the panels at rest (the asset as drawn).
-    let still = trail === 0 && turn === 0;
+    let still = trail === 0 && turn === 0 && breezeX === 0 && breezeZ === 0;
     for (let k = 0; k < N_PANELS && still; k++) if (tgtQ[k] || tgtH[k]) still = false;
     for (let i = 0; i < X.length && still; i++) if (X[i] || V[i]) still = false;
     if (still) {
@@ -1475,8 +1486,9 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         spring(X, V, o, tgtQ[k] * dx + sQx, b.omega.waist, dt); spring(X, V, o + 1, tgtQ[k] * dz + sQz, b.omega.waist, dt);
         // Tangent to the panel, so the radial leg clearance stays independent.
         // Reuse the hem springs so the fabric catches up after the turn stops.
-        spring(X, V, o + 2, tgtH[k] * dx + sHx + dz * turn, b.omega.hem, dt);
-        spring(X, V, o + 3, tgtH[k] * dz + sHz - dx * turn, b.omega.hem, dt);
+        const hem = tgtH[k] + Math.max(0, dx * breezeX + dz * breezeZ);
+        spring(X, V, o + 2, hem * dx + sHx + dz * turn, b.omega.hem, dt);
+        spring(X, V, o + 3, hem * dz + sHz - dx * turn, b.omega.hem, dt);
       }
       // The leg holds the panel out however the spring lags, opening it as fast as a leg swings (an
       // untimed frame, a bind, at once).
@@ -1510,7 +1522,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   }
   const needsMotion = (o) => { for (let i = 0; i < 4; i++) if (Math.abs(X[o + i]) > 1e-5 || Math.abs(V[o + i]) > 1e-4) return true; return false; };
 
-  function apply(dt, { state = 'standing', root = null, gait = null, seat = null } = {}) {
+  function apply(dt, { state = 'standing', root = null, gait = null, seat = null, windX = 0, windZ = 0 } = {}) {
     void root; void gait; // the legs and the pelvis say it all; the gait's numbers are not needed
     if (!cur) return;
     dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
@@ -1550,7 +1562,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
     }
     if (mode !== 'bell' && mix === 1) return;
-    pose(dt);
+    pose(dt, windX, windZ);
   }
 
   /** T-4310: a blend cut short (a new LOD, a release) ends where it was going. */

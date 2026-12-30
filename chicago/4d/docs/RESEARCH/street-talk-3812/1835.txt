@@ -1,0 +1,44 @@
+# Reconstructed English, L-street-talk-3812. Lake Street crossing, the two hotels,
+# Wolf Point and the draw at Dearborn from data/jaunts/a-parcel-across-the-river-adults.json.
+townsman greet | Good day. How do you do?
+townswoman greet | Good day to you.
+irish_man greet | Good day. Fine to see you.
+irish_woman greet | Good day. Have you far to go?
+gent greet | Good day. I hope I haven't kept you.
+soldier greet | Good day. Mind the team there.
+
+### shutters townsman+townswoman
+A | Is it the Green Tree with the blue shutters?
+B | That's the Sauganash. Which one are you after?
+A | The Green Tree. I've a parcel for the kitchen.
+B | Then go over the bridge at Lake Street.
+
+### draw townsman+townsman
+A | Did you get across at Dearborn?
+B | Had to wait for the draw.
+A | A vessel coming in?
+B | Going out. I could have walked around by then.
+
+### point townswoman+townswoman
+A | I said I'd meet her at Wolf Point.
+B | Which bank are you on?
+A | The west bank, where the branches meet.
+B | Then you want the bridge at Lake Street.
+
+### team soldier+townsman
+A | Is that your wagon by the bridge?
+B | It is. Do you need it moved?
+A | Just a little, to let the team by.
+B | Give me a moment to take up the reins.
+
+### address irish_woman+irish_man
+A | Did he say Lake Street or the lake?
+B | Lake Street. Look for the Green Tree.
+A | Will I know the place?
+B | There's a great oak beside it.
+
+### string gent+townsman
+A | Have you a bit of string to spare?
+B | Enough to tie up a parcel, perhaps.
+A | Just the thing. Mine came loose on the bridge.
+B | Here, take the lot.

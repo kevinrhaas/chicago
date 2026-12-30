@@ -50,3 +50,19 @@
   letter-spacing: .14em; text-transform: uppercase; }
 .ph-hero-full:hover { border-color: var(--accent); }
 .ph-hero-full:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A source stays in its own accordion when the shared pan/zoom viewer closes. */
+.source-reading { margin: .65rem 0; padding: .5rem; border: 1px solid var(--edge);
+  border-radius: 6px; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.source-reading summary { cursor: pointer; padding: .55rem .25rem; line-height: 1.5; }
+.source-reading button, .source-reading a { box-sizing: border-box; display: block; width: 100%;
+  margin: .4rem 0; padding: .65rem; min-height: 44px; color: inherit; text-align: center;
+  font: inherit; line-height: 1.4; cursor: pointer; }
+.source-reading button { border: 1px solid var(--edge); border-radius: 6px; background: transparent; }
+.source-reading button[aria-pressed="true"] { border-color: var(--accent); text-decoration: underline; }
+.source-reading .source-page img { display: block; width: 100%; height: auto; max-height: 13rem;
+  object-fit: contain; margin: 0 auto .5rem; }
+.source-reading small { display: block; font-size: .875em; line-height: 1.5; color: var(--ink-dim); }
+.source-reading .source-text { font-size: 1rem; line-height: 1.55; margin-top: 1rem; }
+.source-reading .source-text.large { font-size: 1.375rem; }
+.source-reading blockquote { padding-left: .7rem; margin: .6rem 0; border-left: 3px solid var(--accent); }

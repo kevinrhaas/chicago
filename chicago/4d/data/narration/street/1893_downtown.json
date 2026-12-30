@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "scene": "1893_downtown",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1893_downtown.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. `stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "liberty": "L-street-talk-3812",
+  "voices": [
+    "gent",
+    "lady"
+  ],
+  "lines": [
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-0186f6",
+      "text": "How much is the elevated train to the fair?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-79b4c7",
+      "text": "Five cents from Congress Street."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-8f7682",
+      "text": "Then I have just enough for the two of us."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-77b463",
+      "text": "And I'll pay our way home."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-72d4e6",
+      "text": "Where do we get off for the elevated?"
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-475a57",
+      "text": "At Congress Street. Look for the stairs just east of State."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-b4f056",
+      "text": "Shall I carry your basket up?"
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-8d95ca",
+      "text": "Take my umbrella instead, if you will."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-f92909",
+      "text": "Would you mind letting me out at the next corner?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-0bb488",
+      "text": "Of course. I'll move my bag."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-5d9b3f",
+      "text": "Thank you. Is this your paper too?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-94cf18",
+      "text": "No, it was on the seat when I got on."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-ccea37",
+      "text": "I thought you said the cable cars ran on Wabash."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-154e47",
+      "text": "They do. They run on State as well."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-4ce4de",
+      "text": "Then we could have saved ourselves that walk."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-1d02f3",
+      "text": "We could have, if I'd asked sooner."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "nickel",
+      "a": "lady",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-0186f6"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-79b4c7"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-8f7682"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-77b463"
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-72d4e6"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-475a57"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-b4f056"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-8d95ca"
+        }
+      ]
+    },
+    {
+      "id": "corner",
+      "a": "gent",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-f92909"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-0bb488"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-5d9b3f"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-94cf18"
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "a": "lady",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-ccea37"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-154e47"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-4ce4de"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-1d02f3"
+        }
+      ]
+    }
+  ],
+  "people": {
+    "passenger_m": "gent",
+    "passenger_f": "lady"
+  },
+  "own": [],
+  "own_greet": {},
+  "stand_ins": {}
+}

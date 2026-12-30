@@ -6145,35 +6145,6 @@ async function boot() {
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
-    // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
-    // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
-    // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
-    // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
-    // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
-    // 2026-12-03 ("cast street voices for the other years"): 1812 and 1835 too, whose people have
-    // no street lines but tell their stories and answers aloud (build_street_talk.mjs TALES_ONLY).
-    if (['1904', '1871', '1812', '1835'].includes(daysScene)) {
-      void import('./street-talk.js').then(({ createStreetTalk }) => {
-        // publish.sh copies data/narration/street/ to data/street/ for the hosted walk.
-        const streetPath = bases.dev && !params.has('data') ? 'narration/street/' : 'street/';
-        api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL(streetPath, bases.dataBase),
-          humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
-          visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
-          ear: () => camera.position,
-          speech: () => api.sound?.speech ?? null,
-          walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
-          lips: lipTimings(), // T-4301: their lips by the sounds of their own recordings
-          // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
-          // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
-          // night's shouting and hush; the recorded words are an ordinary day's).
-          // A story or an answer told aloud ('tell') is told while its card is open, and only then.
-          // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
-          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
-            || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
-          host: (id) => !!api.jauntHosts?.active?.includes?.(id),
-          onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
-      }).catch(() => { api.streetTalk = null; });
-    }
     // The kit is generated from its dated work record; only 1812 loads this
     // controller. The small GLB is deferred until its actual worker is nearby.
     if (daysScene === '1812') {
@@ -6188,6 +6159,37 @@ async function boot() {
         scene3d.add(api.workActivity.group);
       }
     }
+  }
+  // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
+  // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
+  // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
+  // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
+  // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
+  // The downtown car riders use the same voice queue as people on foot.
+  if ((['1812', '1835', '1871', '1904'].includes(daysScene) && api.humans) || (daysScene === '1893_downtown' && draws('context'))) {
+    const speakers = daysScene === '1893_downtown'
+      ? { get actors() { return contextCity?.fairFigures?.passengers ?? []; } } : api.humans;
+    void import('./street-talk.js').then(({ createStreetTalk }) => {
+      // publish.sh copies data/narration/street/ to data/street/ for the hosted walk.
+      const streetPath = bases.dev && !params.has('data') ? 'narration/street/' : 'street/';
+      api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL(streetPath, bases.dataBase),
+        humans: speakers, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
+        visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
+        ear: () => camera.position,
+        speech: () => api.sound?.speech ?? null,
+        walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
+        lips: lipTimings(), // T-4301: their lips by the sounds of their own recordings
+        // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
+        // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
+        // night's shouting and hush; the recorded words are an ordinary day's).
+        // A story or an answer told aloud ('tell') is told while its card is open, and only then.
+        // Kevin 2026-12-07: a greeting the visitor asked for is answered beside an open card.
+        busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && kind !== 'greet' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
+          || (daysScene === '1812' && api.jaunts?.state?.jaunt?.id?.startsWith('battle-of-fort-dearborn'))
+          || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
+        host: (id) => !!api.jauntHosts?.active?.includes?.(id),
+        onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
+    }).catch(() => { api.streetTalk = null; });
   }
   if ((daysScene === '1893' || (daysScene === '1933' && contextCity?.fairTransit)) && draws('context')) {
     const fair = await import('./fair-people-1893.js');
@@ -6208,7 +6210,7 @@ async function boot() {
     api.fairThrong = fairThrong;
     // T-4430: and the halls' visitors seen through their doors, by the same day and hour.
     contextCity?.hallVisitors?.setClock(loaded.scene.target_date, sunHour);
-    if (fairThrong) fairCards = await import('./fair-cards-1893.js').catch(() => null);
+    fairCards = await import('./fair-role-cards.js').then(m => m.createFairRoleCards(daysScene, fairPeople.people)).catch(() => null);
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
@@ -12337,6 +12339,15 @@ async function boot() {
         visitAnchor: id => {
           if (!loaded.scene.anchors.some(a => a.id === id)) return false;
           return goToTarget({ kind: 'anchor', id });
+        },
+        visitState: () => ({ hour: sunHour(), date: loaded.scene.target_date }),
+        visitClock: () => api.timeNav?.open(),
+        visitJaunts: () => api.openJaunts?.('jaunts'),
+        startVisitTrek: id => {
+          if (!api.treks?.list?.some(k => k.id === id) || api.treks.active || travel.state.phase !== 'idle'
+              || (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome')) return false;
+          if (gateOpen && !api.welcome?.enter('spawn')) return false;
+          return api.treks.start(id);
         },
         // T-4123: the year's treks, listed above the jaunts (null in a year with none).
         treks: () => api.treks ?? null,

@@ -7,6 +7,7 @@ import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
+import {admissionPaths1933,showLines1933} from '../renderers/web/js/fair-lines-1933.js';
 import {fairOutings1933} from '../renderers/web/js/fair-parties-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
 import {fairExtras1933,rowDistance1933,DRIVE_1933,loop1933,CHAIR_TOUR_1933} from '../renderers/web/js/fair-circuits-1933.js';
@@ -141,6 +142,27 @@ for(const [path,group] of circuits){
   }
 }
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
+// The three show files use unimpeded paving beside the doors. Check every
+// approach and exit, not only occupied slots. The admission and bus tests
+// separately check the narrow paid lanes against the rails and turnstiles.
+for(const {booth,slots,leave,near:tail,come} of showLines1933) {
+  const path=[leave,...slots,tail,come];
+  for(let i=1;i<path.length;i++) {
+    const [x,y]=path[i-1], [u,v]=path[i];
+    const steps=Math.ceil(Math.hypot(u-x,v-y)/.1);
+    for(let j=0;j<=steps;j++){
+      const e=x+(u-x)*j/steps,n=y+(v-y)*j/steps;
+      const tile=bucket(Math.floor(e/12),Math.floor(n/12));
+      const where=()=>booth+' at '+e.toFixed(2)+','+n.toFixed(2);
+      must(tile.paving.some(tri=>inside(e,n,tri)),where);
+      for(const a of tile.avoid)
+        must(!boxed(a,e,n)||!near(e,n,a.pts,a.r-1.2),()=>where()+' near '+a.id);
+    }
+  }
+}
+// T-4755. Walkers must clear the whole line, including a served visitor's departure.
+for(const {booth,path} of admissionPaths1933())
+  for(let i=1;i<path.length;i++)index([path[i-1],path[i]],2.05,booth);
 let count=0,metres=0,onDrive=0;
 const failed=[];
 // T-4597: each roller chair in use has a loop to itself, on the paving all the way

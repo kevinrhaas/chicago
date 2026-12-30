@@ -1200,3 +1200,15 @@ body:has(#hud[hidden]) .skip-link, body:has(#hud[inert]) .skip-link { display: n
 .visit-guide [hidden] { display: none; }
 .visit-guide a { display: flex; min-height: 44px; align-items: center; color: inherit; }
 .visit-intro { margin: 8px 14px; }
+
+.visit-plan-body, .visit-preview, .visit-guide .visit-plan label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.visit-plan summary { padding-block: 12px; }
+.visit-plan select { min-height: 44px; width: 100%; font: inherit; }
+.visit-plan [aria-current="true"] { font-weight: bold; text-decoration: underline; }
+.visit-plan-body p { margin: 0 0 6px; }
+.visit-plan-body p:empty { display: none; }

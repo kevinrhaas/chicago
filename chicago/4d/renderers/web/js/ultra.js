@@ -203,7 +203,7 @@ void main() {
 const COMPOSITE_FRAGMENT = /* glsl */ `${COMMON}
 uniform sampler2D tFrame;
 uniform sampler2D tAO;
-uniform bool uIndirect, uCinema;
+uniform bool uIndirect, uCinema, uWet;
 uniform float uGlass, uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
 uniform mat4 uProj, uViewInv;
 out vec4 outColor;
@@ -218,6 +218,15 @@ vec2 toUv(vec3 v) { vec4 c = uProj * vec4(v, 1.0); return c.xy / c.w * 0.5 + 0.5
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
   vec4 src = texelFetch(tFrame, p, 0);
+  // T-4797. Read only marked level puddles. The old water and pane tags
+  // keep their own ranges. Reject mixed samples on vertical silhouettes.
+  float wetByte = floor(src.a * 255.0 + 0.5);
+  bool puddle = uWet && wetByte >= 153.0 && wetByte <= 215.0;
+  if (puddle) {
+    vec3 up = mat3(uViewInv) * normalAtPx(p, viewAtPx(p));
+    puddle = up.y > 0.86;
+    if (puddle) src.a = 1.0; // retain opaque contact shade and street lighting
+  }
   vec3 lin = toLinear(src.rgb);
   vec2 uv = gl_FragCoord.xy / uFull;
   if (uShow > 1.5 && uShow < 2.5) { outColor = vec4(src.a < 0.3 ? vec3(1.0, 0.0, 0.0) : src.rgb * 0.5, 1.0); return; }
@@ -274,15 +283,25 @@ void main() {
     }
   }
   // The water marked itself: alpha 0.25 times its weight (terrain.js; the river less).
-  if (uSSR > 0.0 && src.a < 0.3 && texelFetch(tDepth, p, 0).r < 1.0) {
+  if (uSSR > 0.0 && (src.a < 0.3 || puddle) && texelFetch(tDepth, p, 0).r < 1.0) {
     float wgt = clamp(src.a / 0.25, 0.0, 1.0);
     vec3 P = viewAtPx(p);
-    vec3 world = (uViewInv * vec4(P, 1.0)).xyz;
-    // The ripples: a slope from two drifting noises, stronger near, so a reflection breaks up.
-    vec2 q = world.xz;
-    vec2 sl = vec2(vnoise(q * 0.9 + uTime * 0.35) - 0.5, vnoise(q.yx * 0.9 - uTime * 0.3 + 11.0) - 0.5)
-      + 0.5 * vec2(vnoise(q * 3.1 - uTime * 0.6) - 0.5, vnoise(q.yx * 3.1 + uTime * 0.5 + 5.0) - 0.5);
-    sl *= mix(0.05, 0.012, smoothstep(10.0, 150.0, -P.z)) * mix(1.0, 2.2, 1.0 - wgt) * uRipple;
+    vec2 sl;
+    if (puddle) {
+      // Use the material's instantaneous ripple, including a held clock.
+      // No extra colour or depth pass and no wave drift once the rain stops.
+      float code = wetByte - 144.0;
+      wgt = floor(code / 9.0) / 7.0;
+      vec2 toward = -(mat3(uViewInv) * normalize(P)).xz;
+      sl = toward * ((mod(code, 9.0) - 4.0) * 0.007 * uRipple);
+    } else {
+      vec3 world = (uViewInv * vec4(P, 1.0)).xyz;
+      // The ripples: a slope from two drifting noises, stronger near, so a reflection breaks up.
+      vec2 q = world.xz;
+      sl = vec2(vnoise(q * 0.9 + uTime * 0.35) - 0.5, vnoise(q.yx * 0.9 - uTime * 0.3 + 11.0) - 0.5)
+        + 0.5 * vec2(vnoise(q * 3.1 - uTime * 0.6) - 0.5, vnoise(q.yx * 3.1 + uTime * 0.5 + 5.0) - 0.5);
+      sl *= mix(0.05, 0.012, smoothstep(10.0, 150.0, -P.z)) * mix(1.0, 2.2, 1.0 - wgt) * uRipple;
+    }
     vec3 nW = normalize(vec3(sl.x, 1.0, sl.y));
     vec3 n = normalize(mat3(transpose(mat3(uViewInv))) * nW);
     vec3 V = normalize(P);
@@ -291,15 +310,18 @@ void main() {
     float F = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
     if (R.z < 0.2 && F > 0.01) {
       float jit = mix(0.5, fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), uJit);
+      // Shorter, deterministic marches on smooth puddles keep the
+      // reflected frame of a passing figure coherent under camera motion.
+      if (puddle) jit = 0.5;
       vec3 prev = P;
       vec2 hitUv = vec2(-1.0);
       float hitT = 0.0;
       // Steps that grow with the distance from the eye, so each spans about the same few pixels.
       float t = 0.0;
       for (int i = 0; i < STEPS; i++) {
-        float stepL = max(0.05, 0.022 * -prev.z) * (i == 0 ? 0.5 + jit : 1.0);
+        float stepL = max(0.05, (puddle ? 0.042 : 0.022) * -prev.z) * (i == 0 ? 0.5 + jit : 1.0);
         t += stepL;
-        if (t > uMaxDist) break;
+        if (t > uMaxDist || (puddle && (i >= 40 || t > 18.0))) break;
         vec3 Q = P + R * t;
         if (Q.z > -0.05) break;
         vec2 quv = toUv(Q);
@@ -329,6 +351,13 @@ void main() {
         vec2 e = smoothstep(vec2(0.0), vec2(0.08), hitUv) * (1.0 - smoothstep(vec2(0.92), vec2(1.0), hitUv));
         float fade = e.x * e.y * (1.0 - smoothstep(0.55, 1.0, hitT / uMaxDist)) * (1.0 - smoothstep(-0.1, 0.2, R.z));
         float k = clamp(F * 1.6, 0.0, 0.75) * wgt * uSSR * fade * ok;
+        if (puddle) {
+          // Fade before the short march ends and suppress contact with
+          // the paving itself. A miss retains the material's sky lighting.
+          float reach = min(18.0, -P.z * 3.25);
+          k *= smoothstep(0.02, 0.12, (mat3(uViewInv) * R).y * hitT)
+             * (1.0 - smoothstep(0.7 * reach, reach, hitT));
+        }
         lin = mix(lin, toLinear(hit.rgb) * 0.92, k);
         if (uShow > 2.5) { outColor = vec4(0.0, k, ok, 1.0); return; }
       } else if (uShow > 2.5) { outColor = vec4(1.0, F, 0.0, 1.0); return; }
@@ -384,7 +413,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   const composite = pass('ultra-composite', optics ? optics.shader(COMPOSITE_FRAGMENT) : COMPOSITE_FRAGMENT, {
     ...optics?.uniforms,
     tFrame: { value: null }, tAO: { value: null },
-    uIndirect: { value: false }, uCinema: { value: false },
+    uIndirect: { value: false }, uCinema: { value: false }, uWet: { value: false },
     uGlass: { value: prairieLight ? 1 : 0 },
     uAO: { value: ULTRA.aoStrength }, uSSR: { value: ULTRA.ssrStrength }, uMaxDist: { value: ULTRA.ssrMaxM },
     uTime: { value: 0 }, uShow: { value: 0 }, uRipple: { value: 1 }, uJit: { value: 1 }, uProj: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
@@ -395,12 +424,25 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   let saved = null;
   const stats = { frames: 0, w: 0, h: 0, bytes: 0, on: false };
 
+  // Read the shared holder installed by rain-wet.js. A scene without
+  // weather (including the isolated Ultra studies) has no such uniform.
+  function wetFrame(active) {
+    const { chiWetFrame, chiWetP } = THREE.ShaderLib.standard.uniforms;
+    if (!chiWetFrame) return;
+    const visit = globalThis.__chicago4d;
+    const on = active && visit?.streetRealism?.wetReflections && !visit.confidence?.enabled
+      && chiWetP.value.x > 0.001 && chiWetP.value.y > 0.001;
+    chiWetFrame.value.x = on ? 1 : 0;
+    if (active) composite.material.uniforms.uWet.value = !!on;
+  }
+
   function release() {
     for (const t of [frame, aoA, aoB]) t?.dispose();
     frame?.depthTexture?.dispose();
     optics?.release();
     frame = aoA = aoB = null;
     ULTRA_WATER.value = 0;
+    wetFrame(false);
     stats.w = stats.h = stats.bytes = 0;
     stats.on = false;
   }
@@ -439,6 +481,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
     saved = renderer.getRenderTarget();
     renderer.setRenderTarget(frame);
     ULTRA_WATER.value = 1;
+    wetFrame(true);
     stats.on = true;
     return true;
   }
@@ -447,6 +490,7 @@ export function createUltra(renderer, { multisample = true, prairieLight = false
   function end(camera, seconds = performance.now() / 1000, look = null) {
     if (!frame) return false;
     ULTRA_WATER.value = 0;
+    wetFrame(false);
     const contact = ao.material.uniforms;
     contact.uContact.value = look?.sun ? THREE.MathUtils.clamp(look.daylight ?? 0, 0, 1) : 0;
     if (contact.uContact.value > 0) {

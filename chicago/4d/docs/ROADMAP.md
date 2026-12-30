@@ -30,6 +30,10 @@ On an iPhone near the Shedd Aquarium and Field Museum, face one building and gen
 
 Recheck straight walks and turns on Prairie Avenue with the same sun. In 1871 time the first jump to 01:45 on October 9 and the return to daylight. Keep cold startup time separate from the switch and check for repeated sidecar requests.
 
+## First shadows and background graphics reads
+
+Walk past pedestrians and the carriage in 1904, then cross the trees in 1835. Check first shadows, crowd detail and tree coverage while moving. Compare time spent in uniform queries and pixel buffer reads with walking pauses and the time to enter the scene.
+
 ## Walking on low-power PCs
 
 In 1904, visit the north loop brougham after a cold start. Measure the pause as the driver appears and check the seat, reins and person card on a return visit.
@@ -53,6 +57,10 @@ Measure the first walk separately from a return along the same route. Check near
 ## Walking in company at the fairs (T-4721)
 
 Compare party sizes and gaps on the two Midways with dated views. Keep the visible sample separate from the historical attendance tables. Watch a whole turn on a narrow passage before widening a party there.
+
+## Admission and boarding at the 1933 fair (T-4755)
+
+Seek a July 1 Adler programme, an Electrical Building plan showing the GE auditorium entrance and a promenade photograph of pageant admission. Check the four inferred gate lanes and Soldier Field boarding positions against ground-level photographs before extending the fences. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
 
 ## Sidewalks and fences in 1933 (T-4750)
 

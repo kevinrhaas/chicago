@@ -1,0 +1,14 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "flags-to-the-lagoon",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[warmly] Where the Lake Used to Be.\n\n[short pause] Imagine drawing a map of the 1933 fair on the back of an envelope, with room for a building, a street and a stretch of water. Walk from the entrance to the lagoon and see whether those three marks can guide you back.",
+    "stop:entrance": "[gently] Begin your map at the gate with north at the top of the envelope. The Field Museum stood just west of the North Entrance. [short pause] Draw a box for the museum and mark the entrance just to its right. As you turn south toward the Avenue of Flags, the museum should be on your right.",
+    "stop:flags": "[encouragingly] Draw a line south from the entrance for the Avenue of Flags. White signs helped visitors find their way along the main streets of the fair. [short pause] Add a direction sign to your own map with an arrow pointing southeast, then follow it to the mainland bank of the lagoon.",
+    "stop:lagoon": "[curious] Trace the edge of the water on your envelope. The lagoon separated the mainland from Northerly Island. Wooden bridges crossed the water near the aquarium and the Hall of Science. [short pause] If you follow this bank north with the lagoon on your right, where will you end up?",
+    "stop:return": "[thoughtfully] When you reach the entrance, take a moment to consider the ground beneath your feet. The fair stood on land made with fill from Lake Michigan. [short pause] Think about the line you drew for the lagoon and how much of your route would once have been underwater.",
+    "ending:finish": "[reflectively] Your map shows the museum, the Avenue of Flags and the bank of the lagoon. [short pause] Add one last note beside the route you walked to remember how Chicago built this stretch of land out into the lake."
+  }
+}

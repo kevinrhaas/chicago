@@ -12,6 +12,7 @@ import {fairUshers1933} from './fair-ushers-1933.js';
 import {gameStations1933,gameOperatorGesture1933,gameOperatorsOpen1933} from './game-stations-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
 import {gateArrivals1933,gateQueues1933,queuePlace1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues (T-4322: moving)
+import {fairLines1933} from './fair-lines-1933.js';
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -123,6 +124,7 @@ function itinerary(person){
 }
 
 function present(person,minutes){
+  if(person.open && !person.open(minutes))return false;
   const {role}=person;
   if(person.gesture)return gameOperatorsOpen1933(minutes/60);
   // Lohr describes overnight litter collection as well as daylight
@@ -294,7 +296,7 @@ function watchClock(){
 export function createFairPeople1933(hour,records,ground=null,{now=watchClock(),games=null}={}){
   // The South Side and explicitly supplied casts have their own numbers.
   const fair=records===undefined;
-  if(fair)records=fairOutings1933([...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()]);
+  if(fair)records=fairOutings1933([...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933(),...fairLines1933()]);
   if(games)records=records.concat(operators(games,ground));
   const selling=new Map(records.filter(r=>r.action==='sell'&&r.role==='vendor').map(r=>[r.id,r]));
   const people=records.map(r=>{

@@ -32,7 +32,7 @@
 // by the sound's travel from the platform.
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
-import { FIREWORK_NIGHTS } from './showtimes-1893.js';
+import { FIREWORK_NIGHTS, fireworkWindow } from './showtimes-1893.js';
 import { FIRE_PIECES } from './fireworks-pieces-1893.js';
 
 export const FIREWORKS_1893 = Object.freeze({
@@ -73,15 +73,8 @@ const minutes = (hhmm) => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(Str
 
 /** The show in force at `hhmm` on `date` ('YYYY-MM-DD'): { start, end, minute } in minutes, or null. */
 export function fireworksAt(hhmm, date) {
-  const t = minutes(hhmm), d = String(date ?? '').slice(0, 10);
-  if (t == null || !/^1893-\d\d-\d\d$/.test(d)) return null;
-  const named = FIREWORKS_1893.named[d];
-  let window = named;
-  if (!window) {
-    const r = FIREWORKS_1893.regular, wd = new Date(`${d}T12:00:00Z`).getUTCDay();
-    if (d >= r.from && d <= r.to && r.weekdays.includes(wd)) window = [r.start, r.end];
-  }
-  if (!window) return null;
+  const t = minutes(hhmm), window = fireworkWindow(date);
+  if (t == null || !window) return null;
   const start = minutes(window[0]), end = minutes(window[1]);
   return t >= start && t < end ? { start, end, minute: t } : null;
 }

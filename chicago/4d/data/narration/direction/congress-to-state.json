@@ -1,0 +1,13 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "congress-to-state",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[warmly] Five Cents to the Fair.\n\n[short pause] You have a nickel and a plan to visit the fair in Jackson Park. Before you spend that coin, take a walk north from Congress Street to compare two ways to travel through Chicago in 1893, one at street level and one above it.",
+    "stop:congress": "[matter-of-factly] Keep your nickel for the return to this station, just east of State Street. The elevated train from Congress Street to the fair in Jackson Park cost five cents. [short pause] Walk north along State to see what other kind of ride you could find down at street level.",
+    "stop:cable": "[curious] Imagine a cable car passing you as you stand on State Street. State Street was part of a downtown cable route that also ran along Wabash Avenue. [short pause] Once you know where you can board a car, what else would you want to check before paying for a ride to the fair?",
+    "stop:platform": "[thoughtfully] Back at Congress, look up from street level and picture the train at the platform. Steam engines pulled wooden passenger cars on the South Side Elevated. [short pause] When the station opened in 1892, a reporter described a broad staircase and a turn to the right on the way to the platform.",
+    "ending:finish": "[warmly] You’ve walked back to the station with the fare still in your pocket. [short pause] Now you know where to board, how much to pay and what kind of engine would carry you south to Jackson Park."
+  }
+}

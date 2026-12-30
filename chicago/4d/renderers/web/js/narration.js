@@ -785,6 +785,16 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   }
   return {
     prepare, clip, prime, retell,
+    // A queued fair walk may have only some recordings. Check every part against the
+    // index used for playback, without starting playback or asking for a device voice.
+    async recorded(jaunt) {
+      if (!supportsDeviceReading(jaunt) || !(await voiced(jaunt))) return false;
+      const found = await readIndex();
+      if (!found) return false;
+      const clips = await Promise.all(narrationScripts(jaunt).map(async s =>
+        clipFor(found, await textKey(s.text, subtle), s.speaker, narrator())));
+      return clips.length > 0 && clips.every(Boolean);
+    },
     get rate() { return rate; },
     setRate(value) {
       if (![.75, 1, 1.25, 1.5].includes(value) || rate === value) return;

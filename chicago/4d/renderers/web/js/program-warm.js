@@ -68,10 +68,11 @@ export function markFrameEnd(gl) {
   if (fence) frameEnds.set(gl, fence);
   else frameEnds.delete(gl);
 }
-export function deferGpuRead(gl, since) {
+// Vegetation samples can wait longer than a pick.
+export function deferGpuRead(gl, since, budgetMs = 450) {
   if (firstDraws.has(gl)) return performance.now() - since < 1500;
   const fence = frameEnds.get(gl);
-  if (!fence || performance.now() - since >= 450) return false;
+  if (!fence || performance.now() - since >= budgetMs) return false;
   if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
   gl.deleteSync(fence);
   frameEnds.delete(gl);
@@ -137,13 +138,42 @@ export function createFigurePrimer(renderer, { scene, camera, stage, scissor, dr
     return true;
   }
 
+  // A shared material's other shader may still be linking when Three
+  // reports its current one ready. Keep the old figure until both are
+  // prepared. Reading a shader does not replace its first staged draw.
+  const extras = new WeakMap();
+  async function readExtra(p) {
+    const gl = renderer.getContext(), until = performance.now() + GIVE_UP_MS;
+    while (!gl.isContextLost() && !retired(p) && !p.isReady()) {
+      if (performance.now() >= until) return false;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    if (gl.isContextLost() || retired(p)) return false;
+    await drain();
+    if (gl.isContextLost() || retired(p)) return false;
+    p.getUniforms();
+    p.getAttributes();
+    return true;
+  }
+
   stage.matrixWorldAutoUpdate = false;
   return async function prepareFigure(object) {
     await compileInTurn(renderer, object, camera, scene, { width });
     const jobs = new Set();
     object.traverse(o => {
       if (!o.isSkinnedMesh || !o.visible || !o.material || Array.isArray(o.material)) return;
-      const p = renderer.properties.get(o.material).currentProgram;
+      const mp = renderer.properties.get(o.material);
+      const p = mp.currentProgram;
+      if (mp.programs?.size > 1) for (const other of mp.programs.values()) {
+        if (other === p || retired(other) || staged.has(other)) continue;
+        if (!extras.has(other)) {
+          queue = queue.then(() => readExtra(other)).catch(() => false).then(done => {
+            if (!done) extras.delete(other);
+          });
+          extras.set(other, queue);
+        }
+        jobs.add(extras.get(other));
+      }
       if (retired(p) || !p.isReady()) return;
       if (!staged.has(p)) {
         queue = queue.then(() => submit(o, p)).catch(() => false).then(done => {
@@ -319,10 +349,18 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const toRead = new Set();
   const unreadFrom = new WeakMap(); // material -> the frame its unread program first held it
   const UNREAD_FRAMES = 12;
-  let readTimer = null;
-  function readNext() {
+  let readTimer = null, draining = false;
+  async function readNext() {
     readTimer = null;
     if (primeStop) return;
+    // Like the background primer, wait for queued draws before asking the
+    // driver for uniforms. Keep requests coalesced while the fence is pending.
+    if (beforePrime) {
+      draining = true;
+      try { await beforePrime(); } catch { /* fall back to the ordinary read */ }
+      draining = false;
+      if (primeStop) return;
+    }
     for (const program of toRead) {
       toRead.delete(program);
       if (used.has(program) || retired(program)) continue;
@@ -338,7 +376,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   }
   const readSoon = (program) => {
     toRead.add(program);
-    if (readTimer === null) readTimer = setTimeout(readNext, 0);
+    if (!draining && readTimer === null) readTimer = setTimeout(readNext, 0);
   };
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
@@ -391,9 +429,15 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
   const variantOf = (o) => {
     const hit = kindCache.get(o);
-    if (hit && hit.geometry === o.geometry && hit.receiveShadow === o.receiveShadow && hit.morph === o.morphTexture) return hit.key;
+    // A coat can gain a target in place. An expression can replace the
+    // face geometry while the mesh and its depth material stay the same.
+    const targets = o.isSkinnedMesh ? o.geometry?.morphAttributes : null;
+    if (hit && hit.geometry === o.geometry && hit.receiveShadow === o.receiveShadow && hit.morph === o.morphTexture
+      && (!o.isSkinnedMesh || (hit.positions === targets?.position?.length && hit.normals === targets?.normal?.length
+        && hit.colors === targets?.color?.length))) return hit.key;
     const key = kindKey(o);
-    kindCache.set(o, { geometry: o.geometry, receiveShadow: o.receiveShadow, morph: o.morphTexture, key });
+    kindCache.set(o, { geometry: o.geometry, receiveShadow: o.receiveShadow, morph: o.morphTexture, key,
+      positions: targets?.position?.length, normals: targets?.normal?.length, colors: targets?.color?.length });
     return key;
   };
   const kindKey = (o) => {
@@ -518,7 +562,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     o.geometry?.morphAttributes?.color?.length ?? 0].join('|');
   function shadowCheckFor(o, m) {
     const seen = shadowSeen.get(o);
-    if (seen && seen.material === m && seen.version === m.version
+    const kind = o.isSkinnedMesh ? variantOf(o) : null;
+    if (seen && seen.kind === kind && seen.material === m && seen.version === m.version
       && seen.side === m.side && seen.map === m.map && seen.alphaTest === m.alphaTest) return seen.check;
     const sig = shadowSignature(o, m);
     let check = shadowChecks.get(sig);
@@ -538,7 +583,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (clone) { check.stand = Object.create(o, { material: { value: clone, writable: true } }); shadowQueue.push(check); }
       shadowChecks.set(sig, check);
     }
-    shadowSeen.set(o, { material: m, version: m.version, side: m.side, map: m.map, alphaTest: m.alphaTest, check });
+    shadowSeen.set(o, { kind, material: m, version: m.version, side: m.side, map: m.map, alphaTest: m.alphaTest, check });
     return check;
   }
   /**
@@ -581,7 +626,14 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     }
     if (check.ready) return false;
     if (check.program) {
-      if (retired(check.program) || check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
+      const expired = performance.now() - check.since > GIVE_UP_MS;
+      const gone = retired(check.program);
+      const linked = !gone && check.program.isReady();
+      // The first depth draw also queries uniforms. On a busy Intel GPU
+      // that can block a whole frame even though linking has completed.
+      if (linked && !expired && paced && beforePrime && !used.has(check.program)) {
+        readSoon(check.program);
+      } else if (gone || linked || expired) {
         settle(check);
         counters.shadowWarmed = (counters.shadowWarmed ?? 0) + 1;
         return false;
@@ -625,8 +677,18 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
     if (paced && world && !drawAnyway.has(material) && material.defines?.CHICAGO_GHOST_PASS === undefined) {
-      const program = properties.get(material)?.currentProgram;
-      if (program && !used.has(program) && !retired(program) && program.isReady()) {
+      const mp = properties.get(material);
+      let program = mp?.currentProgram;
+      // A coat and its trim can share a material but have different morph
+      // targets. Three only leaves the last variant in currentProgram. Read
+      // the other variants too before either mesh can switch to one. A
+      // variant still linking gets the same bounded hold as a queued read.
+      if (beforePrime && object.isSkinnedMesh && mp?.programs?.size > 1 && used.has(program)) {
+        for (const variant of mp.programs.values()) {
+          if (!used.has(variant) && !retired(variant)) { program = variant; break; }
+        }
+      }
+      if (program && !used.has(program) && !retired(program)) {
         const now = performance.now(), frame = renderer.info?.render?.frame ?? 0;
         const since = waiting.get(material);
         if (since === undefined) { waiting.set(material, now); unreadFrom.set(material, frame); }
@@ -635,7 +697,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)
           || frame - (unreadFrom.get(material) ?? frame) < UNREAD_FRAMES) {
           counters.unreadHeld = (counters.unreadHeld ?? 0) + 1;
-          readSoon(program);
+          if (program.isReady()) readSoon(program);
           return undefined;
         }
         waiting.delete(material); counters.gaveUp += 1;

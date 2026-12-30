@@ -1,24 +1,277 @@
 {
   "version": 1,
   "scene": "1812",
-  "about": "T-3553: who tells 1812's stories and answers aloud, in which voice, written by tools/build_street_talk.mjs (no street lines: this scene's people are cast for their stories only). T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1812.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. `stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1812.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. `stand_ins`: for a figure of the crowd no record names, the voice of the teller standing in for it, by class (m, f, mc, fc), in the order of data/tales `stand_ins`. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
-    "mannered_boy",
-    "mannered_girl",
-    "native_elder",
-    "native_man",
-    "native_woman",
-    "canadien_man",
-    "manservant",
-    "cook",
-    "gent",
     "soldier",
     "settler",
-    "lady"
+    "native_man",
+    "native_woman"
   ],
-  "lines": [],
-  "conversations": [],
+  "lines": [
+    {
+      "voice": "soldier",
+      "kind": "greet",
+      "id": "soldier-greet-37bc29",
+      "text": "Good day. Mind the buckets."
+    },
+    {
+      "voice": "settler",
+      "kind": "greet",
+      "id": "settler-greet-44afab",
+      "text": "Good day to you."
+    },
+    {
+      "voice": "native_man",
+      "kind": "greet",
+      "id": "native_man-greet-d51849",
+      "text": "Good day. There is room to pass."
+    },
+    {
+      "voice": "native_woman",
+      "kind": "greet",
+      "id": "native_woman-greet-4adbfb",
+      "text": "Good day. How are you?"
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-25ccce",
+      "text": "Did you leave a bucket by the barracks?"
+    },
+    {
+      "voice": "soldier@b",
+      "kind": "talk",
+      "id": "soldier@b-talk-8151a5",
+      "text": "I left two. One leaks."
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-f9b0a1",
+      "text": "Which one?"
+    },
+    {
+      "voice": "soldier@b",
+      "kind": "talk",
+      "id": "soldier@b-talk-1816c4",
+      "text": "Pick up the lighter one and you'll know."
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-a00aae",
+      "text": "Are those sacks going down to the wharf?"
+    },
+    {
+      "voice": "settler",
+      "kind": "talk",
+      "id": "settler-talk-ae778a",
+      "text": "Just the two by the door."
+    },
+    {
+      "voice": "soldier",
+      "kind": "talk",
+      "id": "soldier-talk-aef4f3",
+      "text": "I'll give you a hand with the heavy one."
+    },
+    {
+      "voice": "settler",
+      "kind": "talk",
+      "id": "settler-talk-930f6d",
+      "text": "Take the bottom, then. The string won't hold."
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-bfdecc",
+      "text": "Where did you leave the canoe?"
+    },
+    {
+      "voice": "native_man@b",
+      "kind": "talk",
+      "id": "native_man@b-talk-ee5b92",
+      "text": "On the bank, up above the water."
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-23d41d",
+      "text": "Did you bring the paddles?"
+    },
+    {
+      "voice": "native_man@b",
+      "kind": "talk",
+      "id": "native_man@b-talk-aa9b7b",
+      "text": "They're under it. I turned it over."
+    },
+    {
+      "voice": "native_woman",
+      "kind": "talk",
+      "id": "native_woman-talk-ba26f7",
+      "text": "Will you carry this down to the river?"
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-e3aef9",
+      "text": "Can I tie it to the other bundle?"
+    },
+    {
+      "voice": "native_woman",
+      "kind": "talk",
+      "id": "native_woman-talk-6f4ae3",
+      "text": "Leave it loose. I need the cloth inside."
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-adaa18",
+      "text": "Here, take the cloth now. I'll tie up the rest."
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-cd78d2",
+      "text": "Are you crossing the river?"
+    },
+    {
+      "voice": "settler",
+      "kind": "talk",
+      "id": "settler-talk-acd894",
+      "text": "As soon as I get this load down the bank."
+    },
+    {
+      "voice": "native_man",
+      "kind": "talk",
+      "id": "native_man-talk-7e1435",
+      "text": "There's a dry place to set it by the wharf."
+    },
+    {
+      "voice": "settler",
+      "kind": "talk",
+      "id": "settler-talk-1b46cd",
+      "text": "Good. I was afraid I'd have to hold it."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "buckets",
+      "a": "soldier",
+      "b": "soldier",
+      "turns": [
+        {
+          "who": "a",
+          "line": "soldier-talk-25ccce"
+        },
+        {
+          "who": "b",
+          "line": "soldier@b-talk-8151a5"
+        },
+        {
+          "who": "a",
+          "line": "soldier-talk-f9b0a1"
+        },
+        {
+          "who": "b",
+          "line": "soldier@b-talk-1816c4"
+        }
+      ]
+    },
+    {
+      "id": "wharf",
+      "a": "soldier",
+      "b": "settler",
+      "turns": [
+        {
+          "who": "a",
+          "line": "soldier-talk-a00aae"
+        },
+        {
+          "who": "b",
+          "line": "settler-talk-ae778a"
+        },
+        {
+          "who": "a",
+          "line": "soldier-talk-aef4f3"
+        },
+        {
+          "who": "b",
+          "line": "settler-talk-930f6d"
+        }
+      ]
+    },
+    {
+      "id": "dry-ground",
+      "a": "native_man",
+      "b": "native_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "native_man-talk-bfdecc"
+        },
+        {
+          "who": "b",
+          "line": "native_man@b-talk-ee5b92"
+        },
+        {
+          "who": "a",
+          "line": "native_man-talk-23d41d"
+        },
+        {
+          "who": "b",
+          "line": "native_man@b-talk-aa9b7b"
+        }
+      ]
+    },
+    {
+      "id": "bundle",
+      "a": "native_woman",
+      "b": "native_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "native_woman-talk-ba26f7"
+        },
+        {
+          "who": "b",
+          "line": "native_man-talk-e3aef9"
+        },
+        {
+          "who": "a",
+          "line": "native_woman-talk-6f4ae3"
+        },
+        {
+          "who": "b",
+          "line": "native_man-talk-adaa18"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "a": "native_man",
+      "b": "settler",
+      "turns": [
+        {
+          "who": "a",
+          "line": "native_man-talk-cd78d2"
+        },
+        {
+          "who": "b",
+          "line": "settler-talk-acd894"
+        },
+        {
+          "who": "a",
+          "line": "native_man-talk-7e1435"
+        },
+        {
+          "who": "b",
+          "line": "settler-talk-1b46cd"
+        }
+      ]
+    }
+  ],
   "people": {
     "adams_george": "soldier",
     "allin_john": "soldier//b",

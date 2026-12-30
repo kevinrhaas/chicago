@@ -22,12 +22,14 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SCENES = ['1904', '1871', '1812', '1835'];
-/** T-3553 (the owner, 2026-12-03: "can you cast street voices for the other years and start
- *  recording? start with 1812, then 1871 and finish with 1835"): scenes whose people are cast
- *  only to tell their stories and answers aloud (data/tales/<scene>.json); they have no street
- *  lines of their own (no docs/RESEARCH/street-talk-3812/<scene>.txt), so no greetings or chats. */
-export const TALES_ONLY = Object.freeze(['1812', '1835']);
+export const SCENES = ['1904', '1871', '1812', '1835', '1893_downtown'];
+// The two early towns keep their full teller casts. Only these adults have street exchanges.
+// Downtown's anonymous cable riders are seated figures with no tales or greeting interaction.
+const STREET_CAST = {
+  '1812': ['soldier', 'settler', 'native_man', 'native_woman'],
+  '1835': ['townsman', 'townswoman', 'irish_man', 'irish_woman', 'gent', 'soldier'],
+  '1893_downtown': ['gent', 'lady'],
+};
 /** A scene whose street talk is made only of another scene's recorded words, in the same voices:
  *  each of its lines must be that scene's line, word for word, so no new recording is asked for.
  *  1871 was one (T-3553, 2026-11-30) until the owner asked the same evening for an hour of its own
@@ -39,7 +41,9 @@ export const KINDS = ['greet', 'remark'];
  *  two people of the street talking together. When both are of one kind, the second speaks in
  *  that kind's other voice (`<kind>2`), so a chat between two maids is two voices. */
 export const TALK = 'talk';
-export const ALT = (voice) => `${voice}2`;
+// The early towns already have their second adult voices registered under @b.
+export const ALT = (voice) => ['soldier', 'native_man', 'townsman', 'townswoman'].includes(voice)
+  ? `${voice}@b` : `${voice}2`;
 export const TIMES = ['morning', 'afternoon', 'evening'];
 export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const MAX_CHARS = 140;
@@ -251,14 +255,15 @@ export function parseLines(text, file = 'lines', voiceIds = VOICE_IDS) {
 
 export function build(scene, root = ROOT) {
   const src = path.join(root, 'docs/RESEARCH/street-talk-3812', `${scene}.txt`);
-  const ids = voiceIdsOf(scene), talesOnly = TALES_ONLY.includes(scene);
-  const { lines, problems, conversations } = talesOnly ? { lines: [], problems: [], conversations: [] }
-    : parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src), ids);
+  const riders = scene === '1893_downtown';
+  const ids = STREET_CAST[scene] ?? voiceIdsOf(scene);
+  const { lines, problems, conversations } = parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src), ids);
   const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   const own = new Set(Object.keys(voiceRows));
-  const talesDoc = read(path.join(root, 'data/tales', `${scene}.json`));
+  const talesDoc = riders ? {} : read(path.join(root, 'data/tales', `${scene}.json`));
   const tellers = talesDoc.tellers ?? {};
   const people = {}, ownVoices = [], ownGreet = {};
+  if (riders) Object.assign(people, { passenger_m: 'gent', passenger_f: 'lady' });
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
     if (own.has(id)) {
@@ -267,7 +272,7 @@ export function build(scene, root = ROOT) {
       // a voice of their own greets in it, with the greetings of the kind they would otherwise be
       // (`own_greet`), voiced again in their own voice (narrate_jaunts.mjs). Only greetings: their
       // own voice never joins a stock conversation.
-      if (voice && !talesOnly) ownGreet[id] = t.origin ? `${voice}/${t.origin}` : voice;
+      if (ids.includes(voice)) ownGreet[id] = t.origin ? `${voice}/${t.origin}` : voice;
       continue;
     }
     if (!voice) continue;
@@ -278,7 +283,8 @@ export function build(scene, root = ROOT) {
   // lists in the same order, each entry the voice its teller speaks in ('' for none), so a figure
   // of the crowd is heard in the voice of the teller its story borrows (stand-ins.js).
   const standIns = Object.fromEntries(Object.entries(talesDoc.stand_ins ?? {}).map(([cls, list]) => [cls, list.map((id) => people[id] ?? '')]));
-  if (!talesOnly) for (const v of ids) for (const kind of KINDS)
+  const required = !STREET_CAST[scene] ? KINDS : riders ? [TALK] : ['greet', TALK];
+  for (const v of ids) for (const kind of required)
     if (!lines.some((l) => l.voice === v && l.kind === kind)) problems.push(`${scene}: no ${kind} line for ${v}`);
   // T-3553: a scene made of another's recordings says nothing that scene's voices have not said.
   if (REUSES[scene]) {
@@ -289,12 +295,11 @@ export function build(scene, root = ROOT) {
   }
   // Every voice a line is said in has its recording voice (an other voice, `maid2`, too).
   const recorded = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
-  for (const v of new Set([...lines.map((l) => l.voice), ...(talesOnly ? Object.values(people).map((p) => p.split('/')[0]) : [])]))
+  for (const v of new Set([...lines.map((l) => l.voice), ...Object.values(people).map((p) => p.split('/')[0])]))
     // A kind listed with null waits for its voice to be chosen (its lines are skipped until then).
     if (!(`street:${v}` in recorded)) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
   return { problems, doc: { version: 1, scene,
-    about: (talesOnly ? `T-3553: who tells ${scene}'s stories and answers aloud, in which voice, written by tools/build_street_talk.mjs (no street lines: this scene's people are cast for their stories only). ` : '') +
-      `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
+    about: `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
       '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
       '`own`: the people who speak in a voice of their own (voices.json `voices`), by id; `own_greet`: the kind whose greetings each of them says, in their own voice. ' +

@@ -18,6 +18,8 @@ for (const year of years) {
   }
   const street = {
     flagCloth: true,
+    sharedGusts: true,
+    wetReflections: true,
     lampFalloff: year === '1871' || year === '1904',
     windowGlass: year === '1871',
   };
@@ -42,6 +44,6 @@ for (const year of years) {
   assert.equal(pick(year,'realism=0&grade=neutral').neutral,true);
   assert.equal(pick(year,'realism=0&hexGrit=1').hexGrit,true);
   assert.equal(pick(year,'reciprocal=1').reciprocal,year === '1893');
-  none(pick(year,'sunHaze=1&brickBounce=1&reciprocal=1',{eligible:false}));
+  none(pick(year,'sunHaze=1&brickBounce=1&reciprocal=1&wetReflections=1',{eligible:false}));
 }
 console.log('Street rollout: six years, boot profiles, individual controls, grade and rollback passed');

@@ -484,6 +484,18 @@ const SKIN_COLOR = `
         vec2 j0 = vec2( ${FACE_NECK.at[0].map(glsl).join(', ')} ), j1 = vec2( ${FACE_NECK.at[1].map(glsl).join(', ')} ), b0 = vec2( ${glsl(FACE_LIBRARY.box[0])}, ${glsl(FACE_LIBRARY.box[1])} );
         target = 0.5 * ( textureLod( chiFaceLib, chiFaceLibAt.xy + ( j0 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb
           + textureLod( chiFaceLib, chiFaceLibAt.xy + ( j1 - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb ) * chiFaceLibGain.rgb * diffuse;
+        // T-4724: the lower cheek can share the chin's colour cast. Keep its
+        // value, but sample hue higher on both cheeks, clear of lips and eyes.
+        // Fade below the shoulders in the wearer's bind frame (centimetres).
+        vec3 q = ( chiFace * vec4( p, 1.0 ) ).xyz;
+        float upper = smoothstep( -38.0, -22.0, q.y ) * chiFaceLook.z;
+        if ( upper > 0.0 ) {
+          vec2 cheek = vec2( 0.021, 0.0 );
+          vec3 hue = 0.5 * ( textureLod( chiFaceLib, chiFaceLibAt.xy + ( j0 - cheek - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb
+            + textureLod( chiFaceLib, chiFaceLibAt.xy + ( j1 - cheek - b0 ) * chiFaceLibAt.zw, ${glsl(FACE_NECK.lod)} ).rgb ) * chiFaceLibGain.rgb * diffuse;
+          vec3 balanced = hue * ( dot( target, luminance ) / max( dot( hue, luminance ), 1e-4 ) );
+          target = mix( target, clamp( balanced, target * 0.88, target * 1.12 ), 0.72 * upper );
+        }
         ref = 0.5 * ( textureLod( map, j0, ${glsl(FACE_NECK.lod)} ).rgb + textureLod( map, j1, ${glsl(FACE_NECK.lod)} ).rgb ) * diffuse * chiSkinEven;
       }
       #endif
@@ -511,6 +523,16 @@ const SKIN_COLOR = `
         float fl = dot( fc, lwS );
         float browW = 1.0 - smoothstep( ${glsl(FACE_SHINE.brow[0])}, ${glsl(FACE_SHINE.brow[1])}, vMapUv.x );
         if ( fl > kneeL ) fc *= mix( 1.0, max( ( kneeL + ( fl - kneeL ) * ${glsl(FACE_SHINE.keep)} ) / fl, ${glsl(FACE_SHINE.least)} ), browW );
+      }
+      // Carry that hue through the pictured chin at its own lightness.
+      // Start below the lower lip and spare the mouth and its corners.
+      if ( chiFaceLibTone.w > 0.5 && fa > 0.0 && chiFaceLook.z > 0.5 ) {
+        float y = ( chiFace * vec4( p, 1.0 ) ).y;
+        float chin = smoothstep( 0.95, 2.2, chiFaceMarks.y - y );
+        vec3 lw = vec3( 0.2126, 0.7152, 0.0722 );
+        vec3 gain = chiFaceLibGain.rgb * diffuse;
+        vec3 matched = c * ( dot( fc * gain, lw ) / max( dot( c, lw ), 1e-4 ) );
+        fc = mix( fc, matched / max( gain, vec3( 1e-4 ) ), chin * 0.85 );
       }
       c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );
       photoCoverage = fa * step( 1.5, chiFaceLibGain.w );

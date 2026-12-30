@@ -14,6 +14,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 const T=await import('three');
 const {loadHeightfield}=await import('./measure_anchors.mjs');
 const {edges1933}=await import('../renderers/web/js/edges-1933.js');
+const {admissionLanes1933}=await import('../renderers/web/js/gate-arrivals-1933.js');
 const {EDGES}=await import('../renderers/web/js/edges-1933-data.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.meta.url),'utf8'));
 const field=await loadHeightfield('e1933_burnham_park');
@@ -46,6 +47,32 @@ const parts=doc.fair_districts.flatMap(d=>d.buildings.flatMap(b=>b.parts.filter(
 let counts;
 for(const detail of ['full','light']) {
   const out=await edges1933(field.sample,null,detail);
+  // T-4755. Probe every new turnstile in its own frame. Both tiers
+  // have a guide rail on either side and three arms on the inclined
+  // hub, with a body-width channel for the departing buyer.
+  const controls=out.pieces.find(p=>p.record.id==='admission_1933').mesh;
+  controls.material.side=T.DoubleSide;
+  const ray=new T.Raycaster();
+  for(const {booth,stile:[e,n],u,v,side} of admissionLanes1933()){
+    const h=field.sample(e,n);
+    const point=(x,y,z)=>new T.Vector3(e+x*u-y*v,h+z,-n-x*v-y*u);
+    function hit(from,to){
+      const a=point(...from), dir=point(...to).sub(a);
+      ray.far=dir.length();
+      ray.set(a,dir.normalize());
+      return ray.intersectObject(controls,false).length>0;
+    }
+    const posts=out.footprints.filter(p=>p.id.startsWith('admission_1933:'+booth+':'));
+    assert.equal(posts.length,3);
+    for(const y of [.59*side,-.91*side]){
+      assert.ok(hit([.5,y,1.15],[.5,y,.9]),booth+' handrail');
+    }
+    for(const x of [-.22,.22])assert.ok(hit([x,-.4*side,1.1],[x,-.4*side,.7]),booth+' upper arm');
+    assert.ok(hit([0,-.58*side,.65],[0,-.78*side,.65]),booth+' third arm');
+    for(const y of [-.3,0,.3])for(const z of [.17,.53,.8,.9,1.04]){
+      assert.ok(!hit([-1.32,y,z],[1.32,y,z]),booth+' lane blocked');
+    }
+  }
   let cars=0, checked=0;
   const position=new T.Vector3(), q=new T.Quaternion(), s=new T.Vector3(), m=new T.Matrix4();
   let carField=null;

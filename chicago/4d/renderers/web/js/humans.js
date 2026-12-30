@@ -43,6 +43,7 @@ import { createHumanExpression, createExpressionPool, setUltraExpressionBudget }
 import { createHumanGait, RUN as GAIT_RUN } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
 import { createHumanGarments } from './human-garments.js';
+import { setHemWind } from './wind-gust.js';
 import { createHumanSkirt, SEAT_REACH } from './human-skirt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
@@ -3861,7 +3862,7 @@ export class HumanActor {
         life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false, basket: false },
         face: { near: false, distance: 0, mouth: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false, lap: 0 },
-        skirt: { state: '', root: null, gait: null, seat: null } };
+        skirt: { state: '', root: null, gait: null, seat: null, windX: 0, windZ: 0 } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-4325 (H40): its matrices made again only where a bone, or the figure, moved (human-world-matrices.js).
@@ -3938,6 +3939,7 @@ export class HumanActor {
         // T-3553 round 10: sat on a seat by a posture, the cloth drapes on the seat (human-skirt.js SEAT_REACH).
         const k = P.skirt; k.state = this.state; k.root = this.root; k.gait = gait;
         k.seat = this.posture && !this.posture.task && !this.posture.motion && this.posture.w > 0 ? this.posture.kind : null;
+        setHemWind(k, this);
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }

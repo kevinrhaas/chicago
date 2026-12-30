@@ -294,26 +294,37 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 }
 
 import { productionScripts } from './narrate_jaunts.mjs';
-// The fairs have performance scripts ready before they are recorded. Exercise the
-// voicer locally with a copy of each assignment. Held tours must stay off Listen.
+// Only the five existing default fair and downtown walks, in the Essayist's voice.
 {
   const config = loadConfig();
-  for (const [scene, id] of [['1893', 'columbian-exposition-fairgrounds'], ['1933', 'century-of-progress-fairgrounds']]) {
-    const held = config.held?.find(j => j.id === id);
-    const active = jauntEntries(config).find(j => j.id === id);
-    assert.equal(Number(!!held) + Number(!!active), 1, `${id} has one assignment`);
-    const preview = { ...config, jaunts: [held ?? active], jaunts_later: [] };
-    const scripts = await scriptsFor(preview, { only: id });
-    assert.deepEqual(productionScripts(scripts, preview), scripts, 'one existing fair edition');
+  for (const [scene, id, count] of [
+    ['1893', 'columbian-exposition-fairgrounds', 12], ['1893', 'midway-meeting', 5],
+    ['1893_downtown', 'congress-to-state', 5], ['1933', 'century-of-progress-fairgrounds', 12],
+    ['1933', 'flags-to-the-lagoon', 6],
+  ]) {
+    assert.deepEqual(jauntEntries(config).filter(j => j.id === id), [{ id, narrators: ['essayist'] }]);
+    assert(!config.held?.some(j => j.id === id));
+    const scripts = await scriptsFor(config, { only: id });
+    assert.deepEqual(productionScripts(scripts, config), scripts, 'one existing fair edition');
     const file = loadDirectionFile(id);
     assert.equal(file.style, 'smooth');
     assert.deepEqual(directionProblems(scripts, { [id]: file.scripts }), []);
     assert.deepEqual(styleProblems(id, file), []);
     const parts = scripts.filter(s => ['opening', 'stop', 'ending'].includes(s.part));
-    assert.equal(parts.filter(s => s.narrator === 'essayist').length, 12, 'opening, ten stops and closing');
+    assert.equal(parts.filter(s => s.narrator === 'essayist').length, count, 'opening, all stops and closing');
     assert(parts.every(s => s.directed));
     const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars', scene, 'jaunts/catalog.json'), 'utf8')).jaunts;
-    assert.equal(rows.find(row => row.id === id).narrated === true, !!active, 'no badge for held recordings');
+    assert.equal(rows.find(row => row.id === id).narrated, true, 'eligible to look up the recorded clips');
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars', scene, 'jaunts', id + '.json'), 'utf8'));
+    const clips = Object.fromEntries(scripts.map(s => [s.key, { text_sha256: s.text_sha256, file: 'narration/' + s.key + '.mp3' }]));
+    const player = () => createNarration({ location: new URL('https://media.test/narration/index.json'),
+      fetcher: async () => Response.json({ version: 1, clips }), narrator: () => 'storyteller' });
+    const complete = player();
+    assert.equal(await complete.recorded(doc), true, 'all the current words, with Essayist fallback');
+    await complete.prepare(doc);
+    assert.equal(complete.clip(doc, 'opening', 'opening').file, clips[parts[0].key].file);
+    delete clips[parts[1].key];
+    assert.equal(await player().recorded(doc), false, 'no badge while a stop awaits delivery');
   }
 }
 
@@ -828,13 +839,36 @@ import { productionScripts } from './narrate_jaunts.mjs';
     assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
     assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
   }
-  // 2026-12-03 ("cast street voices for the other years"): 1812 and 1835 are cast for their
-  // stories only (no lines); children are voiced there, toddlers never; Native people in plain voices.
+  // The early towns keep their full story casts. The new adult exchanges are recorded once.
   {
-    for (const scene of B.TALES_ONLY) {
+    for (const scene of ['1812', '1835', '1893_downtown']) {
       const doc = JSON.parse(fs.readFileSync(B.outPath(scene), 'utf8'));
-      assert.deepEqual([doc.lines.length, doc.conversations.length], [0, 0], `${scene}: no street lines`);
-      assert.ok(Object.keys(doc.people).length > 500, `${scene}: its people are cast`);
+      const scripts = await scriptsFor(loadConfig(), { only: 'street-' + scene });
+      assert.equal(scripts.length, doc.lines.length);
+      assert.ok(doc.conversations.length >= 4 && doc.lines.every(l => !/boy|girl/.test(l.voice)));
+      if (scene !== '1893_downtown') assert.ok(Object.keys(doc.people).length > 500, `${scene}: its people are cast`);
+      const clips = Object.fromEntries(scripts.map(s => [s.key, { file: 'narration/' + s.id + '.mp3' }]));
+      const first = doc.conversations[0];
+      const actors = [first.a, first.b].map((v, i) => ({
+        personId: Object.keys(doc.people).filter(id => doc.people[id].split('/')[0] === v)[i && first.a === first.b ? 1 : 0],
+        e: i + 1, n: 0,
+      }));
+      const ctx = { createMediaElementSource: () => ({ connect() {} }), createGain: () => ({ gain: {}, connect() {} }) };
+      const el = Object.assign(new EventTarget(), { play() {}, pause() {}, removeAttribute() {} });
+      let audible = false;
+      const talk = ST.createStreetTalk({ scene, base: new URL('https://data.test/street/'),
+        location: new URL('https://media.test/narration/index.json'), random: () => 0,
+        fetcher: async url => Response.json(url.hostname === 'data.test' ? doc : { version: 1, clips }),
+        humans: { actors }, visitor: () => ({ e: 0, n: 0 }), media: () => el, speech: () => ({ audible, ctx, bus: {} }) });
+      await talk.load();
+      talk.update(3); assert.equal(talk.state.talk, null, 'muted');
+      audible = true; talk.update(3); talk.update(1);
+      assert.equal(talk.state.speaking.line, first.turns[0].line, scene);
+      el.dispatchEvent(new Event('ended')); talk.update(1);
+      assert.equal(talk.state.speaking.line, first.turns[1].line, 'the second adult answers');
+      audible = false; talk.update(1);
+      assert.equal(talk.state.speaking, null, 'mute stops the exchange');
+      assert.equal(talk.state.talk, null);
       for (const p of Object.values(doc.people)) assert.ok(`street:${p.split('/')[0]}` in loadConfig().voices, `${p}: a recording voice (or one waiting to be chosen)`);
     }
     const V12 = B.VOICES_1812, V35 = B.VOICES_1835;

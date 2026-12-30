@@ -46,6 +46,18 @@ Street batches with up to 1,024 visible pieces now merge short sorted runs in th
 
 The Great Fire indexes nearby timed buildings for trees and reuses the original building records loaded with the scene. A missing or versioned entry still uses the scene file. The tree test preserves distance to the footprint, the 14 m limit and tie order.
 
+## First shadows and background graphics reads
+
+A face can gain expression targets after its first shadow. In 1904 one face went from three targets to nine. The shadow check now follows the shape of the mesh, and changes to a garment’s targets in place also invalidate the visible draw check.
+
+On a busy Intel UHD 630 a pedestrian's first shadow draw in 1904 took 314 ms even after the shader linked. After startup, desktops with GPU pacing now read the depth shader's uniforms between frames. Repeated requests share the wait and the original draw deadline still applies.
+
+Two pieces of clothing can also share a material but use different shaders. While the previous figure is still visible the renderer prepares the other shaders of a shared skinned material. The first visible draw checks for any remaining work.
+
+Small birds and insects have their normal buffer from the start, so the first wing movement uses the shader the loader prepared.
+
+Vegetation samples can wait up to 1.5 seconds from the request for newer queued frames to finish. A tap keeps its existing deadline.
+
 ## Walking on low-power PCs
 
 Carriage drivers and passengers now use the pedestrian first-draw queue on 32-bit desktops. Their fitted clothing is ready before ownership transfers to the carriage. A failed preparation still allows the ordinary draw.
@@ -77,6 +89,10 @@ On weak desktop profiles without multisampling, the reduced-resolution sharpenin
 In 1893 and 1933, the renderer samples about half the visitors while keeping the staff roster. In 1893 the day and hour still set the relative attendance indoors and out. In 1933, the complete promenade survey remains available for clearance checks. The display samples standing groups together, staggers parties around the circuits and keeps the narrowest turns on their surveyed lines. Visitors share a pace with their companions and keep individual strides.
 
 The party assignments and bends are illustrative. Individual visitors can still travel alone. Queues, ride passengers, workers and special demonstrations retain their own arrangements. The visible numbers cannot be read as attendance estimates. A reduction in listed people measures work avoided in the crowd layer. Frame time also depends on the device and the scenery.
+
+## Admission and boarding at the 1933 fair (T-4755)
+
+Visitors step through four new collection lanes at the North and 31st Street gates and queue beside the Greyhound express lane at Soldier Field. Lines form before Adler lectures and the evening pageant. Visitors also wait at the Electrical court for GE’s House of Magic. See [the five sites and their sources](RESEARCH/worlds-fairs/1933/FAIR-LINES.md).
 
 ## Sidewalks and fences in 1933 (T-4750)
 

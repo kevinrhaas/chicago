@@ -1,0 +1,13 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "midway-meeting",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[warmly] Meet Me by the Wheel.\n\n[short pause] Imagine you and a friend have agreed to meet at the Ferris Wheel during Chicago’s 1893 fair. With a landmark that big, how do you make sure you’re waiting on the same side? Walk to Woodlawn Avenue and work out directions you could both follow.",
+    "stop:wheel": "[curious] Start beside the wheel’s site and imagine unfolding a map of the fair. The Union News map marked the Ferris Wheel as exhibit fifteen. [short pause] That number helps if your friend has the same map, but what if you’re carrying the only copy? Head east along the Midway to Woodlawn Avenue.",
+    "stop:woodlawn": "[thoughtfully] Face east across Woodlawn Avenue and use the two villages beyond the crossing to get your bearings. The German Village stood north of the Midway and the Turkish Village stood south of it. [short pause] Which exhibit would be on your left before you turn back toward the wheel?",
+    "stop:reunion": "[warmly] As you return from Woodlawn Avenue, look for a landmark on the right that could help your friend. The Ferris Wheel stood just south of the Street in Cairo exhibit. [short pause] The space between those two attractions gives you a meeting place you can describe without a map.",
+    "ending:finish": "[encouragingly] Try your directions out loud. [short pause] From Woodlawn Avenue, follow the Midway west and meet me between the Ferris Wheel and the Street in Cairo. Even a friend without the exhibit number has a place to aim for."
+  }
+}
