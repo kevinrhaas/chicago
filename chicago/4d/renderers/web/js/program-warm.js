@@ -220,7 +220,7 @@ export function installDisposalSafeCompilation(renderer) {
  * that never reports ready is waited on for GIVE_UP_LINK_MS at most, then left to the frame.
  */
 const GIVE_UP_LINK_MS = 30000;
-export async function compileInTurn(renderer, layer, camera, scene, { width = 2, pause = null } = {}) {
+export async function compileInTurn(renderer, layer, camera, scene, { width = 2, pause = null, cancelled = null } = {}) {
   if (!(width > 0) || !renderer.extensions.has('KHR_parallel_shader_compile')) {
     await renderer.compileAsync(layer, camera, scene);
     return;
@@ -238,7 +238,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
   const below = async (n) => {
     const since = performance.now();
     settle();
-    while (pending.size > n && performance.now() - since < GIVE_UP_LINK_MS) {
+    while (pending.size > n && !cancelled?.() && performance.now() - since < GIVE_UP_LINK_MS) {
       await new Promise((r) => setTimeout(r, 10));
       settle();
     }
@@ -248,6 +248,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
   let i = 0;
   while (i < drawables.length) {
     await below(width - 1);
+    if (cancelled?.()) return;
     const room = width - pending.size;
     const chunk = [], fresh = new Set();
     while (i < drawables.length && chunk.length < 4096) {

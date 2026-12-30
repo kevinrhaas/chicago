@@ -1,0 +1,9 @@
+{
+  "title": "Remember jumps and fair visits",
+  "kind": "fix",
+  "items": [
+    "If the departure page immediately reopens during a jump, it can resume your trip to the chosen year.",
+    "The Map and Logbook count fair buildings reached on foot. The Logbook also names exhibits opened in Inspect or reached with Go To.",
+    "On touchscreens, Confidence gives the selected button time to appear before drawing the new view."
+  ]
+}

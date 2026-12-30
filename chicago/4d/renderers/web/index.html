@@ -53,6 +53,26 @@
 <link rel="stylesheet" href="./css/signin.css">
 <link rel="stylesheet" href="./css/gate-device.css">
 <link rel="stylesheet" href="./css/kit.css">
+<!-- T-4813. Every year uses this same document. If a confirmed jump
+     reopens the exact source page, restore its destination before either
+     the arrival label or the scene reads the URL. Consume the trip once. -->
+<script id="resume-departure">
+(function () {
+  try {
+    var key = 'chicago4d.departure', raw = sessionStorage.getItem(key);
+    if (!raw) return;
+    sessionStorage.removeItem(key);
+    var trip = JSON.parse(raw), age = Date.now() - trip.at;
+    if (trip.from !== location.href || !(age >= 0 && age < 30000)) return;
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    var target = new URL(trip.to), year = target.pathname.match(/\/(1812|1835|1871|1893|1904|1933)\/$/)?.[1];
+    if (!year || target.origin !== location.origin ||
+        target.pathname !== new URL('../' + year + '/', document.baseURI).pathname ||
+        (target.searchParams.has('year') && target.searchParams.get('year') !== year)) return;
+    history.replaceState(null, '', target.href);
+  } catch (e) { /* storage unavailable or invalid: use the address as opened */ }
+})();
+</script>
 <script src="./js/skin.js"></script>
 
 <!--

@@ -79,6 +79,25 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
   await compileInTurn(gpu, figure, cam, scene, { width: 2 });
   ok(peak === 2 && completed === fabrics.length && !live, 'a new figure finishes all materials two links at a time');
 }
+// T-4816. A newer choice supersedes the links for X-ray, even when
+// the first program has not finished. No further programs are requested.
+{
+  const group = new THREE.Group();
+  for (let i = 0; i < 3; i++) group.add(new THREE.Mesh());
+  let calls = 0;
+  const gpu = {
+    extensions: { has: () => true },
+    properties: { get: () => ({ currentProgram: { isReady: () => false } }) },
+    compile(part) {
+      calls++;
+      const batch = new Set();
+      part.traverse(o => batch.add(o.material));
+      return batch;
+    },
+  };
+  await compileInTurn(gpu, group, cam, scene, { width: 1, cancelled: () => calls > 0 });
+  ok(calls === 1, 'switching back to Normal drops queued X-ray links');
+}
 // Check the first real draw, including two arrivals sharing a program,
 // a failed draw, a lost context and a retired material.
 {

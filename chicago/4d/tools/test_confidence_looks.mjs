@@ -205,6 +205,26 @@ function town(view) {
   return { scene, recon, mixed, attested, plain, pane, batch, sun, patchedMat };
 }
 
+check('phone X-ray links ghost twins without swapping the live materials or camera', () => {
+  const v = C.createConfidenceView(), t = town(v);
+  const r = recordingRenderer(), cam = new THREE.PerspectiveCamera();
+  const mask = cam.layers.mask;
+  assert.equal(v.ghostLayer(t.scene, cam), null);
+  v.set(true);
+  v.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
+  const { layer, camera } = v.ghostLayer(t.scene, cam);
+  const prepared = [];
+  layer.traverse(o => prepared.push(o));
+  assert.equal(cam.layers.mask, mask);
+  assert.equal(camera.layers.mask, (1 << C.GHOST_LAYER) >>> 0);
+  assert.equal(t.recon.material, t.patchedMat);
+  assert.ok(prepared.every(o => o !== t.recon && o.material !== t.patchedMat));
+  v.render(r, t.scene, cam);
+  const drawn = r.seen[1].materials.flat();
+  assert.ok(drawn.length > 0);
+  assert.deepEqual(prepared.flatMap(o => o.material), drawn);
+});
+
 check('with no ghost, render() is one plain renderer.render and touches nothing', () => {
   const v = C.createConfidenceView();
   const { scene } = town(v);
