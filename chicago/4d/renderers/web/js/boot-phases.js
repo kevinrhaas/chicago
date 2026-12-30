@@ -135,3 +135,23 @@ export function createCheckpoint({ budgetMs = 12, onProgress = () => {} } = {}) 
     return yieldToPaint().then(() => { last = performance.now(); });
   };
 }
+
+
+/** T-4808. A touch boot can otherwise hold the streets, yards and frontage
+ * (125 MB of decoded buffers in 1835) alongside terrain and the scene loads.
+ * Hand off each read once, dropping our reference to the resolved promise.
+ * The desktop keeps its head start. All the prebuilt reads resolve on a miss. */
+export function stageLayer(read, touch) {
+  let early = touch ? null : read();
+  return () => {
+    const pending = early ?? read();
+    early = null;
+    return pending;
+  };
+}
+
+/** Keep a window of independent loads on a phone instead of issuing hundreds
+ * together. An explicit pool (including 0 for unbounded) wins on every device. */
+export function sceneWindow(touch, params, requested) {
+  return touch && !params.has('boot-pool') ? 32 : requested;
+}

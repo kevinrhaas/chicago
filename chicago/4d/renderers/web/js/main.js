@@ -47,7 +47,7 @@ const FIRE_ROAM_TO = '1871-10-10T04:00';
 /** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
 const TREK_YEARS = new Set(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
 
-import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
+import { createBoot, createCheckpoint, yieldToPaint, stageLayer, sceneWindow } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
@@ -2819,12 +2819,22 @@ async function boot() {
   // drawn only when something it is made of has changed — see gate-frame.js.
   const gateFrame = createGateFrame({ renderer, scene: scene3d, camera });
 
-  // T-2693: the ground's tiles, prebuilt at publish, start downloading now so they
+  // T-4808: the normal frame loop starts too late to sample an interrupted
+  // arrival. Read the existing counters only while the loader is visible.
+  const sampleArrival = () => { if (!document.hidden) blackbox.tick(); };
+  sampleArrival();
+  const sampling = setInterval(sampleArrival, BLACKBOX_SAMPLE_MS);
+  const stopSampling = () => clearInterval(sampling);
+  bootController.on('ready', stopSampling);
+  bootController.on('error', ({ phase }) => { if (phase.essential) stopSampling(); });
+  window.addEventListener('pagehide', stopSampling, { once: true });
+
+  // T-2693: on desktop the prebuilt tiles start downloading now so they
   // arrive under the scene phase; createTerrain uploads them in the ground GLB's
   // place when they are this page's, and loads the GLB otherwise. Never rejects.
-  const groundPrebuilt = fetchPrebuiltGround({ dataBase: bases.dataBase, year: String(YEAR), build: pageBuild() });
+  const groundPrebuilt = stageLayer(() => fetchPrebuiltGround({ dataBase: bases.dataBase, year: String(YEAR), build: pageBuild() }), coarse);
   // T-2709: and the distant base, laid over frontage's crossings and cut at publish.
-  const basePrebuilt = fetchPrebuiltBase({ dataBase: bases.dataBase, year: String(YEAR), build: pageBuild() });
+  const basePrebuilt = stageLayer(() => fetchPrebuiltBase({ dataBase: bases.dataBase, year: String(YEAR), build: pageBuild() }), coarse);
   const loaded = await loadScene(YEAR, bases, {
     reads: sceneReads,
     onProgress: (done, total) => bootController.progress('scene', done, total),
@@ -2839,8 +2849,7 @@ async function boot() {
     keepEncodedImages: RESIDENCY_ON ? (lowMem ? true : 'compressed') : false,
     // T-3454: and a phone keeps them as Blobs, whose bytes are held outside the tab.
     encodedImagesAsBlobs: lowMem,
-    // T-2597: every structure at once unless `?boot-pool=N` asks for a pool (BOOT_POOL).
-    pool: bootPoolFromSearch(location.search),
+    pool: sceneWindow(coarse, params, bootPoolFromSearch(location.search)),
   });
   const inspectionLod = hasInspectionLod(loaded.registry.get('glessner_house'));
   const detailLevels = inspectionLod ? { ...DETAIL,
@@ -2901,25 +2910,25 @@ async function boot() {
   // the same module is fetched once); the year that does not list it never asks for it.
   for (const [layer, load] of Object.entries(LAYER_MODULES)) if (draws(layer)) void load().catch(() => {});
   api.sceneLayers = [...sceneLayers];
-  // T-2677: the frontage's timber, prebuilt at publish, starts downloading now so
+  // T-2677: on desktop the prebuilt timber starts downloading now so
   // it arrives under the phases ahead of the layer instead of after them. It
   // resolves `{ why }` rather than rejecting, and the layer builds its own then.
-  const frontagePrebuilt = draws('frontage')
+  const frontagePrebuilt = stageLayer(() => draws('frontage')
     ? fetchPrebuiltFrontage({ dataBase: bases.dataBase,
       year: String(loaded.scene.scene_id ?? loaded.scene.id ?? loaded.scene.year), build: pageBuild() })
-    : null;
+    : null, coarse);
   // T-2710: and the road's surfaces at this detail's layout, which createStreets
   // batches instead of laying when they are this page's. Resolves `{ why }` too.
-  const streetsPrebuilt = draws('streets')
+  const streetsPrebuilt = stageLayer(() => draws('streets')
     ? fetchPrebuiltStreets({ dataBase: bases.dataBase,
       year: String(loaded.scene.scene_id ?? loaded.scene.id ?? loaded.scene.year), build: pageBuild(), ...detailOpts() })
-    : null;
+    : null, coarse);
   // T-2711: and the yards' five surfaces, which the fenced ground uploads in place
   // of laying them (yards.js § THE YARDS, PREBUILT). Never rejects.
-  const yardsPrebuilt = draws('enclosures')
+  const yardsPrebuilt = stageLayer(() => draws('enclosures')
     ? fetchPrebuiltYards({ dataBase: bases.dataBase,
       year: String(loaded.scene.scene_id ?? loaded.scene.id ?? loaded.scene.year), build: pageBuild() })
-    : null;
+    : null, coarse);
   /**
    * T-1740 — AND THE DRAWER FOLLOWS THE SAME LIST. The sections and Evidence topics
    * below read the 1835 town's records just as the drawn layers do — its residents,
@@ -2990,8 +2999,8 @@ async function boot() {
     sceneId: loaded.scene.id ?? YEAR,
     // T-2502: ground off the box, where the scene names one (1812: down the South Branch).
     apronPath: loaded.scene.terrain_apron ?? null,
-    prebuilt: groundPrebuilt,
-    prebuiltBase: basePrebuilt,
+    prebuilt: groundPrebuilt(),
+    prebuiltBase: basePrebuilt(),
     confidence,
     problems,
   });
@@ -3055,7 +3064,7 @@ async function boot() {
   const drainUploads = () => waitForGpu(renderer.getContext(), yieldToPaint);
   const settlePacing = paceGpu || (browser32 && YEAR === '1904')
     ? { maxPieceBytes: 4 << 20, afterPiece: paceGpu ? drainUploads : yieldToPaint }
-    : {};
+    : coarse ? { maxPieceBytes: 8 << 20 } : {};
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
   // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
@@ -3296,7 +3305,7 @@ async function boot() {
     records: draws('streets') ? (loaded.index?.streets ?? []) : [],
     confidence,
     ...detailOpts(),
-    prebuilt: streetsPrebuilt,
+    prebuilt: streetsPrebuilt(),
     sceneId: loaded.scene.scene_id ?? loaded.scene.id ?? loaded.scene.year,
   });
   performance.measure('streets', 'streets:start');
@@ -4103,7 +4112,7 @@ async function boot() {
   performance.mark('yards:start');
   const yards = await createFencedGround({
     records: enclosures.records, terrain, confidence, problems,
-    prebuilt: yardsPrebuilt, recordHashes: enclosureHashes,
+    prebuilt: yardsPrebuilt(), recordHashes: enclosureHashes,
     supportRegions: draws('standing_horses') ? (loaded.scene.static_support_regions ?? []) : [],
   });
   performance.measure('yards', 'yards:start');
@@ -4182,7 +4191,7 @@ async function boot() {
   performance.mark('frontage:start');
   const frontage = await createFrontage({
     dataBase: layerBase('frontage'), terrain, confidence, problems: layerProblems('frontage'), hostMissing,
-    prebuilt: frontagePrebuilt,
+    prebuilt: frontagePrebuilt(),
   });
   // Read by tools/measure_boot_phases.mjs: the layer has no boot phase of its own.
   performance.measure('frontage', 'frontage:start');

@@ -2,8 +2,25 @@
 // Controller/fetch-failure contract runs in check.sh without a browser install.
 // --browser additionally injects failed fetches into the REAL published app.
 import assert from 'node:assert/strict';
-import { createBoot, PHASES, expectedDurations, createCheckpoint, yieldToPaint } from '../renderers/web/js/boot-phases.js';
+import { createBoot, PHASES, expectedDurations, createCheckpoint, yieldToPaint, stageLayer, sceneWindow } from '../renderers/web/js/boot-phases.js';
 import { BOOT_WEIGHTS } from '../renderers/web/js/boot-weights.js';
+// On a touch device a later layer must not allocate its binary during the
+// preceding phases. A miss must still select the ordinary fallback.
+for (const touch of [true, false]) {
+  const calls = [];
+  const layers = ['terrain', 'streets', 'yards', 'frontage'];
+  const reads = layers.map(name => stageLayer(async () => {
+    calls.push(name);
+    return name === 'yards' ? { why: 'absent' } : { name };
+  }, touch));
+  for (const [i, read] of reads.entries()) {
+    assert.deepEqual(calls, touch ? layers.slice(0, i) : layers);
+    assert.deepEqual(await read(), i === 2 ? { why: 'absent' } : { name: layers[i] });
+  }
+  assert.deepEqual(calls, layers);
+  assert.equal(sceneWindow(touch, new URLSearchParams(), Infinity), touch ? 32 : Infinity);
+  for (const n of [0, 4]) assert.equal(sceneWindow(touch, new URLSearchParams('boot-pool=' + n), n || Infinity), n || Infinity);
+}
 const key = 'c4d.boot.timings.v1';
 const memory = value => ({ value, getItem() { return this.value; }, setItem(k, v) { assert.equal(k, key); this.value = v; } });
 for (const id of ['people', 'census', 'terrain']) {
