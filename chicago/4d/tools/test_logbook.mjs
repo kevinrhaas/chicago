@@ -31,7 +31,49 @@ globalThis.fetch = trap('fetch');
 globalThis.localStorage = mem();
 
 const L = await import('../renderers/web/js/logbook.js');
-const { createMetFound } = await import('../renderers/web/js/met-found.js');
+const { createMetFound, createMetFoundWatch, scenePlaceIndex, sceneTitle, placeTitle } = await import('../renderers/web/js/met-found.js');
+
+// T-4815: use the actual names and ids from the fair, absent from the
+// ordinary registry. The hall's court is a camera anchor, not the hall.
+{
+  const fair = JSON.parse(fs.readFileSync(new URL('../data/context/1933.json', import.meta.url)));
+  const sites = [...fair.fair_districts.flatMap(d => d.buildings), fair.fair_landmark];
+  const context = { doc: fair, fairRecord(id) {
+    const site = sites.find(s => s.id === id);
+    return site && { id, fairSite: true, sidecar: { name: site.label } };
+  } };
+  const storage = mem(), log = L.createLogbook({ storage }), registry = new Map();
+  const title = id => placeTitle(sceneTitle(registry, id, context));
+  assert.equal(title('jaunt_hall_of_science_court'), null);
+  // On foot with Inspect closed: both parts belong to Infant Incubators.
+  // No registry footprint, Go To or inspector event is supplied.
+  const index = scenePlaceIndex([], registry, context);
+  const store = createMetFound({ storage: mem() });
+  const pose = { e: 2151, n: -3822, inspecting: true };
+  const watch = createMetFoundWatch({ store, year: '1933', walker: () => pose, places: () => index });
+  assert.equal(watch.tick(), 0);
+  pose.inspecting = false;
+  pose.aboard = true;
+  assert.equal(watch.tick(), 0);
+  pose.aboard = false;
+  assert.equal(watch.tick(), 1);
+  assert.deepEqual(Object.keys(store.year('1933').found), ['infant_incubators_1933']);
+  assert.equal(title('infant_incubators_1933'), 'Infant Incubators');
+  pose.n = -3811;
+  assert.equal(watch.tick(), 0, 'one place across both parts');
+  assert.equal(index.has('hall_of_science_1933'), true);
+  watch.dispose();
+  assert.equal(title('chinese_lama_temple'), 'Bendix Lama Temple');
+  assert.equal(title('hall_of_science_1933'), 'Hall of Science');
+  for (const kind of ['arrived', 'inspected']) log.note('1933', kind, 'chinese_lama_temple', title('chinese_lama_temple'));
+  log.note('1933', 'inspected', 'hall_of_science_1933', title('hall_of_science_1933'));
+  log.note('1933', 'inspected', 'electrical_radio', title('electrical_radio'));
+  const { places } = L.gatherYear('1933', { log: L.createLogbook({ storage }), storage });
+  assert.equal(places.length, 3);
+  assert.deepEqual(places.find(p => p.title === 'Electrical Group, Radio and Communications').how, ['inspected']);
+  assert.deepEqual(places.find(p => p.title === 'Bendix Lama Temple').how, ['arrived', 'inspected']);
+  assert.deepEqual(places.find(p => p.title === 'Hall of Science').how, ['inspected']);
+}
 
 // Downtown shares 1893 records without creating an extra year in the summary.
 {
@@ -131,7 +173,11 @@ const ctx = {
     peopleDirectory: () => Promise.resolve({ people: [{ id: 'p_1835_kinzie_john', name: 'John H. Kinzie' }] }) },
 };
 const fieldLog = { read: () => ({ counts: { landed: 3, firstInspect: 2, jauntStarted: 1, jauntFinished: 1, showMe: 0 } }) };
+// A placeholder saved on a previous Go To must not hide the current
+// year's known name. Drawing the list still leaves the saved record alone.
+log.note('1835', 'arrived', 'kinzie_house', 'A building');
 const view = createLogbookView(el, ctx, { log, metFound: mf, storage, fieldLog });
+assert.equal(log.year('1835').arrived.kinzie_house.t, 'A building');
 const years = el.find((n) => n.tag === 'button' && n.className?.includes('lb-year')).map((b) => b.dataset.year);
 assert.deepEqual(years, ['1835', '1871', 'all'], 'year keys: this year first, then All years');
 assert.equal(view.year, '1835');

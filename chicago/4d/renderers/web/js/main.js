@@ -178,7 +178,7 @@ import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
 import { createUseOutline, personOutlined, createDoorGlow, glowDoors } from './use-outline.js';
 import { createFrameFaults } from './frame-faults.js'; // T-4052
-import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
+import { createMetFoundWatch, scenePlaceIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
 import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
 import { pack as packItems, offersAt as packOffers, itemWords as packWords } from './pack-items.js'; // T-4118: the Pack
 import { setDriveWall } from './drive-view.js'; // T-4170: a ride's view from behind kept out of walls
@@ -5286,13 +5286,21 @@ async function boot() {
   /** T-3642: the Interact key used (the smoke fires it too, where nothing may be in reach). */
   const tourInteracted = () => { tourCounts.acts++; };
   api.tourInteracted = tourInteracted;
+  // All three routes to the same named place use the same scene id and
+  // the same title lookup, including the fairs' context-built exhibits.
+  function notePlace(kind, id) {
+    try {
+      const named = placeTitle(sceneTitle(loaded.registry, id, contextCity));
+      if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), kind, id, named);
+    } catch { /* a convenience */ }
+  }
   const popup = createPopup(popupRoot, {
     onBusiness: (id) => openBusiness(id),
     onShow: (record) => {
       tourCounts.opens++;
       countField('inspect'); // T-2660: the first since landing is the field log's
       // T-4118: the Log book's places, a named building's card opened.
-      try { const named = placeTitle(sceneTitle(loaded.registry, record?.id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'inspected', record.id, named); } catch { /* a convenience */ }
+      notePlace('inspected', record?.id);
       // T-2664: the first Reconstructed building's card says, once, what the word means.
       if (isReconstructed(record?.sidecar)) api.hints?.show('reconstructed');
       void ensureLiberties(); void ensureHouseholdNotes(record); void ensurePictures(); void ensureReaderText();
@@ -7594,7 +7602,7 @@ async function boot() {
     onArrive: (id) => {
       hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n };
       // T-4118: the Log book's places, a Go to that arrived.
-      try { const named = placeTitle(sceneTitle(loaded.registry, id)); if (named) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'arrived', id, named); } catch { /* a convenience */ }
+      notePlace('arrived', id);
     },
     // T-4031: Guide me draws the way to the place's walking stand; the visitor walks it.
     guideTo: (target, to, callbacks) => guideMe.start({ ...to, label: guideLabel(target) }, callbacks),
@@ -8434,6 +8442,10 @@ async function boot() {
       : photo ? { app: 'inspect', id, tab: 'photos', photo } : { app: 'inspect', id };
     void Promise.resolve(navigatorUi.openLink(link)).finally(() => {
       hand.opening = false;
+      // Navigator Inspect bypasses the popup's onShow callback.
+      if (!hand.released && handInspect === hand && navigatorUi.level > 0 && navigatorUi.app === 'inspect') {
+        notePlace('inspected', id);
+      }
       if (!quiet && !hand.released && handInspect === hand && navigatorUi.level > 0 && navigatorUi.app === 'inspect'
           && !document.activeElement?.closest?.('#nav-app-inspect')) {
         document.getElementById('nav-app-inspect')?.focus?.({ preventScroll: true });
@@ -11326,7 +11338,9 @@ async function boot() {
     if (thing) rows.push(...nearbyActions(thing));
     return rows;
   }
-  const placeTitle = (place) => splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building')[0];
+  // This takes a Nearby row. Keep it distinct from the title filter
+  // imported from met-found.js, which receives a string.
+  const nearbyPlaceTitle = (place) => splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id, contextCity) ?? 'A building')[0];
   const examinePlace = (place) => place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id);
   function placeRows(place) {
     const rows = [examineRow(() => examinePlace(place))];
@@ -11570,7 +11584,7 @@ async function boot() {
     for (const { place, leaves } of entrances.values()) {
       if (place) {
         places.delete(place.id);
-        const title = placeTitle(place);
+        const title = nearbyPlaceTitle(place);
         place.d = Math.min(place.d, leaves[0].d);
         rows.push({ id: `b:${place.id}`, title, detail: `Examine · ${where(place)}`, icon: 'Architecture',
           aim: () => aimThing(leaves[0].thing), read: () => examinePlace(place) });
@@ -11592,7 +11606,7 @@ async function boot() {
         aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
     }
     for (const place of [...places.values()].sort(order)) {
-      const title = placeTitle(place);
+      const title = nearbyPlaceTitle(place);
       // Faced at its door where it has one in reach, else where the look met its front.
       const aim = () => aimThing(place.things.find((t) => interactions.get(t.id) === t && t.at)) ?? aimLevel(place.found?.at);
       rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', aim, rows: () => placeRows(place) }));
@@ -11857,11 +11871,11 @@ async function boot() {
   api.metFound = createMetFoundWatch({ year: String(loaded.scene.id ?? YEAR).slice(0, 4),
     walker: () => {
       const pose = metFoundPose, ws = walker.state;
-      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active;
+      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active || !!api.transitRide?.aboard;
       pose.riding = !!api.riding?.active; pose.piloting = !!api.pilot?.active; pose.inspecting = inspectingByHand(); pose.gate = gateOpen;
       return pose;
     },
-    places: () => (metFoundPlaces ??= navigation.outlines ? placeIndex(navigation.outlines, (id) => sceneTitle(loaded.registry, id)) : null) });
+    places: () => (metFoundPlaces ??= navigation.outlines ? scenePlaceIndex(navigation.outlines, loaded.registry, contextCity) : null) });
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
   // ---- T-4118: the Log book and the Pack (js/logbook.js, js/pack-items.js) ---------------- //
   // Kevin, 2026-12-09: "Add log book and pack as main menu items and then you can review the log
@@ -11871,7 +11885,7 @@ async function boot() {
   // 'chicago4d:logbook' event whose detail is { award: { … } }.
   api.logbook = { award: (a) => logbook.award(a), awards: () => logbook.awards(), year: (y = logYear) => logbook.year(y), store: logbook };
   logbook.listen(globalThis);
-  api.logbookPlace = (id) => placeTitle(sceneTitle(loaded.registry, id));
+  api.logbookPlace = (id) => placeTitle(sceneTitle(loaded.registry, id, contextCity));
   interactions.on((thing, event) => {
     if (event !== 'done') return;
     try {
