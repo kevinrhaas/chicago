@@ -840,6 +840,37 @@ export function signBandGeometry(m, s = {}) {
   return g;
 }
 
+// T-4803. The burner lights the panes from inside. Let the glow soften
+// toward the corner irons and lose strength in the glazed roof. Local
+// positions keep it centred on each post whatever the heading or footing.
+// Only emission changes. The existing halo supplies the single bright core.
+function shapeLanternGlow(material, lantern) {
+  const h = lantern.top - lantern.foot;
+  const frame = new THREE.Vector2(lantern.foot + h * 0.55, 1 / h);
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLanternFrame = { value: frame };
+    shader.vertexShader = 'uniform vec2 uLanternFrame;\nvarying vec4 vLantern;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+       vLantern.xyz = (position - vec3(0., uLanternFrame.x, 0.)) * uLanternFrame.y;
+       vLantern.w = 1. - smoothstep(10., 24., -mvPosition.z);`,
+    );
+    shader.fragmentShader = 'varying vec4 vLantern;\n' + shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       {
+         vec2 face = abs(vLantern.xz);
+         float edge = min(face.x, face.y) / max(.001, max(face.x, face.y));
+         float y = vLantern.y - .08;
+         float light = 1.58 / (1. + 7.0 * y * y + 1.4 * edge * edge);
+         light *= 1. - .55 * smoothstep(.78, 1., edge);
+         totalEmissiveRadiance *= mix(1., .09 + light, vLantern.w);
+       }`,
+    );
+  };
+  material.customProgramCacheKey = () => 'street-lantern-glow';
+}
+
 // T-4714. Keep both profiles in one 64px texture. The pool reads green as
 // its alphaMap. The halo takes the same neutral tint times a compact flame
 // and a faint veil in alpha. No per-fragment maths or extra sampler.
@@ -956,6 +987,7 @@ export async function createStreetFurniture({
     // a pole the fire went through, burnt to the char
     charred: new THREE.MeshStandardMaterial({ color: 0x121010, roughness: 1, metalness: 0 }),
   };
+  shapeLanternGlow(mats.glass, model.lantern_m ?? { foot: 2.45, top: 2.77 });
   for (const [k, m] of Object.entries(mats)) { m.name = `street-furniture-${k}`; confidence?.patch(m); }
   // the iron, stone and paint that stood through the fire are smoked where it passed (fire-ground.js)
   for (const k of ['iron', 'tin', 'stone', 'hydrant', 'dress', 'wood']) patchFireGround(mats[k], GROUND_KIND.soot);

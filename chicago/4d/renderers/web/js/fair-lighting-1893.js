@@ -52,6 +52,7 @@
  * (HALL_GLOW, ARC_POOL; L-1893-night-glass-4622).
  */
 import * as THREE from 'three';
+import {poolVertex, poolFragment} from './fair-lamp-pools.js';
 import { reducedMotion } from './motion.js';
 import { peristyleLampLines } from './peristyle-frame-1893.js';
 import { administrationLampLines } from './administration-building-1893.js';
@@ -634,7 +635,9 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
       vertexShader: /* glsl */`
         uniform float uReach;
         varying vec4 vGlow;
+        ${poolVertex}
         void main() {
+          vFairPoolScale = fairPoolScale();
           vec4 centre = instanceMatrix[3];
           float d = length(cameraPosition - centre.xyz);
           float fade = 1. - smoothstep(.7 * uReach, uReach, d);
@@ -650,11 +653,12 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
       fragmentShader: /* glsl */`
         uniform float uOn;
         varying vec4 vGlow;
+        ${poolFragment}
         void main() {
           #include <clipping_planes_fragment>
           float r = dot(vGlow.xy, vGlow.xy);
           if (r > 1.) discard;
-          float k = vGlow.z > .5 ? .5 * exp(-4. * r) + 1.3 * exp(-30. * r) : ${ARC_POOL.bright.toFixed(2)} * pow(1. - r, ${ARC_POOL.fall.toFixed(1)});
+          float k = vGlow.z > .5 ? .5 * exp(-4. * r) + 1.3 * exp(-30. * r) : fairPostLight(r) * ${ARC_POOL.bright.toFixed(2)} * pow(1. - r, ${ARC_POOL.fall.toFixed(1)});
           gl_FragColor = vec4(vec3(.86, .9, 1.) * k * vGlow.w * uOn, 1.);
         }`,
     });

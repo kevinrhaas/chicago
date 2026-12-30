@@ -2,6 +2,7 @@
  * from the special effects. See NIGHT.md for the evidence and estimates.
  * Use the same solar fade as the other Chicago street lamps. */
 import * as THREE from 'three';
+import {poolVertex, poolFragment} from './fair-lamp-pools.js';
 import {onDaylight,setYearLight} from './time-of-day.js';
 import {fairLook} from './fair-air-1933.js';
 import {reducedMotion} from './motion.js';
@@ -178,13 +179,17 @@ export function fairLampGlow(rows,ground,detail,confidence) {
   ],3));
   geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
   const mat=new THREE.ShaderMaterial({
-    uniforms:{uFairLight:fairLight,uFairGain:fairGain,uReach:{value:detail==='light'?220:320}},
+    uniforms:{uFairLight:fairLight,uFairGain:fairGain,uPostCount:{value:lamps.length},uReach:{value:detail==='light'?220:320}},
     transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`
       uniform float uReach;
+      uniform int uPostCount;
       varying vec4 vGlow;
+      ${poolVertex}
       void main(){
         #include <begin_vertex>
+        // Only the walk standards and globes have this post profile.
+        vFairPoolScale=gl_InstanceID<uPostCount ? fairPoolScale() : 0.;
         vec4 centre=instanceMatrix[3];
         float distanceM=length(cameraPosition-centre.xyz);
         float fade=1.-smoothstep(.73*uReach,uReach,distanceM);
@@ -200,12 +205,13 @@ export function fairLampGlow(rows,ground,detail,confidence) {
     fragmentShader:`
       uniform float uFairLight,uFairGain;
       varying vec4 vGlow;
+      ${poolFragment}
       void main(){
         #include <clipping_planes_fragment>
         float r=dot(vGlow.xy,vGlow.xy);
         if(r>1.) discard;
         float amount=vGlow.z>.5 ? .25*exp(-5.*r)+.43*exp(-38.*r)
-                                  : .34*pow(1.-r,2.2); // T-4444: a pool that reads
+                                  : fairPostLight(r)*.34*pow(1.-r,2.2); // T-4444: a pool that reads
         gl_FragColor=vec4(1.,.755,.416,min(1.,amount*vGlow.w*uFairLight*uFairGain));
       }`
   });
