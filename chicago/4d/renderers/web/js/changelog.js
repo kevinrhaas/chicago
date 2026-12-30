@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4428, ts: '2026-12-30T23:21:24.634Z', date: 'Dec 30, 2026, 5:21 PM CT', title: 'Arrival can continue when animation frames pause', kind: 'fix',
+    items: [
+      'The graphics test stops waiting for a frame when its time runs out.',
+    ] },
   { v: 4427, ts: '2026-12-30T23:10:12.238Z', date: 'Dec 30, 2026, 5:10 PM CT', title: 'Music follows your walk and each jaunt stop', kind: 'feature',
     items: [
       'Scores published from FM1 Ambient Studio fade in as you move through town, follow a jaunt or reach a trek goal.',
