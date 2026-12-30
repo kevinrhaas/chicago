@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4421, ts: '2026-12-30T08:07:24.037Z', date: 'Dec 30, 2026, 2:07 AM CT', title: 'Smoother edges and street signs on low-power computers', kind: 'improvement',
+    items: [
+      '1871 skips growing a second set of street trees on 32-bit desktops.',
+      'Diagonal edges get softer when the view runs at reduced resolution.',
+      'On 32-bit desktop browsers, nearby shop signs in 1871 can sharpen without stopping the walk to retrieve their shape.',
+    ] },
   { v: 4420, ts: '2026-12-30T07:46:07.788Z', date: 'Dec 30, 2026, 1:46 AM CT', title: 'Keep Midway visitors and openings in view', kind: 'fix',
     items: [
       'People ahead stay visible as you approach a busy crowd.',
