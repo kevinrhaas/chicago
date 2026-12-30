@@ -1,0 +1,9 @@
+{
+  "title": "Lighter phone arrivals and clearer trek views",
+  "kind": "fix",
+  "items": [
+    "Phones load the town in smaller batches, leaving more room while the scene opens.",
+    "Sending a question ends editing before the answer scrolls into view.",
+    "The yellow goal arrow steps aside with the trek card when you open Navigator."
+  ]
+}

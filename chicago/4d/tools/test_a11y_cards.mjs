@@ -84,15 +84,20 @@ try {
         banner.paint({ title: 'Rocket Car Over the Lagoon', n: 'Goal 2', index: 1, count: 3, goal: 'Cross the lagoon' });
         const css = document.querySelector('link[href*="trek.css"]');
         if (!css.sheet) await new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; });
+        const edge = document.createElement('div');
+        edge.className = 'trek-edge';
+        document.body.append(edge);
+        const edgeVisible = () => edge.getClientRects().length > 0;
         const results = ['dock', 'half', 'full', 'dock'].map(detent => {
           document.documentElement.dataset.sheet = detent;
-          return [banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-n').textContent];
+          return [banner.el.getClientRects().length > 0, edgeVisible(), banner.el.querySelector('.tb-n').textContent];
         });
         banner.el.querySelector('.tb-toggle').click();
         for (const nearby of [true, false]) {
           document.documentElement.toggleAttribute('data-nearby', nearby);
-          results.push([banner.el.getClientRects().length > 0, banner.el.querySelector('.tb-toggle').ariaExpanded]);
+          results.push([banner.el.getClientRects().length > 0, edgeVisible(), banner.el.querySelector('.tb-toggle').ariaExpanded]);
         }
+        edge.remove();
         // Three Towers: a long checklist must leave Interact clear. Even
         // when collapsed, it used to cover the driver's controls.
         const source = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
@@ -124,8 +129,8 @@ try {
         banner.el.remove();
         return results;
       });
-      same(views.slice(0, 4), [true, false, false, true].map(show => [show, 'Goal 2']), 'goal yields to Inspect then resumes');
-      same(views.slice(4, 6), [[false, 'true'], [true, 'true']], 'Nearby yields the screen back to the expanded checklist');
+      same(views.slice(0, 4), [true, false, false, true].map(show => [show, show, 'Goal 2']), 'goal yields to Inspect then resumes');
+      same(views.slice(4, 6), [[false, false, 'true'], [true, true, 'true']], 'Nearby yields the screen back to the expanded checklist');
       same(views.slice(6), [true, true], 'the checklist clears Interact and the folded goal clears the ride');
       checks += 3;
     }
@@ -176,6 +181,14 @@ try {
           field.blur();
           sizes[field.id].push(size());
         }
+        // Submit without moving focus to the button, as can happen on iOS.
+        const field = question.ownQuestion.input;
+        field.focus();
+        field.value = 'What was your work?';
+        field.form.requestSubmit();
+        if (document.activeElement === field || field.form.autocomplete !== 'off') throw Error('Question field still editing');
+        await Promise.resolve();
+        if (!question.querySelector('.own-question-answer').textContent.includes(field.value)) throw Error('Question lost');
         const { mountBugKey } = await import('/js/bug-report.js');
         host.insertAdjacentHTML('beforeend', '<div class="hud-instrument"><div class="instrument-keys"></div></div>');
         const bug = mountBugKey({ reports: { live: false } });
