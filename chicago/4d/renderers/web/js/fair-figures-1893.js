@@ -329,6 +329,27 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       load();
     },
     get ready() { return pool.size > 0; },
+    // Only downtown asks, when looking for a chat. Match fill's loaded dresses and
+    // per-mesh limits. The boarding layer reuses a seat's matrix each frame. Stop
+    // following it when its rider steps off or the pool gives the seat to someone else.
+    get passengers() {
+      const live = dresses.filter(d => pool.has('seated:' + d));
+      if (!live.length) return [];
+      const left = live.map(d => pool.get('seated:' + d).count);
+      const actors = [];
+      for (const [slot, rider] of lists.seated.entries()) {
+        const { i, m } = rider, k = Math.abs(i | 0) % live.length;
+        if (left[k]-- <= 0) continue;
+        const lady = live[k] === RIDER_DRESSES[1] || live[k] === RIDER_DRESSES[2];
+        actors.push({
+          personId: lady ? 'passenger_f' : 'passenger_m', chatId: 'seat-' + i,
+          root: { matrixWorld: m }, seated: true,
+          get e() { return m.elements[12]; }, get n() { return -m.elements[14]; },
+          get disposed() { return disposed || lists.seated[slot] !== rider || rider.i !== i; },
+        });
+      }
+      return actors;
+    },
     /** The kinds `place` takes (the grips' names among them). */
     kinds: Object.keys(lists),
     /** This frame's riders (`seated`; in a rolling chair, `footboard`), crews and those waiting (`standing`), those stepping

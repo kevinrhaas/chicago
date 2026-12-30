@@ -326,10 +326,17 @@ stay at the 1893 exposition. All of these layers quiet down under speech.
 All five fair and downtown Jaunts use the project's 1904 overture and closing cue.
 The 1893 walks use the Places bed and the 1933 walks use Architecture. These cues
 play only during a tour. In 1893 the Midway music and the bands pause their
-programme while a tour score sounds. The performance directions for the two original fairgrounds
-tours are in `data/narration/direction/`. Their Essayist assignments are in
-`voices.json` under `held`, outside the recording queue and the Narrated filter.
-Verify narration delivery before advertising either tour as narrated.
+programme while a tour score sounds. All five walks use smooth Essayist
+directions in `data/narration/direction/`. The English scripts join the normal
+recording queue in `voices.json`. On opening the Jaunts menu, the app checks
+these walks against the hosted index in the background. A walk gets its
+Narrated badge and filter entry once every part matches the current words.
+
+In 1812 and 1835, nearby adults can exchange a few words about the river and
+their errands. Downtown in 1893, the voices move with seated cable riders.
+The lines in `docs/RESEARCH/street-talk-3812/` are reconstructions under
+L-street-talk-3812. Run `node tools/build_street_talk.mjs` after an edit.
+A pair speaks only when every turn has a recording and speech is audible.
 
 For the five fair and downtown walks, Listen can use an installed device
 voice in the text's language when a matching recording is missing. The

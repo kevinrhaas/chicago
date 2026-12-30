@@ -522,3 +522,13 @@
 
 /* T-3531: Find and Follow for someone not out in town: greyed, the reason on the key. */
 .people-go:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Anonymous visitors in People and in the People tab of Inspect. */
+.fair-roles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.fair-roles :is(h3, .people-field, .people-count, .nav-sub) { margin: 0; }
+.fair-roles .people-field input[type="search"] { min-height: 44px; }
+.fair-roles .nav-faq-item > summary { gap: 10px; justify-content: space-between; }
+.fair-roles summary::after { content: '+'; color: var(--accent); }
+.fair-roles details[open] summary::after { content: '−'; }
+.fair-roles .insp-credit { display: flex; align-items: center; min-height: 44px; color: var(--accent); }
+.fair-roles .setting-button, .fair-people-link { width: 100%; min-height: 44px; margin-bottom: 12px; white-space: normal; }

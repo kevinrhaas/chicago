@@ -12,6 +12,7 @@ import './strings/license.js';
 import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { currentStop, routeCount } from './jaunts.js';
+import { supportsDeviceReading } from './narration.js';
 
 export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, choice = readingChoice(),
   // The teen playtest (2026-12-05): Outing complete offers three plain ways on (main.js).
@@ -19,6 +20,7 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   const base = new URL(`sidecars/${encodeURIComponent(scene)}/jaunts/`, dataBase);
   let catalogPromise, daybookPromise, journal = null, serial = 0, outcomeSeen = null;
   const contents = new Map();
+  const verified = new Set();
   let checkSession = null, checkDraft = null, investigationDraft = null;
   const doc = root.ownerDocument ?? globalThis.document;
   if (doc?.head && !doc.getElementById('jaunt-understanding-style')) {
@@ -260,7 +262,27 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
       // In progress, it leads the list; an outcome follows the daybook chip as before.
       if (session.phase === 'menu') prefix.unshift(note); else prefix.push(note);
     }
-    menu.show(rows, prefix, returnId, focusStart);
+    // A catalog assignment makes a walk eligible for playback. During a partial
+    // rollout its device reader can still fill the gaps, but isn't a recording.
+    const pending = rows.filter(row => row.narrated && !verified.has(row.id)
+      && supportsDeviceReading({ id: row.id, scene }));
+    const shown = () => rows.map(row => pending.includes(row) && !verified.has(row.id)
+      ? { ...row, narrated: false } : row);
+    menu.show(shown(), prefix, returnId, focusStart);
+    if (pending.length && narration?.recorded) {
+      const view = root.querySelector('.jaunt-list');
+      void Promise.all(pending.map(async row => {
+        try {
+          if (await narration.recorded(await fetchContent(row.id))) verified.add(row.id);
+        } catch { /* unavailable media leaves the text and device reader in place */ }
+      })).then(() => {
+        // Don't replace a route, an active form or a keyboard user's focused card.
+        if (view?.isConnected && !root.contains(doc.activeElement) && pending.some(row => verified.has(row.id))) {
+          menu.capture();
+          menu.show(shown(), prefix);
+        }
+      });
+    }
     // T-3432: a fresh Outing complete is seen at the top, with the list right under it.
     if (session?.phase === 'outcome' && outcomeSeen !== session.session) {
       outcomeSeen = session.session; const scroller = root.closest('.welcome-region') || root; scroller.scrollTop = 0;

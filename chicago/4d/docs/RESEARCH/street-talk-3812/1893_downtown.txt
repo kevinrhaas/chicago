@@ -1,0 +1,25 @@
+# Reconstructed English for riders, L-street-talk-3812. The elevated station,
+# fare and cable route follow data/jaunts/congress-to-state.json.
+### nickel lady+gent
+A | How much is the elevated train to the fair?
+B | Five cents from Congress Street.
+A | Then I have just enough for the two of us.
+B | And I'll pay our way home.
+
+### stairs lady+lady
+A | Where do we get off for the elevated?
+B | At Congress Street. Look for the stairs just east of State.
+A | Shall I carry your basket up?
+B | Take my umbrella instead, if you will.
+
+### corner gent+gent
+A | Would you mind letting me out at the next corner?
+B | Of course. I'll move my bag.
+A | Thank you. Is this your paper too?
+B | No, it was on the seat when I got on.
+
+### route lady+gent
+A | I thought you said the cable cars ran on Wabash.
+B | They do. They run on State as well.
+A | Then we could have saved ourselves that walk.
+B | We could have, if I'd asked sooner.

@@ -35,6 +35,7 @@
  */
 import { t } from './strings/index.js';
 import './strings/photos.js';
+import { readingPanel } from './source-reading.js';
 
 export const BEST = 12;
 
@@ -185,7 +186,9 @@ export function storeUrl(doc, file) {
   const base = doc?.image_store?.base_url;
   if (!file) return null;
   // Local scans travel with the scene in source and in the published walk.
-  if (doc.scene === '1871' && /^1871-plates\/[a-z0-9_-]+\.jpg$/.test(file)) {
+  if (/^(1812|1835|1871)-plates\//.test(file)) {
+    if (!file.startsWith(doc.scene + '-plates/') ||
+        !/^(?:(?:1812|1835)-plates\/[a-z0-9_-]+\.svg|(?:1835|1871)-plates\/[a-z0-9_-]+\.jpg)$/.test(file)) return null;
     const prefix = import.meta.url.includes('/renderers/web/js/') ? '../../../' : '../../';
     return new URL(prefix + 'data/pictures/' + file, import.meta.url).href;
   }
@@ -322,6 +325,8 @@ export function renderPhotos(pane, { doc: pics, id, sceneYear, onSpot = null, fe
   const sec = el(doc, 'section', 'insp-sec ph-sec');
   sec.dataset.photos = String(tab.count);
   sec.append(el(doc, 'h3', 'insp-h', t('photos.title')));
+  const reading = readingPanel(doc, pics, pics.scene, id);
+  if (reading) sec.append(reading);
   if (!tab.count && !tab.links.length) {
     sec.append(el(doc, 'p', 'nav-sub', t('photos.none')));
     pane.append(sec);

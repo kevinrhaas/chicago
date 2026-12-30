@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sourceRows, matchingRows, sourceBrowser } from '../renderers/web/js/source-browser.js';
+import { readingPanel } from '../renderers/web/js/source-reading.js';
+import { storeUrl } from '../renderers/web/js/photos-tab.js';
 
 const sample = (scene = '1871') => ({
   scene, archiveNames: { pier: 'Café O’Brien' }, image_store: { base_url: 'https://archive.example/' },
@@ -105,4 +107,41 @@ test('facets, document evidence, display-only copies and retrospective dates sta
   assert.equal(matchingRows(rows, 'Harbour', 'documents').length, 1);
   assert.equal(matchingRows(rows, 'Harbour', 'images').length, 0);
   assert.equal(matchingRows(rows, 'Harbour', 'links').length, 0);
+});
+
+test('published local plates are restricted to their own scene and file type', () => {
+  for (const [scene, name] of [['1812', 'north-bank.svg'], ['1835', 'factors-house.svg'],
+    ['1835', 'gale-thumb.jpg'], ['1871', 'plate.jpg']]) {
+    const filename = scene + '-plates/' + name;
+    assert.ok(storeUrl(sample(scene), filename).endsWith('/data/pictures/' + filename));
+    assert.equal(storeUrl(sample('1904'), filename), null);
+    assert.equal(storeUrl(sample(scene), scene + '-plates/../' + name), null);
+    assert.equal(storeUrl(sample(scene), filename + '.html'), null);
+  }
+});
+
+test('a readable page keeps its place, gallery index and original even when a map sorts first', () => {
+  for (const scene of ['1893', '1893_downtown', '1933']) {
+    const data = sample(scene);
+    const url = 'https://archive.example/page';
+    data.by_structure.pier[1].url = url;
+    data.documents = { pier: [
+      { kind: 'MAP', title: 'Map', url },
+      { kind: 'DOCUMENT', title: 'Printed guide', reading: 'p0', excerpt: 'The courtyard', url },
+    ] };
+    const rows = sourceRows(data);
+    assert.equal(matchingRows(rows, '', 'documents')[0].p.reading, 'p0');
+    assert.equal(matchingRows(rows, 'courtyard', 'documents').length, 1);
+    assert.equal(rows.find(r => r.p.id === 'p0').p.at, 1);
+    assert.equal(readingPanel(doc, data, '1812'), null);
+    assert.equal(readingPanel(doc, data, scene, 'other'), null);
+    const panel = readingPanel(doc, data, scene);
+    assert.equal(panel.children.length, 1);
+    panel.open = true;
+    panel.handlers.toggle();
+    assert.equal(panel.children.find(node => node.tag === 'a').href, url);
+    assert.equal(panel.children.find(node => node.tag === 'div').children[1].textContent, 'The courtyard');
+    data.by_structure.pier[1].url = 'javascript:void(0)';
+    assert.equal(readingPanel(doc, data, scene), null);
+  }
 });

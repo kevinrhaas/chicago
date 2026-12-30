@@ -1,5 +1,7 @@
 // Highlights use the same named Go to targets as the map. Source comparisons
 // keep the camera where it is and open the existing credited image viewer.
+import { activityPlan } from './activity-plan.js';
+import { readingPanel } from './source-reading.js';
 import { t } from './strings/index.js';
 import './strings/guide-about.js';
 import { photosTab, creditOf } from './photos-tab.js';
@@ -52,6 +54,7 @@ export function visitGuide(doc, ctx) {
   }
   box.append(places, el('p', tr('travel'), 'nav-sub'));
   box.append(el('p', tr(scene + '.jaunt'), 'nav-sub'));
+  box.append(activityPlan(doc, ctx.actions, scene));
   if (!Object.hasOwn(comparisons, scene)) return box;
   const fold = el('details', '', 'nav-faq-item');
   const label = k => tr(scene + '.' + k);
@@ -89,6 +92,8 @@ export function visitGuide(doc, ctx) {
         return tile;
       });
       entries.replaceChildren(...tiles);
+      const reading = readingPanel(doc, data, scene);
+      if (reading) entries.prepend(reading);
     } catch {
       started = false;
       entries.replaceChildren(el('p', tr('offline'), 'nav-sub')); retry.hidden = false;

@@ -1,3 +1,4 @@
+import { sellingTickets } from './showtimes-1893.js';
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The north booth sells a single simulated ticket. Six platforms board
 // abreast, then the same six cars discharge to the south. See FERRIS-WHEEL.md.
@@ -81,7 +82,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
     }
     // The posted 50¢ and two turns are historical. Staffing hours are
     // the daytime concession sample used for this visit.
-    if (h<9 || h>=18) return hint('Ferris Wheel tickets · 9 am to 6 pm');
+    if (!sellingTickets(h)) return hint('Ferris Wheel tickets · 9 am to 6 pm');
     const x=s.e-w.e, north=s.n-w.n;
     if (north>=18.1 && Math.hypot(x+4.76,north-19.066)<=6) {
       return {label:'Pay 50¢ · Ferris Wheel',action:'pay'};

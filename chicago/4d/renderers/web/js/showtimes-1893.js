@@ -74,3 +74,16 @@ export function showtimesFor1893(id) {
   if (['midway_16', 'midway_18', 'midway_24'].includes(id)) return [midway];
   return [];
 }
+
+export const FERRIS_TICKET_HOURS = Object.freeze([9, 18]);
+export function sellingTickets(hour) {
+  return hour >= FERRIS_TICKET_HOURS[0] && hour < FERRIS_TICKET_HOURS[1];
+}
+export function fireworkWindow(date) {
+  const d = String(date ?? '').slice(0, 10);
+  if (!/^1893-\d\d-\d\d$/.test(d)) return null;
+  const { named, regular: r } = FIREWORK_NIGHTS;
+  if (named[d]) return named[d];
+  if (d < r.from || d > r.to || !r.weekdays.includes(new Date(d + 'T12:00:00Z').getUTCDay())) return null;
+  return [r.start, r.end];
+}

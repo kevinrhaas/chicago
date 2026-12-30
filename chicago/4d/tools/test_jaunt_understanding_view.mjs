@@ -41,7 +41,8 @@ try {
     assert.equal(await check.count(), 1, 'offered on actual completion card');
     assert.equal(await check.getAttribute('open'), null, 'completion card stays compact');
     await check.locator('summary').click();
-    assert.equal(await page.locator('textarea').count(), 3);
+    assert.doesNotMatch(await check.innerText(), /Questions for ages/, 'the default edition has no reading-age prompt');
+    assert.equal(await check.locator('textarea').count(), 3);
     // T-3670: the guide's three questions, each a group of real options with one answer.
     assert.equal(await page.locator('.jaunt-check-choices[role="group"]').count(), 3);
     const q1 = page.locator('.jaunt-check-question').first();
@@ -81,7 +82,7 @@ try {
       assert.equal(await q2.locator('.jaunt-check-choice.is-right').count(), 1);
       assert.equal(await q2.locator('.jaunt-check-review').isVisible(), true);
     }
-    await page.locator('textarea').first().fill('<script>not markup</script> My own words');
+    await check.locator('textarea').first().fill('<script>not markup</script> My own words');
     await page.getByRole('button', { name: 'Where does this come from?', exact: true }).first().click();
     assert.equal(await page.locator('.jaunt-check-review').first().isVisible(), true);
     assert.equal(await page.locator('.jaunt-check-review a').first().getAttribute('rel'), 'noopener noreferrer');
@@ -89,9 +90,9 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.checkAnswer), '0');
     // Going away and returning to the same ending keeps tab-local drafts.
     await page.evaluate(() => window.preview.open());
-    assert.match(await page.locator('textarea').first().inputValue(), /My own words/);
+    assert.match(await check.locator('textarea').first().inputValue(), /My own words/);
     await page.getByRole('button', { name: 'Start these questions again', exact: true }).click();
-    assert.equal(await page.locator('textarea').first().inputValue(), '');
+    assert.equal(await check.locator('textarea').first().inputValue(), '');
     assert.equal(await page.locator('.jaunt-check-choice:disabled').count(), 0, 'starting again re-opens every question');
     assert.equal(await page.locator('.jaunt-check-choice.is-right, .jaunt-check-choice.is-wrong').count(), 0);
     assert.equal(await page.locator('.jaunt-check-review').first().isVisible(), false);
