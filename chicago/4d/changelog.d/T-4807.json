@@ -1,0 +1,7 @@
+{
+  "title": "Less waiting while preparing the first view",
+  "kind": "improvement",
+  "items": [
+    "Phones can start preparing the next layer of the scene while the last one finishes."
+  ]
+}
