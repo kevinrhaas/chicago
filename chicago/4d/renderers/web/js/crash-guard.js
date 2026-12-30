@@ -328,3 +328,29 @@ export function createCrashGuard({
 
   return { state, boot, resolveGraphics, live, chosen, watchContext, dismiss, show };
 }
+
+/**
+ * T-4808. A second visit can start while the first one's renderer is still
+ * waiting for collection. Give back its context on final departure, even
+ * during arrival. A cached page must still work on Back. Install before the
+ * recovery listeners so a deliberate release cannot request a reload.
+ */
+export function releaseOnDeparture(win, renderer) {
+  let releasing = false;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    if (releasing) e.stopImmediatePropagation();
+  }, { capture: true });
+  function leave(event) {
+    if (event.persisted) return;
+    win.removeEventListener('pagehide', leave);
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+    const gl = renderer.getContext();
+    if (gl.isContextLost()) return;
+    const loss = gl.getExtension('WEBGL_lose_context');
+    if (!loss) return;
+    releasing = true;
+    loss.loseContext();
+  }
+  win.addEventListener('pagehide', leave);
+}

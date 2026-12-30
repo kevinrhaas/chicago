@@ -3,11 +3,32 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
+  createCrashGuard, releaseOnDeparture, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { releaseShadersOnDelete } from '../renderers/web/js/shader-release.js';
 import { useFirstVertex } from '../renderers/web/js/provoking-vertex.js';
+
+// An abandoned loading page and a finished visit share this lifecycle.
+// Simulate capture before the app's normal loss and recovery handlers.
+for (const state of ['live', 'lost', 'unsupported']) {
+  const win = new EventTarget(), calls = [];
+  const canvas = new EventTarget();
+  const gl = {
+    isContextLost: () => state === 'lost',
+    getExtension: name => name === 'WEBGL_lose_context' && state !== 'unsupported' && {
+      loseContext() { calls.push('release'); canvas.dispatchEvent(new Event('webglcontextlost')); },
+    },
+  };
+  releaseOnDeparture(win, { domElement: canvas, getContext: () => gl,
+    setAnimationLoop: v => calls.push(v), dispose: () => calls.push('dispose') });
+  canvas.addEventListener('webglcontextlost', () => calls.push('recover'));
+  win.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.deepEqual(calls, [], 'Back can resume a cached walk');
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(calls, state === 'live' ? [null, 'dispose', 'release'] : [null, 'dispose']);
+}
 
 const ORDER = ['full', 'balanced', 'light'];
 const store = () => {
